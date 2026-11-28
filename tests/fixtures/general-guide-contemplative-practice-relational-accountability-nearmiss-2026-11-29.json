@@ -10,5 +10,18 @@
   "exact_answer_authority": false,
   "deterministic_fallback_eligible": false,
   "active_quality_contributor": false,
-  "runtime_transfer": false
+  "runtime_transfer": false,
+  "corrected_doorway": {
+    "title": "Spirituality Without Escapism: Staying Human During Awakening Narratives",
+    "url": "https://geralddaquila.com/2026/11/10/spirituality-without-escapism-staying-human-during-awakening-narratives/",
+    "wordpress_post_id": 57009,
+    "verification_status": "PUBLISHED_CONTENT_INSPECTED",
+    "verified_on": "2026-11-29",
+    "relevance_basis": [
+      "Explicitly discusses spiritual practices used to avoid unresolved emotional, psychological, or practical challenges.",
+      "Names ignoring relationship problems in favor of spiritual ideals and neglecting personal responsibility.",
+      "Connects spiritual growth to accountability, relationships, and engagement with everyday life."
+    ],
+    "selection_note": "Use as a distinct continuation when surfaced by verified retrieval; do not reuse the original generic 'Responsibility Without Authority' doorway merely because it shares responsibility language."
+  }
 }
