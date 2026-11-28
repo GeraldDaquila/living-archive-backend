@@ -69,7 +69,7 @@
   "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
   "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested.",
   "question_family_review": {
-    "family_id": "qf-8e15e2bc-53b0a000",
+    "family_id": "qf-8e15e2bc53b0a000",
     "classification": "NEW_QUESTION_FAMILY",
     "reviewed_by": "user",
     "reviewed_at": "2026-11-29",
