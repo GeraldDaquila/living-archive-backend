@@ -497,7 +497,7 @@ def _build_general_guide_system_prompt(question: str, *, gold_star_guidance: boo
         )
     if is_contemplative_relational_accountability_question(question):
         rendered += (
-            "\\n\\nCONTEMPLATIVE PRACTICE AND RELATIONAL ACCOUNTABILITY: "
+            "\n\nCONTEMPLATIVE PRACTICE AND RELATIONAL ACCOUNTABILITY: "
             "Respect contemplation, meditation, prayer, retreat, and other regulation practices as potentially valuable; "
             "do not pathologize the practice or assume motive. Distinguish a bounded pause that prepares someone to engage "
             "from avoidance that repeatedly or indefinitely displaces an unresolved conversation about harm. Use observable "
