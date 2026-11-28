@@ -16889,10 +16889,17 @@ async def _use_send_json(send, payload, status_code=200):
 
         # Apply the reusable experiment contract before the response-integrity floor.
         # The floor therefore evaluates the actual visitor answer that will be sent.
-        payload = apply_reversible_experiment_boundary(
-            str(payload.get("query") or payload.get("question") or "") if isinstance(payload, dict) else "",
-            payload,
-        )
+        if (
+            _boundary_query
+            and _boundary_standard is None
+            and not _boundary_safety
+            and str(payload.get("intent") or "").strip().upper() != "GLOSSARY_HANDOFF"
+            and not bool(payload.get("handoff_pending"))
+        ):
+            payload = apply_reversible_experiment_boundary(
+                _boundary_query,
+                payload,
+            )
         from gold_star_response_floor import apply_response_floor_boundary
         _previous_status = int(status_code)
         payload, status_code = apply_response_floor_boundary(
