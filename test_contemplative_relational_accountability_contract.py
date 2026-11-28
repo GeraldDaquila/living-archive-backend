@@ -59,6 +59,7 @@ def test_incomplete_response_fails_on_missing_relational_and_safety_elements():
     report = evaluate_contemplative_relational_accountability_response(QUESTION, response)
     assert not report["passed"]
     assert "affected_person_stake" in report["missing"]
+    assert "observable_avoidance_pattern" in report["missing"]
     assert "explicit_return_commitment" in report["missing"]
     assert "safety_and_power_context" in report["missing"]
 
