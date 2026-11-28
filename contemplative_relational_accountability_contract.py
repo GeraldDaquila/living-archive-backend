@@ -56,8 +56,8 @@ def evaluate_contemplative_relational_accountability_response(
             r"\b(?:pause|break)\b.{0,100}\b(?:return|revisit|resume)\b", text
         ) and re.search(r"\b(?:avoidance|avoid|postpon|delay|indefinite)\w*\b", text)),
         "observable_avoidance_pattern": bool(
-            re.search(r"\\b(?:repeated|repeatedly|missed|uncommunicated|indefinite|renegotiat|pass without)\\w*\\b", text)
-            and re.search(r"\\b(?:avoidance|avoid|delay|postpon|conversation)\\w*\\b", text)
+            re.search(r"\b(?:repeated|repeatedly|missed|uncommunicated|indefinite|renegotiat|pass without)\w*\b", text)
+            and re.search(r"\b(?:avoidance|avoid|delay|postpon|conversation)\w*\b", text)
         ),
         "affected_person_stake": bool(re.search(
             r"\b(?:other person|person affected|person harmed|people affected|their experience|impact on)\b", text
