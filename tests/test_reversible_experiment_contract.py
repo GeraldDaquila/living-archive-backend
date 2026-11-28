@@ -71,13 +71,14 @@ def test_generic_rationale_is_not_enough_to_publish_a_doorway():
     assert result["selected"] == []
     assert result["why_each"] == {}
 
-def test_selected_adapter_id_is_compared_with_canonical_resource_id():
+def test_selected_adapter_id_mismatch_is_cleared_without_displacing_canonical_doorway():
     item = {"title": "One", "url": "https://geralddaquila.com/one/", "resource_id": "wp-101", "rationale": "A distinct continuation."}
     result = main._enforce_final_doorway_identity({
         "recommendation": item,
         "selected": [{"id": "wp-202", "title": "One", "url": item["url"]}],
-        "why_each": {"wp-202": "A distinct continuation."},
+        "why_each": {"wp-202": "A different continuation."},
         "doorway_decision": "selected",
     })
-    assert result["recommendation"] is None
-    assert result["doorway_decision"] == "omit"
+    assert result["recommendation"]["resource_id"] == "wp-101"
+    assert result["selected"] == []
+    assert result["why_each"] == {}

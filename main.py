@@ -11587,6 +11587,34 @@ def _enforce_final_doorway_identity(payload):
         if "why_each" in result:
             result["why_each"] = {}
         return result
+    # The browser has a legacy selected[] + why_each[id] adapter. It may
+    # only survive when its first renderable item agrees with the canonical
+    # recommendation; otherwise clear that fallback while retaining the
+    # authoritative nested doorway.
+    selected_adapter = result.get("selected")
+    why_each = result.get("why_each")
+    if isinstance(selected_adapter, list) and isinstance(why_each, dict):
+        for item in selected_adapter:
+            if not isinstance(item, dict):
+                continue
+            adapter_id = str(item.get("id") or "").strip()
+            adapter_rationale = str(why_each.get(adapter_id) or "").strip()
+            adapter_title = str(item.get("title") or "").strip()
+            adapter_url = str(item.get("url") or item.get("canonical_url") or "").strip()
+            if adapter_title and adapter_url and adapter_rationale:
+                adapter_resource_id = adapter_id
+                if (
+                    adapter_title != selected["title"]
+                    or adapter_url != selected["url"]
+                    or (
+                        selected.get("resource_id")
+                        and adapter_resource_id
+                        and adapter_resource_id != selected["resource_id"]
+                    )
+                ):
+                    result["selected"] = []
+                    result["why_each"] = {}
+                break
     result.update({
         "recommendation": dict(selected), "canonical_doorway": dict(selected),
         "authoritative_doorway": dict(selected), "doorway_title": selected["title"],
