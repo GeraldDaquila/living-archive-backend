@@ -21,6 +21,13 @@ on:
       - "guide_direct_attribute_evidence.py"
       - "tests/test_direct_attribute_evidence_boundary.py"
       - "general_guide_composition.py"
+      - "contemplative_relational_accountability_contract.py"
+      - "test_contemplative_relational_accountability_contract.py"
+      - "test_guide_contemplative_relational_accountability_boundary.py"
+      - "tests/fixtures/general-guide-contemplative-practice-relational-accountability-nearmiss-2026-11-29.json"
+      - "tests/fixtures/general-guide-contemplative-practice-relational-accountability-gold-star-2026-11-29.json"
+      - "tests/test_gold_star_registry_large_blob_protocol.py"
+      - "docs/qa/gold_standard_registry.json"
       - "guide_source_provenance_contract.py"
       - "tests/test_source_provenance_terminal_gate.py"
       - "test_source_provenance_request_boundary.py"
@@ -229,7 +236,7 @@ jobs:
       - name: Install runtime dependencies and test runner
         run: python -m pip install -r requirements.txt pytest
       - name: Compile Guide runtime modules
-        run: python -m compileall -q main.py guide_runtime.py gold_star_response_floor.py guide_direct_attribute_evidence.py general_guide_composition.py developmental_stage_hierarchy_contract.py general_guide_gold_standards.py gold_star_lessons.py deterministic_answer_recovery.py inquiry_family_transfer_contract.py gold_star_question_contract.py gold_star_semantic_contract.py gold_star_response_floor.py gold_star_semantic_retrieval.py free_will_predestination_contract.py comparative_traditions_contract.py deterministic_answer_recovery.py guide_incomplete_knowledge.py guide_answerability.py streaming_transport.py gold_star_evaluation_context.py provider_bank.py gold_star_evaluation_runner.py
+        run: python -m compileall -q main.py guide_runtime.py gold_star_response_floor.py guide_direct_attribute_evidence.py general_guide_composition.py contemplative_relational_accountability_contract.py developmental_stage_hierarchy_contract.py general_guide_gold_standards.py gold_star_lessons.py deterministic_answer_recovery.py inquiry_family_transfer_contract.py gold_star_question_contract.py gold_star_semantic_contract.py gold_star_response_floor.py gold_star_semantic_retrieval.py free_will_predestination_contract.py comparative_traditions_contract.py deterministic_answer_recovery.py guide_incomplete_knowledge.py guide_answerability.py streaming_transport.py gold_star_evaluation_context.py provider_bank.py gold_star_evaluation_runner.py
       - name: Run request-local Gold Star matched-pair isolation contracts
         run: python -m pytest -q tests/test_gold_star_evaluation_context.py
       - name: Run synthetic-only Gold Star paired generation contracts
@@ -250,6 +257,12 @@ jobs:
         run: python -m pytest -q tests/test_developmental_stage_hierarchy_contract.py
       - name: Run composition regression tests
         run: python -m pytest -q tests/test_guide_first_failure_recovery.py tests/test_developmental_capacities_recovery.py
+      - name: Run contemplative practice and relational-accountability contract
+        run: python -m pytest -q test_contemplative_relational_accountability_contract.py
+      - name: Run contemplative relational-accountability prompt and terminal-boundary integration
+        run: python -m pytest -q test_guide_contemplative_relational_accountability_boundary.py
+      - name: Run canonical Gold Star registry reconciliation
+        run: python -m pytest -q tests/test_gold_star_registry_large_blob_protocol.py
       - name: Run task-sensitive social-mechanism example grounding contract
         run: python -m pytest -q tests/test_general_guide_mechanism_example_grounding.py
       - name: Run Gold Star final-delivery observability regressions

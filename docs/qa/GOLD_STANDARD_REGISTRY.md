@@ -1,3 +1,15 @@
+## Gold Star — 2026-11-29
+
+- **Approved standalone response-quality exemplar:** `general-guide-contemplative-practice-relational-accountability-gold-star-2026-11-29` preserves the corrected successor to “A person's contemplative practice brings relief but is being used to avoid an urgent conversation about harm. How can the Guide respect the practice while restoring ethical and relational responsibility?”
+- **Assessment:** 9.7/10 (assistant assessment, not a user-assigned rating).
+- **Near-miss preservation:** the original screenshot response remains unchanged in GitHub issue #2219 and `tests/fixtures/general-guide-contemplative-practice-relational-accountability-nearmiss-2026-11-29.json`.
+- **Question-family review:** `NEW_QUESTION_FAMILY`; distinct from the existing conceptual spiritual-bypassing exemplar `gs-2026-11-14-bounded-conceptual-orientation-spiritual-bypassing`. Family ID: `qf-4106c341b88e4eb9`.
+- **Doorway:** **Spirituality Without Escapism: Staying Human During Awakening Narratives**; verified published post ID 57009: https://geralddaquila.com/2026/11/10/spirituality-without-escapism-staying-human-during-awakening-narratives/. Its content directly addresses spiritual practices used to avoid unresolved challenges, relationship problems, and personal responsibility.
+- **Governance:** immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** the screenshot establishes the original visitor question, answer, and visible continuation title. The corrected successor is separately authored. The replacement doorway was independently verified against published WordPress content. This does not establish provider invocation provenance, active runtime/adaptive transfer, or measured visitor outcomes.
+
+- **Reconciled canonical registry:** 212 records; 171 approved Gold Stars; 139 active runtime contributors; 30 response-quality exemplars (29 standalone); 39 numbered; 132 unassigned; zero duplicate benchmark IDs.
+
 ## Gold Star — 2026-11-28
 
 - **Approved standalone response-quality exemplar:** `general-guide-ethical-legitimacy-concentrated-harm-2026-11-28` preserves the corrected successor to “A policy is legal and popular but may impose concentrated harm on a minority. How should the Guide frame the ethical question without pretending the Archive supplies a verdict?” The successor distinguishes legal permission, majority support, and ethical legitimacy; maps concentrated benefits and burdens; examines minority voice, evidence, necessity, alternatives, proportionality, safeguards, and accountability; and keeps the Archive's role orienting rather than adjudicating.
