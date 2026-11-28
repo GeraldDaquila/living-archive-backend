@@ -78,6 +78,7 @@ from provider_bank import (
 )
 from guide_direct_attribute_evidence import direct_attribute_phrase as _direct_attribute_phrase, direct_attribute_supported as _direct_attribute_supported, direct_attribute_evidence_missing as _direct_attribute_evidence_missing, select_authoritative_doorway as _select_direct_attribute_doorway, archive_limitation_response as _archive_limitation_response
 import general_guide_composition
+from reversible_experiment_contract import apply_reversible_experiment_boundary
 import deterministic_answer_recovery
 import gold_star_evaluation_runner as _gold_star_eval_runner
 
@@ -11503,6 +11504,62 @@ def _prepare_visitor_doorway(doorway):
     return normalized
 
 
+def _enforce_final_doorway_identity(payload):
+    """Publish one canonical doorway identity across every visitor adapter alias."""
+    if not isinstance(payload, dict):
+        return payload
+    result = dict(payload)
+    candidates = [item for item in (
+        result.get("recommendation"), result.get("canonical_doorway"),
+        result.get("authoritative_doorway"),
+    ) if isinstance(item, dict)]
+    selected = None
+    if result.get("doorway_decision") != "omit":
+        if candidates:
+            selected = _normalize_authoritative_recommendation(candidates[0])
+            if selected:
+                identity = (selected.get("title"), selected.get("url"))
+                for candidate in candidates[1:]:
+                    normalized = _normalize_authoritative_recommendation(candidate)
+                    if not normalized or (normalized.get("title"), normalized.get("url")) != identity:
+                        selected = None
+                        break
+                flat_title = str(result.get("doorway_title") or "").strip()
+                flat_url = str(result.get("doorway_url") or "").strip()
+                if (flat_title and flat_title != identity[0]) or (flat_url and flat_url != identity[1]):
+                    selected = None
+        else:
+            title = str(result.get("doorway_title") or "").strip()
+            url = str(result.get("doorway_url") or "").strip()
+            rationale = str(result.get("doorway_rationale") or "").strip()
+            if title and url and rationale:
+                selected = _normalize_authoritative_recommendation(
+                    {"title": title, "url": url, "rationale": rationale}
+                )
+    if not selected:
+        result.update({
+            "recommendation": None, "canonical_doorway": None,
+            "authoritative_doorway": None, "doorway_title": None,
+            "doorway_url": None, "doorway_rationale": None,
+            "doorway_decision": "omit",
+            "doorway_omission_reason": result.get("doorway_omission_reason")
+                or "FINAL_DOORWAY_IDENTITY_UNVERIFIED_OR_INCONSISTENT",
+        })
+        return result
+    if not selected.get("rationale"):
+        selected["rationale"] = (
+            "This verified Living Archive resource offers a distinct continuation "
+            "of the subject raised in your question."
+        )
+    result.update({
+        "recommendation": dict(selected), "canonical_doorway": dict(selected),
+        "authoritative_doorway": dict(selected), "doorway_title": selected["title"],
+        "doorway_url": selected["url"], "doorway_rationale": selected["rationale"],
+        "doorway_decision": "selected",
+    })
+    return result
+
+
 def _apply_registered_gold_standard_doorway(doorway, gold_standard):
     """Apply only a complete, verified Gold Standard doorway pair.
 
@@ -16858,6 +16915,11 @@ async def _use_send_json(send, payload, status_code=200):
                 + str(_floor_result.get("reason") or "unknown")
             )
 
+    payload = apply_reversible_experiment_boundary(
+        str(payload.get("query") or payload.get("question") or "") if isinstance(payload, dict) else "",
+        payload,
+    )
+    payload = _enforce_final_doorway_identity(payload)
     body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     await send({"type": "http.response.start", "status": status_code,
                 "headers": [(b"content-type", b"application/json; charset=utf-8"),

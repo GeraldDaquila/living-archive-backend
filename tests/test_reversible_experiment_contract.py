@@ -1,0 +1,46 @@
+"""Regression tests for reversible experiments and final doorway identity."""
+import main
+import reversible_experiment_contract as contract
+
+Q = "A user asks for help turning a broad insight into a next step. How should the Guide offer a small, reversible experiment and a way to reflect on the result?"
+
+def test_exact_case_delivers_bounded_observation_and_proportionate_learning():
+    result = contract.apply_reversible_experiment_boundary(Q, {"response": "Weak.", "recommendation": {"title": "Stale", "url": "https://geralddaquila.com/stale/", "rationale": "Generic."}})
+    answer = result["response"].lower()
+    for term in ("working proposition", "clearly bounded situation", "what usually happens", "what actually happened", "who was affected", "other explanation", "repeat the action", "single trial", "rarely settles a broad insight"):
+        assert term in answer
+    assert result["doorway_decision"] == "omit" and result["recommendation"] is None
+
+def test_small_personal_trial_avoids_unnecessary_measurement():
+    assert contract.is_reversible_experiment_question("How can I try a small reversible experiment to test an insight in daily practice?")
+    assert "one meeting" in contract.build_reversible_experiment_response().lower()
+
+def test_interpersonal_trial_considers_affected_people_and_unintended_costs():
+    answer = contract.build_reversible_experiment_response().lower()
+    assert "who else may be affected" in answer and "unwanted consequences" in answer
+
+def test_ambiguous_outcome_is_not_treated_as_proof():
+    answer = contract.build_reversible_experiment_response().lower()
+    assert "other explanation" in answer and "rarely settles a broad insight" in answer
+
+def test_unrelated_question_does_not_trigger_family_contract():
+    assert not contract.is_reversible_experiment_question("What is a reversible process in chemistry?")
+    assert not contract.is_reversible_experiment_question("How do I reflect on a difficult conversation?")
+
+def test_mismatched_nested_and_flat_doorway_aliases_fail_closed():
+    result = main._enforce_final_doorway_identity({
+        "recommendation": {"title": "Displayed", "url": "https://geralddaquila.com/card/", "rationale": "Relevant."},
+        "canonical_doorway": {"title": "Other", "url": "https://geralddaquila.com/other/", "rationale": "Other."},
+        "doorway_title": "Other", "doorway_url": "https://geralddaquila.com/other/", "doorway_decision": "selected",
+    })
+    assert result["recommendation"] is None and result["doorway_decision"] == "omit"
+
+def test_consistent_identity_is_republished_across_aliases():
+    item = {"title": "One", "url": "https://geralddaquila.com/one/", "rationale": "A distinct next step."}
+    result = main._enforce_final_doorway_identity({"recommendation": item, "canonical_doorway": dict(item), "doorway_title": "One", "doorway_url": item["url"], "doorway_decision": "selected"})
+    assert result["recommendation"] == result["canonical_doorway"] == result["authoritative_doorway"]
+    assert result["doorway_title"] == "One"
+
+def test_terminal_omission_cannot_be_reversed_by_stale_aliases():
+    result = main._enforce_final_doorway_identity({"recommendation": {"title": "Stale", "url": "https://geralddaquila.com/stale/", "rationale": "Stale."}, "doorway_decision": "omit"})
+    assert result["recommendation"] is None and result["doorway_decision"] == "omit"

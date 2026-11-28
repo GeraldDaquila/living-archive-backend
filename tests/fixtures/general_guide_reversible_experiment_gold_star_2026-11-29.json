@@ -1,0 +1,9 @@
+{
+  "status": "CANDIDATE_GOLD_STAR_SUCCESSOR",
+  "query": "A user asks for help turning a broad insight into a next step. How should the Guide offer a small, reversible experiment and a way to reflect on the result?",
+  "expected_response": "Treat the insight as a working proposition to explore, not a conclusion that one experiment must prove. Choose one small action you can safely undo and carry it out in one clearly bounded situation—for example, try a different way of opening one conversation rather than changing how you communicate everywhere.\n\nBefore you act, note what usually happens and what you expect this small change might affect. Decide what you will observe and when you will review it: one meeting, one conversation, or a few days may be enough. Keep the action within your control, and consider who else may be affected; do not use an experiment that exposes someone to avoidable risk, pressure, or unwanted consequences.\n\nAfterward, ask: What actually happened? What matched or differed from my expectation? What surprised me? Who was affected, including in ways I did not intend? What other explanation could account for the result? Then decide whether to repeat the action, adjust it, gather one more observation, or stop.\n\nA single trial tells you something about that action in that situation; it rarely settles a broad insight. Keep the conclusion proportionate to what you observed, and change only what the evidence gives you reason to change.",
+  "expected_doorway_title": "",
+  "expected_doorway_url": "",
+  "rating_out_of_10": 9.7,
+  "authority_boundary": "Standalone response-quality exemplar candidate only; no runtime transfer, exact-answer authority, or serial allocation."
+}
