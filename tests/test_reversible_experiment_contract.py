@@ -93,3 +93,55 @@ def test_selected_only_adapter_is_normalized_into_the_canonical_doorway():
     assert result["recommendation"]["resource_id"] == "wp-101"
     assert result["doorway_title"] == "One"
     assert result["doorway_url"] == "https://geralddaquila.com/one/"
+
+
+def test_matching_first_card_cannot_hide_conflicting_later_card():
+    item = {"title": "One", "url": "https://geralddaquila.com/one/", "resource_id": "wp-101", "rationale": "A distinct continuation."}
+    result = main._enforce_final_doorway_identity({
+        "recommendation": item,
+        "selected": [
+            {"id": "wp-101", "title": "One", "url": item["url"]},
+            {"id": "wp-202", "title": "Different", "url": "https://geralddaquila.com/different/"},
+        ],
+        "why_each": {
+            "wp-101": "A distinct continuation.",
+            "wp-202": "A conflicting continuation.",
+        },
+        "doorway_decision": "selected",
+    })
+    assert result["recommendation"]["title"] == "One"
+    assert result["selected"] == []
+    assert result["why_each"] == {}
+
+
+def test_duplicate_matching_legacy_cards_collapse_to_one():
+    item = {"title": "One", "url": "https://geralddaquila.com/one/", "resource_id": "wp-101", "rationale": "A distinct continuation."}
+    result = main._enforce_final_doorway_identity({
+        "recommendation": item,
+        "selected": [
+            {"id": "wp-101", "title": "One", "url": item["url"]},
+            {"id": "wp-101", "title": "One", "url": item["url"]},
+        ],
+        "why_each": {"wp-101": "A distinct continuation."},
+        "doorway_decision": "selected",
+    })
+    assert result["selected"] == [{"id": "wp-101", "title": "One", "url": item["url"]}]
+    assert result["why_each"] == {"wp-101": "A distinct continuation."}
+
+
+def test_conflicting_legacy_cards_without_nested_canonical_doorway_fail_closed():
+    result = main._enforce_final_doorway_identity({
+        "selected": [
+            {"id": "wp-101", "title": "One", "url": "https://geralddaquila.com/one/"},
+            {"id": "wp-202", "title": "Two", "url": "https://geralddaquila.com/two/"},
+        ],
+        "why_each": {
+            "wp-101": "A distinct continuation.",
+            "wp-202": "Another distinct continuation.",
+        },
+        "doorway_decision": "selected",
+    })
+    assert result["recommendation"] is None
+    assert result["doorway_decision"] == "omit"
+    assert result["selected"] == []
+    assert result["why_each"] == {}
