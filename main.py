@@ -11637,15 +11637,15 @@ def _enforce_final_doorway_identity(payload):
             str(selected.get("resource_id") or "").strip(),
         )
         adapter_conflict = False
+        expected_adapter_id = canonical_identity[2] or adapter_items[0]["id"]
         for item in adapter_items:
-            adapter_identity = (item["title"], item["url"], item["id"])
             if (
                 item["title"] != canonical_identity[0]
                 or item["url"] != canonical_identity[1]
                 or (
-                    canonical_identity[2]
+                    expected_adapter_id
                     and item["id"]
-                    and item["id"] != canonical_identity[2]
+                    and item["id"] != expected_adapter_id
                 )
             ):
                 adapter_conflict = True
