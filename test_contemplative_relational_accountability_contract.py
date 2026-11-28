@@ -37,7 +37,7 @@ def test_recovery_covers_all_required_dimensions():
 
 def test_short_communicated_pause_is_not_itself_labeled_avoidance():
     response = (
-        "Your meditation practice can be valuable and a short pause can help you prepare. "
+        "Your meditation practice can be valuable and a short pause can help you prepare. A short pause is not automatically avoidance; repeated uncommunicated delay can become avoidance. "
         "Tell the other person you need time and agree on a specific time to return to the "
         "conversation. The person affected still has a stake in the impact being addressed. "
         "You might say, 'I need time to settle; I am not dropping this conversation. Can we "
