@@ -25,6 +25,8 @@ on:
       - "test_contemplative_relational_accountability_contract.py"
       - "test_guide_contemplative_relational_accountability_boundary.py"
       - "tests/fixtures/general-guide-contemplative-practice-relational-accountability-nearmiss-2026-11-29.json"
+      - "tests/fixtures/general-guide-contemplative-practice-relational-accountability-gold-star-2026-11-29.json"
+      - "docs/qa/gold_standard_registry.json"
       - "guide_source_provenance_contract.py"
       - "tests/test_source_provenance_terminal_gate.py"
       - "test_source_provenance_request_boundary.py"
