@@ -11554,7 +11554,22 @@ def _enforce_final_doorway_identity(payload):
                 selected = _normalize_authoritative_recommendation(
                     {"title": title, "url": url, "rationale": rationale}
                 )
-    if not selected:
+    rationale = str(selected.get("rationale") or "").strip().lower() if selected else ""
+    generic_rationales = {
+        "there is something here worth staying with.",
+        "this gives you a concrete place to continue with the question you are carrying.",
+        "there is something here worth exploring.",
+        "this is a useful place to continue.",
+        "this gives the question another place to go.",
+    }
+    if (
+        not selected
+        or not rationale
+        or rationale in generic_rationales
+        or rationale.startswith("this related living archive resource offers a further point of exploration")
+        or rationale.startswith("this verified living archive resource offers a distinct continuation")
+        or rationale.startswith("this resource offers a related perspective on the question you have raised")
+    ):
         result.update({
             "recommendation": None, "canonical_doorway": None,
             "authoritative_doorway": None, "doorway_title": None,
@@ -11563,12 +11578,14 @@ def _enforce_final_doorway_identity(payload):
             "doorway_omission_reason": result.get("doorway_omission_reason")
                 or "FINAL_DOORWAY_IDENTITY_UNVERIFIED_OR_INCONSISTENT",
         })
+        # The browser adapter can reconstruct a doorway from selected[] +
+        # why_each[id] when nested and flat aliases are absent. Clear that
+        # compatibility path too, so an omitted card cannot reappear.
+        if "selected" in result:
+            result["selected"] = []
+        if "why_each" in result:
+            result["why_each"] = {}
         return result
-    if not selected.get("rationale"):
-        selected["rationale"] = (
-            "This verified Living Archive resource offers a distinct continuation "
-            "of the subject raised in your question."
-        )
     result.update({
         "recommendation": dict(selected), "canonical_doorway": dict(selected),
         "authoritative_doorway": dict(selected), "doorway_title": selected["title"],
