@@ -1,4 +1,4 @@
-/* Living Archive Answer + Doorway Standard v1.0.5
+/* Living Archive Answer + Doorway Standard v1.0.7
    Shared responsive hierarchy for Living Archive modules. */
 .la-answer-doorway {
   box-sizing: border-box;
@@ -144,5 +144,86 @@
     width: max-content;
     max-width: 100%;
     margin: 1rem auto !important;
+  }
+}
+
+/* Visitor reading rhythm: answer hierarchy and semantic procedure lists. */
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box {
+  background: #fff !important; border: 1px solid #d9dce0 !important;
+  box-shadow: 0 5px 20px rgba(20, 28, 38, .045) !important;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text {
+  max-width: 68ch !important; color: #20242b !important;
+  font-size: 18px !important; line-height: 1.72 !important;
+  letter-spacing: normal !important; overflow-wrap: anywhere;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text > p {
+  margin: 0 0 1.05em !important; color: #20242b !important;
+  font-size: 18px !important; line-height: 1.72 !important;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text > p:last-child { margin-bottom: 0 !important; }
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text ol {
+  margin: .35em 0 1.2em !important; padding-left: 1.65em !important;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text ol > li {
+  margin: .62em 0 !important; padding-left: .25em !important;
+  color: #20242b !important; font-size: 18px !important; line-height: 1.72 !important;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text ol > li::marker {
+  color: #896a35 !important; font-weight: 700 !important;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text strong {
+  color: #171b22 !important; font-weight: 700 !important;
+}
+@media (max-width: 700px) {
+  .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box {
+    padding: 21px 18px 23px !important; border-radius: 16px !important;
+  }
+  .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text,
+  .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text > p,
+  .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text ol > li {
+    font-size: 18px !important; line-height: 1.72 !important;
+  }
+  .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text ol > li { margin: .7em 0 !important; }
+}
+
+
+/* Structured procedure hierarchy: separated steps and nested reflection prompts. */
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ol.la-visitor-steps {
+  display: block !important;
+  margin: .55em 0 1.25em !important;
+  padding-left: 1.7em !important;
+  list-style: decimal outside !important;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ol.la-visitor-steps > li {
+  display: list-item !important;
+  margin: .78em 0 !important;
+  padding-left: .35em !important;
+  line-height: 1.72 !important;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ol.la-visitor-steps > li::marker {
+  color: #896a35 !important;
+  font-weight: 700 !important;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ol.la-reflection-questions {
+  margin: .55em 0 .25em !important;
+  padding-left: 1.6em !important;
+  list-style: lower-alpha outside !important;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ol.la-reflection-questions > li {
+  margin: .5em 0 !important;
+  padding-left: .25em !important;
+  line-height: 1.68 !important;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ol.la-reflection-questions > li::marker {
+  color: #555b63 !important;
+  font-weight: 650 !important;
+}
+@media (max-width: 700px) {
+  .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ol.la-visitor-steps > li {
+    margin: .85em 0 !important;
+  }
+  .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ol.la-reflection-questions > li {
+    margin: .62em 0 !important;
   }
 }

@@ -160,8 +160,160 @@
     return count;
   }
 
+
+  // Visitor readability: parse numbered procedures across inline markup.
+  // Range cloning preserves emphasis and links instead of flattening rich text.
+  function buildTextMap(root) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+    var nodes = [], source = '', node;
+    while ((node = walker.nextNode())) {
+      var value = node.nodeValue || '';
+      nodes.push({ node: node, start: source.length, end: source.length + value.length });
+      source += value;
+    }
+    return { nodes: nodes, source: source };
+  }
+
+  function cloneMappedRange(map, start, end) {
+    var fragment = document.createDocumentFragment();
+    if (!map || end <= start) return fragment;
+    var range = document.createRange();
+    var first = null, last = null;
+    map.nodes.forEach(function (entry) {
+      if (first || entry.end <= start || entry.start >= end) return;
+      first = entry;
+    });
+    for (var i = map.nodes.length - 1; i >= 0; i -= 1) {
+      var entry = map.nodes[i];
+      if (entry.start < end && entry.end >= start) { last = entry; break; }
+    }
+    if (!first || !last) return fragment;
+    var firstOffset = Math.max(0, start - first.start);
+    var lastOffset = Math.min(last.node.nodeValue.length, end - last.start);
+    range.setStart(first.node, firstOffset);
+    range.setEnd(last.node, lastOffset);
+    return range.cloneContents();
+  }
+
+  function trimMappedBounds(source, start, end) {
+    while (start < end && /\s/.test(source.charAt(start))) start += 1;
+    while (end > start && /\s/.test(source.charAt(end - 1))) end -= 1;
+    return { start: start, end: end };
+  }
+
+  function splitReflectionQuestions(listItem) {
+    var map = buildTextMap(listItem);
+    var marker = /(?:^|\s)\(([abc])\)\s*|(?:^|\s)©\s*/g;
+    var matches = [], match;
+    while ((match = marker.exec(map.source)) !== null) {
+      matches.push({
+        label: match[1] || 'c',
+        index: match.index,
+        end: marker.lastIndex
+      });
+    }
+    if (matches.length !== 3 ||
+        matches[0].label !== 'a' ||
+        matches[1].label !== 'b' ||
+        matches[2].label !== 'c') return false;
+
+    var introBounds = trimMappedBounds(map.source, 0, matches[0].index);
+    var fragment = document.createDocumentFragment();
+    if (introBounds.end > introBounds.start) {
+      var intro = document.createElement('p');
+      intro.appendChild(cloneMappedRange(map, introBounds.start, introBounds.end));
+      fragment.appendChild(intro);
+    }
+    var questions = document.createElement('ol');
+    questions.className = 'la-reflection-questions';
+    questions.setAttribute('type', 'a');
+    matches.forEach(function (entry, index) {
+      var rawEnd = index + 1 < matches.length ? matches[index + 1].index : map.source.length;
+      var bounds = trimMappedBounds(map.source, entry.end, rawEnd);
+      if (bounds.end <= bounds.start) return;
+      var question = document.createElement('li');
+      question.appendChild(cloneMappedRange(map, bounds.start, bounds.end));
+      questions.appendChild(question);
+    });
+    if (questions.children.length !== 3) return false;
+    fragment.appendChild(questions);
+    listItem.replaceChildren(fragment);
+    return true;
+  }
+
+  function formatInlineOrderedSteps(root) {
+    if (!root) return 0;
+    var changed = 0;
+    Array.prototype.forEach.call(root.querySelectorAll('p'), function (paragraph) {
+      if (paragraph.closest('.la-visitor-steps, .la-reflection-questions')) return;
+      var map = buildTextMap(paragraph);
+      var source = map.source;
+      var markerPattern = /(?:^|\s)([1-9]\d?)\.\s+/g;
+      var matches = [], match;
+      while ((match = markerPattern.exec(source)) !== null) {
+        matches.push({ number: Number(match[1]), index: match.index, end: markerPattern.lastIndex });
+      }
+      if (matches.length < 3 || matches.length > 12) return;
+      for (var i = 0; i < matches.length; i += 1) {
+        if (matches[i].number !== i + 1) return;
+      }
+
+      var fragment = document.createDocumentFragment();
+      var prefaceBounds = trimMappedBounds(source, 0, matches[0].index);
+      if (prefaceBounds.end > prefaceBounds.start) {
+        var intro = document.createElement('p');
+        intro.appendChild(cloneMappedRange(map, prefaceBounds.start, prefaceBounds.end));
+        fragment.appendChild(intro);
+      }
+
+      var list = document.createElement('ol');
+      list.className = 'la-visitor-steps';
+      matches.forEach(function (entry, index) {
+        var rawEnd = index + 1 < matches.length ? matches[index + 1].index : source.length;
+        var bounds = trimMappedBounds(source, entry.end, rawEnd);
+        if (bounds.end <= bounds.start) return;
+        var item = document.createElement('li');
+        item.appendChild(cloneMappedRange(map, bounds.start, bounds.end));
+        splitReflectionQuestions(item);
+        list.appendChild(item);
+      });
+      if (list.children.length !== matches.length) return;
+      fragment.appendChild(list);
+      paragraph.parentNode.replaceChild(fragment, paragraph);
+      changed += 1;
+    });
+
+    Array.prototype.forEach.call(root.querySelectorAll('p'), function (paragraph) {
+      if (paragraph.children.length) return;
+      var text = paragraph.textContent || '';
+      var label = text.match(/^(Next step:)(\s*[\s\S]*)$/i);
+      if (!label) return;
+      paragraph.replaceChildren();
+      var strong = document.createElement('strong');
+      strong.textContent = label[1];
+      paragraph.appendChild(strong);
+      if (label[2]) paragraph.appendChild(document.createTextNode(label[2]));
+      changed += 1;
+    });
+    return changed;
+  }
+
+  function observeVisitorAnswer() {
+    var root = document.querySelector('.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text');
+    if (!root || root.dataset.laReadableAnswerObserver === '1') return;
+    root.dataset.laReadableAnswerObserver = '1';
+    formatInlineOrderedSteps(root);
+    var observer = new MutationObserver(function () { formatInlineOrderedSteps(root); });
+    observer.observe(root, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', observeVisitorAnswer, { once: true });
+  } else {
+    observeVisitorAnswer();
+  }
+
   window.LivingArchiveAnswerDoorway = Object.freeze({
-    version: '1.0.0',
+    version: '1.0.4',
     normalize: normalize,
     normalizeUrl: normalizeUrl,
     sanitizeMarkdown: sanitizeMarkdown,
