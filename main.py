@@ -16928,6 +16928,24 @@ async def _use_send_json(send, payload, status_code=200):
                 + str(_floor_result.get("reason") or "unknown")
             )
 
+        # The response floor can enrich or replace answer fields. Reassert this
+        # question-family contract after that transformation, but never replace
+        # a withheld/error response or an exact approved Gold Star.
+        if (
+            _boundary_query
+            and _boundary_standard is None
+            and not _boundary_safety
+            and 200 <= int(status_code) < 300
+            and isinstance(payload, dict)
+            and payload.get("ok", True) is True
+            and str(payload.get("intent") or "").strip().upper() != "GLOSSARY_HANDOFF"
+            and not bool(payload.get("handoff_pending"))
+        ):
+            payload = apply_reversible_experiment_boundary(
+                _boundary_query,
+                payload,
+            )
+
     payload = _enforce_final_doorway_identity(payload)
     body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     await send({"type": "http.response.start", "status": status_code,
