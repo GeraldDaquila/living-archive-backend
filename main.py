@@ -11469,6 +11469,7 @@ def _normalize_authoritative_recommendation(doorway):
         doorway.get("resource_id")
         or doorway.get("resourceId")
         or doorway.get("doorway_resource_id")
+        or doorway.get("id")
         or ""
     ).strip()
     if resource_id:
@@ -11539,7 +11540,7 @@ def _enforce_final_doorway_identity(payload):
                         break
                 flat_title = str(result.get("doorway_title") or "").strip()
                 flat_url = str(result.get("doorway_url") or "").strip()
-                flat_resource_id = str(result.get("doorway_resource_id") or "").strip()
+                flat_resource_id = str(result.get("doorway_resource_id") or result.get("doorway_id") or "").strip()
                 if (
                     (flat_title and flat_title != identity[0])
                     or (flat_url and flat_url != identity[1])
