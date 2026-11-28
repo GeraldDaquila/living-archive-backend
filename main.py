@@ -11523,6 +11523,27 @@ def _enforce_final_doorway_identity(payload):
         result.get("authoritative_doorway"),
     ) if isinstance(item, dict)]
     selected = None
+
+    def _renderable_adapter_items(items, rationales):
+        if not isinstance(items, list) or not isinstance(rationales, dict):
+            return []
+        renderable = []
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            adapter_id = str(item.get("id") or item.get("resource_id") or "").strip()
+            adapter_title = str(item.get("title") or "").strip()
+            adapter_url = str(item.get("url") or item.get("canonical_url") or "").strip()
+            adapter_rationale = str(rationales.get(adapter_id) or "").strip()
+            if adapter_title and adapter_url and adapter_rationale:
+                renderable.append({
+                    "id": adapter_id,
+                    "title": adapter_title,
+                    "url": adapter_url,
+                    "rationale": adapter_rationale,
+                })
+        return renderable
+
     if result.get("doorway_decision") != "omit":
         if candidates:
             selected = _normalize_authoritative_recommendation(candidates[0])
@@ -11548,24 +11569,23 @@ def _enforce_final_doorway_identity(payload):
                 ):
                     selected = None
         else:
-            selected_adapter = result.get("selected")
-            why_each = result.get("why_each")
-            if isinstance(selected_adapter, list) and isinstance(why_each, dict):
-                for item in selected_adapter:
-                    if not isinstance(item, dict):
-                        continue
-                    adapter_id = str(item.get("id") or "").strip()
-                    adapter_title = str(item.get("title") or "").strip()
-                    adapter_url = str(item.get("url") or item.get("canonical_url") or "").strip()
-                    adapter_rationale = str(why_each.get(adapter_id) or "").strip()
-                    if adapter_title and adapter_url and adapter_rationale:
-                        selected = _normalize_authoritative_recommendation({
-                            "title": adapter_title,
-                            "url": adapter_url,
-                            "resource_id": adapter_id,
-                            "rationale": adapter_rationale,
-                        })
-                        break
+            adapter_items = _renderable_adapter_items(result.get("selected"), result.get("why_each"))
+            if adapter_items:
+                first = adapter_items[0]
+                first_identity = (first["title"], first["url"], first["id"])
+                # A legacy adapter may establish the doorway only when every
+                # renderable card agrees. Never promote the first card while
+                # silently ignoring a contradictory later card.
+                if all(
+                    (item["title"], item["url"], item["id"]) == first_identity
+                    for item in adapter_items[1:]
+                ):
+                    selected = _normalize_authoritative_recommendation({
+                        "title": first["title"],
+                        "url": first["url"],
+                        "resource_id": first["id"],
+                        "rationale": first["rationale"],
+                    })
             if not selected:
                 title = str(result.get("doorway_title") or "").strip()
                 url = str(result.get("doorway_url") or "").strip()
@@ -11576,6 +11596,7 @@ def _enforce_final_doorway_identity(payload):
                         "title": title, "url": url, "resource_id": resource_id,
                         "rationale": rationale,
                     })
+
     rationale = str(selected.get("rationale") or "").strip().lower() if selected else ""
     generic_rationales = {
         "there is something here worth staying with.",
@@ -11600,42 +11621,53 @@ def _enforce_final_doorway_identity(payload):
             "doorway_omission_reason": result.get("doorway_omission_reason")
                 or "FINAL_DOORWAY_IDENTITY_UNVERIFIED_OR_INCONSISTENT",
         })
-        # The browser adapter can reconstruct a doorway from selected[] +
-        # why_each[id] when nested and flat aliases are absent. Clear that
-        # compatibility path too, so an omitted card cannot reappear.
         if "selected" in result:
             result["selected"] = []
         if "why_each" in result:
             result["why_each"] = {}
         return result
-    # The browser has a legacy selected[] + why_each[id] adapter. It may
-    # only survive when its first renderable item agrees with the canonical
-    # recommendation; otherwise clear that fallback while retaining the
-    # authoritative nested doorway.
-    selected_adapter = result.get("selected")
-    why_each = result.get("why_each")
-    if isinstance(selected_adapter, list) and isinstance(why_each, dict):
-        for item in selected_adapter:
-            if not isinstance(item, dict):
-                continue
-            adapter_id = str(item.get("id") or "").strip()
-            adapter_rationale = str(why_each.get(adapter_id) or "").strip()
-            adapter_title = str(item.get("title") or "").strip()
-            adapter_url = str(item.get("url") or item.get("canonical_url") or "").strip()
-            if adapter_title and adapter_url and adapter_rationale:
-                adapter_resource_id = adapter_id
-                if (
-                    adapter_title != selected["title"]
-                    or adapter_url != selected["url"]
-                    or (
-                        selected.get("resource_id")
-                        and adapter_resource_id
-                        and adapter_resource_id != selected["resource_id"]
-                    )
-                ):
-                    result["selected"] = []
-                    result["why_each"] = {}
+
+    # Validate every renderable legacy card against the canonical doorway.
+    # A mismatch clears the entire compatibility adapter. Matching duplicates
+    # collapse to one card so the browser cannot render multiple doorways.
+    adapter_items = _renderable_adapter_items(result.get("selected"), result.get("why_each"))
+    if adapter_items:
+        canonical_identity = (
+            selected["title"], selected["url"],
+            str(selected.get("resource_id") or "").strip(),
+        )
+        adapter_conflict = False
+        for item in adapter_items:
+            adapter_identity = (item["title"], item["url"], item["id"])
+            if (
+                item["title"] != canonical_identity[0]
+                or item["url"] != canonical_identity[1]
+                or (
+                    canonical_identity[2]
+                    and item["id"]
+                    and item["id"] != canonical_identity[2]
+                )
+            ):
+                adapter_conflict = True
                 break
+        if adapter_conflict:
+            result["selected"] = []
+            result["why_each"] = {}
+        else:
+            canonical_id = canonical_identity[2] or adapter_items[0]["id"]
+            if canonical_id:
+                result["selected"] = [{
+                    "id": canonical_id,
+                    "title": selected["title"],
+                    "url": selected["url"],
+                }]
+                result["why_each"] = {
+                    canonical_id: str(selected.get("rationale") or adapter_items[0]["rationale"])
+                }
+            else:
+                result["selected"] = []
+                result["why_each"] = {}
+
     result.update({
         "recommendation": dict(selected), "canonical_doorway": dict(selected),
         "authoritative_doorway": dict(selected), "doorway_title": selected["title"],
