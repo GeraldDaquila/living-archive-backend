@@ -59,13 +59,26 @@ def evaluate_contemplative_relational_accountability_response(
             re.search(r"\b(?:repeated|repeatedly|missed|uncommunicated|indefinite|renegotiat|pass without)\w*\b", text)
             and re.search(r"\b(?:avoidance|avoid|delay|postpon|conversation)\w*\b", text)
         ),
-        "affected_person_stake": bool(re.search(
-            r"\b(?:other person|person affected|person harmed|people affected|their experience|impact on)\b", text
-        )),
-        "explicit_return_commitment": bool(re.search(
-            r"\b(?:specific|agreed|set)\b.{0,80}\b(?:time|moment|date)\b|"
-            r"\b(?:return|revisit|resume)\b.{0,100}\b(?:time|tonight|tomorrow|by)\b", text
-        )),
+        "affected_person_stake": bool(
+            re.search(r"\b(?:other person|person affected|person harmed|people affected)\b", text)
+            and re.search(
+                r"\b(?:legitimate stake|their experience|impact on them|impact on the other person|"
+                r"left waiting|left uncertain|uncertainty|effects on them|harm they experienced)\b",
+                text,
+            )
+        ),
+        "explicit_return_commitment": bool(
+            re.search(
+                r"\b(?:talk|conversation|return|come back|revisit|resume)\b"
+                r".{0,100}\b(?:at|by|on|tonight|tomorrow|specific time|agreed time)\b",
+                text,
+            )
+            or re.search(
+                r"\b(?:specific|agreed)\s+(?:return\s+)?time\b.{0,80}"
+                r"\b(?:conversation|talk|return|come back|revisit)\b",
+                text,
+            )
+        ),
         "accountable_communication_script": bool(
             re.search(r"\b(?:i need|i would like|can we|i am not dropping|i will come back)\b", text)
             and re.search(r"\b(?:talk|conversation|return|come back|revisit)\b", text)
@@ -94,7 +107,7 @@ def contemplative_relational_accountability_recovery() -> str:
         "notice your reactions, and become able to listen without escalating the harm. "
         "The question is not whether the practice is good or bad, but whether the pause "
         "helps you return to the unresolved responsibility or quietly replaces that return.\n\n"
-        "A short, communicated pause can be responsible when it has a credible return point. "
+        "A short, communicated pause can be responsible when it has a credible, specific return time. "
         "Avoidance becomes more likely when the other person is left without an explanation, "
         "the conversation is repeatedly postponed, or agreed return times pass without "
         "renegotiation. The harm and its effects do not disappear during the silence; the "
