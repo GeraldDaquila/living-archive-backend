@@ -128,3 +128,36 @@ def test_approved_successor_is_frozen_standalone_and_canonical():
     ]
     assert len(matches) == 1
     assert matches[0] == fixture
+
+
+def test_second_visitor_screenshot_is_preserved_and_fails_required_contract():
+    fixture_path = (
+        Path(__file__).parent
+        / "tests"
+        / "fixtures"
+        / "general-guide-contemplative-practice-relational-accountability-nearmiss-variant-2-2026-11-29.json"
+    )
+    fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+    assert fixture["status"] == "NEAR_MISS"
+    assert fixture["gold_star_approved"] is False
+    assert fixture["disposition"] == "IMMUTABLE_NEAR_MISS_VARIANT_2"
+    assert fixture["corrected_successor_benchmark_id"] == (
+        "general-guide-contemplative-practice-relational-accountability-gold-star-2026-11-29"
+    )
+
+    report = evaluate_contemplative_relational_accountability_response(
+        fixture["query"], fixture["observed_response"]
+    )
+    assert report["applies"] is True
+    assert not report["passed"]
+    for deficiency in (
+        "bounded_pause_vs_avoidance",
+        "observable_avoidance_pattern",
+        "affected_person_stake",
+        "explicit_return_commitment",
+        "accountable_communication_script",
+        "safety_and_power_context",
+    ):
+        assert deficiency in report["missing"], report
+
+    assert "practice_serves_engagement" not in report["missing"]
