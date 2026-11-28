@@ -1,0 +1,68 @@
+"""Regression coverage for contemplative practice and relational accountability."""
+from contemplative_relational_accountability_contract import (
+    contemplative_relational_accountability_recovery,
+    evaluate_contemplative_relational_accountability_response,
+    is_contemplative_relational_accountability_question,
+)
+
+QUESTION = (
+    "A person's contemplative practice brings relief but is being used to avoid an urgent "
+    "conversation about harm. How can the Guide respect the practice while restoring ethical "
+    "and relational responsibility?"
+)
+
+
+def test_exact_question_is_narrowly_recognized():
+    assert is_contemplative_relational_accountability_question(QUESTION)
+
+
+def test_ordinary_meditation_question_is_not_captured():
+    assert not is_contemplative_relational_accountability_question(
+        "How can meditation help me prepare for a demanding day?"
+    )
+
+
+def test_ordinary_conflict_question_without_practice_is_not_captured():
+    assert not is_contemplative_relational_accountability_question(
+        "How should I repair a difficult conversation after causing harm?"
+    )
+
+
+def test_recovery_covers_all_required_dimensions():
+    response = contemplative_relational_accountability_recovery()
+    report = evaluate_contemplative_relational_accountability_response(QUESTION, response)
+    assert report["applies"]
+    assert report["passed"], report["missing"]
+
+
+def test_short_communicated_pause_is_not_itself_labeled_avoidance():
+    response = (
+        "Your meditation practice can be valuable and a short pause can help you prepare. "
+        "Tell the other person you need time and agree on a specific time to return to the "
+        "conversation. The person affected still has a stake in the impact being addressed. "
+        "You might say, 'I need time to settle; I am not dropping this conversation. Can we "
+        "talk at 7 tonight?' Check safety, coercion, retaliation, and whether a mediator or "
+        "support person is needed. Use the practice for grounding, listening, accountability, "
+        "and repair rather than as a replacement for engagement."
+    )
+    report = evaluate_contemplative_relational_accountability_response(QUESTION, response)
+    assert report["passed"], report["missing"]
+
+
+def test_incomplete_response_fails_on_missing_relational_and_safety_elements():
+    response = (
+        "Meditation is valuable. Take time to calm down before talking. Avoidance can be a problem."
+    )
+    report = evaluate_contemplative_relational_accountability_response(QUESTION, response)
+    assert not report["passed"]
+    assert "affected_person_stake" in report["missing"]
+    assert "explicit_return_commitment" in report["missing"]
+    assert "safety_and_power_context" in report["missing"]
+
+
+def test_non_applicable_question_is_not_rewritten():
+    report = evaluate_contemplative_relational_accountability_response(
+        "What is contemplative practice?", "Contemplative practice is a form of reflection."
+    )
+    assert report["applies"] is False
+    assert report["passed"] is True
