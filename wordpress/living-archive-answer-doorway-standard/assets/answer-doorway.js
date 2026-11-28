@@ -160,8 +160,75 @@
     return count;
   }
 
+
+  // Visitor readability: turn inline numbered procedures into semantic lists.
+  // Only transform plain-text paragraphs with 3+ consecutive markers beginning at 1.
+  function formatInlineOrderedSteps(root) {
+    if (!root) return 0;
+    var changed = 0;
+    Array.prototype.forEach.call(root.querySelectorAll('p'), function (paragraph) {
+      if (paragraph.children.length) return;
+      var source = paragraph.textContent || '';
+      var markerPattern = /(?:^|\s)([1-9]\d?)\.\s+/g;
+      var matches = [], match;
+      while ((match = markerPattern.exec(source)) !== null) {
+        matches.push({ number: Number(match[1]), index: match.index, end: markerPattern.lastIndex });
+      }
+      if (matches.length < 3 || matches.length > 12) return;
+      for (var i = 0; i < matches.length; i += 1) if (matches[i].number !== i + 1) return;
+      var fragment = document.createDocumentFragment();
+      var preface = source.slice(0, matches[0].index).trim();
+      if (preface) {
+        var intro = document.createElement('p');
+        intro.textContent = preface;
+        fragment.appendChild(intro);
+      }
+      var list = document.createElement('ol');
+      list.className = 'la-visitor-steps';
+      matches.forEach(function (entry, index) {
+        var end = index + 1 < matches.length ? matches[index + 1].index : source.length;
+        var itemText = source.slice(entry.end, end).trim();
+        if (!itemText) return;
+        var item = document.createElement('li');
+        item.textContent = itemText;
+        list.appendChild(item);
+      });
+      if (list.children.length !== matches.length) return;
+      fragment.appendChild(list);
+      paragraph.parentNode.replaceChild(fragment, paragraph);
+      changed += 1;
+    });
+    Array.prototype.forEach.call(root.querySelectorAll('p'), function (paragraph) {
+      if (paragraph.children.length) return;
+      var text = paragraph.textContent || '';
+      var label = text.match(/^(Next step:)(\s*[\s\S]*)$/i);
+      if (!label) return;
+      paragraph.replaceChildren();
+      var strong = document.createElement('strong');
+      strong.textContent = label[1];
+      paragraph.appendChild(strong);
+      if (label[2]) paragraph.appendChild(document.createTextNode(label[2]));
+      changed += 1;
+    });
+    return changed;
+  }
+
+  function observeVisitorAnswer() {
+    var root = document.querySelector('.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text');
+    if (!root || root.dataset.laReadableAnswerObserver === '1') return;
+    root.dataset.laReadableAnswerObserver = '1';
+    formatInlineOrderedSteps(root);
+    var observer = new MutationObserver(function () { formatInlineOrderedSteps(root); });
+    observer.observe(root, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', observeVisitorAnswer, { once: true });
+  } else {
+    observeVisitorAnswer();
+  }
+
   window.LivingArchiveAnswerDoorway = Object.freeze({
-    version: '1.0.0',
+    version: '1.0.3',
     normalize: normalize,
     normalizeUrl: normalizeUrl,
     sanitizeMarkdown: sanitizeMarkdown,
