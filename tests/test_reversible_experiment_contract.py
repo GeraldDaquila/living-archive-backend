@@ -7,7 +7,7 @@ Q = "A user asks for help turning a broad insight into a next step. How should t
 def test_exact_case_delivers_bounded_observation_and_proportionate_learning():
     result = contract.apply_reversible_experiment_boundary(Q, {"response": "Weak.", "recommendation": {"title": "Stale", "url": "https://geralddaquila.com/stale/", "rationale": "Generic."}})
     answer = result["response"].lower()
-    for term in ("working proposition", "clearly bounded situation", "what usually happens", "what actually happened", "who was affected", "other explanation", "repeat the action", "single trial", "rarely settles a broad insight"):
+    for term in ("working proposition", "clearly bounded situation", "what usually happens", "one observable sign", "stop early", "what actually happened", "who was affected", "other explanation", "repeat the action", "single trial", "rarely settles a broad insight"):
         assert term in answer
     assert result["doorway_decision"] == "omit" and result["recommendation"] is None
 
