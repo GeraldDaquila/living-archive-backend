@@ -1,5 +1,8 @@
 """Regression coverage for contemplative practice and relational accountability."""
-from contemplative_relational_accountability_contract import (
+from contemplative_relational_accountability_contract import json
+from pathlib import Path
+
+import (
     contemplative_relational_accountability_recovery,
     evaluate_contemplative_relational_accountability_response,
     is_contemplative_relational_accountability_question,
@@ -66,3 +69,22 @@ def test_non_applicable_question_is_not_rewritten():
     )
     assert report["applies"] is False
     assert report["passed"] is True
+
+
+def test_original_visitor_response_remains_a_near_miss_fixture():
+    fixture_path = (
+        Path(__file__).parent
+        / "tests"
+        / "fixtures"
+        / "general-guide-contemplative-practice-relational-accountability-nearmiss-2026-11-29.json"
+    )
+    fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+    assert fixture["status"] == "NEAR_MISS"
+    assert fixture["gold_star_approved"] is False
+    report = evaluate_contemplative_relational_accountability_response(
+        fixture["query"], fixture["observed_response"]
+    )
+    assert not report["passed"]
+    assert "affected_person_stake" in report["missing"]
+    assert "accountable_communication_script" in report["missing"]
+    assert "safety_and_power_context" in report["missing"]
