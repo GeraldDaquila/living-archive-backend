@@ -1,4 +1,4 @@
-/* Living Archive Answer + Doorway Standard v1.0.6
+/* Living Archive Answer + Doorway Standard v1.0.7
    Shared responsive hierarchy for Living Archive modules. */
 .la-answer-doorway {
   box-sizing: border-box;
@@ -185,4 +185,45 @@
     font-size: 18px !important; line-height: 1.72 !important;
   }
   .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text ol > li { margin: .7em 0 !important; }
+}
+
+
+/* Structured procedure hierarchy: separated steps and nested reflection prompts. */
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ol.la-visitor-steps {
+  display: block !important;
+  margin: .55em 0 1.25em !important;
+  padding-left: 1.7em !important;
+  list-style: decimal outside !important;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ol.la-visitor-steps > li {
+  display: list-item !important;
+  margin: .78em 0 !important;
+  padding-left: .35em !important;
+  line-height: 1.72 !important;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ol.la-visitor-steps > li::marker {
+  color: #896a35 !important;
+  font-weight: 700 !important;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ol.la-reflection-questions {
+  margin: .55em 0 .25em !important;
+  padding-left: 1.6em !important;
+  list-style: lower-alpha outside !important;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ol.la-reflection-questions > li {
+  margin: .5em 0 !important;
+  padding-left: .25em !important;
+  line-height: 1.68 !important;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ol.la-reflection-questions > li::marker {
+  color: #555b63 !important;
+  font-weight: 650 !important;
+}
+@media (max-width: 700px) {
+  .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ol.la-visitor-steps > li {
+    margin: .85em 0 !important;
+  }
+  .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ol.la-reflection-questions > li {
+    margin: .62em 0 !important;
+  }
 }
