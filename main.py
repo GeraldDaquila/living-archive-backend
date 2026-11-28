@@ -11465,6 +11465,14 @@ def _normalize_authoritative_recommendation(doorway):
     # recovery, or terminal restoration—passes through the shared visitor-
     # language sanitizer before it can reach the public response.
     normalized = {"title": title, "url": url}
+    resource_id = str(
+        doorway.get("resource_id")
+        or doorway.get("resourceId")
+        or doorway.get("doorway_resource_id")
+        or ""
+    ).strip()
+    if resource_id:
+        normalized["resource_id"] = resource_id
     rationale = str(doorway.get("rationale") or doorway.get("doorway_rationale") or "").strip()
     if rationale:
         rationale = general_guide_composition._sanitize_candidate(rationale)
@@ -11519,14 +11527,24 @@ def _enforce_final_doorway_identity(payload):
             selected = _normalize_authoritative_recommendation(candidates[0])
             if selected:
                 identity = (selected.get("title"), selected.get("url"))
+                selected_resource_id = str(selected.get("resource_id") or "").strip()
                 for candidate in candidates[1:]:
                     normalized = _normalize_authoritative_recommendation(candidate)
                     if not normalized or (normalized.get("title"), normalized.get("url")) != identity:
                         selected = None
                         break
+                    candidate_resource_id = str(normalized.get("resource_id") or "").strip()
+                    if selected_resource_id and candidate_resource_id and candidate_resource_id != selected_resource_id:
+                        selected = None
+                        break
                 flat_title = str(result.get("doorway_title") or "").strip()
                 flat_url = str(result.get("doorway_url") or "").strip()
-                if (flat_title and flat_title != identity[0]) or (flat_url and flat_url != identity[1]):
+                flat_resource_id = str(result.get("doorway_resource_id") or "").strip()
+                if (
+                    (flat_title and flat_title != identity[0])
+                    or (flat_url and flat_url != identity[1])
+                    or (selected_resource_id and flat_resource_id and flat_resource_id != selected_resource_id)
+                ):
                     selected = None
         else:
             title = str(result.get("doorway_title") or "").strip()
@@ -11541,7 +11559,7 @@ def _enforce_final_doorway_identity(payload):
             "recommendation": None, "canonical_doorway": None,
             "authoritative_doorway": None, "doorway_title": None,
             "doorway_url": None, "doorway_rationale": None,
-            "doorway_decision": "omit",
+            "doorway_resource_id": None, "doorway_decision": "omit",
             "doorway_omission_reason": result.get("doorway_omission_reason")
                 or "FINAL_DOORWAY_IDENTITY_UNVERIFIED_OR_INCONSISTENT",
         })
@@ -11555,6 +11573,7 @@ def _enforce_final_doorway_identity(payload):
         "recommendation": dict(selected), "canonical_doorway": dict(selected),
         "authoritative_doorway": dict(selected), "doorway_title": selected["title"],
         "doorway_url": selected["url"], "doorway_rationale": selected["rationale"],
+        "doorway_resource_id": selected.get("resource_id"),
         "doorway_decision": "selected",
     })
     return result

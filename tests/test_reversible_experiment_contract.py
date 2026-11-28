@@ -44,3 +44,14 @@ def test_consistent_identity_is_republished_across_aliases():
 def test_terminal_omission_cannot_be_reversed_by_stale_aliases():
     result = main._enforce_final_doorway_identity({"recommendation": {"title": "Stale", "url": "https://geralddaquila.com/stale/", "rationale": "Stale."}, "doorway_decision": "omit"})
     assert result["recommendation"] is None and result["doorway_decision"] == "omit"
+
+def test_stable_resource_id_mismatch_fails_closed_even_when_title_and_url_match():
+    item = {"title": "One", "url": "https://geralddaquila.com/one/", "resource_id": "wp-101", "rationale": "A distinct next step."}
+    other = dict(item, resource_id="wp-202")
+    result = main._enforce_final_doorway_identity({
+        "recommendation": item, "canonical_doorway": other,
+        "doorway_title": "One", "doorway_url": item["url"],
+        "doorway_resource_id": "wp-101", "doorway_decision": "selected",
+    })
+    assert result["recommendation"] is None
+    assert result["doorway_decision"] == "omit"
