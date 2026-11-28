@@ -62,7 +62,7 @@ def evaluate_contemplative_relational_accountability_response(
         "affected_person_stake": bool(
             re.search(r"\b(?:other person|person affected|person harmed|people affected)\b", text)
             and re.search(
-                r"\b(?:legitimate stake|their experience|impact on them|impact on the other person|"
+                r"\b(?:legitimate stake|stake in the impact|their experience|impact on them|impact on the other person|"
                 r"left waiting|left uncertain|uncertainty|effects on them|harm they experienced)\b",
                 text,
             )
