@@ -69,13 +69,18 @@ def evaluate_contemplative_relational_accountability_response(
         ),
         "explicit_return_commitment": bool(
             re.search(
-                r"\b(?:talk|conversation|return|come back|revisit|resume)\b"
-                r".{0,100}\b(?:at|by|on|tonight|tomorrow|specific time|agreed time)\b",
+                r"\b(?:talk|conversation)\b.{0,40}\b(?:at|by|on)\b",
                 text,
             )
             or re.search(
-                r"\b(?:specific|agreed)\s+(?:return\s+)?time\b.{0,80}"
-                r"\b(?:conversation|talk|return|come back|revisit)\b",
+                r"\b(?:return|come back|revisit|resume)\b.{0,40}"
+                r"\b(?:conversation|talk)\b.{0,40}\b(?:at|by|on|time)\b",
+                text,
+            )
+            or re.search(
+                r"\b(?:specific|agreed)\s+time\b.{0,40}"
+                r"\b(?:to talk|to return to (?:the )?conversation|"
+                r"to come back to (?:the )?conversation)\b",
                 text,
             )
         ),
