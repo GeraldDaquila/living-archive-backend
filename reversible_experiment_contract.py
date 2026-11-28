@@ -32,6 +32,8 @@ def apply_reversible_experiment_boundary(question: str, payload: Any) -> Any:
         "doorway_decision": "omit", "doorway_selection_status": "NO_VERIFIED_INCREMENTAL_DESTINATION",
         "doorway_selection_evaluated": True, "doorway_selection_source": "reversible_experiment_contract",
         "doorway_omission_reason": "NO_DISTINCT_VERIFIED_INCREMENTAL_CONTINUATION",
+        # Omission is terminal across both canonical and legacy visitor adapters.
+        "selected": [], "why_each": {},
         "reversible_experiment_contract_version": _VERSION,
     })
     return result
