@@ -88,7 +88,7 @@ def test_original_visitor_response_remains_a_near_miss_fixture():
         fixture["query"], fixture["observed_response"]
     )
     assert not report["passed"]
-    assert "affected_person_stake" not in report["missing"]
+    assert "affected_person_stake" in report["missing"]
     assert "observable_avoidance_pattern" in report["missing"]
     assert "bounded_pause_vs_avoidance" in report["missing"]
     assert "explicit_return_commitment" in report["missing"]
