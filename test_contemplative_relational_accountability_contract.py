@@ -91,3 +91,37 @@ def test_original_visitor_response_remains_a_near_miss_fixture():
     assert "affected_person_stake" in report["missing"]
     assert "accountable_communication_script" in report["missing"]
     assert "safety_and_power_context" in report["missing"]
+
+
+def test_approved_successor_is_frozen_standalone_and_canonical():
+    root = Path(__file__).parent
+    fixture_path = (
+        root
+        / "tests"
+        / "fixtures"
+        / "general-guide-contemplative-practice-relational-accountability-gold-star-2026-11-29.json"
+    )
+    fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+    assert fixture["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert fixture["runtime_transfer"] is False
+    assert fixture["numbering_status"] == "UNASSIGNED"
+    assert fixture["gold_star_capabilities"]["standalone_response_quality_exemplar"] is True
+    assert fixture["gold_star_capabilities"]["exact_answer_authority"] is False
+    assert fixture["gold_star_capabilities"]["active_quality_contributor"] is False
+    assert fixture["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
+    assert fixture["doorway_status"] == "VERIFIED"
+    assert fixture["expected_doorway"]["wordpress_post_id"] == 57009
+    report = evaluate_contemplative_relational_accountability_response(
+        fixture["query"], fixture["expected_response"]
+    )
+    assert report["passed"], report["missing"]
+
+    registry = json.loads(
+        (root / "docs" / "qa" / "gold_standard_registry.json").read_text(encoding="utf-8")
+    )
+    matches = [
+        item for item in registry["records"]
+        if item["benchmark_id"] == fixture["benchmark_id"]
+    ]
+    assert len(matches) == 1
+    assert matches[0] == fixture
