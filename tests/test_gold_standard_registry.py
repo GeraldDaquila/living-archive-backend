@@ -3009,7 +3009,7 @@ def test_developmental_stage_hierarchy_gold_star_matches_frozen_fixture_and_pres
     assert len(approved) == 171
     assert len(registry["records"]) == 212
     assert registry["integrity_audit"]["approved_gold_star_count"] == 171
-    assert registry["integrity_audit"]["registry_record_count"] == 211
+    assert registry["integrity_audit"]["registry_record_count"] == 212
     assert registry["integrity_audit"]["active_quality_contributor_count"] == 139
     assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 30
     assert registry["integrity_audit"]["numbered_gold_star_record_count"] == 39
@@ -3065,17 +3065,17 @@ def test_record_level_union_counts_and_integrity_mirrors_are_exact():
     numbered = [item for item in approved if item.get("numbering_status") == "ASSIGNED"]
     unassigned = [item for item in approved if item.get("numbering_status") == "UNASSIGNED"]
 
-    assert len({item["benchmark_id"] for item in records}) == 211
-    assert len(records) == 211
+    assert len({item["benchmark_id"] for item in records}) == 212
+    assert len(records) == 212
     assert len(approved) == 171
     assert len(active) == 139
-    assert len(response_quality) == 29
+    assert len(response_quality) == 30
     assert len(standalone) == 29
     assert len(numbered) == 39
-    assert len(unassigned) == 131
+    assert len(unassigned) == 132
     assert registry["integrity_audit"] == registry["audit"]
     audit = registry["integrity_audit"]
-    assert audit["registry_record_count"] == 211
+    assert audit["registry_record_count"] == 212
     assert audit["approved_gold_star_count"] == 171
     assert audit["active_quality_contributor_count"] == 139
     assert audit["approved_response_quality_exemplar_count"] == 30
@@ -3165,4 +3165,4 @@ def test_one_sided_team_conflict_gold_star_matches_frozen_fixture():
     assert "issue #2210" in record["provenance"]["original_near_miss"]
     assert "retaliation risk" in record["expected_response"]
     assert "direct observations" in record["expected_response"]
-    assert len([x for x in registry["records"] if x["status"] == "USER_APPROVED_GOLD_STANDARD"]) == 170
+    assert len([x for x in registry["records"] if x["status"] == "USER_APPROVED_GOLD_STANDARD"]) == 171
