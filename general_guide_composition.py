@@ -16,6 +16,11 @@ from collections import OrderedDict
 from typing import Any, Dict, List, Optional
 
 from gold_star_question_contract import build_question_contract, validate_question_contract
+from contemplative_relational_accountability_contract import (
+    is_contemplative_relational_accountability_question,
+    evaluate_contemplative_relational_accountability_response,
+    contemplative_relational_accountability_recovery,
+)
 from social_mechanism_grounding_contract import (
     requires_grounded_mechanism_example as _shared_requires_grounded_mechanism_example,
     has_grounded_mechanism_example as _shared_has_grounded_mechanism_example,
@@ -489,6 +494,21 @@ def _build_general_guide_system_prompt(question: str, *, gold_star_guidance: boo
             "that materially advances the specific design inquiry beyond the answer itself. "
             "If no such destination is established, omit the canonical doorway entirely; "
             "do not replace it with promotional navigation or a forced conversational prompt."
+        )
+    if is_contemplative_relational_accountability_question(question):
+        rendered += (
+            "\\n\\nCONTEMPLATIVE PRACTICE AND RELATIONAL ACCOUNTABILITY: "
+            "Respect contemplation, meditation, prayer, retreat, and other regulation practices as potentially valuable; "
+            "do not pathologize the practice or assume motive. Distinguish a bounded pause that prepares someone to engage "
+            "from avoidance that repeatedly or indefinitely displaces an unresolved conversation about harm. Use observable "
+            "markers such as whether the pause was communicated, whether a realistic return time was agreed, and whether "
+            "that commitment was kept or renegotiated. Keep the affected person's stake and the unresolved impact visible. "
+            "Make the pause accountable: communicate the need for time, affirm that the issue will not be abandoned, and "
+            "propose a specific return time; if it cannot be kept, renegotiate before it passes. Include a brief adaptable "
+            "first-person script. Explain how the practice can prepare listening, accountability, and repair rather than "
+            "replace them. Check safety, coercion, power asymmetry, retaliation risk, and acute distress before recommending "
+            "direct conversation; where needed, suggest supported, mediated, or safer indirect engagement. Do not demand "
+            "immediate confrontation, diagnose anyone, infer guilt or intent, or imply that calmness itself repairs harm."
         )
     return rendered
 
@@ -5236,6 +5256,25 @@ def enforce_response_contracts(question: str, response: str) -> str:
         _emit_guide_outcome(
             "final_source_provenance_passed",
             contract_version=source_provenance_report.get("version"),
+        )
+    contemplative_report = evaluate_contemplative_relational_accountability_response(
+        question, candidate
+    )
+    if contemplative_report.get("applies") and not contemplative_report.get("passed"):
+        missing = contemplative_report.get("missing") or []
+        candidate = contemplative_relational_accountability_recovery()
+        contemplative_report = evaluate_contemplative_relational_accountability_response(
+            question, candidate
+        )
+        if not contemplative_report.get("passed"):
+            raise RuntimeError(
+                "Contemplative relational-accountability response contract failed after recovery: "
+                + ",".join(contemplative_report.get("missing") or [])
+            )
+        _emit_guide_outcome(
+            "contemplative_relational_accountability_recovered",
+            contract_version=contemplative_report.get("version"),
+            failed_checks=missing,
         )
     return candidate
 
