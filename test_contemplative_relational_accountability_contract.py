@@ -82,6 +82,8 @@ def test_original_visitor_response_remains_a_near_miss_fixture():
     fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
     assert fixture["status"] == "NEAR_MISS"
     assert fixture["gold_star_approved"] is False
+    assert fixture["corrected_doorway"]["wordpress_post_id"] == 57009
+    assert fixture["corrected_doorway"]["verification_status"] == "PUBLISHED_CONTENT_INSPECTED"
     report = evaluate_contemplative_relational_accountability_response(
         fixture["query"], fixture["observed_response"]
     )
