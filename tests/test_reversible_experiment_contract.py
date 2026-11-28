@@ -145,3 +145,22 @@ def test_conflicting_legacy_cards_without_nested_canonical_doorway_fail_closed()
     assert result["doorway_decision"] == "omit"
     assert result["selected"] == []
     assert result["why_each"] == {}
+
+
+def test_adapter_resource_id_conflict_is_rejected_without_nested_resource_id():
+    item = {"title": "One", "url": "https://geralddaquila.com/one/", "rationale": "A distinct continuation."}
+    result = main._enforce_final_doorway_identity({
+        "recommendation": item,
+        "selected": [
+            {"id": "wp-101", "title": "One", "url": item["url"]},
+            {"id": "wp-202", "title": "One", "url": item["url"]},
+        ],
+        "why_each": {
+            "wp-101": "A distinct continuation.",
+            "wp-202": "A second resource identity.",
+        },
+        "doorway_decision": "selected",
+    })
+    assert result["recommendation"]["title"] == "One"
+    assert result["selected"] == []
+    assert result["why_each"] == {}
