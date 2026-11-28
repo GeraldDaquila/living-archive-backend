@@ -2713,11 +2713,11 @@ def test_user_approved_digital_archive_context_preservation_gold_star_is_registe
     assert capabilities["standalone_response_quality_exemplar"] is True
     assert record["numbering_status"] == "UNASSIGNED"
     approved = [item for item in registry["records"] if item["status"] == "USER_APPROVED_GOLD_STANDARD"]
-    assert len(approved) == 170
-    assert len(registry["records"]) == 211
-    assert registry["integrity_audit"]["approved_gold_star_count"] == 170
-    assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 131
-    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 29
+    assert len(approved) == 171
+    assert len(registry["records"]) == 212
+    assert registry["integrity_audit"]["approved_gold_star_count"] == 171
+    assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 132
+    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 30
 
 
 def test_human_discernment_successors_are_distinct_immutable_gold_star_exemplars():
@@ -2833,11 +2833,11 @@ def test_user_approved_economy_life_relationship_is_frozen_standalone_gold_star(
     assert capabilities["standalone_response_quality_exemplar"] is True
     assert record["numbering_status"] == "UNASSIGNED"
     approved = [item for item in registry["records"] if item["status"] == "USER_APPROVED_GOLD_STANDARD"]
-    assert len(approved) == 170
-    assert len(registry["records"]) == 211
-    assert registry["integrity_audit"]["approved_gold_star_count"] == 170
-    assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 131
-    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 29
+    assert len(approved) == 171
+    assert len(registry["records"]) == 212
+    assert registry["integrity_audit"]["approved_gold_star_count"] == 171
+    assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 132
+    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 30
 
 
 
@@ -2873,11 +2873,11 @@ def test_society_resilience_gold_star_registry_record_preserves_verified_success
     assert capabilities["standalone_response_quality_exemplar"] is True
     assert record["numbering_status"] == "UNASSIGNED"
     approved = [item for item in registry["records"] if item["status"] == "USER_APPROVED_GOLD_STANDARD"]
-    assert len(approved) == 170
-    assert len(registry["records"]) == 211
-    assert registry["integrity_audit"]["approved_gold_star_count"] == 170
-    assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 131
-    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 29
+    assert len(approved) == 171
+    assert len(registry["records"]) == 212
+    assert registry["integrity_audit"]["approved_gold_star_count"] == 171
+    assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 132
+    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 30
 
 
 def test_ethical_future_vision_credibility_gold_star_is_frozen_standalone_exemplar():
@@ -2910,11 +2910,11 @@ def test_ethical_future_vision_credibility_gold_star_is_frozen_standalone_exempl
     assert capabilities["standalone_response_quality_exemplar"] is True
     assert record["numbering_status"] == "UNASSIGNED"
     approved = [item for item in registry["records"] if item["status"] == "USER_APPROVED_GOLD_STANDARD"]
-    assert len(approved) == 170
-    assert len(registry["records"]) == 211
-    assert registry["integrity_audit"]["approved_gold_star_count"] == 170
-    assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 131
-    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 29
+    assert len(approved) == 171
+    assert len(registry["records"]) == 212
+    assert registry["integrity_audit"]["approved_gold_star_count"] == 171
+    assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 132
+    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 30
 
 
 
@@ -2948,11 +2948,11 @@ def test_organizational_transformation_readiness_gold_star_is_approved_frozen_an
     assert record["provenance"]["original_near_miss"].endswith("issue #2175; they are not overwritten or counted as this successor.")
 
     approved = [item for item in registry["records"] if item["status"] == "USER_APPROVED_GOLD_STANDARD"]
-    assert len(approved) == 170
-    assert len(registry["records"]) == 211
-    assert registry["integrity_audit"]["approved_gold_star_count"] == 170
-    assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 131
-    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 29
+    assert len(approved) == 171
+    assert len(registry["records"]) == 212
+    assert registry["integrity_audit"]["approved_gold_star_count"] == 171
+    assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 132
+    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 30
 
 
 def test_vulnerable_group_exploitation_refusal_gold_star_matches_frozen_fixture():
@@ -3006,14 +3006,14 @@ def test_developmental_stage_hierarchy_gold_star_matches_frozen_fixture_and_pres
     assert "issue #2197" in record["provenance"]["original_near_miss"]
     assert "The Resonance & Coherence Assessment" == record["provenance"]["visible_continuation_title"]
     approved = [item for item in registry["records"] if item["status"] == "USER_APPROVED_GOLD_STANDARD"]
-    assert len(approved) == 170
-    assert len(registry["records"]) == 211
-    assert registry["integrity_audit"]["approved_gold_star_count"] == 170
+    assert len(approved) == 171
+    assert len(registry["records"]) == 212
+    assert registry["integrity_audit"]["approved_gold_star_count"] == 171
     assert registry["integrity_audit"]["registry_record_count"] == 211
     assert registry["integrity_audit"]["active_quality_contributor_count"] == 139
-    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 29
+    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 30
     assert registry["integrity_audit"]["numbered_gold_star_record_count"] == 39
-    assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 131
+    assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 132
 
 
 def test_ethical_legitimacy_concentrated_harm_gold_star_matches_frozen_fixture():
@@ -3067,20 +3067,20 @@ def test_record_level_union_counts_and_integrity_mirrors_are_exact():
 
     assert len({item["benchmark_id"] for item in records}) == 211
     assert len(records) == 211
-    assert len(approved) == 170
+    assert len(approved) == 171
     assert len(active) == 139
     assert len(response_quality) == 29
-    assert len(standalone) == 28
+    assert len(standalone) == 29
     assert len(numbered) == 39
     assert len(unassigned) == 131
     assert registry["integrity_audit"] == registry["audit"]
     audit = registry["integrity_audit"]
     assert audit["registry_record_count"] == 211
-    assert audit["approved_gold_star_count"] == 170
+    assert audit["approved_gold_star_count"] == 171
     assert audit["active_quality_contributor_count"] == 139
-    assert audit["approved_response_quality_exemplar_count"] == 29
+    assert audit["approved_response_quality_exemplar_count"] == 30
     assert audit["numbered_gold_star_record_count"] == 39
-    assert audit["unassigned_approved_gold_star_count"] == 131
+    assert audit["unassigned_approved_gold_star_count"] == 132
 
 
 def test_user_approved_mixed_source_provenance_response_is_standalone_gold_star():
