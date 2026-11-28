@@ -1,8 +1,8 @@
 """Regression coverage for contemplative practice and relational accountability."""
-from contemplative_relational_accountability_contract import json
+import json
 from pathlib import Path
 
-import (
+from contemplative_relational_accountability_contract import (
     contemplative_relational_accountability_recovery,
     evaluate_contemplative_relational_accountability_response,
     is_contemplative_relational_accountability_question,
