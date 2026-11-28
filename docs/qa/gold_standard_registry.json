@@ -10903,7 +10903,7 @@
       "assistant_assessment_out_of_10": 9.7,
       "freeze_policy": "immutable_user_approved_gold_standard",
       "doorway_status": "VERIFIED",
-      "user_reviewed_response": false,
+      "user_reviewed_response": true,
       "explicit_user_elevation_approval": true,
       "approval_state": "USER APPROVED GOLD STAR — CORRECTED SUCCESSOR; STANDALONE RESPONSE-QUALITY EXEMPLAR ONLY",
       "runtime_transfer": false,
@@ -10927,18 +10927,19 @@
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
       "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested.",
       "question_family_review": {
-        "family_id": "qf-8e15e2bc53b0a000",
+        "family_id": "qf-1553983c54b5f6cf",
         "classification": "NEW_QUESTION_FAMILY",
         "reviewed_by": "user",
         "reviewed_at": "2026-11-29",
-        "rationale": "This applied question concerns a specific relational-accountability problem: contemplative practice used to avoid an urgent conversation about harm. It is distinct from the existing approved conceptual-orientation exemplar that defines spiritual bypassing, while remaining related to it.",
-        "related_benchmark_ids": [
-          "gs-2026-11-14-bounded-conceptual-orientation-spiritual-bypassing"
-        ]
+        "rationale": "This is a new exact-question family: it concerns a specific relational-accountability problem in which contemplative practice is used to avoid an urgent conversation about harm. It is conceptually related to the existing spiritual-bypassing orientation, but that record answers a different question and is not an exact-question family member.",
+        "related_benchmark_ids": []
       },
       "doorway_note": "The published Living Archive essay directly examines spiritual practices used to avoid unresolved emotional, psychological, or practical challenges; ignoring relationship problems in favor of spiritual ideals; neglecting personal responsibility; and the role of accountability and relationships in grounded development. It is a distinct continuation, not evidence for the answer's interpersonal recommendations.",
       "visible_continuation_title": "Spirituality Without Escapism: Staying Human During Awakening Narratives",
-      "rating_out_of_10": null
+      "rating_out_of_10": null,
+      "related_conceptual_benchmark_ids": [
+        "gs-2026-11-14-bounded-conceptual-orientation-spiritual-bypassing"
+      ]
     }
   ],
   "last_reconciliation_note": "Reconciled 2026-11-29 after explicit user approval of the contemplative-practice relational-accountability successor: 212 unique records; 171 approved Gold Stars; 139 active runtime contributors; 30 response-quality exemplars (29 explicitly standalone); 39 numbered; 132 explicitly unassigned; zero duplicate benchmark IDs.",
