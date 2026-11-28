@@ -5301,7 +5301,10 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     # Preserve established no-handoff payload identity for ordinary questions.
     # Mixed-source provenance is the exception: omission of a doorway must not
     # allow an unrelated substantive answer to bypass its task-specific contract.
-    if navigation_suppressed and not is_source_provenance_question(question):
+    if navigation_suppressed and not (
+        is_source_provenance_question(question)
+        or is_contemplative_relational_accountability_question(question)
+    ):
         return payload
 
     response = str(payload.get("response") or payload.get("answer") or "").strip()
