@@ -16887,6 +16887,12 @@ async def _use_send_json(send, payload, status_code=200):
                     "reason=opening_contract_failure."
                 )
 
+        # Apply the reusable experiment contract before the response-integrity floor.
+        # The floor therefore evaluates the actual visitor answer that will be sent.
+        payload = apply_reversible_experiment_boundary(
+            str(payload.get("query") or payload.get("question") or "") if isinstance(payload, dict) else "",
+            payload,
+        )
         from gold_star_response_floor import apply_response_floor_boundary
         _previous_status = int(status_code)
         payload, status_code = apply_response_floor_boundary(
@@ -16915,10 +16921,6 @@ async def _use_send_json(send, payload, status_code=200):
                 + str(_floor_result.get("reason") or "unknown")
             )
 
-    payload = apply_reversible_experiment_boundary(
-        str(payload.get("query") or payload.get("question") or "") if isinstance(payload, dict) else "",
-        payload,
-    )
     payload = _enforce_final_doorway_identity(payload)
     body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     await send({"type": "http.response.start", "status": status_code,
