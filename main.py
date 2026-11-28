@@ -11548,13 +11548,34 @@ def _enforce_final_doorway_identity(payload):
                 ):
                     selected = None
         else:
-            title = str(result.get("doorway_title") or "").strip()
-            url = str(result.get("doorway_url") or "").strip()
-            rationale = str(result.get("doorway_rationale") or "").strip()
-            if title and url and rationale:
-                selected = _normalize_authoritative_recommendation(
-                    {"title": title, "url": url, "rationale": rationale}
-                )
+            selected_adapter = result.get("selected")
+            why_each = result.get("why_each")
+            if isinstance(selected_adapter, list) and isinstance(why_each, dict):
+                for item in selected_adapter:
+                    if not isinstance(item, dict):
+                        continue
+                    adapter_id = str(item.get("id") or "").strip()
+                    adapter_title = str(item.get("title") or "").strip()
+                    adapter_url = str(item.get("url") or item.get("canonical_url") or "").strip()
+                    adapter_rationale = str(why_each.get(adapter_id) or "").strip()
+                    if adapter_title and adapter_url and adapter_rationale:
+                        selected = _normalize_authoritative_recommendation({
+                            "title": adapter_title,
+                            "url": adapter_url,
+                            "resource_id": adapter_id,
+                            "rationale": adapter_rationale,
+                        })
+                        break
+            if not selected:
+                title = str(result.get("doorway_title") or "").strip()
+                url = str(result.get("doorway_url") or "").strip()
+                rationale = str(result.get("doorway_rationale") or "").strip()
+                resource_id = str(result.get("doorway_resource_id") or result.get("doorway_id") or "").strip()
+                if title and url and rationale:
+                    selected = _normalize_authoritative_recommendation({
+                        "title": title, "url": url, "resource_id": resource_id,
+                        "rationale": rationale,
+                    })
     rationale = str(selected.get("rationale") or "").strip().lower() if selected else ""
     generic_rationales = {
         "there is something here worth staying with.",

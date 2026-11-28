@@ -82,3 +82,14 @@ def test_selected_adapter_id_mismatch_is_cleared_without_displacing_canonical_do
     assert result["recommendation"]["resource_id"] == "wp-101"
     assert result["selected"] == []
     assert result["why_each"] == {}
+
+def test_selected_only_adapter_is_normalized_into_the_canonical_doorway():
+    result = main._enforce_final_doorway_identity({
+        "selected": [{"id": "wp-101", "title": "One", "url": "https://geralddaquila.com/one/"}],
+        "why_each": {"wp-101": "This resource offers a distinct, concrete practice for the next step."},
+        "doorway_decision": "selected",
+    })
+    assert result["recommendation"]["title"] == "One"
+    assert result["recommendation"]["resource_id"] == "wp-101"
+    assert result["doorway_title"] == "One"
+    assert result["doorway_url"] == "https://geralddaquila.com/one/"
