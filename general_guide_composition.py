@@ -478,6 +478,18 @@ def _build_general_guide_system_prompt(question: str, *, gold_star_guidance: boo
             "accountability frameworks unless the visitor explicitly asks about those subjects. "
             "Offer humane explanation, not a task checklist or an imposed therapeutic exercise."
         )
+    if _is_guide_design_question(question):
+        rendered += (
+            "\n\nGUIDE-DESIGN / META-QUESTION DOORWAY ABSTENTION: "
+            "When the visitor asks how The Guide should answer, behave, select, recommend, "
+            "or be designed, answer that design question directly. Do not recommend The Guide, "
+            "The Guide: Find Your Way, this interface, or another self-referential destination. "
+            "Do not attach a loosely associated Archive resource merely to satisfy a doorway "
+            "default. A resource is eligible only when it adds a distinct, verified next step "
+            "that materially advances the specific design inquiry beyond the answer itself. "
+            "If no such destination is established, omit the canonical doorway entirely; "
+            "do not replace it with promotional navigation or a forced conversational prompt."
+        )
     return rendered
 
 
@@ -4018,6 +4030,26 @@ def _cross_scale_canonical_doorway(question: str) -> Dict[str, str]:
     return {"doorway_title": "", "doorway_url": ""}
 
 
+def _is_guide_design_question(question: str) -> bool:
+    """Recognize questions about Guide behavior/design, not ordinary visitor requests.
+
+    These meta-questions should explain the desired behavior without routing the
+    visitor back to The Guide or attaching a merely adjacent Archive resource.
+    """
+    text = _normalize_space(question).casefold()
+    return bool(
+        re.search(
+            r"\bhow\s+should\s+(?:the\s+)?guide\s+"
+            r"(?:respond|answer|offer|handle|approach|decide|select|recommend|guide|support|help)\b",
+            text,
+        )
+        or re.search(
+            r"\b(?:design|architecture|behavior|behaviour|policy|operation)\s+"
+            r"(?:of|for)\s+(?:the\s+)?guide\b",
+            text,
+        )
+    )
+
 def _select_verified_recovery_doorway(
     question: str,
     documents: List[Dict[str, Any]],
@@ -4034,6 +4066,9 @@ def _select_verified_recovery_doorway(
     doorway may legitimately be omitted when the available material cannot
     establish a useful place to continue.
     """
+    if _is_guide_design_question(question):
+        return {"doorway_title": "", "doorway_url": ""}
+
     stop = {
         "what", "does", "mean", "for", "from", "with", "that", "this",
         "than", "rather", "into", "about", "when", "where", "which",
@@ -6909,6 +6944,19 @@ def compose(
             candidate["doorway_title"] = doorway["doorway_title"]
             candidate["doorway_url"] = doorway.get("doorway_url", "")
             _emit_guide_outcome("authoritative_doorway_attached")
+
+    # A question about Guide design is not a request to navigate into the
+    # Guide. Enforce abstention after every provider/retrieval selection path so
+    # neither a provider suggestion nor a broad retrieval fallback can restore
+    # a self-referential or non-incremental doorway.
+    if _is_guide_design_question(question):
+        candidate["doorway_title"] = ""
+        candidate["doorway_url"] = ""
+        candidate["doorway_decision"] = "omit"
+        candidate["doorway_decision_reason"] = (
+            "GUIDE_DESIGN_QUESTION_NO_SELF_REFERENTIAL_OR_NON_INCREMENTAL_DOORWAY"
+        )
+        candidate["doorway_selection_evaluated"] = True
 
     provider_candidate_response = candidate.pop("_provider_execution_candidate_response", None)
     if candidate.get("_provider_execution_verified") is True and str(candidate.get("response") or "") != str(provider_candidate_response or ""):
