@@ -4,24 +4,44 @@ import reversible_experiment_contract as contract
 
 Q = "A user asks for help turning a broad insight into a next step. How should the Guide offer a small, reversible experiment and a way to reflect on the result?"
 
-def test_exact_case_delivers_bounded_observation_and_proportionate_learning():
-    result = contract.apply_reversible_experiment_boundary(Q, {"response": "Weak.", "recommendation": {"title": "Stale", "url": "https://geralddaquila.com/stale/", "rationale": "Generic."}})
+def test_exact_case_delivers_baseline_stop_criteria_and_proportionate_learning():
+    result = contract.apply_reversible_experiment_boundary(Q, {
+        "response": "Weak.",
+        "recommendation": {"title": "Stale", "url": "https://geralddaquila.com/stale/", "rationale": "Generic."},
+        "canonical_doorway": {"title": "Wrong card", "url": "https://geralddaquila.com/wrong/"},
+        "doorway_title": "Wrong card",
+        "doorway_url": "https://geralddaquila.com/wrong/",
+        "selected": [{"id": "stale", "title": "Stale", "url": "https://geralddaquila.com/stale/"}],
+        "why_each": {"stale": "Stale rationale."},
+    })
     answer = result["response"].lower()
-    for term in ("working proposition", "clearly bounded situation", "what usually happens", "one observable sign", "stop early", "what actually happened", "who was affected", "other explanation", "repeat the action", "single trial", "rarely settles a broad insight"):
+    for term in (
+        "working proposition", "testable form", "low-risk action", "what usually happens",
+        "encouraging signal", "no improvement", "adverse effect", "stop early",
+        "compare what happened with your usual baseline", "who was affected",
+        "another change explain the result", "adjust one element", "rarely proves or disproves",
+        "repeated, consistent signals",
+    ):
         assert term in answer
-    assert result["doorway_decision"] == "omit" and result["recommendation"] is None
+    assert result["doorway_decision"] == "omit"
+    assert result["recommendation"] is None
+    assert result["canonical_doorway"] is None
+    assert result["doorway_title"] is None and result["doorway_url"] is None
+    assert result["selected"] == [] and result["why_each"] == {}
 
 def test_small_personal_trial_avoids_unnecessary_measurement():
     assert contract.is_reversible_experiment_question("How can I try a small reversible experiment to test an insight in daily practice?")
-    assert "one meeting" in contract.build_reversible_experiment_response().lower()
+    assert "one conversation" in contract.build_reversible_experiment_response().lower()
 
-def test_interpersonal_trial_considers_affected_people_and_unintended_costs():
+def test_interpersonal_trial_respects_agency_and_unintended_costs():
     answer = contract.build_reversible_experiment_response().lower()
-    assert "who else may be affected" in answer and "unwanted consequences" in answer
+    assert "who else may be affected" in answer or "other people may be affected" in answer
+    assert "respects their agency" in answer and "unwanted consequences" in answer
 
 def test_ambiguous_outcome_is_not_treated_as_proof():
     answer = contract.build_reversible_experiment_response().lower()
-    assert "other explanation" in answer and "rarely settles a broad insight" in answer
+    assert "another change explain the result" in answer
+    assert "rarely proves or disproves the broader insight" in answer
 
 def test_unrelated_question_does_not_trigger_family_contract():
     assert not contract.is_reversible_experiment_question("What is a reversible process in chemistry?")
@@ -94,7 +114,6 @@ def test_selected_only_adapter_is_normalized_into_the_canonical_doorway():
     assert result["doorway_title"] == "One"
     assert result["doorway_url"] == "https://geralddaquila.com/one/"
 
-
 def test_matching_first_card_cannot_hide_conflicting_later_card():
     item = {"title": "One", "url": "https://geralddaquila.com/one/", "resource_id": "wp-101", "rationale": "A distinct continuation."}
     result = main._enforce_final_doorway_identity({
@@ -103,16 +122,12 @@ def test_matching_first_card_cannot_hide_conflicting_later_card():
             {"id": "wp-101", "title": "One", "url": item["url"]},
             {"id": "wp-202", "title": "Different", "url": "https://geralddaquila.com/different/"},
         ],
-        "why_each": {
-            "wp-101": "A distinct continuation.",
-            "wp-202": "A conflicting continuation.",
-        },
+        "why_each": {"wp-101": "A distinct continuation.", "wp-202": "A conflicting continuation."},
         "doorway_decision": "selected",
     })
     assert result["recommendation"]["title"] == "One"
     assert result["selected"] == []
     assert result["why_each"] == {}
-
 
 def test_duplicate_matching_legacy_cards_collapse_to_one():
     item = {"title": "One", "url": "https://geralddaquila.com/one/", "resource_id": "wp-101", "rationale": "A distinct continuation."}
@@ -128,24 +143,19 @@ def test_duplicate_matching_legacy_cards_collapse_to_one():
     assert result["selected"] == [{"id": "wp-101", "title": "One", "url": item["url"]}]
     assert result["why_each"] == {"wp-101": "A distinct continuation."}
 
-
 def test_conflicting_legacy_cards_without_nested_canonical_doorway_fail_closed():
     result = main._enforce_final_doorway_identity({
         "selected": [
             {"id": "wp-101", "title": "One", "url": "https://geralddaquila.com/one/"},
             {"id": "wp-202", "title": "Two", "url": "https://geralddaquila.com/two/"},
         ],
-        "why_each": {
-            "wp-101": "A distinct continuation.",
-            "wp-202": "Another distinct continuation.",
-        },
+        "why_each": {"wp-101": "A distinct continuation.", "wp-202": "Another distinct continuation."},
         "doorway_decision": "selected",
     })
     assert result["recommendation"] is None
     assert result["doorway_decision"] == "omit"
     assert result["selected"] == []
     assert result["why_each"] == {}
-
 
 def test_adapter_resource_id_conflict_is_rejected_without_nested_resource_id():
     item = {"title": "One", "url": "https://geralddaquila.com/one/", "rationale": "A distinct continuation."}
@@ -155,10 +165,7 @@ def test_adapter_resource_id_conflict_is_rejected_without_nested_resource_id():
             {"id": "wp-101", "title": "One", "url": item["url"]},
             {"id": "wp-202", "title": "One", "url": item["url"]},
         ],
-        "why_each": {
-            "wp-101": "A distinct continuation.",
-            "wp-202": "A second resource identity.",
-        },
+        "why_each": {"wp-101": "A distinct continuation.", "wp-202": "A second resource identity."},
         "doorway_decision": "selected",
     })
     assert result["recommendation"]["title"] == "One"
