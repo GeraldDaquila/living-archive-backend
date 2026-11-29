@@ -247,7 +247,7 @@ def _get_validated_composition_cache_entry(
             return None
         try:
             cached_at = float(entry[0])
-        except (TypeError, ValueError, IndexError):
+        except (TypeError, ValueError, IndexError, KeyError):
             cached_at = -1.0
         if (
             not _composition_cache_entry_is_valid(entry)
