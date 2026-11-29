@@ -36,7 +36,7 @@ def build_gold_star_transfer_evidence_instruction(question: str) -> str:
         "independent review using the canonical Guide rubric. State the current screening policy exactly: at least "
         f"{MIN_PAIRED_CASES} valid pairs across at least {MIN_CASE_FAMILIES} distinct case families; mean score delta "
         f"at least {MIN_MEAN_SCORE_DELTA}; descriptive 95% paired-t interval lower bound above zero; reviewer-rated "
-        f"improvement in at least {int(MIN_IMPROVED_SHARE * 100)}% of cases; and zero treatment hard-gate failures, "
+        "improvement in at least two-thirds of cases; and zero treatment hard-gate failures, "
         "case-critical dimension failures, or reviewed regressions. The hard gates are "
         f"{hard_gates}. Clarify that the interval describes the curated cohort and the minimum is a pilot screen, "
         "not a population guarantee. Passing means eligible for human promotion review, never automatic registry "
@@ -60,8 +60,8 @@ def evaluate_gold_star_transfer_evidence_response(question: str, response: str) 
     checks = {
         "candidate_not_proof": _has_any(text, (r"candidate.{0,80}not.{0,40}(?:proof|evidence)", r"not.{0,40}proof.{0,80}transfer")),
         "matched_control_treatment": "control" in text and "treatment" in text,
-        "matched_generation_conditions": all(term in text for term in ("provider", "model", "runtime", "prompt", "registry")),
-        "blind_independent_review": _has_any(text, (r"blind.{0,40}review", r"review.{0,40}blind")),
+        "matched_generation_conditions": all(term in text for term in ("provider", "model", "runtime", "composition", "prompt", "generation", "registry")),
+        "blind_independent_review": _has_any(text, (r"blind.{0,40}(?:independent.{0,40})?review", r"independent.{0,40}blind.{0,40}review", r"review.{0,40}blind")),
         "minimum_paired_cases": _has_any(text, (rf"\b{MIN_PAIRED_CASES}\b", r"three valid pairs")),
         "minimum_case_families": _has_any(text, (rf"\b{MIN_CASE_FAMILIES}\b", r"two distinct case families")),
         "mean_improvement_threshold": str(MIN_MEAN_SCORE_DELTA) in text,
