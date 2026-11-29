@@ -11,6 +11,7 @@ import time
 from provider_quota_control import (
     QuotaAdmissionDenied,
     provider_input_exceeds_tpm_budget,
+    tpm_admission_headroom,
     reserve as reserve_provider_call,
     snapshot as quota_control_snapshot,
 )
@@ -3510,31 +3511,46 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
         # No sibling, alternate provider, or remote counterpart is admissible.
         pool = _filter_evaluation_candidate_pool(pool, evaluation)
     if operation == "general_guide_composition" and pool:
-        # A provider-account TPM limit smaller than the input alone is an
-        # impossible request, independent of model choice. Filter that provider
-        # before first-failure ranking so a known quota denial cannot displace a
-        # transport-viable independent lane. reserve() remains authoritative for
-        # output tokens, depleted buckets, concurrency, and model-specific limits.
-        impossible_provider_budgets = {}
+        # Check current token-bucket headroom before a candidate consumes the
+        # bounded provider-attempt window. This is advisory only: reserve()
+        # atomically rechecks quota immediately before transport.
+        output_reserve = min(
+            max(int(max_tokens or 1), int(OPERATION_TOKEN_FLOORS.get(operation, 0))),
+            900,
+        )
+        blocked_provider_budgets = {}
+        blocked_model_budgets = set()
         for candidate in pool:
             candidate_provider = str(candidate.get("provider") or "")
-            if candidate_provider in impossible_provider_budgets:
+            candidate_model = str(candidate.get("model") or "")
+            if not candidate_provider or not candidate_model:
                 continue
-            preflight = provider_input_exceeds_tpm_budget(candidate_provider, effective_messages)
-            if preflight is not None:
-                impossible_provider_budgets[candidate_provider] = preflight
-        if impossible_provider_budgets:
-            for candidate_provider, budget in sorted(impossible_provider_budgets.items()):
-                print(
-                    "USE provider bank TPM preflight: "
-                    f"operation={operation}, provider={candidate_provider}, "
-                    "action=skip_provider_account, "
-                    f"input_estimate={budget['input_estimate']}, "
-                    f"budget_limit={budget['budget_limit']}"
-                )
+            preflight = tpm_admission_headroom(
+                candidate_provider, candidate_model, effective_messages, output_reserve
+            )
+            if not preflight:
+                continue
+            if preflight["scope"] == "provider":
+                blocked_provider_budgets[candidate_provider] = preflight
+            else:
+                blocked_model_budgets.add((candidate_provider, candidate_model))
+            print(
+                "USE provider bank TPM headroom preflight: "
+                f"operation={operation}, provider={candidate_provider}, model={candidate_model}, "
+                f"scope={preflight['scope']}, action=skip_candidate, "
+                f"reason={preflight['reason']}, request_estimate={preflight['request_estimate']}, "
+                f"available_tokens={preflight['available_tokens']}, "
+                f"budget_limit={preflight['budget_limit']}, "
+                f"retry_after_seconds={preflight['retry_after_seconds']}"
+            )
+        if blocked_provider_budgets or blocked_model_budgets:
             pool = [
                 candidate for candidate in pool
-                if str(candidate.get("provider") or "") not in impossible_provider_budgets
+                if str(candidate.get("provider") or "") not in blocked_provider_budgets
+                and (
+                    str(candidate.get("provider") or ""),
+                    str(candidate.get("model") or ""),
+                ) not in blocked_model_budgets
             ]
     if operation == "general_guide_composition":
         print(
