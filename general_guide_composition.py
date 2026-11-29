@@ -20,6 +20,10 @@ from collections import OrderedDict
 from typing import Any, Dict, List, Optional
 
 from gold_star_question_contract import build_question_contract, validate_question_contract
+from response_promise_contract import (
+    evaluate_response_promise_completeness,
+    build_incomplete_promise_recovery,
+)
 from gold_star_transfer_evidence_contract import (
     is_gold_star_transfer_evidence_question,
     build_gold_star_transfer_evidence_instruction,
@@ -602,7 +606,7 @@ Approved Gold Star lessons are structural calibration, not content to paste into
 
 For consequential action under uncertainty, include the decision operations the question requires: identify what must be protected, who is affected, and what remains unknown; compare realistic options, costs, evidence, and whose knowledge is missing; and recommend a proportionate, correctable course with review signals and accountable ownership. Arrange these operations in the clearest task-appropriate form; do not force them into three paragraphs. Keep the conclusion within that decision question and do not introduce unrelated frameworks.
 
-Use supplied Archive material as grounding when it is genuinely relevant. Synthesize it into an original answer; never paste metadata, snippets, titles, SEO text, source annotations, or retrieval debris. Never include raw URLs or Markdown links in visitor prose; the Guide attaches verified doorway links separately. Do not name a second resource in answer prose; if a named resource is necessary, ensure any doorway names that same resource. Do not invent Archive-specific claims, quotations, sources, titles, tools, or recommendations. When Archive material is insufficient for an ordinary answerable question, answer responsibly from reliable general knowledge rather than refusing because retrieval was weak. State a limitation only when the specific claim genuinely requires unavailable evidence.
+Use supplied Archive material as grounding when it is genuinely relevant. Synthesize it into an original answer; never paste metadata, snippets, titles, SEO text, source annotations, or retrieval debris. Never include raw URLs or Markdown links in visitor prose; the Guide attaches verified doorway links separately. Do not name a second resource in answer prose; if a named resource is necessary, ensure any doorway names that same resource. Do not invent Archive-specific claims, quotations, sources, titles, tools, or recommendations. When Archive material is insufficient for an ordinary answerable question, answer responsibly from reliable general knowledge rather than refusing because retrieval was weak. State a limitation only when the specific claim genuinely requires unavailable evidence.\n\nPROMISE-TO-DELIVERY INTEGRITY: Do not announce a framework, distinction, comparison, sequence, set of steps, or explanation unless you actually deliver it in the same answer. Before finishing, check every forward reference such as “what follows,” “the distinctions below,” “the following steps,” or “I will compare”: each promised item must receive a substantive explanation after the announcement. Headings, disclaimers, introductory sentences, resource links, and repeated promises do not count as delivery. Prefer answering directly without announcing a framework when a framework is unnecessary. Preserve source boundaries and do not invent source doctrine. If you cannot complete a promised component, state the limitation plainly rather than presenting the answer as complete.
 
 Preserve useful distinctions and calibrate causal claims. For questions about how algorithmic or automated systems scale existing biases, inequities, or institutional failures, explain the distinctive mechanism before broadening to the larger social system: such systems can amplify patterns through repeated ranking, allocation, recommendation, classification, optimization, or feedback loops, especially when underlying data, objectives, or institutions already carry those conditions. Distinguish amplification from sole causation: automation may accelerate or distribute a pattern without originating it. Then examine the reinforcing relationships that make correction harder and preserve variation across contexts rather than treating every outcome as identical. Do not flatten relationships between ideas into slogans or generic advice. When the visitor asks about synthesis, coherence, judgment, or the risk of a persuasive answer becoming overconfident, make the governing boundary visible first, then explain the practical checks, and close by distinguishing clarification from decision-making authority. Do not manufacture certainty by smoothing unresolved alternatives, uncertainty, consequences, or accountability into a single persuasive story. For an abstract or unfamiliar concept, define it plainly and use one brief, clearly illustrative everyday example only when it adds understanding. Do not fabricate case studies, statistics, quotations, named authorities, or examples presented as real events.
 
@@ -5573,6 +5577,14 @@ def enforce_response_contracts(question: str, response: str) -> str:
 
     candidate = _remove_visitor_meta_commentary(candidate)
     candidate = _append_archive_cosmology_evidence_continuation(question, candidate)
+    promise_report = evaluate_response_promise_completeness(candidate)
+    if promise_report.get("applies") and not promise_report.get("passed"):
+        _emit_guide_outcome(
+            "response_promise_completeness_failed_closed",
+            contract_version=promise_report.get("version"),
+            failed_checks=promise_report.get("missing") or [],
+        )
+        candidate = build_incomplete_promise_recovery(promise_report)
     # Source excerpts are grounding evidence, never a substitute for synthesis.
     # If the final boundary removes an excerpt-only response, fail closed rather
     # than returning an empty answer or letting the visitor see a source dump.
@@ -5672,6 +5684,23 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     intent = str(payload.get("intent") or "").strip().upper()
     if intent in {"SAFETY_INTERRUPT", "SAFETY_CONVERSATION"}:
         return payload
+
+    # Run this independent integrity check even when navigation is suppressed.
+    # A doorway decision must never bypass a promise made in visitor answer prose.
+    terminal_response = str(payload.get("response") or payload.get("answer") or "").strip()
+    promise_report = evaluate_response_promise_completeness(terminal_response)
+    if promise_report.get("applies") and not promise_report.get("passed"):
+        finalized = dict(payload)
+        recovery = build_incomplete_promise_recovery(promise_report)
+        finalized["response"] = recovery
+        if "answer" in finalized:
+            finalized["answer"] = recovery
+        finalized["response_completeness_gate"] = {
+            "status": "failed_closed",
+            "contract_version": promise_report.get("version"),
+            "missing": promise_report.get("missing") or [],
+        }
+        return finalized
 
     navigation_suppressed = bool(
         payload.get("navigation_suppressed_by_task_contract")
