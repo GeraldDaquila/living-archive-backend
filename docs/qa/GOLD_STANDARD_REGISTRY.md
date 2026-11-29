@@ -2343,3 +2343,15 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Evidence boundary:** the user-supplied production screenshot establishes the exact visitor question, six-paragraph answer, and visible continuation title/copy. It does not establish provider invocation provenance, canonical destination URL, held-out transfer, active runtime contribution, or measured visitor outcomes.
 - **Near-miss preservation:** the original incomplete response remains unchanged in `tests/fixtures/general-guide-urgency-fear-ambition-soul-direction-nearmiss-2026-11-29.json` and issue #2301. The earlier same-question Gold Star record is also unchanged.
 - **Reconciled canonical registry:** 226 records; 185 approved Gold Stars; 139 active runtime-transfer contributors; 44 response-quality exemplars (43 standalone); 39 numbered; 146 explicitly unassigned; zero duplicate benchmark IDs. No serial or runtime authority was allocated to this exemplar.
+
+
+## Sacred infrastructure and everyday care — 2026-11-30
+
+- **Gold Star:** `general-guide-sacred-infrastructure-care-existing-2026-11-30` preserves the exact two-paragraph live Guide response to “What “sacred infrastructure” already exists around me—relationships, places, practices, institutions—and how can I care for it?” as an immutable standalone response-quality exemplar. It names the relationships, places, practices, and institutions that hold meaning and continuity; connects these to sustaining routines, belonging, transitions, and shared values; and translates care into attention, ordinary maintenance, witness, and participation.
+- **Assessment:** 9.5/10 (assistant assessment, not a user-assigned rating).
+- **Question-family review:** `NEW_QUESTION_FAMILY`; no approved record has the same normalized exact question. Family ID: `qf-904c04bddf08caaf`.
+- **Doorway:** the screenshot shows **Reciprocity Before Bureaucracy: How Communities Coordinated Without Modern Institutions** and explanatory continuation copy. Its canonical URL and incremental relevance are not independently verified; doorway status remains `NOT_EVALUATED`.
+- **Governance:** standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** the user-supplied screenshot establishes the exact visitor question, answer, and visible continuation title/copy. It does not establish provider invocation provenance, canonical destination URL, held-out transfer, active runtime contribution, or measured visitor outcomes.
+- **Near-miss preservation:** the earlier incomplete four-category response remains separately identified as an immutable near-miss in the structural repair work associated with PR #2304; it is not reclassified as approved.
+- **Reconciled canonical registry:** 227 records; 186 approved Gold Stars; 139 active runtime-transfer contributors; 45 response-quality exemplars (44 standalone); 39 numbered; 147 explicitly unassigned; zero duplicate benchmark IDs. No serial or runtime authority was allocated to this exemplar.

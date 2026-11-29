@@ -11944,9 +11944,81 @@
       },
       "doorway_note": "The visible Continue Exploring title is “The Soul’s Journey Study Guides.” Its canonical URL and incremental relevance are not independently established; no doorway is certified.",
       "reasoning_family": "discernment_of_inner_impulses_without_emotional_certainty"
+    },
+    {
+      "benchmark_id": "general-guide-sacred-infrastructure-care-existing-2026-11-30",
+      "status": "USER_APPROVED_GOLD_STANDARD",
+      "subsystem": "general-purpose-guide",
+      "query": "What “sacred infrastructure” already exists around me—relationships, places, practices, institutions—and how can I care for it?",
+      "expected_response": "Sacred infrastructure is not a single category but a way of naming the relationships, places, practices, and institutions that hold meaning and continuity for you. It includes the everyday and the enduring: the routines and relationships that sustain you, the places that anchor your sense of belonging, the practices that mark time and transition, and the institutions that embody shared values. Caring for it begins with attention: noticing what already works, what feels fragile, and what you are already doing to keep it alive.\n\nThis is not about grand gestures but about the ordinary acts of maintenance, witness, and participation that keep meaningful structures from eroding. The Living Archive does not provide a diagnostic checklist for identifying your personal sacred infrastructure, but the question itself orients attention to what you already value and how you might tend it.",
+      "expected_doorway": null,
+      "doorway_status": "NOT_EVALUATED",
+      "assertions": [
+        "Define sacred infrastructure as the relationships, places, practices, and institutions that hold meaning and continuity, rather than as a single category.",
+        "Explain the everyday and enduring forms: sustaining routines and relationships, places that anchor belonging, practices that mark time and transition, and institutions that embody shared values.",
+        "Translate care into attention to what works, what feels fragile, and what the visitor is already doing to keep meaningful structures alive.",
+        "Emphasize ordinary maintenance, witness, and participation rather than grand gestures.",
+        "Preserve the boundary that the Living Archive does not provide a diagnostic checklist for identifying a person's sacred infrastructure.",
+        "Keep the visible related resource separate from the answer and do not imply it is the source of every statement.",
+        "Preserve the exact screenshot-reviewed answer as an immutable standalone response-quality exemplar.",
+        "Do not infer provider invocation provenance, held-out transfer, active runtime contribution, deterministic fallback eligibility, or measured visitor outcomes."
+      ],
+      "provenance": {
+        "source": "User-supplied screenshot of the live Guide visitor-facing Search response, followed by explicit user instruction to elevate the reviewed response to Gold Star.",
+        "source_path": "Conversation screenshot supplied by the user on 2026-11-30.",
+        "source_date": "2026-11-30",
+        "live_surface": "Guide visitor-facing Search response",
+        "source_ref": "User-reviewed visitor-facing screenshot in the 2026-11-30 conversation.",
+        "evidence_boundary": "The screenshot establishes the exact visitor question, answer, visible Continue Exploring title, and explanatory copy. It does not establish provider invocation provenance, canonical URL for the continuation, cross-question held-out transfer, active runtime/adaptive contribution, or measured visitor outcomes.",
+        "original_near_miss": "The earlier incomplete answer to this same visitor question is preserved separately as an immutable near-miss in the structural repair work associated with PR #2304; it is not reclassified as approved.",
+        "review_assessment": "Assistant assessment: 9.5/10. This is an assistant assessment, not a user-assigned rating.",
+        "visible_continuation_title": "Reciprocity Before Bureaucracy: How Communities Coordinated Without Modern Institutions",
+        "visible_continuation_copy": "This related Living Archive resource offers a further point of exploration for the subject raised in your question. It is a separate reading pathway, not a claim that the page is the source of every statement in the answer.",
+        "doorway_verification": {
+          "status": "NOT_EVALUATED",
+          "title": "Reciprocity Before Bureaucracy: How Communities Coordinated Without Modern Institutions",
+          "url": null,
+          "rationale": "The screenshot establishes the visible title and explanatory copy only. The canonical destination URL and incremental relevance have not been independently verified; no doorway is certified by this record."
+        }
+      },
+      "rating": null,
+      "assistant_assessment_out_of_10": 9.5,
+      "rating_out_of_10": null,
+      "freeze_policy": "immutable_user_approved_gold_standard",
+      "user_reviewed_response": true,
+      "explicit_user_elevation_approval": true,
+      "approval_state": "USER APPROVED GOLD STAR — EXACT LIVE RESPONSE REVIEWED; STANDALONE RESPONSE-QUALITY EXEMPLAR ONLY",
+      "user_approved_at": "2026-11-30",
+      "elevation_approval_evidence": "The user explicitly instructed “elevate to gold star” after reviewing the exact live visitor response screenshot on 2026-11-30. This authorizes an immutable standalone response-quality exemplar only; it does not authorize exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial allocation.",
+      "runtime_transfer": false,
+      "transferable_lesson": "Help a visitor notice the relationships, places, practices, and institutions that hold meaning and continuity in ordinary life. Orient care toward attention, maintenance, witness, participation, and the protection of what is working or fragile, without turning the idea into a universal diagnostic checklist or claiming it as a canonical four-part doctrine.",
+      "transfer_boundary": "Immutable standalone response-quality exemplar only. The four dimensions are an orienting framing for this question, not an asserted canonical Living Archive doctrine or diagnostic checklist. Do not infer another person's sacred infrastructure, prescribe grand gestures, or transfer this wording as a universal formula to unrelated questions. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is authorized.",
+      "known_theme": "sacred infrastructure; relationships; places; practices; institutions; meaning; continuity; belonging; maintenance; witness; participation; care",
+      "gold_star_capabilities": {
+        "generation_class": "user_approved_response_quality_exemplar",
+        "standalone_response_quality_exemplar": true,
+        "exact_answer_authority": false,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
+        "transferable_discipline": "Orient attention toward the relationships, places, practices, and institutions that sustain meaning and continuity; translate care into ordinary maintenance, witness, and participation while preserving the boundary between practical framing and canonical doctrine.",
+        "abstention_boundary": "Do not present the four dimensions as a canonical Living Archive doctrine or diagnostic checklist. Do not infer a visitor's personal infrastructure or claim provider provenance, active contribution, exact-answer authority, deterministic fallback, runtime/adaptive transfer, or display serial."
+      },
+      "numbering_status": "UNASSIGNED",
+      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+      "numbering_unassigned_reason": "Standalone response-quality approval only; no human-facing display serial was requested.",
+      "question_family_review": {
+        "family_id": "qf-904c04bddf08caaf",
+        "classification": "NEW_QUESTION_FAMILY",
+        "reviewed_by": "user",
+        "reviewed_at": "2026-11-30",
+        "rationale": "No approved record has the same normalized exact visitor question. This is a distinct question family and is approved only as a standalone response-quality exemplar, without runtime-transfer authority.",
+        "related_benchmark_ids": []
+      },
+      "doorway_note": "The visible Continue Exploring title is “Reciprocity Before Bureaucracy: How Communities Coordinated Without Modern Institutions.” Its canonical URL and incremental relevance are not independently established; no doorway is certified.",
+      "reasoning_family": "sacred_infrastructure_relational_care_orientation"
     }
   ],
-  "last_reconciliation_note": "Reconciled 2026-11-29 after user approval of the live urgency/fear/ambition/soul-direction response: 226 unique records; 185 approved records; 139 active runtime-transfer contributors; 44 response-quality exemplars (43 standalone); 39 numbered; 146 explicitly unassigned; zero duplicate benchmark IDs. The new exact-question response is a distinct standalone response-quality exemplar; the earlier same-question record remains unchanged. No exact-answer, deterministic-fallback, active-contributor, runtime/adaptive-transfer, or display-serial authority.",
+  "last_reconciliation_note": "Reconciled 2026-11-30 after explicit user approval of the live sacred-infrastructure response: 227 unique records; 186 approved records; 139 active runtime-transfer contributors; 45 response-quality exemplars (44 standalone); 39 numbered; 147 explicitly unassigned; zero duplicate benchmark IDs. The sacred-infrastructure response is a distinct standalone response-quality exemplar; no exact-answer, deterministic-fallback, active-contributor, runtime/adaptive-transfer, or display-serial authority was allocated.",
   "learning_contract": {
     "contract_id": "living-archive-guide-continuous-learning-loop",
     "contract_version": "1.0.0",
@@ -12075,24 +12147,24 @@
     "gold_star_contract": "Gold Star means one thing only: a fully validated, frozen exemplar that actively contributes to adaptive learning. The canonical registry may retain non-Gold-Star evidence and candidate records, but they are excluded from the Gold Star count and runtime Gold Star authority."
   },
   "integrity_audit": {
-    "last_audit_date": "2026-11-29",
-    "approved_gold_star_count": 185,
-    "registry_record_count": 226,
-    "review_reconciliation": "Canonical inventory contains 185 approved records: 139 active runtime-transfer contributors and 46 approved non-runtime records, including 44 response-quality exemplars (43 standalone). The newly approved live response is a distinct standalone response-quality exemplar for an exact question that already has a separate approved answer; it carries no runtime-transfer authority.",
+    "last_audit_date": "2026-11-30",
+    "approved_gold_star_count": 186,
+    "registry_record_count": 227,
+    "review_reconciliation": "Canonical inventory contains 186 approved records: 139 active runtime-transfer contributors and 47 approved non-runtime records, including 45 response-quality exemplars (44 standalone). The newly approved sacred-infrastructure response is a distinct standalone response-quality exemplar; it carries no runtime-transfer authority.",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
-    "numbering_reconciliation": "Record-derived reconciliation on 2026-11-29: 185 approved records; 39 assigned display serials; 146 approved records explicitly UNASSIGNED. No serial was allocated for this exemplar.",
-    "unassigned_approved_gold_star_count": 146,
+    "numbering_reconciliation": "Record-derived reconciliation on 2026-11-30: 186 approved records; 39 assigned display serials; 147 approved records explicitly UNASSIGNED. No serial was allocated for this exemplar.",
+    "unassigned_approved_gold_star_count": 147,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 139,
     "exact_query_only_successor_count": 1,
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 1,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "general-guide-urgency-fear-ambition-soul-direction-live-response-2026-11-29 approved by user 2026-11-29 as a standalone response-quality exemplar.",
+    "last_approval": "general-guide-sacred-infrastructure-care-existing-2026-11-30 approved by user 2026-11-30 as a standalone response-quality exemplar.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 44,
-    "standalone_response_quality_exemplar_count": 43
+    "approved_response_quality_exemplar_count": 45,
+    "standalone_response_quality_exemplar_count": 44
   },
   "numbering_policy": {
     "identity_key": "benchmark_id",
@@ -12190,24 +12262,24 @@
     }
   ],
   "audit": {
-    "last_audit_date": "2026-11-29",
-    "approved_gold_star_count": 185,
-    "registry_record_count": 226,
-    "review_reconciliation": "Canonical inventory contains 185 approved records: 139 active runtime-transfer contributors and 46 approved non-runtime records, including 44 response-quality exemplars (43 standalone). The newly approved live response is a distinct standalone response-quality exemplar for an exact question that already has a separate approved answer; it carries no runtime-transfer authority.",
+    "last_audit_date": "2026-11-30",
+    "approved_gold_star_count": 186,
+    "registry_record_count": 227,
+    "review_reconciliation": "Canonical inventory contains 186 approved records: 139 active runtime-transfer contributors and 47 approved non-runtime records, including 45 response-quality exemplars (44 standalone). The newly approved sacred-infrastructure response is a distinct standalone response-quality exemplar; it carries no runtime-transfer authority.",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
-    "numbering_reconciliation": "Record-derived reconciliation on 2026-11-29: 185 approved records; 39 assigned display serials; 146 approved records explicitly UNASSIGNED. No serial was allocated for this exemplar.",
-    "unassigned_approved_gold_star_count": 146,
+    "numbering_reconciliation": "Record-derived reconciliation on 2026-11-30: 186 approved records; 39 assigned display serials; 147 approved records explicitly UNASSIGNED. No serial was allocated for this exemplar.",
+    "unassigned_approved_gold_star_count": 147,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 139,
     "exact_query_only_successor_count": 1,
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 1,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "general-guide-urgency-fear-ambition-soul-direction-live-response-2026-11-29 approved by user 2026-11-29 as a standalone response-quality exemplar.",
+    "last_approval": "general-guide-sacred-infrastructure-care-existing-2026-11-30 approved by user 2026-11-30 as a standalone response-quality exemplar.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 44,
-    "standalone_response_quality_exemplar_count": 43
+    "approved_response_quality_exemplar_count": 45,
+    "standalone_response_quality_exemplar_count": 44
   },
-  "last_reconciled": "2026-11-29"
+  "last_reconciled": "2026-11-30"
 }
