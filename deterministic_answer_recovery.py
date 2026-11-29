@@ -343,7 +343,8 @@ def is_complex_future_scenario_question(question):
         q,
     ))
     scenario_reframing = bool(re.search(
-        r"\b(?:scenarios?|scenario planning|plausible futures|alternative futures|"
+        r"\b(?:scenarios?|scenario planning|scenario analysis|plausible futures|alternative futures|"
+        r"possible outcomes?|alternative outcomes?|trajector\w*|"
         r"capacities|capability|capabilities|uncertainty|uncertain(?:ty)?|"
         r"assumptions?|reframe|reframing|contingencies)\b",
         q,
