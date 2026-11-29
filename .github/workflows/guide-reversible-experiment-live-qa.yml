@@ -87,11 +87,12 @@ jobs:
             const answer = root.locator("#archive-response-text");
             await input.waitFor({state: "visible"});
             await input.fill(query);
-            const responsePromise = page.waitForResponse(
-              response => response.url().includes("/api/query") &&
-                response.request().method() === "POST",
-              {timeout: 90000}
-            );
+            const responsePromise = page.waitForResponse(response => {
+              const request = response.request();
+              if (!response.url().includes("/api/query") || request.method() !== "POST") return false;
+              try { return JSON.parse(request.postData() || "{}").query === query; }
+              catch { return false; }
+            }, {timeout: 90000});
             await submit.click();
             const response = await responsePromise;
             if (!response.ok()) throw new Error("Visitor API returned HTTP " + response.status());
@@ -110,8 +111,9 @@ jobs:
             for (const key of [
               "recommendation", "recommendations", "canonical_doorway", "doorway",
               "authoritative_doorway", "canonical_recommendation", "archive_doorway",
-              "recommendation_title", "recommendation_url", "recommended_resource",
-              "recommended_resources"
+              "recommendation_canonical_primary", "recommendation_canonical_secondary",
+              "recommendation_canonical", "recommendation_title", "recommendation_url",
+              "doorway_resource_id", "doorway_id", "recommended_resource", "recommended_resources"
             ]) {
               if (payload[key] != null) throw new Error("Unexpected doorway alias: " + key);
             }
