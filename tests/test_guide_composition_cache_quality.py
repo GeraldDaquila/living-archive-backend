@@ -1,0 +1,150 @@
+"""Adversarial tests for final-boundary composition-cache admission."""
+import time
+
+import general_guide_composition as composition
+
+
+def _clear_cache():
+    with composition._COMPOSITION_CACHE_LOCK:
+        composition._COMPOSITION_CACHE.clear()
+    composition.discard_pending_composition_cache()
+
+
+def _candidate(response="A substantive answer.", provider="fallback-provider"):
+    return {
+        "response": response,
+        "provider": provider,
+        "model": "fallback-model",
+        "_provider_execution_verified": True,
+    }
+
+
+def _visitor_payload(response="A substantive answer.", floor_status="pass"):
+    return {
+        "ok": True,
+        "intent": "TOPICAL_INQUIRY",
+        "response": response,
+        "response_provenance": {"class": "provider_composition"},
+        "gold_star_v2_quality_floor": {
+            "status": floor_status,
+            "contract": "gold-star-v2",
+        },
+    }
+
+
+def test_provider_fallback_during_outage_can_be_cached_only_after_final_floor_passes():
+    _clear_cache()
+    candidate = _candidate()
+    composition.stage_pending_composition_cache("fallback-key", candidate)
+
+    assert composition.commit_pending_composition_cache(
+        "question", _visitor_payload(), 200
+    ) is True
+
+    entry = composition._get_validated_composition_cache_entry("fallback-key")
+    assert entry is not None
+    metadata = entry[2]
+    assert metadata["quality_state"] == "verified"
+    assert metadata["validation_status"] == "pass"
+    assert metadata["provider"] == "fallback-provider"
+    assert metadata["provider_outcome"] == "provider_verified"
+    assert 200 <= metadata["http_status"] < 300
+
+
+def test_provider_success_does_not_admit_semantically_rejected_response():
+    _clear_cache()
+    composition.stage_pending_composition_cache(
+        "rejected-key", _candidate()
+    )
+
+    assert composition.commit_pending_composition_cache(
+        "question", _visitor_payload(floor_status="fail"), 503
+    ) is False
+    assert "rejected-key" not in composition._COMPOSITION_CACHE
+
+
+def test_provider_outage_or_transport_failure_does_not_admit_incomplete_response():
+    _clear_cache()
+    composition.stage_pending_composition_cache(
+        "outage-key", _candidate("Partial answer.")
+    )
+
+    assert composition.commit_pending_composition_cache(
+        "question", _visitor_payload("Partial answer.", floor_status="fail"), 200
+    ) is False
+    assert "outage-key" not in composition._COMPOSITION_CACHE
+
+
+def test_non_success_http_status_never_enters_verified_cache():
+    _clear_cache()
+    composition.stage_pending_composition_cache("http-key", _candidate())
+
+    assert composition.commit_pending_composition_cache(
+        "question", _visitor_payload(), 503
+    ) is False
+    assert "http-key" not in composition._COMPOSITION_CACHE
+
+
+def test_final_boundary_mutation_prevents_caching_staged_candidate():
+    _clear_cache()
+    composition.stage_pending_composition_cache("mutated-key", _candidate())
+
+    assert composition.commit_pending_composition_cache(
+        "question", _visitor_payload("A different final answer."), 200
+    ) is False
+    assert "mutated-key" not in composition._COMPOSITION_CACHE
+
+
+def test_legacy_entries_without_quality_receipt_are_evicted():
+    _clear_cache()
+    composition._COMPOSITION_CACHE["legacy-key"] = (
+        time.monotonic(), _candidate()
+    )
+
+    assert composition._get_validated_composition_cache_entry("legacy-key") is None
+    assert "legacy-key" not in composition._COMPOSITION_CACHE
+
+
+def test_cached_response_digest_detects_post_admission_mutation():
+    _clear_cache()
+    composition.stage_pending_composition_cache("tamper-key", _candidate())
+    assert composition.commit_pending_composition_cache(
+        "question", _visitor_payload(), 200
+    ) is True
+
+    entry = composition._COMPOSITION_CACHE["tamper-key"]
+    entry[1]["response"] = "Tampered answer."
+    assert composition._get_validated_composition_cache_entry("tamper-key") is None
+    assert "tamper-key" not in composition._COMPOSITION_CACHE
+
+
+def test_late_verified_writer_does_not_overwrite_first_verified_entry():
+    _clear_cache()
+    composition.stage_pending_composition_cache("race-key", _candidate("First answer."))
+    assert composition.commit_pending_composition_cache(
+        "question", _visitor_payload("First answer."), 200
+    ) is True
+
+    composition.stage_pending_composition_cache(
+        "race-key", _candidate("Second answer.", provider="other-provider")
+    )
+    assert composition.commit_pending_composition_cache(
+        "question", _visitor_payload("Second answer."), 200
+    ) is True
+
+    entry = composition._get_validated_composition_cache_entry("race-key")
+    assert entry is not None
+    assert entry[1]["response"] == "First answer."
+    assert entry[1]["provider"] == "fallback-provider"
+
+
+def test_quality_receipt_schema_mismatch_fails_closed():
+    _clear_cache()
+    composition.stage_pending_composition_cache("schema-key", _candidate())
+    assert composition.commit_pending_composition_cache(
+        "question", _visitor_payload(), 200
+    ) is True
+
+    entry = composition._COMPOSITION_CACHE["schema-key"]
+    entry[2]["schema"] = "old-or-unknown-schema"
+    assert composition._get_validated_composition_cache_entry("schema-key") is None
