@@ -35,7 +35,7 @@ def test_urgency_fear_ambition_soul_direction_is_approved_standalone_gold_star()
     assert record["expected_doorway"] is None
     assert record["provenance"]["visible_continuation_title"] == "The Soul’s Journey Study Guides"
     assert record["provenance"]["doorway_verification"]["url"] is None
-    assert len(record["expected_response"].split("\\n\\n")) == 6
+    assert len(record["expected_response"].split("\n\n")) == 6
     assert "quiet alignment rather than insistence" in record["expected_response"]
     assert "reversible experiment" in record["expected_response"]
     assert "not a substitute for professional counseling" in record["expected_response"]
