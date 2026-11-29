@@ -11664,7 +11664,7 @@
       "doorway_note": "The visible Continue Exploring title is “The Soul’s Journey Study Guides.” Its canonical URL and incremental relevance are not independently established; no doorway is certified by this record."
     }
   ],
-  "last_reconciliation_note": "Reconciled 2026-11-29 after user approval of the urgency/fear/ambition/soul-direction visitor response: 222 unique records; 181 approved records; 139 active runtime-transfer contributors; 39 response-quality exemplars (39 standalone); 39 numbered; 142 explicitly unassigned; zero duplicate benchmark IDs. The new exemplar is standalone response-quality only; no exact-answer, deterministic-fallback, active-contributor, runtime/adaptive-transfer, or display-serial authority.",
+  "last_reconciliation_note": "Reconciled 2026-11-29 after user approval of the urgency/fear/ambition/soul-direction visitor response: 222 unique records; 181 approved records; 139 active runtime-transfer contributors; 40 response-quality exemplars (39 standalone); 39 numbered; 142 explicitly unassigned; zero duplicate benchmark IDs. The new exemplar is standalone response-quality only; no exact-answer, deterministic-fallback, active-contributor, runtime/adaptive-transfer, or display-serial authority.",
   "learning_contract": {
     "contract_id": "living-archive-guide-continuous-learning-loop",
     "contract_version": "1.0.0",
@@ -11796,7 +11796,7 @@
     "last_audit_date": "2026-11-29",
     "approved_gold_star_count": 181,
     "registry_record_count": 222,
-    "review_reconciliation": "Canonical inventory contains 181 approved records: 139 active runtime-transfer contributors and 42 approved non-runtime records, including 39 response-quality exemplars (39 standalone). The urgency/fear/ambition/soul-direction response is a standalone response-quality exemplar only and has no runtime-transfer authority.",
+    "review_reconciliation": "Canonical inventory contains 181 approved records: 139 active runtime-transfer contributors and 42 approved non-runtime records, including 40 response-quality exemplars (39 standalone). The urgency/fear/ambition/soul-direction response is a standalone response-quality exemplar only and has no runtime-transfer authority.",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
     "numbering_reconciliation": "Record-derived reconciliation on 2026-11-29: 181 approved records; 39 assigned display serials; 142 approved records explicitly UNASSIGNED. No serial was allocated for this exemplar.",
@@ -11809,7 +11809,7 @@
     "structural_candidates_pending_live_review": 0,
     "last_approval": "general-guide-urgency-fear-ambition-soul-direction-2026-11-29 approved by user 2026-11-29 as a standalone response-quality exemplar.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 39,
+    "approved_response_quality_exemplar_count": 40,
     "standalone_response_quality_exemplar_count": 39
   },
   "numbering_policy": {
@@ -11911,7 +11911,7 @@
     "last_audit_date": "2026-11-29",
     "approved_gold_star_count": 181,
     "registry_record_count": 222,
-    "review_reconciliation": "Canonical inventory contains 181 approved records: 139 active runtime-transfer contributors and 42 approved non-runtime records, including 39 response-quality exemplars (39 standalone). The urgency/fear/ambition/soul-direction response is a standalone response-quality exemplar only and has no runtime-transfer authority.",
+    "review_reconciliation": "Canonical inventory contains 181 approved records: 139 active runtime-transfer contributors and 42 approved non-runtime records, including 40 response-quality exemplars (39 standalone). The urgency/fear/ambition/soul-direction response is a standalone response-quality exemplar only and has no runtime-transfer authority.",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
     "numbering_reconciliation": "Record-derived reconciliation on 2026-11-29: 181 approved records; 39 assigned display serials; 142 approved records explicitly UNASSIGNED. No serial was allocated for this exemplar.",
@@ -11924,7 +11924,7 @@
     "structural_candidates_pending_live_review": 0,
     "last_approval": "general-guide-urgency-fear-ambition-soul-direction-2026-11-29 approved by user 2026-11-29 as a standalone response-quality exemplar.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 39,
+    "approved_response_quality_exemplar_count": 40,
     "standalone_response_quality_exemplar_count": 39
   },
   "last_reconciled": "2026-11-29"
