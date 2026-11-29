@@ -5741,7 +5741,7 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
             "missing": narrative_report.get("missing") or [],
             "recovery_validated": True,
         }
-        return _normalize_visitor_response_payload(finalized)
+        return finalized
     direction_report = evaluate_soul_direction_discernment_response(question, terminal_response)
     if direction_report.get("applies") and not direction_report.get("passed"):
         finalized = dict(payload)

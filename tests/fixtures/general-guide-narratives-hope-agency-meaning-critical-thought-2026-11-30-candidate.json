@@ -1,0 +1,65 @@
+{
+  "benchmark_id": "general-guide-narratives-hope-agency-meaning-critical-thought-2026-11-30",
+  "status": "CANDIDATE",
+  "subsystem": "general-purpose-guide",
+  "query": "Which narratives offer hope, agency, and meaning without demanding that I surrender critical thought?",
+  "expected_response": "A narrative can offer hope, agency, and meaning without asking you to surrender critical thought when it functions as an interpretive map, not an unquestionable verdict.\n\nHope, in this sense, is a credible possibility worth working toward—not a guaranteed future or a promise that hardship will disappear. A responsible narrative acknowledges the conditions, uncertainty, costs, and work involved. Agency means more than being told that you can choose: it identifies the real choices available, the skills and relationships that support action, the resources and authority required, and the constraints that individuals or communities cannot remove alone. It should not turn structural barriers into personal blame. Meaning helps people interpret experience, connect it with values, and decide what responsibilities follow. It need not impose one official interpretation, portray suffering as necessary, or demand that everyone find the same meaning.\n\nNo tradition or genre is automatically open to critical thought. Mythic, literary, philosophical, religious, and secular narratives vary widely. Judge a particular story, teaching, institution, or movement by how it behaves: Does it welcome questions, evidence, disagreement, and revision? Can its claims be examined? Does it acknowledge uncertainty and trade-offs? Or does it treat doubt as betrayal, discourage outside evidence, concentrate interpretive authority, or excuse harm in the name of a promised future? The label matters less than the practices and consequences.\n\nThe Living Archive’s Semantic Mediation Model offers a practical way to examine how a narrative makes meaning. Synthesis brings different accounts and pieces of evidence together without pretending that their differences have disappeared. Contextualization places each account in its historical, social, cultural, and material circumstances. Interpretation examines what the claims mean, what assumptions they rely on, and what they leave unsaid. Relationship-mapping traces how people, institutions, events, incentives, and consequences affect one another. Discernment and verification then test the resulting picture against evidence, uncertainty, and human judgment. AI-assisted analysis may help compare information, but it cannot take responsibility for deciding what is true or meaningful.\n\nConsider a community facing a serious water shortage. A hopeful narrative would not promise that unity alone will solve the problem. It would make room for evidence about the water supply, unequal access, available resources, decision-making authority, and the costs of different responses. It would identify actions residents can take together while being honest about what requires institutional support. The meaning might lie in protecting shared life and acting fairly—not in pretending that everyone is affected equally or that disagreement is disloyal.\n\nWhen you encounter a compelling narrative, ask: What exactly is it claiming, and what evidence supports the claim? Whose experience or interests are missing? What conditions make the proposed action possible, and who has the power or resources to act? What evidence would lead me to revise my view? Does this story increase my capacity to understand and act, including the freedom to disagree, or make me more dependent on its authority? A useful next step is to write down one central claim, one piece of supporting evidence, one credible alternative interpretation, and one small action that can be reviewed or changed as new information appears.\n\nThe test is not whether a narrative feels inspiring. It is whether it helps people face reality more honestly, see meaningful choices without denying constraints, and act with responsibility while remaining free to question and revise.",
+  "doorway_status": "VERIFIED",
+  "expected_doorway": {
+    "title": "Attention as Ecology: Why Human Focus Is Becoming a Civilizational Resource",
+    "url": "https://geralddaquila.com/2026/09/28/attention-as-ecology-why-human-focus-is-becoming-a-civilizational-resource/",
+    "rationale": "This published Living Archive essay examines attention as a shared social resource and as the gateway through which people notice, learn, believe, and act. It extends the answer by showing how attentional environments shape which narratives gain influence; it is a related continuation, not evidence for the answer's criteria.",
+    "wordpress_post_id": 58083
+  },
+  "rating_out_of_10": null,
+  "rating_basis": "Pending exact live visitor retest and user review; no user-assigned rating is inferred.",
+  "assistant_assessment_out_of_10": 9.7,
+  "known_theme": "narratives_hope_agency_meaning_critical_discernment_semantic_mediation",
+  "runtime_transfer": false,
+  "gold_star_candidate_state": "STRUCTURALLY_REPAIRED_PENDING_MAIN_DEPLOYMENT_AND_USER_RETEST",
+  "assertions": [
+    "Preserve the previous visitor response verbatim as a separate immutable near-miss.",
+    "Explain hope as a credible possibility rather than a guarantee, including conditions, uncertainty, costs, and work.",
+    "Make agency operational through real choices, capacities, resources, authority, collective action, and structural constraints without blaming people for conditions they cannot control.",
+    "Explain meaning as interpretation connected to values and responsibility without imposing one official meaning or romanticizing suffering.",
+    "Qualify claims about mythic, literary, philosophical, religious, and secular traditions; evaluate particular narratives and practices rather than generalizing by category.",
+    "Explain synthesis, contextualization, interpretation, and relationship-mapping as distinct usable operations in the Semantic Mediation Model.",
+    "Explain discernment and verification as tests of evidence, uncertainty, and human judgment; do not imply AI can decide what is true or meaningful.",
+    "Include a concrete example showing how hope, agency, meaning, constraints, evidence, and disagreement operate in practice.",
+    "Provide a practical set of questions and a reversible next step that preserves the visitor's capacity to disagree and revise.",
+    "Retain the verified Attention as Ecology continuation as a distinct resource, not as evidence for every claim in the answer.",
+    "Standalone response-quality exemplar only if and when the exact corrected live response is reviewed and explicitly approved; no exact-answer, fallback, runtime-transfer, active-contributor, or serial authority."
+  ],
+  "provenance": {
+    "source": "User-supplied screenshot of the live Guide visitor-facing Search response, followed by explicit instruction to preserve it as a near-miss and repair its structural deficiencies for Gold Star review.",
+    "source_path": "conversation attachment image supplied 2026-11-30",
+    "source_date": "2026-11-30",
+    "live_surface": "Guide visitor-facing Search response",
+    "evidence_boundary": "The screenshot establishes the exact question, displayed response, and visible Continue Exploring title. The canonical URL and post identity for the continuation were independently verified through the connected Living Archive WordPress content record. The corrected answer is a newly authored successor and remains a candidate until the exact live response is retested and explicitly approved by the user.",
+    "original_near_miss": "tests/fixtures/general-guide-narratives-hope-agency-meaning-critical-thought-nearmiss-2026-11-30-followup.json",
+    "visible_continuation_title": "Attention as Ecology: Why Human Focus Is Becoming a Civilizational Resource",
+    "doorway_verification": {
+      "status": "VERIFIED",
+      "title": "Attention as Ecology: Why Human Focus Is Becoming a Civilizational Resource",
+      "url": "https://geralddaquila.com/2026/09/28/attention-as-ecology-why-human-focus-is-becoming-a-civilizational-resource/",
+      "rationale": "This published Living Archive essay examines attention as a shared social resource and as the gateway through which people notice, learn, believe, and act. It extends the answer by showing how attentional environments shape which narratives gain influence; it is a related continuation, not evidence for the answer's criteria.",
+      "wordpress_post_id": 58083
+    }
+  },
+  "calibration_assessment": {
+    "evaluator_rating_out_of_10": 9.7,
+    "classification": "STRUCTURAL_SUCCESSOR_CANDIDATE",
+    "strengths": [
+      "Makes hope, agency, and meaning operational",
+      "Preserves critical inquiry and revision",
+      "Qualifies cross-tradition claims",
+      "Explains the Semantic Mediation Model using the Archive's published formulation",
+      "Includes an applied example and practical next step",
+      "Retains a verified, relevant continuation"
+    ],
+    "remaining_gate": "Exact live visitor retest and explicit user approval are required before changing status to USER_APPROVED_GOLD_STANDARD."
+  },
+  "freeze_policy": "Preserve the near-miss unchanged. This candidate may be revised before approval. Once approved, freeze the exact reviewed response and doorway as a standalone response-quality exemplar only.",
+  "linked_nearmiss_fixture": "general-guide-narratives-hope-agency-meaning-critical-thought-nearmiss-2026-11-30-followup.json",
+  "successor_state": "PENDING_PRODUCTION_RETEST_AND_USER_APPROVAL"
+}
