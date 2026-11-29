@@ -399,6 +399,17 @@ def _select_verified_doorway_conceptual_family(query):
     )
     if extraordinary_claim_discernment:
         return "extraordinary_claim_discernment"
+    # A specific relational-accountability question may involve contemplative
+    # practice being used to defer an unresolved conversation about harm. Keep
+    # this distinct from spiritual-community governance and general spirituality.
+    contemplative_relational_accountability = (
+        re.search(r"\\b(?:contemplative|meditat\\w*|mindfulness|prayer|praying|spiritual practice)\\b", text, re.I)
+        and re.search(r"\\b(?:avoid\\w*|evad\\w*|postpon\\w*|delay\\w*|put\\w* off|sidestep\\w*)\\b", text, re.I)
+        and re.search(r"\\b(?:harm|hurt|injur\\w*|breach|accountab\\w*|responsib\\w*|repair)\\b", text, re.I)
+        and re.search(r"\\b(?:conversation|talk|discuss\\w*|relationship|person affected|someone affected)\\b", text, re.I)
+    )
+    if contemplative_relational_accountability:
+        return "contemplative_practice_relational_accountability"
     # Humility/spiritual-maturity questions have a direct, verified Archive
     # continuation. Require the relational task plus both concepts; generic
     # mentions of humility or spirituality alone must not capture navigation.
@@ -646,6 +657,17 @@ _VERIFIED_CONCEPTUAL_FAMILY_DOORWAYS = {
             "shared responsibilities, local accountability, and collective coordination. It offers "
             "a grounded next step for considering how community rules can remain connected to the "
             "people affected by them."
+        ),
+    },
+    "contemplative_practice_relational_accountability": {
+        "title": "Spirituality Without Escapism: Staying Human During Awakening Narratives",
+        "url": "https://geralddaquila.com/2026/11/10/spirituality-without-escapism-staying-human-during-awakening-narratives/",
+        "rationale": (
+            "This Archive essay directly examines spiritual practices used to avoid unresolved emotional, "
+            "psychological, and practical challenges, including ignoring relationship problems in favor "
+            "of spiritual ideals and neglecting personal responsibility. It offers a direct continuation "
+            "for considering whether contemplative practice supports engagement with harm and repair "
+            "or displaces the conversation those responsibilities require."
         ),
     },
     "humility_spiritual_maturity": {
@@ -6665,6 +6687,25 @@ def _guide_restore_verified_doorway(payload, query):
                 safe["doorway_selection_status"] = "VERIFIED_RELEVANT_DESTINATION"
                 safe["doorway_selection_evaluated"] = True
                 safe["doorway_selection_source"] = "reviewed_humility_spiritual_maturity_family"
+                safe["doorway_omission_reason"] = None
+                safe["doorway_omission_exception_reason"] = None
+                return safe
+
+        if _family == "contemplative_practice_relational_accountability":
+            _family_candidate = _normalize_authoritative_recommendation(
+                _VERIFIED_CONCEPTUAL_FAMILY_DOORWAYS.get(_family)
+            )
+            if _family_candidate is not None:
+                safe["recommendation"] = _family_candidate
+                safe["canonical_doorway"] = _family_candidate
+                safe["authoritative_doorway"] = _family_candidate
+                safe["doorway_title"] = _family_candidate["title"]
+                safe["doorway_url"] = _family_candidate["url"]
+                safe["doorway_rationale"] = _family_candidate["rationale"]
+                safe["doorway_decision"] = "selected"
+                safe["doorway_selection_status"] = "VERIFIED_RELEVANT_DESTINATION"
+                safe["doorway_selection_evaluated"] = True
+                safe["doorway_selection_source"] = "reviewed_contemplative_relational_accountability_family"
                 safe["doorway_omission_reason"] = None
                 safe["doorway_omission_exception_reason"] = None
                 return safe
