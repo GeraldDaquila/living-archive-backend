@@ -1,3 +1,17 @@
+## Embodied resonance: sensation, interpretation, and attunement — 2026-11-29
+
+- **Near-miss preserved:** `general-guide-resonance-embodied-nearmiss-2026-11-29` retains the exact screenshot answer. It is not approved and is not counted as a Gold Star.
+- **Gold Star:** `general-guide-resonance-embodied-2026-11-29` preserves the separately corrected response after explicit user approval. It distinguishes physical resonance, subjective bodily experience, interpretation/metaphor, and observable relational attunement.
+- **Assessment:** 9.7/10 (assistant assessment, not a user-assigned rating).
+- **Doorway:** omitted. The screenshot's spiritual-awakening resource is retained as observed evidence, not treated as a verified continuation for this embodied explanatory question.
+- **Governance:** standalone response-quality exemplar only. Exact-answer authority, deterministic fallback, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** screenshot establishes the original answer and visible doorway, not provider provenance, exact serving commit, or measured visitor outcomes.
+- **Structural repair:** shared composition prompt and terminal response contract distinguish physical mechanism, phenomenological report, metaphor, and relational attunement; targeted tests cover the preserved near-miss, corrected response, and adjacent negative controls.
+
+- **Reconciled canonical registry:** 223 / 182 / 139 / 41 / 40 / 39 / 143 (records / approved / active / response-quality / standalone / numbered / unassigned).
+
+---
+
 ## Gold Star — 2026-11-29
 
 - **Approved standalone response-quality exemplar:** `general-guide-archive-asset-selection-method-2026-11-29` preserves the exact corrected live visitor-facing response to “A visitor asks a broad question that could be answered by several Archive assets. How should USE identify the most relevant starting asset and distinguish it from useful secondary references?”

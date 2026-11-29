@@ -11648,7 +11648,8 @@
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
         "transferable_discipline": "Distinguish the pressure, contraction, achievement-drive, and inspiration associated with different impulses; test whether a direction remains aligned without external urgency, audience, reward, or identity narrative; use reversible observation and preserve personal discernment.",
-        "abstention_boundary": "Doorway status NOT_EVALUATED: Do not infer a canonical doorway or relevance from the visible title. the visible title is not a verified or approved destination. Do not treat bodily sensations or emotional intensity as universal diagnostic criteria. Do not claim certainty about another person's inner direction. Preserve the stated professional-support boundary for high-stakes or destabilizing situations. No exact-answer, deterministic fallback, active-contributor, runtime/adaptive-transfer, or serial authority."
+        "abstention_boundary": "Doorway status NOT_EVALUATED: Do not infer a canonical doorway or relevance from the visible title. the visible title is not a verified or approved destination. Do not treat bodily sensations or emotional intensity as universal diagnostic criteria. Do not claim certainty about another person's inner direction. Preserve the stated professional-support boundary for high-stakes or destabilizing situations. No exact-answer, deterministic fallback, active-contributor, runtime/adaptive-transfer, or serial authority.",
+        "reasoning_family": "discernment_of_inner_impulses_without_emotional_certainty"
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
@@ -11663,9 +11664,67 @@
       },
       "doorway_note": "The visible Continue Exploring title is “The Soul’s Journey Study Guides.” Its canonical URL and incremental relevance are not independently established; no doorway is certified by this record.",
       "reasoning_family": "discernment_of_inner_impulses_without_emotional_certainty"
+    },
+    {
+      "benchmark_id": "general-guide-resonance-embodied-2026-11-29",
+      "status": "USER_APPROVED_GOLD_STANDARD",
+      "subsystem": "general-purpose-guide",
+      "query": "What does “resonance” actually feel like in my body, breath, attention, and relationships—not merely as a spiritual concept?",
+      "expected_response": "“Resonance” can describe several related experiences, but it helps not to treat them as one literal bodily mechanism. In physics, resonance has a specific meaning: a system responds strongly when it is driven near one of its natural frequencies. In ordinary descriptions of experience, people also use the word for a felt sense of fit, responsiveness, or attunement. That second use is meaningful, but it is not by itself a medical or physiological diagnosis.\n\nIn the body, someone might notice a pulse, warmth, tingling, muscle release, a change in posture, or simply a sense of ease; another person may notice none of these. Breath may feel less forced or easier to follow, but that does not mean an invisible force is carrying it. Attention may settle on a person, idea, activity, or sound because it feels coherent or engaging. These are reports of experience, not proof that the body is literally vibrating in sympathy with an external object. If a sensation is new, persistent, painful, or worrying, it is better treated as a bodily symptom to assess on its own terms rather than interpreted as resonance.\n\nIn relationships, “being in sync” can mean that people are tracking one another: listening, responding, adjusting pace, and finding that their words and actions fit the moment. It is not mind-reading, perfect agreement, or evidence that two people are destined for one another. Attunement can be checked in ordinary ways—does each person feel heard, can either disagree safely, and can the connection tolerate correction? A useful distinction is this: bodily sensations are what you notice; resonance is one possible interpretation of them; relational attunement is something you assess through mutual interaction over time. The experience may feel like things are coming into alignment, but the metaphor should not be mistaken for a measured mechanism.",
+      "expected_doorway": null,
+      "doorway_status": "INTENTIONALLY_NONE_APPROVED",
+      "observed_doorway_title": "Am I Truly Awakening? Discerning Authentic Spiritual Awakening in the Age of Spiritual Ascension",
+      "rating_out_of_10": null,
+      "assistant_assessment_out_of_10": 9.7,
+      "approval_state": "USER APPROVED GOLD STAR — CORRECTED EMBODIED-RESONANCE RESPONSE; STANDALONE RESPONSE-QUALITY EXEMPLAR ONLY",
+      "user_reviewed_response": true,
+      "explicit_user_elevation_approval": true,
+      "elevation_approval_evidence": "User explicitly instructed: preserve the screenshot response as a near-miss, fix structurally the identified deficiencies, and turn this into a Gold Star. The original response remains separately preserved as a near-miss.",
+      "user_approved_at": "2026-11-29",
+      "numbering_status": "UNASSIGNED",
+      "assertions": [
+        "Distinguish physical resonance from subjective felt experience and relational attunement.",
+        "Do not present sympathetic vibration as an established whole-body physiological mechanism.",
+        "Separate observed sensation from interpretation; mark metaphor as metaphor.",
+        "Qualify individual variation and avoid diagnosing bodily sensations.",
+        "Explain bodily experience, breath, attention, and relational attunement in a coherent progression.",
+        "Keep navigation separate and omit it when no verified, materially relevant resource is established."
+      ],
+      "provenance": {
+        "source": "User-supplied screenshot of the live Guide visitor-facing Search response; corrected response separately authored and approved by explicit user instruction.",
+        "source_path": "conversation attachment image(20261129-080728).png",
+        "source_date": "2026-11-29",
+        "evidence_boundary": "The screenshot establishes the original visitor-facing question, answer, and displayed doorway. It does not establish provider invocation provenance, exact serving commit, provider/model, or measured visitor outcomes. The corrected answer is a reviewed benchmark, not evidence of measured runtime performance."
+      },
+      "freeze_policy": "immutable_user_approved_gold_standard",
+      "known_theme": "Embodied experience; physical resonance versus phenomenological use; breath and attention; relational attunement; epistemic calibration",
+      "runtime_transfer": false,
+      "transferable_lesson": "When explaining an embodied or phenomenological concept, distinguish established physical mechanisms from subjective reports and interpretive metaphors; ground relational claims in observable reciprocal interaction; do not turn metaphor into physiology.",
+      "transfer_boundary": "Standalone response-quality exemplar only. No exact-answer authority, deterministic fallback, active quality contribution, runtime/adaptive transfer, or display serial is authorized.",
+      "gold_star_capabilities": {
+        "generation_class": "user_approved_response_quality_exemplar",
+        "standalone_response_quality_exemplar": true,
+        "exact_answer_authority": false,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
+        "reasoning_family": "embodied_resonance_epistemic_calibration",
+        "transferable_discipline": "Separate physical mechanism, subjective sensation, interpretation, metaphor, and observable relational attunement; calibrate claims to evidence.",
+        "abstention_boundary": "Standalone exemplar only; not evidence of provider provenance, measured runtime outcomes, or permission to transfer answer content."
+      },
+      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+      "numbering_unassigned_reason": "Standalone response-quality approval only; no display serial requested.",
+      "question_family_review": {
+        "family_id": "qf-c6dde3ac9e3bb578",
+        "classification": "NEW_QUESTION_FAMILY",
+        "reviewed_by": "user",
+        "reviewed_at": "2026-11-29",
+        "rationale": "The normalized question is distinct and asks for an embodied, phenomenological account of resonance across bodily sensation, breath, attention, and relationships.",
+        "related_benchmark_ids": []
+      },
+      "doorway_note": "The screenshot's spiritual-awakening resource is preserved as observed evidence but not endorsed as a verified, materially relevant continuation for this question."
     }
   ],
-  "last_reconciliation_note": "Reconciled 2026-11-29 after user approval of the urgency/fear/ambition/soul-direction visitor response: 222 unique records; 181 approved records; 139 active runtime-transfer contributors; 40 response-quality exemplars (39 standalone); 39 numbered; 142 explicitly unassigned; zero duplicate benchmark IDs. The new exemplar is standalone response-quality only; no exact-answer, deterministic-fallback, active-contributor, runtime/adaptive-transfer, or display-serial authority.",
+  "last_reconciliation_note": "Reconciled 2026-11-29 after user approvals of the soul-direction and corrected embodied-resonance responses: 223 unique records; 182 approved records; 139 active runtime-transfer contributors; 41 response-quality exemplars (40 standalone). The embodied-resonance exemplar is standalone only; no exact-answer, deterministic-fallback, active-contributor, runtime/adaptive-transfer, or display-serial authority.",
   "learning_contract": {
     "contract_id": "living-archive-guide-continuous-learning-loop",
     "contract_version": "1.0.0",
@@ -11795,23 +11854,23 @@
   },
   "integrity_audit": {
     "last_audit_date": "2026-11-29",
-    "approved_gold_star_count": 181,
-    "registry_record_count": 222,
-    "review_reconciliation": "Canonical inventory contains 181 approved records: 139 active runtime-transfer contributors and 42 approved non-runtime records, including 40 response-quality exemplars (39 standalone). The urgency/fear/ambition/soul-direction response is a standalone response-quality exemplar only and has no runtime-transfer authority.",
+    "approved_gold_star_count": 182,
+    "registry_record_count": 223,
+    "review_reconciliation": "Canonical inventory contains 182 approved records: 139 active runtime-transfer contributors and 43 approved non-runtime records, including 41 response-quality exemplars (40 standalone). The embodied-resonance response is a standalone response-quality exemplar only and has no runtime-transfer authority.",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
-    "numbering_reconciliation": "Record-derived reconciliation on 2026-11-29: 181 approved records; 39 assigned display serials; 142 approved records explicitly UNASSIGNED. No serial was allocated for this exemplar.",
-    "unassigned_approved_gold_star_count": 142,
+    "numbering_reconciliation": "Record-derived reconciliation on 2026-11-29: 182 approved records; 39 assigned display serials; 143 approved records explicitly UNASSIGNED. No serial was allocated for this exemplar.",
+    "unassigned_approved_gold_star_count": 143,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 139,
     "exact_query_only_successor_count": 1,
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 1,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "general-guide-urgency-fear-ambition-soul-direction-2026-11-29 approved by user 2026-11-29 as a standalone response-quality exemplar.",
+    "last_approval": "general-guide-resonance-embodied-2026-11-29 approved by user 2026-11-29 as a standalone response-quality exemplar.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 40,
-    "standalone_response_quality_exemplar_count": 39
+    "approved_response_quality_exemplar_count": 41,
+    "standalone_response_quality_exemplar_count": 40
   },
   "numbering_policy": {
     "identity_key": "benchmark_id",
@@ -11910,23 +11969,23 @@
   ],
   "audit": {
     "last_audit_date": "2026-11-29",
-    "approved_gold_star_count": 181,
-    "registry_record_count": 222,
-    "review_reconciliation": "Canonical inventory contains 181 approved records: 139 active runtime-transfer contributors and 42 approved non-runtime records, including 40 response-quality exemplars (39 standalone). The urgency/fear/ambition/soul-direction response is a standalone response-quality exemplar only and has no runtime-transfer authority.",
+    "approved_gold_star_count": 182,
+    "registry_record_count": 223,
+    "review_reconciliation": "Canonical inventory contains 182 approved records: 139 active runtime-transfer contributors and 43 approved non-runtime records, including 41 response-quality exemplars (40 standalone). The embodied-resonance response is a standalone response-quality exemplar only and has no runtime-transfer authority.",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
-    "numbering_reconciliation": "Record-derived reconciliation on 2026-11-29: 181 approved records; 39 assigned display serials; 142 approved records explicitly UNASSIGNED. No serial was allocated for this exemplar.",
-    "unassigned_approved_gold_star_count": 142,
+    "numbering_reconciliation": "Record-derived reconciliation on 2026-11-29: 182 approved records; 39 assigned display serials; 143 approved records explicitly UNASSIGNED. No serial was allocated for this exemplar.",
+    "unassigned_approved_gold_star_count": 143,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 139,
     "exact_query_only_successor_count": 1,
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 1,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "general-guide-urgency-fear-ambition-soul-direction-2026-11-29 approved by user 2026-11-29 as a standalone response-quality exemplar.",
+    "last_approval": "general-guide-resonance-embodied-2026-11-29 approved by user 2026-11-29 as a standalone response-quality exemplar.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 40,
-    "standalone_response_quality_exemplar_count": 39
+    "approved_response_quality_exemplar_count": 41,
+    "standalone_response_quality_exemplar_count": 40
   },
   "last_reconciled": "2026-11-29"
 }
