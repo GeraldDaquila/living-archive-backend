@@ -35,7 +35,7 @@ def _content_units(text: str) -> List[str]:
     units: List[str] = []
     for match in _BULLET.finditer(text):
         item = re.sub(r"[*_#\x60]", "", match.group(1)).strip()
-        if len(item.split()) >= 8 and not _META_ONLY.search(item):
+        if len(item.split()) >= 6 and not _META_ONLY.search(item):
             units.append(item)
     without_bullets = _BULLET.sub("", text)
     for sentence in re.split(r"(?<=[.!?])\s+|\n\s*\n+", without_bullets):
