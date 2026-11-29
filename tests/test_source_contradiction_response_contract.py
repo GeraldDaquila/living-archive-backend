@@ -5,7 +5,6 @@ from source_contradiction_response_contract import (
     is_source_contradiction_method_question,
 )
 
-
 EXACT_QUESTION = (
     "A source appears internally inconsistent. What checks should the Guide "
     "perform before calling it a contradiction?"
@@ -83,7 +82,7 @@ def test_unrelated_questions_are_not_rewritten_by_this_contract():
     ) is None
 
 
-def test_an_answer_that_omits_any_core_check_fails_closed_to_bounded_method():
+def test_an_answer_that_omits_any_core_check_fails_to_the_bounded_method():
     incomplete = (
         "Check meaning, scope, time, context, qualifications, and exceptions. "
         "Then decide whether the contradiction is established, apparent, or unresolved."
