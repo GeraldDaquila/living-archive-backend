@@ -70,7 +70,7 @@ def test_existing_approved_inventory_and_active_contributor_counts_are_preserved
     assert len(active) <= len(approved)
     # The approved ledger retains forty-five non-contributing records:
     # historical/exact-query-only records, one paired governance exemplar, and
-    # forty-two standalone user-approved response-quality exemplars. Keep this exact
+    # forty-three standalone user-approved response-quality exemplars. Keep this exact
     # set synchronized with the canonical registry; none is runtime-transfer eligible.
     assert len({item["benchmark_id"] for item in approved}) == len(approved)
     assert len({item["benchmark_id"] for item in active}) == len(active)
@@ -120,6 +120,7 @@ def test_existing_approved_inventory_and_active_contributor_counts_are_preserved
         "general-guide-applied-gold-star-causal-effect-2026-11-29",
         "general-guide-technical-cache-integrity-2026-11-29",
         "general-guide-urgency-fear-ambition-soul-direction-2026-11-29",
+        "general-guide-urgency-fear-ambition-soul-direction-live-response-2026-11-29",
         "general-guide-resonance-embodied-2026-11-29",
         "general-guide-baseline-coherence-spiritual-exposure-2026-11-29",
         "general-guide-projection-symbols-archetypes-metaphysical-framework-2026-11-29",
