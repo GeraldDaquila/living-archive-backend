@@ -3261,7 +3261,7 @@ def test_reasoning_discipline_transfer_is_approved_standalone_gold_star():
     assert capabilities["active_quality_contributor"] is False
     assert capabilities["deterministic_fallback_eligible"] is False
     assert record["numbering_status"] == "UNASSIGNED"
-    assert record["question_family_review"]["family_id"] == "qf-ea9c4cd1eeeffaef"
+    assert record["question_family_review"]["family_id"] == "qf-944b4be433603b90"
     assert record["question_family_review"]["classification"] == "NEW_QUESTION_FAMILY"
     assert record["question_family_review"]["related_benchmark_ids"] == []
     assert record["doorway_status"] == "NOT_EVALUATED"
