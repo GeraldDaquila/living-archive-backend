@@ -19816,6 +19816,22 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                             safe_payload["response"] = _terminal_continuation_text
                             if "answer" in safe_payload:
                                 safe_payload["answer"] = _terminal_continuation_text
+
+                    # Reassert exact inquiry-family contracts after the final response
+                    # floor and continuation policy. Those later transformations can
+                    # repopulate generic doorway aliases after the inner JSON sender
+                    # has already omitted them. This is the last semantic mutation
+                    # before serialization, so a reversible-experiment response
+                    # cannot regain an unrelated doorway or lose its bounded answer.
+                    if (
+                        _terminal_exact_standard is None
+                        and safe_payload.get("ok", True) is True
+                        and str(safe_payload.get("intent") or "").strip().upper()
+                        not in {"SAFETY_INTERRUPT", "SAFETY_CONVERSATION", "GLOSSARY_HANDOFF"}
+                        and not bool(safe_payload.get("handoff_pending"))
+                        and 200 <= int(_outer_status) < 300
+                    ):
+                        safe_payload = apply_reversible_experiment_boundary(query, safe_payload)
                 # Preserve the terminal payload/status exactly as serialized;
                 # downstream audit hooks must not observe a pre-gate candidate.
                 _gold_star_terminal_payload = dict(safe_payload)
