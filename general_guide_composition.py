@@ -6161,6 +6161,33 @@ def compose(
         _emit_guide_outcome("deterministic_boundary", source="cross_question_pattern_learning")
         return cross_question_learning_recovery
 
+    # Gold Star effectiveness is a bounded evaluation-method question, not a
+    # request to apply a candidate lesson. Answer it at the deterministic boundary
+    # before archive retrieval, active-active readiness, or provider arbitration.
+    if is_gold_star_transfer_evidence_question(question):
+        transfer_evidence_recovery = build_gold_star_transfer_evidence_recovery(question)
+        transfer_evidence_report = evaluate_gold_star_transfer_evidence_response(
+            question, transfer_evidence_recovery
+        )
+        if not transfer_evidence_recovery or not transfer_evidence_report.get("passed"):
+            raise RuntimeError(
+                "Gold Star transfer-evidence deterministic boundary failed its contract: "
+                + ",".join(transfer_evidence_report.get("missing") or [])
+            )
+        _emit_guide_outcome(
+            "deterministic_boundary",
+            source="gold_star_transfer_evidence",
+            semantic_status="hard_checks_passed",
+        )
+        return {
+            "response": transfer_evidence_recovery,
+            "doorway_title": "",
+            "doorway_url": "",
+            "response_shape": "explanatory",
+            "provider": "bounded_gold_star_transfer_evidence_recovery",
+            "model": "deterministic-contract-recovery",
+        }
+
     # This evidence question has a provider-independent answer. Resolve it before
     # model generation so provider exhaustion cannot downgrade it to reflective filler.
     autonomy_evidence_recovery = _autonomy_evidence_evaluation_recovery(question)
