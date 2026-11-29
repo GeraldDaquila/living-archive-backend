@@ -33,6 +33,11 @@ from community_rule_decision_contract import (
 )
 from guide_request_budget import composition_provider_deadline
 from guide_incomplete_knowledge import build_incomplete_knowledge_plan
+from archive_asset_selection_contract import (
+    build_archive_asset_selection_instruction,
+    evaluate_archive_asset_selection_response,
+    is_archive_asset_selection_question,
+)
 from guide_answerability import (
     ARCHITECTURAL_CONTRACT as _LAYERED_ANSWERABILITY_ARCHITECTURAL_CONTRACT,
     build_answerability_plan as _build_layered_answerability_plan,
@@ -584,6 +589,9 @@ def _build_general_guide_system_message(
     ]
     if objective_integrity_instruction:
         parts.append(objective_integrity_instruction.strip())
+    archive_asset_selection_instruction = build_archive_asset_selection_instruction(question)
+    if archive_asset_selection_instruction:
+        parts.append(archive_asset_selection_instruction)
     nonprofit_mission_care_instruction = build_nonprofit_mission_care_instruction(question)
     if nonprofit_mission_care_instruction:
         parts.append(nonprofit_mission_care_instruction)
@@ -3317,6 +3325,13 @@ def _parse_factory(documents: List[Dict[str, str]], query: str = "", gold_star_c
         if len(response) > 7000:
             raise ValueError("general composition response is too long")
 
+        asset_selection_report = evaluate_archive_asset_selection_response(query, response)
+        if asset_selection_report.get("applies") and not asset_selection_report.get("passed"):
+            raise ValueError(
+                "Archive asset-selection answer is operationally incomplete: "
+                + ",".join(asset_selection_report.get("missing") or [])
+            )
+
         provenance_report = evaluate_source_provenance_response(query, response)
         if provenance_report.get("applies") and not provenance_report.get("passed"):
             raise ValueError(
@@ -4069,8 +4084,8 @@ def _is_guide_design_question(question: str) -> bool:
     text = _normalize_space(question).casefold()
     return bool(
         re.search(
-            r"\bhow\s+should\s+(?:the\s+)?guide\s+"
-            r"(?:respond|answer|offer|handle|approach|decide|select|recommend|guide|support|help)\b",
+            r"\bhow\s+should\s+(?:the\s+)?(?:guide|use)\s+"
+            r"(?:respond|answer|offer|handle|approach|decide|select|identify|rank|recommend|distinguish|guide|support|help)\b",
             text,
         )
         or re.search(
@@ -4079,6 +4094,24 @@ def _is_guide_design_question(question: str) -> bool:
             text,
         )
     )
+
+
+def _apply_authorized_guide_design_doorway_omission(payload: Dict[str, Any]) -> Dict[str, Any]:
+    """Record the policy-authorized omission for Guide/USE design questions."""
+    safe = dict(payload) if isinstance(payload, dict) else {}
+    safe["doorway_title"] = ""
+    safe["doorway_url"] = ""
+    safe["doorway_decision"] = "omit"
+    safe["doorway_decision_reason"] = "GUIDE_DESIGN_QUESTION_NO_SELF_REFERENTIAL_OR_NON_INCREMENTAL_DOORWAY"
+    safe["doorway_selection_status"] = "AUTHORIZED_OMISSION"
+    safe["doorway_selection_source"] = "living_archive_answer_doorway_standard_guide_design_meta_question"
+    safe["doorway_selection_evaluated"] = True
+    safe["doorway_omission_reason"] = (
+        "This is a Guide/USE design-method question, not a visitor request for a subject-specific Archive destination; "
+        "a resource card would be self-referential or would imply an unsupported starting asset."
+    )
+    return safe
+
 
 def _is_source_contradiction_question(question: str) -> bool:
     """Recognize a request for a method to evaluate internal source contradiction."""
@@ -7059,13 +7092,7 @@ def compose(
     # neither a provider suggestion nor a broad retrieval fallback can restore
     # a self-referential or non-incremental doorway.
     if _is_guide_design_question(question):
-        candidate["doorway_title"] = ""
-        candidate["doorway_url"] = ""
-        candidate["doorway_decision"] = "omit"
-        candidate["doorway_decision_reason"] = (
-            "GUIDE_DESIGN_QUESTION_NO_SELF_REFERENTIAL_OR_NON_INCREMENTAL_DOORWAY"
-        )
-        candidate["doorway_selection_evaluated"] = True
+        candidate = _apply_authorized_guide_design_doorway_omission(candidate)
 
     # Source-contradiction guidance is a general critical-reading method, not
     # an Archive-specific procedure. Suppress thematic/semantic doorway matches
