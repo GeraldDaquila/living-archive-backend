@@ -23,20 +23,20 @@ def test_exact_case_delivers_baseline_stop_criteria_and_proportionate_learning()
         "does not prove or disprove", "repeated, consistent signals",
     ):
         assert term in answer
-
-def test_reflection_questions_are_separate_ordered_markdown_items():
-    answer = contract.build_reversible_experiment_response()
-    assert "### 3. Reflect after the trial" in answer
-    assert "\\n1. **What happened?**" in answer
-    assert "\\n2. **Who was affected?**" in answer
-    assert "\\n3. **What else could explain it?**" in answer
-    assert "(1)" not in answer and "(2)" not in answer and "(3)" not in answer
-    assert "**Then decide:**" in answer
     assert result["doorway_decision"] == "omit"
     assert result["recommendation"] is None
     assert result["canonical_doorway"] is None
     assert result["doorway_title"] is None and result["doorway_url"] is None
     assert result["selected"] == [] and result["why_each"] == {}
+
+def test_reflection_questions_are_separate_ordered_markdown_items():
+    answer = contract.build_reversible_experiment_response()
+    assert "### 3. Reflect after the trial" in answer
+    assert "\n1. **What happened?**" in answer
+    assert "\n2. **Who was affected?**" in answer
+    assert "\n3. **What else could explain it?**" in answer
+    assert "(1)" not in answer and "(2)" not in answer and "(3)" not in answer
+    assert "**Then decide:**" in answer
 
 def test_small_personal_trial_avoids_unnecessary_measurement():
     assert contract.is_reversible_experiment_question("How can I try a small reversible experiment to test an insight in daily practice?")
