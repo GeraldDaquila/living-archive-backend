@@ -4080,6 +4080,44 @@ def _is_guide_design_question(question: str) -> bool:
         )
     )
 
+def _is_source_contradiction_question(question: str) -> bool:
+    """Recognize a request for a method to evaluate internal source contradiction."""
+    text = _normalize_space(question).casefold()
+    return bool(
+        re.search(r"\\b(?:source|passage|document|text|claim)\\b", text)
+        and re.search(r"\\b(?:contradict|contradiction|internally inconsistent|inconsistency)\\b", text)
+    )
+
+
+def _has_direct_source_contradiction_resource(documents: List[Dict[str, Any]]) -> bool:
+    """Require explicit source-analysis relevance before attaching a doorway."""
+    for document in documents or []:
+        if not isinstance(document, dict):
+            continue
+        title = _normalize_space(document.get("title") or "")
+        content = _normalize_space(
+            document.get("content") or document.get("text") or document.get("excerpt") or ""
+        )[:6000]
+        metadata = " ".join(
+            str(document.get(key) or "")
+            for key in ("keywords", "topics", "tags", "subject", "description")
+        )
+        combined = " ".join((title, content, metadata))
+        if re.search(
+            r"\\b(?:source evaluation|source comparison|contradiction analysis|"
+            r"contradiction checking|internal inconsistency)\\b",
+            title,
+            re.I,
+        ):
+            return True
+        if (
+            re.search(r"\\b(?:compare|comparison|evaluate|reconcile)\\b.{0,100}\\b(?:claims?|passages?|sources?)\\b", combined, re.I)
+            or re.search(r"\\b(?:claims?|passages?|sources?)\\b.{0,100}\\b(?:compare|comparison|evaluate|reconcile)\\b", combined, re.I)
+        ) and re.search(r"\\b(?:contradict|inconsistent|conflicting claims|same conditions)\\b", combined, re.I):
+            return True
+    return False
+
+
 def _select_verified_recovery_doorway(
     question: str,
     documents: List[Dict[str, Any]],
@@ -7007,6 +7045,22 @@ def compose(
         candidate["doorway_decision"] = "omit"
         candidate["doorway_decision_reason"] = (
             "GUIDE_DESIGN_QUESTION_NO_SELF_REFERENTIAL_OR_NON_INCREMENTAL_DOORWAY"
+        )
+        candidate["doorway_selection_evaluated"] = True
+
+    # Source-contradiction guidance is a general critical-reading method, not
+    # an Archive-specific procedure. Suppress thematic/semantic doorway matches
+    # unless a retrieved canonical source explicitly teaches source comparison
+    # or contradiction analysis. This decision is made after every selection path.
+    if (
+        _is_source_contradiction_question(question)
+        and not _has_direct_source_contradiction_resource(documents)
+    ):
+        candidate["doorway_title"] = ""
+        candidate["doorway_url"] = ""
+        candidate["doorway_decision"] = "omit"
+        candidate["doorway_decision_reason"] = (
+            "SOURCE_CONTRADICTION_QUESTION_NO_VERIFIED_DIRECT_METHOD_RESOURCE"
         )
         candidate["doorway_selection_evaluated"] = True
 
