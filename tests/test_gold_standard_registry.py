@@ -752,7 +752,7 @@ def test_capability_metadata_does_not_guess_original_generation_mode():
     registry = _registry()
     approved = next(
         record for record in registry["records"]
-        if record.get("id") == "general-guide-gold-star-transfer-evidence-2026-11-29"
+        if record.get("benchmark_id") == "general-guide-gold-star-transfer-evidence-2026-11-29"
         and record["status"] == "USER_APPROVED_GOLD_STANDARD"
         and record.get("gold_star_capabilities", {}).get("generation_class")
     )
