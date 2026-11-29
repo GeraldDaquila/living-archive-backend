@@ -4089,12 +4089,18 @@ def _is_source_contradiction_question(question: str) -> bool:
     )
 
 
-def _has_direct_source_contradiction_resource(documents: List[Dict[str, Any]]) -> bool:
-    """Require explicit source-analysis relevance before attaching a doorway."""
-    for document in documents or []:
+def _select_direct_source_contradiction_doorway(
+    documents: List[Dict[str, Any]],
+) -> Dict[str, str]:
+    """Select only the canonical source-method resource, never a neighboring match."""
+    candidates = []
+    for index, document in enumerate(documents or []):
         if not isinstance(document, dict):
             continue
         title = _normalize_space(document.get("title") or "")
+        url = _normalize_space(document.get("url") or document.get("canonical_url") or "")
+        if not title or not re.fullmatch(r"https://geralddaquila\.com/[^\s]+", url, re.I):
+            continue
         content = _normalize_space(
             document.get("content") or document.get("text") or document.get("excerpt") or ""
         )[:6000]
@@ -4103,19 +4109,29 @@ def _has_direct_source_contradiction_resource(documents: List[Dict[str, Any]]) -
             for key in ("keywords", "topics", "tags", "subject", "description")
         )
         combined = " ".join((title, content, metadata))
-        if re.search(
+        direct_title = bool(re.search(
             r"\b(?:source evaluation|source comparison|contradiction analysis|"
             r"contradiction checking|internal inconsistency)\b",
             title,
             re.I,
-        ):
-            return True
-        if (
-            re.search(r"\b(?:compare|comparison|evaluate|reconcile)\b.{0,100}\b(?:claims?|passages?|sources?)\b", combined, re.I)
-            or re.search(r"\b(?:claims?|passages?|sources?)\b.{0,100}\b(?:compare|comparison|evaluate|reconcile)\b", combined, re.I)
-        ) and re.search(r"\b(?:contradict|inconsistent|conflicting claims|same conditions)\b", combined, re.I):
-            return True
-    return False
+        ))
+        direct_body = bool(
+            re.search(r"\b(?:source|passage|claim)\b", combined, re.I)
+            and re.search(r"\b(?:compare|comparison|evaluate|reconcile)\b", combined, re.I)
+            and re.search(r"\b(?:contradict|inconsistent|conflict|same conditions)\b", combined, re.I)
+        )
+        if not (direct_title or direct_body):
+            continue
+        raw_score = document.get("score")
+        try:
+            retrieval_score = float(raw_score) if raw_score is not None else 0.0
+        except (TypeError, ValueError):
+            retrieval_score = 0.0
+        candidates.append((int(direct_title), retrieval_score, -index, title, url))
+    if not candidates:
+        return {"doorway_title": "", "doorway_url": ""}
+    selected = max(candidates, key=lambda item: item[:3])
+    return {"doorway_title": selected[3], "doorway_url": selected[4]}
 
 
 def _select_verified_recovery_doorway(
@@ -7052,15 +7068,17 @@ def compose(
     # an Archive-specific procedure. Suppress thematic/semantic doorway matches
     # unless a retrieved canonical source explicitly teaches source comparison
     # or contradiction analysis. This decision is made after every selection path.
-    if (
-        _is_source_contradiction_question(question)
-        and not _has_direct_source_contradiction_resource(documents)
-    ):
-        candidate["doorway_title"] = ""
-        candidate["doorway_url"] = ""
-        candidate["doorway_decision"] = "omit"
+    if _is_source_contradiction_question(question):
+        direct_source_doorway = _select_direct_source_contradiction_doorway(documents)
+        candidate["doorway_title"] = direct_source_doorway["doorway_title"]
+        candidate["doorway_url"] = direct_source_doorway["doorway_url"]
+        candidate["doorway_decision"] = (
+            "selected" if direct_source_doorway["doorway_title"] else "omit"
+        )
         candidate["doorway_decision_reason"] = (
-            "SOURCE_CONTRADICTION_QUESTION_NO_VERIFIED_DIRECT_METHOD_RESOURCE"
+            "SOURCE_CONTRADICTION_QUESTION_DIRECT_METHOD_RESOURCE_VERIFIED"
+            if direct_source_doorway["doorway_title"]
+            else "SOURCE_CONTRADICTION_QUESTION_NO_VERIFIED_DIRECT_METHOD_RESOURCE"
         )
         candidate["doorway_selection_evaluated"] = True
 
