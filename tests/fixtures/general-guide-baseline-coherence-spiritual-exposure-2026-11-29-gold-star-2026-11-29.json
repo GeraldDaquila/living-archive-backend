@@ -66,7 +66,7 @@
     "classification": "NEW_QUESTION_FAMILY",
     "reviewed_by": "user",
     "reviewed_at": "2026-11-29",
-    "rationale": "No exact-query match was found among the 223 existing records in the canonical registry. This preserves a distinct visitor question and its response quality without granting runtime transfer authority.",
+    "rationale": "No exact-query match was found among the 223 existing records in the merged canonical registry. This preserves a distinct visitor question and its response quality without granting runtime transfer authority.",
     "related_benchmark_ids": []
   },
   "doorway_note": "The visible Continue Exploring title is “Collective Nervous Systems: How Cultures Regulate Human Coherence.” Its canonical URL and incremental relevance are not independently established; no doorway is certified by this record.",
