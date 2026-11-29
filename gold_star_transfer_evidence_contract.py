@@ -202,4 +202,58 @@ def apply_gold_star_transfer_evidence_doorway_omission(payload: dict[str, Any]) 
         "This Guide-design question asks for a method of evaluating Gold Star transfer or causal effectiveness. "
         "No directly evidenced canonical destination is established by the question itself."
     )
+
+    # The deterministic evaluation method is not sourced from the broad or
+    # merely thematic retrieval results that may have accompanied the request.
+    # Remove those references and synchronize every nested visitor-facing
+    # evidence/doorway declaration with the final top-level decision.
+    evidence_validation = {
+        "version": "1.0",
+        "status": "not_applicable",
+        "reason": "answer_not_attributed_to_archive",
+        "claim_support": {
+            "status": "not_applicable",
+            "semantic_certification": False,
+        },
+        "temporal_validity": {"status": "not_applicable"},
+        "semantic_certification": False,
+    }
+    safe["evidence"] = []
+    safe["sources"] = []
+    safe["source_documents"] = []
+    safe["evidence_validation"] = evidence_validation
+    safe["answer_basis"] = {
+        "kind": "general_knowledge",
+        "label": "General knowledge",
+        "explanation": (
+            "This response presents a bounded method for evaluating Gold Star transfer or effectiveness. "
+            "No directly relevant canonical Archive source was verified for this question."
+        ),
+    }
+
+    quality_floor = safe.get("gold_star_v2_quality_floor")
+    if isinstance(quality_floor, dict):
+        quality_floor = dict(quality_floor)
+        quality_floor["evidence_validation"] = evidence_validation
+        answer_envelope = quality_floor.get("answer_envelope")
+        if isinstance(answer_envelope, dict):
+            answer_envelope = dict(answer_envelope)
+            answer_envelope["evidence"] = {
+                "provenance_class": str(
+                    (safe.get("response_provenance") or {}).get("class")
+                    if isinstance(safe.get("response_provenance"), dict)
+                    else "deterministic_recovery"
+                ),
+                "references_present": False,
+                "validation_status": "not_applicable",
+                "claim_support_status": "not_applicable",
+                "semantic_certification": False,
+            }
+            answer_envelope["doorway"] = {
+                "state": "intentionally_omitted_with_reason",
+                "separate_from_answer": True,
+                "prohibited_by_question_contract": True,
+            }
+            quality_floor["answer_envelope"] = answer_envelope
+        safe["gold_star_v2_quality_floor"] = quality_floor
     return safe

@@ -698,3 +698,60 @@ def test_gold_star_transfer_evidence_candidate_instruction_is_not_effectiveness_
     assert "paired estimand" in effectiveness_instruction
     assert "same query" in effectiveness_instruction
     assert "not a causal estimate" in candidate_instruction
+
+
+def test_gold_star_transfer_terminal_omission_synchronizes_nested_evidence_and_doorway():
+    from gold_star_transfer_evidence_contract import apply_gold_star_transfer_evidence_doorway_omission
+
+    payload = apply_gold_star_transfer_evidence_doorway_omission({
+        "response": "The task-specific deterministic answer remains unchanged.",
+        "evidence": [{"title": "Beyond One Discipline", "url": "https://geralddaquila.com/beyond-one-discipline/"}],
+        "sources": [{"title": "Unrelated source"}],
+        "source_documents": [{"title": "Another unrelated source"}],
+        "answer_basis": {
+            "kind": "archive_supported",
+            "label": "Informed by the Living Archive",
+            "explanation": "A relevant Archive resource is available.",
+        },
+        "evidence_validation": {
+            "version": "1.0",
+            "status": "pass",
+            "reason": "source_provenance_verified_claim_support_not_certified",
+            "reference_count": 1,
+            "claim_support": {"status": "review_required", "semantic_certification": False},
+            "semantic_certification": False,
+        },
+        "gold_star_v2_quality_floor": {
+            "status": "pass",
+            "evidence_validation": {"status": "pass", "reference_count": 1},
+            "answer_envelope": {
+                "evidence": {
+                    "provenance_class": "deterministic_recovery",
+                    "references_present": True,
+                    "validation_status": "pass",
+                    "claim_support_status": "review_required",
+                    "semantic_certification": False,
+                },
+                "doorway": {
+                    "state": "present_requires_canonical_validation",
+                    "separate_from_answer": True,
+                    "prohibited_by_question_contract": False,
+                },
+            },
+        },
+    })
+
+    assert payload["response"] == "The task-specific deterministic answer remains unchanged."
+    assert payload["evidence"] == []
+    assert payload["sources"] == []
+    assert payload["source_documents"] == []
+    assert payload["answer_basis"]["kind"] == "general_knowledge"
+    assert payload["answer_basis"]["label"] == "General knowledge"
+    assert payload["evidence_validation"]["status"] == "not_applicable"
+    assert payload["evidence_validation"]["reason"] == "answer_not_attributed_to_archive"
+    nested = payload["gold_star_v2_quality_floor"]
+    assert nested["evidence_validation"]["status"] == "not_applicable"
+    assert nested["answer_envelope"]["evidence"]["references_present"] is False
+    assert nested["answer_envelope"]["evidence"]["validation_status"] == "not_applicable"
+    assert nested["answer_envelope"]["doorway"]["state"] == "intentionally_omitted_with_reason"
+    assert nested["answer_envelope"]["doorway"]["prohibited_by_question_contract"] is True
