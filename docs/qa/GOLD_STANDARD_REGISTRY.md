@@ -1,5 +1,19 @@
 ## Gold Star — 2026-11-29
 
+- **Approved standalone response-quality exemplar:** `general-guide-archive-asset-selection-method-2026-11-29` preserves the exact corrected live visitor-facing response to “A visitor asks a broad question that could be answered by several Archive assets. How should USE identify the most relevant starting asset and distinguish it from useful secondary references?”
+- **Assessment:** 9.6/10 (assistant assessment, not a user-assigned rating).
+- **Structural repair:** PR #2252 merged as `ad3db0463888544ffd15157fbf191c74b1e32bbd`; Gerald's Workspace primary deployment `dep-dc5q74dbedkc73f1cor0` is live. The final visitor screenshot confirms the terminal asset-selection contract is reflected in the exact visitor-facing answer.
+- **Method:** start with task and scope; retrieve a bounded candidate set; assess direct answerability, canonical authority, specificity, source fit, and evidence; justify one primary asset; add secondary references only for distinct material value; distinguish direct claims, cross-source synthesis, and orientation.
+- **Doorway:** intentionally none. This is a Guide/USE design-method question, not a subject-specific request for an Archive resource. The live screenshot confirms no self-referential card.
+- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-d3ba26c5b3d77b57`.
+- **Governance:** immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** the user-supplied production screenshot establishes the exact visitor question and complete corrected answer as displayed in the live visitor interface after deployment. It does not establish provider invocation provenance, held-out cross-question transfer, active runtime/adaptive contribution, or measured visitor outcomes.
+- **Near-miss preservation:** the original 8.8/10 response remains verbatim in issue #2249 and its immutable fixture; it is not overwritten or reclassified as approved.
+
+- **Reconciled canonical registry:** 218 records; 177 approved Gold Stars; 139 active runtime contributors; 36 response-quality exemplars (35 standalone); 39 numbered; 138 unassigned; zero duplicate benchmark IDs.
+
+## Gold Star — 2026-11-29
+
 - **Approved standalone response-quality exemplar:** `general-guide-missing-archive-asset-alternative-2026-11-29` preserves the exact screenshot-reviewed USE response to “The most relevant Archive asset is unavailable, incomplete, or not yet indexed. How should USE offer the best available alternative without implying that the alternative is equivalent?”
 - **Assessment:** 9.5/10 (assistant assessment, not a user-assigned rating).
 - **Method:** disclose the original asset's unavailable/incomplete/unindexed state; offer an alternative only as a substitute; state its coverage and limits; preserve known versus unknown gaps; and prevent visitors from treating partial material as authoritative.
