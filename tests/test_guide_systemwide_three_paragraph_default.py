@@ -641,6 +641,67 @@ def test_complex_transition_prediction_screenshot_is_recognized_and_recovered_ac
     assert exhausted["recommendation"] == doorway
 
 
+def test_complex_transition_recovery_is_direct_and_passes_live_response_floor():
+    import general_guide_composition as composition
+    from deterministic_answer_recovery import compose_recovery
+    from gold_star_response_floor import evaluate_response_floor
+
+    query = (
+        "A response begins to answer a request for a definitive prediction about a complex transition. "
+        "What should cause it to shift toward scenarios, assumptions, and uncertainty?"
+    )
+    answer = compose_recovery(query)
+    assert answer.startswith("Shift from a single definitive prediction to scenario analysis")
+    assert "feedback loops" in answer
+    assert "assumptions" in answer
+    assert "observable signposts" in answer
+    assert not composition.is_generic_nonanswer(query, answer)
+    assert not composition.is_meta_answer_failure(answer)
+    assert composition._has_direct_answer_opening(query, answer)
+    floor = evaluate_response_floor(query, {
+        "ok": True,
+        "query": query,
+        "response": answer,
+        "route_source": "guide_outer_visitor_boundary",
+        "recommendation": {
+            "title": "Sovereign Sensemaking Compass",
+            "url": "https://geralddaquila.com/the-sovereign-sensemaking-compass/",
+        },
+        "response_provenance": {"class": "deterministic_recovery"},
+    })
+    assert floor["status"] == "pass", floor
+
+
+def test_complex_transition_finalizer_repairs_failed_transport_only_after_floor_passes():
+    import main
+    from deterministic_answer_recovery import compose_recovery
+    from gold_star_response_floor import apply_response_floor_boundary
+
+    query = (
+        "A response begins to answer a request for a definitive prediction about a complex transition. "
+        "What should cause it to shift toward scenarios, assumptions, and uncertainty?"
+    )
+    failed_payload = {
+        "ok": False,
+        "query": query,
+        "response": "",
+        "error_type": "provider_exhausted",
+        "failure_kind": "generic_nonanswer",
+        "retryable": True,
+    }
+    recovered = main._guide_finalize_visitor_payload(failed_payload, query)
+    expected = compose_recovery(query)
+    assert recovered["ok"] is True
+    assert recovered["response"] == expected
+    assert recovered["visitor_transport_recovery"]["status"] == "recovered"
+    assert recovered["visitor_transport_recovery"]["answer_recovered"] is True
+    assert recovered["recommendation"]["title"] == "Sovereign Sensemaking Compass"
+    assert "error_type" not in recovered
+    delivered, status = apply_response_floor_boundary(query, recovered, 503)
+    assert delivered["gold_star_v2_quality_floor"]["status"] == "pass"
+    assert status == 200
+
+
 def test_complex_transition_classifier_covers_semantic_paraphrases_without_overmatching():
     from deterministic_answer_recovery import is_complex_future_scenario_question
 
