@@ -2246,7 +2246,7 @@ def is_provider_outage_cache_quality_question(question):
     q = re.sub(r"\s+", " ", _clean(question)).casefold()
     asks_control = bool(re.search(r"\b(?:how\s+(?:should|can|does|do)|what\s+(?:controls|checks|rules))\b", q))
     cache = bool(re.search(r"\b(?:cache|cached|caching|cache[- ]hit|cache[- ]entry)\b", q))
-    outage = bool(re.search(r"\b(?:provider\s+outage|provider\s+failure|provider\s+degrad\w*|degraded\s+provider|rate[- ]limit|timeout)\b", q))
+    outage = bool(re.search(r"\b(?:provider\s+outage|provider\s+failure|provider\s+degrad\w*|degraded\s+provider|rate[- ]limit|providers?\s+time\s+out|timeouts?)\b", q))
     quality = bool(re.search(r"\b(?:incomplete|partial|degraded|quality|verified|high[- ]quality|normal answer|serve[sd]?|admi[st]t|store[sd]?|persist\w*|reuse[sd]?)\b", q))
     system_subject = bool(re.search(r"\b(?:use|guide|system|response|answer)\b", q))
     return asks_control and cache and outage and quality and system_subject
