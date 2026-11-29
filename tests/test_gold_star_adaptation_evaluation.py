@@ -372,3 +372,39 @@ def test_provisional_transfer_evidence_successor_uses_canonical_policy_and_absta
     assert fixture["governance"]["requires_live_visitor_retest"] is True
     assert fixture["governance"]["exact_answer_authority"] is False
     assert fixture["governance"]["runtime_transfer"] is False
+
+
+def test_gold_star_transfer_evidence_contract_rejects_the_near_miss_and_accepts_candidate():
+    from gold_star_transfer_evidence_contract import evaluate_gold_star_transfer_evidence_response
+
+    near_miss_path = (
+        Path(__file__).resolve().parents[1]
+        / "tests/fixtures/gold-star-transfer-evidence-nearmiss-2026-11-29.json"
+    )
+    candidate_path = (
+        Path(__file__).resolve().parents[1]
+        / "tests/fixtures/general-guide-gold-star-transfer-evidence-candidate-2026-11-29.json"
+    )
+    near_miss = __import__("json").loads(near_miss_path.read_text(encoding="utf-8"))
+    candidate = __import__("json").loads(candidate_path.read_text(encoding="utf-8"))
+    assert evaluate_gold_star_transfer_evidence_response(
+        near_miss["question"], near_miss["original_response"]
+    )["passed"] is False
+    report = evaluate_gold_star_transfer_evidence_response(
+        candidate["question"], candidate["expected_response"]
+    )
+    assert report["applies"] is True
+    assert report["passed"] is True
+    assert report["missing"] == []
+
+
+def test_gold_star_transfer_evidence_question_is_excluded_from_verified_recovery_doorways():
+    import general_guide_composition as composition
+
+    question = "A candidate Gold Star is generated from one unusually successful response. What additional evidence should be required before it is considered transferable and suitable for approval?"
+    doorway = composition._select_verified_recovery_doorway(
+        question,
+        [{"title": "Beyond One Discipline", "url": "https://geralddaquila.com/beyond-one-discipline/", "content": "Interdisciplinary inquiry crosses subject boundaries."}],
+    )
+    assert doorway["doorway_title"] == ""
+    assert doorway["doorway_url"] == ""
