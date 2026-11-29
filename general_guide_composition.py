@@ -228,6 +228,10 @@ def _composition_cache_entry_is_valid(entry: Any) -> bool:
         metadata.get("schema") == _COMPOSITION_CACHE_QUALITY_SCHEMA
         and metadata.get("quality_state") == "verified"
         and metadata.get("validation_status") == "pass"
+        and bool(metadata.get("quality_floor_contract"))
+        and metadata.get("provider_outcome") in {
+            "provider_verified", "non_provider_or_modified_candidate"
+        }
         and 200 <= status_code < 300
         and metadata.get("response_sha256")
         == hashlib.sha256(response.encode("utf-8")).hexdigest()
@@ -259,10 +263,15 @@ def _get_validated_composition_cache_entry(
         return entry
 
 
-def stage_pending_composition_cache(cache_key: str, candidate: Dict[str, Any]) -> None:
+def stage_pending_composition_cache(
+    cache_key: str,
+    candidate: Dict[str, Any],
+    question: str,
+) -> None:
     """Stage a candidate; it is not reusable until the outer visitor boundary commits it."""
     _PENDING_COMPOSITION_CACHE.set({
         "cache_key": str(cache_key),
+        "question": _normalize_space(question),
         "candidate": dict(candidate) if isinstance(candidate, dict) else {},
         "response": str(candidate.get("response") or "") if isinstance(candidate, dict) else "",
     })
@@ -286,6 +295,8 @@ def commit_pending_composition_cache(
     pending = _PENDING_COMPOSITION_CACHE.get()
     _PENDING_COMPOSITION_CACHE.set(None)
     if not isinstance(pending, dict) or not isinstance(visitor_payload, dict):
+        return False
+    if _normalize_space(question) != str(pending.get("question") or ""):
         return False
     try:
         status_code = int(http_status)
@@ -333,6 +344,8 @@ def commit_pending_composition_cache(
             if candidate.get("_provider_execution_verified") is True
             else "non_provider_or_modified_candidate"
         ),
+        # Provider health is observational context, not the answer-quality state.
+        "provider_health_state": str(candidate.get("_provider_health_state") or "not_observed"),
     }
     entry = (time.monotonic(), dict(candidate), metadata)
     with _COMPOSITION_CACHE_LOCK:
@@ -340,7 +353,7 @@ def commit_pending_composition_cache(
         if existing is not None:
             try:
                 existing_age = time.monotonic() - float(existing[0])
-            except (TypeError, ValueError, IndexError):
+            except (TypeError, ValueError, IndexError, KeyError):
                 existing_age = _COMPOSITION_CACHE_TTL_SECONDS
             if (
                 existing_age < _COMPOSITION_CACHE_TTL_SECONDS
@@ -7450,7 +7463,7 @@ def compose(
     if evaluation is None and not _requires_fresh_provider_composition(question):
         # Do not write here. The outermost visitor serializer must first certify
         # the exact final answer and HTTP status after every downstream mutation.
-        stage_pending_composition_cache(cache_key, candidate)
+        stage_pending_composition_cache(cache_key, candidate, question)
 
 
     return candidate
