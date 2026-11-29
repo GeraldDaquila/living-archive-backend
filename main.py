@@ -16262,7 +16262,7 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
         composition_context.pop("authoritative_doorway_title", None)
         composition_context.pop("evidence_sufficiency_unavailable", None)
         composition_context["answer_basis"] = "general_knowledge"
-    answer_basis = "general_knowledge"
+        answer_basis = "general_knowledge"
         composition_context["source_contradiction_output_contract"] = _source_contradiction_repair["reason"]
         deterministic_result = {
             "response": response,
