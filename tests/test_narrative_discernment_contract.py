@@ -54,3 +54,34 @@ def test_valid_response_is_not_rewritten_or_overconstrained():
     )
     report = evaluate_narrative_discernment_response(FIXTURE["question"], answer)
     assert report["passed"] is True
+
+
+def test_terminal_boundary_replaces_corrupted_nearmiss_and_syncs_answer_alias():
+    import general_guide_composition as guide
+
+    payload = guide.apply_terminal_response_contract(
+        FIXTURE["question"],
+        {
+            "response": FIXTURE["observed_response"],
+            "answer": FIXTURE["observed_response"],
+            "navigation_suppressed_by_task_contract": True,
+            "doorway_decision": "omit",
+        },
+    )
+    report = evaluate_narrative_discernment_response(
+        FIXTURE["question"], payload["response"]
+    )
+    assert report["passed"] is True
+    assert payload["response"] == payload["answer"]
+    assert payload["narrative_discernment_gate"]["status"] == "deterministic_recovery_applied"
+    assert payload["narrative_discernment_gate"]["recovery_validated"] is True
+
+
+def test_safety_interrupt_payload_identity_is_preserved():
+    import general_guide_composition as guide
+
+    payload = {
+        "intent": "SAFETY_INTERRUPT",
+        "response": FIXTURE["observed_response"],
+    }
+    assert guide.apply_terminal_response_contract("safety", payload) is payload
