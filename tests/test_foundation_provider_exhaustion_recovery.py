@@ -27,6 +27,9 @@ class FoundationProviderExhaustionRecoveryTests(unittest.TestCase):
         )
         answer = result["response"].casefold()
         self.assertEqual(result["provider"], "bounded_provider_outage_cache_quality_recovery")
+        self.assertTrue(result["response"].startswith("A system should admit a response"))
+        self.assertFalse(main._basic_inquiry_has_internal_implementation_language(result["response"]))
+        self.assertNotIn("USE", result["response"])
         for required in (
             "exact final visitor answer", "provider outage is a health signal",
             "authoritative final quality floor", "response digest",
