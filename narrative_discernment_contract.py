@@ -52,9 +52,14 @@ def evaluate_narrative_discernment_response(question: str, response: str) -> Dic
         missing.append("inquiry_welcomed")
     if not re.search(r"\b(?:demand|require|surrender|submit|unquestioning|disloyalty)\w*\b", folded):
         missing.append("belief_demand_distinguished")
-    if _MIXED_SCRIPT_TOKEN.search(text):
+    mixed_script_match = _MIXED_SCRIPT_TOKEN.search(text)
+    if mixed_script_match:
         missing.append("language_integrity")
-    if _DANGLING_END.search(text):
+        mixed_token = mixed_script_match.group(0)
+        latin_prefix = re.match(r"[A-Za-z][A-Za-z’'-]*", mixed_token)
+        if latin_prefix and _DANGLING_END.search(latin_prefix.group(0)):
+            missing.append("complete_terminal_clause")
+    elif _DANGLING_END.search(text):
         missing.append("complete_terminal_clause")
 
     return {
