@@ -3,7 +3,7 @@ import { chromium } from "playwright";
 const GUIDE_URL = "https://geralddaquila.com/the-guide-find-your-way2/?qa_live=source-contradiction-20261129";
 const PRIMARY_API_ORIGIN = "https://living-archive-backend.onrender.com";
 const MIRROR_API_ORIGIN = "https://living-archive-backend-mirror.onrender.com";
-const USE_API_ORIGIN = (process.env.USE_API_ORIGIN || PRIMARY_API_ORIGIN).replace(/\\/+$/, "");
+const USE_API_ORIGIN = (process.env.USE_API_ORIGIN || PRIMARY_API_ORIGIN).replace(/\/+$/, "");
 const QUERY = "A source appears internally inconsistent. What checks should the Guide perform before calling it a contradiction?";
 const ROOT = ".archive-stage-wrapper[data-guide-instance='woody']";
 
