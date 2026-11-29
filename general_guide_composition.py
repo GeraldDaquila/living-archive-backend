@@ -771,11 +771,11 @@ def _build_gold_star_quality_instruction(gold_star_quality: Any) -> str:
     instruction = (
         "GOLD STAR MULTI-CANDIDATE ADJUDICATION: governed guidance, never answer authority. CORE requires boundary fit; "
         "CONDITIONAL requires activation. An unclassified role is not disqualifying. Decide before drafting: assess task fit, "
-        "distinct contribution, and boundary; prefer the narrowest family and smallest sufficient set. "
+        "distinct contribution, and boundary; prefer the narrowest matching reasoning family and smallest sufficient set. "
         "Apply selected reasoning in the answer; never copy exemplar wording, content, or doorways. "
         "Community rules: state legitimate shared purpose and evidence of need; majority preference is not proof. "
         "Combine only distinct, necessary, compatible operations; reject lexical-only/non-improving candidates and reject all if none qualifies. "
-        "Never override question, evidence, or response form. Return exact 12–120-character response offsets; rejected IDs use 0,0. "
+        "Never override question, evidence, or response form. Return exact 12–120-character response offsets; rejected IDs use 0,0. Reject if no range. "
         "If none qualifies, answer normally.\\n"
         "Candidates:\\n"
         + candidate_evidence + "\n\n"
