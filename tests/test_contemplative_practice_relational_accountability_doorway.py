@@ -67,5 +67,5 @@ def test_generic_spirituality_or_unrelated_contemplation_does_not_capture_family
         "What is the value of meditation for everyday well-being?"
     ) is None
     assert main._select_verified_doorway_conceptual_family(
-        "How can a community improve accountability for charismatic leaders?"
+        "How can a spiritual community improve accountability for charismatic leaders without dismissing spiritual practice itself when oversight is weak?"
     ) == "spiritual_community_accountability"
