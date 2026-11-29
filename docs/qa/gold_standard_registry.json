@@ -11537,7 +11537,7 @@
     "last_approval": "general-guide-archive-asset-selection-method-2026-11-29 approved by user 2026-11-29 as a standalone response-quality exemplar after live visitor acceptance.",
     "calibration_candidates_pending_user_review": 0,
     "approved_response_quality_exemplar_count": 36,
-    "standalone_response_quality_exemplar_count": 34
+    "standalone_response_quality_exemplar_count": 35
   },
   "numbering_policy": {
     "identity_key": "benchmark_id",
@@ -11652,7 +11652,7 @@
     "last_approval": "general-guide-archive-asset-selection-method-2026-11-29 approved by user 2026-11-29 as a standalone response-quality exemplar after live visitor acceptance.",
     "calibration_candidates_pending_user_review": 0,
     "approved_response_quality_exemplar_count": 36,
-    "standalone_response_quality_exemplar_count": 34
+    "standalone_response_quality_exemplar_count": 35
   },
   "last_reconciled": "2026-11-29"
 }
