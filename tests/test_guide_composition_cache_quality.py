@@ -220,3 +220,18 @@ def test_valid_cache_hit_survives_final_boundary_revalidation():
         "question", _visitor_payload(), 200
     ) is False
     assert "cache-valid-key" in composition._COMPOSITION_CACHE
+
+
+def test_future_dated_cache_receipt_is_evicted():
+    _clear_cache()
+    composition.stage_pending_composition_cache("future-key", _candidate(), "question")
+    assert composition.commit_pending_composition_cache(
+        "question", _visitor_payload(), 200
+    ) is True
+
+    entry = composition._COMPOSITION_CACHE["future-key"]
+    composition._COMPOSITION_CACHE["future-key"] = (
+        time.monotonic() + 60, entry[1], entry[2]
+    )
+    assert composition._get_validated_composition_cache_entry("future-key") is None
+    assert "future-key" not in composition._COMPOSITION_CACHE
