@@ -597,3 +597,104 @@ def test_main_serialization_seam_reasserts_gold_star_no_doorway_after_reversible
     )
     assert reversible_index >= 0
     assert omission_index > reversible_index
+
+
+def test_gold_star_transfer_evidence_intents_are_distinct_and_task_scoped():
+    from gold_star_transfer_evidence_contract import classify_gold_star_transfer_evidence_intent
+
+    candidate = (
+        "A candidate Gold Star is considered from one unusually successful response. "
+        "What additional evidence should be required before it is considered transferable and suitable for approval?"
+    )
+    effectiveness = (
+        "What evidence would demonstrate that an applied Gold Star actually improves response quality "
+        "compared with the same query processed without that Gold Star?"
+    )
+    assert classify_gold_star_transfer_evidence_intent(candidate) == "candidate_approval"
+    assert classify_gold_star_transfer_evidence_intent(effectiveness) == "causal_effectiveness"
+    assert classify_gold_star_transfer_evidence_intent("What is a Gold Star?") is None
+    assert classify_gold_star_transfer_evidence_intent(
+        "How can a team improve response quality without changing its review process?"
+    ) is None
+
+
+def test_gold_star_transfer_evidence_recoveries_answer_adjacent_intents_differently():
+    from difflib import SequenceMatcher
+    from gold_star_transfer_evidence_contract import build_gold_star_transfer_evidence_recovery
+
+    candidate = (
+        "A candidate Gold Star is considered from one unusually successful response. "
+        "What additional evidence should be required before it is considered transferable and suitable for approval?"
+    )
+    effectiveness = (
+        "What evidence would demonstrate that an applied Gold Star actually improves response quality "
+        "compared with the same query processed without that Gold Star?"
+    )
+    candidate_answer = build_gold_star_transfer_evidence_recovery(candidate)
+    effectiveness_answer = build_gold_star_transfer_evidence_recovery(effectiveness)
+    assert candidate_answer != effectiveness_answer
+    assert SequenceMatcher(None, candidate_answer, effectiveness_answer).ratio() < 0.78
+    assert "eligible for human promotion review" in candidate_answer
+    assert "paired effect for a case" not in candidate_answer
+    assert "paired effect for a case" in effectiveness_answer
+    assert "same query" in effectiveness_answer
+    assert "randomize or counterbalance run order" in effectiveness_answer
+    assert "mean paired effect" in effectiveness_answer
+    assert "association or an inconclusive comparison" in effectiveness_answer
+
+
+def test_gold_star_transfer_evidence_validators_reject_adjacent_intent_substitution():
+    from gold_star_transfer_evidence_contract import (
+        build_gold_star_transfer_evidence_recovery,
+        evaluate_gold_star_transfer_evidence_response,
+    )
+
+    candidate = (
+        "A candidate Gold Star is considered from one unusually successful response. "
+        "What additional evidence should be required before it is considered transferable and suitable for approval?"
+    )
+    effectiveness = (
+        "What evidence would demonstrate that an applied Gold Star actually improves response quality "
+        "compared with the same query processed without that Gold Star?"
+    )
+    candidate_answer = build_gold_star_transfer_evidence_recovery(candidate)
+    effectiveness_answer = build_gold_star_transfer_evidence_recovery(effectiveness)
+    assert evaluate_gold_star_transfer_evidence_response(candidate, candidate_answer)["passed"] is True
+    assert evaluate_gold_star_transfer_evidence_response(effectiveness, effectiveness_answer)["passed"] is True
+    assert evaluate_gold_star_transfer_evidence_response(candidate, effectiveness_answer)["passed"] is False
+    assert evaluate_gold_star_transfer_evidence_response(effectiveness, candidate_answer)["passed"] is False
+
+
+def test_gold_star_transfer_evidence_effectiveness_paraphrases_keep_causal_intent():
+    from gold_star_transfer_evidence_contract import (
+        classify_gold_star_transfer_evidence_intent,
+        build_gold_star_transfer_evidence_recovery,
+        evaluate_gold_star_transfer_evidence_response,
+    )
+
+    paraphrase = (
+        "Does using a Gold Star lesson produce better answers than withholding it for the very same prompts?"
+    )
+    assert classify_gold_star_transfer_evidence_intent(paraphrase) == "causal_effectiveness"
+    response = build_gold_star_transfer_evidence_recovery(paraphrase)
+    assert evaluate_gold_star_transfer_evidence_response(paraphrase, response)["passed"] is True
+
+
+def test_gold_star_transfer_evidence_candidate_instruction_is_not_effectiveness_instruction():
+    from gold_star_transfer_evidence_contract import build_gold_star_transfer_evidence_instruction
+
+    candidate = (
+        "A candidate Gold Star is considered from one unusually successful response. "
+        "What additional evidence should be required before it is considered transferable and suitable for approval?"
+    )
+    effectiveness = (
+        "What evidence would demonstrate that an applied Gold Star actually improves response quality "
+        "compared with the same query processed without that Gold Star?"
+    )
+    candidate_instruction = build_gold_star_transfer_evidence_instruction(candidate)
+    effectiveness_instruction = build_gold_star_transfer_evidence_instruction(effectiveness)
+    assert candidate_instruction != effectiveness_instruction
+    assert "human promotion review" in candidate_instruction
+    assert "paired estimand" in effectiveness_instruction
+    assert "same query" in effectiveness_instruction
+    assert "not a causal estimate" in candidate_instruction
