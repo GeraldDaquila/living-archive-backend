@@ -3166,3 +3166,34 @@ def test_one_sided_team_conflict_gold_star_matches_frozen_fixture():
     assert "retaliation risk" in record["expected_response"]
     assert "direct observations" in record["expected_response"]
     assert len([x for x in registry["records"] if x["status"] == "USER_APPROVED_GOLD_STANDARD"]) == 172
+
+
+def test_reversible_experiment_reflection_is_approved_standalone_gold_star():
+    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    fixture = json.loads(
+        (ROOT / "tests/fixtures/general_guide_reversible_experiment_gold_star_2026-11-29.json")
+        .read_text(encoding="utf-8")
+    )
+    record = next(
+        item for item in registry["records"]
+        if item["benchmark_id"] == "general-guide-reversible-experiment-reflection-2026-11-29"
+    )
+    capabilities = record["gold_star_capabilities"]
+    assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert record["user_reviewed_response"] is True
+    assert record["explicit_user_elevation_approval"] is True
+    assert record["runtime_transfer"] is False
+    assert capabilities["generation_class"] == "user_approved_response_quality_exemplar"
+    assert capabilities["standalone_response_quality_exemplar"] is True
+    assert capabilities["exact_answer_authority"] is False
+    assert capabilities["active_quality_contributor"] is False
+    assert capabilities["deterministic_fallback_eligible"] is False
+    assert record["numbering_status"] == "UNASSIGNED"
+    assert record["question_family_review"]["family_id"] == "qf-0e42d1e12d7e48c9"
+    assert record["question_family_review"]["classification"] == "NEW_QUESTION_FAMILY"
+    assert record["question_family_review"]["related_benchmark_ids"] == []
+    assert record["doorway_status"] == "INTENTIONALLY_NONE_APPROVED"
+    assert record["expected_doorway"] is None
+    assert "issue #2222" in record["provenance"]["original_near_miss"]
+    assert fixture["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert fixture["review_status"] == "APPROVED_STANDALONE_RESPONSE_QUALITY_EXEMPLAR"
