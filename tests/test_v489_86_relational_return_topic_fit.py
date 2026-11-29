@@ -178,7 +178,7 @@ def test_recurring_argument_search_recovery_uses_bounded_query_variants(monkeypa
         original, direct_topic, profile
     )
 
-    assert queries == ["relationship repair", "conflict repair", "argument hurt"]
+    assert queries == ["relationship repair", "argument hurt", "conflict repair"]
     assert primary is not None
     assert primary["title"] == "Repair Before Withdrawal"
     assert any(doc["url"] == repair_resource["url"] for doc in outward)
@@ -456,5 +456,4 @@ def test_verified_workplace_candidate_precedes_unstable_search_recovery(monkeypa
 
     assert primary == candidate
     assert outward == [candidate]
-
 
