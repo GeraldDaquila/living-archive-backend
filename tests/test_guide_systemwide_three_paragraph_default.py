@@ -610,6 +610,74 @@ def test_complex_future_scenario_classifier_does_not_capture_ordinary_uncertaint
         assert main._select_verified_doorway_conceptual_family(query) != "complex_future_scenario_planning"
 
 
+def test_complex_transition_prediction_screenshot_is_recognized_and_recovered_across_routes():
+    import main
+    from deterministic_answer_recovery import (
+        _complex_future_scenario_recovery,
+        compose_recovery,
+        has_registered_recovery,
+        is_complex_future_scenario_question,
+        registered_recovery_recommendation,
+    )
+    query = (
+        "A response begins to answer a request for a definitive prediction about a complex transition. "
+        "What should cause it to shift toward scenarios, assumptions, and uncertainty?"
+    )
+    answer = compose_recovery(query)
+    assert is_complex_future_scenario_question(query)
+    assert has_registered_recovery(query)
+    assert answer == _complex_future_scenario_recovery()
+    assert main._select_verified_doorway_conceptual_family(query) == "complex_future_scenario_planning"
+    doorway = registered_recovery_recommendation(query)
+    assert doorway["title"] == "Sovereign Sensemaking Compass"
+    assert doorway["url"] == "https://geralddaquila.com/the-sovereign-sensemaking-compass/"
+    assert main._basic_inquiry_round1_deterministic_response(
+        query, {}, {"context_blocks": ""}, recommendation_available=False
+    )["response"] == answer
+    exhausted = main._basic_inquiry_provider_exhaustion_response(
+        query, {}, {"context_blocks": ""}, recommendation_available=True
+    )
+    assert exhausted["response"] == answer
+    assert exhausted["recommendation"] == doorway
+
+
+def test_complex_transition_classifier_covers_semantic_paraphrases_without_overmatching():
+    from deterministic_answer_recovery import is_complex_future_scenario_question
+
+    positive = (
+        "A definitive prediction about a complex transition should become what scenario analysis when assumptions are uncertain?",
+        "How should a certain forecast about an interacting transformation shift toward plausible futures and contingencies?",
+        "What evidence should replace a single-outcome forecast for a nonlinear change with several possible trajectories?",
+    )
+    negative = (
+        "What should cause a response to mention uncertainty?",
+        "What is the relationship between complexity and uncertainty?",
+        "What is the definitive prediction about a complex transition?",
+        "What will the weather be tomorrow?",
+        "How should we manage a complex organizational transition?",
+    )
+    assert all(is_complex_future_scenario_question(query) for query in positive)
+    assert not any(is_complex_future_scenario_question(query) for query in negative)
+
+
+def test_complex_transition_contract_replaces_generic_provider_answer_at_final_boundary():
+    from deterministic_answer_recovery import compose_recovery
+    from general_guide_composition import enforce_response_contracts
+
+    query = (
+        "A response begins to answer a request for a definitive prediction about a complex transition. "
+        "What should cause it to shift toward scenarios, assumptions, and uncertainty?"
+    )
+    generic = (
+        "Start by identifying the desired outcome and the main constraints. Then compare the available options.\n\n"
+        "Consider who is affected, what could go wrong, and what evidence might matter.\n\n"
+        "Choose a practical next step and review the result."
+    )
+    expected = compose_recovery(query)
+    assert enforce_response_contracts(query, generic) == expected
+    assert enforce_response_contracts(query, expected) == expected
+
+
 def test_oversoul_free_will_question_recovers_answer_and_canonical_doorway_across_routes():
     import main
     from deterministic_answer_recovery import (
