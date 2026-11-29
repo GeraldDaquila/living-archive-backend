@@ -29,7 +29,7 @@ def test_urgency_fear_ambition_soul_direction_is_approved_standalone_gold_star()
     assert record["numbering_status"] == "UNASSIGNED"
     assert record["numbering_unassigned_reason_code"] == "NO_SERIAL_ALLOCATION_REQUESTED"
     assert record["question_family_review"]["classification"] == "NEW_QUESTION_FAMILY"
-    assert record["question_family_review"]["family_id"] == "qf-e233b31d15c2b091"
+    assert record["question_family_review"]["family_id"] == "qf-22bba6b3432016bb"
     assert record["question_family_review"]["related_benchmark_ids"] == []
     assert record["doorway_status"] == "NOT_EVALUATED"
     assert record["expected_doorway"] is None
