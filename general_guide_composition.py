@@ -24,6 +24,11 @@ from response_promise_contract import (
     evaluate_response_promise_completeness,
     build_incomplete_promise_recovery,
 )
+from realization_to_action_contract import (
+    build_realization_to_action_instruction,
+    evaluate_realization_to_action_response,
+    build_realization_to_action_recovery,
+)
 from narrative_discernment_contract import (
     evaluate_narrative_discernment_response,
     build_narrative_discernment_recovery,
@@ -873,6 +878,9 @@ def _build_general_guide_system_message(
     ]
     if objective_integrity_instruction:
         parts.append(objective_integrity_instruction.strip())
+    realization_instruction = build_realization_to_action_instruction(question)
+    if realization_instruction:
+        parts.append(realization_instruction)
     archive_asset_selection_instruction = build_archive_asset_selection_instruction(question)
     if archive_asset_selection_instruction:
         parts.append(archive_asset_selection_instruction)
@@ -5696,6 +5704,21 @@ def enforce_response_contracts(question: str, response: str) -> str:
             failed_checks=promise_report.get("missing") or [],
         )
         candidate = build_incomplete_promise_recovery(promise_report)
+
+    realization_report = evaluate_realization_to_action_response(question, candidate)
+    if realization_report.get("applies") and not realization_report.get("passed"):
+        candidate = build_realization_to_action_recovery()
+        recovery_report = evaluate_realization_to_action_response(question, candidate)
+        if not recovery_report.get("passed"):
+            raise RuntimeError(
+                "Realization-to-action recovery failed its own contract: "
+                + ",".join(recovery_report.get("missing") or [])
+            )
+        _emit_guide_outcome(
+            "realization_to_action_recovered",
+            contract_version=realization_report.get("version"),
+            failed_checks=realization_report.get("missing") or [],
+        )
     return candidate
 
 
@@ -5768,6 +5791,29 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
             "status": "failed_closed",
             "contract_version": promise_report.get("version"),
             "missing": promise_report.get("missing") or [],
+        }
+        return finalized
+
+    realization_report = evaluate_realization_to_action_response(
+        question, terminal_response
+    )
+    if realization_report.get("applies") and not realization_report.get("passed"):
+        recovery = build_realization_to_action_recovery()
+        recovery_report = evaluate_realization_to_action_response(question, recovery)
+        if not recovery_report.get("passed"):
+            raise RuntimeError(
+                "Realization-to-action terminal recovery failed its own contract: "
+                + ",".join(recovery_report.get("missing") or [])
+            )
+        finalized = dict(payload)
+        finalized["response"] = recovery
+        if "answer" in finalized:
+            finalized["answer"] = recovery
+        finalized["realization_to_action_gate"] = {
+            "status": "deterministic_recovery_applied",
+            "contract_version": realization_report.get("version"),
+            "missing": realization_report.get("missing") or [],
+            "recovery_validated": True,
         }
         return finalized
 
