@@ -235,3 +235,18 @@ def test_future_dated_cache_receipt_is_evicted():
     )
     assert composition._get_validated_composition_cache_entry("future-key") is None
     assert "future-key" not in composition._COMPOSITION_CACHE
+
+
+def test_recomposition_after_cache_hit_evicts_previous_entry():
+    _clear_cache()
+    composition.stage_pending_composition_cache("recompose-key", _candidate(), "question")
+    assert composition.commit_pending_composition_cache(
+        "question", _visitor_payload(), 200
+    ) is True
+
+    cached = composition._get_validated_composition_cache_entry("recompose-key")
+    assert cached is not None
+    composition.mark_composition_cache_hit("recompose-key", cached[1], "question")
+
+    composition.discard_pending_composition_cache()
+    assert "recompose-key" not in composition._COMPOSITION_CACHE
