@@ -5141,9 +5141,12 @@ def enforce_response_contracts(question: str, response: str) -> str:
         if re.search(r"\b(?:AI|artificial intelligence|provider|model|retrieval)\b", candidate, re.I):
             raise RuntimeError("Spiritual-community accountability response contract failed: unrelated or internal framing leaked.")
     # Enforce the same bounded scenario response for provider/LLM and deterministic routes.
-    from deterministic_answer_recovery import is_complex_future_scenario_question, _complex_future_scenario_recovery
+    from deterministic_answer_recovery import (
+        is_complex_future_scenario_question,
+        _complex_future_scenario_response_recovery,
+    )
     if is_complex_future_scenario_question(question):
-        candidate = _complex_future_scenario_recovery()
+        candidate = _complex_future_scenario_response_recovery(question)
     if _requires_community_project_tradeoff_analysis(question) and not _has_community_project_tradeoff_analysis(candidate):
         candidate = _community_project_tradeoff_recovery()
     if _requires_community_project_tradeoff_analysis(question) and not _has_community_project_tradeoff_analysis(candidate):

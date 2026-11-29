@@ -353,12 +353,38 @@ def is_complex_future_scenario_question(question):
 
 
 def _complex_future_scenario_recovery():
-    """Answer when a complex forecast must become scenario-based and adaptive."""
+    """Reframe prediction demand into plausible futures, capacity, and adaptive readiness."""
     return (
-        "Shift from a single definitive prediction to scenario analysis when the outcome depends on several interacting conditions, when those conditions may change, or when the available evidence cannot support one stable forecast. The warning signs include feedback loops, nonlinear effects, uncertain causal relationships, incomplete or conflicting data, and assumptions that would materially change the result if they proved wrong. A precise-sounding forecast is not justified merely because a model can produce one.\n\n"
-        "Build a small set of plausible scenarios around the uncertainties that matter most. For each one, state the key assumptions, the conditions that would make it more or less likely, and the people or systems most affected. Separate observed evidence from interpretation and assumptions; identify what is known, what is inferred, and what remains unknown. Use probabilities only when there is a defensible evidential basis for them. Otherwise describe relative plausibility and confidence limits without manufacturing numerical precision.\n\n"
+        "The Guide should not turn a complex future into one definitive prediction. Outcomes may depend on interacting conditions that change over time, so a single forecast can hide the assumptions on which it rests and make one possibility look settled. Reframe the question from “What will happen?” to “What are several plausible ways this could unfold, and what conditions would make each more or less likely?” Scenarios are not competing prophecies; they are structured possibilities for testing understanding and readiness.\n\n"
+        "For each scenario, examine the capacities it would require and the capacities already available: knowledge, skills, resources, relationships, infrastructure, coordination, and legitimate decision-making authority. Identify constraints, dependencies, vulnerabilities, and gaps; ask who can strengthen the capabilities that matter and how long that would take. Do not assume that stronger capacity can eliminate uncertainty. Its purpose is to widen the range of conditions people can meet and reduce avoidable fragility across more than one plausible future.\n\n"
+        "Then identify observable signals that would make one scenario more or less plausible, what evidence would change the assessment, and which decisions should be revisited if those signals appear. Prefer steps that remain useful across several scenarios, preserve options where possible, and define in advance when to adapt, pause, or change direction. Keep assumptions and confidence limits visible, update the scenarios as conditions change, and never present a scenario as a guaranteed outcome. The aim is not to know the future in advance, but to build the capacity to respond responsibly as it unfolds."
+    )
+
+def is_complex_future_scenario_meta_question(question):
+    """Recognize a response-level request for criteria to reframe complex forecasts."""
+    q = _clean(question).casefold()
+    return bool(
+        is_complex_future_scenario_question(q)
+        and re.search(r"\\b(?:a|the)\\s+(?:response|answer)\\b", q)
+        and re.search(r"\\b(?:shift|move|reframe)\\b.{0,100}\\b(?:scenarios?|assumptions?|uncertainty)\\b", q)
+    )
+
+
+def _complex_future_scenario_meta_recovery():
+    """Answer the criteria for shifting a complex prediction into scenarios."""
+    return (
+        "Shift from a single definitive prediction to scenario analysis when the outcome depends on several interacting conditions, when those conditions may change, or when the available evidence cannot support one stable forecast. The warning signs include feedback loops, nonlinear effects, uncertain causal relationships, incomplete or conflicting data, and assumptions that would materially change the result if they proved wrong. A precise-sounding forecast is not justified merely because a model can produce one.\\n\\n"
+        "Build a small set of plausible scenarios around the uncertainties that matter most. For each one, state the key assumptions, the conditions that would make it more or less likely, and the people or systems most affected. Separate observed evidence from interpretation and assumptions; identify what is known, what is inferred, and what remains unknown. Use probabilities only when there is a defensible evidential basis for them. Otherwise describe relative plausibility and confidence limits without manufacturing numerical precision.\\n\\n"
         "Then identify observable signposts that would show which scenario may be unfolding, what evidence would change the assessment, and when a decision should be revisited. Prefer actions that remain useful across several scenarios, preserve options, and can be adjusted as conditions change. Define in advance the thresholds for adapting, pausing, or changing course, and update the scenarios as new evidence arrives. Scenarios are not predictions disguised as alternatives; they are a disciplined way to make assumptions visible and prepare responsibly for more than one possible outcome."
     )
+
+
+def _complex_future_scenario_response_recovery(question):
+    """Select the task-specific response without mutating the immutable Gold Star exemplar."""
+    if is_complex_future_scenario_meta_question(question):
+        return _complex_future_scenario_meta_recovery()
+    return _complex_future_scenario_recovery()
+
 
 
 def _is_public_predictive_system_question(question):
@@ -2229,6 +2255,9 @@ def compose_recovery(question, *, underlying_question="", desired_movement=""):
     # Keep it ahead of the generic "how should" decision-advice recovery.
     if is_source_provenance_question(q):
         return build_source_provenance_recovery_response()
+
+    if is_complex_future_scenario_meta_question(q):
+        return _complex_future_scenario_meta_recovery()
 
     if _is_epistemic_distress_guidance_question(q):
         return _epistemic_distress_guidance_recovery()
