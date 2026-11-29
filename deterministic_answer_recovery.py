@@ -2244,7 +2244,7 @@ def _epistemic_distress_guidance_recovery():
 def is_provider_outage_cache_quality_question(question):
     """Recognize technical questions about outage-era answers being reused from cache."""
     q = re.sub(r"\s+", " ", _clean(question)).casefold()
-    asks_control = bool(re.search(r"\b(?:how\s+(?:should|can|does|do)|what\s+(?:controls|checks|rules))\b", q))
+    asks_control = bool(re.search(r"\b(?:how\s+(?:should|can|does|do)|what\s+(?:prevents|stops|keeps|ensures|controls|checks|rules))\b", q))
     cache = bool(re.search(r"\b(?:cache|cached|caching|cache[- ]hit|cache[- ]entry)\b", q))
     outage = bool(re.search(r"\b(?:provider\s+outage|provider\s+failure|provider\s+degrad\w*|degraded\s+provider|rate[- ]limit|providers?\s+time\s+out|timeouts?)\b", q))
     quality = bool(re.search(r"\b(?:incomplete|partial|degraded|quality|verified|high[- ]quality|normal answer|serve[sd]?|admi[st]t|store[sd]?|persist\w*|reuse[sd]?)\b", q))
