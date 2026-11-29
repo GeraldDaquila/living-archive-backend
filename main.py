@@ -929,7 +929,7 @@ def _verified_archive_doorway_fallback(query, docs, profile):
         candidate = _canonical_primary_from_docs(docs or [], query, profile)
     except Exception:
         candidate = None
-    normalized = _normalize_authoritative_recommendation(candidate)
+    normalized = _prepare_visitor_doorway(candidate)
     if normalized:
         return normalized
     try:
@@ -11547,7 +11547,7 @@ def _enforce_final_doorway_identity(payload):
 
     if result.get("doorway_decision") != "omit":
         if candidates:
-            selected = _normalize_authoritative_recommendation(candidates[0])
+            selected = _prepare_visitor_doorway(candidates[0])
             if selected:
                 identity = (selected.get("title"), selected.get("url"))
                 selected_resource_id = str(selected.get("resource_id") or "").strip()
@@ -11581,7 +11581,7 @@ def _enforce_final_doorway_identity(payload):
                     (item["title"], item["url"], item["id"]) == first_identity
                     for item in adapter_items[1:]
                 ):
-                    selected = _normalize_authoritative_recommendation({
+                    selected = _prepare_visitor_doorway({
                         "title": first["title"],
                         "url": first["url"],
                         "resource_id": first["id"],
@@ -11593,7 +11593,7 @@ def _enforce_final_doorway_identity(payload):
                 rationale = str(result.get("doorway_rationale") or "").strip()
                 resource_id = str(result.get("doorway_resource_id") or result.get("doorway_id") or "").strip()
                 if title and url and rationale:
-                    selected = _normalize_authoritative_recommendation({
+                    selected = _prepare_visitor_doorway({
                         "title": title, "url": url, "resource_id": resource_id,
                         "rationale": rationale,
                     })
