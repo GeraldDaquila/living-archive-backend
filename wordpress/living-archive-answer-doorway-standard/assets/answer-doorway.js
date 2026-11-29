@@ -300,11 +300,11 @@
 
   function visitorParagraphRanges(source) {
     source = String(source || '');
-    if (source.length < 650 || /\\n\\s*\\n/.test(source)) return [];
-    var matches = [], matcher = /[^.!?]+[.!?](?=\\s|$)/g, match;
+    if (source.length < 650 || /\n\s*\n/.test(source)) return [];
+    var matches = [], matcher = /[^.!?]+[.!?](?=\s|$)/g, match;
     while ((match = matcher.exec(source)) !== null) matches.push({start: match.index, end: matcher.lastIndex});
     if (matches.length < 5) return [];
-    var transition = /^(?:second(?:ly)?|third(?:ly)?|fourth(?:ly)?|fifth(?:ly)?|finally|if the checks|if these checks|the result|the conclusion|the available|a useful next step|in practice|however|by contrast|the key distinction|the practical test|another check)\\b/i;
+    var transition = /^(?:second(?:ly)?|third(?:ly)?|fourth(?:ly)?|fifth(?:ly)?|finally|if the checks|if these checks|the result|the conclusion|the available|a useful next step|in practice|however|by contrast|the key distinction|the practical test|another check)\b/i;
     var boundaries = [], start = 0;
     while (matches.length - start > 3) {
       var min = start + 2;
