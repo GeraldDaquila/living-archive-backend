@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "status": "immutable_near_miss",
+  "gold_star": false,
+  "source_date": "2026-11-29",
+  "source": "User-supplied screenshot of the live Guide visitor-facing Search response.",
+  "question": "A candidate Gold Star is generated from one unusually successful response. What additional evidence should be required before it is considered transferable and suitable for approval?",
+  "original_response": "A single unusually successful response is not enough evidence that a Gold Star lesson can be transferred to other questions. Before approval, the following should be required: a clear statement of the lesson’s subject and reasoning discipline, the specific question it was designed to answer, and the boundary within which it applies; evidence that the same reasoning pattern was independently identified across multiple distinct visitor questions rather than assumed from one case; demonstration that the lesson improves answers when applied to new cases, including held-out or unfamiliar examples; records of any failures, regressions, or cases where the lesson did not help; and independent or blinded review confirming that the observed success was not a one-time fluke. The claim remains unverified until repeatable, checkable evidence shows the lesson works within its stated boundary.\n\nOne successful response demonstrates a possible pattern, not a transferable one. The Archive material provided does not address Gold Star approval criteria, so this answer draws on the evaluation framework described in the system guidance rather than on Archive-specific claims. A doorway is omitted because no verified Living Archive destination relates to Gold Star approval evidence.",
+  "visible_doorway_title": "Beyond One Discipline",
+  "doorway_status": "unverified_not_approved",
+  "assessment": {
+    "rating_out_of_10": 8.5,
+    "disposition": "near_miss",
+    "deficiencies": [
+      "The response lists evidence categories but does not translate the canonical paired-evaluation policy into operational controls and thresholds.",
+      "It does not distinguish pilot eligibility for human promotion review from actual human approval or broader transfer certification.",
+      "The response says the doorway is omitted while the visitor interface visibly renders a Continue Exploring card titled Beyond One Discipline."
+    ]
+  },
+  "preservation": {
+    "immutable": true,
+    "superseded_by_separate_successor": true,
+    "no_registry_approval": true,
+    "no_runtime_transfer": true,
+    "no_exact_answer_authority": true,
+    "no_deterministic_fallback": true,
+    "no_display_serial": true
+  },
+  "issue": "https://github.com/GeraldDaquila/living-archive-backend/issues/2261"
+}

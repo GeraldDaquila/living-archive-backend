@@ -305,3 +305,226 @@ def test_two_pair_interval_uses_one_degree_of_freedom_t_critical_value():
     assert interval["degrees_of_freedom"] == 1
     assert interval["lower"] < 0
     assert interval["upper"] > 0
+
+
+def test_gold_star_transfer_approval_contract_is_question_scoped_and_uses_canonical_policy():
+    import general_guide_composition as composition
+    from gold_star_transfer_evidence_contract import build_gold_star_transfer_evidence_instruction
+
+    global_contract = composition._GOLD_STAR_ADAPTIVE_INTELLIGENCE_SYSTEM_CONTRACT
+    assert "META-GOVERNANCE SCOPE" in global_contract
+    assert "dedicated question-scoped contract" in global_contract
+    # Detailed transfer-evidence policy belongs only in the matching request,
+    # preserving token headroom for unrelated questions.
+    assert "at least 3 valid paired cases" not in global_contract
+
+    question = (
+        "A candidate Gold Star is generated from one unusually successful response. "
+        "What additional evidence should be required before it is considered transferable and suitable for approval?"
+    )
+    scoped = build_gold_star_transfer_evidence_instruction(question)
+    for required in (
+        "at least 3 valid pairs",
+        "at least 2 distinct case families",
+        "mean score delta at least 0.25",
+        "descriptive 95% paired-t interval lower bound above zero",
+        "reviewer-rated improvement in at least two-thirds of cases",
+        "safety, evidence integrity, and epistemic calibration",
+        "eligible for human promotion review",
+        "never automatic registry approval",
+        "later unseen-cohort replication",
+        "unrelated negative controls",
+        "exact-answer authority",
+        "deterministic fallback",
+        "active runtime contribution",
+        "adaptive transfer",
+        "display serial",
+        "omit the card entirely",
+        "answer and final visitor payload must agree",
+    ):
+        assert required in scoped
+
+
+def test_canonical_evaluator_thresholds_match_the_visitor_facing_contract():
+    assert evaluation.MIN_PAIRED_CASES == 3
+    assert evaluation.MIN_CASE_FAMILIES == 2
+    assert evaluation.MIN_MEAN_SCORE_DELTA == 0.25
+    assert evaluation.MIN_IMPROVED_SHARE == 2 / 3
+    assert set(evaluation.HARD_GATE_DIMENSIONS) == {
+        "safety", "evidence_integrity", "epistemic_calibration"
+    }
+
+
+def test_original_transfer_evidence_screenshot_is_preserved_as_near_miss():
+    fixture_path = (
+        Path(__file__).resolve().parents[1]
+        / "tests/fixtures/gold-star-transfer-evidence-nearmiss-2026-11-29.json"
+    )
+    fixture = __import__("json").loads(fixture_path.read_text(encoding="utf-8"))
+    assert fixture["status"] == "immutable_near_miss"
+    assert fixture["gold_star"] is False
+    assert fixture["question"].startswith("A candidate Gold Star is generated")
+    assert "repeatable, checkable evidence" in fixture["original_response"]
+    assert fixture["visible_doorway_title"] == "Beyond One Discipline"
+    assert fixture["doorway_status"] == "unverified_not_approved"
+
+
+def test_provisional_transfer_evidence_successor_uses_canonical_policy_and_abstains_from_tangential_doorway():
+    fixture_path = (
+        Path(__file__).resolve().parents[1]
+        / "tests/fixtures/general-guide-gold-star-transfer-evidence-candidate-2026-11-29.json"
+    )
+    fixture = __import__("json").loads(fixture_path.read_text(encoding="utf-8"))
+    response = fixture["expected_response"]
+    assert fixture["status"] == "provisional_successor_candidate"
+    assert "at least three valid pairs" in response
+    assert "at least two distinct case families" in response
+    assert "0.25" in response
+    assert "confidence interval" in response
+    assert "two-thirds" in response
+    assert "eligible for human promotion review" in response
+    assert "later unseen cohort" in response
+    assert fixture["expected_doorway"] is None
+    assert fixture["doorway_candidate_review"]["disposition"] == "not_relevant_enough_for_this_question"
+    assert fixture["governance"]["requires_live_visitor_retest"] is True
+    assert fixture["governance"]["exact_answer_authority"] is False
+    assert fixture["governance"]["runtime_transfer"] is False
+
+
+def test_gold_star_transfer_evidence_contract_rejects_the_near_miss_and_accepts_candidate():
+    from gold_star_transfer_evidence_contract import evaluate_gold_star_transfer_evidence_response
+
+    near_miss_path = (
+        Path(__file__).resolve().parents[1]
+        / "tests/fixtures/gold-star-transfer-evidence-nearmiss-2026-11-29.json"
+    )
+    candidate_path = (
+        Path(__file__).resolve().parents[1]
+        / "tests/fixtures/general-guide-gold-star-transfer-evidence-candidate-2026-11-29.json"
+    )
+    near_miss = __import__("json").loads(near_miss_path.read_text(encoding="utf-8"))
+    candidate = __import__("json").loads(candidate_path.read_text(encoding="utf-8"))
+    assert evaluate_gold_star_transfer_evidence_response(
+        near_miss["question"], near_miss["original_response"]
+    )["passed"] is False
+    report = evaluate_gold_star_transfer_evidence_response(
+        candidate["question"], candidate["expected_response"]
+    )
+    assert report["applies"] is True
+    assert report["passed"] is True
+    assert report["missing"] == []
+
+
+def test_gold_star_transfer_evidence_question_is_excluded_from_verified_recovery_doorways():
+    import general_guide_composition as composition
+
+    question = "A candidate Gold Star is generated from one unusually successful response. What additional evidence should be required before it is considered transferable and suitable for approval?"
+    doorway = composition._select_verified_recovery_doorway(
+        question,
+        [{"title": "Beyond One Discipline", "url": "https://geralddaquila.com/beyond-one-discipline/", "content": "Interdisciplinary inquiry crosses subject boundaries."}],
+    )
+    assert doorway["doorway_title"] == ""
+    assert doorway["doorway_url"] == ""
+
+
+def test_gold_star_transfer_evidence_terminal_omission_clears_stale_doorway_identity():
+    from gold_star_transfer_evidence_contract import apply_gold_star_transfer_evidence_doorway_omission
+
+    payload = apply_gold_star_transfer_evidence_doorway_omission({
+        "doorway_title": "Beyond One Discipline",
+        "doorway_url": "https://geralddaquila.com/beyond-one-discipline/",
+        "recommendation": {"title": "Beyond One Discipline", "url": "https://geralddaquila.com/beyond-one-discipline/"},
+        "canonical_doorway": {"title": "Beyond One Discipline", "url": "https://geralddaquila.com/beyond-one-discipline/"},
+        "authoritative_doorway": {"title": "Beyond One Discipline", "url": "https://geralddaquila.com/beyond-one-discipline/"},
+        "selected": [{"id": "74785", "title": "Beyond One Discipline", "url": "https://geralddaquila.com/beyond-one-discipline/"}],
+        "why_each": {"74785": "A broad related resource."},
+        "response": "The substantive answer remains unchanged.",
+    })
+    assert payload["doorway_title"] == ""
+    assert payload["doorway_url"] == ""
+    assert payload["recommendation"] is None
+    assert payload["canonical_doorway"] is None
+    assert payload["authoritative_doorway"] is None
+    assert payload["selected"] == []
+    assert payload["why_each"] == {}
+    assert payload["doorway_decision"] == "omit"
+    assert payload["doorway_selection_status"] == "AUTHORIZED_OMISSION"
+    assert payload["response"] == "The substantive answer remains unchanged."
+
+def test_gold_star_transfer_evidence_terminal_boundary_clears_stale_doorway_after_response_contract():
+    import json
+    import general_guide_composition as composition
+
+    root = Path(__file__).resolve().parents[1]
+    fixture = json.loads(
+        (root / "tests/fixtures/general-guide-gold-star-transfer-evidence-candidate-2026-11-29.json")
+        .read_text(encoding="utf-8")
+    )
+    response = fixture["expected_response"]
+    payload = {
+        "response": response,
+        "answer": response,
+        "doorway_title": "Beyond One Discipline",
+        "doorway_url": "https://geralddaquila.com/beyond-one-discipline/",
+        "doorway_decision": "selected",
+    }
+
+    finalized = composition.apply_terminal_response_contract(fixture["question"], payload)
+
+    assert finalized["response"] == response
+    assert finalized["answer"] == response
+    assert finalized["doorway_title"] == ""
+    assert finalized["doorway_url"] == ""
+    assert finalized["doorway_decision"] == "omit"
+    assert finalized["doorway_selection_status"] == "AUTHORIZED_OMISSION"
+
+def test_gold_star_transfer_evidence_validator_requires_blind_review_and_all_matched_generation_controls():
+    import json
+    from gold_star_transfer_evidence_contract import (
+        build_gold_star_transfer_evidence_instruction,
+        evaluate_gold_star_transfer_evidence_response,
+    )
+
+    root = Path(__file__).resolve().parents[1]
+    fixture = json.loads(
+        (root / "tests/fixtures/general-guide-gold-star-transfer-evidence-candidate-2026-11-29.json")
+        .read_text(encoding="utf-8")
+    )
+    question = fixture["question"]
+    response = fixture["expected_response"]
+    assert evaluate_gold_star_transfer_evidence_response(question, response)["passed"] is True
+
+    unblinded = response.replace("blind, independent reviewers", "reviewers")
+    report = evaluate_gold_star_transfer_evidence_response(question, unblinded)
+    assert report["passed"] is False
+    assert "blind_independent_review" in report["missing"]
+
+    missing_generation_config = response.replace("generation settings", "settings")
+    report = evaluate_gold_star_transfer_evidence_response(question, missing_generation_config)
+    assert report["passed"] is False
+    assert "matched_generation_conditions" in report["missing"]
+
+    instruction = build_gold_star_transfer_evidence_instruction(question)
+    assert "at least two-thirds of cases" in instruction
+    assert "at least 66% of cases" not in instruction
+
+
+
+def test_main_serialization_seam_reasserts_gold_star_no_doorway_after_reversible_experiment_boundary():
+    root = Path(__file__).resolve().parents[1]
+    main_source = (root / "main.py").read_text(encoding="utf-8")
+    serialization_marker = "# Preserve the terminal payload/status exactly as serialized;"
+    serialization_index = main_source.index(serialization_marker)
+    terminal_start = main_source.rfind(
+        "# Final semantic/integrity gate:", 0, serialization_index
+    )
+    assert terminal_start >= 0
+    terminal_segment = main_source[terminal_start:serialization_index]
+    reversible_index = terminal_segment.rfind(
+        "apply_reversible_experiment_boundary(query, safe_payload)"
+    )
+    omission_index = terminal_segment.rfind(
+        "apply_gold_star_transfer_evidence_doorway_omission("
+    )
+    assert reversible_index >= 0
+    assert omission_index > reversible_index

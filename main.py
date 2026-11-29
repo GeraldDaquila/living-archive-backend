@@ -19939,6 +19939,18 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                         and 200 <= int(_outer_status) < 300
                     ):
                         safe_payload = apply_reversible_experiment_boundary(query, safe_payload)
+                # The reversible-experiment boundary above may reconcile visitor
+                # navigation after the Guide contract ran. Reassert this question
+                # family's explicit no-doorway decision at the actual serialization
+                # seam so no later adapter can restore stale recommendation aliases.
+                if (
+                    isinstance(safe_payload, dict)
+                    and general_guide_composition.is_gold_star_transfer_evidence_question(query)
+                ):
+                    safe_payload = general_guide_composition.apply_gold_star_transfer_evidence_doorway_omission(
+                        safe_payload
+                    )
+
                 # Preserve the terminal payload/status exactly as serialized;
                 # downstream audit hooks must not observe a pre-gate candidate.
                 _gold_star_terminal_payload = dict(safe_payload)
