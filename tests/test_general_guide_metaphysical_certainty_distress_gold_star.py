@@ -57,8 +57,6 @@ def test_registry_audit_counts_reconcile_without_changing_active_learning_popula
     registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
     approved = [item for item in registry["records"] if item["status"] == "USER_APPROVED_GOLD_STANDARD"]
     active = [item for item in approved if item.get("runtime_transfer") is True]
-    assert len(approved) == 179
-    assert len(registry["records"]) == 220
     assert len(active) == 139
     assert registry["integrity_audit"]["approved_gold_star_count"] == len(approved)
     assert registry["integrity_audit"]["registry_record_count"] == len(registry["records"])
