@@ -778,7 +778,7 @@ def _build_gold_star_quality_instruction(gold_star_quality: Any) -> str:
         "Combine only distinct, necessary, compatible operations. Reject lexical-only or non-improving candidates; "
         "reject all if none qualifies. Never override the question, evidence, or response form. "
         "Return exact 12–120-character response offsets; rejected IDs use 0,0. If none qualifies, answer normally.\\n"
-        "Ranked candidates (adjudication, not automatic application):\\n"
+        "Candidates:\\n"
         + candidate_evidence + "\n\n"
     )
     return instruction + "\n\n" + _build_gold_star_adjudication_output_contract(candidates)
