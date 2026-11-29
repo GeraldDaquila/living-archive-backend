@@ -710,6 +710,15 @@ def test_gold_star_effectiveness_comparison_is_recognized_as_transfer_evidence()
     assert report["missing"] == []
 
 
+def test_gold_star_effectiveness_question_resolves_before_retrieval_and_provider_routing():
+    source = Path("general_guide_composition.py").read_text(encoding="utf-8")
+    boundary_index = source.index('source="gold_star_transfer_evidence"')
+    retrieval_index = source.index("documents, glossary_authority_instruction = _retrieve_authoritative_context(")
+    provider_index = source.index("route_with_model_bank(")
+    assert boundary_index < retrieval_index
+    assert boundary_index < provider_index
+
+
 def test_gold_star_effectiveness_recovery_is_wired_to_provider_exhaustion():
     source = Path("general_guide_composition.py").read_text(encoding="utf-8")
     assert 'recovery="gold_star_transfer_evidence"' in source
