@@ -178,7 +178,9 @@ def test_recurring_argument_search_recovery_uses_bounded_query_variants(monkeypa
         original, direct_topic, profile
     )
 
-    assert queries == ["relationship repair", "conflict repair", "argument hurt"]
+    # The three bounded searches run concurrently; invocation order is intentionally nondeterministic.
+    assert set(queries) == {"relationship repair", "conflict repair", "argument hurt"}
+    assert len(queries) == 3
     assert primary is not None
     assert primary["title"] == "Repair Before Withdrawal"
     assert any(doc["url"] == repair_resource["url"] for doc in outward)
