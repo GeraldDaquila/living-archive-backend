@@ -408,3 +408,18 @@ def test_gold_star_transfer_evidence_question_is_excluded_from_verified_recovery
     )
     assert doorway["doorway_title"] == ""
     assert doorway["doorway_url"] == ""
+
+
+def test_gold_star_transfer_evidence_terminal_omission_clears_stale_doorway_identity():
+    from gold_star_transfer_evidence_contract import apply_gold_star_transfer_evidence_doorway_omission
+
+    payload = apply_gold_star_transfer_evidence_doorway_omission({
+        "doorway_title": "Beyond One Discipline",
+        "doorway_url": "https://geralddaquila.com/beyond-one-discipline/",
+        "response": "The substantive answer remains unchanged.",
+    })
+    assert payload["doorway_title"] == ""
+    assert payload["doorway_url"] == ""
+    assert payload["doorway_decision"] == "omit"
+    assert payload["doorway_selection_status"] == "AUTHORIZED_OMISSION"
+    assert payload["response"] == "The substantive answer remains unchanged."
