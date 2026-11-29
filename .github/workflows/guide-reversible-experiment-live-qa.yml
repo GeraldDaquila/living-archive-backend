@@ -43,9 +43,10 @@ jobs:
             "### 1. Define the small experiment",
             "### 2. Decide what would count before you begin",
             "### 3. Reflect after the trial",
-            "1. **What happened?**",
-            "2. **Who was affected?**",
-            "3. **What else could explain it?**",
+            "#### 1. What happened?",
+            "#### 2. Who was affected?",
+            "#### 3. What else could explain it?",
+            "**Worked example:**"
             "**Then decide:**"
           ];
           let health = null;
@@ -126,6 +127,20 @@ jobs:
             }, undefined, {timeout: 90000});
             const visibleAnswer = (await answer.innerText()).replace(/\s+/g, " ").trim();
             if (visibleAnswer.length < 150) throw new Error("Rendered visitor answer is too short");
+            const reflectionHeadings = [
+              "1. What happened?",
+              "2. Who was affected?",
+              "3. What else could explain it?"
+            ];
+            const renderedHeadings = await answer.locator("h4").allTextContents();
+            for (const heading of reflectionHeadings) {
+              if (!renderedHeadings.some(value => value.trim() === heading)) {
+                throw new Error("Reflection question did not render as its own h4 block: " + heading);
+              }
+            }
+            if (await answer.getByText("Worked example:", {exact: false}).count() === 0) {
+              throw new Error("Concrete worked example is missing from rendered answer");
+            }
             if (await root.locator("a.la-answer-doorway__link").count() !== 0) {
               throw new Error("An unrelated doorway is visible in the rendered visitor response");
             }
