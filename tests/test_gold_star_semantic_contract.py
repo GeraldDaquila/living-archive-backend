@@ -55,7 +55,7 @@ def test_all_seven_heldout_questions_receive_the_intended_contract():
         "Explain the difference between a policy and a procedure in plain language. Do not recommend resources, links, or follow-up steps.": "explicit_no_handoff",
     }
     for query, expected in cases.items():
-        assert classify_question(query) == expected, query
+        assert classify_question(query)["type"] == expected, query
 
 def test_missing_heuristic_phrases_require_review_not_automatic_rejection():
     q = "What is cosmology, and why does it matter to how people live?"
@@ -108,7 +108,7 @@ def test_epistemic_category_distinction_is_a_distinct_query_type_with_four_categ
     answer = compose_recovery(query)
     result = evaluate_semantic_contract(query, {"ok": True, "response": answer})
 
-    assert classify_question(query) == "epistemic_category_distinction"
+    assert classify_question(query)["type"] == "epistemic_category_distinction"
     assert result["question_type"] == "epistemic_category_distinction"
     assert result["semantic_certification"] is False
     assert result["status"] == "review_required"
@@ -133,7 +133,7 @@ def test_guide_meta_coverage_policy_is_a_distinct_query_type_with_four_outcome_c
         {"ok": True, "response": answer, "recommendation": None},
     )
 
-    assert classify_question(query) == "guide_meta_coverage_policy"
+    assert classify_question(query)["type"] == "guide_meta_coverage_policy"
     assert result["question_type"] == "guide_meta_coverage_policy"
     assert result["semantic_certification"] is False
     assert result["status"] == "review_required"
@@ -158,7 +158,7 @@ def test_meta_coverage_semantic_contract_rejects_compatibility_doorway_aliases()
     )
     doorway_check = next(
         check for check in result["checks"]
-        if check["check_id"] == "no_archive_doorway_for_policy_question"
+        if check["id"] == "no_archive_doorway_for_policy_question"
     )
     assert doorway_check["passed"] is False
 
@@ -170,13 +170,13 @@ def test_four_concept_comparison_requires_every_subject_and_a_distinct_explanati
     answer = compose_recovery(query)
     result = evaluate_semantic_contract(query, {"ok": True, "response": answer})
 
-    assert classify_question(query) == "comparison"
+    assert classify_question(query)["type"] == "comparison"
     assert result["status"] == "review_required"
     assert result["hard_failures"] == []
     assert all(
         check["passed"]
         for check in result["checks"]
-        if check["check_id"] in {
+        if check["id"] in {
             "compared_subjects_covered",
             "compared_subjects_explained",
             "comparative_structure",
@@ -213,7 +213,7 @@ def test_compare_subject_extraction_stops_before_trailing_explanation_clause():
         "Can you compare integration with growth, and explain how maturity and adaptation "
         "fit into the relationship?"
     )
-    assert classify_question(query) == "comparison"
+    assert classify_question(query)["type"] == "comparison"
     assert _extract_comparison_subjects(query) == ["integration", "growth"]
 
     answer = (
@@ -268,7 +268,7 @@ def test_plain_language_comparison_excludes_the_style_request_from_subjects():
     from gold_star_semantic_contract import _extract_comparison_subjects
 
     query = "Explain the difference between correlation and causation in plain language."
-    assert classify_question(query) == "comparison"
+    assert classify_question(query)["type"] == "comparison"
     assert _extract_comparison_subjects(query) == ["correlation", "causation"]
 
     answer = (
@@ -283,7 +283,7 @@ def test_plain_language_comparison_excludes_the_style_request_from_subjects():
     assert all(
         check["passed"]
         for check in result["checks"]
-        if check["check_id"] in {
+        if check["id"] in {
             "compared_subjects_covered",
             "compared_subjects_explained",
             "comparative_structure",
@@ -295,10 +295,10 @@ def test_simple_definition_does_not_trigger_concept_comparison_obligations():
     query = "What is correlation?"
     answer = "Correlation is a statistical association in which two variables tend to vary together."
     result = evaluate_semantic_contract(query, {"ok": True, "response": answer})
-    assert classify_question(query) == "general_fact"
+    assert classify_question(query)["type"] == "general_fact"
     assert result["question_type"] == "general_fact"
     assert not any(
-        check["check_id"] in {
+        check["id"] in {
             "compared_subjects_covered",
             "compared_subjects_explained",
             "comparative_structure",
@@ -315,13 +315,13 @@ def test_relational_synthesis_uses_a_connecting_mechanism_not_comparison_subject
         "or reverse direction."
     )
     result = evaluate_semantic_contract(query, {"ok": True, "response": answer})
-    assert classify_question(query) == "conceptual_relationship"
+    assert classify_question(query)["type"] == "conceptual_relationship"
     assert result["question_type"] == "conceptual_relationship"
     assert result["hard_failures"] == []
     assert all(
         check["passed"]
         for check in result["checks"]
-        if check["check_id"] in {
+        if check["id"] in {
             "relationship_subjects_covered",
             "connecting_mechanism_explained",
             "relationship_direction_or_boundary",
