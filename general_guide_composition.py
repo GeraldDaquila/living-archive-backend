@@ -5500,6 +5500,12 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
             "recovery_validated": False,
         }
 
+    # Reassert the task-specific doorway decision after every response-floor
+    # and payload transformation. Composition-time omission alone is not
+    # authoritative at the final serialization boundary.
+    if is_gold_star_transfer_evidence_question(question):
+        finalized = apply_gold_star_transfer_evidence_doorway_omission(finalized)
+
     # Navigation-suppression flags affect only optional doorway rendering;
     # they do not alter or bypass the validated substantive answer.
     return finalized
