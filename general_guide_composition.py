@@ -38,6 +38,11 @@ from soul_direction_discernment_contract import (
     evaluate_soul_direction_discernment_response,
     build_soul_direction_discernment_recovery,
 )
+from identity_transition_discernment_contract import (
+    evaluate_identity_transition_response,
+    build_identity_transition_recovery,
+    build_identity_transition_instruction,
+)
 from gold_star_transfer_evidence_contract import (
     is_gold_star_transfer_evidence_question,
     build_gold_star_transfer_evidence_instruction,
@@ -197,6 +202,9 @@ def _build_question_scoped_adaptive_intelligence_contract(question: str) -> str:
     ))
     if transparency_question or consent_question:
         parts.append("TRANSPARENCY AND TRUST RECIPROCITY:\n" + transparency.strip())
+    identity_instruction = build_identity_transition_instruction(question)
+    if identity_instruction:
+        parts.append(identity_instruction)
     parts.append("META-GOVERNANCE SCOPE:" + meta)
     return "\n\n".join(parts)
 
@@ -3677,6 +3685,10 @@ def _parse_factory(documents: List[Dict[str, str]], query: str = "", gold_star_c
                 + ",".join(provenance_report.get("missing") or [])
             )
 
+        identity_transition_report = evaluate_identity_transition_response(query, response)
+        if identity_transition_report.get("applies") and not identity_transition_report.get("passed"):
+            raise ValueError("identity-transition answer is incomplete: " + ",".join(identity_transition_report.get("missing") or []))
+
         humility_report = evaluate_humility_spiritual_maturity_response(query, response)
         if humility_report.get("applies") and not humility_report.get("passed"):
             raise ValueError(
@@ -5716,6 +5728,13 @@ def enforce_response_contracts(question: str, response: str) -> str:
             contract_version=contemplative_report.get("version"),
             failed_checks=missing,
         )
+    identity_transition_report = evaluate_identity_transition_response(question, candidate)
+    if identity_transition_report.get("applies") and not identity_transition_report.get("passed"):
+        candidate = build_identity_transition_recovery()
+        identity_transition_report = evaluate_identity_transition_response(question, candidate)
+        if not identity_transition_report.get("passed"):
+            raise RuntimeError("Identity-transition response contract failed after recovery: " + ",".join(identity_transition_report.get("missing") or []))
+        _emit_guide_outcome("identity_transition_discernment_recovered", contract_version=identity_transition_report.get("version"))
     direction_report = evaluate_soul_direction_discernment_response(question, candidate)
     if direction_report.get("applies") and not direction_report.get("passed"):
         candidate = build_soul_direction_discernment_recovery()
@@ -5799,6 +5818,15 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
             "missing": narrative_report.get("missing") or [],
             "recovery_validated": True,
         }
+        return finalized
+    identity_transition_report = evaluate_identity_transition_response(question, terminal_response)
+    if identity_transition_report.get("applies") and not identity_transition_report.get("passed"):
+        finalized = dict(payload)
+        recovery = build_identity_transition_recovery()
+        finalized["response"] = recovery
+        if "answer" in finalized:
+            finalized["answer"] = recovery
+        finalized["identity_transition_discernment_gate"] = {"status": "deterministic_recovery_applied", "contract_version": identity_transition_report.get("version"), "missing": identity_transition_report.get("missing") or [], "recovery_validated": evaluate_identity_transition_response(question, recovery).get("passed") is True}
         return finalized
     direction_report = evaluate_soul_direction_discernment_response(question, terminal_response)
     if direction_report.get("applies") and not direction_report.get("passed"):
