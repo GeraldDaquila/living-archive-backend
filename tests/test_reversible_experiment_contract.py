@@ -86,7 +86,7 @@ def test_stable_resource_id_mismatch_fails_closed_even_when_title_and_url_match(
     assert result["recommendation"] is None
     assert result["doorway_decision"] == "omit"
 
-def test_generic_rationale_is_not_enough_to_publish_a_doorway():
+def test_final_identity_gate_clears_conflicting_adapter_without_rejudging_relevance():
     result = main._enforce_final_doorway_identity({
         "recommendation": {
             "title": "Related resource",
@@ -97,7 +97,8 @@ def test_generic_rationale_is_not_enough_to_publish_a_doorway():
         "selected": [{"id": "stale", "title": "Stale card", "url": "https://geralddaquila.com/stale/"}],
         "why_each": {"stale": "A stale generic continuation."},
     })
-    assert result["recommendation"] is None
+    assert result["recommendation"]["title"] == "Related resource"
+    assert result["doorway_decision"] == "selected"
     assert result["selected"] == []
     assert result["why_each"] == {}
 
@@ -181,3 +182,87 @@ def test_adapter_resource_id_conflict_is_rejected_without_nested_resource_id():
     assert result["recommendation"]["title"] == "One"
     assert result["selected"] == []
     assert result["why_each"] == {}
+
+
+def test_verified_selection_with_standard_rationale_survives_final_identity_gate():
+    item = {
+        "title": "Applied Stewardship Program",
+        "url": "https://geralddaquila.com/applied-stewardship/",
+        "rationale": "This related Living Archive resource offers a further point of exploration.",
+    }
+    result = main._enforce_final_doorway_identity({
+        "recommendation": item,
+        "doorway_title": item["title"],
+        "doorway_url": item["url"],
+        "doorway_rationale": item["rationale"],
+        "doorway_decision": "selected",
+        "doorway_selection_status": "VERIFIED_RELEVANT_DESTINATION",
+    })
+    assert result["recommendation"]["title"] == item["title"]
+    assert result["doorway_decision"] == "selected"
+
+
+
+def test_title_url_only_verified_canonical_doorway_survives_identity_gate():
+    item = {
+        "title": "The Living Archive Navigator: Volume III – Knowledge & Sensemaking",
+        "url": "https://geralddaquila.com/the-living-archive-navigator-volume-iii",
+    }
+    result = main._enforce_final_doorway_identity({
+        "recommendation": item,
+        "canonical_doorway": dict(item),
+        "doorway_title": item["title"],
+        "doorway_url": item["url"],
+        "doorway_decision": "selected",
+    })
+    assert result["recommendation"]["title"] == item["title"]
+    assert result["recommendation"]["rationale"]
+    assert result["doorway_decision"] == "selected"
+
+def test_final_json_boundary_emits_structured_experiment_and_terminal_omission():
+    import asyncio
+    import json
+
+    sent = []
+
+    async def capture(message):
+        sent.append(message)
+
+    asyncio.run(main._use_send_json(
+        capture,
+        {
+            "query": Q,
+            "response": ("To turn a broad insight into a next step, design an experiment that is small, reversible, and specific.\n\nFor example, if your insight is that you need more solitude to think clearly, the experiment:"),
+            "recommendation": {
+                "title": "Stale destination",
+                "url": "https://geralddaquila.com/stale/",
+                "rationale": "This resource offers a related perspective on the question you have raised, and a useful next step if you would like to explore the topic further in the Living Archive.",
+            },
+            "recommendations": [{"title": "Stale alias"}],
+            "doorway": {"title": "Stale doorway"},
+            "recommendation_title": "Stale title",
+            "recommendation_url": "https://geralddaquila.com/stale/",
+            "canonical_recommendation": {"title": "Stale canonical alias"},
+            "archive_doorway": {"title": "Stale archive alias"},
+            "recommended_resource": {"title": "Stale resource"},
+        },
+        status_code=200,
+    ))
+    body = next(item["body"] for item in sent if item["type"] == "http.response.body")
+    payload = json.loads(body.decode("utf-8"))
+    answer = payload["response"]
+    assert "the experiment:" not in answer.lower()\n    assert "### 1. Define the small experiment" in answer
+    assert "### 2. Decide what would count before you begin" in answer
+    assert "### 3. Reflect after the trial" in answer
+    assert "\n1. **What happened?**" in answer
+    assert "\n2. **Who was affected?**" in answer
+    assert "\n3. **What else could explain it?**" in answer
+    assert payload["doorway_decision"] == "omit"
+    assert payload["recommendation"] is None
+    for key in (
+        "recommendations", "doorway", "recommendation_title", "recommendation_url",
+        "canonical_recommendation", "archive_doorway", "recommended_resource",
+        "recommended_resources", "canonical_doorway", "authoritative_doorway",
+    ):
+        assert payload[key] is None
+    assert payload["selected"] == [] and payload["why_each"] == {}
