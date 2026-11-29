@@ -34,8 +34,8 @@ def test_guide_answer_css_gives_semantic_chunks_readable_spacing_and_mobile_rhyt
     assert "line-height: 1.78 !important" in source
     assert "#archive-response-text li" in source
     plugin = (ROOT / "wordpress/living-archive-answer-doorway-standard/living-archive-answer-doorway-standard.php").read_text(encoding="utf-8")
-    assert "Version: 1.0.7" in plugin
-    assert "define('LA_ANSWER_DOORWAY_VERSION', '1.0.7')" in plugin
+    assert "Version: 1.0.8" in plugin
+    assert "define('LA_ANSWER_DOORWAY_VERSION', '1.0.8')" in plugin
 
 
 def test_guide_answer_renderer_preserves_backend_semantic_boundaries_instead_of_splitting_sentences():
@@ -74,3 +74,76 @@ def test_short_direct_answer_is_not_forced_into_multiple_paragraphs():
     assert not _requires_visitor_idea_chunking(
         "Pain is an experience a person can acknowledge without treating it as their entire identity."
     )
+
+
+def test_final_visitor_renderer_reflows_long_single_block_answers_without_losing_inline_markup():
+    source = (
+        ROOT / "wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.js"
+    ).read_text(encoding="utf-8")
+    assert "function formatLongSingleBlockParagraphs(root)" in source
+    assert "source.length < 650" in source
+    assert "matches.length < 5" in source
+    assert "cloneMappedRange(map, bounds.start, bounds.end)" in source
+    assert "root.childNodes || []" in source
+    assert "paragraph.textContent = chunk" in source
+    assert "formatLongSingleBlockParagraphs(root);" in source
+    assert "formatLongSingleBlockParagraphs(root); formatInlineOrderedSteps(root);" in source
+    assert "version: '1.0.5'" in source
+    css = (ROOT / "wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css").read_text(encoding="utf-8")
+    assert "Answer + Doorway Standard v1.0.8" in css
+    assert "p.la-visitor-paragraph-chunk { margin-bottom: 1.2em" in css
+
+
+def test_source_contradiction_composition_has_an_explicit_classification_and_doorway_boundary():
+    source = (ROOT / "general_guide_composition.py").read_text(encoding="utf-8")
+    assert source.count("SOURCE CONTRADICTION EVALUATION:") >= 2
+    assert "a contradiction is established only when both claims cannot be true under the same conditions" in source
+    assert "otherwise the result remains unresolved because the evidence is insufficient" in source
+    assert "never compress the whole method into one paragraph" in source
+    assert "otherwise omit the doorway rather than using thematic adjacency as proof of relevance" in source
+
+
+def test_source_contradiction_doorway_requires_a_direct_method_resource():
+    from general_guide_composition import (
+        _select_direct_source_contradiction_doorway,
+        _is_source_contradiction_question,
+    )
+
+    question = (
+        "A source appears internally inconsistent. What checks should the Guide "
+        "perform before calling it a contradiction?"
+    )
+    assert _is_source_contradiction_question(question)
+    assert _select_direct_source_contradiction_doorway([
+        {
+            "title": "The Adaptive Filipino",
+            "url": "https://geralddaquila.com/fixture-adaptive-filipino/",
+            "text": (
+                "This essay explores agency, systemic resistance, and how to hold "
+                "a complex system in view without rushing to judgment."
+            ),
+        }
+    ]) == {"doorway_title": "", "doorway_url": ""}
+    assert _select_direct_source_contradiction_doorway([
+        {
+            "title": "Analytical Procedure",
+            "url": "https://geralddaquila.com/fixture-source-evaluation/",
+            "text": (
+                "Compare source claims and passages, checking whether they can "
+                "both be true under the same conditions."
+            ),
+        }
+    ]) == {
+        "doorway_title": "Analytical Procedure",
+        "doorway_url": "https://geralddaquila.com/fixture-source-evaluation/",
+    }
+
+
+def test_source_contradiction_doorway_omission_runs_after_all_selection_paths():
+    source = (ROOT / "general_guide_composition.py").read_text(encoding="utf-8")
+    selection = source.index("# Doorway selection is deterministic and independent of provider compliance.")
+    omission = source.index("_select_direct_source_contradiction_doorway(documents)")
+    final = source.index("provider_candidate_response = candidate.pop", omission)
+    assert selection < omission < final
+    assert 'candidate["doorway_decision"] = (' in source[omission:final]
+    assert '"selected" if direct_source_doorway["doorway_title"] else "omit"' in source[omission:final]

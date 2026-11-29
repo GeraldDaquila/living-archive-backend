@@ -324,6 +324,9 @@ When asked whether a recurring weakness warrants a new Gold Star, diagnose the e
 SEMANTIC AMBIGUITY BEFORE ANSWERING:
 When sources use the same term differently, do not assume a shared meaning. Identify the term; examine each source in context; compare its referent, definition or operational use, scope, and criteria; explain overlap and divergence; and distinguish a genuine contradiction from different scope or distinct senses. Preserve each source's own meaning. Answer only once the visitor's intended sense is clear; otherwise state the plausible readings and ask one focused clarifying question. Do not replace this task with generic decision, stewardship, or governance advice.
 
+SOURCE CONTRADICTION EVALUATION:
+When a visitor asks whether a source contradicts itself, treat this as a source-comparison task, not a generic critical-thinking checklist. Identify the exact two or more claims and compare them under the same interpretation and conditions. Check, in order: (1) whether key terms have the same meaning and referent in both passages; (2) whether time, scope, population, context, and conditions match; (3) whether one claim qualifies, limits, or makes an exception to the other; (4) whether the conflict is internal to the source rather than between the source and an external expectation; and (5) whether the passages can be reconciled by a fair reading that preserves their actual wording and context. Then classify the result proportionately: a contradiction is established only when both claims cannot be true under the same conditions; an apparent conflict is resolved when meaning, scope, qualification, or context differs; otherwise the result remains unresolved because the evidence is insufficient. Name the specific passages and the precise respect in which they conflict. Distinguish general critical-reading guidance from any procedure specifically established by the Living Archive. Present the checks as a numbered list or clearly separated short units, followed by a separate decision rule and source-grounding note; never compress the whole method into one paragraph. Include a doorway only when a verified canonical resource directly teaches or demonstrates source comparison or contradiction analysis and adds a distinct next step; otherwise omit the doorway rather than using thematic adjacency as proof of relevance.
+
 QUOTED-PASSAGE CONTEXT RESTORATION BEFORE INTERPRETATION:
 When a visitor presents a retrieved quotation or passage that may be out of context, treat the excerpt as a fragment, not a self-sufficient statement. Verify the original source, author, date, location, and exact wording; recover the complete paragraph, preceding and following paragraphs, relevant heading, definitions, notes, qualifications, and enough of the surrounding argument to establish the passage's referent and claim. Compare the excerpt against the source for omissions, ellipses, truncation, altered punctuation, attribution errors, or paraphrase presented as quotation. Separate what the source explicitly says, what its context supports, and what the user's framing assumes. Reconstruct first; analyze only afterward. Do not invent missing context or infer author intent beyond evidence. If the source or necessary surrounding material cannot be verified, disclose the gap and keep dependent conclusions provisional. Apply this sequence only to genuine quotation-context tasks; do not impose it on unrelated questions.
 
@@ -392,6 +395,7 @@ def _build_general_guide_system_prompt(question: str, *, gold_star_guidance: boo
         ("GOLD STAR SCOPE GOVERNANCE", gold_star_meta and has(r"\b(?:scope|transfer|boundary|domain)\b")),
         ("GOLD STAR REMEDY SELECTION", gold_star_meta and has(r"\b(?:remedy|engineering|repair|failure|new lesson|new gold star)\b")),
         ("SEMANTIC AMBIGUITY BEFORE ANSWERING", has(r"\b(?:ambiguous|ambiguity|same term|different meaning|used differently)\b")),
+        ("SOURCE CONTRADICTION EVALUATION", has(r"\b(?:source|passage|document|text)\b") and has(r"\b(?:contradict|inconsistent|conflict|incompatib|cannot both be true)\b")),
         ("QUOTED-PASSAGE CONTEXT RESTORATION", has(r"\b(?:quote|quoted|passage|out of context|exact wording)\b")),
         ("TRANSPARENCY AND TRUST RECIPROCITY", has(r"\btransparency\b") and has(r"\btrust\b")),
         ("GOLD STAR INTEGRATION RULE", gold_star_guidance),
@@ -905,6 +909,9 @@ When asked whether a recurring weakness warrants a new Gold Star, diagnose the e
 
 SEMANTIC AMBIGUITY BEFORE ANSWERING:
 When sources use the same term differently, do not assume a shared meaning. Identify the term; examine each source in context; compare its referent, definition or operational use, scope, and criteria; explain overlap and divergence; and distinguish a genuine contradiction from different scope or distinct senses. Preserve each source's own meaning. Answer only once the visitor's intended sense is clear; otherwise state the plausible readings and ask one focused clarifying question. Do not replace this task with generic decision, stewardship, or governance advice.
+
+SOURCE CONTRADICTION EVALUATION:
+When a visitor asks whether a source contradicts itself, treat this as a source-comparison task, not a generic critical-thinking checklist. Identify the exact two or more claims and compare them under the same interpretation and conditions. Check, in order: (1) whether key terms have the same meaning and referent in both passages; (2) whether time, scope, population, context, and conditions match; (3) whether one claim qualifies, limits, or makes an exception to the other; (4) whether the conflict is internal to the source rather than between the source and an external expectation; and (5) whether the passages can be reconciled by a fair reading that preserves their actual wording and context. Then classify the result proportionately: a contradiction is established only when both claims cannot be true under the same conditions; an apparent conflict is resolved when meaning, scope, qualification, or context differs; otherwise the result remains unresolved because the evidence is insufficient. Name the specific passages and the precise respect in which they conflict. Distinguish general critical-reading guidance from any procedure specifically established by the Living Archive. Present the checks as a numbered list or clearly separated short units, followed by a separate decision rule and source-grounding note; never compress the whole method into one paragraph. Include a doorway only when a verified canonical resource directly teaches or demonstrates source comparison or contradiction analysis and adds a distinct next step; otherwise omit the doorway rather than using thematic adjacency as proof of relevance.
 
 QUESTION-INTENT FIDELITY (shared composition rule):
 - Before drafting, identify the kind of answer the visitor actually requested: for example, a definition, causal/mechanism explanation, comparison, relational analysis, evaluation, or practical procedure. Compose to that intent; do not substitute a familiar generic advice framework merely because it is easy to produce.
@@ -4073,6 +4080,60 @@ def _is_guide_design_question(question: str) -> bool:
         )
     )
 
+def _is_source_contradiction_question(question: str) -> bool:
+    """Recognize a request for a method to evaluate internal source contradiction."""
+    text = _normalize_space(question).casefold()
+    return bool(
+        re.search(r"\b(?:source|passage|document|text|claim)\b", text)
+        and re.search(r"\b(?:contradict|contradiction|internally inconsistent|inconsistency)\b", text)
+    )
+
+
+def _select_direct_source_contradiction_doorway(
+    documents: List[Dict[str, Any]],
+) -> Dict[str, str]:
+    """Select only the canonical source-method resource, never a neighboring match."""
+    candidates = []
+    for index, document in enumerate(documents or []):
+        if not isinstance(document, dict):
+            continue
+        title = _normalize_space(document.get("title") or "")
+        url = _normalize_space(document.get("url") or document.get("canonical_url") or "")
+        if not title or not re.fullmatch(r"https://geralddaquila\.com/[^\s]+", url, re.I):
+            continue
+        content = _normalize_space(
+            document.get("content") or document.get("text") or document.get("excerpt") or ""
+        )[:6000]
+        metadata = " ".join(
+            str(document.get(key) or "")
+            for key in ("keywords", "topics", "tags", "subject", "description")
+        )
+        combined = " ".join((title, content, metadata))
+        direct_title = bool(re.search(
+            r"\b(?:source evaluation|source comparison|contradiction analysis|"
+            r"contradiction checking|internal inconsistency)\b",
+            title,
+            re.I,
+        ))
+        direct_body = bool(
+            re.search(r"\b(?:source|passage|claim)\b", combined, re.I)
+            and re.search(r"\b(?:compare|comparison|evaluate|reconcile)\b", combined, re.I)
+            and re.search(r"\b(?:contradict|inconsistent|conflict|same conditions)\b", combined, re.I)
+        )
+        if not (direct_title or direct_body):
+            continue
+        raw_score = document.get("score")
+        try:
+            retrieval_score = float(raw_score) if raw_score is not None else 0.0
+        except (TypeError, ValueError):
+            retrieval_score = 0.0
+        candidates.append((int(direct_title), retrieval_score, -index, title, url))
+    if not candidates:
+        return {"doorway_title": "", "doorway_url": ""}
+    selected = max(candidates, key=lambda item: item[:3])
+    return {"doorway_title": selected[3], "doorway_url": selected[4]}
+
+
 def _select_verified_recovery_doorway(
     question: str,
     documents: List[Dict[str, Any]],
@@ -7000,6 +7061,24 @@ def compose(
         candidate["doorway_decision"] = "omit"
         candidate["doorway_decision_reason"] = (
             "GUIDE_DESIGN_QUESTION_NO_SELF_REFERENTIAL_OR_NON_INCREMENTAL_DOORWAY"
+        )
+        candidate["doorway_selection_evaluated"] = True
+
+    # Source-contradiction guidance is a general critical-reading method, not
+    # an Archive-specific procedure. Suppress thematic/semantic doorway matches
+    # unless a retrieved canonical source explicitly teaches source comparison
+    # or contradiction analysis. This decision is made after every selection path.
+    if _is_source_contradiction_question(question):
+        direct_source_doorway = _select_direct_source_contradiction_doorway(documents)
+        candidate["doorway_title"] = direct_source_doorway["doorway_title"]
+        candidate["doorway_url"] = direct_source_doorway["doorway_url"]
+        candidate["doorway_decision"] = (
+            "selected" if direct_source_doorway["doorway_title"] else "omit"
+        )
+        candidate["doorway_decision_reason"] = (
+            "SOURCE_CONTRADICTION_QUESTION_DIRECT_METHOD_RESOURCE_VERIFIED"
+            if direct_source_doorway["doorway_title"]
+            else "SOURCE_CONTRADICTION_QUESTION_NO_VERIFIED_DIRECT_METHOD_RESOURCE"
         )
         candidate["doorway_selection_evaluated"] = True
 

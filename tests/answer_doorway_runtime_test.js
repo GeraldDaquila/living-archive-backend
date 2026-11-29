@@ -15,7 +15,7 @@ vm.runInNewContext(
 );
 const doorway = context.window.LivingArchiveAnswerDoorway;
 
-assert.equal(doorway.version, '1.0.4');
+assert.equal(doorway.version, '1.0.5');
 assert.equal(doorway.normalizeUrl('https://geralddaquila.com/systems-structure/'), 'https://geralddaquila.com/systems-structure/');
 for (const url of [
   '/systems-structure/',
@@ -51,4 +51,23 @@ assert.equal(doorway.normalize({
   url: 'https://geralddaquila.com/systems-structure/',
   rationale: 'x'.repeat(601)
 }), null);
-process.stdout.write('ANSWER DOORWAY RUNTIME SECURITY TEST: PASS\n');
+const longVisitorAnswer = [
+  'Before calling a source inconsistent, identify the exact claims and compare them in their original context.',
+  'First, check whether the key terms have the same meaning and referent in both passages.',
+  'Second, verify that the time, scope, population, and conditions are the same.',
+  'Third, determine whether one statement qualifies or limits the other rather than denying it.',
+  'Fourth, distinguish a conflict within the source from disagreement with an outside expectation.',
+  'Fifth, consider whether a fair reading of the surrounding context can reconcile the passages.',
+  'If both claims still cannot be true under the same conditions, a contradiction is established.',
+  'If the evidence does not settle the issue, leave the conclusion unresolved rather than overstating certainty.'
+].join(' ');
+const paragraphRanges = doorway.visitorParagraphRanges(longVisitorAnswer);
+assert.ok(paragraphRanges.length >= 2, 'long multi-idea prose must be reflowed into multiple visitor blocks');
+assert.equal(
+  paragraphRanges.map(function (range) { return longVisitorAnswer.slice(range.start, range.end); }).join(' '),
+  longVisitorAnswer,
+  'paragraph reflow must preserve every word and punctuation mark'
+);
+assert.equal(doorway.visitorParagraphRanges('A short answer needs no reflow.').length, 0);
+
+process.stdout.write('ANSWER DOORWAY RUNTIME SECURITY AND READABILITY TEST: PASS\n');
