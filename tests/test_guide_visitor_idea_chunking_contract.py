@@ -85,7 +85,7 @@ def test_final_visitor_renderer_reflows_long_single_block_answers_without_losing
     assert "matches.length < 5" in source
     assert "cloneMappedRange(map, bounds.start, bounds.end)" in source
     assert "root.childNodes || []" in source
-    assert "paragraph.textContent = node.nodeValue" in source
+    assert "paragraph.textContent = chunk" in source
     assert "formatLongSingleBlockParagraphs(root);" in source
     assert "formatLongSingleBlockParagraphs(root); formatInlineOrderedSteps(root);" in source
     assert "version: '1.0.5'" in source
@@ -145,4 +145,5 @@ def test_source_contradiction_doorway_omission_runs_after_all_selection_paths():
     omission = source.index("_select_direct_source_contradiction_doorway(documents)")
     final = source.index("provider_candidate_response = candidate.pop", omission)
     assert selection < omission < final
-    assert 'candidate["doorway_decision"] = "omit"' in source[omission:final]
+    assert 'candidate["doorway_decision"] = (' in source[omission:final]
+    assert '"selected" if direct_source_doorway["doorway_title"] else "omit"' in source[omission:final]
