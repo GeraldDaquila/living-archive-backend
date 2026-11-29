@@ -68,7 +68,7 @@ def test_existing_approved_inventory_and_active_contributor_counts_are_preserved
     active = [item for item in approved if item.get("runtime_transfer") is True]
     assert approved
     assert len(active) <= len(approved)
-    # The approved ledger retains forty-two non-contributing records:
+    # The approved ledger retains forty-three non-contributing records:
     # historical/exact-query-only records, one paired governance exemplar, and
     # thirty-nine standalone user-approved response-quality exemplars. Keep this exact
     # set synchronized with the canonical registry; none is runtime-transfer eligible.
@@ -120,6 +120,7 @@ def test_existing_approved_inventory_and_active_contributor_counts_are_preserved
         "general-guide-applied-gold-star-causal-effect-2026-11-29",
         "general-guide-technical-cache-integrity-2026-11-29",
         "general-guide-urgency-fear-ambition-soul-direction-2026-11-29",
+        "general-guide-baseline-coherence-spiritual-exposure-2026-11-29",
     }
 
 
