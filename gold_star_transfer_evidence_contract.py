@@ -14,7 +14,7 @@ from gold_star_adaptation_evaluation import (
 
 
 def is_gold_star_transfer_evidence_question(question: str) -> bool:
-    """Recognize explicit questions about whether Gold Star lessons transfer and merit approval."""
+    """Recognize Gold Star transfer-evidence and controlled effectiveness-comparison questions."""
     text = " ".join(str(question or "").casefold().split())
     names_gold_star = bool(re.search(r"\bgold\s+stars?\b", text))
     asks_transfer_evidence = bool(
