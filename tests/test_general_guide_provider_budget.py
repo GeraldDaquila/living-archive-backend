@@ -713,6 +713,7 @@ def test_tpm_headroom_preflight_detects_depleted_provider_bucket_without_consumi
         "groq", "openai/gpt-oss-20b", first_messages, 900
     )
     reservation.settle_output("short output")
+    reservation.release()
 
     blocked = provider_quota_control.tpm_admission_headroom(
         "groq",
