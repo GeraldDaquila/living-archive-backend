@@ -50,3 +50,8 @@ def test_explicit_glyph_search_still_uses_the_native_finder():
 def test_deterministic_fallback_uses_the_same_glyph_intent_boundary():
     route = main._guide_route_fallback(REFLECTIVE_PROJECTION_QUESTION)
     assert route["route"] != "glyph"
+
+
+def test_round_one_route_prompt_distinguishes_symbol_subject_from_lookup_intent():
+    assert "a symbol mentioned inside a reflective or interpretive question is not lookup intent" in main._GUIDE_ROUTE_PROMPT
+    assert "Never choose glyph solely because a question contains" in main._GUIDE_ROUTE_PROMPT
