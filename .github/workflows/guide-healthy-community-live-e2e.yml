@@ -11,6 +11,7 @@ on:
       - "community_rule_decision_contract.py"
       - "QA/guide_healthy_community_live_e2e.mjs"
       - "QA/guide_extraordinary_claims_live_e2e.mjs"
+      - "QA/source_contradiction_live_e2e.mjs"
       - "tests/test_human_development_conceptual_recovery.py"
       - ".github/workflows/guide-healthy-community-live-e2e.yml"
       - "tests/test_conceptual_guide_grounding_boundary.py"
@@ -96,6 +97,9 @@ jobs:
       - name: Verify extraordinary-claims doorway through the real WordPress visitor UI
         timeout-minutes: 3
         run: timeout --signal=TERM --kill-after=5s 160s node QA/guide_extraordinary_claims_live_e2e.mjs
+      - name: Verify source-contradiction checks, three-way classification, doorway omission, and mobile breathing room
+        timeout-minutes: 5
+        run: timeout --signal=TERM --kill-after=5s 280s node QA/source_contradiction_live_e2e.mjs
       - name: Verify real WordPress visitor rendering, exact humility near-miss, and mobile presentation
         timeout-minutes: 5
         run: timeout --signal=TERM --kill-after=5s 280s node QA/guide_healthy_community_live_e2e.mjs
@@ -107,5 +111,6 @@ jobs:
           path: |
             artifacts/guide-humility-live-mobile.png
             artifacts/guide-extraordinary-claims-mobile.png
+            artifacts/source-contradiction-live-mobile.png
           if-no-files-found: warn
           retention-days: 30
