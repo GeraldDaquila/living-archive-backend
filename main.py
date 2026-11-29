@@ -3983,7 +3983,7 @@ Possible routes:
   Philippine systems and conditions
 - safety: Safety / Crisis
 - glossary: vocabulary/definition lookup
-- glyph: glyph/symbol lookup
+- glyph: Glyph Finder only for explicit symbol/glyph retrieval or deictic identification (for example, “What is this symbol?” or “Find the mark for sovereignty”); a symbol mentioned inside a reflective or interpretive question is not lookup intent.
 - case: Case Study search; bounded structural case matching based on the visitor situation
 - fsd: Fractal Systems Diagnostic; native systems-pattern orientation and diagnostic navigation
 - guide_node: a specific approved Guide Node; use only when the visitor's need clearly points to one of the approved destinations supplied below
@@ -4001,6 +4001,10 @@ Important routing principles:
   route.
 - If the visitor explicitly seeks a definition, glyph, catalogue item, or
   bounded systems/formation task, honor that clear intent.
+- Never choose glyph solely because a question contains “symbol”, “archetype”,
+  “icon”, or “metaphysical”. When the visitor asks what a symbol reveals about
+  their needs, how they relate to it, or whether they are projecting meaning
+  onto it, preserve the substantive inquiry in the Guide; do not hand off.
 - Distinguish outcome evaluation from systems-pattern diagnosis. When the
   visitor asks whether an intervention, revised approach, policy, or response
   is actually reducing harm or improving outcomes, the first need is usually
