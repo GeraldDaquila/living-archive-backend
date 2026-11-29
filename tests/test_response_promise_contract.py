@@ -29,9 +29,8 @@ def test_exact_visitor_near_miss_fails_because_promised_distinctions_are_absent(
 def test_complete_explanation_after_promise_passes():
     answer = (
         "What follows is a way to compare the two approaches. The first approach protects "
-        "short-term stability by limiting immediate change, but it can preserve the underlying "
-        "problem when the cause remains untouched. The second approach changes the source of "
-        "the problem, but it requires more preparation and a clear way to limit unintended costs."
+        "short-term stability by limiting immediate change, whereas the second changes the "
+        "source of the problem and requires more preparation and a clear way to limit unintended costs."
     )
     report = evaluate_response_promise_completeness(answer)
     assert report["applies"] is True
