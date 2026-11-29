@@ -9,6 +9,7 @@ import hashlib
 import json
 import re
 import threading
+from contextvars import ContextVar
 import logging
 import time
 from functools import wraps
@@ -198,6 +199,246 @@ _COMPOSITION_CACHE = OrderedDict()
 _COMPOSITION_CACHE_LOCK = threading.Lock()
 
 
+_COMPOSITION_CACHE_QUALITY_SCHEMA = "guide-composition-cache-quality-v1"
+_PENDING_COMPOSITION_CACHE = ContextVar(
+    "guide_pending_composition_cache",
+    default=None,
+)
+
+_CURRENT_COMPOSITION_CACHE_HIT = ContextVar(
+    "guide_current_composition_cache_hit",
+    default=None,
+)
+
+
+def _composition_cache_entry_is_valid(entry: Any) -> bool:
+    """Accept only entries carrying a final-visitor-boundary quality receipt.
+
+    Legacy two-tuples, malformed metadata, non-2xx receipts, non-passing floors,
+    and content/receipt mismatches fail closed and are never served.
+    """
+    if not isinstance(entry, tuple) or len(entry) != 3:
+        return False
+    _cached_at, cached_value, metadata = entry
+    if not isinstance(cached_value, dict) or not isinstance(metadata, dict):
+        return False
+    response = str(cached_value.get("response") or "")
+    if not response.strip():
+        return False
+    try:
+        status_code = int(metadata.get("http_status"))
+    except (TypeError, ValueError):
+        return False
+    return bool(
+        metadata.get("schema") == _COMPOSITION_CACHE_QUALITY_SCHEMA
+        and metadata.get("quality_state") == "verified"
+        and metadata.get("validation_status") == "pass"
+        and bool(metadata.get("quality_floor_contract"))
+        and metadata.get("provider_outcome") in {
+            "provider_verified", "non_provider_or_modified_candidate"
+        }
+        and 200 <= status_code < 300
+        and metadata.get("response_sha256")
+        == hashlib.sha256(response.encode("utf-8")).hexdigest()
+    )
+
+
+def _get_validated_composition_cache_entry(
+    cache_key: str,
+    *,
+    now: Optional[float] = None,
+):
+    """Return a fresh, receipt-validated entry; evict every invalid/legacy entry."""
+    current = time.monotonic() if now is None else float(now)
+    with _COMPOSITION_CACHE_LOCK:
+        entry = _COMPOSITION_CACHE.get(cache_key)
+        if entry is None:
+            return None
+        try:
+            cached_at = float(entry[0])
+        except (TypeError, ValueError, IndexError, KeyError):
+            cached_at = -1.0
+        if (
+            not _composition_cache_entry_is_valid(entry)
+            or not (0 <= cached_at <= current)
+            or current - cached_at >= _COMPOSITION_CACHE_TTL_SECONDS
+        ):
+            _COMPOSITION_CACHE.pop(cache_key, None)
+            return None
+        _COMPOSITION_CACHE.move_to_end(cache_key)
+        return entry
+
+
+def stage_pending_composition_cache(
+    cache_key: str,
+    candidate: Dict[str, Any],
+    question: str,
+) -> None:
+    """Stage a candidate; it is not reusable until the outer visitor boundary commits it."""
+    _PENDING_COMPOSITION_CACHE.set({
+        "cache_key": str(cache_key),
+        "question": _normalize_space(question),
+        "candidate": dict(candidate) if isinstance(candidate, dict) else {},
+        "response": str(candidate.get("response") or "") if isinstance(candidate, dict) else "",
+    })
+
+
+def discard_pending_composition_cache() -> None:
+    # If the request starts another composition after reading a cache entry,
+    # that entry has failed the caller's earlier suitability path. Evict it
+    # before retrying so it cannot poison the next identical visitor request.
+    cache_hit = _CURRENT_COMPOSITION_CACHE_HIT.get()
+    if isinstance(cache_hit, dict):
+        cache_key = str(cache_hit.get("cache_key") or "")
+        if cache_key:
+            with _COMPOSITION_CACHE_LOCK:
+                _COMPOSITION_CACHE.pop(cache_key, None)
+            _emit_guide_outcome(
+                "composition_cache_evicted_before_recomposition",
+                reason="cache_hit_did_not_complete_original_composition_path",
+            )
+    _PENDING_COMPOSITION_CACHE.set(None)
+    _CURRENT_COMPOSITION_CACHE_HIT.set(None)
+
+
+def mark_composition_cache_hit(
+    cache_key: str,
+    cached_value: Dict[str, Any],
+    question: str,
+) -> None:
+    """Remember the exact cache-hit answer until the final visitor boundary judges it."""
+    _CURRENT_COMPOSITION_CACHE_HIT.set({
+        "cache_key": str(cache_key),
+        "question": _normalize_space(question),
+        "response": str(cached_value.get("response") or "") if isinstance(cached_value, dict) else "",
+    })
+
+
+def _composition_cache_delivery_is_valid(
+    visitor_payload: Any,
+    http_status: int,
+    expected_response: str,
+) -> bool:
+    if not isinstance(visitor_payload, dict):
+        return False
+    try:
+        status_code = int(http_status)
+    except (TypeError, ValueError):
+        return False
+    if not 200 <= status_code < 300:
+        return False
+    if visitor_payload.get("ok", True) is not True:
+        return False
+    if visitor_payload.get("error_type") or visitor_payload.get("handoff_pending"):
+        return False
+    if str(visitor_payload.get("intent") or "").strip().upper() in {
+        "SAFETY_INTERRUPT", "SAFETY_CONVERSATION", "GLOSSARY_HANDOFF"
+    }:
+        return False
+    quality_floor = visitor_payload.get("gold_star_v2_quality_floor")
+    if not isinstance(quality_floor, dict) or quality_floor.get("status") != "pass":
+        return False
+    final_response = str(
+        visitor_payload.get("response") or visitor_payload.get("answer") or ""
+    )
+    return bool(final_response.strip() and final_response == str(expected_response or ""))
+
+
+def commit_pending_composition_cache(
+    question: str,
+    visitor_payload: Any,
+    http_status: int,
+) -> bool:
+    """Commit staged answers or invalidate cache hits at the final visitor boundary.
+
+    A staged answer is admitted only when the exact answer passes the outermost
+    response floor and serializes successfully. A cache hit is evicted if the
+    final visitor boundary rejects or rewrites it.
+    """
+    pending = _PENDING_COMPOSITION_CACHE.get()
+    cache_hit = _CURRENT_COMPOSITION_CACHE_HIT.get()
+    _PENDING_COMPOSITION_CACHE.set(None)
+    _CURRENT_COMPOSITION_CACHE_HIT.set(None)
+
+    if not isinstance(pending, dict):
+        if isinstance(cache_hit, dict):
+            hit_key = str(cache_hit.get("cache_key") or "")
+            hit_is_valid = (
+                _normalize_space(question) == str(cache_hit.get("question") or "")
+                and _composition_cache_delivery_is_valid(
+                    visitor_payload,
+                    http_status,
+                    str(cache_hit.get("response") or ""),
+                )
+            )
+            if hit_key and not hit_is_valid:
+                with _COMPOSITION_CACHE_LOCK:
+                    _COMPOSITION_CACHE.pop(hit_key, None)
+                _emit_guide_outcome(
+                    "composition_cache_rejected_at_final_boundary",
+                    reason="final_quality_floor_or_answer_identity_changed",
+                )
+        return False
+
+    expected_question = str(pending.get("question") or "")
+    if _normalize_space(question) != expected_question:
+        return False
+    staged_response = str(pending.get("response") or "")
+    if not _composition_cache_delivery_is_valid(
+        visitor_payload, http_status, staged_response
+    ):
+        return False
+
+    candidate = pending.get("candidate")
+    cache_key = str(pending.get("cache_key") or "")
+    if not isinstance(candidate, dict) or not cache_key:
+        return False
+    if str(candidate.get("response") or "") != staged_response:
+        return False
+
+    quality_floor = visitor_payload.get("gold_star_v2_quality_floor") or {}
+    status_code = int(http_status)
+    final_response = staged_response
+    metadata = {
+        "schema": _COMPOSITION_CACHE_QUALITY_SCHEMA,
+        "quality_state": "verified",
+        "validation_status": "pass",
+        "http_status": status_code,
+        "quality_floor_contract": str(quality_floor.get("contract") or quality_floor.get("version") or "gold_star_v2"),
+        "response_sha256": hashlib.sha256(final_response.encode("utf-8")).hexdigest(),
+        "validated_at": time.time(),
+        "provider": str(candidate.get("provider") or ""),
+        "model": str(candidate.get("model") or ""),
+        "provider_outcome": (
+            "provider_verified"
+            if candidate.get("_provider_execution_verified") is True
+            else "non_provider_or_modified_candidate"
+        ),
+        # Provider health is observational context, not the answer-quality state.
+        "provider_health_state": str(candidate.get("_provider_health_state") or "not_observed"),
+    }
+    entry = (time.monotonic(), dict(candidate), metadata)
+    with _COMPOSITION_CACHE_LOCK:
+        existing = _COMPOSITION_CACHE.get(cache_key)
+        if existing is not None:
+            try:
+                existing_age = time.monotonic() - float(existing[0])
+            except (TypeError, ValueError, IndexError, KeyError):
+                existing_age = _COMPOSITION_CACHE_TTL_SECONDS
+            if (
+                existing_age < _COMPOSITION_CACHE_TTL_SECONDS
+                and _composition_cache_entry_is_valid(existing)
+            ):
+                # First successfully validated writer wins. A late response,
+                # regardless of provider timing, cannot overwrite a verified entry.
+                _COMPOSITION_CACHE.move_to_end(cache_key)
+                return True
+            _COMPOSITION_CACHE.pop(cache_key, None)
+        _COMPOSITION_CACHE[cache_key] = entry
+        while len(_COMPOSITION_CACHE) > _COMPOSITION_CACHE_MAX_ENTRIES:
+            _COMPOSITION_CACHE.popitem(last=False)
+    return True
+
 def _requires_fresh_provider_composition(question: str) -> bool:
     """Keep live acceptance probes and mixed-source provenance questions off cache.
 
@@ -240,6 +481,7 @@ def _composition_cache_key(
     })
     material = json.dumps({
         "contract": CONTRACT_VERSION,
+        "cache_quality_schema": _COMPOSITION_CACHE_QUALITY_SCHEMA,
         "boundary": VISITOR_LANGUAGE_BOUNDARY_VERSION,
         "system": _GENERAL_GUIDE_SYSTEM_COMPACT,
         "question": _normalize_space(question),
@@ -6056,6 +6298,7 @@ def compose(
 ) -> Optional[Dict[str, Any]]:
     """Compose one ordinary Guide answer through the provider-neutral bank."""
 
+    discard_pending_composition_cache()
     if PROVIDER_BANK_CONTRACT_VERSION != "v2":
         raise RuntimeError("General Guide composition requires Provider Bank v2.")
 
@@ -6446,53 +6689,46 @@ def compose(
     )
     now = time.monotonic()
     if evaluation is None and not _requires_fresh_provider_composition(question):
-        with _COMPOSITION_CACHE_LOCK:
-            cached_entry = _COMPOSITION_CACHE.get(cache_key)
-            if cached_entry is not None:
-                cached_at, cached_value = cached_entry
-                if now - cached_at < _COMPOSITION_CACHE_TTL_SECONDS:
-                    _COMPOSITION_CACHE.move_to_end(cache_key)
-                    _emit_guide_outcome(
-                        "interpretive_path_observed",
-                        path="validated_cache",
-                        openness="preserved_cache_not_authority",
-                    )
-                    # A cached answer is reusable composition, not a fresh provider
-                    # adjudication. Rebuild the trace from this request's candidates
-                    # so prior selected IDs, rejection codes, and span assertions
-                    # cannot be attributed to the current request.
-                    cached_result = dict(cached_value)
-                    # Cache reuse preserves origin provenance but is not a fresh
-                    # provider invocation for this request.
-                    cached_result["_provider_execution_origin_verified"] = bool(
-                        cached_result.pop("_provider_execution_verified", False)
-                        or cached_result.get("_provider_execution_origin_verified") is True
-                    )
-                    cached_result["_provider_execution_origin_invocation_id"] = (
-                        cached_result.pop("_provider_invocation_id", None)
-                        or cached_result.get("_provider_execution_origin_invocation_id")
-                    )
-                    cached_result["_provider_execution_origin_modified"] = bool(
-                        cached_result.pop("_provider_execution_modified", False)
-                        or cached_result.get("_provider_execution_origin_modified") is True
-                    )
-                    cached_trace = _mark_gold_star_cache_reuse(gold_star_adjudication_trace)
-                    if not _validate_gold_star_adjudication_trace(cached_trace).get("valid"):
-                        raise RuntimeError("Gold Star cache-reuse trace failed validation.")
-                    cached_result["_gold_star_adjudication_trace"] = cached_trace
-                    _emit_guide_outcome(
-                        "gold_star_adjudication_cache_reuse",
-                        request_id=cached_trace.get("request_id"),
-                        attempt_ordinal=cached_trace.get("attempt_ordinal"),
-                        trace_version=cached_trace["version"],
-                        candidate_count=cached_trace["candidate_count"],
-                        provider_adjudication_status=cached_trace["provider_adjudication_status"],
-                        selection=cached_trace["selection"],
-                        composition=cached_trace["composition"],
-                    )
-                    _start_requested_gold_star_semantic_warmup()
-                    return cached_result
-                del _COMPOSITION_CACHE[cache_key]
+        cached_entry = _get_validated_composition_cache_entry(cache_key, now=now)
+        if cached_entry is not None:
+            _cached_at, cached_value, _cache_metadata = cached_entry
+            _emit_guide_outcome(
+                "interpretive_path_observed",
+                path="validated_cache",
+                openness="preserved_cache_not_authority",
+            )
+            # Cache reuse preserves origin provenance, but starts a fresh request-local
+            # adjudication trace. Cache-quality receipt validation is independent.
+            cached_result = dict(cached_value)
+            mark_composition_cache_hit(cache_key, cached_value, question)
+            cached_result["_provider_execution_origin_verified"] = bool(
+                cached_result.pop("_provider_execution_verified", False)
+                or cached_result.get("_provider_execution_origin_verified") is True
+            )
+            cached_result["_provider_execution_origin_invocation_id"] = (
+                cached_result.pop("_provider_invocation_id", None)
+                or cached_result.get("_provider_execution_origin_invocation_id")
+            )
+            cached_result["_provider_execution_origin_modified"] = bool(
+                cached_result.pop("_provider_execution_modified", False)
+                or cached_result.get("_provider_execution_origin_modified") is True
+            )
+            cached_trace = _mark_gold_star_cache_reuse(gold_star_adjudication_trace)
+            if not _validate_gold_star_adjudication_trace(cached_trace).get("valid"):
+                raise RuntimeError("Gold Star cache-reuse trace failed validation.")
+            cached_result["_gold_star_adjudication_trace"] = cached_trace
+            _emit_guide_outcome(
+                "gold_star_adjudication_cache_reuse",
+                request_id=cached_trace.get("request_id"),
+                attempt_ordinal=cached_trace.get("attempt_ordinal"),
+                trace_version=cached_trace["version"],
+                candidate_count=cached_trace["candidate_count"],
+                provider_adjudication_status=cached_trace["provider_adjudication_status"],
+                selection=cached_trace["selection"],
+                composition=cached_trace["composition"],
+            )
+            _start_requested_gold_star_semantic_warmup()
+            return cached_result
 
     provider_schema = _build_provider_composition_schema(
         gold_star_quality.get("candidates") if gold_star_quality else None
@@ -7295,56 +7531,10 @@ def compose(
         )
 
     if evaluation is None and not _requires_fresh_provider_composition(question):
-        # Visitor requests retain the normal cache. Evaluation arms bypass both
-        # cache reads and writes so each arm must perform a fresh provider call.
-        # If identical requests arrive concurrently, the first validated answer
-        # wins; every concurrent caller returns that same answer. This prevents
-        # response races without serializing unrelated questions.
-        with _COMPOSITION_CACHE_LOCK:
-            cached_entry = _COMPOSITION_CACHE.get(cache_key)
-            if cached_entry is not None:
-                cached_at, cached_value = cached_entry
-                if time.monotonic() - cached_at < _COMPOSITION_CACHE_TTL_SECONDS:
-                    _COMPOSITION_CACHE.move_to_end(cache_key)
-                    # Another in-flight request populated the cache first. This
-                    # request's provider candidate is discarded, so its adjudication
-                    # must not be attached to the different answer being returned.
-                    cached_result = dict(cached_value)
-                    # A concurrent winner's answer is cache reuse for this
-                    # request, even if this request also attempted composition.
-                    cached_result["_provider_execution_origin_verified"] = bool(
-                        cached_result.pop("_provider_execution_verified", False)
-                        or cached_result.get("_provider_execution_origin_verified") is True
-                    )
-                    cached_result["_provider_execution_origin_invocation_id"] = (
-                        cached_result.pop("_provider_invocation_id", None)
-                        or cached_result.get("_provider_execution_origin_invocation_id")
-                    )
-                    cached_result["_provider_execution_origin_modified"] = bool(
-                        cached_result.pop("_provider_execution_modified", False)
-                        or cached_result.get("_provider_execution_origin_modified") is True
-                    )
-                    cached_trace = _mark_gold_star_cache_reuse(gold_star_adjudication_trace)
-                    if not _validate_gold_star_adjudication_trace(cached_trace).get("valid"):
-                        raise RuntimeError("Gold Star concurrent cache-reuse trace failed validation.")
-                    cached_result["_gold_star_adjudication_trace"] = cached_trace
-                    _emit_guide_outcome(
-                        "gold_star_adjudication_cache_race_reuse",
-                        request_id=cached_trace.get("request_id"),
-                        attempt_ordinal=cached_trace.get("attempt_ordinal"),
-                        trace_version=cached_trace["version"],
-                        candidate_count=cached_trace["candidate_count"],
-                        provider_adjudication_status=cached_trace["provider_adjudication_status"],
-                        selection=cached_trace["selection"],
-                        composition=cached_trace["composition"],
-                    )
-                    return cached_result
-                del _COMPOSITION_CACHE[cache_key]
-    
-            _COMPOSITION_CACHE[cache_key] = (time.monotonic(), dict(candidate))
-            while len(_COMPOSITION_CACHE) > _COMPOSITION_CACHE_MAX_ENTRIES:
-                _COMPOSITION_CACHE.popitem(last=False)
-    
+        # Do not write here. The outermost visitor serializer must first certify
+        # the exact final answer and HTTP status after every downstream mutation.
+        stage_pending_composition_cache(cache_key, candidate, question)
+
 
     return candidate
 

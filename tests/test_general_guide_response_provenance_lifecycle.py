@@ -153,7 +153,9 @@ def test_llm_attribution_requires_verified_provider_execution_not_only_registere
 
 def test_cached_provider_composition_preserves_origin_without_claiming_fresh_execution():
     composition = (Path(__file__).resolve().parents[1] / "general_guide_composition.py").read_text(encoding="utf-8")
-    assert composition.count('cached_result["_provider_execution_origin_verified"] = bool(') == 2
+    assert composition.count('cached_result["_provider_execution_origin_verified"] = bool(') == 1
+    assert '_get_validated_composition_cache_entry(cache_key' in composition
+    assert '_composition_cache_entry_is_valid(entry)' in composition
     assert 'cached_result.pop("_provider_execution_verified", False)' in composition
 
     source, function = _basic_inquiry_ast()
@@ -199,7 +201,7 @@ def test_provider_invocation_id_is_created_only_after_success_and_flows_to_final
 
     composition = (Path(__file__).resolve().parents[1] / "general_guide_composition.py").read_text(encoding="utf-8")
     assert '"_provider_invocation_id": str(result.get("_provider_invocation_id") or "")' in composition
-    assert composition.count('cached_result["_provider_execution_origin_invocation_id"] = (') == 2
+    assert composition.count('cached_result["_provider_execution_origin_invocation_id"] = (') == 1
     assert 'cached_result.pop("_provider_invocation_id", None)' in composition
 
     source, function = _basic_inquiry_ast()

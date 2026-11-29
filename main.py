@@ -18983,6 +18983,13 @@ async def _use_request_boundary(scope, receive, send):
                 encoded = json.dumps(
                     safe_payload, ensure_ascii=False, separators=(",", ":")
                 ).encode("utf-8")
+
+                # Commit only after the fully mutated visitor payload has also
+                # serialized successfully. A rejected floor, changed answer, or
+                # serialization failure must never populate the verified cache.
+                general_guide_composition.commit_pending_composition_cache(
+                    query, safe_payload, _outer_status
+                )
                 headers = [
                     (key, value)
                     for key, value in (captured_start.get("headers") or [])
