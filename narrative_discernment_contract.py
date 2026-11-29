@@ -12,7 +12,10 @@ _DANGLING_END = re.compile(
     r"\b(?:that|which|because|although|while|and|or|but|to|of|for|with|between|from|as|than|the|a|an|in|on|by|if|when|where)\s*[.!?,;:…—-]*$",
     re.I,
 )
-_MIXED_SCRIPT_TOKEN = re.compile(r"[A-Za-z][\u3400-\u9fff]|[\u3400-\u9fff][A-Za-z]")
+_MIXED_SCRIPT_TOKEN = re.compile(
+    r"(?<!\S)[A-Za-z][A-Za-z’'-]*[\u3400-\u9fff]+[^\s]*|"
+    r"(?<!\S)[\u3400-\u9fff]+[A-Za-z][A-Za-z’'-]*[^\s]*"
+)
 
 
 def is_narrative_discernment_question(question: str) -> bool:
