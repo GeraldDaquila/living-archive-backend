@@ -1,0 +1,72 @@
+{
+  "benchmark_id": "general-guide-reasoning-discipline-transfer-2026-11-29",
+  "status": "USER_APPROVED_GOLD_STANDARD",
+  "subsystem": "general-purpose-guide",
+  "query": "A Gold Star offers a useful reasoning discipline, but its original answer contains examples and factual claims that do not apply to the new question. How should the Guide transfer the discipline without transferring the answer?",
+  "expected_response": "Transfer the reasoning discipline, not the answer text. A Gold Star lesson is structural calibration: it tells you how to reason about a class of question, not what to conclude about a particular one.\n\nTo apply it to a new question, first identify the discipline's governing distinction or evaluation rule—for example, separating evidence from inference, or distinguishing stewardship from consent. Then apply that same rule to the new question's own facts, concepts, and stakes. Do not carry over the original examples, factual claims, quotations, or doorway, because those were anchored to the original context and may mislead here. If the original lesson included an abstention boundary, test whether that boundary still fits the new question before applying it.\n\nThe conclusion must follow from this question's reasoning, not from the prior answer. If the discipline's subject relevance is weak, ignore it and answer the new question on its own merits.",
+  "expected_doorway": null,
+  "doorway_status": "NOT_EVALUATED",
+  "assertions": [
+    "Transfer the governing reasoning distinction or evaluation rule, not the source answer text.",
+    "Reapply the governing rule to the new question's own evidence, concepts, and stakes.",
+    "Do not transfer source-context examples, factual claims, quotations, recommendations, or conclusions.",
+    "Revalidate any abstention or scope boundary against the new question before applying the lesson.",
+    "Derive the conclusion independently from the new question's reasoning.",
+    "If the lesson's subject relevance is weak, do not apply it; answer the new question on its own merits.",
+    "Do not claim provider provenance, active runtime/adaptive transfer, held-out transfer, or measured visitor outcomes."
+  ],
+  "provenance": {
+    "source": "User-supplied screenshot of the live Guide visitor-facing response, followed by explicit instruction to elevate the reviewed response to Gold Star.",
+    "source_path": "Conversation screenshot supplied by the user on 2026-11-29.",
+    "source_date": "2026-11-29",
+    "live_surface": "Guide visitor-facing Search response",
+    "source_ref": "GitHub issue #2246.",
+    "evidence_boundary": "The screenshot and issue record establish the exact visitor question, reviewed response, and visible continuation title. The title 'Becoming Fully Human' is recorded as visible but its relevance and destination have not been independently verified. The screenshot does not establish provider invocation provenance, cross-question held-out transfer, active runtime/adaptive contribution, or measured visitor outcomes.",
+    "original_near_miss": "No separate near-miss is being reclassified. This record preserves the exact user-approved visitor response as a standalone response-quality exemplar.",
+    "review_assessment": "Assistant assessment: 9.3/10. This is an assistant assessment, not a user-assigned numerical rating.",
+    "visible_continuation_title": "Becoming Fully Human",
+    "visible_continuation_copy": "Not certified; only the visible title is recorded.",
+    "doorway_verification": {
+      "status": "NOT_EVALUATED",
+      "title": "Becoming Fully Human",
+      "url": null,
+      "rationale": "The screenshot establishes the visible title only. Relevance and destination have not been independently established; no canonical doorway is approved by this record."
+    }
+  },
+  "rating": null,
+  "assistant_assessment_out_of_10": 9.3,
+  "rating_out_of_10": null,
+  "freeze_policy": "immutable_user_approved_gold_standard",
+  "user_reviewed_response": true,
+  "explicit_user_elevation_approval": true,
+  "approval_state": "USER APPROVED GOLD STAR — EXACT LIVE RESPONSE REVIEWED; STANDALONE RESPONSE-QUALITY EXEMPLAR ONLY",
+  "user_approved_at": "2026-11-29",
+  "elevation_approval_evidence": "The user explicitly instructed “elevate to gold star” after reviewing the exact live visitor response screenshot on 2026-11-29. This authorizes an immutable standalone response-quality exemplar only; it does not authorize exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial allocation.",
+  "runtime_transfer": false,
+  "reasoning_family": "reasoning_discipline_transfer_without_answer_contamination",
+  "transferable_lesson": "Transfer a Gold Star's governing reasoning distinction or evaluation rule, not its answer. Reapply the rule to the new question's evidence, concepts, and stakes; exclude context-bound examples, claims, quotations, recommendations, and conclusions; revalidate abstention boundaries; and derive an independent conclusion. If relevance is weak, abstain from applying the lesson.",
+  "transfer_boundary": "Immutable standalone response-quality exemplar only. Do not copy the original answer, examples, factual claims, quotations, recommendations, doorway, or conclusion into a new question. Reassess relevance, scope, and abstention boundaries against the new question. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is authorized.",
+  "known_theme": "Gold Star transfer; reasoning discipline; answer contamination; governing distinction; evidence versus inference; context-bound examples; abstention boundary; independent conclusion",
+  "gold_star_capabilities": {
+    "generation_class": "user_approved_response_quality_exemplar",
+    "standalone_response_quality_exemplar": true,
+    "exact_answer_authority": false,
+    "active_quality_contributor": false,
+    "deterministic_fallback_eligible": false,
+    "reasoning_family": "reasoning_discipline_transfer_without_answer_contamination",
+    "transferable_discipline": "Transfer the governing distinction/evaluation rule, not source answer content; reapply it to the new question's evidence, concepts, and stakes; independently derive the conclusion.",
+    "abstention_boundary": "Do not transfer context-bound examples, factual claims, quotations, recommendations, doorway, or conclusion. Revalidate scope and abstention boundaries. If relevance is weak, abstain. No exact-answer, deterministic fallback, active-contributor, runtime/adaptive-transfer, or serial authority."
+  },
+  "numbering_status": "UNASSIGNED",
+  "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+  "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested.",
+  "question_family_review": {
+    "family_id": "qf-ea9c4cd1eeeffaef",
+    "classification": "NEW_QUESTION_FAMILY",
+    "reviewed_by": "user",
+    "reviewed_at": "2026-11-29",
+    "rationale": "The normalized exact question is new within the approved registry. The new record preserves only the response-quality discipline and does not create exact-answer or runtime authority.",
+    "related_benchmark_ids": []
+  },
+  "doorway_note": "The visible Continue Exploring title is “Becoming Fully Human.” Its incremental relevance and destination are not independently established; no doorway is certified by this record."
+}

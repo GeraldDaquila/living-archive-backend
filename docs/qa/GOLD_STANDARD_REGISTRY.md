@@ -1,5 +1,17 @@
 ## Gold Star — 2026-11-29
 
+- **Approved standalone response-quality exemplar:** `general-guide-reasoning-discipline-transfer-2026-11-29` preserves the exact live visitor response to “A Gold Star offers a useful reasoning discipline, but its original answer contains examples and factual claims that do not apply to the new question. How should the Guide transfer the discipline without transferring the answer?” as a reasoning-discipline transfer exemplar.
+- **Assessment:** 9.3/10 (assistant assessment, not a user-assigned rating).
+- **Transfer discipline:** transfer the governing distinction or evaluation rule, not the source answer; reapply it to the new question's own evidence, concepts, and stakes; exclude context-bound examples, facts, quotations, recommendations, and conclusions; revalidate abstention boundaries; and derive an independent conclusion.
+- **Question-family review:** `NEW_QUESTION_FAMILY`; no approved record has the same normalized exact question. Family ID: `qf-ea9c4cd1eeeffaef`.
+- **Doorway:** visible title “Becoming Fully Human” recorded only. Relevance and destination are not independently established; no doorway is certified.
+- **Governance:** immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** issue #2246 records the screenshot-reviewed visitor question, answer, and visible title. It does not establish provider invocation provenance, held-out cross-question transfer, active runtime/adaptive contribution, or measured visitor outcomes.
+
+- **Reconciled canonical registry:** 215 records; 174 approved Gold Stars; 139 active runtime contributors; 33 response-quality exemplars (32 standalone); 39 numbered; 135 unassigned; zero duplicate benchmark IDs.
+
+## Gold Star — 2026-11-29
+
 - **Approved standalone response-quality exemplar:** `general-guide-reversible-experiment-reflection-2026-11-29` preserves the corrected successor to “A user asks for help turning a broad insight into a next step. How should the Guide offer a small, reversible experiment and a way to reflect on the result?”
 - **Assessment:** 9.7/10 (assistant assessment, not a user-assigned rating).
 - **Near-miss preservation:** the original visitor response and formatting defect remain preserved in issue #2222 and `tests/fixtures/general_guide_reversible_experiment_gold_star_2026-11-29.json`; the corrected successor is separately recorded.
