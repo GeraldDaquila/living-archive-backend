@@ -29,7 +29,7 @@ def test_question_family_audit_is_deterministic_and_does_not_mutate_registry():
         for item in registry["records"]
     )
     assert first["unique_normalized_question_family_count"] == 177
-    assert first["repeated_question_family_count"] == 6
+    assert first["repeated_question_family_count"] == 7
     assert first["review_required_family_count"] == 0
     assert first["identical_response_group_count"] == 0
 
