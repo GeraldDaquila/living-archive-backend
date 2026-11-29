@@ -35,6 +35,7 @@ from guide_request_budget import composition_provider_deadline
 from guide_incomplete_knowledge import build_incomplete_knowledge_plan
 from archive_asset_selection_contract import (
     build_archive_asset_selection_instruction,
+    build_archive_asset_selection_recovery,
     evaluate_archive_asset_selection_response,
     is_archive_asset_selection_question,
 )
