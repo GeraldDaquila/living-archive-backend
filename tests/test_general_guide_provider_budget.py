@@ -714,6 +714,9 @@ def test_gold_star_effectiveness_recovery_is_wired_to_provider_exhaustion():
     source = Path("general_guide_composition.py").read_text(encoding="utf-8")
     assert 'recovery="gold_star_transfer_evidence"' in source
     assert "bounded_gold_star_transfer_evidence_recovery" in source
+    trace_index = source.index('openness="continuity_after_provider_exhaustion"')
+    recovery_index = source.index('recovery="gold_star_transfer_evidence"')
+    assert trace_index < recovery_index
 
 
 def test_provider_tpm_preflight_skips_only_impossible_input_sizes(monkeypatch):
