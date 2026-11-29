@@ -1,0 +1,183 @@
+"""Regression tests for reversible experiments and final doorway identity."""
+import main
+import reversible_experiment_contract as contract
+
+Q = "A user asks for help turning a broad insight into a next step. How should the Guide offer a small, reversible experiment and a way to reflect on the result?"
+
+def test_exact_case_delivers_baseline_stop_criteria_and_proportionate_learning():
+    result = contract.apply_reversible_experiment_boundary(Q, {
+        "response": "Weak.",
+        "recommendation": {"title": "Stale", "url": "https://geralddaquila.com/stale/", "rationale": "Generic."},
+        "canonical_doorway": {"title": "Wrong card", "url": "https://geralddaquila.com/wrong/"},
+        "doorway_title": "Wrong card",
+        "doorway_url": "https://geralddaquila.com/wrong/",
+        "selected": [{"id": "stale", "title": "Stale", "url": "https://geralddaquila.com/stale/"}],
+        "why_each": {"stale": "Stale rationale."},
+    })
+    answer = result["response"].lower()
+    for term in (
+        "working proposition", "testable in this form", "low-risk", "baseline",
+        "observable signal", "no improvement", "stop condition", "stop early",
+        "compare what happened with your baseline", "who was affected",
+        "another change explain the result", "adjust one element",
+        "rarely proves or disproves the broader insight", "repeated, consistent signals",
+    ):
+        assert term in answer
+    assert result["doorway_decision"] == "omit"
+    assert result["recommendation"] is None
+    assert result["canonical_doorway"] is None
+    assert result["doorway_title"] is None and result["doorway_url"] is None
+    assert result["selected"] == [] and result["why_each"] == {}
+
+def test_reflection_questions_are_separate_ordered_markdown_items():
+    answer = contract.build_reversible_experiment_response()
+    assert "### 3. Reflect after the trial" in answer
+    assert "\n1. **What happened?**" in answer
+    assert "\n2. **Who was affected?**" in answer
+    assert "\n3. **What else could explain it?**" in answer
+    assert "(1)" not in answer and "(2)" not in answer and "(3)" not in answer
+    assert "**Then decide:**" in answer
+    assert "repeat the same trial, adjust one element, gather one more observation, or stop" in answer
+
+def test_small_personal_trial_avoids_unnecessary_measurement():
+    assert contract.is_reversible_experiment_question("How can I try a small reversible experiment to test an insight in daily practice?")
+    assert "one conversation" in contract.build_reversible_experiment_response().lower()
+
+def test_interpersonal_trial_respects_agency_and_unintended_costs():
+    answer = contract.build_reversible_experiment_response().lower()
+    assert "who else may be affected" in answer or "other people may be affected" in answer
+    assert "respect their agency" in answer and "unwanted consequences" in answer
+
+def test_ambiguous_outcome_is_not_treated_as_proof():
+    answer = contract.build_reversible_experiment_response().lower()
+    assert "another change explain the result" in answer
+    assert "rarely proves or disproves the broader insight" in answer
+
+def test_unrelated_question_does_not_trigger_family_contract():
+    assert not contract.is_reversible_experiment_question("What is a reversible process in chemistry?")
+    assert not contract.is_reversible_experiment_question("How do I reflect on a difficult conversation?")
+
+def test_mismatched_nested_and_flat_doorway_aliases_fail_closed():
+    result = main._enforce_final_doorway_identity({
+        "recommendation": {"title": "Displayed", "url": "https://geralddaquila.com/card/", "rationale": "Relevant."},
+        "canonical_doorway": {"title": "Other", "url": "https://geralddaquila.com/other/", "rationale": "Other."},
+        "doorway_title": "Other", "doorway_url": "https://geralddaquila.com/other/", "doorway_decision": "selected",
+    })
+    assert result["recommendation"] is None and result["doorway_decision"] == "omit"
+
+def test_consistent_identity_is_republished_across_aliases():
+    item = {"title": "One", "url": "https://geralddaquila.com/one/", "rationale": "A distinct next step."}
+    result = main._enforce_final_doorway_identity({"recommendation": item, "canonical_doorway": dict(item), "doorway_title": "One", "doorway_url": item["url"], "doorway_decision": "selected"})
+    assert result["recommendation"] == result["canonical_doorway"] == result["authoritative_doorway"]
+    assert result["doorway_title"] == "One"
+
+def test_terminal_omission_cannot_be_reversed_by_stale_aliases():
+    result = main._enforce_final_doorway_identity({"recommendation": {"title": "Stale", "url": "https://geralddaquila.com/stale/", "rationale": "Stale."}, "doorway_decision": "omit"})
+    assert result["recommendation"] is None and result["doorway_decision"] == "omit"
+
+def test_stable_resource_id_mismatch_fails_closed_even_when_title_and_url_match():
+    item = {"title": "One", "url": "https://geralddaquila.com/one/", "resource_id": "wp-101", "rationale": "A distinct next step."}
+    other = dict(item, resource_id="wp-202")
+    result = main._enforce_final_doorway_identity({
+        "recommendation": item, "canonical_doorway": other,
+        "doorway_title": "One", "doorway_url": item["url"],
+        "doorway_resource_id": "wp-101", "doorway_decision": "selected",
+    })
+    assert result["recommendation"] is None
+    assert result["doorway_decision"] == "omit"
+
+def test_generic_rationale_is_not_enough_to_publish_a_doorway():
+    result = main._enforce_final_doorway_identity({
+        "recommendation": {
+            "title": "Related resource",
+            "url": "https://geralddaquila.com/related/",
+            "rationale": "This resource offers a related perspective on the question you have raised, and a useful next step if you would like to explore the topic further in the Living Archive.",
+        },
+        "doorway_decision": "selected",
+        "selected": [{"id": "stale", "title": "Stale card", "url": "https://geralddaquila.com/stale/"}],
+        "why_each": {"stale": "A stale generic continuation."},
+    })
+    assert result["recommendation"] is None
+    assert result["selected"] == []
+    assert result["why_each"] == {}
+
+def test_selected_adapter_id_mismatch_is_cleared_without_displacing_canonical_doorway():
+    item = {"title": "One", "url": "https://geralddaquila.com/one/", "resource_id": "wp-101", "rationale": "A distinct continuation."}
+    result = main._enforce_final_doorway_identity({
+        "recommendation": item,
+        "selected": [{"id": "wp-202", "title": "One", "url": item["url"]}],
+        "why_each": {"wp-202": "A different continuation."},
+        "doorway_decision": "selected",
+    })
+    assert result["recommendation"]["resource_id"] == "wp-101"
+    assert result["selected"] == []
+    assert result["why_each"] == {}
+
+def test_selected_only_adapter_is_normalized_into_the_canonical_doorway():
+    result = main._enforce_final_doorway_identity({
+        "selected": [{"id": "wp-101", "title": "One", "url": "https://geralddaquila.com/one/"}],
+        "why_each": {"wp-101": "This resource offers a distinct, concrete practice for the next step."},
+        "doorway_decision": "selected",
+    })
+    assert result["recommendation"]["title"] == "One"
+    assert result["recommendation"]["resource_id"] == "wp-101"
+    assert result["doorway_title"] == "One"
+    assert result["doorway_url"] == "https://geralddaquila.com/one/"
+
+def test_matching_first_card_cannot_hide_conflicting_later_card():
+    item = {"title": "One", "url": "https://geralddaquila.com/one/", "resource_id": "wp-101", "rationale": "A distinct continuation."}
+    result = main._enforce_final_doorway_identity({
+        "recommendation": item,
+        "selected": [
+            {"id": "wp-101", "title": "One", "url": item["url"]},
+            {"id": "wp-202", "title": "Different", "url": "https://geralddaquila.com/different/"},
+        ],
+        "why_each": {"wp-101": "A distinct continuation.", "wp-202": "A conflicting continuation."},
+        "doorway_decision": "selected",
+    })
+    assert result["recommendation"]["title"] == "One"
+    assert result["selected"] == []
+    assert result["why_each"] == {}
+
+def test_duplicate_matching_legacy_cards_collapse_to_one():
+    item = {"title": "One", "url": "https://geralddaquila.com/one/", "resource_id": "wp-101", "rationale": "A distinct continuation."}
+    result = main._enforce_final_doorway_identity({
+        "recommendation": item,
+        "selected": [
+            {"id": "wp-101", "title": "One", "url": item["url"]},
+            {"id": "wp-101", "title": "One", "url": item["url"]},
+        ],
+        "why_each": {"wp-101": "A distinct continuation."},
+        "doorway_decision": "selected",
+    })
+    assert result["selected"] == [{"id": "wp-101", "title": "One", "url": item["url"]}]
+    assert result["why_each"] == {"wp-101": "A distinct continuation."}
+
+def test_conflicting_legacy_cards_without_nested_canonical_doorway_fail_closed():
+    result = main._enforce_final_doorway_identity({
+        "selected": [
+            {"id": "wp-101", "title": "One", "url": "https://geralddaquila.com/one/"},
+            {"id": "wp-202", "title": "Two", "url": "https://geralddaquila.com/two/"},
+        ],
+        "why_each": {"wp-101": "A distinct continuation.", "wp-202": "Another distinct continuation."},
+        "doorway_decision": "selected",
+    })
+    assert result["recommendation"] is None
+    assert result["doorway_decision"] == "omit"
+    assert result["selected"] == []
+    assert result["why_each"] == {}
+
+def test_adapter_resource_id_conflict_is_rejected_without_nested_resource_id():
+    item = {"title": "One", "url": "https://geralddaquila.com/one/", "rationale": "A distinct continuation."}
+    result = main._enforce_final_doorway_identity({
+        "recommendation": item,
+        "selected": [
+            {"id": "wp-101", "title": "One", "url": item["url"]},
+            {"id": "wp-202", "title": "One", "url": item["url"]},
+        ],
+        "why_each": {"wp-101": "A distinct continuation.", "wp-202": "A second resource identity."},
+        "doorway_decision": "selected",
+    })
+    assert result["recommendation"]["title"] == "One"
+    assert result["selected"] == []
+    assert result["why_each"] == {}
