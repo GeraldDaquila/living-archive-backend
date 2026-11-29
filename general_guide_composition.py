@@ -6836,6 +6836,30 @@ def compose(
             openness="provider_contributed",
         )
     if not result:
+        if is_gold_star_transfer_evidence_question(question):
+            transfer_evidence_recovery = build_gold_star_transfer_evidence_recovery(question)
+            transfer_evidence_report = evaluate_gold_star_transfer_evidence_response(
+                question, transfer_evidence_recovery
+            )
+            if not transfer_evidence_recovery or not transfer_evidence_report.get("passed"):
+                raise RuntimeError(
+                    "Gold Star transfer-evidence provider-exhaustion recovery failed its contract: "
+                    + ",".join(transfer_evidence_report.get("missing") or [])
+                )
+            _emit_guide_outcome(
+                "provider_exhaustion_fallback",
+                recovery="gold_star_transfer_evidence",
+                semantic_status="hard_checks_passed",
+            )
+            return {
+                "response": transfer_evidence_recovery,
+                "doorway_title": "",
+                "doorway_url": "",
+                "response_shape": "explanatory",
+                "provider": "bounded_gold_star_transfer_evidence_recovery",
+                "model": "deterministic-contract-recovery",
+            }
+
         gold_star_adjudication_trace = _mark_gold_star_composition_result(
             gold_star_adjudication_trace,
             provider_result=None,
