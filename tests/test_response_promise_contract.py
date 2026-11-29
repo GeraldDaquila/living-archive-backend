@@ -6,22 +6,18 @@ from response_promise_contract import (
 )
 
 
-NEAR_MISS = (
-    "You are asking for a self-diagnostic: how to tell whether a strong inner pull is genuine "
-    "soul direction or something else dressed up as direction. That is a real and difficult "
-    "discernment, and no external framework can answer it for you. What follows is a way to "
-    "sort the signals yourself, grounded in the distinction between urgency and alignment that "
-    "the Archive material points toward—guidance as alignment rather than instruction, and "
-    "movement without ownership or control—while keeping the limits of that material clear.\n\n"
-    "The Archive does not offer a diagnostic checklist for confusing urgency, fear, ambition, "
-    "or spiritual excitement with soul direction, so the distinctions below are general "
-    "discernment reasoning, not Archive doctrine. Where the Archive is relevant, it is used "
-    "only as a grounding reference; where it is silent, I am reasoning from ordinary "
-    "psychological and spiritual discernment, and I flag that explicitly."
+FIXTURE_PATH = (
+    __import__("pathlib").Path(__file__).parent
+    / "fixtures"
+    / "general-guide-urgency-fear-ambition-soul-direction-nearmiss-2026-11-29.json"
 )
+NEAR_MISS_FIXTURE = __import__("json").loads(FIXTURE_PATH.read_text(encoding="utf-8"))
+NEAR_MISS = NEAR_MISS_FIXTURE["response"]
 
 
 def test_exact_visitor_near_miss_fails_because_promised_distinctions_are_absent():
+    assert NEAR_MISS_FIXTURE["disposition"] == "IMMUTABLE_NEAR_MISS"
+    assert NEAR_MISS_FIXTURE["related_issue"] == 2301
     report = evaluate_response_promise_completeness(NEAR_MISS)
     assert report["applies"] is True
     assert report["passed"] is False
