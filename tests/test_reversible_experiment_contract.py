@@ -50,15 +50,29 @@ def test_terminal_omission_clears_every_legacy_navigation_alias():
     assert result["why_each"] == {}
     assert result["doorway_decision"] == "omit"
 
-def test_reflection_questions_are_separate_ordered_markdown_items():
+def test_reflection_questions_are_distinct_block_headings_not_inline_numbered_prose():
     answer = contract.build_reversible_experiment_response()
     assert "### 3. Reflect after the trial" in answer
-    assert "\n1. **What happened?**" in answer
-    assert "\n2. **Who was affected?**" in answer
-    assert "\n3. **What else could explain it?**" in answer
-    assert "(1)" not in answer and "(2)" not in answer and "(3)" not in answer
+    lines = answer.splitlines()
+    for heading in (
+        "#### 1. What happened?",
+        "#### 2. Who was affected?",
+        "#### 3. What else could explain it?",
+    ):
+        index = lines.index(heading)
+        assert index > 0 and lines[index - 1] == ""
+        assert index + 1 < len(lines) and lines[index + 1] == ""
     assert "**Then decide:**" in answer
     assert "repeat the same trial, adjust one element, gather one more observation, or stop" in answer
+
+
+def test_worked_example_is_concrete_bounded_and_not_presented_as_evidence():
+    answer = contract.build_reversible_experiment_response()
+    assert "**Worked example:**" in answer
+    assert "one low-stakes conversation" in answer
+    assert "ask one open question before offering your view" in answer
+    assert "This tests one small practice, not whether the insight is universally true." in answer
+
 
 def test_small_personal_trial_avoids_unnecessary_measurement():
     assert contract.is_reversible_experiment_question("How can I try a small reversible experiment to test an insight in daily practice?")
@@ -276,9 +290,15 @@ def test_final_json_boundary_emits_structured_experiment_and_terminal_omission()
     assert "### 1. Define the small experiment" in answer
     assert "### 2. Decide what would count before you begin" in answer
     assert "### 3. Reflect after the trial" in answer
-    assert "\n1. **What happened?**" in answer
-    assert "\n2. **Who was affected?**" in answer
-    assert "\n3. **What else could explain it?**" in answer
+    lines = answer.splitlines()
+    for heading in (
+        "#### 1. What happened?",
+        "#### 2. Who was affected?",
+        "#### 3. What else could explain it?",
+    ):
+        index = lines.index(heading)
+        assert index > 0 and lines[index - 1] == ""
+        assert index + 1 < len(lines) and lines[index + 1] == ""
     assert payload["doorway_decision"] == "omit"
     assert payload["recommendation"] is None
     for key in (
@@ -288,3 +308,24 @@ def test_final_json_boundary_emits_structured_experiment_and_terminal_omission()
     ):
         assert payload[key] is None
     assert payload["selected"] == [] and payload["why_each"] == {}
+
+
+def test_outermost_visitor_boundary_reasserts_contract_after_final_response_mutations():
+    from pathlib import Path
+
+    source = Path(main.__file__).read_text(encoding="utf-8")
+    boundary_start = source.index("async def _guide_outer_visitor_response_boundary")
+    terminal_floor = source.index(
+        "safe_payload = general_guide_composition.apply_terminal_response_contract",
+        boundary_start,
+    )
+    final_contract = source.index(
+        "safe_payload = apply_reversible_experiment_boundary(query, safe_payload)",
+        terminal_floor,
+    )
+    serialization = source.index("encoded = json.dumps(", final_contract)
+    assert terminal_floor < final_contract < serialization
+    gate = source[final_contract - 500:final_contract]
+    assert "_terminal_exact_standard is None" in gate
+    assert "SAFETY_INTERRUPT" in gate and "GLOSSARY_HANDOFF" in gate
+    assert "handoff_pending" in gate
