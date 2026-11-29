@@ -451,3 +451,33 @@ def test_gold_star_transfer_evidence_terminal_boundary_clears_stale_doorway_afte
     assert finalized["doorway_decision"] == "omit"
     assert finalized["doorway_selection_status"] == "AUTHORIZED_OMISSION"
 
+def test_gold_star_transfer_evidence_validator_requires_blind_review_and_all_matched_generation_controls():
+    import json
+    from gold_star_transfer_evidence_contract import (
+        build_gold_star_transfer_evidence_instruction,
+        evaluate_gold_star_transfer_evidence_response,
+    )
+
+    root = Path(__file__).resolve().parents[1]
+    fixture = json.loads(
+        (root / "tests/fixtures/general-guide-gold-star-transfer-evidence-candidate-2026-11-29.json")
+        .read_text(encoding="utf-8")
+    )
+    question = fixture["question"]
+    response = fixture["expected_response"]
+    assert evaluate_gold_star_transfer_evidence_response(question, response)["passed"] is True
+
+    unblinded = response.replace("blind, independent reviewers", "reviewers")
+    report = evaluate_gold_star_transfer_evidence_response(question, unblinded)
+    assert report["passed"] is False
+    assert "blind_independent_review" in report["missing"]
+
+    missing_generation_config = response.replace("generation settings", "settings")
+    report = evaluate_gold_star_transfer_evidence_response(question, missing_generation_config)
+    assert report["passed"] is False
+    assert "matched_generation_conditions" in report["missing"]
+
+    instruction = build_gold_star_transfer_evidence_instruction(question)
+    assert "at least two-thirds of cases" in instruction
+    assert "at least 66% of cases" not in instruction
+
