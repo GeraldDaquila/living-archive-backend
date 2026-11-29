@@ -57,7 +57,12 @@ def test_terminal_boundary_normalizes_literal_escaped_paragraph_breaks():
     escaped = "First paragraph.\\n\\nSecond paragraph."
     payload = guide.apply_terminal_response_contract(
         "What is photosynthesis?",
-        {"response": escaped, "answer": escaped},
+        {
+            "response": escaped,
+            "answer": escaped,
+            "navigation_suppressed_by_task_contract": True,
+            "doorway_decision": "omit",
+        },
     )
     assert payload["response"] == "First paragraph.\n\nSecond paragraph."
     assert payload["answer"] == "First paragraph.\n\nSecond paragraph."
