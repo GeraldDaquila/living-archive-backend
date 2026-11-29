@@ -24,7 +24,12 @@ from response_promise_contract import (
     evaluate_response_promise_completeness,
     build_incomplete_promise_recovery,
 )
-from sacred_infrastructure_contract import (\n    is_sacred_infrastructure_question,\n    evaluate_sacred_infrastructure_response,\n    build_sacred_infrastructure_recovery,\n)\nfrom soul_direction_discernment_contract import (
+from sacred_infrastructure_contract import (
+    is_sacred_infrastructure_question,
+    evaluate_sacred_infrastructure_response,
+    build_sacred_infrastructure_recovery,
+)
+from soul_direction_discernment_contract import (
     is_soul_direction_discernment_question,
     evaluate_soul_direction_discernment_response,
     build_soul_direction_discernment_recovery,
