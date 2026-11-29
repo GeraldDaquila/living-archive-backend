@@ -58,6 +58,27 @@ class FoundationProviderExhaustionRecoveryTests(unittest.TestCase):
         unrelated = "How should I improve an incomplete response to a personal email?"
         self.assertFalse(is_provider_outage_cache_quality_question(unrelated))
 
+    def test_technical_cache_quality_question_short_circuits_before_provider_or_retrieval(self):
+        full_question = (
+            "A response is generated during a provider outage and then cached. "
+            "How should USE ensure that a degraded or incomplete response is not "
+            "subsequently served as a normal high-quality answer?"
+        )
+        normalized_question = (
+            "How should USE ensure that a degraded or incomplete response is not "
+            "subsequently served as a normal high-quality answer?"
+        )
+        for query in (full_question, normalized_question):
+            result = main._basic_inquiry_response(query)
+            self.assertEqual(result["route_source"], "provider_outage_cache_quality_early_boundary")
+            self.assertEqual(result["response_provenance"]["provider"], "provider_outage_cache_quality_contract_v1")
+            self.assertFalse(result["response_provenance"]["llm_invoked"])
+            self.assertIsNone(result["recommendation"])
+            self.assertIsNone(result["canonical_doorway"])
+            self.assertFalse(main._basic_inquiry_has_internal_implementation_language(result["response"]))
+            from deterministic_answer_recovery import has_provider_outage_cache_quality_recovery
+            self.assertTrue(has_provider_outage_cache_quality_recovery(result["response"]))
+
     def test_provider_exhaustion_recovery_matches_the_actual_normalized_question(self):
         normalized_clause = (
             "How should USE ensure that a degraded or incomplete response is not "

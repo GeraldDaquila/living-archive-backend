@@ -2265,6 +2265,22 @@ def is_provider_outage_cache_quality_question(question):
     )
 
 
+def has_provider_outage_cache_quality_recovery(response):
+    """Require the distinct operational controls in the cache-quality explanation."""
+    text = re.sub(r"\s+", " ", str(response or "")).casefold()
+    required = (
+        "provider outage is a health signal",
+        "answer quality and provider health",
+        "authoritative final quality floor",
+        "response digest",
+        "validate the receipt schema",
+        "final visitor-delivery boundary",
+        "race-safe",
+        "provider health describes the route",
+    )
+    return all(term in text for term in required)
+
+
 def provider_outage_cache_quality_recovery():
     """Explain the final-answer quality contract for safe cache reuse."""
     return (
