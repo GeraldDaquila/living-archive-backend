@@ -13,7 +13,7 @@ def is_identity_transition_question(question: str) -> bool:
     q = str(question or "")
     threshold = bool(re.search(r"\b(?:threshold|crossroads|transition|turning point|next chapter|what am i standing at)\b", q, re.I))
     identity = bool(re.search(r"\b(?:identity|former self|former identity|old self|who i have been|version of me|part of me)\b", q, re.I))
-    release = bool(re.search(r"\b(?:release|let go|leave behind|outgrow|shed|lay down|no longer carry|ready to change)\b", q, re.I))
+    release = bool(re.search(r"\b(?:releas(?:e|ed|ing)|let go|leave behind|outgrow|shed|lay down|no longer carry|ready to change)\b", q, re.I))
     return threshold and identity and release
 
 
