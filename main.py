@@ -16243,36 +16243,36 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
             )
         )
     )
-        # Source-contradiction method is answerable general critical-reading guidance.
-        # Keep it distinct from Archive attribution: if composition/recovery produced a
-        # paraphrase or retrieval-only non-answer, restore the bounded answer at this
-        # final owner boundary, after the conceptual evidence rewrite and before payload
-        # serialization. The output evaluator is narrow and does not relax shared gates.
-        from source_contradiction_response_contract import (
-            enforce_source_contradiction_response_contract as _enforce_source_contradiction_response_contract,
+    # Source-contradiction method is answerable general critical-reading guidance.
+    # Keep it distinct from Archive attribution: if composition/recovery produced a
+    # paraphrase or retrieval-only non-answer, restore the bounded answer at this
+    # final owner boundary, after the conceptual evidence rewrite and before payload
+    # serialization. The output evaluator is narrow and does not relax shared gates.
+    from source_contradiction_response_contract import (
+        enforce_source_contradiction_response_contract as _enforce_source_contradiction_response_contract,
+    )
+    _source_contradiction_repair = _enforce_source_contradiction_response_contract(
+        query, response
+    )
+    if _source_contradiction_repair is not None:
+        response = _sanitize_basic_inquiry_response(_source_contradiction_repair["response"])
+        authoritative_doorway = None
+        archive_evidence_unavailable = False
+        composition_context.pop("authoritative_doorway", None)
+        composition_context.pop("authoritative_doorway_title", None)
+        composition_context.pop("evidence_sufficiency_unavailable", None)
+        composition_context["answer_basis"] = "general_knowledge"
+    answer_basis = "general_knowledge"
+        composition_context["source_contradiction_output_contract"] = _source_contradiction_repair["reason"]
+        deterministic_result = {
+            "response": response,
+            "provider": _source_contradiction_repair["provider"],
+            "model": _source_contradiction_repair["model"],
+        }
+        print(
+            "The Guide final answer boundary: applied bounded source-contradiction "
+            "method output contract; archive_attribution=none; doorway=omitted."
         )
-        _source_contradiction_repair = _enforce_source_contradiction_response_contract(
-            query, response
-        )
-        if _source_contradiction_repair is not None:
-            response = _sanitize_basic_inquiry_response(_source_contradiction_repair["response"])
-            authoritative_doorway = None
-            archive_evidence_unavailable = False
-            composition_context.pop("authoritative_doorway", None)
-            composition_context.pop("authoritative_doorway_title", None)
-            composition_context.pop("evidence_sufficiency_unavailable", None)
-            composition_context["answer_basis"] = "general_knowledge"
-        answer_basis = "general_knowledge"
-            composition_context["source_contradiction_output_contract"] = _source_contradiction_repair["reason"]
-            deterministic_result = {
-                "response": response,
-                "provider": _source_contradiction_repair["provider"],
-                "model": _source_contradiction_repair["model"],
-            }
-            print(
-                "The Guide final answer boundary: applied bounded source-contradiction "
-                "method output contract; archive_attribution=none; doorway=omitted."
-            )
 
     if _llm_invoked and _provider_name:
         _response_provenance = "llm"
