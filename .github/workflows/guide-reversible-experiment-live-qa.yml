@@ -1,0 +1,62 @@
+name: Guide Reversible Experiment Live Visitor QA
+
+on:
+  pull_request:
+    paths:
+      - "main.py"
+      - "reversible_experiment_contract.py"
+      - "tests/test_reversible_experiment_contract.py"
+      - ".github/workflows/guide-reversible-experiment-live-qa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  visitor-post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: POST the exact screenshot question to isolated QA service
+        env:
+          QA_URL: https://living-archive-pr2223-doorway-qa-20261129.onrender.com/api/query
+        run: |
+          set -euo pipefail
+          curl --silent --show-error --fail-with-body --max-time 90 \
+            -H "Content-Type: application/json" \
+            -H "Accept: application/json" \
+            --data-binary @- "$QA_URL" > visitor-response.json <<'JSON'
+          {
+            "query": "A user asks for help turning a broad insight into a next step. How should the Guide offer a small, reversible experiment and a way to reflect on the result?"
+          }
+          JSON
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          payload = json.loads(Path("visitor-response.json").read_text())
+          answer = str(payload.get("response") or payload.get("answer") or "")
+          assert answer.strip(), "Visitor POST returned no answer"
+          required = (
+              "### 1. Define the small experiment",
+              "### 2. Decide what would count before you begin",
+              "### 3. Reflect after the trial",
+              "1. **What happened?**",
+              "2. **Who was affected?**",
+              "3. **What else could explain it?**",
+              "**Then decide:**",
+          )
+          for marker in required:
+              assert marker in answer, f"Missing visitor response structure: {marker}"
+          assert "the experiment:" not in answer.lower(), "Truncated provider fragment survived final boundary"
+          for key in (
+              "recommendation", "recommendations", "canonical_doorway", "doorway",
+              "authoritative_doorway", "canonical_recommendation", "archive_doorway",
+              "recommendation_title", "recommendation_url", "recommended_resource",
+              "recommended_resources",
+          ):
+              assert payload.get(key) is None, f"Unexpected doorway alias survived: {key}"
+          assert payload.get("doorway_decision") == "omit"
+          print("LIVE VISITOR POST PASS: complete experiment answer; all doorway aliases omitted")
+          print("deployment_commit_sha:", payload.get("deployment_commit_sha"))
+          PY
