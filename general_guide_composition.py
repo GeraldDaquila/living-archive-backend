@@ -5496,10 +5496,29 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
         }
     elif gold_star_transfer_evidence_report.get("applies"):
         finalized = dict(finalized)
+        response_provenance = finalized.get("response_provenance")
+        response_provenance = response_provenance if isinstance(response_provenance, dict) else {}
+        provenance_provider = str(
+            response_provenance.get("provider") or finalized.get("provider") or ""
+        ).strip()
+        provenance_model = str(
+            response_provenance.get("model") or finalized.get("model") or ""
+        ).strip()
+        deterministic_recovery = (
+            response_provenance.get("class") == "deterministic_recovery"
+            or (
+                provenance_provider == "bounded_gold_star_transfer_evidence_recovery"
+                and provenance_model == "deterministic-contract-recovery"
+            )
+        )
         finalized["gold_star_transfer_evidence_terminal_gate"] = {
-            "status": "provider_or_upstream_answer_validated",
+            "status": (
+                "deterministic_recovery_validated"
+                if deterministic_recovery
+                else "provider_or_upstream_answer_validated"
+            ),
             "missing": [],
-            "recovery_validated": False,
+            "recovery_validated": bool(deterministic_recovery),
         }
 
     # Enforce the meta-governance doorway decision at the final visitor boundary,
