@@ -101,3 +101,10 @@ def test_provider_system_message_receives_only_the_matching_question_contract():
     ordinary = guide._build_general_guide_system_message("What is photosynthesis?")
     assert "REALIZATION-TO-ACTION DISCERNMENT (question-scoped)" in scoped
     assert "REALIZATION-TO-ACTION DISCERNMENT" not in ordinary
+
+
+def test_humility_prompt_does_not_receive_realization_to_action_instruction():
+    system_message = guide._build_general_guide_system_message(
+        "What is the relationship between humility and spiritual maturity?"
+    )
+    assert "REALIZATION-TO-ACTION DISCERNMENT" not in system_message
