@@ -75,8 +75,12 @@ def test_shared_guide_contract_replaces_incomplete_promise_with_transparent_reco
         "Where am I confusing urgency, fear, ambition, or spiritual excitement with genuine soul direction?",
         NEAR_MISS,
     )
-    assert "That response was incomplete" in answer
-    assert "finished answer" in answer
+    assert "Urgency presses for immediate action" in answer
+    assert "Fear organizes attention around a perceived threat" in answer
+    assert "Ambition is drawn toward an outcome" in answer
+    assert "Spiritual excitement can bring genuine inspiration" in answer
+    assert "bounded experiment" in answer
+    assert "not Archive doctrine" in answer
 
 
 def test_terminal_boundary_checks_completeness_even_when_doorway_is_suppressed():
@@ -124,3 +128,20 @@ def test_explicit_three_item_commitment_passes_when_all_three_are_explained():
     )
     report = evaluate_response_promise_completeness(complete)
     assert report["passed"] is True
+
+
+def test_exact_near_miss_is_repaired_at_terminal_boundary_even_without_doorway():
+    import general_guide_composition as guide
+
+    payload = guide.apply_terminal_response_contract(
+        NEAR_MISS_FIXTURE["question"],
+        {
+            "response": NEAR_MISS,
+            "navigation_suppressed_by_task_contract": True,
+            "doorway_decision": "omit",
+        },
+    )
+    assert payload["soul_direction_discernment_gate"]["status"] == "deterministic_recovery_applied"
+    assert payload["soul_direction_discernment_gate"]["recovery_validated"] is True
+    for term in ("Urgency", "Fear", "Ambition", "Spiritual excitement", "bounded experiment", "not Archive doctrine"):
+        assert term.lower() in payload["response"].lower()
