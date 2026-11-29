@@ -929,7 +929,7 @@ def _verified_archive_doorway_fallback(query, docs, profile):
         candidate = _canonical_primary_from_docs(docs or [], query, profile)
     except Exception:
         candidate = None
-    normalized = _normalize_authoritative_recommendation(candidate)
+    normalized = _prepare_visitor_doorway(candidate)
     if normalized:
         return normalized
     try:
@@ -11513,6 +11513,7 @@ def _prepare_visitor_doorway(doorway):
     return normalized
 
 
+
 def _enforce_final_doorway_identity(payload):
     """Publish one canonical doorway identity across every visitor adapter alias."""
     if not isinstance(payload, dict):
@@ -11546,7 +11547,7 @@ def _enforce_final_doorway_identity(payload):
 
     if result.get("doorway_decision") != "omit":
         if candidates:
-            selected = _normalize_authoritative_recommendation(candidates[0])
+            selected = _prepare_visitor_doorway(candidates[0])
             if selected:
                 identity = (selected.get("title"), selected.get("url"))
                 selected_resource_id = str(selected.get("resource_id") or "").strip()
@@ -11580,7 +11581,7 @@ def _enforce_final_doorway_identity(payload):
                     (item["title"], item["url"], item["id"]) == first_identity
                     for item in adapter_items[1:]
                 ):
-                    selected = _normalize_authoritative_recommendation({
+                    selected = _prepare_visitor_doorway({
                         "title": first["title"],
                         "url": first["url"],
                         "resource_id": first["id"],
@@ -11592,27 +11593,16 @@ def _enforce_final_doorway_identity(payload):
                 rationale = str(result.get("doorway_rationale") or "").strip()
                 resource_id = str(result.get("doorway_resource_id") or result.get("doorway_id") or "").strip()
                 if title and url and rationale:
-                    selected = _normalize_authoritative_recommendation({
+                    selected = _prepare_visitor_doorway({
                         "title": title, "url": url, "resource_id": resource_id,
                         "rationale": rationale,
                     })
 
-    rationale = str(selected.get("rationale") or "").strip().lower() if selected else ""
-    generic_rationales = {
-        "there is something here worth staying with.",
-        "this gives you a concrete place to continue with the question you are carrying.",
-        "there is something here worth exploring.",
-        "this is a useful place to continue.",
-        "this gives the question another place to go.",
-    }
-    if (
-        not selected
-        or not rationale
-        or rationale in generic_rationales
-        or rationale.startswith("this related living archive resource offers a further point of exploration")
-        or rationale.startswith("this verified living archive resource offers a distinct continuation")
-        or rationale.startswith("this resource offers a related perspective on the question you have raised")
-    ):
+    rationale = str(selected.get("rationale") or "").strip() if selected else ""
+    # Relevance and rationale quality are decided upstream by the canonical
+    # selector. This final gate reconciles identity only; it must not discard
+    # an already-verified destination because its rationale uses standard copy.
+    if not selected or not rationale:
         result.update({
             "recommendation": None, "canonical_doorway": None,
             "authoritative_doorway": None, "doorway_title": None,
@@ -11676,6 +11666,8 @@ def _enforce_final_doorway_identity(payload):
         "doorway_decision": "selected",
     })
     return result
+
+
 
 
 def _apply_registered_gold_standard_doorway(doorway, gold_standard):
@@ -17005,8 +16997,7 @@ async def _use_send_json(send, payload, status_code=200):
                     "reason=opening_contract_failure."
                 )
 
-        # Apply the reusable experiment contract before the response-integrity floor.
-        # The floor therefore evaluates the actual visitor answer that will be sent.
+        # Apply the bounded reversible-experiment contract before the response floor.
         if (
             _boundary_query
             and _boundary_standard is None
@@ -17014,10 +17005,8 @@ async def _use_send_json(send, payload, status_code=200):
             and str(payload.get("intent") or "").strip().upper() != "GLOSSARY_HANDOFF"
             and not bool(payload.get("handoff_pending"))
         ):
-            payload = apply_reversible_experiment_boundary(
-                _boundary_query,
-                payload,
-            )
+            payload = apply_reversible_experiment_boundary(_boundary_query, payload)
+
         from gold_star_response_floor import apply_response_floor_boundary
         _previous_status = int(status_code)
         payload, status_code = apply_response_floor_boundary(
@@ -17039,16 +17028,7 @@ async def _use_send_json(send, payload, status_code=200):
             payload["doorway_title"] = None
             payload["doorway_url"] = None
             payload["doorway_decision"] = "omit"
-        _floor_result = payload.get("gold_star_v2_quality_floor") if isinstance(payload, dict) else {}
-        if _floor_result and _floor_result.get("status") == "fail" and 200 <= _previous_status < 300:
-            print(
-                "Gold Star v2 orchestration response-floor gate withheld response: "
-                + str(_floor_result.get("reason") or "unknown")
-            )
-
-        # The response floor can enrich or replace answer fields. Reassert this
-        # question-family contract after that transformation, but never replace
-        # a withheld/error response or an exact approved Gold Star.
+        # Reassert after the floor, which may enrich or replace response fields.
         if (
             _boundary_query
             and _boundary_standard is None
@@ -17059,9 +17039,13 @@ async def _use_send_json(send, payload, status_code=200):
             and str(payload.get("intent") or "").strip().upper() != "GLOSSARY_HANDOFF"
             and not bool(payload.get("handoff_pending"))
         ):
-            payload = apply_reversible_experiment_boundary(
-                _boundary_query,
-                payload,
+            payload = apply_reversible_experiment_boundary(_boundary_query, payload)
+
+        _floor_result = payload.get("gold_star_v2_quality_floor") if isinstance(payload, dict) else {}
+        if _floor_result and _floor_result.get("status") == "fail" and 200 <= _previous_status < 300:
+            print(
+                "Gold Star v2 orchestration response-floor gate withheld response: "
+                + str(_floor_result.get("reason") or "unknown")
             )
 
     payload = _enforce_final_doorway_identity(payload)
