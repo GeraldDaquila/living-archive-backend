@@ -165,6 +165,29 @@ For questions about stewardship and consent, make the governing distinction expl
 
 META-GOVERNANCE SCOPE: Gold Star transfer evidence uses a dedicated question-scoped contract; it does not grant new benchmark authority, registry approval, or runtime authority.
 """
+
+def _build_question_scoped_adaptive_intelligence_contract(question: str) -> str:
+    """Keep the universal quality floor global; add specialist disciplines on demand."""
+    contract = _GOLD_STAR_ADAPTIVE_INTELLIGENCE_SYSTEM_CONTRACT
+    relational_marker = "\\nRELATIONAL SYNTHESIS — CONCEPT-PAIR QUESTIONS:\\n"
+    transparency_marker = "\\nTRANSPARENCY AND TRUST RECIPROCITY:\\n"
+    meta_marker = "\\nMETA-GOVERNANCE SCOPE:"
+    if not all(marker in contract for marker in (relational_marker, transparency_marker, meta_marker)):
+        return contract
+    base, remainder = contract.split(relational_marker, 1)
+    relational, remainder = remainder.split(transparency_marker, 1)
+    transparency, meta = remainder.split(meta_marker, 1)
+    parts = [base]
+    if re.search(r"\\b(?:relationship|relation|connection|interplay|between|interact|influence)\\b", question, re.I):
+        parts.append("RELATIONAL SYNTHESIS — CONCEPT-PAIR QUESTIONS:\\n" + relational.strip())
+    if re.search(r"\\b(?:transparen(?:cy|t)|trust|accountab(?:ility|le))\\b", question, re.I):
+        parts.append("TRANSPARENCY AND TRUST RECIPROCITY:\\n" + transparency.strip())
+    elif re.search(r"\\b(?:stewardship|consent|permission|participation)\\b", question, re.I):
+        # Preserve the stewardship/consent distinction, which shares this source section.
+        parts.append("TRANSPARENCY AND TRUST RECIPROCITY:\\n" + transparency.strip())
+    parts.append("META-GOVERNANCE SCOPE:" + meta)
+    return "\\n\\n".join(parts)
+
 _TELEMETRY_LOG = logging.getLogger("use.guide.telemetry")
 
 def _emit_guide_outcome(outcome: str, **fields: Any) -> None:
@@ -873,7 +896,7 @@ def _build_general_guide_system_message(
         ),
         # Gold Star v2.0 remains the global answer-quality floor even when no
         # lesson candidate is retrieved; candidate-specific instructions stay conditional.
-        _GOLD_STAR_ADAPTIVE_INTELLIGENCE_SYSTEM_CONTRACT,
+        _build_question_scoped_adaptive_intelligence_contract(question),
         _LAYERED_ANSWERABILITY_ARCHITECTURAL_CONTRACT,
     ]
     if objective_integrity_instruction:
