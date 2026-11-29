@@ -63,10 +63,9 @@ def test_final_json_boundary_emits_responsible_ai_doorway():
     )
     body = next(item["body"] for item in sent if item["type"] == "http.response.body")
     payload = json.loads(body.decode("utf-8"))
-    assert payload["recommendation"] == {
-        "title": "Responsible AI Principle",
-        "url": "https://geralddaquila.com/responsible-ai-principle/",
-    }
+    assert payload["recommendation"]["title"] == "Responsible AI Principle"
+    assert payload["recommendation"]["url"] == "https://geralddaquila.com/responsible-ai-principle/"
+    assert payload["recommendation"]["rationale"]
 
 def main():
     assert suppresses_unreviewed(QUESTION, {"response": "bounded explanation"})
@@ -139,10 +138,9 @@ def test_archive_guidance_provenance_final_json_boundary_emits_doorway():
     )
     body = next(item["body"] for item in sent if item["type"] == "http.response.body")
     payload = json.loads(body.decode("utf-8"))
-    assert payload["recommendation"] == {
-        "title": "The Living Archive Navigator: Volume III – Knowledge & Sensemaking",
-        "url": "https://geralddaquila.com/the-living-archive-navigator-volume-iii",
-    }
+    assert payload["recommendation"]["title"] == "The Living Archive Navigator: Volume III – Knowledge & Sensemaking"
+    assert payload["recommendation"]["url"] == "https://geralddaquila.com/the-living-archive-navigator-volume-iii"
+    assert payload["recommendation"]["rationale"]
 
 def test_archive_guidance_provenance_outer_visitor_boundary_preserves_verified_doorway():
     import main as runtime
