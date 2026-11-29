@@ -1551,6 +1551,9 @@ def test_specialist_quality_contracts_are_question_scoped_without_weakening_univ
     humility = guide_composition._build_general_guide_system_message(
         "What is the relationship between humility and spiritual maturity?"
     )
+    relational = guide_composition._build_general_guide_system_message(
+        "How does soil health influence watershed resilience?"
+    )
     community = guide_composition._build_general_guide_system_message(
         "How should a community decide whether limits on personal liberty are justified by shared obligations and risks?"
     )
@@ -1561,11 +1564,15 @@ def test_specialist_quality_contracts_are_question_scoped_without_weakening_univ
         "How does stewardship relate to consent?"
     )
 
-    for message in (humility, community, transparency, consent):
+    for message in (humility, relational, community, transparency, consent):
         assert "GOLD STAR ADAPTIVE INTELLIGENCE STANDARD v2.0" in message
         assert "QUESTION-FIT AND COMPETENCE" in message
         assert "ADAPTIVE LEARNING INTEGRITY" in message
-    assert "RELATIONAL SYNTHESIS — CONCEPT-PAIR QUESTIONS" in humility
+    # Humility has a narrower, dedicated response contract; avoid duplicating the
+    # generic relational contract and preserve provider-token headroom.
+    assert "HUMILITY AND SPIRITUAL MATURITY:" in humility
+    assert "RELATIONAL SYNTHESIS — CONCEPT-PAIR QUESTIONS" not in humility
+    assert "RELATIONAL SYNTHESIS — CONCEPT-PAIR QUESTIONS" in relational
     assert "RELATIONAL SYNTHESIS — CONCEPT-PAIR QUESTIONS" not in community
     assert "TRANSPARENCY AND TRUST RECIPROCITY" in transparency
     assert "Being entrusted with responsibility does not automatically confer authority" in consent
