@@ -169,24 +169,36 @@ META-GOVERNANCE SCOPE: Gold Star transfer evidence uses a dedicated question-sco
 def _build_question_scoped_adaptive_intelligence_contract(question: str) -> str:
     """Keep the universal quality floor global; add specialist disciplines on demand."""
     contract = _GOLD_STAR_ADAPTIVE_INTELLIGENCE_SYSTEM_CONTRACT
-    relational_marker = "\\nRELATIONAL SYNTHESIS — CONCEPT-PAIR QUESTIONS:\\n"
-    transparency_marker = "\\nTRANSPARENCY AND TRUST RECIPROCITY:\\n"
-    meta_marker = "\\nMETA-GOVERNANCE SCOPE:"
+    relational_marker = "\nRELATIONAL SYNTHESIS — CONCEPT-PAIR QUESTIONS:\n"
+    transparency_marker = "\nTRANSPARENCY AND TRUST RECIPROCITY:\n"
+    meta_marker = "\nMETA-GOVERNANCE SCOPE:"
     if not all(marker in contract for marker in (relational_marker, transparency_marker, meta_marker)):
         return contract
     base, remainder = contract.split(relational_marker, 1)
     relational, remainder = remainder.split(transparency_marker, 1)
     transparency, meta = remainder.split(meta_marker, 1)
+    q = str(question or "")
     parts = [base]
-    if re.search(r"\\b(?:relationship|relation|connection|interplay|between|interact|influence)\\b", question, re.I):
-        parts.append("RELATIONAL SYNTHESIS — CONCEPT-PAIR QUESTIONS:\\n" + relational.strip())
-    if re.search(r"\\b(?:transparen(?:cy|t)|trust|accountab(?:ility|le))\\b", question, re.I):
-        parts.append("TRANSPARENCY AND TRUST RECIPROCITY:\\n" + transparency.strip())
-    elif re.search(r"\\b(?:stewardship|consent|permission|participation)\\b", question, re.I):
-        # Preserve the stewardship/consent distinction, which shares this source section.
-        parts.append("TRANSPARENCY AND TRUST RECIPROCITY:\\n" + transparency.strip())
+    humility_pair = (
+        re.search(r"\bhumility\b", q, re.I)
+        and re.search(r"\bspiritual\s+maturit(?:y|ies)\b", q, re.I)
+    )
+    relationship_question = bool(re.search(
+        r"\b(?:relationship|relation|connection|interplay|between|interact|influence)\b",
+        q, re.I,
+    ))
+    if relationship_question and not humility_pair:
+        parts.append("RELATIONAL SYNTHESIS — CONCEPT-PAIR QUESTIONS:\n" + relational.strip())
+    transparency_question = bool(re.search(
+        r"\b(?:transparen(?:cy|t)|trust|accountab(?:ility|le))\b", q, re.I
+    ))
+    consent_question = bool(re.search(
+        r"\b(?:stewardship|consent|permission|participation)\b", q, re.I
+    ))
+    if transparency_question or consent_question:
+        parts.append("TRANSPARENCY AND TRUST RECIPROCITY:\n" + transparency.strip())
     parts.append("META-GOVERNANCE SCOPE:" + meta)
-    return "\\n\\n".join(parts)
+    return "\n\n".join(parts)
 
 _TELEMETRY_LOG = logging.getLogger("use.guide.telemetry")
 
