@@ -105,7 +105,7 @@ jobs:
             for (const marker of required) {
               if (!text.includes(marker)) throw new Error("Missing response structure: " + marker);
             }
-            if (/the experiment:\\s*$/i.test(text.trim())) {
+            if (/the experiment:\s*$/i.test(text.trim())) {
               throw new Error("Truncated provider fragment survived the final response boundary");
             }
             for (const key of [
