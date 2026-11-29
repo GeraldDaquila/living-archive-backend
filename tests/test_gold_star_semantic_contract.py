@@ -327,3 +327,21 @@ def test_relational_synthesis_uses_a_connecting_mechanism_not_comparison_subject
             "relationship_direction_or_boundary",
         }
     )
+
+
+def test_correlation_causation_production_nearmiss_fixture_preserves_the_exact_query():
+    import json
+    from pathlib import Path
+    from gold_star_semantic_contract import _extract_comparison_subjects
+
+    fixture_path = (
+        Path(__file__).resolve().parent
+        / "fixtures"
+        / "gold-star-semantic-comparison-correlation-causation-nearmiss-2026-11-29.json"
+    )
+    fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+    assert fixture["status"] == "NEAR_MISS"
+    assert fixture["observed_http_status"] == 503
+    assert fixture["provider_observation"]["provider_route_terminal_state"] == "provider_succeeded"
+    assert fixture["query"] == "Explain the difference between correlation and causation in plain language."
+    assert _extract_comparison_subjects(fixture["query"]) == ["correlation", "causation"]
