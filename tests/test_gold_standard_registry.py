@@ -3070,7 +3070,7 @@ def test_record_level_union_counts_and_integrity_mirrors_are_exact():
     assert len(approved) == 176
     assert len(active) == 139
     assert len(response_quality) == 35
-    assert len(standalone) == 33
+    assert len(standalone) == 34
     assert len(numbered) == 39
     assert len(unassigned) == 137
     assert registry["integrity_audit"] == registry["audit"]
