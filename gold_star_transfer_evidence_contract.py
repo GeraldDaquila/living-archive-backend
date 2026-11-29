@@ -21,10 +21,10 @@ def classify_gold_star_transfer_evidence_intent(question: str) -> str | None:
         return None
 
     asks_effectiveness = (
-        bool(re.search(r"\b(?:improv\w*|effectiveness|impact|benefit)\b", text))
-        and bool(re.search(r"\bresponse\s+quality\b", text))
+        bool(re.search(r"\b(?:improv\w*|better|effectiveness|impact|benefit)\b", text))
+        and bool(re.search(r"\b(?:response\s+quality|answers?)\b", text))
         and bool(re.search(
-            r"\b(?:compar\w*|same\s+query|without\s+(?:that\s+)?(?:gold\s+star|lesson)|control|treatment)\b",
+            r"\b(?:compar\w*|same\s+(?:query|prompt|prompts)|without|withheld|control|treatment)\b",
             text,
         ))
     )
@@ -65,7 +65,7 @@ def build_gold_star_transfer_evidence_instruction(question: str) -> str:
             "review, never automatic registry approval. Require later unseen-cohort replication, adjacent "
             "cases, and unrelated negative controls before broader transfer claims. Keep response-quality "
             "recognition separate from exact-answer, deterministic-fallback, active runtime, adaptive-transfer, "
-            "and display-serial authority. Omit the card entirely unless a canonical resource directly teaches this method; the answer and final visitor payload must agree, and no stale doorway alias may survive terminal serialization. This is a candidate-governance question: explain the eligibility "
+            "and display-serial authority. Keep response-quality recognition separate from exact-answer authority, deterministic fallback, active runtime contribution, adaptive transfer, and display serial. Omit the card entirely unless a canonical resource directly teaches this method; the answer and final visitor payload must agree, and no stale doorway alias may survive terminal serialization. This is a candidate-governance question: explain the eligibility "
             "and approval sequence, not a causal estimate of one applied lesson's effect. Omit a doorway "
             "unless a canonical resource directly teaches this evaluation method."
         )
