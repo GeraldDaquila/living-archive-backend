@@ -1545,3 +1545,27 @@ def test_task_specific_completeness_rejections_do_not_poison_other_guide_tasks(m
         reason,
         "task_specific_completeness",
     )
+
+
+def test_specialist_quality_contracts_are_question_scoped_without_weakening_universal_floor():
+    humility = guide_composition._build_general_guide_system_message(
+        "What is the relationship between humility and spiritual maturity?"
+    )
+    community = guide_composition._build_general_guide_system_message(
+        "How should a community decide whether limits on personal liberty are justified by shared obligations and risks?"
+    )
+    transparency = guide_composition._build_general_guide_system_message(
+        "How do transparency and trust reinforce accountability?"
+    )
+    consent = guide_composition._build_general_guide_system_message(
+        "How does stewardship relate to consent?"
+    )
+
+    for message in (humility, community, transparency, consent):
+        assert "GOLD STAR ADAPTIVE INTELLIGENCE STANDARD v2.0" in message
+        assert "QUESTION-FIT AND COMPETENCE" in message
+        assert "ADAPTIVE LEARNING INTEGRITY" in message
+    assert "RELATIONAL SYNTHESIS — CONCEPT-PAIR QUESTIONS" in humility
+    assert "RELATIONAL SYNTHESIS — CONCEPT-PAIR QUESTIONS" not in community
+    assert "TRANSPARENCY AND TRUST RECIPROCITY" in transparency
+    assert "Being entrusted with responsibility does not automatically confer authority" in consent
