@@ -691,6 +691,34 @@ def test_general_guide_quality_history_breaks_equal_transport_ties(monkeypatch):
     assert selected[0]["provider"] == "groq"
 
 
+def test_gold_star_effectiveness_comparison_is_recognized_as_transfer_evidence():
+    from gold_star_transfer_evidence_contract import (
+        is_gold_star_transfer_evidence_question,
+        build_gold_star_transfer_evidence_recovery,
+        evaluate_gold_star_transfer_evidence_response,
+    )
+
+    question = (
+        "What evidence would demonstrate that an applied Gold Star actually improves "
+        "response quality compared with the same query processed without that Gold Star?"
+    )
+    assert is_gold_star_transfer_evidence_question(question)
+    response = build_gold_star_transfer_evidence_recovery(question)
+    report = evaluate_gold_star_transfer_evidence_response(question, response)
+    assert report["applies"] is True
+    assert report["passed"] is True
+    assert report["missing"] == []
+
+
+def test_gold_star_effectiveness_recovery_is_wired_to_provider_exhaustion():
+    source = Path("general_guide_composition.py").read_text(encoding="utf-8")
+    assert 'recovery="gold_star_transfer_evidence"' in source
+    assert "bounded_gold_star_transfer_evidence_recovery" in source
+    trace_index = source.index('openness="continuity_after_provider_exhaustion"')
+    recovery_index = source.index('recovery="gold_star_transfer_evidence"')
+    assert trace_index < recovery_index
+
+
 def test_provider_tpm_preflight_skips_only_impossible_input_sizes(monkeypatch):
     from provider_quota_control import provider_input_exceeds_tpm_budget
 
@@ -702,6 +730,76 @@ def test_provider_tpm_preflight_skips_only_impossible_input_sizes(monkeypatch):
     assert blocked == {"budget_limit": 8000, "input_estimate": 8008}
     assert provider_input_exceeds_tpm_budget("groq", fits) is None
     assert provider_input_exceeds_tpm_budget("workers_ai", too_large) is None
+
+
+def test_tpm_headroom_preflight_detects_depleted_provider_bucket_without_consuming_quota(monkeypatch):
+    provider_quota_control._reset_for_tests()
+    monkeypatch.setenv("USE_QUOTA_GROQ_TPM", "8000")
+
+    first_messages = [{"role": "user", "content": "x" * 28000}]
+    reservation = provider_quota_control.reserve(
+        "groq", "openai/gpt-oss-20b", first_messages, 900
+    )
+    reservation.settle_output("short output")
+    reservation.release()
+
+    blocked = provider_quota_control.tpm_admission_headroom(
+        "groq",
+        "openai/gpt-oss-20b",
+        [{"role": "user", "content": "x" * 400}],
+        900,
+    )
+
+    assert blocked is not None
+    assert blocked["scope"] == "provider"
+    assert blocked["reason"] == "tpm_bucket_depleted"
+    assert blocked["available_tokens"] < blocked["request_estimate"]
+    # Preflight is observational: it must not spend or reserve any more tokens.
+
+
+def test_general_guide_skips_currently_depleted_provider_before_attempt_window(monkeypatch):
+    _isolate(monkeypatch)
+    candidates = [
+        _item("groq", "openai/gpt-oss-20b"),
+        _item("workers_ai", "@cf/google/gemma-4-26b-a4b-it"),
+        _item("mistral", "mistral-small-latest"),
+    ]
+    monkeypatch.setattr(
+        provider_bank, "select", lambda *args, **kwargs: [dict(item) for item in candidates]
+    )
+    monkeypatch.setattr(
+        provider_bank,
+        "tpm_admission_headroom",
+        lambda provider, model, messages, max_tokens: (
+            {
+                "scope": "provider",
+                "reason": "tpm_bucket_depleted",
+                "request_estimate": 1200,
+                "available_tokens": 100,
+                "budget_limit": 8000,
+                "retry_after_seconds": 8.25,
+            }
+            if provider == "groq" else None
+        ),
+    )
+    calls = []
+
+    def succeed(use_core, item, messages, max_tokens, schema, timeout_override=None):
+        calls.append(item["provider"])
+        return json.dumps({"response": "A complete, grounded answer."})
+
+    monkeypatch.setattr(provider_bank, "_call", succeed)
+    result = provider_bank.route(
+        use_core=None,
+        messages=[{"role": "user", "content": "A concise test question."}],
+        max_tokens=750,
+        parse=provider_bank._json_object,
+        operation="general_guide_composition",
+    )
+
+    assert result is not None
+    assert result["provider"] == "workers_ai"
+    assert calls == ["workers_ai"]
 
 
 def test_general_guide_tpm_preflight_skips_all_models_of_impossible_provider(monkeypatch):

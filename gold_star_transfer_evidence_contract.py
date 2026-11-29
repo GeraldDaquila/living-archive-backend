@@ -14,13 +14,19 @@ from gold_star_adaptation_evaluation import (
 
 
 def is_gold_star_transfer_evidence_question(question: str) -> bool:
-    """Recognize explicit questions about whether Gold Star lessons transfer and merit approval."""
+    """Recognize Gold Star transfer-evidence and controlled effectiveness-comparison questions."""
     text = " ".join(str(question or "").casefold().split())
-    return bool(
-        re.search(r"\bgold\s+stars?\b", text)
-        and re.search(r"\b(?:transfer|transferable|transferability)\b", text)
+    names_gold_star = bool(re.search(r"\bgold\s+stars?\b", text))
+    asks_transfer_evidence = bool(
+        re.search(r"\b(?:transfer|transferable|transferability)\b", text)
         and re.search(r"\b(?:evidence|approval|approve|candidate|lesson)\b", text)
     )
+    asks_effectiveness_comparison = bool(
+        re.search(r"\b(?:improv\w*|effectiveness|impact|benefit)\b", text)
+        and re.search(r"\bresponse\s+quality\b", text)
+        and re.search(r"\b(?:compar\w*|same\s+query|without\s+(?:that\s+)?(?:gold\s+star|lesson)|control|treatment)\b", text)
+    )
+    return names_gold_star and (asks_transfer_evidence or asks_effectiveness_comparison)
 
 
 def build_gold_star_transfer_evidence_instruction(question: str) -> str:
