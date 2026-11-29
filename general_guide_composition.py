@@ -16,6 +16,13 @@ from collections import OrderedDict
 from typing import Any, Dict, List, Optional
 
 from gold_star_question_contract import build_question_contract, validate_question_contract
+from gold_star_transfer_evidence_contract import (
+    is_gold_star_transfer_evidence_question,
+    build_gold_star_transfer_evidence_instruction,
+    evaluate_gold_star_transfer_evidence_response,
+    build_gold_star_transfer_evidence_recovery,
+    apply_gold_star_transfer_evidence_doorway_omission,
+)
 from contemplative_relational_accountability_contract import (
     is_contemplative_relational_accountability_question,
     evaluate_contemplative_relational_accountability_response,
@@ -594,6 +601,10 @@ def _build_general_guide_system_message(
     archive_asset_selection_instruction = build_archive_asset_selection_instruction(question)
     if archive_asset_selection_instruction:
         parts.append(archive_asset_selection_instruction)
+
+    gold_star_transfer_evidence_instruction = build_gold_star_transfer_evidence_instruction(question)
+    if gold_star_transfer_evidence_instruction:
+        parts.append(gold_star_transfer_evidence_instruction)
     nonprofit_mission_care_instruction = build_nonprofit_mission_care_instruction(question)
     if nonprofit_mission_care_instruction:
         parts.append(nonprofit_mission_care_instruction)
@@ -3334,6 +3345,13 @@ def _parse_factory(documents: List[Dict[str, str]], query: str = "", gold_star_c
                 + ",".join(asset_selection_report.get("missing") or [])
             )
 
+        gold_star_transfer_evidence_report = evaluate_gold_star_transfer_evidence_response(query, response)
+        if gold_star_transfer_evidence_report.get("applies") and not gold_star_transfer_evidence_report.get("passed"):
+            raise ValueError(
+                "Gold Star transfer-evidence answer is operationally incomplete: "
+                + ",".join(gold_star_transfer_evidence_report.get("missing") or [])
+            )
+
         provenance_report = evaluate_source_provenance_response(query, response)
         if provenance_report.get("applies") and not provenance_report.get("passed"):
             raise ValueError(
@@ -4185,7 +4203,7 @@ def _select_verified_recovery_doorway(
     doorway may legitimately be omitted when the available material cannot
     establish a useful place to continue.
     """
-    if _is_guide_design_question(question):
+    if _is_guide_design_question(question) or is_gold_star_transfer_evidence_question(question):
         return {"doorway_title": "", "doorway_url": ""}
 
     stop = {
@@ -5407,6 +5425,7 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
         is_source_provenance_question(question)
         or is_contemplative_relational_accountability_question(question)
         or is_archive_asset_selection_question(question)
+        or is_gold_star_transfer_evidence_question(question)
     ):
         return payload
 
@@ -5448,6 +5467,34 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     elif asset_selection_report.get("applies"):
         finalized = dict(finalized)
         finalized["archive_asset_selection_terminal_gate"] = {
+            "status": "provider_or_upstream_answer_validated",
+            "missing": [],
+            "recovery_validated": False,
+        }
+
+    gold_star_transfer_evidence_report = evaluate_gold_star_transfer_evidence_response(
+        question, str(finalized.get("response") or finalized.get("answer") or "")
+    )
+    if gold_star_transfer_evidence_report.get("applies") and not gold_star_transfer_evidence_report.get("passed"):
+        recovery = build_gold_star_transfer_evidence_recovery(question)
+        recovery_report = evaluate_gold_star_transfer_evidence_response(question, recovery)
+        if not recovery or not recovery_report.get("passed"):
+            raise RuntimeError(
+                "Gold Star transfer-evidence terminal recovery failed its own contract: "
+                + ",".join(recovery_report.get("missing") or [])
+            )
+        finalized = dict(finalized)
+        finalized["response"] = recovery
+        if "answer" in finalized:
+            finalized["answer"] = recovery
+        finalized["gold_star_transfer_evidence_terminal_gate"] = {
+            "status": "deterministic_recovery_applied",
+            "missing": gold_star_transfer_evidence_report.get("missing") or [],
+            "recovery_validated": True,
+        }
+    elif gold_star_transfer_evidence_report.get("applies"):
+        finalized = dict(finalized)
+        finalized["gold_star_transfer_evidence_terminal_gate"] = {
             "status": "provider_or_upstream_answer_validated",
             "missing": [],
             "recovery_validated": False,
@@ -7127,6 +7174,12 @@ def compose(
     # a self-referential or non-incremental doorway.
     if _is_guide_design_question(question):
         candidate = _apply_authorized_guide_design_doorway_omission(candidate)
+
+    # Gold Star transfer-evidence questions have no default subject doorway.
+    # A broad interdisciplinary page is not evidence-validation guidance.
+    # Enforce omission after every provider and retrieval selection path.
+    if is_gold_star_transfer_evidence_question(question):
+        candidate = apply_gold_star_transfer_evidence_doorway_omission(candidate)
 
     # Source-contradiction guidance is a general critical-reading method, not
     # an Archive-specific procedure. Suppress thematic/semantic doorway matches
