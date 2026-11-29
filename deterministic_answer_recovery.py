@@ -365,19 +365,18 @@ def is_complex_future_scenario_meta_question(question):
     q = _clean(question).casefold()
     return bool(
         is_complex_future_scenario_question(q)
-        and re.search(r"\\b(?:a|the)\\s+(?:response|answer)\\b", q)
-        and re.search(r"\\b(?:shift|move|reframe)\\b.{0,100}\\b(?:scenarios?|assumptions?|uncertainty)\\b", q)
+        and re.search(r"\b(?:a|the)\s+(?:response|answer)\b", q)
+        and re.search(r"\b(?:shift|move|reframe)\b.{0,100}\b(?:scenarios?|assumptions?|uncertainty)\b", q)
     )
 
 
 def _complex_future_scenario_meta_recovery():
     """Answer the criteria for shifting a complex prediction into scenarios."""
     return (
-        "Shift from a single definitive prediction to scenario analysis when the outcome depends on several interacting conditions, when those conditions may change, or when the available evidence cannot support one stable forecast. The warning signs include feedback loops, nonlinear effects, uncertain causal relationships, incomplete or conflicting data, and assumptions that would materially change the result if they proved wrong. A precise-sounding forecast is not justified merely because a model can produce one.\\n\\n"
-        "Build a small set of plausible scenarios around the uncertainties that matter most. For each one, state the key assumptions, the conditions that would make it more or less likely, and the people or systems most affected. Separate observed evidence from interpretation and assumptions; identify what is known, what is inferred, and what remains unknown. Use probabilities only when there is a defensible evidential basis for them. Otherwise describe relative plausibility and confidence limits without manufacturing numerical precision.\\n\\n"
+        "Shift from a single definitive prediction to scenario analysis when the outcome depends on several interacting conditions, when those conditions may change, or when the available evidence cannot support one stable forecast. The warning signs include feedback loops, nonlinear effects, uncertain causal relationships, incomplete or conflicting data, and assumptions that would materially change the result if they proved wrong. A precise-sounding forecast is not justified merely because a model can produce one.\n\n"
+        "Build a small set of plausible scenarios around the uncertainties that matter most. For each one, state the key assumptions, the conditions that would make it more or less likely, and the people or systems most affected. Separate observed evidence from interpretation and assumptions; identify what is known, what is inferred, and what remains unknown. Use probabilities only when there is a defensible evidential basis for them. Otherwise describe relative plausibility and confidence limits without manufacturing numerical precision.\n\n"
         "Then identify observable signposts that would show which scenario may be unfolding, what evidence would change the assessment, and when a decision should be revisited. Prefer actions that remain useful across several scenarios, preserve options, and can be adjusted as conditions change. Define in advance the thresholds for adapting, pausing, or changing course, and update the scenarios as new evidence arrives. Scenarios are not predictions disguised as alternatives; they are a disciplined way to make assumptions visible and prepare responsibly for more than one possible outcome."
     )
-
 
 def _complex_future_scenario_response_recovery(question):
     """Select the task-specific response without mutating the immutable Gold Star exemplar."""
