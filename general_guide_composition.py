@@ -260,6 +260,7 @@ def _get_validated_composition_cache_entry(
             cached_at = -1.0
         if (
             not _composition_cache_entry_is_valid(entry)
+            or not (0 <= cached_at <= current)
             or current - cached_at >= _COMPOSITION_CACHE_TTL_SECONDS
         ):
             _COMPOSITION_CACHE.pop(cache_key, None)
