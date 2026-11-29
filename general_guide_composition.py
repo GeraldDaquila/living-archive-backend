@@ -5506,6 +5506,11 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     if is_gold_star_transfer_evidence_question(question):
         finalized = apply_gold_star_transfer_evidence_doorway_omission(finalized)
 
+    # Enforce the meta-governance doorway decision at the final visitor boundary,
+    # after every upstream provider, retrieval, cache, and response-floor mutation.
+    if is_gold_star_transfer_evidence_question(question):
+        finalized = apply_gold_star_transfer_evidence_doorway_omission(finalized)
+
     # Navigation-suppression flags affect only optional doorway rendering;
     # they do not alter or bypass the validated substantive answer.
     return finalized
