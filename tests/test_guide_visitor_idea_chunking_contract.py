@@ -34,8 +34,8 @@ def test_guide_answer_css_gives_semantic_chunks_readable_spacing_and_mobile_rhyt
     assert "line-height: 1.78 !important" in source
     assert "#archive-response-text li" in source
     plugin = (ROOT / "wordpress/living-archive-answer-doorway-standard/living-archive-answer-doorway-standard.php").read_text(encoding="utf-8")
-    assert "Version: 1.0.7" in plugin
-    assert "define('LA_ANSWER_DOORWAY_VERSION', '1.0.7')" in plugin
+    assert "Version: 1.0.8" in plugin
+    assert "define('LA_ANSWER_DOORWAY_VERSION', '1.0.8')" in plugin
 
 
 def test_guide_answer_renderer_preserves_backend_semantic_boundaries_instead_of_splitting_sentences():
@@ -74,3 +74,25 @@ def test_short_direct_answer_is_not_forced_into_multiple_paragraphs():
     assert not _requires_visitor_idea_chunking(
         "Pain is an experience a person can acknowledge without treating it as their entire identity."
     )
+
+
+def test_final_visitor_renderer_reflows_long_single_block_answers_without_losing_inline_markup():
+    source = (
+        ROOT / "wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.js"
+    ).read_text(encoding="utf-8")
+    assert "function formatLongSingleBlockParagraphs(root)" in source
+    assert "source.length < 650" in source
+    assert "matches.length < 5" in source
+    assert "cloneMappedRange(map, bounds.start, bounds.end)" in source
+    assert "formatLongSingleBlockParagraphs(root);" in source
+    assert "formatLongSingleBlockParagraphs(root); formatInlineOrderedSteps(root);" in source
+    assert "version: '1.0.5'" in source
+
+
+def test_source_contradiction_composition_has_an_explicit_classification_and_doorway_boundary():
+    source = (ROOT / "general_guide_composition.py").read_text(encoding="utf-8")
+    assert source.count("SOURCE CONTRADICTION EVALUATION:") >= 2
+    assert "a contradiction is established only when both claims cannot be true under the same conditions" in source
+    assert "otherwise the result remains unresolved because the evidence is insufficient" in source
+    assert "never compress the whole method into one paragraph" in source
+    assert "otherwise omit the doorway rather than using thematic adjacency as proof of relevance" in source
