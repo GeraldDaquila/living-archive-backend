@@ -134,6 +134,7 @@ def test_provider_outage_cache_quality_early_route_is_bounded_and_provider_indep
     capability = route_capability("provider_outage_cache_quality_early_boundary")
 
     assert capability["declaration_status"] == "declared"
+    assert "provider_outage_cache_quality_early_boundary" in registered_route_sources()
     assert capability["route_class"] == "answer_first_technical_deterministic"
     assert "provider_health_vs_answer_quality" in capability["supported_task_families"]
     assert "verified_cache_admission_and_revalidation" in capability["supported_task_families"]

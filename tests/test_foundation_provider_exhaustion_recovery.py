@@ -71,6 +71,8 @@ class FoundationProviderExhaustionRecoveryTests(unittest.TestCase):
         for query in (full_question, normalized_question):
             result = main._basic_inquiry_response(query)
             self.assertEqual(result["route_source"], "provider_outage_cache_quality_early_boundary")
+            self.assertEqual(result["processing"], "provider_outage_cache_quality_early_answer")
+            self.assertGreater(len(result["response"]), 1200)
             self.assertEqual(result["response_provenance"]["provider"], "provider_outage_cache_quality_contract_v1")
             self.assertFalse(result["response_provenance"]["llm_invoked"])
             self.assertIsNone(result["recommendation"])
