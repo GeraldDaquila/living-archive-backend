@@ -403,10 +403,10 @@ def _select_verified_doorway_conceptual_family(query):
     # practice being used to defer an unresolved conversation about harm. Keep
     # this distinct from spiritual-community governance and general spirituality.
     contemplative_relational_accountability = (
-        re.search(r"\\b(?:contemplative|meditat\\w*|mindfulness|prayer|praying|spiritual practice)\\b", text, re.I)
-        and re.search(r"\\b(?:avoid\\w*|evad\\w*|postpon\\w*|delay\\w*|put\\w* off|sidestep\\w*)\\b", text, re.I)
-        and re.search(r"\\b(?:harm|hurt|injur\\w*|breach|accountab\\w*|responsib\\w*|repair)\\b", text, re.I)
-        and re.search(r"\\b(?:conversation|talk|discuss\\w*|relationship|person affected|someone affected)\\b", text, re.I)
+        re.search(r"\b(?:contemplative|meditat\w*|mindfulness|prayer|praying|spiritual practice)\b", text, re.I)
+        and re.search(r"\b(?:avoid\w*|evad\w*|postpon\w*|delay\w*|put\w* off|sidestep\w*)\b", text, re.I)
+        and re.search(r"\b(?:harm|hurt|injur\w*|breach|accountab\w*|responsib\w*|repair)\b", text, re.I)
+        and re.search(r"\b(?:conversation|talk|discuss\w*|relationship|person affected|someone affected)\b", text, re.I)
     )
     if contemplative_relational_accountability:
         return "contemplative_practice_relational_accountability"
