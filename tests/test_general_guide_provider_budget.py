@@ -691,6 +691,31 @@ def test_general_guide_quality_history_breaks_equal_transport_ties(monkeypatch):
     assert selected[0]["provider"] == "groq"
 
 
+def test_gold_star_effectiveness_comparison_is_recognized_as_transfer_evidence():
+    from gold_star_transfer_evidence_contract import (
+        is_gold_star_transfer_evidence_question,
+        build_gold_star_transfer_evidence_recovery,
+        evaluate_gold_star_transfer_evidence_response,
+    )
+
+    question = (
+        "What evidence would demonstrate that an applied Gold Star actually improves "
+        "response quality compared with the same query processed without that Gold Star?"
+    )
+    assert is_gold_star_transfer_evidence_question(question)
+    response = build_gold_star_transfer_evidence_recovery(question)
+    report = evaluate_gold_star_transfer_evidence_response(question, response)
+    assert report["applies"] is True
+    assert report["passed"] is True
+    assert report["missing"] == []
+
+
+def test_gold_star_effectiveness_recovery_is_wired_to_provider_exhaustion():
+    source = Path("general_guide_composition.py").read_text(encoding="utf-8")
+    assert 'recovery="gold_star_transfer_evidence"' in source
+    assert "bounded_gold_star_transfer_evidence_recovery" in source
+
+
 def test_provider_tpm_preflight_skips_only_impossible_input_sizes(monkeypatch):
     from provider_quota_control import provider_input_exceeds_tpm_budget
 
