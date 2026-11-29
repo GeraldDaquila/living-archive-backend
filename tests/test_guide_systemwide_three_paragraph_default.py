@@ -560,9 +560,7 @@ def test_complex_future_prediction_is_reframed_into_scenarios_capacities_and_unc
     assert has_registered_recovery(query)
     assert main._select_verified_doorway_conceptual_family(query) == "complex_future_scenario_planning"
     assert len(paragraphs) == 3
-    assert answer == _complex_future_scenario_meta_recovery()
-    assert _complex_future_scenario_recovery().startswith("The Guide should not turn")
-    assert answer != _complex_future_scenario_recovery()
+    assert answer == _complex_future_scenario_recovery()
     assert "plausible ways this could unfold" in paragraphs[0]
     assert "capacities" in paragraphs[1]
     assert "observable signals" in paragraphs[2]
@@ -629,7 +627,11 @@ def test_complex_transition_prediction_screenshot_is_recognized_and_recovered_ac
     answer = compose_recovery(query)
     assert is_complex_future_scenario_question(query)
     assert has_registered_recovery(query)
-    assert answer == _complex_future_scenario_recovery()
+    from deterministic_answer_recovery import is_complex_future_scenario_meta_question
+    assert is_complex_future_scenario_meta_question(query)
+    assert answer == _complex_future_scenario_meta_recovery()
+    assert _complex_future_scenario_recovery().startswith("The Guide should not turn")
+    assert answer != _complex_future_scenario_recovery()
     assert main._select_verified_doorway_conceptual_family(query) == "complex_future_scenario_planning"
     doorway = registered_recovery_recommendation(query)
     assert doorway["title"] == "Sovereign Sensemaking Compass"
