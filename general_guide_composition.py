@@ -23,7 +23,8 @@ from gold_star_question_contract import build_question_contract, validate_questi
 from response_promise_contract import (
     evaluate_response_promise_completeness,
     build_incomplete_promise_recovery,
-)from soul_direction_discernment_contract import (
+)
+from soul_direction_discernment_contract import (
     is_soul_direction_discernment_question,
     evaluate_soul_direction_discernment_response,
     build_soul_direction_discernment_recovery,
