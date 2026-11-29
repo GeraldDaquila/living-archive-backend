@@ -53,12 +53,15 @@ def test_terminal_omission_clears_every_legacy_navigation_alias():
 def test_reflection_questions_are_distinct_block_headings_not_inline_numbered_prose():
     answer = contract.build_reversible_experiment_response()
     assert "### 3. Reflect after the trial" in answer
+    lines = answer.splitlines()
     for heading in (
         "#### 1. What happened?",
         "#### 2. Who was affected?",
         "#### 3. What else could explain it?",
     ):
-        assert "\n\n" + heading + "\n\n" in answer
+        index = lines.index(heading)
+        assert index > 0 and lines[index - 1] == ""
+        assert index + 1 < len(lines) and lines[index + 1] == ""
     assert "**Then decide:**" in answer
     assert "repeat the same trial, adjust one element, gather one more observation, or stop" in answer
 
@@ -287,9 +290,15 @@ def test_final_json_boundary_emits_structured_experiment_and_terminal_omission()
     assert "### 1. Define the small experiment" in answer
     assert "### 2. Decide what would count before you begin" in answer
     assert "### 3. Reflect after the trial" in answer
-    assert "\n\n#### 1. What happened?\n\n" in answer
-    assert "\n\n#### 2. Who was affected?\n\n" in answer
-    assert "\n\n#### 3. What else could explain it?\n\n" in answer
+    lines = answer.splitlines()
+    for heading in (
+        "#### 1. What happened?",
+        "#### 2. Who was affected?",
+        "#### 3. What else could explain it?",
+    ):
+        index = lines.index(heading)
+        assert index > 0 and lines[index - 1] == ""
+        assert index + 1 < len(lines) and lines[index + 1] == ""
     assert payload["doorway_decision"] == "omit"
     assert payload["recommendation"] is None
     for key in (
