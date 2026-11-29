@@ -11593,7 +11593,7 @@
       "doorway_note": "No doorway is displayed or approved; the answer is self-contained and no verified destination adds a distinct next step."
     }
   ],
-  "last_reconciliation_note": "Reconciled 2026-11-29 after user review of the corrected live Archive asset-selection-method response: 218 unique records; 177 approved Gold Stars; 139 active runtime contributors; 36 response-quality exemplars (35 standalone); 39 numbered; 138 explicitly unassigned; zero duplicate benchmark IDs. The new exemplar is standalone response-quality only; no exact-answer, deterministic-fallback, active-contributor, runtime/adaptive-transfer, or display-serial authority.",
+  "last_reconciliation_note": "Reconciled 2026-11-29 after user approval of the technical cache-integrity visitor response: 221 unique records; 180 approved records; 139 active runtime-transfer contributors; 39 response-quality exemplars (38 standalone); 39 numbered; 141 explicitly unassigned; zero duplicate benchmark IDs. The technical cache-integrity exemplar is standalone response-quality only; no exact-answer, deterministic-fallback, active-contributor, runtime/adaptive-transfer, or display-serial authority.",
   "learning_contract": {
     "contract_id": "living-archive-guide-continuous-learning-loop",
     "contract_version": "1.0.0",
