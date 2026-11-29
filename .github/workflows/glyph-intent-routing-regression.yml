@@ -1,0 +1,48 @@
+name: Glyph Intent Routing Regression
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "main.py"
+      - "tests/test_glyph_reflective_question_routing.py"
+      - "tests/test_guide_answer_before_navigator_handoff.py"
+      - ".github/workflows/glyph-intent-routing-regression.yml"
+  push:
+    branches: [main]
+    paths:
+      - "main.py"
+      - "tests/test_glyph_reflective_question_routing.py"
+      - "tests/test_guide_answer_before_navigator_handoff.py"
+      - ".github/workflows/glyph-intent-routing-regression.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: glyph-intent-routing-regression-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  glyph-intent-routing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install runtime and test dependencies
+        run: python -m pip install -r requirements.txt pytest
+      - name: Compile visitor runtime
+        run: python -m compileall -q main.py
+      - name: Verify reflective questions stay in the Guide
+        env:
+          PYTHONPATH: .
+        run: python -m pytest -q tests/test_glyph_reflective_question_routing.py
+      - name: Verify substantive topics precede generic navigation handoff
+        env:
+          PYTHONPATH: .
+        run: python -m pytest -q tests/test_guide_answer_before_navigator_handoff.py
