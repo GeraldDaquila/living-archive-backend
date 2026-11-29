@@ -2284,3 +2284,17 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Evidence boundary:** the screenshot establishes the exact visitor-facing answer and doorway; it does not establish provider invocation provenance, adaptive transfer, or measured visitor outcomes. The ASGI request-boundary regressions passed in PR #2212, merged as `27a2fec`.
 
 - **Reconciled canonical registry:** 211 records; 170 approved Gold Stars; 139 active runtime contributors; 29 response-quality exemplars (28 standalone); 39 numbered; 131 unassigned; zero duplicate benchmark IDs.
+
+
+## Gold Star transfer-evidence evaluation — 2026-11-29
+
+- **Gold Star:** `general-guide-gold-star-transfer-evidence-evaluation-2026-11-29` preserves the exact live visitor-facing response to “What evidence would demonstrate that an applied Gold Star actually improves response quality compared with the same query processed without that Gold Star?” as an immutable standalone response-quality exemplar.
+- **Assessment:** 9.5/10 (assistant assessment, not a user-assigned rating).
+- **User approval:** explicit instruction “elevate to gold star” after review of the live screenshot on 2026-11-29; tracked in [issue #2272](https://github.com/GeraldDaquila/living-archive-backend/issues/2272).
+- **Question-family review:** `NEW_QUESTION_FAMILY`; no other approved record has the same normalized exact question. Family ID: `qf-0b4687b1028e8d4d`.
+- **Evaluation discipline:** matched held-out control/treatment pairs; controlled provider/model/runtime/prompt/config/registry conditions; blind independent review; minimum pair/family coverage; predeclared improvement threshold; confidence interval; reviewer improvement share; non-compensatory hard gates; visible regression and uncertainty handling.
+- **Doorway:** none. The self-contained Guide-design answer does not require a subject-resource doorway.
+- **Governance:** standalone response-quality exemplar only. Exact-answer authority, deterministic fallback, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** screenshot establishes the exact visitor-facing response; production validation establishes deterministic recovery delivery on the recorded commit. Neither establishes paired transfer, active runtime contribution, or measured visitor-outcome improvement.
+
+- **Reconciled canonical totals:** 219 records; 178 approved Gold Stars; 139 active runtime contributors; 39 approved non-runtime records; 37 response-quality exemplars (36 standalone); 39 numbered; 139 explicitly unassigned; zero duplicate benchmark IDs.
