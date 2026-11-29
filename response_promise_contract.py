@@ -51,6 +51,20 @@ def _content_units(text: str) -> List[str]:
     return unique
 
 
+_NUMBER_WORDS = {
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
+    "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+}
+
+
+def _required_units(commitment: str) -> int:
+    match = re.search(r"\\b(one|two|three|four|five|six|seven|eight|nine|ten|\\d+)\\b", commitment, re.I)
+    if not match:
+        return 2
+    token = match.group(1).lower()
+    return _NUMBER_WORDS.get(token, int(token) if token.isdigit() else 2)
+
+
 def evaluate_response_promise_completeness(response: str) -> Dict[str, Any]:
     """Check whether explicit forward commitments are followed by substantive content."""
     text = str(response or "").strip()
@@ -62,12 +76,13 @@ def evaluate_response_promise_completeness(response: str) -> Dict[str, Any]:
         for match in pattern.finditer(text):
             suffix = text[match.end():]
             units = _content_units(suffix)
-            if len(units) < 2:
+            required = _required_units(match.group(0))
+            if len(units) < required:
                 obligations.append({
                     "kind": kind,
                     "commitment": match.group(0),
                     "delivered_units": len(units),
-                    "required_units": 2,
+                    "required_units": required,
                 })
 
     applies = any(pattern.search(text) for _, pattern in _PROMISE_PATTERNS)
