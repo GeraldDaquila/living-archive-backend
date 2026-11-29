@@ -130,6 +130,18 @@ def test_epistemic_category_route_is_answer_first_and_keeps_resource_selection_s
     assert capability["semantic_competence_certified"] is False
 
 
+def test_provider_outage_cache_quality_early_route_is_bounded_and_provider_independent():
+    capability = route_capability("provider_outage_cache_quality_early_boundary")
+
+    assert capability["declaration_status"] == "declared"
+    assert capability["route_class"] == "answer_first_technical_deterministic"
+    assert "provider_health_vs_answer_quality" in capability["supported_task_families"]
+    assert "verified_cache_admission_and_revalidation" in capability["supported_task_families"]
+    assert "mutating_cache_state" in capability["unsupported_task_families"]
+    assert "provider_not_invoked" in capability["abstention_modes"]
+    assert capability["semantic_competence_certified"] is False
+
+
 def test_guide_meta_coverage_policy_early_route_has_a_narrow_non_navigational_capability():
     capability = route_capability("guide_meta_coverage_policy_early_boundary")
 
