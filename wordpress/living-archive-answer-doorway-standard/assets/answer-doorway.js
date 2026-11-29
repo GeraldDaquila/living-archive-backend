@@ -298,47 +298,51 @@
     return changed;
   }
 
-  // Final visitor-presentation safeguard: provider and recovery paths can
-  // legitimately return long prose without Markdown paragraph separators.
-  // Split only long, multi-sentence single paragraphs at sentence boundaries;
-  // clone DOM ranges so inline emphasis and links survive unchanged.
+  function visitorParagraphRanges(source) {
+    source = String(source || '');
+    if (source.length < 650 || /\\n\\s*\\n/.test(source)) return [];
+    var matches = [], matcher = /[^.!?]+[.!?](?=\\s|$)/g, match;
+    while ((match = matcher.exec(source)) !== null) matches.push({start: match.index, end: matcher.lastIndex});
+    if (matches.length < 5) return [];
+    var transition = /^(?:second(?:ly)?|third(?:ly)?|fourth(?:ly)?|fifth(?:ly)?|finally|if the checks|if these checks|the result|the conclusion|the available|a useful next step|in practice|however|by contrast|the key distinction|the practical test|another check)\\b/i;
+    var boundaries = [], start = 0;
+    while (matches.length - start > 3) {
+      var min = start + 2;
+      var max = Math.min(matches.length - 2, start + 4);
+      var best = min, bestScore = -Infinity;
+      for (var boundary = min; boundary <= max; boundary += 1) {
+        var next = source.slice(matches[boundary].start, matches[boundary].end).trim();
+        var score = (transition.test(next) ? 100 : 0) - Math.abs((boundary - start) - 3);
+        if (score > bestScore) { bestScore = score; best = boundary; }
+      }
+      boundaries.push(matches[best - 1].end);
+      start = best;
+    }
+    var ranges = [], rangeStart = 0;
+    boundaries.concat([source.length]).forEach(function (rangeEnd) {
+      var bounds = trimMappedBounds(source, rangeStart, rangeEnd);
+      if (bounds.end > bounds.start) ranges.push(bounds);
+      rangeStart = rangeEnd;
+    });
+    return ranges.length >= 2 ? ranges : [];
+  }
+
+  // Final visitor-presentation safeguard. DOM ranges preserve inline emphasis
+  // and links while adding paragraph blocks to long, unchunked provider output.
   function formatLongSingleBlockParagraphs(root) {
     if (!root || !root.querySelectorAll) return 0;
     var changed = 0;
     Array.prototype.forEach.call(root.querySelectorAll('p'), function (paragraph) {
       if (paragraph.closest('.la-visitor-steps, .la-reflection-questions, .la-visitor-paragraph-chunk')) return;
       var map = buildTextMap(paragraph);
-      var source = map.source;
-      if (source.length < 650 || /\\n\\s*\\n/.test(source)) return;
-      var matches = [], matcher = /[^.!?]+[.!?](?=\\s|$)/g, match;
-      while ((match = matcher.exec(source)) !== null) matches.push({start: match.index, end: matcher.lastIndex});
-      if (matches.length < 5) return;
-      var transition = /^(?:second(?:ly)?|third(?:ly)?|fourth(?:ly)?|fifth(?:ly)?|finally|if the checks|if these checks|the result|the conclusion|the available|a useful next step|in practice|however|by contrast|the key distinction|the practical test|another check)\\b/i;
-      var boundaries = [], start = 0;
-      while (matches.length - start > 3) {
-        var min = start + 2;
-        var max = Math.min(matches.length - 2, start + 4);
-        var best = min, bestScore = -Infinity;
-        for (var boundary = min; boundary <= max; boundary += 1) {
-          var next = source.slice(matches[boundary].start, matches[boundary].end).trim();
-          var score = (transition.test(next) ? 100 : 0) - Math.abs((boundary - start) - 3);
-          if (score > bestScore) { bestScore = score; best = boundary; }
-        }
-        boundaries.push(matches[best - 1].end);
-        start = best;
-      }
-      if (!boundaries.length) return;
+      var ranges = visitorParagraphRanges(map.source);
+      if (!ranges.length) return;
       var fragment = document.createDocumentFragment();
-      var rangeStart = 0;
-      boundaries.concat([source.length]).forEach(function (rangeEnd) {
-        var bounds = trimMappedBounds(source, rangeStart, rangeEnd);
-        if (bounds.end > bounds.start) {
-          var block = document.createElement('p');
-          block.className = 'la-visitor-paragraph-chunk';
-          block.appendChild(cloneMappedRange(map, bounds.start, bounds.end));
-          fragment.appendChild(block);
-        }
-        rangeStart = rangeEnd;
+      ranges.forEach(function (bounds) {
+        var block = document.createElement('p');
+        block.className = 'la-visitor-paragraph-chunk';
+        block.appendChild(cloneMappedRange(map, bounds.start, bounds.end));
+        fragment.appendChild(block);
       });
       if (fragment.childNodes.length >= 2) {
         paragraph.parentNode.replaceChild(fragment, paragraph);
@@ -369,6 +373,7 @@
     normalizeUrl: normalizeUrl,
     sanitizeMarkdown: sanitizeMarkdown,
     render: render,
-    renderMany: renderMany
+    renderMany: renderMany,
+    visitorParagraphRanges: visitorParagraphRanges
   });
 })(window, document);
