@@ -58,7 +58,7 @@ _NUMBER_WORDS = {
 
 
 def _required_units(commitment: str) -> int:
-    match = re.search(r"\\b(one|two|three|four|five|six|seven|eight|nine|ten|\\d+)\\b", commitment, re.I)
+    match = re.search(r"\b(one|two|three|four|five|six|seven|eight|nine|ten|\d+)\b", commitment, re.I)
     if not match:
         return 2
     token = match.group(1).lower()
