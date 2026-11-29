@@ -46,7 +46,7 @@ jobs:
             "#### 1. What happened?",
             "#### 2. Who was affected?",
             "#### 3. What else could explain it?",
-            "**Worked example:**"
+            "**Worked example:**",
             "**Then decide:**"
           ];
           let health = null;
