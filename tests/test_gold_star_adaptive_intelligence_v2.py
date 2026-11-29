@@ -70,7 +70,7 @@ def test_existing_approved_inventory_and_active_contributor_counts_are_preserved
     assert len(active) <= len(approved)
     # The approved ledger retains thirty-three non-contributing records:
     # historical/exact-query-only records, one paired governance exemplar, and
-    # thirty standalone user-approved response-quality exemplars. Keep this exact
+    # thirty-one standalone user-approved response-quality exemplars. Keep this exact
     # set synchronized with the canonical registry; none is runtime-transfer eligible.
     assert len({item["benchmark_id"] for item in approved}) == len(approved)
     assert len({item["benchmark_id"] for item in active}) == len(active)
@@ -111,6 +111,7 @@ def test_existing_approved_inventory_and_active_contributor_counts_are_preserved
         "general-guide-contemplative-practice-relational-accountability-gold-star-2026-11-29",
         # Added as a standalone exemplar only; it is deliberately not a runtime contributor.
         "general-guide-reversible-experiment-reflection-2026-11-29",
+        "general-guide-complex-transition-scenario-shift-2026-11-29",
     }
 
 
