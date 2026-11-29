@@ -90,3 +90,10 @@ def test_valid_provider_answer_is_preserved_without_unnecessary_rewrite():
     )
     assert finalized["response"] == recovery
     assert finalized["answer"] == recovery
+
+
+def test_provider_system_message_receives_only_the_matching_question_contract():
+    scoped = guide._build_general_guide_system_message(QUESTION)
+    ordinary = guide._build_general_guide_system_message("What is photosynthesis?")
+    assert "REALIZATION-TO-ACTION DISCERNMENT (question-scoped)" in scoped
+    assert "REALIZATION-TO-ACTION DISCERNMENT" not in ordinary
