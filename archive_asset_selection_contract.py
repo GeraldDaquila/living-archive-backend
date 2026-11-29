@@ -18,6 +18,36 @@ def build_archive_asset_selection_instruction(question: str) -> str:
 Answer the selection-method question directly and operationally. First identify the visitor's actual task, core question, scope, context, and intended next action. Retrieve a bounded set of candidate canonical Archive assets. Do not treat retrieval rank, shared keywords, popularity, or topical adjacency as sufficient evidence. Assess each candidate for direct answerability of the core question, canonical authority, specificity, source fit, and the substance of its supporting material. Select one primary starting asset only when it most directly and authoritatively addresses the visitor's central question; explain why it outranks alternatives. Distinguish secondary references by their distinct supporting role—context, contrast, method, implication, or limitation—and include only those that add material value not already supplied by the primary. Keep direct claims attributable to their actual source; label cross-source synthesis as synthesis; keep orientation separate from both. If evidence does not establish a defensible primary, state the limit and ask one focused clarification where needed rather than inventing a hierarchy. For a Guide/USE design-method question, explain the method but do not attach a self-referential or hypothetical resource doorway. For an actual subject-specific visitor question, evaluate the canonical doorway independently and preserve the explicit selected / no-relevant-destination / retrieval-or-verification-failure distinction."""
 
 
+def build_archive_asset_selection_recovery(question: str) -> str:
+    """Return a bounded method answer when the final visitor response misses the contract.
+
+    This answers the Guide-design question only. It does not fabricate a specific
+    Archive destination or claim that an asset has been retrieved or verified.
+    """
+    if not is_archive_asset_selection_question(question):
+        return ""
+    return (
+        "Begin with the visitor's actual task: identify the core question, its scope and context, "
+        "and what the visitor is trying to understand or do next. Then retrieve a bounded set of "
+        "candidate Archive assets that could answer that question. Assess the substance of each "
+        "candidate for direct answerability, canonical authority, specificity, source fit, and "
+        "supporting evidence. Retrieval rank, ranking scores, popularity, or shared keywords can "
+        "help discover candidates, but they cannot decide relevance on their own.\n\n"
+        "Choose one primary starting asset when it most directly and authoritatively addresses the "
+        "visitor's central question. Explain why it is the best starting point and what part of the "
+        "question it answers. Add a secondary reference only when it contributes a distinct role "
+        "that the primary does not already perform—for example, context, contrast, method, "
+        "implication, or limitation. Each secondary reference should add material value, not merely "
+        "repeat the same topic or appear because it ranked nearby.\n\n"
+        "Keep direct Archive claims traceable to the source that makes them; label relationships "
+        "drawn across sources as the Guide's synthesis; and keep orientation visibly separate from "
+        "both. If the retrieved candidates or evidence do not establish a defensible primary, say "
+        "what remains uncertain and ask one focused clarification rather than inventing a hierarchy "
+        "or forcing a doorway. For a Guide-design question like this one, explain the method without "
+        "attaching a self-referential resource card."
+    )
+
+
 def evaluate_archive_asset_selection_response(question: str, response: str) -> dict:
     applies = is_archive_asset_selection_question(question)
     if not applies:

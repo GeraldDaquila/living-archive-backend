@@ -50,3 +50,42 @@ def test_incomplete_answer_is_rejected_by_contract():
     report = evaluate_archive_asset_selection_response(QUESTION, "Use the most relevant asset and then add related references. Keep the answer clear.")
     assert not report["passed"]
     assert "primary_asset_justification" in report["missing"]
+
+
+
+def test_asset_selection_acceptance_question_bypasses_composition_cache():
+    assert composition._requires_fresh_provider_composition(QUESTION)
+
+
+def test_terminal_response_contract_repairs_incomplete_final_payload():
+    payload = {
+        "ok": True,
+        "intent": "TOPICAL_INQUIRY",
+        "response": "The Guide should keep direct claims, synthesis, and orientation distinct.",
+        "doorway_title": "",
+        "doorway_url": "",
+    }
+    finalized = composition.apply_terminal_response_contract(QUESTION, payload)
+    report = evaluate_archive_asset_selection_response(QUESTION, finalized["response"])
+    assert report["passed"], report["missing"]
+    assert finalized["archive_asset_selection_terminal_gate"]["status"] == "deterministic_recovery_applied"
+    assert finalized["archive_asset_selection_terminal_gate"]["recovery_validated"] is True
+    assert finalized["doorway_title"] == "" and finalized["doorway_url"] == ""
+
+
+def test_terminal_contract_preserves_already_complete_answer():
+    payload = {"ok": True, "intent": "TOPICAL_INQUIRY", "response": GOOD}
+    finalized = composition.apply_terminal_response_contract(QUESTION, payload)
+    assert finalized["response"] == GOOD
+    assert finalized["archive_asset_selection_terminal_gate"]["status"] == "provider_or_upstream_answer_validated"
+
+
+def test_terminal_contract_cannot_be_bypassed_by_navigation_suppression():
+    payload = {
+        "ok": True,
+        "intent": "TOPICAL_INQUIRY",
+        "response": "The Guide should keep direct claims, synthesis, and orientation distinct.",
+        "navigation_suppressed_by_task_contract": True,
+    }
+    finalized = composition.apply_terminal_response_contract(QUESTION, payload)
+    assert evaluate_archive_asset_selection_response(QUESTION, finalized["response"])["passed"]
