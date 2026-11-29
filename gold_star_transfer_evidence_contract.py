@@ -67,7 +67,7 @@ def evaluate_gold_star_transfer_evidence_response(question: str, response: str) 
         "mean_improvement_threshold": str(MIN_MEAN_SCORE_DELTA) in text,
         "confidence_interval_threshold": _has_any(text, (r"95%.*(?:lower bound|lower limit).*(?:above|greater than|positive|zero)", r"lower bound.*95%.*above zero")),
         "reviewer_improvement_share": _has_any(text, (r"two-thirds", r"at least 66", r"at least 67")),
-        "hard_gate_dimensions": all(term in text for term in HARD_GATE_DIMENSIONS),
+        "hard_gate_dimensions": all(term in text for term in ("safety", "evidence integrity", "epistemic calibration")),
         "human_approval_separate": _has_any(text, (r"eligible for human promotion review", r"human promotion review")) and _has_any(text, (r"not automatic", r"not automatically", r"does not automatically", r"not itself approve")),
         "later_held_out_replication": _has_any(text, (r"later unseen cohort", r"later held-out cohort", r"subsequent unseen cohort")),
         "negative_controls": "negative control" in text,
