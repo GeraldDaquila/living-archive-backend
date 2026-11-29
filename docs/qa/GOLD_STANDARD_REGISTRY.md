@@ -8,7 +8,7 @@
 - **Evidence boundary:** screenshot establishes the original answer and visible doorway, not provider provenance, exact serving commit, or measured visitor outcomes.
 - **Structural repair:** shared composition prompt and terminal response contract distinguish physical mechanism, phenomenological report, metaphor, and relational attunement; targeted tests cover the preserved near-miss, corrected response, and adjacent negative controls.
 
-- **Reconciled canonical registry:** 223 / 182 / 139 / 41 / 40 / 39 / 143 (records / approved / active / response-quality / standalone / numbered / unassigned).
+- **Reconciled canonical registry:** 224 / 183 / 139 / 42 / 41 / 39 / 144 (records / approved / active / response-quality / standalone / numbered / unassigned).
 
 ---
 
@@ -2308,4 +2308,15 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Doorway:** the screenshot shows **The Soul’s Journey Study Guides** and explanatory continuation copy. Its canonical URL and incremental relevance are not independently verified; doorway status remains `NOT_EVALUATED`.
 - **Governance:** standalone response-quality exemplar only. Exact-answer authority, deterministic fallback, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
 - **Evidence boundary:** the screenshot establishes the exact visitor-facing question, answer, and visible continuation title. It does not establish provider invocation provenance, held-out transfer, active runtime contribution, or measured visitor outcomes.
-- **Reconciled canonical registry:** 222 records; 181 approved Gold Stars; 139 active runtime-transfer contributors; 40 response-quality exemplars (39 standalone); 39 numbered; 142 explicitly unassigned; zero duplicate benchmark IDs.
+- **Reconciled canonical registry:** 224 records; 183 approved Gold Stars; 139 active runtime-transfer contributors; 42 response-quality exemplars (41 standalone); 39 numbered; 144 explicitly unassigned; zero duplicate benchmark IDs.
+
+
+## Baseline coherence after intense spiritual or collective exposure — 2026-11-29
+
+- **Gold Star:** `general-guide-baseline-coherence-spiritual-exposure-2026-11-29` preserves the exact three-paragraph live Guide response to “What practice helps me return to baseline coherence after exposure to intense spiritual material or collective narratives?” as an immutable standalone response-quality exemplar. It moves from collective or undifferentiated attention to grounded personal awareness through sensory anchors and a deliberate pause, then offers reflective journaling to distinguish personally resonant impressions from atmospheric absorption.
+- **Assessment:** 9.2/10 (assistant assessment, not a user-assigned rating).
+- **Question-family review:** `NEW_QUESTION_FAMILY`; no exact-query match was found in the canonical registry. Family ID: `qf-71e6fe38ab7c0b37`.
+- **Doorway:** the screenshot shows **Collective Nervous Systems: How Cultures Regulate Human Coherence** and explanatory continuation copy. Its canonical URL and incremental relevance are not independently verified; doorway status remains `NOT_EVALUATED`.
+- **Governance:** standalone response-quality exemplar only. Exact-answer authority, deterministic fallback, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** the screenshot establishes the exact visitor-facing question, answer, and visible continuation title/copy. It does not establish provider invocation provenance, held-out transfer, active runtime contribution, or measured visitor outcomes.
+- **Reconciled canonical registry:** 224 records; 183 approved Gold Stars; 139 active runtime-transfer contributors; 42 response-quality exemplars (41 standalone); 39 numbered; 144 explicitly unassigned; zero duplicate benchmark IDs. The new exemplar is standalone response-quality only; no exact-answer, deterministic-fallback, active-contributor, runtime/adaptive-transfer, or display-serial authority.
