@@ -85,3 +85,12 @@ Backend and module adapters may retain their native response envelopes. Each ada
 
 ## Deliberate non-applications
 The shared component is for an answer/result followed by one or more canonical destinations. It is not a universal replacement for every link or result card on the site. Atlas Finder's image/map results remain visual search results. Glossary Intelligence's term definitions, related-term navigation, and lineage listings retain their native information architecture. These interfaces should use the shared doorway only if a distinct, reasoned canonical continuation is introduced; do not relabel every result link as a doorway.
+
+
+## Final doorway identity integrity
+
+A doorway is a separate optional visitor element, not prose embedded in the answer. The selected destination has one canonical identity: verified title plus canonical URL (and stable resource identity where available). Provider prose, retrieval candidates, nested recommendation objects, flat compatibility aliases, and the frontend renderer must not independently substitute destinations.
+
+After every route, rewrite, and response-floor enrichment—and immediately before serialization—the final visitor boundary must reconcile all doorway representations. If any supplied nested or flat identity conflicts, or the selected identity cannot be verified, clear every doorway alias and render no card. When a destination survives, publish the same title and URL in every supported adapter field. The answer remains complete without navigation.
+
+The response body must not name a resource that is separately rendered as a doorway. This prevents a provider-authored resource mention from disagreeing with the selected card and keeps the answer/navigation boundary explicit.
