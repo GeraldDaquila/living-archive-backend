@@ -29,14 +29,14 @@ def build_reversible_experiment_response() -> str:
         "### 2. Decide what would count before you begin\n\n"
         "- **Baseline:** Note what usually happens in this situation, so you have something real to compare.\n"
         "- **Observable signal:** Name one change you could actually notice that would support the proposition; also recognize what would count as no improvement. Avoid measuring more than the decision needs.\n"
-        "- **Stop condition:** Decide what adverse effect, unwanted pressure, or meaningful cost would make you stop early. If other people may be affected, respect their agency and do not expose them to avoidable risk or consequences.\n\n"
+        "- **Stop condition:** Decide what adverse effect, unwanted pressure, or meaningful cost would make you stop early. If other people may be affected, respect their agency and do not expose them to avoidable risk or unwanted consequences.\n\n"
         "### 3. Reflect after the trial\n\n"
         "Compare what happened with your baseline and expectation. Use these questions as a separate check, not as a scorecard:\n\n"
         "1. **What happened?** What changed, if anything, and what was unexpected?\n"
         "2. **Who was affected?** Include yourself and anyone affected unintentionally; what costs or tensions appeared?\n"
-        "3. **What else could explain it?** Could timing, context, or another change account for the result—and what is the smallest sensible next move?\n\n"
+        "3. **What else could explain it?** Could timing, context, or another change explain the result—and what is the smallest sensible next move?\n\n"
         "**Then decide:** repeat the same trial, adjust one element, gather one more observation, or stop.\n\n"
-        "One trial tells you about one action in one context; it does not prove or disprove the broad insight. Keep the conclusion proportionate to the evidence. Broaden the change only after repeated, consistent signals and no meaningful adverse effects."
+        "One trial tells you about one action in one context; a single trial rarely proves or disproves the broader insight. Keep the conclusion proportionate to the evidence. Broaden the change only after repeated, consistent signals and no meaningful adverse effects."
     )
 
 
