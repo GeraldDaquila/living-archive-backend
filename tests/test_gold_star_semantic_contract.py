@@ -158,7 +158,7 @@ def test_meta_coverage_semantic_contract_rejects_compatibility_doorway_aliases()
     )
     doorway_check = next(
         check for check in result["checks"]
-        if check["id"] == "no_archive_doorway_for_policy_question"
+        if check["name"] == "no_archive_doorway_for_policy_question"
     )
     assert doorway_check["passed"] is False
 
@@ -176,7 +176,7 @@ def test_four_concept_comparison_requires_every_subject_and_a_distinct_explanati
     assert all(
         check["passed"]
         for check in result["checks"]
-        if check["id"] in {
+        if check["name"] in {
             "compared_subjects_covered",
             "compared_subjects_explained",
             "comparative_structure",
@@ -283,7 +283,7 @@ def test_plain_language_comparison_excludes_the_style_request_from_subjects():
     assert all(
         check["passed"]
         for check in result["checks"]
-        if check["id"] in {
+        if check["name"] in {
             "compared_subjects_covered",
             "compared_subjects_explained",
             "comparative_structure",
@@ -298,7 +298,7 @@ def test_simple_definition_does_not_trigger_concept_comparison_obligations():
     assert classify_question(query)["type"] == "general_fact"
     assert result["question_type"] == "general_fact"
     assert not any(
-        check["id"] in {
+        check["name"] in {
             "compared_subjects_covered",
             "compared_subjects_explained",
             "comparative_structure",
@@ -321,7 +321,7 @@ def test_relational_synthesis_uses_a_connecting_mechanism_not_comparison_subject
     assert all(
         check["passed"]
         for check in result["checks"]
-        if check["id"] in {
+        if check["name"] in {
             "relationship_subjects_covered",
             "connecting_mechanism_explained",
             "relationship_direction_or_boundary",
