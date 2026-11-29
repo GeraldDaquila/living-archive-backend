@@ -66,5 +66,5 @@ def test_community_rule_provider_prompt_explicitly_requires_reasonable_accommoda
     prompt = _build_general_guide_system_prompt(query)
     assert "REASONABLE ACCOMMODATION IS REQUIRED AS ITS OWN DIMENSION" in prompt
     assert "reasonable accommodation, such as an adjustment, exception, or alternative way to comply" in prompt
-    assert "Do not leave this implied by fairness or equal treatment" in prompt
+    assert "do not imply it from fairness" in prompt
     assert "REASONABLE ACCOMMODATION IS REQUIRED AS ITS OWN DIMENSION" not in _build_general_guide_system_prompt("What is transparency?")
