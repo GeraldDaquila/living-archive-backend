@@ -332,6 +332,14 @@
   function formatLongSingleBlockParagraphs(root) {
     if (!root || !root.querySelectorAll) return 0;
     var changed = 0;
+    // If Markdown is unavailable and the renderer falls back to a plain text
+    // node, give that text a paragraph container before applying the same rule.
+    Array.prototype.slice.call(root.childNodes || []).forEach(function (node) {
+      if (node.nodeType !== 3 || (node.nodeValue || '').trim().length < 650) return;
+      var paragraph = document.createElement('p');
+      paragraph.textContent = node.nodeValue;
+      root.replaceChild(paragraph, node);
+    });
     Array.prototype.forEach.call(root.querySelectorAll('p'), function (paragraph) {
       if (paragraph.closest('.la-visitor-steps, .la-reflection-questions, .la-visitor-paragraph-chunk')) return;
       var map = buildTextMap(paragraph);
