@@ -3079,6 +3079,7 @@ def test_record_level_union_counts_and_integrity_mirrors_are_exact():
     assert audit["approved_gold_star_count"] == 176
     assert audit["active_quality_contributor_count"] == 139
     assert audit["approved_response_quality_exemplar_count"] == 35
+    assert audit["standalone_response_quality_exemplar_count"] == 34
     assert audit["numbered_gold_star_record_count"] == 39
     assert audit["unassigned_approved_gold_star_count"] == 137
 
