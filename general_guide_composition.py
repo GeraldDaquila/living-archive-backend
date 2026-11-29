@@ -205,6 +205,7 @@ def _requires_fresh_provider_composition(question: str) -> bool:
     return bool(
         (humility and maturity and relational)
         or is_source_provenance_question(question)
+        or is_archive_asset_selection_question(question)
     )
 
 
@@ -5404,6 +5405,7 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     if navigation_suppressed and not (
         is_source_provenance_question(question)
         or is_contemplative_relational_accountability_question(question)
+        or is_archive_asset_selection_question(question)
     ):
         return payload
 
@@ -5418,6 +5420,37 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
         finalized["response"] = contracted
         if "answer" in finalized:
             finalized["answer"] = contracted
+
+    # The asset-selection contract is re-enforced at this terminal seam. The
+    # provider parser is not authoritative for cached, deterministic, specialist,
+    # or other alternate response paths that may reach the visitor boundary.
+    asset_selection_report = evaluate_archive_asset_selection_response(
+        question, str(finalized.get("response") or finalized.get("answer") or "")
+    )
+    if asset_selection_report.get("applies") and not asset_selection_report.get("passed"):
+        recovery = build_archive_asset_selection_recovery(question)
+        recovery_report = evaluate_archive_asset_selection_response(question, recovery)
+        if not recovery or not recovery_report.get("passed"):
+            raise RuntimeError(
+                "Archive asset-selection terminal recovery failed its own contract: "
+                + ",".join(recovery_report.get("missing") or [])
+            )
+        finalized = dict(finalized)
+        finalized["response"] = recovery
+        if "answer" in finalized:
+            finalized["answer"] = recovery
+        finalized["archive_asset_selection_terminal_gate"] = {
+            "status": "deterministic_recovery_applied",
+            "missing": asset_selection_report.get("missing") or [],
+            "recovery_validated": True,
+        }
+    elif asset_selection_report.get("applies"):
+        finalized = dict(finalized)
+        finalized["archive_asset_selection_terminal_gate"] = {
+            "status": "provider_or_upstream_answer_validated",
+            "missing": [],
+            "recovery_validated": False,
+        }
 
     # Navigation-suppression flags affect only optional doorway rendering;
     # they do not alter or bypass the validated substantive answer.
