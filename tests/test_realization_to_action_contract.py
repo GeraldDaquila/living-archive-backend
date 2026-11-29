@@ -51,6 +51,9 @@ def test_contract_does_not_capture_adjacent_general_questions():
     assert not is_realization_to_action_question(
         "How should I manage my behavior toward people, money, time, and truth?"
     )
+    assert not is_realization_to_action_question(
+        "What is the relationship between humility and spiritual maturity?"
+    )
     assert evaluate_realization_to_action_response(
         "What is a profound realization?", "A realization is a new understanding."
     )["applies"] is False
