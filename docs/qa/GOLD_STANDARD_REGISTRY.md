@@ -2284,3 +2284,14 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Evidence boundary:** the screenshot establishes the exact visitor-facing answer and doorway; it does not establish provider invocation provenance, adaptive transfer, or measured visitor outcomes. The ASGI request-boundary regressions passed in PR #2212, merged as `27a2fec`.
 
 - **Reconciled canonical registry:** 211 records; 170 approved Gold Stars; 139 active runtime contributors; 29 response-quality exemplars (28 standalone); 39 numbered; 131 unassigned; zero duplicate benchmark IDs.
+
+
+## Gold Star transfer-evidence and approval governance — 2026-11-29
+
+- **Gold Star:** `general-guide-gold-star-transfer-evidence-2026-11-29` preserves the exact corrected live visitor-facing response to “A candidate Gold Star is generated from one unusually successful response. What additional evidence should be required before it is considered transferable and suitable for approval?” as an immutable standalone response-quality exemplar.
+- **Assessment:** 9.5/10 (assistant assessment, not a user-assigned rating).
+- **Near-miss preservation:** the original answer remains unchanged in `tests/fixtures/gold-star-transfer-evidence-nearmiss-2026-11-29.json` and GitHub issue #2261.
+- **Doorway:** intentionally omitted. **Beyond One Discipline** concerns interdisciplinary inquiry and does not teach matched-pair evaluation or Gold Star approval governance.
+- **Governance:** standalone response-quality exemplar only; exact-answer authority, deterministic fallback, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** the live screenshot confirms the corrected visitor-facing answer after production deployment. It does not establish provider invocation provenance, matched-pair transfer results, or measured visitor outcomes.
+- **Reconciled canonical registry:** 219 records; 178 approved Gold Stars; 139 active runtime-transfer contributors; 37 approved response-quality exemplars (36 standalone); 39 assigned serials; 139 approved records unassigned; zero documented numbering gaps.
