@@ -232,11 +232,11 @@ def test_final_json_boundary_emits_structured_experiment_and_terminal_omission()
         capture,
         {
             "query": Q,
-            "response": "Weak provider draft.",
+            "response": ("To turn a broad insight into a next step, design an experiment that is small, reversible, and specific.\n\nFor example, if your insight is that you need more solitude to think clearly, the experiment:"),
             "recommendation": {
                 "title": "Stale destination",
                 "url": "https://geralddaquila.com/stale/",
-                "rationale": "A stale continuation.",
+                "rationale": "This resource offers a related perspective on the question you have raised, and a useful next step if you would like to explore the topic further in the Living Archive.",
             },
             "recommendations": [{"title": "Stale alias"}],
             "doorway": {"title": "Stale doorway"},
@@ -251,7 +251,7 @@ def test_final_json_boundary_emits_structured_experiment_and_terminal_omission()
     body = next(item["body"] for item in sent if item["type"] == "http.response.body")
     payload = json.loads(body.decode("utf-8"))
     answer = payload["response"]
-    assert "### 1. Define the small experiment" in answer
+    assert "the experiment:" not in answer.lower()\n    assert "### 1. Define the small experiment" in answer
     assert "### 2. Decide what would count before you begin" in answer
     assert "### 3. Reflect after the trial" in answer
     assert "\n1. **What happened?**" in answer
