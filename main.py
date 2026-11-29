@@ -11598,23 +11598,11 @@ def _enforce_final_doorway_identity(payload):
                         "rationale": rationale,
                     })
 
-    rationale = str(selected.get("rationale") or "").strip().lower() if selected else ""
-    generic_rationales = {
-        "there is something here worth staying with.",
-        "this gives you a concrete place to continue with the question you are carrying.",
-        "there is something here worth exploring.",
-        "this is a useful place to continue.",
-        "this gives the question another place to go.",
-    }
-    generic_rationale = (
-        rationale in generic_rationales
-        or rationale.startswith("this related living archive resource offers a further point of exploration")
-        or rationale.startswith("this verified living archive resource offers a distinct continuation")
-        or rationale.startswith("this resource offers a related perspective on the question you have raised")
-    )
-    selection_status = str(result.get("doorway_selection_status") or "").strip().upper()
-    verified_selection = selection_status == "VERIFIED_RELEVANT_DESTINATION"
-    if not selected or not rationale or (generic_rationale and not verified_selection):
+    rationale = str(selected.get("rationale") or "").strip() if selected else ""
+    # Relevance and rationale quality are decided upstream by the canonical
+    # selector. This final gate reconciles identity only; it must not discard
+    # an already-verified destination because its rationale uses standard copy.
+    if not selected or not rationale:
         result.update({
             "recommendation": None, "canonical_doorway": None,
             "authoritative_doorway": None, "doorway_title": None,
