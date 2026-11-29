@@ -40,7 +40,7 @@ def test_v2_quality_contract_is_injected_into_actual_provider_system_message(mon
     ):
         assert dimension in system_message
     assert "not as eight mandatory sections" in system_message
-    assert "does not grant new benchmark authority" in system_message
+    assert "Never transfer exemplar content or doorways." in system_message
 
 
 def test_v2_contract_does_not_depend_on_a_gold_star_match(monkeypatch):
