@@ -30,6 +30,11 @@ _ACCOMMODATION = (
     "accommodate different needs", "accommodate if possible",
     "accommodate where possible", "reasonable adjustments",
     "adjustments where needed", "adjustment for disability", "individual adjustment",
+    "reasonable adjustment", "reasonable exception for people whose needs differ",
+    "alternative way to comply for people whose needs differ",
+    "alternative arrangement for differing needs",
+    "adapt the rule for people whose needs differ",
+    "adjust the rule for people whose circumstances differ",
 )
 _PARTICIPATION = (
     "people most affected should have a meaningful opportunity to shape",
@@ -118,8 +123,11 @@ def build_community_rule_decision_instruction() -> str:
         "COMMUNITY RULES THAT LIMIT PERSONAL LIBERTY: Name the legitimate shared purpose and the specific, "
         "evidenced harm or coordination need. Test whether a limit is necessary and proportionate, and identify less restrictive "
         "workable means, choosing the least restrictive workable means that meets the need. Explicitly state who benefits, who bears costs, and how burdens "
-        "are fairly distributed; state the fair burden allocation explicitly. Address reasonable accommodation "
-        "for people whose needs differ, and include affected people in shaping the rule: People most "
+        "are fairly distributed; state the fair burden allocation explicitly. "
+        "REASONABLE ACCOMMODATION IS REQUIRED AS ITS OWN DIMENSION: name a reasonable accommodation, "
+        "such as an adjustment, exception, or alternative way to comply, for people whose needs or circumstances differ; "
+        "do not imply it from fairness. "
+        "Also include affected people in shaping the rule: People most "
         "affected should have a meaningful opportunity to shape the rule before adoption; later appeal alone "
         "does not substitute for participation, and specify appeal and review criteria, including a real challenge "
         "path and observable review "
