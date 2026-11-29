@@ -11455,7 +11455,7 @@
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
       "numbering_unassigned_reason": "Gold Star elevation was authorized as a standalone response-quality exemplar; no human-facing display serial allocation was requested.",
       "question_family_review": {
-        "family_id": "qf-3c49fd0e3c49fd0e",
+        "family_id": "qf-14d245a9118e8d1b",
         "classification": "NEW_QUESTION_FAMILY",
         "reviewed_by": "user",
         "reviewed_at": "2026-11-29",
@@ -11710,23 +11710,23 @@
   ],
   "audit": {
     "last_audit_date": "2026-11-29",
-    "approved_gold_star_count": 177,
-    "registry_record_count": 218,
-    "review_reconciliation": "Canonical inventory contains 177 approved records: 139 active runtime-transfer contributors and 38 approved non-runtime records, including 36 response-quality exemplars (35 standalone). The Archive asset-selection-method response is a standalone response-quality exemplar; it has no runtime-transfer authority.",
+    "approved_gold_star_count": 178,
+    "registry_record_count": 219,
+    "review_reconciliation": "Canonical inventory contains 178 approved records: 139 active runtime-transfer contributors and 39 approved non-runtime records, including 37 response-quality exemplars (36 standalone). The Gold Star transfer-evidence response is a standalone response-quality exemplar only; it has no runtime-transfer authority.",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
-    "numbering_reconciliation": "Record-derived reconciliation on 2026-11-29: 177 approved Gold Stars; 39 assigned display serials; 138 approved records explicitly UNASSIGNED with reasons. No serial was allocated for the Archive asset-selection-method exemplar.",
-    "unassigned_approved_gold_star_count": 138,
+    "numbering_reconciliation": "Record-derived reconciliation on 2026-11-29: 178 approved Gold Stars; 39 assigned display serials; 139 approved records explicitly UNASSIGNED with reasons. No serial was allocated for the Gold Star transfer-evidence exemplar.",
+    "unassigned_approved_gold_star_count": 139,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 139,
     "exact_query_only_successor_count": 1,
     "superseded_historical_reference_count": 1,
-    "pending_approval_evidence_count": 1,
+    "pending_approval_evidence_count": 0,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "general-guide-archive-asset-selection-method-2026-11-29 approved by user 2026-11-29 as a standalone response-quality exemplar after live visitor acceptance.",
+    "last_approval": "general-guide-gold-star-transfer-evidence-2026-11-29 approved by user 2026-11-29 as a standalone response-quality exemplar after live visitor acceptance.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 36,
-    "standalone_response_quality_exemplar_count": 35
+    "approved_response_quality_exemplar_count": 37,
+    "standalone_response_quality_exemplar_count": 36
   },
   "last_reconciled": "2026-11-29"
 }
