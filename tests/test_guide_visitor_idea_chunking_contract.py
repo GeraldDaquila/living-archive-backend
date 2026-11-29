@@ -84,6 +84,8 @@ def test_final_visitor_renderer_reflows_long_single_block_answers_without_losing
     assert "source.length < 650" in source
     assert "matches.length < 5" in source
     assert "cloneMappedRange(map, bounds.start, bounds.end)" in source
+    assert "root.childNodes || []" in source
+    assert "paragraph.textContent = node.nodeValue" in source
     assert "formatLongSingleBlockParagraphs(root);" in source
     assert "formatLongSingleBlockParagraphs(root); formatInlineOrderedSteps(root);" in source
     assert "version: '1.0.5'" in source
