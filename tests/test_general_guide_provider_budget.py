@@ -704,6 +704,75 @@ def test_provider_tpm_preflight_skips_only_impossible_input_sizes(monkeypatch):
     assert provider_input_exceeds_tpm_budget("workers_ai", too_large) is None
 
 
+def test_tpm_headroom_preflight_detects_depleted_provider_bucket_without_consuming_quota(monkeypatch):
+    provider_quota_control._reset_for_tests()
+    monkeypatch.setenv("USE_QUOTA_GROQ_TPM", "8000")
+
+    first_messages = [{"role": "user", "content": "x" * 28000}]
+    reservation = provider_quota_control.reserve(
+        "groq", "openai/gpt-oss-20b", first_messages, 900
+    )
+    reservation.settle_output("short output")
+
+    blocked = provider_quota_control.tpm_admission_headroom(
+        "groq",
+        "openai/gpt-oss-20b",
+        [{"role": "user", "content": "x" * 400}],
+        900,
+    )
+
+    assert blocked is not None
+    assert blocked["scope"] == "provider"
+    assert blocked["reason"] == "tpm_bucket_depleted"
+    assert blocked["available_tokens"] < blocked["request_estimate"]
+    # Preflight is observational: it must not spend or reserve any more tokens.
+
+
+def test_general_guide_skips_currently_depleted_provider_before_attempt_window(monkeypatch):
+    _isolate(monkeypatch)
+    candidates = [
+        _item("groq", "openai/gpt-oss-20b"),
+        _item("workers_ai", "@cf/google/gemma-4-26b-a4b-it"),
+        _item("mistral", "mistral-small-latest"),
+    ]
+    monkeypatch.setattr(
+        provider_bank, "select", lambda *args, **kwargs: [dict(item) for item in candidates]
+    )
+    monkeypatch.setattr(
+        provider_bank,
+        "tpm_admission_headroom",
+        lambda provider, model, messages, max_tokens: (
+            {
+                "scope": "provider",
+                "reason": "tpm_bucket_depleted",
+                "request_estimate": 1200,
+                "available_tokens": 100,
+                "budget_limit": 8000,
+                "retry_after_seconds": 8.25,
+            }
+            if provider == "groq" else None
+        ),
+    )
+    calls = []
+
+    def succeed(use_core, item, messages, max_tokens, schema, timeout_override=None):
+        calls.append(item["provider"])
+        return json.dumps({"response": "A complete, grounded answer."})
+
+    monkeypatch.setattr(provider_bank, "_call", succeed)
+    result = provider_bank.route(
+        use_core=None,
+        messages=[{"role": "user", "content": "A concise test question."}],
+        max_tokens=750,
+        parse=provider_bank._json_object,
+        operation="general_guide_composition",
+    )
+
+    assert result is not None
+    assert result["provider"] == "workers_ai"
+    assert calls == ["workers_ai"]
+
+
 def test_general_guide_tpm_preflight_skips_all_models_of_impossible_provider(monkeypatch):
     _isolate(monkeypatch)
     candidates = [
