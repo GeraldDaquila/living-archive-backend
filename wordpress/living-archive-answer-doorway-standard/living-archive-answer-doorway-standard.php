@@ -2,12 +2,12 @@
 /**
  * Plugin Name: Living Archive — Answer + Doorway Standard
  * Description: Shared, hardened visitor-facing doorway presentation for Living Archive modules.
- * Version: 1.0.7
+ * Version: 1.0.8
  * Author: Living Archive
  */
 if (!defined('ABSPATH')) { exit; }
 
-define('LA_ANSWER_DOORWAY_VERSION', '1.0.7');
+define('LA_ANSWER_DOORWAY_VERSION', '1.0.8');
 define('LA_ANSWER_DOORWAY_URL', plugin_dir_url(__FILE__));
 
 function la_answer_doorway_is_canonical_url($value) {
