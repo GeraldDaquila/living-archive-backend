@@ -8418,11 +8418,38 @@ def _guide_finalize_visitor_payload(payload, query):
                 except Exception:
                     _preserved = None
             safe["recommendation"] = _preserved
+            # A recovered answer must repair the transport envelope as well as
+            # the response text. The response-floor middleware below independently
+            # revalidates the answer and restores HTTP 200 only when that floor passes.
+            safe["ok"] = True
+            for _failure_key in ("error_type", "failure_kind", "retryable", "message", "error"):
+                safe.pop(_failure_key, None)
+            safe["visitor_transport_recovery"] = {
+                "version": "1.0",
+                "status": "recovered",
+                "answer_recovered": True,
+                "recovery_source": "registered_deterministic_recovery",
+            }
+            safe.setdefault("answer_basis", {
+                "kind": "general_knowledge",
+                "label": "General conceptual orientation",
+                "explanation": (
+                    "This is a bounded provider-independent explanation. The linked Living Archive "
+                    "resource is a related continuation, not evidence for every claim in the answer."
+                ),
+            })
+            safe.setdefault("response_provenance", {
+                "class": "deterministic_recovery",
+                "provider": "registered_deterministic_recovery",
+                "model": None,
+                "quality_adjusted_llm_eligible": True,
+                "llm_invoked": False,
+            })
             safe["processing"] = "outer_visitor_boundary_deterministic_registered_recovery"
             safe["route_source"] = "guide_outer_visitor_boundary"
             safe["visitor_boundary_version"] = APP_VERSION
             print(
-                "The Guide outer visitor boundary: restored registered deterministic orientation."
+                "The Guide outer visitor boundary: restored registered deterministic orientation and marked transport recovery for response-floor revalidation."
             )
             return safe
 
