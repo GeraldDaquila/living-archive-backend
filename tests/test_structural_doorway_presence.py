@@ -20,8 +20,9 @@ def test_verified_retrieved_resource_is_recovered_when_strict_selection_returns_
         "title": "Archive Grounding and Interpretation",
         "url": "https://geralddaquila.com/archive-grounding-and-interpretation/",
         "rationale": (
-            "This verified Archive resource explains how direct claims, synthesis, "
-            "and orientation remain traceable to evidence."
+            "This related Living Archive resource offers a further point of exploration "
+            "for the subject raised in your question. It is a separate reading pathway, "
+            "not a claim that the page is the source of every statement in the answer."
         ),
     }
 
