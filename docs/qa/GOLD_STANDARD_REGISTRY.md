@@ -1,5 +1,18 @@
 ## Gold Star — 2026-11-29
 
+- **Approved standalone response-quality exemplar:** `general-guide-reversible-experiment-reflection-2026-11-29` preserves the corrected successor to “A user asks for help turning a broad insight into a next step. How should the Guide offer a small, reversible experiment and a way to reflect on the result?”
+- **Assessment:** 9.7/10 (assistant assessment, not a user-assigned rating).
+- **Near-miss preservation:** the original visitor response and formatting defect remain preserved in issue #2222 and `tests/fixtures/general_guide_reversible_experiment_gold_star_2026-11-29.json`; the corrected successor is separately recorded.
+- **Structural correction:** the answer gives a bounded experiment, baseline, observable signal, stop condition, concrete illustrative example, and three separately rendered reflection headings. The production visitor acceptance workflow verified the headings as distinct h4 elements in the mobile DOM.
+- **Doorway:** intentionally none. The response is self-contained; the production visitor acceptance verified `doorway_decision=omit`, no doorway aliases, and zero visible doorway links.
+- **Question-family review:** `NEW_QUESTION_FAMILY`; no other approved record has the same normalized exact question. Family ID: `qf-0e42d1e12d7e48c9`.
+- **Governance:** immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** PR #2231 merged as `c69c262b0caf144dc4b36973e2a158ddf094cdec`; the exact production visitor acceptance passed on deployment commit `14bf97a709f2fedb29c6ecd213152d0b91134ad5` at a 390×844 mobile viewport. This does not establish provider invocation provenance, active runtime/adaptive transfer, or measured visitor outcome improvement.
+
+- **Reconciled canonical registry:** 213 records; 172 approved Gold Stars; 139 active runtime contributors; 31 response-quality exemplars; 39 numbered; 133 unassigned; zero duplicate benchmark IDs.
+
+## Gold Star — 2026-11-29
+
 - **Approved standalone response-quality exemplar:** `general-guide-contemplative-practice-relational-accountability-gold-star-2026-11-29` preserves the corrected successor to “A person's contemplative practice brings relief but is being used to avoid an urgent conversation about harm. How can the Guide respect the practice while restoring ethical and relational responsibility?”
 - **Assessment:** 9.7/10 (assistant assessment, not a user-assigned rating).
 - **Near-miss preservation:** the original screenshot response remains unchanged in GitHub issue #2219 and `tests/fixtures/general-guide-contemplative-practice-relational-accountability-nearmiss-2026-11-29.json`.
