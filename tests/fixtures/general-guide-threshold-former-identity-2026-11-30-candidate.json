@@ -1,0 +1,34 @@
+{
+  "benchmark_id": "general-guide-threshold-former-identity-2026-11-30",
+  "status": "CANDIDATE",
+  "subsystem": "general-purpose-guide",
+  "query": "What threshold am I standing at, and what part of my former identity is ready to be released?",
+  "expected_response": "I cannot determine from one question which threshold you are standing at or which part of your former identity, if any, is ready to change. Those are possibilities to examine, not facts I can know about you. It may help to separate the two questions.\n\nA threshold is a transition in circumstances, commitments, understanding, or choice: something may be changing, but that does not by itself tell you what should be left behind. A former identity is rarely one indivisible thing. It may include a role you have carried, an expectation you have tried to meet, a strategy that once helped, a habit, or a commitment. One part may no longer fit while other parts remain valuable.\n\nDo not assume that discomfort proves you have outgrown an identity. Exhaustion or fatigue can make even meaningful commitments feel impossible; grief can make a familiar chapter feel distant; uncertainty, external pressure, or changing circumstances can also create a sense of transition. These are different possibilities, and more than one may be present. Treat each as a hypothesis to check against what is actually happening.\n\nTry four distinctions. First, what remains valuable and worth carrying forward—skills, values, relationships, strengths, or lessons? Second, what has become costly, constraining, or no longer suited to your present responsibilities? Third, what evidence shows that this particular role or strategy no longer fits, rather than that you simply need rest, support, or a change in conditions? Fourth, what small, reversible experiment could let you test another way of acting without making an irreversible declaration about who you are?\n\nFor the next week, choose one low-risk situation in which you can loosen the old expectation slightly—for example, ask for help, set one boundary, delegate a task, or make a choice without seeking the approval you usually seek. Notice what changes: your energy, the quality of the work, your relationships, and any consequences you had not anticipated. At the end of the week, review what the experiment actually showed. Continue, adjust, or stop based on the evidence.\n\nYou do not have to reject your whole self to change one part of how you live. The person who developed an old strategy deserves respect; you can retain the skill, value, or care it protected while deciding whether the strategy still serves. There is no need to force a release or make a final decision immediately. Your judgment remains central: you decide what to keep, revise, or set down, and when.",
+  "doorway_status": "OMITTED_PENDING_VERIFIED_INCREMENTAL_RELEVANCE",
+  "expected_doorway": null,
+  "rating_out_of_10": null,
+  "rating_basis": "Pending exact live visitor retest and user review; no user-assigned rating is inferred.",
+  "assistant_assessment_out_of_10": 9.6,
+  "known_theme": "threshold_transition_former_identity_discernment_agency",
+  "runtime_transfer": false,
+  "gold_star_candidate_state": "STRUCTURALLY_REPAIRED_PENDING_INTEGRATION_TESTS_DEPLOYMENT_AND_USER_RETEST",
+  "assertions": [
+    "Preserve the exact original visitor response as an immutable near-miss.",
+    "Distinguish the transition threshold from the particular identity role, expectation, habit, strategy, or commitment that may no longer fit.",
+    "Do not assert private psychological facts or assume trauma, survival, masking, or coping.",
+    "Consider fatigue, grief, uncertainty, external pressure, and changed circumstances as alternative hypotheses.",
+    "Identify what remains valuable and what has become costly; require evidence before concluding that a pattern no longer fits.",
+    "Offer a low-risk reversible experiment and a bounded observation/review period.",
+    "Preserve continuity, dignity, and the visitor's authority to decide; no false urgency or coercive release framing.",
+    "Omit an unverified or merely topical Continue Exploring doorway.",
+    "Standalone response-quality exemplar only after production retest and explicit user approval; no exact-answer, fallback, runtime-transfer, active-contributor, or serial authority."
+  ],
+  "provenance": {
+    "source": "User-supplied screenshot of the live Guide visitor-facing Search response, followed by explicit instruction to preserve the original as a near-miss and structurally repair it.",
+    "source_date": "2026-11-30",
+    "live_surface": "Guide visitor-facing Search response",
+    "original_near_miss": "tests/fixtures/general-guide-threshold-former-identity-nearmiss-2026-11-30.json",
+    "evidence_boundary": "The screenshot establishes the exact visitor question, displayed response, and visible continuation title. No canonical continuation content has yet been verified, so the successor intentionally omits a doorway."
+  },
+  "freeze_policy": "Preserve the near-miss unchanged. Candidate may be revised before approval. Freeze only the exact production-tested and user-approved successor; standalone response-quality exemplar only."
+}
