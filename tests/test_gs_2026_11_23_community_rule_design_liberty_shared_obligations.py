@@ -60,11 +60,15 @@ def test_community_rule_transfer_prompt_names_legitimate_purpose_and_evidence_be
 
 
 def test_community_rule_provider_prompt_explicitly_requires_reasonable_accommodation():
-    from general_guide_composition import _build_general_guide_system_prompt
+    from general_guide_composition import _build_general_guide_provider_messages
 
     query = "How should a community decide whether limits on personal liberty are justified by shared obligations and risks?"
-    prompt = _build_general_guide_system_prompt(query)
+    messages = _build_general_guide_provider_messages(query, "")
+    prompt = messages[0]["content"]
     assert "REASONABLE ACCOMMODATION IS REQUIRED AS ITS OWN DIMENSION" in prompt
     assert "reasonable accommodation, such as an adjustment, exception, or alternative way to comply" in prompt
     assert "do not imply it from fairness" in prompt
-    assert "REASONABLE ACCOMMODATION IS REQUIRED AS ITS OWN DIMENSION" not in _build_general_guide_system_prompt("What is transparency?")
+
+    unrelated_messages = _build_general_guide_provider_messages("What is transparency?", "")
+    unrelated_prompt = unrelated_messages[0]["content"]
+    assert "REASONABLE ACCOMMODATION IS REQUIRED AS ITS OWN DIMENSION" not in unrelated_prompt
