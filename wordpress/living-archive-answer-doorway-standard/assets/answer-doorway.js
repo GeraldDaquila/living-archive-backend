@@ -336,9 +336,15 @@
     // node, give that text a paragraph container before applying the same rule.
     Array.prototype.slice.call(root.childNodes || []).forEach(function (node) {
       if (node.nodeType !== 3 || (node.nodeValue || '').trim().length < 650) return;
-      var paragraph = document.createElement('p');
-      paragraph.textContent = node.nodeValue;
-      root.replaceChild(paragraph, node);
+      var rawText = String(node.nodeValue || '');
+      var chunks = rawText.split(/\n\s*\n/).map(function (chunk) { return chunk.trim(); }).filter(Boolean);
+      var fragment = document.createDocumentFragment();
+      (chunks.length ? chunks : [rawText]).forEach(function (chunk) {
+        var paragraph = document.createElement('p');
+        paragraph.textContent = chunk;
+        fragment.appendChild(paragraph);
+      });
+      root.replaceChild(fragment, node);
     });
     Array.prototype.forEach.call(root.querySelectorAll('p'), function (paragraph) {
       if (paragraph.closest('.la-visitor-steps, .la-reflection-questions, .la-visitor-paragraph-chunk')) return;
