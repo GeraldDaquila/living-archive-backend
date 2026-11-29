@@ -769,7 +769,7 @@ def _build_gold_star_quality_instruction(gold_star_quality: Any) -> str:
         )
     candidate_evidence = "\n".join(candidate_lines)
     instruction = (
-        "GOLD STAR MULTI-CANDIDATE ADJUDICATION: governed guidance, never answer authority. CORE requires boundary fit; "
+        "GOLD STAR MULTI-CANDIDATE ADJUDICATION: governed guidance, not approved selections or answer authority. CORE requires boundary fit; "
         "CONDITIONAL requires activation. An unclassified role is not disqualifying. Decide before drafting: assess task fit, "
         "distinct contribution, and boundary; prefer the narrowest matching reasoning family. Thematic overlap is not redundancy. Select the smallest sufficient set; prefer one specific candidate when it covers the task. "
         "apply selected reasoning in the answer; never copy exemplar wording, content, or doorways. "
