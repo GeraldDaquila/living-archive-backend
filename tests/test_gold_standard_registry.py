@@ -3169,7 +3169,7 @@ def test_one_sided_team_conflict_gold_star_matches_frozen_fixture():
 
 
 def test_reversible_experiment_reflection_is_approved_standalone_gold_star():
-    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
     fixture = json.loads(
         (ROOT / "tests/fixtures/general_guide_reversible_experiment_gold_star_2026-11-29.json")
         .read_text(encoding="utf-8")
