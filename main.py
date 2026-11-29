@@ -1043,6 +1043,47 @@ def _guide_outer_registered_recovery_is_valid(query, response):
     )
 
 
+def _guide_source_contradiction_method_doorway_contract(payload, query):
+    """Suppress tangential Archive handoffs for general contradiction-method questions."""
+    text = str(query or "")
+    internal_source = bool(re.search(
+        r"\b(?:source|document|text|passages?)\b.{0,90}\b(?:internally inconsistent|internal contradiction|contradictory)\b|"
+        r"\b(?:internally inconsistent|internal contradiction)\b.{0,90}\b(?:source|document|text|passages?)\b",
+        text, re.I,
+    ))
+    contradiction_task = bool(re.search(r"\bcontradiction\b", text, re.I))
+    evaluation_task = bool(re.search(
+        r"\b(?:what checks|which checks|how should|what should|before calling|before treating|determine whether|decide whether|evaluate whether|assess whether)\b",
+        text, re.I,
+    ))
+    explicit_resource_request = bool(re.search(
+        r"\b(?:recommend|find|show|link|resource|essay|article|page|where can i read|archive resource|what should i read)\b",
+        text, re.I,
+    ))
+    if not (internal_source and contradiction_task and evaluation_task) or explicit_resource_request:
+        return None
+    safe = dict(payload) if isinstance(payload, dict) else {}
+    for key in (
+        "recommendation", "recommendations", "canonical_doorway", "doorway",
+        "doorway_title", "doorway_url", "doorway_rationale", "recommendation_title",
+        "recommendation_url", "authoritative_doorway", "canonical_recommendation",
+        "archive_doorway", "recommendation_canonical_primary",
+        "recommendation_canonical_secondary", "recommendation_canonical",
+        "recommended_resource", "recommended_resources",
+    ):
+        safe[key] = None
+    safe["doorway_decision"] = "omit"
+    safe["doorway_selection_status"] = "AUTHORIZED_OMISSION"
+    safe["doorway_selection_evaluated"] = False
+    safe["doorway_selection_source"] = "general_source_contradiction_method_contract"
+    safe["doorway_omission_reason"] = (
+        "The visitor requested a general method for evaluating an apparent source contradiction, "
+        "not an Archive destination; the substantive answer stands on its own."
+    )
+    safe["navigation_suppressed_by_task_contract"] = True
+    return safe
+
+
 def _guide_enforce_terminal_doorway_policy(payload, query):
     """Make an explicit no-doorway decision terminal across every response path.
 
@@ -1088,6 +1129,10 @@ def _guide_enforce_terminal_doorway_policy(payload, query):
         return safe
 
     exact_standard = _final_exact_gold_standard_authority(query)
+    if exact_standard is None:
+        _method_contract = _guide_source_contradiction_method_doorway_contract(safe, query)
+        if _method_contract is not None:
+            return _method_contract
     explicit_no_doorway = _guide_query_explicitly_forbids_handoff(query)
     reviewed_omission = _gold_star_doorway_omission_is_justified(exact_standard)
     unmapped_relational_synthesis = (
@@ -6607,6 +6652,10 @@ def _guide_restore_verified_doorway(payload, query):
     """
     safe = dict(payload) if isinstance(payload, dict) else {}
     exact_standard = _final_exact_gold_standard_authority(query)
+    if exact_standard is None:
+        _method_contract = _guide_source_contradiction_method_doorway_contract(safe, query)
+        if _method_contract is not None:
+            return _method_contract
 
     # A reviewed query-family destination outranks a generic doorway selected
     # earlier from broad retrieval context. Otherwise an upstream candidate can
