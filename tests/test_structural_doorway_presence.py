@@ -19,6 +19,10 @@ def test_verified_retrieved_resource_is_recovered_when_strict_selection_returns_
     assert doorway == {
         "title": "Archive Grounding and Interpretation",
         "url": "https://geralddaquila.com/archive-grounding-and-interpretation/",
+        "rationale": (
+            "This verified Archive resource explains how direct claims, synthesis, "
+            "and orientation remain traceable to evidence."
+        ),
     }
 
 
