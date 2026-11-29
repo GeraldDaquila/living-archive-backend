@@ -169,3 +169,54 @@ def test_expired_verified_entry_is_evicted_before_reuse():
         "expired-key", now=expired_now
     ) is None
     assert "expired-key" not in composition._COMPOSITION_CACHE
+
+
+def test_cache_hit_rejected_by_final_floor_is_evicted():
+    _clear_cache()
+    composition.stage_pending_composition_cache("cache-hit-key", _candidate(), "question")
+    assert composition.commit_pending_composition_cache(
+        "question", _visitor_payload(), 200
+    ) is True
+
+    cached = composition._get_validated_composition_cache_entry("cache-hit-key")
+    assert cached is not None
+    composition.mark_composition_cache_hit("cache-hit-key", cached[1], "question")
+
+    assert composition.commit_pending_composition_cache(
+        "question", _visitor_payload(floor_status="fail"), 503
+    ) is False
+    assert "cache-hit-key" not in composition._COMPOSITION_CACHE
+
+
+def test_cache_hit_rewritten_after_retrieval_is_evicted_even_if_new_payload_passes():
+    _clear_cache()
+    composition.stage_pending_composition_cache("cache-rewrite-key", _candidate(), "question")
+    assert composition.commit_pending_composition_cache(
+        "question", _visitor_payload(), 200
+    ) is True
+
+    cached = composition._get_validated_composition_cache_entry("cache-rewrite-key")
+    assert cached is not None
+    composition.mark_composition_cache_hit("cache-rewrite-key", cached[1], "question")
+
+    assert composition.commit_pending_composition_cache(
+        "question", _visitor_payload("Rewritten answer."), 200
+    ) is False
+    assert "cache-rewrite-key" not in composition._COMPOSITION_CACHE
+
+
+def test_valid_cache_hit_survives_final_boundary_revalidation():
+    _clear_cache()
+    composition.stage_pending_composition_cache("cache-valid-key", _candidate(), "question")
+    assert composition.commit_pending_composition_cache(
+        "question", _visitor_payload(), 200
+    ) is True
+
+    cached = composition._get_validated_composition_cache_entry("cache-valid-key")
+    assert cached is not None
+    composition.mark_composition_cache_hit("cache-valid-key", cached[1], "question")
+
+    assert composition.commit_pending_composition_cache(
+        "question", _visitor_payload(), 200
+    ) is False
+    assert "cache-valid-key" in composition._COMPOSITION_CACHE
