@@ -166,3 +166,17 @@ def test_concise_comparison_passes_when_the_relationship_is_explicit():
     report = evaluate_response_promise_completeness(answer)
     assert report["applies"] is True
     assert report["passed"] is True
+
+
+def test_way_to_compare_promise_fails_when_it_only_names_the_options():
+    answer = (
+        "What follows is a way to compare A and B. A prioritizes speed and flexibility. "
+        "B prioritizes predictability and control."
+    )
+    report = evaluate_response_promise_completeness(answer)
+    assert report["passed"] is False
+    assert any(
+        item["kind"] == "comparison"
+        and item["missing_component"] == "comparison_relation"
+        for item in report["missing"]
+    )
