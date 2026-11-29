@@ -58,7 +58,7 @@ def test_reflection_questions_are_distinct_block_headings_not_inline_numbered_pr
         "#### 2. Who was affected?",
         "#### 3. What else could explain it?",
     ):
-        assert "\\n\\n" + heading + "\\n\\n" in answer
+        assert "\n\n" + heading + "\n\n" in answer
     assert "**Then decide:**" in answer
     assert "repeat the same trial, adjust one element, gather one more observation, or stop" in answer
 
