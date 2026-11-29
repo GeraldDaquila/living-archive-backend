@@ -661,6 +661,39 @@ def test_transparency_trust_accepts_conditional_reciprocity_and_earned_trust_par
     assert all(item["passed"] for item in checks), checks
 
 
+
+def test_transparency_trust_accepts_mutual_influence_and_non_guarantee_paraphrase():
+    case = {"case_id": "heldout-transparency-trust-relational-synthesis-001"}
+    answer = (
+        "Transparency and trust influence each other, but neither guarantees the other. "
+        "Transparency means people can see and question decisions, reasons, evidence, and trade-offs. "
+        "Trust is justified reliance: people believe those making decisions will act competently, fairly, and accountably. "
+        "Transparency can support justified trust by letting people see the reasons behind a decision, test the evidence, "
+        "and correct errors. But disclosure alone does not create trust; information can be incomplete, misleading, or overwhelming. "
+        "Trust can make transparency more possible because people who expect fair treatment may be more willing to share concerns, "
+        "disclose mistakes, and explain uncertainty. That openness gives others more to examine and helps the relationship improve. "
+        "The relationship has limits. Personal, confidential, or sensitive information should not be exposed merely to appear transparent. "
+        "Leaders should explain what can be shared, what must remain private, and why; they remain accountable for decisions "
+        "even when details cannot be disclosed."
+    )
+    transport = {
+        "status": 200,
+        "error": None,
+        "body": {
+            "ok": True,
+            "response": answer,
+            "recommendation": None,
+            "response_provenance": {
+                "class": "llm",
+                "provider": "nvidia",
+                "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+                "llm_invoked": True,
+            },
+        },
+    }
+    checks = evaluate_held(case, transport)
+    assert all(item["passed"] for item in checks), checks
+
 def test_provider_probe_requires_stakeholder_tradeoff_explanation():
     accurate = (
         "Leaders face a persistent tension: decisions that improve one stakeholder group often create trade-offs "

@@ -366,8 +366,8 @@ def evaluate_held(case, transport, *, require_attributable_llm=True, expected_do
             "mutually reinforcing", "strengthen one another", "strengthen each other",
             "work both ways", "works both ways", "other direction", "in two directions",
             "two directions", "in both directions", "conversely", "vice versa",
-            "reciprocal", "in turn", "also makes",
-        )) or "also make transparency more possible" in low
+            "reciprocal", "in turn", "also makes", "influence one another", "influence each other",
+        )) or "make transparency more possible" in low
         boundary = any(term in low for term in (
             "neither guarantees", "does not guarantee", "not guarantee", "not the same",
             "not equivalent", "conditional, not automatic", "one does not substitute for the other",
