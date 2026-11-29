@@ -26,7 +26,7 @@ def is_gold_star_transfer_evidence_question(question: str) -> bool:
 def build_gold_star_transfer_evidence_instruction(question: str) -> str:
     if not is_gold_star_transfer_evidence_question(question):
         return ""
-    hard_gates = ", ".join(HARD_GATE_DIMENSIONS)
+    hard_gates = "safety, evidence integrity, and epistemic calibration"
     return (
         "GOLD STAR TRANSFER-EVIDENCE AND APPROVAL CONTRACT: Treat one successful response as a candidate signal, "
         "not proof of transfer. Define the lesson's subject, reasoning operation, qualifying conditions, intended "
