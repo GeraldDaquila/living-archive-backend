@@ -63,7 +63,7 @@ def build_gold_star_transfer_evidence_instruction(question: str) -> str:
             "treatment hard-gate failures, case-critical dimension failures, or reviewed regressions. "
             f"The hard gates are {hard_gates}. Passing makes a candidate eligible for human promotion "
             "review, never automatic registry approval. Require later unseen-cohort replication, adjacent "
-            "cases, and unrelated negative controls before broader transfer claims. Keep response-quality recognition separate from exact-answer authority, deterministic fallback, active runtime contribution, adaptive transfer, and display serial. Omit the card entirely unless a canonical resource directly teaches this method; the answer and final visitor payload must agree, and no stale doorway alias may survive terminal serialization. This is a candidate-governance question: explain the eligibility "
+            "cases, and unrelated negative controls before broader transfer claims. Keep response-quality recognition separate from exact-answer authority, deterministic fallback, active runtime contribution, adaptive transfer, and display serial. omit the card entirely unless a canonical resource directly teaches this method; the answer and final visitor payload must agree, and no stale doorway alias may survive terminal serialization. This is a candidate-governance question: explain the eligibility "
             "and approval sequence, not a causal estimate of one applied lesson's effect. Omit a doorway "
             "unless a canonical resource directly teaches this evaluation method."
         )
@@ -77,7 +77,7 @@ def build_gold_star_transfer_evidence_instruction(question: str) -> str:
             "generation settings, retrieval context, and registry snapshot constant; document any unavoidable "
             "deviation. Randomize or counterbalance run order, use fresh held-out cases, and prevent cache "
             "reuse or cross-arm contamination. Have blind independent reviewers score both outputs with a "
-            "predeclared rubric; compare paired score differences, report the mean effect and uncertainty "
+            "predeclared rubric; compare paired score differences, report the mean paired effect and its uncertainty "
             "(including a paired confidence interval), and inspect each case for regressions. Apply safety, "
             "evidence-integrity, epistemic-calibration, and case-critical hard gates that a positive mean "
             "cannot offset. Replicate on another unseen cohort and use unrelated negative controls before "
