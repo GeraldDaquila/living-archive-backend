@@ -25,7 +25,6 @@ from response_promise_contract import (
     build_incomplete_promise_recovery,
 )
 from realization_to_action_contract import (
-    is_realization_to_action_question,
     build_realization_to_action_instruction,
     evaluate_realization_to_action_response,
     build_realization_to_action_recovery,
