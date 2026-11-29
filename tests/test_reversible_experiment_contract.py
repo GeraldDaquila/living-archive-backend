@@ -229,9 +229,9 @@ def test_final_json_boundary_emits_structured_experiment_and_terminal_omission()
     assert "### 1. Define the small experiment" in answer
     assert "### 2. Decide what would count before you begin" in answer
     assert "### 3. Reflect after the trial" in answer
-    assert "\\n1. **What happened?**" in answer
-    assert "\\n2. **Who was affected?**" in answer
-    assert "\\n3. **What else could explain it?**" in answer
+    assert "\n1. **What happened?**" in answer
+    assert "\n2. **Who was affected?**" in answer
+    assert "\n3. **What else could explain it?**" in answer
     assert payload["doorway_decision"] == "omit"
     assert payload["recommendation"] is None
     assert payload["selected"] == [] and payload["why_each"] == {}
