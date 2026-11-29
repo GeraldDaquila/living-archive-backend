@@ -3278,7 +3278,8 @@
         "deterministic_fallback_eligible": false,
         "reasoning_family": "gold_star_transfer_evidence_and_approval_governance",
         "transferable_discipline": "Define a bounded lesson and test its incremental effect through controlled matched comparisons on fresh held-out cases, blind review, explicit thresholds, failure accounting, later replication, and negative controls.",
-        "abstention_boundary": "One successful answer does not establish transfer. The stated thresholds are a pilot screening floor, not a population guarantee. Passing makes a candidate eligible for human review, not automatic approval. No exact-answer, deterministic-fallback, active-contributor, runtime/adaptive-transfer, or serial authority."
+        "abstention_boundary": "One successful answer does not establish transfer. The stated thresholds are a pilot screening floor, not a population guarantee. Passing makes a candidate eligible for human review, not automatic approval. No exact-answer, deterministic-fallback, active-contributor, runtime/adaptive-transfer, or serial authority.",
+        "intake_note": "This record's provenance establishes user approval and response-quality classification; it does not infer original generation mode or grant runtime-transfer, exact-answer, deterministic-fallback, adaptive-transfer, or display-serial authority."
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
