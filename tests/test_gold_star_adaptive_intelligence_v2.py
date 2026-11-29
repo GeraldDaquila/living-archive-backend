@@ -40,7 +40,7 @@ def test_v2_quality_contract_is_injected_into_actual_provider_system_message(mon
     ):
         assert dimension in system_message
     assert "not as eight mandatory sections" in system_message
-    assert "does not grant new benchmark authority" in system_message
+    assert "Never transfer exemplar content or doorways." in system_message
 
 
 def test_v2_contract_does_not_depend_on_a_gold_star_match(monkeypatch):
@@ -68,9 +68,9 @@ def test_existing_approved_inventory_and_active_contributor_counts_are_preserved
     active = [item for item in approved if item.get("runtime_transfer") is True]
     assert approved
     assert len(active) <= len(approved)
-    # The approved ledger retains forty-five non-contributing records:
+    # The approved ledger retains forty-six non-contributing records:
     # historical/exact-query-only records, one paired governance exemplar, and
-    # forty-two standalone user-approved response-quality exemplars. Keep this exact
+    # forty-three standalone user-approved response-quality exemplars. Keep this exact
     # set synchronized with the canonical registry; none is runtime-transfer eligible.
     assert len({item["benchmark_id"] for item in approved}) == len(approved)
     assert len({item["benchmark_id"] for item in active}) == len(active)
@@ -120,6 +120,7 @@ def test_existing_approved_inventory_and_active_contributor_counts_are_preserved
         "general-guide-applied-gold-star-causal-effect-2026-11-29",
         "general-guide-technical-cache-integrity-2026-11-29",
         "general-guide-urgency-fear-ambition-soul-direction-2026-11-29",
+        "general-guide-urgency-fear-ambition-soul-direction-live-response-2026-11-29",
         "general-guide-resonance-embodied-2026-11-29",
         "general-guide-baseline-coherence-spiritual-exposure-2026-11-29",
         "general-guide-projection-symbols-archetypes-metaphysical-framework-2026-11-29",
@@ -294,3 +295,36 @@ def test_stewardship_consent_contract_reaches_the_actual_provider_system_message
     assert "RELATIONAL SYNTHESIS — CONCEPT-PAIR QUESTIONS" in system_message
     assert "Being entrusted with responsibility does not automatically confer authority" in system_message
     assert composition._has_stewardship_consent_relationship(candidate_answer)
+
+def test_specialist_gold_star_contracts_are_question_scoped():
+    def system_for(query):
+        messages = composition._build_general_guide_provider_messages(query, "")
+        return messages[0]["content"]
+
+    general = system_for("What is photosynthesis?")
+    assert "GOLD STAR ADAPTIVE INTELLIGENCE STANDARD v2.0" in general
+    assert "RELATIONAL SYNTHESIS — CONCEPT-PAIR QUESTIONS" not in general
+    assert "TRANSPARENCY AND TRUST RECIPROCITY" not in general
+    assert "For questions about stewardship and consent" not in general
+    assert "SOUL-DIRECTION:" not in general
+    assert "META-GOVERNANCE SCOPE:" not in general
+
+    relationship = system_for("What is the relationship between correlation and causation?")
+    assert "RELATIONAL SYNTHESIS — CONCEPT-PAIR QUESTIONS" in relationship
+
+    transparency = system_for("How do transparency and trust reinforce one another?")
+    assert "TRANSPARENCY AND TRUST RECIPROCITY" in transparency
+
+    stewardship = system_for("How should stewardship respect consent in community decisions?")
+    assert "For questions about stewardship and consent" in stewardship
+
+    soul_direction = system_for(
+        "Where am I confusing urgency, fear, ambition, or spiritual excitement with genuine soul direction?"
+    )
+    assert "SOUL-DIRECTION:" in soul_direction
+
+    transfer_evidence = system_for(
+        "What evidence would demonstrate that an applied Gold Star actually improves response quality "
+        "compared with the same query processed without that Gold Star?"
+    )
+    assert "META-GOVERNANCE SCOPE:" in transfer_evidence

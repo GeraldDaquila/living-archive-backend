@@ -312,8 +312,8 @@ def test_gold_star_transfer_approval_contract_is_question_scoped_and_uses_canoni
     from gold_star_transfer_evidence_contract import build_gold_star_transfer_evidence_instruction
 
     global_contract = composition._GOLD_STAR_ADAPTIVE_INTELLIGENCE_SYSTEM_CONTRACT
-    assert "META-GOVERNANCE SCOPE" in global_contract
-    assert "dedicated question-scoped contract" in global_contract
+    assert "META-GOVERNANCE SCOPE" not in global_contract
+    assert "dedicated question-scoped contract" not in global_contract
     # Detailed transfer-evidence policy belongs only in the matching request,
     # preserving token headroom for unrelated questions.
     assert "at least 3 valid paired cases" not in global_contract
@@ -323,6 +323,9 @@ def test_gold_star_transfer_approval_contract_is_question_scoped_and_uses_canoni
         "What additional evidence should be required before it is considered transferable and suitable for approval?"
     )
     scoped = build_gold_star_transfer_evidence_instruction(question)
+    system_message = composition._build_general_guide_provider_messages(question, "")[0]["content"]
+    assert "META-GOVERNANCE SCOPE" in system_message
+    assert "dedicated question-scoped contract" in system_message
     for required in (
         "at least 3 valid pairs",
         "at least 2 distinct case families",

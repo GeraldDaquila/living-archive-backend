@@ -16,9 +16,11 @@ _PROMISE_PATTERNS = (
     ("questions", re.compile(r"\bthe\s+following\s+(?:" + _COUNT_PATTERN + r"\s+)?questions?\b", re.I)),
     ("criteria", re.compile(r"\bthe\s+following\s+(?:" + _COUNT_PATTERN + r"\s+)?criteria\b", re.I)),
     ("points", re.compile(r"\bthe\s+following\s+(?:" + _COUNT_PATTERN + r"\s+)?points?\b", re.I)),
-    ("framework", re.compile(r"\bwhat\s+follows\s+(?:is|are|will\s+be)|\bhere\s+(?:is|are)\s+(?:a|the|\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:way|framework|process|method|approach)\b", re.I)),
+    ("categories", re.compile(r"\b(?:fall|fit|group|organize|divide|break)\s+into\s+(?:the\s+)?(?:four|three|two|one|\d+)\s+main(?:\s+(?:categories|areas|groups|parts|forms|layers|types|dimensions))?\b", re.I)),
+    ("comparison", re.compile(r"\bwhat\s+follows\s+(?:is|are|will\s+be)\s+(?:a|the)\s+(?:way|method|framework|approach)\s+to\s+compare\b|\bwhat\s+follows\s+(?:is|are|will\s+be)\s+(?:a|the)\s+comparison\b|\b(?:i|we)\s+(?:will|['’]ll)\s+compare\b|\bthe\s+comparison\s+below\b", re.I)),
+    ("comparison", re.compile(r"\bthe\s+following\s+(?:" + _COUNT_PATTERN + r"\s+)?comparisons?\b", re.I)),
+    ("framework", re.compile(r"\bwhat\s+follows\s+(?:is|are|will\s+be)(?!\s+(?:a|the)\s+(?:comparison\b|(?:way|method|framework|approach)\s+to\s+compare\b))|\bhere\s+(?:is|are)\s+(?:a|the|\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:way|framework|process|method|approach)\b", re.I)),
     ("framework", re.compile(r"\b(?:below|next)\s+(?:i|we)\s+(?:will\s+)?(?:explain|outline|show|walk\s+through|set\s+out)\b", re.I)),
-    ("comparison", re.compile(r"\b(?:i|we)\s+(?:will|['’]ll)\s+compare\b|\bthe\s+comparison\s+below\b", re.I)),
 )
 
 _META_ONLY = re.compile(
@@ -28,6 +30,15 @@ _META_ONLY = re.compile(
     re.I,
 )
 _BULLET = re.compile(r"(?m)^\s*(?:[-*•]|\d+[.)])\s+(.+)$")
+_COMPARISON_RELATION = re.compile(
+    r"\b(?:whereas|while|by\s+contrast|in\s+contrast|compared\s+with|compared\s+to|"
+    r"unlike|differ(?:s|ent|ence)?|rather\s+than|more\s+\w+(?:\s+\w+){0,2}\s+than|"
+    r"less\s+\w+(?:\s+\w+){0,2}\s+than|better\s+than|worse\s+than|"
+    r"not\s+the\s+same\s+as|not\s+equivalent\s+to|does\s+not\s+(?:imply|establish|prove|mean)|"
+    r"doesn't\s+(?:imply|establish|prove|mean)|not\s+proof\s+of|as\s+opposed\s+to|"
+    r"on\s+the\s+other\s+hand|although)\b",
+    re.I,
+)
 
 
 def _content_units(text: str) -> List[str]:
@@ -58,10 +69,10 @@ _NUMBER_WORDS = {
 }
 
 
-def _required_units(commitment: str) -> int:
+def _required_units(commitment: str, kind: str = "") -> int:
     match = re.search(r"\b(one|two|three|four|five|six|seven|eight|nine|ten|\d+)\b", commitment, re.I)
     if not match:
-        return 2
+        return 1 if kind == "comparison" else 2
     token = match.group(1).lower()
     return _NUMBER_WORDS.get(token, int(token) if token.isdigit() else 2)
 
@@ -77,13 +88,16 @@ def evaluate_response_promise_completeness(response: str) -> Dict[str, Any]:
         for match in pattern.finditer(text):
             suffix = text[match.end():]
             units = _content_units(suffix)
-            required = _required_units(match.group(0))
-            if len(units) < required:
+            required = _required_units(match.group(0), kind)
+            missing_units = len(units) < required
+            missing_relation = kind == "comparison" and not _COMPARISON_RELATION.search(suffix)
+            if missing_units or missing_relation:
                 obligations.append({
                     "kind": kind,
                     "commitment": match.group(0),
                     "delivered_units": len(units),
                     "required_units": required,
+                    "missing_component": "comparison_relation" if missing_relation else "substantive_units",
                 })
 
     applies = any(pattern.search(text) for _, pattern in _PROMISE_PATTERNS)

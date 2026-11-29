@@ -1,0 +1,38 @@
+{
+  "fixture_id": "gold-star-semantic-comparison-correlation-causation-nearmiss-2026-11-29",
+  "status": "NEAR_MISS",
+  "source_issue": 2270,
+  "query": "Explain the difference between correlation and causation in plain language.",
+  "observed_on_primary_commit": "a14e363dcb623e73c927742a4ec1d80c40aaf84a",
+  "observed_http_status": 503,
+  "request_correlation_id": "150bee41540c919d086f83eeb6cf7184",
+  "provider_observation": {
+    "provider": "nvidia",
+    "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "provider_route_terminal_state": "provider_succeeded",
+    "provider_attempts": 2,
+    "provider_successes": 2,
+    "provider_failures": 0,
+    "first_provider_invocation_id": "c4c5fd5b0c184f2799befcee4bc55609"
+  },
+  "rejection": {
+    "error_type": "gold_star_v2_quality_floor_rejected",
+    "failure_kind": "application_contract",
+    "semantic_checks_reported": [
+      "compared_subjects_covered",
+      "compared_subjects_explained",
+      "relationship_explained"
+    ],
+    "bounded_composition_repair": "attempted_failed",
+    "failed_check_ids": [
+      "compared_subjects_covered",
+      "compared_subjects_explained",
+      "relationship_explained"
+    ]
+  },
+  "expected_comparison_subjects": [
+    "correlation",
+    "causation"
+  ],
+  "preservation_note": "The production request produced no accepted visitor answer. This fixture preserves the exact query and observed failure evidence only; it does not invent or freeze a failed provider response."
+}
