@@ -87,6 +87,9 @@ def test_final_visitor_renderer_reflows_long_single_block_answers_without_losing
     assert "formatLongSingleBlockParagraphs(root);" in source
     assert "formatLongSingleBlockParagraphs(root); formatInlineOrderedSteps(root);" in source
     assert "version: '1.0.5'" in source
+    css = (ROOT / "wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css").read_text(encoding="utf-8")
+    assert "Answer + Doorway Standard v1.0.8" in css
+    assert "p.la-visitor-paragraph-chunk { margin-bottom: 1.2em" in css
 
 
 def test_source_contradiction_composition_has_an_explicit_classification_and_doorway_boundary():
