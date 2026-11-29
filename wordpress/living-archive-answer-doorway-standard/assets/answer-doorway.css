@@ -1,4 +1,4 @@
-/* Living Archive Answer + Doorway Standard v1.0.7
+/* Living Archive Answer + Doorway Standard v1.0.8
    Shared responsive hierarchy for Living Archive modules. */
 .la-answer-doorway {
   box-sizing: border-box;
@@ -162,6 +162,7 @@
   font-size: 18px !important; line-height: 1.72 !important;
 }
 .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text > p:last-child { margin-bottom: 0 !important; }
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text > p.la-visitor-paragraph-chunk { margin-bottom: 1.2em !important; }
 .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text ol {
   margin: .35em 0 1.2em !important; padding-left: 1.65em !important;
 }
