@@ -298,12 +298,63 @@
     return changed;
   }
 
+  // Final visitor-presentation safeguard: provider and recovery paths can
+  // legitimately return long prose without Markdown paragraph separators.
+  // Split only long, multi-sentence single paragraphs at sentence boundaries;
+  // clone DOM ranges so inline emphasis and links survive unchanged.
+  function formatLongSingleBlockParagraphs(root) {
+    if (!root || !root.querySelectorAll) return 0;
+    var changed = 0;
+    Array.prototype.forEach.call(root.querySelectorAll('p'), function (paragraph) {
+      if (paragraph.closest('.la-visitor-steps, .la-reflection-questions, .la-visitor-paragraph-chunk')) return;
+      var map = buildTextMap(paragraph);
+      var source = map.source;
+      if (source.length < 650 || /\\n\\s*\\n/.test(source)) return;
+      var matches = [], matcher = /[^.!?]+[.!?](?=\\s|$)/g, match;
+      while ((match = matcher.exec(source)) !== null) matches.push({start: match.index, end: matcher.lastIndex});
+      if (matches.length < 5) return;
+      var transition = /^(?:second(?:ly)?|third(?:ly)?|fourth(?:ly)?|fifth(?:ly)?|finally|if the checks|if these checks|the result|the conclusion|the available|a useful next step|in practice|however|by contrast|the key distinction|the practical test|another check)\\b/i;
+      var boundaries = [], start = 0;
+      while (matches.length - start > 3) {
+        var min = start + 2;
+        var max = Math.min(matches.length - 2, start + 4);
+        var best = min, bestScore = -Infinity;
+        for (var boundary = min; boundary <= max; boundary += 1) {
+          var next = source.slice(matches[boundary].start, matches[boundary].end).trim();
+          var score = (transition.test(next) ? 100 : 0) - Math.abs((boundary - start) - 3);
+          if (score > bestScore) { bestScore = score; best = boundary; }
+        }
+        boundaries.push(matches[best - 1].end);
+        start = best;
+      }
+      if (!boundaries.length) return;
+      var fragment = document.createDocumentFragment();
+      var rangeStart = 0;
+      boundaries.concat([source.length]).forEach(function (rangeEnd) {
+        var bounds = trimMappedBounds(source, rangeStart, rangeEnd);
+        if (bounds.end > bounds.start) {
+          var block = document.createElement('p');
+          block.className = 'la-visitor-paragraph-chunk';
+          block.appendChild(cloneMappedRange(map, bounds.start, bounds.end));
+          fragment.appendChild(block);
+        }
+        rangeStart = rangeEnd;
+      });
+      if (fragment.childNodes.length >= 2) {
+        paragraph.parentNode.replaceChild(fragment, paragraph);
+        changed += 1;
+      }
+    });
+    return changed;
+  }
+
   function observeVisitorAnswer() {
     var root = document.querySelector('.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text');
     if (!root || root.dataset.laReadableAnswerObserver === '1') return;
     root.dataset.laReadableAnswerObserver = '1';
+    formatLongSingleBlockParagraphs(root);
     formatInlineOrderedSteps(root);
-    var observer = new MutationObserver(function () { formatInlineOrderedSteps(root); });
+    var observer = new MutationObserver(function () { formatLongSingleBlockParagraphs(root); formatInlineOrderedSteps(root); });
     observer.observe(root, { childList: true, subtree: true });
   }
   if (document.readyState === 'loading') {
@@ -313,7 +364,7 @@
   }
 
   window.LivingArchiveAnswerDoorway = Object.freeze({
-    version: '1.0.4',
+    version: '1.0.5',
     normalize: normalize,
     normalizeUrl: normalizeUrl,
     sanitizeMarkdown: sanitizeMarkdown,
