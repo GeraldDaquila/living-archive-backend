@@ -262,3 +262,68 @@ def test_technical_cache_integrity_is_classified_and_its_task_contract_is_enforc
         "concurrent_writes_cannot_replace_a_verified_entry_with_a_bad_candidate",
         "conditional_fallback_and_honest_failure_paths_are_explicit",
     }
+
+
+def test_plain_language_comparison_excludes_the_style_request_from_subjects():
+    from gold_star_semantic_contract import _extract_comparison_subjects
+
+    query = "Explain the difference between correlation and causation in plain language."
+    assert classify_question(query)["type"] == "comparison"
+    assert _extract_comparison_subjects(query) == ["correlation", "causation"]
+
+    answer = (
+        "Correlation means two variables tend to vary together; causation means a change "
+        "in one variable produces a change in another. Correlation alone does not prove "
+        "causation: for example, ice-cream sales and drownings can both rise in hot weather, "
+        "but warmer weather is the common factor."
+    )
+    result = evaluate_semantic_contract(query, {"ok": True, "response": answer})
+    assert result["status"] == "review_required"
+    assert result["hard_failures"] == []
+    assert all(
+        check["passed"]
+        for check in result["checks"]
+        if check["name"] in {
+            "compared_subjects_covered",
+            "compared_subjects_explained",
+            "comparative_structure",
+        }
+    )
+
+
+def test_simple_definition_does_not_trigger_concept_comparison_obligations():
+    query = "What is correlation?"
+    answer = "Correlation is a statistical association in which two variables tend to vary together."
+    result = evaluate_semantic_contract(query, {"ok": True, "response": answer})
+    assert classify_question(query)["type"] == "general_fact"
+    assert result["question_type"] == "general_fact"
+    assert not any(
+        check["name"] in {
+            "compared_subjects_covered",
+            "compared_subjects_explained",
+            "comparative_structure",
+        }
+        for check in result["checks"]
+    )
+
+
+def test_relational_synthesis_uses_a_connecting_mechanism_not_comparison_subject_parser():
+    query = "What is the relationship between correlation and causation?"
+    answer = (
+        "Correlation can suggest a causal hypothesis, but the relationship is not automatic: "
+        "causation requires a plausible mechanism and evidence that rules out confounding "
+        "or reverse direction."
+    )
+    result = evaluate_semantic_contract(query, {"ok": True, "response": answer})
+    assert classify_question(query)["type"] == "conceptual_relationship"
+    assert result["question_type"] == "conceptual_relationship"
+    assert result["hard_failures"] == []
+    assert all(
+        check["passed"]
+        for check in result["checks"]
+        if check["name"] in {
+            "relationship_subjects_covered",
+            "connecting_mechanism_explained",
+            "relationship_direction_or_boundary",
+        }
+    )
