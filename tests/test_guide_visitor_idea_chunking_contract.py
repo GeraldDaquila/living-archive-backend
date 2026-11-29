@@ -120,10 +120,10 @@ def test_source_contradiction_doorway_requires_a_direct_method_resource():
     ])
     assert _has_direct_source_contradiction_resource([
         {
-            "title": "Source Evaluation and Contradiction Analysis",
+            "title": "Analytical Procedure",
             "text": (
-                "A method for comparing source claims and passages, checking "
-                "whether they can both be true under the same conditions."
+                "Compare source claims and passages, checking whether they can "
+                "both be true under the same conditions."
             ),
         }
     ])
