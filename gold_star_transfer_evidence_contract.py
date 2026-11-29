@@ -127,7 +127,7 @@ def _evaluate_causal_effectiveness_response(response: str) -> dict[str, Any]:
         "run_order_and_cache_control": _has_any(text, (r"randomi[sz].{0,40}order", r"counterbalanc.{0,40}order")) and _has_any(text, (r"cache", r"cross-arm contamination")),
         "blind_independent_scoring": _has_any(text, (r"blind.{0,50}independent reviewers", r"independent reviewers.{0,50}blind")),
         "paired_effect_estimate": _has_any(text, (r"paired (?:score )?difference", r"treatment score.{0,80}control score", r"score difference.{0,80}each case")),
-        "aggregate_and_uncertainty": _has_any(text, (r"mean effect", r"average effect", r"mean (?:paired )?(?:score )?difference")) and _has_any(text, (r"confidence interval", r"uncertainty")),
+        "aggregate_and_uncertainty": _has_any(text, (r"mean effect", r"average effect", r"mean paired effect", r"mean (?:paired )?(?:score )?difference")) and _has_any(text, (r"confidence interval", r"uncertainty")),
         "regression_and_hard_gates": all(term in text for term in ("regression", "safety", "evidence", "epistemic")) and _has_any(text, (r"cannot offset", r"cannot cancel", r"not offset")),
         "replication_and_negative_controls": _has_any(text, (r"unseen cohort", r"held-out cohort")) and "negative control" in text,
         "causal_claim_calibrated": _has_any(text, (r"causal claim", r"causal attribution", r"causal conclusion")) and _has_any(text, (r"not isolated", r"not controlled", r"association")),
