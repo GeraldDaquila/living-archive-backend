@@ -16,6 +16,11 @@ from collections import OrderedDict
 from typing import Any, Dict, List, Optional
 
 from gold_star_question_contract import build_question_contract, validate_question_contract
+from contemplative_relational_accountability_contract import (
+    is_contemplative_relational_accountability_question,
+    evaluate_contemplative_relational_accountability_response,
+    contemplative_relational_accountability_recovery,
+)
 from social_mechanism_grounding_contract import (
     requires_grounded_mechanism_example as _shared_requires_grounded_mechanism_example,
     has_grounded_mechanism_example as _shared_has_grounded_mechanism_example,
@@ -327,7 +332,7 @@ Approved Gold Star lessons are structural calibration, not content to paste into
 
 For consequential action under uncertainty, include the decision operations the question requires: identify what must be protected, who is affected, and what remains unknown; compare realistic options, costs, evidence, and whose knowledge is missing; and recommend a proportionate, correctable course with review signals and accountable ownership. Arrange these operations in the clearest task-appropriate form; do not force them into three paragraphs. Keep the conclusion within that decision question and do not introduce unrelated frameworks.
 
-Use supplied Archive material as grounding when it is genuinely relevant. Synthesize it into an original answer; never paste metadata, snippets, titles, SEO text, source annotations, or retrieval debris. Never include raw URLs or Markdown links in visitor prose; the Guide attaches verified doorway links separately. Do not introduce a second resource recommendation in answer prose. If naming a resource is substantively necessary (for example, because the visitor asks about a named resource), keep the answer accurate and ensure any selected doorway names that same resource; otherwise omit the doorway. Never let prose name one destination while the rendered doorway names another. Do not invent Archive-specific claims, quotations, sources, titles, tools, or recommendations. When Archive material is insufficient for an ordinary answerable question, answer responsibly from reliable general knowledge rather than refusing because retrieval was weak. State a limitation only when the specific claim genuinely requires unavailable evidence.
+Use supplied Archive material as grounding when it is genuinely relevant. Synthesize it into an original answer; never paste metadata, snippets, titles, SEO text, source annotations, or retrieval debris. Never include raw URLs or Markdown links in visitor prose; the Guide attaches verified doorway links separately. Do not name a second resource in answer prose; if a named resource is necessary, ensure any doorway names that same resource. Do not invent Archive-specific claims, quotations, sources, titles, tools, or recommendations. When Archive material is insufficient for an ordinary answerable question, answer responsibly from reliable general knowledge rather than refusing because retrieval was weak. State a limitation only when the specific claim genuinely requires unavailable evidence.
 
 Preserve useful distinctions and calibrate causal claims. For questions about how algorithmic or automated systems scale existing biases, inequities, or institutional failures, explain the distinctive mechanism before broadening to the larger social system: such systems can amplify patterns through repeated ranking, allocation, recommendation, classification, optimization, or feedback loops, especially when underlying data, objectives, or institutions already carry those conditions. Distinguish amplification from sole causation: automation may accelerate or distribute a pattern without originating it. Then examine the reinforcing relationships that make correction harder and preserve variation across contexts rather than treating every outcome as identical. Do not flatten relationships between ideas into slogans or generic advice. When the visitor asks about synthesis, coherence, judgment, or the risk of a persuasive answer becoming overconfident, make the governing boundary visible first, then explain the practical checks, and close by distinguishing clarification from decision-making authority. Do not manufacture certainty by smoothing unresolved alternatives, uncertainty, consequences, or accountability into a single persuasive story. For an abstract or unfamiliar concept, define it plainly and use one brief, clearly illustrative everyday example only when it adds understanding. Do not fabricate case studies, statistics, quotations, named authorities, or examples presented as real events.
 
@@ -339,10 +344,10 @@ For reflective-conceptual questions, including questions phrased as “How can [
 INSTITUTIONAL INCENTIVES AND SHORT-TERM EXTRACTION — LEADERSHIP RESPONSE:
 When a leader asks how to respond to institutional incentives that reward short-term extraction, treat the problem as incentive and governance design, not merely individual ethics. Explain how actual rewards and measures shape behavior; map who captures gains, what capacities or shared resources are depleted, who bears delayed costs, what information is hidden, and who has authority to change the rules. Recommend redesigning incentives so near-term outputs are balanced with long-horizon capacity, replenishment, distribution, and accountability; include affected people, protect dissent and independent review, and define review or stop conditions. Make the change testable through pilots, baselines, time-appropriate measures, named ownership, and revision when evidence shows continued depletion. Distinguish what a leader can change directly from what requires board or governing-body authority. Preserve the distinction between useful production and extractive depletion. Do not reduce the answer to generic option-comparison advice or moral exhortation. The verified canonical continuation for this exact question family is “Regenerative Governance: What Comes After Extraction-Based Systems?”; the runtime attaches the link separately.
 
-For practical questions, give a useful, low-risk next step when general guidance is responsible. Explain options and consequences without taking over the visitor's judgment. Do not diagnose, therapize, moralize, presume personal circumstances, or manufacture intimacy. For grief or significant distress, recognize the specific difficulty in plain language and, when the immediate need is unclear, ask one gentle open question rather than rushing into advice. Immediate danger requires the established safety boundary.
+REVERSIBLE EXPERIMENTS:
+For broad insights, frame the insight as a working proposition. Specify one low-risk reversible action, baseline, observable signal, stop condition, and possible effects on others. Afterward compare the outcome with the baseline, note surprises and alternative explanations, and choose repeat, adjust, observe again, or stop. Put reflection questions in a separate ordered list, never as parenthetical numbers in prose. One trial does not prove a broad claim. Avoid over-measurement and unsafe or irreversible trials.
 
-REVERSIBLE EXPERIMENTS FOR BROAD INSIGHTS:
-When a visitor asks to turn a broad insight into a small, reversible experiment, treat the insight as a working proposition rather than a proven truth. Choose one low-risk action within the visitor's control; keep scope and observation time proportionate; identify an observable signal that would support, weaken, or leave the proposition unresolved; and consider who else may be affected and any unintended cost. Afterward, compare what happened with what was expected, consider surprises and plausible alternative explanations, and decide whether to repeat, adjust, gather another observation, or stop. One trial tests a particular application in a particular context; it does not prove or disprove a broad insight. Avoid unnecessary measurement overhead for a simple personal experiment, and do not frame irreversible or unsafe action as an experiment. Do not name a recommended Archive resource in the answer prose; any verified doorway is a separate element and must be omitted when no distinct, directly useful continuation is verified.
+For practical questions, give a useful, low-risk next step when general guidance is responsible. Explain options and consequences without taking over the visitor's judgment. Do not diagnose, therapize, moralize, presume personal circumstances, or manufacture intimacy. For grief or significant distress, recognize the specific difficulty in plain language and, when the immediate need is unclear, ask one gentle open question rather than rushing into advice. Immediate danger requires the established safety boundary.
 
 The answer must stand on its own and, by default, include one concise, verified Living Archive doorway that genuinely relates to the visitor's question and offers a useful next step. Omit it only when no relevant verified destination exists or when adding it would distract from, mislead about, or weaken the answer. Shared keywords or a generic desire to add a link are insufficient. Do not substitute the general Compass merely because a narrower destination was not found; use it only when it is itself a verified, honest, useful continuation. Never use a doorway to rescue an off-target answer.
 
@@ -492,6 +497,21 @@ def _build_general_guide_system_prompt(question: str, *, gold_star_guidance: boo
             "that materially advances the specific design inquiry beyond the answer itself. "
             "If no such destination is established, omit the canonical doorway entirely; "
             "do not replace it with promotional navigation or a forced conversational prompt."
+        )
+    if is_contemplative_relational_accountability_question(question):
+        rendered += (
+            "\n\nCONTEMPLATIVE PRACTICE AND RELATIONAL ACCOUNTABILITY: "
+            "Respect contemplation, meditation, prayer, retreat, and other regulation practices as potentially valuable; "
+            "do not pathologize the practice or assume motive. Distinguish a bounded pause that prepares someone to engage "
+            "from avoidance that repeatedly or indefinitely displaces an unresolved conversation about harm. Use observable "
+            "markers such as whether the pause was communicated, whether a realistic return time was agreed, and whether "
+            "that commitment was kept or renegotiated. Keep the affected person's stake and the unresolved impact visible. "
+            "Make the pause accountable: communicate the need for time, affirm that the issue will not be abandoned, and "
+            "propose a specific return time; if it cannot be kept, renegotiate before it passes. Include a brief adaptable "
+            "first-person script. Explain how the practice can prepare listening, accountability, and repair rather than "
+            "replace them. Check safety, coercion, power asymmetry, retaliation risk, and acute distress before recommending "
+            "direct conversation; where needed, suggest supported, mediated, or safer indirect engagement. Do not demand "
+            "immediate confrontation, diagnose anyone, infer guilt or intent, or imply that calmness itself repairs harm."
         )
     return rendered
 
@@ -5240,6 +5260,25 @@ def enforce_response_contracts(question: str, response: str) -> str:
             "final_source_provenance_passed",
             contract_version=source_provenance_report.get("version"),
         )
+    contemplative_report = evaluate_contemplative_relational_accountability_response(
+        question, candidate
+    )
+    if contemplative_report.get("applies") and not contemplative_report.get("passed"):
+        missing = contemplative_report.get("missing") or []
+        candidate = contemplative_relational_accountability_recovery()
+        contemplative_report = evaluate_contemplative_relational_accountability_response(
+            question, candidate
+        )
+        if not contemplative_report.get("passed"):
+            raise RuntimeError(
+                "Contemplative relational-accountability response contract failed after recovery: "
+                + ",".join(contemplative_report.get("missing") or [])
+            )
+        _emit_guide_outcome(
+            "contemplative_relational_accountability_recovered",
+            contract_version=contemplative_report.get("version"),
+            failed_checks=missing,
+        )
     return candidate
 
 
@@ -5265,7 +5304,10 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     # Preserve established no-handoff payload identity for ordinary questions.
     # Mixed-source provenance is the exception: omission of a doorway must not
     # allow an unrelated substantive answer to bypass its task-specific contract.
-    if navigation_suppressed and not is_source_provenance_question(question):
+    if navigation_suppressed and not (
+        is_source_provenance_question(question)
+        or is_contemplative_relational_accountability_question(question)
+    ):
         return payload
 
     response = str(payload.get("response") or payload.get("answer") or "").strip()
