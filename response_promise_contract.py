@@ -8,17 +8,17 @@ from typing import Any, Dict, List
 
 _VERSION = "1.0.0"
 
-_COUNT_PATTERN = r"(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten)"
+_COUNT_PATTERN = r"(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)"
 _PROMISE_PATTERNS = (
-    ("distinctions", re.compile(r"\\b(?:the\\s+)?distinctions?\\s+(?:below|that\\s+follow)\\b", re.I)),
-    ("distinctions", re.compile(r"\\bthe\\s+following\\s+(?:" + _COUNT_PATTERN + r"\\s+)?distinctions?\\b", re.I)),
-    ("steps", re.compile(r"\\bthe\\s+following\\s+(?:" + _COUNT_PATTERN + r"\\s+)?steps?\\b", re.I)),
-    ("questions", re.compile(r"\\bthe\\s+following\\s+(?:" + _COUNT_PATTERN + r"\\s+)?questions?\\b", re.I)),
-    ("criteria", re.compile(r"\\bthe\\s+following\\s+(?:" + _COUNT_PATTERN + r"\\s+)?criteria\\b", re.I)),
-    ("points", re.compile(r"\\bthe\\s+following\\s+(?:" + _COUNT_PATTERN + r"\\s+)?points?\\b", re.I)),
-    ("framework", re.compile(r"\\bwhat\\s+follows\\s+(?:is|will\\s+be)|\\bhere\\s+(?:is|are)\\s+(?:a|the|\\d+|one|two|three)\\s+(?:way|framework|process|method|approach)\\b", re.I)),
-    ("framework", re.compile(r"\\b(?:below|next)\\s+(?:i|we)\\s+(?:will\\s+)?(?:explain|outline|show|walk\\s+through|set\\s+out)\\b", re.I)),
-    ("comparison", re.compile(r"\\b(?:i|we)\\s+(?:will|['’]ll)\\s+compare\\b|\\bthe\\s+comparison\\s+below\\b", re.I)),
+    ("distinctions", re.compile(r"\b(?:the\s+)?distinctions?\s+(?:below|that\s+follow)\b", re.I)),
+    ("distinctions", re.compile(r"\bthe\s+following\s+(?:" + _COUNT_PATTERN + r"\s+)?distinctions?\b", re.I)),
+    ("steps", re.compile(r"\bthe\s+following\s+(?:" + _COUNT_PATTERN + r"\s+)?steps?\b", re.I)),
+    ("questions", re.compile(r"\bthe\s+following\s+(?:" + _COUNT_PATTERN + r"\s+)?questions?\b", re.I)),
+    ("criteria", re.compile(r"\bthe\s+following\s+(?:" + _COUNT_PATTERN + r"\s+)?criteria\b", re.I)),
+    ("points", re.compile(r"\bthe\s+following\s+(?:" + _COUNT_PATTERN + r"\s+)?points?\b", re.I)),
+    ("framework", re.compile(r"\bwhat\s+follows\s+(?:is|will\s+be)|\bhere\s+(?:is|are)\s+(?:a|the|\d+|one|two|three)\s+(?:way|framework|process|method|approach)\b", re.I)),
+    ("framework", re.compile(r"\b(?:below|next)\s+(?:i|we)\s+(?:will\s+)?(?:explain|outline|show|walk\s+through|set\s+out)\b", re.I)),
+    ("comparison", re.compile(r"\b(?:i|we)\s+(?:will|['’]ll)\s+compare\b|\bthe\s+comparison\s+below\b", re.I)),
 )
 
 _META_ONLY = re.compile(
