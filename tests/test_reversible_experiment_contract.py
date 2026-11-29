@@ -199,3 +199,39 @@ def test_verified_selection_with_standard_rationale_survives_final_identity_gate
     })
     assert result["recommendation"]["title"] == item["title"]
     assert result["doorway_decision"] == "selected"
+
+
+def test_final_json_boundary_emits_structured_experiment_and_terminal_omission():
+    import asyncio
+    import json
+
+    sent = []
+
+    async def capture(message):
+        sent.append(message)
+
+    asyncio.run(main._use_send_json(
+        capture,
+        {
+            "query": Q,
+            "response": "Weak provider draft.",
+            "recommendation": {
+                "title": "Stale destination",
+                "url": "https://geralddaquila.com/stale/",
+                "rationale": "A stale continuation.",
+            },
+        },
+        status_code=200,
+    ))
+    body = next(item["body"] for item in sent if item["type"] == "http.response.body")
+    payload = json.loads(body.decode("utf-8"))
+    answer = payload["response"]
+    assert "### 1. Define the small experiment" in answer
+    assert "### 2. Decide what would count before you begin" in answer
+    assert "### 3. Reflect after the trial" in answer
+    assert "\\n1. **What happened?**" in answer
+    assert "\\n2. **Who was affected?**" in answer
+    assert "\\n3. **What else could explain it?**" in answer
+    assert payload["doorway_decision"] == "omit"
+    assert payload["recommendation"] is None
+    assert payload["selected"] == [] and payload["why_each"] == {}
