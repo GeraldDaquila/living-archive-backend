@@ -93,8 +93,21 @@ def build_gold_star_transfer_evidence_recovery(question: str) -> str:
 
 def apply_gold_star_transfer_evidence_doorway_omission(payload: dict[str, Any]) -> dict[str, Any]:
     safe = dict(payload) if isinstance(payload, dict) else {}
-    safe["doorway_title"] = ""
-    safe["doorway_url"] = ""
+    # Clear every public doorway alias and legacy card adapter, not only the
+    # flat title/URL fields. The visitor UI may consume recommendation or
+    # selected/why_each independently of doorway_decision.
+    safe.update({
+        "recommendation": None,
+        "canonical_doorway": None,
+        "authoritative_doorway": None,
+        "doorway_title": "",
+        "doorway_url": "",
+        "doorway_rationale": None,
+        "doorway_resource_id": None,
+        "doorway_id": None,
+        "selected": [],
+        "why_each": {},
+    })
     safe["doorway_decision"] = "omit"
     safe["doorway_decision_reason"] = "GOLD_STAR_TRANSFER_EVIDENCE_NO_DIRECT_INCREMENTAL_ARCHIVE_DESTINATION"
     safe["doorway_selection_status"] = "AUTHORIZED_OMISSION"
