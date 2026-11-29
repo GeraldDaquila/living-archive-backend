@@ -120,7 +120,7 @@ def test_existing_approved_inventory_and_active_contributor_counts_are_preserved
         "general-guide-applied-gold-star-causal-effect-2026-11-29",
         "general-guide-technical-cache-integrity-2026-11-29",
         "general-guide-urgency-fear-ambition-soul-direction-2026-11-29",
-        "general-guide-resonance-embodied-2026-11-11-29",
+        "general-guide-resonance-embodied-2026-11-29",
     }
 
 
