@@ -46,7 +46,7 @@
   "elevation_approval_evidence": "The user explicitly instructed “elevate to gold star” after reviewing the exact live visitor response screenshot on 2026-11-29. This authorizes an immutable standalone response-quality exemplar only; it does not authorize exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial allocation.",
   "runtime_transfer": false,
   "transferable_lesson": "When a person has been immersed in intense spiritual or collective material, support a deliberate return to individual, grounded awareness through concrete sensory anchors and a structured pause. Follow immediate orientation with later reflection that separates personally meaningful impressions from material absorbed atmospherically. Preserve the value of the experience without surrendering personal discernment to the collective narrative.",
-  "transfer_boundary": "Immutable standalone response-quality exemplar only. Do not copy this answer or treat sensory anchoring or journaling as a universal formula for unrelated questions. Reassess the new question's context, intensity, stakes, and evidence independently. The visible Continue Exploring title is not a verified or approved destination. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is authorized.",
+  "transfer_boundary": "Immutable standalone response-quality exemplar only. Doorway status NOT_EVALUATED: Do not infer a canonical doorway or relevance from the visible title. Do not copy this answer or treat sensory anchoring or journaling as a universal formula for unrelated questions. Reassess the new question's context, intensity, stakes, and evidence independently. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is authorized.",
   "known_theme": "baseline coherence; sensory grounding; collective narratives; spiritual material; personal orientation; reflective integration; personal agency",
   "gold_star_capabilities": {
     "generation_class": "user_approved_response_quality_exemplar",
@@ -55,7 +55,7 @@
     "active_quality_contributor": false,
     "deterministic_fallback_eligible": false,
     "transferable_discipline": "Restore individual orientation after collective immersion through concrete sensory anchors and a deliberate pause; then use reflection to distinguish personally meaningful impressions from atmospheric absorption without invalidating the experience.",
-    "abstention_boundary": "Do not treat this exemplar as a diagnosis or universal intervention. Do not infer that intense spiritual or collective experiences are inherently harmful, pathological, or false. Do not infer the canonical destination or incremental relevance of the visible doorway title. No exact-answer, deterministic-fallback, active-contributor, runtime/adaptive-transfer, or serial authority.",
+    "abstention_boundary": "Doorway status NOT_EVALUATED: Do not infer the canonical destination or incremental relevance of the visible title. Do not treat this exemplar as a diagnosis or universal intervention. Do not infer that intense spiritual or collective experiences are inherently harmful, pathological, or false. No exact-answer, deterministic-fallback, active-contributor, runtime/adaptive-transfer, or serial authority.",
     "reasoning_family": "return_to_baseline_coherence_after_collective_exposure"
   },
   "numbering_status": "UNASSIGNED",
