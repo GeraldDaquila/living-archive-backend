@@ -114,7 +114,7 @@ def test_existing_approved_inventory_and_active_contributor_counts_are_preserved
         "general-guide-complex-transition-scenario-shift-2026-11-29",
         "general-guide-reasoning-discipline-transfer-2026-11-29",
         "general-guide-source-contradiction-method-discernment-2026-11-29",
-        "${id}",
+        "general-guide-missing-archive-asset-alternative-2026-11-29",
     }
 
 
