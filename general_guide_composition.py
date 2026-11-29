@@ -4084,8 +4084,8 @@ def _is_source_contradiction_question(question: str) -> bool:
     """Recognize a request for a method to evaluate internal source contradiction."""
     text = _normalize_space(question).casefold()
     return bool(
-        re.search(r"\\b(?:source|passage|document|text|claim)\\b", text)
-        and re.search(r"\\b(?:contradict|contradiction|internally inconsistent|inconsistency)\\b", text)
+        re.search(r"\b(?:source|passage|document|text|claim)\b", text)
+        and re.search(r"\b(?:contradict|contradiction|internally inconsistent|inconsistency)\b", text)
     )
 
 
@@ -4104,16 +4104,16 @@ def _has_direct_source_contradiction_resource(documents: List[Dict[str, Any]]) -
         )
         combined = " ".join((title, content, metadata))
         if re.search(
-            r"\\b(?:source evaluation|source comparison|contradiction analysis|"
-            r"contradiction checking|internal inconsistency)\\b",
+            r"\b(?:source evaluation|source comparison|contradiction analysis|"
+            r"contradiction checking|internal inconsistency)\b",
             title,
             re.I,
         ):
             return True
         if (
-            re.search(r"\\b(?:compare|comparison|evaluate|reconcile)\\b.{0,100}\\b(?:claims?|passages?|sources?)\\b", combined, re.I)
-            or re.search(r"\\b(?:claims?|passages?|sources?)\\b.{0,100}\\b(?:compare|comparison|evaluate|reconcile)\\b", combined, re.I)
-        ) and re.search(r"\\b(?:contradict|inconsistent|conflicting claims|same conditions)\\b", combined, re.I):
+            re.search(r"\b(?:compare|comparison|evaluate|reconcile)\b.{0,100}\b(?:claims?|passages?|sources?)\b", combined, re.I)
+            or re.search(r"\b(?:claims?|passages?|sources?)\b.{0,100}\b(?:compare|comparison|evaluate|reconcile)\b", combined, re.I)
+        ) and re.search(r"\b(?:contradict|inconsistent|conflicting claims|same conditions)\b", combined, re.I):
             return True
     return False
 
