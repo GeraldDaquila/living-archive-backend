@@ -205,6 +205,11 @@ _PENDING_COMPOSITION_CACHE = ContextVar(
     default=None,
 )
 
+_CURRENT_COMPOSITION_CACHE_HIT = ContextVar(
+    "guide_current_composition_cache_hit",
+    default=None,
+)
+
 
 def _composition_cache_entry_is_valid(entry: Any) -> bool:
     """Accept only entries carrying a final-visitor-boundary quality receipt.
@@ -279,24 +284,28 @@ def stage_pending_composition_cache(
 
 def discard_pending_composition_cache() -> None:
     _PENDING_COMPOSITION_CACHE.set(None)
+    _CURRENT_COMPOSITION_CACHE_HIT.set(None)
 
 
-def commit_pending_composition_cache(
+def mark_composition_cache_hit(
+    cache_key: str,
+    cached_value: Dict[str, Any],
     question: str,
+) -> None:
+    """Remember the exact cache-hit answer until the final visitor boundary judges it."""
+    _CURRENT_COMPOSITION_CACHE_HIT.set({
+        "cache_key": str(cache_key),
+        "question": _normalize_space(question),
+        "response": str(cached_value.get("response") or "") if isinstance(cached_value, dict) else "",
+    })
+
+
+def _composition_cache_delivery_is_valid(
     visitor_payload: Any,
     http_status: int,
+    expected_response: str,
 ) -> bool:
-    """Admit only the exact answer that passed the final visitor response floor.
-
-    This is called at the outermost JSON serialization boundary, after all
-    answer, provenance, doorway, and response-floor mutations. If the final
-    visitor text differs from the staged composition, it is not cached.
-    """
-    pending = _PENDING_COMPOSITION_CACHE.get()
-    _PENDING_COMPOSITION_CACHE.set(None)
-    if not isinstance(pending, dict) or not isinstance(visitor_payload, dict):
-        return False
-    if _normalize_space(question) != str(pending.get("question") or ""):
+    if not isinstance(visitor_payload, dict):
         return False
     try:
         status_code = int(http_status)
@@ -315,20 +324,67 @@ def commit_pending_composition_cache(
     quality_floor = visitor_payload.get("gold_star_v2_quality_floor")
     if not isinstance(quality_floor, dict) or quality_floor.get("status") != "pass":
         return False
-
     final_response = str(
         visitor_payload.get("response") or visitor_payload.get("answer") or ""
     )
-    staged_response = str(pending.get("response") or "")
-    if not final_response.strip() or final_response != staged_response:
+    return bool(final_response.strip() and final_response == str(expected_response or ""))
+
+
+def commit_pending_composition_cache(
+    question: str,
+    visitor_payload: Any,
+    http_status: int,
+) -> bool:
+    """Commit staged answers or invalidate cache hits at the final visitor boundary.
+
+    A staged answer is admitted only when the exact answer passes the outermost
+    response floor and serializes successfully. A cache hit is evicted if the
+    final visitor boundary rejects or rewrites it.
+    """
+    pending = _PENDING_COMPOSITION_CACHE.get()
+    cache_hit = _CURRENT_COMPOSITION_CACHE_HIT.get()
+    _PENDING_COMPOSITION_CACHE.set(None)
+    _CURRENT_COMPOSITION_CACHE_HIT.set(None)
+
+    if not isinstance(pending, dict):
+        if isinstance(cache_hit, dict):
+            hit_key = str(cache_hit.get("cache_key") or "")
+            hit_is_valid = (
+                _normalize_space(question) == str(cache_hit.get("question") or "")
+                and _composition_cache_delivery_is_valid(
+                    visitor_payload,
+                    http_status,
+                    str(cache_hit.get("response") or ""),
+                )
+            )
+            if hit_key and not hit_is_valid:
+                with _COMPOSITION_CACHE_LOCK:
+                    _COMPOSITION_CACHE.pop(hit_key, None)
+                _emit_guide_outcome(
+                    "composition_cache_rejected_at_final_boundary",
+                    reason="final_quality_floor_or_answer_identity_changed",
+                )
         return False
+
+    expected_question = str(pending.get("question") or "")
+    if _normalize_space(question) != expected_question:
+        return False
+    staged_response = str(pending.get("response") or "")
+    if not _composition_cache_delivery_is_valid(
+        visitor_payload, http_status, staged_response
+    ):
+        return False
+
     candidate = pending.get("candidate")
     cache_key = str(pending.get("cache_key") or "")
     if not isinstance(candidate, dict) or not cache_key:
         return False
-    if str(candidate.get("response") or "") != final_response:
+    if str(candidate.get("response") or "") != staged_response:
         return False
 
+    quality_floor = visitor_payload.get("gold_star_v2_quality_floor") or {}
+    status_code = int(http_status)
+    final_response = staged_response
     metadata = {
         "schema": _COMPOSITION_CACHE_QUALITY_SCHEMA,
         "quality_state": "verified",
@@ -368,7 +424,6 @@ def commit_pending_composition_cache(
         while len(_COMPOSITION_CACHE) > _COMPOSITION_CACHE_MAX_ENTRIES:
             _COMPOSITION_CACHE.popitem(last=False)
     return True
-
 
 def _requires_fresh_provider_composition(question: str) -> bool:
     """Keep live acceptance probes and mixed-source provenance questions off cache.
@@ -6631,6 +6686,7 @@ def compose(
             # Cache reuse preserves origin provenance, but starts a fresh request-local
             # adjudication trace. Cache-quality receipt validation is independent.
             cached_result = dict(cached_value)
+            mark_composition_cache_hit(cache_key, cached_value, question)
             cached_result["_provider_execution_origin_verified"] = bool(
                 cached_result.pop("_provider_execution_verified", False)
                 or cached_result.get("_provider_execution_origin_verified") is True
