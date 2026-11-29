@@ -933,7 +933,7 @@ def _build_general_guide_system_message(
 
 # Keep the actual provider request within the Groq 8k TPM ceiling while retaining
 # the full reviewed system contracts and all governed Gold Star candidates.
-GENERAL_GUIDE_PROVIDER_USER_CONTENT_MAX_CHARS = 6400
+GENERAL_GUIDE_PROVIDER_USER_CONTENT_MAX_CHARS = 6000
 
 
 def _bounded_general_guide_provider_user_content(user_content: str) -> str:
