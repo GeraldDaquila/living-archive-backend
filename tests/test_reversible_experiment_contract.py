@@ -181,3 +181,21 @@ def test_adapter_resource_id_conflict_is_rejected_without_nested_resource_id():
     assert result["recommendation"]["title"] == "One"
     assert result["selected"] == []
     assert result["why_each"] == {}
+
+
+def test_verified_selection_with_standard_rationale_survives_final_identity_gate():
+    item = {
+        "title": "Applied Stewardship Program",
+        "url": "https://geralddaquila.com/applied-stewardship/",
+        "rationale": "This related Living Archive resource offers a further point of exploration.",
+    }
+    result = main._enforce_final_doorway_identity({
+        "recommendation": item,
+        "doorway_title": item["title"],
+        "doorway_url": item["url"],
+        "doorway_rationale": item["rationale"],
+        "doorway_decision": "selected",
+        "doorway_selection_status": "VERIFIED_RELEVANT_DESTINATION",
+    })
+    assert result["recommendation"]["title"] == item["title"]
+    assert result["doorway_decision"] == "selected"
