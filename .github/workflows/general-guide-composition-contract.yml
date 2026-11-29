@@ -25,6 +25,7 @@ on:
       - "general_guide_composition.py"
       - "archive_asset_selection_contract.py"
       - "tests/test_archive_asset_selection_contract.py"
+      - "tests/test_archive_asset_selection_gold_star.py"
       - "contemplative_relational_accountability_contract.py"
       - "test_contemplative_relational_accountability_contract.py"
       - "test_guide_contemplative_relational_accountability_boundary.py"
