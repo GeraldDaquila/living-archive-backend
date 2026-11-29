@@ -42,6 +42,34 @@ class FoundationProviderExhaustionRecoveryTests(unittest.TestCase):
         self.assertIsNone(result["canonical_doorway"])
         deterministic_response.assert_not_called()
 
+    def test_cache_outage_recovery_recognizes_normalized_clause_and_rejects_adjacent_questions(self):
+        from deterministic_answer_recovery import (
+            compose_recovery,
+            is_provider_outage_cache_quality_question,
+        )
+        normalized_clause = (
+            "How should USE ensure that a degraded or incomplete response is not "
+            "subsequently served as a normal high-quality answer?"
+        )
+        self.assertTrue(is_provider_outage_cache_quality_question(normalized_clause))
+        answer = compose_recovery(normalized_clause).casefold()
+        self.assertIn("response digest", answer)
+        self.assertIn("final visitor-delivery boundary", answer)
+        unrelated = "How should I improve an incomplete response to a personal email?"
+        self.assertFalse(is_provider_outage_cache_quality_question(unrelated))
+
+    def test_provider_exhaustion_recovery_matches_the_actual_normalized_question(self):
+        normalized_clause = (
+            "How should USE ensure that a degraded or incomplete response is not "
+            "subsequently served as a normal high-quality answer?"
+        )
+        result = main._basic_inquiry_provider_exhaustion_response(
+            normalized_clause, {}, {}, recommendation_available=False
+        )
+        self.assertEqual(result["provider"], "bounded_provider_outage_cache_quality_recovery")
+        self.assertIn("response digest", result["response"].casefold())
+        self.assertFalse(main._basic_inquiry_has_internal_implementation_language(result["response"]))
+
     def test_cache_outage_recovery_recognizes_paraphrase_but_not_generic_decision_questions(self):
         from deterministic_answer_recovery import (
             compose_recovery,

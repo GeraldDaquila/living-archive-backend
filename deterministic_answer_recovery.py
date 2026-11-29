@@ -2249,7 +2249,20 @@ def is_provider_outage_cache_quality_question(question):
     outage = bool(re.search(r"\b(?:provider\s+outage|provider\s+failure|provider\s+degrad\w*|degraded\s+provider|rate[- ]limit|providers?\s+time\s+out|timeouts?)\b", q))
     quality = bool(re.search(r"\b(?:incomplete|partial|degraded|quality|verified|high[- ]quality|normal answer|serve[sd]?|admi[st]t|store[sd]?|persist\w*|reuse[sd]?)\b", q))
     system_subject = bool(re.search(r"\b(?:use|guide|system|response|answer)\b", q))
-    return asks_control and cache and outage and quality and system_subject
+    # The visitor boundary may reduce a contextual two-sentence prompt to its
+    # interrogative clause. Preserve the distinctive degraded-answer/normal-
+    # serving relation even when the opening context ("provider outage/cache")
+    # has been normalized away.
+    degraded_response = bool(re.search(
+        r"\b(?:degraded|incomplete|partial)(?:\s+or\s+(?:degraded|incomplete|partial))?\s+(?:answer|response)\b", q
+    ))
+    served_as_normal = bool(re.search(
+        r"\b(?:serve[sd]?|reuse[sd]?)\b.{0,60}\b(?:normal|high[- ]quality|verified)\b", q
+    ))
+    normalized_degraded_reuse = degraded_response and served_as_normal
+    return asks_control and system_subject and quality and (
+        (cache and outage) or normalized_degraded_reuse
+    )
 
 
 def provider_outage_cache_quality_recovery():
