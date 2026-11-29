@@ -109,6 +109,7 @@ def test_existing_approved_inventory_and_active_contributor_counts_are_preserved
         "general-guide-mixed-source-claim-level-provenance-2026-11-28",
         "general-guide-one-sided-team-conflict-contextual-recovery-2026-11-28",
         "general-guide-contemplative-practice-relational-accountability-gold-star-2026-11-29",
+        # Added as a standalone exemplar only; it is deliberately not a runtime contributor.
         "general-guide-reversible-experiment-reflection-2026-11-29",
     }
 
