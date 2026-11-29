@@ -28,6 +28,7 @@ on:
       - "humility_spiritual_maturity_contract.py"
       - "community_rule_decision_contract.py"
       - "QA/guide_healthy_community_live_e2e.mjs"
+      - "QA/source_contradiction_live_e2e.mjs"
       - ".github/workflows/guide-healthy-community-live-e2e.yml"
       - "tests/test_conceptual_guide_grounding_boundary.py"
       - "general_guide_gold_standards.py"
