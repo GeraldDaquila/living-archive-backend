@@ -88,6 +88,24 @@ def _extract_comparison_subjects(query: str) -> list[str]:
             return []
         raw = match.group(1)
 
+    # Style and audience requests qualify the explanation, not the subjects
+    # being compared. Do not absorb them into the final concept name.
+    raw = re.sub(
+        r"\\s*(?:,\\s*)?(?:in|using)\\s+(?:plain|simple|everyday|accessible|non-technical|nontechnical)\\s+(?:language|terms)\\s*$",
+        "",
+        raw,
+        flags=re.I,
+    )
+    raw = re.sub(
+        r"\\s*(?:,\\s*)?(?:for\\s+(?:beginners|a\\s+general\\s+audience|non-experts|nonexperts|lay\\s+readers)|"
+        r"(?:with|using)\\s+(?:an?\\s+)?(?:example|examples|analogy|analogies)|"
+        r"explained\\s+(?:simply|plainly|in\\s+(?:plain|simple)\\s+terms)|"
+        r"at\\s+a\\s+high\\s+level|in\\s+one\\s+sentence|briefly)\\s*$",
+        "",
+        raw,
+        flags=re.I,
+    )
+
     # A comparison can be followed by an instruction about how to explain it.
     # Keep the noun phrase being compared; do not turn "explain how ..." into
     # a spurious comparison subject.
