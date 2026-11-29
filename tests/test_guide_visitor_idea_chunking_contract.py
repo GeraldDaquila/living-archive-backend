@@ -105,7 +105,7 @@ def test_source_contradiction_composition_has_an_explicit_classification_and_doo
 
 def test_source_contradiction_doorway_requires_a_direct_method_resource():
     from general_guide_composition import (
-        _has_direct_source_contradiction_resource,
+        _select_direct_source_contradiction_doorway,
         _is_source_contradiction_question,
     )
 
@@ -114,30 +114,35 @@ def test_source_contradiction_doorway_requires_a_direct_method_resource():
         "perform before calling it a contradiction?"
     )
     assert _is_source_contradiction_question(question)
-    assert not _has_direct_source_contradiction_resource([
+    assert _select_direct_source_contradiction_doorway([
         {
             "title": "The Adaptive Filipino",
+            "url": "https://geralddaquila.com/fixture-adaptive-filipino/",
             "text": (
                 "This essay explores agency, systemic resistance, and how to hold "
                 "a complex system in view without rushing to judgment."
             ),
         }
-    ])
-    assert _has_direct_source_contradiction_resource([
+    ]) == {"doorway_title": "", "doorway_url": ""}
+    assert _select_direct_source_contradiction_doorway([
         {
             "title": "Analytical Procedure",
+            "url": "https://geralddaquila.com/fixture-source-evaluation/",
             "text": (
                 "Compare source claims and passages, checking whether they can "
                 "both be true under the same conditions."
             ),
         }
-    ])
+    ]) == {
+        "doorway_title": "Analytical Procedure",
+        "doorway_url": "https://geralddaquila.com/fixture-source-evaluation/",
+    }
 
 
 def test_source_contradiction_doorway_omission_runs_after_all_selection_paths():
     source = (ROOT / "general_guide_composition.py").read_text(encoding="utf-8")
     selection = source.index("# Doorway selection is deterministic and independent of provider compliance.")
-    omission = source.index("SOURCE_CONTRADICTION_QUESTION_NO_VERIFIED_DIRECT_METHOD_RESOURCE")
+    omission = source.index("_select_direct_source_contradiction_doorway(documents)")
     final = source.index("provider_candidate_response = candidate.pop", omission)
     assert selection < omission < final
     assert 'candidate["doorway_decision"] = "omit"' in source[omission:final]
