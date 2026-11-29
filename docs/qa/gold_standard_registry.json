@@ -11583,7 +11583,7 @@
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
       "numbering_unassigned_reason": "Standalone response-quality approval only; no display serial requested.",
       "question_family_review": {
-        "family_id": "qf-3ce57288fd585f08",
+        "family_id": "qf-5db226a6b2f85620",
         "classification": "NEW_QUESTION_FAMILY",
         "reviewed_by": "user",
         "reviewed_at": "2026-11-29",
