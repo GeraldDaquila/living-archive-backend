@@ -3335,3 +3335,35 @@ def test_missing_archive_asset_alternative_is_approved_standalone_gold_star():
     assert registry["integrity_audit"]["registry_record_count"] == 223
     assert registry["integrity_audit"]["active_quality_contributor_count"] == 139
     assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 41
+
+
+def test_historical_batch_audit_canonical_totals_track_current_registry():
+    registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
+    batch = json.loads(
+        (ROOT / "docs/qa/gold_star_registry_batch_audit.json").read_text(encoding="utf-8")
+    )
+    transfer_map = json.loads(
+        (ROOT / "docs/qa/gold_star_transferability_map.json").read_text(encoding="utf-8")
+    )
+    approved = [
+        record for record in registry["records"]
+        if record.get("status") == "USER_APPROVED_GOLD_STANDARD"
+    ]
+    runtime_transfer = [
+        record for record in approved if record.get("runtime_transfer") is True
+    ]
+    general_purpose_runtime_transfer = [
+        record for record in approved
+        if record.get("subsystem") == "general-purpose-guide"
+        and record.get("runtime_transfer") is True
+    ]
+
+    assert batch["totals"]["canonical_registry_records"] == len(registry["records"])
+    assert batch["totals"]["canonical_approved_gold_standards"] == len(approved)
+    assert batch["totals"]["canonical_runtime_transfer_approved"] == len(runtime_transfer)
+    assert batch["totals"]["general_purpose_runtime_transfer_records"] == len(
+        general_purpose_runtime_transfer
+    )
+    assert batch["totals"]["general_purpose_transfer_map_entries"] == len(
+        transfer_map["entries"]
+    )
