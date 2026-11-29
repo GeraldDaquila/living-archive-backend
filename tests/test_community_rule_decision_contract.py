@@ -171,4 +171,4 @@ def test_community_rule_instruction_makes_accommodation_non_omittable_and_distin
     instruction = build_community_rule_decision_instruction()
     assert "REASONABLE ACCOMMODATION IS REQUIRED AS ITS OWN DIMENSION" in instruction
     assert "reasonable accommodation, such as an adjustment, exception, or alternative way to comply" in instruction
-    assert "Do not leave this implied by fairness or equal treatment" in instruction
+    assert "do not imply it from fairness" in instruction
