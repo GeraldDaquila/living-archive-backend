@@ -307,25 +307,42 @@ def test_two_pair_interval_uses_one_degree_of_freedom_t_critical_value():
     assert interval["upper"] > 0
 
 
-def test_gold_star_transfer_approval_contract_uses_canonical_paired_evaluation_policy():
+def test_gold_star_transfer_approval_contract_is_question_scoped_and_uses_canonical_policy():
     import general_guide_composition as composition
+    from gold_star_transfer_evidence_contract import build_gold_star_transfer_evidence_instruction
 
-    contract = composition._GOLD_STAR_ADAPTIVE_INTELLIGENCE_SYSTEM_CONTRACT
+    global_contract = composition._GOLD_STAR_ADAPTIVE_INTELLIGENCE_SYSTEM_CONTRACT
+    assert "META-GOVERNANCE SCOPE" in global_contract
+    assert "dedicated question-scoped contract" in global_contract
+    # Detailed transfer-evidence policy belongs only in the matching request,
+    # preserving token headroom for unrelated questions.
+    assert "at least 3 valid paired cases" not in global_contract
+
+    question = (
+        "A candidate Gold Star is generated from one unusually successful response. "
+        "What additional evidence should be required before it is considered transferable and suitable for approval?"
+    )
+    scoped = build_gold_star_transfer_evidence_instruction(question)
     for required in (
-        "at least 3 valid paired cases across at least 2 distinct case families",
-        "mean score improvement of at least 0.25",
-        "lower bound of the descriptive two-sided 95% paired-t interval above zero",
+        "at least 3 valid pairs",
+        "at least 2 distinct case families",
+        "mean score delta at least 0.25",
+        "descriptive 95% paired-t interval lower bound above zero",
         "reviewer-rated improvement in at least two-thirds of cases",
         "safety, evidence integrity, and epistemic calibration",
-        "only eligible for human promotion review",
-        "does not itself approve or mutate the canonical registry",
-        "later unseen cohort",
+        "eligible for human promotion review",
+        "never automatic registry approval",
+        "later unseen-cohort replication",
         "unrelated negative controls",
-        "does not grant exact-answer authority",
+        "exact-answer authority",
+        "deterministic fallback",
+        "active runtime contribution",
+        "adaptive transfer",
+        "display serial",
         "omit the card entirely",
         "answer and final visitor payload must agree",
     ):
-        assert required in contract
+        assert required in scoped
 
 
 def test_canonical_evaluator_thresholds_match_the_visitor_facing_contract():
