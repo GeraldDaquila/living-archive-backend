@@ -150,3 +150,25 @@ def test_majority_only_provider_answer_cannot_bypass_community_rule_recovery():
     recovered = enforce_response_contracts(question, majority_only)
     assert recovered != majority_only
     assert evaluate_community_rule_response(question, recovered)["passed"] is True
+
+
+
+def test_community_rule_contract_accepts_explicit_reasonable_accommodation_paraphrases():
+    response = (
+        "A community rule should have a legitimate shared purpose and address a demonstrable harm. "
+        "It should be necessary and proportionate, using the least restrictive workable means. "
+        "Identify who benefits and who bears the costs so burdens are fairly distributed. "
+        "Allow a reasonable adjustment or an alternative way to comply for people whose needs or "
+        "circumstances differ. People most affected should shape the rule before adoption, and they "
+        "must have a route to challenge it and observable criteria for review."
+    )
+    report = evaluate_community_rule_response(QUESTION, response)
+    assert report["passed"] is True
+    assert report["checks"]["reasonable_accommodation"] is True
+
+
+def test_community_rule_instruction_makes_accommodation_non_omittable_and_distinct():
+    instruction = build_community_rule_decision_instruction()
+    assert "REASONABLE ACCOMMODATION IS REQUIRED AS ITS OWN DIMENSION" in instruction
+    assert "reasonable adjustment, exception, or alternative way to comply" in instruction
+    assert "Do not leave this implied by fairness or equal treatment" in instruction
