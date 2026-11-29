@@ -16,13 +16,22 @@ def test_exact_case_delivers_baseline_stop_criteria_and_proportionate_learning()
     })
     answer = result["response"].lower()
     for term in (
-        "working proposition", "testable form", "low-risk action", "what usually happens",
-        "encouraging signal", "no improvement", "adverse effect", "stop early",
-        "compare what happened with your usual baseline", "who was affected",
-        "another change explain the result", "adjust one element", "rarely proves or disproves",
-        "repeated, consistent signals",
+        "working proposition", "testable in this form", "low-risk", "baseline",
+        "observable signal", "no improvement", "stop condition", "stop early",
+        "compare what happened with your baseline", "who was affected",
+        "another change account for the result", "adjust one element",
+        "does not prove or disprove", "repeated, consistent signals",
     ):
         assert term in answer
+
+def test_reflection_questions_are_separate_ordered_markdown_items():
+    answer = contract.build_reversible_experiment_response()
+    assert "### 3. Reflect after the trial" in answer
+    assert "\\n1. **What happened?**" in answer
+    assert "\\n2. **Who was affected?**" in answer
+    assert "\\n3. **What else could explain it?**" in answer
+    assert "(1)" not in answer and "(2)" not in answer and "(3)" not in answer
+    assert "**Then decide:**" in answer
     assert result["doorway_decision"] == "omit"
     assert result["recommendation"] is None
     assert result["canonical_doorway"] is None
