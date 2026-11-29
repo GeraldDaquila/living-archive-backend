@@ -78,6 +78,7 @@ from provider_bank import (
 )
 from guide_direct_attribute_evidence import direct_attribute_phrase as _direct_attribute_phrase, direct_attribute_supported as _direct_attribute_supported, direct_attribute_evidence_missing as _direct_attribute_evidence_missing, select_authoritative_doorway as _select_direct_attribute_doorway, archive_limitation_response as _archive_limitation_response
 import general_guide_composition
+from reversible_experiment_contract import apply_reversible_experiment_boundary
 import deterministic_answer_recovery
 import gold_star_evaluation_runner as _gold_star_eval_runner
 
@@ -11464,6 +11465,15 @@ def _normalize_authoritative_recommendation(doorway):
     # recovery, or terminal restoration—passes through the shared visitor-
     # language sanitizer before it can reach the public response.
     normalized = {"title": title, "url": url}
+    resource_id = str(
+        doorway.get("resource_id")
+        or doorway.get("resourceId")
+        or doorway.get("doorway_resource_id")
+        or doorway.get("id")
+        or ""
+    ).strip()
+    if resource_id:
+        normalized["resource_id"] = resource_id
     rationale = str(doorway.get("rationale") or doorway.get("doorway_rationale") or "").strip()
     if rationale:
         rationale = general_guide_composition._sanitize_candidate(rationale)
@@ -11501,6 +11511,174 @@ def _prepare_visitor_doorway(doorway):
             "of every statement in the answer."
         )
     return normalized
+
+
+
+def _enforce_final_doorway_identity(payload):
+    """Publish one canonical doorway identity across every visitor adapter alias."""
+    if not isinstance(payload, dict):
+        return payload
+    result = dict(payload)
+    candidates = [item for item in (
+        result.get("recommendation"), result.get("canonical_doorway"),
+        result.get("authoritative_doorway"),
+    ) if isinstance(item, dict)]
+    selected = None
+
+    def _renderable_adapter_items(items, rationales):
+        if not isinstance(items, list) or not isinstance(rationales, dict):
+            return []
+        renderable = []
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            adapter_id = str(item.get("id") or item.get("resource_id") or "").strip()
+            adapter_title = str(item.get("title") or "").strip()
+            adapter_url = str(item.get("url") or item.get("canonical_url") or "").strip()
+            adapter_rationale = str(rationales.get(adapter_id) or "").strip()
+            if adapter_title and adapter_url and adapter_rationale:
+                renderable.append({
+                    "id": adapter_id,
+                    "title": adapter_title,
+                    "url": adapter_url,
+                    "rationale": adapter_rationale,
+                })
+        return renderable
+
+    if result.get("doorway_decision") != "omit":
+        if candidates:
+            selected = _normalize_authoritative_recommendation(candidates[0])
+            if selected:
+                identity = (selected.get("title"), selected.get("url"))
+                selected_resource_id = str(selected.get("resource_id") or "").strip()
+                for candidate in candidates[1:]:
+                    normalized = _normalize_authoritative_recommendation(candidate)
+                    if not normalized or (normalized.get("title"), normalized.get("url")) != identity:
+                        selected = None
+                        break
+                    candidate_resource_id = str(normalized.get("resource_id") or "").strip()
+                    if selected_resource_id and candidate_resource_id and candidate_resource_id != selected_resource_id:
+                        selected = None
+                        break
+                flat_title = str(result.get("doorway_title") or "").strip()
+                flat_url = str(result.get("doorway_url") or "").strip()
+                flat_resource_id = str(result.get("doorway_resource_id") or result.get("doorway_id") or "").strip()
+                if (
+                    (flat_title and flat_title != identity[0])
+                    or (flat_url and flat_url != identity[1])
+                    or (selected_resource_id and flat_resource_id and flat_resource_id != selected_resource_id)
+                ):
+                    selected = None
+        else:
+            adapter_items = _renderable_adapter_items(result.get("selected"), result.get("why_each"))
+            if adapter_items:
+                first = adapter_items[0]
+                first_identity = (first["title"], first["url"], first["id"])
+                # A legacy adapter may establish the doorway only when every
+                # renderable card agrees. Never promote the first card while
+                # silently ignoring a contradictory later card.
+                if all(
+                    (item["title"], item["url"], item["id"]) == first_identity
+                    for item in adapter_items[1:]
+                ):
+                    selected = _normalize_authoritative_recommendation({
+                        "title": first["title"],
+                        "url": first["url"],
+                        "resource_id": first["id"],
+                        "rationale": first["rationale"],
+                    })
+            if not selected:
+                title = str(result.get("doorway_title") or "").strip()
+                url = str(result.get("doorway_url") or "").strip()
+                rationale = str(result.get("doorway_rationale") or "").strip()
+                resource_id = str(result.get("doorway_resource_id") or result.get("doorway_id") or "").strip()
+                if title and url and rationale:
+                    selected = _normalize_authoritative_recommendation({
+                        "title": title, "url": url, "resource_id": resource_id,
+                        "rationale": rationale,
+                    })
+
+    rationale = str(selected.get("rationale") or "").strip().lower() if selected else ""
+    generic_rationales = {
+        "there is something here worth staying with.",
+        "this gives you a concrete place to continue with the question you are carrying.",
+        "there is something here worth exploring.",
+        "this is a useful place to continue.",
+        "this gives the question another place to go.",
+    }
+    if (
+        not selected
+        or not rationale
+        or rationale in generic_rationales
+        or rationale.startswith("this related living archive resource offers a further point of exploration")
+        or rationale.startswith("this verified living archive resource offers a distinct continuation")
+        or rationale.startswith("this resource offers a related perspective on the question you have raised")
+    ):
+        result.update({
+            "recommendation": None, "canonical_doorway": None,
+            "authoritative_doorway": None, "doorway_title": None,
+            "doorway_url": None, "doorway_rationale": None,
+            "doorway_resource_id": None, "doorway_decision": "omit",
+            "doorway_omission_reason": result.get("doorway_omission_reason")
+                or "FINAL_DOORWAY_IDENTITY_UNVERIFIED_OR_INCONSISTENT",
+        })
+        if "selected" in result:
+            result["selected"] = []
+        if "why_each" in result:
+            result["why_each"] = {}
+        return result
+
+    # Validate every renderable legacy card against the canonical doorway.
+    # A mismatch clears the entire compatibility adapter. Matching duplicates
+    # collapse to one card so the browser cannot render multiple doorways.
+    adapter_items = _renderable_adapter_items(result.get("selected"), result.get("why_each"))
+    if adapter_items:
+        canonical_identity = (
+            selected["title"], selected["url"],
+            str(selected.get("resource_id") or "").strip(),
+        )
+        adapter_conflict = False
+        expected_adapter_id = canonical_identity[2] or adapter_items[0]["id"]
+        for item in adapter_items:
+            if (
+                item["title"] != canonical_identity[0]
+                or item["url"] != canonical_identity[1]
+                or (
+                    expected_adapter_id
+                    and item["id"]
+                    and item["id"] != expected_adapter_id
+                )
+            ):
+                adapter_conflict = True
+                break
+        if adapter_conflict:
+            result["selected"] = []
+            result["why_each"] = {}
+        else:
+            canonical_id = canonical_identity[2] or adapter_items[0]["id"]
+            if canonical_id:
+                result["selected"] = [{
+                    "id": canonical_id,
+                    "title": selected["title"],
+                    "url": selected["url"],
+                }]
+                result["why_each"] = {
+                    canonical_id: str(selected.get("rationale") or adapter_items[0]["rationale"])
+                }
+            else:
+                result["selected"] = []
+                result["why_each"] = {}
+
+    result.update({
+        "recommendation": dict(selected), "canonical_doorway": dict(selected),
+        "authoritative_doorway": dict(selected), "doorway_title": selected["title"],
+        "doorway_url": selected["url"], "doorway_rationale": selected["rationale"],
+        "doorway_resource_id": selected.get("resource_id"),
+        "doorway_decision": "selected",
+    })
+    return result
+
+
 
 
 def _apply_registered_gold_standard_doorway(doorway, gold_standard):
@@ -16830,6 +17008,16 @@ async def _use_send_json(send, payload, status_code=200):
                     "reason=opening_contract_failure."
                 )
 
+        # Apply the bounded reversible-experiment contract before the response floor.
+        if (
+            _boundary_query
+            and _boundary_standard is None
+            and not _boundary_safety
+            and str(payload.get("intent") or "").strip().upper() != "GLOSSARY_HANDOFF"
+            and not bool(payload.get("handoff_pending"))
+        ):
+            payload = apply_reversible_experiment_boundary(_boundary_query, payload)
+
         from gold_star_response_floor import apply_response_floor_boundary
         _previous_status = int(status_code)
         payload, status_code = apply_response_floor_boundary(
@@ -16851,6 +17039,19 @@ async def _use_send_json(send, payload, status_code=200):
             payload["doorway_title"] = None
             payload["doorway_url"] = None
             payload["doorway_decision"] = "omit"
+        # Reassert after the floor, which may enrich or replace response fields.
+        if (
+            _boundary_query
+            and _boundary_standard is None
+            and not _boundary_safety
+            and 200 <= int(status_code) < 300
+            and isinstance(payload, dict)
+            and payload.get("ok", True) is True
+            and str(payload.get("intent") or "").strip().upper() != "GLOSSARY_HANDOFF"
+            and not bool(payload.get("handoff_pending"))
+        ):
+            payload = apply_reversible_experiment_boundary(_boundary_query, payload)
+
         _floor_result = payload.get("gold_star_v2_quality_floor") if isinstance(payload, dict) else {}
         if _floor_result and _floor_result.get("status") == "fail" and 200 <= _previous_status < 300:
             print(
@@ -16858,6 +17059,7 @@ async def _use_send_json(send, payload, status_code=200):
                 + str(_floor_result.get("reason") or "unknown")
             )
 
+    payload = _enforce_final_doorway_identity(payload)
     body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     await send({"type": "http.response.start", "status": status_code,
                 "headers": [(b"content-type", b"application/json; charset=utf-8"),
