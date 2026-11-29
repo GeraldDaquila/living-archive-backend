@@ -11606,14 +11606,15 @@ def _enforce_final_doorway_identity(payload):
         "this is a useful place to continue.",
         "this gives the question another place to go.",
     }
-    if (
-        not selected
-        or not rationale
-        or rationale in generic_rationales
+    generic_rationale = (
+        rationale in generic_rationales
         or rationale.startswith("this related living archive resource offers a further point of exploration")
         or rationale.startswith("this verified living archive resource offers a distinct continuation")
         or rationale.startswith("this resource offers a related perspective on the question you have raised")
-    ):
+    )
+    selection_status = str(result.get("doorway_selection_status") or "").strip().upper()
+    verified_selection = selection_status == "VERIFIED_RELEVANT_DESTINATION"
+    if not selected or not rationale or (generic_rationale and not verified_selection):
         result.update({
             "recommendation": None, "canonical_doorway": None,
             "authoritative_doorway": None, "doorway_title": None,
