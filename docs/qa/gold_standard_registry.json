@@ -11313,7 +11313,7 @@
       "doorway_note": "The visible Continue Exploring title is “Decision-Making Under Uncertainty: How People Choose Without Enough Information.” The screenshot establishes the title only; relevance and canonical destination are not independently verified, so no doorway is certified."
     }
   ],
-  "last_reconciliation_note": "Reconciled 2026-11-29 after explicit user approval of the reasoning-discipline-transfer response: 215 unique records; 174 approved Gold Stars; 139 active runtime contributors; 33 response-quality exemplars; 39 numbered; 135 explicitly unassigned; zero duplicate benchmark IDs. The new reasoning-discipline exemplar is standalone response-quality only; no exact-answer, deterministic-fallback, active-contributor, runtime/adaptive-transfer, or display-serial authority.",
+  "last_reconciliation_note": "Reconciled 2026-11-29 after explicit user approval of the missing-Archive-asset alternative response: 217 unique records; 176 approved Gold Stars; 139 active runtime contributors; 35 response-quality exemplars (34 standalone); 39 numbered; 137 explicitly unassigned; zero duplicate benchmark IDs. The new missing-Archive-asset exemplar is standalone response-quality only; no exact-answer, deterministic-fallback, active-contributor, runtime/adaptive-transfer, or display-serial authority.",
   "learning_contract": {
     "contract_id": "living-archive-guide-continuous-learning-loop",
     "contract_version": "1.0.0",
