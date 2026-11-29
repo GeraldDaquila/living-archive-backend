@@ -46,7 +46,7 @@ def test_small_personal_trial_avoids_unnecessary_measurement():
 def test_interpersonal_trial_respects_agency_and_unintended_costs():
     answer = contract.build_reversible_experiment_response().lower()
     assert "who else may be affected" in answer or "other people may be affected" in answer
-    assert "respects their agency" in answer and "unwanted consequences" in answer
+    assert "respect their agency" in answer and "unwanted consequences" in answer
 
 def test_ambiguous_outcome_is_not_treated_as_proof():
     answer = contract.build_reversible_experiment_response().lower()
