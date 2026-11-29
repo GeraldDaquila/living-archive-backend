@@ -29,6 +29,27 @@ def test_exact_case_delivers_baseline_stop_criteria_and_proportionate_learning()
     assert result["doorway_title"] is None and result["doorway_url"] is None
     assert result["selected"] == [] and result["why_each"] == {}
 
+
+def test_terminal_omission_clears_every_legacy_navigation_alias():
+    aliases = (
+        "recommendation", "recommendations", "canonical_doorway", "doorway",
+        "authoritative_doorway", "canonical_recommendation", "archive_doorway",
+        "recommendation_canonical_primary", "recommendation_canonical_secondary",
+        "recommendation_canonical", "recommended_resource", "recommended_resources",
+        "recommendation_title", "recommendation_url", "doorway_title", "doorway_url",
+        "doorway_rationale", "doorway_resource_id", "doorway_id",
+    )
+    stale = {key: {"title": "Stale"} for key in aliases}
+    stale.update({"query": Q, "selected": [{"id": "stale"}], "why_each": {"stale": "stale"}})
+
+    result = contract.apply_reversible_experiment_boundary(Q, stale)
+
+    for key in aliases:
+        assert result[key] is None, f"stale doorway alias survived: {key}"
+    assert result["selected"] == []
+    assert result["why_each"] == {}
+    assert result["doorway_decision"] == "omit"
+
 def test_reflection_questions_are_separate_ordered_markdown_items():
     answer = contract.build_reversible_experiment_response()
     assert "### 3. Reflect after the trial" in answer
