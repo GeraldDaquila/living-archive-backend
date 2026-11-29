@@ -4871,17 +4871,11 @@ def _glyph_handoff_url(query):
 
 
 def _is_glyph_finder_request(query):
-    """Recognize a high-confidence request for the native Glyph Finder.
+    """Recognize an explicit request to identify or retrieve a Glyph/symbol.
 
-    This is a visitor-boundary rule, not a duplicate Glyph retrieval engine.
-    Explicit Glyph/Guardian Glyph requests are handed to the native Finder
-    before provider routing can turn them into an ordinary Guide answer.
-
-    Natural-language symbol/icon/mark requests are also bounded here when the
-    visitor is clearly asking to identify, find, or understand the symbol.
-    This preserves the native Glyph Finder handoff without requiring the
-    visitor
-    to know the Archive's internal term "Glyph" first.
+    A symbol mentioned inside a reflective, interpretive, or personal question
+    is subject matter for the Guide, not evidence that the visitor wants the
+    Glyph Finder. Handoffs require an explicit lookup construction.
     """
     q = _normalize_query(query)
     if not q:
@@ -4892,25 +4886,45 @@ def _is_glyph_finder_request(query):
 
     if re.search(r"\bglyphs?\b", q, re.I):
         return bool(re.search(
-            r"\b(?:find|show|lookup|look\s+up|meaning|mean|which|what|"
-            r"where|related\s+to|for|about|tell\s+me\s+about|"
-            r"search|identify)\b",
+            r"\b(?:find|show|lookup|look\s+up|search\s+for|identify)\b"
+            r".{0,70}\bglyphs?\b|"
+            r"\b(?:what\s+(?:is|'s)\s+(?:this|that|the)|"
+            r"what\s+does\s+(?:this|that|the))\s+glyphs?\b",
             q,
             re.I,
         ))
 
-    symbol_term = bool(re.search(r"\b(?:symbol|icon|mark)\b", q, re.I))
-    if not symbol_term:
-        return False
-
-    lookup_language = bool(re.search(
-        r"\b(?:find|show|lookup|look\s+up|meaning|mean|which|what|"
-        r"where|identify|search|tell\s+me\s+about|"
-        r"what(?:\s+is|'s)\s+this|what\s+does\s+this)\b",
-        q,
-        re.I,
-    ))
-    return lookup_language
+    symbol_term = r"(?:symbol|icon|mark)"
+    explicit_lookup = (
+        # Imperative retrieval: "find/show/identify the mark for sovereignty".
+        re.search(
+            r"\b(?:find|show|lookup|look\s+up|identify|search\s+for)\b"
+            r".{0,70}\b" + symbol_term + r"s?\b",
+            q,
+            re.I,
+        )
+        # Deictic identification: "What is this symbol?" / "What does that icon mean?"
+        or re.search(
+            r"\bwhat\s+(?:is|'s)\s+(?:this|that|the)\s+" + symbol_term + r"s?\b",
+            q,
+            re.I,
+        )
+        or re.search(
+            r"\bwhat\s+does\s+(?:this|that|the)\s+" + symbol_term
+            + r"s?\s+(?:mean|represent|signify)\b",
+            q,
+            re.I,
+        )
+        # Explicit location/search requests, not any sentence beginning with "where".
+        or re.search(
+            r"\bwhere\s+(?:can\s+i|do\s+i)\s+find\b.{0,70}\b"
+            + symbol_term + r"s?\b|"
+            r"\bwhere\s+is\s+(?:this|that|the)\s+" + symbol_term + r"s?\b",
+            q,
+            re.I,
+        )
+    )
+    return bool(explicit_lookup)
 
 
 # v488.22 Glyph Finder natural-language boundary guards.
@@ -5362,9 +5376,7 @@ def _guide_route_fallback(query, history=None):
     # If the reasoning model is unavailable, remain conservative at the
     # macro Guide layer. Do not substitute a deterministic topic classifier
     # for the open-ended Round 1 reasoning. Safety remains authoritative.
-    if re.search(r"\b(?:glyph|symbol|icon|mark)\b", q) and re.search(
-        r"\b(?:find|show|lookup|look up|meaning|what does)\b", q, re.I
-    ):
+    if _is_glyph_finder_request(query):
         return {
             "route": "glyph",
             "mode": "lookup",
