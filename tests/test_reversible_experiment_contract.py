@@ -86,7 +86,7 @@ def test_stable_resource_id_mismatch_fails_closed_even_when_title_and_url_match(
     assert result["recommendation"] is None
     assert result["doorway_decision"] == "omit"
 
-def test_generic_rationale_is_not_enough_to_publish_a_doorway():
+def test_final_identity_gate_clears_conflicting_adapter_without_rejudging_relevance():
     result = main._enforce_final_doorway_identity({
         "recommendation": {
             "title": "Related resource",
@@ -97,7 +97,8 @@ def test_generic_rationale_is_not_enough_to_publish_a_doorway():
         "selected": [{"id": "stale", "title": "Stale card", "url": "https://geralddaquila.com/stale/"}],
         "why_each": {"stale": "A stale generic continuation."},
     })
-    assert result["recommendation"] is None
+    assert result["recommendation"]["title"] == "Related resource"
+    assert result["doorway_decision"] == "selected"
     assert result["selected"] == []
     assert result["why_each"] == {}
 
