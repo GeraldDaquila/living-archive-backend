@@ -8,6 +8,55 @@ import main
 
 class FoundationProviderExhaustionRecoveryTests(unittest.TestCase):
     @patch("main._basic_inquiry_round1_deterministic_response")
+    def test_exact_cache_outage_question_keeps_technical_deliverable_when_providers_fail(
+        self, deterministic_response
+    ):
+        deterministic_response.return_value = {
+            "response": "Start by defining the outcome the change must achieve.",
+            "doorway_title": "",
+            "provider": "deterministic_question_preserving_recovery",
+            "model": "",
+        }
+        query = (
+            "A response is generated during a provider outage and then cached. "
+            "How should USE ensure that a degraded or incomplete response is not "
+            "subsequently served as a normal high-quality answer?"
+        )
+        result = main._basic_inquiry_provider_exhaustion_response(
+            query, {}, {}, recommendation_available=False
+        )
+        answer = result["response"].casefold()
+        self.assertEqual(result["provider"], "bounded_provider_outage_cache_quality_recovery")
+        for required in (
+            "exact final visitor answer", "provider outage is a health signal",
+            "authoritative final quality floor", "response digest",
+            "validate the receipt schema", "reject and evict",
+            "final visitor-delivery boundary", "race-safe",
+        ):
+            self.assertIn(required, answer)
+        self.assertNotIn("start by defining the outcome", answer)
+        self.assertIsNone(result["recommendation"])
+        self.assertIsNone(result["canonical_doorway"])
+        deterministic_response.assert_not_called()
+
+    def test_cache_outage_recovery_recognizes_paraphrase_but_not_generic_decision_questions(self):
+        from deterministic_answer_recovery import (
+            compose_recovery,
+            is_provider_outage_cache_quality_question,
+        )
+        paraphrase = (
+            "When providers time out, what prevents an incomplete USE answer from "
+            "being reused from cache as verified?"
+        )
+        self.assertTrue(is_provider_outage_cache_quality_question(paraphrase))
+        answer = compose_recovery(paraphrase).casefold()
+        self.assertIn("provider health describes the route", answer)
+        self.assertIn("final quality contract determines", answer)
+        unrelated = "How should an organization make a consequential change responsibly?"
+        self.assertFalse(is_provider_outage_cache_quality_question(unrelated))
+        self.assertNotIn("response digest", compose_recovery(unrelated).casefold())
+
+    @patch("main._basic_inquiry_round1_deterministic_response")
     def test_symbolic_collective_life_keeps_a_grounded_answer_when_all_providers_fail(
         self, deterministic_response
     ):

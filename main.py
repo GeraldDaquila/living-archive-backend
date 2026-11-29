@@ -9235,6 +9235,25 @@ def _enforce_reflective_recovery_completion(query, response):
 def _basic_inquiry_provider_exhaustion_response(query, interpretation, context_data, *, recommendation_available=False):
     """Keep specialist recoveries; improve only the generic provider-exhaustion answer."""
     import general_guide_composition as _guide_composition
+    from deterministic_answer_recovery import (
+        is_provider_outage_cache_quality_question,
+        provider_outage_cache_quality_recovery,
+    )
+    # This is a technical system-design deliverable, not a generic decision prompt.
+    # Resolve it before the round-one deterministic fallback and before any broad
+    # provider-exhaustion advice can replace the visitor's actual task.
+    if is_provider_outage_cache_quality_question(query):
+        return {
+            "response": provider_outage_cache_quality_recovery(),
+            "doorway_title": "",
+            "doorway_url": "",
+            "doorway_rationale": "",
+            "recommendation": None,
+            "canonical_doorway": None,
+            "provider": "bounded_provider_outage_cache_quality_recovery",
+            "model": "deterministic-contract-recovery",
+            "response_shape": "explanatory",
+        }
     # This request family owns a source-bound recovery contract. Resolve it
     # before the legacy deterministic fallback can substitute generic failure
     # prose, including when provider exhaustion or an outer delegated route

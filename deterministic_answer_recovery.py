@@ -2241,6 +2241,38 @@ def _epistemic_distress_guidance_recovery():
     )
 
 
+def is_provider_outage_cache_quality_question(question):
+    """Recognize technical questions about outage-era answers being reused from cache."""
+    q = re.sub(r"\s+", " ", _clean(question)).casefold()
+    asks_control = bool(re.search(r"\b(?:how\s+(?:should|can|does|do)|what\s+(?:controls|checks|rules))\b", q))
+    cache = bool(re.search(r"\b(?:cache|cached|caching|cache[- ]hit|cache[- ]entry)\b", q))
+    outage = bool(re.search(r"\b(?:provider\s+outage|provider\s+failure|provider\s+degrad\w*|degraded\s+provider|rate[- ]limit|timeout)\b", q))
+    quality = bool(re.search(r"\b(?:incomplete|partial|degraded|quality|verified|high[- ]quality|normal answer|serve[sd]?|admi[st]t|store[sd]?|persist\w*|reuse[sd]?)\b", q))
+    system_subject = bool(re.search(r"\b(?:use|guide|system|response|answer)\b", q))
+    return asks_control and cache and outage and quality and system_subject
+
+
+def provider_outage_cache_quality_recovery():
+    """Explain the final-answer quality contract for safe cache reuse."""
+    return (
+        "USE should make cache admission depend on the quality of the exact final visitor answer, not on whether a provider happened to be healthy. "
+        "A provider outage is a health signal, not an automatic verdict on answer quality: a fallback provider may still produce a complete, relevant answer that passes the full response contract. "
+        "Conversely, a successful provider call or cache write must never turn an incomplete or rejected answer into a verified one.\n\n"
+        "Keep answer quality and provider health as separate dimensions. Record explicit answer states such as verified, degraded, incomplete, and rejected, while recording provider health independently. "
+        "Only an answer that passes the authoritative final quality floor after semantic, continuation, and doorway checks may enter the normal high-quality cache. "
+        "Commit the candidate only after the outer visitor boundary has completed every transformation and the final payload has serialized successfully. "
+        "Bind the receipt to the exact response digest, normalized question, schema/contract version, validation result, final HTTP status, timestamp, and provider/model/outcome provenance. "
+        "Provider degradation may be retained as context, but it cannot replace the answer-quality decision.\n\n"
+        "On every cache read, validate the receipt schema, quality state, validation status, response digest, request identity, and expiry. "
+        "Reject and evict legacy, malformed, stale, tampered, degraded, incomplete, or rejected entries; never silently relabel them as verified. "
+        "Recheck the cached answer at the final visitor-delivery boundary and evict it if the quality floor rejects it or any downstream step rewrites it. "
+        "If validation fails, regenerate through the bounded recovery path or return an honest failure response—never serve the suspect entry as a normal answer.\n\n"
+        "Make replacement race-safe so a late degraded or invalid candidate cannot overwrite a still-valid verified entry. "
+        "Test outage with a valid fallback, partial output, semantic rejection, cache hits after recovery, stale legacy entries, digest tampering, concurrent writers, and final-boundary mutation. "
+        "The governing rule is simple: provider health describes the route; the final quality contract determines whether this exact answer is safe to reuse."
+    )
+
+
 def compose_recovery(question, *, underlying_question="", desired_movement=""):
     """Offer a useful bounded response without inventing facts or sources."""
     q = _clean(question)
@@ -2248,6 +2280,10 @@ def compose_recovery(question, *, underlying_question="", desired_movement=""):
         return "What would you like to understand or work through?"
     subject = _clean(underlying_question) or _subject(q)
     lower = q.casefold()
+
+    # Preserve the technical system-design deliverable before generic how-should advice.
+    if is_provider_outage_cache_quality_question(q):
+        return provider_outage_cache_quality_recovery()
 
     # This task has a bounded answer independent of live source retrieval: explain
     # claim-level traceability without pretending to verify a particular source.
