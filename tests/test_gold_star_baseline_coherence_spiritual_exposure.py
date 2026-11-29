@@ -35,6 +35,6 @@ def test_baseline_coherence_after_collective_exposure_is_approved_standalone_gol
     assert record["expected_doorway"] is None
     assert record["provenance"]["visible_continuation_title"] == "Collective Nervous Systems: How Cultures Regulate Human Coherence"
     assert record["provenance"]["doorway_verification"]["url"] is None
-    assert len(record["expected_response"].split("\\n\\n")) == 3
+    assert len(record["expected_response"].split("\n\n")) == 3
     assert "sensory anchors" in record["expected_response"]
     assert "structured reflection or journaling" in record["expected_response"]
