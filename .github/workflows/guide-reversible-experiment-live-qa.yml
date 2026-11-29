@@ -1,0 +1,144 @@
+name: Guide Reversible Experiment Production Visitor Acceptance
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "main.py"
+      - "reversible_experiment_contract.py"
+      - ".github/workflows/guide-reversible-experiment-live-qa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  production-visitor-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      API_ORIGIN: https://living-archive-backend.onrender.com
+      VISITOR_URL: https://geralddaquila.com/the-guide-find-your-way2/?qa_live=healthy-community-20261022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium
+      - name: Wait for exact production commit and verify real mobile visitor response
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          node --input-type=module <<'JS'
+          import { chromium } from "playwright";
+
+          const api = process.env.API_ORIGIN;
+          const visitorUrl = process.env.VISITOR_URL;
+          const expectedSha = process.env.EXPECTED_SHA;
+          const query = "A user asks for help turning a broad insight into a next step. How should the Guide offer a small, reversible experiment and a way to reflect on the result?";
+          const required = [
+            "### 1. Define the small experiment",
+            "### 2. Decide what would count before you begin",
+            "### 3. Reflect after the trial",
+            "1. **What happened?**",
+            "2. **Who was affected?**",
+            "3. **What else could explain it?**",
+            "**Then decide:**"
+          ];
+          let health = null;
+          for (let attempt = 1; attempt <= 30; attempt++) {
+            try {
+              const response = await fetch(api + "/api/provider-health-readiness");
+              if (response.ok) health = await response.json();
+              if (health?.deployment_commit_sha === expectedSha) break;
+            } catch {}
+            health = null;
+            await new Promise(resolve => setTimeout(resolve, 10000));
+          }
+          if (health?.deployment_commit_sha !== expectedSha) {
+            throw new Error("Production did not expose the expected commit " + expectedSha +
+              "; observed " + (health?.deployment_commit_sha || "unavailable"));
+          }
+
+          const browser = await chromium.launch({headless: true});
+          try {
+            const page = await browser.newPage({
+              viewport: {width: 390, height: 844},
+              deviceScaleFactor: 2,
+              isMobile: true,
+              hasTouch: true,
+              serviceWorkers: "block"
+            });
+            const requests = [];
+            page.on("request", request => {
+              if (request.method() === "POST" && request.url().includes("/api/query")) {
+                let body = {};
+                try { body = JSON.parse(request.postData() || "{}"); } catch {}
+                requests.push(body);
+              }
+            });
+            await page.goto(visitorUrl, {waitUntil: "domcontentloaded"});
+            const root = page.locator(".archive-stage-wrapper[data-guide-instance='woody']");
+            const input = root.locator("#archive-query-input");
+            const submit = root.locator("#archive-submit-btn");
+            const answer = root.locator("#archive-response-text");
+            await input.waitFor({state: "visible"});
+            await input.fill(query);
+            const responsePromise = page.waitForResponse(response => {
+              const request = response.request();
+              if (!response.url().includes("/api/query") || request.method() !== "POST") return false;
+              try { return JSON.parse(request.postData() || "{}").query === query; }
+              catch { return false; }
+            }, {timeout: 90000});
+            await submit.click();
+            const response = await responsePromise;
+            if (!response.ok()) throw new Error("Visitor API returned HTTP " + response.status());
+            const payload = await response.json();
+            if (!requests.some(body => body.query === query)) {
+              throw new Error("WordPress visitor did not send the exact acceptance question");
+            }
+            const text = String(payload.response || payload.answer || "");
+            if (!text.trim()) throw new Error("Visitor API returned no answer");
+            for (const marker of required) {
+              if (!text.includes(marker)) throw new Error("Missing response structure: " + marker);
+            }
+            if (/the experiment:\s*$/i.test(text.trim())) {
+              throw new Error("Truncated provider fragment survived the final response boundary");
+            }
+            for (const key of [
+              "recommendation", "recommendations", "canonical_doorway", "doorway",
+              "authoritative_doorway", "canonical_recommendation", "archive_doorway",
+              "recommendation_canonical_primary", "recommendation_canonical_secondary",
+              "recommendation_canonical", "recommendation_title", "recommendation_url",
+              "doorway_resource_id", "doorway_id", "recommended_resource", "recommended_resources"
+            ]) {
+              if (payload[key] != null) throw new Error("Unexpected doorway alias: " + key);
+            }
+            if (payload.doorway_decision !== "omit") {
+              throw new Error("Expected doorway_decision=omit; received " + payload.doorway_decision);
+            }
+            await page.waitForFunction(() => {
+              const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
+              return (root?.querySelector("#archive-response-text")?.innerText || "").trim().length > 100;
+            }, undefined, {timeout: 90000});
+            const visibleAnswer = (await answer.innerText()).replace(/\s+/g, " ").trim();
+            if (visibleAnswer.length < 150) throw new Error("Rendered visitor answer is too short");
+            if (await root.locator("a.la-answer-doorway__link").count() !== 0) {
+              throw new Error("An unrelated doorway is visible in the rendered visitor response");
+            }
+            console.log(JSON.stringify({
+              stage: "reversible_experiment_production_visitor_acceptance_passed",
+              commit: health.deployment_commit_sha,
+              query,
+              answer: visibleAnswer,
+              doorwayDecision: payload.doorway_decision,
+              visibleDoorways: 0,
+              viewport: {width: 390, height: 844, deviceScaleFactor: 2}
+            }));
+          } finally {
+            await browser.close();
+          }
+          JS
