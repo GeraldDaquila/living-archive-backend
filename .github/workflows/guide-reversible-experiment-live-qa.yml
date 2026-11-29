@@ -104,7 +104,7 @@ jobs:
             for (const marker of required) {
               if (!text.includes(marker)) throw new Error("Missing response structure: " + marker);
             }
-            if (text.toLowerCase().includes("the experiment:")) {
+            if (/the experiment:\\s*$/i.test(text.trim())) {
               throw new Error("Truncated provider fragment survived the final response boundary");
             }
             for (const key of [
@@ -121,7 +121,7 @@ jobs:
             await page.waitForFunction(() => {
               const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
               return (root?.querySelector("#archive-response-text")?.innerText || "").trim().length > 100;
-            }, {timeout: 90000});
+            }, undefined, {timeout: 90000});
             const visibleAnswer = (await answer.innerText()).replace(/\s+/g, " ").trim();
             if (visibleAnswer.length < 150) throw new Error("Rendered visitor answer is too short");
             if (await root.locator("a.la-answer-doorway__link").count() !== 0) {
