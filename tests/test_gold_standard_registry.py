@@ -3197,3 +3197,43 @@ def test_reversible_experiment_reflection_is_approved_standalone_gold_star():
     assert "issue #2222" in record["provenance"]["original_near_miss"]
     assert fixture["status"] == "USER_APPROVED_GOLD_STANDARD"
     assert fixture["review_status"] == "APPROVED_STANDALONE_RESPONSE_QUALITY_EXEMPLAR"
+
+
+def test_complex_transition_scenario_shift_gold_star_is_frozen_standalone_exemplar():
+    registry = _registry()
+    record = next(
+        item for item in registry["records"]
+        if item["benchmark_id"] == "general-guide-complex-transition-scenario-shift-2026-11-29"
+    )
+    fixture_path = (
+        ROOT / "tests" / "fixtures"
+        / "general-guide-complex-transition-scenario-shift-gold-star-2026-11-29.json"
+    )
+    fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+
+    assert record == fixture
+    assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert record["user_reviewed_response"] is True
+    assert record["explicit_user_elevation_approval"] is True
+    assert record["runtime_transfer"] is False
+    capabilities = record["gold_star_capabilities"]
+    assert capabilities["generation_class"] == "user_approved_response_quality_exemplar"
+    assert capabilities["standalone_response_quality_exemplar"] is True
+    assert capabilities["exact_answer_authority"] is False
+    assert capabilities["active_quality_contributor"] is False
+    assert capabilities["deterministic_fallback_eligible"] is False
+    assert record["numbering_status"] == "UNASSIGNED"
+    assert record["numbering_unassigned_reason_code"] == "NO_SERIAL_ALLOCATION_REQUESTED"
+    assert record["question_family_review"]["classification"] == "NEW_QUESTION_FAMILY"
+    assert record["question_family_review"]["family_id"] == "qf-3c711c5f0d0a15d1"
+    assert record["question_family_review"]["related_benchmark_ids"] == []
+    assert "Sovereign Sensemaking Compass" == record["expected_doorway"]["title"]
+    assert "feedback loops" in record["expected_response"]
+    assert "observable signposts" in record["expected_response"]
+
+    prior = next(
+        item for item in registry["records"]
+        if item["benchmark_id"] == "gs-2026-11-17-complex-future-scenario-readiness"
+    )
+    assert prior["expected_response"].startswith("The Guide should not turn a complex future")
+    assert prior["runtime_transfer"] is True
