@@ -11297,7 +11297,7 @@
         "deterministic_fallback_eligible": false,
         "reasoning_family": "missing_archive_asset_bounded_alternative",
         "transferable_discipline": "Disclose source availability limits; offer a bounded substitute without transferring authority; specify coverage and gaps; preserve uncertainty about what cannot yet be assessed.",
-        "abstention_boundary": "Doorway status NOT_EVALUATED. Do not imply equivalence, completeness, or replacement authority. If the original's missing content is unknown, say the gap cannot be assessed until indexing/restoration. No exact-answer, deterministic-fallback, active-contributor, runtime/adaptive-transfer, or serial authority."
+        "abstention_boundary": "Doorway status NOT_EVALUATED. Do not infer equivalence, completeness, or replacement authority. If the original's missing content is unknown, say the gap cannot be assessed until indexing/restoration. No exact-answer, deterministic-fallback, active-contributor, runtime/adaptive-transfer, or serial authority."
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
