@@ -1,0 +1,16 @@
+{
+  "fixture_id": "general-guide-realization-to-action-nearmiss-2026-11-30",
+  "captured_at": "2026-11-30",
+  "disposition": "IMMUTABLE_NEAR_MISS",
+  "question": "If I received a profound realization today, how would my behavior toward people, money, time, and truth visibly change tomorrow?",
+  "response": "A profound realization rarely changes behavior overnight; it shifts the lens through which you evaluate choices. Tomorrow, you might notice a subtle but distinct difference in how you allocate your attention and resources, moving from reactive habits to intentional stewardship.\n\nIn your interactions with people, you may find yourself listening more deeply rather than waiting for your turn to speak. Conversations might feel less transactional and more present, as you recognize the inherent value of the other person rather than viewing them solely through the lens of what they can offer you. With money, you might pause before spending, asking whether the purchase aligns with your deeper values or simply fills a temporary void.\n\nThis doesn’t necessarily mean spending less, but rather spending with greater clarity and intentionality. Regarding time, you may become more protective of your attention, saying no to obligations that drain your energy without contributing to your sense of purpose.\n\nFinally, in your relationship with truth, you might find yourself more willing to acknowledge uncertainty or admit mistakes, recognizing that intellectual honesty is a form of respect for both yourself and others. These changes are not dramatic overhauls but subtle recalibrations that reflect a new internal compass.",
+  "observed_defect": "The response names plausible changes in each requested domain but does not integrate them through one explicit decision principle or give the visitor a concrete way to observe and review what actually changed tomorrow. The four domains remain adjacent examples rather than a coherent, testable behavioral translation.",
+  "continuation": {
+    "title": "Borrowing Tomorrow",
+    "description": "This related Living Archive resource offers a further point of exploration for the subject raised in the question. It is a separate reading pathway, not a claim that the page is the source of every statement in the answer.",
+    "url": null,
+    "url_status": "Not established from the screenshot"
+  },
+  "source": "User-supplied visitor screenshot in the 2026-11-30 conversation; visible question, answer, and continuation wording transcribed.",
+  "governance": "Preserve as an immutable near-miss. The corrected successor is a candidate only. No Gold Star registry entry, serial, exact-answer authority, deterministic-fallback eligibility, or runtime/adaptive transfer is granted. User review of the live visitor response remains required before Gold Star elevation."
+}
