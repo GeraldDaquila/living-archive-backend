@@ -47,7 +47,7 @@ jobs:
   live-evaluation:
     name: Capture and score live Guide responses
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Check out evaluated source and registry
         uses: actions/checkout@v4

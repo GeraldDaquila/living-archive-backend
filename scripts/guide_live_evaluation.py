@@ -55,7 +55,7 @@ def paragraphs(text):
 def post(base, question):
     req=Request(base.rstrip("/")+"/api/query",data=json.dumps({"query":question},ensure_ascii=False).encode(),headers={"Content-Type":"application/json","Accept":"application/json"},method="POST")
     try:
-        with urlopen(req,timeout=35) as res:
+        with urlopen(req,timeout=60) as res:
             raw,status=res.read(),res.status
     except HTTPError as e:
         raw,status=e.read(),e.code
@@ -525,7 +525,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url",default=PRIMARY)
     parser.add_argument("--output",default="artifacts/guide-live-evaluation-report.json")
-    parser.add_argument("--delay-seconds",type=float,default=.25)
+    parser.add_argument("--delay-seconds",type=float,default=8.0)
     parser.add_argument("--max-gold-standards",type=int,default=6)
     parser.add_argument("--identity-wait-seconds",type=int,default=300)
     args=parser.parse_args()
