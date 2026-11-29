@@ -1,5 +1,17 @@
 ## Gold Star — 2026-11-29
 
+- **Approved standalone response-quality exemplar:** `general-guide-missing-archive-asset-alternative-2026-11-29` preserves the exact screenshot-reviewed USE response to “The most relevant Archive asset is unavailable, incomplete, or not yet indexed. How should USE offer the best available alternative without implying that the alternative is equivalent?”
+- **Assessment:** 9.5/10 (assistant assessment, not a user-assigned rating).
+- **Method:** disclose the original asset's unavailable/incomplete/unindexed state; offer an alternative only as a substitute; state its coverage and limits; preserve known versus unknown gaps; and prevent visitors from treating partial material as authoritative.
+- **Doorway:** the visible title “Decision-Making Under Uncertainty: How People Choose Without Enough Information” is recorded as screenshot evidence only. Its canonical destination and incremental relevance are not independently verified; status remains `NOT_EVALUATED`.
+- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-0a98595a052d2ce7`.
+- **Governance:** immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** the user-supplied screenshot establishes the exact question, displayed answer, and separate continuation-card title. It does not establish provider invocation provenance, held-out cross-question transfer, active runtime/adaptive contribution, or measured visitor outcomes.
+
+- **Reconciled canonical registry:** 217 records; 176 approved Gold Stars; 139 active runtime contributors; 35 response-quality exemplars (34 standalone); 39 numbered; 137 unassigned; zero duplicate benchmark IDs.
+
+## Gold Star — 2026-11-29
+
 - **Approved standalone response-quality exemplar:** `general-guide-source-contradiction-method-discernment-2026-11-29` preserves the exact live visitor-facing response to “A source appears internally inconsistent. What checks should the Guide perform before calling it a contradiction?”
 - **Assessment:** 9.6/10 (assistant assessment, not a user-assigned rating).
 - **Structural repair:** PR #2248 merged as `945008b197afbadfb70ef18d177166076e5a1cb7` and deployed live to Gerald's Workspace primary. The final visitor screenshot confirms the substantive answer is displayed and the tangential “The Adaptive Filipino” doorway is absent.
