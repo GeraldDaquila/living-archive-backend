@@ -1,0 +1,73 @@
+{
+  "benchmark_id": "general-guide-projection-symbols-archetypes-metaphysical-framework-2026-11-29",
+  "status": "USER_APPROVED_GOLD_STANDARD",
+  "subsystem": "general-purpose-guide",
+  "query": "Where might I be projecting a personal need onto a symbol, archetype, or metaphysical framework?",
+  "expected_response": "Projection happens when an unmet personal need—such as belonging, certainty, control, or being seen—gets attached to an external symbol, archetype, or metaphysical framework so that the symbol begins to carry emotional weight it does not inherently possess. You might notice this when a symbol feels personally urgent, when disagreement with its interpretation feels like a threat, or when you rely on it to supply meaning, safety, or identity that you have not yet found within yourself or your relationships. The framework then functions less as a lens for understanding and more as a container for a need you are asking it to fulfill. A useful check is to ask what you would feel or lose if the symbol were taken away, and whether the answer points to a need that predates your encounter with the framework.",
+  "expected_doorway": null,
+  "doorway_status": "NOT_EVALUATED",
+  "assertions": [
+    "Explain projection as an unmet personal need becoming attached to an external symbol, archetype, or metaphysical framework without dismissing symbolic inquiry.",
+    "Name concrete needs including belonging, certainty, control, and being seen.",
+    "Identify observable indicators including personal urgency, threat response to disagreement, and reliance on the framework for meaning, safety, or identity.",
+    "Distinguish a framework used as a lens for understanding from one used as a container for an unmet need.",
+    "Offer the counterfactual self-inquiry of what would be felt or lost if the symbol were removed and whether the need predates the framework.",
+    "Preserve the exact screenshot-derived answer as an immutable standalone response-quality exemplar.",
+    "Do not infer provider invocation provenance, cross-question held-out transfer, active runtime contribution, or measured visitor outcomes.",
+    "Do not certify the visible Continue Exploring title as a canonical destination or verified relevant doorway."
+  ],
+  "provenance": {
+    "source": "User-supplied screenshot of the live Guide visitor-facing Search response, followed by explicit instruction to elevate the reviewed response to Gold Star.",
+    "source_path": "Conversation screenshot supplied by the user on 2026-11-29.",
+    "source_date": "2026-11-29",
+    "live_surface": "Guide visitor-facing Search response",
+    "source_ref": "User-reviewed visitor-facing screenshot; explicit approval recorded in GitHub issue #2297.",
+    "evidence_boundary": "The screenshot establishes the exact visitor question, answer, visible Continue Exploring title, and explanatory copy. It does not establish provider invocation provenance, cross-question held-out transfer, active runtime/adaptive contribution, or measured visitor outcomes. The visible resource title is screenshot evidence only; its canonical URL and incremental relevance have not been independently verified.",
+    "original_near_miss": "No separate near-miss was supplied or reclassified. This record preserves the exact screenshot-reviewed response as a standalone response-quality exemplar.",
+    "review_assessment": "Assistant assessment: 9.2/10. This is an assistant assessment, not a user-assigned numerical rating.",
+    "visible_continuation_title": "Canon Governance Framework",
+    "visible_continuation_copy": "This related Living Archive resource offers a further point of exploration for the subject raised in your question. It is a separate reading pathway, not a claim that the page is the source of every statement in the answer.",
+    "doorway_verification": {
+      "status": "NOT_EVALUATED",
+      "title": "Canon Governance Framework",
+      "url": null,
+      "rationale": "The screenshot establishes the visible title and explanatory copy only. The canonical destination and incremental relevance have not been independently verified; no doorway is certified by this record."
+    }
+  },
+  "rating": null,
+  "assistant_assessment_out_of_10": 9.2,
+  "rating_out_of_10": null,
+  "freeze_policy": "immutable_user_approved_gold_standard",
+  "user_reviewed_response": true,
+  "explicit_user_elevation_approval": true,
+  "approval_state": "USER APPROVED GOLD STAR — EXACT LIVE RESPONSE REVIEWED; STANDALONE RESPONSE-QUALITY EXEMPLAR ONLY",
+  "user_approved_at": "2026-11-29",
+  "elevation_approval_evidence": "The user explicitly instructed “elevate to gold star” after reviewing the exact live visitor response screenshot on 2026-11-29. This authorizes an immutable standalone response-quality exemplar only; it does not authorize exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial allocation.",
+  "runtime_transfer": false,
+  "transferable_lesson": "When someone notices strong emotional attachment to a symbol, archetype, or metaphysical framework, examine whether an unmet need for belonging, certainty, control, recognition, meaning, safety, or identity has become attached to it. Distinguish using a framework as a lens from asking it to fulfill a need, and test whether that need predates the framework without dismissing the symbolic inquiry itself.",
+  "transfer_boundary": "Immutable standalone response-quality exemplar only. Doorway status NOT_EVALUATED: do not infer a canonical destination or relevance from the visible title. Do not diagnose the visitor, treat symbolic attachment as inherently pathological, or copy this answer as a universal formula for unrelated questions. Reassess context and evidence independently. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is authorized.",
+  "known_theme": "projection; unmet personal needs; symbols; archetypes; metaphysical frameworks; emotional attachment; discernment; meaning; identity",
+  "gold_star_capabilities": {
+    "generation_class": "user_approved_response_quality_exemplar",
+    "standalone_response_quality_exemplar": true,
+    "exact_answer_authority": false,
+    "active_quality_contributor": false,
+    "deterministic_fallback_eligible": false,
+    "transferable_discipline": "Help distinguish symbolic frameworks used as interpretive lenses from frameworks carrying unmet personal needs; identify observable signs of emotional over-attachment and invite counterfactual reflection without dismissing the symbolic inquiry.",
+    "abstention_boundary": "Do not diagnose projection from symbolic interest alone or treat spiritual/metaphysical frameworks as inherently false or harmful. Do not certify the visible doorway without canonical URL and incremental-relevance verification. No exact-answer, deterministic-fallback, active-contributor, runtime/adaptive-transfer, or serial authority.",
+    "reasoning_family": "projection_of_unmet_need_onto_external_symbolic_framework"
+  },
+  "numbering_status": "UNASSIGNED",
+  "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+  "numbering_unassigned_reason": "Standalone response-quality approval only; no human-facing display serial was requested.",
+  "question_family_review": {
+    "family_id": "qf-6ff817f48ed002dc",
+    "classification": "NEW_QUESTION_FAMILY",
+    "reviewed_by": "user",
+    "reviewed_at": "2026-11-29",
+    "rationale": "No exact-query match was found among the 223 existing records in the canonical registry. This is a distinct visitor question and its response is approved as a standalone response-quality exemplar without runtime-transfer authority.",
+    "related_benchmark_ids": []
+  },
+  "doorway_note": "The visible Continue Exploring title is “Canon Governance Framework.” Its canonical URL and incremental relevance are not independently established; no doorway is certified by this record.",
+  "reasoning_family": "projection_of_unmet_need_onto_external_symbolic_framework"
+}
