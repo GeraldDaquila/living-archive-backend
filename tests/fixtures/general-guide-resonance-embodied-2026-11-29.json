@@ -1,0 +1,32 @@
+{
+  "benchmark_id": "general-guide-resonance-embodied-2026-11-29",
+  "status": "immutable_user_approved_gold_star",
+  "captured_at": "2026-11-29",
+  "question": "What does “resonance” actually feel like in my body, breath, attention, and relationships—not merely as a spiritual concept?",
+  "expected_response": "“Resonance” can describe several related experiences, but it helps not to treat them as one literal bodily mechanism. In physics, resonance has a specific meaning: a system responds strongly when it is driven near one of its natural frequencies. In ordinary descriptions of experience, people also use the word for a felt sense of fit, responsiveness, or attunement. That second use is meaningful, but it is not by itself a medical or physiological diagnosis.\n\nIn the body, someone might notice a pulse, warmth, tingling, muscle release, a change in posture, or simply a sense of ease; another person may notice none of these. Breath may feel less forced or easier to follow, but that does not mean an invisible force is carrying it. Attention may settle on a person, idea, activity, or sound because it feels coherent or engaging. These are reports of experience, not proof that the body is literally vibrating in sympathy with an external object. If a sensation is new, persistent, painful, or worrying, it is better treated as a bodily symptom to assess on its own terms rather than interpreted as resonance.\n\nIn relationships, “being in sync” can mean that people are tracking one another: listening, responding, adjusting pace, and finding that their words and actions fit the moment. It is not mind-reading, perfect agreement, or evidence that two people are destined for one another. Attunement can be checked in ordinary ways—does each person feel heard, can either disagree safely, and can the connection tolerate correction? A useful distinction is this: bodily sensations are what you notice; resonance is one possible interpretation of them; relational attunement is something you assess through mutual interaction over time. The experience may feel like things are coming into alignment, but the metaphor should not be mistaken for a measured mechanism.",
+  "assessment": {
+    "assistant_rating": "9.7/10",
+    "disposition": "user_approved_gold_star",
+    "role": "standalone_response_quality_exemplar"
+  },
+  "doorway": {
+    "rendered": false,
+    "status": "INTENTIONALLY_NONE_APPROVED",
+    "reason": "No canonical Living Archive destination was verified as adding a distinct next step to this embodied and phenomenological explanation."
+  },
+  "provenance": {
+    "source": "User-supplied screenshot of the live Guide visitor-facing Search response; corrected response separately authored and approved by explicit user instruction.",
+    "source_path": "conversation attachment image(20261129-080728).png",
+    "source_date": "2026-11-29",
+    "evidence_boundary": "The screenshot establishes the original visitor-facing question, answer, and displayed doorway. It does not establish provider invocation provenance, exact serving commit, provider/model, or measured visitor outcomes. The corrected answer is a reviewed benchmark, not evidence of measured runtime performance."
+  },
+  "near_miss_reference": "general-guide-resonance-embodied-nearmiss-2026-11-29",
+  "gold_star": {
+    "approved": true,
+    "exact_answer_authority": false,
+    "deterministic_fallback_eligible": false,
+    "active_quality_contributor": false,
+    "runtime_transfer": false,
+    "display_serial": "UNASSIGNED"
+  }
+}
