@@ -350,3 +350,25 @@ def test_original_transfer_evidence_screenshot_is_preserved_as_near_miss():
     assert "repeatable, checkable evidence" in fixture["original_response"]
     assert fixture["visible_doorway_title"] == "Beyond One Discipline"
     assert fixture["doorway_status"] == "unverified_not_approved"
+
+
+def test_provisional_transfer_evidence_successor_uses_canonical_policy_and_abstains_from_tangential_doorway():
+    fixture_path = (
+        Path(__file__).resolve().parents[1]
+        / "tests/fixtures/general-guide-gold-star-transfer-evidence-candidate-2026-11-29.json"
+    )
+    fixture = __import__("json").loads(fixture_path.read_text(encoding="utf-8"))
+    response = fixture["expected_response"]
+    assert fixture["status"] == "provisional_successor_candidate"
+    assert "at least three valid pairs" in response
+    assert "at least two distinct case families" in response
+    assert "0.25" in response
+    assert "confidence interval" in response
+    assert "two-thirds" in response
+    assert "eligible for human promotion review" in response
+    assert "later unseen cohort" in response
+    assert fixture["expected_doorway"] is None
+    assert fixture["doorway_candidate_review"]["disposition"] == "not_relevant_enough_for_this_question"
+    assert fixture["governance"]["requires_live_visitor_retest"] is True
+    assert fixture["governance"]["exact_answer_authority"] is False
+    assert fixture["governance"]["runtime_transfer"] is False
