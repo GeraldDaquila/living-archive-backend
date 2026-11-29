@@ -10,7 +10,6 @@ import time
 
 from provider_quota_control import (
     QuotaAdmissionDenied,
-    provider_input_exceeds_tpm_budget,
     tpm_admission_headroom,
     reserve as reserve_provider_call,
     snapshot as quota_control_snapshot,
