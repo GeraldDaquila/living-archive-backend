@@ -416,10 +416,20 @@ def test_gold_star_transfer_evidence_terminal_omission_clears_stale_doorway_iden
     payload = apply_gold_star_transfer_evidence_doorway_omission({
         "doorway_title": "Beyond One Discipline",
         "doorway_url": "https://geralddaquila.com/beyond-one-discipline/",
+        "recommendation": {"title": "Beyond One Discipline", "url": "https://geralddaquila.com/beyond-one-discipline/"},
+        "canonical_doorway": {"title": "Beyond One Discipline", "url": "https://geralddaquila.com/beyond-one-discipline/"},
+        "authoritative_doorway": {"title": "Beyond One Discipline", "url": "https://geralddaquila.com/beyond-one-discipline/"},
+        "selected": [{"id": "74785", "title": "Beyond One Discipline", "url": "https://geralddaquila.com/beyond-one-discipline/"}],
+        "why_each": {"74785": "A broad related resource."},
         "response": "The substantive answer remains unchanged.",
     })
     assert payload["doorway_title"] == ""
     assert payload["doorway_url"] == ""
+    assert payload["recommendation"] is None
+    assert payload["canonical_doorway"] is None
+    assert payload["authoritative_doorway"] is None
+    assert payload["selected"] == []
+    assert payload["why_each"] == {}
     assert payload["doorway_decision"] == "omit"
     assert payload["doorway_selection_status"] == "AUTHORIZED_OMISSION"
     assert payload["response"] == "The substantive answer remains unchanged."
