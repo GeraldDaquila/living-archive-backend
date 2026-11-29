@@ -20,6 +20,7 @@ OBSERVED_GUIDE_ROUTES = (
     "guide_early_answer_boundary",
     "guide_early_deterministic_boundary",
     "guide_meta_coverage_policy_early_boundary",
+    "provider_outage_cache_quality_early_boundary",
     "guide_epistemic_category_early_boundary",
     "guide_explicit_home_navigation",
     "guide_final_visitor_boundary",
