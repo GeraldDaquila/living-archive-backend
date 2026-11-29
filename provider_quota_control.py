@@ -296,6 +296,60 @@ def snapshot() -> dict[str, Any]:
         }
 
 
+def tpm_admission_headroom(provider: str, model: str, messages: Any, max_tokens: int) -> dict[str, Any] | None:
+    """Return current TPM admission constraints without consuming quota.
+
+    This is an advisory route preflight only. reserve() remains the atomic
+    admission authority and rechecks every limit immediately before transport.
+    Provider-account depletion blocks every model on that provider; model TPM
+    depletion blocks only the named model.
+    """
+    provider = str(provider or "").strip().lower()
+    model = str(model or "").strip()
+    if not provider or not model:
+        return None
+    provider_slug = _slug(provider)
+    model_slug = _slug(model)
+    estimate = estimate_tokens(messages, max_tokens)
+    now = _monotonic()
+    checks = [
+        ("provider", provider + ":tpm", f"USE_QUOTA_{provider_slug}_TPM", 60.0),
+        ("model", provider + ":" + model + ":tpm", f"USE_QUOTA_{provider_slug}_{model_slug}_TPM", 60.0),
+    ]
+    with _LOCK:
+        for scope, bucket_key, env_name, period in checks:
+            raw = str(os.getenv(env_name) or "").strip()
+            try:
+                limit = int(raw)
+            except (TypeError, ValueError):
+                continue
+            if limit <= 0:
+                continue
+            bucket = _BUCKETS.get(bucket_key)
+            if bucket is None:
+                available = float(limit)
+            else:
+                elapsed = max(0.0, now - float(bucket.get("updated", now)))
+                available = min(
+                    float(limit),
+                    float(bucket.get("tokens", limit)) + elapsed * float(limit) / period,
+                )
+            if estimate > limit or available + 1e-9 < estimate:
+                retry_after = (
+                    period if estimate > limit
+                    else max(0.1, (estimate - available) * period / float(limit))
+                )
+                return {
+                    "scope": scope,
+                    "reason": "request_exceeds_budget" if estimate > limit else "tpm_bucket_depleted",
+                    "budget_limit": limit,
+                    "request_estimate": estimate,
+                    "available_tokens": int(available),
+                    "retry_after_seconds": round(retry_after, 3),
+                }
+    return None
+
+
 def _reset_for_tests() -> None:
     """Reset module-local state; test-only helper."""
     with _LOCK:
