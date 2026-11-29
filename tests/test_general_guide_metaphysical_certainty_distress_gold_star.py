@@ -61,7 +61,14 @@ def test_registry_audit_counts_reconcile_without_changing_active_learning_popula
     assert registry["integrity_audit"]["approved_gold_star_count"] == len(approved)
     assert registry["integrity_audit"]["registry_record_count"] == len(registry["records"])
     assert registry["integrity_audit"]["active_quality_contributor_count"] == len(active)
-    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == sum(
-        item.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True
-        for item in approved
-    )
+    response_quality = [
+        item for item in approved
+        if item.get("gold_star_capabilities", {}).get("generation_class")
+        == "user_approved_response_quality_exemplar"
+    ]
+    standalone = [
+        item for item in response_quality
+        if item.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True
+    ]
+    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == len(response_quality)
+    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == len(standalone)
