@@ -423,3 +423,31 @@ def test_gold_star_transfer_evidence_terminal_omission_clears_stale_doorway_iden
     assert payload["doorway_decision"] == "omit"
     assert payload["doorway_selection_status"] == "AUTHORIZED_OMISSION"
     assert payload["response"] == "The substantive answer remains unchanged."
+
+def test_gold_star_transfer_evidence_terminal_boundary_clears_stale_doorway_after_response_contract():
+    import json
+    import general_guide_composition as composition
+
+    root = Path(__file__).resolve().parents[1]
+    fixture = json.loads(
+        (root / "tests/fixtures/general-guide-gold-star-transfer-evidence-candidate-2026-11-29.json")
+        .read_text(encoding="utf-8")
+    )
+    response = fixture["expected_response"]
+    payload = {
+        "response": response,
+        "answer": response,
+        "doorway_title": "Beyond One Discipline",
+        "doorway_url": "https://geralddaquila.com/beyond-one-discipline/",
+        "doorway_decision": "selected",
+    }
+
+    finalized = composition.apply_terminal_response_contract(fixture["question"], payload)
+
+    assert finalized["response"] == response
+    assert finalized["answer"] == response
+    assert finalized["doorway_title"] == ""
+    assert finalized["doorway_url"] == ""
+    assert finalized["doorway_decision"] == "omit"
+    assert finalized["doorway_selection_status"] == "AUTHORIZED_OMISSION"
+
