@@ -61,7 +61,7 @@ def evaluate_gold_star_transfer_evidence_response(question: str, response: str) 
         "candidate_not_proof": _has_any(text, (r"candidate.{0,80}not.{0,40}(?:proof|evidence)", r"not.{0,40}proof.{0,80}transfer")),
         "matched_control_treatment": "control" in text and "treatment" in text,
         "matched_generation_conditions": all(term in text for term in ("provider", "model", "runtime", "composition", "prompt", "generation", "registry")),
-        "blind_independent_review": _has_any(text, (r"(?<!un)\\bblind\\b.{0,40}(?:independent.{0,40})?review", r"independent.{0,40}(?<!un)\\bblind\\b.{0,40}review", r"review.{0,40}(?<!un)\\bblind\\b")),
+        "blind_independent_review": _has_any(text, (r"(?<!un)\bblind\b.{0,40}(?:independent.{0,40})?review", r"independent.{0,40}(?<!un)\bblind\b.{0,40}review", r"review.{0,40}(?<!un)\bblind\b")),
         "minimum_paired_cases": _has_any(text, (rf"\b{MIN_PAIRED_CASES}\b", r"three valid pairs")),
         "minimum_case_families": _has_any(text, (rf"\b{MIN_CASE_FAMILIES}\b", r"two distinct case families")),
         "mean_improvement_threshold": str(MIN_MEAN_SCORE_DELTA) in text,
