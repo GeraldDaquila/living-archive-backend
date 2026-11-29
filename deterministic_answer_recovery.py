@@ -322,23 +322,33 @@ def _historical_cultural_recovery():
 
 
 def is_complex_future_scenario_question(question):
-    """Recognize explicit requests to reframe a definitive prediction about a complex future."""
+    """Recognize bounded prediction-reframing requests across equivalent transition language.
+
+    The classifier requires all three signals: an explicit prediction/forecast
+    request, a complex or interacting subject, and a request to reason in
+    scenarios or under uncertainty. The subject is not restricted to the word
+    "future": complex transitions, transformations, changes, and trajectories
+    can carry the same forecasting problem.
+    """
     q = _clean(question).casefold()
     prediction_request = bool(re.search(
         r"\b(?:definitive|certain|exact|single[- ]outcome)\s+(?:prediction|forecast)\b"
-        r"|\b(?:predict|prediction|forecast|forecasting)\b.{0,80}\b(?:complex|uncertain|nonlinear|interacting)?\s*future\b",
+        r"|\b(?:predict|prediction|forecast|forecasting)\b.{0,100}\b(?:complex|uncertain|nonlinear|interacting)?\s*(?:future|transition|transformation|change|shift|trajectory)\b",
         q,
     ))
-    complex_future = bool(re.search(
-        r"\b(?:complex|nonlinear|highly uncertain|interdependent|interacting)\b.{0,50}\b(?:future|system|conditions|forces)\b"
-        r"|\bcomplex future\b",
+    complex_subject = bool(re.search(
+        r"\b(?:complex|nonlinear|highly uncertain|interdependent|interacting)\b.{0,60}"
+        r"\b(?:future|transition|transformation|change|shift|trajectory|system|conditions|forces|development|evolution)\b"
+        r"|\b(?:complex|nonlinear)\s+(?:future|transition|transformation|change|shift|trajectory|system)\b",
         q,
     ))
-    reframing = bool(re.search(
-        r"\b(?:scenarios?|scenario planning|capacities|capability|capabilities|uncertainty|reframe|alternative futures)\b",
+    scenario_reframing = bool(re.search(
+        r"\b(?:scenarios?|scenario planning|plausible futures|alternative futures|"
+        r"capacities|capability|capabilities|uncertainty|uncertain(?:ty)?|"
+        r"assumptions?|reframe|reframing|contingencies)\b",
         q,
     ))
-    return prediction_request and complex_future and reframing
+    return prediction_request and complex_subject and scenario_reframing
 
 
 def _complex_future_scenario_recovery():
