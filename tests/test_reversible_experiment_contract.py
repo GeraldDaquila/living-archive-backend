@@ -36,7 +36,8 @@ def test_reflection_questions_are_separate_ordered_markdown_items():
     assert "\n2. **Who was affected?**" in answer
     assert "\n3. **What else could explain it?**" in answer
     assert "(1)" not in answer and "(2)" not in answer and "(3)" not in answer
-    assert "**Then decide:**" in answer\n    assert "repeat the same trial, adjust one element, gather one more observation, or stop" in answer
+    assert "**Then decide:**" in answer
+    assert "repeat the same trial, adjust one element, gather one more observation, or stop" in answer
 
 def test_small_personal_trial_avoids_unnecessary_measurement():
     assert contract.is_reversible_experiment_question("How can I try a small reversible experiment to test an insight in daily practice?")
