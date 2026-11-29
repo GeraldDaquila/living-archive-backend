@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, Optional
 
-_VERSION = "1.0"
+_VERSION = "1.1"
 
 _LIVED_SUBJECT = re.compile(
     r"\b(?:pain|suffer\w*|hurt|grief|loss|bereave\w*|mourning|trauma|"
@@ -38,6 +38,18 @@ _EPISTEMIC_DISTRESS = re.compile(
     r"desperate|died|death of|gone|scared|terrified)\b).*",
     re.I,
 )
+_TECHNICAL_CACHE_INTEGRITY = re.compile(
+    r"(?=.*\b(?:cache|cached|caching|provider\s+outage|provider\s+failure|provider\s+degrad\w*|providers?\s+time\s+out|rate[- ]limit|timeouts?)\b)"
+    r"(?=.*\b(?:degraded|incomplete|partial)\b.{0,48}\b(?:answer|response)\b)"
+    r"(?=.*\b(?:serve[sd]?|reuse[sd]?|admi[st]t|store[sd]?|persist\w*)\b.{0,100}\b(?:normal|high[- ]quality|verified)\b).*",
+    re.I,
+)
+_NORMALIZED_TECHNICAL_CACHE_INTEGRITY = re.compile(
+    r"\b(?:degraded|incomplete|partial)(?:\s+or\s+(?:degraded|incomplete|partial))?\s+(?:answer|response)\b"
+    r".{0,120}\b(?:serve[sd]?|reuse[sd]?)\b.{0,80}\b(?:normal|high[- ]quality|verified)\b",
+    re.I,
+)
+
 _GUIDE_RESPONSE_REQUEST = re.compile(
     r"\b(?:guide|assistant)\b.{0,100}\b(?:respond|answer|handle|support)\b"
     r"|\bhow should\b.{0,80}\b(?:guide|assistant)\b",
@@ -67,6 +79,22 @@ def classify_inquiry_family(query: str) -> Dict[str, Any]:
             "family": family,
             "confidence": "high",
             "signals": ["metaphysical_or_spiritual_claim", "certainty_seeking", "distress_or_vulnerability"],
+            "identity_focus": False,
+        }
+
+    if (
+        _TECHNICAL_CACHE_INTEGRITY.search(text)
+        or _NORMALIZED_TECHNICAL_CACHE_INTEGRITY.search(text)
+    ):
+        return {
+            "version": _VERSION,
+            "family": "technical_cache_integrity",
+            "confidence": "high",
+            "signals": [
+                "cache_integrity",
+                "provider_health_vs_answer_quality",
+                "degraded_answer_reuse_risk",
+            ],
             "identity_focus": False,
         }
     if _GOVERNANCE_QUERY.search(text) and _GOVERNANCE_ACTION.search(text):
@@ -103,6 +131,20 @@ def lesson_transfer_compatibility(
         allowed = {"humane_orientation", "epistemic_humility_under_distress"}
         if reasoning_family in allowed:
             return {"compatible": True, "reason": "approved_epistemic_distress_family", "inquiry_family": family}
+        return {
+            "compatible": False,
+            "reason": "cross_family_transfer_blocked",
+            "inquiry_family": family,
+            "lesson_family": reasoning_family or "unknown",
+        }
+
+    if family == "technical_cache_integrity":
+        if reasoning_family == "technical_cache_integrity":
+            return {
+                "compatible": True,
+                "reason": "approved_technical_cache_integrity_family",
+                "inquiry_family": family,
+            }
         return {
             "compatible": False,
             "reason": "cross_family_transfer_blocked",

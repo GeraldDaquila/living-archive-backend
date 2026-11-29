@@ -21,7 +21,7 @@ from personal_reference_resolution import (
     is_teaching_conflict_reference,
 )
 
-VERSION = "1.4"
+VERSION = "1.5"
 
 _NO_HANDOFF_PATTERNS = (
     r"\bdo not\b.{0,50}\b(?:recommend|suggest|link|refer|follow[- ]?up)\b",
@@ -100,8 +100,11 @@ def build_question_contract(query: str) -> Dict[str, Any]:
     )
     if inquiry_family.get("family") in {"epistemic_distress", "epistemic_distress_guidance"}:
         task_candidate = {"type": inquiry_family["family"]}
+
     elif inquiry_family.get("family") == "personal_lived_reflective":
         task_candidate = {"type": "lived_reflective_inquiry"}
+    elif inquiry_family.get("family") == "technical_cache_integrity":
+        task_candidate = {"type": "technical_cache_integrity"}
     institutional_learning_failure = task_candidate.get("type") == "institutional_learning_failure" and not multi_intent
     personal_reference = is_personal_reference_question(normalized)
     teaching_conflict_reference = is_teaching_conflict_reference(normalized)
@@ -240,6 +243,35 @@ def build_question_contract(query: str) -> Dict[str, Any]:
             ],
         }
         contract["resolution"]["clarification"] = "only_if_the_persons_actual_need_is_unclear"
+
+    elif inquiry_family.get("family") == "technical_cache_integrity":
+        contract["domain"] = {
+            "primary": "software_systems",
+            "subdomain": "cache_integrity_and_response_provenance",
+        }
+        contract["requested_outcome"] = (
+            "explain_safe_cache_admission_revalidation_and_failure_handling"
+        )
+        contract["reasoning_mode"] = "technical_integrity_analysis"
+        contract["evidence"] = {
+            "standard": "bounded_technical_contract_with_runtime_verification_boundary",
+            "provenance_required": False,
+        }
+        contract["uncertainty"]["material_unknowns"] = [
+            "whether_each_proposed_control_is_already_deployed_requires_direct_runtime_verification"
+        ]
+        contract["response"] = {
+            "shape": "technical_cache_integrity_explanation",
+            "completion_criteria": [
+                "separate_provider_health_from_answer_quality",
+                "gate_cache_admission_on_the_exact_final_visitor_answer",
+                "bind_receipts_to_the_response_digest_and_request_contract",
+                "revalidate_and_evict_invalid_entries_on_cache_read",
+                "revalidate_after_final_visitor_transformations",
+                "protect_verified_entries_from_concurrent_invalid_writes",
+                "state_conditional_regeneration_and_honest_failure_paths",
+            ],
+        }
     elif institutional_learning_failure:
         contract["domain"] = {
             "primary": "organizational_systems",

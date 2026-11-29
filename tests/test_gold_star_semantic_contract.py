@@ -224,3 +224,41 @@ def test_compare_subject_extraction_stops_before_trailing_explanation_clause():
     result = evaluate_semantic_contract(query, {"ok": True, "response": answer})
     assert result["status"] == "review_required"
     assert result["hard_failures"] == []
+
+
+def test_technical_cache_integrity_is_classified_and_its_task_contract_is_enforced():
+    from deterministic_answer_recovery import compose_recovery
+    from gold_star_semantic_contract import classify_question
+
+    query = (
+        "A response is generated during a provider outage and then cached. "
+        "How should USE ensure that a degraded or incomplete response is not "
+        "subsequently served as a normal high-quality answer?"
+    )
+    answer = compose_recovery(query)
+    classification = classify_question(query)
+    result = evaluate_semantic_contract(query, {"ok": True, "response": answer})
+
+    assert classification["type"] == "technical_cache_integrity"
+    assert classification["confidence"] == "high"
+    assert result["question_type"] == "technical_cache_integrity"
+    assert result["status"] == "review_required"
+    assert result["hard_failures"] == []
+    assert result["semantic_certification"] is False
+    assert all(check["passed"] for check in result["checks"])
+
+    weak = (
+        "Store responses only when they appear complete. Use a backup provider "
+        "during an outage and check the cache before serving an answer."
+    )
+    rejected = evaluate_semantic_contract(query, {"ok": True, "response": weak})
+    assert rejected["status"] == "fail"
+    assert set(rejected["hard_failures"]) == {
+        "provider_health_separated_from_answer_quality",
+        "cache_admission_waits_for_final_answer_quality",
+        "receipt_binds_the_exact_response_digest",
+        "cache_reads_revalidate_and_evict_invalid_entries",
+        "final_delivery_rechecks_the_answer_after_transformations",
+        "concurrent_writes_cannot_replace_a_verified_entry_with_a_bad_candidate",
+        "conditional_fallback_and_honest_failure_paths_are_explicit",
+    }

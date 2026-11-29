@@ -293,3 +293,21 @@ def test_consequential_action_question_survives_full_provider_exhaustion_boundar
     assert "AI" not in answer
     assert "civilizational" not in answer.casefold()
     assert "Distinguish strain and transition" not in answer
+
+
+def test_early_cache_integrity_answer_passes_the_final_task_specific_quality_floor():
+    from gold_star_response_floor import evaluate_response_floor
+
+    query = (
+        "A response is generated during a provider outage and then cached. "
+        "How should USE ensure that a degraded or incomplete response is not "
+        "subsequently served as a normal high-quality answer?"
+    )
+    payload = main._basic_inquiry_response(query)
+    floor = evaluate_response_floor(query, payload)
+
+    assert floor["status"] == "pass"
+    assert floor["semantic_shadow"]["question_type"] == "technical_cache_integrity"
+    assert floor["semantic_enforcement"]["enforced"] is True
+    assert floor["semantic_enforcement"]["status"] == "pass"
+    assert all(check["passed"] for check in floor["semantic_shadow"]["checks"])
