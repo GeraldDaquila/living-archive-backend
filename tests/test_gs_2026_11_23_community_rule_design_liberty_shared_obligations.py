@@ -65,6 +65,6 @@ def test_community_rule_provider_prompt_explicitly_requires_reasonable_accommoda
     query = "How should a community decide whether limits on personal liberty are justified by shared obligations and risks?"
     prompt = _build_general_guide_system_prompt(query)
     assert "REASONABLE ACCOMMODATION IS REQUIRED AS ITS OWN DIMENSION" in prompt
-    assert "reasonable adjustment, exception, or alternative way to comply" in prompt
+    assert "reasonable accommodation, such as an adjustment, exception, or alternative way to comply" in prompt
     assert "Do not leave this implied by fairness or equal treatment" in prompt
     assert "REASONABLE ACCOMMODATION IS REQUIRED AS ITS OWN DIMENSION" not in _build_general_guide_system_prompt("What is transparency?")
