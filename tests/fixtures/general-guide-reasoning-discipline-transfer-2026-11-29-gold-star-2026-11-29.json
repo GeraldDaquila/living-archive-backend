@@ -55,7 +55,7 @@
     "deterministic_fallback_eligible": false,
     "reasoning_family": "reasoning_discipline_transfer_without_answer_contamination",
     "transferable_discipline": "Transfer the governing distinction/evaluation rule, not source answer content; reapply it to the new question's evidence, concepts, and stakes; independently derive the conclusion.",
-    "abstention_boundary": "Doorway status NOT_EVALUATED: the visible title is not a verified or approved destination. Do not transfer context-bound examples, factual claims, quotations, recommendations, doorway, or conclusion. Revalidate scope and abstention boundaries. If relevance is weak, abstain. No exact-answer, deterministic fallback, active-contributor, runtime/adaptive-transfer, or serial authority."
+    "abstention_boundary": "Doorway status NOT_EVALUATED: do not infer relevance or destination from the visible title alone; the title is not a verified or approved destination. the visible title is not a verified or approved destination. Do not transfer context-bound examples, factual claims, quotations, recommendations, doorway, or conclusion. Revalidate scope and abstention boundaries. If relevance is weak, abstain. No exact-answer, deterministic fallback, active-contributor, runtime/adaptive-transfer, or serial authority."
   },
   "numbering_status": "UNASSIGNED",
   "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
