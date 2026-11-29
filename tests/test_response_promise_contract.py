@@ -1,4 +1,6 @@
 """Regression tests for explicit promise-to-delivery completeness."""
+import json
+from pathlib import Path
 from response_promise_contract import (
     evaluate_response_promise_completeness,
     build_incomplete_promise_recovery,
@@ -7,11 +9,11 @@ from response_promise_contract import (
 
 
 FIXTURE_PATH = (
-    __import__("pathlib").Path(__file__).parent
+    Path(__file__).parent
     / "fixtures"
     / "general-guide-urgency-fear-ambition-soul-direction-nearmiss-2026-11-29.json"
 )
-NEAR_MISS_FIXTURE = __import__("json").loads(FIXTURE_PATH.read_text(encoding="utf-8"))
+NEAR_MISS_FIXTURE = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
 NEAR_MISS = NEAR_MISS_FIXTURE["response"]
 
 
