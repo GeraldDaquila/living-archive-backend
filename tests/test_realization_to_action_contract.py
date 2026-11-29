@@ -31,6 +31,7 @@ def test_exact_screenshot_is_preserved_as_immutable_nearmiss_and_fails_structura
     assert report["applies"] is True
     assert report["passed"] is False
     assert "integrating_principle" in report["missing"]
+    assert "next_day_experiment" in report["missing"]
     assert "observable_review" in report["missing"]
 
 
