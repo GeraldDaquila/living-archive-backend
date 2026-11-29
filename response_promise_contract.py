@@ -32,7 +32,10 @@ _BULLET = re.compile(r"(?m)^\s*(?:[-*•]|\d+[.)])\s+(.+)$")
 _COMPARISON_RELATION = re.compile(
     r"\b(?:whereas|while|by\s+contrast|in\s+contrast|compared\s+with|compared\s+to|"
     r"unlike|differ(?:s|ent|ence)?|rather\s+than|more\s+\w+(?:\s+\w+){0,2}\s+than|"
-    r"less\s+\w+(?:\s+\w+){0,2}\s+than|better\s+than|worse\s+than|however|although|but)\b",
+    r"less\s+\w+(?:\s+\w+){0,2}\s+than|better\s+than|worse\s+than|"
+    r"not\s+the\s+same\s+as|not\s+equivalent\s+to|does\s+not\s+(?:imply|establish|prove|mean)|"
+    r"doesn't\s+(?:imply|establish|prove|mean)|not\s+proof\s+of|as\s+opposed\s+to|"
+    r"on\s+the\s+other\s+hand|although)\b",
     re.I,
 )
 
