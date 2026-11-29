@@ -67,3 +67,40 @@ def test_instruction_requires_substantive_delivery_and_preserves_source_boundari
     assert "substantive explanation" in instruction
     assert "source boundaries" in instruction
     assert "resource links" in instruction
+
+
+
+def test_shared_guide_contract_replaces_incomplete_promise_with_transparent_recovery():
+    import general_guide_composition as guide
+
+    answer = guide.enforce_response_contracts(
+        "Where am I confusing urgency, fear, ambition, or spiritual excitement with genuine soul direction?",
+        NEAR_MISS,
+    )
+    assert "That response was incomplete" in answer
+    assert "finished answer" in answer
+
+
+def test_terminal_boundary_checks_completeness_even_when_doorway_is_suppressed():
+    import general_guide_composition as guide
+
+    payload = guide.apply_terminal_response_contract(
+        "A visitor asks a reflective question.",
+        {
+            "response": "The following three distinctions are useful. The Archive does not offer a formal diagnostic checklist.",
+            "navigation_suppressed_by_task_contract": True,
+            "doorway_decision": "omit",
+        },
+    )
+    assert payload["response_completeness_gate"]["status"] == "failed_closed"
+    assert "That response was incomplete" in payload["response"]
+
+
+def test_safety_interrupt_is_not_rewritten_by_promise_completeness_gate():
+    import general_guide_composition as guide
+
+    payload = {
+        "intent": "SAFETY_INTERRUPT",
+        "response": "What follows is a detailed explanation.",
+    }
+    assert guide.apply_terminal_response_contract("safety", payload) is payload
