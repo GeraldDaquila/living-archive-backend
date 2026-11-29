@@ -14391,7 +14391,7 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
             "method output contract; archive_attribution=none; doorway=omitted."
         )
 
-# Single owner for the responsibility-boundary answer contract. This runs
+    # Single owner for the responsibility-boundary answer contract. This runs
     # after all generation, discovery, sanitization, and topic-specific rewrites,
     # including deterministic/provider-exhaustion paths that bypass composition.
     response = _sanitize_basic_inquiry_response(
