@@ -251,7 +251,8 @@ def test_final_json_boundary_emits_structured_experiment_and_terminal_omission()
     body = next(item["body"] for item in sent if item["type"] == "http.response.body")
     payload = json.loads(body.decode("utf-8"))
     answer = payload["response"]
-    assert "the experiment:" not in answer.lower()\n    assert "### 1. Define the small experiment" in answer
+    assert "the experiment:" not in answer.lower()
+    assert "### 1. Define the small experiment" in answer
     assert "### 2. Decide what would count before you begin" in answer
     assert "### 3. Reflect after the trial" in answer
     assert "\n1. **What happened?**" in answer
