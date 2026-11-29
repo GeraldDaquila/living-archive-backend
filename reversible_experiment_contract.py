@@ -4,13 +4,13 @@ import re
 from typing import Any
 
 _VERSION = "1.3"
-_TERMS = re.compile(r"\\b(?:small|low[- ]risk|reversible)(?:[\\s,/-]+(?:small|low[- ]risk|reversible))*[\\s,/-]+experiment\\b|\\bexperiment\\b.{0,100}\\b(?:insight|idea|assumption|belief)\\b|\\b(?:test|try|put)\\b.{0,80}\\b(?:insight|idea)\\b.{0,60}\\b(?:practice|action|experiment)\\b", re.I | re.S)
+_TERMS = re.compile(r"\b(?:small|low[- ]risk|reversible)(?:[\s,/-]+(?:small|low[- ]risk|reversible))*[\s,/-]+experiment\b|\bexperiment\b.{0,100}\b(?:insight|idea|assumption|belief)\b|\b(?:test|try|put)\b.{0,80}\b(?:insight|idea)\b.{0,60}\b(?:practice|action|experiment)\b", re.I | re.S)
 
 
 def is_reversible_experiment_question(question: str) -> bool:
     text = str(question or "").strip()
     return bool(text and _TERMS.search(text) and re.search(
-        r"\\b(?:next step|next action|reflect|broad insight|working insight|test an insight)\\b",
+        r"\b(?:next step|next action|reflect|broad insight|working insight|test an insight)\b",
         text,
         re.I,
     ))
