@@ -96,3 +96,43 @@ def test_source_contradiction_composition_has_an_explicit_classification_and_doo
     assert "otherwise the result remains unresolved because the evidence is insufficient" in source
     assert "never compress the whole method into one paragraph" in source
     assert "otherwise omit the doorway rather than using thematic adjacency as proof of relevance" in source
+
+
+def test_source_contradiction_doorway_requires_a_direct_method_resource():
+    from general_guide_composition import (
+        _has_direct_source_contradiction_resource,
+        _is_source_contradiction_question,
+    )
+
+    question = (
+        "A source appears internally inconsistent. What checks should the Guide "
+        "perform before calling it a contradiction?"
+    )
+    assert _is_source_contradiction_question(question)
+    assert not _has_direct_source_contradiction_resource([
+        {
+            "title": "The Adaptive Filipino",
+            "text": (
+                "This essay explores agency, systemic resistance, and how to hold "
+                "a complex system in view without rushing to judgment."
+            ),
+        }
+    ])
+    assert _has_direct_source_contradiction_resource([
+        {
+            "title": "Source Evaluation and Contradiction Analysis",
+            "text": (
+                "A method for comparing source claims and passages, checking "
+                "whether they can both be true under the same conditions."
+            ),
+        }
+    ])
+
+
+def test_source_contradiction_doorway_omission_runs_after_all_selection_paths():
+    source = (ROOT / "general_guide_composition.py").read_text(encoding="utf-8")
+    selection = source.index("# Doorway selection is deterministic and independent of provider compliance.")
+    omission = source.index("SOURCE_CONTRADICTION_QUESTION_NO_VERIFIED_DIRECT_METHOD_RESOURCE")
+    final = source.index("provider_candidate_response = candidate.pop", omission)
+    assert selection < omission < final
+    assert 'candidate["doorway_decision"] = "omit"' in source[omission:final]
