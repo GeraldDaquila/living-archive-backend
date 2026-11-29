@@ -33,6 +33,12 @@ from soul_direction_discernment_contract import (
     evaluate_soul_direction_discernment_response,
     build_soul_direction_discernment_recovery,
 )
+from threshold_identity_discernment_contract import (
+    is_threshold_identity_question,
+    evaluate_threshold_identity_response,
+    build_threshold_identity_recovery,
+    build_threshold_identity_instruction,
+)
 from gold_star_transfer_evidence_contract import (
     is_gold_star_transfer_evidence_question,
     build_gold_star_transfer_evidence_instruction,
@@ -5686,6 +5692,20 @@ def enforce_response_contracts(question: str, response: str) -> str:
             "soul_direction_discernment_recovered",
             contract_version=direction_report.get("version"),
         )
+    
+    threshold_report = evaluate_threshold_identity_response(question, candidate)
+    if threshold_report.get("applies") and not threshold_report.get("passed"):
+        candidate = build_threshold_identity_recovery()
+        threshold_report = evaluate_threshold_identity_response(question, candidate)
+        if not threshold_report.get("passed"):
+            raise RuntimeError(
+                "Threshold/identity discernment response contract failed after recovery: "
+                + ",".join(threshold_report.get("missing") or [])
+            )
+        _emit_guide_outcome(
+            "threshold_identity_discernment_recovered",
+            contract_version=threshold_report.get("version"),
+        )
 
     # Final content-integrity check runs after every recovery and visitor-language transform.
     promise_report = evaluate_response_promise_completeness(candidate)
@@ -5754,6 +5774,27 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
             "contract_version": direction_report.get("version"),
             "missing": direction_report.get("missing") or [],
             "recovery_validated": evaluate_soul_direction_discernment_response(question, recovery).get("passed") is True,
+        }
+        return finalized
+
+    threshold_report = evaluate_threshold_identity_response(question, terminal_response)
+    if threshold_report.get("applies") and not threshold_report.get("passed"):
+        finalized = dict(payload)
+        recovery = build_threshold_identity_recovery()
+        recovery_report = evaluate_threshold_identity_response(question, recovery)
+        if not recovery_report.get("passed"):
+            raise RuntimeError(
+                "Threshold/identity terminal recovery failed its own contract: "
+                + ",".join(recovery_report.get("missing") or [])
+            )
+        finalized["response"] = recovery
+        if "answer" in finalized:
+            finalized["answer"] = recovery
+        finalized["threshold_identity_discernment_gate"] = {
+            "status": "deterministic_recovery_applied",
+            "contract_version": threshold_report.get("version"),
+            "missing": threshold_report.get("missing") or [],
+            "recovery_validated": True,
         }
         return finalized
 
