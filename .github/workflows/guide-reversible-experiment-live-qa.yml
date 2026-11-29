@@ -17,6 +17,32 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Verify isolated service is running the exact PR head
+        env:
+          QA_URL: https://living-archive-pr2223-doorway-qa-20261129.onrender.com
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          url = os.environ["QA_URL"].rstrip("/") + "/health"
+          try:
+              with urllib.request.urlopen(url, timeout=15) as response:
+                  health = json.loads(response.read().decode("utf-8"))
+          except Exception as exc:
+              raise SystemExit(f"QA service health/version endpoint unavailable: {type(exc).__name__}: {exc}")
+
+          deployed = str(health.get("deployment_commit_sha") or health.get("commit_sha") or health.get("git_sha") or "").strip()
+          expected = os.environ["EXPECTED_SHA"].strip()
+          if not deployed:
+              raise SystemExit("QA service does not expose a deployment commit SHA; refusing to validate an unidentified build")
+          if deployed != expected:
+              raise SystemExit(f"QA service SHA mismatch: expected {expected}, received {deployed}")
+          print(f"QA SERVICE IDENTITY PASS: {deployed}")
+          PY
       - name: POST the exact screenshot question to isolated QA service
         env:
           QA_URL: https://living-archive-pr2223-doorway-qa-20261129.onrender.com/api/query
@@ -58,5 +84,4 @@ jobs:
               assert payload.get(key) is None, f"Unexpected doorway alias survived: {key}"
           assert payload.get("doorway_decision") == "omit"
           print("LIVE VISITOR POST PASS: complete experiment answer; all doorway aliases omitted")
-          print("deployment_commit_sha:", payload.get("deployment_commit_sha"))
           PY
