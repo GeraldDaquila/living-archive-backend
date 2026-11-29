@@ -3267,5 +3267,5 @@ def test_reasoning_discipline_transfer_is_approved_standalone_gold_star():
     assert record["doorway_status"] == "NOT_EVALUATED"
     assert record["expected_doorway"] is None
     assert "issue #2246" in record["provenance"]["source_ref"]
-    assert "governing distinction" in record["transferable_lesson"]
+    assert "governing reasoning distinction" in record["transferable_lesson"]
     assert "abstention boundaries" in record["transfer_boundary"]
