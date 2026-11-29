@@ -145,3 +145,24 @@ def test_exact_near_miss_is_repaired_at_terminal_boundary_even_without_doorway()
     assert payload["soul_direction_discernment_gate"]["recovery_validated"] is True
     for term in ("Urgency", "Fear", "Ambition", "Spiritual excitement", "bounded experiment", "not Archive doctrine"):
         assert term.lower() in payload["response"].lower()
+
+
+def test_comparison_promise_fails_when_only_the_compared_items_are_named():
+    answer = (
+        "I will compare A and B. The first option prioritizes speed and flexibility. "
+        "The second option prioritizes predictability and control."
+    )
+    report = evaluate_response_promise_completeness(answer)
+    assert report["passed"] is False
+    assert any(
+        item["kind"] == "comparison"
+        and item["missing_component"] == "comparison_relation"
+        for item in report["missing"]
+    )
+
+
+def test_concise_comparison_passes_when_the_relationship_is_explicit():
+    answer = "I will compare A and B: A is faster than B, while B is more reliable than A."
+    report = evaluate_response_promise_completeness(answer)
+    assert report["applies"] is True
+    assert report["passed"] is True
