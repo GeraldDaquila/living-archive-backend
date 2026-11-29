@@ -48,11 +48,22 @@ def apply_reversible_experiment_boundary(question: str, payload: Any) -> Any:
     result["response"] = response
     if "answer" in result:
         result["answer"] = response
+    # Terminal omission must clear every compatibility alias consumed by
+    # current and legacy visitor renderers, not only the canonical card fields.
+    for key in (
+        "recommendation", "recommendations", "canonical_doorway", "doorway",
+        "authoritative_doorway", "canonical_recommendation", "archive_doorway",
+        "recommendation_canonical_primary", "recommendation_canonical_secondary",
+        "recommendation_canonical", "recommended_resource", "recommended_resources",
+        "recommendation_title", "recommendation_url", "doorway_title", "doorway_url",
+        "doorway_rationale", "doorway_resource_id", "doorway_id",
+    ):
+        result[key] = None
     result.update({
-        "recommendation": None, "canonical_doorway": None, "authoritative_doorway": None,
-        "doorway_title": None, "doorway_url": None, "doorway_rationale": None,
-        "doorway_decision": "omit", "doorway_selection_status": "NO_VERIFIED_INCREMENTAL_DESTINATION",
-        "doorway_selection_evaluated": True, "doorway_selection_source": "reversible_experiment_contract",
+        "doorway_decision": "omit",
+        "doorway_selection_status": "NO_VERIFIED_INCREMENTAL_DESTINATION",
+        "doorway_selection_evaluated": True,
+        "doorway_selection_source": "reversible_experiment_contract",
         "doorway_omission_reason": "NO_DISTINCT_VERIFIED_INCREMENTAL_CONTINUATION",
         "selected": [], "why_each": {},
         "reversible_experiment_contract_version": _VERSION,
