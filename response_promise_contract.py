@@ -16,6 +16,7 @@ _PROMISE_PATTERNS = (
     ("questions", re.compile(r"\bthe\s+following\s+(?:" + _COUNT_PATTERN + r"\s+)?questions?\b", re.I)),
     ("criteria", re.compile(r"\bthe\s+following\s+(?:" + _COUNT_PATTERN + r"\s+)?criteria\b", re.I)),
     ("points", re.compile(r"\bthe\s+following\s+(?:" + _COUNT_PATTERN + r"\s+)?points?\b", re.I)),
+    ("categories", re.compile(r"\b(?:fall|fit|group|organize|divide|break)\s+into\s+(?:the\s+)?(?:four|three|two|one|\d+)\s+main(?:\s+(?:categories|areas|groups|parts|forms|layers|types|dimensions))?\b", re.I)),
     ("comparison", re.compile(r"\bwhat\s+follows\s+(?:is|are|will\s+be)\s+(?:a|the)\s+(?:way|method|framework|approach)\s+to\s+compare\b|\bwhat\s+follows\s+(?:is|are|will\s+be)\s+(?:a|the)\s+comparison\b|\b(?:i|we)\s+(?:will|['’]ll)\s+compare\b|\bthe\s+comparison\s+below\b", re.I)),
     ("comparison", re.compile(r"\bthe\s+following\s+(?:" + _COUNT_PATTERN + r"\s+)?comparisons?\b", re.I)),
     ("framework", re.compile(r"\bwhat\s+follows\s+(?:is|are|will\s+be)(?!\s+(?:a|the)\s+(?:comparison\b|(?:way|method|framework|approach)\s+to\s+compare\b))|\bhere\s+(?:is|are)\s+(?:a|the|\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:way|framework|process|method|approach)\b", re.I)),
