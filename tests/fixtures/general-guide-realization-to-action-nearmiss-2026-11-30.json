@@ -12,5 +12,5 @@
     "url_status": "Not established from the screenshot"
   },
   "source": "User-supplied visitor screenshot in the 2026-11-30 conversation; visible question, answer, and continuation wording transcribed.",
-  "governance": "Preserve as an immutable near-miss. The corrected successor is a candidate only. No Gold Star registry entry, serial, exact-answer authority, deterministic-fallback eligibility, or runtime/adaptive transfer is granted. User review of the live visitor response remains required before Gold Star elevation."
+  "governance": "Preserve as an immutable near-miss. The corrected successor is a candidate only. No Gold Star registry entry, serial, exact-answer authority, Gold Star-derived deterministic-fallback eligibility, or adaptive transfer is granted. The narrow question-scoped response-integrity recovery is not a Gold Star exemplar. User review of the live visitor response remains required before Gold Star elevation."
 }
