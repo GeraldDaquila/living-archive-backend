@@ -2255,7 +2255,7 @@ def is_provider_outage_cache_quality_question(question):
 def provider_outage_cache_quality_recovery():
     """Explain the final-answer quality contract for safe cache reuse."""
     return (
-        "USE should make cache admission depend on the quality of the exact final visitor answer, not on whether a provider happened to be healthy. "
+        "A system should admit a response to the normal cache only after the exact final visitor answer has passed its quality contract—not because a provider happened to be healthy. "
         "A provider outage is a health signal, not an automatic verdict on answer quality: a fallback provider may still produce a complete, relevant answer that passes the full response contract. "
         "Conversely, a successful provider call or cache write must never turn an incomplete or rejected answer into a verified one.\n\n"
         "Keep answer quality and provider health as separate dimensions. Record explicit answer states such as verified, degraded, incomplete, and rejected, while recording provider health independently. "
