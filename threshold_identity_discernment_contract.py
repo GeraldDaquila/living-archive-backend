@@ -40,7 +40,7 @@ def evaluate_threshold_identity_response(question: str, response: str) -> Dict[s
         ),
         "identity_parts_are_specific_not_totalizing": bool(
             re.search(r"\b(?:role|strategy|expectation|habit|commitment)\b", text, re.I)
-            and re.search(r"\b(?:not your whole self|not the whole of who you are|does not require rejecting)\b", text, re.I)
+            and re.search(r"\b(?:not your whole self|not the whole of who you are|does not require rejecting|do not have to reject your whole self)\b", text, re.I)
         ),
         "continuity_and_value_preserved": bool(
             re.search(r"\b(?:keep|retain|carry forward|preserve)\b", text, re.I)
