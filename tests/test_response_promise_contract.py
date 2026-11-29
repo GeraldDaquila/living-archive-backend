@@ -104,3 +104,25 @@ def test_safety_interrupt_is_not_rewritten_by_promise_completeness_gate():
         "response": "What follows is a detailed explanation.",
     }
     assert guide.apply_terminal_response_contract("safety", payload) is payload
+
+
+def test_explicit_three_item_commitment_requires_all_three_substantive_items():
+    incomplete = (
+        "The following three distinctions matter. "
+        "- Urgency presses for immediate action because delay feels intolerable.\n"
+        "- Fear narrows attention toward threat and avoidance."
+    )
+    report = evaluate_response_promise_completeness(incomplete)
+    assert report["passed"] is False
+    assert any(item["required_units"] == 3 for item in report["missing"])
+
+
+def test_explicit_three_item_commitment_passes_when_all_three_are_explained():
+    complete = (
+        "The following three distinctions matter.\n"
+        "- Urgency presses for immediate action because delay feels intolerable.\n"
+        "- Fear narrows attention toward threat and avoidance.\n"
+        "- Ambition organizes effort around achievement, recognition, or status."
+    )
+    report = evaluate_response_promise_completeness(complete)
+    assert report["passed"] is True
