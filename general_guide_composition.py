@@ -284,6 +284,19 @@ def stage_pending_composition_cache(
 
 
 def discard_pending_composition_cache() -> None:
+    # If the request starts another composition after reading a cache entry,
+    # that entry has failed the caller's earlier suitability path. Evict it
+    # before retrying so it cannot poison the next identical visitor request.
+    cache_hit = _CURRENT_COMPOSITION_CACHE_HIT.get()
+    if isinstance(cache_hit, dict):
+        cache_key = str(cache_hit.get("cache_key") or "")
+        if cache_key:
+            with _COMPOSITION_CACHE_LOCK:
+                _COMPOSITION_CACHE.pop(cache_key, None)
+            _emit_guide_outcome(
+                "composition_cache_evicted_before_recomposition",
+                reason="cache_hit_did_not_complete_original_composition_path",
+            )
     _PENDING_COMPOSITION_CACHE.set(None)
     _CURRENT_COMPOSITION_CACHE_HIT.set(None)
 
