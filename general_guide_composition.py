@@ -24,7 +24,7 @@ from response_promise_contract import (
     evaluate_response_promise_completeness,
     build_incomplete_promise_recovery,
 )
-from soul_direction_discernment_contract import (
+from sacred_infrastructure_contract import (\n    is_sacred_infrastructure_question,\n    evaluate_sacred_infrastructure_response,\n    build_sacred_infrastructure_recovery,\n)\nfrom soul_direction_discernment_contract import (
     is_soul_direction_discernment_question,
     evaluate_soul_direction_discernment_response,
     build_soul_direction_discernment_recovery,
@@ -5383,6 +5383,9 @@ def _append_archive_cosmology_evidence_continuation(
 def enforce_response_contracts(question: str, response: str) -> str:
     """Validate question-specific answer obligations at the final runtime boundary."""
     candidate = _sanitize_candidate(response)
+    sacred_report = evaluate_sacred_infrastructure_response(question, candidate)
+    if sacred_report.get("applies") and not sacred_report.get("passed"):
+        candidate = build_sacred_infrastructure_recovery()
     if is_embodied_resonance_question(question) and not has_embodied_resonance_explanation(candidate):
         candidate = embodied_resonance_recovery()
     if (
@@ -5715,12 +5718,18 @@ def _normalize_escaped_visitor_linebreaks(text: Any) -> str:
 
 
 def _normalize_visitor_response_payload(payload: dict) -> dict:
-    """Normalize response aliases together so API and visitor clients receive identical prose."""
-    normalized = dict(payload)
+    """Normalize aliases while preserving identity when no value actually changes."""
+    updates = {}
     for key in ("response", "answer"):
-        value = normalized.get(key)
+        value = payload.get(key)
         if isinstance(value, str):
-            normalized[key] = _normalize_escaped_visitor_linebreaks(value)
+            normalized_value = _normalize_escaped_visitor_linebreaks(value)
+            if normalized_value != value:
+                updates[key] = normalized_value
+    if not updates:
+        return payload
+    normalized = dict(payload)
+    normalized.update(updates)
     return normalized
 
 
@@ -5741,6 +5750,24 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     # Run this independent integrity check even when navigation is suppressed.
     # A doorway decision must never bypass a promise made in visitor answer prose.
     terminal_response = str(payload.get("response") or payload.get("answer") or "").strip()
+    sacred_report = evaluate_sacred_infrastructure_response(question, terminal_response)
+    if sacred_report.get("applies") and not sacred_report.get("passed"):
+        finalized = dict(payload)
+        recovery = build_sacred_infrastructure_recovery()
+        recovery_report = evaluate_sacred_infrastructure_response(question, recovery)
+        if not recovery_report.get("passed"):
+            raise RuntimeError("Sacred-infrastructure recovery failed its own contract")
+        finalized["response"] = recovery
+        if "answer" in finalized:
+            finalized["answer"] = recovery
+        finalized["sacred_infrastructure_gate"] = {
+            "status": "deterministic_recovery_applied",
+            "contract_version": sacred_report.get("version"),
+            "missing": sacred_report.get("missing") or [],
+            "recovery_validated": True,
+        }
+        return finalized
+
     direction_report = evaluate_soul_direction_discernment_response(question, terminal_response)
     if direction_report.get("applies") and not direction_report.get("passed"):
         finalized = dict(payload)
