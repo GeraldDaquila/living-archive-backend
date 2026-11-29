@@ -2284,3 +2284,14 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Evidence boundary:** the screenshot establishes the exact visitor-facing answer and doorway; it does not establish provider invocation provenance, adaptive transfer, or measured visitor outcomes. The ASGI request-boundary regressions passed in PR #2212, merged as `27a2fec`.
 
 - **Reconciled canonical registry:** 211 records; 170 approved Gold Stars; 139 active runtime contributors; 29 response-quality exemplars (28 standalone); 39 numbered; 131 unassigned; zero duplicate benchmark IDs.
+
+
+## Urgency, fear, ambition, and genuine soul direction — 2026-11-29
+
+- **Gold Star:** `general-guide-urgency-fear-ambition-soul-direction-2026-11-29` preserves the exact six-paragraph live Guide response to “Where am I confusing urgency, fear, ambition, or spiritual excitement with genuine soul direction?” as an immutable standalone response-quality exemplar. It distinguishes urgency’s pressure to act, fear’s contraction and threat scanning, ambition’s achievement-oriented drive, and spiritual excitement’s inspiring but potentially restless quality. It describes genuine soul direction as quiet alignment rather than insistence, offers a practical test that removes deadlines, audiences, rewards, and spiritual narratives, and recommends a reversible pause-and-observe experiment while preserving the visitor’s own discernment.
+- **Assessment:** 9.1/10 (assistant assessment, not a user-assigned rating).
+- **Question-family review:** `NEW_QUESTION_FAMILY`; no exact or subject-family match was found in the canonical registry. Family ID: `qf-e233b31d15c2b091`.
+- **Doorway:** the screenshot shows **The Soul’s Journey Study Guides** and explanatory continuation copy. Its canonical URL and incremental relevance are not independently verified; doorway status remains `NOT_EVALUATED`.
+- **Governance:** standalone response-quality exemplar only. Exact-answer authority, deterministic fallback, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** the screenshot establishes the exact visitor-facing question, answer, and visible continuation title. It does not establish provider invocation provenance, held-out transfer, active runtime contribution, or measured visitor outcomes.
+- **Reconciled canonical registry:** 222 records; 181 approved Gold Stars; 139 active runtime-transfer contributors; 40 response-quality exemplars (39 standalone); 39 numbered; 142 explicitly unassigned; zero duplicate benchmark IDs.
