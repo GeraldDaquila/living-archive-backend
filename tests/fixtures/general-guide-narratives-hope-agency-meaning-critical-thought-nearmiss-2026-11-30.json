@@ -1,0 +1,12 @@
+{
+  "fixture_id": "general-guide-narratives-hope-agency-meaning-critical-thought-nearmiss-2026-11-30",
+  "disposition": "IMMUTABLE_NEAR_MISS",
+  "question": "Which narratives offer hope, agency, and meaning without demanding that I surrender critical thought?",
+  "observed_response": "The most durable narratives are those that treat your critical thought not as an obstacle to be overcome, but as the very instrument through which meaning is tested and refined. Rather than demanding surrender, these frameworks invite you to engage in a continuous dialogue between intuition and analysis, where hope is not a passive state of optimism but an active capacity to identify leverage points for agency.\n\nConsider the distinction between narratives that require belief and those that邀請",
+  "defects": [
+    "mixed-script intrusion inside an English token",
+    "truncated final clause",
+    "promised distinction introduced but not completed"
+  ],
+  "preservation_note": "Preserve the exact visitor-visible near-miss. Do not register or elevate it until the corrected successor is deployed and explicitly reviewed by the user."
+}
