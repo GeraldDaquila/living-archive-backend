@@ -34,5 +34,13 @@
       "rationale": "The screenshot establishes the visible title and explanatory copy only. The canonical destination URL and incremental relevance have not been independently verified; no doorway is certified by this record."
     }
   },
-  "governance": "Immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned. The original near-miss remains separately preserved and unchanged."
+  "governance": "Immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned. The original near-miss remains separately preserved and unchanged.",
+  "question_family_review": {
+    "family_id": "qf-508af52b467eaaef",
+    "classification": "NEW_QUESTION_FAMILY",
+    "reviewed_by": "user",
+    "reviewed_at": "2026-11-30",
+    "rationale": "The visitor asks how one realization would alter observable conduct tomorrow across four distinct domains; the existing weekly insight-to-action record asks for one stewardship act and is not the same normalized question.",
+    "related_benchmark_ids": []
+  }
 }

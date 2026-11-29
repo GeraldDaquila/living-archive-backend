@@ -5,7 +5,7 @@
 - **Near-miss preservation:** the original answer remains unchanged in `tests/fixtures/general-guide-realization-to-action-nearmiss-2026-11-30.json`; it is not reclassified as approved.
 - **Live correction:** PR #2313 merged as `3272474ea253d8028e0679fe6d9c430102d053a2`; Gerald’s Workspace primary deployment `dep-dc6bdcmtlv9c73a89dhg` is live. The user supplied a screenshot of the corrected visitor-facing response and explicitly approved Gold Star elevation.
 - **Doorway:** the screenshot shows **Borrowing Tomorrow** and explanatory continuation copy. Its canonical URL and incremental relevance are not independently verified; doorway status remains `NOT_EVALUATED`.
-- **Question-family review:** `NEW_QUESTION_FAMILY`; distinct from the related insight-to-action question, which is retained as a related record only.
+- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-508af52b467eaaef`. The related weekly insight-to-action benchmark is not an exact-question match and is not listed as a family member.
 - **Governance:** immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
 - **Evidence boundary:** the screenshot establishes the exact visitor question, answer, and visible continuation copy. It does not establish provider invocation provenance, held-out transfer, active runtime contribution, or measured visitor outcomes. One day of observation cannot prove lasting transformation.
 
