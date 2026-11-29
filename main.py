@@ -18983,6 +18983,13 @@ async def _use_request_boundary(scope, receive, send):
                 encoded = json.dumps(
                     safe_payload, ensure_ascii=False, separators=(",", ":")
                 ).encode("utf-8")
+
+                # Commit only after the fully mutated visitor payload has also
+                # serialized successfully. A rejected floor, changed answer, or
+                # serialization failure must never populate the verified cache.
+                general_guide_composition.commit_pending_composition_cache(
+                    query, safe_payload, _outer_status
+                )
                 headers = [
                     (key, value)
                     for key, value in (captured_start.get("headers") or [])
@@ -19950,15 +19957,6 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                     safe_payload = general_guide_composition.apply_gold_star_transfer_evidence_doorway_omission(
                         safe_payload
                     )
-
-                # Cache admission is a commit operation, not a composer side effect.
-                # It runs only after the final outer response floor, semantic repair,
-                # continuation contract, and doorway reconciliation. The helper
-                # admits only the exact staged composition when this final visitor
-                # payload remains successful and its response floor explicitly passes.
-                general_guide_composition.commit_pending_composition_cache(
-                    query, safe_payload, _outer_status
-                )
 
                 # Preserve the terminal payload/status exactly as serialized;
                 # downstream audit hooks must not observe a pre-gate candidate.
