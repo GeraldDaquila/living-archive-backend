@@ -19951,6 +19951,15 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                         safe_payload
                     )
 
+                # Cache admission is a commit operation, not a composer side effect.
+                # It runs only after the final outer response floor, semantic repair,
+                # continuation contract, and doorway reconciliation. The helper
+                # admits only the exact staged composition when this final visitor
+                # payload remains successful and its response floor explicitly passes.
+                general_guide_composition.commit_pending_composition_cache(
+                    query, safe_payload, _outer_status
+                )
+
                 # Preserve the terminal payload/status exactly as serialized;
                 # downstream audit hooks must not observe a pre-gate candidate.
                 _gold_star_terminal_payload = dict(safe_payload)
