@@ -35,7 +35,8 @@ def _visitor_payload(response="A substantive answer.", floor_status="pass"):
 def test_provider_fallback_during_outage_can_be_cached_only_after_final_floor_passes():
     _clear_cache()
     candidate = _candidate()
-    composition.stage_pending_composition_cache("fallback-key", candidate)
+    candidate["_provider_health_state"] = "degraded"
+    composition.stage_pending_composition_cache("fallback-key", candidate, "question")
 
     assert composition.commit_pending_composition_cache(
         "question", _visitor_payload(), 200
@@ -48,14 +49,13 @@ def test_provider_fallback_during_outage_can_be_cached_only_after_final_floor_pa
     assert metadata["validation_status"] == "pass"
     assert metadata["provider"] == "fallback-provider"
     assert metadata["provider_outcome"] == "provider_verified"
+    assert metadata["provider_health_state"] == "degraded"
     assert 200 <= metadata["http_status"] < 300
 
 
 def test_provider_success_does_not_admit_semantically_rejected_response():
     _clear_cache()
-    composition.stage_pending_composition_cache(
-        "rejected-key", _candidate()
-    )
+    composition.stage_pending_composition_cache("rejected-key", _candidate(), "question")
 
     assert composition.commit_pending_composition_cache(
         "question", _visitor_payload(floor_status="fail"), 503
@@ -65,9 +65,7 @@ def test_provider_success_does_not_admit_semantically_rejected_response():
 
 def test_provider_outage_or_transport_failure_does_not_admit_incomplete_response():
     _clear_cache()
-    composition.stage_pending_composition_cache(
-        "outage-key", _candidate("Partial answer.")
-    )
+    composition.stage_pending_composition_cache("outage-key", _candidate("Partial answer."), "question")
 
     assert composition.commit_pending_composition_cache(
         "question", _visitor_payload("Partial answer.", floor_status="fail"), 200
@@ -77,7 +75,7 @@ def test_provider_outage_or_transport_failure_does_not_admit_incomplete_response
 
 def test_non_success_http_status_never_enters_verified_cache():
     _clear_cache()
-    composition.stage_pending_composition_cache("http-key", _candidate())
+    composition.stage_pending_composition_cache("http-key", _candidate(), "question")
 
     assert composition.commit_pending_composition_cache(
         "question", _visitor_payload(), 503
@@ -87,7 +85,7 @@ def test_non_success_http_status_never_enters_verified_cache():
 
 def test_final_boundary_mutation_prevents_caching_staged_candidate():
     _clear_cache()
-    composition.stage_pending_composition_cache("mutated-key", _candidate())
+    composition.stage_pending_composition_cache("mutated-key", _candidate(), "question")
 
     assert composition.commit_pending_composition_cache(
         "question", _visitor_payload("A different final answer."), 200
@@ -107,7 +105,7 @@ def test_legacy_entries_without_quality_receipt_are_evicted():
 
 def test_cached_response_digest_detects_post_admission_mutation():
     _clear_cache()
-    composition.stage_pending_composition_cache("tamper-key", _candidate())
+    composition.stage_pending_composition_cache("tamper-key", _candidate(), "question")
     assert composition.commit_pending_composition_cache(
         "question", _visitor_payload(), 200
     ) is True
@@ -120,14 +118,12 @@ def test_cached_response_digest_detects_post_admission_mutation():
 
 def test_late_verified_writer_does_not_overwrite_first_verified_entry():
     _clear_cache()
-    composition.stage_pending_composition_cache("race-key", _candidate("First answer."))
+    composition.stage_pending_composition_cache("race-key", _candidate("First answer."), "question")
     assert composition.commit_pending_composition_cache(
         "question", _visitor_payload("First answer."), 200
     ) is True
 
-    composition.stage_pending_composition_cache(
-        "race-key", _candidate("Second answer.", provider="other-provider")
-    )
+    composition.stage_pending_composition_cache("race-key", _candidate("Second answer.", provider="other-provider"), "question")
     assert composition.commit_pending_composition_cache(
         "question", _visitor_payload("Second answer."), 200
     ) is True
@@ -140,7 +136,7 @@ def test_late_verified_writer_does_not_overwrite_first_verified_entry():
 
 def test_quality_receipt_schema_mismatch_fails_closed():
     _clear_cache()
-    composition.stage_pending_composition_cache("schema-key", _candidate())
+    composition.stage_pending_composition_cache("schema-key", _candidate(), "question")
     assert composition.commit_pending_composition_cache(
         "question", _visitor_payload(), 200
     ) is True
@@ -148,3 +144,28 @@ def test_quality_receipt_schema_mismatch_fails_closed():
     entry = composition._COMPOSITION_CACHE["schema-key"]
     entry[2]["schema"] = "old-or-unknown-schema"
     assert composition._get_validated_composition_cache_entry("schema-key") is None
+
+
+def test_request_mismatch_does_not_commit_staged_candidate():
+    _clear_cache()
+    composition.stage_pending_composition_cache("request-key", _candidate(), "original question")
+
+    assert composition.commit_pending_composition_cache(
+        "different question", _visitor_payload(), 200
+    ) is False
+    assert "request-key" not in composition._COMPOSITION_CACHE
+
+
+def test_expired_verified_entry_is_evicted_before_reuse():
+    _clear_cache()
+    composition.stage_pending_composition_cache("expired-key", _candidate(), "question")
+    assert composition.commit_pending_composition_cache(
+        "question", _visitor_payload(), 200
+    ) is True
+
+    entry = composition._COMPOSITION_CACHE["expired-key"]
+    expired_now = entry[0] + composition._COMPOSITION_CACHE_TTL_SECONDS + 1
+    assert composition._get_validated_composition_cache_entry(
+        "expired-key", now=expired_now
+    ) is None
+    assert "expired-key" not in composition._COMPOSITION_CACHE
