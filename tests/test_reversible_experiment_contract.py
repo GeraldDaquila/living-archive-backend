@@ -50,15 +50,26 @@ def test_terminal_omission_clears_every_legacy_navigation_alias():
     assert result["why_each"] == {}
     assert result["doorway_decision"] == "omit"
 
-def test_reflection_questions_are_separate_ordered_markdown_items():
+def test_reflection_questions_are_distinct_block_headings_not_inline_numbered_prose():
     answer = contract.build_reversible_experiment_response()
     assert "### 3. Reflect after the trial" in answer
-    assert "\n1. **What happened?**" in answer
-    assert "\n2. **Who was affected?**" in answer
-    assert "\n3. **What else could explain it?**" in answer
-    assert "(1)" not in answer and "(2)" not in answer and "(3)" not in answer
+    for heading in (
+        "#### 1. What happened?",
+        "#### 2. Who was affected?",
+        "#### 3. What else could explain it?",
+    ):
+        assert "\\n\\n" + heading + "\\n\\n" in answer
     assert "**Then decide:**" in answer
     assert "repeat the same trial, adjust one element, gather one more observation, or stop" in answer
+
+
+def test_worked_example_is_concrete_bounded_and_not_presented_as_evidence():
+    answer = contract.build_reversible_experiment_response()
+    assert "**Worked example:**" in answer
+    assert "one low-stakes conversation" in answer
+    assert "ask one open question before offering your view" in answer
+    assert "This tests one small practice, not whether the insight is universally true." in answer
+
 
 def test_small_personal_trial_avoids_unnecessary_measurement():
     assert contract.is_reversible_experiment_question("How can I try a small reversible experiment to test an insight in daily practice?")
