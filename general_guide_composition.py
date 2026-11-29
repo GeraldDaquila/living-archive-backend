@@ -24,6 +24,10 @@ from response_promise_contract import (
     evaluate_response_promise_completeness,
     build_incomplete_promise_recovery,
 )
+from narrative_discernment_contract import (
+    evaluate_narrative_discernment_response,
+    build_narrative_discernment_recovery,
+)
 from soul_direction_discernment_contract import (
     is_soul_direction_discernment_question,
     evaluate_soul_direction_discernment_response,
@@ -5712,6 +5716,32 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     # Run this independent integrity check even when navigation is suppressed.
     # A doorway decision must never bypass a promise made in visitor answer prose.
     terminal_response = str(payload.get("response") or payload.get("answer") or "").strip()
+
+    # Protect this question family at the final visitor boundary. A provider
+    # answer with mixed-script token corruption or an unfinished distinction
+    # must not escape merely because it is non-empty or has a doorway decision.
+    narrative_report = evaluate_narrative_discernment_response(
+        question, terminal_response
+    )
+    if narrative_report.get("applies") and not narrative_report.get("passed"):
+        finalized = dict(payload)
+        recovery = build_narrative_discernment_recovery()
+        recovery_report = evaluate_narrative_discernment_response(question, recovery)
+        if not recovery_report.get("passed"):
+            raise RuntimeError(
+                "Narrative-discernment terminal recovery failed its own contract: "
+                + ",".join(recovery_report.get("missing") or [])
+            )
+        finalized["response"] = recovery
+        if "answer" in finalized:
+            finalized["answer"] = recovery
+        finalized["narrative_discernment_gate"] = {
+            "status": "deterministic_recovery_applied",
+            "contract_version": narrative_report.get("version"),
+            "missing": narrative_report.get("missing") or [],
+            "recovery_validated": True,
+        }
+        return _normalize_visitor_response_payload(finalized)
     direction_report = evaluate_soul_direction_discernment_response(question, terminal_response)
     if direction_report.get("applies") and not direction_report.get("passed"):
         finalized = dict(payload)
