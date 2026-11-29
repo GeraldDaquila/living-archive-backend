@@ -5579,14 +5579,6 @@ def enforce_response_contracts(question: str, response: str) -> str:
 
     candidate = _remove_visitor_meta_commentary(candidate)
     candidate = _append_archive_cosmology_evidence_continuation(question, candidate)
-    promise_report = evaluate_response_promise_completeness(candidate)
-    if promise_report.get("applies") and not promise_report.get("passed"):
-        _emit_guide_outcome(
-            "response_promise_completeness_failed_closed",
-            contract_version=promise_report.get("version"),
-            failed_checks=promise_report.get("missing") or [],
-        )
-        candidate = build_incomplete_promise_recovery(promise_report)
     # Source excerpts are grounding evidence, never a substitute for synthesis.
     # If the final boundary removes an excerpt-only response, fail closed rather
     # than returning an empty answer or letting the visitor see a source dump.
@@ -5670,6 +5662,15 @@ def enforce_response_contracts(question: str, response: str) -> str:
             contract_version=contemplative_report.get("version"),
             failed_checks=missing,
         )
+    # Final content-integrity check runs after every recovery and visitor-language transform.
+    promise_report = evaluate_response_promise_completeness(candidate)
+    if promise_report.get("applies") and not promise_report.get("passed"):
+        _emit_guide_outcome(
+            "response_promise_completeness_failed_closed",
+            contract_version=promise_report.get("version"),
+            failed_checks=promise_report.get("missing") or [],
+        )
+        candidate = build_incomplete_promise_recovery(promise_report)
     return candidate
 
 
