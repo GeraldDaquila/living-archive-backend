@@ -74,6 +74,11 @@ def evaluate_realization_to_action_response(question: str, response: str) -> dic
             r"one shift from automatic reaction to deliberate)\b",
             text,
         )),
+        "next_day_experiment": bool(re.search(
+            r"\b(?:tomorrow|next day|next morning)\b.{0,120}\b"
+            r"(?:try|choose|test|practice|pause|protect|schedule|decline|write|record)\b",
+            text,
+        )),
         "observable_review": bool(re.search(
             r"\b(?:record|write down|note|track|review|at day['’]s end|end of day|"
             r"compare what you intended)\b",
