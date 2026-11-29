@@ -299,3 +299,24 @@ def test_final_json_boundary_emits_structured_experiment_and_terminal_omission()
     ):
         assert payload[key] is None
     assert payload["selected"] == [] and payload["why_each"] == {}
+
+
+def test_outermost_visitor_boundary_reasserts_contract_after_final_response_mutations():
+    from pathlib import Path
+
+    source = Path(main.__file__).read_text(encoding="utf-8")
+    boundary_start = source.index("async def _guide_outer_visitor_response_boundary")
+    terminal_floor = source.index(
+        "safe_payload = general_guide_composition.apply_terminal_response_contract",
+        boundary_start,
+    )
+    final_contract = source.index(
+        "safe_payload = apply_reversible_experiment_boundary(query, safe_payload)",
+        terminal_floor,
+    )
+    serialization = source.index("encoded = json.dumps(", final_contract)
+    assert terminal_floor < final_contract < serialization
+    gate = source[final_contract - 500:final_contract]
+    assert "_terminal_exact_standard is None" in gate
+    assert "SAFETY_INTERRUPT" in gate and "GLOSSARY_HANDOFF" in gate
+    assert "handoff_pending" in gate
