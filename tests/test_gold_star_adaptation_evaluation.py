@@ -478,6 +478,75 @@ def test_gold_star_transfer_evidence_terminal_boundary_clears_stale_doorway_afte
     assert finalized["doorway_decision"] == "omit"
     assert finalized["doorway_selection_status"] == "AUTHORIZED_OMISSION"
 
+
+
+
+def test_gold_star_transfer_evidence_terminal_gate_marks_prevalidated_deterministic_recovery():
+    import general_guide_composition as composition
+    from gold_star_transfer_evidence_contract import (
+        build_gold_star_transfer_evidence_recovery,
+    )
+
+    question = (
+        "What evidence would demonstrate that an applied Gold Star actually improves "
+        "response quality compared with the same query processed without that Gold Star?"
+    )
+    response = build_gold_star_transfer_evidence_recovery(question)
+    payload = {
+        "response": response,
+        "provider": "bounded_gold_star_transfer_evidence_recovery",
+        "model": "deterministic-contract-recovery",
+        "response_provenance": {
+            "class": "deterministic_recovery",
+            "provider": "bounded_gold_star_transfer_evidence_recovery",
+            "model": "deterministic-contract-recovery",
+            "llm_invoked": False,
+        },
+    }
+
+    finalized = composition.apply_terminal_response_contract(question, payload)
+    gate = finalized["gold_star_transfer_evidence_terminal_gate"]
+
+    assert gate == {
+        "status": "deterministic_recovery_validated",
+        "missing": [],
+        "recovery_validated": True,
+    }
+
+
+def test_gold_star_transfer_evidence_terminal_gate_keeps_provider_validation_distinct():
+    import general_guide_composition as composition
+    from gold_star_transfer_evidence_contract import (
+        build_gold_star_transfer_evidence_recovery,
+    )
+
+    question = (
+        "What evidence would demonstrate that an applied Gold Star actually improves "
+        "response quality compared with the same query processed without that Gold Star?"
+    )
+    response = build_gold_star_transfer_evidence_recovery(question)
+    payload = {
+        "response": response,
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b",
+        "response_provenance": {
+            "class": "provider_generated",
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "llm_invoked": True,
+        },
+    }
+
+    finalized = composition.apply_terminal_response_contract(question, payload)
+    gate = finalized["gold_star_transfer_evidence_terminal_gate"]
+
+    assert gate == {
+        "status": "provider_or_upstream_answer_validated",
+        "missing": [],
+        "recovery_validated": False,
+    }
+
+
 def test_gold_star_transfer_evidence_validator_requires_blind_review_and_all_matched_generation_controls():
     import json
     from gold_star_transfer_evidence_contract import (
