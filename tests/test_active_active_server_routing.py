@@ -27,6 +27,8 @@ def test_counterpart_urls_are_role_stable(monkeypatch):
 def test_active_active_remote_result_is_revalidated(monkeypatch):
     monkeypatch.setenv("USE_PROVIDER_BANK_SHARED_SECRET", "secret")
     monkeypatch.setenv("USE_SERVER_ROLE", "primary")
+    # This test isolates response revalidation from the separate counterpart-readiness gate.
+    monkeypatch.delenv("RENDER_GIT_COMMIT", raising=False)
     class Response:
         def read(self): return b'{"ok":true,"result":{"answer":"ok"},"provider":"test","model":"m"}'
         def __enter__(self): return self

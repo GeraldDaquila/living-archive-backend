@@ -1,3 +1,17 @@
+## Embodied resonance: sensation, interpretation, and attunement — 2026-11-29
+
+- **Near-miss preserved:** `general-guide-resonance-embodied-nearmiss-2026-11-29` retains the exact screenshot answer. It is not approved and is not counted as a Gold Star.
+- **Gold Star:** `general-guide-resonance-embodied-2026-11-29` preserves the separately corrected response after explicit user approval. It distinguishes physical resonance, subjective bodily experience, interpretation/metaphor, and observable relational attunement.
+- **Assessment:** 9.7/10 (assistant assessment, not a user-assigned rating).
+- **Doorway:** omitted. The screenshot's spiritual-awakening resource is retained as observed evidence, not treated as a verified continuation for this embodied explanatory question.
+- **Governance:** standalone response-quality exemplar only. Exact-answer authority, deterministic fallback, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** screenshot establishes the original answer and visible doorway, not provider provenance, exact serving commit, or measured visitor outcomes.
+- **Structural repair:** shared composition prompt and terminal response contract distinguish physical mechanism, phenomenological report, metaphor, and relational attunement; targeted tests cover the preserved near-miss, corrected response, and adjacent negative controls.
+
+- **Reconciled canonical registry:** 224 / 183 / 139 / 42 / 41 / 39 / 144 (records / approved / active / response-quality / standalone / numbered / unassigned).
+
+---
+
 ## Gold Star — 2026-11-29
 
 - **Approved standalone response-quality exemplar:** `general-guide-archive-asset-selection-method-2026-11-29` preserves the exact corrected live visitor-facing response to “A visitor asks a broad question that could be answered by several Archive assets. How should USE identify the most relevant starting asset and distinguish it from useful secondary references?”
@@ -2294,7 +2308,7 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Doorway:** the screenshot shows **The Soul’s Journey Study Guides** and explanatory continuation copy. Its canonical URL and incremental relevance are not independently verified; doorway status remains `NOT_EVALUATED`.
 - **Governance:** standalone response-quality exemplar only. Exact-answer authority, deterministic fallback, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
 - **Evidence boundary:** the screenshot establishes the exact visitor-facing question, answer, and visible continuation title. It does not establish provider invocation provenance, held-out transfer, active runtime contribution, or measured visitor outcomes.
-- **Reconciled canonical registry:** 222 records; 181 approved Gold Stars; 139 active runtime-transfer contributors; 40 response-quality exemplars (39 standalone); 39 numbered; 142 explicitly unassigned; zero duplicate benchmark IDs.
+- **Reconciled canonical registry:** 224 records; 183 approved Gold Stars; 139 active runtime-transfer contributors; 42 response-quality exemplars (41 standalone); 39 numbered; 144 explicitly unassigned; zero duplicate benchmark IDs.
 
 
 ## Baseline coherence after intense spiritual or collective exposure — 2026-11-29
@@ -2305,4 +2319,4 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Doorway:** the screenshot shows **Collective Nervous Systems: How Cultures Regulate Human Coherence** and explanatory continuation copy. Its canonical URL and incremental relevance are not independently verified; doorway status remains `NOT_EVALUATED`.
 - **Governance:** standalone response-quality exemplar only. Exact-answer authority, deterministic fallback, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
 - **Evidence boundary:** the screenshot establishes the exact visitor-facing question, answer, and visible continuation title/copy. It does not establish provider invocation provenance, held-out transfer, active runtime contribution, or measured visitor outcomes.
-- **Reconciled canonical registry:** 223 records; 182 approved Gold Stars; 139 active runtime-transfer contributors; 41 response-quality exemplars (40 standalone); 39 numbered; 143 explicitly unassigned; zero duplicate benchmark IDs. The new exemplar is standalone response-quality only; no exact-answer, deterministic-fallback, active-contributor, runtime/adaptive-transfer, or display-serial authority.
+- **Reconciled canonical registry:** 224 records; 183 approved Gold Stars; 139 active runtime-transfer contributors; 42 response-quality exemplars (41 standalone); 39 numbered; 144 explicitly unassigned; zero duplicate benchmark IDs. The new exemplar is standalone response-quality only; no exact-answer, deterministic-fallback, active-contributor, runtime/adaptive-transfer, or display-serial authority.

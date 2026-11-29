@@ -3,6 +3,9 @@
 This module owns the all-purpose visitor-answer contract for The Guide.
 It does not select a provider itself. All generative work crosses the
 Provider Bank so no individual LLM is an architectural dependency.
+
+Embodied-resonance answers preserve the distinctions between bodily sensation,
+subjective interpretation, and observable relational attunement.
 """
 
 import hashlib
@@ -29,6 +32,12 @@ from contemplative_relational_accountability_contract import (
     evaluate_contemplative_relational_accountability_response,
     contemplative_relational_accountability_recovery,
 )
+from embodied_resonance_contract import (
+    is_embodied_resonance_question,
+    has_embodied_resonance_explanation,
+    embodied_resonance_recovery,
+)
+
 from social_mechanism_grounding_contract import (
     requires_grounded_mechanism_example as _shared_requires_grounded_mechanism_example,
     has_grounded_mechanism_example as _shared_has_grounded_mechanism_example,
@@ -656,6 +665,7 @@ def _build_general_guide_system_prompt(question: str, *, gold_star_guidance: boo
         ("SOURCE CONTRADICTION EVALUATION", has(r"\b(?:source|passage|document|text)\b") and has(r"\b(?:contradict|inconsistent|conflict|incompatib|cannot both be true)\b")),
         ("QUOTED-PASSAGE CONTEXT RESTORATION", has(r"\b(?:quote|quoted|passage|out of context|exact wording)\b")),
         ("TRANSPARENCY AND TRUST RECIPROCITY", has(r"\btransparency\b") and has(r"\btrust\b")),
+        ("EMBODIED RESONANCE", is_embodied_resonance_question(question)),
         ("GOLD STAR INTEGRATION RULE", gold_star_guidance),
         ("For consequential action under uncertainty", consequential),
         ("Preserve useful distinctions and calibrate causal claims.", has(r"\b(?:algorithm|automated|bias|inequit|causal|cause|synthesis|coherence|judgment|overconfiden|abstract concept)\b")),
@@ -675,6 +685,10 @@ def _build_general_guide_system_prompt(question: str, *, gold_star_guidance: boo
         if include:
             paragraphs.append(paragraph)
     rendered = "\n\n".join(paragraphs)
+    if is_embodied_resonance_question(question):
+        rendered += (
+            "\\n\\nEMBODIED RESONANCE: Distinguish physical resonance as a defined physical phenomenon from the phenomenological use of resonance to describe felt fit, responsiveness, or attunement. Do not present sympathetic vibration as a general whole-body physiological mechanism. Describe bodily sensations as possible subjective reports, not universal signs or diagnoses. Distinguish sensation, interpretation, and metaphor; do not imply an invisible force carries the breath. Explain attention as a possible experience of engagement, not proof of external alignment. Describe relational attunement through observable reciprocal listening, response, adjustment, and the ability to disagree safely—not mind-reading, destiny, or perfect agreement. Acknowledge variation and advise treating new, persistent, painful, or concerning bodily sensations on their own terms.\\n"
+        )
     if is_source_provenance_question(question):
         rendered += "\n\n" + build_source_provenance_instruction()
     # Keep this specialist reasoning contract out of every unrelated provider
@@ -5347,6 +5361,8 @@ def _append_archive_cosmology_evidence_continuation(
 def enforce_response_contracts(question: str, response: str) -> str:
     """Validate question-specific answer obligations at the final runtime boundary."""
     candidate = _sanitize_candidate(response)
+    if is_embodied_resonance_question(question) and not has_embodied_resonance_explanation(candidate):
+        candidate = embodied_resonance_recovery()
     if (
         is_free_will_predestination_question(question)
         and not has_free_will_predestination_explanation(candidate)
