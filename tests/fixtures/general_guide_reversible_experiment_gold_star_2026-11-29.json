@@ -1,0 +1,34 @@
+{
+  "status": "USER_APPROVED_GOLD_STANDARD",
+  "query": "A user asks for help turning a broad insight into a next step. How should the Guide offer a small, reversible experiment and a way to reflect on the result?",
+  "expected_response": "Treat the broad insight as a **working proposition**, not a truth that one trial must prove. Make it testable in this form: *If I try X in this situation, I may notice Y.* Choose one action you control that is low-risk, limited in scope, and easy to stop or undo.\n\n**Worked example:** Suppose your insight is that asking before advising leads to better conversations. In one low-stakes conversation, ask one open question before offering your view. Your baseline is how that conversation usually unfolds; the signal is whether the other person has more room to explain their concern. Stop if the change feels pressuring or unwelcome. This tests one small practice, not whether the insight is universally true.\n\n### 1. Define the small experiment\n\n- **Action:** State exactly what you will do, and where or with whom.\n- **Boundary:** Limit it to one conversation, one meeting, or a few days. Do not make the trial larger or harder to reverse than the question requires.\n\n### 2. Decide what would count before you begin\n\n- **Baseline:** Note what usually happens in this situation, so you have something real to compare.\n- **Observable signal:** Name one change you could actually notice that would support the proposition; also recognize what would count as no improvement. Avoid measuring more than the decision needs.\n- **Stop condition:** Decide what adverse effect, unwanted pressure, or meaningful cost would make you stop early. If other people may be affected, respect their agency and do not expose them to avoidable risk or unwanted consequences.\n\n### 3. Reflect after the trial\n\nCompare what happened with your baseline and expectation. Use these questions as a separate check, not as a scorecard. Each question is set as its own heading so it remains a distinct reflection step even in renderers that collapse single line breaks.\n\n#### 1. What happened?\n\nWhat changed, if anything, and what was unexpected?\n\n#### 2. Who was affected?\n\nInclude yourself and anyone affected unintentionally. What costs or tensions appeared?\n\n#### 3. What else could explain it?\n\nCould timing, context, or another change explain the result? What is the smallest sensible next move?\n\n**Then decide:** repeat the same trial, adjust one element, gather one more observation, or stop.\n\nOne trial tells you about one action in one context; a single trial rarely proves or disproves the broader insight. Keep the conclusion proportionate to the evidence. Broaden the change only after repeated, consistent signals and no meaningful adverse effects.",
+  "expected_doorway_title": "",
+  "expected_doorway_url": "",
+  "authority_boundary": "Immutable standalone response-quality exemplar only; no runtime transfer, exact-answer authority, deterministic fallback eligibility, active quality contribution, or serial allocation.",
+  "source_near_miss_issue": 2222,
+  "review_status": "APPROVED_STANDALONE_RESPONSE_QUALITY_EXEMPLAR",
+  "structural_acceptance": {
+    "sections": [
+      "Define the small experiment",
+      "Decide what would count before you begin",
+      "Reflect after the trial"
+    ],
+    "reflection_questions": "Three distinct block-level subheadings (h4), each followed by its own explanatory paragraph; must remain separate in rendered visitor DOM.",
+    "authority_boundary": "Standalone response-quality exemplar candidate only; no runtime transfer, exact-answer authority, or serial allocation.",
+    "worked_example": "One concrete, bounded, low-stakes example with baseline, observable signal, and stop condition; explicitly illustrative, not evidence.",
+    "mobile_live_acceptance": "Passed on production deployment commit 14bf97a709f2fedb29c6ecd213152d0b91134ad5: all three reflection headings were distinct h4 elements; worked example present; doorway decision omit; no doorway aliases; zero visible doorway links."
+  },
+  "approval_state": "USER APPROVED GOLD STAR — CORRECTED SUCCESSOR; STANDALONE RESPONSE-QUALITY EXEMPLAR ONLY",
+  "user_reviewed_response": true,
+  "explicit_user_elevation_approval": true,
+  "user_approved_at": "2026-11-29",
+  "elevation_approval_evidence": "The user explicitly instructed: “proceed and fix the remaining structural deficiencies and turn this int a gold star. also, resolve this minor formatting error structurally.” This authorizes elevation of the corrected successor as an immutable standalone response-quality exemplar only.",
+  "question_family_review": {
+    "family_id": "qf-0e42d1e12d7e48c9",
+    "classification": "NEW_QUESTION_FAMILY",
+    "reviewed_by": "user",
+    "reviewed_at": "2026-11-29",
+    "rationale": "The canonical registry contains no other approved record with this normalized exact question. The preserved near-miss in issue #2222 is a source reference, not a second approved registry record. The candidate's response-quality role is standalone and does not create exact-answer or runtime authority.",
+    "related_benchmark_ids": []
+  }
+}

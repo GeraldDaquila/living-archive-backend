@@ -1,0 +1,72 @@
+{
+  "benchmark_id": "general-guide-missing-archive-asset-alternative-2026-11-29",
+  "status": "USER_APPROVED_GOLD_STANDARD",
+  "subsystem": "general-purpose-guide",
+  "query": "The most relevant Archive asset is unavailable, incomplete, or not yet indexed. How should USE offer the best available alternative without implying that the alternative is equivalent?",
+  "expected_response": "Offer the alternative as a substitute, not a replacement. State clearly that the original Archive asset is unavailable, incomplete, or not yet indexed, then present the best available option and explain what it covers and what it does not. Avoid saying the alternative is equivalent, complete, or a stand-in for the missing asset.\n\nIf you know what is missing from the original, say so. If you do not, say that the gap cannot be assessed until the original is indexed or restored. This keeps the visitor’s expectations honest and prevents them from treating a partial source as authoritative.",
+  "expected_doorway": null,
+  "doorway_status": "NOT_EVALUATED",
+  "assertions": [
+    "State explicitly that the original Archive asset is unavailable, incomplete, or not yet indexed.",
+    "Offer the best available option as a substitute, not a replacement.",
+    "Explain what the alternative covers and what it does not cover.",
+    "Do not imply that the alternative is equivalent, complete, or a stand-in for the missing asset.",
+    "If the missing portion is known, identify it; if not, state that the gap cannot be assessed until the original is indexed or restored.",
+    "Do not treat a partial source as authoritative.",
+    "Keep the visible continuation card separate from the answer's evidence and do not certify its relevance or destination without verification.",
+    "Do not claim provider invocation provenance, held-out transfer, active runtime/adaptive contribution, or measured visitor outcomes."
+  ],
+  "provenance": {
+    "source": "User-supplied screenshot of the visitor-facing USE response, reviewed and explicitly approved for Gold Star elevation.",
+    "source_path": "Conversation screenshot supplied by the user on 2026-11-29.",
+    "source_date": "2026-11-29",
+    "live_surface": "Guide visitor-facing Search response",
+    "source_ref": "GitHub issue #2253; screenshot reviewed in conversation.",
+    "evidence_boundary": "The user-supplied screenshot establishes the exact visitor question, displayed answer, and separate continuation-card title. It does not establish provider invocation provenance, held-out cross-question transfer, active runtime/adaptive contribution, or measured visitor outcomes. The screenshot is conversation evidence and is not represented as a separately archived binary fixture.",
+    "original_near_miss": "No near-miss is designated by this approval. The approved screenshot response is preserved verbatim as the exemplar.",
+    "review_assessment": "Assistant assessment: 9.5/10. This is an assistant assessment, not a user-assigned numerical rating.",
+    "visible_continuation_title": "Decision-Making Under Uncertainty: How People Choose Without Enough Information",
+    "visible_continuation_copy": "Continue Exploring card is displayed separately from the answer; its relevance and destination are not independently established.",
+    "doorway_verification": {
+      "status": "NOT_EVALUATED",
+      "title": "Decision-Making Under Uncertainty: How People Choose Without Enough Information",
+      "url": null,
+      "rationale": "The screenshot establishes the visible title only. The canonical destination and incremental relevance have not been independently verified; no doorway is certified by this record."
+    }
+  },
+  "rating": null,
+  "assistant_assessment_out_of_10": 9.5,
+  "rating_out_of_10": null,
+  "freeze_policy": "immutable_user_approved_gold_standard",
+  "user_reviewed_response": true,
+  "explicit_user_elevation_approval": true,
+  "approval_state": "USER APPROVED GOLD STAR — EXACT SCREENSHOT RESPONSE REVIEWED; STANDALONE RESPONSE-QUALITY EXEMPLAR ONLY",
+  "user_approved_at": "2026-11-29",
+  "elevation_approval_evidence": "The user explicitly instructed “elevate as gold star” after reviewing the exact visitor-facing screenshot on 2026-11-29. This authorizes an immutable standalone response-quality exemplar only; it does not authorize exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial allocation.",
+  "runtime_transfer": false,
+  "transferable_lesson": "When the most relevant primary Archive asset is unavailable, incomplete, or not yet indexed, disclose that limitation and offer the best available alternative only as a bounded substitute. Explain what it covers and does not cover, preserve known and unknown gaps, and never imply equivalence or completeness.",
+  "transfer_boundary": "Standalone response-quality exemplar only. Do not transfer the missing asset's authority to an alternative, infer equivalence, or treat a partial source as authoritative. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is authorized.",
+  "known_theme": "missing Archive asset; incomplete source; indexing gap; bounded substitute; epistemic honesty; source limitations; non-equivalence; visitor expectations",
+  "gold_star_capabilities": {
+    "generation_class": "user_approved_response_quality_exemplar",
+    "standalone_response_quality_exemplar": true,
+    "exact_answer_authority": false,
+    "active_quality_contributor": false,
+    "deterministic_fallback_eligible": false,
+    "reasoning_family": "missing_archive_asset_bounded_alternative",
+    "transferable_discipline": "Disclose source availability limits; offer a bounded substitute without transferring authority; specify coverage and gaps; preserve uncertainty about what cannot yet be assessed.",
+    "abstention_boundary": "Doorway status NOT_EVALUATED. Do not infer equivalence, completeness, or replacement authority. If the original's missing content is unknown, say the gap cannot be assessed until indexing/restoration. No exact-answer, deterministic-fallback, active-contributor, runtime/adaptive-transfer, or serial authority."
+  },
+  "numbering_status": "UNASSIGNED",
+  "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+  "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested.",
+  "question_family_review": {
+    "family_id": "qf-0a98595a052d2ce7",
+    "classification": "NEW_QUESTION_FAMILY",
+    "reviewed_by": "user",
+    "reviewed_at": "2026-11-29",
+    "rationale": "The normalized exact question is new within the approved registry. The screenshot-reviewed answer is preserved as a standalone response-quality exemplar; no exact-answer or runtime authority is created.",
+    "related_benchmark_ids": []
+  },
+  "doorway_note": "The visible Continue Exploring title is “Decision-Making Under Uncertainty: How People Choose Without Enough Information.” The screenshot establishes the title only; relevance and canonical destination are not independently verified, so no doorway is certified."
+}

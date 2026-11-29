@@ -1,0 +1,15 @@
+{
+  "benchmark_id": "general-guide-stewardship-living-archive-meaning-gold-standard-2026-10-25",
+  "query": "What does stewardship mean in the Living Archive?",
+  "expected_response": "In the Living Archive, stewardship means caring responsibly for what has been entrusted to us rather than treating it as if only our immediate needs matter. Its First Principles express this as “stewardship follows understanding”: as we understand more clearly what is in our care, what depends on it, and how our choices affect others, our responsibility becomes more concrete. Understanding is therefore not only something to acquire; it should help us exercise better care and judgment.\n\nIn practice, stewardship asks us to receive what matters with care, understand what depends on it, and act with its future in mind. That can mean keeping a promise, maintaining a shared space, using resources thoughtfully, or considering how a decision affects people who rely on us. When sharing an idea from the Archive, it also means preserving its context and distinguishing what a source actually says from personal interpretation, so others can assess the idea fairly and use it responsibly.\n\nStewardship is neither control nor unlimited self-sacrifice. It begins by recognizing what is genuinely yours to care for, acting responsibly within your limits, and considering what your actions preserve or pass forward. The aim is to sustain trust and usefulness—and, where possible, leave what you were entrusted with no worse, and ideally better, for those who come after.",
+  "expected_doorway": null,
+  "assertions": [
+    "Exactly three substantive paragraphs in the approved visitor-facing response.",
+    "Answers the Archive-specific meaning question directly and grounds the meaning in the First Principle “stewardship follows understanding.”",
+    "Uses the structural progression meaning → practice → boundary and purpose.",
+    "Provides a memorable practice orientation: receive what matters with care, understand what depends on it, and act with its future in mind.",
+    "Includes concrete everyday application and preserves the distinction between source claims and personal interpretation.",
+    "Explains boundaries without prescribing self-sacrifice or control.",
+    "No canonical doorway URL is inferred or invented; legacy doorway metadata remains non-authoritative until independently recovered and approved."
+  ]
+}

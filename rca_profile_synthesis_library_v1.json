@@ -1,0 +1,500 @@
+{
+  "schema_version": "1.0",
+  "status": "canonical_draft_v1.1",
+  "instrument": "Resonance & Coherence Assessment",
+  "principles": {
+    "deterministic": true,
+    "profile_first": true,
+    "overall_indicator_secondary": true,
+    "non_diagnostic": true,
+    "developmental": true,
+    "circuit": [
+      "Resonance",
+      "Coherence",
+      "Correspondence",
+      "Correctability",
+      "renewed Resonance"
+    ]
+  },
+  "dimensions": {
+    "Resonance": {
+      "public_name": "Contact",
+      "plain_question": "What are we noticing?",
+      "role": "Important people, conditions, consequences, and changes have a way of reaching attention."
+    },
+    "Coherence": {
+      "public_name": "Integration",
+      "plain_question": "Are the important parts working together?",
+      "role": "What matters, what is decided, and what is done can reinforce rather than undermine one another."
+    },
+    "Correspondence": {
+      "public_name": "Reality Alignment",
+      "plain_question": "Are we seeing things as they really are?",
+      "role": "Understanding and decisions remain answerable to what conditions and consequences are showing."
+    },
+    "Correctability": {
+      "public_name": "Restoration",
+      "plain_question": "When something is not working, can we actually change course?",
+      "role": "Divergence can lead to meaningful adjustment and renewed contact."
+    }
+  },
+  "bands": [
+    "Established Capacity",
+    "Working Capacity",
+    "Emerging Capacity",
+    "Developing Capacity",
+    "Priority Area"
+  ],
+  "precedence": [
+    "meaningful_relational_pattern",
+    "profile_shape",
+    "strongest_capacity",
+    "developmental_doorway",
+    "overall_indicator"
+  ],
+  "profile_shapes": {
+    "HighBalanced": {
+      "summary": "All four capacities are reported as consistently available and relatively even. This does not mean the person or group will remain oriented under every pressure. The useful inquiry is what makes this pattern possible and how those conditions can be sustained when circumstances change.",
+      "individual_so_what": "A strong profile is useful only if it remains available when circumstances become difficult. The practical question is what habits, relationships, or conditions help you notice, make sense of, test, and adjust—and which of those you could lose under pressure.",
+      "collective_so_what": "A strong collective profile can be an asset worth understanding rather than a reason to stop looking. The practical question is which routines, relationships, permissions, or ways of working keep the full process connected—and whether they would survive turnover, pressure, or rapid change.",
+      "individual_doorway": "Think of a recent difficult situation in which you stayed connected to what was happening and changed course when needed. What specifically helped the whole sequence hold together?",
+      "collective_doorway": "Choose a demanding situation in which the group stayed open to signals, developed a shared understanding, tested its assumptions, and adjusted. What made that possible, and how could those conditions be protected?"
+    },
+    "Balanced": {
+      "summary": "The four capacities sit relatively close together. There is no strong evidence that one part alone is interrupting the process. Look at the conditions surrounding the whole pattern, and identify situations where the complete sequence works especially well.",
+      "individual_so_what": "A relatively even profile can be easy to overlook because there is no dramatic weak point. Its value is that improvement can come from strengthening the connections between capacities rather than chasing a single score.",
+      "collective_so_what": "A relatively even group profile suggests that no single bottleneck dominates. The useful inquiry is how the whole process works in practice, especially in situations where one part of the sequence could quietly weaken the others.",
+      "individual_doorway": "Choose a recent situation that went well. Trace it backwards: what did you notice, how did you make sense of it, what tested your understanding, and what changed as a result?",
+      "collective_doorway": "Choose one recent decision or change that worked well. Trace how a signal entered the group, became shared understanding, was tested, and eventually changed what the group did."
+    },
+    "LowBalanced": {
+      "summary": "All four capacities are reported as difficult to access consistently. This is not evidence that the person or group lacks them. Begin with a real exception: a moment when attention, shared understanding, reality-checking, and adjustment worked better. What was different then?",
+      "individual_so_what": "When several capacities are difficult at once, trying to fix everything can create more pressure than clarity. A real exception is often more useful: it shows that the capacities exist and gives you something concrete to study.",
+      "collective_so_what": "When the difficulty is distributed across the group process, a long list of deficiencies is unlikely to help. A working exception can reveal a practical foothold and prevent the assessment from becoming another diagnosis of what is wrong.",
+      "individual_doorway": "Find one occasion, however small, when you noticed something important, reconsidered your view, and responded differently. What conditions made even that small movement possible?",
+      "collective_doorway": "Find one occasion when the group responded constructively to a difficult signal. Who was involved, what made honest information possible, and what allowed recognition to become action?"
+    },
+    "Uneven": {
+      "summary": "Some capacities are much more available than others. The strongest capacity is a resource, and the gap is an invitation to understand what happens between the two—not proof that one capacity causes the other to falter.",
+      "individual_so_what": "An uneven profile does not mean the stronger capacity is compensating successfully for the weaker one. The gap matters because the process can stall at the handoff between them. The useful question is what happens at that handoff.",
+      "collective_so_what": "An uneven collective profile can reveal a handoff problem: the group may do one part of the process well but lose momentum when responsibility or information passes to another part. The gap is a place to investigate the connection, not to blame the weaker capacity.",
+      "individual_doorway": "Start with the capacity that is already strongest. When it works well, what usually happens next? Where does that movement become harder, and what would help the next capacity take over?",
+      "collective_doorway": "Start with the part of the group process that works best. Follow one real issue from there. At what point does information, responsibility, or authority stop moving effectively to the next part of the process?"
+    }
+  },
+  "relational_patterns": {
+    "R_P": {
+      "headline": "We may be noticing more than we are making sense of.",
+      "individual": "Important signals may be reaching your attention, but the harder task may be deciding what they mean and checking your first interpretation. More information alone may not create clarity. It may help to slow down, sort what you have noticed, and ask which parts are evidence and which are assumptions.",
+      "collective": "The group may be hearing concerns, perspectives, and changes without turning them into a shared understanding. The issue may not be a lack of voices; it may be what happens after they are heard. How does the group compare perspectives, test its first reading, and decide what deserves attention?",
+      "so_what_individual": "When signals arrive faster than they can be understood, you may react to the loudest or newest thing rather than the most important one. That can make priorities shift repeatedly and leave important consequences unexplored.",
+      "so_what_collective": "When signals enter but are not brought into shared understanding, different people may act on different versions of what is happening. Meetings can produce more information without producing a clearer common picture.",
+      "doorway_individual": "Find a recent moment when you noticed something important and made sense of it well. What helped you separate the signal from your first assumption? What would help you use that approach in a more difficult situation?",
+      "doorway_collective": "Find a recent moment when the group heard a difficult or unexpected signal and reached a useful shared understanding. Who helped make that possible? What process allowed differing perspectives to be heard and tested?"
+    },
+    "C_P": {
+      "headline": "We may be working from a shared picture that needs testing.",
+      "individual": "Your priorities may fit together reasonably well, yet the picture that holds them together may not fully match current conditions. Being consistent can feel reassuring. The important question is whether your assumptions are still accurate as circumstances change.",
+      "collective": "The group may have clear shared priorities and internal agreement while some common assumptions remain insufficiently tested. Agreement helps people coordinate, but agreement alone cannot show whether the shared picture is accurate.",
+      "so_what_individual": "A person can make consistent choices and still move confidently in the wrong direction if the assumptions behind those choices are outdated. The risk is not a lack of commitment; it is commitment built around a picture that has stopped matching reality.",
+      "so_what_collective": "An organization can coordinate efficiently around a mistaken assumption. The more aligned its people become around that assumption, the harder it may be for contrary evidence to change the shared direction.",
+      "doorway_individual": "Choose one important belief guiding your current priorities. What recent experience supports it? What challenges it? What would you expect to see if the belief were no longer accurate?",
+      "doorway_collective": "Identify one assumption that shapes an important group priority. Whose experience could test it? What evidence would cause the group to revise its shared view?"
+    },
+    "P_K": {
+      "headline": "We may see what is happening but struggle to change what we do.",
+      "individual": "You may be reasonably good at testing assumptions and recognizing when something is not working. The harder part may come afterwards: turning what you see into a different response. More analysis may not be the next step if the problem is already understood.",
+      "collective": "The group may recognize when its assumptions or decisions do not match reality, yet struggle to turn that recognition into action. The missing link may involve decision authority, competing incentives, coordination, trust, resources, or the cost of changing course. The assessment cannot determine which; it identifies where to investigate.",
+      "so_what_individual": "When recognition does not lead to a different response, the same problem can return even though you understand it. This can create frustration and reduce confidence in your own ability to act on what you know.",
+      "so_what_collective": "When a group repeatedly acknowledges a problem without changing practice, people may learn that speaking honestly has little effect. Over time, discussion and action become detached, and the same consequences recur.",
+      "doorway_individual": "Recall a time you changed course after realizing something was not working. What made action possible then—permission, support, a smaller first step, a clear choice, or something else? What of that condition is available now?",
+      "doorway_collective": "Find an example when the group turned an uncomfortable finding into a real change. What enabled that movement—authority, trust, resources, agreement, or timing? Which of those conditions is missing in the current situation?"
+    },
+    "K_C": {
+      "headline": "We may be able to adjust, but lose sight of what should hold the parts together.",
+      "individual": "You may be able to respond when something goes wrong, while the priorities guiding those responses compete with one another. The question is whether each adjustment moves you toward what matters or simply deals with the latest demand.",
+      "collective": "The group may respond quickly to problems while its priorities or functions remain poorly connected. Repeated adjustments can keep activity moving without resolving the tensions that make the same problems return.",
+      "so_what_individual": "If each response is made separately, you may spend energy correcting one issue only to create strain somewhere else. A clearer sense of what matters most can help you decide which changes belong together.",
+      "so_what_collective": "An organization can become very good at firefighting while remaining unclear about shared direction. One team’s fix may create another team’s problem, and repeated corrections consume attention that could be used to address the underlying tension.",
+      "doorway_individual": "Look at two recent adjustments you made. Did they support the same priority, or pull you in different directions? What principle could help you decide which changes belong together?",
+      "doorway_collective": "Choose a recurring issue that crosses team or functional boundaries. Where does one unit’s correction create a problem for another? What shared outcome could help the parts coordinate their adjustments?"
+    },
+    "R_C": {
+      "headline": "We may notice what is happening but struggle to connect it with what matters.",
+      "individual": "You may be alert to changes and signals, yet competing priorities can make it hard to decide what they mean for your choices. Noticing more is not always the answer; the next step may be connecting what you already see to what matters most.",
+      "collective": "The group may hear important signals, but those signals can remain separated across roles, teams, or priorities. People may each understand part of the situation without being able to bring those parts into a common direction.",
+      "so_what_individual": "Without a way to connect new information to your priorities, attention can become scattered. You may know that many things matter but find it difficult to decide what deserves a response first.",
+      "so_what_collective": "When signals remain inside separate functions, the organization may respond in fragments. Important relationships between issues are missed, and decisions can solve local problems while weakening the whole.",
+      "doorway_individual": "Choose a recent signal that caught your attention. Which of your priorities did it affect? What helped—or prevented—you from deciding what it meant for your next choice?",
+      "doorway_collective": "Take a recent issue that touched more than one part of the group. Where did each part see something different? What conversation would help connect those views to a shared decision?"
+    },
+    "P_R": {
+      "headline": "We may test our conclusions carefully—but are we noticing the right things?",
+      "individual": "You may be careful about checking assumptions and weighing evidence. Yet careful reasoning can only work with what reaches your attention. Important experiences, changes, or consequences may still be missing from the picture you are testing.",
+      "collective": "The group may examine the information it has with care while hearing from a limited range of people or experiences. A well-run review can still miss what never entered the room or the data being considered.",
+      "so_what_individual": "You can reach a sound conclusion from incomplete information and still misunderstand the situation. Before refining the analysis, it may be worth asking what or whom you have not considered.",
+      "so_what_collective": "The group may make defensible decisions based on an incomplete field of information. People closest to an effect, quieter voices, or early signs of change may be absent from the shared picture.",
+      "doorway_individual": "Think of a decision you felt confident about. Whose perspective or what consequence did you not consider at first? What helped you notice it later?",
+      "doorway_collective": "Identify whose experience is least likely to enter the group's decisions. How could that perspective be heard early enough to change the shared understanding rather than merely validate a decision already made?"
+    }
+  },
+  "capacity_doorways": {
+    "Resonance": {
+      "individual": "Where are you already noticing something important that you once overlooked, and what made that possible?",
+      "collective": "Where does the group already hear signals it might previously have missed, and what conditions make those signals safe and possible to bring forward?"
+    },
+    "Coherence": {
+      "individual": "Where do your priorities already reinforce one another, and what is different when they begin to compete?",
+      "collective": "Where do different parts of the group already work together well, and what conditions allow that alignment to hold?"
+    },
+    "Correspondence": {
+      "individual": "Where have you recently changed your mind because reality showed you something different, and what made that revision possible?",
+      "collective": "Where has the group recently revised an assumption because conditions or consequences showed something different, and what made that possible?"
+    },
+    "Correctability": {
+      "individual": "Where have you genuinely changed course after recognizing something was not working, and what enabled the change?",
+      "collective": "Where has the group turned recognition into meaningful change, and what authority, trust, or conditions enabled that movement?"
+    }
+  },
+  "composition_contract": {
+    "paragraphs": 3,
+    "individual_sequence": [
+      "dominant pattern in plain language",
+      "specific everyday consequence and why it matters",
+      "appreciative doorway grounded in the strongest reported capacity or a concrete exception"
+    ],
+    "collective_sequence": [
+      "group-level pattern, not pronoun substitution",
+      "organizational consequences and possible structural conditions without causal assertion",
+      "collective inquiry grounded in a working example or enabling condition"
+    ],
+    "overall_indicator": "Show the arithmetic average and its public band as a secondary descriptor. Do not use it to override the four-dimensional pattern.",
+    "selection": "Use first qualifying relationship in the canonical precedence order; include profile shape as context; use strongest and lowest capacities as supporting evidence.",
+    "anti_genericity": "A generated synthesis must name at least two actual dimension scores and explain their relationship. If no relationship threshold qualifies, use the balanced/shape narrative and strongest/lowest capacity context.",
+    "forbidden": "diagnostic labels, rankings, causal claims not supported by responses, generic paragraph repeated regardless of score vector",
+    "profile_shape_paragraph_rule": "When a profile shape is dominant, use the perspective-specific so-what and doorway fields for that shape. Do not substitute the generic lowest-capacity paragraph when the profile is balanced or high-balanced."
+  },
+  "version": "1.1",
+  "score_profile_selector": {
+    "method": "deterministic_composition_from_band_vector_and_raw_score_gaps",
+    "band_vector_combinations": 625,
+    "manual_full_report_variants": "not authored individually; profile synthesis is assembled from explicit components",
+    "dominant_pattern_gap_threshold": 0.8,
+    "interpretation_caveat": "A score pattern identifies where inquiry may be useful; it does not establish cause.",
+    "comparison_rule": "Compare score gaps using normalized decimal values or an epsilon of 0.000001 so a mathematical gap of 0.80 is never rejected because of floating-point representation."
+  },
+  "simulation_validation": {
+    "version": "1.0",
+    "band_combinations_tested": 625,
+    "representative_raw_score_cases": [],
+    "routing_precedence": [
+      "dominant relational gap using canonical circuit relationships",
+      "profile shape when no meaningful relational gap qualifies",
+      "strongest available capacity",
+      "lowest available capacity as developmental context",
+      "secondary overall orientation indicator"
+    ],
+    "boundary_cases": [
+      {
+        "gap": 0.79,
+        "expected": "does not qualify on threshold alone"
+      },
+      {
+        "gap": 0.8,
+        "expected": "qualifies; equality is inclusive"
+      },
+      {
+        "gap": 0.81,
+        "expected": "qualifies"
+      }
+    ],
+    "tie_rule": "When two qualifying relationships have the same gap, use the first relationship in the canonical precedence order rather than choosing arbitrarily.",
+    "coverage": "Every routed pattern must resolve to explicitly authored Individual and Collective text."
+  },
+  "pattern_precedence": [
+    "P_K",
+    "R_P",
+    "C_P",
+    "P_R",
+    "R_C",
+    "K_C"
+  ],
+  "strongest_capacity_meaning": {
+    "Resonance": {
+      "individual": "You already have some capacity for noticing changes, consequences, or experiences that matter. Treat that attention as a resource: the question is how to help what you notice travel further through the rest of the process.",
+      "collective": "The group already has some capacity for bringing relevant signals into view. This is a resource to protect: useful change becomes more possible when what is noticed can travel into shared understanding and decision-making."
+    },
+    "Coherence": {
+      "individual": "You already have some ability to connect priorities and choices. That integrative capacity can help you decide which signals matter and which adjustments belong together.",
+      "collective": "The group already has some capacity for connecting priorities, roles, or decisions. That can provide a platform for bringing difficult signals into a shared direction rather than treating them as isolated issues."
+    },
+    "Correspondence": {
+      "individual": "You already have some capacity for testing assumptions against what happens. That reality-checking can be a resource for the whole process, especially when circumstances challenge an existing view.",
+      "collective": "The group already has some capacity for testing its assumptions against conditions and consequences. This can help protect the shared picture from becoming detached from what is actually happening."
+    },
+    "Correctability": {
+      "individual": "You already have some capacity for changing course when something is not working. That willingness to adjust can become more effective when it is connected to a clear understanding of what the change is meant to address.",
+      "collective": "The group already has some capacity for making adjustments. That capacity can become a powerful learning resource when recognition, shared understanding, and action remain connected."
+    }
+  },
+  "lowest_capacity_context": {
+    "Resonance": {
+      "individual": "The least available part of the current profile concerns what reaches attention. The next inquiry is not whether you should simply pay more attention, but what conditions make important signals easier or harder for you to notice.",
+      "collective": "The least available part of the current profile concerns what reaches the group's shared attention. The useful question is which experiences, consequences, or changes are least likely to enter the room early enough to matter."
+    },
+    "Coherence": {
+      "individual": "The least available part concerns connecting what you notice with what matters and what you do. Look for moments when competing priorities were successfully brought together; those exceptions may reveal a practical way forward.",
+      "collective": "The least available part concerns connecting signals, priorities, and action across the group. Look for places where different functions already coordinate well and ask what conditions make that possible."
+    },
+    "Correspondence": {
+      "individual": "The least available part concerns checking whether your current picture still matches what is happening. A useful starting point is to find a recent time you revised an assumption because experience showed you something different.",
+      "collective": "The least available part concerns testing whether the group's shared picture still matches conditions and consequences. Look for a recent example when contrary evidence genuinely changed a collective view."
+    },
+    "Correctability": {
+      "individual": "The least available part concerns turning recognition into a meaningful adjustment. Look for a real exception—when you did change course—and study what made that movement possible.",
+      "collective": "The least available part concerns turning what the group knows into what the group does. Find an example when recognition led to action and examine the conditions that allowed the change."
+    }
+  },
+  "simulation_matrix": {
+    "purpose": "Editorial validation of whether deterministic score patterns produce materially different, useful orientation.",
+    "cases": [
+      {
+        "id": "I-01",
+        "perspective": "individual",
+        "scores": {
+          "Resonance": 3.4,
+          "Coherence": 3.5,
+          "Correspondence": 3.3,
+          "Correctability": 3.4
+        },
+        "expected_pattern": "Balanced",
+        "editorial_question": "Does a balanced profile avoid inventing a problem while still opening useful inquiry?"
+      },
+      {
+        "id": "I-02",
+        "perspective": "individual",
+        "scores": {
+          "Resonance": 3,
+          "Coherence": 3.8,
+          "Correspondence": 4.4,
+          "Correctability": 2.3
+        },
+        "expected_pattern": "P_K",
+        "editorial_question": "Does the synthesis distinguish seeing a problem from being able to change course?"
+      },
+      {
+        "id": "I-03",
+        "perspective": "individual",
+        "scores": {
+          "Resonance": 2.2,
+          "Coherence": 3,
+          "Correspondence": 4.4,
+          "Correctability": 3.7
+        },
+        "expected_pattern": "P_R",
+        "editorial_question": "Does careful reasoning lead naturally to inquiry about what is missing from attention?"
+      },
+      {
+        "id": "I-04",
+        "perspective": "individual",
+        "scores": {
+          "Resonance": 4.5,
+          "Coherence": 2.5,
+          "Correspondence": 3.4,
+          "Correctability": 3.2
+        },
+        "expected_pattern": "R_C",
+        "editorial_question": "Does noticing more than can be integrated produce a concrete, non-jargon explanation?"
+      },
+      {
+        "id": "I-05",
+        "perspective": "individual",
+        "scores": {
+          "Resonance": 4.6,
+          "Coherence": 4.5,
+          "Correspondence": 4.4,
+          "Correctability": 4.6
+        },
+        "expected_pattern": "HighBalanced",
+        "editorial_question": "Does a strong profile lead to stewardship of enabling conditions rather than congratulation?"
+      },
+      {
+        "id": "C-01",
+        "perspective": "collective",
+        "scores": {
+          "Resonance": 3,
+          "Coherence": 3.8,
+          "Correspondence": 4.4,
+          "Correctability": 2.3
+        },
+        "expected_pattern": "P_K",
+        "editorial_question": "Does the group version investigate structural conditions without claiming a cause?"
+      },
+      {
+        "id": "C-02",
+        "perspective": "collective",
+        "scores": {
+          "Resonance": 2.2,
+          "Coherence": 3,
+          "Correspondence": 4.4,
+          "Correctability": 3.7
+        },
+        "expected_pattern": "P_R",
+        "editorial_question": "Does the collective version ask whose experience is missing rather than merely pluralizing the individual text?"
+      },
+      {
+        "id": "C-03",
+        "perspective": "collective",
+        "scores": {
+          "Resonance": 4.5,
+          "Coherence": 2.5,
+          "Correspondence": 3.4,
+          "Correctability": 3.2
+        },
+        "expected_pattern": "R_C",
+        "editorial_question": "Does fragmentation across functions become understandable in ordinary organizational language?"
+      },
+      {
+        "id": "C-04",
+        "perspective": "collective",
+        "scores": {
+          "Resonance": 1.8,
+          "Coherence": 2,
+          "Correspondence": 1.9,
+          "Correctability": 1.7
+        },
+        "expected_pattern": "LowBalanced",
+        "editorial_question": "Does a constrained profile remain developmental and begin with exceptions rather than deficiency?"
+      },
+      {
+        "id": "C-05",
+        "perspective": "collective",
+        "scores": {
+          "Resonance": 3.9,
+          "Coherence": 3.8,
+          "Correspondence": 3.9,
+          "Correctability": 3.8
+        },
+        "expected_pattern": "Balanced",
+        "editorial_question": "Does a working balanced profile produce a useful next question rather than a generic reassurance?"
+      }
+    ],
+    "acceptance_criteria": [
+      "Two profiles with similar averages but different capacity relationships must produce materially different narratives.",
+      "Individual and Collective versions of the same score vector must identify different domains of inquiry.",
+      "Every narrative must explain why the pattern matters before offering a doorway.",
+      "Every doorway must begin from an existing capacity, exception, or working condition.",
+      "The report must not claim to know a cause that the questionnaire did not measure."
+    ]
+  },
+  "edge_case_simulation_matrix": {
+    "purpose": "Validate threshold stability, competing relationships, asymmetric profiles, and equal-average profiles before implementation.",
+    "cases": [
+      {
+        "id": "E-01",
+        "perspective": "individual",
+        "scores": {
+          "Resonance": 3.79,
+          "Coherence": 3.4,
+          "Correspondence": 3,
+          "Correctability": 3
+        },
+        "focus": "A 0.79 gap does not independently select a relational pattern"
+      },
+      {
+        "id": "E-02",
+        "perspective": "individual",
+        "scores": {
+          "Resonance": 3.8,
+          "Coherence": 3.4,
+          "Correspondence": 3,
+          "Correctability": 3
+        },
+        "focus": "A 0.80 gap selects the qualifying relationship"
+      },
+      {
+        "id": "E-03",
+        "perspective": "collective",
+        "scores": {
+          "Resonance": 4.6,
+          "Coherence": 3,
+          "Correspondence": 2,
+          "Correctability": 3
+        },
+        "focus": "Competing gaps follow canonical precedence"
+      },
+      {
+        "id": "E-04",
+        "perspective": "individual",
+        "scores": {
+          "Resonance": 4.8,
+          "Coherence": 4.7,
+          "Correspondence": 4.6,
+          "Correctability": 3.6
+        },
+        "focus": "A strong profile with one gap preserves both resource and inquiry"
+      },
+      {
+        "id": "E-05",
+        "perspective": "collective",
+        "scores": {
+          "Resonance": 1.8,
+          "Coherence": 1.7,
+          "Correspondence": 1.6,
+          "Correctability": 2.8
+        },
+        "focus": "A constrained profile with one resource begins from the available strength"
+      },
+      {
+        "id": "E-06",
+        "perspective": "individual",
+        "scores": {
+          "Resonance": 4.6,
+          "Coherence": 2.6,
+          "Correspondence": 3,
+          "Correctability": 2.6
+        },
+        "focus": "Equal-average contrast with strong attention"
+      },
+      {
+        "id": "E-07",
+        "perspective": "individual",
+        "scores": {
+          "Resonance": 2.6,
+          "Coherence": 3,
+          "Correspondence": 4.6,
+          "Correctability": 2.6
+        },
+        "focus": "Equal-average contrast with strong reality checking"
+      },
+      {
+        "id": "E-08",
+        "perspective": "collective",
+        "scores": {
+          "Resonance": 4,
+          "Coherence": 3.2,
+          "Correspondence": 4,
+          "Correctability": 3.2
+        },
+        "focus": "Exact tie has explicit deterministic precedence"
+      }
+    ],
+    "acceptance_criteria": [
+      "A threshold change of 0.01 has a documented deterministic routing consequence.",
+      "Competing patterns resolve through canonical precedence.",
+      "The same overall average does not force the same synthesis when relationships differ.",
+      "The selected narrative remains understandable without internal system jargon."
+    ],
+    "routing_note": "E-02 and E-08 are inclusive-threshold cases. Production code must normalize decimal comparisons before applying precedence."
+  },
+  "editorial_quality_gate": {
+    "before_live_integration": [
+      "Every simulated report states what the pattern means in everyday language.",
+      "Every simulated report explains why the pattern matters.",
+      "Every simulated report provides a concrete appreciative doorway.",
+      "No narrative makes a causal or diagnostic claim from questionnaire scores alone.",
+      "Individual and Collective versions of the same vector remain materially different."
+    ],
+    "decision": "Complete routing and editorial review before wiring the library into Woody."
+  }
+}

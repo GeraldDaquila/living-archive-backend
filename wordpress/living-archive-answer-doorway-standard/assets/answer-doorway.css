@@ -1,0 +1,230 @@
+/* Living Archive Answer + Doorway Standard v1.0.8
+   Shared responsive hierarchy for Living Archive modules. */
+.la-answer-doorway {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 1.15rem 0 0;
+  padding: 15px 17px 14px;
+  border: 1px solid #e2ded4;
+  border-left: 2px solid #b89443;
+  border-radius: 8px;
+  background: #f7f5ef;
+  color: #302d27;
+}
+.la-answer-doorway .la-answer-doorway__label {
+  margin: 0 0 8px;
+  color: #514a3d;
+  font-size: 12px !important;
+  font-weight: 650;
+  line-height: 1.4 !important;
+  letter-spacing: .065em;
+  text-transform: uppercase;
+}
+.la-answer-doorway .la-answer-doorway__rationale {
+  margin: 0 0 10px !important;
+  color: #514b41 !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  line-height: 1.6 !important;
+  letter-spacing: normal;
+}
+.la-answer-doorway .la-answer-doorway__link {
+  display: inline-block;
+  min-height: 24px;
+  padding: 2px 0;
+  color: #24211c !important;
+  font-size: 17px !important;
+  font-weight: 650 !important;
+  line-height: 1.5 !important;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.la-answer-doorway .la-answer-doorway__link:hover,
+.la-answer-doorway .la-answer-doorway__link:focus {
+  color: #111 !important;
+  text-decoration-thickness: 2px;
+}
+.la-answer-doorway .la-answer-doorway__link:focus-visible {
+  outline: 2px solid #8a6a2e;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+.la-answer-doorway[hidden] { display: none !important; }
+
+@media (max-width: 700px) {
+  .la-answer-doorway {
+    margin-top: 1rem;
+    padding: 14px 14px 13px;
+  }
+  .la-answer-doorway .la-answer-doorway__label {
+    margin-bottom: 8px;
+    font-size: 12.5px !important;
+  }
+  .la-answer-doorway .la-answer-doorway__rationale {
+    margin-bottom: 10px !important;
+    font-size: 15.5px !important;
+    line-height: 1.65 !important;
+  }
+  .la-answer-doorway .la-answer-doorway__link {
+    font-size: 17.5px !important;
+    line-height: 1.5 !important;
+  }
+}
+
+/* Completed-state: no reserved waiting space after the answer renders. */
+.archive-stage-wrapper[data-guide-instance="woody"] .archive-search-container .archive-waiting-interlude[aria-hidden="true"] {
+  display: none !important;
+  min-height: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+/* Restore the neutral grey answer surface on mobile. */
+@media (max-width: 700px) {
+  .archive-stage-wrapper[data-guide-instance="woody"] .archive-search-container .response-box {
+    background: #f1f1f1 !important;
+    border: 1px solid #ddd !important;
+    border-radius: 18px !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05) !important;
+    color: #222 !important;
+  }
+}
+
+
+/* Visitor readability: enforce a legible type scale independently of theme defaults. */
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text {
+  max-width: 66ch;
+  font-size: 18px !important;
+  line-height: 1.75 !important;
+  color: #292929 !important;
+  letter-spacing: normal !important;
+  overflow-wrap: anywhere;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text > p {
+  margin: 0 0 1.1em !important;
+  font-size: 18px !important;
+  line-height: 1.75 !important;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text > p:last-child { margin-bottom: 0 !important; }
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text h2,
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text h3 {
+  margin: 1.35em 0 .55em !important;
+  font-size: 1.12em !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  color: #24211c !important;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ul,
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ol { margin: .45em 0 1.05em !important; padding-left: 1.45em !important; }
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text li { margin: .35em 0 !important; font-size: 18px !important; line-height: 1.7 !important; }
+@media (max-width: 700px) {
+  .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text { max-width: none; font-size: 18px !important; line-height: 1.78 !important; }
+  .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text > p { margin-bottom: 1.2em !important; font-size: 18px !important; line-height: 1.78 !important; }
+  .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text h2,
+  .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text h3 { margin-top: 1.25em !important; }
+}
+
+/* Keep the site-wide GTranslate control in document flow on the Guide's
+   narrow screens. Its default fixed bottom-right placement can cover the
+   final lines of a long visitor answer. This is scoped to the Guide page;
+   the translation control remains available after the page content. */
+@media (max-width: 700px) {
+  body.page-id-78833 .gtranslate_wrapper {
+    height: auto !important;
+  }
+  body.page-id-78833 #gt_float_wrapper {
+    position: static !important;
+    inset: auto !important;
+    z-index: auto !important;
+    display: block !important;
+    width: max-content;
+    max-width: 100%;
+    margin: 1rem auto !important;
+  }
+}
+
+/* Visitor reading rhythm: answer hierarchy and semantic procedure lists. */
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box {
+  background: #fff !important; border: 1px solid #d9dce0 !important;
+  box-shadow: 0 5px 20px rgba(20, 28, 38, .045) !important;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text {
+  max-width: 68ch !important; color: #20242b !important;
+  font-size: 18px !important; line-height: 1.72 !important;
+  letter-spacing: normal !important; overflow-wrap: anywhere;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text > p {
+  margin: 0 0 1.05em !important; color: #20242b !important;
+  font-size: 18px !important; line-height: 1.72 !important;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text > p:last-child { margin-bottom: 0 !important; }
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text > p.la-visitor-paragraph-chunk { margin-bottom: 1.2em !important; }
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text ol {
+  margin: .35em 0 1.2em !important; padding-left: 1.65em !important;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text ol > li {
+  margin: .62em 0 !important; padding-left: .25em !important;
+  color: #20242b !important; font-size: 18px !important; line-height: 1.72 !important;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text ol > li::marker {
+  color: #896a35 !important; font-weight: 700 !important;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text strong {
+  color: #171b22 !important; font-weight: 700 !important;
+}
+@media (max-width: 700px) {
+  .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box {
+    padding: 21px 18px 23px !important; border-radius: 16px !important;
+  }
+  .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text,
+  .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text > p,
+  .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text ol > li {
+    font-size: 18px !important; line-height: 1.72 !important;
+  }
+  .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text ol > li { margin: .7em 0 !important; }
+}
+
+
+/* Structured procedure hierarchy: separated steps and nested reflection prompts. */
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ol.la-visitor-steps {
+  display: block !important;
+  margin: .55em 0 1.25em !important;
+  padding-left: 1.7em !important;
+  list-style: decimal outside !important;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ol.la-visitor-steps > li {
+  display: list-item !important;
+  margin: .78em 0 !important;
+  padding-left: .35em !important;
+  line-height: 1.72 !important;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ol.la-visitor-steps > li::marker {
+  color: #896a35 !important;
+  font-weight: 700 !important;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ol.la-reflection-questions {
+  margin: .55em 0 .25em !important;
+  padding-left: 1.6em !important;
+  list-style: lower-alpha outside !important;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ol.la-reflection-questions > li {
+  margin: .5em 0 !important;
+  padding-left: .25em !important;
+  line-height: 1.68 !important;
+}
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ol.la-reflection-questions > li::marker {
+  color: #555b63 !important;
+  font-weight: 650 !important;
+}
+@media (max-width: 700px) {
+  .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ol.la-visitor-steps > li {
+    margin: .85em 0 !important;
+  }
+  .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ol.la-reflection-questions > li {
+    margin: .62em 0 !important;
+  }
+}
