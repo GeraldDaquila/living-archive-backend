@@ -10,6 +10,7 @@ _VERSION = "1.0.0"
 
 _PROMISE_PATTERNS = (
     ("distinctions", re.compile(r"\b(?:the\s+)?distinctions?\s+(?:below|that\s+follow)\b", re.I)),
+    ("distinctions", re.compile(r"\bthe\s+following\s+(?:\d+\s+)?distinctions?\b", re.I)),
     ("steps", re.compile(r"\bthe\s+following\s+(?:\d+\s+)?steps?\b", re.I)),
     ("questions", re.compile(r"\bthe\s+following\s+(?:\d+\s+)?questions?\b", re.I)),
     ("criteria", re.compile(r"\bthe\s+following\s+(?:\d+\s+)?criteria\b", re.I)),
