@@ -1,3 +1,18 @@
+## Realization translated into observable conduct — 2026-11-30
+
+- **Gold Star:** `general-guide-realization-to-action-2026-11-30` preserves the exact live Guide response to “If I received a profound realization today, how would my behavior toward people, money, time, and truth visibly change tomorrow?” as an immutable standalone response-quality exemplar. It establishes one shared pause-and-check decision rule, applies it to observable choices involving people, money, time, and truth, and closes with a bounded next-day experiment and end-of-day review.
+- **Assessment:** 9.7/10 (assistant assessment, not a user-assigned rating).
+- **Near-miss preservation:** the original answer remains unchanged in `tests/fixtures/general-guide-realization-to-action-nearmiss-2026-11-30.json`; it is not reclassified as approved.
+- **Live correction:** PR #2313 merged as `3272474ea253d8028e0679fe6d9c430102d053a2`; Gerald’s Workspace primary deployment `dep-dc6bdcmtlv9c73a89dhg` is live. The user supplied a screenshot of the corrected visitor-facing response and explicitly approved Gold Star elevation.
+- **Doorway:** the screenshot shows **Borrowing Tomorrow** and explanatory continuation copy. Its canonical URL and incremental relevance are not independently verified; doorway status remains `NOT_EVALUATED`.
+- **Question-family review:** `NEW_QUESTION_FAMILY`; distinct from the related insight-to-action question, which is retained as a related record only.
+- **Governance:** immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** the screenshot establishes the exact visitor question, answer, and visible continuation copy. It does not establish provider invocation provenance, held-out transfer, active runtime contribution, or measured visitor outcomes. One day of observation cannot prove lasting transformation.
+
+- **Reconciled canonical registry:** 228 records; 187 approved Gold Stars; 139 active runtime contributors; 46 response-quality exemplars (45 standalone); 39 numbered; 148 unassigned; zero duplicate benchmark IDs. No serial or runtime authority was allocated to this exemplar.
+
+---
+
 ## Embodied resonance: sensation, interpretation, and attunement — 2026-11-29
 
 - **Near-miss preserved:** `general-guide-resonance-embodied-nearmiss-2026-11-29` retains the exact screenshot answer. It is not approved and is not counted as a Gold Star.
