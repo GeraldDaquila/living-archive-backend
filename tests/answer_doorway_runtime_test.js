@@ -5,7 +5,7 @@ const vm = require('node:vm');
 
 const context = {
   window: { location: { origin: 'https://geralddaquila.com' } },
-  document: {},
+  document: { readyState: 'loading', addEventListener: function () {} },
   URL: URL
 };
 vm.runInNewContext(
