@@ -5696,6 +5696,25 @@ def enforce_response_contracts(question: str, response: str) -> str:
 
 
 
+
+def _normalize_escaped_visitor_linebreaks(text: Any) -> str:
+    """Decode escaped line breaks emitted as literal text before visitor serialization."""
+    value = str(text or "")
+    if "\\n" not in value and "\\r" not in value:
+        return value
+    return value.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\\r", "\n")
+
+
+def _normalize_visitor_response_payload(payload: dict) -> dict:
+    """Normalize response aliases together so API and visitor clients receive identical prose."""
+    normalized = dict(payload)
+    for key in ("response", "answer"):
+        value = normalized.get(key)
+        if isinstance(value, str):
+            normalized[key] = _normalize_escaped_visitor_linebreaks(value)
+    return normalized
+
+
 def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     """Enforce answer contracts on the final payload independently of navigation.
 
@@ -5708,6 +5727,7 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     intent = str(payload.get("intent") or "").strip().upper()
     if intent in {"SAFETY_INTERRUPT", "SAFETY_CONVERSATION"}:
         return payload
+    payload = _normalize_visitor_response_payload(payload)
 
     # Run this independent integrity check even when navigation is suppressed.
     # A doorway decision must never bypass a promise made in visitor answer prose.
@@ -5725,7 +5745,7 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
             "missing": direction_report.get("missing") or [],
             "recovery_validated": evaluate_soul_direction_discernment_response(question, recovery).get("passed") is True,
         }
-        return finalized
+        return _normalize_visitor_response_payload(finalized)
 
     promise_report = evaluate_response_promise_completeness(terminal_response)
     if promise_report.get("applies") and not promise_report.get("passed"):
@@ -5739,7 +5759,7 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
             "contract_version": promise_report.get("version"),
             "missing": promise_report.get("missing") or [],
         }
-        return finalized
+        return _normalize_visitor_response_payload(finalized)
 
     navigation_suppressed = bool(
         payload.get("navigation_suppressed_by_task_contract")
@@ -5854,7 +5874,7 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
 
     # Navigation-suppression flags affect only optional doorway rendering;
     # they do not alter or bypass the validated substantive answer.
-    return finalized
+    return _normalize_visitor_response_payload(finalized)
 
 def _has_responsibility_boundary_explanation(response: str) -> bool:
     """Require the answer to explain boundaries, not merely prescribe small steps."""
