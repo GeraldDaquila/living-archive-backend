@@ -63,9 +63,7 @@ def build_gold_star_transfer_evidence_instruction(question: str) -> str:
             "treatment hard-gate failures, case-critical dimension failures, or reviewed regressions. "
             f"The hard gates are {hard_gates}. Passing makes a candidate eligible for human promotion "
             "review, never automatic registry approval. Require later unseen-cohort replication, adjacent "
-            "cases, and unrelated negative controls before broader transfer claims. Keep response-quality "
-            "recognition separate from exact-answer, deterministic-fallback, active runtime, adaptive-transfer, "
-            "and display-serial authority. Keep response-quality recognition separate from exact-answer authority, deterministic fallback, active runtime contribution, adaptive transfer, and display serial. Omit the card entirely unless a canonical resource directly teaches this method; the answer and final visitor payload must agree, and no stale doorway alias may survive terminal serialization. This is a candidate-governance question: explain the eligibility "
+            "cases, and unrelated negative controls before broader transfer claims. Keep response-quality recognition separate from exact-answer authority, deterministic fallback, active runtime contribution, adaptive transfer, and display serial. Omit the card entirely unless a canonical resource directly teaches this method; the answer and final visitor payload must agree, and no stale doorway alias may survive terminal serialization. This is a candidate-governance question: explain the eligibility "
             "and approval sequence, not a causal estimate of one applied lesson's effect. Omit a doorway "
             "unless a canonical resource directly teaches this evaluation method."
         )

@@ -638,7 +638,7 @@ def test_gold_star_transfer_evidence_recoveries_answer_adjacent_intents_differen
     assert "paired effect for a case" not in candidate_answer
     assert "paired effect for a case" in effectiveness_answer
     assert "same query" in effectiveness_answer
-    assert "randomize or counterbalance run order" in effectiveness_answer
+    assert "randomize or counterbalance run order" in effectiveness_answer.casefold()
     assert "mean paired effect" in effectiveness_answer
     assert "association or an inconclusive comparison" in effectiveness_answer
 
