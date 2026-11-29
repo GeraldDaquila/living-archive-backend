@@ -49,3 +49,16 @@ def test_recovery_uses_real_paragraph_breaks_not_literal_escape_sequences():
     answer = build_soul_direction_discernment_recovery()
     assert "\n\n" in answer
     assert "\\n" not in answer
+
+
+def test_terminal_boundary_normalizes_literal_escaped_paragraph_breaks():
+    import general_guide_composition as guide
+
+    escaped = "First paragraph.\\n\\nSecond paragraph."
+    payload = guide.apply_terminal_response_contract(
+        "What is photosynthesis?",
+        {"response": escaped, "answer": escaped},
+    )
+    assert payload["response"] == "First paragraph.\n\nSecond paragraph."
+    assert payload["answer"] == "First paragraph.\n\nSecond paragraph."
+    assert "\\n" not in payload["response"]
