@@ -43,8 +43,9 @@ def build_gold_star_transfer_evidence_instruction(question: str) -> str:
         "approval. Require later unseen-cohort replication, adjacent cases, and unrelated negative controls before "
         "broad transfer claims. Keep standalone response-quality recognition separate from exact-answer authority, "
         "deterministic fallback, active runtime contribution, adaptive transfer, and display serial. For this "
-        "meta-governance question, omit the doorway unless a canonical resource directly teaches this evaluation "
-        "method; thematic resemblance to interdisciplinary inquiry is insufficient."
+        "meta-governance question, omit the card entirely unless a canonical resource directly teaches this evaluation "+
+        "method; thematic resemblance to interdisciplinary inquiry is insufficient. The answer and final visitor "+
+        "payload must agree, and no stale doorway alias may survive terminal serialization."
     )
 
 
