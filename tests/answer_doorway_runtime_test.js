@@ -15,7 +15,7 @@ vm.runInNewContext(
 );
 const doorway = context.window.LivingArchiveAnswerDoorway;
 
-assert.equal(doorway.version, '1.0.4');
+assert.equal(doorway.version, '1.0.5');
 assert.equal(doorway.normalizeUrl('https://geralddaquila.com/systems-structure/'), 'https://geralddaquila.com/systems-structure/');
 for (const url of [
   '/systems-structure/',
