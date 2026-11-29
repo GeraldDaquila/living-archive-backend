@@ -202,6 +202,23 @@ def test_verified_selection_with_standard_rationale_survives_final_identity_gate
     assert result["doorway_decision"] == "selected"
 
 
+
+def test_title_url_only_verified_canonical_doorway_survives_identity_gate():
+    item = {
+        "title": "The Living Archive Navigator: Volume III – Knowledge & Sensemaking",
+        "url": "https://geralddaquila.com/the-living-archive-navigator-volume-iii",
+    }
+    result = main._enforce_final_doorway_identity({
+        "recommendation": item,
+        "canonical_doorway": dict(item),
+        "doorway_title": item["title"],
+        "doorway_url": item["url"],
+        "doorway_decision": "selected",
+    })
+    assert result["recommendation"]["title"] == item["title"]
+    assert result["recommendation"]["rationale"]
+    assert result["doorway_decision"] == "selected"
+
 def test_final_json_boundary_emits_structured_experiment_and_terminal_omission():
     import asyncio
     import json
@@ -221,6 +238,13 @@ def test_final_json_boundary_emits_structured_experiment_and_terminal_omission()
                 "url": "https://geralddaquila.com/stale/",
                 "rationale": "A stale continuation.",
             },
+            "recommendations": [{"title": "Stale alias"}],
+            "doorway": {"title": "Stale doorway"},
+            "recommendation_title": "Stale title",
+            "recommendation_url": "https://geralddaquila.com/stale/",
+            "canonical_recommendation": {"title": "Stale canonical alias"},
+            "archive_doorway": {"title": "Stale archive alias"},
+            "recommended_resource": {"title": "Stale resource"},
         },
         status_code=200,
     ))
@@ -235,4 +259,10 @@ def test_final_json_boundary_emits_structured_experiment_and_terminal_omission()
     assert "\n3. **What else could explain it?**" in answer
     assert payload["doorway_decision"] == "omit"
     assert payload["recommendation"] is None
+    for key in (
+        "recommendations", "doorway", "recommendation_title", "recommendation_url",
+        "canonical_recommendation", "archive_doorway", "recommended_resource",
+        "recommended_resources", "canonical_doorway", "authoritative_doorway",
+    ):
+        assert payload[key] is None
     assert payload["selected"] == [] and payload["why_each"] == {}
