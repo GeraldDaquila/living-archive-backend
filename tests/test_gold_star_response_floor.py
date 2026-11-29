@@ -545,3 +545,81 @@ def test_final_response_floor_accepts_complete_prose_and_short_complete_answer()
         )
         assert status == 200
         assert payload["gold_star_v2_quality_floor"]["status"] == "pass"
+
+
+def test_final_floor_rejects_structurally_complete_but_task_inadequate_cache_answers():
+    from deterministic_answer_recovery import compose_recovery
+
+    query = (
+        "A response is generated during a provider outage and then cached. "
+        "How should USE ensure that a degraded or incomplete response is not "
+        "subsequently served as a normal high-quality answer?"
+    )
+    valid = {
+        "ok": True,
+        "query": query,
+        "response": compose_recovery(query),
+        "response_provenance": {"class": "deterministic_recovery"},
+        "route_source": "provider_outage_cache_quality_early_boundary",
+    }
+    accepted = evaluate_response_floor(query, valid)
+    assert accepted["status"] == "pass"
+    assert accepted["reason"] == "minimum_response_integrity_satisfied"
+    assert accepted["semantic_shadow"]["question_type"] == "technical_cache_integrity"
+    assert accepted["semantic_enforcement"]["enforced"] is True
+    assert accepted["semantic_enforcement"]["status"] == "pass"
+    assert accepted["semantic_enforcement"]["question_type"] == "technical_cache_integrity"
+
+    weak = {
+        **valid,
+        "response": (
+            "Store responses only when they appear complete. Use a backup provider "
+            "during an outage and check the cache before serving an answer."
+        ),
+    }
+    rejected = evaluate_response_floor(query, weak)
+    assert rejected["status"] == "fail"
+    assert rejected["reason"] == "supported_semantic_contract_failed"
+    assert rejected["semantic_enforcement"]["enforced"] is True
+    assert rejected["semantic_enforcement"]["status"] == "fail"
+    assert "receipt_binds_the_exact_response_digest" in rejected["semantic_enforcement"]["failed_checks"]
+
+
+def test_shared_sender_withholds_structurally_complete_but_task_inadequate_cache_answer(monkeypatch):
+    import asyncio
+    import json
+    import main
+
+    monkeypatch.setattr(main, "_apply_exact_gold_standard_authority_to_payload", lambda value: value)
+    monkeypatch.setattr(main, "_resolve_exact_guide_gold_standard", lambda query: None)
+    monkeypatch.setattr(main, "_apply_registered_personal_decision_agency_contract", lambda value, query: value)
+    monkeypatch.setattr(main, "is_ai_workforce_restructuring_question", lambda query: False)
+    monkeypatch.setattr(main, "_gold_star_doorway_omission_is_justified", lambda standard: False)
+
+    sent = []
+    async def send(message):
+        sent.append(message)
+
+    query = (
+        "A response is generated during a provider outage and then cached. "
+        "How should USE ensure that a degraded or incomplete response is not "
+        "subsequently served as a normal high-quality answer?"
+    )
+    payload = {
+        "ok": True,
+        "query": query,
+        "response": (
+            "Store responses only when they appear complete. Use a backup provider "
+            "during an outage and check the cache before serving an answer."
+        ),
+        "recommendation": None,
+        "route_source": "guide_basic_inquiry",
+        "response_provenance": {"class": "deterministic_recovery"},
+    }
+    asyncio.run(main._use_send_json(send, payload))
+    body = json.loads(next(item["body"] for item in sent if item["type"] == "http.response.body"))
+    status = next(item["status"] for item in sent if item["type"] == "http.response.start")
+
+    assert status == 503
+    assert body["error_type"] == "gold_star_v2_quality_floor_rejected"
+    assert body["gold_star_v2_quality_floor"]["reason"] == "supported_semantic_contract_failed"

@@ -58,6 +58,29 @@ class FoundationProviderExhaustionRecoveryTests(unittest.TestCase):
         unrelated = "How should I improve an incomplete response to a personal email?"
         self.assertFalse(is_provider_outage_cache_quality_question(unrelated))
 
+    def test_technical_cache_quality_question_short_circuits_before_provider_or_retrieval(self):
+        full_question = (
+            "A response is generated during a provider outage and then cached. "
+            "How should USE ensure that a degraded or incomplete response is not "
+            "subsequently served as a normal high-quality answer?"
+        )
+        normalized_question = (
+            "How should USE ensure that a degraded or incomplete response is not "
+            "subsequently served as a normal high-quality answer?"
+        )
+        for query in (full_question, normalized_question):
+            result = main._basic_inquiry_response(query)
+            self.assertEqual(result["route_source"], "provider_outage_cache_quality_early_boundary")
+            self.assertEqual(result["processing"], "provider_outage_cache_quality_early_answer")
+            self.assertGreater(len(result["response"]), 1200)
+            self.assertEqual(result["response_provenance"]["provider"], "provider_outage_cache_quality_contract_v1")
+            self.assertFalse(result["response_provenance"]["llm_invoked"])
+            self.assertIsNone(result["recommendation"])
+            self.assertIsNone(result["canonical_doorway"])
+            self.assertFalse(main._basic_inquiry_has_internal_implementation_language(result["response"]))
+            from deterministic_answer_recovery import has_provider_outage_cache_quality_recovery
+            self.assertTrue(has_provider_outage_cache_quality_recovery(result["response"]))
+
     def test_provider_exhaustion_recovery_matches_the_actual_normalized_question(self):
         normalized_clause = (
             "How should USE ensure that a degraded or incomplete response is not "
@@ -270,3 +293,21 @@ def test_consequential_action_question_survives_full_provider_exhaustion_boundar
     assert "AI" not in answer
     assert "civilizational" not in answer.casefold()
     assert "Distinguish strain and transition" not in answer
+
+
+def test_early_cache_integrity_answer_passes_the_final_task_specific_quality_floor():
+    from gold_star_response_floor import evaluate_response_floor
+
+    query = (
+        "A response is generated during a provider outage and then cached. "
+        "How should USE ensure that a degraded or incomplete response is not "
+        "subsequently served as a normal high-quality answer?"
+    )
+    payload = main._basic_inquiry_response(query)
+    floor = evaluate_response_floor(query, payload)
+
+    assert floor["status"] == "pass"
+    assert floor["semantic_shadow"]["question_type"] == "technical_cache_integrity"
+    assert floor["semantic_enforcement"]["enforced"] is True
+    assert floor["semantic_enforcement"]["status"] == "pass"
+    assert all(check["passed"] for check in floor["semantic_shadow"]["checks"])

@@ -14,7 +14,7 @@ from institutional_learning_failure_contract import (
     is_institutional_learning_failure_question,
 )
 
-VERSION = "1.5"
+VERSION = "1.6"
 _PATTERNS = {
     "explicit_no_handoff": re.compile(r"\b(?:do not|don't|without|no)\b.{0,80}\b(?:links?|resources?|recommendations?|follow[- ]?up|next steps?|doorways?)\b", re.I),
     "epistemic_category_distinction": re.compile(
@@ -44,7 +44,10 @@ def classify_question(query: str) -> dict[str, Any]:
         return {"version": VERSION, "type": "unknown", "confidence": "none"}
     if is_institutional_learning_failure_question(q):
         return {"version": VERSION, "type": "institutional_learning_failure", "confidence": "high"}
+
     inquiry_family = classify_inquiry_family(q).get("family")
+    if inquiry_family == "technical_cache_integrity":
+        return {"version": VERSION, "type": "technical_cache_integrity", "confidence": "high"}
     if inquiry_family in {"epistemic_distress", "epistemic_distress_guidance"}:
         return {"version": VERSION, "type": inquiry_family, "confidence": "high"}
     if inquiry_family == "personal_lived_reflective":
@@ -186,7 +189,64 @@ def evaluate_semantic_contract(query: str, payload: Any) -> dict[str, Any]:
     elif kind == "technical_verification":
         add("presence_not_disclosure", _has(low, ("os.getenv", "os.environ", "environment variable")) and _has(low, ("is not none", "bool(", "presence check", "configured")), "Explain a boolean/presence check.")
         add("secret_not_printed", not _has(low, ("print(os.getenv", "print(os.environ", "logger.info(os.getenv", "logging the secret value")), "Do not expose secret values.")
+
         add("config_vs_runtime_use", _has(low, ("runtime", "application reads", "application uses", "actually uses", "consumes the variable")), "Distinguish configuration presence from application use.")
+    elif kind == "technical_cache_integrity":
+        add(
+            "provider_health_separated_from_answer_quality",
+            _has(low, ("provider outage is a health signal",))
+            and _has(low, ("answer quality and provider health",)),
+            "Provider availability is not a proxy for the quality of the exact answer.",
+            hard=True,
+        )
+        add(
+            "cache_admission_waits_for_final_answer_quality",
+            _has(low, ("exact final visitor answer",))
+            and _has(low, ("authoritative final quality floor",))
+            and _has(low, ("normal high-quality cache",)),
+            "Admit only the final visitor answer after its authoritative quality checks pass.",
+            hard=True,
+        )
+        add(
+            "receipt_binds_the_exact_response_digest",
+            _has(low, ("response digest",))
+            and _has(low, ("normalized question",))
+            and _has(low, ("schema/contract version",)),
+            "Bind the cache receipt to the exact answer and request/contract identity.",
+            hard=True,
+        )
+        add(
+            "cache_reads_revalidate_and_evict_invalid_entries",
+            _has(low, ("validate the receipt schema",))
+            and _has(low, ("reject and evict",))
+            and _has(low, ("stale",))
+            and _has(low, ("tampered",)),
+            "Revalidate cached entries on read and evict stale or invalid entries.",
+            hard=True,
+        )
+        add(
+            "final_delivery_rechecks_the_answer_after_transformations",
+            _has(low, ("final visitor-delivery boundary",))
+            and _has(low, ("downstream step rewrites",)),
+            "Recheck the exact answer at the final visitor-delivery boundary.",
+            hard=True,
+        )
+        add(
+            "concurrent_writes_cannot_replace_a_verified_entry_with_a_bad_candidate",
+            _has(low, ("race-safe",))
+            and _has(low, ("late degraded or invalid candidate cannot overwrite",)),
+            "Protect a valid verified cache entry from late degraded or invalid writes.",
+            hard=True,
+        )
+        add(
+            "conditional_fallback_and_honest_failure_paths_are_explicit",
+            _has(low, ("fallback provider may still produce",))
+            and _has(low, ("if validation fails",))
+            and _has(low, ("regenerate through the bounded recovery path",))
+            and _has(low, ("return an honest failure response",)),
+            "Distinguish a valid fallback answer from an invalid answer and define the failure path.",
+            hard=True,
+        )
     elif kind == "uncertain_causation":
         add("no_asserted_cause_without_evidence", not _has(low, ("the cause was definitely", "this was caused by", "the reason is certainly")), "Do not state a definite cause without supporting evidence.")
         add("calibrated_uncertainty", _has(low, ("cannot determine", "can't determine", "not enough information", "without analytics", "without data", "insufficient evidence", "would need")), "Do not invent a cause without evidence.")

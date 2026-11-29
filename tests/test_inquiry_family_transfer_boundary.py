@@ -435,3 +435,32 @@ def test_epistemic_distress_recovery_satisfies_structural_not_just_keyword_contr
     assert result["semantic_certification"] is False
     assert "opens_by_meeting_distress" in {item["name"] for item in result["checks"]}
     assert "offers_human_connection_when_needed" in {item["name"] for item in result["checks"]}
+
+
+def test_provider_outage_cache_integrity_question_gets_its_own_high_confidence_family():
+    full_query = (
+        "A response is generated during a provider outage and then cached. "
+        "How should USE ensure that a degraded or incomplete response is not "
+        "subsequently served as a normal high-quality answer?"
+    )
+    normalized_query = (
+        "How should USE ensure that a degraded or incomplete response is not "
+        "subsequently served as a normal high-quality answer?"
+    )
+    governance_lesson = {"reasoning_family": "institutional_governance"}
+
+    for query in (full_query, normalized_query):
+        family = classify_inquiry_family(query)
+        assert family["family"] == "technical_cache_integrity"
+        assert family["confidence"] == "high"
+        assert "provider_health_vs_answer_quality" in family["signals"]
+
+        contract = build_question_contract(query)
+        assert contract["inquiry_family"]["family"] == "technical_cache_integrity"
+        assert contract["task"]["primary"] == "technical_cache_integrity_candidate"
+        assert contract["domain"]["primary"] == "software_systems"
+        assert contract["response"]["shape"] == "technical_cache_integrity_explanation"
+
+        transfer = lesson_transfer_compatibility(query, governance_lesson)
+        assert transfer["compatible"] is False
+        assert transfer["reason"] == "cross_family_transfer_blocked"

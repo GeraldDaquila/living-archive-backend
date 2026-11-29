@@ -23,9 +23,9 @@ from social_mechanism_grounding_contract import (
     has_grounded_mechanism_example,
 )
 
-VERSION = "2.2"
-SEMANTIC_SHADOW_VERSION = "1.1"
-SEMANTIC_ENFORCED_QUESTION_TYPES = frozenset({"institutional_learning_failure", "conceptual_relationship", "comparison", "lived_reflective_inquiry", "epistemic_distress", "epistemic_distress_guidance"})
+VERSION = "2.3"
+SEMANTIC_SHADOW_VERSION = "1.2"
+SEMANTIC_ENFORCED_QUESTION_TYPES = frozenset({"institutional_learning_failure", "conceptual_relationship", "comparison", "lived_reflective_inquiry", "epistemic_distress", "epistemic_distress_guidance", "technical_cache_integrity"})
 ANSWER_KEYS = ("response", "answer")
 NON_ANSWER_MARKERS = (
     "i cannot answer that question",

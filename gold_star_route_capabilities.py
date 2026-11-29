@@ -70,6 +70,14 @@ _ROUTE_CAPABILITIES: Dict[str, Dict[str, Any]] = {
         "abstention_modes": ["no_archive_doorway", "retrieval_not_invoked", "provider_not_invoked"],
         "scope": "Explains the Guide's evidence threshold for Archive coverage claims; it does not assess a specific subject's coverage or recommend an Archive resource.",
     },
+    "provider_outage_cache_quality_early_boundary": {
+        "route_class": "answer_first_technical_deterministic",
+        "supported_task_families": ["provider_health_vs_answer_quality", "verified_cache_admission_and_revalidation"],
+        "unsupported_task_families": ["open_ended_cache_architecture_research", "unverified_live_provider_status", "mutating_cache_state"],
+        "evidence_modes": ["bounded_runtime_cache_contract", "explicit_provider_health_and_answer_quality_separation"],
+        "abstention_modes": ["outside_boundary", "no_archive_doorway", "retrieval_not_invoked", "provider_not_invoked"],
+        "scope": "Answers the bounded technical contract for safe reuse of outage-era responses; it does not report live provider status, inspect or mutate cache entries, or certify a specific cached answer.",
+    },
     "guide_direct_attribute_fail_closed": {
         "route_class": "controlled_failure",
         "supported_task_families": [],

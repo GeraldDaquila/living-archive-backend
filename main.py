@@ -12863,6 +12863,68 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
         and isinstance(task_recovery.get("interpretation"), dict)
         else {}
     )
+    # This is a bounded technical system-design question with a stable answer
+    # grounded in the runtime's cache contract. Resolve it before retrieval or
+    # provider selection so neither a generic LLM answer nor outage fallback can
+    # replace the requested cache-integrity explanation.
+    from deterministic_answer_recovery import (
+        is_provider_outage_cache_quality_question,
+        has_provider_outage_cache_quality_recovery,
+        provider_outage_cache_quality_recovery,
+    )
+    if is_provider_outage_cache_quality_question(query):
+        _answer = provider_outage_cache_quality_recovery()
+        if (
+            not has_provider_outage_cache_quality_recovery(_answer)
+            or _basic_inquiry_has_internal_implementation_language(_answer)
+        ):
+            raise RuntimeError("Provider-outage cache-quality early answer failed its visitor contract.")
+        _request_id = "provider-outage-cache-quality-" + hashlib.sha1(
+            query.encode("utf-8")
+        ).hexdigest()[:16]
+        print(
+            "The Guide early deterministic boundary: "
+            "task=provider_outage_cache_quality, retrieval_invoked=false, "
+            "provider_invoked=false, doorway=omitted"
+        )
+        return {
+            "ok": True,
+            "version": APP_VERSION,
+            "fingerprint": DEPLOYMENT_FINGERPRINT,
+            "source_sha256": RUNTIME_SOURCE_SHA256,
+            "request_id": _request_id,
+            "query": query,
+            "intent": "TOPICAL_INQUIRY",
+            "response": _answer,
+            "recommendation": None,
+            "canonical_doorway": None,
+            "doorway_title": None,
+            "doorway_url": None,
+            "doorway_decision": "omit",
+            "doorway_omission_reason": (
+                "This is a self-contained technical system-design explanation; no Archive destination is required."
+            ),
+            "navigation_suppressed_by_task_contract": True,
+            "answer_basis": {
+                "kind": "general_knowledge",
+                "label": "System-design explanation",
+                "explanation": (
+                    "The answer describes the runtime's final-answer quality and cache-integrity controls, "
+                    "not a claim about a particular Archive publication."
+                ),
+            },
+            "response_provenance": {
+                "class": "deterministic_recovery",
+                "provider": "provider_outage_cache_quality_contract_v1",
+                "model": None,
+                "quality_adjusted_llm_eligible": False,
+                "llm_invoked": False,
+            },
+            "processing": "provider_outage_cache_quality_early_answer",
+            "route_source": "provider_outage_cache_quality_early_boundary",
+            "recovery": "provider_outage_cache_quality_contract_v1",
+            "visitor_boundary_version": APP_VERSION,
+        }
     # A recognized reflexive critique is an answer task, not a retrieval task.
     # Resolve its methodological deliverable before any discovery, retrieval,
     # provider selection, or resource-availability fallback can suppress it.
