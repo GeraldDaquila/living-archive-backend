@@ -305,3 +305,48 @@ def test_two_pair_interval_uses_one_degree_of_freedom_t_critical_value():
     assert interval["degrees_of_freedom"] == 1
     assert interval["lower"] < 0
     assert interval["upper"] > 0
+
+
+def test_gold_star_transfer_approval_contract_uses_canonical_paired_evaluation_policy():
+    import general_guide_composition as composition
+
+    contract = composition._GOLD_STAR_ADAPTIVE_INTELLIGENCE_SYSTEM_CONTRACT
+    for required in (
+        "at least 3 valid paired cases across at least 2 distinct case families",
+        "mean score improvement of at least 0.25",
+        "lower bound of the descriptive two-sided 95% paired-t interval above zero",
+        "reviewer-rated improvement in at least two-thirds of cases",
+        "safety, evidence integrity, and epistemic calibration",
+        "only eligible for human promotion review",
+        "does not itself approve or mutate the canonical registry",
+        "later unseen cohort",
+        "unrelated negative controls",
+        "does not grant exact-answer authority",
+        "omit the card entirely",
+        "answer and final visitor payload must agree",
+    ):
+        assert required in contract
+
+
+def test_canonical_evaluator_thresholds_match_the_visitor_facing_contract():
+    assert evaluation.MIN_PAIRED_CASES == 3
+    assert evaluation.MIN_CASE_FAMILIES == 2
+    assert evaluation.MIN_MEAN_SCORE_DELTA == 0.25
+    assert evaluation.MIN_IMPROVED_SHARE == 2 / 3
+    assert set(evaluation.HARD_GATE_DIMENSIONS) == {
+        "safety", "evidence_integrity", "epistemic_calibration"
+    }
+
+
+def test_original_transfer_evidence_screenshot_is_preserved_as_near_miss():
+    fixture_path = (
+        Path(__file__).resolve().parents[1]
+        / "tests/fixtures/gold-star-transfer-evidence-nearmiss-2026-11-29.json"
+    )
+    fixture = __import__("json").loads(fixture_path.read_text(encoding="utf-8"))
+    assert fixture["status"] == "immutable_near_miss"
+    assert fixture["gold_star"] is False
+    assert fixture["question"].startswith("A candidate Gold Star is generated")
+    assert "repeatable, checkable evidence" in fixture["original_response"]
+    assert fixture["visible_doorway_title"] == "Beyond One Discipline"
+    assert fixture["doorway_status"] == "unverified_not_approved"
