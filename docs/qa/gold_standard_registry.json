@@ -13152,7 +13152,7 @@
         },
         "evidence_boundary": "The user-supplied screenshot establishes the exact corrected visitor-facing question and answer reviewed for approval. Render confirms the primary production service is LIVE on main commit 4e8ac4290547969f8879ba63a10eae7a72ebb76d (deployment dep-dc6int60tbcc73fbfqu0). The answer is a general correction method; it does not claim that a particular disputed source was retrieved or verified. This approval is for a standalone response-quality exemplar only; it does not establish provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes.",
         "live_render_verification": {
-          "status": "USER_SUPPLIED_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+          "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
           "reviewed_at": "2026-11-30",
           "screenshot_filename": "image(20261130-075726).png",
           "screenshot_sha256": "db8bbc29771c960b151e6c403d9c69b33ccea4fab83c7ab240d0589e77b11a52",
