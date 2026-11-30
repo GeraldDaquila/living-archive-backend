@@ -304,3 +304,22 @@ def test_stewardship_consent_contract_reaches_the_actual_provider_system_message
     assert "RELATIONAL SYNTHESIS — CONCEPT-PAIR QUESTIONS" in system_message
     assert "Being entrusted with responsibility does not automatically confer authority" in system_message
     assert composition._has_stewardship_consent_relationship(candidate_answer)
+
+def test_transition_scenario_forecast_is_approved_standalone_gold_star():
+    registry = _registry()
+    record = next(item for item in registry["records"] if item["benchmark_id"] == "general-guide-transition-scenario-forecast-2026-11-30")
+    assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert record["user_reviewed_response"] is True
+    assert record["explicit_user_elevation_approval"] is True
+    assert record["runtime_transfer"] is False
+    assert record["assistant_assessment_out_of_10"] == 9.5
+    assert record["numbering_status"] == "UNASSIGNED"
+    assert record["doorway_status"] == "VERIFIED_CANONICAL_DESTINATION"
+    assert record["expected_doorway"]["title"] == "Sovereign Sensemaking Compass"
+    assert "forecasts can be probabilistic" in record["expected_response"]
+    assert "scenarios can be quantified" in record["expected_response"]
+    assert record["provenance"]["production_commit"] == "2e95069c5160d04c2937ca601643032dc5e2ca6c"
+    assert registry["integrity_audit"]["approved_gold_star_count"] == 195
+    assert registry["integrity_audit"]["registry_record_count"] == 236
+    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 54
+    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 53
