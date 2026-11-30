@@ -22,6 +22,7 @@ _REQUIRED_FAMILY_FIELDS = (
     "invariants",
     "expected_output",
     "abstention_boundary",
+    "compatible_with",
 )
 _REQUIRED_CHALLENGE_FIELDS = (
     "reasoning_operation",
@@ -42,6 +43,8 @@ def validate_family_descriptor(entry: Mapping[str, Any]) -> Dict[str, Any]:
     missing = [field for field in _REQUIRED_FAMILY_FIELDS
                if not entry.get(field) or
                (isinstance(entry.get(field), (list, tuple, set)) and not _strings(entry.get(field)))]
+    if "compatible_with" not in entry or not isinstance(entry.get("compatible_with"), (list, tuple, set)):
+        missing.append("compatible_with")
     family = str(entry.get("reasoning_family") or "").strip()
     if not family:
         missing.append("reasoning_family")
@@ -54,6 +57,7 @@ def validate_family_descriptor(entry: Mapping[str, Any]) -> Dict[str, Any]:
         "invariants": _strings(entry.get("invariants")),
         "expected_output": str(entry.get("expected_output") or "").strip(),
         "abstention_boundary": str(entry.get("abstention_boundary") or "").strip(),
+        "compatible_with": _strings(entry.get("compatible_with")),
     }
 
 
@@ -126,6 +130,13 @@ def classify_reasoning_challenge(
     selected = []
     remaining = list(compatible)
     while remaining:
+        remaining = [d for d in remaining if all(
+            prior["reasoning_family"] in d["compatible_with"]
+            and d["reasoning_family"] in prior["compatible_with"]
+            for prior in selected
+        )]
+        if not remaining:
+            break
         best = max(remaining, key=lambda d: len(set(d["invariants"]) & (set(obligations) - covered)))
         gain = set(best["invariants"]) & (set(obligations) - covered)
         if not gain:
