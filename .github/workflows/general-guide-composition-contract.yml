@@ -482,7 +482,7 @@ jobs:
           except urllib.error.HTTPError as exc:
               raise SystemExit(f"Visitor request failed: HTTP {exc.code}: {exc.read().decode('utf-8', errors='replace')[:2000]}")
           answer = str(body.get("response") or body.get("answer") or "").strip()
-          low = answer.casefold()
+          low = answer.casefold().replace("_", " ")
           checks = {
               "reasoning_operation_not_topic_only": "reasoning operation" in low and ("topic" in low or "subject" in low),
               "required_inputs": "input" in low,
