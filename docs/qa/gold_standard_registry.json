@@ -13171,6 +13171,16 @@
           "canonical_permalink": "https://geralddaquila.com/2026/05/04/the-sovereign-prompt-how-to-use-ai-without-outsourcing-discernment/",
           "wordpress_post_id": 49186,
           "wordpress_status": "publish"
+        },
+        "live_render_verification": {
+          "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+          "visitor_question": "A visitor embeds a false premise in a sincere question. How can the Guide correct it without shaming the visitor or accepting the premise?",
+          "screenshot_sha256": "821692fcd14ff4b63ba75f9255c1851b7492f86dc0502682abd7c46f2d1939ad",
+          "screenshot_filename": "image(20261130-072943).png",
+          "doorway_title": "The Sovereign Prompt: How to Use AI Without Outsourcing Discernment",
+          "doorway_url": "https://geralddaquila.com/2026/05/04/the-sovereign-prompt-how-to-use-ai-without-outsourcing-discernment/",
+          "doorway_verified_permalink": "https://geralddaquila.com/2026/05/04/the-sovereign-prompt-how-to-use-ai-without-outsourcing-discernment/",
+          "evidence_note": "Structured mirror of the existing pre-admission screenshot and live-render parity evidence; no new evidence or claim is introduced."
         }
       },
       "assistant_assessment_out_of_10": 9.5,
