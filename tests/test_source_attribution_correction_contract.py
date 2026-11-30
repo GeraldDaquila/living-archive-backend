@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 import pytest
 
@@ -55,6 +56,12 @@ def test_verification_metadata_and_context_are_mandatory():
 def test_correction_record_apology_and_verification_limits_are_mandatory():
     for phrase in ("apologize plainly", "traceable correction record", "correction time", "verification remains incomplete", "do not invent"):
         assert phrase in PASSING.casefold()
+
+
+def test_recovery_does_not_attach_or_invent_a_doorway():
+    assert not re.search(r"https?://", PASSING, re.IGNORECASE)
+    assert "guide – source attribution policy" not in PASSING.casefold()
+    assert "when every choice feels like the wrong one" not in PASSING.casefold()
 
 
 def test_provider_prompt_uses_same_structural_protocol():
