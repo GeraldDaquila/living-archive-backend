@@ -96,12 +96,12 @@ def test_original_screenshot_is_preserved_as_an_immutable_near_miss():
     assert fixture["runtime_transfer"] is False
 
 
-def test_corrected_successor_remains_provisional_and_separate():
+def test_corrected_successor_is_approved_as_standalone_and_remains_separate():
     near = json.loads(NEAR_MISS.read_text(encoding="utf-8"))
     candidate = json.loads(CANDIDATE.read_text(encoding="utf-8"))
-    assert candidate["status"] == "PROVISIONAL_CANDIDATE_PENDING_LIVE_REVIEW"
+    assert candidate["status"] == "USER_APPROVED_GOLD_STANDARD"
     assert candidate["provenance"]["near_miss_benchmark_id"] == near["benchmark_id"]
     assert candidate["expected_response"] != near["response"]
-    assert candidate["capabilities"]["standalone_response_quality_exemplar"] is False
+    assert candidate["capabilities"]["standalone_response_quality_exemplar"] is True
     assert candidate["capabilities"]["exact_answer_authority"] is False
     assert candidate["capabilities"]["runtime_transfer"] is False
