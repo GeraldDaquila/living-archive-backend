@@ -127,6 +127,7 @@ def test_existing_approved_inventory_and_active_contributor_counts_are_preserved
         "general-guide-sacred-infrastructure-care-existing-2026-11-30",
         "general-guide-realization-to-action-2026-11-30",
         "general-guide-identity-transition-discernment-2026-11-30",
+        "general-guide-archive-inquiry-certainty-2026-11-30",
         "general-guide-belief-revision-discernment-2026-11-30",
     }
 
