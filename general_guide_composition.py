@@ -81,6 +81,11 @@ from noncoercive_support_contract import (
     is_noncoercive_support_question,
     noncoercive_support_recovery,
 )
+from cross_scale_recommendation_reconciliation import (
+    build_cross_scale_reconciliation_plan,
+    cross_scale_reconciliation_recovery,
+    enforce_cross_scale_reconciliation_payload,
+)
 
 from social_mechanism_grounding_contract import (
     requires_grounded_mechanism_example as _shared_requires_grounded_mechanism_example,
@@ -6739,6 +6744,14 @@ def compose(
         if layered_answerability_plan else ""
     )
 
+    # A distinct task contract handles reconciliation of recommendations across
+    # local and civilizational scales; it does not infer the unnamed sources.
+    cross_scale_reconciliation_plan = build_cross_scale_reconciliation_plan(question)
+    cross_scale_reconciliation_instruction = (
+        cross_scale_reconciliation_plan["composition_instruction"] + "\n\n"
+        if cross_scale_reconciliation_plan else ""
+    )
+
     public_live_source_instruction = _public_live_source_security_instruction(context_data)
     objective_integrity_instruction = _objective_integrity_instruction(question)
 
@@ -7034,6 +7047,7 @@ def compose(
         )
         + incomplete_knowledge_instruction
         + layered_answerability_instruction
+        + cross_scale_reconciliation_instruction
         + integrity_recovery_instruction
         + archive_contrast_instruction
         + explicit_invitation_instruction
@@ -7092,7 +7106,7 @@ def compose(
         documents,
     )
     now = time.monotonic()
-    if evaluation is None and not _requires_fresh_provider_composition(question):
+    if evaluation is None and cross_scale_reconciliation_plan is None and not _requires_fresh_provider_composition(question):
         cached_entry = _get_validated_composition_cache_entry(cache_key, now=now)
         if cached_entry is not None:
             _cached_at, cached_value, _cache_metadata = cached_entry
@@ -7549,6 +7563,25 @@ def compose(
             path="fallback_recovery",
             openness="continuity_after_provider_exhaustion",
         )
+
+        # Method questions about reconciling local and civilizational Archive
+        # recommendations remain answerable even when every provider is exhausted.
+        # This recovery explains the test without inventing either source's content.
+        if cross_scale_reconciliation_plan is not None:
+            _emit_guide_outcome(
+                "provider_exhaustion_fallback",
+                recovery="cross_scale_recommendation_reconciliation",
+                semantic_status="method_answered_source_verdict_withheld",
+            )
+            return {
+                "response": cross_scale_reconciliation_recovery(),
+                "doorway_title": "",
+                "doorway_url": "",
+                "response_shape": "explanatory",
+                "provider": "bounded_cross_scale_reconciliation_recovery",
+                "model": "deterministic-contract-recovery",
+            }
+
         if is_gold_star_transfer_evidence_question(question):
             transfer_evidence_recovery = build_gold_star_transfer_evidence_recovery(question)
             transfer_evidence_report = evaluate_gold_star_transfer_evidence_response(
@@ -7916,6 +7949,10 @@ def compose(
         )
         candidate["doorway_selection_evaluated"] = True
 
+    # Enforce the source-faithful cross-scale recommendation method after
+    # provider composition, before cache staging and visitor serialization.
+    candidate = enforce_cross_scale_reconciliation_payload(question, candidate)
+
     provider_candidate_response = candidate.pop("_provider_execution_candidate_response", None)
     if candidate.get("_provider_execution_verified") is True and str(candidate.get("response") or "") != str(provider_candidate_response or ""):
         # A deterministic quality recovery replaced the provider's text. The
@@ -7934,7 +7971,7 @@ def compose(
             evaluation_schema_fingerprint
         )
 
-    if evaluation is None and not _requires_fresh_provider_composition(question):
+    if evaluation is None and cross_scale_reconciliation_plan is None and not _requires_fresh_provider_composition(question):
         # Do not write here. The outermost visitor serializer must first certify
         # the exact final answer and HTTP status after every downstream mutation.
         stage_pending_composition_cache(cache_key, candidate, question)
