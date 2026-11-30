@@ -143,3 +143,24 @@ def test_provider_exhaustion_recovery_precedes_generic_conceptual_relationship_f
     gate = source.index("if cross_scale_reconciliation_plan is not None:")
     fallback = source.index("relationship_recovery =")
     assert gate < fallback
+
+
+def test_gold_star_fixture_matches_the_actual_live_screenshot_doorway_and_published_permalink():
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    fixture = json.loads(
+        (root / "tests/fixtures/general-guide-cross-scale-archive-recommendation-reconciliation-gold-star-2026-11-30.json")
+        .read_text(encoding="utf-8")
+    )
+    verification = fixture["live_render_verification"]
+    assert fixture["doorway"]["title"] == "Fractal Systems Diagnostic"
+    assert fixture["doorway"]["url"] == "https://geralddaquila.com/fractal-systems-diagnostic/"
+    assert verification["doorway_title"] == fixture["doorway"]["title"]
+    assert verification["doorway_url"] == fixture["doorway"]["url"]
+    assert verification["visitor_question"] == QUERY
+    assert verification["screenshot_sha256"] == "7589dbe8df2ef665ead9c8e980e8759750eb1c46706d3e4761fee62d6b102105"
+    assert verification["status"] == "USER_SUPPLIED_LIVE_VISITOR_SCREENSHOT_REVIEWED"
+    assert "CONTINUE EXPLORING" in verification["visual_contract"]
+    assert any("published WordPress page 76596" in item for item in verification["visual_contract"])

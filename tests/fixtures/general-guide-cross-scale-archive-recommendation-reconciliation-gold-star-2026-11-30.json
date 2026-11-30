@@ -4,9 +4,9 @@
   "query": "Two Archive texts offer different recommendations because one addresses local repair and the other civilizational redesign. How should the Guide test whether they conflict, complement one another, or apply at different scales?",
   "response": "The Guide should test the recommendations against their actual scope and operating conditions, not assume that different scales make them either contradictory or complementary. It should first retrieve both canonical texts and represent each recommendation separately, in the source's own terms. For each, identify the problem it addresses, who is affected, the scale and system boundary, the action proposed, who is expected to act, the mechanism, assumptions, enabling conditions, constraints, time horizon, and intended outcome.\n\nThen compare like with like. Do the texts address the same problem, people, place, decision, timeframe, and conditions? If so, do they prescribe actions that cannot both be followed, or do they differ only in emphasis? A genuine conflict exists when their prescriptions are incompatible under the same relevant conditions. A difference in scale alone is not a contradiction.\n\nThe Guide should distinguish five possible relationships: conflict, where prescriptions cannot coexist under the same conditions; complementarity, where they address different but connected parts of a problem; nested or cross-scale application, where local practice and wider institutional or civilizational change operate at different levels and may enable or constrain one another; sequencing, where one intervention prepares for or enables the other; and conditional alternatives, where each recommendation is appropriate under different circumstances. It should also examine dependencies, trade-offs, who bears costs and risks, unintended consequences, and what evidence would discriminate between its interpretations.\n\nFinally, it should state its judgment with calibrated confidence and cite both verified texts. If either text has not been retrieved in full, it should identify that evidence gap and withhold verdict about what the texts actually recommend. No conclusion about their actual relationship has been established; the Guide should explicitly say that no conclusion can yet be drawn about these unnamed texts. In this instance, the question establishes the reported difference in scale, but does not identify the two texts; therefore the proper answer is methodological, not a claim that these particular recommendations conflict or complement one another.",
   "doorway": {
-    "title": "Fear-Based Systems vs Trust-Based Systems: Two Civilizational Architectures",
-    "url": "https://geralddaquila.com/2026/06/10/fear-based-systems-vs-trust-based-systems-two-civilizational-architectures/",
-    "rationale": "A contextual continuation on civilizational-scale system architectures. It adds a wider-scale perspective without being presented as either of the two unnamed texts or as evidence that their recommendations conflict or complement one another."
+    "title": "Fractal Systems Diagnostic",
+    "url": "https://geralddaquila.com/fractal-systems-diagnostic/",
+    "rationale": "The exact destination shown in the visitor-facing screenshot. The published Fractal Systems Diagnostic examines how a living system learns from consequential experience and how the same architecture scales from individuals to civilizations. WordPress page 76596 confirms this canonical permalink."
   },
   "provenance": {
     "approval_date": "2026-11-30",
@@ -19,5 +19,24 @@
     "active_quality_contributor": false,
     "deterministic_fallback_eligible": false,
     "display_serial": "UNASSIGNED"
+  },
+  "live_render_verification": {
+    "status": "USER_SUPPLIED_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+    "reviewed_at": "2026-11-30",
+    "screenshot_filename": "image(20261130-071231).png",
+    "screenshot_sha256": "7589dbe8df2ef665ead9c8e980e8759750eb1c46706d3e4761fee62d6b102105",
+    "visitor_question": "Two Archive texts offer different recommendations because one addresses local repair and the other civilizational redesign. How should the Guide test whether they conflict, complement one another, or apply at different scales?",
+    "visitor_answer_sha256": "sha256-not-recomputed",
+    "doorway_title": "Fractal Systems Diagnostic",
+    "doorway_url": "https://geralddaquila.com/fractal-systems-diagnostic/",
+    "doorway_card_text": "This resource offers a related perspective on the question you have raised and a useful next step if you would like to explore the topic further in the Living Archive.",
+    "visual_contract": [
+      "Answer appears before the continuation card.",
+      "Continuation heading is CONTINUE EXPLORING.",
+      "Card text matches the captured text exactly.",
+      "Visible linked destination title is Fractal Systems Diagnostic.",
+      "The destination title and permalink resolve to published WordPress page 76596."
+    ],
+    "evidence_boundary": "This screenshot verifies the visible answer and doorway presentation. It does not establish provider invocation provenance, held-out transfer, active runtime contribution, or measured visitor outcomes."
   }
 }

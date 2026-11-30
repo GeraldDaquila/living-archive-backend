@@ -24,6 +24,20 @@ Before a proposed record is added with status `USER_APPROVED_GOLD_STANDARD`, the
 
 Semantic similarity alone does not merge two questions into one exact-question family. Reviewers may note conceptual relationships in the rationale, but the deterministic family identifier is based only on the normalized exact question.
 
+## 2A. Live-render and doorway evidence parity (mandatory)
+
+Before approving a visitor-facing response-quality exemplar, the reviewer must compare the proposed record against the actual visitor-facing screenshot or equivalent captured live render. The evidence record must preserve:
+
+- the exact visitor question and rendered answer (or a cryptographic digest of the exact answer text);
+- the visible continuation-card heading and body text;
+- the exact linked destination title and canonical permalink shown by the live render;
+- independent verification that the permalink resolves to the intended published Archive resource (record the WordPress page/post ID and published status when available);
+- the screenshot filename and SHA-256 digest, plus the date reviewed.
+
+The registry's `expected_doorway`, its companion fixture, and the live-render verification must agree exactly on destination title and URL. A semantically related page is not a substitute for the destination actually shown. Same-title pages and alternate slugs must be disambiguated by their canonical permalink and published record ID. If the screenshot does not expose the target URL, retrieve it from the linked live page or WordPress record before admission. If the destination cannot be verified, hold approval; do not infer or invent a doorway from the answer's theme.
+
+The focused regression suite must assert this parity for every newly captured exemplar. A screenshot mismatch is a release-integrity defect: correct the record and fixture, add a regression, and rerun the registry and focused gates before treating the admission package as reconciled.
+
 ## 3. Required classifications
 
 | Classification | Use when | Required evidence |
