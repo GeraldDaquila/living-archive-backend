@@ -86,9 +86,17 @@ def test_near_miss_is_repaired_at_composition_boundary():
 
 def test_near_miss_is_repaired_again_at_terminal_visitor_boundary():
     record = json.loads(NEAR_MISS.read_text(encoding="utf-8"))
-    payload = {"ok": True, "response": record["response"]}
+    payload = {
+        "ok": True,
+        "response": record["response"],
+        "doorway_title": "ARC VII: You are not always responding to reality.",
+        "doorway_url": "https://geralddaquila.com/arc-vii/",
+    }
     finalized = apply_terminal_response_contract(QUESTION, payload)
     assert finalized["cultural_symbol_interpretation_gate"]["recovery_validated"] is True
+    assert finalized["doorway_title"] == ""
+    assert finalized["doorway_url"] == ""
+    assert finalized["doorway_decision"] == "omit"
     assert evaluate_cultural_symbol_interpretation_response(
         QUESTION, finalized["response"]
     )["passed"] is True
