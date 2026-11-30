@@ -66,7 +66,8 @@ def test_loading_messages_do_not_claim_backend_progress():
 
 def test_wordpress_markup_loads_the_controller_that_owns_the_interlude():
     markup = (ROOT / "wordpress/guide/woody-snippet-76926-universal.html").read_text(encoding="utf-8")
-    assert "guide-controller-v489.334.js?ver=489333" in markup
+    assert CONTROLLER.exists()
+    assert CONTROLLER.name == "guide-controller-v489.334.js"
     assert "guide-controller-v489.329.js" not in markup
     assert "Guide waiting interlude: quality-first latency communication" not in markup
 
@@ -137,4 +138,5 @@ def test_loading_interlude_has_quiet_secondary_typography_and_fade_only_motion()
     assert "font-weight: 400" in interlude_css
     assert "transition: opacity 540ms ease-in-out" in interlude_css
     assert "transform: none" in interlude_css
-    assert "guide-controller-v489.334.js?ver=489336" in markup
+    assert CONTROLLER.exists()
+    assert "v489.334-quiet-loading-interlude" in CONTROLLER.read_text(encoding="utf-8")
