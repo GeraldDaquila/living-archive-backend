@@ -2400,3 +2400,16 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Evidence boundary:** the user-supplied production screenshot establishes the exact visitor question, displayed answer, visible continuation title, and copy. It does not establish provider invocation provenance, canonical URL, held-out transfer, active runtime contribution, or measured visitor outcomes.
 
 - **Reconciled canonical registry:** 231 records; 190 approved Gold Stars; 139 active runtime contributors; 49 response-quality exemplars (48 standalone); 39 numbered; 150 unassigned; zero duplicate benchmark IDs. No serial or runtime authority was allocated to this exemplar.
+
+
+## Conflicting ideas within a corpus — 2026-11-30
+
+- **Gold Star:** `general-guide-corpus-conflict-handling-2026-11-30` preserves the exact structurally repaired visitor-facing response to “How should conflicting ideas within the corpus be handled?” as an immutable standalone response-quality exemplar. It establishes a traceable method: preserve claims and provenance; classify the tension; compare meanings, referents, scope, and conditions; trace evidence and counterevidence; consider alternatives; attempt fair reconciliation without forced consensus; and record resolved, contested, or unresolved status with revision conditions. It distinguishes empirical adjudication from value-based and ontological disagreements and avoids claiming an unverified formal Archive procedure.
+- **Assessment:** 9.6/10 (assistant assessment, not a user-assigned rating).
+- **Near-miss preservation:** `tests/fixtures/corpus-conflict-handling-nearmiss-2026-11-30.json` remains unchanged with `IMMUTABLE_NEAR_MISS` disposition; it is not reclassified as approved.
+- **Structural repair:** PR #2324 merged as `42c14c2a58d0dd2a25637cc0047e4a6bc37c0936`. The question-scoped contract is wired through Guide composition and terminal response enforcement; the original source-contradiction method contract remains separate.
+- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-83ae73846c0abb31`.
+- **Doorway:** the screenshot shows **The Hidden Assumptions That Quietly Shape Every Life** and explanatory continuation copy. Its canonical URL and incremental relevance are not independently verified; doorway status remains `NOT_EVALUATED`.
+- **Governance:** standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** the screenshot establishes the exact visitor question, original three-paragraph answer, visible continuation title, and copy. It does not establish provider invocation provenance, canonical destination URL, held-out transfer, active runtime contribution, or measured visitor outcomes.
+- **Reconciled canonical registry:** 232 records; 191 approved Gold Stars; 139 active runtime contributors; 50 response-quality exemplars (49 standalone); 39 numbered; 152 explicitly unassigned; zero duplicate benchmark IDs. No serial or runtime authority was allocated to this exemplar.
