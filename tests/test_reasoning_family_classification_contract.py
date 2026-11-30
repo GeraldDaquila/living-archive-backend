@@ -104,3 +104,34 @@ def test_composition_beyond_safe_depth_abstains_instead_of_claiming_novelty():
     result = classify_reasoning_challenge("complex challenge", spec, catalogue)
     assert result["outcome"] == "INSUFFICIENT_INFORMATION"
     assert result["reason"] == "potential_composition_exceeds_safe_depth_bound"
+
+
+def test_reasoning_family_visitor_contract_rejects_generic_nearmiss():
+    from reasoning_family_classification_contract import evaluate_reasoning_family_classification_response
+    question = "How should USE distinguish between a question that belongs to an existing reasoning family and one that represents a genuinely new reasoning challenge?"
+    near_miss = (
+        "Start by defining the outcome the change must achieve, the responsibilities that cannot be lost, "
+        "and the people who will live with its consequences. Then compare realistic options against those "
+        "requirements rather than assuming the proposed course is the only one."
+    )
+    report = evaluate_reasoning_family_classification_response(question, near_miss)
+    assert report["applies"] is True
+    assert report["passed"] is False
+    assert "reasoning_operation_vs_topic" in report["missing"]
+    assert "composite_family" in report["missing"]
+
+
+def test_reasoning_family_terminal_recovery_passes_full_visitor_contract():
+    from reasoning_family_classification_contract import evaluate_reasoning_family_classification_response, build_reasoning_family_classification_recovery
+    question = "How should USE distinguish between a question that belongs to an existing reasoning family and one that represents a genuinely new reasoning challenge?"
+    report = evaluate_reasoning_family_classification_response(question, build_reasoning_family_classification_recovery())
+    assert report["applies"] is True
+    assert report["passed"] is True
+    assert report["missing"] == []
+
+
+def test_reasoning_family_contract_does_not_apply_to_ordinary_question():
+    from reasoning_family_classification_contract import evaluate_reasoning_family_classification_response
+    report = evaluate_reasoning_family_classification_response("What is the boiling point of water?", "Water boils at 100 degrees Celsius at sea level.")
+    assert report["applies"] is False
+    assert report["passed"] is True
