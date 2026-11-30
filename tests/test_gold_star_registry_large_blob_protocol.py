@@ -177,7 +177,7 @@ def test_promotion_family_responsibilities_gold_star_matches_frozen_fixture():
     assert record["gold_star_capabilities"]["active_quality_contributor"] is False
     assert record["question_family_review"]["family_id"] == "qf-f53043c4c63386b2"
     assert record["question_family_review"]["classification"] == "NEW_QUESTION_FAMILY"
-    assert record["provenance"]["source_path"].endswith("image(20261130-051207).png")
+    assert record["provenance"]["source_path"].endswith("image(20261130-051207).png)")
     assert record["provenance"]["doorway_verification"]["url"] == "https://geralddaquila.com/choosing-stewardship-before-resentment/"
 
     audit = registry["integrity_audit"]

@@ -3371,7 +3371,7 @@ def test_historical_batch_audit_canonical_totals_track_current_registry():
 def test_promotion_family_responsibilities_gold_star_matches_frozen_fixture():
     fixture_path = ROOT / "tests" / "fixtures" / "general-guide-promotion-family-responsibilities-2026-11-30.json"
     fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
-    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
     record = next(item for item in registry["records"] if item["benchmark_id"] == fixture["benchmark_id"])
 
     assert fixture["status"] == "USER_APPROVED_GOLD_STANDARD"
