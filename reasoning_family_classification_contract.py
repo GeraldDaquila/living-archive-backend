@@ -194,6 +194,6 @@ def build_reasoning_family_classification_instruction(query: str) -> str:
         "or incompatible assumptions; NEW_CHALLENGE_CANDIDATE only when a sufficiently complete catalogue leaves named "
         "essential obligations uncovered; or INSUFFICIENT_INFORMATION/AMBIGUOUS when the challenge or catalogue cannot "
         "support a reliable comparison. Name uncovered obligations and evidence. Never infer novelty from unfamiliar "
-        "words, silently create a family, or treat a candidate as approved. Preserve uncertainty and abstain when the "
+        "words, silently create a family, or treat a candidate as approved. The existing qualitative review catalogue does not itself establish the structural descriptors required for a positive family match; when those descriptors are absent, state that the present evidence is insufficient rather than claiming the catalogue has classified the challenge. Preserve uncertainty and abstain when the "
         "structural evidence is incomplete."
     )
