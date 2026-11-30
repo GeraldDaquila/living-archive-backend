@@ -91,3 +91,16 @@ def test_belief_revision_does_not_capture_adjacent_questions():
     assert not is_belief_revision_question("What would change my mind about photosynthesis?")
     assert not is_belief_revision_question("Am I willing to change my career?")
     assert not is_belief_revision_question("What is the relationship between evidence and belief?")
+
+
+def test_adjacent_identity_questions_do_not_trigger_specialist_contract():
+    assert not is_identity_transition_question("How does identity change during adolescence?")
+    assert not is_identity_transition_question("What part of my former identity should I release?")
+    assert not is_identity_transition_question("What threshold am I standing at in this project?")
+
+
+def test_identity_transition_recovery_preserves_agency_and_non_diagnosis():
+    answer = build_identity_transition_recovery()
+    assert "I cannot know" in answer
+    assert "Your judgment remains yours" in answer
+    assert "not Archive doctrine" in answer
