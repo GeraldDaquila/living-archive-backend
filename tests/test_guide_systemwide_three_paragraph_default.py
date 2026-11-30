@@ -650,9 +650,9 @@ def test_transition_scenario_is_distinguished_from_forecast_and_assumptions_are_
 
     generic = (
         "Start by defining the outcome the change must achieve and the people affected. "
-        "Then compare realistic options.\\n\\n"
+        "Then compare realistic options.\n\n"
         "Examine what each option makes possible, what it may damage, and what evidence "
-        "would justify changing direction.\\n\\n"
+        "would justify changing direction.\n\n"
         "Choose deliberately, make the reasoning visible, and remain accountable."
     )
     assert enforce_response_contracts(query, generic) == answer
