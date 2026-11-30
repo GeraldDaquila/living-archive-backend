@@ -77,5 +77,8 @@ assert.match(markup, /\.archive-waiting-interlude\[hidden\]\s*\{\s*display:\s*no
 
 assert.match(source, /Some questions are clearer when they are not hurried/);
 assert.match(source, /A useful answer sometimes begins by resisting the first conclusion/);
-assert.match(source, /}, 6200\)/);
+assert.match(source, /}, 2800\)/);
+assert.match(source, /document\.createElement\('div'\)/);
+assert.match(source, /responseText\.parentNode\.insertBefore\(interlude, responseText\.nextSibling\)/);
+assert.match(source, /never degrade silently to a static one-line fallback/);
 assert.match(source, /}, 360\)/);

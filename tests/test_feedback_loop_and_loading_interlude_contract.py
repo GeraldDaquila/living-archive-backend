@@ -40,7 +40,10 @@ def test_loading_interlude_is_owned_by_the_request_controller():
     assert "interlude.hidden = true;" in source
     assert "Some questions are clearer when they are not hurried." in source
     assert "A useful answer sometimes begins by resisting the first conclusion." in source
-    assert "}, 6200);" in source
+    assert "}, 2800);" in source
+    assert "document.createElement('div')" in source
+    assert "responseText.parentNode.insertBefore(interlude, responseText.nextSibling);" in source
+    assert "never degrade silently to a static one-line fallback" in source
     assert "}, 360);" in source
 
 
