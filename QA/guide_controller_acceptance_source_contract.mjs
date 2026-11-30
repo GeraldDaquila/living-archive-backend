@@ -74,3 +74,8 @@ assert.match(source, /interlude\.hidden = false/);
 assert.match(source, /interlude\.hidden = true/);
 assert.match(markup, /archive-waiting-interlude[^>]*hidden/);
 assert.match(markup, /\.archive-waiting-interlude\[hidden\]\s*\{\s*display:\s*none\s*!important/);
+
+assert.match(source, /Some questions are clearer when they are not hurried/);
+assert.match(source, /A useful answer sometimes begins by resisting the first conclusion/);
+assert.match(source, /}, 6200\)/);
+assert.match(source, /}, 360\)/);
