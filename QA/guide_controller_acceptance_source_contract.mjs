@@ -73,4 +73,4 @@ assert.match(source, /removeAttribute\('aria-busy'\)/);
 assert.match(source, /interlude\.hidden = false/);
 assert.match(source, /interlude\.hidden = true/);
 assert.match(markup, /archive-waiting-interlude[^>]*hidden/);
-assert.match(markup, /\.archive-waiting-interlude\\[hidden\\]\\s*\\{\\s*display:\\s*none\\s*!important/);
+assert.match(markup, /\.archive-waiting-interlude\[hidden\]\s*\{\s*display:\s*none\s*!important/);
