@@ -84,3 +84,31 @@ def test_final_visitor_boundary_preserves_substantive_domain_answer():
     answer = interdisciplinary_domain_selection_recovery()
     payload = {"response": answer, "answer_basis": {"kind": "general_knowledge"}}
     assert enforce_answerability_payload(QUERY, payload) is payload
+
+
+
+def test_final_visitor_boundary_replaces_meta_deflection_even_when_body_is_substantive():
+    from guide_answerability import enforce_answerability_payload
+
+    substantive = interdisciplinary_domain_selection_recovery()
+    payload = {
+        "response": (
+            "Your question does not name a specific topic; so no primary domain can be "
+            "determined from the wording alone. "
+            + substantive
+        )
+    }
+    corrected = enforce_answerability_payload(QUERY, payload)
+    answer = corrected["response"].strip()
+    assert answer.startswith("The primary domain should be determined")
+    assert not answer.casefold().startswith("your question does not name a specific topic")
+    assert corrected["processing"] == "final_visitor_boundary_interdisciplinary_domain_recovery"
+
+
+def test_direct_interdisciplinary_opening_is_accepted_without_recovery():
+    from guide_answerability import enforce_answerability_payload
+
+    answer = interdisciplinary_domain_selection_recovery()
+    payload = {"response": answer}
+    assert enforce_answerability_payload(QUERY, payload) is payload
+    assert answer.startswith("The primary domain should be determined")
