@@ -133,6 +133,7 @@ def test_existing_approved_inventory_and_active_contributor_counts_are_preserved
         "general-guide-corpus-conflict-handling-2026-11-30",
         "general-guide-archive-revisability-boundedness-2026-11-30",
         "general-guide-cultural-symbol-interpretation-2026-11-30",
+        "general-guide-transition-scenario-forecast-2026-11-30",
     }
 
 
@@ -306,7 +307,7 @@ def test_stewardship_consent_contract_reaches_the_actual_provider_system_message
     assert composition._has_stewardship_consent_relationship(candidate_answer)
 
 def test_transition_scenario_forecast_is_approved_standalone_gold_star():
-    registry = _registry()
+    registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
     record = next(item for item in registry["records"] if item["benchmark_id"] == "general-guide-transition-scenario-forecast-2026-11-30")
     assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
     assert record["user_reviewed_response"] is True
@@ -319,7 +320,7 @@ def test_transition_scenario_forecast_is_approved_standalone_gold_star():
     assert "forecasts can be probabilistic" in record["expected_response"]
     assert "scenarios can be quantified" in record["expected_response"]
     assert record["provenance"]["production_commit"] == "2e95069c5160d04c2937ca601643032dc5e2ca6c"
-    assert record["question_family_review"]["family_id"] == "qf-46b718050ba69e5b"
+    assert record["question_family_review"]["family_id"] == "qf-d7885386630377a7"
     assert registry["integrity_audit"]["approved_gold_star_count"] == 195
     assert registry["integrity_audit"]["registry_record_count"] == 236
     assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 54
