@@ -3367,3 +3367,35 @@ def test_historical_batch_audit_canonical_totals_track_current_registry():
     assert batch["totals"]["general_purpose_transfer_map_entries"] == len(
         transfer_map["entries"]
     )
+
+def test_premature_approval_can_only_be_corrected_by_explicit_user_clarification(monkeypatch):
+    import json
+    import subprocess
+    import pytest
+    from scripts import validate_gold_star_registry as validator
+
+    current_registry = _registry()
+    benchmark_id = "general-guide-false-harmful-reductionist-premise-2026-11-30"
+    candidate = next(item for item in current_registry["records"] if item["benchmark_id"] == benchmark_id)
+    assert candidate["status"] == "CANDIDATE_PENDING_USER_REVIEW"
+    assert candidate["approval_correction"]["correction_type"] == "USER_CLARIFIED_APPROVAL_NOT_YET_GRANTED"
+
+    baseline = json.loads(json.dumps(current_registry))
+    baseline_record = next(item for item in baseline["records"] if item["benchmark_id"] == benchmark_id)
+    baseline_record["status"] = "USER_APPROVED_GOLD_STANDARD"
+    baseline_record["user_reviewed_response"] = True
+    baseline_record["explicit_user_elevation_approval"] = True
+    baseline_record["gold_star_capabilities"]["generation_class"] = "user_approved_response_quality_exemplar"
+    baseline_record["gold_star_capabilities"]["standalone_response_quality_exemplar"] = True
+    baseline_record["elevation_approval_evidence"] = "Historical premature approval claim, corrected by explicit user clarification."
+
+    monkeypatch.setattr(
+        validator.subprocess,
+        "run",
+        lambda *args, **kwargs: subprocess.CompletedProcess(args[0], 0, json.dumps(baseline), ""),
+    )
+    validator.validate_numbering_against_base(current_registry["records"], current_registry)
+
+    candidate["approval_correction"]["evidence_quote"] = "please approve this later"
+    with pytest.raises(SystemExit, match="approval corrected without explicit"):
+        validator.validate_numbering_against_base(current_registry["records"], current_registry)

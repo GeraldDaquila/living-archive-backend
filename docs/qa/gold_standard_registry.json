@@ -12462,7 +12462,15 @@
         "related_benchmark_ids": []
       },
       "doorway_note": "Verified contextual doorway to the broader Living Archive inquiry method. Analytical Procedure supports clarifying questions, gathering appropriate evidence, developing explanations, locating claim levels, examining boundaries, and remaining open to revision. It is a contextual doorway, not a dedicated false-premise protocol.",
-      "reasoning_family": "false_harmful_reductionist_premise_handling"
+      "reasoning_family": "false_harmful_reductionist_premise_handling",
+      "approval_correction": {
+        "correction_type": "USER_CLARIFIED_APPROVAL_NOT_YET_GRANTED",
+        "clarified_by_user": true,
+        "clarified_at": "2026-11-30",
+        "evidence_quote": "I need this committed first before I can approve gold star.",
+        "interpretation": "The user clarified the required order: commit the repaired codebase first, then allow the user to review the live result and explicitly approve Gold Star elevation. The earlier registry approval claim was premature. This record is retained as a candidate pending live user review; this is a correction of approval state, not a withdrawal of a valid user-approved Gold Star.",
+        "required_next_step": "User retests the committed live primary response and explicitly approves before a separate Gold Star registry approval is committed."
+      }
     }
   ],
   "last_reconciliation_note": "2026-11-30 governance correction: the false/harmful/reductionist-premise response remains a candidate pending user retest of the committed live codebase. It is not an approved Gold Star and is excluded from the canonical approved count.",

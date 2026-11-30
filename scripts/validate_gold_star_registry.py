@@ -370,10 +370,31 @@ def validate_numbering_against_base(current_records, current_registry=None):
             and capabilities.get("deterministic_fallback_eligible") is False
             and base_approved[benchmark_id].get("gold_star_number") is None
         )
+        correction = record.get("approval_correction")
+        explicitly_corrected = (
+            record.get("status") == "CANDIDATE_PENDING_USER_REVIEW"
+            and isinstance(correction, dict)
+            and correction.get("correction_type") == "USER_CLARIFIED_APPROVAL_NOT_YET_GRANTED"
+            and correction.get("clarified_by_user") is True
+            and bool(str(correction.get("clarified_at") or "").strip())
+            and bool(str(correction.get("evidence_quote") or "").strip())
+            and "before I can approve gold star" in str(correction.get("evidence_quote") or "").lower()
+            and bool(str(correction.get("interpretation") or "").strip())
+            and bool(str(correction.get("required_next_step") or "").strip())
+            and record.get("user_reviewed_response") is False
+            and record.get("explicit_user_elevation_approval") is False
+            and record.get("runtime_transfer") is False
+            and isinstance(capabilities, dict)
+            and capabilities.get("exact_answer_authority") is False
+            and capabilities.get("active_quality_contributor") is False
+            and capabilities.get("deterministic_fallback_eligible") is False
+            and base_approved[benchmark_id].get("gold_star_number") is None
+        )
+        explicitly_withdrawn = explicitly_withdrawn or explicitly_corrected
         if not explicitly_withdrawn:
             unauthorized_withdrawals.append(benchmark_id)
     if unauthorized_withdrawals:
-        fail("existing approved Gold Stars removed/demoted without explicit, fail-closed user withdrawal evidence: "
+        fail("existing approved Gold Stars removed/demoted or approval corrected without explicit, fail-closed user evidence: "
              + ", ".join(unauthorized_withdrawals))
 
     changed = []
