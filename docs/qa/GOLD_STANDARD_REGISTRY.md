@@ -4,7 +4,8 @@
 - **Assessment:** 9.6/10 (assistant assessment; not a user-assigned rating).
 - **Near-miss preservation:** `tests/fixtures/general-guide-false-harmful-reductionist-premise-nearmiss-2026-11-30.json` remains unchanged and is not reclassified as approved.
 - **Structural repair:** PR #2326 merged as `cb760b077935cbfeb5bbfc45d98aeac2623b14b1`; the question-scoped contract, provider instruction, composition recovery, terminal response safeguard, and focused regression coverage are in production.
-- **Production:** Gerald’s Workspace primary deployment `dep-dc6du360tbcc73f6h4g0` is LIVE on main commit `76655bace5604e4005cd9a1a57b24c364dd91c1b`. Render confirms the deployment is live. Mirror verification remains deferred until the planned December 1, 2026 reset because its Render pipeline minutes are exhausted.
+- **Live review:** The user-reviewed screenshot was served by the primary deployment `dep-dc6du360tbcc73f6h4g0` on commit `76655bace5604e4005cd9a1a57b24c364dd91c1b`.
+- **Gold Star release:** Canonical approval merged in PR #2333 as `cd64e564bec8277b88b1514debba830d419f852d`; primary deployment `dep-dc6e1v0jo6nc73dp5500` is now LIVE on that commit. Render confirms the deployment is live. Mirror verification remains deferred until the planned December 1, 2026 reset because its Render pipeline minutes are exhausted.
 - **Doorway:** verified canonical destination — [Analytical Procedure](https://geralddaquila.com/analytical-procedure/). Its published scope covers clarifying questions, gathering appropriate evidence, developing explanations, locating the level of each claim, examining boundaries, and remaining open to revision. It is a contextual doorway to the broader method, not a dedicated false-premise protocol.
 - **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-85115e86b9f7bc03`.
 - **User approval:** Following review of the corrected live response screenshot, the user explicitly instructed “elevate to gold star” on 2026-11-30.
