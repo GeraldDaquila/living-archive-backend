@@ -92,13 +92,13 @@ def test_cultural_symbol_interpretation_gold_star_is_approved_and_near_miss_rema
     approved = [item for item in registry["records"] if item["status"] == "USER_APPROVED_GOLD_STANDARD"]
     quality = [item for item in approved if item.get("gold_star_capabilities", {}).get("generation_class") == "user_approved_response_quality_exemplar"]
     standalone = [item for item in approved if item.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True]
-    assert len(registry["records"]) == audit["registry_record_count"] == 235
-    assert len(approved) == audit["approved_gold_star_count"] == 194
-    assert len(quality) == audit["approved_response_quality_exemplar_count"] == 53
-    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 52
+    assert len(registry["records"]) == audit["registry_record_count"] == 236
+    assert len(approved) == audit["approved_gold_star_count"] == 195
+    assert len(quality) == audit["approved_response_quality_exemplar_count"] == 54
+    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 53
     assert audit["active_quality_contributor_count"] == 139
     assert audit["numbered_gold_star_record_count"] == 39
-    assert audit["unassigned_approved_gold_star_count"] == 155
+    assert audit["unassigned_approved_gold_star_count"] == 156
     assert registry["audit"] == audit
 
 
