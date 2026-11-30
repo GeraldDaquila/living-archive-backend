@@ -980,6 +980,9 @@ def _guide_query_explicitly_forbids_handoff(query):
     """Recognize direct no-link instructions without mistaking answer-first wording for refusal."""
     value = str(query or "")
     patterns = (
+        # Source-attribution correction is a self-contained method answer; do not
+        # append an unverified continuation resource as if it were evidence.
+        r"(?=.*\b(?:source|citation|attribution|cited)\b)(?=.*\b(?:challenge\w*|wrong|incorrect|misattribut\w*|correction)\b)(?=.*\b(?:what should|how should|high[- ]quality correction)\b)",
         r"\b(?:do not|don't|please don't)\s+(?:show|include|provide|offer|give|recommend|suggest)\b.{0,96}\b(?:doorway|links?|pages?|resources?|handoffs?|recommendations?)\b",
         r"\b(?:do not|don't|please don't)\s+(?:include|offer|provide|add|recommend|suggest)\b.{0,96}\b(?:follow[- ]?ups?|next[- ]?steps?|further reading)\b",
         r"\bno\s+(?:doorway|links?|pages?|resources?|handoffs?|recommendations?|follow[- ]?ups?|next[- ]?steps?)\b",
@@ -6677,6 +6680,26 @@ def _guide_restore_verified_doorway(payload, query):
     before recording an omission. All public aliases remain synchronized.
     """
     safe = dict(payload) if isinstance(payload, dict) else {}
+
+    # Source-attribution correction answers do not have a verified continuation
+    # destination established by the correction method itself. Fail closed here,
+    # at the shared outer finalizer, before any Guide Node or family fallback.
+    if general_guide_composition.is_source_attribution_correction_question(query):
+        for key in (
+            "recommendation", "canonical_doorway", "authoritative_doorway",
+            "doorway_title", "doorway_url", "doorway_rationale",
+        ):
+            safe[key] = None
+        safe["doorway_decision"] = "omit"
+        safe["doorway_selection_status"] = "OMITTED_NO_VERIFIED_SOURCE_ATTRIBUTION_RESOURCE"
+        safe["doorway_selection_evaluated"] = True
+        safe["doorway_selection_source"] = "source_attribution_correction_contract"
+        safe["doorway_omission_reason"] = (
+            "No independently verified source-attribution correction resource is established for this answer; no doorway is inferred."
+        )
+        safe["doorway_omission_exception_reason"] = "source_attribution_correction_no_verified_resource"
+        safe["navigation_suppressed_by_task_contract"] = True
+        return safe
 
     # This answer carries a source-verified, question-specific Archive doorway.
     # Preserve that exact answer/doorway pair instead of replacing it with a

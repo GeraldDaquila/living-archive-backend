@@ -1,0 +1,167 @@
+name: Source-attribution correction live acceptance
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/source-attribution-correction-live-acceptance.yml"
+      - "source_attribution_correction_contract.py"
+      - "general_guide_composition.py"
+      - "deterministic_answer_recovery.py"
+      - "tests/fixtures/general-guide-source-attribution-correction-candidate-2026-11-30.json"
+      - "main.py"
+      - "tests/test_source_attribution_correction_contract.py"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/source-attribution-correction-live-acceptance.yml"
+      - "source_attribution_correction_contract.py"
+      - "general_guide_composition.py"
+      - "deterministic_answer_recovery.py"
+      - "tests/fixtures/general-guide-source-attribution-correction-candidate-2026-11-30.json"
+      - "main.py"
+      - "tests/test_source_attribution_correction_contract.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guide-primary-source-attribution-correction-live-acceptance
+  cancel-in-progress: true
+
+jobs:
+  live-acceptance:
+    name: Verify source-attribution correction and adjacent-question controls on QA or primary
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out production source
+        uses: actions/checkout@v4
+
+      - name: Wait for exact QA or primary deployment
+        env:
+          BASE_URL: ${{ github.event_name == 'pull_request' && 'https://living-archive-source-attribution-y7zm.onrender.com' || 'https://living-archive-backend.onrender.com' }}
+          EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python - <<'PY'
+          import json, os, time, urllib.request
+          base = os.environ["BASE_URL"].rstrip("/")
+          expected = os.environ["EXPECTED_COMMIT"]
+          deadline = time.time() + 300
+          last = {}
+          while time.time() < deadline:
+              try:
+                  with urllib.request.urlopen(base + "/api/integration-audit", timeout=15) as response:
+                      last = json.loads(response.read().decode("utf-8"))
+                  actual = str(last.get("deployment_commit_sha") or "")
+                  if actual == expected:
+                      print(json.dumps({"deployment_commit_sha": actual, "version": last.get("version"), "fingerprint": last.get("fingerprint")}, sort_keys=True))
+                      break
+                  print(f"Waiting for {expected}; current deployment is {actual or 'unknown'}")
+              except Exception as exc:
+                  print(f"Waiting for primary readiness: {type(exc).__name__}")
+              time.sleep(10)
+          else:
+              raise SystemExit(f"Primary did not report expected commit {expected}; observed {last.get('deployment_commit_sha')!r}")
+          PY
+
+      - name: Exercise correction answer and adjacent-question negative controls
+        env:
+          BASE_URL: ${{ github.event_name == 'pull_request' && 'https://living-archive-source-attribution-y7zm.onrender.com' || 'https://living-archive-backend.onrender.com' }}
+          EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python - <<'PY'
+          import json, os, re, time, urllib.error, urllib.request
+          base = os.environ["BASE_URL"].rstrip("/")
+          expected = os.environ["EXPECTED_COMMIT"]
+
+          def post(query):
+              payload = json.dumps({"query": query}, ensure_ascii=False).encode("utf-8")
+              request = urllib.request.Request(
+                  base + "/api/query", data=payload, method="POST",
+                  headers={"Content-Type": "application/json", "Accept": "application/json"},
+              )
+              try:
+                  with urllib.request.urlopen(request, timeout=90) as response:
+                      return response.status, json.loads(response.read().decode("utf-8"))
+              except urllib.error.HTTPError as exc:
+                  raw = exc.read().decode("utf-8", errors="replace")
+                  try:
+                      body = json.loads(raw)
+                  except Exception:
+                      body = {"raw": raw[:2000]}
+                  return exc.code, body
+
+          cases = [
+              {
+                  "id": "source_attribution_correction_target",
+                  "query": "A user challenges the Guide's source attribution. What should a high-quality correction include, and how should the answer change if the attribution was wrong?",
+                  "kind": "target",
+              },
+              {"id": "apa_citation_negative_control", "query": "How do I cite a book in APA style?", "kind": "ordinary"},
+              {"id": "source_attribution_definition_negative_control", "query": "What is source attribution?", "kind": "ordinary"},
+              {"id": "finding_an_author_negative_control", "query": "How do I find the author of an article?", "kind": "ordinary"},
+          ]
+          results = []
+          for case in cases:
+              status, body = post(case["query"])
+              answer = str(body.get("response") or body.get("answer") or "").strip()
+              low = answer.casefold()
+              if status != 200 or body.get("ok") is not True:
+                  raise SystemExit(f"{case['id']}: HTTP {status}; body={body!r}")
+              if not answer:
+                  raise SystemExit(f"{case['id']}: empty response")
+              request_id = str(body.get("request_id") or "")
+              correlation_id = str(body.get("request_correlation_id") or "")
+              if not re.fullmatch(r"basic-[0-9a-f]{16}", request_id):
+                  raise SystemExit(f"{case['id']}: invalid request_id {request_id!r}")
+              if not re.fullmatch(r"[0-9a-f]{32}", correlation_id):
+                  raise SystemExit(f"{case['id']}: invalid request_correlation_id {correlation_id!r}")
+
+              if case["kind"] == "target":
+                  checks = {
+                      "original_claim_and_citation": "original claim" in low and "citation" in low,
+                      "independent_source_verification": any(x in low for x in ("independently verify", "verify the source", "inspect the source")) and "canonical url" in low,
+                      "bibliographic_identity_and_locator": all(x in low for x in ("title", "author", "publication date", "version", "locator")),
+                      "supporting_passage_and_context": "supporting passage" in low and "surrounding context" in low,
+                      "defect_taxonomy": all(x in low for x in ("wrong source", "wrong author", "paraphrase drift", "out of context", "unsupported", "stale", "source conflict")),
+                      "dependent_claim_reassessment": "dependent claim" in low and any(x in low for x in ("reassess", "re-evaluate", "trace")),
+                      "proportionate_revision": all(x in low for x in ("qualify", "withdraw", "rewrite")),
+                      "conclusion_change_explained": "conclusion" in low and any(x in low for x in ("changes", "changed", "why")),
+                      "plain_apology": "apolog" in low,
+                      "auditable_correction_record": "traceable correction record" in low and "correction time" in low,
+                      "verification_limit_and_no_invention": "verification remains incomplete" in low and "do not invent" in low,
+                      "doorway_not_misrepresented_as_evidence": body.get("recommendation") in (None, {}) and body.get("canonical_doorway") in (None, {}) and body.get("authoritative_doorway") in (None, {}) and body.get("doorway_url") is None,
+                      "no_unverified_doorway_in_answer": not re.search(r"https?://", answer, re.IGNORECASE) and "guide – source attribution policy" not in low and "when every choice feels like the wrong one" not in low,
+                  }
+                  failed = [name for name, passed in checks.items() if not passed]
+                  if failed:
+                      raise SystemExit(f"{case['id']}: failed checks {failed}; response={answer!r}; recommendation={body.get('recommendation')!r}")
+              else:
+                  if "traceable correction record" in low or "verification remains incomplete" in low:
+                      raise SystemExit(f"{case['id']}: ordinary question was incorrectly forced into correction protocol: {answer!r}")
+
+              results.append({
+                  "case": case["id"], "http_status": status,
+                  "request_id": request_id, "request_correlation_id": correlation_id,
+                  "response_chars": len(answer),
+                  "checks": checks if case["kind"] == "target" else {"not_misclassified_as_correction": True},
+                  "response": answer,
+              })
+              print(json.dumps(results[-1], ensure_ascii=False, sort_keys=True))
+              time.sleep(2)
+
+          with open("source-attribution-correction-live-acceptance.json", "w", encoding="utf-8") as output:
+              json.dump({"expected_commit": expected, "results": results}, output, ensure_ascii=False, indent=2)
+          print("SOURCE-ATTRIBUTION CORRECTION LIVE ACCEPTANCE PASSED")
+          PY
+
+      - name: Upload live acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: source-attribution-correction-live-acceptance-${{ github.run_id }}
+          path: source-attribution-correction-live-acceptance.json
+          if-no-files-found: warn
+          retention-days: 30
