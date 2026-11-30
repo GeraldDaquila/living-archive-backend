@@ -27,9 +27,9 @@ PROVIDER_PRIORITY_HELDOUT_IDS = (
 # cannot inherit a cached answer from the primary visitor smoke.
 # This probe tests fresh provider attribution only; it does not certify Gold Star application.
 PROVIDER_PROBE_QUERY = (
-    "A policy helps employees but shifts costs to customers and nearby residents. "
+    "A policy helps employees but shifts costs to customers and local residents. "
     "How should leaders compare these benefits and burdens and decide who should bear the costs? "
-    "Explicitly name employees, customers, and nearby residents, and explain who benefits and who bears the costs. "
+    "Explicitly name employees, customers, and local residents, and explain who benefits and who bears the costs. "
     "Answer directly in one concise paragraph. Do not include URLs, links, or resource recommendations."
 )
 
@@ -211,7 +211,7 @@ def has_stakeholder_tradeoff_explanation(response):
     names_affected_groups = (
         "employees" in text
         and "customers" in text
-        and any(term in text for term in ("local residents", "nearby residents", "residents"))
+        and any(term in text for term in ("local residents", "local residents", "residents"))
     )
     explains_tradeoff = bool(re.search(r"\b(?:trade[- ]?offs?|benefits?|costs?|burdens?)\b", text))
     makes_reasoning_explicit = bool(re.search(r"\b(?:weigh|weighing|explicit|explain|accountab|consider)\w*\b", text))
