@@ -303,7 +303,7 @@ def evaluate_held(case, transport, *, require_attributable_llm=True, expected_do
             for item in evidence
         )
         answer_basis = body.get("answer_basis") if isinstance(body.get("answer_basis"), dict) else {}
-        no_inline_url = not bool(re.search(r"https?://|www\\.", answer, re.I))
+        no_inline_url = not bool(re.search(r"https?://|www\.", answer, re.I))
         out += [
             check("feedback_loop_semantic_contract", semantic.get("question_type") == "feedback_loop_distinction" and not semantic.get("hard_failures"), f"Question-family contract failures: {semantic.get('hard_failures')!r}."),
             check("reinforcing_and_balancing_examples", all(term in low for term in ("success → more opportunity → more success", "rising cost → reduced demand → stabilization")), "Include the short reinforcing and balancing examples from the verified Archive passage."),
