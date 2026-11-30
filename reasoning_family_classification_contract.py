@@ -7,7 +7,7 @@ complete taxonomy; missing structural metadata produces abstention.
 """
 from __future__ import annotations
 
-from typing import Any, Dict, Iterable, List, Mapping, Sequence, Tuple
+from typing import Any, Dict, Mapping, Sequence, Tuple
 
 OUTCOMES = frozenset({
     "EXISTING_FAMILY",
@@ -22,7 +22,6 @@ _REQUIRED_FAMILY_FIELDS = (
     "invariants",
     "expected_output",
     "abstention_boundary",
-    "compatible_with",
 )
 _REQUIRED_CHALLENGE_FIELDS = (
     "reasoning_operation",
