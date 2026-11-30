@@ -1065,6 +1065,10 @@ function renderSafetyResponse(data) {
     submitBtn.classList.remove(
       'is-loading'
     );
+    submitBtn.removeAttribute('aria-busy');
+    submitBtn.setAttribute('aria-label', 'Search');
+    var resetLabel = submitBtn.querySelector('.archive-button-label');
+    if (resetLabel) resetLabel.textContent = 'Search';
   }
 
   if (mainInput) {
@@ -2377,6 +2381,12 @@ if (
    ================================================================ */
 
 function resetArchiveSearch() {
+
+  // A reset invalidates any in-flight response and owns loading-state cleanup.
+  guideActiveRequestToken = ++guideRequestSequence;
+  stopGuideLoadingInterlude(
+    document.getElementById('archive-response-text')
+  );
 
   var input =
     document.getElementById(
