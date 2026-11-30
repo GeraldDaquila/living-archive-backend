@@ -105,6 +105,16 @@ def test_terminal_boundary_strips_unverified_source_policy_doorway():
     assert finalized["doorway_omission_reason"] == "no_independently_verified_source_attribution_correction_resource"
 
 
+def test_live_acceptance_uses_one_consistent_qa_or_primary_target_and_exact_sha():
+    workflow_path = Path(__file__).parents[1] / ".github" / "workflows" / "source-attribution-correction-live-acceptance.yml"
+    workflow = workflow_path.read_text(encoding="utf-8")
+    base_expression = "${{ github.event_name == 'pull_request' && 'https://living-archive-source-attribution-y7zm.onrender.com' || 'https://living-archive-backend.onrender.com' }}"
+    sha_expression = "${{ github.event.pull_request.head.sha || github.sha }}"
+    assert workflow.count("BASE_URL: " + base_expression) == 2
+    assert workflow.count("EXPECTED_COMMIT: " + sha_expression) == 2
+    assert "pull_request:" in workflow and "push:" in workflow
+
+
 def test_near_miss_fixture_is_preserved_verbatim_and_separately_from_successor():
     path = Path(__file__).parent / "fixtures" / "general-guide-source-attribution-correction-nearmiss-2026-11-30.json"
     record = json.loads(path.read_text(encoding="utf-8"))
