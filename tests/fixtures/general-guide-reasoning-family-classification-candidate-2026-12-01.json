@@ -1,0 +1,25 @@
+{
+  "candidate_id": "general-guide-reasoning-family-classification-2026-12-01",
+  "status": "PROVISIONAL_STRUCTURAL_CANDIDATE_NOT_USER_APPROVED",
+  "question": "How should USE distinguish between a question that belongs to an existing reasoning family and one that represents a genuinely new reasoning challenge?",
+  "response": "A reasoning family is defined by the work of reasoning it performs, not by the subject it discusses or the words used to describe it. Two questions about different subjects may belong to the same family when they require the same essential reasoning operation; two questions about the same subject may belong to different families when one requires a materially different operation.\n\nThe comparison must be structural. First specify the challenge's essential reasoning operation and the conditions under which it applies. Then identify its required inputs, the obligations and invariants that must be preserved, the expected output, and the boundary at which the system must abstain. Compare those elements with each governed family descriptor. Keep subject or domain similarity separate from operation compatibility: a shared topic is not proof of a shared reasoning method, and unfamiliar vocabulary is not proof of novelty.\n\nThere are five possible determinations. EXISTING_FAMILY applies when one approved family covers the operation, required inputs, every essential obligation, expected output, and relevant abstention boundary. COMPOSITE_FAMILY applies only when the smallest set of existing families covers all essential obligations and their assumptions are compatible, with no contradiction, material redundancy, or uncovered responsibility. NEW_CHALLENGE_CANDIDATE applies only when the challenge is sufficiently specified and a complete, governed catalogue has been examined, yet essential obligations remain uncovered by every valid family or composition. It is a proposal for review, not a created or approved family. AMBIGUOUS applies when more than one materially different classification or composition remains equally supported. INSUFFICIENT_INFORMATION applies when the challenge specification or catalogue evidence is incomplete, or a safe comparison cannot be made.\n\nA provider's label or confidence is only a claim to examine; it does not decide the classification. The evidence record should show the compared operation, inputs, obligations, invariants, output, abstention boundary, compatibility checks, uncovered obligations, and reasons for any exclusion. If the catalogue lacks structural descriptors, the correct result is insufficient information—not a claim that the challenge is new. The current qualitative review catalogue does not yet provide the complete structural descriptors needed to make a positive classification here, so this method can be specified, but a definitive family assignment must wait for that governed evidence.",
+  "provenance": {
+    "source": "User-supplied screenshot of the corrected live Guide visitor-facing response.",
+    "source_date": "2026-12-01",
+    "screenshot_filename": "image(20261130-170340).png",
+    "screenshot_sha256": "6b97379061adbf4969fcb9d971464d07784a6834cf3770bc5638df6a99b83810",
+    "live_surface": "Guide visitor-facing Search response",
+    "production_commit": "63776d047d3eff4b6a8fbc4c7b260cbba75b9811",
+    "live_acceptance_workflow": "https://github.com/GeraldDaquila/living-archive-backend/actions/runs/46466852636",
+    "live_acceptance_result": "REASONING-FAMILY LIVE VISITOR ACCEPTANCE PASSED",
+    "immutable_near_miss": "Issue #2373 preserves the original generic governance response unchanged."
+  },
+  "assessment": {
+    "assistant_rating_out_of_10": 9.5
+  },
+  "approval": {
+    "user_approved": false,
+    "gold_star": false,
+    "registry_admission": false
+  }
+}
