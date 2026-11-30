@@ -59,7 +59,7 @@ def test_correction_record_apology_and_verification_limits_are_mandatory():
 
 def test_provider_prompt_uses_same_structural_protocol():
     instruction = build_source_attribution_correction_instruction().casefold()
-    for phrase in ("canonical url", "supporting passage", "dependent claims", "withdraw or rewrite", "correction time", "do not invent"):
+    for phrase in ("canonical url", "supporting passage", "dependent claim", "withdraw or rewrite", "correction time", "never invent"):
         assert phrase in instruction
 
 
