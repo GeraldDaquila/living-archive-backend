@@ -2,6 +2,7 @@
 import re
 
 from personal_reference_resolution import is_personal_reference_question, personal_reference_fallback
+from guide_answerability import is_interdisciplinary_domain_selection_question, interdisciplinary_domain_selection_recovery
 from inquiry_family_transfer_contract import classify_inquiry_family
 from guide_source_provenance_contract import (
     is_source_provenance_question,
@@ -2347,7 +2348,7 @@ def compose_recovery(question, *, underlying_question="", desired_movement=""):
     subject = _clean(underlying_question) or _subject(q)
     lower = q.casefold()
 
-    # Preserve the technical system-design deliverable before generic how-should advice.
+    # Provider-independent recovery for an answerable cross-domain classification method.\n    if is_interdisciplinary_domain_selection_question(q):\n        return interdisciplinary_domain_selection_recovery()\n\n    # Preserve the technical system-design deliverable before generic how-should advice.
     if is_provider_outage_cache_quality_question(q):
         return provider_outage_cache_quality_recovery()
 
