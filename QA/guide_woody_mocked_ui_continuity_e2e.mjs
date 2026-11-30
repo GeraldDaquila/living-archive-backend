@@ -6,6 +6,12 @@ const API_PATTERN = /\/api\/query(?:\/|\?|$)/;
 const EXPECTED_CONTROLLER_ARTIFACT = "guide-controller-v489.333.js";
 const CANDIDATE_CONTROLLER_SOURCE = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.333.js", "utf8");
 const CANDIDATE_ANSWER_CSS = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css", "utf8");
+const CANDIDATE_GUIDE_MARKUP = readFileSync("wordpress/guide/woody-snippet-76926-universal.html", "utf8");
+const CANDIDATE_WAITING_INTERLUDE_MARKUP = CANDIDATE_GUIDE_MARKUP.match(/<div id="archive-waiting-interlude"[^>]*><\/div>/)?.[0] || "";
+const CANDIDATE_WAITING_INTERLUDE_CSS = CANDIDATE_GUIDE_MARKUP.match(/\/\* Quiet waiting interlude:[\s\S]*?@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\n\}/)?.[0] || "";
+if (!CANDIDATE_WAITING_INTERLUDE_MARKUP || !CANDIDATE_WAITING_INTERLUDE_CSS) {
+  throw new Error("Candidate waiting-interlude markup/CSS could not be extracted from the Guide snippet.");
+}
 let candidateControllerServed = false;
 const ROOT = ".archive-stage-wrapper[data-guide-instance='woody']";
 const QUESTIONS = [
@@ -224,6 +230,20 @@ try {
   mark("test_start", { url: GUIDE_URL, mode: "intercepted_mock_api_only" });
   await page.goto(GUIDE_URL, { waitUntil: "domcontentloaded" });
   await page.addStyleTag({ content: CANDIDATE_ANSWER_CSS });
+  // The public WordPress page may still carry the previous snippet. Inject
+  // only the candidate's exact interlude node and CSS into this isolated QA
+  // browser session; nothing is published to the visitor site.
+  await page.evaluate(markup => {
+    if (document.getElementById("archive-waiting-interlude")) return;
+    const box = document.getElementById("archive-response-box");
+    const text = document.getElementById("archive-response-text");
+    const template = document.createElement("template");
+    template.innerHTML = markup;
+    const node = template.content.firstElementChild;
+    if (!box || !text || !node) throw new Error("Unable to mount candidate loading interlude in QA DOM.");
+    box.insertBefore(node, text);
+  }, CANDIDATE_WAITING_INTERLUDE_MARKUP);
+  await page.addStyleTag({ content: CANDIDATE_WAITING_INTERLUDE_CSS });
   if (!candidateControllerServed) throw new Error("Candidate controller v489.333 was not requested/injected; browser test would otherwise exercise production code.");
   const root = page.locator(ROOT);
   await root.waitFor({ state: "attached" });
@@ -288,6 +308,7 @@ try {
     const recommendation = { title: "What Healthy Communities Actually Look Like", url: "https://geralddaquila.com/2025/10/07/t4-codex-overflow-communities-governance-by-resonance/", rationale: "This article explores how community health depends on shared participation, meaningful voice, and the conditions that let people work through differences." };
     const institutionalDoorway = { title: "When Experience Can Change Us: The Two Capacities of a Living System", url: "https://geralddaquila.com/when-experience-can-change-us-the-two-capacities-of-a-living-system/", rationale: "This Living Archive essay examines how consequential experience can change an institution's understanding, and how that understanding can or cannot change the way it operates. It is a deeper continuation, not the evidence source for this general explanation." };
     const qaFollowup = "Can you explain your previous answer in simpler terms?";
+    const qaWaitingProbe = "QA-only delayed response used to verify the rolling loading interlude.";
     const originalFetch = window.fetch.bind(window);
     window.fetch = function(...args) {
       const url = String(args[0]?.url || args[0] || "");
@@ -296,9 +317,10 @@ try {
       try { body = JSON.parse(args[1]?.body || "{}"); } catch {}
       const query = String(body.query || "");
       const index = qaQuestions.indexOf(query);
+      const isWaitingProbe = query === qaWaitingProbe;
       const answer = query === qaFollowup
         ? "In simpler terms, stewardship means looking after what you and others depend on, without assuming you must control everything."
-        : qaAnswers[index];
+        : (isWaitingProbe ? "Delayed QA response for the rolling loading interlude." : qaAnswers[index]);
       const request = { body, postData: JSON.stringify(body), url };
       window.__guideApiRequests.push(request);
       console.log("[Guide QA API] " + JSON.stringify(request));
@@ -329,10 +351,57 @@ try {
         json: () => Promise.resolve(payload),
         clone: () => makeResponse()
       });
-      return Promise.resolve(makeResponse());
+      return isWaitingProbe
+        ? new Promise(resolve => window.setTimeout(() => resolve(makeResponse()), 7200))
+        : Promise.resolve(makeResponse());
     };
   });
   mark("submit_trace_installed", { note: "Capture click, form-submit, fetch and XHR before first interaction." });
+
+  // Hold one QA-only response long enough to prove the original reflective
+  // interlude actually rotates, then verify request-finally cleanup.
+  const WAITING_PROBE = "QA-only delayed response used to verify the rolling loading interlude.";
+  const interlude = root.locator("#archive-waiting-interlude");
+  await input.fill(WAITING_PROBE);
+  const waitingProbeRequest = page.waitForFunction(
+    query => (window.__guideApiRequests || []).some(
+      request => String(request?.body?.query || "").trim() === query
+    ),
+    WAITING_PROBE,
+    { timeout: 20_000 }
+  );
+  await submit.click({ noWaitAfter: true });
+  await waitingProbeRequest;
+  await interlude.waitFor({ state: "visible", timeout: 5_000 });
+  const firstInterludeMessage = (await interlude.innerText()).trim();
+  await page.waitForFunction(({ selector, first }) => {
+    const current = document.querySelector(selector)?.innerText?.trim() || "";
+    return current && current !== first;
+  }, { selector: ROOT + " #archive-waiting-interlude", first: firstInterludeMessage }, { timeout: 10_000 });
+  const secondInterludeMessage = (await interlude.innerText()).trim();
+  if (!firstInterludeMessage || !secondInterludeMessage || firstInterludeMessage === secondInterludeMessage) {
+    throw new Error("The rolling loading interlude did not advance to a second message.");
+  }
+  await page.waitForFunction(
+    selector => (document.querySelector(selector)?.innerText || "").includes("Delayed QA response for the rolling loading interlude."),
+    ROOT + " #archive-response-text",
+    { timeout: 20_000 }
+  );
+  await page.waitForFunction(
+    selector => document.querySelector(selector)?.hidden === true,
+    ROOT + " #archive-waiting-interlude",
+    { timeout: 5_000 }
+  );
+  await page.waitForFunction(
+    selector => getComputedStyle(document.querySelector(selector)).display !== "none",
+    ROOT + " #archive-response-text",
+    { timeout: 5_000 }
+  );
+  mark("rolling_interlude_rotated_and_cleaned_up", {
+    first: firstInterludeMessage,
+    second: secondInterludeMessage,
+    hiddenAfterResponse: await interlude.evaluate(node => node.hidden)
+  });
 
   for (let i = 0; i < QUESTIONS.length; i++) {
     const before = await answer.innerText().catch(() => "");
@@ -558,7 +627,7 @@ try {
   const answerBeforeReply = await answer.innerText();
   await panelInput.fill(FOLLOWUP);
   const replyResponsePromise = page.waitForFunction(
-    () => (window.__guideApiRequests || []).length >= 6,
+    () => (window.__guideApiRequests || []).length >= 7,
     null,
     { timeout: 12_000 }
   );
@@ -611,7 +680,7 @@ try {
     note: "API responses were intercepted and mocked; this verifies the live WordPress controller UI contract only, not backend behavior."
   });
 
-  if (pageApiRequests.length !== 6) throw new Error("Expected exactly 6 intercepted API requests, got " + pageApiRequests.length);
+  if (pageApiRequests.length !== 7) throw new Error("Expected exactly 7 intercepted API requests, got " + pageApiRequests.length);
   if (!continuityPassed) throw new Error("Ordinary Reply request did not carry the expected prior conversation history.");
   if (guideControllerErrors.length) throw new Error("Guide controller browser errors: " + JSON.stringify(guideControllerErrors));
   if (pageErrors.length) throw new Error("Uncaught browser errors: " + JSON.stringify(pageErrors));

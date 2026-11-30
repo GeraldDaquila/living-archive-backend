@@ -33,3 +33,49 @@ assert.match(fetchUse, /throw createGuideApplicationContractError\(/,
   "typed application rejection must terminate the request rather than fall through to failover");
 
 console.log("PASS: v489.333 visitor acceptance source contract");
+
+const markup = readFileSync("wordpress/guide/woody-snippet-76926-universal.html", "utf8");
+const exemplar = readFileSync("tests/fixtures/feedback_loop_distinction_gold_star.md", "utf8").toLowerCase();
+
+assert.match(source, /function startGuideLoadingInterlude\(responseText\)/);
+assert.match(source, /function stopGuideLoadingInterlude\(responseText\)/);
+assert.match(source, /GUIDE_LOADING_INTERLUDE_MESSAGES/);
+assert.match(source, /prefers-reduced-motion: reduce/);
+assert.match(source, /startGuideLoadingInterlude\(responseText\);/);
+assert.match(source, /stopGuideLoadingInterlude\(responseText\);/);
+assert.match(markup, /guide-controller-v489\.333\.js\?ver=489333/);
+assert.doesNotMatch(markup, /guide-controller-v489\.329\.js/);
+assert.doesNotMatch(markup, /Guide waiting interlude: quality-first latency communication/);
+
+for (const required of [
+  "reinforcing loop",
+  "amplifies an initial change",
+  "balancing loop",
+  "counteracts a deviation",
+  "repeated observations over time",
+  "direction and timing",
+  "causal direction",
+  "hypothetical",
+  "archive-grounded example"
+]) {
+  assert.ok(exemplar.includes(required), `feedback-loop exemplar missing: ${required}`);
+}
+
+console.log("PASS: feedback-loop distinction and request-owned loading interlude contract");
+
+const resetStart = source.indexOf("function resetArchiveSearch()");
+const resetEnd = source.indexOf("\nfunction ", resetStart + 10);
+const resetBlock = source.slice(resetStart, resetEnd > resetStart ? resetEnd : undefined);
+assert.match(resetBlock, /guideActiveRequestToken\s*=\s*\+\+guideRequestSequence/);
+assert.match(resetBlock, /stopGuideLoadingInterlude\(/);
+assert.match(source, /removeAttribute\('aria-busy'\)/);
+
+assert.match(source, /interlude\.hidden = false/);
+assert.match(source, /interlude\.hidden = true/);
+assert.match(markup, /archive-waiting-interlude[^>]*hidden/);
+assert.match(markup, /\.archive-waiting-interlude\[hidden\]\s*\{\s*display:\s*none\s*!important/);
+
+assert.match(source, /Some questions are clearer when they are not hurried/);
+assert.match(source, /A useful answer sometimes begins by resisting the first conclusion/);
+assert.match(source, /}, 6200\)/);
+assert.match(source, /}, 360\)/);

@@ -28,7 +28,7 @@
 
     <div id="archive-response-box" class="response-box" style="display: none;">
       <div id="archive-response-text"></div>
-      <div id="archive-waiting-interlude" class="archive-waiting-interlude" style="display: none;" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div id="archive-waiting-interlude" class="archive-waiting-interlude" hidden role="status" aria-live="polite" aria-atomic="true"></div>
 
       <div id="archive-recommendation" class="archive-recommendation" style="display: none;" aria-live="polite"></div>
 
@@ -515,6 +515,10 @@ body.page,
   transition: opacity 520ms ease !important;
 }
 
+.archive-waiting-interlude[hidden] {
+  display: none !important;
+}
+
 .archive-waiting-interlude.is-fading {
   opacity: 0 !important;
 }
@@ -786,7 +790,7 @@ body.page,
   window.WebKitMutationObserver=GuideObserver;
 })();
 </script>
-<script defer src="https://geralddaquila.com/wp-content/plugins/living-archive-answer-doorway-standard/assets/guide-controller-v489.329.js?ver=489329" data-jetpack-boost="ignore" data-no-optimize="1" data-no-defer="1"></script>
+<script defer src="https://geralddaquila.com/wp-content/plugins/living-archive-answer-doorway-standard/assets/guide-controller-v489.333.js?ver=489333" data-jetpack-boost="ignore" data-no-optimize="1" data-no-defer="1"></script>
 
 
 
@@ -820,115 +824,7 @@ body.page,
 })();
 </script>
 
-<!-- Guide waiting interlude: quality-first latency communication -->
-<script>
-(function () {
-  'use strict';
-  var messages = [
-    'Giving this question a little more room…',
-    'Some questions are clearer when they are not hurried.',
-    'Looking for the relationships beneath the obvious answer…',
-    'A useful answer sometimes begins by resisting the first conclusion.',
-    'Making room for context before drawing the lines together.',
-    'Some things become clearer when the surrounding conditions are allowed to matter.',
-    'Taking the time the question needs.'
-  ];
-  var timer = null, index = 0, active = false, baselineResponse = '', responseObserver = null;
-
-  function reducedMotion() {
-    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  }
-  function nodes() {
-    return {
-      box: document.getElementById('archive-response-box'),
-      text: document.getElementById('archive-response-text'),
-      interlude: document.getElementById('archive-waiting-interlude'),
-      button: document.getElementById('archive-submit-btn')
-    };
-  }
-  function showMessage(next) {
-    var n = nodes(), el = n.interlude;
-    if (!active || !el) return;
-    el.setAttribute('aria-hidden', 'false');
-    if (!reducedMotion() && el.textContent) {
-      el.classList.add('is-fading');
-      window.setTimeout(function () {
-        if (!active) return;
-        el.textContent = messages[next];
-        el.classList.remove('is-fading');
-      }, 360);
-    } else {
-      el.textContent = messages[next];
-      el.classList.remove('is-fading');
-    }
-  }
-  function start() {
-    var n = nodes();
-    if (!n.interlude || !n.text) return;
-    active = true;
-    index = 0;
-    baselineResponse = (n.text.textContent || '').trim();
-    n.text.style.display = 'none';
-    n.interlude.textContent = '';
-    n.interlude.removeAttribute('aria-hidden');
-    n.interlude.style.display = 'flex';
-    showMessage(index);
-    if (timer) clearInterval(timer);
-    timer = window.setInterval(function () {
-      if (!active) return;
-      index = (index + 1) % messages.length;
-      showMessage(index);
-    }, 6200);
-  }
-  function stop() {
-    var n = nodes();
-    active = false;
-    if (timer) { clearInterval(timer); timer = null; }
-    if (n.interlude) {
-      // The interlude lives inside the response card. Explicitly clear its
-      // content as well as hiding it so a renderer/style race cannot expose
-      // the last rotating line after the answer has completed.
-      n.interlude.textContent = '';
-      n.interlude.style.display = 'none';
-      n.interlude.setAttribute('aria-hidden', 'true');
-      n.interlude.classList.remove('is-fading');
-    }
-    if (n.text) n.text.style.display = '';
-    baselineResponse = '';
-  }
-  // A completed answer is the authoritative end of the waiting state.
-  // This prevents a timed interlude from surviving as a stray line after
-  // the response renderer has finished, even if button-state cleanup races.
-  function watchForCompletedResponse() {
-    var n = nodes();
-    if (!n.text || responseObserver) return;
-    responseObserver = new MutationObserver(function () {
-      if (!active) return;
-      var current = (n.text.textContent || '').trim();
-      if (current && current !== baselineResponse) stop();
-    });
-    responseObserver.observe(n.text, { childList: true, subtree: true, characterData: true });
-  }
-  function isWaiting() {
-    var n = nodes();
-    return !!(n.button && n.button.classList.contains('is-loading'));
-  }
-  watchForCompletedResponse();
-  document.addEventListener('submit', function (event) {
-    var form = event.target;
-    if (!form || form.id !== 'archive-search-form') return;
-    window.setTimeout(function () { if (isWaiting()) start(); }, 80);
-  }, true);
-  document.addEventListener('click', function (event) {
-    var button = event.target && event.target.closest ? event.target.closest('#archive-submit-btn') : null;
-    if (!button) return;
-    window.setTimeout(function () { if (isWaiting()) start(); }, 80);
-  }, true);
-  window.setInterval(function () {
-    if (active && !isWaiting()) stop();
-  }, 250);
-})();
-</script>
+<!-- Loading interlude lifecycle is owned by guide-controller-v489.333.js. -->
 
 <!-- Guide frontend resilience boundary: v489.261 sitewide doorway decision -->
 <script>
