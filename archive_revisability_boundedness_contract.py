@@ -7,7 +7,7 @@ interpretation, and provisional experiments.
 import re
 from typing import Any, Dict
 
-_VERSION = "1.0.0"
+_VERSION = "1.1.0"
 
 def is_archive_revisability_boundedness_question(question: str) -> bool:
     q = str(question or "")
@@ -41,8 +41,15 @@ def evaluate_archive_revisability_boundedness_response(question: str, response: 
             and bool(re.search(r"\b(?:reversible|revisit|reconsider)\b", text, re.I)),
         "answers_the_unboundedness_risk": bool(re.search(r"\b(?:conceptual sprawl|unbounded expansion|unboundedness)\b", text, re.I))
             and bool(re.search(r"\b(?:reject|defer|exclude)\b", text, re.I)),
-        "relevant_continuation": bool(re.search(r"\bspirituality without escapism\b", text, re.I))
-            and bool(re.search(r"\b(?:meaning|certainty|uncertainty|discernment)\b", text, re.I)),
+        "relevant_continuation": bool(re.search(r"\b(?:meaning|certainty|uncertainty|discernment)\b", text, re.I))
+            and bool(re.search(r"\b(?:spiritual|existential|narrative|interpretation)\b", text, re.I)),
+        # Navigation belongs in the Guide's separate doorway component, never
+        # as a raw URL, Markdown link, or HTML anchor inside visitor prose.
+        "doorway_separated_from_answer": not bool(re.search(
+            r"(?:https?://\S+|\[[^\]]+\]\(https?://[^)]+\)|<a\b)",
+            text,
+            re.I,
+        )),
     }
     missing = [name for name, passed in checks.items() if not passed]
     return {"version": _VERSION, "applies": True, "passed": not missing, "missing": missing}
@@ -77,11 +84,10 @@ def build_archive_revisability_boundedness_recovery() -> str:
         "revision history remains visible and the authority for each change remains clear. That is how the Archive stays alive without "
         "allowing conceptual sprawl or mistaking expansion for progress: it can learn broadly, while changing its foundations only through the authority and process "
         "appropriate to that level of change.\n\n"
-        "A useful companion inquiry is *Spirituality Without Escapism: Staying Human During Awakening Narratives*. It explores the "
-        "difference between meaning and certainty, the need for discernment, and the discipline of remaining grounded while beliefs "
-        "evolve. That connection matters here because an Archive can welcome new interpretations without turning the desire for coherence "
-        "into premature certainty or allowing every compelling narrative to become canonical: "
-        "https://geralddaquila.com/2026/11/10/spirituality-without-escapism-staying-human-during-awakening-narratives/"
+        "The same discipline matters wherever a search for meaning risks becoming a demand for certainty. Discernment keeps "
+        "interpretation open to evidence and correction without dismissing meaning or allowing a compelling spiritual or existential "
+        "narrative to become canonical prematurely. The related resource is presented separately through the Guide's standard "
+        "Continue Exploring doorway, rather than embedded as a hyperlink in the answer."
     )
 
 def build_archive_revisability_boundedness_instruction(question: str) -> str:
@@ -94,6 +100,8 @@ def build_archive_revisability_boundedness_instruction(question: str) -> str:
         "appropriate authorization boundary; require a traceable, versioned proposal and decision record; define an admission/boundary "
         "test based on scope, evidence, coherence, duplication, and operational consequence; preserve prior versions and dissent; "
         "and state that provisional material does not become canonical until validated and approved. Do not invent specific officeholders "
-        "or claim an unverified formal constitutional procedure. Use the verified Spirituality Without Escapism article only as a "
-        "contextual continuation, with an explicit bridge about discernment, uncertainty, and resisting premature certainty."
+        "or claim an unverified formal constitutional procedure. Explain the relevance of discernment, uncertainty, and resisting premature "
+        "certainty in the answer prose. The verified Spirituality Without Escapism resource must be attached only through the Guide's "
+        "standard separate Continue Exploring doorway metadata/component: never paste its title, URL, Markdown link, or HTML anchor into "
+        "the visitor answer."
     )
