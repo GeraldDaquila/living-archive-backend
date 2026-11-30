@@ -495,7 +495,7 @@ def test_provider_bank_rejects_truncated_output_before_invoking_parser():
 
 def test_fast_guide_contract_repair_fits_without_stranding_independent_fallback():
     assert provider_bank._guide_contract_repair_timeout_preserving_fallback(
-        5.25,
+        provider_bank.GENERAL_GUIDE_FAST_CONTRACT_REPAIR_TIMEOUT_SECONDS,
         5.25,
         "half_open",
         8.73,
