@@ -128,6 +128,9 @@ def test_reasoning_family_terminal_recovery_passes_full_visitor_contract():
     assert report["applies"] is True
     assert report["passed"] is True
     assert report["missing"] == []
+    recovery = build_reasoning_family_classification_recovery().casefold()
+    assert "five possible determinations" in recovery
+    assert "four possible determinations" not in recovery
 
 
 def test_reasoning_family_contract_does_not_apply_to_ordinary_question():
