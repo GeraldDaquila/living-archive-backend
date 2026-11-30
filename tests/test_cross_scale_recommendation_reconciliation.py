@@ -114,3 +114,20 @@ def test_original_screenshot_failure_is_preserved_as_immutable_near_miss():
         "Please try rephrasing your question."
     )
     assert fixture["source"]["preservation"].startswith("Immutable original visitor response")
+
+
+
+def test_provider_exhaustion_has_a_bounded_cross_scale_recovery_before_generic_none():
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "general_guide_composition.py").read_text(
+        encoding="utf-8"
+    )
+    recovery_gate = "if cross_scale_reconciliation_plan is not None:"
+    provider_fallback = "recovery=\"cross_scale_recommendation_reconciliation\""
+    generic_none = "        return None"
+    gate_index = source.index(recovery_gate)
+    fallback_index = source.index(provider_fallback, gate_index)
+    generic_none_index = source.index(generic_none, fallback_index)
+    assert gate_index < fallback_index < generic_none_index
+    assert '"response": cross_scale_reconciliation_recovery()' in source[gate_index:generic_none_index]
