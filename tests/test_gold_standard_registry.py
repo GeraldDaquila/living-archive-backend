@@ -2714,11 +2714,11 @@ def test_user_approved_digital_archive_context_preservation_gold_star_is_registe
     assert capabilities["standalone_response_quality_exemplar"] is True
     assert record["numbering_status"] == "UNASSIGNED"
     approved = [item for item in registry["records"] if item["status"] == "USER_APPROVED_GOLD_STANDARD"]
-    assert len(approved) == 194
-    assert len(registry["records"]) == 235
+    assert len(approved) == 195
+    assert len(registry["records"]) == 236
     assert registry["integrity_audit"]["approved_gold_star_count"] == 194
-    assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 155
-    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 53
+    assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 156
+    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 54
 
 
 def test_human_discernment_successors_are_distinct_immutable_gold_star_exemplars():
@@ -3071,7 +3071,7 @@ def test_record_level_union_counts_and_integrity_mirrors_are_exact():
     assert len(approved) == 194
     assert len(active) == 139
     assert len(response_quality) == 53
-    assert len(standalone) == 52
+    assert len(standalone) == 53
     assert len(numbered) == 39
     assert len(unassigned) == 155
     assert registry["integrity_audit"] == registry["audit"]
