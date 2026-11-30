@@ -155,7 +155,7 @@ def test_gold_star_fixture_matches_the_actual_live_screenshot_doorway_and_publis
         .read_text(encoding="utf-8")
     )
     verification = fixture["live_render_verification"]
-    assert fixture["doorway"]["title"] == "Fractal Systems Diagnostic"
+    assert record["expected_doorway"]["title"] == fixture["doorway"]["title"] == "Fractal Systems Diagnostic"\n    assert record["expected_doorway"]["url"] == fixture["doorway"]["url"] == "https://geralddaquila.com/fractal-systems-diagnostic/"\n    assert record["provenance"]["live_render_verification"] == verification\n    assert record["provenance"]["doorway_verification"]["wordpress_page_id"] == 76596\n    assert record["provenance"]["doorway_verification"]["wordpress_status"] == "publish"
     assert fixture["doorway"]["url"] == "https://geralddaquila.com/fractal-systems-diagnostic/"
     assert verification["doorway_title"] == fixture["doorway"]["title"]
     assert verification["doorway_url"] == fixture["doorway"]["url"]
