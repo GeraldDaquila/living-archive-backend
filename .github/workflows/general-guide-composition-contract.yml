@@ -255,6 +255,8 @@ on:
       - "docs/qa/gold_star_transferability_map.json"
       - "gold_star_lessons.py"
       - "inquiry_family_transfer_contract.py"
+      - "reasoning_family_classification_contract.py"
+      - "tests/test_reasoning_family_classification_contract.py"
       - "gold_star_question_contract.py"
       - "gold_star_semantic_contract.py"
       - "gold_star_response_floor.py"
