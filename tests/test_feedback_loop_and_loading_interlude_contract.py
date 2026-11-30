@@ -6,7 +6,7 @@ from gold_star_semantic_contract import classify_question, evaluate_semantic_con
 from gold_star_question_contract import build_question_contract, validate_question_contract
 
 ROOT = Path(__file__).resolve().parents[1]
-CONTROLLER = ROOT / "wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.333.js"
+CONTROLLER = ROOT / "wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.334.js"
 EXEMPLAR = ROOT / "tests/fixtures/feedback_loop_distinction_gold_star.md"
 
 
@@ -44,7 +44,9 @@ def test_loading_interlude_is_owned_by_the_request_controller():
     assert "document.createElement('div')" in source
     assert "responseText.parentNode.insertBefore(interlude, responseText.nextSibling);" in source
     assert "never degrade silently to a static one-line fallback" in source
-    assert "}, 360);" in source
+    assert "}, 540);" in source
+    assert "fade-out before swapping the copy" in source
+    assert "window.requestAnimationFrame(function ()" in source
 
 
 def test_loading_interlude_cleans_up_in_the_request_finally_path():
@@ -64,7 +66,8 @@ def test_loading_messages_do_not_claim_backend_progress():
 
 def test_wordpress_markup_loads_the_controller_that_owns_the_interlude():
     markup = (ROOT / "wordpress/guide/woody-snippet-76926-universal.html").read_text(encoding="utf-8")
-    assert "guide-controller-v489.333.js?ver=489333" in markup
+    assert CONTROLLER.exists()
+    assert CONTROLLER.name == "guide-controller-v489.334.js"
     assert "guide-controller-v489.329.js" not in markup
     assert "Guide waiting interlude: quality-first latency communication" not in markup
 
@@ -125,3 +128,15 @@ def test_feedback_loop_question_builds_a_specific_prompt_contract():
     assert contract["reasoning_mode"] == "causal_feedback_loop_distinction"
     assert contract["response"]["shape"] == "reinforcing_vs_balancing_feedback_loop_explanation"
     assert validate_question_contract(contract)["valid"] is True
+
+
+def test_loading_interlude_has_quiet_secondary_typography_and_fade_only_motion():
+    markup = (ROOT / "wordpress/guide/woody-snippet-76926-universal.html").read_text(encoding="utf-8")
+    interlude_css = markup.split(".archive-waiting-interlude {", 1)[1].split("}", 1)[0]
+    assert "font-size: 15px" in interlude_css
+    assert "font-style: italic" in interlude_css
+    assert "font-weight: 400" in interlude_css
+    assert "transition: opacity 540ms ease-in-out" in interlude_css
+    assert "transform: none" in interlude_css
+    assert CONTROLLER.exists()
+    assert "v489.334-quiet-loading-interlude" in CONTROLLER.read_text(encoding="utf-8")

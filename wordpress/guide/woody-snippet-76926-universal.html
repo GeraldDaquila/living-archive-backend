@@ -504,15 +504,18 @@ body.page,
 
 /* Quiet waiting interlude: communicates care without implying false progress. */
 .archive-waiting-interlude {
-  min-height: 82px !important;
+  min-height: 3em !important;
   display: flex !important;
   align-items: center !important;
-  font-size: 18px !important;
-  line-height: 1.5 !important;
+  font-size: 15px !important;
+  line-height: 1.45 !important;
   font-style: italic !important;
-  color: #333 !important;
-  opacity: 1;
-  transition: opacity 520ms ease !important;
+  font-weight: 400 !important;
+  color: #555 !important;
+  opacity: .82;
+  transform: none !important;
+  transition: opacity 540ms ease-in-out !important;
+  will-change: opacity;
 }
 
 .archive-waiting-interlude[hidden] {
@@ -521,6 +524,7 @@ body.page,
 
 .archive-waiting-interlude.is-fading {
   opacity: 0 !important;
+  transform: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
