@@ -1,3 +1,14 @@
+## Promotion and family responsibilities — 2026-11-30
+
+- **Gold Star:** `general-guide-promotion-family-responsibilities-2026-11-30` preserves the reviewed live Guide response as an immutable standalone response-quality exemplar. It makes the demands of the new role and the family's concrete needs visible, compares what each option protects and costs, tests reversibility, and leaves the decision with the visitor.
+- **Assessment:** 9.3/10 (assistant assessment; not a user-assigned rating).
+- **Immutable preservation:** The exact screenshot-reviewed response is retained unchanged in the approved fixture; no separate failed predecessor is claimed.
+- **Production evidence:** The user supplied the live visitor-facing screenshot after the primary production service was verified LIVE on commit `2999d2c88f936badf38b5a1698079fb85be9f0f6` (deployment `dep-dc6g3029lscs738er8n0`).
+- **Doorway:** **Choosing Stewardship Before Resentment** — https://geralddaquila.com/choosing-stewardship-before-resentment/ — is the separate contextual continuation. WordPress page ID 74205 is published; its content concerns responsibility after disappointment over a promotion.
+- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-f53043c4c63386b2`.
+- **Governance:** immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** The screenshot establishes the exact visitor-facing question, answer, and separate doorway presentation. Provider invocation provenance, held-out cross-question transfer, active runtime contribution, and measured visitor outcomes are not claimed.
+
 ## Feedback-loop distinction and causal evidence — 2026-11-30
 
 - **Gold Star:** `general-guide-feedback-loop-distinction-2026-11-30` preserves the reviewed live Guide response to “How can the Guide distinguish a reinforcing feedback loop from a balancing one in a short Archive example, and what evidence would support the distinction?” as an immutable standalone response-quality exemplar. It distinguishes reinforcing loops that amplify an initial movement from balancing loops that counteract a deviation, uses the four Archive examples, and separates conceptual source evidence from the longitudinal and link-specific evidence needed to establish a real-world causal cycle.
@@ -2485,4 +2496,4 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Governance:** immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
 - **Evidence boundary:** the user-supplied screenshot establishes the exact corrected visitor-facing answer and separate doorway presentation. Render confirms the primary service is LIVE on the stated merge commit. Provider invocation provenance, held-out cross-question transfer, active runtime contribution, and measured visitor outcomes are not claimed.
 
-- **Reconciled canonical registry:** 237 records; 196 approved Gold Stars; 139 active runtime contributors; 55 response-quality exemplars (54 standalone); 39 numbered; 157 unassigned; zero duplicate benchmark IDs.
+- **Reconciled canonical registry:** 238 records; 197 approved Gold Stars; 139 active runtime contributors; 56 response-quality exemplars (55 standalone); 39 numbered; 158 unassigned; zero duplicate benchmark IDs.
