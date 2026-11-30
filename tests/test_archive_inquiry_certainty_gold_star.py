@@ -99,9 +99,9 @@ def test_canonical_registry_audit_counts_reconcile_after_addition():
     unassigned = [r for r in approved if r.get("numbering_status") == "UNASSIGNED"]
     audit = registry["integrity_audit"]
     assert registry["audit"] == audit
-    assert len(records) == audit["registry_record_count"] == 230
-    assert len(approved) == audit["approved_gold_star_count"] == 189
+    assert len(records) == audit["registry_record_count"] == 231
+    assert len(approved) == audit["approved_gold_star_count"] == 190
     assert len(active) == audit["active_quality_contributor_count"] == 139
-    assert len(quality) == audit["approved_response_quality_exemplar_count"] == 48
-    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 47
-    assert len(unassigned) == audit["unassigned_approved_gold_star_count"] == 150
+    assert len(quality) == audit["approved_response_quality_exemplar_count"] == 49
+    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 48
+    assert len(unassigned) == audit["unassigned_approved_gold_star_count"] == 151

@@ -1,0 +1,31 @@
+{
+  "benchmark_id": "general-guide-belief-revision-discernment-2026-11-30",
+  "status": "USER_APPROVED_GOLD_STANDARD",
+  "question": "What would change my mind, and am I willing to let it?",
+  "response": "Start by naming the specific belief or assumption you want to examine and how strongly you currently hold it. Then define, before looking for examples, what evidence or observation would genuinely count against it. Ask what result would challenge the belief rather than merely make you uncomfortable; setting that criterion in advance helps prevent confirmation bias from moving the goalposts.\n\nConsider at least one alternative explanation. Look deliberately for a counterexample as well as supporting evidence, then choose a small, bounded, low-risk and reversible test that lets you observe or compare what happens. Decide what result would lead you to revise the belief, retain it provisionally, or suspend judgment. Mixed evidence can justify changing your confidence without forcing an all-or-nothing conclusion.\n\nWillingness is not binary. You may be intellectually open and emotionally ambivalent because changing the belief could affect identity, belonging, security, status, or relationships. Ask what the belief protects and what changing it might cost; that cost deserves attention, but it is not itself evidence that the belief is true. You do not have to force a conclusion or take an irreversible step. Choose the next honest test you are willing to make. Your judgment and timing remain yours.",
+  "doorway": {
+    "title": "The Resonance & Coherence Assessment",
+    "copy": "This resource offers a related perspective on the question you have raised, and a useful next step if you would like to explore the topic further in the Living Archive.",
+    "canonical_url": null,
+    "status": "NOT_EVALUATED"
+  },
+  "provenance": {
+    "source": "User-supplied screenshot of the live Guide visitor-facing Search response, followed by explicit user instruction to elevate the reviewed response to Gold Star.",
+    "source_path": "Conversation screenshot supplied by the user on 2026-11-30.",
+    "source_date": "2026-11-30",
+    "live_surface": "Guide visitor-facing Search response",
+    "source_ref": "User-reviewed live visitor-facing screenshot in the 2026-11-30 conversation; explicit follow-up instruction 'elevate to gold star'.",
+    "evidence_boundary": "The screenshot establishes the exact visitor question, three-paragraph answer, visible Continue Exploring title, and explanatory copy. It does not establish provider invocation provenance, the canonical URL or incremental relevance of the continuation, held-out cross-question transfer, active runtime/adaptive contribution, or measured visitor outcomes.",
+    "original_near_miss": "tests/fixtures/general-guide-belief-revision-nearmiss-2026-11-30.json remains unchanged and is not reclassified as approved.",
+    "review_assessment": "Assistant assessment: 9.6/10. This is an assistant assessment, not a user-assigned rating.",
+    "visible_continuation_title": "The Resonance & Coherence Assessment",
+    "visible_continuation_copy": "This resource offers a related perspective on the question you have raised, and a useful next step if you would like to explore the topic further in the Living Archive.",
+    "doorway_verification": {
+      "status": "NOT_EVALUATED",
+      "title": "The Resonance & Coherence Assessment",
+      "url": null,
+      "rationale": "The screenshot establishes the visible title and explanatory copy only. The canonical destination URL and incremental relevance have not been independently verified; no doorway is certified."
+    }
+  },
+  "disposition": "IMMUTABLE_APPROVED_GOLD_STAR_STANDALONE_RESPONSE_QUALITY_EXEMPLAR"
+}
