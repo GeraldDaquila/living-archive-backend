@@ -36,7 +36,7 @@ def build_archive_asset_selection_recovery(question: str) -> str:
     if not is_archive_asset_selection_question(question):
         return ""
     return (
-        "USE should begin by breaking the visitor's question into the distinct things it needs to explain. "
+        "Begin by breaking the visitor's question into the distinct things it needs to explain. "
         "It should then search the canonical Living Archive for a bounded set of candidate assets and inspect "
         "their actual contents. Search rank, shared keywords, titles, or topical similarity can help discover "
         "material, but they do not establish that an asset answers the question.\n\n"
@@ -46,7 +46,7 @@ def build_archive_asset_selection_recovery(question: str) -> str:
         "the sources complement, qualify, contextualize, or distinguish one another. Preserve differences in "
         "authority, scope, scale, and meaning rather than forcing them into a single claim.\n\n"
         "The final answer should separate three layers: claims directly supported by each Archive asset; "
-        "the Guide's cross-source synthesis, with the reasoning that connects those claims; and brief "
+        "the cross-source synthesis, with the reasoning that connects those claims; and brief "
         "orientation that helps the visitor understand the whole. Each source-derived claim should point to "
         "the asset that supports it.\n\n"
         "Then provide an ordered navigation path using each asset's verified canonical title and URL. Explain "
@@ -56,7 +56,7 @@ def build_archive_asset_selection_recovery(question: str) -> str:
         "not as a quota. If a source, relationship, or destination cannot be verified, say so and omit it. "
         "If the available material is insufficient, identify the gap and ask one focused clarification rather "
         "than fabricating a connection or navigation path. This is the method USE should follow; no actual "
-        "three-asset retrieval is claimed in answering this design question."
+        "three-asset retrieval is claimed here."
     )
 
 
