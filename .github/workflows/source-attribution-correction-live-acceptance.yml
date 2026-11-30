@@ -28,7 +28,7 @@ permissions:
 
 concurrency:
   group: guide-primary-source-attribution-correction-live-acceptance
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   live-acceptance:
