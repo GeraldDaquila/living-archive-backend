@@ -314,10 +314,6 @@ def _guide_node_prompt_context():
 def _select_verified_doorway_conceptual_family(query):
     """Return a verified conceptual family only when a canonical doorway applies."""
     text = str(query or "")
-    # Source-attribution correction is a self-contained evidence-method answer.
-    # No unverified or merely adjacent Archive resource may be appended as proof.
-    if general_guide_composition.is_source_attribution_correction_question(text):
-        return None
     if _guide_query_explicitly_forbids_handoff(text):
         return None
     from one_sided_team_conflict_contract import is_one_sided_team_conflict_question
@@ -984,6 +980,9 @@ def _guide_query_explicitly_forbids_handoff(query):
     """Recognize direct no-link instructions without mistaking answer-first wording for refusal."""
     value = str(query or "")
     patterns = (
+        # Source-attribution correction is a self-contained method answer; do not
+        # append an unverified continuation resource as if it were evidence.
+        r"(?=.*\b(?:source|citation|attribution|cited)\b)(?=.*\b(?:challenge\w*|wrong|incorrect|misattribut\w*|correction)\b)(?=.*\b(?:what should|how should|high[- ]quality correction)\b)",
         r"\b(?:do not|don't|please don't)\s+(?:show|include|provide|offer|give|recommend|suggest)\b.{0,96}\b(?:doorway|links?|pages?|resources?|handoffs?|recommendations?)\b",
         r"\b(?:do not|don't|please don't)\s+(?:include|offer|provide|add|recommend|suggest)\b.{0,96}\b(?:follow[- ]?ups?|next[- ]?steps?|further reading)\b",
         r"\bno\s+(?:doorway|links?|pages?|resources?|handoffs?|recommendations?|follow[- ]?ups?|next[- ]?steps?)\b",
