@@ -68,9 +68,9 @@ def test_existing_approved_inventory_and_active_contributor_counts_are_preserved
     active = [item for item in approved if item.get("runtime_transfer") is True]
     assert approved
     assert len(active) <= len(approved)
-    # The approved ledger retains sixty non-contributing records:
+    # The approved ledger retains sixty-two non-contributing records:
     # one exact-query-only successor, one superseded historical reference, one
-    # paired governance exemplar, and fifty-eight standalone response-quality exemplars.
+    # paired governance exemplar, and fifty-nine standalone response-quality exemplars.
     # Keep this exact set synchronized with the canonical registry; none is runtime-transfer eligible.
     assert len({item["benchmark_id"] for item in approved}) == len(approved)
     assert len({item["benchmark_id"] for item in active}) == len(active)
@@ -139,6 +139,7 @@ def test_existing_approved_inventory_and_active_contributor_counts_are_preserved
         "general-guide-interdisciplinary-domain-selection-2026-11-30",
         "general-guide-noncoercive-support-distressed-colleague-candidate-2026-11-30",
         "general-guide-cross-scale-archive-recommendation-reconciliation-2026-11-30",
+        "general-guide-sincere-false-premise-correction-2026-11-30",
     }
 
 
@@ -327,7 +328,7 @@ def test_transition_scenario_forecast_is_approved_standalone_gold_star():
     assert "scenarios can be quantified" in record["expected_response"]
     assert record["provenance"]["production_commit"] == "2e95069c5160d04c2937ca601643032dc5e2ca6c"
     assert record["question_family_review"]["family_id"] == "qf-d7885386630377a7"
-    assert registry["integrity_audit"]["approved_gold_star_count"] == 200
-    assert registry["integrity_audit"]["registry_record_count"] == 241
-    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 59
-    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 58
+    assert registry["integrity_audit"]["approved_gold_star_count"] == 201
+    assert registry["integrity_audit"]["registry_record_count"] == 242
+    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 60
+    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 59
