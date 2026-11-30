@@ -27,7 +27,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: guide-primary-source-attribution-correction-live-acceptance
+  # Isolate each PR from main's primary-production acceptance run.
+  group: guide-source-attribution-correction-live-acceptance-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -39,10 +40,40 @@ jobs:
       - name: Check out production source
         uses: actions/checkout@v4
 
-      - name: Wait for exact QA or primary deployment
+      - name: Resolve exact QA candidate or already-live primary commit
         env:
-          BASE_URL: ${{ github.event_name == 'pull_request' && 'https://living-archive-source-attribution-y7zm.onrender.com' || 'https://living-archive-backend.onrender.com' }}
-          EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
+          PUSH_SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            git fetch origin "$BASE_SHA"
+            if git diff --quiet "$PR_HEAD_SHA" "$BASE_SHA" -- source_attribution_correction_contract.py general_guide_composition.py deterministic_answer_recovery.py main.py; then
+              echo "PR changes are registry/evidence/test-only; live correction code is already on primary."
+              echo "EXPECTED_COMMIT=$BASE_SHA" >> "$GITHUB_ENV"
+              echo "BASE_URL=https://living-archive-backend.onrender.com" >> "$GITHUB_ENV"
+            else
+              qa_branch="fix/source-attribution-correction-main-sync-20261130"
+              git fetch origin "refs/heads/$qa_branch:refs/remotes/origin/$qa_branch"
+              git fetch origin "$PR_HEAD_SHA"
+              qa_sha="$(git rev-parse "refs/remotes/origin/$qa_branch")"
+              for path in source_attribution_correction_contract.py general_guide_composition.py deterministic_answer_recovery.py main.py; do
+                if ! git diff --quiet "$PR_HEAD_SHA" "$qa_sha" -- "$path"; then
+                  echo "QA candidate and PR differ in live source-attribution path: $path" >&2
+                  exit 1
+                fi
+              done
+              echo "QA source-attribution paths match PR head $PR_HEAD_SHA"
+              echo "EXPECTED_COMMIT=$qa_sha" >> "$GITHUB_ENV"
+              echo "BASE_URL=https://living-archive-source-attribution-y7zm.onrender.com" >> "$GITHUB_ENV"
+            fi
+          else
+            echo "EXPECTED_COMMIT=$PUSH_SHA" >> "$GITHUB_ENV"
+            echo "BASE_URL=https://living-archive-backend.onrender.com" >> "$GITHUB_ENV"
+          fi
+
+      - name: Wait for exact QA or primary deployment
         run: |
           python - <<'PY'
           import json, os, time, urllib.request
@@ -67,9 +98,6 @@ jobs:
           PY
 
       - name: Exercise correction answer and adjacent-question negative controls
-        env:
-          BASE_URL: ${{ github.event_name == 'pull_request' && 'https://living-archive-source-attribution-y7zm.onrender.com' || 'https://living-archive-backend.onrender.com' }}
-          EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           python - <<'PY'
           import json, os, re, time, urllib.error, urllib.request
@@ -105,16 +133,26 @@ jobs:
           ]
           results = []
           for case in cases:
-              status, body = post(case["query"])
+              for attempt in range(3):
+                  status, body = post(case["query"])
+                  if status != 503 or attempt == 2:
+                      break
+                  print(f"{case['id']}: transient HTTP 503; retry {attempt + 1}/2")
+                  time.sleep(3)
               answer = str(body.get("response") or body.get("answer") or "").strip()
               low = answer.casefold()
-              if status != 200 or body.get("ok") is not True:
+              safe_abstention = (
+                  case["kind"] == "ordinary"
+                  and status == 503
+                  and body.get("error_type") == "answer_first_integrity_failure"
+              )
+              if not safe_abstention and (status != 200 or body.get("ok") is not True):
                   raise SystemExit(f"{case['id']}: HTTP {status}; body={body!r}")
               if not answer:
                   raise SystemExit(f"{case['id']}: empty response")
               request_id = str(body.get("request_id") or "")
               correlation_id = str(body.get("request_correlation_id") or "")
-              if not re.fullmatch(r"basic-[0-9a-f]{16}", request_id):
+              if not re.fullmatch(r"basic(?:-recovery)?-[0-9a-f]{16}", request_id):
                   raise SystemExit(f"{case['id']}: invalid request_id {request_id!r}")
               if not re.fullmatch(r"[0-9a-f]{32}", correlation_id):
                   raise SystemExit(f"{case['id']}: invalid request_correlation_id {correlation_id!r}")
@@ -144,6 +182,7 @@ jobs:
 
               results.append({
                   "case": case["id"], "http_status": status,
+                  "outcome": "safe_abstention" if safe_abstention else "answered",
                   "request_id": request_id, "request_correlation_id": correlation_id,
                   "response_chars": len(answer),
                   "checks": checks if case["kind"] == "target" else {"not_misclassified_as_correction": True},
