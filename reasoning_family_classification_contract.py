@@ -243,10 +243,10 @@ def is_reasoning_family_classification_question(query: str) -> bool:
     import re
     q = str(query or "")
     asks_classification = bool(re.search(
-        r"\\b(?:reasoning famil(?:y|ies)|reasoning challenge|inquiry famil(?:y|ies))\\b", q, re.I
+        r"\b(?:reasoning famil(?:y|ies)|reasoning challenge|inquiry famil(?:y|ies))\b", q, re.I
     ))
     asks_boundary = bool(re.search(
-        r"\\b(?:existing|new|novel|genuinely new|unfamiliar|belongs to|distinguish|classif\\w*)\\b", q, re.I
+        r"\b(?:existing|new|novel|genuinely new|unfamiliar|belongs to|distinguish|classif\w*)\b", q, re.I
     ))
     return asks_classification and asks_boundary
 
