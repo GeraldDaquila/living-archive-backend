@@ -1,0 +1,44 @@
+name: Contemplative Accountability Exact Visitor Acceptance
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "QA/contemplative_accountability_live_acceptance.mjs"
+      - ".github/workflows/contemplative-accountability-live-acceptance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  exact-visitor-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      USE_API_ORIGIN: https://living-archive-backend.onrender.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium
+      - name: Wait for exact production commit
+        run: |
+          for attempt in $(seq 1 30); do
+            payload="$(curl -fsS --max-time 12 "$USE_API_ORIGIN/api/provider-health-readiness" || true)"
+            actual_sha="$(printf '%s' "$payload" | python -c 'import json,sys; print(json.load(sys.stdin).get("deployment_commit_sha", ""))' 2>/dev/null || true)"
+            if [ "$actual_sha" = "$GITHUB_SHA" ]; then
+              echo "Exact production commit is live: $actual_sha"
+              exit 0
+            fi
+            echo "Attempt $attempt/30: production commit='${actual_sha:-unavailable}'"
+            sleep 10
+          done
+          echo "Exact production commit did not become live."
+          exit 1
+      - name: Verify exact question through real mobile WordPress visitor UI
+        run: node QA/contemplative_accountability_live_acceptance.mjs

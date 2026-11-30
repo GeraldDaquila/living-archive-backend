@@ -1,0 +1,46 @@
+{
+  "fixture_id": "general-guide-realization-to-action-2026-11-30",
+  "captured_at": "2026-11-30",
+  "status": "IMMUTABLE_USER_APPROVED_GOLD_STAR",
+  "question": "If I received a profound realization today, how would my behavior toward people, money, time, and truth visibly change tomorrow?",
+  "response": "A realization becomes visible not because the feeling is intense, but because it changes the rule you use when choosing. Tomorrow, try one shared rule: pause before you respond, spend, commit your time, or state something as true; ask what is actually known, who is affected, and what deserves your attention. Then choose the smallest action that follows from the answer.\n\nWith people, listen through the other person’s full account before replying; ask one genuine question instead of preparing a rebuttal. With money, pause before a nonessential purchase and check whether it serves a considered priority or only an immediate mood. With time, protect one block for what matters and decline or renegotiate one commitment that does not fit, rather than treating every request as equally urgent. With truth, separate what you know from what you assume; if you discover an error, say so and correct it plainly.\n\nThese are not four separate self-improvement projects. They express one shift: from automatic reaction to deliberate, accountable attention. To make the change observable, note one moment in each area where you paused and chose differently, then review the notes at day’s end. A single day cannot prove lasting transformation; it can show whether the realization has begun to shape conduct.",
+  "assessment": {
+    "assistant_rating": "9.7/10",
+    "disposition": "user_approved_gold_star",
+    "role": "standalone_response_quality_exemplar"
+  },
+  "continuation": {
+    "title": "Borrowing Tomorrow",
+    "description": "This related Living Archive resource offers a further point of exploration for the subject raised in your question. It is a separate reading pathway, not a claim that the page is the source of every statement in the answer.",
+    "url": null,
+    "url_status": "Not established from the screenshot"
+  },
+  "provenance": {
+    "source": "User-supplied screenshot of the live Guide visitor-facing Search response, followed by explicit user instruction to elevate the reviewed response to Gold Star.",
+    "source_path": "Conversation screenshot supplied by the user on 2026-11-30.",
+    "source_date": "2026-11-30",
+    "live_surface": "Guide visitor-facing Search response",
+    "source_ref": "User-reviewed visitor-facing screenshot in the 2026-11-30 conversation.",
+    "evidence_boundary": "The screenshot establishes the exact visitor question, displayed answer, visible Continue Exploring title, and explanatory copy. It does not establish provider invocation provenance, the canonical URL of the continuation, held-out cross-question transfer, active runtime/adaptive contribution, or measured visitor outcomes.",
+    "original_near_miss": "tests/fixtures/general-guide-realization-to-action-nearmiss-2026-11-30.json remains unchanged and immutable; it is not reclassified as approved.",
+    "review_assessment": "Assistant assessment: 9.7/10. This is an assistant assessment, not a user-assigned rating.",
+    "live_correction_commit": "3272474ea253d8028e0679fe6d9c430102d053a2",
+    "visible_continuation_title": "Borrowing Tomorrow",
+    "visible_continuation_copy": "This related Living Archive resource offers a further point of exploration for the subject raised in your question. It is a separate reading pathway, not a claim that the page is the source of every statement in the answer.",
+    "doorway_verification": {
+      "status": "NOT_EVALUATED",
+      "title": "Borrowing Tomorrow",
+      "url": null,
+      "rationale": "The screenshot establishes the visible title and explanatory copy only. The canonical destination URL and incremental relevance have not been independently verified; no doorway is certified by this record."
+    }
+  },
+  "governance": "Immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned. The original near-miss remains separately preserved and unchanged.",
+  "question_family_review": {
+    "family_id": "qf-e67a8cb40ffa6f5b",
+    "classification": "NEW_QUESTION_FAMILY",
+    "reviewed_by": "user",
+    "reviewed_at": "2026-11-30",
+    "rationale": "The visitor asks how one realization would alter observable conduct tomorrow across four distinct domains; the existing weekly insight-to-action record asks for one stewardship act and is not the same normalized question.",
+    "related_benchmark_ids": []
+  }
+}

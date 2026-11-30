@@ -1,0 +1,88 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const path = "wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.334.js";
+const source = readFileSync(path, "utf8");
+
+assert.match(source, /USE_FRONTEND_BUILD\s*=\s*'v489\.334-quiet-loading-interlude'/);
+assert.match(source, /response\.clone\(\)\.json\(\)/, "must inspect a clone and preserve the caller's response body");
+assert.match(source, /error\.failureKind\s*=\s*'application_contract'/);
+assert.match(source, /error\.retryable\s*=\s*false/);
+assert.match(source, /data\.visitor_acceptance_contract/);
+assert.match(source, /function validateGuideApplicationPayload\(/);
+assert.match(source, /function hasAuthoritativeSafetyPayload\(/);
+assert.match(source, /RELATIONAL_HANDOFF/);
+assert.match(source, /GuideApplicationContractError/);
+assert.match(source, /GuideTransportError/);
+assert.match(source, /The Guide could not provide an answer that met its response standards/);
+assert.match(source, /The Guide is temporarily unavailable/);
+assert.doesNotMatch(source, /guidePayloadHasRejectedAnswerState/, "old duplicated semantic validator must stay removed");
+
+const start = source.indexOf("async function fetchUSE(payload, requestLabel)");
+const end = source.indexOf("\n/* ================================================================", start + 1);
+assert.ok(start >= 0 && end > start, "fetchUSE must remain a bounded, inspectable function");
+const fetchUse = source.slice(start, end);
+const transportCatch = fetchUse.indexOf("} catch (transportError) {");
+const applicationReject = fetchUse.indexOf("applicationPayload.failure_kind === 'application_contract'");
+const retryStatus = fetchUse.indexOf("useTransportRetryableStatus(response.status)");
+assert.ok(transportCatch > 0 && applicationReject > transportCatch,
+  "application rejection must be handled outside the transport-only catch");
+assert.ok(retryStatus > applicationReject,
+  "application rejection must be classified before retryable HTTP status handling");
+assert.match(fetchUse, /throw createGuideApplicationContractError\(/,
+  "typed application rejection must terminate the request rather than fall through to failover");
+
+console.log("PASS: v489.334 visitor acceptance source contract");
+
+const markup = readFileSync("wordpress/guide/woody-snippet-76926-universal.html", "utf8");
+const exemplar = readFileSync("tests/fixtures/feedback_loop_distinction_gold_star.md", "utf8").toLowerCase();
+
+assert.match(source, /function startGuideLoadingInterlude\(responseText\)/);
+assert.match(source, /function stopGuideLoadingInterlude\(responseText\)/);
+assert.match(source, /GUIDE_LOADING_INTERLUDE_MESSAGES/);
+assert.match(source, /prefers-reduced-motion: reduce/);
+assert.match(source, /startGuideLoadingInterlude\(responseText\);/);
+assert.match(source, /stopGuideLoadingInterlude\(responseText\);/);
+assert.match(markup, /guide-controller-v489\.334\.js\?ver=489336/);
+assert.doesNotMatch(markup, /guide-controller-v489\.329\.js/);
+assert.doesNotMatch(markup, /Guide waiting interlude: quality-first latency communication/);
+
+for (const required of [
+  "reinforcing loop",
+  "amplifies the initial movement",
+  "success → more opportunity → more success",
+  "power → more influence → more power",
+  "balancing loop",
+  "rising cost → reduced demand → stabilization",
+  "stress → withdrawal → temporary relief",
+  "repeated observations over time",
+  "direction and timing",
+  "causal direction",
+  "does not establish",
+  "direct archive evidence",
+  "conceptual sequences, not reported longitudinal studies"
+]) {
+  assert.ok(exemplar.includes(required), `feedback-loop exemplar missing: ${required}`);
+}
+
+console.log("PASS: feedback-loop distinction and request-owned loading interlude contract");
+
+const resetStart = source.indexOf("function resetArchiveSearch()");
+const resetEnd = source.indexOf("\nfunction ", resetStart + 10);
+const resetBlock = source.slice(resetStart, resetEnd > resetStart ? resetEnd : undefined);
+assert.match(resetBlock, /guideActiveRequestToken\s*=\s*\+\+guideRequestSequence/);
+assert.match(resetBlock, /stopGuideLoadingInterlude\(/);
+assert.match(source, /removeAttribute\('aria-busy'\)/);
+
+assert.match(source, /interlude\.hidden = false/);
+assert.match(source, /interlude\.hidden = true/);
+assert.match(markup, /archive-waiting-interlude[^>]*hidden/);
+assert.match(markup, /\.archive-waiting-interlude\[hidden\]\s*\{\s*display:\s*none\s*!important/);
+
+assert.match(source, /Some questions are clearer when they are not hurried/);
+assert.match(source, /A useful answer sometimes begins by resisting the first conclusion/);
+assert.match(source, /}, 2800\)/);
+assert.match(source, /document\.createElement\('div'\)/);
+assert.match(source, /responseText\.parentNode\.insertBefore\(interlude, responseText\.nextSibling\)/);
+assert.match(source, /never degrade silently to a static one-line fallback/);
+// The current production interlude completes its fade transition after 540ms.\nassert.match(source, /}, 540\)/);

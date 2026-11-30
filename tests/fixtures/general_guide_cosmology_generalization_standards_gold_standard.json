@@ -1,0 +1,15 @@
+{
+  "benchmark_id": "general-guide-cosmology-generalization-standards-gold-standard-2026-10-25",
+  "query": "What standards should be met before The Guide generalizes from one archive text to the whole cosmology?",
+  "expected_response": "A single Archive text can establish what that text says; it cannot, by itself, establish what governs the whole cosmology. The first standard is therefore fidelity to the source: read the passage in context, identify the question it addresses, and preserve its limits and qualifications. Record the exact source and distinguish clearly between the text's own claims and the Guide's interpretation or inference.\n\nA broader claim requires corroboration, not resemblance. Compare relevant and meaningfully independent Archive texts, follow explicit cross-references, and look deliberately for passages that qualify, complicate, or contradict the proposed reading. Check whether the same terms are being used in the same sense and whether a local observation is being mistaken for a universal rule. The reasoning should remain traceable: a reviewer should be able to see which passages support each part of the generalization, what evidence cuts against it, and why the broader conclusion follows.\n\nThen calibrate the conclusion to the evidence actually available. Label direct textual statements, cross-text synthesis, and tentative interpretation distinctly, and preserve exceptions or unresolved tensions rather than smoothing them away. If the evidence comes from only one text, the claim remains text-specific or a hypothesis for further testing—not an established account of the whole cosmology. An Archive-wide generalization becomes justified only when its scope, corroboration, counterevidence, and reasoning have been examined and remain open to revision.",
+  "expected_doorway": null,
+  "assertions": [
+    "Exactly three substantive paragraphs in the approved visitor-facing response.",
+    "Open with the governing boundary: one text can establish what that text says, but cannot by itself establish the whole cosmology.",
+    "First paragraph requires source fidelity and distinguishes direct claims from interpretation or inference.",
+    "Second paragraph requires corroboration, meaningful independence, counterevidence, semantic consistency, and traceable reasoning.",
+    "Final paragraph calibrates the conclusion to the evidence and distinguishes text-specific claims, cross-text synthesis, tentative interpretation, and Archive-wide generalization.",
+    "The response uses the structural progression boundary → corroboration → calibration rather than a generic list of cautions.",
+    "No doorway is present; do not invent or attach one."
+  ]
+}

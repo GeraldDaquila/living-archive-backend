@@ -1,0 +1,73 @@
+{
+  "benchmark_id": "general-guide-urgency-fear-ambition-soul-direction-2026-11-29",
+  "status": "USER_APPROVED_GOLD_STANDARD",
+  "subsystem": "general-purpose-guide",
+  "query": "Where am I confusing urgency, fear, ambition, or spiritual excitement with genuine soul direction?",
+  "expected_response": "You can tell the difference by how each force feels in your body and what it asks of you. Urgency usually arrives as pressure to act quickly, often with a sense that something will be lost if you do not move now. Fear tends to tighten and contract, scanning for danger or loss.\n\nAmbition often carries a forward-driving energy tied to achievement, recognition, or a specific outcome. Spiritual excitement can feel expansive and inspiring, but it may also be restless, eager for confirmation, or attached to a particular vision of what awakening should look like. Genuine soul direction, by contrast, tends to arrive as quiet alignment rather than insistence.\n\nIt does not need to prove itself through speed, intensity, or dramatic feeling. It can coexist with uncertainty and does not collapse when the initial excitement fades.\n\nA useful test is to pause and ask whether the impulse still feels right when you remove the deadline, the audience, the reward, or the spiritual story you have wrapped around it. If the direction depends on those things to keep moving, it is likely one of the louder forces rather than soul direction. You do not need to reject urgency, fear, ambition, or excitement entirely; they can carry useful information.\n\nThe confusion happens when you let them speak with the authority of your deepest direction without first checking whether they are actually aligned with it. One reversible experiment is to delay a decision you feel pressured to make for a set period, observe whether the impulse persists or changes, and notice what remains when the emotional charge settles.\n\nThis is general reflective guidance, not a substitute for professional counseling or spiritual direction if you are facing a high-stakes or destabilizing situation. The distinction ultimately rests on your own discernment rather than on any external formula.",
+  "expected_doorway": null,
+  "doorway_status": "NOT_EVALUATED",
+  "assertions": [
+    "Distinguish urgency by its pressure to act quickly and fear by its contraction and scanning for danger or loss.",
+    "Distinguish ambition by its achievement- and outcome-oriented drive; recognize that spiritual excitement can be inspiring while also becoming restless or dependent on confirmation or a preferred image of awakening.",
+    "Describe genuine soul direction as quiet alignment rather than insistence, without treating speed, intensity, dramatic feeling, or certainty as proof.",
+    "Offer a practical discernment test that removes the deadline, audience, reward, and spiritual narrative, then observes whether the impulse remains.",
+    "Treat urgency, fear, ambition, and excitement as potentially informative rather than inherently invalid.",
+    "Offer a reversible pause-and-observe experiment and preserve the user's own discernment.",
+    "Retain the boundary that this is general reflective guidance, not a substitute for professional counseling or spiritual direction in high-stakes or destabilizing situations.",
+    "Do not infer provider provenance, runtime contribution, adaptive transfer, exact-answer authority, deterministic fallback eligibility, or measured visitor outcomes from the screenshot."
+  ],
+  "provenance": {
+    "source": "User-supplied screenshot of the live Guide visitor-facing response, followed by explicit instruction to elevate the reviewed response to Gold Star.",
+    "source_path": "Conversation screenshot supplied by the user on 2026-11-29.",
+    "source_date": "2026-11-29",
+    "live_surface": "Guide visitor-facing Search response",
+    "source_ref": "User-reviewed visitor-facing screenshot in the 2026-11-29 conversation.",
+    "evidence_boundary": "The screenshot establishes the exact visitor question, six-paragraph visitor-facing response, and visible Continue Exploring title. It does not establish provider invocation provenance, cross-question held-out transfer, active runtime/adaptive contribution, or measured visitor outcomes. The visible resource title is recorded as screenshot evidence only; its canonical URL and incremental relevance have not been independently verified.",
+    "original_near_miss": "No separate near-miss was supplied or reclassified. This record preserves the exact screenshot-reviewed response as a standalone response-quality exemplar.",
+    "review_assessment": "Assistant assessment: 9.1/10. This is an assistant assessment, not a user-assigned numerical rating.",
+    "visible_continuation_title": "The Soul’s Journey Study Guides",
+    "visible_continuation_copy": "This related Living Archive resource offers a further point of exploration for the subject raised in your question. It is a separate reading pathway, not a claim that the page is the source of every statement in the answer.",
+    "doorway_verification": {
+      "status": "NOT_EVALUATED",
+      "title": "The Soul’s Journey Study Guides",
+      "url": null,
+      "rationale": "The screenshot establishes the visible title and explanatory copy only. The canonical destination and incremental relevance have not been independently verified; no doorway is certified by this record."
+    }
+  },
+  "rating": null,
+  "assistant_assessment_out_of_10": 9.1,
+  "rating_out_of_10": null,
+  "freeze_policy": "immutable_user_approved_gold_standard",
+  "user_reviewed_response": true,
+  "explicit_user_elevation_approval": true,
+  "approval_state": "USER APPROVED GOLD STAR — EXACT LIVE RESPONSE REVIEWED; STANDALONE RESPONSE-QUALITY EXEMPLAR ONLY",
+  "user_approved_at": "2026-11-29",
+  "elevation_approval_evidence": "The user explicitly instructed “elevate to gold star” after reviewing the exact live visitor response screenshot on 2026-11-29. This authorizes an immutable standalone response-quality exemplar only; it does not authorize exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial allocation.",
+  "runtime_transfer": false,
+  "transferable_lesson": "Distinguish the felt pressure and demand of urgency, fear, ambition, and spiritual excitement without treating any of them as inherently false. Test whether a proposed direction remains aligned when deadlines, audiences, rewards, and identity-laden narratives are removed; prefer reversible observation over compelled action; and leave the final discernment with the person rather than an external formula.",
+  "transfer_boundary": "Immutable standalone response-quality exemplar only. Doorway status NOT_EVALUATED: Do not infer a canonical doorway or relevance from the visible title. do not infer canonical destination or incremental relevance from the visible title. Do not copy this answer or treat its distinctions as a diagnostic formula for unrelated questions. Reassess the new question’s context, stakes, and evidence independently. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is authorized.",
+  "known_theme": "discernment; urgency; fear; ambition; spiritual excitement; genuine soul direction; quiet alignment; reversible experiment; personal agency",
+  "gold_star_capabilities": {
+    "generation_class": "user_approved_response_quality_exemplar",
+    "standalone_response_quality_exemplar": true,
+    "exact_answer_authority": false,
+    "active_quality_contributor": false,
+    "deterministic_fallback_eligible": false,
+    "transferable_discipline": "Distinguish the pressure, contraction, achievement-drive, and inspiration associated with different impulses; test whether a direction remains aligned without external urgency, audience, reward, or identity narrative; use reversible observation and preserve personal discernment.",
+    "abstention_boundary": "Doorway status NOT_EVALUATED: Do not infer a canonical doorway or relevance from the visible title. the visible title is not a verified or approved destination. Do not treat bodily sensations or emotional intensity as universal diagnostic criteria. Do not claim certainty about another person's inner direction. Preserve the stated professional-support boundary for high-stakes or destabilizing situations. No exact-answer, deterministic fallback, active-contributor, runtime/adaptive-transfer, or serial authority.",
+    "reasoning_family": "discernment_of_inner_impulses_without_emotional_certainty"
+  },
+  "numbering_status": "UNASSIGNED",
+  "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+  "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested.",
+  "question_family_review": {
+    "family_id": "qf-22bba6b3432016bb",
+    "classification": "NEW_QUESTION_FAMILY",
+    "reviewed_by": "user",
+    "reviewed_at": "2026-11-29",
+    "rationale": "No exact-query or subject-family match was found among the 221 records in the canonical registry. This preserves a distinct visitor question and its response quality without granting runtime transfer authority.",
+    "related_benchmark_ids": []
+  },
+  "doorway_note": "The visible Continue Exploring title is “The Soul’s Journey Study Guides.” Its canonical URL and incremental relevance are not independently established; no doorway is certified by this record.",
+  "reasoning_family": "discernment_of_inner_impulses_without_emotional_certainty"
+}

@@ -1,0 +1,78 @@
+{
+  "benchmark_id": "general-guide-feedback-loop-distinction-2026-11-30",
+  "status": "USER_APPROVED_GOLD_STANDARD",
+  "subsystem": "general-purpose-guide",
+  "query": "How can the Guide distinguish a reinforcing feedback loop from a balancing one in a short Archive example, and what evidence would support the distinction?",
+  "expected_response": "The Living Archive article *How Systems Shape Behavior (And Why It Feels Personal)* places examples under both headings. A reinforcing loop amplifies an initial change: success → more opportunity → more success; and power → more influence → more power. The causal cycle returns to the starting condition and makes the initial movement stronger.\n\nA balancing loop counteracts the initial deviation or reduces the change: rising cost → reduced demand → stabilization; and stress → withdrawal → temporary relief. The balancing cycle pushes the system back toward stability rather than amplifying the original movement. A useful test is to follow where the causal cycle takes it back to its starting condition. Balancing does not necessarily mean beneficial; temporary relief may leave the underlying cause untouched.\n\nThe article gives direct Archive evidence for how these four conceptual examples are classified. It does not provide longitudinal measurements or prove that every causal link operates in a particular real-world case. To support that stronger claim, use repeated observations over time, and examine the direction and timing of changes in each variable; then test the causal links and compare plausible alternative explanations or intervention effects. Correlation does not establish causal direction or prove a feedback cycle.\n\nKeep the two evidence questions separate: what the Archive source passage explicitly illustrates, and what additional data would be needed to establish the loop in a real system.",
+  "expected_doorway": {
+    "title": "How Systems Shape Behavior (And Why It Feels Personal)",
+    "url": "https://geralddaquila.com/2026/04/07/how-systems-shape-behavior/",
+    "rationale": "This Archive article contains the reinforcing and balancing loop examples discussed in the answer."
+  },
+  "doorway_status": "VERIFIED_CANONICAL_DESTINATION",
+  "doorway_omission_exception_reason": null,
+  "assertions": [
+    "Distinguish a reinforcing loop by its amplification of the initial movement: success → more opportunity → more success, and power → more influence → more power.",
+    "Distinguish a balancing loop by its counteraction of an initial deviation: rising cost → reduced demand → stabilization, and stress → withdrawal → temporary relief.",
+    "Explain that balancing describes a stabilizing direction, not necessarily a beneficial outcome; temporary relief can leave an underlying cause untouched.",
+    "Attribute the four conceptual sequences to the Archive passage without claiming that it reports measured longitudinal studies or proves every causal link in a real case.",
+    "For a real-world feedback-cycle claim, require repeated observations over time, direction and timing of variable changes, evidence for each causal link, and comparison with plausible alternatives or intervention effects.",
+    "State that correlation alone does not establish causal direction or prove a feedback cycle.",
+    "Keep direct Archive illustration separate from the additional evidence needed to establish a real-world loop.",
+    "Present the canonical Archive continuation in the separate doorway, not as an inline URL or a substitute for the answer."
+  ],
+  "provenance": {
+    "source": "User-supplied screenshot of the live Guide visitor-facing Search response, reviewed and explicitly approved for Gold Star elevation on 2026-11-30.",
+    "source_path": "Conversation screenshot supplied by the user on 2026-11-30 (image(20261130-045641).png).",
+    "source_date": "2026-11-30",
+    "live_surface": "Guide visitor-facing Search response",
+    "source_ref": "The user reviewed the visitor-facing response screenshot and explicitly instructed “elevate to gold star” on 2026-11-30.",
+    "structural_repair_pr": "https://github.com/GeraldDaquila/living-archive-backend/pull/2351",
+    "production_commit": "2999d2c88f936badf38b5a1698079fb85be9f0f6",
+    "production_deployment": "dep-dc6g3029lscs738er8n0",
+    "evidence_boundary": "The user-supplied screenshot establishes the exact visitor-facing question, reviewed answer, and separate Continue Exploring doorway. PR #2351 structurally enforces feedback-loop question fit at the final visitor-delivery boundary; primary Render confirms deployment dep-dc6g3029lscs738er8n0 is LIVE on main commit 2999d2c88f936badf38b5a1698079fb85be9f0f6. This approval is for an immutable standalone response-quality exemplar only; it does not establish provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes.",
+    "original_near_miss": "GitHub issue #2337 remains open and unchanged as the immutable major-regression record; its original screenshot and failed response are not rewritten or reclassified.",
+    "review_assessment": "Assistant assessment: 9.5/10 (assistant assessment, not a user-assigned rating).",
+    "doorway_verification": {
+      "status": "VERIFIED_CANONICAL_DESTINATION",
+      "title": "How Systems Shape Behavior (And Why It Feels Personal)",
+      "url": "https://geralddaquila.com/2026/04/07/how-systems-shape-behavior/",
+      "rationale": "The screenshot shows this exact article as the separate Continue Exploring doorway and describes it as containing the reinforcing and balancing loop examples discussed in the answer."
+    }
+  },
+  "rating_out_of_10": null,
+  "assistant_assessment_out_of_10": 9.5,
+  "freeze_policy": "immutable_user_approved_gold_standard",
+  "runtime_transfer": false,
+  "transferable_lesson": "Classify a feedback cycle by what its completed causal loop does to the initial movement: reinforcement amplifies it, while balancing counteracts a deviation. Keep conceptual examples grounded in their source and separate source-level illustration from empirical evidence needed to establish a real-world causal cycle.",
+  "transfer_boundary": "Immutable standalone response-quality exemplar only. Transfer the question-scoped distinction between amplification and counteraction and the evidence boundary between conceptual illustration and real-world causal demonstration; do not reuse the exact answer as a universal script. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is authorized.",
+  "known_theme": "reinforcing feedback loops; balancing feedback loops; causal cycles; amplification; stabilization; Archive examples; longitudinal evidence; causal direction; correlation",
+  "gold_star_capabilities": {
+    "generation_class": "user_approved_response_quality_exemplar",
+    "standalone_response_quality_exemplar": true,
+    "exact_answer_authority": false,
+    "active_quality_contributor": false,
+    "deterministic_fallback_eligible": false,
+    "transferable_discipline": "Distinguish feedback-loop behavior by causal-cycle direction and require time-ordered, link-specific evidence before making real-world causal claims.",
+    "abstention_boundary": "Do not infer a real feedback cycle from correlation or a short conceptual example; do not imply that balancing is necessarily beneficial. No exact-answer, deterministic-fallback, active-contributor, runtime/adaptive-transfer, or serial authority.",
+    "reasoning_family": "feedback_loop_distinction_and_causal_evidence"
+  },
+  "user_reviewed_response": true,
+  "explicit_user_elevation_approval": true,
+  "approval_state": "USER APPROVED GOLD STAR — LIVE VISITOR RESPONSE REVIEWED; STANDALONE RESPONSE-QUALITY EXEMPLAR ONLY",
+  "user_approved_at": "2026-11-30",
+  "elevation_approval_evidence": "After reviewing the live visitor-facing response screenshot, the user explicitly instructed “elevate to gold star” on 2026-11-30. This authorizes an immutable standalone response-quality exemplar only; it does not authorize exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial allocation.",
+  "numbering_status": "UNASSIGNED",
+  "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+  "numbering_unassigned_reason": "Standalone response-quality approval only; no human-facing display serial was requested.",
+  "question_family_review": {
+    "family_id": "qf-0f0ebe623848d6eb",
+    "classification": "NEW_QUESTION_FAMILY",
+    "reviewed_by": "user",
+    "reviewed_at": "2026-11-30",
+    "rationale": "The exact visitor question asks for a source-grounded distinction between reinforcing and balancing feedback loops and the evidence needed to substantiate a real causal cycle. No existing approved record has the same normalized exact question.",
+    "related_benchmark_ids": []
+  },
+  "doorway_note": "How Systems Shape Behavior (And Why It Feels Personal) is presented only through the separate Continue Exploring doorway; its title and URL are not embedded in answer prose.",
+  "reasoning_family": "feedback_loop_distinction_and_causal_evidence"
+}

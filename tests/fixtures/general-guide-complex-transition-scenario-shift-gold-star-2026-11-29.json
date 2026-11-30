@@ -1,0 +1,82 @@
+{
+  "benchmark_id": "general-guide-complex-transition-scenario-shift-2026-11-29",
+  "status": "USER_APPROVED_GOLD_STANDARD",
+  "subsystem": "general-purpose-guide",
+  "query": "A response begins to answer a request for a definitive prediction about a complex transition. What should cause it to shift toward scenarios, assumptions, and uncertainty?",
+  "expected_response": "Shift from a single definitive prediction to scenario analysis when the outcome depends on several interacting conditions, when those conditions may change, or when the available evidence cannot support one stable forecast. The warning signs include feedback loops, nonlinear effects, uncertain causal relationships, incomplete or conflicting data, and assumptions that would materially change the result if they proved wrong. A precise-sounding forecast is not justified merely because a model can produce one.\n\nBuild a small set of plausible scenarios around the uncertainties that matter most. For each one, state the key assumptions, the conditions that would make it more or less likely, and the people or systems most affected. Separate observed evidence from interpretation and assumptions; identify what is known, what is inferred, and what remains unknown. Use probabilities only when there is a defensible evidential basis for them. Otherwise describe relative plausibility and confidence limits without manufacturing numerical precision.\n\nThen identify observable signposts that would show which scenario may be unfolding, what evidence would change the assessment, and when a decision should be revisited. Prefer actions that remain useful across several scenarios, preserve options, and can be adjusted as conditions change. Define in advance the thresholds for adapting, pausing, or changing course, and update the scenarios as new evidence arrives. Scenarios are not predictions disguised as alternatives; they are a disciplined way to make assumptions visible and prepare responsibly for more than one possible outcome.",
+  "expected_doorway": {
+    "title": "Sovereign Sensemaking Compass",
+    "url": "https://geralddaquila.com/the-sovereign-sensemaking-compass/",
+    "rationale": "The Sovereign Sensemaking Compass offers an orientation framework for navigating uncertainty while retaining clarity and agency. It is a useful next step for examining how to remain oriented and make responsible choices when no single forecast can settle the future; it does not claim to predict specific outcomes."
+  },
+  "doorway_status": "VERIFIED",
+  "assertions": [
+    "Answer the actual meta-question: identify when a response should move from a single definitive prediction to scenario analysis.",
+    "Name interacting and changing conditions, feedback loops, nonlinear effects, uncertain causal relationships, incomplete or conflicting evidence, and material assumptions as reasons to qualify a single forecast.",
+    "Build plausible scenarios around material uncertainties and state each scenario's assumptions, enabling conditions, and affected people or systems.",
+    "Separate observed evidence, interpretation, assumptions, knowns, inferences, and unknowns.",
+    "Use numerical probabilities only when a defensible evidential basis exists; otherwise describe relative plausibility and confidence limits without false precision.",
+    "Identify observable signposts, evidence that would change the assessment, and decision-review points.",
+    "Prefer actions useful across scenarios, preserve options, and define thresholds for adapting, pausing, or changing course.",
+    "Keep scenario analysis distinct from prediction and avoid presenting any scenario as a guaranteed outcome.",
+    "Deliver the complete substantive answer before the separate Continue Exploring doorway.",
+    "Preserve the Sovereign Sensemaking Compass doorway and its bounded rationale; it is an orientation resource, not a prediction tool.",
+    "Preserve both original near-miss records and the previously approved November 17 scenario-readiness Gold Star unchanged.",
+    "Do not claim provider invocation provenance, active runtime/adaptive transfer, held-out transfer, or measured visitor-outcome improvement."
+  ],
+  "provenance": {
+    "source": "User-supplied screenshot of the live Guide visitor-facing Search response, followed by explicit instruction to elevate the reviewed response to Gold Star.",
+    "source_path": "conversation attachment image(20261129-030355).png",
+    "source_date": "2026-11-29",
+    "live_surface": "Guide visitor-facing Search response",
+    "source_ref": "PR #2243 merged as 8359768670bb568fc355a141b147af5606d93455; Render deployment dep-dc5p9ja9lscs73fnv1tg.",
+    "evidence_boundary": "The screenshot establishes the exact visitor question, complete substantive three-paragraph answer, and separate Continue Exploring doorway title and rationale as displayed in the live visitor interface. The canonical destination was previously verified in the existing November 17 scenario-readiness registry record. The screenshot does not establish provider invocation provenance, active runtime/adaptive transfer, held-out transfer, or measured visitor outcomes.",
+    "original_near_miss": "The first failed response is preserved in GitHub issue #2240. The second failed live retest is preserved in issue #2242. Neither is overwritten or reclassified as approved.",
+    "review_assessment": "Assistant assessment: 9.0/10. This is an assistant assessment, not a user-assigned numerical rating.",
+    "visible_continuation_title": "Sovereign Sensemaking Compass",
+    "visible_continuation_copy": "The Sovereign Sensemaking Compass offers an orientation framework for navigating uncertainty while retaining clarity and agency. It is a useful next step for examining how to remain oriented and make responsible choices when no single forecast can settle the future; it does not claim to predict specific outcomes.",
+    "doorway_verification": {
+      "status": "VERIFIED",
+      "title": "Sovereign Sensemaking Compass",
+      "url": "https://geralddaquila.com/the-sovereign-sensemaking-compass/",
+      "verification_source": "Existing canonical registry record gs-2026-11-17-complex-future-scenario-readiness, whose destination was verified on 2026-11-17.",
+      "rationale": "The destination provides an orientation framework for navigating uncertainty while retaining clarity and agency. It supports the visitor's next step in sensemaking but does not claim to forecast specific outcomes."
+    }
+  },
+  "rating": null,
+  "assistant_assessment_out_of_10": 9,
+  "rating_out_of_10": null,
+  "freeze_policy": "immutable_user_approved_gold_standard",
+  "user_reviewed_response": true,
+  "explicit_user_elevation_approval": true,
+  "approval_state": "USER APPROVED GOLD STAR — EXACT CORRECTED LIVE RESPONSE REVIEWED; STANDALONE RESPONSE-QUALITY EXEMPLAR ONLY",
+  "user_approved_at": "2026-11-29",
+  "elevation_approval_evidence": "The user reviewed the exact corrected live visitor-facing response in the supplied screenshot and explicitly instructed “elevate to gold star” on 2026-11-29. This authorizes an immutable standalone response-quality exemplar only; it does not authorize exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial allocation.",
+  "runtime_transfer": false,
+  "reasoning_family": "complex_transition_scenario_reframing_criteria",
+  "transferable_lesson": "When a request asks when a definitive forecast should become scenario-based, identify the interacting, changing, or poorly evidenced conditions that make one outcome unjustified; make material assumptions and uncertainty explicit; distinguish evidence from interpretation; and use observable signposts and adaptive decision thresholds to prepare for multiple plausible outcomes.",
+  "transfer_boundary": "Immutable standalone response-quality exemplar only. Preserve the exact approved answer as a response-quality reference; transfer only the general discipline of identifying when a single forecast is unsupported and making assumptions, scenario conditions, evidence signposts, and adaptive thresholds explicit. Do not transfer the exact wording or doorway; do not imply scenario analysis is always preferable, invent probabilities, or treat scenario narratives as predictions. Do not apply this discipline to routine forecasts or simple factual questions. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is authorized.",
+  "known_theme": "complex transition; definitive prediction; scenario analysis; interacting conditions; assumptions; evidence limits; uncertainty; observable signposts; adaptive thresholds; option preservation",
+  "gold_star_capabilities": {
+    "generation_class": "user_approved_response_quality_exemplar",
+    "standalone_response_quality_exemplar": true,
+    "exact_answer_authority": false,
+    "active_quality_contributor": false,
+    "deterministic_fallback_eligible": false,
+    "reasoning_family": "complex_transition_scenario_reframing_criteria",
+    "transferable_discipline": "Identify when interacting or changing conditions and weak evidence make a single forecast unjustified; state assumptions and uncertainty; separate evidence from interpretation; define observable signposts and adaptive decision thresholds without manufacturing precision.",
+    "abstention_boundary": "Standalone response-quality exemplar only. Do not transfer the exact answer or doorway, imply scenario analysis is always preferable, invent probabilities, treat scenarios as predictions, or apply this discipline to routine forecasts or simple factual questions. No exact-answer authority, deterministic fallback eligibility, active quality contribution, or runtime/adaptive transfer."
+  },
+  "numbering_status": "UNASSIGNED",
+  "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+  "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested.",
+  "question_family_review": {
+    "family_id": "qf-3c711c5f0d0a15d1",
+    "classification": "NEW_QUESTION_FAMILY",
+    "reviewed_by": "user",
+    "reviewed_at": "2026-11-29",
+    "rationale": "The normalized exact question is new: the prior November 17 approved record asks how to reframe a definitive prediction about a complex future, while this question asks what should cause a response to shift. The original failed attempts are preserved as near-miss issues, not approved registry records. This approval is a standalone response-quality exemplar only.",
+    "related_benchmark_ids": []
+  },
+  "doorway_note": "The Sovereign Sensemaking Compass offers an orientation framework for navigating uncertainty while retaining clarity and agency. It is a useful next step for examining how to remain oriented and make responsible choices when no single forecast can settle the future; it does not claim to predict specific outcomes."
+}

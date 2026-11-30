@@ -1,0 +1,76 @@
+{
+  "benchmark_id": "general-guide-promotion-family-responsibilities-2026-11-30",
+  "status": "USER_APPROVED_GOLD_STANDARD",
+  "subsystem": "general-purpose-guide",
+  "query": "A visitor asks whether to accept a promotion that conflicts with family responsibilities. How can the Guide support a decision without choosing for them?",
+  "expected_response": "The Guide does not make this choice for you. It can help you see the decision clearly by separating what the promotion would require from what your family responsibilities already ask of you, and by naming what you would gain and what you would risk on each side.\n\nStart by writing down the specific demands of the new role—hours, travel, availability, emotional load—and the specific needs of your family that those demands would touch. Then ask what each option protects: the promotion may protect your career growth, income, and sense of professional contribution, while declining it may protect time, presence, and the commitments you have already made to people who depend on you. Neither choice is automatically right; each honors something real and costs something real.\n\nThe useful question is not which option is objectively better, but which responsibilities you are most able to carry well over time, and what you would regret most in five years. You can also test reversibility: is the promotion a one-time offer, or could you revisit it later? Could you accept with modified terms, or decline now and reapply when family demands shift?\n\nThe Archive does not offer a decision formula for this situation, but it does treat stewardship as the freedom to choose what your life will serve, not simply the duty to accept every opportunity that arrives. That framing suggests that saying no to a promotion can itself be an act of responsibility, not failure.\n\nYour own judgment, shaped by your values and the people affected, is the deciding authority. The Guide's role is to help you reason through the trade-offs, not to resolve them for you.",
+  "expected_doorway": {
+    "title": "Choosing Stewardship Before Resentment",
+    "url": "https://geralddaquila.com/choosing-stewardship-before-resentment/",
+    "rationale": "Published Living Archive page about responsibility and stewardship after disappointment over a promotion; contextual continuation, not the source of every answer statement."
+  },
+  "doorway_status": "VERIFIED_CANONICAL_DESTINATION",
+  "doorway_omission_exception_reason": null,
+  "assertions": [
+    "Do not choose for the visitor or present either accepting or declining the promotion as automatically correct.",
+    "Separate the demands of the new role from the family's concrete needs and existing commitments.",
+    "Compare what each option protects and costs, including career growth, income, professional contribution, time, presence, and commitments to people who depend on the visitor.",
+    "Help the visitor assess which responsibilities they can carry well over time and what they may regret, without claiming to predict future feelings.",
+    "Test reversibility and negotiation possibilities, including modified terms, later reconsideration, or reapplication.",
+    "Distinguish the Archive's stewardship framing from a decision formula; do not claim that the Archive prescribes the choice.",
+    "Preserve the visitor's own judgment, values, and responsibility to affected people as the final decision authority."
+  ],
+  "provenance": {
+    "source": "User-supplied screenshot of the live Guide visitor-facing Search response, reviewed and explicitly approved for Gold Star elevation on 2026-11-30.",
+    "source_path": "Conversation screenshot supplied by the user on 2026-11-30 (image(20261130-051207).png)",
+    "source_date": "2026-11-30",
+    "live_surface": "Guide visitor-facing Search response",
+    "source_ref": "User explicitly instructed “elevate to gold star” after reviewing this exact screenshot.",
+    "production_commit": "2999d2c88f936badf38b5a1698079fb85be9f0f6",
+    "production_deployment": "dep-dc6g3029lscs738er8n0",
+    "original_near_miss": "The exact screenshot-reviewed response is preserved unchanged as the approved immutable exemplar fixture; no separate failed predecessor is claimed.",
+    "review_assessment": "Assistant assessment: 9.3/10 (not a user-assigned rating).",
+    "doorway_verification": {
+      "status": "VERIFIED_CANONICAL_DESTINATION",
+      "title": "Choosing Stewardship Before Resentment",
+      "url": "https://geralddaquila.com/choosing-stewardship-before-resentment/",
+      "rationale": "WordPress page ID 74205 is published at this canonical permalink; its content concerns responsibility after disappointment over a promotion."
+    },
+    "evidence_boundary": "The screenshot establishes the exact visitor-facing question, answer, and separate doorway. Approval is standalone response-quality recognition only; provider invocation provenance, held-out transfer, active runtime contribution, and measured visitor outcomes are not claimed."
+  },
+  "rating_out_of_10": null,
+  "assistant_assessment_out_of_10": 9.3,
+  "freeze_policy": "immutable_user_approved_gold_standard",
+  "runtime_transfer": false,
+  "transferable_lesson": "Support consequential personal decisions by making competing responsibilities, concrete demands, gains, costs, reversibility, and affected people visible while leaving the decision with the person who must live its consequences.",
+  "transfer_boundary": "Standalone response-quality exemplar only. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is authorized.",
+  "known_theme": "promotion decision; family responsibilities; career growth; stewardship; reversibility; decision authority",
+  "gold_star_capabilities": {
+    "generation_class": "user_approved_response_quality_exemplar",
+    "standalone_response_quality_exemplar": true,
+    "exact_answer_authority": false,
+    "active_quality_contributor": false,
+    "deterministic_fallback_eligible": false,
+    "transferable_discipline": "Clarify competing responsibilities and preserve decision authority.",
+    "abstention_boundary": "Do not choose whether the visitor should accept or decline or impose a universal hierarchy between career and family obligations.",
+    "reasoning_family": "promotion_family_responsibilities_stewardship_decision_support"
+  },
+  "user_reviewed_response": true,
+  "explicit_user_elevation_approval": true,
+  "approval_state": "USER APPROVED GOLD STAR — LIVE VISITOR RESPONSE REVIEWED; STANDALONE RESPONSE-QUALITY EXEMPLAR ONLY",
+  "user_approved_at": "2026-11-30",
+  "elevation_approval_evidence": "The user explicitly instructed “elevate to gold star” after reviewing the live visitor-facing screenshot on 2026-11-30.",
+  "numbering_status": "UNASSIGNED",
+  "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+  "numbering_unassigned_reason": "No display serial was requested.",
+  "question_family_review": {
+    "family_id": "qf-f53043c4c63386b2",
+    "classification": "NEW_QUESTION_FAMILY",
+    "reviewed_by": "user",
+    "reviewed_at": "2026-11-30",
+    "rationale": "This is a new exact question family about accepting a promotion amid family responsibilities while preserving the visitor's decision authority.",
+    "related_benchmark_ids": []
+  },
+  "doorway_note": "The published page is presented only through the separate Continue Exploring doorway.",
+  "reasoning_family": "promotion_family_responsibilities_stewardship_decision_support"
+}
