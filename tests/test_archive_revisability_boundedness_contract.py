@@ -1,4 +1,4 @@
-"""Regression tests for bounded Archive revisability."""
+"""Question-scoped regression tests for bounded Archive revisability."""
 import json
 from pathlib import Path
 
