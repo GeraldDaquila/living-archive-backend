@@ -2462,3 +2462,16 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 
 - **Reconciled canonical registry:** 235 records; 194 approved Gold Stars; 139 active runtime contributors; 53 response-quality exemplars (52 standalone); 39 numbered; 155 unassigned; zero duplicate benchmark IDs. No serial or runtime authority was allocated to this exemplar.
 
+
+
+## Newly elevated — 2026-11-30
+
+- **Gold Star:** `general-guide-transition-scenario-forecast-2026-11-30` preserves the corrected live Guide response to “How should the Guide distinguish a plausible transition scenario from a forecast, and what assumptions should it make visible?” after explicit user approval. Assistant assessment: **9.5/10** (assistant assessment, not a user-assigned rating). It distinguishes forecasts as estimates of expected outcomes or likelihood from scenarios as conditional, coherent pathways; it explicitly notes that either may be quantified, while probabilities require justified evidence and method. It surfaces system boundaries, starting conditions, time horizon, drivers, actors, decisions, constraints, causal links, dependencies, delays, thresholds, evidence/inference/assumption distinctions, affected groups, alternative pathways, observable signposts, and revision/rejection evidence.
+- **Near-miss preservation:** `tests/fixtures/general-guide-transition-scenario-forecast-nearmiss-2026-11-30.json` remains unchanged and is not reclassified as approved.
+- **Production:** Structural repair merged in PR #2347 as `2e95069c5160d04c2937ca601643032dc5e2ca6c`; primary Render deployment `dep-dc6fdooae00c73fppqcg` is LIVE on that exact commit.
+- **Doorway:** **Sovereign Sensemaking Compass**, https://geralddaquila.com/the-sovereign-sensemaking-compass/, is a separate contextual continuation, not a prediction tool and not embedded in answer prose.
+- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-20261130-transition-forecast`.
+- **Governance:** immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** the user-supplied screenshot establishes the exact corrected visitor-facing answer and separate doorway presentation. Render confirms the primary service is LIVE on the stated merge commit. Provider invocation provenance, held-out cross-question transfer, active runtime contribution, and measured visitor outcomes are not claimed.
+
+- **Reconciled canonical registry:** 236 records; 195 approved Gold Stars; 139 active runtime contributors; 54 response-quality exemplars (53 standalone); 39 numbered; 156 unassigned; zero duplicate benchmark IDs.

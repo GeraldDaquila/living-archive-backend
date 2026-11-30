@@ -1,6 +1,6 @@
 # Provisional successor — transition scenario vs. forecast
 
-**Status:** Structural repair candidate; pending CI, merge, primary deployment, and live user review. Not Gold Star approved.
+**Status:** USER APPROVED GOLD STAR — immutable standalone response-quality exemplar only.
 
 **Question**
 
@@ -22,4 +22,4 @@ Then test whether the scenario is plausible: its sequence should be consistent w
 
 **Approval boundary**
 
-The original screenshot remains an immutable near-miss. This candidate is not approved, numbered, or granted runtime authority. Gold Star registration requires the corrected response to be committed to main, deployed to the primary service, verified in the live visitor path, and then explicitly approved by Gerald.
+The original screenshot remains an immutable near-miss. The corrected live response was explicitly approved on 2026-11-30 and is registered as a standalone response-quality exemplar only. No display serial, exact-answer authority, deterministic fallback eligibility, active quality contribution, or runtime/adaptive transfer is granted.
