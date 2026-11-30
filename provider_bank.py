@@ -149,6 +149,11 @@ GENERAL_GUIDE_NVIDIA_NEMOTRON_HALF_OPEN_TIMEOUT_SECONDS = 5.5
 # primary a 6.5s floor; half-open probes keep their separate bounded timeout,
 # and the shared 18s arbitration window remains the hard route ceiling.
 GENERAL_GUIDE_NVIDIA_LIGHTNING_MIN_TIMEOUT_SECONDS = 6.5 + GENERAL_GUIDE_PROVIDER_TIMEOUT_GRACE_SECONDS
+# A fast first-pass candidate may receive one compact, field-scoped repair while
+# preserving the next independently ranked provider. This is not a second full
+# generation: the prior candidate and exact defect are carried in a small prompt.
+GENERAL_GUIDE_FAST_CONTRACT_REPAIR_ELIGIBLE_SECONDS = 5.0
+GENERAL_GUIDE_FAST_CONTRACT_REPAIR_TIMEOUT_SECONDS = 3.25
 FSD_REPORT_PROVIDER_CALL_TIMEOUT_SECONDS = 12.0
 
 
@@ -834,12 +839,17 @@ def _contract_rejection_reason_code(contract_reason):
 
 
 def _guide_contract_repair_timeout_preserving_fallback(
-    recovery_timeout, next_candidate_timeout, next_candidate_health_state, remaining_window
+    recovery_timeout,
+    next_candidate_timeout,
+    next_candidate_health_state,
+    remaining_window,
+    minimum_repair_timeout=GENERAL_GUIDE_MIN_CALL_TIMEOUT_SECONDS,
 ):
     """Bound same-model repair by the actual route window after reserving fallback time."""
     recovery_timeout = max(0.0, float(recovery_timeout or 0.0))
     next_candidate_timeout = max(0.0, float(next_candidate_timeout or 0.0))
     remaining_window = max(0.0, float(remaining_window or 0.0))
+    minimum_repair_timeout = max(0.1, float(minimum_repair_timeout or GENERAL_GUIDE_MIN_CALL_TIMEOUT_SECONDS))
     if recovery_timeout <= 0.0 or next_candidate_timeout <= 0.0:
         return recovery_timeout
     next_minimum_timeout = (
@@ -853,7 +863,7 @@ def _guide_contract_repair_timeout_preserving_fallback(
     if next_candidate_timeout < next_minimum_timeout:
         return recovery_timeout
     repair_budget = remaining_window - next_minimum_timeout
-    if repair_budget < GENERAL_GUIDE_MIN_CALL_TIMEOUT_SECONDS:
+    if repair_budget < minimum_repair_timeout:
         return 0.0
     return min(recovery_timeout, repair_budget)
 
@@ -4219,6 +4229,36 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
                             "Use one concrete detail from the structured movement brief. "
                             "The question must be natural, non-prescriptive, and pass the HRN surface and grounding contract."
                         )
+                elif operation == "general_guide_composition":
+                    original_user_context = next(
+                        (
+                            str(message.get("content") or "")
+                            for message in reversed(effective_messages)
+                            if isinstance(message, dict) and message.get("role") == "user"
+                        ),
+                        "",
+                    )
+                    compact_recovery_system = (
+                        "Repair the preceding Guide composition without weakening its quality contract. "
+                        "Answer the visitor's exact question, preserve correct reasoning, and fix only the "
+                        "specific contract defect. Do not invent facts or replace a substantive answer with "
+                        "generic process language. Return one JSON object matching the supplied schema. "
+                        "Preserve valid adaptive_adjudication fields and exact evidence quotes from the prior candidate."
+                    )
+                    compact_recovery_user = (
+                        "VISITOR REQUEST AND CONTEXT:\\n"
+                        + original_user_context[:2400]
+                        + "\\n\\nPRIOR CANDIDATE JSON:\\n"
+                        + str(raw_output or "")[:3200]
+                        + "\\n\\nSPECIFIC CONTRACT DEFECT:\\n"
+                        + str(contract_error or "")[:1200]
+                        + "\\n\\nCORRECTION REQUIREMENT:\\n"
+                        + correction_content
+                    )
+                    recovery_messages = [
+                        {"role": "system", "content": compact_recovery_system},
+                        {"role": "user", "content": compact_recovery_user},
+                    ]
                 else:
                     recovery_messages = list(effective_messages)
                     recovery_messages.append({
@@ -4230,6 +4270,17 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
                     _provider_call_timeout(operation, item), deadline_monotonic,
                     now=time.monotonic() if deadline_monotonic is not None else None,
                 )
+                fast_contract_repair = (
+                    operation == "general_guide_composition"
+                    and attempt_started is not None
+                    and (time.monotonic() - attempt_started)
+                    <= GENERAL_GUIDE_FAST_CONTRACT_REPAIR_ELIGIBLE_SECONDS
+                )
+                if fast_contract_repair and recovery_timeout is not None:
+                    recovery_timeout = min(
+                        float(recovery_timeout),
+                        GENERAL_GUIDE_FAST_CONTRACT_REPAIR_TIMEOUT_SECONDS,
+                    )
                 if operation == "general_guide_composition" and recovery_timeout is not None:
                     remaining_window = max(
                         0.0,
@@ -4266,6 +4317,11 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
                             next_candidate_timeout,
                             next_candidate.get("health_state"),
                             remaining_window,
+                            minimum_repair_timeout=(
+                                GENERAL_GUIDE_FAST_CONTRACT_REPAIR_TIMEOUT_SECONDS
+                                if fast_contract_repair
+                                else GENERAL_GUIDE_MIN_CALL_TIMEOUT_SECONDS
+                            ),
                         )
                         if bounded_recovery_timeout <= 0.0:
                             state["probe_in_flight"] = False
