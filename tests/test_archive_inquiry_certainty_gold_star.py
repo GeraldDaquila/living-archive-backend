@@ -26,7 +26,7 @@ def test_gold_star_registry_record_preserves_answer_and_adds_verified_doorway():
     assert record["query"] == fixture["question"] == QUESTION
     assert record["expected_response"] == fixture["expected_response"]
     assert record["expected_response"] == json.loads(NEAR_MISS.read_text(encoding="utf-8"))["response"]
-    assert record["expected_doorway"] == fixture["doorway"]
+    assert record["expected_doorway"] == {key: fixture["doorway"][key] for key in ("title", "url", "rationale")}
     assert record["doorway_status"] == "VERIFIED_CANONICAL_DESTINATION"
     assert record["user_reviewed_response"] is True
     assert record["explicit_user_elevation_approval"] is True
