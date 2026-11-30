@@ -161,13 +161,40 @@ def classify_reasoning_challenge(
                     "reason": "minimal_compatible_composition_covers_all_obligations",
                     "families": [item["reasoning_family"] for item in selected],
                     "covered_obligations": sorted(covered), "uncovered_obligations": []}
-    covered = set().union(*(set(d["invariants"]) & set(obligations) for d in compatible)) if compatible else set()
+    # If no complete solution exists, report the strongest *valid* partial
+    # composition. Never union coverage across mutually incompatible families.
+    partial = []
+    for size in range(1, min(4, len(compatible)) + 1):
+        for group in combinations(compatible, size):
+            if any(
+                other["reasoning_family"] not in item["compatible_with"]
+                or item["reasoning_family"] not in other["compatible_with"]
+                for item, other in combinations(group, 2)
+            ):
+                continue
+            union = set().union(*(set(item["invariants"]) for item in group)) & set(obligations)
+            partial.append((group, union))
+    if partial:
+        best_coverage = max(len(union) for _group, union in partial)
+        best = [(group, union) for group, union in partial if len(union) == best_coverage]
+    else:
+        best = [(tuple(), set())]
+    if len(best) > 1:
+        return {"outcome": "AMBIGUOUS",
+                "reason": "multiple_equally_covering_partial_family_compositions",
+                "families": [[item["reasoning_family"] for item in group]
+                             for group, _union in best],
+                "covered_obligations": sorted(set.intersection(
+                    *(set(union) for _group, union in best)
+                )) if best else [],
+                "uncovered_obligations": sorted(set(obligations) - set.intersection(
+                    *(set(union) for _group, union in best)
+                )) if best else list(obligations)}
+    selected, covered = best[0]
     uncovered = sorted(set(obligations) - covered)
-    contributing_families = [d["reasoning_family"] for d in compatible
-                              if set(d["invariants"]) & set(obligations)]
     return {"outcome": "NEW_CHALLENGE_CANDIDATE",
-            "reason": "complete_catalogue_does_not_cover_essential_obligations",
-            "families": contributing_families,
+            "reason": "no_valid_family_or_composition_covers_all_essential_obligations",
+            "families": [item["reasoning_family"] for item in selected],
             "covered_obligations": sorted(covered),
             "uncovered_obligations": uncovered,
             "approval_state": "NOT_CREATED_NOT_APPROVED"}
