@@ -90,6 +90,11 @@ on:
           - "https://living-archive-backend.onrender.com"
           - "https://living-archive-backend-mirror.onrender.com"
 
+# Serialize only duplicate runs for this workflow and PR; never cancel unrelated production work.
+concurrency:
+  group: gold-standard-registry-validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
