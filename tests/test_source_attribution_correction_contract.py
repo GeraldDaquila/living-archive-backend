@@ -127,6 +127,7 @@ def test_outermost_visitor_boundary_cannot_restore_an_unverified_attribution_doo
         "canonical_doorway": {"title": "Adjacent page", "url": "https://example.invalid/adjacent"},
         "authoritative_doorway": {"title": "Another page", "url": "https://example.invalid/another"},
     }
+    assert guide_app._guide_query_explicitly_forbids_handoff(QUESTION) is True
     finalized = guide_app._guide_restore_verified_doorway(payload, QUESTION)
     assert finalized["recommendation"] is None
     assert finalized["canonical_doorway"] is None
