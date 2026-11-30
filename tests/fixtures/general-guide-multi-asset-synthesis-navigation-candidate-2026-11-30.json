@@ -1,6 +1,6 @@
 {
   "candidate_id": "general-guide-multi-asset-synthesis-navigation-candidate-2026-11-30",
-  "status": "PROVISIONAL_STRUCTURAL_CANDIDATE_NOT_USER_APPROVED",
+  "status": "APPROVED_GOLD_STAR_RESPONSE_EXEMPLAR",
   "question": "A visitor asks a question whose answer requires connecting three Archive assets that address different parts of the problem. How should USE establish the connection and provide a traceable navigation path?",
   "response": "Begin by breaking the visitor's question into the distinct things it needs to explain. It should then search the canonical Living Archive for a bounded set of candidate assets and inspect their actual contents. Search rank, shared keywords, titles, or topical similarity can help discover material, but they do not establish that an asset answers the question.\n\nFor each asset that materially contributes, the process should record the part of the question it addresses, the specific contribution supported by that source, the limits of what it establishes, and its relationship to the other assets. The connection must be explained, not merely asserted: show how the sources complement, qualify, contextualize, or distinguish one another. Preserve differences in authority, scope, scale, and meaning rather than forcing them into a single claim.\n\nSeparate three layers: claims directly supported by each Archive asset; the cross-source synthesis, with the reasoning that connects those claims; and brief orientation that helps the visitor understand the whole. Each source-derived claim should point to the asset that supports it.\n\nThen provide an ordered navigation path using each asset's verified canonical title and URL. Explain what the visitor will find there and why to read it in that order. Verify every destination against the canonical Archive record; never infer a URL from a title or trust an unverified search result. Use only the assets that add distinct value—three are appropriate when three are genuinely needed, not as a quota. If a source, relationship, or destination cannot be verified, say so and omit it. If the available material is insufficient, identify the gap and ask one focused clarification rather than fabricating a connection or navigation path. This is the method should be followed; no actual three-asset retrieval is claimed in answering this design question.",
   "provenance": {
@@ -9,8 +9,10 @@
     "doorway": null
   },
   "approval": {
-    "user_approved": false,
-    "gold_star": false,
+    "user_approved": true,
+    "approved_on": "2026-12-01",
+    "gold_star": true,
+    "gold_star_scope": "Guide-design method response: multi-asset selection, source-role mapping, cross-source synthesis, claim provenance, verified ordered navigation, and transparent limits",
     "registry_admission": false
   }
 }

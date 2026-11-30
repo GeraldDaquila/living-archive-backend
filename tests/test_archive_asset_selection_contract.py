@@ -171,3 +171,22 @@ def test_original_near_miss_is_preserved_byte_for_byte():
     assert record["question"] == QUESTION
     assert record["preservation_rule"].startswith("Do not edit")
     assert "generic" in record["failure"]["kind"].casefold()
+
+
+
+def test_approved_gold_star_exemplar_passes_contract_and_preserves_near_miss():
+    candidate_path = Path(
+        "tests/fixtures/general-guide-multi-asset-synthesis-navigation-candidate-2026-11-30.json"
+    )
+    candidate = json.loads(candidate_path.read_text(encoding="utf-8"))
+    assert candidate["status"] == "APPROVED_GOLD_STAR_RESPONSE_EXEMPLAR"
+    assert candidate["approval"]["user_approved"] is True
+    assert candidate["approval"]["gold_star"] is True
+    assert candidate["approval"]["registry_admission"] is False
+    report = evaluate_archive_asset_selection_response(
+        candidate["question"], candidate["response"]
+    )
+    assert report["passed"], report["missing"]
+    near_miss = json.loads(NEARMISS_PATH.read_text(encoding="utf-8"))
+    assert near_miss["status"] == "IMMUTABLE_NEAR_MISS"
+    assert near_miss["failure"]["kind"] == "OFF_QUESTION_GENERIC_ESSAY"
