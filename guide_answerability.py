@@ -175,7 +175,7 @@ def has_reality_vs_ideology_explanation(response: str) -> bool:
 
 def has_interdisciplinary_domain_selection_explanation(response: str) -> bool:
     """Require a substantive answer to the primary-domain/secondary-connection task."""
-    text = re.sub(r"\\s+", " ", str(response or "")).casefold()
+    text = re.sub(r"\s+", " ", str(response or "")).casefold()
     return bool(
         all(term in text for term in ("psychology", "ethics", "governance"))
         and "primary domain" in text
@@ -271,7 +271,11 @@ def enforce_answerability_payload(query: str, payload: Any) -> Any:
         "canonical continuation was verified for this answer."
     )
     corrected["navigation_suppressed_by_task_contract"] = True
-    corrected["processing"] = (\n        "final_visitor_boundary_interdisciplinary_domain_recovery"\n        if interdisciplinary_failure\n        else "final_visitor_boundary_layered_answerability_recovery"\n    )
+    corrected["processing"] = (
+        "final_visitor_boundary_interdisciplinary_domain_recovery"
+        if interdisciplinary_failure
+        else "final_visitor_boundary_layered_answerability_recovery"
+    )
     corrected["route_source"] = "guide_final_visitor_boundary"
     return corrected
 
