@@ -84,3 +84,23 @@ def test_composition_is_rejected_without_mutual_compatibility():
     assert result["outcome"] == "AMBIGUOUS"
     assert result["reason"] == "multiple_equally_covering_partial_family_compositions"
     assert result["families"] == [["left"], ["right"]]
+
+
+def test_composition_beyond_safe_depth_abstains_instead_of_claiming_novelty():
+    obligations = [f"obligation_{index}" for index in range(5)]
+    catalogue = []
+    for index, obligation in enumerate(obligations):
+        name = f"family_{index}"
+        catalogue.append({
+            "reasoning_family": name,
+            "reasoning_operation": "compare",
+            "required_inputs": ["question", "family_catalogue"],
+            "invariants": [obligation],
+            "expected_output": "classification",
+            "abstention_boundary": "Do not infer from topic words.",
+            "compatible_with": [f"family_{other}" for other in range(5) if other != index],
+        })
+    spec = dict(SPEC, obligations=obligations)
+    result = classify_reasoning_challenge("complex challenge", spec, catalogue)
+    assert result["outcome"] == "INSUFFICIENT_INFORMATION"
+    assert result["reason"] == "potential_composition_exceeds_safe_depth_bound"
