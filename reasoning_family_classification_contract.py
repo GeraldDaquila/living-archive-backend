@@ -7,7 +7,7 @@ complete taxonomy; missing structural metadata produces abstention.
 """
 from __future__ import annotations
 
-from typing import Any, Dict, Mapping, Sequence, Tuple
+from itertools import combinations\nfrom typing import Any, Dict, Mapping, Sequence, Tuple
 
 OUTCOMES = frozenset({
     "EXISTING_FAMILY",
@@ -120,33 +120,46 @@ def classify_reasoning_challenge(
                 "families": [d["reasoning_family"] for d in matches],
                 "covered_obligations": list(obligations), "uncovered_obligations": []}
 
-    # Bounded composition: only same-operation, same-output families can combine.
+    # Search by increasing composition size so the first successful layer is minimal.
+    # A hard candidate bound keeps this deterministic and prevents combinatorial blow-up.
     compatible = [d for d in descriptors
                   if d["reasoning_operation"] == operation
                   and d["expected_output"] == expected_output
-                  and set(inputs).issubset(set(d["required_inputs"]))]
+                  and set(inputs).issubset(set(d["required_inputs"]))
+                  and set(d["invariants"]) & set(obligations)]
+    if len(compatible) > 32:
+        return {"outcome": "INSUFFICIENT_INFORMATION",
+                "reason": "composition_candidate_set_exceeds_safe_bound",
+                "candidate_count": len(compatible),
+                "covered_obligations": [], "uncovered_obligations": list(obligations)}
+    compatible.sort(key=lambda d: d["reasoning_family"])
     covered = set()
     selected = []
-    remaining = list(compatible)
-    while remaining:
-        remaining = [d for d in remaining if all(
-            prior["reasoning_family"] in d["compatible_with"]
-            and d["reasoning_family"] in prior["compatible_with"]
-            for prior in selected
-        )]
-        if not remaining:
-            break
-        best = max(remaining, key=lambda d: len(set(d["invariants"]) & (set(obligations) - covered)))
-        gain = set(best["invariants"]) & (set(obligations) - covered)
-        if not gain:
-            break
-        selected.append(best)
-        covered.update(gain)
-        remaining.remove(best)
-        if covered.issuperset(obligations):
+    for size in range(2, min(4, len(compatible)) + 1):
+        solutions = []
+        for group in combinations(compatible, size):
+            names = {item["reasoning_family"] for item in group}
+            if any(
+                other["reasoning_family"] not in item["compatible_with"]
+                or item["reasoning_family"] not in other["compatible_with"]
+                for item, other in combinations(group, 2)
+            ):
+                continue
+            union = set().union(*(set(item["invariants"]) for item in group))
+            if set(obligations).issubset(union):
+                solutions.append((group, union))
+        if solutions:
+            if len(solutions) > 1:
+                return {"outcome": "AMBIGUOUS",
+                        "reason": "multiple_minimal_compatible_compositions",
+                        "families": [[item["reasoning_family"] for item in group]
+                                     for group, _union in solutions],
+                        "covered_obligations": list(obligations),
+                        "uncovered_obligations": []}
+            selected, covered = solutions[0]
             return {"outcome": "COMPOSITE_FAMILY",
-                    "reason": "compatible_composition_covers_all_obligations",
-                    "families": [d["reasoning_family"] for d in selected],
+                    "reason": "minimal_compatible_composition_covers_all_obligations",
+                    "families": [item["reasoning_family"] for item in selected],
                     "covered_obligations": sorted(covered), "uncovered_obligations": []}
     uncovered = sorted(set(obligations) - covered)
     return {"outcome": "NEW_CHALLENGE_CANDIDATE",
