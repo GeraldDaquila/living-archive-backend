@@ -1,3 +1,18 @@
+## Identity transition and release — 2026-11-30
+
+- **Gold Star:** `general-guide-identity-transition-discernment-2026-11-30` preserves the reviewed live Guide response to “What threshold am I standing at, and what part of my former identity is ready to be released?” as an immutable standalone response-quality exemplar.
+- **Assessment:** 9.7/10 (assistant assessment; not a user-assigned rating).
+- **Near-miss preservation:** `tests/fixtures/general-guide-identity-transition-nearmiss-2026-11-30.json` remains unchanged and is not reclassified as approved.
+- **Structural repair:** dedicated question-scoped discernment contract and regression tests merged in PR #2317.
+- **Production:** commit `cd22638c7e680bc8e83ece89b63895bf257dc133`; Render deployment `dep-dc6bqautlv9c73a8m7bg` verified live.
+- **Approval:** user explicitly instructed “elevate to gold star” after reviewing the live response on 2026-11-30.
+- **Governance:** standalone response-quality exemplar only; no exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is granted.
+- **Evidence boundary:** screenshot establishes the reviewed response and explicit approval, not provider provenance, held-out transfer, active runtime contribution, or measured visitor outcomes.
+
+- **Reconciled canonical registry:** 229 records; 188 approved Gold Stars; 139 active runtime contributors; 47 response-quality exemplars (46 standalone); 39 numbered; 149 unassigned; zero duplicate benchmark IDs. No serial or runtime authority was allocated.
+
+---
+
 ## Realization translated into observable conduct — 2026-11-30
 
 - **Gold Star:** `general-guide-realization-to-action-2026-11-30` preserves the exact live Guide response to “If I received a profound realization today, how would my behavior toward people, money, time, and truth visibly change tomorrow?” as an immutable standalone response-quality exemplar. It establishes one shared pause-and-check decision rule, applies it to observable choices involving people, money, time, and truth, and closes with a bounded next-day experiment and end-of-day review.
