@@ -91,7 +91,7 @@ def build_corpus_conflict_handling_recovery() -> str:
         "check whether they refer to the same practice, population, period, and conditions; then inspect the evidence and qualifications in both passages. "
         "If the scope differs, record that explanation. If the claims remain incompatible under the same conditions, retain the contradiction as established "
         "and document the evidence. If the passages are insufficient, leave the case open.\n\n"
-        "This is a general corpus-reading method. Do not assume it is a formally adopted Living Archive procedure unless a verified canonical source says so. "
+        "This is a general corpus-reading method. Do not assume it is a formally adopted Living Archive procedure unless a canonical source verified for that procedure says so. "
         "The aim is neither forced unity nor the celebration of disagreement: it is a transparent record of what each source says, what the evidence supports, "
         "what remains contested, and what could responsibly change the conclusion."
     )
