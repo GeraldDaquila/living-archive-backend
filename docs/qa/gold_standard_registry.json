@@ -13347,7 +13347,23 @@
         "production_deployment": "dep-dc6q8erm8hqs73c6fdeg",
         "review_assessment": "Assistant assessment: 9.6/10 (not a user-assigned rating).",
         "original_near_miss": "tests/fixtures/general-guide-multi-asset-synthesis-navigation-nearmiss-2026-11-30.json remains unchanged and preserves the original off-question generic essay.",
-        "evidence_boundary": "The reviewed screenshot and approved fixture establish the exact Guide-design method response. The response defines how to select, relate, synthesize, attribute, and order verified Archive assets; it does not claim that three particular assets were retrieved or inspected in this answer. The structural repair and approval commits are merged to main and the approval commit is live on the primary Render service. This admission is a standalone response-quality exemplar only; it does not establish provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes."
+        "evidence_boundary": "The reviewed screenshot and approved fixture establish the exact Guide-design method response. The response defines how to select, relate, synthesize, attribute, and order verified Archive assets; it does not claim that three particular assets were retrieved or inspected in this answer. The structural repair and approval commits are merged to main and the approval commit is live on the primary Render service. This admission is a standalone response-quality exemplar only; it does not establish provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes.",
+        "live_render_verification": {
+          "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+          "reviewed_at": "2026-12-01",
+          "screenshot_filename": "image(20261130-162233).png",
+          "screenshot_sha256": "babfd2c9d88c29596853ca78006f4014a554c59239f8d8022c9e02d664b2a958",
+          "visitor_question": "A visitor asks a question whose answer requires connecting three Archive assets that address different parts of the problem. How should USE establish the connection and provide a traceable navigation path?",
+          "doorway_decision": "INTENTIONALLY_NONE",
+          "doorway_title": "",
+          "doorway_url": "",
+          "visual_contract": [
+            "The corrected multi-asset synthesis method response is visible in the visitor-facing Guide result.",
+            "The answer separates asset selection, source-role mapping, cross-source synthesis, claim provenance, and ordered navigation.",
+            "No continuation doorway is displayed or certified; no actual three-asset retrieval is claimed."
+          ],
+          "evidence_boundary": "The user-supplied screenshot establishes the exact corrected visitor-facing answer reviewed for Gold Star elevation. It does not establish that three particular Archive assets were retrieved or inspected in this response, nor does it establish provider invocation provenance, held-out transfer, active runtime contribution, or measured visitor outcomes."
+        }
       },
       "assistant_assessment_out_of_10": 9.6,
       "rating_out_of_10": null,
