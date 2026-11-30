@@ -85,6 +85,19 @@ def test_provider_exhaustion_returns_contract_compliant_recovery_without_unverif
     assert registered_recovery_recommendation(QUESTION) is None
 
 
+def test_terminal_boundary_strips_unverified_source_policy_doorway():
+    payload = {
+        "response": PASSING,
+        "recommendation": {"title": "Guide – Source Attribution Policy", "url": "https://example.invalid/unverified"},
+        "canonical_doorway": {"title": "Adjacent page", "url": "https://example.invalid/adjacent"},
+    }
+    finalized = apply_terminal_response_contract(QUESTION, payload)
+    assert finalized["recommendation"] is None
+    assert finalized["canonical_doorway"] is None
+    assert finalized["navigation_suppressed_by_task_contract"] is True
+    assert finalized["doorway_omission_reason"] == "no_independently_verified_source_attribution_correction_resource"
+
+
 def test_near_miss_fixture_is_preserved_verbatim_and_separately_from_successor():
     path = Path(__file__).parent / "fixtures" / "general-guide-source-attribution-correction-nearmiss-2026-11-30.json"
     record = json.loads(path.read_text(encoding="utf-8"))
