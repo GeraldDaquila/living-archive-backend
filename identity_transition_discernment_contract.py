@@ -1,12 +1,17 @@
-"""Question-scoped contract for discerning identity transition and release.
-
-This contract supports reflective inquiry without claiming to know a visitor's
-inner life or prescribing a spiritual interpretation.
-"""
+"""Question-scoped contract for discerning identity transition and release."""
 import re
+from contextvars import ContextVar
 from typing import Any, Dict
 
+from belief_revision_discernment_contract import (
+    is_belief_revision_question,
+    evaluate_belief_revision_response,
+    build_belief_revision_recovery,
+    build_belief_revision_instruction,
+)
+
 _VERSION = "1.0.0"
+_CURRENT_QUESTION = ContextVar("identity_transition_current_question", default="")
 
 
 def is_identity_transition_question(question: str) -> bool:
@@ -18,6 +23,9 @@ def is_identity_transition_question(question: str) -> bool:
 
 
 def evaluate_identity_transition_response(question: str, response: str) -> Dict[str, Any]:
+    _CURRENT_QUESTION.set(str(question or ""))
+    if is_belief_revision_question(question):
+        return evaluate_belief_revision_response(question, response)
     applies = is_identity_transition_question(question)
     if not applies:
         return {"version": _VERSION, "applies": False, "passed": True, "missing": []}
@@ -44,7 +52,8 @@ def evaluate_identity_transition_response(question: str, response: str) -> Dict[
 
 
 def build_identity_transition_recovery() -> str:
-    """Offer a nuanced, non-diagnostic method for examining identity change."""
+    if is_belief_revision_question(_CURRENT_QUESTION.get()):
+        return build_belief_revision_recovery()
     return (
         "A question like this often marks a threshold between an identity that once organized your life and a way of living that may now be asking to change. I cannot know from the question alone what specific identity is ready to be released. But the threshold may be less about rejecting who you were and more about discerning which parts of that identity still express your values, and which parts have become costly ways of staying safe, useful, approved, or in control.\n\n"
         "Be careful not to mistake exhaustion for revelation. Depletion can make every role feel unbearable; that does not automatically mean the role or the person you became through it is finished. Equally, a pattern may have once been a necessary form of protection or adaptation and still no longer fit the life you are trying to lead. A useful distinction is whether rest and support restore your willingness to inhabit it, or whether, even when rested, the old pattern repeatedly asks you to betray something important. Growth or maturation may involve changing the pattern without condemning the person who needed it.\n\n"
@@ -56,6 +65,8 @@ def build_identity_transition_recovery() -> str:
 
 
 def build_identity_transition_instruction(question: str) -> str:
+    if is_belief_revision_question(question):
+        return build_belief_revision_instruction(question)
     if not is_identity_transition_question(question):
         return ""
     return (
