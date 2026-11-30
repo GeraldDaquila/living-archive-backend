@@ -230,6 +230,13 @@ def test_parser_contract_rejection_enters_bounded_same_model_repair(monkeypatch)
     assert result["model"] == "test-model"
     assert parser_calls == ["first-output", "repaired-output"]
     assert len(provider_messages) == 2
+    compact_repair_user = next(
+        message["content"] for message in provider_messages[1]
+        if message.get("role") == "user"
+    )
+    assert "What is the relationship between humility and spiritual maturity?" in compact_repair_user
+    assert "first-output" in compact_repair_user
+    assert len(compact_repair_user) < 7000
     assert any(
         "Your preceding Guide answer omitted required humility/spiritual-maturity distinctions" in message.get("content", "")
         for message in provider_messages[1]
@@ -312,6 +319,9 @@ def test_guide_skips_same_model_repair_when_it_would_strand_fallback(monkeypatch
         return 5.64
 
     monkeypatch.setattr(provider_bank, "_provider_call_timeout", record_provider_call_timeout)
+    # This test covers the ordinary full-timeout repair path, not the separate
+    # fast-contract-repair exception for a quick first-pass response.
+    monkeypatch.setattr(provider_bank, "GENERAL_GUIDE_FAST_CONTRACT_REPAIR_ELIGIBLE_SECONDS", 0.0)
     # Only 9.64 seconds remain: a 5.64-second correction plus the fallback's
     # 5-second minimum would not fit, so the correction must be skipped.
     monkeypatch.setattr(provider_bank, "GENERAL_GUIDE_FAST_FAILURE_WINDOW_SECONDS", 9.64)
@@ -481,3 +491,13 @@ def test_provider_bank_rejects_truncated_output_before_invoking_parser():
     truncation_guard = source.index("_provider_output_was_truncated(raw_output)")
     parser_invocation = source.index("parsed = parse(raw_output)")
     assert truncation_guard < parser_invocation
+
+
+def test_fast_guide_contract_repair_fits_without_stranding_independent_fallback():
+    assert provider_bank._guide_contract_repair_timeout_preserving_fallback(
+        5.25,
+        5.25,
+        "half_open",
+        8.73,
+        minimum_repair_timeout=provider_bank.GENERAL_GUIDE_FAST_CONTRACT_REPAIR_TIMEOUT_SECONDS,
+    ) == provider_bank.GENERAL_GUIDE_FAST_CONTRACT_REPAIR_TIMEOUT_SECONDS
