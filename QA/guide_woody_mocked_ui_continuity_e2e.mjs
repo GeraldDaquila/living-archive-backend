@@ -3,8 +3,8 @@ import { readFileSync, mkdirSync } from "node:fs";
 
 const GUIDE_URL = "https://geralddaquila.com/the-guide-find-your-way2/?qa_verify=guide-continuity-20261018c&qa_run=20261119b";
 const API_PATTERN = /\/api\/query(?:\/|\?|$)/;
-const EXPECTED_CONTROLLER_ARTIFACT = "guide-controller-v489.333.js";
-const CANDIDATE_CONTROLLER_SOURCE = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.333.js", "utf8");
+const EXPECTED_CONTROLLER_ARTIFACT = "guide-controller-v489.334.js";
+const CANDIDATE_CONTROLLER_SOURCE = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.334.js", "utf8");
 const CANDIDATE_ANSWER_CSS = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css", "utf8");
 const CANDIDATE_GUIDE_MARKUP = readFileSync("wordpress/guide/woody-snippet-76926-universal.html", "utf8");
 const CANDIDATE_WAITING_INTERLUDE_MARKUP = CANDIDATE_GUIDE_MARKUP.match(/<div id="archive-waiting-interlude"[^>]*><\/div>/)?.[0] || "";
@@ -214,7 +214,7 @@ await page.route("**/*", async route => {
 
 // Replace only the page's controller asset with the PR candidate. The live
 // WordPress HTML/CSS and page structure remain real; API traffic stays mocked.
-// This executes v489.333 in-browser without activating it on production.
+// This executes v489.334 in-browser without activating it on production.
 await page.route("**/*", async route => {
   const url = route.request().url();
   if (/guide-controller-v489\.\d+\.js(?:\?|$)/.test(url)) {
@@ -244,7 +244,7 @@ try {
     box.insertBefore(node, text);
   }, CANDIDATE_WAITING_INTERLUDE_MARKUP);
   await page.addStyleTag({ content: CANDIDATE_WAITING_INTERLUDE_CSS });
-  if (!candidateControllerServed) throw new Error("Candidate controller v489.333 was not requested/injected; browser test would otherwise exercise production code.");
+  if (!candidateControllerServed) throw new Error("Candidate controller v489.334 was not requested/injected; browser test would otherwise exercise production code.");
   const root = page.locator(ROOT);
   await root.waitFor({ state: "attached" });
   const input = root.locator("#archive-query-input");
