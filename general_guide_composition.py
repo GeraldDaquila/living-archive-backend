@@ -98,6 +98,10 @@ from social_mechanism_grounding_contract import (
 )
 from inquiry_family_transfer_contract import classify_inquiry_family
 from reasoning_family_classification_contract import build_reasoning_family_classification_instruction
+from reasoning_family_classification_contract import (
+    evaluate_reasoning_family_classification_response,
+    build_reasoning_family_classification_recovery,
+)
 from community_rule_decision_contract import (
     build_community_rule_decision_instruction,
     evaluate_community_rule_response,
@@ -997,8 +1001,7 @@ def _build_general_guide_system_message(
     if developmental_stage_instruction:
         parts.append(developmental_stage_instruction)
     one_sided_conflict_instruction = build_one_sided_team_conflict_instruction(question)
-    if one_sided_conflict_instruction:
-        parts.append(one_sided_conflict_instruction)
+    if one_sided_conflict_instruction:        parts.append(one_sided_conflict_instruction)
     if incomplete_knowledge_plan:
         parts.append(incomplete_knowledge_plan.get("architectural_contract", ""))
     if _is_community_liberty_limit_question(question):
@@ -1997,8 +2000,7 @@ def _has_conflicting_information_discernment(response: str) -> bool:
         return False
     opening = paragraphs[0].casefold()
     whole = " ".join(paragraphs).casefold()
-    recognizes_problem = bool(
-        re.search(r"\b(?:conflicting|contradictory|competing)\b|\b\w+\s+contradict\s+one\s+another\b", opening)
+    recognizes_problem = bool(        re.search(r"\b(?:conflicting|contradictory|competing)\b|\b\w+\s+contradict\s+one\s+another\b", opening)
         and re.search(r"\b(?:trust|credible|reliable|dependable|confidence|established)\b", opening)
         and re.search(
             r"\b(?:not|isn't|is not)\b.{0,120}\b(?:lack|shortage|more information|gather more information|collect more information)\b"
@@ -2997,8 +2999,7 @@ def _has_cosmology_generalization_standards(response: str) -> bool:
     )
 def _cosmology_generalization_standards_recovery() -> str:
     """Give direct standards for moving from a single Archive text to a corpus-wide claim."""
-    return (
-        "The Guide should not generalize from one Archive text to the whole cosmology merely because an idea sounds consistent or important. First, interpret the passage in its full context: identify what it explicitly says, what question it addresses, and any limits or qualifications. Record the exact source and distinguish the text's own claims from the Guide's interpretation or inference. A single passage can establish what that passage says; by itself, it cannot establish that the same principle governs the entire cosmology.\n\n"
+    return (        "The Guide should not generalize from one Archive text to the whole cosmology merely because an idea sounds consistent or important. First, interpret the passage in its full context: identify what it explicitly says, what question it addresses, and any limits or qualifications. Record the exact source and distinguish the text's own claims from the Guide's interpretation or inference. A single passage can establish what that passage says; by itself, it cannot establish that the same principle governs the entire cosmology.\n\n"
         "Before making a broader claim, seek corroboration across relevant and meaningfully independent Archive texts, follow explicit cross-references, and test the proposed reading against passages that qualify, complicate, or contradict it. Check whether the sources use the same terms in the same sense and whether a local statement is being mistaken for a universal rule. The reasoning should be traceable: a reviewer must be able to see which passages support each part of the generalization, what evidence cuts against it, and why the broader conclusion follows.\n\n"
         "Finally, state the conclusion at the level the evidence warrants. Label direct textual statements, cross-text synthesis, and tentative interpretation distinctly; preserve exceptions and unresolved tensions instead of smoothing them away. If evidence comes from only one text, say that the claim is text-specific or a hypothesis for further testing—not an established account of the whole cosmology. A corpus-wide generalization is justified only when its scope, corroboration, counterevidence, and reasoning have been checked and remain open to revision."
     )
@@ -3723,6 +3724,10 @@ def _parse_factory(documents: List[Dict[str, str]], query: str = "", gold_star_c
         if len(response) > 7000:
             raise ValueError("general composition response is too long")
 
+        reasoning_family_report = evaluate_reasoning_family_classification_response(query, response)
+        if reasoning_family_report.get("applies") and not reasoning_family_report.get("passed"):
+            raise ValueError("reasoning-family answer is structurally incomplete: " + ",".join(reasoning_family_report.get("missing") or []))
+
         asset_selection_report = evaluate_archive_asset_selection_response(query, response)
         if asset_selection_report.get("applies") and not asset_selection_report.get("passed"):
             raise ValueError(
@@ -3997,8 +4002,7 @@ def _parse_factory(documents: List[Dict[str, str]], query: str = "", gold_star_c
                 raise ValueError("conceptual relationship answer must resolve a meaningful tension or distinction")
 
         if _requires_stewardship_consent_relationship(query):
-            if not _has_stewardship_consent_relationship(response):
-                raise ValueError(
+            if not _has_stewardship_consent_relationship(response):                raise ValueError(
                     "stewardship–consent answer must name both concepts, distinguish responsibility from authority or permission, and preserve affected people's agency"
                 )
 
@@ -4158,6 +4162,9 @@ def _parse_factory(documents: List[Dict[str, str]], query: str = "", gold_star_c
                     raise ValueError("provider response too short for basic visitor bounds")
                 if len(response) > 7000:
                     raise ValueError("provider response too long for basic visitor bounds")
+                reasoning_family_report = evaluate_reasoning_family_classification_response(query, response)
+                if reasoning_family_report.get("applies") and not reasoning_family_report.get("passed"):
+                    raise ValueError("provider response failed the hard reasoning-family visitor boundary: " + ",".join(reasoning_family_report.get("missing") or []))
                 # Preserve question-specific conceptual requirements in the
                 # hard-integrity compatibility lane. A strict-lane rejection
                 # must not be undone by soft fallback for a substantive omission.
@@ -4997,8 +5004,7 @@ def _conceptual_relationship_recovery(question: str) -> Optional[str]:
     # an Archive-specific attribution when provider composition is unavailable.
     if (
         re.search(r"\balgorithmic(?:\s+systems?)?|\bautomated\s+systems?\b", normalized)
-        and re.search(r"\b(?:scale|amplify|reinforce|reproduce|perpetuate)\b", normalized)
-        and re.search(r"\b(?:bias(?:es)?|institutional failures?)\b", normalized)
+        and re.search(r"\b(?:scale|amplify|reinforce|reproduce|perpetuate)\b", normalized)        and re.search(r"\b(?:bias(?:es)?|institutional failures?)\b", normalized)
     ):
         return (
             "Algorithmic systems can scale existing biases or institutional failures because they often learn from, formalize, or operate within patterns that already exist. If historical data reflects unequal treatment, exclusion, or earlier institutional mistakes, a system trained or calibrated on those patterns can reproduce them across many new decisions. The technology does not need to introduce a new bias for an old pattern to become more widely applied.\n\n"
@@ -5501,6 +5507,12 @@ def _append_archive_cosmology_evidence_continuation(
 def enforce_response_contracts(question: str, response: str) -> str:
     """Validate question-specific answer obligations at the final runtime boundary."""
     candidate = _sanitize_candidate(response)
+    reasoning_family_report = evaluate_reasoning_family_classification_response(question, candidate)
+    if reasoning_family_report.get("applies") and not reasoning_family_report.get("passed"):
+        candidate = build_reasoning_family_classification_recovery()
+        recovery_report = evaluate_reasoning_family_classification_response(question, candidate)
+        if not recovery_report.get("passed"):
+            raise RuntimeError("Reasoning-family terminal recovery failed its own contract: " + ",".join(recovery_report.get("missing") or []))
     # A question-scoped non-coercion contract must survive every provider path.
     # Replace incomplete answers with the bounded recovery; preserve complete prose.
     if is_noncoercive_support_question(question) and not has_noncoercive_support_response(candidate):
@@ -5997,8 +6009,7 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
         finalized["soul_direction_discernment_gate"] = {
             "status": "deterministic_recovery_applied",
             "contract_version": direction_report.get("version"),
-            "missing": direction_report.get("missing") or [],
-            "recovery_validated": evaluate_soul_direction_discernment_response(question, recovery).get("passed") is True,
+            "missing": direction_report.get("missing") or [],            "recovery_validated": evaluate_soul_direction_discernment_response(question, recovery).get("passed") is True,
         }
         return finalized
 
@@ -6997,8 +7008,7 @@ def compose(
         return _broad_existential_recovery()
 
     # Constitutional questions are contract-critical and have a bounded
-    # canonical composition when the Constitutional Register is present.
-    # Resolve them before provider generation so required governing
+    # canonical composition when the Constitutional Register is present.    # Resolve them before provider generation so required governing
     # relationships and recovery order cannot vary by model phrasing.
     # compose() normally receives retrieval documents in context_data. If the
     # context object omits that field, recover the same canonical corpus through
@@ -7997,8 +8007,7 @@ def compose(
         # the visitor can receive the answer first and the doorway separately.
 
 
-    if is_practical_application_question(question):
-        if not has_observable_practical_actions(candidate["response"]):
+    if is_practical_application_question(question):        if not has_observable_practical_actions(candidate["response"]):
             candidate["response"] = _practical_application_recovery()
             candidate["response_shape"] = "explanatory"
         if not re.search(
