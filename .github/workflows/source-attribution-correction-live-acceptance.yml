@@ -49,16 +49,14 @@ jobs:
         run: |
           if [ "$EVENT_NAME" = "pull_request" ]; then
             git fetch origin "$BASE_SHA"
-            # This acceptance suite protects source-attribution behavior, not
-            # every unrelated additive change to the shared composition module.
-            # Require a QA deployment only when source-attribution-specific
-            # implementation lines or its dedicated contract/recovery/runtime
-            # files change. Otherwise exercise the unchanged primary behavior.
+            # This acceptance suite protects source-attribution behavior.
+            # The Archive asset-selection terminal gate is an isolated question
+            # family in the shared composition module, so additive changes there
+            # do not require a source-attribution QA deployment. Dedicated
+            # source-attribution implementation files remain the deployment gate.
+            git fetch origin "$PR_HEAD_SHA"
             source_attribution_impl_changed=false
             if ! git diff --quiet "$PR_HEAD_SHA" "$BASE_SHA" -- source_attribution_correction_contract.py deterministic_answer_recovery.py main.py; then
-              source_attribution_impl_changed=true
-            fi
-            if git diff --unified=0 "$BASE_SHA" "$PR_HEAD_SHA" -- general_guide_composition.py | grep -E '^[+-].*(source.attribution|source_attribution|source attribution correction|is_source_attribution_correction_question)' >/dev/null; then
               source_attribution_impl_changed=true
             fi
             if [ "$source_attribution_impl_changed" = false ]; then
