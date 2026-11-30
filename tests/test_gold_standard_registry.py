@@ -2860,7 +2860,7 @@ def test_society_resilience_gold_star_registry_record_preserves_verified_success
     assert record["expected_doorway"]["title"] == "Collective Nervous Systems: How Cultures Regulate Human Coherence"
     assert record["expected_doorway"]["url"] == "https://geralddaquila.com/2026/09/28/collective-nervous-systems-how-cultures-regulate-human-coherence/"
     assert record["doorway_status"] == "VERIFIED_CANONICAL_DESTINATION"
-    assert record["provenance"]["canonical_doorway_verification"]["post_id"] == 58155
+    assert record["provenance"]["canonical_doorway_verification"]["post_id"] == 57155
     assert record["user_reviewed_response"] is True
     assert record["explicit_user_elevation_approval"] is True
     assert record["assistant_assessment_out_of_10"] == 9.5
