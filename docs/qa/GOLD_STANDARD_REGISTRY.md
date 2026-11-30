@@ -2535,7 +2535,7 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Near-miss preservation:** `tests/fixtures/general-guide-cross-scale-archive-recommendation-reconciliation-nearmiss-2026-11-30.json` remains unchanged and preserves the original generic refusal.
 - **Structural repair:** PR #2362 merged as `5ada41a121b4816f1f0fc02aab8694befc168af8`; primary Render deployed that commit before this screenshot review.
 - **Doorway:** **Fear-Based Systems vs Trust-Based Systems: Two Civilizational Architectures** — https://geralddaquila.com/2026/06/10/fear-based-systems-vs-trust-based-systems-two-civilizational-architectures/ — is a separate contextual continuation at the civilizational scale, not either of the two unnamed source texts.
-- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-37e31868c3821564`.
+- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-65dc11479ba17c10`.
 - **Approval:** The user reviewed the corrected live response screenshot and explicitly instructed “elevate to gold star” on 2026-11-30.
 - **Governance:** Immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
 - **Evidence boundary:** The screenshot establishes the exact corrected visitor-facing response and separate doorway. The two source texts are not identified in the question; no claim is made that their recommendations have been retrieved or adjudicated. Provider invocation provenance, held-out cross-question transfer, active runtime contribution, and measured visitor outcomes are not claimed.
