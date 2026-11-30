@@ -12139,7 +12139,8 @@
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
         "transferable_discipline": "Discern identity change without self-rejection: separate exhaustion from a durable change in fit, preserve valued capacities, and test one bounded reversible change.",
-        "abstention_boundary": "No diagnosis or claim to know which identity the visitor should release; no Archive-doctrine attribution; no irreversible advice based on one intense moment."
+        "abstention_boundary": "No diagnosis or claim to know which identity the visitor should release; no Archive-doctrine attribution; no irreversible advice based on one intense moment. Doorway status NOT_EVALUATED: no destination is certified.",
+        "reasoning_family": "identity_transition_discernment"
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",

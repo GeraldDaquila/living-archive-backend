@@ -441,3 +441,83 @@ def test_outer_boundary_terminal_disposition_uses_actual_adjudication_seam(monke
     assert terminal[0]["eligibility_disposition"] == "gold_star_seam_reached"
     assert terminal[0]["gold_star_seam_reached"] is True
     assert terminal[0]["composition_attempt_count"] == 1
+
+
+def test_final_visitor_boundary_reasserts_frozen_exact_answers_after_terminal_contract(monkeypatch):
+    import asyncio
+    import json
+    import main
+
+    original_apply = main._apply_exact_gold_standard_authority_to_payload
+    original_terminal_contract = main.general_guide_composition.apply_terminal_response_contract
+
+    def terminal_contract_rewrite(query, payload):
+        result = original_terminal_contract(query, payload)
+        result["response"] = "A paraphrased answer that must not replace the frozen record."
+        if "answer" in result:
+            result["answer"] = result["response"]
+        return result
+
+    monkeypatch.setattr(
+        main,
+        "_apply_registered_personal_decision_agency_contract",
+        lambda value, query: value,
+    )
+    monkeypatch.setattr(main, "is_ai_workforce_restructuring_question", lambda query: False)
+    monkeypatch.setattr(main, "_guide_enforce_terminal_doorway_policy", lambda value, query: value)
+    monkeypatch.setattr(main, "_gold_star_doorway_omission_is_justified", lambda standard: False)
+    monkeypatch.setattr(main, "_apply_exact_gold_standard_authority_to_payload", original_apply)
+    monkeypatch.setattr(
+        main.general_guide_composition,
+        "apply_terminal_response_contract",
+        terminal_contract_rewrite,
+    )
+
+    for query in (
+        "What is the Living Archive, and what is it not?",
+        "How does the Archive distinguish tools from the purposes they serve?",
+    ):
+        standard = main._resolve_exact_guide_gold_standard(query)
+        assert standard is not None
+        assert standard["expected_response"]
+
+        monkeypatch.setattr(
+            main,
+            "_resolve_exact_guide_gold_standard",
+            lambda _query, selected=standard: selected,
+        )
+
+        async def fake_request_boundary(scope, receive, send):
+            await main._use_send_json(send, {
+                "ok": True,
+                "query": query,
+                "intent": "TOPICAL_INQUIRY",
+                "response": "Provider-generated draft.",
+            })
+
+        monkeypatch.setattr(main, "_use_request_boundary", fake_request_boundary)
+        request_body = json.dumps({"query": query}).encode("utf-8")
+        received = False
+
+        async def receive():
+            nonlocal received
+            if received:
+                return {"type": "http.disconnect"}
+            received = True
+            return {"type": "http.request", "body": request_body, "more_body": False}
+
+        sent = []
+
+        async def send(message):
+            sent.append(message)
+
+        scope = {"type": "http", "method": "POST", "path": "/api/query"}
+        asyncio.run(main._guide_outer_visitor_response_boundary(scope, receive, send))
+        raw = next(item["body"] for item in sent if item["type"] == "http.response.body")
+        status = next(item["status"] for item in sent if item["type"] == "http.response.start")
+        result = json.loads(raw.decode("utf-8"))
+
+        assert status == 200
+        assert result["response"] == standard["expected_response"]
+        if "answer" in result:
+            assert result["answer"] == standard["expected_response"]

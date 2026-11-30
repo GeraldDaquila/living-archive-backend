@@ -3794,25 +3794,26 @@ def _parse_factory(documents: List[Dict[str, str]], query: str = "", gold_star_c
                 "reverence-credulity answer must distinguish respect from uncritical belief and preserve evidence-based scrutiny"
             )
 
-        if (
+        transparency_trust_relationship = (
             re.search(r"\btransparency\b", query, re.I)
             and re.search(r"\btrust\b", query, re.I)
             and is_conceptual_relationship_question(query)
-            and not _has_transparency_trust_reciprocity(response)
-        ):
-            raise ValueError(
-                "transparency-trust answer must explain both directions of influence and the non-guarantee boundary"
-            )
-
-        if (
-            re.search(r"\btransparency\b", query, re.I)
-            and re.search(r"\btrust\b", query, re.I)
-            and is_conceptual_relationship_question(query)
-            and not _has_transparency_trust_disclosure_boundary(response)
-        ):
-            raise ValueError(
-                "transparency-trust answer must explicitly preserve privacy and legitimate confidentiality"
-            )
+        )
+        if transparency_trust_relationship:
+            transparency_trust_missing = []
+            if not _has_transparency_trust_reciprocity(response):
+                transparency_trust_missing.append(
+                    "both directions of influence and the non-guarantee boundary"
+                )
+            if not _has_transparency_trust_disclosure_boundary(response):
+                transparency_trust_missing.append(
+                    "privacy and legitimate confidentiality"
+                )
+            if transparency_trust_missing:
+                raise ValueError(
+                    "transparency-trust answer is incomplete: "
+                    + "; ".join(transparency_trust_missing)
+                )
 
         # A complete practical next-step question must receive an actionable
         # move, not only abstract analysis or a request for more context. If the

@@ -149,7 +149,7 @@ def test_provider_parser_rejects_one_way_transparency_trust_answer():
     )
     parse = _parse_factory([], query=TRANSPARENCY_TRUST_QUESTION, emit_telemetry=False)
 
-    with pytest.raises(ValueError, match="transparency-trust answer must explain both directions"):
+    with pytest.raises(ValueError, match="transparency-trust answer is incomplete: both directions of influence"):
         parse(json.dumps({"response": one_way_answer}))
 
 
@@ -164,7 +164,7 @@ def test_provider_parser_rejects_transparency_trust_answer_without_privacy_bound
         "disclosure does not make poor conduct trustworthy, and trust does not remove accountability."
     )
     parse = _parse_factory([], query=TRANSPARENCY_TRUST_QUESTION, emit_telemetry=False)
-    with pytest.raises(ValueError, match="explicitly preserve privacy and legitimate confidentiality"):
+    with pytest.raises(ValueError, match="transparency-trust answer is incomplete: privacy and legitimate confidentiality"):
         parse(json.dumps({"response": answer}))
 
 

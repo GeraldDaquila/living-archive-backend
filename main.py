@@ -20028,6 +20028,24 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                             if "answer" in safe_payload:
                                 safe_payload["answer"] = _terminal_continuation_text
 
+                    # Exact approved answers are immutable at the visitor boundary.
+                    # The terminal response contract may perform useful task-specific
+                    # recovery, but it must not paraphrase a frozen exact-query record.
+                    # Reassert the canonical response after that final transformation.
+                    if (
+                        isinstance(safe_payload, dict)
+                        and _terminal_exact_standard is not None
+                        and safe_payload.get("ok", True) is True
+                        and 200 <= int(_outer_status) < 300
+                    ):
+                        _terminal_exact_response = str(
+                            _terminal_exact_standard.get("expected_response") or ""
+                        ).strip()
+                        if _terminal_exact_response:
+                            safe_payload["response"] = _terminal_exact_response
+                            if "answer" in safe_payload:
+                                safe_payload["answer"] = _terminal_exact_response
+
                     # Reassert exact inquiry-family contracts after the final response
                     # floor and continuation policy. Those later transformations can
                     # repopulate generic doorway aliases after the inner JSON sender
