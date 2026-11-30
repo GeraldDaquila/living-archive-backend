@@ -36,9 +36,9 @@ def _checks(response: str) -> Dict[str, bool]:
         )),
         "trace_evidence_and_uncertainty": all(re.search(p, text) for p in (
             r"\b(?:evidence|support)\b", r"\b(?:counterevidence|disconfirming|contrary evidence)\b",
-            r"\b(?:quality|independent|uncertainty|confidence)\b",
+            r"\b(?:quality|independence|independent|uncertainty|confidence)\b",
         )),
-        "consider_alternative_explanations": bool(re.search(r"\b(?:alternative explanation|competing interpretation|counterexample)\b", text)),
+        "consider_alternative_explanations": bool(re.search(r"\b(?:alternative explanations?|competing interpretations?|counterexamples?)\b", text)),
         "attempt_fair_nonforced_reconciliation": all(re.search(p, text) for p in (
             r"\b(?:fair|charitable)\b", r"\b(?:reconcil|both claims|both positions)\b",
             r"\b(?:do not|don't|never)\b.{0,100}\b(?:force|invent|manufacture|erase)\b",
