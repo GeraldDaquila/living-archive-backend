@@ -6056,6 +6056,32 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     if not response:
         return payload
 
+    # Validate and recover this task family before the shared visitor-language
+    # sanitizer runs. An incomplete provider sentence may contain internal
+    # system terminology that the sanitizer correctly removes; that cleanup
+    # must not erase the opportunity to produce the bounded task recovery.
+    asset_selection_report = evaluate_archive_asset_selection_response(
+        question, response
+    )
+    if asset_selection_report.get("applies") and not asset_selection_report.get("passed"):
+        recovery = build_archive_asset_selection_recovery(question)
+        recovery_report = evaluate_archive_asset_selection_response(question, recovery)
+        if not recovery or not recovery_report.get("passed"):
+            raise RuntimeError(
+                "Archive asset-selection terminal recovery failed its own contract: "
+                + ",".join(recovery_report.get("missing") or [])
+            )
+        payload = dict(payload)
+        payload["response"] = recovery
+        if "answer" in payload:
+            payload["answer"] = recovery
+        payload["archive_asset_selection_terminal_gate"] = {
+            "status": "deterministic_recovery_applied",
+            "missing": asset_selection_report.get("missing") or [],
+            "recovery_validated": True,
+        }
+        response = recovery
+
     contracted = enforce_response_contracts(question, response)
     finalized = payload
     if contracted != response:
@@ -6087,7 +6113,11 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
             "missing": asset_selection_report.get("missing") or [],
             "recovery_validated": True,
         }
-    elif asset_selection_report.get("applies"):
+    elif asset_selection_report.get("applies") and not (
+        isinstance(finalized.get("archive_asset_selection_terminal_gate"), dict)
+        and finalized["archive_asset_selection_terminal_gate"].get("status")
+        == "deterministic_recovery_applied"
+    ):
         finalized = dict(finalized)
         finalized["archive_asset_selection_terminal_gate"] = {
             "status": "provider_or_upstream_answer_validated",
