@@ -50,6 +50,8 @@ from archive_revisability_boundedness_contract import (
 )
 from cultural_symbol_interpretation_contract import (
     build_cultural_symbol_interpretation_instruction,
+    evaluate_cultural_symbol_interpretation_response,
+    build_cultural_symbol_interpretation_recovery,
 )
 from false_harmful_reductionist_premise_contract import (
     evaluate_false_harmful_reductionist_premise_response,
@@ -5456,6 +5458,12 @@ def _append_archive_cosmology_evidence_continuation(
 def enforce_response_contracts(question: str, response: str) -> str:
     """Validate question-specific answer obligations at the final runtime boundary."""
     candidate = _sanitize_candidate(response)
+    cultural_symbol_report = evaluate_cultural_symbol_interpretation_response(question, candidate)
+    if cultural_symbol_report.get("applicable") and not cultural_symbol_report.get("passed"):
+        candidate = build_cultural_symbol_interpretation_recovery()
+        recovery_report = evaluate_cultural_symbol_interpretation_response(question, candidate)
+        if not recovery_report.get("passed"):
+            raise RuntimeError("Cultural-symbol interpretation recovery failed its own contract: " + ",".join(recovery_report.get("failures") or []))
     archive_revisability_report = evaluate_archive_revisability_boundedness_response(question, candidate)
     if archive_revisability_report.get("applies") and not archive_revisability_report.get("passed"):
         candidate = build_archive_revisability_boundedness_recovery()
@@ -5822,6 +5830,23 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     # Run this independent integrity check even when navigation is suppressed.
     # A doorway decision must never bypass a promise made in visitor answer prose.
     terminal_response = str(payload.get("response") or payload.get("answer") or "").strip()
+
+    cultural_symbol_report = evaluate_cultural_symbol_interpretation_response(question, terminal_response)
+    if cultural_symbol_report.get("applicable") and not cultural_symbol_report.get("passed"):
+        finalized = dict(payload)
+        recovery = build_cultural_symbol_interpretation_recovery()
+        recovery_report = evaluate_cultural_symbol_interpretation_response(question, recovery)
+        if not recovery_report.get("passed"):
+            raise RuntimeError("Cultural-symbol terminal recovery failed its own contract: " + ",".join(recovery_report.get("failures") or []))
+        finalized["response"] = recovery
+        if "answer" in finalized:
+            finalized["answer"] = recovery
+        finalized["cultural_symbol_interpretation_gate"] = {
+            "status": "deterministic_recovery_applied",
+            "missing": cultural_symbol_report.get("failures") or [],
+            "recovery_validated": True,
+        }
+        return finalized
 
     # Protect this question family at the final visitor boundary. A provider
     # answer with mixed-script token corruption or an unfinished distinction
