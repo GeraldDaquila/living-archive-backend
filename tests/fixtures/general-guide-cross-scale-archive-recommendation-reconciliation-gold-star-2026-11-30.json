@@ -10,8 +10,9 @@
   },
   "provenance": {
     "approval_date": "2026-11-30",
-    "approval": "User explicitly instructed “elevate to gold star” after reviewing the corrected live screenshot.",
-    "original_near_miss": "tests/fixtures/general-guide-cross-scale-archive-recommendation-reconciliation-nearmiss-2026-11-30.json"
+    "approval": "User explicitly instructed “elevate to gold star” on 2026-11-30.",
+    "original_near_miss": "tests/fixtures/general-guide-cross-scale-archive-recommendation-reconciliation-nearmiss-2026-11-30.json",
+    "live_screenshot": "Post-admission screenshot; it revealed the doorway mismatch and is not represented as pre-admission evidence."
   },
   "governance": {
     "runtime_transfer": false,
@@ -21,7 +22,7 @@
     "display_serial": "UNASSIGNED"
   },
   "live_render_verification": {
-    "status": "USER_SUPPLIED_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+    "status": "USER_SUPPLIED_POST_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
     "reviewed_at": "2026-11-30",
     "screenshot_filename": "image(20261130-071231).png",
     "screenshot_sha256": "7589dbe8df2ef665ead9c8e980e8759750eb1c46706d3e4761fee62d6b102105",
