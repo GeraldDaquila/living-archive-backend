@@ -805,6 +805,7 @@ def test_critical_live_acceptance_case_is_separate_from_fixed_calibration_suite(
         "heldout-transparency-trust-relational-synthesis-001",
         "heldout-humility-spiritual-maturity-nearmiss-001",
         "heldout-feedback-loop-distinction-001",
+        "heldout-noncoercive-support-distressed-colleague-001",
     }
     assert calibration_ids.isdisjoint(critical_ids)
     by_id = {item["case_id"]: item for item in critical["cases"]}
