@@ -256,7 +256,7 @@ def build_reasoning_family_classification_recovery(query: str) -> str:
     if not is_reasoning_family_classification_question(query):
         return ""
     return (
-        "USE should distinguish a reasoning family by the operation the question requires, not by its subject words alone. "
+        "USE should distinguish a reasoning family by the reasoning operation the question requires, not by its subject words alone. "
         "A family is a governed pattern of reasoning with a defined purpose, required inputs and conditions, obligations or invariants, "
         "expected output, and a clear boundary for when it must abstain. Compare those features with the approved family catalogue; "
         "keep subject similarity, reasoning-operation compatibility, and novelty as separate judgments.\n\n"
