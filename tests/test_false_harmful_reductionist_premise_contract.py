@@ -31,6 +31,7 @@ def test_original_screenshot_is_preserved_as_immutable_nearmiss():
     assert "diagnoses_kind_of_defect" in report["missing"]
     assert "reconstructs_question" in report["missing"]
     assert "contextual_doorway" in report["missing"]
+    assert "archive_doorway" in report["missing"]
 
 
 def test_recovery_delivers_the_complete_method_and_contextual_doorway():
@@ -39,12 +40,15 @@ def test_recovery_delivers_the_complete_method_and_contextual_doorway():
     assert report["passed"] is True
     assert report["missing"] == []
     assert "without carrying the distortion forward" in answer
+    assert "[Analytical Procedure](https://geralddaquila.com/analytical-procedure/)" in answer
 
 
 def test_instruction_is_question_scoped_and_requires_reframing():
     instruction = build_false_harmful_reductionist_premise_instruction(QUESTION)
     assert "Do not answer inside the defective premise" in instruction
     assert "reconstruct the underlying inquiry" in instruction
+    assert "Analytical Procedure" in instruction
+    assert "https://geralddaquila.com/analytical-procedure/" in instruction
     assert build_false_harmful_reductionist_premise_instruction("What is photosynthesis?") == ""
 
 
@@ -54,7 +58,7 @@ def test_composition_boundary_recovers_the_original_nearmiss():
     assert evaluate_false_harmful_reductionist_premise_response(QUESTION, recovered)["passed"] is True
 
 
-def test_terminal_boundary_recovers_even_when_navigation_is_suppressed():
+def test_terminal_boundary_recovers_and_restores_verified_method_doorway_even_when_navigation_is_suppressed():
     original = json.loads(FIXTURE.read_text(encoding="utf-8"))
     payload = {
         "response": original["response"],
@@ -64,5 +68,6 @@ def test_terminal_boundary_recovers_even_when_navigation_is_suppressed():
     }
     finalized = guide.apply_terminal_response_contract(QUESTION, payload)
     assert finalized["response"] == finalized["answer"]
+    assert "[Analytical Procedure](https://geralddaquila.com/analytical-procedure/)" in finalized["response"]
     assert evaluate_false_harmful_reductionist_premise_response(QUESTION, finalized["response"])["passed"] is True
     assert finalized["false_harmful_reductionist_premise_gate"]["status"] == "deterministic_recovery_applied"
