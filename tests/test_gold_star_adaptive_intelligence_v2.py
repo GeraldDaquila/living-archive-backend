@@ -306,6 +306,7 @@ def test_stewardship_consent_contract_reaches_the_actual_provider_system_message
     assert "Being entrusted with responsibility does not automatically confer authority" in system_message
     assert composition._has_stewardship_consent_relationship(candidate_answer)
 
+# Registry family ID is checked against the canonical normalized-question hash.
 def test_transition_scenario_forecast_is_approved_standalone_gold_star():
     registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
     record = next(item for item in registry["records"] if item["benchmark_id"] == "general-guide-transition-scenario-forecast-2026-11-30")
