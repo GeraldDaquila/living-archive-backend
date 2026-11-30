@@ -11,7 +11,7 @@ from gold_star_question_contract import build_question_contract, validate_questi
 from general_guide_composition import enforce_response_contracts, apply_terminal_response_contract
 
 ROOT = Path(__file__).resolve().parents[1]
-QUESTION = "How should the Guide distinguish a shared cultural symbol's meaning to a community from an outsider's interpretation of it?"
+QUESTION = "How should the Guide distinguish a shared cultural symbol’s meaning to a community from an outsider’s interpretation of it?"
 NEAR_MISS = ROOT / "tests/fixtures/general-guide-cultural-symbol-interpretation-nearmiss-2026-11-30.json"
 CANDIDATE = ROOT / "tests/fixtures/general-guide-cultural-symbol-interpretation-candidate-2026-11-30.md"
 
