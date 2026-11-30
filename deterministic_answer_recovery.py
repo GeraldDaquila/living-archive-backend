@@ -8,6 +8,10 @@ from guide_source_provenance_contract import (
     is_source_provenance_question,
     build_source_provenance_recovery_response,
 )
+from source_attribution_correction_contract import (
+    is_source_attribution_correction_question,
+    build_source_attribution_correction_recovery_response,
+)
 
 
 def _clean(value):
@@ -1260,6 +1264,7 @@ def has_registered_recovery(question):
     return bool(
         institutional_learning_failure
         or is_source_provenance_question(question)
+        or is_source_attribution_correction_question(question)
         or is_guide_personal_decision_agency_question(question)
         or is_weekly_stewardship_action_question(question)
         or is_personal_stewardship_invitation_question(question)
@@ -2361,6 +2366,10 @@ def compose_recovery(question, *, underlying_question="", desired_movement=""):
     # Keep it ahead of the generic "how should" decision-advice recovery.
     if is_source_provenance_question(q):
         return build_source_provenance_recovery_response()
+
+    # Re-open the evidence and reassess dependent claims; do not merely swap a citation.
+    if is_source_attribution_correction_question(q):
+        return build_source_attribution_correction_recovery_response()
 
     if is_transition_scenario_forecast_question(q):
         return _transition_scenario_forecast_recovery()
