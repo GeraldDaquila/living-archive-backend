@@ -35,7 +35,7 @@ jobs:
       - name: Check out production source
         uses: actions/checkout@v4
 
-      - name: Wait for exact primary deployment
+      - name: Wait for exact QA or primary deployment
         env:
           BASE_URL: ${{ github.event_name == 'pull_request' && 'https://living-archive-source-attribution-y7zm.onrender.com' || 'https://living-archive-backend.onrender.com' }}
           EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -64,8 +64,8 @@ jobs:
 
       - name: Exercise correction answer and adjacent-question negative controls
         env:
-          BASE_URL: https://living-archive-backend.onrender.com
-          EXPECTED_COMMIT: ${{ github.sha }}
+          BASE_URL: ${{ github.event_name == 'pull_request' && 'https://living-archive-source-attribution-y7zm.onrender.com' || 'https://living-archive-backend.onrender.com' }}
+          EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           python - <<'PY'
           import json, os, re, time, urllib.error, urllib.request
