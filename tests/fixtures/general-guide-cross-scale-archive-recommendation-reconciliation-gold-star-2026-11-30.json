@@ -1,0 +1,23 @@
+{
+  "benchmark_id": "general-guide-cross-scale-archive-recommendation-reconciliation-2026-11-30",
+  "classification": "user_approved_standalone_response_quality_exemplar",
+  "query": "Two Archive texts offer different recommendations because one addresses local repair and the other civilizational redesign. How should the Guide test whether they conflict, complement one another, or apply at different scales?",
+  "response": "The Guide should test the recommendations against their actual scope and operating conditions, not assume that different scales make them either contradictory or complementary. It should first retrieve both canonical texts and represent each recommendation separately, in the source's own terms. For each, identify the problem it addresses, who is affected, the scale and system boundary, the action proposed, who is expected to act, the mechanism, assumptions, enabling conditions, constraints, time horizon, and intended outcome.\n\nThen compare like with like. Do the texts address the same problem, people, place, decision, timeframe, and conditions? If so, do they prescribe actions that cannot both be followed, or do they differ only in emphasis? A genuine conflict exists when their prescriptions are incompatible under the same relevant conditions. A difference in scale alone is not a contradiction.\n\nThe Guide should distinguish five possible relationships: conflict, where prescriptions cannot coexist under the same conditions; complementarity, where they address different but connected parts of a problem; nested or cross-scale application, where local practice and wider institutional or civilizational change operate at different levels and may enable or constrain one another; sequencing, where one intervention prepares for or enables the other; and conditional alternatives, where each recommendation is appropriate under different circumstances. It should also examine dependencies, trade-offs, who bears costs and risks, unintended consequences, and what evidence would discriminate between its interpretations.\n\nFinally, it should state its judgment with calibrated confidence and cite both verified texts. If either text has not been retrieved in full, it should identify that evidence gap and withhold verdict about what the texts actually recommend. No conclusion about their actual relationship has been established; the Guide should explicitly say that no conclusion can yet be drawn about these unnamed texts. In this instance, the question establishes the reported difference in scale, but does not identify the two texts; therefore the proper answer is methodological, not a claim that these particular recommendations conflict or complement one another.",
+  "doorway": {
+    "title": "Fear-Based Systems vs Trust-Based Systems: Two Civilizational Architectures",
+    "url": "https://geralddaquila.com/2026/06/10/fear-based-systems-vs-trust-based-systems-two-civilizational-architectures/",
+    "rationale": "A contextual continuation on civilizational-scale system architectures. It adds a wider-scale perspective without being presented as either of the two unnamed texts or as evidence that their recommendations conflict or complement one another."
+  },
+  "provenance": {
+    "approval_date": "2026-11-30",
+    "approval": "User explicitly instructed “elevate to gold star” after reviewing the corrected live screenshot.",
+    "original_near_miss": "tests/fixtures/general-guide-cross-scale-archive-recommendation-reconciliation-nearmiss-2026-11-30.json"
+  },
+  "governance": {
+    "runtime_transfer": false,
+    "exact_answer_authority": false,
+    "active_quality_contributor": false,
+    "deterministic_fallback_eligible": false,
+    "display_serial": "UNASSIGNED"
+  }
+}
