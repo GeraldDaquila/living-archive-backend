@@ -661,7 +661,7 @@ def test_transition_scenario_is_distinguished_from_forecast_and_assumptions_are_
     assert answer == _transition_scenario_forecast_recovery()
     for required in (
         "A **forecast** estimates what is expected to happen",
-        "A **plausible transition scenario** is different",
+        "A **plausible transition scenario** is a coherent, conditional pathway",
         "forecasts can be probabilistic, and scenarios can be quantified",
         "it can also be conditional",
         "system boundary and starting conditions",
