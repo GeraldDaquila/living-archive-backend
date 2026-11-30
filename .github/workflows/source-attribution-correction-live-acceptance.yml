@@ -1,6 +1,14 @@
 name: Source-attribution correction live acceptance
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/source-attribution-correction-live-acceptance.yml"
+      - "source_attribution_correction_contract.py"
+      - "general_guide_composition.py"
+      - "deterministic_answer_recovery.py"
+      - "tests/fixtures/general-guide-source-attribution-correction-candidate-2026-11-30.json"
   push:
     branches: [main]
     paths:
@@ -29,8 +37,8 @@ jobs:
 
       - name: Wait for exact primary deployment
         env:
-          BASE_URL: https://living-archive-backend.onrender.com
-          EXPECTED_COMMIT: ${{ github.sha }}
+          BASE_URL: ${{ github.event_name == 'pull_request' && 'https://living-archive-source-attribution-y7zm.onrender.com' || 'https://living-archive-backend.onrender.com' }}
+          EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           python - <<'PY'
           import json, os, time, urllib.request
