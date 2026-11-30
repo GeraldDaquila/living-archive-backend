@@ -68,7 +68,7 @@ def build_cultural_symbol_interpretation_recovery() -> str:
     """Return a bounded answer that satisfies the cultural-symbol contract."""
     return (
         "The Guide should not treat an outsider's reading as the symbol's meaning, "
-        "or assume that a community has only one uncontested reading. It should distinguish "
+        "or assume that a community has only one uncontested reading. A community is not a single voice. It should distinguish "
         "what community members say, how the symbol is used in lived practice, how accounts "
         "differ within the community, and what an outsider brings to the interpretation.\\n\\n"
         "Ask people who participate in the relevant community how they understand the symbol, "
