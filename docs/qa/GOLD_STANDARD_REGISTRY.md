@@ -2584,3 +2584,18 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Evidence boundary:** The approved response defines the method for multi-asset synthesis; it does not claim that three particular Archive assets were retrieved, inspected, or verified in this response. The original near-miss remains preserved. No provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes are claimed.
 
 - **Reconciled canonical registry:** 244 records; 203 approved Gold Stars; 139 active runtime contributors; 62 response-quality exemplars (61 standalone); 39 numbered; 164 explicitly unassigned; zero duplicate benchmark IDs.
+
+
+## Reasoning-family classification — approved 2026-12-01
+
+- **Gold Star:** `general-guide-reasoning-family-classification-2026-12-01` preserves the corrected live Guide response to “How should USE distinguish between a question that belongs to an existing reasoning family and one that represents a genuinely new reasoning challenge?” as an immutable standalone response-quality exemplar. It distinguishes reasoning operation from topic; requires structural comparison of inputs, obligations, invariants, output, and abstention boundary; permits composite classification only under compatibility and complete coverage; keeps novelty provisional; and distinguishes ambiguity from insufficient information.
+- **Assessment:** 9.5/10 (assistant assessment; not a user-assigned rating).
+- **Near-miss preservation:** GitHub Issue [#2373](https://github.com/GeraldDaquila/living-archive-backend/issues/2373) remains unchanged and preserves the original generic governance response.
+- **Structural repair and production:** PR [#2387](https://github.com/GeraldDaquila/living-archive-backend/pull/2387) merged as `3b0cdb17a387fd069c021fe8e26b0afc9a9d8210`; primary Render deployment `dep-dc6qs4e7bikc73e7r45g` is LIVE on that exact commit.
+- **Live acceptance:** GitHub Actions [run #46466852636](https://github.com/GeraldDaquila/living-archive-backend/actions/runs/46466852636) passed exact reasoning-family live visitor acceptance on production commit `63776d047d3eff4b6a8fbc4c7b260cbba75b9811`.
+- **Doorway:** Intentionally none; the reviewed response is self-contained and no continuation destination is certified.
+- **User approval:** The user explicitly instructed “elevate to gold star” on 2026-12-01 after reviewing the corrected live response screenshot.
+- **Governance:** Immutable standalone response-quality exemplar only. It does not create or approve a reasoning family and grants no exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial.
+- **Evidence boundary:** The screenshot establishes the exact visitor-facing answer reviewed for approval; the live acceptance workflow establishes the corrected answer passed on the prior production commit. The approval commit is now LIVE on the primary Render service. Provider invocation provenance, held-out cross-question transfer, active runtime contribution, and measured visitor outcomes are not claimed.
+
+- **Reconciled canonical registry:** 245 records; 204 approved Gold Stars; 139 active runtime contributors; 63 response-quality exemplars (62 standalone); 39 numbered; 165 explicitly unassigned. No serial or runtime authority was allocated to this exemplar.
