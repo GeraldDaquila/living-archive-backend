@@ -28,16 +28,19 @@ def test_both_observed_visitor_responses_are_preserved_as_immutable_nearmisses()
     assert "tradition_and_genre_nuance" in second["missing"]
 
 
-def test_successor_candidate_is_structurally_complete_and_matches_the_terminal_recovery():
+def test_approved_successor_is_structurally_complete_and_matches_the_terminal_recovery():
     recovery = build_narrative_discernment_recovery()
     report = evaluate_narrative_discernment_response(FOLLOWUP["question"], recovery)
     assert report["applies"] is True
     assert report["passed"] is True, report["missing"]
     assert report["missing"] == []
-    assert CANDIDATE["status"] == "CANDIDATE"
+    assert CANDIDATE["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert CANDIDATE["explicit_user_elevation_approval"] is True
     assert CANDIDATE["expected_response"] == recovery
     assert CANDIDATE["doorway_status"] == "VERIFIED"
     assert CANDIDATE["expected_doorway"]["wordpress_post_id"] == 58083
+    assert CANDIDATE["runtime_transfer"] is False
+    assert CANDIDATE["successor_state"] == "USER_APPROVED_GOLD_STANDARD"
 
 
 def test_question_family_is_narrow_and_does_not_capture_adjacent_topics():
