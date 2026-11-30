@@ -145,6 +145,7 @@ def test_provider_exhaustion_recovery_precedes_generic_conceptual_relationship_f
     assert gate < fallback
 
 
+ 
 def test_gold_star_fixture_matches_the_actual_live_screenshot_doorway_and_published_permalink():
     import json
     from pathlib import Path
@@ -154,9 +155,20 @@ def test_gold_star_fixture_matches_the_actual_live_screenshot_doorway_and_publis
         (root / "tests/fixtures/general-guide-cross-scale-archive-recommendation-reconciliation-gold-star-2026-11-30.json")
         .read_text(encoding="utf-8")
     )
+    registry = json.loads(
+        (root / "docs/qa/gold_star_registry.json").read_text(encoding="utf-8")
+    )
+    record = next(
+        item for item in registry["records"]
+        if item["benchmark_id"] == "general-guide-cross-scale-archive-recommendation-reconciliation-2026-11-30"
+    )
     verification = fixture["live_render_verification"]
-    assert record["expected_doorway"]["title"] == fixture["doorway"]["title"] == "Fractal Systems Diagnostic"\n    assert record["expected_doorway"]["url"] == fixture["doorway"]["url"] == "https://geralddaquila.com/fractal-systems-diagnostic/"\n    assert record["provenance"]["live_render_verification"] == verification\n    assert record["provenance"]["doorway_verification"]["wordpress_page_id"] == 76596\n    assert record["provenance"]["doorway_verification"]["wordpress_status"] == "publish"
-    assert fixture["doorway"]["url"] == "https://geralddaquila.com/fractal-systems-diagnostic/"
+
+    assert record["expected_doorway"]["title"] == fixture["doorway"]["title"] == "Fractal Systems Diagnostic"
+    assert record["expected_doorway"]["url"] == fixture["doorway"]["url"] == "https://geralddaquila.com/fractal-systems-diagnostic/"
+    assert record["provenance"]["live_render_verification"] == verification
+    assert record["provenance"]["doorway_verification"]["wordpress_page_id"] == 76596
+    assert record["provenance"]["doorway_verification"]["wordpress_status"] == "publish"
     assert verification["doorway_title"] == fixture["doorway"]["title"]
     assert verification["doorway_url"] == fixture["doorway"]["url"]
     assert verification["visitor_question"] == QUERY
