@@ -321,14 +321,47 @@ def _historical_cultural_recovery():
     )
 
 
-def is_complex_future_scenario_question(question):
-    """Recognize bounded prediction-reframing requests across equivalent transition language.
 
-    The classifier requires all three signals: an explicit prediction/forecast
-    request, a complex or interacting subject, and a request to reason in
-    scenarios or under uncertainty. The subject is not restricted to the word
-    "future": complex transitions, transformations, changes, and trajectories
-    can carry the same forecasting problem.
+def is_transition_scenario_forecast_question(question):
+    """Recognize an explicit request to distinguish a plausible transition scenario from a forecast."""
+    q = _clean(question).casefold()
+    comparison = bool(
+        re.search(
+            r"\b(?:distinguish|differentiate|tell apart|compare|difference)\b.{0,160}"
+            r"\b(?:plausible\s+)?(?:transition\s+)?scenarios?\b.{0,100}\bforecasts?\b",
+            q,
+        )
+        or re.search(
+            r"\b(?:distinguish|differentiate|tell apart|compare|difference)\b.{0,160}"
+            r"\bforecasts?\b.{0,100}\b(?:plausible\s+)?(?:transition\s+)?scenarios?\b",
+            q,
+        )
+    )
+    return bool(
+        comparison
+        and re.search(r"\btransition\b", q)
+        and re.search(r"\bplausible\b", q)
+        and re.search(r"\bassumptions?\b", q)
+    )
+
+
+def _transition_scenario_forecast_recovery():
+    """Explain the scenario/forecast distinction and make scenario assumptions auditable."""
+    return (
+        "A **forecast** estimates what is expected to happen, given available evidence, a model, and its assumptions. It may be a point estimate, a range, or a probability distribution; it can also be conditional, such as an estimate of what is expected if a particular policy or condition holds. A **plausible transition scenario** is a coherent, conditional pathway that explores how change could unfold under a defined set of conditions, decisions, and interactions. It asks, “If these conditions develop, what pathway could follow?” without asserting that this pathway is the expected outcome. A scenario need not be as likely as every other scenario, and plausibility is not the same as probability. The distinction is not that forecasts use numbers and scenarios do not: forecasts can be probabilistic, and scenarios can be quantified. The difference is whether the primary claim estimates an expected outcome or likelihood, or explores a pathway and its implications.\n\n"
+        "Make the assumptions visible before interpreting the pathway: define the system boundary and starting conditions; name the time horizon; identify the main drivers, actors, decisions, constraints, and external influences; and explain the causal links, dependencies, delays, and thresholds connecting them. Separate observed evidence from inference and assumptions. Mark which assumptions are well supported, uncertain, or deliberately exploratory, and show which conclusions would change if a key assumption changed. Do not hide value judgments or affected groups inside technical language.\n\n"
+        "Then test whether the scenario is plausible: its sequence should be consistent with what is known, its causal steps should make sense, and it should account for countervailing forces rather than rely on a single convenient explanation. Compare it with at least one materially different pathway, identify observable signposts that would support or weaken each, and state what evidence would cause the scenario to be revised or rejected. Use probabilities only when the evidence and method justify them; otherwise describe uncertainty without invented precision. Present each scenario as a conditional tool for exploring possibilities—not as a disguised forecast or a promised future."
+    )
+
+
+def is_complex_future_scenario_question(question):
+    """Recognize complex-future scenario requests and explicit scenario/forecast comparisons.
+
+    The general classifier requires all three signals: an explicit prediction/
+    forecast request, a complex or interacting subject, and a request to reason
+    in scenarios or under uncertainty. A bounded scenario-versus-forecast
+    comparison is also included when it explicitly names a plausible transition
+    and asks which assumptions should be visible.
     """
     q = _clean(question).casefold()
     prediction_request = bool(re.search(
@@ -349,7 +382,9 @@ def is_complex_future_scenario_question(question):
         r"assumptions?|reframe|reframing|contingencies)\b",
         q,
     ))
-    return prediction_request and complex_subject and scenario_reframing
+    return is_transition_scenario_forecast_question(q) or (
+        prediction_request and complex_subject and scenario_reframing
+    )
 
 
 def _complex_future_scenario_recovery():
@@ -380,6 +415,8 @@ def _complex_future_scenario_meta_recovery():
 
 def _complex_future_scenario_response_recovery(question):
     """Select the task-specific response without mutating the immutable Gold Star exemplar."""
+    if is_transition_scenario_forecast_question(question):
+        return _transition_scenario_forecast_recovery()
     if is_complex_future_scenario_meta_question(question):
         return _complex_future_scenario_meta_recovery()
     return _complex_future_scenario_recovery()
@@ -2319,6 +2356,9 @@ def compose_recovery(question, *, underlying_question="", desired_movement=""):
     # Keep it ahead of the generic "how should" decision-advice recovery.
     if is_source_provenance_question(q):
         return build_source_provenance_recovery_response()
+
+    if is_transition_scenario_forecast_question(q):
+        return _transition_scenario_forecast_recovery()
 
     if is_complex_future_scenario_meta_question(q):
         return _complex_future_scenario_meta_recovery()

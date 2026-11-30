@@ -610,6 +610,131 @@ def test_complex_future_scenario_classifier_does_not_capture_ordinary_uncertaint
         assert main._select_verified_doorway_conceptual_family(query) != "complex_future_scenario_planning"
 
 
+
+
+def test_transition_scenario_forecast_screenshot_nearmiss_is_preserved_verbatim():
+    import json
+
+    fixture_path = ROOT / "tests/fixtures/general-guide-transition-scenario-forecast-nearmiss-2026-11-30.json"
+    fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+    assert fixture["id"] == "general-guide-transition-scenario-forecast-nearmiss-2026-11-30"
+    assert fixture["classification"] == "immutable_near_miss"
+    assert fixture["question"] == (
+        "How should the Guide distinguish a plausible transition scenario from a forecast, "
+        "and what assumptions should it make visible?"
+    )
+    assert fixture["response"] == (
+        "Start by defining the outcome the change must achieve, the responsibilities that cannot be lost, "
+        "and the people who will live with its consequences. Then compare realistic options against those "
+        "requirements rather than assuming the proposed course is the only one.\n\n"
+        "Examine what each option makes possible, what it may damage, who bears the costs, and what evidence "
+        "would justify changing direction. Include the knowledge of people affected by the decision, especially "
+        "where they will carry consequences they did not choose.\n\n"
+        "Choose deliberately, make the reasoning and limits visible, and remain accountable for what follows. "
+        "AI may inform that work, but it cannot take responsibility for a decision away from the people who have "
+        "the authority to make it."
+    )
+    assert fixture["doorway"]["status"] == "none_visible_in_screenshot"
+    assert fixture["additional_visible_ui"]["collapsed_disclosure"] == "How results are found"
+
+
+def test_transition_scenario_is_distinguished_from_forecast_and_assumptions_are_auditable():
+    import main
+    from deterministic_answer_recovery import (
+        _transition_scenario_forecast_recovery,
+        compose_recovery,
+        has_registered_recovery,
+        is_complex_future_scenario_question,
+        is_transition_scenario_forecast_question,
+        registered_recovery_recommendation,
+    )
+    from general_guide_composition import enforce_response_contracts
+
+    query = (
+        "How should the Guide distinguish a plausible transition scenario from a forecast, "
+        "and what assumptions should it make visible?"
+    )
+    answer = compose_recovery(query)
+    assert is_transition_scenario_forecast_question(query)
+    assert is_complex_future_scenario_question(query)
+    assert has_registered_recovery(query)
+    assert answer == _transition_scenario_forecast_recovery()
+    for required in (
+        "A **forecast** estimates what is expected to happen",
+        "A **plausible transition scenario** is a coherent, conditional pathway",
+        "forecasts can be probabilistic, and scenarios can be quantified",
+        "it can also be conditional",
+        "system boundary and starting conditions",
+        "causal links, dependencies, delays, and thresholds",
+        "Separate observed evidence from inference and assumptions",
+        "observable signposts",
+        "revised or rejected",
+        "not as a disguised forecast",
+    ):
+        assert required.casefold() in answer.casefold()
+    paragraphs = [part for part in answer.split("\n\n") if part.strip()]
+    assert len(paragraphs) == 3
+    assert "Sovereign Sensemaking Compass" not in answer
+    assert "geralddaquila.com" not in answer
+    doorway = registered_recovery_recommendation(query)
+    assert doorway["title"] == "Sovereign Sensemaking Compass"
+    assert doorway["url"] == "https://geralddaquila.com/the-sovereign-sensemaking-compass/"
+    assert main._select_verified_doorway_conceptual_family(query) == "complex_future_scenario_planning"
+
+    generic = (
+        "Start by defining the outcome the change must achieve and the people affected. "
+        "Then compare realistic options.\n\n"
+        "Examine what each option makes possible, what it may damage, and what evidence "
+        "would justify changing direction.\n\n"
+        "Choose deliberately, make the reasoning visible, and remain accountable."
+    )
+    assert enforce_response_contracts(query, generic) == answer
+    assert enforce_response_contracts(query, answer) == answer
+    assert main._basic_inquiry_round1_deterministic_response(
+        query, {}, {"context_blocks": ""}, recommendation_available=False
+    )["response"] == answer
+    exhausted = main._basic_inquiry_provider_exhaustion_response(
+        query, {}, {"context_blocks": ""}, recommendation_available=True
+    )
+    assert exhausted["response"] == answer
+    assert exhausted["recommendation"] == doorway
+
+    failed_payload = {
+        "ok": False,
+        "query": query,
+        "response": "",
+        "error_type": "provider_exhausted",
+        "failure_kind": "generic_nonanswer",
+        "retryable": True,
+    }
+    recovered = main._guide_finalize_visitor_payload(failed_payload, query)
+    assert recovered["ok"] is True
+    assert recovered["response"] == answer
+    assert recovered["recommendation"]["title"] == doorway["title"]
+    assert recovered["recommendation"]["url"] == doorway["url"]
+
+    from gold_star_response_floor import evaluate_response_floor
+    floor = evaluate_response_floor(query, {
+        "ok": True,
+        "query": query,
+        "response": answer,
+        "route_source": "guide_outer_visitor_boundary",
+        "recommendation": doorway,
+        "response_provenance": {"class": "deterministic_recovery"},
+    })
+    assert floor["status"] == "pass", floor
+
+
+def test_transition_scenario_forecast_classifier_does_not_capture_routine_forecasts():
+    from deterministic_answer_recovery import is_transition_scenario_forecast_question
+
+    assert not is_transition_scenario_forecast_question("What will the weather forecast be tomorrow?")
+    assert not is_transition_scenario_forecast_question("How should we manage a complex organizational transition?")
+    assert not is_transition_scenario_forecast_question(
+        "How should the Guide distinguish a scenario from a forecast for a routine sales target?"
+    )
+
+
 def test_complex_transition_prediction_screenshot_is_recognized_and_recovered_across_routes():
     import main
     from deterministic_answer_recovery import (
