@@ -62,3 +62,10 @@ for (const required of [
 }
 
 console.log("PASS: feedback-loop distinction and request-owned loading interlude contract");
+
+const resetStart = source.indexOf("function resetArchiveSearch()");
+const resetEnd = source.indexOf("\nfunction ", resetStart + 10);
+const resetBlock = source.slice(resetStart, resetEnd > resetStart ? resetEnd : undefined);
+assert.match(resetBlock, /guideActiveRequestToken\s*=\s*\+\+guideRequestSequence/);
+assert.match(resetBlock, /stopGuideLoadingInterlude\(/);
+assert.match(resetBlock, /removeAttribute\('aria-busy'\)/);
