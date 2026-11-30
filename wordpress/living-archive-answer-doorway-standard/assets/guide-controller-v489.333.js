@@ -1778,10 +1778,20 @@ function showGuideLoadingInterludeMessage(index) {
 }
 
 function startGuideLoadingInterlude(responseText) {
+  if (!responseText) return;
+
+  // The loading region is a required part of the in-flight state. Recover it
+  // structurally if a stale/partial WordPress fragment omitted the markup;
+  // never degrade silently to a static one-line fallback.
   var interlude = document.getElementById('archive-waiting-interlude');
-  if (!interlude || !responseText) {
-    if (responseText) responseText.textContent = 'Giving this question a little more room…';
-    return;
+  if (!interlude) {
+    interlude = document.createElement('div');
+    interlude.id = 'archive-waiting-interlude';
+    interlude.className = 'archive-waiting-interlude';
+    interlude.setAttribute('role', 'status');
+    interlude.setAttribute('aria-live', 'polite');
+    interlude.setAttribute('aria-atomic', 'true');
+    responseText.parentNode.insertBefore(interlude, responseText.nextSibling);
   }
 
   if (guideLoadingInterludeTimer) {
@@ -1810,7 +1820,7 @@ function startGuideLoadingInterlude(responseText) {
     if (!guideLoadingInterludeActive) return;
     index = (index + 1) % GUIDE_LOADING_INTERLUDE_MESSAGES.length;
     showGuideLoadingInterludeMessage(index);
-  }, 6200);
+  }, 2800);
 }
 
 function stopGuideLoadingInterlude(responseText) {
