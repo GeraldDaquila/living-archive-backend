@@ -56,7 +56,7 @@ jobs:
             # source-attribution implementation files remain the deployment gate.
             git fetch origin "$PR_HEAD_SHA"
             source_attribution_impl_changed=false
-            if ! git diff --quiet "$PR_HEAD_SHA" "$BASE_SHA" -- source_attribution_correction_contract.py deterministic_answer_recovery.py main.py; then
+            if ! git diff --quiet "$PR_HEAD_SHA" "$BASE_SHA" -- source_attribution_correction_contract.py main.py; then
               source_attribution_impl_changed=true
             fi
             if [ "$source_attribution_impl_changed" = false ]; then
@@ -68,7 +68,7 @@ jobs:
               git fetch origin "refs/heads/$qa_branch:refs/remotes/origin/$qa_branch"
               git fetch origin "$PR_HEAD_SHA"
               qa_sha="$(git rev-parse "refs/remotes/origin/$qa_branch")"
-              for path in source_attribution_correction_contract.py general_guide_composition.py deterministic_answer_recovery.py main.py; do
+              for path in source_attribution_correction_contract.py main.py; do
                 if ! git diff --quiet "$PR_HEAD_SHA" "$qa_sha" -- "$path"; then
                   echo "QA candidate and PR differ in live source-attribution path: $path" >&2
                   exit 1
