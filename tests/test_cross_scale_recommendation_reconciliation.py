@@ -94,3 +94,23 @@ def test_composition_seam_wires_instruction_and_final_boundary():
     assert "build_cross_scale_reconciliation_plan(question)" in source
     assert "+ cross_scale_reconciliation_instruction" in source
     assert "enforce_cross_scale_reconciliation_payload(question, candidate)" in source
+
+
+
+def test_original_screenshot_failure_is_preserved_as_immutable_near_miss():
+    import json
+    from pathlib import Path
+
+    fixture_path = (
+        Path(__file__).resolve().parent
+        / "fixtures"
+        / "general-guide-cross-scale-archive-recommendation-reconciliation-nearmiss-2026-11-30.json"
+    )
+    fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+    assert fixture["classification"] == "immutable_near_miss"
+    assert fixture["query"] == QUERY
+    assert fixture["response"] == (
+        "The Guide could not provide an answer that met its response standards. "
+        "Please try rephrasing your question."
+    )
+    assert fixture["source"]["preservation"].startswith("Immutable original visitor response")
