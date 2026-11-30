@@ -1,3 +1,14 @@
+## Feedback-loop distinction and causal evidence — 2026-11-30
+
+- **Gold Star:** `general-guide-feedback-loop-distinction-2026-11-30` preserves the reviewed live Guide response to “How can the Guide distinguish a reinforcing feedback loop from a balancing one in a short Archive example, and what evidence would support the distinction?” as an immutable standalone response-quality exemplar. It distinguishes reinforcing loops that amplify an initial movement from balancing loops that counteract a deviation, uses the four Archive examples, and separates conceptual source evidence from the longitudinal and link-specific evidence needed to establish a real-world causal cycle.
+- **Assessment:** 9.5/10 (assistant assessment; not a user-assigned rating).
+- **Immutable regression preservation:** GitHub issue [#2337](https://github.com/GeraldDaquila/living-archive-backend/issues/2337) remains open and unchanged as the major-regression record. The original screenshot and failed response are not rewritten or reclassified.
+- **Structural repair and production:** PR [#2351](https://github.com/GeraldDaquila/living-archive-backend/pull/2351) merged as `2999d2c88f936badf38b5a1698079fb85be9f0f6`; primary Render deployment `dep-dc6g3029lscs738er8n0` is LIVE on that exact commit.
+- **Doorway:** **How Systems Shape Behavior (And Why It Feels Personal)** — https://geralddaquila.com/2026/04/07/how-systems-shape-behavior/ — is the separate contextual continuation shown in the screenshot; it contains the reinforcing and balancing loop examples discussed in the answer.
+- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-0f0ebe623848d6eb`.
+- **Governance:** immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** the screenshot establishes the exact visitor-facing question, answer, and separate doorway presentation. The production deployment is verified on the structural-repair merge commit. Provider invocation provenance, held-out cross-question transfer, active runtime contribution, and measured visitor outcomes are not claimed.
+
 ## False, harmful, and reductionist premises — approved after live review (2026-11-30)
 
 - **Gold Star:** `general-guide-false-harmful-reductionist-premise-2026-11-30` preserves the corrected successor to “How should The Guide handle a question whose premises are false, harmful, or reductionist?” as an immutable standalone response-quality exemplar. It requires the Guide to expose and classify a defective premise, separate it from the legitimate concern, distinguish evidence from assumption, correct proportionately, reconstruct the inquiry, and preserve agency without shaming or imputing intent.
@@ -2474,4 +2485,4 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Governance:** immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
 - **Evidence boundary:** the user-supplied screenshot establishes the exact corrected visitor-facing answer and separate doorway presentation. Render confirms the primary service is LIVE on the stated merge commit. Provider invocation provenance, held-out cross-question transfer, active runtime contribution, and measured visitor outcomes are not claimed.
 
-- **Reconciled canonical registry:** 236 records; 195 approved Gold Stars; 139 active runtime contributors; 54 response-quality exemplars (53 standalone); 39 numbered; 156 unassigned; zero duplicate benchmark IDs.
+- **Reconciled canonical registry:** 237 records; 196 approved Gold Stars; 139 active runtime contributors; 55 response-quality exemplars (54 standalone); 39 numbered; 157 unassigned; zero duplicate benchmark IDs.
