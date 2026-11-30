@@ -10,9 +10,9 @@ from typing import Any
 
 
 QUESTION_PATTERN = re.compile(
-    r"(?=.*\\b(?:cultural|community|shared)\\b)"
-    r"(?=.*\\b(?:symbol|symbols|meaning|interpretation)\\b)"
-    r"(?=.*\\b(?:outsider|external|community|members)\\b).*",
+    r"(?=.*\b(?:cultural|community|shared)\b)"
+    r"(?=.*\b(?:symbol|symbols|meaning|interpretation)\b)"
+    r"(?=.*\b(?:outsider|external|community|members)\b).*",
     re.I | re.S,
 )
 
@@ -20,7 +20,7 @@ QUESTION_PATTERN = re.compile(
 def is_cultural_symbol_interpretation_question(question: str) -> bool:
     q = " ".join(str(question or "").split())
     return bool(QUESTION_PATTERN.search(q) and re.search(
-        r"\\b(?:how|should|distinguish|difference|interpret|meaning)\\b", q, re.I
+        r"\b(?:how|should|distinguish|difference|interpret|meaning)\b", q, re.I
     ))
 
 
@@ -50,15 +50,15 @@ def evaluate_cultural_symbol_interpretation_response(question: str, response: st
         return {"applicable": False, "passed": True, "failures": []}
     text = " ".join(str(response or "").casefold().split())
     checks = {
-        "community_accounts": bool(re.search(r"\\b(?:community|members|people)\\b.{0,220}\\b(?:accounts|say|describe|explain|testimony|asked)\\b", text)),
-        "lived_practice_and_context": bool(re.search(r"\\b(?:practice|used|use|ceremon|everyday|ordinary|context|history)\\b", text)),
-        "internal_plurality": bool(re.search(r"\\b(?:disagreement|different|plural|variation|not unanimous|not a single voice|differ across)\\b", text)),
-        "outsider_standpoint": bool(re.search(r"\\boutsider\\b.{0,240}\\b(?:interpretation|reading|assumption|standpoint|provisional|hypothesis)\\b", text)),
-        "situated_interpretive_authority": bool(re.search(r"\\b(?:authority|standing|entitled|permission|consent)\\b", text)),
-        "non_unanimity_guard": bool(re.search(r"\\b(?:not unanimous|not a single voice|do not assume.*(?:consensus|unanimity)|without assuming.*(?:consensus|unanimity))\\b", text)),
-        "concrete_example": bool(re.search(r"\\b(?:for example|for instance|imagine|suppose)\\b", text)),
-        "evidence_method": bool(re.search(r"\\b(?:testimony|accounts|evidence|ask|compare)\\b", text)),
-        "archive_provenance_boundary": bool(re.search(r"\\b(?:not.*(?:formal definition|doctrine)|without.*(?:verified|source)|general interpretive method|verified source)\\b", text)),
+        "community_accounts": bool(re.search(r"\b(?:community|members|people)\b.{0,220}\b(?:accounts|say|describe|explain|testimony|asked)\b", text)),
+        "lived_practice_and_context": bool(re.search(r"\b(?:practice|used|use|ceremon|everyday|ordinary|context|history)\b", text)),
+        "internal_plurality": bool(re.search(r"\b(?:disagreement|different|plural|variation|not unanimous|not a single voice|differ across)\b", text)),
+        "outsider_standpoint": bool(re.search(r"\boutsider\b.{0,240}\b(?:interpretation|reading|assumption|standpoint|provisional|hypothesis)\b", text)),
+        "situated_interpretive_authority": bool(re.search(r"\b(?:authority|standing|entitled|permission|consent)\b", text)),
+        "non_unanimity_guard": bool(re.search(r"\b(?:not unanimous|not a single voice|do not assume.*(?:consensus|unanimity)|without assuming.*(?:consensus|unanimity))\b", text)),
+        "concrete_example": bool(re.search(r"\b(?:for example|for instance|imagine|suppose)\b", text)),
+        "evidence_method": bool(re.search(r"\b(?:testimony|accounts|evidence|ask|compare)\b", text)),
+        "archive_provenance_boundary": bool(re.search(r"\b(?:not.*(?:formal definition|doctrine)|without.*(?:verified|source)|general interpretive method|verified source)\b", text)),
     }
     failures = [name for name, passed in checks.items() if not passed]
     return {"applicable": True, "passed": not failures, "checks": checks, "failures": failures}
