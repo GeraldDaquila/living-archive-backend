@@ -314,6 +314,10 @@ def _guide_node_prompt_context():
 def _select_verified_doorway_conceptual_family(query):
     """Return a verified conceptual family only when a canonical doorway applies."""
     text = str(query or "")
+    # Source-attribution correction is a self-contained evidence-method answer.
+    # No unverified or merely adjacent Archive resource may be appended as proof.
+    if general_guide_composition.is_source_attribution_correction_question(text):
+        return None
     if _guide_query_explicitly_forbids_handoff(text):
         return None
     from one_sided_team_conflict_contract import is_one_sided_team_conflict_question
@@ -6677,6 +6681,26 @@ def _guide_restore_verified_doorway(payload, query):
     before recording an omission. All public aliases remain synchronized.
     """
     safe = dict(payload) if isinstance(payload, dict) else {}
+
+    # Source-attribution correction answers do not have a verified continuation
+    # destination established by the correction method itself. Fail closed here,
+    # at the shared outer finalizer, before any Guide Node or family fallback.
+    if general_guide_composition.is_source_attribution_correction_question(query):
+        for key in (
+            "recommendation", "canonical_doorway", "authoritative_doorway",
+            "doorway_title", "doorway_url", "doorway_rationale",
+        ):
+            safe[key] = None
+        safe["doorway_decision"] = "omit"
+        safe["doorway_selection_status"] = "OMITTED_NO_VERIFIED_SOURCE_ATTRIBUTION_RESOURCE"
+        safe["doorway_selection_evaluated"] = True
+        safe["doorway_selection_source"] = "source_attribution_correction_contract"
+        safe["doorway_omission_reason"] = (
+            "No independently verified source-attribution correction resource is established for this answer; no doorway is inferred."
+        )
+        safe["doorway_omission_exception_reason"] = "source_attribution_correction_no_verified_resource"
+        safe["navigation_suppressed_by_task_contract"] = True
+        return safe
 
     # This answer carries a source-verified, question-specific Archive doorway.
     # Preserve that exact answer/doorway pair instead of replacing it with a
