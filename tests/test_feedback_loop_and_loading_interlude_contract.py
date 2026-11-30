@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+from gold_star_semantic_contract import classify_question, evaluate_semantic_contract
+
 ROOT = Path(__file__).resolve().parents[1]
 CONTROLLER = ROOT / "wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.333.js"
 EXEMPLAR = ROOT / "tests/fixtures/feedback_loop_distinction_gold_star.md"
@@ -54,3 +56,32 @@ def test_wordpress_markup_loads_the_controller_that_owns_the_interlude():
     assert "guide-controller-v489.333.js?ver=489333" in markup
     assert "guide-controller-v489.329.js" not in markup
     assert "Guide waiting interlude: quality-first latency communication" not in markup
+
+
+def test_feedback_loop_question_routes_to_a_specific_quality_contract():
+    query = ("How can the Guide distinguish a reinforcing feedback loop from a balancing one "
+             "in a short Archive example, and what evidence would support the distinction?")
+    assert classify_question(query)["type"] == "feedback_loop_distinction"
+
+
+def test_feedback_loop_contract_rejects_the_original_epistemic_layer_substitution():
+    query = ("How can the Guide distinguish a reinforcing feedback loop from a balancing one "
+             "in a short Archive example, and what evidence would support the distinction?")
+    near_miss = ("The Guide separates direct Archive claims, Guide synthesis, and orientation. "
+                 "These layers help keep interpretation clear.")
+    result = evaluate_semantic_contract(query, {"ok": True, "response": near_miss})
+    assert result["question_type"] == "feedback_loop_distinction"
+    assert set(result["hard_failures"]) >= {
+        "reinforcing_loop_defined_as_amplifying", "balancing_loop_defined_as_counteracting",
+        "causal_cycle_traced", "temporal_evidence_named",
+        "causation_distinguished_from_correlation", "archive_provenance_bounded",
+    }
+
+
+def test_feedback_loop_exemplar_satisfies_the_specific_quality_contract():
+    query = ("How can the Guide distinguish a reinforcing feedback loop from a balancing one "
+             "in a short Archive example, and what evidence would support the distinction?")
+    answer = EXEMPLAR.read_text(encoding="utf-8")
+    result = evaluate_semantic_contract(query, {"ok": True, "response": answer})
+    assert result["question_type"] == "feedback_loop_distinction"
+    assert result["hard_failures"] == []
