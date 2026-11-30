@@ -161,21 +161,21 @@ def build_reasoning_family_classification_instruction(query: str) -> str:
     import re
     q = str(query or "")
     asks_classification = bool(re.search(
-        r"\\b(?:reasoning famil(?:y|ies)|reasoning challenge|inquiry famil(?:y|ies))\\b", q, re.I
+        r"\b(?:reasoning famil(?:y|ies)|reasoning challenge|inquiry famil(?:y|ies))\b", q, re.I
     ))
     asks_boundary = bool(re.search(
-        r"\\b(?:existing|new|novel|genuinely new|unfamiliar|belongs to|distinguish|classif\\w*)\\b", q, re.I
+        r"\b(?:existing|new|novel|genuinely new|unfamiliar|belongs to|distinguish|classif\w*)\b", q, re.I
     ))
     if not (asks_classification and asks_boundary):
         return ""
     return (
-        "REASONING-FAMILY CLASSIFICATION — STRUCTURAL TEST:\\n"
+        "REASONING-FAMILY CLASSIFICATION — STRUCTURAL TEST:\n"
         "Explain that a reasoning family is defined by the operation it performs, not merely its topic or vocabulary. "
         "Compare the challenge's essential reasoning operation, required inputs and conditions, obligations/invariants, "
         "expected output, and abstention boundary with the governed catalogue. "
         "Keep subject/domain similarity, operation compatibility, and novelty as separate judgments. "
         "A new subject using an existing operation is not automatically a new family; a familiar subject requiring a "
-        "different operation may be. A provider's own family label is evidence to inspect, never authority.\\n"
+        "different operation may be. A provider's own family label is evidence to inspect, never authority.\n"
         "Return one of four substantive determinations: EXISTING_FAMILY when one approved family covers every essential "
         "obligation; COMPOSITE_FAMILY when the smallest compatible combination covers them without conflict, redundancy, "
         "or incompatible assumptions; NEW_CHALLENGE_CANDIDATE only when a sufficiently complete catalogue leaves named "
