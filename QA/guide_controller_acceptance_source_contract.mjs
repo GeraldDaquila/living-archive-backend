@@ -85,4 +85,4 @@ assert.match(source, /}, 2800\)/);
 assert.match(source, /document\.createElement\('div'\)/);
 assert.match(source, /responseText\.parentNode\.insertBefore\(interlude, responseText\.nextSibling\)/);
 assert.match(source, /never degrade silently to a static one-line fallback/);
-assert.match(source, /}, 540\)/);
+// The current production interlude completes its fade transition after 540ms.\nassert.match(source, /}, 540\)/);
