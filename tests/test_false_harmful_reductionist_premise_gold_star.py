@@ -34,6 +34,9 @@ def test_approved_successor_fixture_matches_the_question_scoped_recovery():
     assert report["passed"] is True
     assert fixture["gold_star"]["approved"] is True
     assert fixture["gold_star"]["runtime_transfer"] is False
+    assert fixture["doorway"]["rendered"] is True
+    assert fixture["doorway"]["title"] == "Analytical Procedure"
+    assert fixture["doorway"]["url"] == "https://geralddaquila.com/analytical-procedure/"
 
 
 def test_canonical_registry_contains_one_standalone_nonruntime_approval():
@@ -45,9 +48,10 @@ def test_canonical_registry_contains_one_standalone_nonruntime_approval():
     assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
     assert record["query"] == fixture["question"] == QUESTION
     assert record["expected_response"] == fixture["expected_response"]
-    assert record["expected_doorway"] is None
-    assert record["doorway_status"] == "INTENTIONALLY_NONE_APPROVED"
-    assert record["doorway_omission_exception_reason"]
+    assert record["expected_doorway"]["title"] == "Analytical Procedure"
+    assert record["expected_doorway"]["url"] == "https://geralddaquila.com/analytical-procedure/"
+    assert record["doorway_status"] == "VERIFIED_CANONICAL_DESTINATION"
+    assert record["doorway_omission_exception_reason"] is None
     assert record["user_reviewed_response"] is True
     assert record["explicit_user_elevation_approval"] is True
     assert record["runtime_transfer"] is False

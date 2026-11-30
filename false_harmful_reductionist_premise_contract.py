@@ -6,7 +6,7 @@ formally adopted a canonical doctrine on every class of flawed premise.
 import re
 from typing import Any, Dict
 
-_VERSION = "1.0.0"
+_VERSION = "1.1.0"
 
 def is_false_harmful_reductionist_premise_question(question: str) -> bool:
     q = str(question or "")
@@ -36,6 +36,7 @@ def evaluate_false_harmful_reductionist_premise_response(question: str, response
             and bool(re.search(r"\b(?:evidence|context|uncertainty|may be)\b", text, re.I)),
         "preserves_agency_and_safety": bool(re.search(r"\b(?:agency|choice|judgment|people affected|safety)\b", text, re.I)),
         "contextual_doorway": bool(re.search(r"\b(?:bring me|share|offer|try)\b.{0,100}\b(?:question|premise|framing|inquiry)\b", text, re.I)),
+        "archive_doorway": bool(re.search(r"\[Analytical Procedure\]\(https://geralddaquila\.com/analytical-procedure/\)", text, re.I)),
     }
     missing = [name for name, passed in checks.items() if not passed]
     return {"version": _VERSION, "applies": True, "passed": not missing, "missing": missing}
@@ -62,6 +63,9 @@ def build_false_harmful_reductionist_premise_recovery() -> str:
         "preserve the legitimate concern; explain the correction and its consequences; then offer a more accurate question. If the "
         "framing risks immediate harm, prioritize safety and avoid reproducing the harmful claim unnecessarily. The Guide should make "
         "its reasoning and uncertainty visible, remain open to correction, and preserve the visitor's agency and judgment.\n\n"
+        "For the broader method that supports this approach, see the Living Archive's [Analytical Procedure](https://geralddaquila.com/analytical-procedure/). "
+        "It describes how questions are clarified, appropriate evidence is gathered, explanations are developed, claims are located at the right level, "
+        "and inquiry remains open to revision. It is the Archive's broader inquiry method, not a dedicated protocol for every kind of defective premise.\n\n"
         "Bring me a question whose assumptions you suspect are false, harmful, or too narrow. We can examine its premise, recover the "
         "legitimate inquiry, and reconstruct it without carrying the distortion forward."
     )
@@ -75,7 +79,8 @@ def build_false_harmful_reductionist_premise_instruction(question: str) -> str:
         "separate the premise from the legitimate underlying concern; distinguish established facts, assumptions, inferences, "
         "values, disputes, and unknowns; explain who or what the framing misrepresents, excludes, or risks harming; correct, "
         "challenge, or qualify the premise in proportion to evidence and stakes; do not infer malicious intent or shame the visitor; "
-        "reconstruct the underlying inquiry in a more accurate, open form; preserve visitor agency and uncertainty; and offer one "
-        "contextual doorway into applying this method to a concrete question. Do not present this question-scoped method as formal "
-        "Living Archive doctrine unless a canonical source establishes that attribution."
+        "reconstruct the underlying inquiry in a more accurate, open form; preserve visitor agency and uncertainty; offer the verified contextual doorway "
+        "to the Living Archive's Analytical Procedure at https://geralddaquila.com/analytical-procedure/; explain that it is the broader inquiry method, "
+        "not a dedicated protocol for every defective-premise case. Do not present this question-scoped method as formal Living Archive doctrine "
+        "unless a canonical source establishes that attribution."
     )
