@@ -282,7 +282,7 @@ def build_reasoning_family_classification_recovery() -> str:
         "Then identify its required inputs, the obligations and invariants that must be preserved, the expected output, and the boundary at which "
         "the system must abstain. Compare those elements with each governed family descriptor. Keep subject or domain similarity separate from "
         "operation compatibility: a shared topic is not proof of a shared reasoning method, and unfamiliar vocabulary is not proof of novelty.\n\n"
-        "There are four possible determinations. EXISTING_FAMILY applies when one approved family covers the operation, required inputs, every essential "
+        "There are five possible determinations. EXISTING_FAMILY applies when one approved family covers the operation, required inputs, every essential "
         "obligation, expected output, and relevant abstention boundary. COMPOSITE_FAMILY applies only when the smallest set of existing families covers "
         "all essential obligations and their assumptions are compatible, with no contradiction, material redundancy, or uncovered responsibility. "
         "NEW_CHALLENGE_CANDIDATE applies only when the challenge is sufficiently specified and a complete, governed catalogue has been examined, "
