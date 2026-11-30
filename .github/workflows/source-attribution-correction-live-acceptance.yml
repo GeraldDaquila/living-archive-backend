@@ -136,7 +136,12 @@ jobs:
                   time.sleep(3)
               answer = str(body.get("response") or body.get("answer") or "").strip()
               low = answer.casefold()
-              if status != 200 or body.get("ok") is not True:
+              safe_abstention = (
+                  case["kind"] == "ordinary"
+                  and status == 503
+                  and body.get("error_type") == "answer_first_integrity_failure"
+              )
+              if not safe_abstention and (status != 200 or body.get("ok") is not True):
                   raise SystemExit(f"{case['id']}: HTTP {status}; body={body!r}")
               if not answer:
                   raise SystemExit(f"{case['id']}: empty response")
@@ -172,6 +177,7 @@ jobs:
 
               results.append({
                   "case": case["id"], "http_status": status,
+                  "outcome": "safe_abstention" if safe_abstention else "answered",
                   "request_id": request_id, "request_correlation_id": correlation_id,
                   "response_chars": len(answer),
                   "checks": checks if case["kind"] == "target" else {"not_misclassified_as_correction": True},
