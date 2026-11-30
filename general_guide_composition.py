@@ -6128,6 +6128,22 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     if _is_guide_design_question(question):
         finalized = _apply_authorized_guide_design_doorway_omission(finalized)
 
+    # A source-correction answer must not attach a remembered or merely adjacent
+    # resource as though it verified the corrected claim. This family has no
+    # dedicated destination independently verified for the task, so fail closed.
+    if is_source_attribution_correction_question(question):
+        finalized = dict(finalized)
+        for doorway_key in (
+            "recommendation", "canonical_doorway", "doorway",
+            "continue_exploring", "related_resource",
+        ):
+            if doorway_key in finalized:
+                finalized[doorway_key] = None
+        finalized["navigation_suppressed_by_task_contract"] = True
+        finalized["doorway_omission_reason"] = (
+            "no_independently_verified_source_attribution_correction_resource"
+        )
+
     # Navigation-suppression flags affect only optional doorway rendering;
     # they do not alter or bypass the validated substantive answer.
     return finalized
