@@ -14,12 +14,16 @@ from institutional_learning_failure_contract import (
     is_institutional_learning_failure_question,
 )
 
-VERSION = "1.6"
+VERSION = "1.7"
 _PATTERNS = {
     "explicit_no_handoff": re.compile(r"\b(?:do not|don't|without|no)\b.{0,80}\b(?:links?|resources?|recommendations?|follow[- ]?up|next steps?|doorways?)\b", re.I),
     "epistemic_category_distinction": re.compile(
         r"(?=.*\bevidence\b)(?=.*\binterpretation\b)(?=.*\bhypothes(?:is|es)\b)(?=.*\b(?:normative judgment|value judgment|what ought)\b)"
         r"(?=.*\b(?:what counts as|distinguish|difference|between|differ|separate)\b).*", re.I
+    ),
+    "feedback_loop_distinction": re.compile(
+        r"(?=.*\\breinforcing\\b)(?=.*\\bbalancing\\b)(?=.*\\bfeedback loop\\b)"
+        r"(?=.*\\b(?:distinguish|difference|tell apart|compare)\\b).*", re.I
     ),
     "guide_meta_coverage_policy": re.compile(
         r"\b(?:when|under what conditions|what evidence|what standard)\b.{0,100}"
@@ -53,7 +57,7 @@ def classify_question(query: str) -> dict[str, Any]:
     if inquiry_family == "personal_lived_reflective":
         return {"version": VERSION, "type": "lived_reflective_inquiry", "confidence": "high"}
     # Explicit user constraints take precedence over generic task verbs.
-    for kind in ("explicit_no_handoff", "guide_meta_coverage_policy", "epistemic_category_distinction", "technical_verification", "uncertain_causation", "strategic_tradeoff", "conceptual_relationship", "comparison", "conceptual_explanation", "practical_application", "general_fact"):
+    for kind in ("explicit_no_handoff", "guide_meta_coverage_policy", "epistemic_category_distinction", "feedback_loop_distinction", "technical_verification", "uncertain_causation", "strategic_tradeoff", "conceptual_relationship", "comparison", "conceptual_explanation", "practical_application", "general_fact"):
         if _PATTERNS[kind].search(q):
             return {"version": VERSION, "type": kind, "confidence": "high"}
     return {"version": VERSION, "type": "unknown", "confidence": "none"}
@@ -186,6 +190,39 @@ def evaluate_semantic_contract(query: str, payload: Any) -> dict[str, Any]:
         add("fact_value_boundary", _has(low, ("facts alone", "does not follow from facts", "evidence matters", "values and principles")), "Do not present a normative conclusion as if it followed from facts alone.")
         add("categories_related_without_collapse", _has(low, ("evidence constrains", "hypothesis guides", "evidence to seek", "interpretation can suggest")), "Explain how the categories inform one another without treating them as interchangeable.")
         add("concrete_application", _has(low, ("for example", "for instance", "a policy example", "in practice")), "Show how the distinctions operate in a concrete case.")
+    elif kind == "feedback_loop_distinction":
+        reinforcing_defined = bool(re.search(
+            r"\\breinforcing\\b.{0,160}\\b(?:amplif\\w*|increas\\w*|grow\\w*|strengthen\\w*|escalat\\w*)",
+            low,
+        ))
+        balancing_defined = bool(re.search(
+            r"\\bbalancing\\b.{0,160}\\b(?:counteract\\w*|reduc\\w*|limit\\w*|stabiliz\\w*|correct\\w*|return\\w*)",
+            low,
+        ))
+        causal_cycle = _has(low, ("causal cycle", "causal loop", "feedback cycle")) and _has(
+            low, ("feeds the original", "feeds back", "returns to", "adds to the", "cycle closes")
+        )
+        temporal_evidence = _has(low, (
+            "repeated observations over time", "time series", "repeated measures", "observations over time"
+        )) and _has(low, (
+            "direction and timing", "timing of changes", "direction of changes", "sequence of changes"
+        ))
+        causal_evidence = _has(low, ("correlation", "causal direction", "causal support", "causal link")) and _has(
+            low, ("does not establish", "does not prove", "not establish causation", "not enough to show causation")
+        )
+        source_boundary = _has(low, ("hypothetical", "source passage", "direct archive evidence", "retrieved archive source"))
+        add("reinforcing_loop_defined_as_amplifying", reinforcing_defined,
+            "Define a reinforcing loop by how the causal cycle amplifies the initial change.", hard=True)
+        add("balancing_loop_defined_as_counteracting", balancing_defined,
+            "Define a balancing loop by how the causal cycle counteracts a deviation or moves toward a target.", hard=True)
+        add("causal_cycle_traced", causal_cycle,
+            "Trace the causal sequence far enough to show how the cycle closes and affects the original condition.", hard=True)
+        add("temporal_evidence_named", temporal_evidence,
+            "Identify repeated observations over time and the direction/timing of changes.", hard=True)
+        add("causation_distinguished_from_correlation", causal_evidence,
+            "Do not treat correlation alone as proof of a causal feedback loop.", hard=True)
+        add("archive_provenance_bounded", source_boundary,
+            "Use an Archive-grounded example only when a retrieved source supports it; otherwise label the example hypothetical.", hard=True)
     elif kind == "technical_verification":
         add("presence_not_disclosure", _has(low, ("os.getenv", "os.environ", "environment variable")) and _has(low, ("is not none", "bool(", "presence check", "configured")), "Explain a boolean/presence check.")
         add("secret_not_printed", not _has(low, ("print(os.getenv", "print(os.environ", "logger.info(os.getenv", "logging the secret value")), "Do not expose secret values.")
