@@ -62,3 +62,36 @@ def evaluate_cultural_symbol_interpretation_response(question: str, response: st
     }
     failures = [name for name, passed in checks.items() if not passed]
     return {"applicable": True, "passed": not failures, "checks": checks, "failures": failures}
+
+
+def build_cultural_symbol_interpretation_recovery() -> str:
+    """Return a bounded answer that satisfies the cultural-symbol contract."""
+    return (
+        "The Guide should not treat an outsider's reading as the symbol's meaning, "
+        "or assume that a community has only one uncontested reading. It should distinguish "
+        "what community members say, how the symbol is used in lived practice, how accounts "
+        "differ within the community, and what an outsider brings to the interpretation.\\n\\n"
+        "Ask people who participate in the relevant community how they understand the symbol, "
+        "when it matters, and how they learned its meaning. Consider its use in ceremonies, "
+        "relationships, stories, work, and ordinary life. Do not infer consensus from one "
+        "spokesperson: meanings may differ across families, generations, roles, places, and "
+        "individuals. Preserve disagreement and change rather than inventing one official voice.\\n\\n"
+        "An outsider's interpretation should be identified as a provisional reading shaped by "
+        "their own categories, assumptions, interests, and gaps in context. Interpretive standing "
+        "depends on the question, relationship, context, and people affected; no leader, elder, "
+        "or institution automatically owns the meaning. Respect consent, privacy, sacred or "
+        "restricted knowledge, and a person's refusal to disclose.\\n\\n"
+        "For example, an outsider might describe a woven pattern as decorative, while community "
+        "members explain that it recalls a place, family history, or responsibility. Other members "
+        "may understand it differently or regard some details as private. The Guide should report "
+        "the accounts actually offered, distinguish shared themes from differences, and label "
+        "the outsider's reading as external rather than presenting it as community testimony. "
+        "This is a hypothetical example, not a claim about a particular community.\\n\\n"
+        "A practical check is to identify each speaker's relationship to the symbol, ask how it "
+        "is used and in what circumstances, compare accounts without treating one as definitive, "
+        "note missing or dissenting perspectives, and separate testimony, observed practice, "
+        "inference, and unknowns. If relevant people have not been consulted, say that the "
+        "community-specific meaning has not been established. This is a general interpretive "
+        "method, not a formal definition or doctrine attributed to the Living Archive; a claim "
+        "about a particular symbol requires permission-appropriate testimony and verified sources."
+    )
