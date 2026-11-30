@@ -47,3 +47,10 @@ def test_loading_messages_do_not_claim_backend_progress():
     messages = source.split("var GUIDE_LOADING_INTERLUDE_MESSAGES = [", 1)[1].split("];", 1)[0].lower()
     for forbidden in ("searching archive", "retrieved", "found", "analyzing source"):
         assert forbidden not in messages
+
+
+def test_wordpress_markup_loads_the_controller_that_owns_the_interlude():
+    markup = (ROOT / "wordpress/guide/woody-snippet-76926-universal.html").read_text(encoding="utf-8")
+    assert "guide-controller-v489.333.js?ver=489333" in markup
+    assert "guide-controller-v489.329.js" not in markup
+    assert "Guide waiting interlude: quality-first latency communication" not in markup
