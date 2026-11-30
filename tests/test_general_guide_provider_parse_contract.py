@@ -466,3 +466,32 @@ def test_sanitizer_preserves_curly_apostrophe_inside_a_paired_quote_before_orpha
     assert composition._sanitize_candidate(response) == (
         "The phrase ‘it’s grounded.’ captures the point. An orphan remains."
     )
+
+
+def test_transparency_trust_rejection_reports_all_missing_dimensions_for_one_repair():
+    question = "What is the relationship between transparency and trust?"
+    response = (
+        "Transparency and trust can support one another: sharing information may help people "
+        "assess decisions, and trust can make people more willing to disclose concerns."
+    )
+    parse = composition._parse_factory([], query=question, gold_star_candidates=None, emit_telemetry=False)
+    with pytest.raises(ValueError) as error:
+        parse(json.dumps({"response": response, "response_shape": "direct"}))
+    message = str(error.value)
+    assert "transparency-trust answer is incomplete" in message
+    assert "both directions of influence and the non-guarantee boundary" in message
+    assert "privacy and legitimate confidentiality" in message
+
+
+def test_transparency_trust_complete_answer_satisfies_combined_contract():
+    question = "What is the relationship between transparency and trust?"
+    response = (
+        "Transparency and trust can reinforce one another: accurate disclosure helps people assess "
+        "decisions, while established trust can make people more willing to share concerns and information. "
+        "But transparency does not guarantee trust, and openness must respect privacy and legitimate "
+        "confidentiality. For example, an organization can publish its decision criteria while keeping "
+        "personal records private."
+    )
+    parse = composition._parse_factory([], query=question, gold_star_candidates=None, emit_telemetry=False)
+    parsed = parse(json.dumps({"response": response, "response_shape": "direct"}))
+    assert parsed["response"] == response
