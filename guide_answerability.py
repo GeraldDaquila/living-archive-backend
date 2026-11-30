@@ -79,12 +79,12 @@ def is_reality_vs_ideology_leadership_question(query: str) -> bool:
     )
 
 _INTERDISCIPLINARY_DOMAIN_SELECTION = re.compile(
-    r"\\b(?:primary domain|main domain|principal domain)\\b.{0,100}\\b(?:secondary|related|connected|supporting)\\s+(?:domains?|connections?|disciplines?)\\b"
-    r"|\\b(?:secondary|related|connected)\\s+(?:domains?|connections?|disciplines?)\\b.{0,100}\\b(?:primary|main|principal)\\s+domain\\b",
+    r"\b(?:primary domain|main domain|principal domain)\b.{0,100}\b(?:secondary|related|connected|supporting)\s+(?:domains?|connections?|disciplines?)\b"
+    r"|\b(?:secondary|related|connected)\s+(?:domains?|connections?|disciplines?)\b.{0,100}\b(?:primary|main|principal)\s+domain\b",
     re.I,
 )
 _INTERDISCIPLINARY_DOMAIN_TERMS = re.compile(
-    r"\\b(?:psycholog\\w*|ethic\\w*|governance|politic\\w*|econom\\w*|sociolog\\w*|ecolog\\w*|legal|law|culture|history|technology|education|philosoph\\w*|medicine|health)\\b",
+    r"\b(?:psycholog\w*|ethic\w*|governance|politic\w*|econom\w*|sociolog\w*|ecolog\w*|legal|law|culture|history|technology|education|philosoph\w*|medicine|health)\b",
     re.I,
 )
 _INTERDISCIPLINARY_DOMAIN_SELECTION_INSTRUCTION = """INTERDISCIPLINARY DOMAIN OWNERSHIP — PRIMARY DOMAIN AND SECONDARY CONNECTIONS:
@@ -92,21 +92,21 @@ Classify a question by its central object of inquiry and the judgment or outcome
 
 def is_interdisciplinary_domain_selection_question(query: str) -> bool:
     """Recognize explicit requests for primary-domain and secondary-connection criteria."""
-    q = re.sub(r"\\s+", " ", str(query or "")).strip()
+    q = re.sub(r"\s+", " ", str(query or "")).strip()
     return bool(
         q
         and _INTERDISCIPLINARY_DOMAIN_SELECTION.search(q)
         and _INTERDISCIPLINARY_DOMAIN_TERMS.search(q)
-        and re.search(r"\\b(?:what|which|how|criteria|signals|determin\\w*|identify|classif\\w*)\\b", q, re.I)
+        and re.search(r"\b(?:what|which|how|criteria|signals|determin\w*|identify|classif\w*)\b", q, re.I)
         and not _SOURCE_SPECIFIC_OR_SOURCE_ONLY.search(q)
     )
 
 def interdisciplinary_domain_selection_recovery() -> str:
     """Explain domain ownership without flattening an interdisciplinary question."""
     return (
-        "The primary domain should be determined by the question's central object and the kind of answer it requires—not by which discipline contributes the most keywords. First ask what the question is trying to understand, decide, evaluate, or change. Then identify which discipline supplies the main concepts, evidence, and reasoning needed to answer that task. That discipline owns the primary domain.\\n\\n"
-        "Psychology is primary when the central issue is how people perceive, feel, learn, decide, or behave. Ethics is primary when the central issue is what is right, fair, permissible, or owed—and why. Governance is primary when the central issue is how collective decisions are authorized, rules are made and applied, institutions are held accountable, or shared responsibilities are allocated. These domains can explain one another, but they ask different kinds of questions: what happens, what ought to happen, and who has authority and responsibility to decide or act.\\n\\n"
-        "Use three practical tests for secondary connections. **The explanation test:** does another domain explain a cause or mechanism the primary domain cannot explain alone? **The consequence test:** does it reveal who is affected, what obligations arise, or what institutional effects follow? **The removal test:** if that connection were omitted, would the answer become materially incomplete or misleading? Retain it when the answer to one of these tests is yes; otherwise mention it only if it genuinely helps orientation.\\n\\n"
+        "The primary domain should be determined by the question's central object and the kind of answer it requires—not by which discipline contributes the most keywords. First ask what the question is trying to understand, decide, evaluate, or change. Then identify which discipline supplies the main concepts, evidence, and reasoning needed to answer that task. That discipline owns the primary domain.\n\n"
+        "Psychology is primary when the central issue is how people perceive, feel, learn, decide, or behave. Ethics is primary when the central issue is what is right, fair, permissible, or owed—and why. Governance is primary when the central issue is how collective decisions are authorized, rules are made and applied, institutions are held accountable, or shared responsibilities are allocated. These domains can explain one another, but they ask different kinds of questions: what happens, what ought to happen, and who has authority and responsibility to decide or act.\n\n"
+        "Use three practical tests for secondary connections. **The explanation test:** does another domain explain a cause or mechanism the primary domain cannot explain alone? **The consequence test:** does it reveal who is affected, what obligations arise, or what institutional effects follow? **The removal test:** if that connection were omitted, would the answer become materially incomplete or misleading? Retain it when the answer to one of these tests is yes; otherwise mention it only if it genuinely helps orientation.\n\n"
         "For example, a question about why people comply with a rule may be primarily psychological, with governance explaining the rule and ethics evaluating its legitimacy. A question about whether a rule is fair may be primarily ethical, with psychology explaining its effects and governance explaining how it is enacted. A question about who should make and enforce the rule is primarily about governance, with ethics setting legitimacy constraints and psychology informing likely human responses. If two domains have equal explanatory or decision-making weight, call it interdisciplinary rather than inventing a hierarchy. The guiding principle is: primary domain by the work needed to answer; secondary connections by material contribution to understanding, judgment, or consequence."
     )
 
