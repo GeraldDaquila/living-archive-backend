@@ -1,0 +1,104 @@
+import json
+from pathlib import Path
+import pytest
+
+from source_attribution_correction_contract import (
+    CONTRACT_VERSION, build_source_attribution_correction_instruction,
+    build_source_attribution_correction_recovery_response,
+    evaluate_source_attribution_correction_response,
+    is_source_attribution_correction_question,
+)
+from general_guide_composition import _requires_fresh_provider_composition, apply_terminal_response_contract, enforce_response_contracts
+from deterministic_answer_recovery import compose_recovery, has_registered_recovery, registered_recovery_recommendation
+
+QUESTION = "A user challenges the Guide's source attribution. What should a high-quality correction include, and how should the answer change if the attribution was wrong?"
+PASSING = build_source_attribution_correction_recovery_response()
+
+
+def test_exact_screenshot_question_activates_dedicated_correction_contract():
+    assert is_source_attribution_correction_question(QUESTION)
+    report = evaluate_source_attribution_correction_response(QUESTION, PASSING)
+    assert report["applies"] and report["passed"], report["missing"]
+    assert report["version"] == CONTRACT_VERSION
+
+
+@pytest.mark.parametrize("query", [
+    "How do I cite a book in APA style?",
+    "What is the difference between a quotation and a paraphrase?",
+    "What is source attribution?",
+    "How do I find the author of an article?",
+    "What is the Living Archive source attribution policy?",
+])
+def test_ordinary_source_questions_do_not_capture_correction_contract(query):
+    assert not is_source_attribution_correction_question(query)
+    assert evaluate_source_attribution_correction_response(query, "A general answer.") == {"applies": False, "passed": True, "missing": []}
+
+
+@pytest.mark.parametrize("defect", [
+    "wrong source", "wrong author", "misattributed", "inaccurate quotation",
+    "paraphrase drift", "out of context", "unsupported", "stale source", "source conflict",
+])
+def test_recovery_covers_distinct_attribution_defects(defect):
+    assert defect in PASSING.casefold()
+
+
+def test_recovery_reassesses_dependent_claims_and_changes_conclusion_as_needed():
+    for phrase in ("dependent claim", "reassess", "withdraw", "rewrite", "conclusion changes", "no adequate support"):
+        assert phrase in PASSING.casefold()
+
+
+def test_verification_metadata_and_context_are_mandatory():
+    for phrase in ("canonical url", "exact title", "author", "publication date", "version", "page, section", "supporting passage", "surrounding context"):
+        assert phrase in PASSING.casefold()
+
+
+def test_correction_record_apology_and_verification_limits_are_mandatory():
+    for phrase in ("apologize plainly", "traceable correction record", "correction time", "verification remains incomplete", "do not invent"):
+        assert phrase in PASSING.casefold()
+
+
+def test_provider_prompt_uses_same_structural_protocol():
+    instruction = build_source_attribution_correction_instruction().casefold()
+    for phrase in ("canonical url", "supporting passage", "dependent claims", "withdraw or rewrite", "correction time", "do not invent"):
+        assert phrase in instruction
+
+
+def test_exact_question_bypasses_composition_cache():
+    assert _requires_fresh_provider_composition(QUESTION)
+
+
+def test_incomplete_answer_fails_composition_and_terminal_visitor_gates():
+    incomplete = "I am sorry for the incorrect citation. Here is a corrected source."
+    report = evaluate_source_attribution_correction_response(QUESTION, incomplete)
+    assert report["applies"] and not report["passed"]
+    with pytest.raises(RuntimeError, match="Final visitor response failed the source-attribution correction contract"):
+        enforce_response_contracts(QUESTION, incomplete)
+    with pytest.raises(RuntimeError, match="Final visitor response failed the source-attribution correction contract"):
+        apply_terminal_response_contract(QUESTION, {"response": incomplete, "intent":"TOPICAL_INQUIRY"})
+
+
+def test_provider_exhaustion_returns_contract_compliant_recovery_without_unverified_doorway():
+    recovered = compose_recovery(QUESTION)
+    report = evaluate_source_attribution_correction_response(QUESTION, recovered)
+    assert report["passed"], report["missing"]
+    assert has_registered_recovery(QUESTION)
+    assert registered_recovery_recommendation(QUESTION) is None
+
+
+def test_near_miss_fixture_is_preserved_verbatim_and_separately_from_successor():
+    path = Path(__file__).parent / "fixtures" / "general-guide-source-attribution-correction-nearmiss-2026-11-30.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    assert record["status"] == "IMMUTABLE_NEAR_MISS"
+    assert record["question"] == QUESTION
+    assert record["response"].startswith("A high-quality correction of a source attribution should contain three elements.")
+    assert "mis-attributed" in record["response"]
+    assert record["visible_doorway"]["verification"] == "UNVERIFIED_FROM_SCREENSHOT"
+    assert record["visible_doorway"]["canonical_url"] is None
+    assert "do not edit this fixture" in record["preservation_rule"].casefold()
+
+
+def test_existing_mixed_source_provenance_question_remains_a_distinct_contract():
+    from guide_source_provenance_contract import is_source_provenance_question
+    mixed = "For a sentence that combines a direct quotation, a paraphrase, and an interpretation, how should the Guide make each layer traceable?"
+    assert is_source_provenance_question(mixed)
+    assert not is_source_attribution_correction_question(mixed)
