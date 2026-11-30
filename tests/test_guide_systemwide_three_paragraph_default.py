@@ -644,7 +644,7 @@ def test_transition_scenario_is_distinguished_from_forecast_and_assumptions_are_
         "not as a disguised forecast",
     ):
         assert required.casefold() in answer.casefold()
-    paragraphs = [part for part in answer.split("\\n\\n") if part.strip()]
+    paragraphs = [part for part in answer.split("\n\n") if part.strip()]
     assert len(paragraphs) == 3
     assert "Sovereign Sensemaking Compass" not in answer
     assert "geralddaquila.com" not in answer
