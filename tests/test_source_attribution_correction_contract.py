@@ -109,9 +109,13 @@ def test_live_acceptance_uses_one_consistent_qa_or_primary_target_and_exact_sha(
     workflow_path = Path(__file__).parents[1] / ".github" / "workflows" / "source-attribution-correction-live-acceptance.yml"
     workflow = workflow_path.read_text(encoding="utf-8")
     base_expression = "${{ github.event_name == 'pull_request' && 'https://living-archive-source-attribution-y7zm.onrender.com' || 'https://living-archive-backend.onrender.com' }}"
-    sha_expression = "${{ github.event.pull_request.head.sha || github.sha }}"
     assert workflow.count("BASE_URL: " + base_expression) == 2
-    assert workflow.count("EXPECTED_COMMIT: " + sha_expression) == 2
+    assert "PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}" in workflow
+    assert "PUSH_SHA: ${{ github.sha }}" in workflow
+    assert "EXPECTED_COMMIT=$qa_sha" in workflow
+    assert "EXPECTED_COMMIT=$PUSH_SHA" in workflow
+    assert 'git diff --quiet "$PR_HEAD_SHA" "$qa_sha" -- "$path"' in workflow
+    assert "expected = os.environ[\"EXPECTED_COMMIT\"]" in workflow
     assert "pull_request:" in workflow and "push:" in workflow
     assert "cancel-in-progress: true" in workflow
     assert 'body.get("authoritative_doorway") in (None, {})' in workflow
