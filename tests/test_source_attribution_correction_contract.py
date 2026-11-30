@@ -115,6 +115,26 @@ def test_live_acceptance_uses_one_consistent_qa_or_primary_target_and_exact_sha(
     assert "pull_request:" in workflow and "push:" in workflow
 
 
+def test_outermost_visitor_boundary_cannot_restore_an_unverified_attribution_doorway():
+    import main as guide_app
+
+    payload = {
+        "response": PASSING,
+        "recommendation": {"title": "Guide – Source Attribution Policy", "url": "https://example.invalid/unverified"},
+        "canonical_doorway": {"title": "Adjacent page", "url": "https://example.invalid/adjacent"},
+        "authoritative_doorway": {"title": "Another page", "url": "https://example.invalid/another"},
+    }
+    finalized = guide_app._guide_restore_verified_doorway(payload, QUESTION)
+    assert finalized["recommendation"] is None
+    assert finalized["canonical_doorway"] is None
+    assert finalized["authoritative_doorway"] is None
+    assert finalized["doorway_decision"] == "omit"
+    assert finalized["doorway_selection_evaluated"] is True
+    assert finalized["doorway_selection_source"] == "source_attribution_correction_contract"
+    assert finalized["navigation_suppressed_by_task_contract"] is True
+    assert guide_app._select_verified_doorway_conceptual_family(QUESTION) is None
+
+
 def test_near_miss_fixture_is_preserved_verbatim_and_separately_from_successor():
     path = Path(__file__).parent / "fixtures" / "general-guide-source-attribution-correction-nearmiss-2026-11-30.json"
     record = json.loads(path.read_text(encoding="utf-8"))
