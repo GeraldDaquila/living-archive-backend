@@ -48,6 +48,11 @@ from archive_revisability_boundedness_contract import (
     build_archive_revisability_boundedness_recovery,
     build_archive_revisability_boundedness_instruction,
 )
+from cultural_symbol_interpretation_contract import (
+    build_cultural_symbol_interpretation_instruction,
+    evaluate_cultural_symbol_interpretation_response,
+    build_cultural_symbol_interpretation_recovery,
+)
 from false_harmful_reductionist_premise_contract import (
     evaluate_false_harmful_reductionist_premise_response,
     build_false_harmful_reductionist_premise_recovery,
@@ -935,6 +940,9 @@ def _build_general_guide_system_message(
         _build_question_scoped_adaptive_intelligence_contract(question),
         _LAYERED_ANSWERABILITY_ARCHITECTURAL_CONTRACT,
     ]
+    cultural_symbol_instruction = build_cultural_symbol_interpretation_instruction(question)
+    if cultural_symbol_instruction:
+        parts.append(cultural_symbol_instruction)
     if objective_integrity_instruction:
         parts.append(objective_integrity_instruction.strip())
     realization_instruction = build_realization_to_action_instruction(question)
@@ -5450,6 +5458,12 @@ def _append_archive_cosmology_evidence_continuation(
 def enforce_response_contracts(question: str, response: str) -> str:
     """Validate question-specific answer obligations at the final runtime boundary."""
     candidate = _sanitize_candidate(response)
+    cultural_symbol_report = evaluate_cultural_symbol_interpretation_response(question, candidate)
+    if cultural_symbol_report.get("applicable") and not cultural_symbol_report.get("passed"):
+        candidate = build_cultural_symbol_interpretation_recovery()
+        recovery_report = evaluate_cultural_symbol_interpretation_response(question, candidate)
+        if not recovery_report.get("passed"):
+            raise RuntimeError("Cultural-symbol interpretation recovery failed its own contract: " + ",".join(recovery_report.get("failures") or []))
     archive_revisability_report = evaluate_archive_revisability_boundedness_response(question, candidate)
     if archive_revisability_report.get("applies") and not archive_revisability_report.get("passed"):
         candidate = build_archive_revisability_boundedness_recovery()
@@ -5817,6 +5831,24 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     # A doorway decision must never bypass a promise made in visitor answer prose.
     terminal_response = str(payload.get("response") or payload.get("answer") or "").strip()
 
+    cultural_symbol_report = evaluate_cultural_symbol_interpretation_response(question, terminal_response)
+    if cultural_symbol_report.get("applicable") and not cultural_symbol_report.get("passed"):
+        finalized = dict(payload)
+        recovery = build_cultural_symbol_interpretation_recovery()
+        recovery_report = evaluate_cultural_symbol_interpretation_response(question, recovery)
+        if not recovery_report.get("passed"):
+            raise RuntimeError("Cultural-symbol terminal recovery failed its own contract: " + ",".join(recovery_report.get("failures") or []))
+        finalized["response"] = recovery
+        if "answer" in finalized:
+            finalized["answer"] = recovery
+        finalized["cultural_symbol_interpretation_gate"] = {
+            "status": "deterministic_recovery_applied",
+            "missing": cultural_symbol_report.get("failures") or [],
+            "recovery_validated": True,
+        }
+        payload = finalized
+        terminal_response = recovery
+
     # Protect this question family at the final visitor boundary. A provider
     # answer with mixed-script token corruption or an unfinished distinction
     # must not escape merely because it is non-empty or has a doorway decision.
@@ -6037,6 +6069,12 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     # after every upstream provider, retrieval, cache, and response-floor mutation.
     if is_gold_star_transfer_evidence_question(question):
         finalized = apply_gold_star_transfer_evidence_doorway_omission(finalized)
+
+    # Guide-design questions do not receive an adjacent or self-referential
+    # continuation card. Enforce this after all provider, retrieval, cache,
+    # and terminal-recovery paths so a stale doorway cannot survive.
+    if _is_guide_design_question(question):
+        finalized = _apply_authorized_guide_design_doorway_omission(finalized)
 
     # Navigation-suppression flags affect only optional doorway rendering;
     # they do not alter or bypass the validated substantive answer.

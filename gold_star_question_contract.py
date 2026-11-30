@@ -15,13 +15,15 @@ from inquiry_family_transfer_contract import classify_inquiry_family
 
 from guide_reflexive_critique import build_reflexive_critique_plan
 
+from cultural_symbol_interpretation_contract import is_cultural_symbol_interpretation_question
+
 from personal_reference_resolution import (
     PERSONAL_REFERENCE_VERSION,
     is_personal_reference_question,
     is_teaching_conflict_reference,
 )
 
-VERSION = "1.6"
+VERSION = "1.7"
 
 _NO_HANDOFF_PATTERNS = (
     r"\bdo not\b.{0,50}\b(?:recommend|suggest|link|refer|follow[- ]?up)\b",
@@ -87,14 +89,18 @@ def build_question_contract(query: str) -> Dict[str, Any]:
 
     inquiry_family = classify_inquiry_family(normalized)
     task_candidate = (
-        {"type": "guide_meta_coverage_policy"}
-        if meta_coverage_policy
+        {"type": "cultural_symbol_interpretation"}
+        if is_cultural_symbol_interpretation_question(normalized)
         else (
-            {"type": "reflective_inquiry"}
-            if _is_personal_stewardship_invitation(normalized)
+            {"type": "guide_meta_coverage_policy"}
+            if meta_coverage_policy
             else (
-                {"type": "institutional_critique"}
-                if reflexive_critique_plan else _classify_question_candidate(normalized)
+                {"type": "reflective_inquiry"}
+                if _is_personal_stewardship_invitation(normalized)
+                else (
+                    {"type": "institutional_critique"}
+                    if reflexive_critique_plan else _classify_question_candidate(normalized)
+                )
             )
         )
     )
@@ -324,6 +330,36 @@ def build_question_contract(query: str) -> Dict[str, Any]:
             ],
         }
         contract["epistemic_distinction"] = epistemic_distinction_contract
+
+    elif task_candidate.get("type") == "cultural_symbol_interpretation":
+        contract["domain"] = {
+            "primary": "cultural_interpretation_and_community_knowledge",
+            "subdomain": "situated_symbolic_meaning_and_interpretive_authority",
+        }
+        contract["requested_outcome"] = (
+            "distinguish_community_accounts_and_lived_practice_from_provisional_outsider_interpretation"
+        )
+        contract["reasoning_mode"] = "situated_cultural_interpretation_with_internal_plurality"
+        contract["evidence"] = {
+            "standard": "permission_aware_testimony_practice_and_contextual_evidence",
+            "provenance_required": True,
+        }
+        contract["uncertainty"]["material_unknowns"] = [
+            "community_specific_meaning_requires_permission_appropriate_accounts",
+            "internal_variation_and_contested_interpretations_must_not_be_assumed_away",
+        ]
+        contract["response"] = {
+            "shape": "community_accounts_practice_plurality_and_outsider_standpoint",
+            "completion_criteria": [
+                "distinguish_community_accounts_from_outsider_reading",
+                "situate_meaning_in_lived_practice_and_context",
+                "preserve_internal_plurality_and_change",
+                "make_interpretive_standing_and_consent_explicit",
+                "include_a_concrete_hypothetical_example",
+                "separate_testimony_observation_inference_and_unknowns",
+                "avoid_unverified_living_archive_doctrine_claims",
+            ],
+        }
 
     elif task_candidate.get("type") == "feedback_loop_distinction":
         contract["domain"] = {
