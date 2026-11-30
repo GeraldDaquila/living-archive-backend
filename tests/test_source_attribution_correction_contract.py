@@ -118,6 +118,32 @@ def test_live_acceptance_uses_one_consistent_qa_or_primary_target_and_exact_sha(
     assert 'body.get("doorway_url") is None' in workflow
 
 
+def test_main_doorway_selector_remains_ast_safe_for_existing_families():
+    import ast
+
+    source = (Path(__file__).parents[1] / "main.py").read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    helper = next(
+        node for node in tree.body
+        if isinstance(node, ast.FunctionDef)
+        and node.name == "_guide_query_explicitly_forbids_handoff"
+    )
+    selector = next(
+        node for node in tree.body
+        if isinstance(node, ast.FunctionDef)
+        and node.name == "_select_verified_doorway_conceptual_family"
+    )
+    namespace = {
+        "re": re,
+        "is_stewardship_consent_relationship_question": lambda _query: False,
+    }
+    exec(compile(ast.Module(body=[helper, selector], type_ignores=[]), "<family>", "exec"), namespace)
+    select = namespace["_select_verified_doorway_conceptual_family"]
+    assert select(QUESTION) is None
+    assert select("How should a leader respond when institutional incentives reward short-term extraction?") == "institutional_extraction_incentives"
+    assert select("What roles do practice, community, and feedback play in development?") == "human_development_ecology"
+
+
 def test_outermost_visitor_boundary_cannot_restore_an_unverified_attribution_doorway():
     import main as guide_app
 
