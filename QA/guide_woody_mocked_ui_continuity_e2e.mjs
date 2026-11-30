@@ -6,6 +6,12 @@ const API_PATTERN = /\/api\/query(?:\/|\?|$)/;
 const EXPECTED_CONTROLLER_ARTIFACT = "guide-controller-v489.333.js";
 const CANDIDATE_CONTROLLER_SOURCE = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.333.js", "utf8");
 const CANDIDATE_ANSWER_CSS = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css", "utf8");
+const CANDIDATE_GUIDE_MARKUP = readFileSync("wordpress/guide/woody-snippet-76926-universal.html", "utf8");
+const CANDIDATE_WAITING_INTERLUDE_MARKUP = CANDIDATE_GUIDE_MARKUP.match(/<div id="archive-waiting-interlude"[^>]*><\\/div>/)?.[0] || "";
+const CANDIDATE_WAITING_INTERLUDE_CSS = CANDIDATE_GUIDE_MARKUP.match(/\\/\\* Quiet waiting interlude:[\\s\\S]*?@media \\(prefers-reduced-motion: reduce\\) \\{[\\s\\S]*?\\n\\}/)?.[0] || "";
+if (!CANDIDATE_WAITING_INTERLUDE_MARKUP || !CANDIDATE_WAITING_INTERLUDE_CSS) {
+  throw new Error("Candidate waiting-interlude markup/CSS could not be extracted from the Guide snippet.");
+}
 let candidateControllerServed = false;
 const ROOT = ".archive-stage-wrapper[data-guide-instance='woody']";
 const QUESTIONS = [
@@ -224,6 +230,20 @@ try {
   mark("test_start", { url: GUIDE_URL, mode: "intercepted_mock_api_only" });
   await page.goto(GUIDE_URL, { waitUntil: "domcontentloaded" });
   await page.addStyleTag({ content: CANDIDATE_ANSWER_CSS });
+  // The public WordPress page may still carry the previous snippet. Inject
+  // only the candidate's exact interlude node and CSS into this isolated QA
+  // browser session; nothing is published to the visitor site.
+  await page.evaluate(markup => {
+    if (document.getElementById("archive-waiting-interlude")) return;
+    const box = document.getElementById("archive-response-box");
+    const text = document.getElementById("archive-response-text");
+    const template = document.createElement("template");
+    template.innerHTML = markup;
+    const node = template.content.firstElementChild;
+    if (!box || !text || !node) throw new Error("Unable to mount candidate loading interlude in QA DOM.");
+    box.insertBefore(node, text);
+  }, CANDIDATE_WAITING_INTERLUDE_MARKUP);
+  await page.addStyleTag({ content: CANDIDATE_WAITING_INTERLUDE_CSS });
   if (!candidateControllerServed) throw new Error("Candidate controller v489.333 was not requested/injected; browser test would otherwise exercise production code.");
   const root = page.locator(ROOT);
   await root.waitFor({ state: "attached" });
