@@ -50,6 +50,8 @@ on:
       - "tests/fixtures/general-guide-contemplative-practice-relational-accountability-gold-star-2026-11-29.json"
       - "tests/test_gold_star_registry_large_blob_protocol.py"
       - "docs/qa/gold_standard_registry.json"
+      - "docs/qa/gold_star_registry_batch_audit.json"
+      - "tests/test_guide_ethical_legitimacy_concentrated_harm.py"
       - "guide_source_provenance_contract.py"
       - "tests/test_source_provenance_terminal_gate.py"
       - "test_source_provenance_request_boundary.py"
