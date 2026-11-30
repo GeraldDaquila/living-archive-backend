@@ -8,6 +8,7 @@ from cultural_symbol_interpretation_contract import (
 )
 from gold_star_semantic_contract import classify_question, evaluate_semantic_contract
 from gold_star_question_contract import build_question_contract, validate_question_contract
+from general_guide_composition import enforce_response_contracts, apply_terminal_response_contract
 
 ROOT = Path(__file__).resolve().parents[1]
 QUESTION = "How should the Guide distinguish a shared cultural symbol's meaning to a community from an outsider's interpretation of it?"
@@ -65,3 +66,29 @@ def test_semantic_gate_rejects_outsider_only_or_unanimity_assumption():
     assert result["passed"] is False
     assert "internal_plurality" in result["failures"]
     assert "non_unanimity_guard" in result["failures"]
+
+
+def test_candidate_passes_the_shared_semantic_gate_and_has_no_embedded_doorway():
+    answer = CANDIDATE.read_text(encoding="utf-8")
+    result = evaluate_semantic_contract(QUESTION, {"ok": True, "response": answer})
+    assert result["question_type"] == "cultural_symbol_interpretation"
+    assert result["hard_failures"] == []
+    assert "https://" not in answer
+
+
+def test_near_miss_is_repaired_at_composition_boundary():
+    record = json.loads(NEAR_MISS.read_text(encoding="utf-8"))
+    repaired = enforce_response_contracts(QUESTION, record["response"])
+    report = evaluate_cultural_symbol_interpretation_response(QUESTION, repaired)
+    assert report["passed"] is True
+    assert "not a single voice" in repaired.lower()
+
+
+def test_near_miss_is_repaired_again_at_terminal_visitor_boundary():
+    record = json.loads(NEAR_MISS.read_text(encoding="utf-8"))
+    payload = {"ok": True, "response": record["response"]}
+    finalized = apply_terminal_response_contract(QUESTION, payload)
+    assert finalized["cultural_symbol_interpretation_gate"]["recovery_validated"] is True
+    assert evaluate_cultural_symbol_interpretation_response(
+        QUESTION, finalized["response"]
+    )["passed"] is True
