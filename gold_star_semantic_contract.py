@@ -199,9 +199,15 @@ def evaluate_semantic_contract(query: str, payload: Any) -> dict[str, Any]:
             r"\bbalancing\b.{0,160}\b(?:counteract\w*|reduc\w*|limit\w*|stabiliz\w*|correct\w*|return\w*)",
             low,
         ))
-        causal_cycle = _has(low, ("causal cycle", "causal loop", "feedback cycle")) and _has(
-            low, ("feeds the original", "feeds back", "returns to", "adds to the", "cycle closes")
-        )
+        reinforcing_sequence = bool(re.search(
+            r"\breinforcing\b.{0,420}\b(?:feeds the original|feeds back|adds to the backlog|cycle feeds)\b",
+            low,
+        ))
+        balancing_sequence = bool(re.search(
+            r"\bbalancing\b.{0,420}\b(?:backlog falls|reduces the backlog|corrective pressure|moves toward the target)\b",
+            low,
+        ))
+        causal_cycle = _has(low, ("causal cycle", "causal loop", "feedback cycle")) and reinforcing_sequence and balancing_sequence
         temporal_evidence = _has(low, (
             "repeated observations over time", "time series", "repeated measures", "observations over time"
         )) and _has(low, (
