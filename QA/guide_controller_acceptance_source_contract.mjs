@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 const path = "wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.334.js";
 const source = readFileSync(path, "utf8");
 
-assert.match(source, /USE_FRONTEND_BUILD\s*=\s*'v489\.333-semantic-answer-presentation'/);
+assert.match(source, /USE_FRONTEND_BUILD\s*=\s*'v489\.334-quiet-loading-interlude'/);
 assert.match(source, /response\.clone\(\)\.json\(\)/, "must inspect a clone and preserve the caller's response body");
 assert.match(source, /error\.failureKind\s*=\s*'application_contract'/);
 assert.match(source, /error\.retryable\s*=\s*false/);
