@@ -38,6 +38,9 @@ def test_recovery_meets_every_structural_obligation():
     report = evaluate_archive_revisability_boundedness_response(QUESTION, answer)
     assert report["passed"] is True
     assert report["missing"] == []
+    assert "https://" not in answer
+    assert "Spirituality Without Escapism" not in answer
+    assert "Continue Exploring" not in answer
     assert "not an ordinary content update" in answer
     assert "does not become canonical until validation" in answer
 
@@ -46,6 +49,8 @@ def test_instruction_is_question_scoped_and_preserves_authority_boundaries():
     instruction = build_archive_revisability_boundedness_instruction(QUESTION)
     assert "constitutional invariants" in instruction
     assert "Do not invent specific officeholders" in instruction
+    assert "standard separate Continue Exploring doorway" in instruction
+    assert "never paste its title, URL, Markdown link, or HTML anchor" in instruction
     assert build_archive_revisability_boundedness_instruction("What is photosynthesis?") == ""
 
 
@@ -68,3 +73,37 @@ def test_terminal_boundary_recovers_even_if_navigation_is_suppressed():
     assert finalized["response"] == finalized["answer"]
     assert evaluate_archive_revisability_boundedness_response(QUESTION, finalized["response"])["passed"] is True
     assert finalized["archive_revisability_boundedness_gate"]["status"] == "deterministic_recovery_applied"
+
+
+def test_inline_doorway_hyperlink_is_rejected_as_nonstandard_presentation():
+    answer = build_archive_revisability_boundedness_recovery()
+    linked = answer + (
+        "\n\n[Spirituality Without Escapism]"
+        "(https://geralddaquila.com/2026/11/10/spirituality-without-escapism-staying-human-during-awakening-narratives/)"
+    )
+    report = evaluate_archive_revisability_boundedness_response(QUESTION, linked)
+    assert report["passed"] is False
+    assert "doorway_separated_from_answer" in report["missing"]
+
+
+def test_terminal_boundary_preserves_separate_doorway_metadata():
+    answer = build_archive_revisability_boundedness_recovery()
+    doorway_url = (
+        "https://geralddaquila.com/2026/11/10/"
+        "spirituality-without-escapism-staying-human-during-awakening-narratives/"
+    )
+    payload = {
+        "response": answer,
+        "answer": answer,
+        "doorway_title": "Spirituality Without Escapism: Staying Human During Awakening Narratives",
+        "doorway_url": doorway_url,
+        "doorway_decision": "selected",
+    }
+    finalized = guide.apply_terminal_response_contract(QUESTION, payload)
+    assert finalized["response"] == answer
+    assert finalized["doorway_title"] == payload["doorway_title"]
+    assert finalized["doorway_url"] == doorway_url
+    assert "https://" not in finalized["response"]
+    assert evaluate_archive_revisability_boundedness_response(
+        QUESTION, finalized["response"]
+    )["passed"] is True
