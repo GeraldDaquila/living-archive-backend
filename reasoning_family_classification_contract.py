@@ -236,3 +236,78 @@ def build_reasoning_family_classification_instruction(query: str) -> str:
         "words, silently create a family, or treat a candidate as approved. The existing qualitative review catalogue does not itself establish the structural descriptors required for a positive family match; when those descriptors are absent, state that the present evidence is insufficient rather than claiming the catalogue has classified the challenge. Preserve uncertainty and abstain when the "
         "structural evidence is incomplete."
     )
+
+
+def is_reasoning_family_classification_question(query: str) -> bool:
+    """Recognize questions asking how to distinguish existing and novel reasoning families."""
+    import re
+    q = str(query or "")
+    family = re.search(r"\b(?:reasoning famil(?:y|ies)|inquiry famil(?:y|ies))\b", q, re.I)
+    challenge = re.search(r"\b(?:reasoning challenge|new challenge|novel challenge)\b", q, re.I)
+    boundary = re.search(
+        r"\b(?:existing|new|novel|genuinely new|belongs to|distinguish|classif\w*)\b",
+        q, re.I,
+    )
+    return bool(family and (challenge or boundary))
+
+
+def evaluate_reasoning_family_classification_response(query: str, response: str) -> Dict[str, Any]:
+    """Hard visitor-answer contract; phrase checks guard task coverage, not truth claims."""
+    import re
+    applies = is_reasoning_family_classification_question(query)
+    text = str(response or "")
+    low = text.casefold()
+    requirements = {
+        "reasoning_operation_vs_topic": bool(
+            re.search(r"\breasoning operation\b", low)
+            and re.search(r"\b(?:topic|subject|vocabulary)\b", low)
+        ),
+        "required_inputs": bool(re.search(r"\brequired inputs?\b|\binputs?\b", low)),
+        "obligations_or_invariants": bool(re.search(r"\b(?:obligations?|invariants?)\b", low)),
+        "expected_output": bool(re.search(r"\bexpected output\b|\boutput\b", low)),
+        "abstention_boundary": bool(re.search(r"\b(?:abstain|insufficient information|abstention)\b", low)),
+        "existing_family": "existing_family" in low or "existing family" in low,
+        "composite_family": "composite_family" in low or "composite family" in low,
+        "new_challenge_candidate": "new_challenge_candidate" in low or "new challenge candidate" in low,
+        "ambiguous_outcome": "ambiguous" in low,
+        "novelty_not_vocabulary": bool(
+            re.search(r"\b(?:unfamiliar words|unfamiliar vocabulary|vocabulary alone|topic alone|new subject)\b", low)
+        ),
+        "catalogue_evidence_limit": bool(
+            re.search(r"\b(?:catalogue|catalog)\b", low)
+            and re.search(r"\b(?:structural descriptor|insufficient evidence|not yet contain|does not yet contain|incomplete)\b", low)
+        ),
+    }
+    missing = [name for name, passed in requirements.items() if not passed]
+    return {
+        "applies": applies,
+        "passed": (not applies) or not missing,
+        "missing": missing if applies else [],
+        "requirements": requirements if applies else {},
+        "contract_version": "reasoning-family-visitor-boundary-v1",
+    }
+
+
+def build_reasoning_family_classification_recovery() -> str:
+    """Substantive deterministic answer; disclose that current catalogue evidence is incomplete."""
+    return (
+        "A reasoning family is defined by the work of reasoning it performs, not by the subject it discusses or the words used to describe it. "
+        "Two questions about different subjects may belong to the same family when they require the same essential reasoning operation; "
+        "two questions about the same subject may belong to different families when one requires a materially different operation.\n\n"
+        "The comparison must be structural. First specify the challenge's essential reasoning operation and the conditions under which it applies. "
+        "Then identify its required inputs, the obligations and invariants that must be preserved, the expected output, and the boundary at which "
+        "the system must abstain. Compare those elements with each governed family descriptor. Keep subject or domain similarity separate from "
+        "operation compatibility: a shared topic is not proof of a shared reasoning method, and unfamiliar vocabulary is not proof of novelty.\n\n"
+        "There are four possible determinations. EXISTING_FAMILY applies when one approved family covers the operation, required inputs, every essential "
+        "obligation, expected output, and relevant abstention boundary. COMPOSITE_FAMILY applies only when the smallest set of existing families covers "
+        "all essential obligations and their assumptions are compatible, with no contradiction, material redundancy, or uncovered responsibility. "
+        "NEW_CHALLENGE_CANDIDATE applies only when the challenge is sufficiently specified and a complete, governed catalogue has been examined, "
+        "yet essential obligations remain uncovered by every valid family or composition. It is a proposal for review, not a created or approved family. "
+        "AMBIGUOUS applies when more than one materially different classification or composition remains equally supported. "
+        "INSUFFICIENT_INFORMATION applies when the challenge specification or catalogue evidence is incomplete, or a safe comparison cannot be made.\n\n"
+        "A provider's label or confidence is only a claim to examine; it does not decide the classification. The evidence record should show the compared "
+        "operation, inputs, obligations, invariants, output, abstention boundary, compatibility checks, uncovered obligations, and reasons for any exclusion. "
+        "If the catalogue lacks structural descriptors, the correct result is insufficient information—not a claim that the challenge is new. "
+        "The current qualitative review catalogue does not yet provide the complete structural descriptors needed to make a positive classification here, "
+        "so this method can be specified, but a definitive family assignment must wait for that governed evidence."
+    )
