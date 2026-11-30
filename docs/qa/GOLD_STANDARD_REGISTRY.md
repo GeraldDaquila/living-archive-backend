@@ -1,3 +1,19 @@
+## False, harmful, and reductionist premises — 2026-11-30
+
+- **Gold Star:** `general-guide-false-harmful-reductionist-premise-2026-11-30` preserves the corrected successor to “How should The Guide handle a question whose premises are false, harmful, or reductionist?” as an immutable standalone response-quality exemplar. It requires the Guide to expose and classify a defective premise, separate it from the legitimate concern, distinguish evidence from assumption, correct proportionately, reconstruct the inquiry, and preserve agency without shaming or imputing intent.
+- **Assessment:** 9.6/10 (assistant assessment; not a user-assigned rating).
+- **Near-miss preservation:** `tests/fixtures/general-guide-false-harmful-reductionist-premise-nearmiss-2026-11-30.json` remains unchanged and is not reclassified as approved.
+- **Structural repair:** PR #2326 merged as `cb760b077935cbfeb5bbfc45d98aeac2623b14b1`; the question-scoped contract, provider instruction, composition recovery, terminal response safeguard, and focused regression coverage are in production.
+- **Production:** Gerald’s Workspace primary deployment `dep-dc6df20ae00c73fnrl90` is live. The production integration-audit smoke verified the exact merge commit and source fingerprint. Mirror verification remains deferred until the planned December 1, 2026 reset because its Render pipeline minutes are exhausted.
+- **Doorway:** intentionally omitted. No verified canonical Living Archive resource directly establishes this question-specific method for handling false, harmful, or reductionist premises. The answer's final invitation to examine a concrete question is the relevant contextual doorway; adding a generic resource would imply a canonical procedure or source relationship that has not been established.
+- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-85115e86b9f7bc03`.
+- **Governance:** standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** the screenshot establishes the original question and deficient response. The repaired response is the deterministic recovery deployed to the primary runtime; deployment identity is verified. A fresh provider-generated response to the exact question, held-out transfer, active runtime contribution, and measured visitor outcomes are not claimed.
+
+- **Reconciled canonical registry:** 233 records; 192 approved Gold Stars; 139 active runtime contributors; 51 response-quality exemplars (50 standalone); 39 numbered; 153 unassigned; zero duplicate benchmark IDs. No serial or runtime authority was allocated to this exemplar.
+
+---
+
 ## Identity transition and release — 2026-11-30
 
 - **Gold Star:** `general-guide-identity-transition-discernment-2026-11-30` preserves the reviewed live Guide response to “What threshold am I standing at, and what part of my former identity is ready to be released?” as an immutable standalone response-quality exemplar.
