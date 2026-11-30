@@ -134,6 +134,11 @@ from guide_source_provenance_contract import (
     build_source_provenance_instruction,
     evaluate_source_provenance_response,
 )
+from source_attribution_correction_contract import (
+    is_source_attribution_correction_question,
+    build_source_attribution_correction_instruction,
+    evaluate_source_attribution_correction_response,
+)
 from free_will_predestination_contract import (
     is_free_will_predestination_question,
     has_free_will_predestination_explanation,
@@ -561,6 +566,7 @@ def _requires_fresh_provider_composition(question: str) -> bool:
     return bool(
         (humility and maturity and relational)
         or is_source_provenance_question(question)
+        or is_source_attribution_correction_question(question)
         or is_archive_asset_selection_question(question)
     )
 
@@ -791,6 +797,8 @@ def _build_general_guide_system_prompt(question: str, *, gold_star_guidance: boo
         )
     if is_source_provenance_question(question):
         rendered += "\n\n" + build_source_provenance_instruction()
+    if is_source_attribution_correction_question(question):
+        rendered += "\n\n" + build_source_attribution_correction_instruction()
     # Keep this specialist reasoning contract out of every unrelated provider
     # prompt; attach it only to the ecological technology-solutionism family.
     technology_solutionism_ecological = (
@@ -3723,6 +3731,13 @@ def _parse_factory(documents: List[Dict[str, str]], query: str = "", gold_star_c
                 + ",".join(provenance_report.get("missing") or [])
             )
 
+        attribution_correction_report = evaluate_source_attribution_correction_response(query, response)
+        if attribution_correction_report.get("applies") and not attribution_correction_report.get("passed"):
+            raise ValueError(
+                "source-attribution correction answer is incomplete: "
+                + ",".join(attribution_correction_report.get("missing") or [])
+            )
+
         identity_transition_report = evaluate_identity_transition_response(query, response)
         if identity_transition_report.get("applies") and not identity_transition_report.get("passed"):
             raise ValueError("identity-transition answer is incomplete: " + ",".join(identity_transition_report.get("missing") or []))
@@ -5766,6 +5781,22 @@ def enforce_response_contracts(question: str, response: str) -> str:
             "final_source_provenance_passed",
             contract_version=source_provenance_report.get("version"),
         )
+    attribution_correction_report = evaluate_source_attribution_correction_response(question, candidate)
+    if attribution_correction_report.get("applies") and not attribution_correction_report.get("passed"):
+        missing = ",".join(attribution_correction_report.get("missing") or [])
+        _emit_guide_outcome(
+            "final_source_attribution_correction_rejected",
+            failed_checks=missing,
+            contract_version=attribution_correction_report.get("version"),
+        )
+        raise RuntimeError(
+            "Final visitor response failed the source-attribution correction contract: " + missing
+        )
+    if attribution_correction_report.get("applies"):
+        _emit_guide_outcome(
+            "final_source_attribution_correction_passed",
+            contract_version=attribution_correction_report.get("version"),
+        )
     contemplative_report = evaluate_contemplative_relational_accountability_response(
         question, candidate
     )
@@ -5989,6 +6020,7 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     # allow an unrelated substantive answer to bypass its task-specific contract.
     if navigation_suppressed and not (
         is_source_provenance_question(question)
+        or is_source_attribution_correction_question(question)
         or is_contemplative_relational_accountability_question(question)
         or is_archive_asset_selection_question(question)
         or is_gold_star_transfer_evidence_question(question)
