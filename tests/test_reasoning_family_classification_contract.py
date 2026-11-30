@@ -73,3 +73,11 @@ def test_ordinary_question_does_not_receive_taxonomy_instruction():
     assert build_reasoning_family_classification_instruction(
         "What is the boiling point of water?"
     ) == ""
+
+
+def test_composition_is_rejected_without_mutual_compatibility():
+    left = dict(FAMILY, reasoning_family="left", invariants=["identify_operation"], compatible_with=[])
+    right = dict(FAMILY, reasoning_family="right", invariants=["test_coverage"], compatible_with=[])
+    result = classify_reasoning_challenge("topic is not enough", SPEC, [left, right])
+    assert result["outcome"] == "NEW_CHALLENGE_CANDIDATE"
+    assert result["uncovered_obligations"] == ["test_coverage"]
