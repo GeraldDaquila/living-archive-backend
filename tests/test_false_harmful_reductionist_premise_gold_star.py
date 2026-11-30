@@ -73,12 +73,12 @@ def test_canonical_inventory_audit_reconciles_without_serial_or_runtime_transfer
     unassigned = [r for r in approved if r.get("numbering_status") == "UNASSIGNED"]
     audit = registry["integrity_audit"]
     assert registry["audit"] == audit
-    assert len(records) == audit["registry_record_count"] == 233
-    assert len(approved) == audit["approved_gold_star_count"] == 192
+    assert len(records) == audit["registry_record_count"] == 243
+    assert len(approved) == audit["approved_gold_star_count"] == 202
     assert len(active) == audit["active_quality_contributor_count"] == 139
-    assert len(quality) == audit["approved_response_quality_exemplar_count"] == 51
-    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 50
-    assert len(unassigned) == audit["unassigned_approved_gold_star_count"] == 153
+    assert len(quality) == audit["approved_response_quality_exemplar_count"] == 61
+    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 60
+    assert len(unassigned) == audit["unassigned_approved_gold_star_count"] == 163
     assert audit["numbered_gold_star_record_count"] == 39
     assert audit["highest_assigned_gold_star_number"] == 94
     assert len({r["benchmark_id"] for r in records}) == len(records)
