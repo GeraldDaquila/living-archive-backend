@@ -40,10 +40,32 @@ jobs:
       - name: Check out production source
         uses: actions/checkout@v4
 
+      - name: Resolve exact QA candidate or primary commit
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
+          PUSH_SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            qa_branch="fix/source-attribution-correction-main-sync-20261130"
+            git fetch origin "refs/heads/$qa_branch:refs/remotes/origin/$qa_branch"
+            git fetch origin "$PR_HEAD_SHA"
+            qa_sha="$(git rev-parse "refs/remotes/origin/$qa_branch")"
+            for path in source_attribution_correction_contract.py general_guide_composition.py deterministic_answer_recovery.py main.py; do
+              if ! git diff --quiet "$PR_HEAD_SHA" "$qa_sha" -- "$path"; then
+                echo "QA candidate and PR differ in live source-attribution path: $path" >&2
+                exit 1
+              fi
+            done
+            echo "QA source-attribution paths match PR head $PR_HEAD_SHA"
+            echo "EXPECTED_COMMIT=$qa_sha" >> "$GITHUB_ENV"
+          else
+            echo "EXPECTED_COMMIT=$PUSH_SHA" >> "$GITHUB_ENV"
+          fi
+
       - name: Wait for exact QA or primary deployment
         env:
           BASE_URL: ${{ github.event_name == 'pull_request' && 'https://living-archive-source-attribution-y7zm.onrender.com' || 'https://living-archive-backend.onrender.com' }}
-          EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           python - <<'PY'
           import json, os, time, urllib.request
