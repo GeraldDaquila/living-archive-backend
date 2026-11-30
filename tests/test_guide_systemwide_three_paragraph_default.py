@@ -635,6 +635,7 @@ def test_transition_scenario_is_distinguished_from_forecast_and_assumptions_are_
     for required in (
         "A **forecast** estimates what is expected to happen",
         "A **plausible transition scenario** is different",
+        "forecasts can be probabilistic, and scenarios can be quantified",
         "system boundary and starting conditions",
         "causal links, dependencies, delays, and thresholds",
         "Separate observed evidence from inference and assumptions",
