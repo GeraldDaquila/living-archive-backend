@@ -28,6 +28,9 @@ def test_exact_three_asset_navigation_question_is_recognized():
     assert is_archive_asset_selection_question(QUESTION)
     assert is_archive_asset_selection_guide_design_question(QUESTION)
 
+def test_multi_asset_question_bypasses_composition_cache():
+    assert composition._requires_fresh_provider_composition(QUESTION)
+
 
 def test_instruction_requires_actual_content_roles_synthesis_and_verified_ordered_links():
     instruction = build_archive_asset_selection_instruction(QUESTION)
