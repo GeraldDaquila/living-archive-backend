@@ -369,3 +369,15 @@ def test_cross_scale_reconciliation_bypasses_legacy_composition_cache():
         "and not _requires_fresh_provider_composition(question):"
     )
     assert source.count(guard) == 2
+
+
+
+def test_cross_scale_recovery_preempts_generic_conceptual_relationship_provider_fallback():
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "general_guide_composition.py").read_text(
+        encoding="utf-8"
+    )
+    assert source.index(
+        "if cross_scale_reconciliation_plan is not None:"
+    ) < source.index("relationship_recovery =")
