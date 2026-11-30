@@ -1,0 +1,96 @@
+from cross_scale_recommendation_reconciliation import (
+    build_cross_scale_reconciliation_plan,
+    cross_scale_reconciliation_recovery,
+    enforce_cross_scale_reconciliation_payload,
+    has_cross_scale_reconciliation_method,
+    is_cross_scale_recommendation_reconciliation_question,
+)
+
+
+QUERY = (
+    "Two Archive texts offer different recommendations because one addresses "
+    "local repair and the other civilizational redesign. How should the Guide "
+    "test whether they conflict, complement one another, or apply at different scales?"
+)
+
+
+def test_exact_visitor_question_is_classified_as_recommendation_reconciliation():
+    assert is_cross_scale_recommendation_reconciliation_question(QUERY)
+
+
+def test_plan_requires_source_fidelity_and_all_relationship_classes():
+    plan = build_cross_scale_reconciliation_plan(QUERY)
+    assert plan is not None
+    assert plan["task_class"] == "cross_scale_archive_recommendation_reconciliation"
+    instruction = plan["composition_instruction"].casefold()
+    for phrase in (
+        "retrieve and verify both canonical source identities",
+        "do not presume",
+        "genuine conflict",
+        "complementarity",
+        "nested or cross-scale application",
+        "sequencing",
+        "conditional alternatives",
+        "evidence that could falsify",
+        "if either source body is unavailable",
+    ):
+        assert phrase in instruction
+
+
+def test_method_recovery_is_complete_without_inventing_source_positions():
+    answer = cross_scale_reconciliation_recovery()
+    assert has_cross_scale_reconciliation_method(answer)
+    assert "does not identify the two texts" in answer
+    assert "no conclusion" in answer
+
+
+def test_final_composition_boundary_recovers_generic_response_standards_refusal():
+    payload = {
+        "response": (
+            "The Guide could not provide an answer that met its response standards. "
+            "Please try rephrasing your question."
+        ),
+        "answer": (
+            "The Guide could not provide an answer that met its response standards. "
+            "Please try rephrasing your question."
+        ),
+        "answer_basis": {"kind": "unknown"},
+        "recommendation": None,
+    }
+    corrected = enforce_cross_scale_reconciliation_payload(QUERY, payload)
+    assert corrected is not payload
+    assert has_cross_scale_reconciliation_method(corrected["response"])
+    assert corrected["response"] == corrected["answer"]
+    assert corrected["processing"] == "cross_scale_recommendation_reconciliation_recovery"
+    assert corrected["answer_basis"]["kind"] == "general_knowledge"
+    assert corrected["recommendation"] is None
+    assert corrected["_provider_execution_verified"] is False
+
+
+def test_final_composition_boundary_preserves_a_complete_answer():
+    answer = cross_scale_reconciliation_recovery()
+    payload = {"response": answer, "answer_basis": {"kind": "general_knowledge"}}
+    assert enforce_cross_scale_reconciliation_payload(QUERY, payload) is payload
+
+
+def test_classifier_does_not_capture_generic_cross_scale_or_simple_contrast_questions():
+    assert not is_cross_scale_recommendation_reconciliation_question(
+        "How do local actions connect to civilizational patterns without reducing one to the other?"
+    )
+    assert not is_cross_scale_recommendation_reconciliation_question(
+        "What are the differences between two Archive passages about stewardship?"
+    )
+    assert not is_cross_scale_recommendation_reconciliation_question(
+        "How should two recommendations be compared when they address different scales?"
+    )
+
+
+def test_composition_seam_wires_instruction_and_final_boundary():
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "general_guide_composition.py").read_text(
+        encoding="utf-8"
+    )
+    assert "build_cross_scale_reconciliation_plan(question)" in source
+    assert "+ cross_scale_reconciliation_instruction" in source
+    assert "enforce_cross_scale_reconciliation_payload(question, candidate)" in source
