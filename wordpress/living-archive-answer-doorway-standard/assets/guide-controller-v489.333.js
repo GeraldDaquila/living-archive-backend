@@ -1724,6 +1724,75 @@ async function submitOrdinaryFollowup(panel, input, button, status) {
 }
 
 /* ================================================================
+   REQUEST-OWNED LOADING INTERLUDE
+   The request controller owns this state directly. A document-level
+   submit/click observer is intentionally not used because this controller
+   stops propagation to enforce a single submission owner.
+   ================================================================ */
+
+var guideLoadingInterludeTimer = null;
+var GUIDE_LOADING_INTERLUDE_MESSAGES = [
+  'Giving this question a little more room…',
+  'Looking for the relationships beneath the obvious answer…',
+  'Checking how the surrounding conditions shape the pattern…',
+  'Taking care not to mistake a correlation for a cause…',
+  'Bringing the relevant context together before answering…',
+  'Making room for what the evidence can—and cannot—show…'
+];
+
+function startGuideLoadingInterlude(responseText) {
+  var interlude = document.getElementById('archive-waiting-interlude');
+  if (!interlude || !responseText) {
+    if (responseText) responseText.textContent = 'Giving this question a little more room…';
+    return;
+  }
+
+  if (guideLoadingInterludeTimer) {
+    window.clearInterval(guideLoadingInterludeTimer);
+    guideLoadingInterludeTimer = null;
+  }
+
+  var index = 0;
+  responseText.style.display = 'none';
+  interlude.textContent = GUIDE_LOADING_INTERLUDE_MESSAGES[index];
+  interlude.style.display = 'flex';
+  interlude.setAttribute('role', 'status');
+  interlude.setAttribute('aria-live', 'polite');
+  interlude.setAttribute('aria-atomic', 'true');
+  interlude.setAttribute('aria-hidden', 'false');
+
+  var prefersReducedMotion = !!(
+    window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+  interlude.classList.remove('is-fading');
+
+  // Rotation is a content update, not a progress claim. Reduced-motion
+  // visitors receive the same changing status without transition effects.
+  guideLoadingInterludeTimer = window.setInterval(function () {
+    index = (index + 1) % GUIDE_LOADING_INTERLUDE_MESSAGES.length;
+    interlude.textContent = GUIDE_LOADING_INTERLUDE_MESSAGES[index];
+    if (prefersReducedMotion) interlude.classList.remove('is-fading');
+  }, 5200);
+}
+
+function stopGuideLoadingInterlude(responseText) {
+  if (guideLoadingInterludeTimer) {
+    window.clearInterval(guideLoadingInterludeTimer);
+    guideLoadingInterludeTimer = null;
+  }
+
+  var interlude = document.getElementById('archive-waiting-interlude');
+  if (interlude) {
+    interlude.textContent = '';
+    interlude.style.display = 'none';
+    interlude.setAttribute('aria-hidden', 'true');
+    interlude.classList.remove('is-fading');
+  }
+  if (responseText) responseText.style.display = '';
+}
+
+/* ================================================================
    MAIN GUIDE SUBMISSION
    ================================================================ */
 
@@ -1850,9 +1919,8 @@ async function useGuideSubmit(event) {
   }
 
   if (responseText) {
-
-    responseText.innerHTML =
-      '<p><em>Giving this question a little more room...</em></p>';
+    responseText.textContent = '';
+    startGuideLoadingInterlude(responseText);
   }
 
   try {
@@ -2210,6 +2278,7 @@ async function useGuideSubmit(event) {
   } finally {
 
     if (guideActiveRequestToken === requestToken) {
+      stopGuideLoadingInterlude(responseText);
       submitBtn.disabled = false;
       submitBtn.classList.remove('is-loading');
       submitBtn.removeAttribute('aria-busy');
