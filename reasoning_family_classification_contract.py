@@ -236,3 +236,40 @@ def build_reasoning_family_classification_instruction(query: str) -> str:
         "words, silently create a family, or treat a candidate as approved. The existing qualitative review catalogue does not itself establish the structural descriptors required for a positive family match; when those descriptors are absent, state that the present evidence is insufficient rather than claiming the catalogue has classified the challenge. Preserve uncertainty and abstain when the "
         "structural evidence is incomplete."
     )
+
+
+def is_reasoning_family_classification_question(query: str) -> bool:
+    """Recognize explicit questions about existing-versus-new reasoning families."""
+    import re
+    q = str(query or "")
+    asks_classification = bool(re.search(
+        r"\\b(?:reasoning famil(?:y|ies)|reasoning challenge|inquiry famil(?:y|ies))\\b", q, re.I
+    ))
+    asks_boundary = bool(re.search(
+        r"\\b(?:existing|new|novel|genuinely new|unfamiliar|belongs to|distinguish|classif\\w*)\\b", q, re.I
+    ))
+    return asks_classification and asks_boundary
+
+
+def build_reasoning_family_classification_recovery(query: str) -> str:
+    """Return a provider-independent, task-specific answer when generation is unavailable."""
+    if not is_reasoning_family_classification_question(query):
+        return ""
+    return (
+        "USE should distinguish a reasoning family by the operation the question requires, not by its subject words alone. "
+        "A family is a governed pattern of reasoning with a defined purpose, required inputs and conditions, obligations or invariants, "
+        "expected output, and a clear boundary for when it must abstain. Compare those features with the approved family catalogue; "
+        "keep subject similarity, reasoning-operation compatibility, and novelty as separate judgments.\n\n"
+        "There are four possible determinations. EXISTING_FAMILY means one approved family covers every essential obligation. "
+        "COMPOSITE_FAMILY means the smallest set of mutually compatible families covers all obligations without conflicting assumptions, "
+        "redundancy, or gaps. NEW_CHALLENGE_CANDIDATE means a structurally complete catalogue has been checked and no single family or "
+        "valid composition covers one or more named essential obligations; record those gaps as evidence for review, but do not create "
+        "or approve a family automatically. INSUFFICIENT_INFORMATION or AMBIGUOUS means the challenge specification or catalogue evidence "
+        "is incomplete, or multiple classifications remain equally plausible.\n\n"
+        "A new subject that uses an existing operation is not automatically a new family; a familiar subject that requires a different "
+        "operation may be. A provider's own family label is only a claim to test, not authority. The current qualitative review catalogue "
+        "does not yet supply all the structural descriptors needed to establish positive family matches. Therefore, on the present "
+        "catalogue evidence alone, USE must disclose that classification is insufficient rather than repeat a generic governance answer "
+        "or claim that a genuinely new family has been established. The next step is to specify the challenge's operation, inputs, "
+        "obligations, output, and abstention boundary, then compare those against a completed, governed catalogue."
+    )
