@@ -86,8 +86,7 @@ def build_archive_revisability_boundedness_recovery() -> str:
         "appropriate to that level of change.\n\n"
         "The same discipline matters wherever a search for meaning risks becoming a demand for certainty. Discernment keeps "
         "interpretation open to evidence and correction without dismissing meaning or allowing a compelling spiritual or existential "
-        "narrative to become canonical prematurely. The related resource is presented separately through the Guide's standard "
-        "Continue Exploring doorway, rather than embedded as a hyperlink in the answer."
+        "narrative to become canonical prematurely."
     )
 
 def build_archive_revisability_boundedness_instruction(question: str) -> str:
