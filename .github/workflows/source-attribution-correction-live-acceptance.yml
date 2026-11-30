@@ -48,6 +48,7 @@ jobs:
         run: |
           if [ "$EVENT_NAME" = "pull_request" ]; then
             git fetch origin "$BASE_SHA"
+            git fetch origin "$PR_HEAD_SHA"
             if git diff --quiet "$PR_HEAD_SHA" "$BASE_SHA" -- source_attribution_correction_contract.py deterministic_answer_recovery.py main.py; then
               echo "PR changes are registry/evidence/test-only; validate the unchanged live correction against the exact primary base SHA."
               echo "EXPECTED_COMMIT=$BASE_SHA" >> "$GITHUB_ENV"
@@ -55,7 +56,6 @@ jobs:
             else
               qa_branch="fix/source-attribution-correction-main-sync-20261130"
               git fetch origin "refs/heads/$qa_branch:refs/remotes/origin/$qa_branch"
-              git fetch origin "$PR_HEAD_SHA"
               qa_sha="$(git rev-parse "refs/remotes/origin/$qa_branch")"
               for path in source_attribution_correction_contract.py deterministic_answer_recovery.py main.py; do
                 if ! git diff --quiet "$PR_HEAD_SHA" "$qa_sha" -- "$path"; then
