@@ -8,6 +8,10 @@ import re
 from typing import Any
 
 from inquiry_family_transfer_contract import classify_inquiry_family
+from cultural_symbol_interpretation_contract import (
+    is_cultural_symbol_interpretation_question,
+    evaluate_cultural_symbol_interpretation_response,
+)
 
 from institutional_learning_failure_contract import (
     institutional_learning_failure_response_checks,
@@ -46,6 +50,8 @@ def classify_question(query: str) -> dict[str, Any]:
     q = str(query or "").strip()
     if not q:
         return {"version": VERSION, "type": "unknown", "confidence": "none"}
+    if is_cultural_symbol_interpretation_question(q):
+        return {"version": VERSION, "type": "cultural_symbol_interpretation", "confidence": "high"}
     if is_institutional_learning_failure_question(q):
         return {"version": VERSION, "type": "institutional_learning_failure", "confidence": "high"}
 
@@ -145,7 +151,11 @@ def evaluate_semantic_contract(query: str, payload: Any) -> dict[str, Any]:
     def add(name: str, passed: bool, rationale: str, *, hard: bool = False) -> None:
         checks.append({"name": name, "passed": bool(passed), "rationale": rationale,
                        "severity": "hard" if hard else "review"})
-    if kind == "institutional_learning_failure":
+    if kind == "cultural_symbol_interpretation":
+        cultural_result = evaluate_cultural_symbol_interpretation_response(query, answer)
+        for name, passed in cultural_result.get("checks", {}).items():
+            add(name, passed, "Distinguish situated community accounts, practice, internal plurality, outsider standpoint, and permission-aware interpretive authority.", hard=True)
+    elif kind == "institutional_learning_failure":
         for item in institutional_learning_failure_response_checks(low):
             add(
                 item["name"],
