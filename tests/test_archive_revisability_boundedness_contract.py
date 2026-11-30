@@ -107,3 +107,22 @@ def test_terminal_boundary_preserves_separate_doorway_metadata():
     assert evaluate_archive_revisability_boundedness_response(
         QUESTION, finalized["response"]
     )["passed"] is True
+
+
+
+def test_approved_gold_star_fixture_matches_canonical_registry_and_separate_doorway():
+    fixture = json.loads((Path(__file__).parent / "fixtures" / "general-guide-archive-revisability-gold-star-2026-11-30.json").read_text(encoding="utf-8"))
+    registry = json.loads((Path(__file__).resolve().parents[1] / "docs/qa/gold_standard_registry.json").read_text(encoding="utf-8"))
+    record = next(item for item in registry["records"] if item["benchmark_id"] == fixture["benchmark_id"])
+    assert fixture["disposition"] == "USER_APPROVED_GOLD_STANDARD"
+    assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert record["expected_response"] == fixture["expected_response"]
+    assert record["expected_doorway"] == fixture["expected_doorway"]
+    assert record["doorway_status"] == "VERIFIED_CANONICAL_DESTINATION"
+    assert "https://" not in record["expected_response"]
+    assert record["numbering_status"] == "UNASSIGNED"
+    assert record["runtime_transfer"] is False
+    assert record["gold_star_capabilities"]["standalone_response_quality_exemplar"] is True
+    assert record["gold_star_capabilities"]["exact_answer_authority"] is False
+    assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
+    assert record["gold_star_capabilities"]["active_quality_contributor"] is False
