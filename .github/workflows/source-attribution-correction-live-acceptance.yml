@@ -132,7 +132,7 @@ jobs:
                       "plain_apology": "apolog" in low,
                       "auditable_correction_record": "traceable correction record" in low and "correction time" in low,
                       "verification_limit_and_no_invention": "verification remains incomplete" in low and "do not invent" in low,
-                      "doorway_not_misrepresented_as_evidence": body.get("recommendation") in (None, {}) and body.get("canonical_doorway") in (None, {}),
+                      "doorway_not_misrepresented_as_evidence": body.get("recommendation") in (None, {}) and body.get("canonical_doorway") in (None, {}) and body.get("authoritative_doorway") in (None, {}) and body.get("doorway_url") is None,
                       "no_unverified_doorway_in_answer": not re.search(r"https?://", answer, re.IGNORECASE) and "guide – source attribution policy" not in low and "when every choice feels like the wrong one" not in low,
                   }
                   failed = [name for name, passed in checks.items() if not passed]
