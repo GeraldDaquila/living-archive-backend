@@ -95,6 +95,12 @@ def test_near_miss_fixture_is_preserved_verbatim_and_separately_from_successor()
     assert record["visible_doorway"]["verification"] == "UNVERIFIED_FROM_SCREENSHOT"
     assert record["visible_doorway"]["canonical_url"] is None
     assert "do not edit this fixture" in record["preservation_rule"].casefold()
+    candidate_path = Path(__file__).parent / "fixtures" / "general-guide-source-attribution-correction-candidate-2026-11-30.json"
+    candidate = json.loads(candidate_path.read_text(encoding="utf-8"))
+    assert candidate["status"] == "PROVISIONAL_CORRECTED_SUCCESSOR_NOT_USER_APPROVED"
+    assert candidate["approval"] == {"user_approved": False, "gold_star": False, "registry_admission": False}
+    assert candidate["doorway"] is None
+    assert candidate["response"] != record["response"]
 
 
 def test_existing_mixed_source_provenance_question_remains_a_distinct_contract():
