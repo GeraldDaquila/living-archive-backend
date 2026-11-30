@@ -13484,7 +13484,7 @@
       "numbering_unassigned_reason": "Standalone response-quality approval only; no human-facing display serial was requested.",
       "doorway_note": "Intentionally none. The approved response is a self-contained method explanation; no canonical continuation destination is certified.",
       "question_family_review": {
-        "family_id": "qf-ff41e5ef0c41cfe0",
+        "family_id": "qf-ffea8bb33b54e001",
         "classification": "NEW_QUESTION_FAMILY",
         "reviewed_by": "user",
         "reviewed_at": "2026-12-01",
