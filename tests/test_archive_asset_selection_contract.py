@@ -115,6 +115,23 @@ def test_terminal_response_contract_recovers_incomplete_multi_asset_answer():
     assert finalized["doorway_title"] == "" and finalized["doorway_url"] == ""
 
 
+def test_deterministic_recovery_provenance_survives_repeated_terminal_pass():
+    payload = {
+        "ok": True,
+        "intent": "TOPICAL_INQUIRY",
+        "response": "USE should keep source claims and synthesis distinct.",
+        "doorway_title": "",
+        "doorway_url": "",
+    }
+    first = composition.apply_terminal_response_contract(QUESTION, payload)
+    second = composition.apply_terminal_response_contract(QUESTION, first)
+    assert second["response"] == first["response"]
+    assert second["archive_asset_selection_terminal_gate"]["status"] == (
+        "deterministic_recovery_applied"
+    )
+    assert second["archive_asset_selection_terminal_gate"]["recovery_validated"] is True
+
+
 def test_terminal_contract_preserves_complete_answer():
     payload = {
         "ok": True,
