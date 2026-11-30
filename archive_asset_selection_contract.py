@@ -40,7 +40,7 @@ def build_archive_asset_selection_recovery(question: str) -> str:
         "It should then search the canonical Living Archive for a bounded set of candidate assets and inspect "
         "their actual contents. Search rank, shared keywords, titles, or topical similarity can help discover "
         "material, but they do not establish that an asset answers the question.\n\n"
-        "For each asset that materially contributes, USE should record the part of the question it addresses, "
+        "For each asset that materially contributes, the process should record the part of the question it addresses, "
         "the specific contribution supported by that source, the limits of what it establishes, and its "
         "relationship to the other assets. The connection must be explained, not merely asserted: show how "
         "the sources complement, qualify, contextualize, or distinguish one another. Preserve differences in "
@@ -55,7 +55,7 @@ def build_archive_asset_selection_recovery(question: str) -> str:
         "Use only the assets that add distinct value—three are appropriate when three are genuinely needed, "
         "not as a quota. If a source, relationship, or destination cannot be verified, say so and omit it. "
         "If the available material is insufficient, identify the gap and ask one focused clarification rather "
-        "than fabricating a connection or navigation path. This is the method USE should follow; no actual "
+        "than fabricating a connection or navigation path. This is the method should be followed; no actual "
         "three-asset retrieval is claimed here."
     )
 
