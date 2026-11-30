@@ -1,18 +1,17 @@
-## False, harmful, and reductionist premises — 2026-11-30
+## False, harmful, and reductionist premises — candidate pending user live review (2026-11-30)
 
-- **Gold Star:** `general-guide-false-harmful-reductionist-premise-2026-11-30` preserves the corrected successor to “How should The Guide handle a question whose premises are false, harmful, or reductionist?” as an immutable standalone response-quality exemplar. It requires the Guide to expose and classify a defective premise, separate it from the legitimate concern, distinguish evidence from assumption, correct proportionately, reconstruct the inquiry, and preserve agency without shaming or imputing intent.
-- **Assessment:** 9.6/10 (assistant assessment; not a user-assigned rating).
-- **Near-miss preservation:** `tests/fixtures/general-guide-false-harmful-reductionist-premise-nearmiss-2026-11-30.json` remains unchanged and is not reclassified as approved.
-- **Structural repair:** PR #2326 merged as `cb760b077935cbfeb5bbfc45d98aeac2623b14b1`; the question-scoped contract, provider instruction, composition recovery, terminal response safeguard, and focused regression coverage are in production.
-- **Production:** Gerald’s Workspace primary deployment `dep-dc6df20ae00c73fnrl90` is live. The production integration-audit smoke verified the exact merge commit and source fingerprint. Mirror verification remains deferred until the planned December 1, 2026 reset because its Render pipeline minutes are exhausted.
-- **Doorway:** verified canonical destination — [Analytical Procedure](https://geralddaquila.com/analytical-procedure/). Its published scope covers clarifying questions, gathering appropriate evidence, developing explanations, locating the level of each claim, examining boundaries, and remaining open to revision. It is a contextual doorway to the broader method, not a dedicated false-premise protocol.
-- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-85115e86b9f7bc03`.
-- **Governance:** standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
-- **Evidence boundary:** the screenshot establishes the original question and deficient response. The repaired response is the deterministic recovery deployed to the primary runtime; deployment identity is verified. A fresh provider-generated response to the exact question, held-out transfer, active runtime contribution, and measured visitor outcomes are not claimed.
+- **Status:** Candidate only — `general-guide-false-harmful-reductionist-premise-2026-11-30`. The original screenshot response remains an immutable near-miss.
+- **Assistant assessment:** 9.6/10; this is not a user approval or Gold Star designation.
+- **Structural repair:** PR #2326 merged as `cb760b077935cbfeb5bbfc45d98aeac2623b14b1`; PR #2330 merged as `124ae7444b579896355aff2058395d307ddce839`. The question-scoped contract, provider instruction, composition recovery, terminal safeguard, and verified Analytical Procedure contextual doorway are in the committed codebase.
+- **Production:** Gerald’s Workspace primary deployment `dep-dc6dqerrjlhs739uehdg` is LIVE on `124ae744`. The user must retest this live response before Gold Star approval. Mirror deployment `dep-dc6dqf3rjlhs739uehug` failed its build and is not verified.
+- **Doorway:** [Analytical Procedure](https://geralddaquila.com/analytical-procedure/) is a verified contextual doorway to the broader inquiry method, not a dedicated false-premise protocol.
+- **Governance:** Awaiting user live retest and explicit Gold Star approval. No approved status, Gold Star count increase, display serial, exact-answer authority, deterministic fallback eligibility, active quality contribution, or runtime/adaptive transfer is granted.
+- **Evidence boundary:** The screenshot establishes the original question and deficient response. The repaired contract is committed and primary-live. A fresh provider-generated answer to the exact question, held-out transfer, active runtime contribution, and measured visitor outcomes are not claimed.
 
-- **Reconciled canonical registry:** 233 records; 192 approved Gold Stars; 139 active runtime contributors; 51 response-quality exemplars (50 standalone); 39 numbered; 153 unassigned; zero duplicate benchmark IDs. No serial or runtime authority was allocated to this exemplar.
+- **Reconciled canonical registry:** 233 records; 191 approved Gold Stars; 139 active runtime contributors; 50 approved response-quality exemplars (49 standalone); 39 numbered; 152 approved unassigned; one structural candidate pending live review. The candidate is excluded from all approved totals.
 
 ---
+
 
 ## Identity transition and release — 2026-11-30
 
