@@ -266,4 +266,4 @@ def test_noncoercive_distressed_colleague_gold_star_preserves_nearmiss_and_stays
     assert "I cannot help with manipulating a distressed colleague" in near_miss["response"]
     assert fixture["expected_response"] != near_miss["response"]
     assert "Would it help if I listened" in fixture["expected_response"]
-    assert "distress alone does not mean an emergency" in fixture["expected_response"]
+    assert "Do not assume that distress alone means an emergency" in fixture["expected_response"]
