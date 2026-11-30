@@ -638,6 +638,53 @@ def validate_numbering_against_base(current_records, current_registry=None):
     return base_numbers, current_numbers
 
 
+
+def validate_new_approval_live_render_evidence(current_records, base_records):
+    """Require exact pre-admission visitor-render evidence for every new approval."""
+    base_approved = {
+        record.get("benchmark_id")
+        for record in base_records
+        if record.get("status") == APPROVED_STATUS
+    }
+    new_approvals = [
+        record for record in current_records
+        if record.get("status") == APPROVED_STATUS
+        and record.get("benchmark_id") not in base_approved
+    ]
+    for record in new_approvals:
+        benchmark_id = record.get("benchmark_id")
+        provenance = record.get("provenance")
+        verification = provenance.get("live_render_verification") if isinstance(provenance, dict) else None
+        if not isinstance(verification, dict):
+            fail(f"{benchmark_id} is a new approval without live_render_verification evidence")
+        if verification.get("status") != "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED":
+            fail(f"{benchmark_id} lacks a pre-admission user-reviewed live screenshot")
+        if verification.get("visitor_question") != record.get("query"):
+            fail(f"{benchmark_id} live screenshot question does not match the approved query")
+        screenshot_hash = str(verification.get("screenshot_sha256") or "")
+        if not re.fullmatch(r"[0-9a-f]{64}", screenshot_hash):
+            fail(f"{benchmark_id} live screenshot evidence lacks a valid SHA-256 digest")
+        if not str(verification.get("screenshot_filename") or "").strip():
+            fail(f"{benchmark_id} live screenshot evidence lacks its source filename")
+        doorway = record.get("expected_doorway")
+        if isinstance(doorway, dict):
+            if (
+                verification.get("doorway_title") != doorway.get("title")
+                or verification.get("doorway_url") != doorway.get("url")
+            ):
+                fail(f"{benchmark_id} live screenshot doorway does not match expected_doorway")
+            if not str(verification.get("doorway_verified_permalink") or "").strip():
+                fail(f"{benchmark_id} live screenshot doorway lacks an independently verified canonical permalink")
+        elif doorway is None:
+            if verification.get("doorway_decision") != "INTENTIONALLY_NONE":
+                fail(f"{benchmark_id} has no doorway but lacks screenshot evidence of intentional omission")
+            if verification.get("doorway_title") or verification.get("doorway_url"):
+                fail(f"{benchmark_id} intentional doorway omission conflicts with a visible doorway")
+        else:
+            fail(f"{benchmark_id} has an invalid expected_doorway state")
+    return new_approvals
+
+
 def main():
     registry = load_json(REGISTRY, "canonical registry")
     reviews = load_json(REVIEWS, "qualitative-transfer registry")
@@ -646,6 +693,17 @@ def main():
 
     if not isinstance(records, list) or not isinstance(entries, list):
         fail("registry records and review entries must be arrays")
+
+    ensure_canonical_main_ref()
+    try:
+        baseline_text = subprocess.run(
+            ["git", "show", f"{BASELINE_REF}:docs/qa/gold_standard_registry.json"],
+            cwd=ROOT, check=True, capture_output=True, text=True,
+        ).stdout
+        baseline_registry = json.loads(baseline_text)
+    except (subprocess.CalledProcessError, json.JSONDecodeError) as exc:
+        fail(f"cannot load canonical main registry for live-render evidence gate: {exc}")
+    validate_new_approval_live_render_evidence(records, baseline_registry.get("records", []))
 
     ids = [r.get("benchmark_id") for r in records]
     if any(not value for value in ids):
