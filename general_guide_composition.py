@@ -83,6 +83,7 @@ from noncoercive_support_contract import (
 )
 from cross_scale_recommendation_reconciliation import (
     build_cross_scale_reconciliation_plan,
+    cross_scale_reconciliation_recovery,
     enforce_cross_scale_reconciliation_payload,
 )
 
@@ -7735,6 +7736,24 @@ def compose(
                 "provider": "bounded_conceptual_relationship_recovery",
                 "model": "deterministic-contract-recovery",
             }
+        # Method questions about reconciling local and civilizational Archive
+        # recommendations remain answerable even when every provider is exhausted.
+        # This recovery explains the test without inventing either source's content.
+        if cross_scale_reconciliation_plan is not None:
+            _emit_guide_outcome(
+                "provider_exhaustion_fallback",
+                recovery="cross_scale_recommendation_reconciliation",
+                semantic_status="method_answered_source_verdict_withheld",
+            )
+            return {
+                "response": cross_scale_reconciliation_recovery(),
+                "doorway_title": "",
+                "doorway_url": "",
+                "response_shape": "explanatory",
+                "provider": "bounded_cross_scale_reconciliation_recovery",
+                "model": "deterministic-contract-recovery",
+            }
+
         # If the provider bank is exhausted, use a bounded evidence-dependent
         # recovery for Archive constitutional questions rather than allowing
         # the generic Archive-definition fallback to answer the wrong subject.
