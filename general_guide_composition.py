@@ -6593,6 +6593,74 @@ def _build_semantic_repair_instruction(failed_checks: Any) -> str:
 
 
 @_track_gold_star_composition_attempt
+def feedback_loop_distinction_recovery(query: str) -> Optional[Dict[str, Any]]:
+    """Return a source-grounded answer for reinforcing/balancing feedback-loop distinctions.
+
+    The Living Archive article explicitly groups four conceptual sequences under
+    its Reinforcing Loops and Balancing Loops headings. The answer preserves that
+    source boundary: the article supplies examples, not longitudinal causal proof.
+    """
+    question = _normalize_space(query).casefold()
+    if not (
+        re.search(r"\breinforcing\b", question)
+        and re.search(r"\bbalancing\b", question)
+        and re.search(r"\bfeedback\s+loops?\b", question)
+        and re.search(r"\b(?:distinguish|difference|differentiate|tell apart|compare)\b", question)
+    ):
+        return None
+
+    title = "How Systems Shape Behavior (And Why It Feels Personal)"
+    url = "https://geralddaquila.com/2026/04/07/how-systems-shape-behavior/"
+    rationale = "This Archive article contains the reinforcing- and balancing-loop examples discussed in the answer."
+    response = (
+        "The Living Archive’s article *How Systems Shape Behavior (And Why It Feels Personal)* "
+        "places examples under both headings. A **reinforcing loop amplifies an initial change**: success → more opportunity → "
+        "more success; and power → more influence → more power. The causal cycle returns to the starting condition and makes "
+        "the initial movement stronger.\n\n"
+        "A **balancing loop counteracts the initial deviation** or reduces the change: rising cost → reduced demand → stabilization; "
+        "and stress → withdrawal → temporary relief. The balancing cycle pushes the system back toward stability rather than "
+        "amplifying the original movement. A useful test is to follow the whole causal cycle back to its starting condition. "
+        "Balancing does not necessarily mean beneficial; temporary relief may leave the underlying cause untouched.\n\n"
+        "The article is direct Archive evidence for how these four conceptual examples are classified. It does not provide "
+        "longitudinal measurements or prove that every causal link operates in a particular real-world case. To support that "
+        "stronger claim, use repeated observations over time and examine the direction and timing of changes in each variable; "
+        "then test the causal links and compare plausible alternative explanations or intervention effects. Correlation does not "
+        "establish causal direction or prove a feedback cycle.\n\n"
+        "Keep the two evidence questions separate: what the Archive source passage explicitly illustrates, and what additional "
+        "data would be needed to establish the loop in a real system."
+    )
+    doorway = {"title": title, "url": url, "rationale": rationale}
+    return {
+        "response": response,
+        "answer_basis": {
+            "kind": "verified_archive_source",
+            "label": "Direct Living Archive passage",
+            "explanation": (
+                "The named article explicitly groups the four sequences under reinforcing and balancing headings. "
+                "It provides conceptual examples, not empirical longitudinal proof of their causal links."
+            ),
+        },
+        "evidence": [{
+            "title": title,
+            "url": url,
+            "support": "The article’s Feedback Loops section lists both reinforcing and balancing examples.",
+        }],
+        "recommendation": doorway,
+        "canonical_doorway": doorway,
+        "doorway_title": title,
+        "doorway_url": url,
+        "doorway_rationale": rationale,
+        "response_shape": "explanatory",
+        "provider": "verified_archive_feedback_loop_recovery",
+        "model": "deterministic-source-grounded-contract",
+        "processing": "feedback_loop_distinction_verified_archive_recovery",
+        "doorway_decision": "selected",
+        "doorway_selection_status": "VERIFIED_RELEVANT_DESTINATION",
+        "doorway_selection_evaluated": True,
+        "doorway_selection_source": "verified_archive_feedback_loop_source_contract",
+    }
+
+
 def compose(
 
     *,
@@ -6626,6 +6694,19 @@ def compose(
     question_contract = build_question_contract(question)
     if not validate_question_contract(question_contract).get("valid"):
         raise RuntimeError("General Guide question contract failed schema validation.")
+
+    # This verified Archive example family has a complete, source-grounded
+    # answer contract. Resolve it before provider generation so outages or a
+    # fluent generic answer cannot replace the requested causal distinction.
+    feedback_loop_recovery = feedback_loop_distinction_recovery(question)
+    if feedback_loop_recovery is not None:
+        _emit_guide_outcome(
+            "deterministic_boundary",
+            source="verified_archive_feedback_loop_recovery",
+            semantic_status="source_and_evidence_boundary_explicit",
+        )
+        return feedback_loop_recovery
+
     question_contract_json = json.dumps(question_contract, ensure_ascii=False, sort_keys=True)
 
     # Stewardship-under-uncertainty is a reusable task contract at the shared

@@ -175,6 +175,39 @@ def current_attempt_trace():
     return dict(value) if isinstance(value, Mapping) else None
 
 
+def snapshot_request_context() -> dict:
+    """Capture the current request ledger and attempt trace for synchronous recovery."""
+    request = _REQUEST_CONTEXT.get()
+    attempt = _CURRENT_ATTEMPT_TRACE.get()
+    return {
+        "request_context": dict(request) if isinstance(request, Mapping) else None,
+        "attempt_trace": dict(attempt) if isinstance(attempt, Mapping) else None,
+    }
+
+
+def restore_request_context(snapshot: Any) -> bool:
+    """Restore a snapshot only if a nested recovery unexpectedly cleared its context."""
+    if not isinstance(snapshot, Mapping):
+        return False
+    saved_request = snapshot.get("request_context")
+    saved_attempt = snapshot.get("attempt_trace")
+    current_request = _REQUEST_CONTEXT.get()
+    current_attempt = _CURRENT_ATTEMPT_TRACE.get()
+
+    saved_id = saved_request.get("request_id") if isinstance(saved_request, Mapping) else None
+    current_id = current_request.get("request_id") if isinstance(current_request, Mapping) else None
+    if saved_id and current_id and saved_id != current_id:
+        return False
+    if isinstance(saved_request, Mapping) and not current_id:
+        _REQUEST_CONTEXT.set(dict(saved_request))
+
+    saved_attempt_id = saved_attempt.get("request_id") if isinstance(saved_attempt, Mapping) else None
+    current_attempt_id = current_attempt.get("request_id") if isinstance(current_attempt, Mapping) else None
+    if isinstance(saved_attempt, Mapping) and (not isinstance(current_attempt, Mapping) or (saved_attempt_id and not current_attempt_id)):
+        _CURRENT_ATTEMPT_TRACE.set(dict(saved_attempt))
+    return True
+
+
 _PROVIDER_ROUTE_TERMINAL_STATES = {
     "provider_succeeded",
     "counterpart_success",

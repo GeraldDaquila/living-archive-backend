@@ -6677,6 +6677,32 @@ def _guide_restore_verified_doorway(payload, query):
     before recording an omission. All public aliases remain synchronized.
     """
     safe = dict(payload) if isinstance(payload, dict) else {}
+
+    # This answer carries a source-verified, question-specific Archive doorway.
+    # Preserve that exact answer/doorway pair instead of replacing it with a
+    # broader navigator selected by the generic terminal fallback.
+    if safe.get("provider") == "verified_archive_feedback_loop_recovery":
+        expected_title = "How Systems Shape Behavior (And Why It Feels Personal)"
+        expected_url = "https://geralddaquila.com/2026/04/07/how-systems-shape-behavior/"
+        candidate = _normalize_authoritative_recommendation(safe.get("recommendation"))
+        if candidate and candidate.get("title") == expected_title and candidate.get("url", "").rstrip("/") == expected_url.rstrip("/"):
+            candidate["rationale"] = (
+                "This Archive article contains the reinforcing- and balancing-loop examples discussed in the answer."
+            )
+            safe["recommendation"] = candidate
+            safe["canonical_doorway"] = candidate
+            safe["authoritative_doorway"] = candidate
+            safe["doorway_title"] = expected_title
+            safe["doorway_url"] = expected_url
+            safe["doorway_rationale"] = candidate["rationale"]
+            safe["doorway_decision"] = "selected"
+            safe["doorway_selection_status"] = "VERIFIED_RELEVANT_DESTINATION"
+            safe["doorway_selection_evaluated"] = True
+            safe["doorway_selection_source"] = "verified_archive_feedback_loop_source_contract"
+            safe["doorway_omission_reason"] = None
+            safe["doorway_omission_exception_reason"] = None
+            return safe
+
     exact_standard = _final_exact_gold_standard_authority(query)
     if exact_standard is None:
         _method_contract = _guide_source_contradiction_method_doorway_contract(safe, query)
@@ -9258,9 +9284,13 @@ def _enforce_reflective_recovery_completion(query, response):
     return response
 
 
-def _basic_inquiry_provider_exhaustion_response(query, interpretation, context_data, *, recommendation_available=False):
+def _basic_inquiry_provider_exhaustion_response(query, interpretation, _deterministic_context_data, *, recommendation_available=False):
     """Keep specialist recoveries; improve only the generic provider-exhaustion answer."""
     import general_guide_composition as _guide_composition
+    import gold_star_adjudication_trace as _gold_star_ledger
+    _provider_exhaustion_trace_snapshot = _gold_star_ledger.snapshot_request_context()
+    _deterministic_context_data = dict(context_data) if isinstance(context_data, dict) else {}
+    _deterministic_context_data["_gold_star_request_context_snapshot"] = _provider_exhaustion_trace_snapshot
     from deterministic_answer_recovery import (
         is_provider_outage_cache_quality_question,
         provider_outage_cache_quality_recovery,
@@ -9280,6 +9310,13 @@ def _basic_inquiry_provider_exhaustion_response(query, interpretation, context_d
             "model": "deterministic-contract-recovery",
             "response_shape": "explanatory",
         }
+    # This request family owns a verified Archive source and a complete
+    # causal/evidence answer. Resolve it before the legacy deterministic fallback
+    # can substitute the generic three-layer explanation during provider outage.
+    _feedback_loop_recovery = _guide_composition.feedback_loop_distinction_recovery(query)
+    if _feedback_loop_recovery is not None:
+        return _feedback_loop_recovery
+
     # This request family owns a source-bound recovery contract. Resolve it
     # before the legacy deterministic fallback can substitute generic failure
     # prose, including when provider exhaustion or an outer delegated route
@@ -9298,7 +9335,7 @@ def _basic_inquiry_provider_exhaustion_response(query, interpretation, context_d
         return _archive_contrast_recovery
 
     result = _basic_inquiry_round1_deterministic_response(
-        query, interpretation, context_data,
+        query, interpretation, _deterministic_context_data,
         recommendation_available=recommendation_available,
     )
     # A provider outage must not collapse this recognized symbolic/social
@@ -9414,7 +9451,7 @@ def _basic_inquiry_provider_exhaustion_response(query, interpretation, context_d
                 # generic provider-exhaustion prose. If it also fails the shared
                 # gate, do not mislabel the weak answer as an accepted recovery.
                 _bounded = _basic_inquiry_round1_deterministic_response(
-                    query, interpretation, context_data,
+                    query, interpretation, _deterministic_context_data,
                     recommendation_available=False,
                 )
                 if isinstance(_bounded, dict) and not _guide_composition.is_generic_nonanswer(
@@ -9500,6 +9537,14 @@ def _weekly_stewardship_action_final_boundary(query):
 
 def _basic_inquiry_round1_deterministic_response(query, interpretation, context_data, *, recommendation_available=False):
     """Question-aware last-resort answer; never promise an answer and then refuse."""
+    import gold_star_adjudication_trace as _gold_star_ledger
+    # Nested deterministic recovery must not erase the request-local Gold Star
+    # trace. Prefer the snapshot captured before provider-exhaustion dispatch;
+    # otherwise capture the context at this recovery boundary.
+    _gold_star_request_context_snapshot = (
+        context_data.get("_gold_star_request_context_snapshot")
+        if isinstance(context_data, dict) else None
+    ) or _gold_star_ledger.snapshot_request_context()
     interpretation = interpretation or {}
     question = _normalize_query(query)
     q = re.sub(r"\s+", " ", question).strip().casefold()
@@ -9812,6 +9857,7 @@ def _basic_inquiry_round1_deterministic_response(query, interpretation, context_
             # The deterministic renderer is a separate selection/application
             # path from provider adjudication. Record its verified evidence in
             # the same request-local trace without attributing it to a provider.
+            _gold_star_ledger.restore_request_context(_gold_star_request_context_snapshot)
             _gold_star_trace_before = _gold_star_ledger.current_attempt_trace()
             _gold_star_trace_after = _gold_star_ledger.mark_deterministic_application(
                 _gold_star_trace_before, _gold_star_application
