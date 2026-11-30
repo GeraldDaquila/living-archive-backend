@@ -81,5 +81,6 @@ def test_composition_is_rejected_without_mutual_compatibility():
     left = dict(FAMILY, reasoning_family="left", invariants=["identify_operation"], compatible_with=[])
     right = dict(FAMILY, reasoning_family="right", invariants=["test_coverage"], compatible_with=[])
     result = classify_reasoning_challenge("topic is not enough", SPEC, [left, right])
-    assert result["outcome"] == "NEW_CHALLENGE_CANDIDATE"
-    assert result["uncovered_obligations"] == ["test_coverage"]
+    assert result["outcome"] == "AMBIGUOUS"
+    assert result["reason"] == "multiple_equally_covering_partial_family_compositions"
+    assert result["families"] == [["left"], ["right"]]
