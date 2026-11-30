@@ -112,3 +112,24 @@ def test_direct_interdisciplinary_opening_is_accepted_without_recovery():
     payload = {"response": answer}
     assert enforce_answerability_payload(QUERY, payload) is payload
     assert answer.startswith("The primary domain should be determined")
+
+
+
+def test_original_screenshot_response_is_preserved_as_immutable_nearmiss():
+    import json
+    from pathlib import Path
+
+    fixture_path = (
+        Path(__file__).resolve().parent
+        / "fixtures"
+        / "general-guide-interdisciplinary-domain-selection-nearmiss-2026-11-30.json"
+    )
+    fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+    assert fixture["classification"] == "immutable_near_miss"
+    assert fixture["query"] == QUERY
+    assert fixture["response"].startswith(
+        "Your question does not name a specific topic, so no primary domain can be determined"
+    )
+    assert "A topic word alone does not establish domain ownership." in fixture["response"]
+    assert fixture["doorway"]["label"] == "Relationship"
+    assert fixture["source"]["filename"] == "image(20261130-052929).png"
