@@ -92,14 +92,15 @@ def build_question_contract(query: str) -> Dict[str, Any]:
         {"type": "cultural_symbol_interpretation"}
         if is_cultural_symbol_interpretation_question(normalized)
         else (
-        {"type": "guide_meta_coverage_policy"}
-        if meta_coverage_policy
-        else (
-            {"type": "reflective_inquiry"}
-            if _is_personal_stewardship_invitation(normalized)
+            {"type": "guide_meta_coverage_policy"}
+            if meta_coverage_policy
             else (
-                {"type": "institutional_critique"}
-                if reflexive_critique_plan else _classify_question_candidate(normalized)
+                {"type": "reflective_inquiry"}
+                if _is_personal_stewardship_invitation(normalized)
+                else (
+                    {"type": "institutional_critique"}
+                    if reflexive_critique_plan else _classify_question_candidate(normalized)
+                )
             )
         )
     )
