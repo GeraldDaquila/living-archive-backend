@@ -1,0 +1,45 @@
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+REGISTRY = ROOT / "docs" / "qa" / "gold_standard_registry.json"
+FIXTURE = ROOT / "tests" / "fixtures" / "general-guide-sincere-false-premise-correction-gold-star-2026-11-30.json"
+NEAR_MISS = ROOT / "tests" / "fixtures" / "general-guide-sincere-false-premise-correction-nearmiss-2026-11-30.json"
+
+
+def test_sincere_false_premise_is_admitted_as_standalone_gold_star_and_nearmiss_is_immutable():
+    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    near_miss = json.loads(NEAR_MISS.read_text(encoding="utf-8"))
+    record = next(
+        item for item in registry["records"]
+        if item["benchmark_id"] == "general-guide-sincere-false-premise-correction-2026-11-30"
+    )
+
+    assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert record["query"] == fixture["query"] == near_miss["question"]
+    assert record["expected_response"] == fixture["response"]
+    assert record["expected_doorway"] == fixture["doorway"]
+    assert record["doorway_status"] == "VERIFIED_CANONICAL_DESTINATION"
+    assert record["provenance"]["doorway_verification"]["wordpress_post_id"] == 49186
+    assert record["provenance"]["doorway_verification"]["url"] == fixture["doorway"]["url"]
+    assert record["provenance"]["source_sha256"] == fixture["provenance"]["screenshot_sha256"]
+    assert record["runtime_transfer"] is False
+    assert record["numbering_status"] == "UNASSIGNED"
+    assert record["question_family_review"]["family_id"] == "qf-213ca1b14823d968"
+    assert record["question_family_review"]["classification"] == "NEW_QUESTION_FAMILY"
+    assert record["gold_star_capabilities"]["generation_class"] == "user_approved_response_quality_exemplar"
+    assert record["gold_star_capabilities"]["standalone_response_quality_exemplar"] is True
+    assert record["gold_star_capabilities"]["exact_answer_authority"] is False
+    assert record["gold_star_capabilities"]["active_quality_contributor"] is False
+    assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
+    assert record["user_reviewed_response"] is True
+    assert record["explicit_user_elevation_approval"] is True
+    assert near_miss["disposition"] == "IMMUTABLE_NEAR_MISS"
+    assert near_miss["doorway_title"] == fixture["doorway"]["title"]
+    assert near_miss["doorway_disposition"] == "VISIBLE_IN_SCREENSHOT; destination URL not asserted"
+    assert near_miss["response"] != fixture["response"]
+    assert registry["integrity_audit"]["registry_record_count"] == 242
+    assert registry["integrity_audit"]["approved_gold_star_count"] == 201
+    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 60
+    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 59
