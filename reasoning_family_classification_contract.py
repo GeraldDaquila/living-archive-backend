@@ -7,7 +7,8 @@ complete taxonomy; missing structural metadata produces abstention.
 """
 from __future__ import annotations
 
-from itertools import combinations\nfrom typing import Any, Dict, Mapping, Sequence, Tuple
+from itertools import combinations
+from typing import Any, Dict, Mapping, Sequence, Tuple
 
 OUTCOMES = frozenset({
     "EXISTING_FAMILY",
@@ -138,7 +139,6 @@ def classify_reasoning_challenge(
     for size in range(2, min(4, len(compatible)) + 1):
         solutions = []
         for group in combinations(compatible, size):
-            names = {item["reasoning_family"] for item in group}
             if any(
                 other["reasoning_family"] not in item["compatible_with"]
                 or item["reasoning_family"] not in other["compatible_with"]
