@@ -1759,7 +1759,7 @@ function startGuideLoadingInterlude(responseText) {
   var index = 0;
   responseText.style.display = 'none';
   interlude.textContent = GUIDE_LOADING_INTERLUDE_MESSAGES[index];
-  interlude.style.display = 'flex';
+  interlude.hidden = false;
   interlude.setAttribute('role', 'status');
   interlude.setAttribute('aria-live', 'polite');
   interlude.setAttribute('aria-atomic', 'true');
@@ -1789,7 +1789,7 @@ function stopGuideLoadingInterlude(responseText) {
   var interlude = document.getElementById('archive-waiting-interlude');
   if (interlude) {
     interlude.textContent = '';
-    interlude.style.display = 'none';
+    interlude.hidden = true;
     interlude.setAttribute('aria-hidden', 'true');
     interlude.classList.remove('is-fading');
   }
