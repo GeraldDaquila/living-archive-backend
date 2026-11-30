@@ -103,7 +103,7 @@ def cross_scale_reconciliation_recovery() -> str:
         "its interpretation.\n\n"
         "Finally, it should state its judgment with calibrated confidence and cite both verified texts. If either "
         "text has not been retrieved in full, it should identify that evidence gap and withhold a verdict about "
-        "what the texts actually recommend. No conclusion about their actual relationship has been established. In this instance, the question establishes the reported difference "
+        "what the texts actually recommend. No conclusion about their actual relationship has been established; the Guide should explicitly say that no conclusion can yet be drawn about these unnamed texts. In this instance, the question establishes the reported difference "
         "in scale, but does not identify the two texts; therefore the proper answer is the comparison method, "
         "not a claim that these particular recommendations conflict or complement one another."
     )
