@@ -161,10 +161,13 @@ def classify_reasoning_challenge(
                     "reason": "minimal_compatible_composition_covers_all_obligations",
                     "families": [item["reasoning_family"] for item in selected],
                     "covered_obligations": sorted(covered), "uncovered_obligations": []}
+    covered = set().union(*(set(d["invariants"]) & set(obligations) for d in compatible)) if compatible else set()
     uncovered = sorted(set(obligations) - covered)
+    contributing_families = [d["reasoning_family"] for d in compatible
+                              if set(d["invariants"]) & set(obligations)]
     return {"outcome": "NEW_CHALLENGE_CANDIDATE",
             "reason": "complete_catalogue_does_not_cover_essential_obligations",
-            "families": [d["reasoning_family"] for d in selected],
+            "families": contributing_families,
             "covered_obligations": sorted(covered),
             "uncovered_obligations": uncovered,
             "approval_state": "NOT_CREATED_NOT_APPROVED"}
