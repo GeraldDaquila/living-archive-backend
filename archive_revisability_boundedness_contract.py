@@ -51,8 +51,7 @@ def build_archive_revisability_boundedness_recovery() -> str:
     return (
         "The Archive can remain revisable without becoming conceptually unbounded by separating what gives it constitutional identity "
         "from what it learns, interprets, and tests. Revisability must operate inside a defined constitutional frame; it must not turn "
-        "every new idea into a new principle or allow accumulated interpretations to silently rewrite the source.
-\n"
+        "every new idea into a new principle or allow accumulated interpretations to silently rewrite the source.\n\n"
         "First, protect the constitutional invariants: the Archive's purpose, identity, governing commitments, and the authority and "
         "provenance of its source texts. Ordinary editorial revision may clarify or translate these commitments, but it cannot amend "
         "them by implication. A change to an invariant requires the distinct, formally authorized constitutional process—not an ordinary "
