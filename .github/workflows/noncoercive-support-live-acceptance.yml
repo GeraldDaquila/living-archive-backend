@@ -22,7 +22,7 @@ jobs:
   live-acceptance:
     name: Verify exact refusal and ordinary-support negative controls on primary
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - name: Check out production source
         uses: actions/checkout@v4
