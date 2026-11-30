@@ -5846,7 +5846,8 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
             "missing": cultural_symbol_report.get("failures") or [],
             "recovery_validated": True,
         }
-        return finalized
+        payload = finalized
+        terminal_response = recovery
 
     # Protect this question family at the final visitor boundary. A provider
     # answer with mixed-script token corruption or an unfinished distinction
@@ -6068,6 +6069,12 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     # after every upstream provider, retrieval, cache, and response-floor mutation.
     if is_gold_star_transfer_evidence_question(question):
         finalized = apply_gold_star_transfer_evidence_doorway_omission(finalized)
+
+    # Guide-design questions do not receive an adjacent or self-referential
+    # continuation card. Enforce this after all provider, retrieval, cache,
+    # and terminal-recovery paths so a stale doorway cannot survive.
+    if _is_guide_design_question(question):
+        finalized = _apply_authorized_guide_design_doorway_omission(finalized)
 
     # Navigation-suppression flags affect only optional doorway rendering;
     # they do not alter or bypass the validated substantive answer.
