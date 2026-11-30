@@ -111,8 +111,10 @@ def test_live_acceptance_uses_one_consistent_qa_or_primary_target_and_exact_sha(
     assert "PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}" in workflow
     assert "BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}" in workflow
     assert "PUSH_SHA: ${{ github.sha }}" in workflow
-    assert 'git diff --quiet "$PR_HEAD_SHA" "$BASE_SHA" -- source_attribution_correction_contract.py general_guide_composition.py deterministic_answer_recovery.py main.py' in workflow
-    assert "PR changes are registry/evidence/test-only" in workflow
+    assert 'git diff --quiet "$PR_HEAD_SHA" "$BASE_SHA" -- source_attribution_correction_contract.py deterministic_answer_recovery.py main.py' in workflow
+    assert "shared composition module" in workflow
+    assert "source_attribution_impl_changed=false" in workflow
+    assert "source_attribution_correction_contract.py deterministic_answer_recovery.py main.py" in workflow
     assert "BASE_URL=https://living-archive-backend.onrender.com" in workflow
     assert "EXPECTED_COMMIT=$BASE_SHA" in workflow
     assert "EXPECTED_COMMIT=$qa_sha" in workflow
