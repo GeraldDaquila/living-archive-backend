@@ -173,9 +173,21 @@ def has_reality_vs_ideology_explanation(response: str) -> bool:
     )
 
 
+_INTERDISCIPLINARY_META_DEFLECTION = re.compile(
+    r"^\s*(?:your question (?:does not|doesn't) name a specific topic|"
+    r"no primary domain can be determined from (?:the )?wording alone|"
+    r"the question does not specify a topic|"
+    r"without a specific topic,? (?:i|we) cannot determine the primary domain)",
+    re.I,
+)
+
+
 def has_interdisciplinary_domain_selection_explanation(response: str) -> bool:
-    """Require a substantive answer to the primary-domain/secondary-connection task."""
-    text = re.sub(r"\s+", " ", str(response or "")).casefold()
+    """Require substantive reasoning and a direct opening, not a meta-level deflection."""
+    raw = str(response or "").strip()
+    text = re.sub(r"\s+", " ", raw).casefold()
+    if _INTERDISCIPLINARY_META_DEFLECTION.search(raw):
+        return False
     return bool(
         all(term in text for term in ("psychology", "ethics", "governance"))
         and "primary domain" in text
