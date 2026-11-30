@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 
@@ -27,10 +28,12 @@ def test_sincere_false_premise_is_admitted_as_standalone_gold_star_and_nearmiss_
     assert record["provenance"]["screenshot_filename"] == fixture["provenance"]["screenshot_filename"]
     assert record["provenance"]["screenshot_reviewed_at"] == fixture["provenance"]["screenshot_reviewed_at"]
     assert record["provenance"]["live_render_parity"]["rendered_answer_sha256"] == fixture["provenance"]["answer_sha256"]
+    assert hashlib.sha256(fixture["response"].encode("utf-8")).hexdigest() == fixture["provenance"]["answer_sha256"]
     assert record["provenance"]["live_render_parity"]["continuation_card_heading"] == fixture["provenance"]["continuation_card_heading"]
     assert record["provenance"]["live_render_parity"]["continuation_card_body"] == fixture["provenance"]["continuation_card_body"]
     assert record["provenance"]["live_render_parity"]["canonical_permalink"] == fixture["provenance"]["canonical_permalink"]
     assert record["provenance"]["live_render_parity"]["wordpress_post_id"] == fixture["provenance"]["wordpress_post_id"]
+    assert record["provenance"]["live_render_parity"]["wordpress_status"] == fixture["provenance"]["wordpress_status"] == "publish"
     assert record["runtime_transfer"] is False
     assert record["numbering_status"] == "UNASSIGNED"
     assert record["question_family_review"]["family_id"] == "qf-213ca1b14823d968"
