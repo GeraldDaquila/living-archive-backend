@@ -97,6 +97,7 @@ from social_mechanism_grounding_contract import (
     has_grounded_mechanism_example as _shared_has_grounded_mechanism_example,
 )
 from inquiry_family_transfer_contract import classify_inquiry_family
+from reasoning_family_classification_contract import build_reasoning_family_classification_instruction
 from community_rule_decision_contract import (
     build_community_rule_decision_instruction,
     evaluate_community_rule_response,
@@ -253,6 +254,9 @@ def _build_question_scoped_adaptive_intelligence_contract(question: str) -> str:
     noncoercive_support_instruction = build_noncoercive_support_instruction(q)
     if noncoercive_support_instruction:
         parts.append(noncoercive_support_instruction)
+    reasoning_family_instruction = build_reasoning_family_classification_instruction(q)
+    if reasoning_family_instruction:
+        parts.append(reasoning_family_instruction)
     parts.append("META-GOVERNANCE SCOPE:" + meta)
     return "\n\n".join(parts)
 
