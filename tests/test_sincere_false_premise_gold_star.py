@@ -49,7 +49,7 @@ def test_sincere_false_premise_is_admitted_as_standalone_gold_star_and_nearmiss_
     assert near_miss["doorway_title"] == fixture["doorway"]["title"]
     assert near_miss["doorway_disposition"] == "VISIBLE_IN_SCREENSHOT; destination URL not asserted"
     assert near_miss["response"] != fixture["response"]
-    assert registry["integrity_audit"]["registry_record_count"] == 242
-    assert registry["integrity_audit"]["approved_gold_star_count"] == 201
-    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 60
-    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 59
+    assert registry["integrity_audit"]["registry_record_count"] == 243
+    assert registry["integrity_audit"]["approved_gold_star_count"] == 202
+    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 61
+    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 60
