@@ -325,6 +325,35 @@ def build_question_contract(query: str) -> Dict[str, Any]:
         }
         contract["epistemic_distinction"] = epistemic_distinction_contract
 
+    elif task_candidate.get("type") == "feedback_loop_distinction":
+        contract["domain"] = {
+            "primary": "systems_thinking",
+            "subdomain": "reinforcing_and_balancing_feedback_loops",
+        }
+        contract["requested_outcome"] = (
+            "distinguish_reinforcing_and_balancing_feedback_loops_with_causal_examples_and_evidence"
+        )
+        contract["reasoning_mode"] = "causal_feedback_loop_distinction"
+        contract["evidence"] = {
+            "standard": "temporal_causal_evidence_with_archive_provenance_boundary",
+            "provenance_required": True,
+        }
+        contract["uncertainty"]["material_unknowns"] = [
+            "archive_example_source_support",
+            "causal_link_evidence",
+        ]
+        contract["response"] = {
+            "shape": "reinforcing_vs_balancing_feedback_loop_explanation",
+            "completion_criteria": [
+                "define_reinforcing_loop_as_amplifying_initial_change",
+                "define_balancing_loop_as_counteracting_deviation_or_moving_toward_target",
+                "trace_causal_sequence_for_both_loops",
+                "identify_repeated_observations_and_direction_and_timing",
+                "distinguish_correlation_from_causal_support",
+                "label_examples_hypothetical_unless_archive_source_supports_them",
+            ],
+        }
+
     return contract
 
 
