@@ -50,7 +50,7 @@ jobs:
           if [ "$EVENT_NAME" = "pull_request" ]; then
             git fetch origin "$BASE_SHA"
             if git diff --quiet "$PR_HEAD_SHA" "$BASE_SHA" -- source_attribution_correction_contract.py general_guide_composition.py deterministic_answer_recovery.py main.py; then
-              echo "PR changes are registry/evidence/test-only; live correction code is already on primary."
+              echo "PR changes are registry/evidence/test-only; validate the unchanged live correction against the exact primary base SHA."
               echo "EXPECTED_COMMIT=$BASE_SHA" >> "$GITHUB_ENV"
               echo "BASE_URL=https://living-archive-backend.onrender.com" >> "$GITHUB_ENV"
             else
