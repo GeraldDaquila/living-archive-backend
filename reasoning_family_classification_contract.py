@@ -145,7 +145,7 @@ def classify_reasoning_challenge(
         remaining.remove(best)
         if covered.issuperset(obligations):
             return {"outcome": "COMPOSITE_FAMILY",
-                    "reason": "minimal_compatible_composition_covers_all_obligations",
+                    "reason": "compatible_composition_covers_all_obligations",
                     "families": [d["reasoning_family"] for d in selected],
                     "covered_obligations": sorted(covered), "uncovered_obligations": []}
     uncovered = sorted(set(obligations) - covered)
