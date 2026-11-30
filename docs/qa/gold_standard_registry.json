@@ -12887,7 +12887,7 @@
         "structural_repair_commit": "2e4aa0f00f91b54b6403d47b7f442568e6594ba7",
         "production_commit": "2e4aa0f00f91b54b6403d47b7f442568e6594ba7",
         "production_deployment": "dep-dc6gn9m0tbcc73f9b5fg",
-        "original_near_miss": "tests/fixtures/general-guide-interdisciplinary-domain-selection-nearmiss-2026-11-30.json remains unchanged; it preserves the screenshot response and its contradictory opening as an immutable near-miss.",
+        "original_near_miss": "tests/fixtures/general-guide-interdisciplinary-domain-selection-nearmiss-2026-11-30.json",
         "review_assessment": "Assistant assessment: 9.7/10 (not a user-assigned rating).",
         "doorway_verification": {
           "status": "INTENTIONALLY_NONE_APPROVED",
