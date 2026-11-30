@@ -342,3 +342,17 @@ def test_cross_scale_reconciliation_original_screenshot_is_immutable():
         "Please try rephrasing your question."
     )
     assert fixture["source"]["preservation"].startswith("Immutable original visitor response")
+
+
+
+def test_cross_scale_reconciliation_provider_exhaustion_fallback_is_wired():
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "general_guide_composition.py").read_text(
+        encoding="utf-8"
+    )
+    gate = "if cross_scale_reconciliation_plan is not None:"
+    fallback = '"response": cross_scale_reconciliation_recovery()'
+    assert gate in source
+    assert fallback in source[source.index(gate):]
+    assert 'recovery="cross_scale_recommendation_reconciliation"' in source
