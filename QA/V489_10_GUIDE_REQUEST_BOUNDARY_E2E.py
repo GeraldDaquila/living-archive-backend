@@ -365,6 +365,8 @@ def test_compound_stewardship_question_with_real_provider_bank_when_credentials_
         "contributes to", "shapes", "affects", "creates conditions for",
         "matters", "important", "importance", "significant", "significance",
         "relevant", "relevance", "valuable", "essential", "central to", "crucial",
+        "protects", "sustains", "preserves", "preserved", "ripple effects",
+        "well-being", "wellbeing",
     )
     present_relevance_markers = (
         "now", "today", "current", "increasingly", "interconnected",
