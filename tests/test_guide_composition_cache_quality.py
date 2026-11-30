@@ -250,3 +250,95 @@ def test_recomposition_after_cache_hit_evicts_previous_entry():
 
     composition.discard_pending_composition_cache()
     assert "recompose-key" not in composition._COMPOSITION_CACHE
+
+
+# Cross-scale Archive recommendation reconciliation — focused task regressions.
+def test_cross_scale_reconciliation_exact_visitor_question_is_classified():
+    from cross_scale_recommendation_reconciliation import (
+        is_cross_scale_recommendation_reconciliation_question,
+    )
+
+    query = (
+        "Two Archive texts offer different recommendations because one addresses "
+        "local repair and the other civilizational redesign. How should the Guide "
+        "test whether they conflict, complement one another, or apply at different scales?"
+    )
+    assert is_cross_scale_recommendation_reconciliation_question(query)
+
+
+def test_cross_scale_reconciliation_method_recovery_and_final_boundary():
+    from cross_scale_recommendation_reconciliation import (
+        cross_scale_reconciliation_recovery,
+        enforce_cross_scale_reconciliation_payload,
+        has_cross_scale_reconciliation_method,
+    )
+
+    query = (
+        "Two Archive texts offer different recommendations because one addresses "
+        "local repair and the other civilizational redesign. How should the Guide "
+        "test whether they conflict, complement one another, or apply at different scales?"
+    )
+    answer = cross_scale_reconciliation_recovery()
+    assert has_cross_scale_reconciliation_method(answer)
+    assert "does not identify the two texts" in answer
+    assert "no conclusion" in answer
+
+    payload = {
+        "response": "The Guide could not provide an answer that met its response standards. Please try rephrasing your question.",
+        "answer": "The Guide could not provide an answer that met its response standards. Please try rephrasing your question.",
+        "answer_basis": {"kind": "unknown"},
+        "recommendation": None,
+    }
+    corrected = enforce_cross_scale_reconciliation_payload(query, payload)
+    assert corrected is not payload
+    assert has_cross_scale_reconciliation_method(corrected["response"])
+    assert corrected["response"] == corrected["answer"]
+    assert corrected["processing"] == "cross_scale_recommendation_reconciliation_recovery"
+    assert corrected["answer_basis"]["kind"] == "general_knowledge"
+    assert corrected["_provider_execution_verified"] is False
+
+
+def test_cross_scale_reconciliation_preserves_complete_answer_and_rejects_nearby_questions():
+    from cross_scale_recommendation_reconciliation import (
+        cross_scale_reconciliation_recovery,
+        enforce_cross_scale_reconciliation_payload,
+        is_cross_scale_recommendation_reconciliation_question,
+    )
+
+    query = (
+        "Two Archive texts offer different recommendations because one addresses "
+        "local repair and the other civilizational redesign. How should the Guide "
+        "test whether they conflict, complement one another, or apply at different scales?"
+    )
+    answer = cross_scale_reconciliation_recovery()
+    payload = {"response": answer, "answer_basis": {"kind": "general_knowledge"}}
+    assert enforce_cross_scale_reconciliation_payload(query, payload) is payload
+
+    assert not is_cross_scale_recommendation_reconciliation_question(
+        "How do local actions connect to civilizational patterns without reducing one to the other?"
+    )
+    assert not is_cross_scale_recommendation_reconciliation_question(
+        "What are the differences between two Archive passages about stewardship?"
+    )
+    assert not is_cross_scale_recommendation_reconciliation_question(
+        "How should two recommendations be compared when they address different scales?"
+    )
+
+
+def test_cross_scale_reconciliation_original_screenshot_is_immutable():
+    import json
+    from pathlib import Path
+
+    fixture_path = (
+        Path(__file__).resolve().parent
+        / "fixtures"
+        / "general-guide-cross-scale-archive-recommendation-reconciliation-nearmiss-2026-11-30.json"
+    )
+    fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+    assert fixture["classification"] == "immutable_near_miss"
+    assert fixture["query"].startswith("Two Archive texts offer different recommendations")
+    assert fixture["response"] == (
+        "The Guide could not provide an answer that met its response standards. "
+        "Please try rephrasing your question."
+    )
+    assert fixture["source"]["preservation"].startswith("Immutable original visitor response")
