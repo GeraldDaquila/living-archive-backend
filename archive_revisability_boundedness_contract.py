@@ -80,7 +80,7 @@ def build_archive_revisability_boundedness_recovery() -> str:
         "This creates two different speeds of change: learning and interpretation can develop continuously, while canonical recognition "
         "and constitutional amendment move through slower, explicit review. Revisions can be revisited when evidence changes, but the "
         "revision history remains visible and the authority for each change remains clear. That is how the Archive stays alive without "
-        "mistaking expansion for progress: it can learn broadly, while changing its foundations only through the authority and process "
+        "allowing conceptual sprawl or mistaking expansion for progress: it can learn broadly, while changing its foundations only through the authority and process "
         "appropriate to that level of change.
 \n"
         "A useful companion inquiry is *Spirituality Without Escapism: Staying Human During Awakening Narratives*. It explores the "
