@@ -37,6 +37,10 @@ def test_loading_interlude_is_owned_by_the_request_controller():
     assert "stopGuideLoadingInterlude(responseText);" in source
     assert "interlude.hidden = false;" in source
     assert "interlude.hidden = true;" in source
+    assert "Some questions are clearer when they are not hurried." in source
+    assert "A useful answer sometimes begins by resisting the first conclusion." in source
+    assert "}, 6200);" in source
+    assert "}, 360);" in source
 
 
 def test_loading_interlude_cleans_up_in_the_request_finally_path():
