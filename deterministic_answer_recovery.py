@@ -2348,7 +2348,11 @@ def compose_recovery(question, *, underlying_question="", desired_movement=""):
     subject = _clean(underlying_question) or _subject(q)
     lower = q.casefold()
 
-    # Provider-independent recovery for an answerable cross-domain classification method.\n    if is_interdisciplinary_domain_selection_question(q):\n        return interdisciplinary_domain_selection_recovery()\n\n    # Preserve the technical system-design deliverable before generic how-should advice.
+    # Provider-independent recovery for an answerable cross-domain classification method.
+    if is_interdisciplinary_domain_selection_question(q):
+        return interdisciplinary_domain_selection_recovery()
+
+    # Preserve the technical system-design deliverable before generic how-should advice.
     if is_provider_outage_cache_quality_question(q):
         return provider_outage_cache_quality_recovery()
 
