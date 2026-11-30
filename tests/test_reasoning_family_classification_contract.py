@@ -1,0 +1,56 @@
+from reasoning_family_classification_contract import classify_reasoning_challenge
+
+SPEC = {
+    "reasoning_operation": "compare",
+    "required_inputs": ["question", "family_catalogue"],
+    "obligations": ["identify_operation", "test_coverage"],
+    "expected_output": "classification",
+}
+FAMILY = {
+    "reasoning_family": "family_a",
+    "reasoning_operation": "compare",
+    "required_inputs": ["question", "family_catalogue"],
+    "invariants": ["identify_operation", "test_coverage"],
+    "expected_output": "classification",
+    "abstention_boundary": "Do not infer from topic words.",
+}
+
+
+def test_missing_challenge_spec_abstains():
+    assert classify_reasoning_challenge("new topic", None, [FAMILY])["outcome"] == "INSUFFICIENT_INFORMATION"
+
+
+def test_legacy_catalogue_prose_is_not_promoted_to_structural_taxonomy():
+    legacy = {"reasoning_family": "family_a", "transferable_discipline": "Compare things",
+              "qualifying_context": "Broad context", "abstention_boundary": "Do not overreach"}
+    result = classify_reasoning_challenge("new topic", SPEC, [legacy])
+    assert result["outcome"] == "INSUFFICIENT_INFORMATION"
+    assert result["reason"] == "catalogue_lacks_structural_descriptors"
+
+
+def test_one_complete_family_covers_all_obligations():
+    result = classify_reasoning_challenge("different subject", SPEC, [FAMILY])
+    assert result["outcome"] == "EXISTING_FAMILY"
+    assert result["families"] == ["family_a"]
+
+
+def test_composition_requires_compatible_operation_and_output():
+    left = dict(FAMILY, reasoning_family="left", invariants=["identify_operation"])
+    right = dict(FAMILY, reasoning_family="right", invariants=["test_coverage"])
+    result = classify_reasoning_challenge("unfamiliar topic", SPEC, [left, right])
+    assert result["outcome"] == "COMPOSITE_FAMILY"
+    assert set(result["families"]) == {"left", "right"}
+
+
+def test_uncovered_obligations_are_only_a_candidate_not_an_approved_family():
+    family = dict(FAMILY, invariants=["identify_operation"])
+    result = classify_reasoning_challenge("familiar topic", SPEC, [family])
+    assert result["outcome"] == "NEW_CHALLENGE_CANDIDATE"
+    assert result["uncovered_obligations"] == ["test_coverage"]
+    assert result["approval_state"] == "NOT_CREATED_NOT_APPROVED"
+
+
+def test_multiple_full_matches_are_ambiguous_not_arbitrarily_selected():
+    other = dict(FAMILY, reasoning_family="family_b")
+    result = classify_reasoning_challenge("same operation", SPEC, [FAMILY, other])
+    assert result["outcome"] == "AMBIGUOUS"
