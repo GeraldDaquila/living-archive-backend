@@ -3389,6 +3389,7 @@ def test_premature_approval_can_only_be_corrected_by_explicit_user_clarification
     baseline_record["gold_star_capabilities"]["standalone_response_quality_exemplar"] = True
     baseline_record["elevation_approval_evidence"] = "Historical premature approval claim, corrected by explicit user clarification."
 
+    monkeypatch.setattr(validator, "ensure_canonical_main_ref", lambda: None)
     monkeypatch.setattr(
         validator.subprocess,
         "run",
