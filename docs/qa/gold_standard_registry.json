@@ -13014,9 +13014,9 @@
       "query": "Two Archive texts offer different recommendations because one addresses local repair and the other civilizational redesign. How should the Guide test whether they conflict, complement one another, or apply at different scales?",
       "expected_response": "The Guide should test the recommendations against their actual scope and operating conditions, not assume that different scales make them either contradictory or complementary. It should first retrieve both canonical texts and represent each recommendation separately, in the source's own terms. For each, identify the problem it addresses, who is affected, the scale and system boundary, the action proposed, who is expected to act, the mechanism, assumptions, enabling conditions, constraints, time horizon, and intended outcome.\n\nThen compare like with like. Do the texts address the same problem, people, place, decision, timeframe, and conditions? If so, do they prescribe actions that cannot both be followed, or do they differ only in emphasis? A genuine conflict exists when their prescriptions are incompatible under the same relevant conditions. A difference in scale alone is not a contradiction.\n\nThe Guide should distinguish five possible relationships: conflict, where prescriptions cannot coexist under the same conditions; complementarity, where they address different but connected parts of a problem; nested or cross-scale application, where local practice and wider institutional or civilizational change operate at different levels and may enable or constrain one another; sequencing, where one intervention prepares for or enables the other; and conditional alternatives, where each recommendation is appropriate under different circumstances. It should also examine dependencies, trade-offs, who bears costs and risks, unintended consequences, and what evidence would discriminate between its interpretations.\n\nFinally, it should state its judgment with calibrated confidence and cite both verified texts. If either text has not been retrieved in full, it should identify that evidence gap and withhold verdict about what the texts actually recommend. No conclusion about their actual relationship has been established; the Guide should explicitly say that no conclusion can yet be drawn about these unnamed texts. In this instance, the question establishes the reported difference in scale, but does not identify the two texts; therefore the proper answer is methodological, not a claim that these particular recommendations conflict or complement one another.",
       "expected_doorway": {
-        "title": "Fear-Based Systems vs Trust-Based Systems: Two Civilizational Architectures",
-        "url": "https://geralddaquila.com/2026/06/10/fear-based-systems-vs-trust-based-systems-two-civilizational-architectures/",
-        "rationale": "A contextual continuation on civilizational-scale system architectures. It adds a wider-scale perspective without being presented as either of the two unnamed texts or as evidence that their recommendations conflict or complement one another."
+        "title": "Fractal Systems Diagnostic",
+        "url": "https://geralddaquila.com/fractal-systems-diagnostic/",
+        "rationale": "The exact destination shown in the visitor-facing screenshot. The published Fractal Systems Diagnostic examines how a living system learns from consequential experience and how the same architecture scales from individuals to civilizations. WordPress page 76596 confirms this canonical permalink."
       },
       "doorway_status": "VERIFIED_CANONICAL_DESTINATION",
       "doorway_omission_exception_reason": null,
@@ -13046,12 +13046,35 @@
         "live_primary_afterward_deployment": "dep-dc6hbobbc2fs73bve8u0",
         "review_assessment": "Assistant assessment: 9.5/10 (assistant assessment, not a user-assigned rating).",
         "doorway_verification": {
-          "status": "VERIFIED_CANONICAL_DESTINATION",
-          "title": "Fear-Based Systems vs Trust-Based Systems: Two Civilizational Architectures",
-          "url": "https://geralddaquila.com/2026/06/10/fear-based-systems-vs-trust-based-systems-two-civilizational-architectures/",
-          "rationale": "The canonical Life.Understood. article was retrieved and its title and published permalink verified. It provides a civilizational-scale continuation; it is not represented as either unnamed source text."
+          "status": "VERIFIED_FROM_LIVE_RENDER_AND_PUBLISHED_WORDPRESS_RECORD",
+          "title": "Fractal Systems Diagnostic",
+          "url": "https://geralddaquila.com/fractal-systems-diagnostic/",
+          "wordpress_page_id": 76596,
+          "wordpress_status": "publish",
+          "verification_source": "WordPress REST API /wp/v2/pages search result for Fractal Systems Diagnostic; exact published page ID, title, and permalink.",
+          "screenshot_card_text": "This resource offers a related perspective on the question you have raised and a useful next step if you would like to explore the topic further in the Living Archive.",
+          "rationale": "The visible destination is the Fractal Systems Diagnostic. The page explains the experience-understanding-action learning loop and explicitly applies its architecture across individual, relationship, community, institution, and civilization scales. This is a relevant continuation for a question about comparing local and civilizational scales."
         },
-        "evidence_boundary": "The screenshot establishes the exact corrected visitor-facing question, answer, and separate continuation doorway. PR #2362 structurally repaired the response and was deployed to primary Render. The screenshot does not identify the two source texts or establish their substantive recommendations; the approved exemplar therefore preserves the bounded methodological answer and its explicit no-conclusion boundary. Provider invocation provenance, held-out cross-question transfer, active runtime contribution, and measured visitor outcomes are not claimed."
+        "evidence_boundary": "The user-supplied screenshot establishes the exact corrected visitor-facing question, answer, and separate continuation doorway. The doorway is verified against published WordPress page 76596. PR #2362 structurally repaired the response and was deployed to primary. The two source texts are not identified in the question; no claim is made that their recommendations have been retrieved or adjudicated. Provider invocation provenance, held-out cross-question transfer, active runtime contribution, and measured visitor outcomes are not claimed.",
+        "live_render_verification": {
+          "status": "USER_SUPPLIED_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+          "reviewed_at": "2026-11-30",
+          "screenshot_filename": "image(20261130-071231).png",
+          "screenshot_sha256": "7589dbe8df2ef665ead9c8e980e8759750eb1c46706d3e4761fee62d6b102105",
+          "visitor_question": "Two Archive texts offer different recommendations because one addresses local repair and the other civilizational redesign. How should the Guide test whether they conflict, complement one another, or apply at different scales?",
+          "visitor_answer_sha256": "sha256-not-recomputed",
+          "doorway_title": "Fractal Systems Diagnostic",
+          "doorway_url": "https://geralddaquila.com/fractal-systems-diagnostic/",
+          "doorway_card_text": "This resource offers a related perspective on the question you have raised and a useful next step if you would like to explore the topic further in the Living Archive.",
+          "visual_contract": [
+            "Answer appears before the continuation card.",
+            "Continuation heading is CONTINUE EXPLORING.",
+            "Card text matches the captured text exactly.",
+            "Visible linked destination title is Fractal Systems Diagnostic.",
+            "The destination title and permalink resolve to published WordPress page 76596."
+          ],
+          "evidence_boundary": "This screenshot verifies the visible answer and doorway presentation. It does not establish provider invocation provenance, held-out transfer, active runtime contribution, or measured visitor outcomes."
+        }
       },
       "assistant_assessment_out_of_10": 9.5,
       "rating_out_of_10": null,
@@ -13086,7 +13109,7 @@
         "rationale": "The exact normalized question asks for a method to reconcile recommendations at different scales. No existing approved record has this exact question.",
         "related_benchmark_ids": []
       },
-      "doorway_note": "The verified Fear-Based Systems vs Trust-Based Systems article is a separate contextual continuation at the civilizational scale, not a substitute for either unnamed source text."
+      "doorway_note": "The visitor-facing screenshot shows Fractal Systems Diagnostic at https://geralddaquila.com/fractal-systems-diagnostic/ (published WordPress page 76596). Do not substitute another broadly related civilizational article."
     }
   ],
   "last_reconciliation_note": "Added general-guide-cross-scale-archive-recommendation-reconciliation-2026-11-30 after the user's explicit Gold Star elevation approval. The original near-miss remains unchanged. New record is a standalone response-quality exemplar only; no serial, exact-answer authority, deterministic fallback eligibility, active quality contribution, or runtime/adaptive transfer is granted.",
