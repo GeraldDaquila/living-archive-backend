@@ -22,8 +22,8 @@ _PATTERNS = {
         r"(?=.*\b(?:what counts as|distinguish|difference|between|differ|separate)\b).*", re.I
     ),
     "feedback_loop_distinction": re.compile(
-        r"(?=.*\\breinforcing\\b)(?=.*\\bbalancing\\b)(?=.*\\bfeedback loop\\b)"
-        r"(?=.*\\b(?:distinguish|difference|tell apart|compare)\\b).*", re.I
+        r"(?=.*\breinforcing\b)(?=.*\bbalancing\b)(?=.*\bfeedback loop\b)"
+        r"(?=.*\b(?:distinguish|difference|tell apart|compare)\b).*", re.I
     ),
     "guide_meta_coverage_policy": re.compile(
         r"\b(?:when|under what conditions|what evidence|what standard)\b.{0,100}"
@@ -192,11 +192,11 @@ def evaluate_semantic_contract(query: str, payload: Any) -> dict[str, Any]:
         add("concrete_application", _has(low, ("for example", "for instance", "a policy example", "in practice")), "Show how the distinctions operate in a concrete case.")
     elif kind == "feedback_loop_distinction":
         reinforcing_defined = bool(re.search(
-            r"\\breinforcing\\b.{0,160}\\b(?:amplif\\w*|increas\\w*|grow\\w*|strengthen\\w*|escalat\\w*)",
+            r"\breinforcing\b.{0,160}\b(?:amplif\w*|increas\w*|grow\w*|strengthen\w*|escalat\w*)",
             low,
         ))
         balancing_defined = bool(re.search(
-            r"\\bbalancing\\b.{0,160}\\b(?:counteract\\w*|reduc\\w*|limit\\w*|stabiliz\\w*|correct\\w*|return\\w*)",
+            r"\bbalancing\b.{0,160}\b(?:counteract\w*|reduc\w*|limit\w*|stabiliz\w*|correct\w*|return\w*)",
             low,
         ))
         causal_cycle = _has(low, ("causal cycle", "causal loop", "feedback cycle")) and _has(
