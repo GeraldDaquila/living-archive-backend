@@ -2,7 +2,7 @@
   "fixture_id": "general-guide-source-attribution-correction-nearmiss-2026-11-30",
   "status": "IMMUTABLE_NEAR_MISS",
   "captured_at": "2026-11-30",
-  "question": "A user challenges the Guide’s source attribution. What should a high-quality correction include, and how should the answer change if the attribution was wrong?",
+  "question": "A user challenges the Guide's source attribution. What should a high-quality correction include, and how should the answer change if the attribution was wrong?",
   "response": "A high-quality correction of a source attribution should contain three elements. First, clearly identify the original claim and the source that was cited, then state precisely what was wrong—whether the citation was mis-attributed, the quotation was taken out of context, or the source does not actually support the claim. Second, provide the correct attribution: give the accurate source, including title, author, date, and a brief excerpt that demonstrates the proper support for the claim. Third, revise the answer accordingly, integrating the corrected information, and include a brief apology for the error and an explanation of how the correction changes the conclusion, if at all. If the attribution was entirely wrong, the answer may need to be re-written to reflect the lack of evidence; any arguments that depended on the faulty source should be qualified, re-evaluated, or removed. This transparent process restores trust and ensures the response remains reliable.",
   "visible_doorway": {
     "title": "Guide – Source Attribution Policy",
