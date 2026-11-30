@@ -13351,7 +13351,18 @@
           "url": null,
           "rationale": "This is a Guide-design method question. No actual three-asset retrieval or canonical continuation destination is claimed."
         },
-        "evidence_boundary": "The user reviewed the corrected visitor-facing response and explicitly approved Gold Star elevation. The approved response defines a method for multi-asset synthesis; it does not claim that three particular Archive assets were retrieved, inspected, or verified in this answer. PR #2379 structurally repaired the paragraph boundaries and merged to main; the subsequent approval/evidence commit 0be8cf97e25d08df7987334c4e1aba7a3ac5a672 is recorded in the candidate provenance. The original off-question near-miss remains unchanged. This is a standalone response-quality exemplar only; provider invocation provenance, held-out cross-question transfer, active runtime contribution, and measured visitor outcomes are not claimed."
+        "evidence_boundary": "The user reviewed the corrected visitor-facing response and explicitly approved Gold Star elevation. The approved response defines a method for multi-asset synthesis; it does not claim that three particular Archive assets were retrieved, inspected, or verified in this answer. PR #2379 structurally repaired the paragraph boundaries and merged to main; the subsequent approval/evidence commit 0be8cf97e25d08df7987334c4e1aba7a3ac5a672 is recorded in the candidate provenance. The original off-question near-miss remains unchanged. This is a standalone response-quality exemplar only; provider invocation provenance, held-out cross-question transfer, active runtime contribution, and measured visitor outcomes are not claimed.",
+        "live_render_verification": {
+          "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+          "reviewed_at": "2026-12-01",
+          "screenshot_filename": "image(20261130-162233).png",
+          "screenshot_sha256": "babfd2c9d88c29596853ca78006f4014a554c59239f8d8022c9e02d664b2a958",
+          "visitor_question": "A visitor asks a question whose answer requires connecting three Archive assets that address different parts of the problem. How should USE establish the connection and provide a traceable navigation path?",
+          "doorway_title": null,
+          "doorway_url": null,
+          "doorway_decision": "INTENTIONALLY_NONE",
+          "evidence_boundary": "The user-supplied screenshot establishes the visitor-facing response reviewed for approval. It does not establish that three particular Archive assets were retrieved or verified; the approved response is a Guide-design method exemplar. No continuation doorway is certified."
+        }
       },
       "assistant_assessment_out_of_10": 9.6,
       "rating_out_of_10": null,
