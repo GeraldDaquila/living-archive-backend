@@ -17,14 +17,14 @@
     "rationale": "This published Living Archive Constitutional Method defines the standard process by which questions are explored, evidence is considered, and conclusions are developed. Its sequence—clarify the question, gather appropriate evidence, develop explanations, locate the level of claim, examine boundaries, and remain open to revision—directly supports the broader inquiry discipline used here. It is a contextual doorway to the Archive's general method, not a claim that the page is a dedicated protocol for every false, harmful, or reductionist premise."
   },
   "provenance": {
-    "source": "User-supplied screenshot of the original Guide visitor-facing response, followed by explicit instruction to repair the deficiencies and turn the successor into a Gold Star.",
+    "source": "User-supplied screenshot of the corrected live Guide visitor-facing response, reviewed and explicitly approved for Gold Star elevation on 2026-11-30.",
     "source_path": "User-supplied screenshot in the 2026-11-30 conversation; exact local attachment filename not asserted.",
     "source_date": "2026-11-30",
     "live_surface": "Guide visitor-facing response",
-    "source_ref": "User instruction: “fix structurally by addressing the deficiencies. turn this into a gold star” after reviewing the original screenshot.",
-    "production_commit": "cb760b077935cbfeb5bbfc45d98aeac2623b14b1",
-    "production_deployment": "dep-dc6df20ae00c73fnrl90",
-    "evidence_boundary": "The screenshot establishes the exact visitor question and original deficient response. The corrected response is the deterministic contract recovery deployed in the primary runtime; the production integration-audit smoke verified the exact deployment commit and source fingerprint. This does not establish a fresh provider-generated response to the exact question, provider invocation provenance, held-out cross-question transfer, active runtime/adaptive contribution, or measured visitor outcomes."
+    "source_ref": "After reviewing the screenshot of the corrected live response, the user explicitly instructed: “elevate to gold star” (2026-11-30).",
+    "production_commit": "76655bace5604e4005cd9a1a57b24c364dd91c1b",
+    "production_deployment": "dep-dc6du360tbcc73f6h4g0",
+    "evidence_boundary": "The user-supplied screenshot establishes the exact corrected visitor-facing response reviewed for approval. Render confirms the primary production service is LIVE on main commit 76655bace5604e4005cd9a1a57b24c364dd91c1b (deployment dep-dc6du360tbcc73f6h4g0). This approval is for a standalone response-quality exemplar only; provider invocation provenance, held-out cross-question transfer, active runtime/adaptive contribution, and measured visitor outcomes are not claimed."
   },
   "near_miss_reference": "tests/fixtures/general-guide-false-harmful-reductionist-premise-nearmiss-2026-11-30.json",
   "gold_star": {
