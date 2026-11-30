@@ -9284,7 +9284,7 @@ def _enforce_reflective_recovery_completion(query, response):
     return response
 
 
-def _basic_inquiry_provider_exhaustion_response(query, interpretation, _deterministic_context_data, *, recommendation_available=False):
+def _basic_inquiry_provider_exhaustion_response(query, interpretation, context_data, *, recommendation_available=False):
     """Keep specialist recoveries; improve only the generic provider-exhaustion answer."""
     import general_guide_composition as _guide_composition
     import gold_star_adjudication_trace as _gold_star_ledger
