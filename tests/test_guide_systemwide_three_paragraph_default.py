@@ -626,10 +626,10 @@ def test_transition_scenario_forecast_screenshot_nearmiss_is_preserved_verbatim(
     assert fixture["response"] == (
         "Start by defining the outcome the change must achieve, the responsibilities that cannot be lost, "
         "and the people who will live with its consequences. Then compare realistic options against those "
-        "requirements rather than assuming the proposed course is the only one.\\n\\n"
+        "requirements rather than assuming the proposed course is the only one.\n\n"
         "Examine what each option makes possible, what it may damage, who bears the costs, and what evidence "
         "would justify changing direction. Include the knowledge of people affected by the decision, especially "
-        "where they will carry consequences they did not choose.\\n\\n"
+        "where they will carry consequences they did not choose.\n\n"
         "Choose deliberately, make the reasoning and limits visible, and remain accountable for what follows. "
         "AI may inform that work, but it cannot take responsibility for a decision away from the people who have "
         "the authority to make it."
