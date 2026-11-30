@@ -385,7 +385,16 @@ def _select_verified_doorway_conceptual_family(query):
     # explanation, framework, speculation, and metaphysical reflection.
     # Require both an unusual-claim signal and an explicit evidence/judgment
     # task; ordinary legal/insurance claims and casual mentions do not qualify.
-    extraordinary_claim_discernment = (
+    # The Archive's own inquiry/certainty question belongs to the same
+    # claim-level method, even when it is not phrased as an extraordinary-claim
+    # evaluation. Require the Archive, inquiry, certainty, and a distinction task.
+    archive_inquiry_certainty = (
+        re.search(r"\b(?:living\s+)?archive\b", text, re.I)
+        and re.search(r"\binquir(?:y|ies|ing)\b", text, re.I)
+        and re.search(r"\bcertainty\b", text, re.I)
+        and re.search(r"\b(?:distinguish|differentiate|separate|how does|how do)\b", text, re.I)
+    )
+    extraordinary_claim_discernment = archive_inquiry_certainty or (
         re.search(
             r"\b(?:extraordinary|unusual|remarkable|anomalous|unverified|unsupported|implausible)\b",
             text,
@@ -647,7 +656,8 @@ _VERIFIED_CONCEPTUAL_FAMILY_DOORWAYS = {
             "This Living Archive reference distinguishes observation, interpretation, explanation, "
             "framework, speculation, and metaphysical reflection, clarifying why different kinds "
             "of claims do not carry equal evidential weight. It offers a disciplined next step for "
-            "identifying what kind of claim is being made before judging what evidence can support it."
+            "seeing how inquiry can remain open to revision without presenting interpretation or "
+            "speculation as certainty, and for judging what evidence can support each kind of claim."
         ),
     },
     "community_rule_design_personal_liberty_shared_obligations": {

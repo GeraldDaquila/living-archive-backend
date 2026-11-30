@@ -1,3 +1,18 @@
+## Inquiry, claim-level distinction, and earned certainty — 2026-11-30
+
+- **Near-miss preserved:** `tests/fixtures/archive-inquiry-certainty-nearmiss-2026-11-30.json` retains the exact screenshot answer. It is immutable and is not reclassified as approved.
+- **Gold Star:** `general-guide-archive-inquiry-certainty-2026-11-30` preserves that answer verbatim and adds a separate, verified **Levels of Claim** continuation.
+- **Assessment:** 9.7/10 (assistant assessment; not a user-assigned numerical rating).
+- **Structural repair:** the canonical doorway selector now recognizes the Archive's explicit inquiry-versus-certainty question and routes it to the published Levels of Claim page. The continuation is optional and separate from the answer; it does not imply that the page is evidence for every statement in the response.
+- **Doorway verification:** WordPress page ID 70276; published title and canonical permalink `https://geralddaquila.com/levels-of-claim/` verified. Its content distinguishes observation, interpretation, explanation, framework, and speculation and explicitly notes that not every statement carries the same kind of certainty.
+- **Approval:** user explicitly instructed that the original be preserved as a near-miss, the identified deficiency be repaired, and the corrected successor be elevated on 2026-11-30.
+- **Governance:** standalone response-quality exemplar only; no exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is granted.
+- **Evidence boundary:** the screenshot establishes the original visitor question and answer and the generic reset control. The canonical doorway was separately verified from the published WordPress page. No provider provenance, held-out transfer, active runtime contribution, or measured visitor outcomes are claimed.
+
+- **Reconciled canonical registry:** 230 records; 189 approved Gold Stars; 139 active runtime contributors; 48 response-quality exemplars (47 standalone); 39 numbered; 150 unassigned; zero duplicate benchmark IDs. No serial or runtime authority was allocated.
+
+---
+
 ## Identity transition and release — 2026-11-30
 
 - **Gold Star:** `general-guide-identity-transition-discernment-2026-11-30` preserves the reviewed live Guide response to “What threshold am I standing at, and what part of my former identity is ready to be released?” as an immutable standalone response-quality exemplar.
