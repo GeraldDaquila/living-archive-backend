@@ -33,3 +33,32 @@ assert.match(fetchUse, /throw createGuideApplicationContractError\(/,
   "typed application rejection must terminate the request rather than fall through to failover");
 
 console.log("PASS: v489.333 visitor acceptance source contract");
+
+const markup = readFileSync("wordpress/guide/woody-snippet-76926-universal.html", "utf8");
+const exemplar = readFileSync("tests/fixtures/feedback_loop_distinction_gold_star.md", "utf8").toLowerCase();
+
+assert.match(source, /function startGuideLoadingInterlude\(responseText\)/);
+assert.match(source, /function stopGuideLoadingInterlude\(responseText\)/);
+assert.match(source, /GUIDE_LOADING_INTERLUDE_MESSAGES/);
+assert.match(source, /prefers-reduced-motion: reduce/);
+assert.match(source, /startGuideLoadingInterlude\(responseText\);/);
+assert.match(source, /stopGuideLoadingInterlude\(responseText\);/);
+assert.match(markup, /guide-controller-v489\.333\.js\?ver=489333/);
+assert.doesNotMatch(markup, /guide-controller-v489\.329\.js/);
+assert.doesNotMatch(markup, /Guide waiting interlude: quality-first latency communication/);
+
+for (const required of [
+  "reinforcing loop",
+  "amplifies an initial change",
+  "balancing loop",
+  "counteracts a deviation",
+  "repeated observations over time",
+  "direction and timing",
+  "causal direction",
+  "hypothetical",
+  "archive-grounded example"
+]) {
+  assert.ok(exemplar.includes(required), `feedback-loop exemplar missing: ${required}`);
+}
+
+console.log("PASS: feedback-loop distinction and request-owned loading interlude contract");
