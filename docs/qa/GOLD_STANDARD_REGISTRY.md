@@ -2526,3 +2526,17 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Evidence boundary:** the user-supplied screenshot establishes the exact corrected visitor-facing answer and separate doorway presentation. Render confirms the primary service is LIVE on the stated merge commit. Provider invocation provenance, held-out cross-question transfer, active runtime contribution, and measured visitor outcomes are not claimed.
 
 - **Reconciled canonical registry:** 239 records; 198 approved Gold Stars; 139 active runtime contributors; 57 response-quality exemplars (56 standalone); 39 numbered; 159 unassigned; zero duplicate benchmark IDs.
+
+
+## Cross-scale Archive recommendation reconciliation — 2026-11-30
+
+- **Gold Star:** `general-guide-cross-scale-archive-recommendation-reconciliation-2026-11-30` preserves the corrected live Guide response to “Two Archive texts offer different recommendations because one addresses local repair and the other civilizational redesign. How should the Guide test whether they conflict, complement one another, or apply at different scales?” as an immutable standalone response-quality exemplar. It establishes a source-faithful comparison method: represent each recommendation separately; compare problem, people, place, decision, conditions, scale, actors, mechanism, assumptions, constraints, time horizon, and outcomes; distinguish conflict, complementarity, nested/cross-scale application, sequencing, and conditional alternatives; and withhold a source-specific verdict when the two texts are unnamed or unavailable.
+- **Assessment:** 9.5/10 (assistant assessment; not a user-assigned rating).
+- **Near-miss preservation:** `tests/fixtures/general-guide-cross-scale-archive-recommendation-reconciliation-nearmiss-2026-11-30.json` remains unchanged and preserves the original generic refusal.
+- **Structural repair:** PR #2362 merged as `5ada41a121b4816f1f0fc02aab8694befc168af8`; primary Render deployed that commit before this screenshot review.
+- **Doorway:** **Fear-Based Systems vs Trust-Based Systems: Two Civilizational Architectures** — https://geralddaquila.com/2026/06/10/fear-based-systems-vs-trust-based-systems-two-civilizational-architectures/ — is a separate contextual continuation at the civilizational scale, not either of the two unnamed source texts.
+- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-37e31868c3821564`.
+- **Approval:** The user reviewed the corrected live response screenshot and explicitly instructed “elevate to gold star” on 2026-11-30.
+- **Governance:** Immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** The screenshot establishes the exact corrected visitor-facing response and separate doorway. The two source texts are not identified in the question; no claim is made that their recommendations have been retrieved or adjudicated. Provider invocation provenance, held-out cross-question transfer, active runtime contribution, and measured visitor outcomes are not claimed.
+- **Reconciled canonical registry:** 241 records; 200 approved Gold Stars; 139 active runtime contributors; 59 response-quality exemplars (58 standalone); 39 numbered; 161 explicitly unassigned. No serial or runtime authority was allocated to this exemplar.
