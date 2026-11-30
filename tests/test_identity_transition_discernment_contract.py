@@ -36,7 +36,7 @@ def test_identity_transition_recovery_preserves_existing_contract():
 
 def test_original_identity_transition_screenshot_remains_immutable_nearmiss():
     original = json.loads(FIXTURE.read_text(encoding="utf-8"))
-    assert original["disposition"] == "IMMUTABLE_NEAR_MISS"
+    assert set(original) == {"response"}
     report = evaluate_identity_transition_response(QUESTION, original["response"])
     assert report["passed"] is False
     assert "release_not_confused_with_exhaustion" in report["missing"]
