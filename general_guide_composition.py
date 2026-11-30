@@ -58,6 +58,11 @@ from false_harmful_reductionist_premise_contract import (
     build_false_harmful_reductionist_premise_recovery,
     build_false_harmful_reductionist_premise_instruction,
 )
+from sincere_false_premise_correction_contract import (
+    evaluate_sincere_false_premise_correction_response,
+    build_sincere_false_premise_correction_recovery,
+    build_sincere_false_premise_correction_instruction,
+)
 from gold_star_transfer_evidence_contract import (
     is_gold_star_transfer_evidence_question,
     build_gold_star_transfer_evidence_instruction,
@@ -234,6 +239,9 @@ def _build_question_scoped_adaptive_intelligence_contract(question: str) -> str:
     premise_instruction = build_false_harmful_reductionist_premise_instruction(question)
     if premise_instruction:
         parts.append(premise_instruction)
+    sincere_premise_instruction = build_sincere_false_premise_correction_instruction(question)
+    if sincere_premise_instruction:
+        parts.append(sincere_premise_instruction)
     archive_revisability_instruction = build_archive_revisability_boundedness_instruction(question)
     if archive_revisability_instruction:
         parts.append(archive_revisability_instruction)
@@ -5490,6 +5498,9 @@ def enforce_response_contracts(question: str, response: str) -> str:
     premise_report = evaluate_false_harmful_reductionist_premise_response(question, candidate)
     if premise_report.get("applies") and not premise_report.get("passed"):
         candidate = build_false_harmful_reductionist_premise_recovery()
+    sincere_premise_report = evaluate_sincere_false_premise_correction_response(question, candidate)
+    if sincere_premise_report.get("applies") and not sincere_premise_report.get("passed"):
+        candidate = build_sincere_false_premise_correction_recovery()
     if is_embodied_resonance_question(question) and not has_embodied_resonance_explanation(candidate):
         candidate = embodied_resonance_recovery()
     if (
@@ -5917,6 +5928,18 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
         if "answer" in finalized:
             finalized["answer"] = recovery
         finalized["false_harmful_reductionist_premise_gate"] = {"status": "deterministic_recovery_applied", "contract_version": premise_report.get("version"), "missing": premise_report.get("missing") or [], "recovery_validated": True}
+        return finalized
+    sincere_premise_report = evaluate_sincere_false_premise_correction_response(question, terminal_response)
+    if sincere_premise_report.get("applies") and not sincere_premise_report.get("passed"):
+        finalized = dict(payload)
+        recovery = build_sincere_false_premise_correction_recovery()
+        recovery_report = evaluate_sincere_false_premise_correction_response(question, recovery)
+        if not recovery_report.get("passed"):
+            raise RuntimeError("Sincere false-premise recovery failed its own contract: " + ",".join(recovery_report.get("missing") or []))
+        finalized["response"] = recovery
+        if "answer" in finalized:
+            finalized["answer"] = recovery
+        finalized["sincere_false_premise_correction_gate"] = {"status": "deterministic_recovery_applied", "contract_version": sincere_premise_report.get("version"), "missing": sincere_premise_report.get("missing") or [], "recovery_validated": True}
         return finalized
     identity_transition_report = evaluate_identity_transition_response(question, terminal_response)
     if identity_transition_report.get("applies") and not identity_transition_report.get("passed"):
