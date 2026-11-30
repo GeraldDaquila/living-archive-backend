@@ -3,6 +3,13 @@ import re
 from contextvars import ContextVar
 from typing import Any, Dict
 
+from corpus_conflict_handling_contract import (
+    is_corpus_conflict_handling_question,
+    evaluate_corpus_conflict_handling_response,
+    build_corpus_conflict_handling_recovery,
+    build_corpus_conflict_handling_instruction,
+)
+
 from belief_revision_discernment_contract import (
     is_belief_revision_question,
     evaluate_belief_revision_response,
@@ -24,6 +31,8 @@ def is_identity_transition_question(question: str) -> bool:
 
 def evaluate_identity_transition_response(question: str, response: str) -> Dict[str, Any]:
     _CURRENT_QUESTION.set(str(question or ""))
+    if is_corpus_conflict_handling_question(question):
+        return evaluate_corpus_conflict_handling_response(question, response)
     if is_belief_revision_question(question):
         return evaluate_belief_revision_response(question, response)
     applies = is_identity_transition_question(question)
@@ -52,6 +61,8 @@ def evaluate_identity_transition_response(question: str, response: str) -> Dict[
 
 
 def build_identity_transition_recovery() -> str:
+    if is_corpus_conflict_handling_question(_CURRENT_QUESTION.get()):
+        return build_corpus_conflict_handling_recovery()
     if is_belief_revision_question(_CURRENT_QUESTION.get()):
         return build_belief_revision_recovery()
     return (
@@ -65,6 +76,8 @@ def build_identity_transition_recovery() -> str:
 
 
 def build_identity_transition_instruction(question: str) -> str:
+    if is_corpus_conflict_handling_question(question):
+        return build_corpus_conflict_handling_instruction(question)
     if is_belief_revision_question(question):
         return build_belief_revision_instruction(question)
     if not is_identity_transition_question(question):
