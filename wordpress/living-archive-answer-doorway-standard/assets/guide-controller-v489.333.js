@@ -1065,6 +1065,10 @@ function renderSafetyResponse(data) {
     submitBtn.classList.remove(
       'is-loading'
     );
+    submitBtn.removeAttribute('aria-busy');
+    submitBtn.setAttribute('aria-label', 'Search');
+    var resetLabel = submitBtn.querySelector('.archive-button-label');
+    if (resetLabel) resetLabel.textContent = 'Search';
   }
 
   if (mainInput) {
@@ -1724,6 +1728,113 @@ async function submitOrdinaryFollowup(panel, input, button, status) {
 }
 
 /* ================================================================
+   REQUEST-OWNED LOADING INTERLUDE
+   The request controller owns this state directly. A document-level
+   submit/click observer is intentionally not used because this controller
+   stops propagation to enforce a single submission owner.
+   ================================================================ */
+
+var guideLoadingInterludeTimer = null;
+var guideLoadingInterludeTransitionTimer = null;
+var guideLoadingInterludeActive = false;
+var GUIDE_LOADING_INTERLUDE_MESSAGES = [
+  'Giving this question a little more room…',
+  'Some questions are clearer when they are not hurried.',
+  'Looking for the relationships beneath the obvious answer…',
+  'A useful answer sometimes begins by resisting the first conclusion.',
+  'Making room for context before drawing the lines together.',
+  'Some things become clearer when the surrounding conditions are allowed to matter.',
+  'Taking the time the question needs.'
+];
+
+function guidePrefersReducedMotion() {
+  return !!(
+    window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
+function showGuideLoadingInterludeMessage(index) {
+  var interlude = document.getElementById('archive-waiting-interlude');
+  if (!guideLoadingInterludeActive || !interlude) return;
+
+  if (guideLoadingInterludeTransitionTimer) {
+    window.clearTimeout(guideLoadingInterludeTransitionTimer);
+    guideLoadingInterludeTransitionTimer = null;
+  }
+
+  if (!guidePrefersReducedMotion() && interlude.textContent) {
+    interlude.classList.add('is-fading');
+    guideLoadingInterludeTransitionTimer = window.setTimeout(function () {
+      if (!guideLoadingInterludeActive) return;
+      interlude.textContent = GUIDE_LOADING_INTERLUDE_MESSAGES[index];
+      interlude.classList.remove('is-fading');
+      guideLoadingInterludeTransitionTimer = null;
+    }, 360);
+  } else {
+    interlude.textContent = GUIDE_LOADING_INTERLUDE_MESSAGES[index];
+    interlude.classList.remove('is-fading');
+  }
+}
+
+function startGuideLoadingInterlude(responseText) {
+  var interlude = document.getElementById('archive-waiting-interlude');
+  if (!interlude || !responseText) {
+    if (responseText) responseText.textContent = 'Giving this question a little more room…';
+    return;
+  }
+
+  if (guideLoadingInterludeTimer) {
+    window.clearInterval(guideLoadingInterludeTimer);
+    guideLoadingInterludeTimer = null;
+  }
+  if (guideLoadingInterludeTransitionTimer) {
+    window.clearTimeout(guideLoadingInterludeTransitionTimer);
+    guideLoadingInterludeTransitionTimer = null;
+  }
+
+  guideLoadingInterludeActive = true;
+  var index = 0;
+  responseText.style.display = 'none';
+  interlude.textContent = '';
+  interlude.hidden = false;
+  interlude.setAttribute('role', 'status');
+  interlude.setAttribute('aria-live', 'polite');
+  interlude.setAttribute('aria-atomic', 'true');
+  interlude.setAttribute('aria-hidden', 'false');
+  showGuideLoadingInterludeMessage(index);
+
+  // Preserve the original reflective sequence and cadence. These are
+  // contemplative prompts, not claims about retrieval or backend progress.
+  guideLoadingInterludeTimer = window.setInterval(function () {
+    if (!guideLoadingInterludeActive) return;
+    index = (index + 1) % GUIDE_LOADING_INTERLUDE_MESSAGES.length;
+    showGuideLoadingInterludeMessage(index);
+  }, 6200);
+}
+
+function stopGuideLoadingInterlude(responseText) {
+  guideLoadingInterludeActive = false;
+  if (guideLoadingInterludeTimer) {
+    window.clearInterval(guideLoadingInterludeTimer);
+    guideLoadingInterludeTimer = null;
+  }
+  if (guideLoadingInterludeTransitionTimer) {
+    window.clearTimeout(guideLoadingInterludeTransitionTimer);
+    guideLoadingInterludeTransitionTimer = null;
+  }
+
+  var interlude = document.getElementById('archive-waiting-interlude');
+  if (interlude) {
+    interlude.textContent = '';
+    interlude.hidden = true;
+    interlude.setAttribute('aria-hidden', 'true');
+    interlude.classList.remove('is-fading');
+  }
+  if (responseText) responseText.style.display = '';
+}
+
+/* ================================================================
    MAIN GUIDE SUBMISSION
    ================================================================ */
 
@@ -1850,9 +1961,8 @@ async function useGuideSubmit(event) {
   }
 
   if (responseText) {
-
-    responseText.innerHTML =
-      '<p><em>Giving this question a little more room...</em></p>';
+    responseText.textContent = '';
+    startGuideLoadingInterlude(responseText);
   }
 
   try {
@@ -2210,6 +2320,7 @@ async function useGuideSubmit(event) {
   } finally {
 
     if (guideActiveRequestToken === requestToken) {
+      stopGuideLoadingInterlude(responseText);
       submitBtn.disabled = false;
       submitBtn.classList.remove('is-loading');
       submitBtn.removeAttribute('aria-busy');
@@ -2308,6 +2419,12 @@ if (
    ================================================================ */
 
 function resetArchiveSearch() {
+
+  // A reset invalidates any in-flight response and owns loading-state cleanup.
+  guideActiveRequestToken = ++guideRequestSequence;
+  stopGuideLoadingInterlude(
+    document.getElementById('archive-response-text')
+  );
 
   var input =
     document.getElementById(
