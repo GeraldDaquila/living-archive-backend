@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 from reasoning_family_classification_contract import classify_reasoning_challenge
 
 SPEC = {
@@ -138,3 +141,24 @@ def test_reasoning_family_contract_does_not_apply_to_ordinary_question():
     report = evaluate_reasoning_family_classification_response("What is the boiling point of water?", "Water boils at 100 degrees Celsius at sea level.")
     assert report["applies"] is False
     assert report["passed"] is True
+
+
+def test_user_approved_reasoning_family_gold_star_fixture_passes_and_preserves_nearmiss():
+    fixture_path = Path(
+        "tests/fixtures/general-guide-reasoning-family-classification-candidate-2026-12-01.json"
+    )
+    fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+    assert fixture["status"] == "APPROVED_GOLD_STAR_RESPONSE_EXEMPLAR"
+    assert fixture["approval"]["user_approved"] is True
+    assert fixture["approval"]["gold_star"] is True
+    assert fixture["approval"]["registry_admission"] is False
+    assert fixture["provenance"]["immutable_near_miss"] == (
+        "Issue #2373 preserves the original generic governance response unchanged."
+    )
+    from reasoning_family_classification_contract import evaluate_reasoning_family_classification_response
+    report = evaluate_reasoning_family_classification_response(
+        fixture["question"], fixture["response"]
+    )
+    assert report["passed"], report["missing"]
+    assert "five possible determinations" in fixture["response"].casefold()
+    assert "four possible determinations" not in fixture["response"].casefold()
