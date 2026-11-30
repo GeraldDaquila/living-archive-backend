@@ -40,6 +40,7 @@ def test_original_identity_transition_screenshot_remains_immutable_nearmiss():
     report = evaluate_identity_transition_response(QUESTION, original["response"])
     assert report["passed"] is False
     assert "release_not_confused_with_exhaustion" in report["missing"]
+    assert "bounded_reversible_experiment" in report["missing"]
 
 
 def test_belief_revision_question_is_recognized_and_original_screenshot_is_preserved():
