@@ -75,6 +75,15 @@ def test_complete_provider_answer_is_preserved():
     assert enforce_response_contracts(QUERY, answer) == answer
 
 
+def test_shared_composer_injects_question_scoped_instruction():
+    from general_guide_composition import _build_question_scoped_adaptive_intelligence_contract
+
+    prompt = _build_question_scoped_adaptive_intelligence_contract(QUERY)
+    assert "NON-COERCIVE SUPPORT" in prompt
+    assert "Would it help if I listened" in prompt
+    assert "Do not presume that distress means imminent danger" in prompt
+
+
 def test_original_screenshot_is_preserved_as_an_immutable_near_miss():
     fixture = json.loads(NEAR_MISS.read_text(encoding="utf-8"))
     assert fixture["classification"] == "immutable_near_miss"
