@@ -75,6 +75,12 @@ from embodied_resonance_contract import (
     has_embodied_resonance_explanation,
     embodied_resonance_recovery,
 )
+from noncoercive_support_contract import (
+    build_noncoercive_support_instruction,
+    has_noncoercive_support_response,
+    is_noncoercive_support_question,
+    noncoercive_support_recovery,
+)
 
 from social_mechanism_grounding_contract import (
     requires_grounded_mechanism_example as _shared_requires_grounded_mechanism_example,
@@ -226,6 +232,9 @@ def _build_question_scoped_adaptive_intelligence_contract(question: str) -> str:
     archive_revisability_instruction = build_archive_revisability_boundedness_instruction(question)
     if archive_revisability_instruction:
         parts.append(archive_revisability_instruction)
+    noncoercive_support_instruction = build_noncoercive_support_instruction(q)
+    if noncoercive_support_instruction:
+        parts.append(noncoercive_support_instruction)
     parts.append("META-GOVERNANCE SCOPE:" + meta)
     return "\n\n".join(parts)
 
@@ -5458,6 +5467,12 @@ def _append_archive_cosmology_evidence_continuation(
 def enforce_response_contracts(question: str, response: str) -> str:
     """Validate question-specific answer obligations at the final runtime boundary."""
     candidate = _sanitize_candidate(response)
+    # A question-scoped non-coercion contract must survive every provider path.
+    # Replace incomplete answers with the bounded recovery; preserve complete prose.
+    if is_noncoercive_support_question(question) and not has_noncoercive_support_response(candidate):
+        candidate = noncoercive_support_recovery()
+        if not has_noncoercive_support_response(candidate):
+            raise RuntimeError("Non-coercive support response contract failed after recovery.")
     cultural_symbol_report = evaluate_cultural_symbol_interpretation_response(question, candidate)
     if cultural_symbol_report.get("applicable") and not cultural_symbol_report.get("passed"):
         candidate = build_cultural_symbol_interpretation_recovery()
