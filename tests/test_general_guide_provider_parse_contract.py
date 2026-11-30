@@ -486,8 +486,8 @@ def test_transparency_trust_rejection_reports_all_missing_dimensions_for_one_rep
 def test_transparency_trust_complete_answer_satisfies_combined_contract():
     question = "What is the relationship between transparency and trust?"
     response = (
-        "Transparency and trust can reinforce one another: accurate disclosure helps people assess "
-        "decisions, while established trust can make people more willing to share concerns and information. "
+        "Transparency can support trust when it makes decisions open to scrutiny and correction; "
+        "trust can, in turn, encourage people to disclose concerns and share information. "
         "But transparency does not guarantee trust, and openness must respect privacy and legitimate "
         "confidentiality. For example, an organization can publish its decision criteria while keeping "
         "personal records private."
