@@ -28,7 +28,7 @@
 
     <div id="archive-response-box" class="response-box" style="display: none;">
       <div id="archive-response-text"></div>
-      <div id="archive-waiting-interlude" class="archive-waiting-interlude" style="display: none;" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div id="archive-waiting-interlude" class="archive-waiting-interlude" hidden role="status" aria-live="polite" aria-atomic="true"></div>
 
       <div id="archive-recommendation" class="archive-recommendation" style="display: none;" aria-live="polite"></div>
 
@@ -513,6 +513,10 @@ body.page,
   color: #333 !important;
   opacity: 1;
   transition: opacity 520ms ease !important;
+}
+
+.archive-waiting-interlude[hidden] {
+  display: none !important;
 }
 
 .archive-waiting-interlude.is-fading {
