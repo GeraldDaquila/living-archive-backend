@@ -128,7 +128,12 @@ jobs:
           ]
           results = []
           for case in cases:
-              status, body = post(case["query"])
+              for attempt in range(3):
+                  status, body = post(case["query"])
+                  if status != 503 or attempt == 2:
+                      break
+                  print(f"{case['id']}: transient HTTP 503; retry {attempt + 1}/2")
+                  time.sleep(3)
               answer = str(body.get("response") or body.get("answer") or "").strip()
               low = answer.casefold()
               if status != 200 or body.get("ok") is not True:
