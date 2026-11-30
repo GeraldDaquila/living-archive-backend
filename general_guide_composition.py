@@ -7106,7 +7106,7 @@ def compose(
         documents,
     )
     now = time.monotonic()
-    if evaluation is None and not _requires_fresh_provider_composition(question):
+    if evaluation is None and cross_scale_reconciliation_plan is None and not _requires_fresh_provider_composition(question):
         cached_entry = _get_validated_composition_cache_entry(cache_key, now=now)
         if cached_entry is not None:
             _cached_at, cached_value, _cache_metadata = cached_entry
@@ -7970,7 +7970,7 @@ def compose(
             evaluation_schema_fingerprint
         )
 
-    if evaluation is None and not _requires_fresh_provider_composition(question):
+    if evaluation is None and cross_scale_reconciliation_plan is None and not _requires_fresh_provider_composition(question):
         # Do not write here. The outermost visitor serializer must first certify
         # the exact final answer and HTTP status after every downstream mutation.
         stage_pending_composition_cache(cache_key, candidate, question)
