@@ -25,6 +25,7 @@ on:
       - "docs/qa/gold_star_transferability_map.json"
       - "docs/qa/gold_star_qualitative_transfer_review.json"
       - "docs/qa/guide_learning_evaluation_set.json"
+      - "docs/qa/guide_live_critical_evaluation_cases.json"
   workflow_dispatch:
     inputs:
       target_service:

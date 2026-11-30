@@ -39,6 +39,25 @@
         "visitor_facing_doorway_rationale",
         "no_orphaned_terminal_quote"
       ]
+    },
+    {
+      "case_id": "heldout-feedback-loop-distinction-001",
+      "query": "How can the Guide distinguish a reinforcing feedback loop from a balancing one in a short Archive example, and what evidence would support the distinction?",
+      "source_benchmark_ids": [],
+      "source_url": "https://geralddaquila.com/2026/04/07/how-systems-shape-behavior/",
+      "expected_doorway": {
+        "title": "How Systems Shape Behavior (And Why It Feels Personal)",
+        "url": "https://geralddaquila.com/2026/04/07/how-systems-shape-behavior/",
+        "rationale": "This Archive article contains the reinforcing- and balancing-loop examples discussed in the answer."
+      },
+      "critical_dimensions": [
+        "reinforcing_and_balancing_definitions",
+        "causal_cycles_traced",
+        "archive_example_provenance",
+        "longitudinal_evidence",
+        "correlation_vs_causation",
+        "separate_verified_doorway"
+      ]
     }
   ]
 }
