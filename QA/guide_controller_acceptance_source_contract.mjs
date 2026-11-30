@@ -49,14 +49,18 @@ assert.doesNotMatch(markup, /Guide waiting interlude: quality-first latency comm
 
 for (const required of [
   "reinforcing loop",
-  "amplifies an initial change",
+  "amplifies the initial movement",
+  "success → more opportunity → more success",
+  "power → more influence → more power",
   "balancing loop",
-  "counteracts a deviation",
+  "rising cost → reduced demand → stabilization",
+  "stress → withdrawal → temporary relief",
   "repeated observations over time",
   "direction and timing",
   "causal direction",
-  "hypothetical",
-  "archive-grounded example"
+  "does not establish",
+  "direct archive evidence",
+  "conceptual sequences, not reported longitudinal studies"
 ]) {
   assert.ok(exemplar.includes(required), `feedback-loop exemplar missing: ${required}`);
 }

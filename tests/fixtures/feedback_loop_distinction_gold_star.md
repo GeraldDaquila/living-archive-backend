@@ -1,10 +1,14 @@
 # Feedback-loop distinction — response-quality exemplar
 
-The key distinction is the direction of the loop’s effect on the original change:
+The key distinction is what the completed causal cycle does to the initial change:
 
-- **Reinforcing loop:** a causal cycle amplifies an initial change. A clearly hypothetical work-system example is: a growing backlog increases time pressure; time pressure encourages rushed work; rushed work produces more defects; defects create rework; and rework adds to the backlog. The cycle feeds the original increase.
-- **Balancing loop:** a causal cycle counteracts a deviation or moves a condition toward a target. In a hypothetical version of the same system, a rising backlog triggers added capacity or reduced new intake; completed work then catches up with incoming work and the backlog falls. As the backlog falls, the corrective pressure to add capacity also falls, so the intervention eases rather than continuing to expand. The response opposes the initial deviation.
+- **Reinforcing loop:** the cycle amplifies the initial movement. The Living Archive's *How Systems Shape Behavior (And Why It Feels Personal)* gives two short examples: **success → more opportunity → more success**, and **power → more influence → more power**. Each return strengthens the condition that began the sequence.
+- **Balancing loop:** the cycle counteracts a deviation or stabilizes a condition. The same Archive passage gives **rising cost → reduced demand → stabilization**, and **stress → withdrawal → temporary relief**. These examples show a countervailing response rather than an accumulating gain in the original direction.
 
-**Evidence needed:** repeated observations over time; the direction and timing of changes in each variable; evidence for the links in the proposed causal sequence; and observations showing either amplification or corrective response. A correlation between backlog and defects alone does not establish the loop or its causal direction. Look for process records, time series, intervention effects, and plausible alternative explanations. State uncertainty where the links are not established.
+**What the Archive establishes:** the source passage explicitly presents these as examples of reinforcing and balancing loops. This is direct Archive evidence for how the Archive frames the concepts.
 
-**Archive boundary:** These examples are hypothetical teaching examples, not claims about a particular Living Archive source. An Archive-grounded example should be used only after the relevant source passage is retrieved and shown to support the causal sequence.
+**What it does not establish:** the short examples are conceptual sequences, not reported longitudinal studies or measured causal demonstrations. They do not, by themselves, prove that every link operates in a particular real-world case or establish its strength, timing, or boundary conditions.
+
+**Evidence needed to substantiate a real case:** repeated observations over time; the direction and timing of changes in each variable; evidence for each causal link; and observations showing that the sequence either amplifies the initial change or counteracts a deviation. A correlation between two variables does not establish causal direction or prove a feedback cycle. Process records, time series, intervention effects, comparison cases, and plausible alternative explanations can strengthen or weaken the causal account. State uncertainty where links remain unverified.
+
+**Provenance boundary:** this is an Archive-grounded conceptual example, not a claim that the Archive supplies empirical proof. If a different source passage is used, retrieve it and verify that it supports the specific causal sequence before attributing the example to the Archive.
