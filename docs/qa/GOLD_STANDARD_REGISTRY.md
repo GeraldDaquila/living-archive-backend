@@ -1,18 +1,3 @@
-## Inquiry, claim-level distinction, and earned certainty — 2026-11-30
-
-- **Near-miss preserved:** `tests/fixtures/archive-inquiry-certainty-nearmiss-2026-11-30.json` retains the exact screenshot answer. It is immutable and is not reclassified as approved.
-- **Gold Star:** `general-guide-archive-inquiry-certainty-2026-11-30` preserves that answer verbatim and adds a separate, verified **Levels of Claim** continuation.
-- **Assessment:** 9.7/10 (assistant assessment; not a user-assigned numerical rating).
-- **Structural repair:** the canonical doorway selector now recognizes the Archive's explicit inquiry-versus-certainty question and routes it to the published Levels of Claim page. The continuation is optional and separate from the answer; it does not imply that the page is evidence for every statement in the response.
-- **Doorway verification:** WordPress page ID 70276; published title and canonical permalink `https://geralddaquila.com/levels-of-claim/` verified. Its content distinguishes observation, interpretation, explanation, framework, and speculation and explicitly notes that not every statement carries the same kind of certainty.
-- **Approval:** user explicitly instructed that the original be preserved as a near-miss, the identified deficiency be repaired, and the corrected successor be elevated on 2026-11-30.
-- **Governance:** standalone response-quality exemplar only; no exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is granted.
-- **Evidence boundary:** the screenshot establishes the original visitor question and answer and the generic reset control. The canonical doorway was separately verified from the published WordPress page. No provider provenance, held-out transfer, active runtime contribution, or measured visitor outcomes are claimed.
-
-- **Reconciled canonical registry:** 230 records; 189 approved Gold Stars; 139 active runtime contributors; 48 response-quality exemplars (47 standalone); 39 numbered; 150 unassigned; zero duplicate benchmark IDs. No serial or runtime authority was allocated.
-
----
-
 ## Identity transition and release — 2026-11-30
 
 - **Gold Star:** `general-guide-identity-transition-discernment-2026-11-30` preserves the reviewed live Guide response to “What threshold am I standing at, and what part of my former identity is ready to be released?” as an immutable standalone response-quality exemplar.
@@ -2400,3 +2385,18 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Evidence boundary:** the user-supplied screenshot establishes the exact visitor question, answer, and visible continuation title/copy. It does not establish provider invocation provenance, canonical destination URL, held-out transfer, active runtime contribution, or measured visitor outcomes.
 - **Near-miss preservation:** the earlier incomplete four-category response remains separately identified as an immutable near-miss in the structural repair work associated with PR #2304; it is not reclassified as approved.
 - **Reconciled canonical registry:** 227 records; 186 approved Gold Stars; 139 active runtime-transfer contributors; 45 response-quality exemplars (44 standalone); 39 numbered; 147 explicitly unassigned; zero duplicate benchmark IDs. No serial or runtime authority was allocated to this exemplar.
+
+
+## Belief revision and willingness — 2026-11-30
+
+- **Gold Star:** `general-guide-belief-revision-discernment-2026-11-30` preserves the exact screenshot-reviewed live Guide response to “What would change my mind, and am I willing to let it?” as an immutable standalone response-quality exemplar.
+- **Assessment:** 9.6/10 (assistant assessment; not a user-assigned rating).
+- **Near-miss preservation:** `tests/fixtures/general-guide-belief-revision-nearmiss-2026-11-30.json` remains unchanged and retains its `IMMUTABLE_NEAR_MISS` disposition; it is not reclassified as approved.
+- **Structural repair:** PR #2321 merged as `ca63c0f43607aa5da89cb3db9038965e9f1ad63d`; the question-scoped belief-revision and willingness-discernment contract is live in production. Targeted regression tests passed 11/11 and the General Guide Composition Contract completed 60 successful steps.
+- **Method:** name the belief and current confidence; define disconfirming evidence before reviewing examples; prevent goalpost shifting; examine alternatives and counterexamples; run a bounded reversible test; distinguish revision, provisional retention, and suspended judgment; recognize emotional and identity costs without treating them as evidence of truth; preserve agency and timing.
+- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-778132ee223c58a4`.
+- **Doorway:** the screenshot shows “The Resonance & Coherence Assessment” and explanatory continuation copy. Its canonical URL and incremental relevance are not independently verified; status remains `NOT_EVALUATED`.
+- **Governance:** immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** the user-supplied production screenshot establishes the exact visitor question, displayed answer, visible continuation title, and copy. It does not establish provider invocation provenance, canonical URL, held-out transfer, active runtime contribution, or measured visitor outcomes.
+
+- **Reconciled canonical registry:** 231 records; 190 approved Gold Stars; 139 active runtime contributors; 49 response-quality exemplars (48 standalone); 39 numbered; 150 unassigned; zero duplicate benchmark IDs. No serial or runtime authority was allocated to this exemplar.
