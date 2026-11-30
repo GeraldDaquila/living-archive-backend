@@ -1,3 +1,14 @@
+## Interdisciplinary domain selection — 2026-11-30
+
+- **Gold Star:** `general-guide-interdisciplinary-domain-selection-2026-11-30` records the corrected successor to the visitor question “A question touches psychology, ethics, and governance. What signals should determine its primary domain and secondary connections?” as an immutable standalone response-quality exemplar. It determines primary-domain ownership by the central object and explanatory or evaluative work, distinguishes psychology, ethics, and governance, applies explanation, consequence, and removal tests to secondary connections, and preserves genuinely co-central interdisciplinary inquiries.
+- **Assessment:** 9.7/10 (assistant assessment; not a user-assigned rating).
+- **Near-miss preservation:** `tests/fixtures/general-guide-interdisciplinary-domain-selection-nearmiss-2026-11-30.json` remains unchanged. It preserves the original screenshot answer, including the contradictory opening and visible but unverified “Relationship” doorway label.
+- **Structural repair and production:** PR [#2356](https://github.com/GeraldDaquila/living-archive-backend/pull/2356) merged as `2e4aa0f00f91b54b6403d47b7f442568e6594ba7`; primary Render deployment `dep-dc6gn9m0tbcc73f9b5fg` is LIVE on that exact commit. The final visitor boundary rejects a meta-level topic-deflection opening even when the remaining answer is substantive, and replaces it with the direct provider-independent response.
+- **Doorway:** Intentionally none. The screenshot's “Relationship” destination is not independently verified. The corrected recovery is self-contained and suppresses unverified navigation.
+- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-59be9d73ed33a1d4`.
+- **Governance:** immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** The screenshot establishes the original visitor question and near-miss response. GitHub Actions validates the exact meta-deflection failure and direct-answer recovery; Render confirms the structural repair is LIVE. A separate post-deployment visitor screenshot, provider invocation provenance, held-out cross-question transfer, active runtime contribution, and measured visitor outcomes are not claimed.
+
 ## Promotion and family responsibilities — 2026-11-30
 
 - **Gold Star:** `general-guide-promotion-family-responsibilities-2026-11-30` preserves the reviewed live Guide response as an immutable standalone response-quality exemplar. It makes the demands of the new role and the family's concrete needs visible, compares what each option protects and costs, tests reversibility, and leaves the decision with the visitor.
@@ -2496,4 +2507,4 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Governance:** immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
 - **Evidence boundary:** the user-supplied screenshot establishes the exact corrected visitor-facing answer and separate doorway presentation. Render confirms the primary service is LIVE on the stated merge commit. Provider invocation provenance, held-out cross-question transfer, active runtime contribution, and measured visitor outcomes are not claimed.
 
-- **Reconciled canonical registry:** 238 records; 197 approved Gold Stars; 139 active runtime contributors; 56 response-quality exemplars (55 standalone); 39 numbered; 158 unassigned; zero duplicate benchmark IDs.
+- **Reconciled canonical registry:** 239 records; 198 approved Gold Stars; 139 active runtime contributors; 57 response-quality exemplars (56 standalone); 39 numbered; 159 unassigned; zero duplicate benchmark IDs.
