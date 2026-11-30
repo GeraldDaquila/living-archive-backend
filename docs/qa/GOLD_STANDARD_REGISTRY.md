@@ -2541,3 +2541,15 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Live-render evidence reconciliation:** The subsequent user-supplied screenshot (SHA-256 `7589dbe8df2ef665ead9c8e980e8759750eb1c46706d3e4761fee62d6b102105`) shows the answer followed by the `CONTINUE EXPLORING` card and the link **Fractal Systems Diagnostic**. WordPress REST confirms published page 76596 and the exact permalink above. The earlier registry's Fear-Based Systems doorway was wrong; the registry and fixture now match the observed render. A dedicated regression enforces screenshot/fixture/registry doorway parity.
 - **Evidence boundary:** The post-admission screenshot establishes the exact corrected visitor-facing response and separate doorway. It revealed that the original admission record's doorway was wrong; this PR reconciles the record and adds a mandatory pre-admission screenshot/doorway-parity gate. The two source texts are not identified in the question; no claim is made that their recommendations have been retrieved or adjudicated. Provider invocation provenance, held-out cross-question transfer, active runtime contribution, and measured visitor outcomes are not claimed.
 - **Reconciled canonical registry:** 241 records; 200 approved Gold Stars; 139 active runtime contributors; 59 response-quality exemplars (58 standalone); 39 numbered; 161 explicitly unassigned. No serial or runtime authority was allocated to this exemplar.
+
+## Source-attribution correction — approved after live review (2026-11-30)
+
+- **Gold Star:** `general-guide-source-attribution-correction-2026-11-30` preserves the corrected successor as an immutable standalone response-quality exemplar. It requires independent source and passage verification, contextual attribution review, defect classification, dependent-claim reassessment, proportionate revision, and a traceable correction record.
+- **Assessment:** 9.3/10 (assistant assessment; not a user-assigned rating).
+- **Near-miss preservation:** `tests/fixtures/general-guide-source-attribution-correction-nearmiss-2026-11-30.json` remains unchanged and immutable.
+- **Structural repair:** PR #2369 merged as `1e9e7a8a1e1e9cedd5f9925f65140af948424e5a`; primary deployment `dep-dc6int60tbcc73fbfqu0` is LIVE on merge commit `4e8ac4290547969f8879ba63a10eae7a72ebb76d`.
+- **Doorway:** intentionally none; the reviewed screenshot shows no continuation card or verified linked destination.
+- **User approval:** The user explicitly instructed “elevate to gold star” on 2026-11-30 after reviewing the corrected live response.
+- **Governance:** standalone response-quality exemplar only. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is granted.
+
+- **Reconciled canonical registry:** 242 records; 201 approved Gold Stars; 139 active runtime contributors; 60 response-quality exemplars (59 standalone); 39 numbered; 162 unassigned.
