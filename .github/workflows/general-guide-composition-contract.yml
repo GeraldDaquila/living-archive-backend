@@ -284,6 +284,11 @@ on:
       - "scripts/qa/report_gold_standard_registry.py"
       - "tests/test_gold_standard_registry.py"
 
+# Serialize only duplicate runs for this workflow and PR; never cancel unrelated production work.
+concurrency:
+  group: general-guide-composition-contract-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
