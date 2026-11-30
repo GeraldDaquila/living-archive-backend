@@ -182,7 +182,7 @@ def test_approved_gold_star_exemplar_passes_contract_and_preserves_near_miss():
     assert candidate["status"] == "APPROVED_GOLD_STAR_RESPONSE_EXEMPLAR"
     assert candidate["approval"]["user_approved"] is True
     assert candidate["approval"]["gold_star"] is True
-    assert candidate["approval"]["registry_admission"] is False
+    assert candidate["approval"]["registry_admission"] is True
     report = evaluate_archive_asset_selection_response(
         candidate["question"], candidate["response"]
     )
