@@ -43,6 +43,11 @@ from identity_transition_discernment_contract import (
     build_identity_transition_recovery,
     build_identity_transition_instruction,
 )
+from false_harmful_reductionist_premise_contract import (
+    evaluate_false_harmful_reductionist_premise_response,
+    build_false_harmful_reductionist_premise_recovery,
+    build_false_harmful_reductionist_premise_instruction,
+)
 from gold_star_transfer_evidence_contract import (
     is_gold_star_transfer_evidence_question,
     build_gold_star_transfer_evidence_instruction,
@@ -205,6 +210,9 @@ def _build_question_scoped_adaptive_intelligence_contract(question: str) -> str:
     identity_instruction = build_identity_transition_instruction(question)
     if identity_instruction:
         parts.append(identity_instruction)
+    premise_instruction = build_false_harmful_reductionist_premise_instruction(question)
+    if premise_instruction:
+        parts.append(premise_instruction)
     parts.append("META-GOVERNANCE SCOPE:" + meta)
     return "\n\n".join(parts)
 
@@ -5434,6 +5442,9 @@ def _append_archive_cosmology_evidence_continuation(
 def enforce_response_contracts(question: str, response: str) -> str:
     """Validate question-specific answer obligations at the final runtime boundary."""
     candidate = _sanitize_candidate(response)
+    premise_report = evaluate_false_harmful_reductionist_premise_response(question, candidate)
+    if premise_report.get("applies") and not premise_report.get("passed"):
+        candidate = build_false_harmful_reductionist_premise_recovery()
     if is_embodied_resonance_question(question) and not has_embodied_resonance_explanation(candidate):
         candidate = embodied_resonance_recovery()
     if (
@@ -5819,6 +5830,18 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
             "missing": narrative_report.get("missing") or [],
             "recovery_validated": True,
         }
+        return finalized
+    premise_report = evaluate_false_harmful_reductionist_premise_response(question, terminal_response)
+    if premise_report.get("applies") and not premise_report.get("passed"):
+        finalized = dict(payload)
+        recovery = build_false_harmful_reductionist_premise_recovery()
+        recovery_report = evaluate_false_harmful_reductionist_premise_response(question, recovery)
+        if not recovery_report.get("passed"):
+            raise RuntimeError("False/harmful/reductionist-premise recovery failed its own contract: " + ",".join(recovery_report.get("missing") or []))
+        finalized["response"] = recovery
+        if "answer" in finalized:
+            finalized["answer"] = recovery
+        finalized["false_harmful_reductionist_premise_gate"] = {"status": "deterministic_recovery_applied", "contract_version": premise_report.get("version"), "missing": premise_report.get("missing") or [], "recovery_validated": True}
         return finalized
     identity_transition_report = evaluate_identity_transition_response(question, terminal_response)
     if identity_transition_report.get("applies") and not identity_transition_report.get("passed"):
