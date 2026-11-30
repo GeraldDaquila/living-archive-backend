@@ -108,14 +108,17 @@ def test_terminal_boundary_strips_unverified_source_policy_doorway():
 def test_live_acceptance_uses_one_consistent_qa_or_primary_target_and_exact_sha():
     workflow_path = Path(__file__).parents[1] / ".github" / "workflows" / "source-attribution-correction-live-acceptance.yml"
     workflow = workflow_path.read_text(encoding="utf-8")
-    base_expression = "${{ github.event_name == 'pull_request' && 'https://living-archive-source-attribution-y7zm.onrender.com' || 'https://living-archive-backend.onrender.com' }}"
-    assert workflow.count("BASE_URL: " + base_expression) == 2
     assert "PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}" in workflow
+    assert "BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}" in workflow
     assert "PUSH_SHA: ${{ github.sha }}" in workflow
+    assert 'git diff --quiet "$PR_HEAD_SHA" "$BASE_SHA" -- source_attribution_correction_contract.py general_guide_composition.py deterministic_answer_recovery.py main.py' in workflow
+    assert "PR changes are registry/evidence/test-only" in workflow
+    assert "BASE_URL=https://living-archive-backend.onrender.com" in workflow
+    assert "EXPECTED_COMMIT=$BASE_SHA" in workflow
     assert "EXPECTED_COMMIT=$qa_sha" in workflow
+    assert "BASE_URL=https://living-archive-source-attribution-y7zm.onrender.com" in workflow
     assert "EXPECTED_COMMIT=$PUSH_SHA" in workflow
-    assert 'git diff --quiet "$PR_HEAD_SHA" "$qa_sha" -- "$path"' in workflow
-    assert "expected = os.environ[\"EXPECTED_COMMIT\"]" in workflow
+    assert "BASE_URL=https://living-archive-backend.onrender.com" in workflow
     assert "pull_request:" in workflow and "push:" in workflow
     assert "cancel-in-progress: true" in workflow
     assert 'body.get("authoritative_doorway") in (None, {})' in workflow
@@ -181,8 +184,15 @@ def test_near_miss_fixture_is_preserved_verbatim_and_separately_from_successor()
     assert "do not edit this fixture" in record["preservation_rule"].casefold()
     candidate_path = Path(__file__).parent / "fixtures" / "general-guide-source-attribution-correction-candidate-2026-11-30.json"
     candidate = json.loads(candidate_path.read_text(encoding="utf-8"))
-    assert candidate["status"] == "PROVISIONAL_CORRECTED_SUCCESSOR_NOT_USER_APPROVED"
-    assert candidate["approval"] == {"user_approved": False, "gold_star": False, "registry_admission": False}
+    assert candidate["status"] == "PROMOTED_TO_USER_APPROVED_GOLD_STANDARD"
+    assert candidate["approval"] == {
+        "user_approved": True,
+        "gold_star": True,
+        "registry_admission": True,
+        "approved_at": "2026-11-30",
+        "approved_by": "user",
+        "record_id": "general-guide-source-attribution-correction-2026-11-30",
+    }
     assert candidate["doorway"] is None
     assert candidate["response"] != record["response"]
     assert "reassess" in candidate["response"].casefold()
