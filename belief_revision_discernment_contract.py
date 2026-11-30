@@ -21,9 +21,8 @@ def evaluate_belief_revision_response(question: str, response: str) -> Dict[str,
         "specific_belief_named": bool(re.search(r"\b(?:belief|assumption|claim|view)\b", text, re.I))
             and bool(re.search(r"\b(?:identify|name|write down|specific)\b", text, re.I)),
         "disconfirming_evidence_defined": bool(re.search(r"\b(?:evidence|observation|result)\b", text, re.I))
-            and bool(re.search(r"\b(?:against|contradict|disconfirm|challenge|count against)\b", text, re.I)),
-            and bool(re.search(r"\b(?:before looking|before testing|in advance|predefine|pre-define)\b", text, re.I)),
-        "alternative_explanations_considered": bool(re.search(r"\b(?:alternative|competing explanation|what else)\b", text, re.I)),
+            and bool(re.search(r"\b(?:against|contradict|disconfirm|challenge|count against)\b", text, re.I))
+            and bool(re.search(r"\b(?:before looking|before testing|in advance|predefine|pre-define)\b", text, re.I)),        "alternative_explanations_considered": bool(re.search(r"\b(?:alternative|competing explanation|what else)\b", text, re.I)),
         "confirmation_bias_addressed": bool(re.search(r"\b(?:confirmation bias|counterexample|selective evidence)\b", text, re.I)),
         "bounded_observable_test": bool(re.search(r"\b(?:small|bounded|low-risk|reversible)\b", text, re.I))
             and bool(re.search(r"\b(?:test|experiment|observe|compare)\w*\b", text, re.I)),
