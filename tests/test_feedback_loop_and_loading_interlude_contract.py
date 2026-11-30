@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from gold_star_semantic_contract import classify_question, evaluate_semantic_contract
+from gold_star_question_contract import build_question_contract, validate_question_contract
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTROLLER = ROOT / "wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.333.js"
@@ -107,3 +108,17 @@ def test_feedback_loop_contract_is_not_bound_to_the_backlog_example():
     )
     result = evaluate_semantic_contract(query, {"ok": True, "response": answer})
     assert result["hard_failures"] == []
+
+
+def test_feedback_loop_question_builds_a_specific_prompt_contract():
+    query = ("How can the Guide distinguish a reinforcing feedback loop from a balancing one "
+             "in a short Archive example, and what evidence would support the distinction?")
+    contract = build_question_contract(query)
+    assert contract["task"]["primary"] == "feedback_loop_distinction_candidate"
+    assert contract["domain"]["primary"] == "systems_thinking"
+    assert contract["requested_outcome"] == (
+        "distinguish_reinforcing_and_balancing_feedback_loops_with_causal_examples_and_evidence"
+    )
+    assert contract["reasoning_mode"] == "causal_feedback_loop_distinction"
+    assert contract["response"]["shape"] == "reinforcing_vs_balancing_feedback_loop_explanation"
+    assert validate_question_contract(contract)["valid"] is True
