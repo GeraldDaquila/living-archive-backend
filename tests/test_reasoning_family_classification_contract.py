@@ -13,6 +13,7 @@ FAMILY = {
     "invariants": ["identify_operation", "test_coverage"],
     "expected_output": "classification",
     "abstention_boundary": "Do not infer from topic words.",
+    "compatible_with": ["family_a", "left", "right"],
 }
 
 
@@ -35,8 +36,8 @@ def test_one_complete_family_covers_all_obligations():
 
 
 def test_composition_requires_compatible_operation_and_output():
-    left = dict(FAMILY, reasoning_family="left", invariants=["identify_operation"])
-    right = dict(FAMILY, reasoning_family="right", invariants=["test_coverage"])
+    left = dict(FAMILY, reasoning_family="left", invariants=["identify_operation"], compatible_with=["right"])
+    right = dict(FAMILY, reasoning_family="right", invariants=["test_coverage"], compatible_with=["left"])
     result = classify_reasoning_challenge("unfamiliar topic", SPEC, [left, right])
     assert result["outcome"] == "COMPOSITE_FAMILY"
     assert set(result["families"]) == {"left", "right"}
@@ -51,7 +52,7 @@ def test_uncovered_obligations_are_only_a_candidate_not_an_approved_family():
 
 
 def test_multiple_full_matches_are_ambiguous_not_arbitrarily_selected():
-    other = dict(FAMILY, reasoning_family="family_b")
+    other = dict(FAMILY, reasoning_family="family_b", compatible_with=["family_a"])
     result = classify_reasoning_challenge("same operation", SPEC, [FAMILY, other])
     assert result["outcome"] == "AMBIGUOUS"
 
