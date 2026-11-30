@@ -145,4 +145,4 @@ def test_original_near_miss_is_preserved_byte_for_byte():
     assert record["status"] == "IMMUTABLE_NEAR_MISS"
     assert record["question"] == QUESTION
     assert record["preservation_rule"].startswith("Do not edit")
-    assert "generic" in record["failure"].casefold()
+    assert "generic" in record["failure"]["kind"].casefold()
