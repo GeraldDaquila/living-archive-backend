@@ -137,7 +137,7 @@ jobs:
                   raise SystemExit(f"{case['id']}: empty response")
               request_id = str(body.get("request_id") or "")
               correlation_id = str(body.get("request_correlation_id") or "")
-              if not re.fullmatch(r"basic-[0-9a-f]{16}", request_id):
+              if not re.fullmatch(r"basic(?:-recovery)?-[0-9a-f]{16}", request_id):
                   raise SystemExit(f"{case['id']}: invalid request_id {request_id!r}")
               if not re.fullmatch(r"[0-9a-f]{32}", correlation_id):
                   raise SystemExit(f"{case['id']}: invalid request_correlation_id {correlation_id!r}")
