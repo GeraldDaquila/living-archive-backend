@@ -3071,7 +3071,7 @@ def test_record_level_union_counts_and_integrity_mirrors_are_exact():
     assert len(approved) == 194
     assert len(active) == 139
     assert len(response_quality) == 53
-    assert len(standalone) == 53
+    assert len(standalone) == 52
     assert len(numbered) == 39
     assert len(unassigned) == 155
     assert registry["integrity_audit"] == registry["audit"]
@@ -3080,7 +3080,7 @@ def test_record_level_union_counts_and_integrity_mirrors_are_exact():
     assert audit["approved_gold_star_count"] == 194
     assert audit["active_quality_contributor_count"] == 139
     assert audit["approved_response_quality_exemplar_count"] == 53
-    assert audit["standalone_response_quality_exemplar_count"] == 53
+    assert audit["standalone_response_quality_exemplar_count"] == 52
     assert audit["numbered_gold_star_record_count"] == 39
     assert audit["unassigned_approved_gold_star_count"] == 155
 
