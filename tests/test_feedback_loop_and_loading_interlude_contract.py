@@ -39,7 +39,8 @@ def test_loading_interlude_is_owned_by_the_request_controller():
 
 def test_loading_interlude_cleans_up_in_the_request_finally_path():
     source = CONTROLLER.read_text(encoding="utf-8")
-    finally_block = source.split("  } finally {", 1)[1].split("\n  }\n}", 1)[0]
+    request_body = source.split("async function useGuideSubmit", 1)[1]
+    finally_block = request_body.split("  } finally {", 1)[1].split("\n  }\n}", 1)[0]
     assert "stopGuideLoadingInterlude(responseText);" in finally_block
     assert "submitBtn.classList.remove('is-loading')" in finally_block
 
