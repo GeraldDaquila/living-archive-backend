@@ -11,49 +11,49 @@ VERSION = "1.0.0"
 
 
 def is_corpus_conflict_handling_question(question: str) -> bool:
-    q = re.sub(r"\\s+", " ", str(question or "")).strip().casefold()
-    corpus = bool(re.search(r"\\b(?:corpus|collection of texts|body of texts|archive texts)\\b", q))
-    conflict = bool(re.search(r"\\b(?:conflict(?:ing)?|contradict(?:ion|ory|ions)?|tension|incompatible|divergent)\\b", q))
-    handling = bool(re.search(r"\\b(?:handle|handled|handling|address|manage|preserve|reconcile|approach)\\b", q))
+    q = re.sub(r"\s+", " ", str(question or "")).strip().casefold()
+    corpus = bool(re.search(r"\b(?:corpus|collection of texts|body of texts|archive texts)\b", q))
+    conflict = bool(re.search(r"\b(?:conflict(?:ing)?|contradict(?:ion|ory|ions)?|tension|incompatible|divergent)\b", q))
+    handling = bool(re.search(r"\b(?:handle|handled|handling|address|manage|preserve|reconcile|approach)\b", q))
     return corpus and conflict and handling
 
 
 def _checks(response: str) -> Dict[str, bool]:
-    text = re.sub(r"\\s+", " ", str(response or "")).strip().casefold()
+    text = re.sub(r"\s+", " ", str(response or "")).strip().casefold()
     return {
         "preserve_original_claims_and_provenance": all(re.search(p, text) for p in (
-            r"\\b(?:preserve|retain|record)\\b", r"\\b(?:original wording|exact wording|source)\\b",
-            r"\\b(?:location|passage|author|date|version|provenance)\\b",
+            r"\b(?:preserve|retain|record)\b", r"\b(?:original wording|exact wording|source)\b",
+            r"\b(?:location|passage|author|date|version|provenance)\b",
         )),
         "classify_the_kind_of_tension": all(re.search(p, text) for p in (
-            r"\\b(?:classify|distinguish|identify)\\b",
-            r"\\b(?:empirical|factual)\\b", r"\\b(?:interpretive|semantic|definitional)\\b",
-            r"\\b(?:normative|value|ontological)\\b",
+            r"\b(?:classify|distinguish|identify)\b",
+            r"\b(?:empirical|factual)\b", r"\b(?:interpretive|semantic|definitional)\b",
+            r"\b(?:normative|value|ontological)\b",
         )),
         "compare_terms_scope_and_conditions": all(re.search(p, text) for p in (
-            r"\\b(?:meaning|terms|definitions|referents)\\b",
-            r"\\b(?:scope|time|context|conditions|population|scale)\\b",
+            r"\b(?:meaning|terms|definitions|referents)\b",
+            r"\b(?:scope|time|context|conditions|population|scale)\b",
         )),
         "trace_evidence_and_uncertainty": all(re.search(p, text) for p in (
-            r"\\b(?:evidence|support)\\b", r"\\b(?:counterevidence|disconfirming|contrary evidence)\\b",
-            r"\\b(?:quality|independent|uncertainty|confidence)\\b",
+            r"\b(?:evidence|support)\b", r"\b(?:counterevidence|disconfirming|contrary evidence)\b",
+            r"\b(?:quality|independent|uncertainty|confidence)\b",
         )),
-        "consider_alternative_explanations": bool(re.search(r"\\b(?:alternative explanation|competing interpretation|counterexample)\\b", text)),
+        "consider_alternative_explanations": bool(re.search(r"\b(?:alternative explanation|competing interpretation|counterexample)\b", text)),
         "attempt_fair_nonforced_reconciliation": all(re.search(p, text) for p in (
-            r"\\b(?:fair|charitable)\\b", r"\\b(?:reconcil|both claims|both positions)\\b",
-            r"\\b(?:do not|don't|never)\\b.{0,100}\\b(?:force|invent|manufacture|erase)\\b",
+            r"\b(?:fair|charitable)\b", r"\b(?:reconcil|both claims|both positions)\b",
+            r"\b(?:do not|don't|never)\b.{0,100}\b(?:force|invent|manufacture|erase)\b",
         )),
         "preserve_unresolved_tensions_and_revision_conditions": all(re.search(p, text) for p in (
-            r"\\b(?:unresolved|remain open|retain the tension)\\b",
-            r"\\b(?:what evidence|what would resolve|conditions? for revision|revisit)\\b",
+            r"\b(?:unresolved|remain open|retain the tension)\b",
+            r"\b(?:what evidence|what would resolve|conditions? for revision|revisit)\b",
         )),
         "distinguish_empirical_from_value_or_ontological_disputes": all(re.search(p, text) for p in (
-            r"\\bempirical\\b", r"\\b(?:value|normative|ontological)\\b",
-            r"\\b(?:not settled|cannot be settled|not reducible)\\b",
+            r"\bempirical\b", r"\b(?:value|normative|ontological)\b",
+            r"\b(?:not settled|cannot be settled|not reducible)\b",
         )),
-        "include_an_operational_record_or_example": bool(re.search(r"\\b(?:record|ledger|case|example|illustrat)\\b", text))
-            and bool(re.search(r"\\b(?:claim|position|passage)\\b", text)),
-        "avoid_unverified_archive_doctrine_claims": bool(re.search(r"\\b(?:not assume|do not assume|unless a canonical source|verified canonical source|not claim)\\b", text)),
+        "include_an_operational_record_or_example": bool(re.search(r"\b(?:record|ledger|case|example|illustrat)\b", text))
+            and bool(re.search(r"\b(?:claim|position|passage)\b", text)),
+        "avoid_unverified_archive_doctrine_claims": bool(re.search(r"\b(?:not assume|do not assume|unless a canonical source|verified canonical source|not claim)\b", text)),
     }
 
 
