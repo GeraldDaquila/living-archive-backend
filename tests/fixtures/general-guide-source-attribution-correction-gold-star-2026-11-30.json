@@ -10,8 +10,8 @@
     "original_near_miss": "tests/fixtures/general-guide-source-attribution-correction-nearmiss-2026-11-30.json",
     "production_commit": "4e8ac4290547969f8879ba63a10eae7a72ebb76d",
     "production_deployment": "dep-dc6int60tbcc73fbfqu0",
-    "live_screenshot": "image(20261130-075726).png",
-    "screenshot_sha256": "db8bbc29771c960b151e6c403d9c69b33ccea4fab83c7ab240d0589e77b11a52"
+    "live_screenshot": "image(20261130-081026).png",
+    "screenshot_sha256": "48307fb090cbd2d1db969165f4d60c9fbc5dc1508ae6c1c652ad4f9333219281"
   },
   "governance": {
     "runtime_transfer": false,
@@ -21,10 +21,10 @@
     "display_serial": "UNASSIGNED"
   },
   "live_render_verification": {
-    "status": "USER_SUPPLIED_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+    "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
     "reviewed_at": "2026-11-30",
-    "screenshot_filename": "image(20261130-075726).png",
-    "screenshot_sha256": "db8bbc29771c960b151e6c403d9c69b33ccea4fab83c7ab240d0589e77b11a52",
+    "screenshot_filename": "image(20261130-081026).png",
+    "screenshot_sha256": "48307fb090cbd2d1db969165f4d60c9fbc5dc1508ae6c1c652ad4f9333219281",
     "visitor_question": "A user challenges the Guide's source attribution. What should a high-quality correction include, and how should the answer change if the attribution was wrong?",
     "doorway_title": null,
     "doorway_url": null,
@@ -32,8 +32,10 @@
     "visual_contract": [
       "The complete correction response is visible in the visitor-facing Guide Search result.",
       "No continuation card or linked destination is visible in the captured response; no doorway is certified.",
+      "The Start Another Question control starts a new question and is not a further-reading doorway.",
       "The footer disclosure is not represented as a canonical continuation destination."
     ],
-    "evidence_boundary": "This screenshot verifies the visitor-facing answer as reviewed by the user. It does not establish provider invocation provenance, actual source-specific verification, held-out transfer, active runtime contribution, or measured visitor outcomes."
+    "evidence_boundary": "This screenshot verifies the visitor-facing answer as reviewed by the user. It does not establish provider invocation provenance, actual source-specific verification, held-out transfer, active runtime contribution, or measured visitor outcomes.",
+    "doorway_decision": "INTENTIONALLY_NONE"
   }
 }
