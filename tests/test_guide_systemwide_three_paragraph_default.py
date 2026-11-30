@@ -671,6 +671,31 @@ def test_transition_scenario_is_distinguished_from_forecast_and_assumptions_are_
     assert exhausted["response"] == answer
     assert exhausted["recommendation"] == doorway
 
+    failed_payload = {
+        "ok": False,
+        "query": query,
+        "response": "",
+        "error_type": "provider_exhausted",
+        "failure_kind": "generic_nonanswer",
+        "retryable": True,
+    }
+    recovered = main._guide_finalize_visitor_payload(failed_payload, query)
+    assert recovered["ok"] is True
+    assert recovered["response"] == answer
+    assert recovered["recommendation"]["title"] == doorway["title"]
+    assert recovered["recommendation"]["url"] == doorway["url"]
+
+    from gold_star_response_floor import evaluate_response_floor
+    floor = evaluate_response_floor(query, {
+        "ok": True,
+        "query": query,
+        "response": answer,
+        "route_source": "guide_outer_visitor_boundary",
+        "recommendation": doorway,
+        "response_provenance": {"class": "deterministic_recovery"},
+    })
+    assert floor["status"] == "pass", floor
+
 
 def test_transition_scenario_forecast_classifier_does_not_capture_routine_forecasts():
     from deterministic_answer_recovery import is_transition_scenario_forecast_question
