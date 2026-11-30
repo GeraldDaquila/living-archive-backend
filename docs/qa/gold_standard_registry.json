@@ -8980,7 +8980,20 @@
           "wordpress_status": "publish",
           "rationale": "Cowboy MCP wp_get_post retrieved published WordPress post 49186; its title, slug, and canonical permalink match the visitor-facing continuation card."
         },
-        "evidence_boundary": "The user-supplied screenshot establishes the exact corrected visitor-facing question, answer, and separate continuation card. Render confirms the primary deployment is LIVE on the structural-repair merge commit. Cowboy MCP verifies the continuation destination as published WordPress post 49186 with the exact title and canonical permalink. Provider invocation provenance, held-out cross-question transfer, active runtime contribution, and measured visitor outcomes are not claimed."
+        "evidence_boundary": "The user-supplied screenshot establishes the exact corrected visitor-facing question, answer, and separate continuation card. Render confirms the primary deployment is LIVE on the structural-repair merge commit. Cowboy MCP verifies the continuation destination as published WordPress post 49186 with the exact title and canonical permalink. Provider invocation provenance, held-out cross-question transfer, active runtime contribution, and measured visitor outcomes are not claimed.",
+        "screenshot_filename": "image(20261130-072943).png",
+        "screenshot_sha256": "821692fcd14ff4b63ba75f9255c1851b7492f86dc0502682abd7c46f2d1939ad",
+        "screenshot_reviewed_at": "2026-11-30",
+        "live_render_parity": {
+          "visitor_question": "A visitor embeds a false premise in a sincere question. How can the Guide correct it without shaming the visitor or accepting the premise?",
+          "rendered_answer_sha256": "c6e8eeb6d142af14a05d7063d55db5e02aa21a301afd8cb812bd8c80d03b94af",
+          "continuation_card_heading": "The Sovereign Prompt: How to Use AI Without Outsourcing Discernment",
+          "continuation_card_body": "This resource offers a related perspective on the question you have raised, and a useful next step if you would like to explore the topic further in the Living Archive.",
+          "linked_destination_title": "The Sovereign Prompt: How to Use AI Without Outsourcing Discernment",
+          "canonical_permalink": "https://geralddaquila.com/2026/05/04/the-sovereign-prompt-how-to-use-ai-without-outsourcing-discernment/",
+          "wordpress_post_id": 49186,
+          "wordpress_status": "publish"
+        }
       },
       "assistant_assessment_out_of_10": 9.5,
       "rating_out_of_10": null,
