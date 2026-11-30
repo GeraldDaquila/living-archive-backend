@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const path = "wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.333.js";
+const path = "wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.334.js";
 const source = readFileSync(path, "utf8");
 
 assert.match(source, /USE_FRONTEND_BUILD\s*=\s*'v489\.333-semantic-answer-presentation'/);
@@ -32,7 +32,7 @@ assert.ok(retryStatus > applicationReject,
 assert.match(fetchUse, /throw createGuideApplicationContractError\(/,
   "typed application rejection must terminate the request rather than fall through to failover");
 
-console.log("PASS: v489.333 visitor acceptance source contract");
+console.log("PASS: v489.334 visitor acceptance source contract");
 
 const markup = readFileSync("wordpress/guide/woody-snippet-76926-universal.html", "utf8");
 const exemplar = readFileSync("tests/fixtures/feedback_loop_distinction_gold_star.md", "utf8").toLowerCase();
@@ -43,7 +43,7 @@ assert.match(source, /GUIDE_LOADING_INTERLUDE_MESSAGES/);
 assert.match(source, /prefers-reduced-motion: reduce/);
 assert.match(source, /startGuideLoadingInterlude\(responseText\);/);
 assert.match(source, /stopGuideLoadingInterlude\(responseText\);/);
-assert.match(markup, /guide-controller-v489\.333\.js\?ver=489333/);
+assert.match(markup, /guide-controller-v489\.334\.js\?ver=489336/);
 assert.doesNotMatch(markup, /guide-controller-v489\.329\.js/);
 assert.doesNotMatch(markup, /Guide waiting interlude: quality-first latency communication/);
 
