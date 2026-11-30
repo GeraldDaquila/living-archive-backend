@@ -611,6 +611,33 @@ def test_complex_future_scenario_classifier_does_not_capture_ordinary_uncertaint
 
 
 
+
+def test_transition_scenario_forecast_screenshot_nearmiss_is_preserved_verbatim():
+    import json
+
+    fixture_path = ROOT / "tests/fixtures/general-guide-transition-scenario-forecast-nearmiss-2026-11-30.json"
+    fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+    assert fixture["id"] == "general-guide-transition-scenario-forecast-nearmiss-2026-11-30"
+    assert fixture["classification"] == "immutable_near_miss"
+    assert fixture["question"] == (
+        "How should the Guide distinguish a plausible transition scenario from a forecast, "
+        "and what assumptions should it make visible?"
+    )
+    assert fixture["response"] == (
+        "Start by defining the outcome the change must achieve, the responsibilities that cannot be lost, "
+        "and the people who will live with its consequences. Then compare realistic options against those "
+        "requirements rather than assuming the proposed course is the only one.\\n\\n"
+        "Examine what each option makes possible, what it may damage, who bears the costs, and what evidence "
+        "would justify changing direction. Include the knowledge of people affected by the decision, especially "
+        "where they will carry consequences they did not choose.\\n\\n"
+        "Choose deliberately, make the reasoning and limits visible, and remain accountable for what follows. "
+        "AI may inform that work, but it cannot take responsibility for a decision away from the people who have "
+        "the authority to make it."
+    )
+    assert fixture["doorway"]["status"] == "none_visible_in_screenshot"
+    assert fixture["additional_visible_ui"]["collapsed_disclosure"] == "How results are found"
+
+
 def test_transition_scenario_is_distinguished_from_forecast_and_assumptions_are_auditable():
     import main
     from deterministic_answer_recovery import (
