@@ -104,3 +104,27 @@ def test_composition_beyond_safe_depth_abstains_instead_of_claiming_novelty():
     result = classify_reasoning_challenge("complex challenge", spec, catalogue)
     assert result["outcome"] == "INSUFFICIENT_INFORMATION"
     assert result["reason"] == "potential_composition_exceeds_safe_depth_bound"
+
+
+def test_provider_exhaustion_uses_task_specific_reasoning_family_recovery():
+    from deterministic_answer_recovery import (
+        compose_recovery,
+        has_registered_recovery,
+        registered_recovery_recommendation,
+    )
+    query = "How should USE distinguish between a question that belongs to an existing reasoning family and one that represents a genuinely new reasoning challenge?"
+    answer = compose_recovery(query)
+    lower = answer.casefold()
+    assert "reasoning operation" in lower
+    assert "required inputs" in lower
+    assert "obligations" in lower
+    assert "expected output" in lower
+    assert "existing_family" in lower
+    assert "composite_family" in lower
+    assert "new_challenge_candidate" in lower
+    assert "insufficient_information" in lower
+    assert "ambiguous" in lower
+    assert "qualitative review catalogue" in lower
+    assert "Start by defining the outcome the change must achieve" not in answer
+    assert has_registered_recovery(query)
+    assert registered_recovery_recommendation(query) is None
