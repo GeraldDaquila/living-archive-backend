@@ -73,7 +73,7 @@ def build_corpus_conflict_handling_recovery() -> str:
         "date or version, and the evidence on which it rests. Keep later interpretation separate from what the source itself says.\n\n"
         "1. **Classify the tension.** Identify whether it is factual or empirical, definitional or semantic, interpretive, contextual, methodological, "
         "normative or value-based, or ontological. More than one kind may be present. Do not treat a disagreement about values or what exists as though "
-        "it were automatically a factual question that more data alone can settle.\n\n"
+        "it were automatically a factual question that more data alone can settle; these disputes are not reducible to empirical adjudication.\n\n"
         "2. **Compare like with like.** Examine the meaning of key terms and their referents, then compare time, scope, scale, population, context, "
         "and conditions. Check for qualifications, exceptions, changes in terminology, and differences between a source's claim and a later reader's "
         "interpretation. An apparent conflict may depend on unlike terms or unlike conditions.\n\n"
