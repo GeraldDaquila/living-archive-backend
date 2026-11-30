@@ -139,12 +139,6 @@ def test_feedback_loop_distinction_gold_star_is_approved_without_runtime_authori
     assert record["gold_star_capabilities"]["active_quality_contributor"] is False
     assert record["question_family_review"]["family_id"] == "qf-0f0ebe623848d6eb"
     assert record["question_family_review"]["classification"] == "NEW_QUESTION_FAMILY"
-    live = record["provenance"]["live_render_verification"]
-    assert live["status"] == "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED"
-    assert live["visitor_question"] == fixture["question"]
-    assert live["screenshot_filename"] == "image(20261130-162233).png"
-    assert live["screenshot_sha256"] == "babfd2c9d88c29596853ca78006f4014a554c59239f8d8022c9e02d664b2a958"
-    assert live["doorway_decision"] == "INTENTIONALLY_NONE"
     assert record["provenance"]["original_near_miss"].endswith("issue #2337 remains open and unchanged as the immutable major-regression record; its original screenshot and failed response are not rewritten or reclassified.")
     assert fixture["expected_response"].startswith("The Living Archive article")
     assert "Correlation does not establish causal direction" in fixture["expected_response"]
@@ -329,6 +323,12 @@ def test_multi_asset_synthesis_gold_star_is_canonically_registered_and_near_miss
     assert record["gold_star_capabilities"]["active_quality_contributor"] is False
     assert record["question_family_review"]["family_id"] == "qf-5c88b370f9858cd5"
     assert record["question_family_review"]["classification"] == "NEW_QUESTION_FAMILY"
+    live = record["provenance"]["live_render_verification"]
+    assert live["status"] == "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED"
+    assert live["visitor_question"] == fixture["question"]
+    assert live["screenshot_filename"] == "image(20261130-162233).png"
+    assert live["screenshot_sha256"] == "babfd2c9d88c29596853ca78006f4014a554c59239f8d8022c9e02d664b2a958"
+    assert live["doorway_decision"] == "INTENTIONALLY_NONE"
     assert near_miss["status"] == "IMMUTABLE_NEAR_MISS"
     assert near_miss["response"] != fixture["response"]
 
