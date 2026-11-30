@@ -49,3 +49,38 @@ def test_classifier_does_not_capture_ordinary_concept_pair_questions():
     assert not is_interdisciplinary_domain_selection_question(
         "How does governance influence community trust?"
     )
+
+
+def test_final_visitor_boundary_replaces_live_style_meta_nonanswer():
+    from guide_answerability import enforce_answerability_payload
+
+    payload = {
+        "response": (
+            "Your question does not name a specific topic, so I cannot assign a "
+            "primary domain. Please share the specific question so I can classify it directly."
+        ),
+        "answer": (
+            "Your question does not name a specific topic, so I cannot assign a "
+            "primary domain. Please share the specific question so I can classify it directly."
+        ),
+        "answer_basis": {"kind": "archive_supported"},
+        "recommendation": {"title": "Unrelated doorway", "url": "https://example.com"},
+    }
+    corrected = enforce_answerability_payload(QUERY, payload)
+    answer = corrected["response"].casefold()
+    assert "psychology" in answer
+    assert "ethics" in answer
+    assert "governance" in answer
+    assert "removal test" in answer
+    assert "specific question" not in answer
+    assert corrected["processing"] == "final_visitor_boundary_interdisciplinary_domain_recovery"
+    assert corrected["answer_basis"]["kind"] == "general_knowledge"
+    assert corrected["recommendation"] is None
+
+
+def test_final_visitor_boundary_preserves_substantive_domain_answer():
+    from guide_answerability import enforce_answerability_payload
+
+    answer = interdisciplinary_domain_selection_recovery()
+    payload = {"response": answer, "answer_basis": {"kind": "general_knowledge"}}
+    assert enforce_answerability_payload(QUERY, payload) is payload
