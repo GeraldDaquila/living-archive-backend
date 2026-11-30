@@ -54,3 +54,21 @@ def test_multiple_full_matches_are_ambiguous_not_arbitrarily_selected():
     other = dict(FAMILY, reasoning_family="family_b")
     result = classify_reasoning_challenge("same operation", SPEC, [FAMILY, other])
     assert result["outcome"] == "AMBIGUOUS"
+
+
+def test_meta_reasoning_question_receives_structural_classification_guidance():
+    from reasoning_family_classification_contract import build_reasoning_family_classification_instruction
+    instruction = build_reasoning_family_classification_instruction(
+        "How should USE distinguish an existing reasoning family from a genuinely new reasoning challenge?"
+    )
+    assert "essential reasoning operation" in instruction
+    assert "COMPOSITE_FAMILY" in instruction
+    assert "NEW_CHALLENGE_CANDIDATE" in instruction
+    assert "INCOMPLETE" in instruction.upper()
+
+
+def test_ordinary_question_does_not_receive_taxonomy_instruction():
+    from reasoning_family_classification_contract import build_reasoning_family_classification_instruction
+    assert build_reasoning_family_classification_instruction(
+        "What is the boiling point of water?"
+    ) == ""
