@@ -12562,7 +12562,7 @@
       "approval_state": "PROVISIONAL CANDIDATE — STRUCTURAL REPAIR COMMITTED AND LIVE; AWAITS USER RETEST AND EXPLICIT GOLD STAR APPROVAL",
       "user_reviewed_response": false,
       "explicit_user_elevation_approval": false,
-      "elevation_approval_evidence": "After reviewing the corrected live Guide response screenshot, the user explicitly instructed: “elevate to gold star” on 2026-11-30. This authorizes an immutable standalone response-quality exemplar only; it does not authorize exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial allocation.",
+      "elevation_approval_evidence": "No post-deployment Gold Star approval has been given. The user's instruction to 'elevate to gold star' is governed by the required sequence: first structurally repair, commit, and deploy; then the user retests the live result and explicitly approves Gold Star status.",
       "user_approved_at": null,
       "numbering_status": "NOT_APPLICABLE_PENDING_APPROVAL",
       "numbering_unassigned_reason_code": "NOT_APPROVED",
@@ -12583,7 +12583,7 @@
         "source": "Original user-supplied screenshot of the near-miss response, followed by instructions to preserve it and structurally repair the answer. The corrected candidate was committed and deployed before the user's post-release review.",
         "source_path": "Conversation screenshot supplied by the user on 2026-11-30 (image(20261130-032359).png).",
         "source_date": "2026-11-30",
-        "live_surface": "Guide visitor-facing Search response",
+        "live_surface": "Guide visitor-facing Search response; corrected candidate is awaiting user retest.",
         "source_ref": "The user instructed the assistant to preserve the screenshot as a near-miss and structurally repair the deficiencies. The candidate's post-release live response still awaits user review.",
         "structural_repair_pr": "https://github.com/GeraldDaquila/living-archive-backend/pull/2340",
         "structural_repair_commit": "7ca1c815170b91ea63a8e750aa5d51ffb7e059f5",
@@ -12596,7 +12596,7 @@
           "status": "INTENTIONALLY_NONE_CANDIDATE_PENDING_USER_REVIEW",
           "title": null,
           "url": null,
-          "rationale": "Candidate currently omits a doorway because the Guide-design method question appears self-contained. The user must verify the live presentation, including the intentional absence of a doorway."
+          "rationale": "Candidate rationale only: this Guide-design method question appears self-contained. The user must verify the live presentation, including the intentional absence of a doorway."
         }
       },
       "freeze_policy": "provisional_candidate_pending_user_review",
