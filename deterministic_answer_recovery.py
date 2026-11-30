@@ -355,13 +355,13 @@ def _transition_scenario_forecast_recovery():
 
 
 def is_complex_future_scenario_question(question):
-    """Recognize bounded prediction-reframing requests across equivalent transition language.
+    """Recognize complex-future scenario requests and explicit scenario/forecast comparisons.
 
-    The classifier requires all three signals: an explicit prediction/forecast
-    request, a complex or interacting subject, and a request to reason in
-    scenarios or under uncertainty. The subject is not restricted to the word
-    "future": complex transitions, transformations, changes, and trajectories
-    can carry the same forecasting problem.
+    The general classifier requires all three signals: an explicit prediction/
+    forecast request, a complex or interacting subject, and a request to reason
+    in scenarios or under uncertainty. A bounded scenario-versus-forecast
+    comparison is also included when it explicitly names a plausible transition
+    and asks which assumptions should be visible.
     """
     q = _clean(question).casefold()
     prediction_request = bool(re.search(
@@ -382,7 +382,9 @@ def is_complex_future_scenario_question(question):
         r"assumptions?|reframe|reframing|contingencies)\b",
         q,
     ))
-    return is_transition_scenario_forecast_question(q) or (prediction_request and complex_subject and scenario_reframing)
+    return is_transition_scenario_forecast_question(q) or (
+        prediction_request and complex_subject and scenario_reframing
+    )
 
 
 def _complex_future_scenario_recovery():
