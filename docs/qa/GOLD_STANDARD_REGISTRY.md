@@ -2569,3 +2569,18 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Governance:** standalone response-quality exemplar only. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is granted.
 
 - **Reconciled canonical registry:** 242 records; 201 approved Gold Stars; 139 active runtime contributors; 60 response-quality exemplars (59 standalone); 39 numbered; 162 unassigned.
+
+
+## Multi-asset synthesis and traceable Archive navigation — approved 2026-12-01
+
+- **Gold Star:** `general-guide-multi-asset-synthesis-navigation-candidate-2026-11-30` preserves the user-approved Guide-design method response to “A visitor asks a question whose answer requires connecting three Archive assets that address different parts of the problem. How should USE establish the connection and provide a traceable navigation path?” It requires question decomposition; inspection of actual canonical asset contents rather than ranking or keyword inference; distinct source-role mapping; explicit cross-source relationships; separation of source-supported claims, synthesis, and visitor orientation; claim-level provenance; verified canonical titles and URLs; ordered navigation with reasons; and transparent omission or clarification when evidence is insufficient. Three assets are used only when all three genuinely contribute.
+- **Assessment:** 9.6/10 (assistant assessment; not a user-assigned rating).
+- **Near-miss preservation:** `tests/fixtures/general-guide-multi-asset-synthesis-navigation-nearmiss-2026-11-30.json` remains unchanged and immutable; it preserves the original off-question generic essay.
+- **Structural repair and production:** PR [#2379](https://github.com/GeraldDaquila/living-archive-backend/pull/2379) merged as `e9e707a8b0cb9d37e9353fd6cf75a4b45cdf57fd`; primary Render deployment `dep-dc6q28rrjlhs738to6p0` was LIVE on that commit. The approval/evidence update PR [#2381](https://github.com/GeraldDaquila/living-archive-backend/pull/2381) merged as `0be8cf97e25d08df7987334c4e1aba7a3ac5a672`; primary Render deployment `dep-dc6q8erm8hqs73c6fdeg` is LIVE on that exact commit.
+- **Doorway:** Intentionally none. This is a Guide-design method question, and no actual three-asset retrieval or canonical destination is claimed.
+- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-5c88b370f9858cd5`.
+- **User approval:** The user explicitly instructed “elevate to gold star” after reviewing the corrected response on 2026-12-01, then instructed “commit to registry”.
+- **Governance:** immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** The approved response defines the method for multi-asset synthesis; it does not claim that three particular Archive assets were retrieved, inspected, or verified in this response. The original near-miss remains preserved. No provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes are claimed.
+
+- **Reconciled canonical registry:** 244 records; 203 approved Gold Stars; 139 active runtime contributors; 62 response-quality exemplars (61 standalone); 39 numbered; 164 explicitly unassigned; zero duplicate benchmark IDs.

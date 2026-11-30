@@ -13,6 +13,6 @@
     "approved_on": "2026-12-01",
     "gold_star": true,
     "gold_star_scope": "Guide-design method response: multi-asset selection, source-role mapping, cross-source synthesis, claim provenance, verified ordered navigation, and transparent limits",
-    "registry_admission": false
+    "registry_admission": true
   }
 }
