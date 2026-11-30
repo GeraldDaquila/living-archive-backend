@@ -11,30 +11,30 @@ from typing import Any
 VERSION = "1.0"
 
 _TWO_SOURCES = re.compile(
-    r"\\b(?:two|2|both|multiple)\\b.{0,100}\\b(?:archive )?(?:texts?|passages?|sources?|publications?)\\b"
-    r"|\\b(?:texts?|passages?|sources?|publications?)\\b.{0,100}\\b(?:two|2|both)\\b",
+    r"\b(?:two|2|both|multiple)\b.{0,100}\b(?:archive )?(?:texts?|passages?|sources?|publications?)\b"
+    r"|\b(?:texts?|passages?|sources?|publications?)\b.{0,100}\b(?:two|2|both)\b",
     re.I,
 )
 _RECOMMENDATION = re.compile(
-    r"\\b(?:recommendations?|prescriptions?|proposals?|approaches?|courses of action)\\b",
+    r"\b(?:recommendations?|prescriptions?|proposals?|approaches?|courses of action)\b",
     re.I,
 )
 _RELATIONSHIP_TEST = re.compile(
-    r"\\b(?:conflict|conflicting|contradict|contradictory|complement|complementary|"
+    r"\b(?:conflict|conflicting|contradict|contradictory|complement|complementary|"
     r"compatible|incompatible|different scales?|cross[- ]scale|apply at different scales?|"
-    r"reconcile|reconciliation|test whether)\\b",
+    r"reconcile|reconciliation|test whether)\b",
     re.I,
 )
 _LOCAL_CIVILIZATIONAL = re.compile(
-    r"\\b(?:local|community|immediate|ground[- ]level)\\b.{0,140}"
-    r"\\b(?:civilizational|civilisational|societal|systemic|structural|wide[- ]scale)\\b"
-    r"|\\b(?:civilizational|civilisational|societal|systemic|structural|wide[- ]scale)\\b.{0,140}"
-    r"\\b(?:local|community|immediate|ground[- ]level)\\b",
+    r"\b(?:local|community|immediate|ground[- ]level)\b.{0,140}"
+    r"\b(?:civilizational|civilisational|societal|systemic|structural|wide[- ]scale)\b"
+    r"|\b(?:civilizational|civilisational|societal|systemic|structural|wide[- ]scale)\b.{0,140}"
+    r"\b(?:local|community|immediate|ground[- ]level)\b",
     re.I,
 )
 _METHOD_ASK = re.compile(
-    r"\\b(?:how should|how can|what test|what criteria|what method|how would|"
-    r"what should .{0,40} test|how to determine)\\b",
+    r"\b(?:how should|how can|what test|what criteria|what method|how would|"
+    r"what should .{0,40} test|how to determine)\b",
     re.I,
 )
 
@@ -50,7 +50,7 @@ Make dependencies, trade-offs, power and cost distribution, risks, unintended co
 For a method question that does not identify the two source texts, answer the method directly. Explain the comparison protocol and make clear that no conclusion about the actual relationship between the unnamed texts has yet been established. A source-grounded verdict requires the two verified texts and relevant context."""
 
 def is_cross_scale_recommendation_reconciliation_question(query: str) -> bool:
-    q = re.sub(r"\\s+", " ", str(query or "")).strip()
+    q = re.sub(r"\s+", " ", str(query or "")).strip()
     if not q:
         return False
     named_pair = bool(_TWO_SOURCES.search(q))
@@ -103,13 +103,13 @@ def cross_scale_reconciliation_recovery() -> str:
         "its interpretation.\n\n"
         "Finally, it should state its judgment with calibrated confidence and cite both verified texts. If either "
         "text has not been retrieved in full, it should identify that evidence gap and withhold a verdict about "
-        "what the texts actually recommend. In this instance, the question establishes the reported difference "
+        "what the texts actually recommend. No conclusion about their actual relationship has been established. In this instance, the question establishes the reported difference "
         "in scale, but does not identify the two texts; therefore the proper answer is the comparison method, "
         "not a claim that these particular recommendations conflict or complement one another."
     )
 
 def has_cross_scale_reconciliation_method(response: str) -> bool:
-    text = re.sub(r"\\s+", " ", str(response or "")).casefold()
+    text = re.sub(r"\s+", " ", str(response or "")).casefold()
     checks = [
         any(x in text for x in ("retrieve both", "both canonical texts", "two canonical texts")),
         any(x in text for x in ("same problem", "same relevant conditions", "same timeframe")),
