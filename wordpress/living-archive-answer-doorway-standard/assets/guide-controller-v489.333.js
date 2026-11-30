@@ -1735,14 +1735,47 @@ async function submitOrdinaryFollowup(panel, input, button, status) {
    ================================================================ */
 
 var guideLoadingInterludeTimer = null;
+var guideLoadingInterludeTransitionTimer = null;
+var guideLoadingInterludeActive = false;
 var GUIDE_LOADING_INTERLUDE_MESSAGES = [
   'Giving this question a little more room…',
+  'Some questions are clearer when they are not hurried.',
   'Looking for the relationships beneath the obvious answer…',
-  'Checking how the surrounding conditions shape the pattern…',
-  'Taking care not to mistake a correlation for a cause…',
-  'Bringing the relevant context together before answering…',
-  'Making room for what the evidence can—and cannot—show…'
+  'A useful answer sometimes begins by resisting the first conclusion.',
+  'Making room for context before drawing the lines together.',
+  'Some things become clearer when the surrounding conditions are allowed to matter.',
+  'Taking the time the question needs.'
 ];
+
+function guidePrefersReducedMotion() {
+  return !!(
+    window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
+function showGuideLoadingInterludeMessage(index) {
+  var interlude = document.getElementById('archive-waiting-interlude');
+  if (!guideLoadingInterludeActive || !interlude) return;
+
+  if (guideLoadingInterludeTransitionTimer) {
+    window.clearTimeout(guideLoadingInterludeTransitionTimer);
+    guideLoadingInterludeTransitionTimer = null;
+  }
+
+  if (!guidePrefersReducedMotion() && interlude.textContent) {
+    interlude.classList.add('is-fading');
+    guideLoadingInterludeTransitionTimer = window.setTimeout(function () {
+      if (!guideLoadingInterludeActive) return;
+      interlude.textContent = GUIDE_LOADING_INTERLUDE_MESSAGES[index];
+      interlude.classList.remove('is-fading');
+      guideLoadingInterludeTransitionTimer = null;
+    }, 360);
+  } else {
+    interlude.textContent = GUIDE_LOADING_INTERLUDE_MESSAGES[index];
+    interlude.classList.remove('is-fading');
+  }
+}
 
 function startGuideLoadingInterlude(responseText) {
   var interlude = document.getElementById('archive-waiting-interlude');
@@ -1755,35 +1788,40 @@ function startGuideLoadingInterlude(responseText) {
     window.clearInterval(guideLoadingInterludeTimer);
     guideLoadingInterludeTimer = null;
   }
+  if (guideLoadingInterludeTransitionTimer) {
+    window.clearTimeout(guideLoadingInterludeTransitionTimer);
+    guideLoadingInterludeTransitionTimer = null;
+  }
 
+  guideLoadingInterludeActive = true;
   var index = 0;
   responseText.style.display = 'none';
-  interlude.textContent = GUIDE_LOADING_INTERLUDE_MESSAGES[index];
+  interlude.textContent = '';
   interlude.hidden = false;
   interlude.setAttribute('role', 'status');
   interlude.setAttribute('aria-live', 'polite');
   interlude.setAttribute('aria-atomic', 'true');
   interlude.setAttribute('aria-hidden', 'false');
+  showGuideLoadingInterludeMessage(index);
 
-  var prefersReducedMotion = !!(
-    window.matchMedia &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-  interlude.classList.remove('is-fading');
-
-  // Rotation is a content update, not a progress claim. Reduced-motion
-  // visitors receive the same changing status without transition effects.
+  // Preserve the original reflective sequence and cadence. These are
+  // contemplative prompts, not claims about retrieval or backend progress.
   guideLoadingInterludeTimer = window.setInterval(function () {
+    if (!guideLoadingInterludeActive) return;
     index = (index + 1) % GUIDE_LOADING_INTERLUDE_MESSAGES.length;
-    interlude.textContent = GUIDE_LOADING_INTERLUDE_MESSAGES[index];
-    if (prefersReducedMotion) interlude.classList.remove('is-fading');
-  }, 5200);
+    showGuideLoadingInterludeMessage(index);
+  }, 6200);
 }
 
 function stopGuideLoadingInterlude(responseText) {
+  guideLoadingInterludeActive = false;
   if (guideLoadingInterludeTimer) {
     window.clearInterval(guideLoadingInterludeTimer);
     guideLoadingInterludeTimer = null;
+  }
+  if (guideLoadingInterludeTransitionTimer) {
+    window.clearTimeout(guideLoadingInterludeTransitionTimer);
+    guideLoadingInterludeTransitionTimer = null;
   }
 
   var interlude = document.getElementById('archive-waiting-interlude');
