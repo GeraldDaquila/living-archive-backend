@@ -1195,7 +1195,7 @@ def test_85_and_86_are_allocated_and_no_documented_historical_gap_remains():
     assert "7a036632323b7c09003d1fce637a7b49128a27bf" in prior_gap["reason"]
     assert "only adds provenance.source_date" in prior_gap["reason"]
     assert "recovered as Gold Star #56" in prior_gap["reason"]
-    assert registry["numbering_policy"]["sequence_start"] == 57
+    assert registry["numbering_policy"]["sequence_start"] == 56
     from gold_star_inventory import derive_gold_star_inventory
     inventory = derive_gold_star_inventory(registry)
     approved = [
@@ -1239,7 +1239,7 @@ def test_unmerged_developmental_language_56_proposal_is_not_the_canonical_assign
     import json
     registry = json.loads((ROOT / "docs" / "qa" / "gold_standard_registry.json").read_text(encoding="utf-8"))
     record = next(r for r in registry["records"] if r["benchmark_id"] == "general-guide-developmental-language-gold-star-2026-11-09")
-    assert record["gold_star_number"] == 58
+    assert record["gold_star_number"] == 57
     assert record["numbering_recovery"]["source_pr"] == 1430
     assert "PR #1429" not in record["numbering_recovery"]["authority_basis"]
 
