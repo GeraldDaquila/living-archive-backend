@@ -173,6 +173,6 @@ def test_gold_star_fixture_matches_the_actual_live_screenshot_doorway_and_publis
     assert verification["doorway_url"] == fixture["doorway"]["url"]
     assert verification["visitor_question"] == QUERY
     assert verification["screenshot_sha256"] == "7589dbe8df2ef665ead9c8e980e8759750eb1c46706d3e4761fee62d6b102105"
-    assert verification["status"] == "USER_SUPPLIED_LIVE_VISITOR_SCREENSHOT_REVIEWED"
+    assert verification["status"] == "USER_SUPPLIED_POST_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED"
     assert "CONTINUE EXPLORING" in verification["visual_contract"]
     assert any("published WordPress page 76596" in item for item in verification["visual_contract"])
