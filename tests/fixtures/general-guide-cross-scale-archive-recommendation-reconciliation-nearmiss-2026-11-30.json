@@ -1,0 +1,16 @@
+{
+  "benchmark_id": "general-guide-cross-scale-archive-recommendation-reconciliation-nearmiss-2026-11-30",
+  "classification": "immutable_near_miss",
+  "query": "Two Archive texts offer different recommendations because one addresses local repair and the other civilizational redesign. How should the Guide test whether they conflict, complement one another, or apply at different scales?",
+  "response": "The Guide could not provide an answer that met its response standards. Please try rephrasing your question.",
+  "assessment": {
+    "score_out_of_10": 2,
+    "assessed_by": "assistant",
+    "rationale": "The question is coherent and answerable as a method question. The generic refusal supplies no reasoning, evidence limitation, partial answer, or useful recovery path."
+  },
+  "source": {
+    "type": "user_supplied_screenshot",
+    "date": "2026-11-30",
+    "preservation": "Immutable original visitor response. Do not edit, overwrite, or reclassify as the corrected successor."
+  }
+}
