@@ -2447,18 +2447,15 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 
 
 
-## Community-held cultural meaning and outsider interpretation — 2026-11-30
 
-- **Gold Star:** `general-guide-cultural-symbol-interpretation-2026-11-30` preserves the exact live Guide response to “How should the Guide distinguish a shared cultural symbol’s meaning to a community from an outsider’s interpretation of it?” as an immutable standalone response-quality exemplar. It distinguishes community accounts and lived practice from provisional outsider readings; preserves internal plurality and disagreement; makes interpretive standing context-dependent; protects consent and restricted knowledge; and separates testimony, observed practice, inference, and unknowns.
-- **Assessment:** 9.7/10 (assistant assessment, not a user-assigned rating).
-- **Near-miss preservation:** `tests/fixtures/general-guide-cultural-symbol-interpretation-nearmiss-2026-11-30.json` remains unchanged, with its original response and 8.8/10 assistant assessment; it is not reclassified as approved.
-- **Structural repair:** PR #2340 merged as `7ca1c815170b91ea63a8e750aa5d51ffb7e059f5`; the question-scoped interpretation contract, semantic checks, deterministic recovery, and terminal doorway omission are live. The subsequent PR #2341 restored the visible rotating Guide loading prompts; primary Render deployment `dep-dc6eltl6iffs73eccq4g` is LIVE on main commit `08b1ff3604fe4ccfd1ce6812a812ab53a94e9aa9`.
-- **Method:** ask relevant participants; locate meaning in lived practice and context; preserve differences across families, generations, roles, places, and individuals; identify outsider assumptions; determine interpretive standing by relationship and context; respect consent, privacy, and refusal; and distinguish testimony, observed practice, inference, and unknowns.
-- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-f269da5c17efaca5`.
-- **Doorway:** intentionally none. The question concerns Guide interpretive method and is fully answered in the response. No verified, materially relevant destination is needed; a tangential doorway would weaken the close.
-- **Governance:** immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
-- **Evidence boundary:** the user-supplied screenshot establishes the exact visitor question, displayed answer, and absence of a continuation doorway. It does not establish provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes.
-- **Approval:** the user explicitly instructed “elevate to gold star” after reviewing the corrected live response on 2026-11-30.
+## Community-held cultural meaning and outsider interpretation — provisional candidate (2026-11-30)
 
-- **Reconciled canonical registry:** 235 records; 194 approved Gold Stars; 139 active runtime contributors; 53 response-quality exemplars (52 standalone); 39 numbered; 155 unassigned; zero duplicate benchmark IDs. No serial or runtime authority was allocated to this exemplar.
-
+- **Status:** PROVISIONAL CANDIDATE — not a Gold Star. The original screenshot response remains preserved unchanged as an immutable near-miss.
+- **Question:** “How should the Guide distinguish a shared cultural symbol’s meaning to a community from an outsider’s interpretation of it?”
+- **Structural repair:** PR #2340 merged as `7ca1c815170b91ea63a8e750aa5d51ffb7e059f5`; PR #2341 restored the visible rotating Guide loading prompts. Both changes are included in the primary production codebase.
+- **Production:** the structural repair was committed and deployed before Gold Star approval. The subsequent registry-only PR #2343 was an erroneous premature approval and is being corrected.
+- **Candidate method:** distinguish community accounts and lived practice from provisional outsider readings; preserve internal plurality and disagreement; make interpretive standing context-dependent; protect consent and restricted knowledge; separate testimony, observed practice, inference, and unknowns.
+- **Doorway:** candidate rationale is intentionally none; user review of the live presentation is still required.
+- **Next gate:** user retests the corrected live Guide response and explicitly approves or requests further repair. Only after explicit approval may a separate registry PR promote the candidate, allocate a serial if requested, and update the approved counts.
+- **Governance:** no Gold Star status, serial, exact-answer authority, deterministic fallback eligibility, active quality contribution, or runtime/adaptive transfer is granted before that approval.
+- **Assessment:** 9.7/10 (assistant assessment, not a user-assigned rating); provisional pending user review.
