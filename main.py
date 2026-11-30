@@ -20129,6 +20129,93 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                         safe_payload
                     )
 
+                # Question-fit is a delivery invariant, not merely a composition hint.
+                # This gate runs after cache reuse, response-floor enrichment, doorway
+                # reconciliation, and every other answer-changing transformation.
+                # Therefore provider success, provider exhaustion, and cache hits all
+                # receive the same final semantic check before JSON serialization.
+                if (
+                    isinstance(safe_payload, dict)
+                    and safe_payload.get("ok", True) is True
+                    and str(safe_payload.get("intent") or "").strip().upper()
+                    not in {"SAFETY_INTERRUPT", "SAFETY_CONVERSATION", "GLOSSARY_HANDOFF"}
+                    and not bool(safe_payload.get("handoff_pending"))
+                ):
+                    from gold_star_semantic_contract import (
+                        classify_question as _classify_terminal_question,
+                        evaluate_semantic_contract as _evaluate_terminal_semantics,
+                    )
+                    if _classify_terminal_question(query).get("type") == "feedback_loop_distinction":
+                        _terminal_semantics = _evaluate_terminal_semantics(query, safe_payload)
+                        if _terminal_semantics.get("hard_failures"):
+                            import general_guide_composition as _terminal_guide_composition
+                            _terminal_recovery = _terminal_guide_composition.feedback_loop_distinction_recovery(query)
+                            _terminal_recovery_payload = (
+                                {"ok": True, "response": _terminal_recovery.get("response")}
+                                if isinstance(_terminal_recovery, dict) else None
+                            )
+                            _terminal_recovery_semantics = (
+                                _evaluate_terminal_semantics(query, _terminal_recovery_payload)
+                                if _terminal_recovery_payload else {}
+                            )
+                            if not _terminal_recovery_semantics.get("hard_failures"):
+                                _terminal_answer = _sanitize_basic_inquiry_response(
+                                    str(_terminal_recovery.get("response") or "")
+                                )
+                                safe_payload["response"] = _terminal_answer
+                                if "answer" in safe_payload:
+                                    safe_payload["answer"] = _terminal_answer
+                                for _field in (
+                                    "answer_basis", "evidence", "recommendation",
+                                    "canonical_doorway", "doorway_title", "doorway_url",
+                                    "doorway_rationale", "doorway_decision",
+                                    "doorway_selection_status", "doorway_selection_evaluated",
+                                    "doorway_selection_source",
+                                ):
+                                    if _field in _terminal_recovery:
+                                        safe_payload[_field] = _terminal_recovery[_field]
+                                safe_payload["response_provenance"] = {
+                                    "class": "deterministic_recovery",
+                                    "provider": "verified_archive_feedback_loop_recovery",
+                                    "model": "deterministic-source-grounded-contract",
+                                    "quality_adjusted_llm_eligible": False,
+                                    "llm_invoked": False,
+                                }
+                                safe_payload["processing"] = "feedback_loop_final_delivery_recovery"
+                                safe_payload["route_source"] = "guide_final_visitor_delivery_boundary"
+                                safe_payload["semantic_contract"] = _terminal_recovery_semantics
+                                print(
+                                    "The Guide final delivery boundary: rejected a question-mismatched "
+                                    "feedback-loop answer and restored the verified Archive-grounded recovery."
+                                )
+                            else:
+                                safe_payload = dict(safe_payload)
+                                safe_payload.update({
+                                    "ok": False,
+                                    "response": (
+                                        "I couldn’t produce a reliable answer to the feedback-loop question. "
+                                        "The final response did not meet the required distinction and evidence "
+                                        "standard; please try again shortly."
+                                    ),
+                                    "error_type": "feedback_loop_semantic_integrity_failure",
+                                    "recommendation": None,
+                                    "canonical_doorway": None,
+                                    "doorway_title": None,
+                                    "doorway_url": None,
+                                    "doorway_decision": "omit",
+                                    "response_provenance": {
+                                        "class": "deterministic_recovery",
+                                        "provider": "honest_semantic_failure",
+                                        "model": None,
+                                        "llm_invoked": False,
+                                    },
+                                })
+                                _outer_status = 503
+                                print(
+                                    "The Guide final delivery boundary withheld a feedback-loop response "
+                                    "after bounded recovery failed semantic validation."
+                                )
+
                 # Preserve the terminal payload/status exactly as serialized;
                 # downstream audit hooks must not observe a pre-gate candidate.
                 _gold_star_terminal_payload = dict(safe_payload)

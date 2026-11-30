@@ -804,12 +804,16 @@ def test_critical_live_acceptance_case_is_separate_from_fixed_calibration_suite(
     assert critical_ids == {
         "heldout-transparency-trust-relational-synthesis-001",
         "heldout-humility-spiritual-maturity-nearmiss-001",
+        "heldout-feedback-loop-distinction-001",
     }
     assert calibration_ids.isdisjoint(critical_ids)
     by_id = {item["case_id"]: item for item in critical["cases"]}
     assert by_id["heldout-transparency-trust-relational-synthesis-001"]["query"] == "What is the relationship between transparency and trust?"
     humility = by_id["heldout-humility-spiritual-maturity-nearmiss-001"]
     assert humility["query"] == "What is the relationship between humility and spiritual maturity?"
+    feedback_loop = by_id["heldout-feedback-loop-distinction-001"]
+    assert feedback_loop["query"] == "How can the Guide distinguish a reinforcing feedback loop from a balancing one in a short Archive example, and what evidence would support the distinction?"
+    assert feedback_loop["expected_doorway"]["url"] == "https://geralddaquila.com/2026/04/07/how-systems-shape-behavior/"
     assert humility["expected_doorway"]["title"] == "Spirituality Without Escapism: Staying Human During Awakening Narratives"
     assert humility["expected_doorway"]["url"] == "https://geralddaquila.com/2026/11/10/spirituality-without-escapism-staying-human-during-awakening-narratives/"
     assert "attributable_llm" in humility["critical_dimensions"]
