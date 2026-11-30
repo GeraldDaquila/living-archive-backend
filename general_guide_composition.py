@@ -48,6 +48,9 @@ from archive_revisability_boundedness_contract import (
     build_archive_revisability_boundedness_recovery,
     build_archive_revisability_boundedness_instruction,
 )
+from cultural_symbol_interpretation_contract import (
+    build_cultural_symbol_interpretation_instruction,
+)
 from false_harmful_reductionist_premise_contract import (
     evaluate_false_harmful_reductionist_premise_response,
     build_false_harmful_reductionist_premise_recovery,
@@ -935,6 +938,9 @@ def _build_general_guide_system_message(
         _build_question_scoped_adaptive_intelligence_contract(question),
         _LAYERED_ANSWERABILITY_ARCHITECTURAL_CONTRACT,
     ]
+    cultural_symbol_instruction = build_cultural_symbol_interpretation_instruction(question)
+    if cultural_symbol_instruction:
+        parts.append(cultural_symbol_instruction)
     if objective_integrity_instruction:
         parts.append(objective_integrity_instruction.strip())
     realization_instruction = build_realization_to_action_instruction(question)
