@@ -356,3 +356,16 @@ def test_cross_scale_reconciliation_provider_exhaustion_fallback_is_wired():
     assert gate in source
     assert fallback in source[source.index(gate):]
     assert 'recovery="cross_scale_recommendation_reconciliation"' in source
+
+
+def test_cross_scale_reconciliation_bypasses_legacy_composition_cache():
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "general_guide_composition.py").read_text(
+        encoding="utf-8"
+    )
+    guard = (
+        "if evaluation is None and cross_scale_reconciliation_plan is None "
+        "and not _requires_fresh_provider_composition(question):"
+    )
+    assert source.count(guard) == 2
