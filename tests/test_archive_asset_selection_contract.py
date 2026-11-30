@@ -51,6 +51,11 @@ def test_recovery_is_a_complete_method_answer_and_passes_contract():
     assert report["passed"], report["missing"]
 
 
+def test_recovery_uses_real_paragraph_boundaries_not_literal_escape_sequences():
+    assert "\\n\\n" not in GOOD
+    assert "\n\n" in GOOD
+
+
 def test_incomplete_generic_essay_is_rejected():
     report = evaluate_archive_asset_selection_response(
         QUESTION,
