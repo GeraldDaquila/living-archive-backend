@@ -39,6 +39,6 @@ def test_corpus_conflict_gold_star_matches_frozen_fixture_and_nearmiss_is_preser
     assert "what evidence or source comparison could change the assessment" in record["expected_response"]
     assert registry["integrity_audit"]["registry_record_count"] == 241
     assert registry["integrity_audit"]["approved_gold_star_count"] == 200
-    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 58
-    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 57
-    assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 160
+    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 59
+    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 58
+    assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 161
