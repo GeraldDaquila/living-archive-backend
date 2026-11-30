@@ -17,7 +17,16 @@
     "structural_repair_pr": "https://github.com/GeraldDaquila/living-archive-backend/pull/2367",
     "production_commit": "c7ad0b585bdfd645f5149389c1bb6604714d27d2",
     "production_deployment": "dep-dc6i9d29lscs738h16f0",
-    "doorway_wordpress_post_id": 49186
+    "doorway_wordpress_post_id": 49186,
+    "screenshot_filename": "image(20261130-072943).png",
+    "screenshot_reviewed_at": "2026-11-30",
+    "answer_sha256": "c6e8eeb6d142af14a05d7063d55db5e02aa21a301afd8cb812bd8c80d03b94af",
+    "continuation_card_heading": "The Sovereign Prompt: How to Use AI Without Outsourcing Discernment",
+    "continuation_card_body": "This resource offers a related perspective on the question you have raised, and a useful next step if you would like to explore the topic further in the Living Archive.",
+    "linked_destination_title": "The Sovereign Prompt: How to Use AI Without Outsourcing Discernment",
+    "canonical_permalink": "https://geralddaquila.com/2026/05/04/the-sovereign-prompt-how-to-use-ai-without-outsourcing-discernment/",
+    "wordpress_post_id": 49186,
+    "wordpress_status": "publish"
   },
   "governance": {
     "runtime_transfer": false,
