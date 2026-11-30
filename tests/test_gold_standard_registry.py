@@ -3397,8 +3397,8 @@ def test_promotion_family_responsibilities_gold_star_matches_frozen_fixture():
     standalone = [item for item in approved if item.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True]
     assert len(registry["records"]) == audit["registry_record_count"] == 241
     assert len(approved) == audit["approved_gold_star_count"] == 200
-    assert len(quality) == audit["approved_response_quality_exemplar_count"] == 58
-    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 57
+    assert len(quality) == audit["approved_response_quality_exemplar_count"] == 59
+    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 58
     assert audit["active_quality_contributor_count"] == 139
     assert audit["numbered_gold_star_record_count"] == 39
     assert audit["unassigned_approved_gold_star_count"] == 161
