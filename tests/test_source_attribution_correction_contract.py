@@ -114,6 +114,8 @@ def test_near_miss_fixture_is_preserved_verbatim_and_separately_from_successor()
     assert candidate["approval"] == {"user_approved": False, "gold_star": False, "registry_admission": False}
     assert candidate["doorway"] is None
     assert candidate["response"] != record["response"]
+    assert "reassess" in candidate["response"].casefold()
+    assert candidate["provenance"]["verified_source_used"] is False
 
 
 def test_existing_mixed_source_provenance_question_remains_a_distinct_contract():
