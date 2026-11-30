@@ -36,7 +36,7 @@ def test_gold_star_registry_record_preserves_answer_and_adds_verified_doorway():
     assert capabilities["exact_answer_authority"] is False
     assert capabilities["deterministic_fallback_eligible"] is False
     assert capabilities["active_quality_contributor"] is False
-    assert record["question_family_review"]["family_id"] == "qf-9014b028258933a5"
+    assert record["question_family_review"]["family_id"] == "qf-5f5cda30b67890ea"
     assert fixture["gold_star"]["approved"] is True
     assert fixture["gold_star"]["runtime_transfer"] is False
 

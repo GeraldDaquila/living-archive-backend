@@ -12222,7 +12222,7 @@
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
       "numbering_unassigned_reason": "Standalone response-quality approval only; no human-facing display serial was requested.",
       "question_family_review": {
-        "family_id": "qf-9014b028258933a5",
+        "family_id": "qf-5f5cda30b67890ea",
         "classification": "NEW_QUESTION_FAMILY",
         "reviewed_by": "user",
         "reviewed_at": "2026-11-30",
