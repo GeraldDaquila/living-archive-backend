@@ -10,18 +10,22 @@ CONTROLLER = ROOT / "wordpress/living-archive-answer-doorway-standard/assets/gui
 EXEMPLAR = ROOT / "tests/fixtures/feedback_loop_distinction_gold_star.md"
 
 
-def test_feedback_loop_exemplar_answers_the_requested_distinction():
+def test_feedback_loop_exemplar_answers_the_requested_distinction_with_archive_provenance():
     answer = EXEMPLAR.read_text(encoding="utf-8").lower()
     for phrase in (
         "reinforcing loop",
-        "amplifies an initial change",
+        "amplifies the initial movement",
+        "success → more opportunity → more success",
+        "power → more influence → more power",
         "balancing loop",
-        "counteracts a deviation",
-        "hypothetical",
+        "rising cost → reduced demand → stabilization",
+        "stress → withdrawal → temporary relief",
         "repeated observations over time",
         "direction and timing",
         "causal direction",
-        "archive-grounded example",
+        "does not establish",
+        "direct archive evidence",
+        "conceptual sequences, not reported longitudinal studies",
     ):
         assert phrase in answer
 
@@ -101,7 +105,7 @@ def test_feedback_loop_exemplar_satisfies_the_specific_quality_contract():
     assert result["hard_failures"] == []
 
 
-def test_feedback_loop_contract_is_not_bound_to_the_backlog_example():
+def test_feedback_loop_contract_is_not_bound_to_one_archive_example():
     query = ("How can the Guide distinguish a reinforcing feedback loop from a balancing one "
              "in a short Archive example, and what evidence would support the distinction?")
     answer = (
@@ -110,7 +114,8 @@ def test_feedback_loop_contract_is_not_bound_to_the_backlog_example():
         "A balancing loop counteracts a deviation: pressure triggers corrective action that reduces the deviation "
         "and returns the system toward its target; as the deviation falls, corrective pressure eases. "
         "Evidence includes repeated observations over time and the direction and timing of changes. "
-        "Correlation does not establish causal direction. This is a hypothetical example."
+        "Correlation does not establish causal direction. The Archive source passage is direct Archive evidence "
+        "for the conceptual example, but it does not establish empirical causation."
     )
     result = evaluate_semantic_contract(query, {"ok": True, "response": answer})
     assert result["hard_failures"] == []
