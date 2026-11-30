@@ -4246,13 +4246,13 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
                         "Preserve valid adaptive_adjudication fields and exact evidence quotes from the prior candidate."
                     )
                     compact_recovery_user = (
-                        "VISITOR REQUEST AND CONTEXT:\\n"
+                        "VISITOR REQUEST AND CONTEXT:\n"
                         + original_user_context[:2400]
-                        + "\\n\\nPRIOR CANDIDATE JSON:\\n"
+                        + "\n\nPRIOR CANDIDATE JSON:\n"
                         + str(raw_output or "")[:3200]
-                        + "\\n\\nSPECIFIC CONTRACT DEFECT:\\n"
+                        + "\n\nSPECIFIC CONTRACT DEFECT:\n"
                         + str(contract_error or "")[:1200]
-                        + "\\n\\nCORRECTION REQUIREMENT:\\n"
+                        + "\n\nCORRECTION REQUIREMENT:\n"
                         + correction_content
                     )
                     recovery_messages = [
