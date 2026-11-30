@@ -47,7 +47,9 @@ def test_uncovered_obligations_are_only_a_candidate_not_an_approved_family():
     family = dict(FAMILY, invariants=["identify_operation"])
     result = classify_reasoning_challenge("familiar topic", SPEC, [family])
     assert result["outcome"] == "NEW_CHALLENGE_CANDIDATE"
+    assert result["covered_obligations"] == ["identify_operation"]
     assert result["uncovered_obligations"] == ["test_coverage"]
+    assert result["families"] == ["family_a"]
     assert result["approval_state"] == "NOT_CREATED_NOT_APPROVED"
 
 
