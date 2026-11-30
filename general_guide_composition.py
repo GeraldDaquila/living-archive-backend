@@ -98,6 +98,10 @@ from social_mechanism_grounding_contract import (
 )
 from inquiry_family_transfer_contract import classify_inquiry_family
 from reasoning_family_classification_contract import build_reasoning_family_classification_instruction
+from reasoning_family_classification_contract import (
+    evaluate_reasoning_family_classification_response,
+    build_reasoning_family_classification_recovery,
+)
 from community_rule_decision_contract import (
     build_community_rule_decision_instruction,
     evaluate_community_rule_response,
@@ -3723,6 +3727,10 @@ def _parse_factory(documents: List[Dict[str, str]], query: str = "", gold_star_c
         if len(response) > 7000:
             raise ValueError("general composition response is too long")
 
+        reasoning_family_report = evaluate_reasoning_family_classification_response(query, response)
+        if reasoning_family_report.get("applies") and not reasoning_family_report.get("passed"):
+            raise ValueError("reasoning-family answer is structurally incomplete: " + ",".join(reasoning_family_report.get("missing") or []))
+
         asset_selection_report = evaluate_archive_asset_selection_response(query, response)
         if asset_selection_report.get("applies") and not asset_selection_report.get("passed"):
             raise ValueError(
@@ -4158,6 +4166,9 @@ def _parse_factory(documents: List[Dict[str, str]], query: str = "", gold_star_c
                     raise ValueError("provider response too short for basic visitor bounds")
                 if len(response) > 7000:
                     raise ValueError("provider response too long for basic visitor bounds")
+                reasoning_family_report = evaluate_reasoning_family_classification_response(query, response)
+                if reasoning_family_report.get("applies") and not reasoning_family_report.get("passed"):
+                    raise ValueError("provider response failed the hard reasoning-family visitor boundary: " + ",".join(reasoning_family_report.get("missing") or []))
                 # Preserve question-specific conceptual requirements in the
                 # hard-integrity compatibility lane. A strict-lane rejection
                 # must not be undone by soft fallback for a substantive omission.
@@ -5501,6 +5512,12 @@ def _append_archive_cosmology_evidence_continuation(
 def enforce_response_contracts(question: str, response: str) -> str:
     """Validate question-specific answer obligations at the final runtime boundary."""
     candidate = _sanitize_candidate(response)
+    reasoning_family_report = evaluate_reasoning_family_classification_response(question, candidate)
+    if reasoning_family_report.get("applies") and not reasoning_family_report.get("passed"):
+        candidate = build_reasoning_family_classification_recovery()
+        recovery_report = evaluate_reasoning_family_classification_response(question, candidate)
+        if not recovery_report.get("passed"):
+            raise RuntimeError("Reasoning-family terminal recovery failed its own contract: " + ",".join(recovery_report.get("missing") or []))
     # A question-scoped non-coercion contract must survive every provider path.
     # Replace incomplete answers with the bounded recovery; preserve complete prose.
     if is_noncoercive_support_question(question) and not has_noncoercive_support_response(candidate):
