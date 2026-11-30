@@ -35,6 +35,8 @@ def test_loading_interlude_is_owned_by_the_request_controller():
     assert "prefers-reduced-motion: reduce" in source
     assert "startGuideLoadingInterlude(responseText);" in source
     assert "stopGuideLoadingInterlude(responseText);" in source
+    assert "interlude.hidden = false;" in source
+    assert "interlude.hidden = true;" in source
 
 
 def test_loading_interlude_cleans_up_in_the_request_finally_path():
