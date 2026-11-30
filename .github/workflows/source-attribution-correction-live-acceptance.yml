@@ -27,7 +27,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: guide-primary-source-attribution-correction-live-acceptance
+  # Isolate each PR from main's primary-production acceptance run.
+  group: guide-source-attribution-correction-live-acceptance-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
