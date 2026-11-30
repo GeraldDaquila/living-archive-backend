@@ -12197,7 +12197,7 @@
       },
       "rating": null,
       "assistant_assessment_out_of_10": 9.7,
-      "rating_out_of_10": 9.7,
+      "rating_out_of_10": null,
       "freeze_policy": "immutable_user_approved_gold_standard",
       "user_reviewed_response": true,
       "explicit_user_elevation_approval": true,

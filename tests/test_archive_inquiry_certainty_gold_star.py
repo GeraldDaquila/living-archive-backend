@@ -31,6 +31,9 @@ def test_gold_star_registry_record_preserves_answer_and_adds_verified_doorway():
     assert record["user_reviewed_response"] is True
     assert record["explicit_user_elevation_approval"] is True
     assert record["runtime_transfer"] is False
+    assert record["rating"] is None
+    assert record["rating_out_of_10"] is None
+    assert record["assistant_assessment_out_of_10"] == 9.7
     capabilities = record["gold_star_capabilities"]
     assert capabilities["standalone_response_quality_exemplar"] is True
     assert capabilities["exact_answer_authority"] is False
