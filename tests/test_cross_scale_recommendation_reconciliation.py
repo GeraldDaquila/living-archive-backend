@@ -131,3 +131,15 @@ def test_provider_exhaustion_has_a_bounded_cross_scale_recovery_before_generic_n
     generic_none_index = source.index(generic_none, fallback_index)
     assert gate_index < fallback_index < generic_none_index
     assert '"response": cross_scale_reconciliation_recovery()' in source[gate_index:generic_none_index]
+
+
+
+def test_provider_exhaustion_recovery_precedes_generic_conceptual_relationship_fallback():
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "general_guide_composition.py").read_text(
+        encoding="utf-8"
+    )
+    gate = source.index("if cross_scale_reconciliation_plan is not None:")
+    fallback = source.index("relationship_recovery =")
+    assert gate < fallback
