@@ -113,6 +113,8 @@ def test_live_acceptance_uses_one_consistent_qa_or_primary_target_and_exact_sha(
     assert workflow.count("BASE_URL: " + base_expression) == 2
     assert workflow.count("EXPECTED_COMMIT: " + sha_expression) == 2
     assert "pull_request:" in workflow and "push:" in workflow
+    assert '"authoritative_doorway": body.get("authoritative_doorway") in (None, {})' in workflow
+    assert 'body.get("doorway_url") is None' in workflow
 
 
 def test_outermost_visitor_boundary_cannot_restore_an_unverified_attribution_doorway():
