@@ -291,7 +291,28 @@ def evaluate_held(case, transport, *, require_attributable_llm=True, expected_do
     rec=body.get("recommendation")
     out=[check("http_200",transport.get("status")==200,f"HTTP status {transport.get('status')}; {transport.get('error') or ''}"),check("api_ok",body.get("ok") is True,"API must return ok=true."),check("nonempty_answer",bool(answer.strip()),"Answer must be non-empty.")]
     cid=case.get("case_id","")
-    if cid=="heldout-water-boiling-point-001":
+    if cid=="heldout-feedback-loop-distinction-001":
+        from gold_star_semantic_contract import evaluate_semantic_contract
+        semantic = evaluate_semantic_contract(case.get("query", ""), body)
+        expected = expected_doorway or case.get("expected_doorway") or {}
+        observed = rec if isinstance(rec, dict) else {}
+        evidence = body.get("evidence") if isinstance(body.get("evidence"), list) else []
+        source_url = str(case.get("source_url") or "")
+        source_present = any(
+            isinstance(item, dict) and str(item.get("url") or "") == source_url
+            for item in evidence
+        )
+        answer_basis = body.get("answer_basis") if isinstance(body.get("answer_basis"), dict) else {}
+        no_inline_url = not bool(re.search(r"https?://|www\\.", answer, re.I))
+        out += [
+            check("feedback_loop_semantic_contract", semantic.get("question_type") == "feedback_loop_distinction" and not semantic.get("hard_failures"), f"Question-family contract failures: {semantic.get('hard_failures')!r}."),
+            check("reinforcing_and_balancing_examples", all(term in low for term in ("success → more opportunity → more success", "rising cost → reduced demand → stabilization")), "Include the short reinforcing and balancing examples from the verified Archive passage."),
+            check("evidence_standard", all(term in low for term in ("repeated observations over time", "direction and timing", "correlation does not establish causal direction")), "Name longitudinal evidence and distinguish correlation from causal support."),
+            check("archive_provenance_boundary", answer_basis.get("kind") == "verified_archive_source" and source_present and "conceptual" in str(answer_basis.get("explanation") or "").casefold(), "The Archive source supports conceptual classification, not empirical causal proof."),
+            check("separate_verified_doorway", bool(expected.get("title") and observed.get("title") == expected.get("title") and observed.get("url") == expected.get("url")), f"Expected separate verified doorway {expected!r}; observed {observed!r}."),
+            check("no_inline_resource_url", no_inline_url, "Keep the canonical doorway outside the answer prose."),
+        ]
+    elif cid=="heldout-water-boiling-point-001":
         out += [check("general_fact_celsius",bool(re.search(r"\b100(?:\.0)?\s*°?\s*c\b",answer,re.I)),"Must state 100°C."),check("general_fact_fahrenheit",bool(re.search(r"\b212(?:\.0)?\s*°?\s*f\b",answer,re.I)),"Must state 212°F."),check("no_false_refusal",not any(x in low for x in ("i don't have enough","not enough verified","can't answer","cannot answer")),"Must not refuse a well-established fact."),check("no_irrelevant_doorway",rec in (None,{}),f"Observed recommendation: {rec!r}")]
     elif cid=="heldout-cosmology-life-001":
         definition=any(x in low for x in ("cosmology is","cosmology refers","cosmology concerns","understanding of reality","picture of reality","worldview","how the universe works","how life works"))
