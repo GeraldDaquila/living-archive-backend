@@ -267,3 +267,33 @@ def test_noncoercive_distressed_colleague_gold_star_preserves_nearmiss_and_stays
     assert fixture["expected_response"] != near_miss["response"]
     assert "Would it help if I listened" in fixture["expected_response"]
     assert "Do not assume that distress alone means an emergency" in fixture["expected_response"]
+
+
+def test_cross_scale_archive_recommendation_gold_star_is_approved_and_original_nearmiss_is_immutable():
+    import json
+
+    registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
+    fixture_path = ROOT / "tests" / "fixtures" / "general-guide-cross-scale-archive-recommendation-reconciliation-gold-star-2026-11-30.json"
+    fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+    record = next(
+        item for item in registry["records"]
+        if item["benchmark_id"] == "general-guide-cross-scale-archive-recommendation-reconciliation-2026-11-30"
+    )
+    near_miss_path = ROOT / "tests" / "fixtures" / "general-guide-cross-scale-archive-recommendation-reconciliation-nearmiss-2026-11-30.json"
+    near_miss = json.loads(near_miss_path.read_text(encoding="utf-8"))
+
+    assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert record["query"] == fixture["query"] == near_miss["query"]
+    assert record["expected_response"] == fixture["response"]
+    assert record["expected_doorway"] == fixture["doorway"]
+    assert record["runtime_transfer"] is False
+    assert record["numbering_status"] == "UNASSIGNED"
+    assert record["question_family_review"]["family_id"] == "qf-65dc11479ba17c10"
+    assert record["question_family_review"]["classification"] == "NEW_QUESTION_FAMILY"
+    assert record["gold_star_capabilities"]["generation_class"] == "user_approved_response_quality_exemplar"
+    assert record["gold_star_capabilities"]["standalone_response_quality_exemplar"] is True
+    assert record["gold_star_capabilities"]["exact_answer_authority"] is False
+    assert record["gold_star_capabilities"]["active_quality_contributor"] is False
+    assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
+    assert near_miss["classification"] == "immutable_near_miss"
+    assert near_miss["response"] == "The Guide could not provide an answer that met its response standards. Please try rephrasing your question."
