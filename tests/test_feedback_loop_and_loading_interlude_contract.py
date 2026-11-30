@@ -92,3 +92,18 @@ def test_feedback_loop_exemplar_satisfies_the_specific_quality_contract():
     result = evaluate_semantic_contract(query, {"ok": True, "response": answer})
     assert result["question_type"] == "feedback_loop_distinction"
     assert result["hard_failures"] == []
+
+
+def test_feedback_loop_contract_is_not_bound_to_the_backlog_example():
+    query = ("How can the Guide distinguish a reinforcing feedback loop from a balancing one "
+             "in a short Archive example, and what evidence would support the distinction?")
+    answer = (
+        "A reinforcing loop amplifies an initial increase: adoption increases visibility, "
+        "visibility attracts users, and more users further increase adoption; the causal cycle feeds back. "
+        "A balancing loop counteracts a deviation: pressure triggers corrective action that reduces the deviation "
+        "and returns the system toward its target; as the deviation falls, corrective pressure eases. "
+        "Evidence includes repeated observations over time and the direction and timing of changes. "
+        "Correlation does not establish causal direction. This is a hypothetical example."
+    )
+    result = evaluate_semantic_contract(query, {"ok": True, "response": answer})
+    assert result["hard_failures"] == []
