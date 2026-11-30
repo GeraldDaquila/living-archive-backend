@@ -43,6 +43,11 @@ from identity_transition_discernment_contract import (
     build_identity_transition_recovery,
     build_identity_transition_instruction,
 )
+from archive_revisability_boundedness_contract import (
+    evaluate_archive_revisability_boundedness_response,
+    build_archive_revisability_boundedness_recovery,
+    build_archive_revisability_boundedness_instruction,
+)
 from false_harmful_reductionist_premise_contract import (
     evaluate_false_harmful_reductionist_premise_response,
     build_false_harmful_reductionist_premise_recovery,
@@ -213,6 +218,9 @@ def _build_question_scoped_adaptive_intelligence_contract(question: str) -> str:
     premise_instruction = build_false_harmful_reductionist_premise_instruction(question)
     if premise_instruction:
         parts.append(premise_instruction)
+    archive_revisability_instruction = build_archive_revisability_boundedness_instruction(question)
+    if archive_revisability_instruction:
+        parts.append(archive_revisability_instruction)
     parts.append("META-GOVERNANCE SCOPE:" + meta)
     return "\n\n".join(parts)
 
@@ -5442,6 +5450,9 @@ def _append_archive_cosmology_evidence_continuation(
 def enforce_response_contracts(question: str, response: str) -> str:
     """Validate question-specific answer obligations at the final runtime boundary."""
     candidate = _sanitize_candidate(response)
+    archive_revisability_report = evaluate_archive_revisability_boundedness_response(question, candidate)
+    if archive_revisability_report.get("applies") and not archive_revisability_report.get("passed"):
+        candidate = build_archive_revisability_boundedness_recovery()
     premise_report = evaluate_false_harmful_reductionist_premise_response(question, candidate)
     if premise_report.get("applies") and not premise_report.get("passed"):
         candidate = build_false_harmful_reductionist_premise_recovery()
@@ -5830,6 +5841,18 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
             "missing": narrative_report.get("missing") or [],
             "recovery_validated": True,
         }
+        return finalized
+    archive_revisability_report = evaluate_archive_revisability_boundedness_response(question, terminal_response)
+    if archive_revisability_report.get("applies") and not archive_revisability_report.get("passed"):
+        finalized = dict(payload)
+        recovery = build_archive_revisability_boundedness_recovery()
+        recovery_report = evaluate_archive_revisability_boundedness_response(question, recovery)
+        if not recovery_report.get("passed"):
+            raise RuntimeError("Archive revisability boundedness recovery failed its own contract: " + ",".join(recovery_report.get("missing") or []))
+        finalized["response"] = recovery
+        if "answer" in finalized:
+            finalized["answer"] = recovery
+        finalized["archive_revisability_boundedness_gate"] = {"status": "deterministic_recovery_applied", "contract_version": archive_revisability_report.get("version"), "missing": archive_revisability_report.get("missing") or [], "recovery_validated": True}
         return finalized
     premise_report = evaluate_false_harmful_reductionist_premise_response(question, terminal_response)
     if premise_report.get("applies") and not premise_report.get("passed"):
