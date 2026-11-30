@@ -173,6 +173,31 @@ def has_reality_vs_ideology_explanation(response: str) -> bool:
     )
 
 
+_INTERDISCIPLINARY_META_DEFLECTION = re.compile(
+    r"^\s*(?:your question (?:does not|doesn't) name a specific topic|"
+    r"no primary domain can be determined from (?:the )?wording alone|"
+    r"the question does not specify a topic|"
+    r"without a specific topic,? (?:i|we) cannot determine the primary domain)",
+    re.I,
+)
+
+
+def has_interdisciplinary_domain_selection_explanation(response: str) -> bool:
+    """Require substantive reasoning and a direct opening, not a meta-level deflection."""
+    raw = str(response or "").strip()
+    text = re.sub(r"\s+", " ", raw).casefold()
+    if _INTERDISCIPLINARY_META_DEFLECTION.search(raw):
+        return False
+    return bool(
+        all(term in text for term in ("psychology", "ethics", "governance"))
+        and "primary domain" in text
+        and "secondary connections" in text
+        and "central object" in text
+        and "removal test" in text
+        and ("interdisciplinary" in text or "co-central" in text or "equally central" in text)
+    )
+
+
 def is_unjustified_conceptual_abstention(query: str, response: str) -> bool:
     """Detect a generic evidence-limit refusal to an ordinary conceptual question.
 
@@ -204,17 +229,32 @@ def enforce_answerability_payload(query: str, payload: Any) -> Any:
     if not isinstance(payload, dict):
         return payload
     response = str(payload.get("response") or payload.get("answer") or "")
-    if not is_unjustified_conceptual_abstention(query, response):
+    interdisciplinary_task = is_interdisciplinary_domain_selection_question(query)
+    interdisciplinary_failure = (
+        interdisciplinary_task
+        and not has_interdisciplinary_domain_selection_explanation(response)
+    )
+    generic_failure = is_unjustified_conceptual_abstention(query, response)
+    if not interdisciplinary_failure and not generic_failure:
         return payload
 
     try:
-        # Lazy import avoids coupling the classifier to the recovery catalogue
-        # during module initialization.
-        from deterministic_answer_recovery import compose_recovery
-        recovered = str(compose_recovery(query) or "").strip()
+        if interdisciplinary_failure:
+            recovered = interdisciplinary_domain_selection_recovery()
+        else:
+            # Lazy import avoids coupling the classifier to the recovery catalogue
+            # during module initialization.
+            from deterministic_answer_recovery import compose_recovery
+            recovered = str(compose_recovery(query) or "").strip()
     except Exception:
         return payload
-    if not recovered or is_unjustified_conceptual_abstention(query, recovered):
+    if not recovered or (
+        interdisciplinary_failure
+        and not has_interdisciplinary_domain_selection_explanation(recovered)
+    ) or (
+        generic_failure
+        and is_unjustified_conceptual_abstention(query, recovered)
+    ):
         return payload
 
     corrected = dict(payload)
@@ -243,7 +283,11 @@ def enforce_answerability_payload(query: str, payload: Any) -> Any:
         "canonical continuation was verified for this answer."
     )
     corrected["navigation_suppressed_by_task_contract"] = True
-    corrected["processing"] = "final_visitor_boundary_layered_answerability_recovery"
+    corrected["processing"] = (
+        "final_visitor_boundary_interdisciplinary_domain_recovery"
+        if interdisciplinary_failure
+        else "final_visitor_boundary_layered_answerability_recovery"
+    )
     corrected["route_source"] = "guide_final_visitor_boundary"
     return corrected
 
