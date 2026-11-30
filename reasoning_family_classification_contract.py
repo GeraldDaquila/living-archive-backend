@@ -161,6 +161,15 @@ def classify_reasoning_challenge(
                     "reason": "minimal_compatible_composition_covers_all_obligations",
                     "families": [item["reasoning_family"] for item in selected],
                     "covered_obligations": sorted(covered), "uncovered_obligations": []}
+    if len(compatible) > 4 and set(obligations).issubset(
+        set().union(*(set(d["invariants"]) for d in compatible))
+    ):
+        return {"outcome": "INSUFFICIENT_INFORMATION",
+                "reason": "potential_composition_exceeds_safe_depth_bound",
+                "families": [d["reasoning_family"] for d in compatible],
+                "covered_obligations": list(obligations),
+                "uncovered_obligations": []}
+
     # If no complete solution exists, report the strongest *valid* partial
     # composition. Never union coverage across mutually incompatible families.
     partial = []
