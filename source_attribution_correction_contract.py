@@ -25,7 +25,7 @@ def build_source_attribution_correction_instruction() -> str:
         "and the most precise available page/section/paragraph/line/timestamp locator. Retrieve the supporting passage and enough surrounding context to check wording, "
         "referent, scope, modality, conditions, qualifications, exceptions, and date/version; metadata or a search snippet alone does not establish support.\n"
         "Classify the defect precisely: wrong source, wrong author, inaccurate quotation, paraphrase drift, missing context, unsupported claim, stale/version mismatch, "
-        "or conflict between sources. Separate what the source establishes from the Guide's interpretation and inference. Trace every conclusion dependent on the faulty attribution.\n"
+        "or conflict between sources. Separate what the source establishes from the Guide's interpretation and inference. Trace every dependent claim and conclusion back to the faulty attribution.\n"
         "Revise in proportion to the evidence: correct the citation if the claim is independently supported; narrow or qualify partial support; re-evaluate reasoning if a premise changes; "
         "withdraw or rewrite claims without adequate support. Explain whether and why the conclusion changes. Acknowledge the error and apologize plainly. Preserve a traceable correction record "
         "containing the original claim/citation, defect, verified replacement evidence, affected claims, revision, and correction time. If the source cannot be accessed or verified, say so; "
