@@ -81,6 +81,10 @@ from noncoercive_support_contract import (
     is_noncoercive_support_question,
     noncoercive_support_recovery,
 )
+from cross_scale_recommendation_reconciliation import (
+    build_cross_scale_reconciliation_plan,
+    enforce_cross_scale_reconciliation_payload,
+)
 
 from social_mechanism_grounding_contract import (
     requires_grounded_mechanism_example as _shared_requires_grounded_mechanism_example,
@@ -6739,6 +6743,14 @@ def compose(
         if layered_answerability_plan else ""
     )
 
+    # A distinct task contract handles reconciliation of recommendations across
+    # local and civilizational scales; it does not infer the unnamed sources.
+    cross_scale_reconciliation_plan = build_cross_scale_reconciliation_plan(question)
+    cross_scale_reconciliation_instruction = (
+        cross_scale_reconciliation_plan["composition_instruction"] + "\n\n"
+        if cross_scale_reconciliation_plan else ""
+    )
+
     public_live_source_instruction = _public_live_source_security_instruction(context_data)
     objective_integrity_instruction = _objective_integrity_instruction(question)
 
@@ -7034,6 +7046,7 @@ def compose(
         )
         + incomplete_knowledge_instruction
         + layered_answerability_instruction
+        + cross_scale_reconciliation_instruction
         + integrity_recovery_instruction
         + archive_contrast_instruction
         + explicit_invitation_instruction
@@ -7915,6 +7928,10 @@ def compose(
             else "SOURCE_CONTRADICTION_QUESTION_NO_VERIFIED_DIRECT_METHOD_RESOURCE"
         )
         candidate["doorway_selection_evaluated"] = True
+
+    # Enforce the source-faithful cross-scale recommendation method after
+    # provider composition, before cache staging and visitor serialization.
+    candidate = enforce_cross_scale_reconciliation_payload(question, candidate)
 
     provider_candidate_response = candidate.pop("_provider_execution_candidate_response", None)
     if candidate.get("_provider_execution_verified") is True and str(candidate.get("response") or "") != str(provider_candidate_response or ""):
