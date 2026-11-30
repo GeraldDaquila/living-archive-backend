@@ -67,10 +67,10 @@ def evaluate_archive_asset_selection_response(question: str, response: str) -> d
     text = " ".join(str(response or "").casefold().split())
     checks = {
         "question_decomposition": bool(re.search(r"\b(?:decompos\w*|distinct|subquestion|parts? of the question|informational needs)\b", text)),
-        "content_based_retrieval": bool(re.search(r"\b(?:retrieve|search|candidate|candidates)\b", text) and re.search(r"\b(?:actual content|substance|inspect|source material)\b", text)),
+        "content_based_retrieval": bool(re.search(r"\b(?:retrieve|search|candidate|candidates)\b", text) and re.search(r"\b(?:actual contents?|substance|inspect|source material)\b", text)),
         "distinct_source_roles": bool(re.search(r"\b(?:each|per) asset\b", text) and re.search(r"\b(?:contribution|role|addresses|supports)\b", text) and re.search(r"\b(?:distinct|different|complement)\b", text)),
         "relationship_explanation": bool(re.search(r"\b(?:relationship|connect|connection|complement|qualif|contextualiz|distinguish)\w*\b", text)),
-        "claim_synthesis_orientation_separation": all(re.search(p, text) for p in (r"\b(?:direct|source-supported) claims?\b", r"\bsynthesis\b", r"\borientation\b")),
+        "claim_synthesis_orientation_separation": all(re.search(p, text) for p in (r"\b(?:(?:direct|source-supported) claims?|claims? directly supported)\b", r"\bsynthesis\b", r"\borientation\b")),
         "claim_level_provenance": bool(re.search(r"\b(?:claim|claims)\b", text) and re.search(r"\b(?:source|asset)\b", text) and re.search(r"\b(?:support|attribute|trace|point)\w*\b", text)),
         "ordered_navigation_path": bool(re.search(r"\b(?:ordered|reading order|order to read|sequence)\b", text) and re.search(r"\b(?:navigation path|navigate|open)\b", text)),
         "canonical_link_verification": bool(re.search(r"\bcanonical\b", text) and re.search(r"\b(?:verify|verified|verification)\w*\b", text) and re.search(r"\burl\b", text)),
