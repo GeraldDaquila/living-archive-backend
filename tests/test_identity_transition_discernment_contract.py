@@ -26,6 +26,7 @@ def test_screenshot_question_is_recognized_as_identity_transition_not_soul_direc
 
 
 def test_identity_transition_recovery_preserves_existing_contract():
+    evaluate_identity_transition_response(QUESTION, "")
     answer = build_identity_transition_recovery()
     report = evaluate_identity_transition_response(QUESTION, answer)
     assert report["applies"] is True
@@ -100,6 +101,7 @@ def test_adjacent_identity_questions_do_not_trigger_specialist_contract():
 
 
 def test_identity_transition_recovery_preserves_agency_and_non_diagnosis():
+    evaluate_identity_transition_response(QUESTION, "")
     answer = build_identity_transition_recovery()
     assert "I cannot know" in answer
     assert "Your judgment remains yours" in answer
