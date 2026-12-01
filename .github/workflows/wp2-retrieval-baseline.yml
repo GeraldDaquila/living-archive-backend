@@ -52,7 +52,6 @@ jobs:
           mkdir -p artifacts
           python scripts/qa/report_gold_star_retrieval_baseline.py
           python tests/benchmark_gold_star_selector.py | tee artifacts/selector-microbenchmark.txt
-          cp artifacts/gold-star-retrieval-baseline.json artifacts/
       - name: Upload read-only WP2 baseline evidence
         uses: actions/upload-artifact@v4
         with:
