@@ -29,6 +29,8 @@ on:
       - "docs/qa/gold_star_qualitative_transfer_review.json"
       - "docs/qa/gold_star_transferability_map.json"
       - "tests/test_gold_star_*.py"
+      - "tests/test_false_harmful_reductionist_premise_gold_star.py"
+      - "tests/test_sincere_false_premise_gold_star.py"
       - "docs/qa/GOLD_STAR_INVENTORY_RECONCILIATION_2026-12-01.md"
       - ".github/workflows/gold-star-authority-wp1.yml"
 
