@@ -154,3 +154,25 @@ No Render service was suspended or deleted as part of this work. The connected R
 ### Current QA migration status
 
 PR #2415 is merged and its required deterministic GitHub jobs passed. The Pinecone-bypass service is now parity-covered for its configured deterministic suite, and the duplicate problem-boundary services are the next strong retirement candidates. Continue to preserve production Primary, USE2 Mirror, normal Pinecone retrieval, and visitor routing.
+
+
+## Follow-up branch-specific validation — 2026-12-01
+
+The following branch-scoped Actions evidence was checked after the initial migration register update:
+
+- Mini-USE candidate branch `fix/case-discovery-evidence-gate`: latest Mini-USE Validation run [38119463568](https://github.com/GeraldDaquila/mini-use-payhip/actions/runs/38119463568) succeeded; latest Stewardship Audit run [38119463715](https://github.com/GeraldDaquila/mini-use-payhip/actions/runs/38119463715) succeeded. Both ran on head `3781ee9d9d41b0f6dcfaa9e155527b01ffff195f`. This branch has successful branch-specific validation evidence.
+- Mini-USE stewardship branch `stewardship-m0.9.68-audit`: latest observed Stewardship Audit run [35494935970](https://github.com/GeraldDaquila/mini-use-payhip/actions/runs/35494935970) succeeded on head `6bc79ae8972574b7e12f1fa0b323c4a98b95175b`. The branch listing did not establish a corresponding full Mini-USE Validation and case-discovery run on that same head. Keep its Render branch service active until those exact checks are evidenced.
+- Backend Safety branch `safety/standalone-deterministic-20261109`: latest observed Standalone Deterministic Safety Validation run [42705253122](https://github.com/GeraldDaquila/living-archive-backend/actions/runs/42705253122) succeeded on head `0fad5a2525014f56fcf5d2230d00eb480b14c972`.
+
+The paid Render service `living-archive-safety-primary-candidate` is configured to run `uvicorn main:app` from the Safety branch, rather than executing a test suite as its start command. Treat it as a running candidate application, not a disposable QA runner. The branch's deterministic validation passing does not by itself establish that the candidate application can be retired; retain it pending an explicit runtime/dependency decision.
+
+The two problem-boundary Gold Star Render services were re-inspected in their owning workspace. Both remain active, Free tier, and have identical start commands and identical branch `fix/guide-problem-boundary-gold-star-20261120`. Their GitHub deterministic suite and local API acceptance passed in run `46556573003`; main-branch consolidated validation also completed successfully in run `46562139857`. They remain reversible suspension candidates only after confirming no external consumer depends on either service URL. No Render suspension/deletion capability is exposed by the connected management actions; no service was changed.
+
+The Pinecone-bypass QA service remains active, Free tier, auto-deploy off. Its inspected start command includes the deterministic test set, registry validation, General Guide composition QA, and HRN relational-return QA now represented in the consolidated GitHub workflow. This is a Render QA-footprint candidate, not a Pinecone quota savings measure.
+
+Current main-branch validation after the latest documentation and parity merges:
+- QA Consolidation run `46562139857`: both `registry-and-static-qa` and `deterministic-safety` succeeded.
+- v487 validation runs `46562139931` and `46562189341`: succeeded.
+- Provider health regression run `46562189327`: succeeded.
+
+No production Primary or USE2 Mirror service, production routing, Pinecone configuration, credentials, index, or visitor retrieval behavior was modified.
