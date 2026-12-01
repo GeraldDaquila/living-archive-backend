@@ -47,3 +47,18 @@ def test_contract_never_auto_elevates_a_candidate():
     snapshot = contract_snapshot()
     assert snapshot["automatic_gold_star_elevation"] is False
     assert snapshot["explicit_approval_required"] is True
+
+
+def test_provider_exhaustion_recovery_returns_the_substantive_transfer_rule():
+    from deterministic_answer_recovery import compose_recovery
+
+    response = compose_recovery(QUESTION)
+    assert "failed transfer" in response.casefold()
+    assert "held-out set" in response.casefold()
+    assert "explicit approval" in response.casefold()
+
+
+def test_candidate_lesson_transfer_is_registered_for_deterministic_recovery():
+    from deterministic_answer_recovery import has_registered_recovery
+
+    assert has_registered_recovery(QUESTION)
