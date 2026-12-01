@@ -46,7 +46,8 @@ jobs:
           timeout --signal=TERM --kill-after=20s 5m pytest -q \
             tests/test_safety_cross_instance.py \
             tests/test_safety_session.py \
-            tests/test_safety_readiness.py
+            tests/test_safety_readiness.py \
+            tests/test_safety_readiness_monitor_workflow.py
 
 # GitHub-hosted CI only. No Render service, production secret, or live endpoint
 # is touched by this workflow.
