@@ -181,7 +181,7 @@ def lesson_transfer_compatibility(
         allowed.add("felt_truth_claim_discernment")
     if re.search(r"\b(?:soul|oversoul|personality)\b", q):
         allowed.add("personality_soul_oversoul_discernment")
-    pain_subject = bool(re.search(r"\b(?:pain|suffer\w*|hurt|wound\w*)\b, q))
+    pain_subject = bool(re.search(r"\b(?:pain|suffer\w*|hurt|wound\w*)\b", q))
     if inquiry.get("identity_focus") and pain_subject:
         allowed.add("pain_identity_distinction_and_self_continuity")
     if reasoning_family in allowed and not _GOVERNANCE_FAMILY.search(reasoning_family):
