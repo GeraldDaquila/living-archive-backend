@@ -4,6 +4,7 @@ from pathlib import Path
 
 import main
 from guide_fuzzy_relevance import score_resource_fit
+from guide_fuzzy_evidence_gates import assess_resource_evidence
 
 FIXTURE = Path(__file__).parent / "fixtures" / "fuzzy_fallback_replay_simulated_cases.json"
 FALLBACK_METRIC_PATHWAYS = {"provider_bank_exhausted", "composition_exception"}
@@ -45,21 +46,29 @@ def test_simulated_fallback_replay_reports_pathways_and_counterfactuals():
         scored_details = []
         for candidate in candidates:
             dimensions = score_resource_fit(case["query"], candidate)
+            evidence = assess_resource_evidence(case["query"], candidate)
             scored_details.append({
                 "candidate_id": candidate["candidate_id"],
                 "overall_shadow_score": dimensions["overall_shadow_score"],
+                "diagnostic_eligible": evidence["diagnostic_eligible"],
+                "hard_exclusion_reasons": evidence["hard_exclusion_reasons"],
                 "top_dimensions": sorted(
                     ((name, score) for name, score in dimensions.items()
                      if name != "overall_shadow_score" and score > 0),
                     key=lambda item: item[1], reverse=True
                 )[:4],
             })
+        # Evidence gates are hard diagnostic exclusions, never weighted away.
+        # This remains an offline shadow counterfactual; live selection is untouched.
         scored = [
             (item["candidate_id"], item["overall_shadow_score"])
-            for item in scored_details
+            for item in scored_details if item["diagnostic_eligible"]
         ]
-        shadow_id, shadow_score = max(scored, key=lambda pair: pair[1])
-        tied = sum(score == shadow_score for _, score in scored) > 1
+        if scored:
+            shadow_id, shadow_score = max(scored, key=lambda pair: pair[1])
+            tied = sum(score == shadow_score for _, score in scored) > 1
+        else:
+            shadow_id, shadow_score, tied = None, 0.0, False
         expected_id = case["expected_relevant_candidate_id"]
         baseline_correct = baseline_id == expected_id
         shadow_correct = not tied and shadow_id == expected_id
@@ -120,8 +129,9 @@ def test_simulated_fallback_replay_reports_pathways_and_counterfactuals():
     )
     assert insufficient["diagnostic_classification"] == "insufficient_candidate_set"
     assert insufficient["candidate_set_sufficient_author_assumption"] is False
-    # Do not assert either selector returns no candidate here: record the observed
-    # behavior as a potential false-positive signal if either recommends one.
+    # The shadow evidence gate must abstain when neither simulated candidate
+    # contains the requested town-specific form and filing date.
+    assert insufficient["shadow_counterfactual"] is None
     print(
         "INSUFFICIENT-CANDIDATE SAFETY AUDIT: "
         f"case={insufficient['case_id']}; baseline_selected={insufficient['baseline_selected']}; "
