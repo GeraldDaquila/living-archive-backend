@@ -54,6 +54,7 @@ def test_cross_instance_probe_is_manual_primary_first_and_uses_only_probe_trigge
     assert "secrets.SAFETY_PROBE_TRIGGER_SECRET" in workflow
     assert "cross_instance_verification" in workflow
     assert "not_configured" in workflow
+    assert 'raise SystemExit("Cross-instance verification is not configured.")' in workflow
     assert "SAFETY_SESSION_SECRET" not in workflow
     assert workflow.index("Discover and probe Primary application readiness") < workflow.index(
         "Verify Primary-issued synthetic Safety session on Mirror"
