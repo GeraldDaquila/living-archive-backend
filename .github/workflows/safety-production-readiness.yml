@@ -158,7 +158,8 @@ jobs:
           PY
 
   mirror-readiness:
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    needs: primary-readiness
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && needs.primary-readiness.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
