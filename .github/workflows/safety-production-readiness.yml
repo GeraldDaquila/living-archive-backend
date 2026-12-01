@@ -222,10 +222,13 @@ jobs:
               ):
                   raise RuntimeError("probe_not_verified")
           except Exception as exc:
-              print(json.dumps({
+              diagnostic = {
                   "cross_instance_verification": "not_verified",
                   "error_type": type(exc).__name__,
-              }, sort_keys=True))
+              }
+              if isinstance(exc, urllib.error.HTTPError):
+                  diagnostic["http_status"] = exc.code
+              print(json.dumps(diagnostic, sort_keys=True))
               raise SystemExit("Primary-to-Mirror Safety continuity verification failed.")
           print(json.dumps({
               "cross_instance_verification": "verified",
