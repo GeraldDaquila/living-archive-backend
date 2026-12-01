@@ -68,21 +68,27 @@ def _concept_terms(value: Any) -> set[str]:
     return normalized
 
 
-def _lesson_signature(lesson: Dict[str, Any]) -> set[str]:
-    """Return subject identity, not prose that could make an analogy self-fulfilling.
+def _lesson_subject_signature(lesson: Dict[str, Any]) -> set[str]:
+    """Return reviewed subject anchors without reasoning-family vocabulary.
 
-    Cross-question matching is grounded in the approved question, its known
-    theme, reasoning family, and reviewed variants. Transferable discipline,
-    qualifying context, and assertions are deliberately excluded: those fields
-    describe how a lesson reasons and can contain broad words (e.g. action,
-    future, uncertainty) that falsely attract unrelated questions.
+    Subject applicability must be evidenced by the approved question, known
+    theme, or reviewed variants. A reasoning-family label describes a method,
+    not the visitor's subject; allowing it to establish subject identity lets
+    broad labels such as decision-making or governance attract unrelated
+    personal questions.
     """
     return _concept_terms(" ".join((
         str(lesson.get("query") or ""),
         str(lesson.get("known_theme") or ""),
-        str(lesson.get("reasoning_family") or ""),
         " ".join(str(x) for x in lesson.get("variants") or []),
     )))
+
+
+def _lesson_signature(lesson: Dict[str, Any]) -> set[str]:
+    """Return the legacy ranking signature, retained for score compatibility."""
+    return _lesson_subject_signature(lesson) | _concept_terms(
+        lesson.get("reasoning_family") or ""
+    )
 
 class GoldStarRegistryIntegrityError(RuntimeError):
     """Raised when the canonical Gold Star ledger violates a hard invariant."""
@@ -413,6 +419,7 @@ def _load_lessons() -> List[Dict[str, Any]]:
         # every visitor request as the registry grows.
         lesson = lessons[-1]
         lesson["signature_terms"] = _lesson_signature(lesson)
+        lesson["subject_terms"] = _lesson_subject_signature(lesson)
         lesson["variant_terms"] = _concept_terms(" ".join(lesson["variants"]))
         lesson["reasoning_terms"] = _concept_terms(lesson["reasoning_family"])
         seen.add(benchmark_id)
@@ -492,6 +499,39 @@ def select_lesson_candidates(
     candidates = compatible_candidates
     if not candidates:
         return []
+
+    # Personal lived/reflective questions require an explicit subject anchor
+    # in reviewed question/theme/variant metadata before any governed policy
+    # can nominate a lesson. This prevents broad decision/governance reasoning
+    # families from routing unrelated personal questions into institutional
+    # exemplars, while leaving other inquiry families and semantic paraphrase
+    # recovery unchanged.
+    personal_practical_decision = bool(re.search(
+        r"\bI\b.{0,100}\b(?:decide|choose|move|relocate|leave|stay|change jobs?|"
+        r"accept|decline|commit|separate|end the relationship)\b",
+        str(query or ""), re.IGNORECASE,
+    ))
+    if inquiry.get("family") == "personal_lived_reflective" or personal_practical_decision:
+        anchored = []
+        query_subject_terms = _concept_terms(query)
+        if personal_practical_decision:
+            # Movement/choice verbs and destination nouns describe the act,
+            # not the substantive subject. They cannot by themselves anchor
+            # an unrelated personal decision to a reviewed Gold Star.
+            query_subject_terms -= {
+                "decide", "choos", "move", "relocat", "relocate", "leave", "stay",
+                "accept", "declin", "commit", "separ", "city",
+                "whether", "another", "wheth", "anoth", "should",
+            }
+        for candidate in candidates:
+            subject_terms = candidate.get("subject_terms")
+            if not subject_terms:
+                subject_terms = _lesson_subject_signature(candidate)
+            if query_subject_terms & subject_terms:
+                anchored.append(candidate)
+        candidates = anchored
+        if not candidates:
+            return []
 
     # A tightly scoped provider-exhaustion policy preserves a reviewed
     # answerability discipline when the visitor explicitly asks for a general
@@ -581,9 +621,16 @@ def select_lesson_candidates(
     lexical_ranked = []
     for item in candidates:
         shared_signature = normalized_query_terms & item.get("signature_terms", set())
+        subject_terms = item.get("subject_terms")
+        if not subject_terms:
+            subject_terms = _lesson_subject_signature(item)
+        shared_subject = normalized_query_terms & subject_terms
         shared_variant = normalized_query_terms & item.get("variant_terms", set())
         shared_family = normalized_query_terms & item.get("reasoning_terms", set())
-        if len(shared_signature) < 2:
+        # Reasoning-family vocabulary may improve ranking, but it cannot
+        # establish that a lesson is about the visitor's subject. Require at
+        # least one anchor in reviewed subject metadata before lexical transfer.
+        if len(shared_signature) < 2 or not shared_subject:
             continue
         coverage = len(shared_signature) / max(1, len(normalized_query_terms))
         if coverage < 0.20:
@@ -637,11 +684,13 @@ def select_lesson_candidates(
     for item in candidates:
         semantic_score = float(semantic_scores.get(item["id"], 0.0))
         shared_signature = normalized_query_terms & item.get("signature_terms", set())
+        shared_subject = normalized_query_terms & item.get("subject_terms", set())
         shared_variant = normalized_query_terms & item.get("variant_terms", set())
         shared_family = normalized_query_terms & item.get("reasoning_terms", set())
-        # A subject-identity anchor prevents broad conceptual analogy from
-        # crossing domains; semantic similarity supplies the paraphrase bridge.
-        if semantic_score < 0.65 or not (shared_signature or shared_variant):
+        # Semantic similarity supplies the paraphrase bridge, but the anchor
+        # must still come from reviewed subject metadata, never only from a
+        # broad reasoning-family label.
+        if semantic_score < 0.65 or not shared_subject:
             continue
         lexical_support = min(
             1.0,
