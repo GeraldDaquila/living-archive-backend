@@ -4,6 +4,12 @@ on:
   pull_request:
     paths:
       - "scripts/qa/report_gold_star_retrieval_baseline.py"
+      - "scripts/qa/report_gold_star_applicability_cohort.py"
+      - "docs/qa/decision_rights_candidate_set_benchmark.json"
+      - "general_guide_composition.py"
+      - "community_tradeoff_candidate_policy.py"
+      - "decision_rights_candidate_policy.py"
+      - "provider_exhaustion_candidate_policy.py"
       - "docs/qa/WP2_GOLD_STAR_RETRIEVAL_BASELINE_2026-12-01.md"
       - "tests/benchmark_gold_star_selector.py"
       - "gold_star_lessons.py"
@@ -44,7 +50,15 @@ jobs:
             tests/test_gold_star_multi_candidate_adjudication.py \
             tests/test_gold_star_runtime_authority_boundary.py \
             tests/test_gold_star_transferability_map.py \
-            tests/test_gold_star_visitor_boundary.py
+            tests/test_gold_star_visitor_boundary.py \\
+            tests/test_decision_rights_candidate_retrieval_diagnostic.py \\
+            tests/test_decision_rights_candidate_policy.py \\
+            tests/test_community_tradeoff_candidate_policy.py \\
+            tests/test_inquiry_family_transfer_boundary.py \\
+            tests/test_provider_exhaustion_candidate_policy.py \\
+            tests/test_general_guide_pain_without_total_identity_gold_star.py \\
+            tests/test_general_guide_metaphysical_certainty_distress_gold_star.py \\
+            tests/test_gold_star_v3_calibration.py
       - name: Measure current retrieval, prompt contribution, latency, and memory
         env:
           PYTHONPATH: .
@@ -54,6 +68,7 @@ jobs:
         run: |
           mkdir -p artifacts
           python scripts/qa/report_gold_star_retrieval_baseline.py
+          python scripts/qa/report_gold_star_applicability_cohort.py
           python tests/benchmark_gold_star_selector.py | tee artifacts/selector-microbenchmark.txt
       - name: Upload read-only WP2 baseline evidence
         uses: actions/upload-artifact@v4
