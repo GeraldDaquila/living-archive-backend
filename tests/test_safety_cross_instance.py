@@ -1,6 +1,5 @@
 import json
 import time
-from urllib.error import URLError
 from urllib.request import Request
 
 from fastapi import FastAPI
@@ -81,7 +80,7 @@ def test_primary_to_mirror_probe_uses_distinct_credentials_and_returns_boolean_o
     session_key = b"session-key-shared-between-instances"
     monkeypatch.setenv("SAFETY_PROBE_TRIGGER_SECRET", trigger)
     monkeypatch.setenv("SAFETY_PROBE_PEER_SECRET", peer)
-    monkeypatch.setenv("SAFETY_PROBE_MIRROR_VERIFY_URL", "https://mirror.example/internal/safety/verify-probe")
+    monkeypatch.setenv("SAFETY_PROBE_MIRROR_VERIFY_URL", "https://living-archive-backend-mirror.onrender.com/internal/safety/verify-probe")
     monkeypatch.setattr(safety_session, "_SECRET", session_key)
     mirror_client = TestClient(_app())
 
@@ -94,7 +93,7 @@ def test_primary_to_mirror_probe_uses_distinct_credentials_and_returns_boolean_o
             return content[:size] if size >= 0 else content
 
     def fake_urlopen(request: Request, timeout=5):
-        assert request.full_url == "https://mirror.example/internal/safety/verify-probe"
+        assert request.full_url == "https://living-archive-backend-mirror.onrender.com/internal/safety/verify-probe"
         assert timeout == 5
         mirror_result_holder["response"] = mirror_client.post(
             probe.MIRROR_PATH,
@@ -108,7 +107,10 @@ def test_primary_to_mirror_probe_uses_distinct_credentials_and_returns_boolean_o
         return MirrorResponse()
 
     mirror_result_holder = {}
-    monkeypatch.setattr(probe, "urlopen", fake_urlopen)
+    class FakeOpener:
+        def open(self, request, timeout=5):
+            return fake_urlopen(request, timeout=timeout)
+    monkeypatch.setattr(probe, "build_opener", lambda *handlers: FakeOpener())
     client = TestClient(_app())
     response = client.post(
         probe.PRIMARY_PATH,
@@ -136,9 +138,12 @@ def test_primary_trigger_nonce_cannot_be_replayed(monkeypatch):
     peer = "p" * 48
     monkeypatch.setenv("SAFETY_PROBE_TRIGGER_SECRET", trigger)
     monkeypatch.setenv("SAFETY_PROBE_PEER_SECRET", peer)
-    monkeypatch.setenv("SAFETY_PROBE_MIRROR_VERIFY_URL", "https://mirror.example/internal/safety/verify-probe")
+    monkeypatch.setenv("SAFETY_PROBE_MIRROR_VERIFY_URL", "https://living-archive-backend-mirror.onrender.com/internal/safety/verify-probe")
     monkeypatch.setattr(safety_session, "_SECRET", b"session-key-for-probe-test")
-    monkeypatch.setattr(probe, "urlopen", lambda *args, **kwargs: (_ for _ in ()).throw(URLError("offline test")))
+    class OfflineOpener:
+        def open(self, *args, **kwargs):
+            raise OSError("offline test")
+    monkeypatch.setattr(probe, "build_opener", lambda *handlers: OfflineOpener())
     client = TestClient(_app())
     payload = {
         "probe_id": "primary-probe-0002",
@@ -164,3 +169,18 @@ def test_mirror_rejects_primary_token_when_session_keys_differ(monkeypatch):
     assert response.status_code == 503
     assert response.json() == {"protocol_version": "v1", "verified": False}
     assert token not in response.text
+
+
+def test_mirror_url_is_pinned_to_the_configured_recovery_peer():
+    assert probe._valid_mirror_url(
+        "https://living-archive-backend-mirror.onrender.com/internal/safety/verify-probe"
+    )
+    assert not probe._valid_mirror_url(
+        "https://attacker.example/internal/safety/verify-probe"
+    )
+    assert not probe._valid_mirror_url(
+        "http://living-archive-backend-mirror.onrender.com/internal/safety/verify-probe"
+    )
+    assert not probe._valid_mirror_url(
+        "https://living-archive-backend-mirror.onrender.com.evil.example/internal/safety/verify-probe"
+    )
