@@ -113,7 +113,7 @@ def test_live_acceptance_uses_one_consistent_qa_or_primary_target_and_exact_sha(
     assert "PUSH_SHA: ${{ github.sha }}" in workflow
     assert "git fetch origin main" in workflow
     assert 'current_main_sha="$(git rev-parse FETCH_HEAD)"' in workflow
-    assert 'git diff --quiet "$PR_HEAD_SHA" "$BASE_SHA" -- source_attribution_correction_contract.py deterministic_answer_recovery.py' in workflow
+    assert 'git diff --quiet "$PR_HEAD_SHA" "$current_main_sha" -- source_attribution_correction_contract.py deterministic_answer_recovery.py' in workflow
     assert 'git show "$PR_HEAD_SHA:main.py"' in workflow
     assert 'git show "$current_main_sha:main.py"' in workflow
     assert 'cmp -s /tmp/pr-main-normalized.py /tmp/base-main-normalized.py' in workflow
