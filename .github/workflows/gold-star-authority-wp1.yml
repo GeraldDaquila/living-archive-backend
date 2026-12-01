@@ -4,9 +4,6 @@ on:
   pull_request:
     paths:
       - "gold_star_inventory.py"
-      - "scripts/qa/report_gold_star_retrieval_baseline.py"
-      - "tests/benchmark_gold_star_selector.py"
-      - ".github/workflows/wp2-retrieval-baseline.yml"
       - "gold_star_lessons.py"
       - "gold_star_semantic_retrieval.py"
       - "scripts/validate_gold_star_registry.py"
@@ -68,45 +65,3 @@ jobs:
           path: artifacts/gold-star-inventory.json
           if-no-files-found: error
 
-  retrieval-baseline:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Install project and test dependencies
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt pytest pytest-asyncio
-      - name: Run held-out retrieval, semantic, negative-control, and boundary tests
-        env:
-          PYTHONPATH: .
-        run: |
-          python -m pytest -q \
-            tests/test_gold_star_heldout_transfer_probes.py \
-            tests/test_gold_star_heldout_evaluation.py \
-            tests/test_gold_star_retrieval_discriminative_terms.py \
-            tests/test_gold_star_semantic_ambiguity.py \
-            tests/test_gold_star_semantic_integration.py \
-            tests/test_gold_star_precomputed_index.py \
-            tests/test_gold_star_multi_candidate_adjudication.py \
-            tests/test_gold_star_runtime_authority_boundary.py \
-            tests/test_gold_star_transferability_map.py \
-            tests/test_gold_star_visitor_boundary.py
-      - name: Measure retrieval, prompt contribution, latency, and memory
-        env:
-          PYTHONPATH: .
-          GOLD_STAR_SEMANTIC_WARMUP_ENABLED: "0"
-        run: |
-          mkdir -p artifacts
-          python scripts/qa/report_gold_star_retrieval_baseline.py
-          python tests/benchmark_gold_star_selector.py | tee artifacts/selector-microbenchmark.txt
-      - name: Upload read-only WP2 baseline evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: wp2-gold-star-retrieval-baseline
-          path: artifacts/
-          if-no-files-found: error
-          retention-days: 30
