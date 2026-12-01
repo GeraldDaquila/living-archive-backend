@@ -506,7 +506,12 @@ def select_lesson_candidates(
     # families from routing unrelated personal questions into institutional
     # exemplars, while leaving other inquiry families and semantic paraphrase
     # recovery unchanged.
-    if inquiry.get("family") == "personal_lived_reflective":
+    personal_practical_decision = bool(re.search(
+        r"\\bI\\b.{0,100}\\b(?:decide|choose|move|relocate|leave|stay|change jobs?|"
+        r"accept|decline|commit|separate|end the relationship)\\b",
+        str(query or ""), re.IGNORECASE,
+    ))
+    if inquiry.get("family") == "personal_lived_reflective" or personal_practical_decision:
         anchored = []
         query_subject_terms = _concept_terms(query)
         for candidate in candidates:
