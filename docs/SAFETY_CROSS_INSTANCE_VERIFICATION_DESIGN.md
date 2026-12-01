@@ -1,6 +1,6 @@
 # Safety Cross-Instance Verification Design
 
-**Status:** Design only. Not implemented or production-enabled.
+**Status:** Implementation candidate on `feat/safety-cross-instance-probe-v1`; not merged, not production-enabled, and not configured.
 
 ## Current verified boundary
 
@@ -39,7 +39,7 @@ Neither credential may equal or replace `SAFETY_SESSION_SECRET`. The visitor ses
 8. Primary returns only a sanitized result (protocol version, target identity, boolean) to the workflow.
 9. Workflow fails unless explicit cross-instance verification succeeds.
 
-### Proposed endpoint contract (not implemented)
+### Endpoint contract (candidate implementation)
 
 - Primary: `POST /internal/safety/cross-instance-probe`
   - Auth: `SAFETY_PROBE_TRIGGER_SECRET`
@@ -52,7 +52,7 @@ Neither credential may equal or replace `SAFETY_SESSION_SECRET`. The visitor ses
   - Output: boolean only
   - No persistence of token or payload.
 
-The exact route registration must be reconciled with the existing FastAPI/ASGI and outer request-boundary architecture before implementation. The endpoints must not bypass middleware or enter visitor-facing UI. The Mirror URL must be fixed configuration, never caller-supplied.
+The candidate registers both routes on the existing FastAPI core through `guide_runtime.py`, which is wrapped by the production streaming and outer request-boundary middleware. Both routes use `include_in_schema=False`, so they do not appear in visitor OpenAPI. The Primary URL is fixed by `SAFETY_PROBE_MIRROR_VERIFY_URL` and is never caller-supplied. The routes return 404 unless the required dedicated probe credentials and fixed URL are configured. Candidate code enforces HTTPS, the exact Mirror path, bounded bodies, a 60-second clock window, constant-time HMAC comparison, nonce replay rejection, and a six-request-per-minute process-local rate limit. The replay cache is process-local and bounded; it is not durable across a process restart, so this probe is a read-only synthetic diagnostic and must not be treated as a durable transaction or visitor-state mutation.
 
 ## Authentication and replay controls
 
@@ -85,6 +85,6 @@ Missing configuration, authentication failure, stale timestamp, replay, timeout,
 
 ## Release gates
 
-This document adds no endpoint, secret, environment variable, workflow call, or production behavior. First review the implementation PR and its exact route integration. Before production deployment, separately authorize the two new probe credentials and their placement. Configure them without printing values; deploy Primary-first; run the cross-instance check only after both versions are live.
+The candidate branch adds routes but does not configure secrets, alter the workflow, or change production behavior while configuration is absent. Review the implementation PR and its exact route integration. Before production deployment, separately authorize the two new probe credentials and their placement: `SAFETY_PROBE_TRIGGER_SECRET` in GitHub Actions and Primary; `SAFETY_PROBE_PEER_SECRET` in Primary and Mirror; and `SAFETY_PROBE_MIRROR_VERIFY_URL` in Primary only. Configure them without printing values; deploy Primary-first; deploy Mirror second; run the cross-instance check only after both versions are live.
 
 **Acceptance criterion:** A workflow run proves a Primary-issued → Mirror-verified synthetic token exchange while only a boolean result is visible outside the application processes. Until that evidence exists, cross-instance Safety continuity remains unverified.
