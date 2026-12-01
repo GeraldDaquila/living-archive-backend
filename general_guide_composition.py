@@ -24,6 +24,11 @@ from response_promise_contract import (
     evaluate_response_promise_completeness,
     build_incomplete_promise_recovery,
 )
+from sacred_infrastructure_contract import (
+    build_sacred_infrastructure_instruction,
+    build_sacred_infrastructure_recovery,
+    evaluate_sacred_infrastructure_response,
+)
 from realization_to_action_contract import (
     build_realization_to_action_instruction,
     evaluate_realization_to_action_response,
@@ -980,6 +985,9 @@ def _build_general_guide_system_message(
         _LAYERED_ANSWERABILITY_ARCHITECTURAL_CONTRACT,
     ]
     cultural_symbol_instruction = build_cultural_symbol_interpretation_instruction(question)
+    sacred_infrastructure_instruction = build_sacred_infrastructure_instruction(question)
+    if sacred_infrastructure_instruction:
+        parts.append(sacred_infrastructure_instruction)
     if cultural_symbol_instruction:
         parts.append(cultural_symbol_instruction)
     if objective_integrity_instruction:
@@ -5895,6 +5903,15 @@ def enforce_response_contracts(question: str, response: str) -> str:
             contract_version=realization_report.get("version"),
             failed_checks=realization_report.get("missing") or [],
         )
+    sacred_report = evaluate_sacred_infrastructure_response(question, candidate)
+    if sacred_report.get("applies") and not sacred_report.get("passed"):
+        candidate = build_sacred_infrastructure_recovery()
+        recovery_report = evaluate_sacred_infrastructure_response(question, candidate)
+        if not recovery_report.get("passed"):
+            raise RuntimeError(
+                "Sacred-infrastructure recovery failed its own contract: "
+                + ",".join(recovery_report.get("missing") or [])
+            )
     return candidate
 
 
@@ -6016,6 +6033,27 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
             "contract_version": direction_report.get("version"),
             "missing": direction_report.get("missing") or [],
             "recovery_validated": evaluate_soul_direction_discernment_response(question, recovery).get("passed") is True,
+        }
+        return finalized
+
+    sacred_report = evaluate_sacred_infrastructure_response(question, terminal_response)
+    if sacred_report.get("applies") and not sacred_report.get("passed"):
+        finalized = dict(payload)
+        recovery = build_sacred_infrastructure_recovery()
+        recovery_report = evaluate_sacred_infrastructure_response(question, recovery)
+        if not recovery_report.get("passed"):
+            raise RuntimeError(
+                "Sacred-infrastructure terminal recovery failed its own contract: "
+                + ",".join(recovery_report.get("missing") or [])
+            )
+        finalized["response"] = recovery
+        if "answer" in finalized:
+            finalized["answer"] = recovery
+        finalized["sacred_infrastructure_gate"] = {
+            "status": "deterministic_recovery_applied",
+            "contract_version": sacred_report.get("version"),
+            "missing": sacred_report.get("missing") or [],
+            "recovery_validated": True,
         }
         return finalized
 
