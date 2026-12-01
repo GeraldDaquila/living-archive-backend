@@ -119,7 +119,8 @@ def test_live_acceptance_uses_local_exact_pr_candidate_and_live_primary_for_main
     assert "Start deterministic local QA API for PR or branch acceptance" in workflow
     assert "Wait for exact local candidate or Primary deployment" in workflow
     assert "EXPECTED_COMMIT=$PUSH_SHA" in workflow
-    assert "pull_request:" in workflow and "push:" in workflow
+    assert "pull_request:" in workflow and "workflow_dispatch:" in workflow
+    assert "push:" not in workflow
     assert "cancel-in-progress: true" in workflow
     assert "living-archive-source-attribution-y7zm.onrender.com" not in workflow
     assert "fix/source-attribution-correction-main-sync-20261130" not in workflow
