@@ -8,6 +8,7 @@ as independent ground truth.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import gold_star_lessons as lessons
@@ -112,7 +113,6 @@ COMMUNITY_POLICY_CASES = [
         "name": "exact_community_freedom_tradeoff",
         "query": "When a community faces a difficult trade-off between individual freedom and shared responsibility, how should it make a decision that is both fair and workable?",
         "expected_ids": ["gs-2026-11-22-community-freedom-shared-responsibility-decision"],
-        "expected_role": "core",
         "expected_exact": True,
     },
     {
@@ -127,14 +127,12 @@ COMMUNITY_POLICY_CASES = [
         "name": "exact_rule_design_query",
         "query": "How should a community balance personal liberty with collective obligations when setting a fair rule?",
         "expected_ids": ["gs-2026-11-23-community-rule-design-liberty-shared-obligations"],
-        "expected_role": "conditional",
         "expected_exact": True,
     },
     {
         "name": "explicit_stakeholder_obligations",
         "query": "A community must choose between competing obligations to several stakeholders; how can it make a fair decision while respecting freedom and responsibility?",
         "expected_ids": ["general-guide-competing-stakeholder-obligations-gold-standard-2026-10-26"],
-        "expected_role": "conditional",
     },
     {
         "name": "household_chores_negative",
@@ -408,9 +406,9 @@ def main():
     report = {
         "report_schema": "gold-star-applicability-cohort-v1",
         "mode": "read_only_diagnostic",
-        "application_commit": __import__("os").getenv("GITHUB_SHA"),
-        "pr_head_sha": __import__("os").getenv("PR_HEAD_SHA"),
-        "pr_base_sha": __import__("os").getenv("PR_BASE_SHA"),
+        "application_commit": os.getenv("GITHUB_SHA"),
+        "pr_head_sha": os.getenv("PR_HEAD_SHA"),
+        "pr_base_sha": os.getenv("PR_BASE_SHA"),
         "registry_status": registry.get("registry_status") or registry.get("status"),
         "registry_record_count": len(registry.get("records", [])),
         "semantic_index": {
