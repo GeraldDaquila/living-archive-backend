@@ -221,3 +221,22 @@ def test_mirror_disabled_response_is_boolean_only(monkeypatch):
     )
     assert response.status_code == 404
     assert response.json() == {"verified": False}
+
+
+def test_primary_and_mirror_reject_probe_credentials_reused_as_session_keys(monkeypatch):
+    shared = "s" * 48
+    monkeypatch.setenv("SAFETY_PROBE_TRIGGER_SECRET", "t" * 48)
+    monkeypatch.setenv("SAFETY_PROBE_PEER_SECRET", shared)
+    monkeypatch.setenv(
+        "SAFETY_PROBE_MIRROR_VERIFY_URL",
+        "https://living-archive-backend-mirror.onrender.com/internal/safety/verify-probe",
+    )
+    monkeypatch.setattr(safety_session, "_SECRET", shared.encode())
+    assert probe._enabled_primary() is False
+    response = TestClient(_app()).post(
+        probe.MIRROR_PATH,
+        content=b"{}",
+        headers={"Content-Type": "application/json"},
+    )
+    assert response.status_code == 404
+    assert response.json() == {"verified": False}
