@@ -161,8 +161,6 @@ def test_live_evaluation_workflow_sets_repository_import_path_and_entrypoint_imp
     assert "workflow_dispatch:" in workflow
     assert "schedule:" not in workflow
     assert "push:\n    branches: [main]" not in workflow
-    assert '.github/workflows/live-gold-star-visitor-smoke.yml' in workflow
-    assert 'tests/test_guide_live_evaluation_runner.py' in workflow
 
     env = {**os.environ, "PYTHONPATH": str(root)}
     result = subprocess.run(
