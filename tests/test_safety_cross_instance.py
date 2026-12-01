@@ -185,6 +185,9 @@ def test_mirror_url_is_pinned_to_the_configured_recovery_peer():
     assert not probe._valid_mirror_url(
         "https://living-archive-backend-mirror.onrender.com.evil.example/internal/safety/verify-probe"
     )
+    assert not probe._valid_mirror_url(
+        "https://living-archive-backend-mirror.onrender.com/internal/safety/verify-probe/"
+    )
 
 
 def test_internal_routes_are_registered_behind_the_production_asgi_boundary(monkeypatch):
