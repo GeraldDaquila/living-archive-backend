@@ -20,6 +20,42 @@ from provider_exhaustion_candidate_policy import select_provider_exhaustion_cand
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "artifacts" / "gold-star-applicability-cohort.json"
 
+DOMAIN_SCOPE_LABELS = {
+    "pain_identity_paraphrase": {"domain": "human_experience", "scope": "self_identity", "task_intent": "reflective_explanation"},
+    "epistemic_distress_natural_bereavement": {"domain": "human_experience", "scope": "grief_and_uncertainty", "task_intent": "compassionate_epistemic_guidance"},
+    "epistemic_distress_response_exemplar_boundary": {"domain": "human_experience", "scope": "metaphysical_uncertainty_during_distress", "task_intent": "compassionate_epistemic_guidance"},
+    "adjacent_organizational_change": {"domain": "institutional_change", "scope": "team_or_organization", "task_intent": "organizational_explanation"},
+    "relational_synthesis": {"domain": "relational_systems", "scope": "interpersonal_or_group", "task_intent": "conceptual_synthesis"},
+    "organizational_learning": {"domain": "institutional_learning", "scope": "organization", "task_intent": "causal_explanation"},
+    "complicated_vs_complex": {"domain": "systems_reasoning", "scope": "problem_solving", "task_intent": "conceptual_distinction"},
+    "multicausal_systems_explanation": {"domain": "systems_reasoning", "scope": "societal_or_systemic", "task_intent": "causal_explanation"},
+    "institutional_change_vs_rebranding": {"domain": "institutional_governance", "scope": "institutional_transformation", "task_intent": "diagnostic_distinction"},
+    "unrelated_decision_question": {"domain": "personal_decision", "scope": "self_and_relocation", "task_intent": "decision_support"},
+    "unrelated_public_service_schedule": {"domain": "public_service", "scope": "library_operations", "task_intent": "operational_scheduling"},
+    "near_domain_garden_branding": {"domain": "place_and_land", "scope": "home_garden", "task_intent": "branding_or_design"},
+    "generic_weather_question": {"domain": "environment", "scope": "local_conditions", "task_intent": "forecast"},
+    "unrelated_physical_science": {"domain": "physical_science", "scope": "household_observation", "task_intent": "causal_explanation"},
+    "decision_rights_candidate_set": {"domain": "institutional_governance", "scope": "decision_rights_and_accountability", "task_intent": "accountability_explanation"},
+    "exact_community_freedom_tradeoff": {"domain": "community_governance", "scope": "collective_rights_and_obligations", "task_intent": "normative_decision"},
+    "conditional_rule_design_paraphrase": {"domain": "community_governance", "scope": "community_rule_design", "task_intent": "conditional_policy_guidance"},
+    "exact_rule_design_query": {"domain": "community_governance", "scope": "community_rule_design", "task_intent": "normative_decision"},
+    "explicit_stakeholder_obligations": {"domain": "community_governance", "scope": "multiple_stakeholders", "task_intent": "normative_decision"},
+    "household_chores_negative": {"domain": "household_operations", "scope": "roommates", "task_intent": "task_allocation"},
+    "shared_garden_negative": {"domain": "place_and_land", "scope": "shared_garden", "task_intent": "operational_organization"},
+    "underspecified_responsibility_negative": {"domain": "unknown", "scope": "unspecified", "task_intent": "underspecified_question"},
+    "abstract_freedom_negative": {"domain": "philosophy", "scope": "general_concept", "task_intent": "definition"},
+    "pain_identity": {"domain": "human_experience", "scope": "self_identity", "task_intent": "reflective_explanation"},
+    "pain_without_identity_claim": {"domain": "human_experience", "scope": "lived_experience", "task_intent": "reflective_explanation"},
+    "epistemic_distress_guidance": {"domain": "human_experience", "scope": "metaphysical_uncertainty_during_distress", "task_intent": "compassionate_epistemic_guidance"},
+    "natural_bereavement_paraphrase": {"domain": "human_experience", "scope": "grief_and_uncertainty", "task_intent": "compassionate_epistemic_guidance"},
+    "ordinary_metaphysical_curiosity": {"domain": "philosophy", "scope": "ordinary_metaphysical_inquiry", "task_intent": "open_inquiry"},
+    "ordinary_grief_without_certainty_seeking": {"domain": "human_experience", "scope": "grief", "task_intent": "emotional_support"},
+    "institutional_governance": {"domain": "institutional_governance", "scope": "community_rule", "task_intent": "policy_decision"},
+    "technical_cache_integrity": {"domain": "software_systems", "scope": "provider_outage_and_cache", "task_intent": "technical_integrity_explanation"},
+    "personal_relocation_decision": {"domain": "personal_decision", "scope": "self_and_relocation", "task_intent": "decision_support"},
+    "provider_exhaustion_policy": {"domain": "public_commons", "scope": "general_knowledge_under_provider_outage", "task_intent": "bounded_domain_explanation"},
+}
+
 RETRIEVAL_CASES = [
     {
         "cohort": "positive",
@@ -240,6 +276,7 @@ def main():
 
         retrieval_results.append({
             "name": case["name"],
+            "domain_scope": DOMAIN_SCOPE_LABELS.get(case["name"]),
             "cohort": case["cohort"],
             "query": query,
             "inquiry_family": family.get("family"),
@@ -272,6 +309,7 @@ def main():
             checks["confidence"] = result.get("confidence") == probe["expected_confidence"]
         family_results.append({
             "name": probe["name"],
+            "domain_scope": DOMAIN_SCOPE_LABELS.get(probe["name"]),
             "query": probe["query"],
             "expected_family": probe.get("expected_family"),
             "forbidden_family": probe.get("forbidden_family"),
@@ -334,6 +372,7 @@ def main():
 
         decision_rights_results.append({
             "case_id": case["case_id"],
+            "domain_scope": DOMAIN_SCOPE_LABELS.get("decision_rights_candidate_set"),
             "query": query,
             "inquiry_family": family.get("family"),
             "expected_core": sorted(expected_core),
@@ -400,6 +439,7 @@ def main():
         )
         community_results.append({
             "name": case["name"],
+            "domain_scope": DOMAIN_SCOPE_LABELS.get(case["name"]),
             "query": query,
             "inquiry_family": classify_inquiry_family(query).get("family"),
             "expected_ids": expected_ids,
@@ -472,6 +512,12 @@ def main():
             "negative_candidate_noise_rate": _ratio(negative_noise, len(negative)),
             "cases": retrieval_results,
         },
+        "domain_scope_labels": {
+            "source": "technical_steward_curated",
+            "validation_status": "pending_heldout_review",
+            "count": len(DOMAIN_SCOPE_LABELS),
+            "note": "Labels separate subject domain, scope, and task intent; they are diagnostic annotations, not independent ground truth or runtime policy.",
+        },
         "inquiry_family_coverage": {
             "probe_count": len(family_results),
             "all_checks_pass": all(
@@ -507,6 +553,7 @@ def main():
         },
         "provider_exhaustion_policy": {
             "query": provider_query,
+            "domain_scope": DOMAIN_SCOPE_LABELS.get("provider_exhaustion_policy"),
             "selected_id": (
                 provider_selected.get("lesson", {}).get("id")
                 if provider_selected else None
