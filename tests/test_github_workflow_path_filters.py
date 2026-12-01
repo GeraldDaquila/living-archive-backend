@@ -15,7 +15,7 @@ def _event_paths(workflow_text: str, event: str) -> list[str]:
     )
     section = []
     for line in lines[start + 1:]:
-        if line.startswith("  ") and not line.startswith("      ") and line.strip():
+        if re.match(r"^  [A-Za-z_][A-Za-z0-9_-]*:", line):
             break
         section.append(line)
 
