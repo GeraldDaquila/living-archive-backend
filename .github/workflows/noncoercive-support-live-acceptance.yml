@@ -1,14 +1,7 @@
 name: Non-coercive support live acceptance
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/noncoercive-support-live-acceptance.yml"
-      - "noncoercive_support_contract.py"
-      - "general_guide_composition.py"
-      - "docs/qa/guide_live_critical_evaluation_cases.json"
-      - "docs/qa/general-guide-noncoercive-support-distressed-colleague-candidate-2026-11-30.json"
+  # Production/QA visitor capture is manual-only; deterministic PR validation remains separate.
   workflow_dispatch:
 
 permissions:
