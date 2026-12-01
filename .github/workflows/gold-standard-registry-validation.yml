@@ -46,6 +46,10 @@ on:
       - "docs/qa/ECOSYSTEM_ORIENTATION_AUDIT_BASELINE.md"
       - "tests/test_ecosystem_orientation_audit_baseline.py tests/test_archive_inquiry_certainty_gold_star.py"
       - "tests/test_live_guide_gold_standard_capture.py"
+      - "scripts/qa/lookup_gold_star_evidence.py"
+      - "docs/qa/gold_star_visitor_evidence_manifest.json"
+      - "docs/qa/GOLD_STAR_VISITOR_EVIDENCE_INDEX.md"
+      - "tests/test_gold_star_visitor_evidence_index.py"
       - ".github/workflows/gold-standard-registry-validation.yml"
   push:
     branches: [main]
@@ -66,6 +70,10 @@ on:
       - "docs/qa/ECOSYSTEM_ORIENTATION_AUDIT_BASELINE.md"
       - "tests/test_ecosystem_orientation_audit_baseline.py"
       - "tests/test_live_guide_gold_standard_capture.py"
+      - "scripts/qa/lookup_gold_star_evidence.py"
+      - "docs/qa/gold_star_visitor_evidence_manifest.json"
+      - "docs/qa/GOLD_STAR_VISITOR_EVIDENCE_INDEX.md"
+      - "tests/test_gold_star_visitor_evidence_index.py"
       - ".github/workflows/gold-standard-registry-validation.yml"
   workflow_dispatch:
     inputs:
@@ -116,9 +124,10 @@ jobs:
       - name: Validate registry JSON and test contracts
         run: |
           python -m json.tool docs/qa/gold_standard_registry.json > /dev/null
+          python -m json.tool docs/qa/gold_star_visitor_evidence_manifest.json > /dev/null
           python -m pip install --upgrade pytest
           python scripts/validate_gold_star_registry.py
-          python -m pytest -q tests/test_gold_star_question_family_audit.py tests/test_narrative_discernment_contract.py tests/test_guide_ethical_legitimacy_concentrated_harm.py tests/test_gold_standard_registry.py tests/test_gold_star_registry_large_blob_protocol.py tests/test_nonprofit_mission_care_doorway_contract.py tests/test_event_pattern_structure_contract.py tests/test_gold_star_lessons.py tests/test_general_guide_wise_transition_societal_capacities_2026_11_28_gold_star.py tests/test_gold_star_cross_question_pattern_learning.py tests/test_gold_star_remedy_selection.py tests/test_gold_star_qualitative_transfer_review.py tests/test_gold_star_transferability_map.py tests/test_public_commons_civic_renewal_gold_star_registry.py tests/test_live_guide_gold_standard_capture.py tests/test_system_wide_orientation_standard.py tests/test_ecosystem_orientation_audit_baseline.py
+          python -m pytest -q tests/test_gold_star_question_family_audit.py tests/test_narrative_discernment_contract.py tests/test_guide_ethical_legitimacy_concentrated_harm.py tests/test_gold_standard_registry.py tests/test_gold_star_registry_large_blob_protocol.py tests/test_nonprofit_mission_care_doorway_contract.py tests/test_event_pattern_structure_contract.py tests/test_gold_star_lessons.py tests/test_general_guide_wise_transition_societal_capacities_2026_11_28_gold_star.py tests/test_gold_star_cross_question_pattern_learning.py tests/test_gold_star_remedy_selection.py tests/test_gold_star_qualitative_transfer_review.py tests/test_gold_star_transferability_map.py tests/test_public_commons_civic_renewal_gold_star_registry.py tests/test_live_guide_gold_standard_capture.py tests/test_gold_star_visitor_evidence_index.py tests/test_system_wide_orientation_standard.py tests/test_ecosystem_orientation_audit_baseline.py
       - name: Generate registry and application identity report
         env:
           QA_APPLICATION_COMMIT: ${{ github.sha }}
@@ -126,6 +135,7 @@ jobs:
         run: |
           mkdir -p qa-artifacts
           python scripts/qa/report_gold_standard_registry.py --output qa-artifacts/gold-standard-registry-report.json
+          python scripts/qa/lookup_gold_star_evidence.py --list-approved --json --registry-revision "$GITHUB_SHA" > qa-artifacts/gold-star-visitor-evidence-index.json
           python scripts/qa/audit_gold_star_question_families.py --enforce-new-approvals --output qa-artifacts/gold-star-question-family-audit.json
       - name: Publish registry identity report
         uses: actions/upload-artifact@v4
