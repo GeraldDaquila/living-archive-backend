@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - 'fix/**'
       - safety/standalone-deterministic-20261109
     paths:
       - 'safety_intelligence.py'
