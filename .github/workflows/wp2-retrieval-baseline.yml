@@ -18,6 +18,14 @@ on:
       - "inquiry_family_transfer_contract.py"
       - "tests/test_gold_star_heldout_transfer_probes.py"
       - "tests/test_gold_star_semantic_integration.py"
+      - "tests/test_decision_rights_candidate_retrieval_diagnostic.py"
+      - "tests/test_decision_rights_candidate_policy.py"
+      - "tests/test_community_tradeoff_candidate_policy.py"
+      - "tests/test_inquiry_family_transfer_boundary.py"
+      - "tests/test_provider_exhaustion_candidate_policy.py"
+      - "tests/test_general_guide_pain_without_total_identity_gold_star.py"
+      - "tests/test_general_guide_metaphysical_certainty_distress_gold_star.py"
+      - "tests/test_gold_star_v3_calibration.py"
       - ".github/workflows/wp2-retrieval-baseline.yml"
 
 permissions:
@@ -50,14 +58,14 @@ jobs:
             tests/test_gold_star_multi_candidate_adjudication.py \
             tests/test_gold_star_runtime_authority_boundary.py \
             tests/test_gold_star_transferability_map.py \
-            tests/test_gold_star_visitor_boundary.py \\
-            tests/test_decision_rights_candidate_retrieval_diagnostic.py \\
-            tests/test_decision_rights_candidate_policy.py \\
-            tests/test_community_tradeoff_candidate_policy.py \\
-            tests/test_inquiry_family_transfer_boundary.py \\
-            tests/test_provider_exhaustion_candidate_policy.py \\
-            tests/test_general_guide_pain_without_total_identity_gold_star.py \\
-            tests/test_general_guide_metaphysical_certainty_distress_gold_star.py \\
+            tests/test_gold_star_visitor_boundary.py \
+            tests/test_decision_rights_candidate_retrieval_diagnostic.py \
+            tests/test_decision_rights_candidate_policy.py \
+            tests/test_community_tradeoff_candidate_policy.py \
+            tests/test_inquiry_family_transfer_boundary.py \
+            tests/test_provider_exhaustion_candidate_policy.py \
+            tests/test_general_guide_pain_without_total_identity_gold_star.py \
+            tests/test_general_guide_metaphysical_certainty_distress_gold_star.py \
             tests/test_gold_star_v3_calibration.py
       - name: Measure current retrieval, prompt contribution, latency, and memory
         env:
