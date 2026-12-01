@@ -21,7 +21,35 @@ def test_tampered_safety_session_is_rejected(monkeypatch):
         state="acute",
         question="Have you moved away from anything you could use to hurt yourself?",
     )
-    tampered = token[:-2] + "xx"
+    prefix, payload, signature = token.split(".")
+    replacement = "A" if signature[0] != "A" else "B"
+    tampered = f"{prefix}.{payload}.{replacement}{signature[1:]}"
+    assert tampered != token
+    assert safety_session.verify_safety_session(tampered) is None
+
+
+def test_noncanonical_base64url_signature_pad_bits_are_rejected(monkeypatch):
+    import base64
+
+    monkeypatch.setattr(safety_session, "_SECRET", b"test-secret")
+    token = safety_session.issue_safety_session(
+        state="acute",
+        question="Can you reach immediate support?",
+    )
+    prefix, payload, signature = token.split(".")
+    alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+    last_index = alphabet.index(signature[-1])
+    alternate_index = (last_index & 0b111100) | ((last_index ^ 0b0001) & 0b000011)
+    alternate_last = alphabet[alternate_index]
+    assert alternate_last != signature[-1]
+    original_bytes = base64.urlsafe_b64decode(signature + "=" * (-len(signature) % 4))
+    alternate_signature = signature[:-1] + alternate_last
+    alternate_bytes = base64.urlsafe_b64decode(
+        alternate_signature + "=" * (-len(alternate_signature) % 4)
+    )
+    assert alternate_bytes == original_bytes
+
+    tampered = f"{prefix}.{payload}.{alternate_signature}"
     assert safety_session.verify_safety_session(tampered) is None
 
 
