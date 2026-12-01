@@ -47,6 +47,17 @@ def test_case_specific_consultation_record_beats_policy_only_document():
     assert "general_policy_cannot_establish_case_specific_event" in policy["hard_exclusion_reasons"]
 
 
+def test_negated_consultation_question_still_requires_case_specific_record():
+    case = _case("sim-exhaustion-consultation-record-vs-policy-decoy")
+    negated_query = "Were residents not meaningfully consulted before the council approved the redevelopment?"
+    record = assess_resource_evidence(negated_query, _candidate(case, "consultation-record"))
+    policy = assess_resource_evidence(negated_query, _candidate(case, "consultation-policy-decoy"))
+    assert record["diagnostic_eligible"] is True
+    assert record["case_record_present"] is True
+    assert policy["diagnostic_eligible"] is False
+    assert "general_policy_cannot_establish_case_specific_event" in policy["hard_exclusion_reasons"]
+
+
 def test_insufficient_candidate_set_has_no_answer_bearing_candidate():
     case = _case("sim-exhaustion-no-sufficient-candidate")
     assessments = [
