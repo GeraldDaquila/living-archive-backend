@@ -17257,6 +17257,7 @@ async def _use_send_json(send, payload, status_code=200):
             and not _boundary_safety
             and not _boundary_standard_forbids_doorway
             and not _boundary_standard_has_doorway
+            and payload.get("doorway_selection_status") != "EVIDENCE_GATE_REJECTED"
         ):
             try:
                 _boundary_family = _select_verified_doorway_conceptual_family(
