@@ -258,7 +258,7 @@ def main() -> int:
             for item in matches:
                 compact = {
                     key: item.get(key) for key in (
-                        "benchmark_id", "gold_star_number", "registry_status", "query",
+                        "benchmark_id", "gold_star_number", "registry_status", "query", "expected_response",
                         "query_sha256", "expected_response_sha256", "canonical_answer_status",
                         "provenance", "acceptance",
                     )
