@@ -15,6 +15,8 @@ on:
       - "tests/test_false_harmful_reductionist_premise_gold_star.py"
       - "tests/test_sincere_false_premise_gold_star.py"
       - "docs/qa/GOLD_STAR_INVENTORY_RECONCILIATION_2026-12-01.md"
+      - "scripts/qa/report_gold_star_retrieval_baseline.py"
+      - ".github/workflows/wp2-retrieval-baseline.yml"
       - ".github/workflows/gold-star-authority-wp1.yml"
   push:
     branches:
@@ -32,6 +34,8 @@ on:
       - "tests/test_false_harmful_reductionist_premise_gold_star.py"
       - "tests/test_sincere_false_premise_gold_star.py"
       - "docs/qa/GOLD_STAR_INVENTORY_RECONCILIATION_2026-12-01.md"
+      - "scripts/qa/report_gold_star_retrieval_baseline.py"
+      - ".github/workflows/wp2-retrieval-baseline.yml"
       - ".github/workflows/gold-star-authority-wp1.yml"
 
 jobs:
@@ -45,6 +49,19 @@ jobs:
         run: python scripts/validate_gold_star_registry.py
       - name: Test derived inventory and lesson authority boundaries
         run: PYTHONPATH=. python -m pytest -q tests/test_gold_star_inventory.py tests/test_gold_star_lessons.py tests/test_gold_star_semantic_retrieval.py tests/test_false_harmful_reductionist_premise_gold_star.py tests/test_sincere_false_premise_gold_star.py
+      - name: Run WP2 held-out retrieval and applicability baseline tests
+        run: |
+          PYTHONPATH=. python -m pytest -q \
+            tests/test_gold_star_heldout_transfer_probes.py \
+            tests/test_gold_star_heldout_evaluation.py \
+            tests/test_gold_star_retrieval_discriminative_terms.py \
+            tests/test_gold_star_semantic_ambiguity.py \
+            tests/test_gold_star_semantic_integration.py \
+            tests/test_gold_star_precomputed_index.py \
+            tests/test_gold_star_multi_candidate_adjudication.py \
+            tests/test_gold_star_runtime_authority_boundary.py \
+            tests/test_gold_star_transferability_map.py \
+            tests/test_gold_star_visitor_boundary.py
       - name: Generate machine-readable inventory evidence
         env:
           APPLICATION_COMMIT: ${{ github.sha }}
