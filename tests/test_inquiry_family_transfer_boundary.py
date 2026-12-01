@@ -464,3 +464,57 @@ def test_provider_outage_cache_integrity_question_gets_its_own_high_confidence_f
         transfer = lesson_transfer_compatibility(query, governance_lesson)
         assert transfer["compatible"] is False
         assert transfer["reason"] == "cross_family_transfer_blocked"
+
+
+def test_pain_identity_paraphrase_retrieves_specialized_lesson_only_with_identity_focus():
+    from gold_star_lessons import select_lesson_candidates
+
+    target = "general-guide-pain-without-total-identity-2026-11-27"
+    identity_query = "How can someone live with pain without letting it define their whole identity?"
+    no_identity_query = "How should a person live with pain?"
+
+    identity_ids = {item["benchmark_id"] for item in select_lesson_candidates(identity_query)}
+    no_identity_ids = {item["benchmark_id"] for item in select_lesson_candidates(no_identity_query)}
+    assert target in identity_ids
+    assert target not in no_identity_ids
+
+
+def test_institutional_learning_is_distinguished_from_organizational_change_resistance():
+    from gold_star_lessons import select_lesson_candidates
+
+    positive = "Why do organizations repeat acknowledged failures even after publishing reviews?"
+    negative = "Why do teams sometimes resist organizational change?"
+    target = "gs-2026-11-21-organizational-acknowledgment-without-learning"
+
+    assert classify_inquiry_family(positive)["family"] == "institutional_learning"
+    assert classify_inquiry_family(negative)["family"] == "organizational_change_resistance"
+    positive_ids = {item["benchmark_id"] for item in select_lesson_candidates(positive)}
+    negative_ids = {item["benchmark_id"] for item in select_lesson_candidates(negative)}
+    assert target in positive_ids
+    assert target not in negative_ids
+
+
+def test_shared_garden_operations_excludes_community_policy_lessons():
+    from gold_star_lessons import select_lesson_candidates
+
+    query = "How should a community organize a shared garden?"
+    excluded = {
+        "gs-2026-11-22-community-freedom-shared-responsibility-decision",
+        "gs-2026-11-23-community-rule-design-liberty-shared-obligations",
+    }
+    assert classify_inquiry_family(query)["family"] == "place_stewardship_operations"
+    selected = {item["benchmark_id"] for item in select_lesson_candidates(query)}
+    assert not (selected & excluded)
+
+
+def test_abstract_freedom_definition_excludes_community_decision_lesson():
+    from gold_star_lessons import select_lesson_candidates
+
+    query = "What is individual freedom?"
+    excluded = {
+        "gs-2026-11-22-community-freedom-shared-responsibility-decision",
+        "gs-2026-11-23-community-rule-design-liberty-shared-obligations",
+    }
+    assert classify_inquiry_family(query)["family"] == "philosophical_definition"
+    selected = {item["benchmark_id"] for item in select_lesson_candidates(query)}
+    assert not (selected & excluded)

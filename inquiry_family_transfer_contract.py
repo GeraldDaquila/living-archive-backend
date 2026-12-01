@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, Optional
 
-_VERSION = "1.1"
+_VERSION = "1.2"
 
 _LIVED_SUBJECT = re.compile(
     r"\b(?:pain|suffer\w*|hurt|grief|loss|bereave\w*|mourning|trauma|"
@@ -56,6 +56,20 @@ _GUIDE_RESPONSE_REQUEST = re.compile(
     re.I,
 )
 
+_ORG_LEARNING_POSITIVE = re.compile(
+    r"(?=.*\b(?:organizations?|organisations?|institutions?|companies|agencies|teams?)\b)"
+    r"(?=.*\b(?:repeat|repeating|recur|repeated)\b)"
+    r"(?=.*\b(?:failure|failures|mistakes|harm)\b)"
+    r"(?=.*\b(?:acknowledg\w*|review\w*|report\w*|commitment\w*)\b).*",
+    re.I,
+)
+_ORG_CHANGE_RESISTANCE = re.compile(
+    r"(?=.*\b(?:teams?|organizations?|organisations?|institutions?)\b)"
+    r"(?=.*\b(?:resist\w*|resistance)\b)"
+    r"(?=.*\b(?:organizational|organisational|organization|organisation)\s+change\b).*",
+    re.I,
+)
+
 _GOVERNANCE_QUERY = re.compile(r"\b(?:community|communities|organization|organisation|institution|team|board|policy|rule|governance|stakeholder)\b", re.I)
 _GOVERNANCE_ACTION = re.compile(r"\b(?:decision|decide|authority|accountability|responsibility|outcome|rule|policy|tradeoff|limits?|restrict|allocate)\b", re.I)
 
@@ -97,6 +111,14 @@ def classify_inquiry_family(query: str) -> Dict[str, Any]:
             ],
             "identity_focus": False,
         }
+    if re.search(r"\b(?:garden|gardens|orchard|farm|land|watershed|place)\b", text, re.I) and re.search(r"\b(?:organize|organise|manage|plan|maintain|grow|cultivate|steward|design)\w*\b", text, re.I):
+        return {"version": _VERSION, "family": "place_stewardship_operations", "confidence": "high", "signals": ["place_subject", "operational_intent"], "identity_focus": False}
+    if re.search(r"^\s*what\s+is\s+(?:individual\s+)?(?:freedom|liberty|autonomy)\s*\??$", text, re.I):
+        return {"version": _VERSION, "family": "philosophical_definition", "confidence": "high", "signals": ["concept_definition_request"], "identity_focus": False}
+    if _ORG_LEARNING_POSITIVE.search(text):
+        return {"version": _VERSION, "family": "institutional_learning", "confidence": "high", "signals": ["organizational_subject", "repeated_failure", "acknowledgment_or_review"], "identity_focus": False}
+    if _ORG_CHANGE_RESISTANCE.search(text):
+        return {"version": _VERSION, "family": "organizational_change_resistance", "confidence": "high", "signals": ["organizational_subject", "change_resistance"], "identity_focus": False}
     if _GOVERNANCE_QUERY.search(text) and _GOVERNANCE_ACTION.search(text):
         return {"version": _VERSION, "family": "institutional_governance", "confidence": "high", "signals": ["governance_subject", "governance_action"], "identity_focus": bool(_IDENTITY_FOCUS.search(text))}
     subject = _LIVED_SUBJECT.search(text)
@@ -138,6 +160,23 @@ def lesson_transfer_compatibility(
             "lesson_family": reasoning_family or "unknown",
         }
 
+    if family in {"place_stewardship_operations", "philosophical_definition"}:
+        community_policy_families = {
+            "community_freedom_shared_responsibility_proportionate_decision",
+            "community_rule_design_personal_liberty_shared_obligations",
+        }
+        if reasoning_family in community_policy_families:
+            return {"compatible": False, "reason": "community_policy_subject_mismatch", "inquiry_family": family, "lesson_family": reasoning_family}
+
+    if family == "institutional_learning":
+        if reasoning_family == "organizational_acknowledgment_without_institutional_learning":
+            return {"compatible": True, "reason": "approved_institutional_learning_family", "inquiry_family": family}
+        return {"compatible": False, "reason": "cross_family_transfer_blocked", "inquiry_family": family, "lesson_family": reasoning_family or "unknown"}
+
+    if family == "organizational_change_resistance":
+        if reasoning_family == "organizational_acknowledgment_without_institutional_learning":
+            return {"compatible": False, "reason": "adjacent_organizational_family_blocked", "inquiry_family": family, "lesson_family": reasoning_family}
+
     if family == "technical_cache_integrity":
         if reasoning_family == "technical_cache_integrity":
             return {
@@ -168,6 +207,9 @@ def lesson_transfer_compatibility(
         allowed.add("felt_truth_claim_discernment")
     if re.search(r"\b(?:soul|oversoul|personality)\b", q):
         allowed.add("personality_soul_oversoul_discernment")
+    pain_subject = bool(re.search(r"\b(?:pain|suffer\w*|hurt|wound\w*)\b", q))
+    if inquiry.get("identity_focus") and pain_subject:
+        allowed.add("pain_identity_distinction_and_self_continuity")
     if reasoning_family in allowed and not _GOVERNANCE_FAMILY.search(reasoning_family):
         return {
             "compatible": True,
