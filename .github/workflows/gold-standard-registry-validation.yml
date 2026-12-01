@@ -70,6 +70,10 @@ on:
       - "docs/qa/ECOSYSTEM_ORIENTATION_AUDIT_BASELINE.md"
       - "tests/test_ecosystem_orientation_audit_baseline.py"
       - "tests/test_live_guide_gold_standard_capture.py"
+      - "scripts/qa/lookup_gold_star_evidence.py"
+      - "docs/qa/gold_star_visitor_evidence_manifest.json"
+      - "docs/qa/GOLD_STAR_VISITOR_EVIDENCE_INDEX.md"
+      - "tests/test_gold_star_visitor_evidence_index.py"
       - ".github/workflows/gold-standard-registry-validation.yml"
   workflow_dispatch:
     inputs:
