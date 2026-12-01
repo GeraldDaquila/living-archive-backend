@@ -5916,6 +5916,30 @@ def enforce_response_contracts(question: str, response: str) -> str:
 
 
 
+def _normalize_escaped_visitor_linebreaks(text: Any) -> str:
+    """Decode literal escaped line breaks before visitor-facing JSON serialization."""
+    value = str(text or "")
+    if "\\n" not in value and "\\r" not in value:
+        return value
+    return value.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\\r", "\n")
+
+
+def _normalize_visitor_response_payload(payload: dict) -> dict:
+    """Normalize response aliases while preserving identity when nothing changes."""
+    updates = {}
+    for key in ("response", "answer"):
+        value = payload.get(key)
+        if isinstance(value, str):
+            normalized_value = _normalize_escaped_visitor_linebreaks(value)
+            if normalized_value != value:
+                updates[key] = normalized_value
+    if not updates:
+        return payload
+    normalized = dict(payload)
+    normalized.update(updates)
+    return normalized
+
+
 def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     """Enforce answer contracts on the final payload independently of navigation.
 
@@ -5928,6 +5952,8 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     intent = str(payload.get("intent") or "").strip().upper()
     if intent in {"SAFETY_INTERRUPT", "SAFETY_CONVERSATION"}:
         return payload
+
+    payload = _normalize_visitor_response_payload(payload)
 
     # Run this independent integrity check even when navigation is suppressed.
     # A doorway decision must never bypass a promise made in visitor answer prose.
