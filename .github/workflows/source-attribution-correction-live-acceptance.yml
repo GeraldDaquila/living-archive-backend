@@ -60,7 +60,14 @@ jobs:
             # source-attribution implementation files remain the deployment gate.
             git fetch origin "$PR_HEAD_SHA"
             source_attribution_impl_changed=false
-            if ! git diff --quiet "$PR_HEAD_SHA" "$current_main_sha" -- source_attribution_correction_contract.py deterministic_answer_recovery.py; then
+            if ! git diff --quiet "$PR_HEAD_SHA" "$current_main_sha" -- source_attribution_correction_contract.py general_guide_composition.py; then
+              source_attribution_impl_changed=true
+            fi
+            # deterministic_answer_recovery.py is shared by many bounded
+            # recoveries. Route to the source-attribution QA target only when
+            # the diff changes its source-attribution-specific symbols; unrelated
+            # recovery additions are still covered by their own regression gates.
+            if git diff --unified=0 "$PR_HEAD_SHA" "$current_main_sha" -- deterministic_answer_recovery.py | grep -Eq '^[+-].*(source_attribution_correction|is_source_attribution|build_source_attribution)'; then
               source_attribution_impl_changed=true
             fi
             # main.py is also touched when the protected use_core.py blob changes.
