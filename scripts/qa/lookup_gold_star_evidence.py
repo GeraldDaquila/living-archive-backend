@@ -130,7 +130,8 @@ def build_index(registry: dict, registry_bytes: bytes, manifest: dict | None = N
         answer = record.get("expected_response") if isinstance(record.get("expected_response"), str) else None
         approved = record.get("status") == "USER_APPROVED_GOLD_STANDARD"
         explicit_approval = (
-            record.get("explicit_user_elevation_approval") is True
+            approved
+            and record.get("explicit_user_elevation_approval") is True
             and bool(str(record.get("elevation_approval_evidence") or "").strip())
         )
         approval_state = "VERIFIED" if explicit_approval else (
@@ -169,7 +170,7 @@ def build_index(registry: dict, registry_bytes: bytes, manifest: dict | None = N
             "query_sha256": sha256_text(query),
             "expected_response": answer,
             "expected_response_sha256": sha256_text(answer),
-            "canonical_answer_status": "APPROVED" if approved and answer else "NOT_APPROVED" if record.get("expected_response") else "MISSING",
+            "canonical_answer_status": "APPROVED" if approved and answer else "MISSING" if approved else "NOT_APPROVED",
             "provenance": provenance,
             "acceptance": dimensions,
             "freeze_policy": record.get("freeze_policy"),
