@@ -127,6 +127,32 @@
 
 ---
 
+## Gold Star transfer-evidence and approval governance — 2026-11-29
+
+- **Gold Star:** `general-guide-gold-star-transfer-evidence-2026-11-29` preserves the exact corrected live visitor-facing response to “A candidate Gold Star is generated from one unusually successful response. What additional evidence should be required before it is considered transferable and suitable for approval?” as an immutable standalone response-quality exemplar.
+- **Assessment:** 9.5/10 (assistant assessment, not a user-assigned rating).
+- **Near-miss preservation:** the original answer remains unchanged in `tests/fixtures/gold-star-transfer-evidence-nearmiss-2026-11-29.json` and GitHub issue #2261.
+- **Doorway:** intentionally omitted. **Beyond One Discipline** concerns interdisciplinary inquiry and does not teach matched-pair evaluation or Gold Star approval governance.
+- **Governance:** standalone response-quality exemplar only; exact-answer authority, deterministic fallback, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** the live screenshot confirms the corrected visitor-facing answer after production deployment. It does not establish provider invocation provenance, matched-pair transfer results, or measured visitor outcomes.
+- **Reconciled canonical registry at approval:** 219 records; 178 approved Gold Stars; 139 active runtime-transfer contributors; 37 approved response-quality exemplars (36 standalone); 39 assigned serials; 139 approved records unassigned; zero documented numbering gaps.
+
+---
+
+## Gold Star causal-effect evaluation — corrected visitor response — 2026-11-29
+
+- **Canonical Gold Star:** `general-guide-applied-gold-star-causal-effect-2026-11-29`, recorded from GitHub issue #2283.
+- **Visitor question:** “What evidence would demonstrate that an applied Gold Star actually improves response quality compared with the same query processed without that Gold Star?”
+- **Assessment:** 9.0/10 (assistant assessment, not a user-assigned rating). The user explicitly instructed “elevate to gold star” after reviewing the corrected live visitor response screenshot on 2026-11-29.
+- **Task-specific correction:** this formulation defines the paired treatment-minus-control effect, holds provider/model/runtime/prompt/retrieval/registry conditions constant, isolates lesson exposure, randomizes or counterbalances run order, bypasses caches, uses blind independent review, and reports uncertainty, improvement share, regressions, and hard-gate failures. It distinguishes causal effectiveness from the separate candidate-transfer and approval-governance question.
+- **Question family:** `qf-0b4687b1028e8d4d`. Issue #2283 explicitly identifies the earlier issue #2272 response as a distinct approved formulation for the same visitor question; neither formulation overwrites the other.
+- **Hold history:** the earlier registry PR #2273 was held after issue #2274 found that two adjacent intents received the same static recovery answer. The task-discriminative repair was merged in PR #2282, issue #2274 was closed, and the corrected visitor response was subsequently retested and explicitly approved in issue #2283.
+- **Earlier formulation admission:** the issue #2272 response and PR #2273 remain separately preserved but are not yet admitted as a second canonical registry record. The original screenshot `image(20261129-053216).png` and its verifiable SHA-256 are not available in the current evidence set; the registry validator requires that exact pre-admission screenshot digest. Do not substitute the later #2283 screenshot, a transcript, or an invented digest.
+- **Governance:** the canonical #2283 record is a standalone response-quality exemplar only. No exact-answer authority, deterministic-fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is granted.
+- **Evidence boundary:** the screenshot verifies the corrected visitor-facing answer. It does not establish that the described experiment was run or that any Gold Star produced measured improvement.
+
+---
+
 ## Gold Star — 2026-11-29
 
 - **Approved standalone response-quality exemplar:** `general-guide-archive-asset-selection-method-2026-11-29` preserves the exact corrected live visitor-facing response to “A visitor asks a broad question that could be answered by several Archive assets. How should USE identify the most relevant starting asset and distinguish it from useful secondary references?”
