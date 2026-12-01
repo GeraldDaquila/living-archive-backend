@@ -23,7 +23,8 @@ def _signed_mirror_request(token, secret, nonce=None, timestamp=None):
         separators=(",", ":"),
         sort_keys=True,
     ).encode()
-    signature = probe._signature(secret, "POST", probe.MIRROR_PATH, timestamp, nonce, body)
+    key = secret.encode("utf-8") if isinstance(secret, str) else secret
+    signature = probe._signature(key, "POST", probe.MIRROR_PATH, timestamp, nonce, body)
     return body, {
         "X-Safety-Probe-Timestamp": timestamp,
         "X-Safety-Probe-Nonce": nonce,
