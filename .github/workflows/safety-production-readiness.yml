@@ -161,81 +161,7 @@ jobs:
           
           PY
 
-      - name: Verify Primary-issued synthetic Safety session on Mirror
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          BASE_URL: https://living-archive-backend.onrender.com
-          PROBE_TRIGGER_SECRET: ${{ secrets.SAFETY_PROBE_TRIGGER_SECRET }}
-        run: |
-          python - <<'PY'
-          import json
-          import os
-          import secrets
-          import time
-          import urllib.error
-          import urllib.request
-          import uuid
 
-          trigger = os.getenv("PROBE_TRIGGER_SECRET", "")
-          if not trigger:
-              print(json.dumps({"cross_instance_verification": "not_configured"}))
-              raise SystemExit("Cross-instance verification is not configured.")
-
-          base = os.environ["BASE_URL"].rstrip("/")
-          payload = {
-              "probe_id": "gha-" + uuid.uuid4().hex,
-              "timestamp": int(time.time()),
-              "nonce": secrets.token_urlsafe(24),
-          }
-          body = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
-          request = urllib.request.Request(
-              base + "/internal/safety/cross-instance-probe",
-              data=body,
-              method="POST",
-              headers={
-                  "Authorization": "Bearer " + trigger,
-                  "Content-Type": "application/json",
-                  "Accept": "application/json",
-              },
-          )
-          class NoRedirect(urllib.request.HTTPRedirectHandler):
-              def redirect_request(self, req, fp, code, msg, headers, newurl):
-                  return None
-
-          try:
-              opener = urllib.request.build_opener(NoRedirect())
-              with opener.open(request, timeout=8) as response:
-                  if response.status != 200:
-                      raise RuntimeError("probe_http_failure")
-                  response_body = response.read(1025)
-                  if len(response_body) > 1024:
-                      raise RuntimeError("probe_response_oversized")
-                  result = json.loads(response_body.decode("utf-8"))
-              expected = {"protocol_version", "target", "verified", "status"}
-              if (
-                  not isinstance(result, dict)
-                  or set(result) != expected
-                  or result.get("protocol_version") != "v1"
-                  or result.get("target") != "USE2-Mirror"
-                  or result.get("verified") is not True
-                  or result.get("status") != "verified"
-              ):
-                  raise RuntimeError("probe_not_verified")
-          except Exception as exc:
-              diagnostic = {
-                  "cross_instance_verification": "not_verified",
-                  "error_type": type(exc).__name__,
-              }
-              if isinstance(exc, urllib.error.HTTPError):
-                  diagnostic["http_status"] = exc.code
-              print(json.dumps(diagnostic, sort_keys=True))
-              raise SystemExit("Primary-to-Mirror Safety continuity verification failed.")
-          print(json.dumps({
-              "cross_instance_verification": "verified",
-              "target": "USE2-Mirror",
-              "protocol_version": "v1",
-          }, sort_keys=True))
-          PY
 
   mirror-readiness:
     needs: primary-readiness
@@ -349,4 +275,86 @@ jobs:
                   print(f"{target} readiness attempt {attempt + 1}/12 not ready: {last_error}")
                   time.sleep(10)
           
+          PY
+
+  cross-instance-verification:
+    needs: [primary-readiness, mirror-readiness]
+    if: github.event_name == 'workflow_dispatch' && needs.primary-readiness.result == 'success' && needs.mirror-readiness.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify Primary-issued synthetic Safety session on Mirror
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          BASE_URL: https://living-archive-backend.onrender.com
+          PROBE_TRIGGER_SECRET: ${{ secrets.SAFETY_PROBE_TRIGGER_SECRET }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import secrets
+          import time
+          import urllib.error
+          import urllib.request
+          import uuid
+
+          trigger = os.getenv("PROBE_TRIGGER_SECRET", "")
+          if not trigger:
+              print(json.dumps({"cross_instance_verification": "not_configured"}))
+              raise SystemExit("Cross-instance verification is not configured.")
+
+          base = os.environ["BASE_URL"].rstrip("/")
+          payload = {
+              "probe_id": "gha-" + uuid.uuid4().hex,
+              "timestamp": int(time.time()),
+              "nonce": secrets.token_urlsafe(24),
+          }
+          body = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
+          request = urllib.request.Request(
+              base + "/internal/safety/cross-instance-probe",
+              data=body,
+              method="POST",
+              headers={
+                  "Authorization": "Bearer " + trigger,
+                  "Content-Type": "application/json",
+                  "Accept": "application/json",
+              },
+          )
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+
+          try:
+              opener = urllib.request.build_opener(NoRedirect())
+              with opener.open(request, timeout=8) as response:
+                  if response.status != 200:
+                      raise RuntimeError("probe_http_failure")
+                  response_body = response.read(1025)
+                  if len(response_body) > 1024:
+                      raise RuntimeError("probe_response_oversized")
+                  result = json.loads(response_body.decode("utf-8"))
+              expected = {"protocol_version", "target", "verified", "status"}
+              if (
+                  not isinstance(result, dict)
+                  or set(result) != expected
+                  or result.get("protocol_version") != "v1"
+                  or result.get("target") != "USE2-Mirror"
+                  or result.get("verified") is not True
+                  or result.get("status") != "verified"
+              ):
+                  raise RuntimeError("probe_not_verified")
+          except Exception as exc:
+              diagnostic = {
+                  "cross_instance_verification": "not_verified",
+                  "error_type": type(exc).__name__,
+              }
+              if isinstance(exc, urllib.error.HTTPError):
+                  diagnostic["http_status"] = exc.code
+              print(json.dumps(diagnostic, sort_keys=True))
+              raise SystemExit("Primary-to-Mirror Safety continuity verification failed.")
+          print(json.dumps({
+              "cross_instance_verification": "verified",
+              "target": "USE2-Mirror",
+              "protocol_version": "v1",
+          }, sort_keys=True))
           PY
