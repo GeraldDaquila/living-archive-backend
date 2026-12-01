@@ -55,7 +55,7 @@ def test_mirror_verifies_only_peer_signed_synthetic_session(monkeypatch):
     body, headers = _signed_mirror_request(token, peer, nonce="mirror-valid-nonce-0000001")
     response = TestClient(_app()).post(probe.MIRROR_PATH, content=body, headers=headers)
     assert response.status_code == 200
-    assert response.json() == {"protocol_version": "v1", "verified": True}
+    assert response.json() == {"verified": True}
     assert token not in response.text
 
 
@@ -168,7 +168,7 @@ def test_mirror_rejects_primary_token_when_session_keys_differ(monkeypatch):
     monkeypatch.setattr(safety_session, "_SECRET", b"different-mirror-session-key")
     response = TestClient(_app()).post(probe.MIRROR_PATH, content=body, headers=headers)
     assert response.status_code == 503
-    assert response.json() == {"protocol_version": "v1", "verified": False}
+    assert response.json() == {"verified": False}
     assert token not in response.text
 
 
