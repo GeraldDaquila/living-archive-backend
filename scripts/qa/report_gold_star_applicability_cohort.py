@@ -389,10 +389,12 @@ def main():
         expected_ids = case.get("expected_ids") or []
         forbidden_ids = case.get("forbidden_policy_ids") or []
         matched_expected = [item for item in expected_ids if item in by_id]
+        forbidden_any = [item for item in forbidden_ids if item in by_id]
         forbidden_found = [
-            item for item in forbidden_ids
-            if item in by_id and by_id[item].get("match_basis") == "governed_community_tradeoff_policy"
+            item for item in forbidden_any
+            if by_id[item].get("match_basis") == "governed_community_tradeoff_policy"
         ]
+        forbidden_nonpolicy = [item for item in forbidden_any if item not in forbidden_found]
         expected_role = case.get("expected_role")
         role_match = (
             any(by_id[item].get("role") == expected_role for item in matched_expected)
@@ -414,7 +416,9 @@ def main():
             "candidate_roles": [item.get("role") for item in selected],
             "candidate_match_bases": [item.get("match_basis") for item in selected],
             "matched_expected_ids": matched_expected,
-            "forbidden_policy_ids_found": forbidden_found,
+            "forbidden_policy_ids_any_match": forbidden_any,
+            "forbidden_policy_activation_ids": forbidden_found,
+            "forbidden_nonpolicy_candidate_leakage_ids": forbidden_nonpolicy,
             "expected_role": expected_role,
             "expected_role_matched": role_match,
             "expected_exact": expected_exact,
@@ -514,7 +518,11 @@ def main():
             "case_count": len(community_results),
             "expected_candidate_hits": sum(bool(item["matched_expected_ids"]) for item in community_results if item["expected_ids"]),
             "conditional_role_matches": sum(item["expected_role_matched"] is True for item in community_results if item["expected_role"] == "conditional"),
-            "forbidden_policy_activations": sum(bool(item["forbidden_policy_ids_found"]) for item in community_results),
+            "negative_case_count": sum(not bool(item["expected_ids"]) for item in community_results),
+            "negative_cases_with_any_candidates": sum(bool(item["candidate_ids"]) for item in community_results if not item["expected_ids"]),
+            "negative_cases_with_forbidden_candidate_any_match": sum(bool(item["forbidden_policy_ids_any_match"]) for item in community_results if not item["expected_ids"]),
+            "negative_cases_with_policy_activation": sum(bool(item["forbidden_policy_activation_ids"]) for item in community_results if not item["expected_ids"]),
+            "forbidden_policy_activations": sum(bool(item["forbidden_policy_activation_ids"]) for item in community_results),
             "cases": community_results,
         },
         "provider_exhaustion_policy": {
