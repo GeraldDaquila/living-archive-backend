@@ -95,7 +95,7 @@ jobs:
           exit 1
       - name: Prepare mobile acceptance evidence directory
         run: mkdir -p artifacts
-      - name: Verify extraordinary-claims doorway through the real WordPress visitor UI
+      - name: Verify visitor-facing extraordinary-claims doorway through the real WordPress visitor UI
         timeout-minutes: 3
         run: timeout --signal=TERM --kill-after=5s 160s node QA/guide_extraordinary_claims_live_e2e.mjs
       - name: Verify source-contradiction checks, three-way classification, doorway omission, and mobile breathing room
