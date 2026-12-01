@@ -127,7 +127,7 @@ def test_reconstruction_or_unapproved_record_does_not_become_approved_answer():
     )
     result = lookup(_index([record]), benchmark_id="gold-1")[0]
     assert result["expected_response"] is None
-    assert result["response_evidence_status"] == "MISSING"
+    assert result["canonical_answer_status"] == "NOT_APPROVED"
     assert result["acceptance"]["user_approval"]["status"] == "MISSING"
     assert result["acceptance"]["registry_admission"]["status"] == "PARTIAL"
 
