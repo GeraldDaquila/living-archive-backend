@@ -39,7 +39,7 @@ def test_registry_workflow_paths_are_single_unambiguous_paths():
     for event in ("pull_request", "push"):
         paths = _event_paths(workflow_text, event)
         assert paths, f"{event} path filter must not be empty"
-        assert all(not re.search(r"\\s", path) for path in paths), (
+        assert all(not re.search(r"\s", path) for path in paths), (
             f"{event} contains a path entry with embedded whitespace; "
             "list each file/glob as its own YAML item"
         )
