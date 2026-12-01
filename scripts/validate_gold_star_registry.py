@@ -320,6 +320,46 @@ def ensure_canonical_main_ref():
         fail(f"canonical origin/main ref is still unavailable after fetch: {exc}")
 
 
+def valid_premature_admission_correction(record, base_record):
+    """Allow only evidence-backed correction of an approval made before its required live release review."""
+    correction = record.get("admission_correction")
+    base_provenance = base_record.get("provenance")
+    capabilities = record.get("gold_star_capabilities")
+    correction_provenance_matches = (
+        isinstance(correction, dict)
+        and isinstance(base_provenance, dict)
+        and correction.get("structural_repair_commit") == base_provenance.get("structural_repair_commit")
+        and correction.get("production_commit") == base_provenance.get("production_commit")
+        and correction.get("production_deployment") == base_provenance.get("production_deployment")
+    )
+    return (
+        isinstance(correction, dict)
+        and correction.get("type") == "PREMATURE_ADMISSION_CORRECTION"
+        and correction.get("original_elevation_instruction_preceded_structural_repair") is True
+        and correction.get("post_release_retest_completed") is False
+        and correction.get("post_release_explicit_user_approval") is False
+        and bool(str(correction.get("evidence_ref") or "").strip())
+        and bool(str(correction.get("reason") or "").strip())
+        and correction_provenance_matches
+        and base_record.get("status") == APPROVED_STATUS
+        and base_record.get("gold_star_number") is None
+        and record.get("status") == "PROVISIONAL_CANDIDATE_PENDING_USER_REVIEW"
+        and record.get("user_approved_at") is None
+        and record.get("explicit_user_elevation_approval") is False
+        and record.get("user_reviewed_response") is False
+        and record.get("runtime_transfer") is False
+        and record.get("gold_star_number") is None
+        and record.get("numbering_status") == "NOT_APPLICABLE_PENDING_APPROVAL"
+        and record.get("freeze_policy") == "provisional_candidate_pending_user_review"
+        and isinstance(capabilities, dict)
+        and capabilities.get("generation_class") == "provisional_response_quality_candidate"
+        and capabilities.get("standalone_response_quality_exemplar") is False
+        and capabilities.get("exact_answer_authority") is False
+        and capabilities.get("active_quality_contributor") is False
+        and capabilities.get("deterministic_fallback_eligible") is False
+    )
+
+
 def validate_numbering_against_base(current_records, current_registry=None):
     """Compare the candidate registry directly with the fetched canonical main registry."""
     ensure_canonical_main_ref()
@@ -357,6 +397,7 @@ def validate_numbering_against_base(current_records, current_registry=None):
         record = current_by_id_for_withdrawal.get(benchmark_id, {})
         withdrawal = record.get("withdrawal")
         capabilities = record.get("gold_star_capabilities")
+        base_record = base_approved[benchmark_id]
         explicitly_withdrawn = (
             record.get("status") == "WITHDRAWN_PENDING_DOORWAY"
             and isinstance(withdrawal, dict)
@@ -368,12 +409,13 @@ def validate_numbering_against_base(current_records, current_registry=None):
             and capabilities.get("exact_answer_authority") is False
             and capabilities.get("active_quality_contributor") is False
             and capabilities.get("deterministic_fallback_eligible") is False
-            and base_approved[benchmark_id].get("gold_star_number") is None
+            and base_record.get("gold_star_number") is None
         )
-        if not explicitly_withdrawn:
+        procedurally_corrected = valid_premature_admission_correction(record, base_record)
+        if not explicitly_withdrawn and not procedurally_corrected:
             unauthorized_withdrawals.append(benchmark_id)
     if unauthorized_withdrawals:
-        fail("existing approved Gold Stars removed/demoted without explicit, fail-closed user withdrawal evidence: "
+        fail("existing approved Gold Stars removed/demoted without explicit withdrawal or evidence-backed premature-admission correction: "
              + ", ".join(unauthorized_withdrawals))
 
     changed = []
