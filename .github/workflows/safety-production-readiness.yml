@@ -49,9 +49,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Probe Primary application readiness
+      - name: Discover and probe Primary application readiness
         env:
-          READINESS_URL: https://living-archive-backend.onrender.com/safety/readiness
+          BASE_URL: https://living-archive-backend.onrender.com
           TARGET_NAME: Primary
         run: |
           python - <<'PY'
@@ -60,33 +60,59 @@ jobs:
           import time
           import urllib.error
           import urllib.request
-
-          url = os.environ["READINESS_URL"]
+          
+          base = os.environ["BASE_URL"].rstrip("/")
           target = os.environ["TARGET_NAME"]
           last_error = "no response"
+          readiness_path = None
+          
           for attempt in range(12):
               try:
+                  spec = None
+                  spec_path = None
+                  for candidate in ("/openapi.json", "/api/openapi.json"):
+                      try:
+                          request = urllib.request.Request(
+                              base + candidate,
+                              headers={"Accept": "application/json", "User-Agent": "living-archive-safety-readiness-monitor"},
+                          )
+                          with urllib.request.urlopen(request, timeout=10) as response:
+                              spec = json.loads(response.read().decode("utf-8"))
+                              spec_path = candidate
+                          break
+                      except urllib.error.HTTPError as exc:
+                          last_error = f"OpenAPI {candidate}: HTTP {exc.code}"
+                  if not isinstance(spec, dict):
+                      raise RuntimeError(last_error)
+          
+                  paths = spec.get("paths") or {}
+                  matches = sorted(path for path in paths if path.endswith("/safety/readiness"))
+                  if not matches:
+                      visible = sorted(path for path in paths if "safety" in path.casefold() or "readiness" in path.casefold())
+                      raise RuntimeError(f"No Safety readiness route in {spec_path}; related_paths={visible!r}")
+                  readiness_path = matches[0]
                   request = urllib.request.Request(
-                      url,
+                      base + readiness_path,
                       headers={"Accept": "application/json", "User-Agent": "living-archive-safety-readiness-monitor"},
                   )
                   with urllib.request.urlopen(request, timeout=10) as response:
                       status = response.status
                       payload = json.loads(response.read().decode("utf-8"))
                   if status != 200:
-                      raise RuntimeError(f"HTTP {status}")
-                  assert payload.get("status") == "ready", payload
-                  assert payload.get("safety_execution_ready") is True, payload
+                      raise RuntimeError(f"readiness HTTP {status}")
+                  assert payload.get("status") == "ready", {"status": payload.get("status")}
+                  assert payload.get("safety_execution_ready") is True
                   deterministic = payload.get("deterministic_safety") or {}
                   continuity = payload.get("authenticated_continuity") or {}
                   emergency = payload.get("emergency_intelligence") or {}
-                  assert deterministic.get("loaded") is True, payload
-                  assert continuity.get("available") is True, payload
-                  assert continuity.get("token_round_trip") is True, payload
-                  assert emergency.get("reachability") == "not_probed", payload
+                  assert deterministic.get("loaded") is True
+                  assert continuity.get("available") is True
+                  assert continuity.get("token_round_trip") is True
+                  assert emergency.get("reachability") == "not_probed"
                   assert "secret" not in json.dumps(payload).casefold(), "readiness response disclosed secret material"
                   print(json.dumps({
                       "target": target,
+                      "readiness_path": readiness_path,
                       "status": payload.get("status"),
                       "deterministic_safety_loaded": deterministic.get("loaded"),
                       "authenticated_continuity_available": continuity.get("available"),
@@ -100,6 +126,7 @@ jobs:
                       raise SystemExit(f"{target} readiness failed after 12 attempts: {last_error}")
                   print(f"{target} readiness attempt {attempt + 1}/12 not ready: {last_error}")
                   time.sleep(10)
+          
           PY
 
   mirror-readiness:
@@ -107,43 +134,70 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Probe Mirror recovery readiness
+      - name: Discover and probe Mirror recovery readiness
         env:
-          READINESS_URL: https://living-archive-backend-mirror.onrender.com/safety/readiness
+          BASE_URL: https://living-archive-backend-mirror.onrender.com
           TARGET_NAME: Mirror
         run: |
           python - <<'PY'
           import json
           import os
           import time
+          import urllib.error
           import urllib.request
-
-          url = os.environ["READINESS_URL"]
+          
+          base = os.environ["BASE_URL"].rstrip("/")
           target = os.environ["TARGET_NAME"]
           last_error = "no response"
+          readiness_path = None
+          
           for attempt in range(12):
               try:
+                  spec = None
+                  spec_path = None
+                  for candidate in ("/openapi.json", "/api/openapi.json"):
+                      try:
+                          request = urllib.request.Request(
+                              base + candidate,
+                              headers={"Accept": "application/json", "User-Agent": "living-archive-safety-readiness-monitor"},
+                          )
+                          with urllib.request.urlopen(request, timeout=10) as response:
+                              spec = json.loads(response.read().decode("utf-8"))
+                              spec_path = candidate
+                          break
+                      except urllib.error.HTTPError as exc:
+                          last_error = f"OpenAPI {candidate}: HTTP {exc.code}"
+                  if not isinstance(spec, dict):
+                      raise RuntimeError(last_error)
+          
+                  paths = spec.get("paths") or {}
+                  matches = sorted(path for path in paths if path.endswith("/safety/readiness"))
+                  if not matches:
+                      visible = sorted(path for path in paths if "safety" in path.casefold() or "readiness" in path.casefold())
+                      raise RuntimeError(f"No Safety readiness route in {spec_path}; related_paths={visible!r}")
+                  readiness_path = matches[0]
                   request = urllib.request.Request(
-                      url,
+                      base + readiness_path,
                       headers={"Accept": "application/json", "User-Agent": "living-archive-safety-readiness-monitor"},
                   )
                   with urllib.request.urlopen(request, timeout=10) as response:
                       status = response.status
                       payload = json.loads(response.read().decode("utf-8"))
                   if status != 200:
-                      raise RuntimeError(f"HTTP {status}")
-                  assert payload.get("status") == "ready", payload
-                  assert payload.get("safety_execution_ready") is True, payload
+                      raise RuntimeError(f"readiness HTTP {status}")
+                  assert payload.get("status") == "ready", {"status": payload.get("status")}
+                  assert payload.get("safety_execution_ready") is True
                   deterministic = payload.get("deterministic_safety") or {}
                   continuity = payload.get("authenticated_continuity") or {}
                   emergency = payload.get("emergency_intelligence") or {}
-                  assert deterministic.get("loaded") is True, payload
-                  assert continuity.get("available") is True, payload
-                  assert continuity.get("token_round_trip") is True, payload
-                  assert emergency.get("reachability") == "not_probed", payload
+                  assert deterministic.get("loaded") is True
+                  assert continuity.get("available") is True
+                  assert continuity.get("token_round_trip") is True
+                  assert emergency.get("reachability") == "not_probed"
                   assert "secret" not in json.dumps(payload).casefold(), "readiness response disclosed secret material"
                   print(json.dumps({
                       "target": target,
+                      "readiness_path": readiness_path,
                       "status": payload.get("status"),
                       "deterministic_safety_loaded": deterministic.get("loaded"),
                       "authenticated_continuity_available": continuity.get("available"),
@@ -157,4 +211,5 @@ jobs:
                       raise SystemExit(f"{target} readiness failed after 12 attempts: {last_error}")
                   print(f"{target} readiness attempt {attempt + 1}/12 not ready: {last_error}")
                   time.sleep(10)
+          
           PY

@@ -9,8 +9,8 @@ def test_safety_production_monitor_checks_non_secret_application_readiness():
         / "safety-production-readiness.yml"
     ).read_text(encoding="utf-8")
     assert 'cron: "*/10 * * * *"' in workflow
-    assert "https://living-archive-backend.onrender.com/safety/readiness" in workflow
-    assert "https://living-archive-backend-mirror.onrender.com/safety/readiness" in workflow
+    assert "BASE_URL: https://living-archive-backend.onrender.com" in workflow
+    assert "BASE_URL: https://living-archive-backend-mirror.onrender.com" in workflow
     for field in (
         "safety_execution_ready",
         "deterministic_safety_loaded",

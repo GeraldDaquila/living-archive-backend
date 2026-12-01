@@ -36,7 +36,16 @@ def _b64(value: bytes) -> str:
 
 
 def _unb64(value: str) -> bytes:
-    return base64.urlsafe_b64decode(value + "=" * (-len(value) % 4))
+    if not isinstance(value, str) or not value:
+        raise ValueError("empty base64url value")
+    raw = base64.b64decode(
+        value + "=" * (-len(value) % 4),
+        altchars=b"-_",
+        validate=True,
+    )
+    if _b64(raw) != value:
+        raise ValueError("non-canonical base64url value")
+    return raw
 
 
 def issue_safety_session(*, state: str, question: str, request_id: str = "") -> str:
