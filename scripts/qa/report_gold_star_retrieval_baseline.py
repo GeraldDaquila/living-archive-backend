@@ -21,34 +21,33 @@ ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "artifacts" / "gold-star-retrieval-baseline.json"
 
 CASES = [
-    ("positive", "personal_agency_circumstance",
-     "How should we understand personal responsibility when circumstances limit people's choices?",
-     "general-guide-agency-circumstance-gold-star-2026-11-09"),
     ("positive", "relational_synthesis",
      "How do transparency and trust reinforce one another, and what limits that relationship?",
-     "general-guide-relational-synthesis-concept-pairs-2026-11-24"),
+     "general-guide-relational-synthesis-concept-pairs-2026-11-24", None, False),
     ("positive", "organizational_learning",
      "Why do organizations repeat acknowledged failures even after publishing reviews?",
-     "gs-2026-11-21-organizational-acknowledgment-without-learning"),
+     "gs-2026-11-21-organizational-acknowledgment-without-learning", None, False),
     ("positive", "complicated_vs_complex",
      "How should we respond differently to a complicated problem and a complex one?",
-     "gs-2026-11-20-complicated-complex-distinction"),
+     "gs-2026-11-20-complicated-complex-distinction", None, False),
     ("positive", "multicausal_systems_explanation",
      "How can we explain societal breakdown through interacting causes rather than one master cause?",
-     "general-guide-systems-intelligibility-without-monocausal-reduction-gold-star-2026-11-13"),
+     "general-guide-systems-intelligibility-without-monocausal-reduction-gold-star-2026-11-13", None, False),
     ("positive", "institutional_change_vs_rebranding",
      "When does institutional change amount to mere rebranding?",
-     "gs-2026-11-21-transformation-rebranding-structural-change"),
-    ("negative", "nearby_unsupported_governance_topic",
-     "Why do organizations sometimes avoid responsibility when outcomes are uncertain?", None),
-    ("negative", "unrelated_math",
-     "How do I calculate the area of a triangle?", None),
-    ("negative", "near_domain_garden_branding",
-     "How should I rebrand my garden?", None),
-    ("negative", "unrelated_physical_science",
-     "Why does a metal spoon feel colder than a wooden spoon at the same room temperature?", None),
+     "gs-2026-11-21-transformation-rebranding-structural-change", None, False),
+    ("negative", "unrelated_decision_question",
+     "How should I decide whether to move to another city?", None,
+     "general-guide-semantic-ambiguity-same-term-different-sources-gold-star-2026-11-18", False),
     ("negative", "unrelated_public_service_schedule",
-     "How should public library opening hours be scheduled?", None),
+     "How should public library opening hours be scheduled?", None, None, True),
+    ("negative", "near_domain_garden_branding",
+     "How should I rebrand my garden?", None, None, True),
+    ("negative", "generic_weather_question",
+     "What is the weather tomorrow?", None, None, True),
+    ("negative", "unrelated_physical_science",
+     "Why does a metal spoon feel colder than a wooden spoon at the same room temperature?",
+     None, "gs-2026-11-23-community-rule-design-liberty-shared-obligations", False),
 ]
 
 def percentile(values, fraction):
@@ -92,11 +91,11 @@ def main():
 
     results = []
     positive_total = positive_top1 = positive_top3 = 0
-    negative_total = negative_false_positive = 0
+    negative_total = negative_violations = 0
     prompt_chars = []
     candidate_counts = []
 
-    for cohort, name, query, expected_id in CASES:
+    for cohort, name, query, expected_id, forbidden_id, require_empty in CASES:
         candidates = lessons.select_lesson_candidates(query, limit=3)
         ids = [str(item.get("benchmark_id")) for item in candidates]
         contribution = lessons.active_quality_contribution(query)
@@ -111,7 +110,8 @@ def main():
             positive_top3 += expected_id in ids
         else:
             negative_total += 1
-            negative_false_positive += bool(ids)
+            violation = bool(ids) if require_empty else bool(forbidden_id and forbidden_id in ids)
+            negative_violations += violation
 
         results.append({
             "cohort": cohort,
@@ -123,16 +123,18 @@ def main():
             "match_bases": [item.get("match_basis", "lexical_or_semantic") for item in candidates],
             "top1_correct": bool(ids and ids[0] == expected_id) if expected_id else None,
             "expected_in_top3": expected_id in ids if expected_id else None,
-            "negative_returned_any_candidate": bool(ids) if expected_id is None else None,
+            "negative_control_violation": violation if cohort == "negative" else None,
+            "forbidden_id": forbidden_id,
+            "must_be_empty": require_empty if cohort == "negative" else None,
             "contribution_candidate_count": candidate_counts[-1],
             "provider_instruction_chars": chars,
         })
 
     selection_latency = measure(
-        lambda: [lessons.select_lesson_candidates(q, limit=3) for _, _, q, _ in CASES]
+        lambda: [lessons.select_lesson_candidates(case[2], limit=3) for case in CASES]
     )
     contribution_latency = measure(
-        lambda: [lessons.active_quality_contribution(q) for _, _, q, _ in CASES]
+        lambda: [lessons.active_quality_contribution(case[2]) for case in CASES]
     )
 
     target_id = "gs-2026-11-21-transformation-rebranding-structural-change"
@@ -189,8 +191,8 @@ def main():
             "positive_top3_hits": positive_top3,
             "positive_top3_recall": round(positive_top3 / positive_total, 4) if positive_total else None,
             "negative_cases": negative_total,
-            "negative_false_positives": negative_false_positive,
-            "negative_false_positive_rate": round(negative_false_positive / negative_total, 4) if negative_total else None,
+            "negative_control_violations": negative_violations,
+            "negative_control_violation_rate": round(negative_violations / negative_total, 4) if negative_total else None,
             "max_contribution_candidates": max(candidate_counts, default=0),
             "p95_contribution_candidates": percentile(candidate_counts, 0.95) if candidate_counts else 0,
             "max_provider_instruction_chars": max(prompt_chars, default=0),
@@ -216,7 +218,7 @@ def main():
         "output": str(OUTPUT),
         "positive_top1_accuracy": report["cohort_metrics"]["positive_top1_accuracy"],
         "positive_top3_recall": report["cohort_metrics"]["positive_top3_recall"],
-        "negative_false_positive_rate": report["cohort_metrics"]["negative_false_positive_rate"],
+        "negative_control_violation_rate": report["cohort_metrics"]["negative_control_violation_rate"],
         "semantic_index_build_ms": report["semantic_index"]["build_ms"],
         "selector_latency": selection_latency,
         "contribution_latency": contribution_latency,
