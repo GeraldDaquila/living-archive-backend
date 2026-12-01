@@ -43,10 +43,22 @@ def _secret(name: str) -> bytes:
     return str(os.getenv(name) or "").encode("utf-8")
 
 
+def _visitor_session_secret() -> bytes:
+    from safety_session import _SECRET
+    return _SECRET
+
+
 def _enabled_primary() -> bool:
+    trigger = _secret("SAFETY_PROBE_TRIGGER_SECRET")
+    peer = _secret("SAFETY_PROBE_PEER_SECRET")
+    session = _visitor_session_secret()
     return bool(
-        len(_secret("SAFETY_PROBE_TRIGGER_SECRET")) >= 32
-        and len(_secret("SAFETY_PROBE_PEER_SECRET")) >= 32
+        len(trigger) >= 32
+        and len(peer) >= 32
+        and session
+        and not hmac.compare_digest(trigger, peer)
+        and not hmac.compare_digest(trigger, session)
+        and not hmac.compare_digest(peer, session)
         and _valid_mirror_url(os.getenv("SAFETY_PROBE_MIRROR_VERIFY_URL", ""))
     )
 
@@ -233,7 +245,12 @@ async def _primary_probe(request: Request):
 
 async def _mirror_verify(request: Request):
     peer_secret = _secret("SAFETY_PROBE_PEER_SECRET")
-    if len(peer_secret) < 32:
+    session_secret = _visitor_session_secret()
+    if (
+        len(peer_secret) < 32
+        or not session_secret
+        or hmac.compare_digest(peer_secret, session_secret)
+    ):
         return JSONResponse({"verified": False}, status_code=404)
     raw = await _bounded_body(request)
     payload = _json_object(raw) if raw is not None else None
