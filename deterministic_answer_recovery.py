@@ -1601,6 +1601,16 @@ def compose_task_specific_recovery(question):
     These recoveries are task-level capabilities, not benchmark-answer reuse.
     They are deliberately self-contained and do not select Archive doorways.
     """
+    from candidate_lesson_transfer_contract import (
+        is_candidate_lesson_transfer_question,
+        build_candidate_lesson_transfer_recovery,
+    )
+    if is_candidate_lesson_transfer_question(question):
+        return {
+            "recovery_id": "task_candidate_lesson_transfer_generalization",
+            "response": build_candidate_lesson_transfer_recovery(),
+        }
+
     q = _clean(question).casefold()
     if not q:
         return None
