@@ -169,7 +169,7 @@ def build_index(registry: dict, registry_bytes: bytes, manifest: dict | None = N
             "query_sha256": sha256_text(query),
             "expected_response": answer,
             "expected_response_sha256": sha256_text(answer),
-            "response_evidence_status": "VERIFIED" if approved and answer else "MISSING",
+            "canonical_answer_status": "APPROVED" if approved and answer else "NOT_APPROVED" if record.get("expected_response") else "MISSING",
             "provenance": provenance,
             "acceptance": dimensions,
             "freeze_policy": record.get("freeze_policy"),
@@ -259,7 +259,7 @@ def main() -> int:
                 compact = {
                     key: item.get(key) for key in (
                         "benchmark_id", "gold_star_number", "registry_status", "query",
-                        "query_sha256", "expected_response_sha256", "response_evidence_status",
+                        "query_sha256", "expected_response_sha256", "canonical_answer_status",
                         "provenance", "acceptance",
                     )
                 }
