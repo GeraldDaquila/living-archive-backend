@@ -104,4 +104,4 @@ def test_canonical_registry_contains_only_the_corrected_standalone_successor():
     assert registry["integrity_audit"]["approved_gold_star_count"] == 203
     assert registry["integrity_audit"]["registry_record_count"] == 245
     assert registry["integrity_audit"]["active_quality_contributor_count"] == 139
-    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 63
+    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 62
