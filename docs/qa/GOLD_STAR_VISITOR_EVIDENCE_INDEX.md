@@ -23,6 +23,12 @@ python scripts/qa/lookup_gold_star_evidence.py --query "Exact visitor question"
 # Discovery only; multiple results are explicitly reported as ambiguous
 python scripts/qa/lookup_gold_star_evidence.py --contains "shared obligations"
 
+# Browse every approved Gold Star ID with its exact question
+python scripts/qa/lookup_gold_star_evidence.py --list-approved
+
+# Export the full approved catalog as JSON
+python scripts/qa/lookup_gold_star_evidence.py --list-approved --json
+
 # Inventory and evidence gaps across every canonical record
 python scripts/qa/lookup_gold_star_evidence.py --list-summary
 
