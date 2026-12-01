@@ -14,7 +14,6 @@ on:
   push:
     branches: [main]
     paths:
-      - ".github/workflows/source-attribution-correction-live-acceptance.yml"
       - "source_attribution_correction_contract.py"
       - "general_guide_composition.py"
       - "deterministic_answer_recovery.py"
@@ -37,93 +36,90 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - name: Check out production source
+      - name: Check out exact PR head or pushed main SHA
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install runtime and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest
+      - name: Compile source-attribution runtime and QA modules
+        run: python -m py_compile main.py deterministic_answer_recovery.py general_guide_composition.py source_attribution_correction_contract.py
+      - name: Run source-attribution correction contract regressions
+        env:
+          PYTHONPATH: .
+        run: python -m pytest -q tests/test_source_attribution_correction_contract.py
 
-      - name: Resolve exact QA candidate or already-live primary commit
+      - name: Select local PR candidate or deployed Primary
         env:
           EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REF: ${{ github.ref }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
           PUSH_SHA: ${{ github.sha }}
         run: |
-          if [ "$EVENT_NAME" = "pull_request" ]; then
-            git fetch origin "$BASE_SHA"
-            # The PR event's base SHA can be stale relative to an already-live
-            # main deployment. Resolve the current main tip for the live target.
-            git fetch origin main
-            current_main_sha="$(git rev-parse FETCH_HEAD)"
-            # This acceptance suite protects source-attribution behavior.
-            # The Archive asset-selection terminal gate is an isolated question
-            # family in the shared composition module, so additive changes there
-            # do not require a source-attribution QA deployment. Dedicated
-            # source-attribution implementation files remain the deployment gate.
-            git fetch origin "$PR_HEAD_SHA"
-            source_attribution_impl_changed=false
-            if ! git diff --quiet "$PR_HEAD_SHA" "$current_main_sha" -- source_attribution_correction_contract.py general_guide_composition.py; then
-              source_attribution_impl_changed=true
-            fi
-            # deterministic_answer_recovery.py is shared by many bounded
-            # recoveries. Route to the source-attribution QA target only when
-            # the diff changes its source-attribution-specific symbols; unrelated
-            # recovery additions are still covered by their own regression gates.
-            if git diff --unified=0 "$PR_HEAD_SHA" "$current_main_sha" -- deterministic_answer_recovery.py | grep -Eq '^[+-].*(source_attribution_correction|is_source_attribution|build_source_attribution)'; then
-              source_attribution_impl_changed=true
-            fi
-            # main.py is also touched when the protected use_core.py blob changes.
-            # Normalize only that integrity-pin literal before deciding whether
-            # source-attribution behavior changed; substantive main.py edits still gate QA.
-            git show "$PR_HEAD_SHA:main.py" | sed -E 's/(EXPECTED_CORE_BLOB_SHA = ")[0-9a-f]+/\1<protected-core-sha>/' > /tmp/pr-main-normalized.py
-            git show "$current_main_sha:main.py" | sed -E 's/(EXPECTED_CORE_BLOB_SHA = ")[0-9a-f]+/\1<protected-core-sha>/' > /tmp/base-main-normalized.py
-            if ! cmp -s /tmp/pr-main-normalized.py /tmp/base-main-normalized.py; then
-              source_attribution_impl_changed=true
-            fi
-            if [ "$source_attribution_impl_changed" = false ]; then
-              echo "PR does not modify source-attribution-specific implementation; validate unchanged correction behavior against the exact primary base SHA."
-              echo "EXPECTED_COMMIT=$current_main_sha" >> "$GITHUB_ENV"
-              echo "BASE_URL=https://living-archive-backend.onrender.com" >> "$GITHUB_ENV"
-            else
-              qa_branch="fix/source-attribution-correction-main-sync-20261130"
-              git fetch origin "refs/heads/$qa_branch:refs/remotes/origin/$qa_branch"
-              git fetch origin "$PR_HEAD_SHA"
-              qa_sha="$(git rev-parse "refs/remotes/origin/$qa_branch")"
-              for path in source_attribution_correction_contract.py general_guide_composition.py deterministic_answer_recovery.py main.py; do
-                if ! git diff --quiet "$PR_HEAD_SHA" "$qa_sha" -- "$path"; then
-                  echo "QA candidate and PR differ in live source-attribution path: $path" >&2
-                  exit 1
-                fi
-              done
-              echo "QA source-attribution paths match PR head $PR_HEAD_SHA"
-              echo "EXPECTED_COMMIT=$qa_sha" >> "$GITHUB_ENV"
-              echo "BASE_URL=https://living-archive-source-attribution-y7zm.onrender.com" >> "$GITHUB_ENV"
-            fi
+          if [ "$EVENT_NAME" = "pull_request" ] || [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            expected="$PR_HEAD_SHA"
+            if [ -z "$expected" ]; then expected="$PUSH_SHA"; fi
+            echo "EXPECTED_COMMIT=$expected" >> "$GITHUB_ENV"
+            echo "BASE_URL=http://127.0.0.1:10001" >> "$GITHUB_ENV"
+            echo "RUN_LOCAL_QA=true" >> "$GITHUB_ENV"
+            echo "PR acceptance will run against the exact checked-out candidate on the GitHub runner."
           else
             echo "EXPECTED_COMMIT=$PUSH_SHA" >> "$GITHUB_ENV"
             echo "BASE_URL=https://living-archive-backend.onrender.com" >> "$GITHUB_ENV"
+            echo "RUN_LOCAL_QA=false" >> "$GITHUB_ENV"
+            echo "Post-merge acceptance will verify the exact deployed Primary commit."
           fi
 
-      - name: Wait for exact QA or primary deployment
+      - name: Start deterministic local QA API for PR or branch acceptance
+        if: ${{ github.event_name == 'pull_request' || github.ref != 'refs/heads/main' }}
+        env:
+          PORT: "10001"
+          RENDER_GIT_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          USE_REASONING_PROVIDER_MODE: deterministic_only
+          USE_PINECONE_RETRIEVAL_BYPASS: "true"
+        run: |
+          nohup python -m uvicorn main:app --host 127.0.0.1 --port "$PORT" > /tmp/source-attribution-qa.log 2>&1 &
+          echo $! > /tmp/source-attribution-qa.pid
+
+      - name: Wait for exact local candidate or Primary deployment
         run: |
           python - <<'PY'
           import json, os, time, urllib.request
           base = os.environ["BASE_URL"].rstrip("/")
           expected = os.environ["EXPECTED_COMMIT"]
-          deadline = time.time() + 300
+          local = os.environ.get("RUN_LOCAL_QA") == "true"
+          deadline = time.time() + (180 if local else 300)
           last = {}
           while time.time() < deadline:
               try:
                   with urllib.request.urlopen(base + "/api/integration-audit", timeout=15) as response:
                       last = json.loads(response.read().decode("utf-8"))
                   actual = str(last.get("deployment_commit_sha") or "")
-                  if actual == expected:
-                      print(json.dumps({"deployment_commit_sha": actual, "version": last.get("version"), "fingerprint": last.get("fingerprint")}, sort_keys=True))
+                  if actual == expected and last.get("ok") is True:
+                      print(json.dumps({
+                          "deployment_commit_sha": actual,
+                          "version": last.get("version"),
+                          "fingerprint": last.get("fingerprint"),
+                          "local_candidate": local,
+                      }, sort_keys=True))
                       break
                   print(f"Waiting for {expected}; current deployment is {actual or 'unknown'}")
               except Exception as exc:
-                  print(f"Waiting for primary readiness: {type(exc).__name__}")
-              time.sleep(10)
+                  print(f"Waiting for candidate readiness: {type(exc).__name__}")
+              time.sleep(3 if local else 10)
           else:
-              raise SystemExit(f"Primary did not report expected commit {expected}; observed {last.get('deployment_commit_sha')!r}")
+              raise SystemExit(
+                  f"Candidate did not report expected commit {expected}; "
+                  f"observed {last.get('deployment_commit_sha')!r}"
+              )
           PY
 
       - name: Exercise correction answer and adjacent-question negative controls
@@ -228,6 +224,13 @@ jobs:
               json.dump({"expected_commit": expected, "results": results}, output, ensure_ascii=False, indent=2)
           print("SOURCE-ATTRIBUTION CORRECTION LIVE ACCEPTANCE PASSED")
           PY
+
+      - name: Stop local QA server
+        if: ${{ always() && (github.event_name == 'pull_request' || github.ref != 'refs/heads/main') }}
+        run: |
+          if [ -f /tmp/source-attribution-qa.pid ]; then
+            kill "$(cat /tmp/source-attribution-qa.pid)" 2>/dev/null || true
+          fi
 
       - name: Upload live acceptance evidence
         if: always()
