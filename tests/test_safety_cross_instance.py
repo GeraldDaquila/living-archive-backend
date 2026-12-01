@@ -1,5 +1,6 @@
 import json
 import time
+from urllib.error import URLError
 from urllib.request import Request
 
 from fastapi import FastAPI
@@ -89,7 +90,8 @@ def test_primary_to_mirror_probe_uses_distinct_credentials_and_returns_boolean_o
         def __enter__(self): return self
         def __exit__(self, *args): return False
         def read(self, size=-1):
-            return mirror_result.content[:size] if size >= 0 else mirror_result.content
+            content = mirror_result_holder["response"].content
+            return content[:size] if size >= 0 else content
 
     def fake_urlopen(request: Request, timeout=5):
         assert request.full_url == "https://mirror.example/internal/safety/verify-probe"
@@ -106,7 +108,6 @@ def test_primary_to_mirror_probe_uses_distinct_credentials_and_returns_boolean_o
         return MirrorResponse()
 
     mirror_result_holder = {}
-    mirror_result = type("Result", (), {"content": b'{"protocol_version":"v1","verified":true}'})()
     monkeypatch.setattr(probe, "urlopen", fake_urlopen)
     client = TestClient(_app())
     response = client.post(
@@ -136,6 +137,8 @@ def test_primary_trigger_nonce_cannot_be_replayed(monkeypatch):
     monkeypatch.setenv("SAFETY_PROBE_TRIGGER_SECRET", trigger)
     monkeypatch.setenv("SAFETY_PROBE_PEER_SECRET", peer)
     monkeypatch.setenv("SAFETY_PROBE_MIRROR_VERIFY_URL", "https://mirror.example/internal/safety/verify-probe")
+    monkeypatch.setattr(safety_session, "_SECRET", b"session-key-for-probe-test")
+    monkeypatch.setattr(probe, "urlopen", lambda *args, **kwargs: (_ for _ in ()).throw(URLError("offline test")))
     client = TestClient(_app())
     payload = {
         "probe_id": "primary-probe-0002",
