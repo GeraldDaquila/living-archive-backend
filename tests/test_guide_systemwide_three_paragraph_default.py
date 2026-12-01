@@ -1437,3 +1437,111 @@ def test_society_resilience_terminal_boundary_respects_explicit_no_handoff():
     assert finalized["canonical_doorway"] is None
     assert finalized["doorway_url"] is None
     assert finalized["doorway_decision"] == "omit"
+
+
+def test_society_resilience_shared_json_sender_reasserts_verified_doorway():
+    import asyncio
+    import json
+    import main
+    from deterministic_answer_recovery import _society_resilience_recovery
+
+    query = "What makes a society resilient?"
+    events = []
+
+    async def send(event):
+        events.append(event)
+
+    payload = {
+        "ok": True,
+        "intent": "TOPICAL_INQUIRY",
+        "query": query,
+        "response": _society_resilience_recovery(),
+        "recommendation": None,
+        "canonical_doorway": None,
+        "doorway_decision": "omit",
+    }
+    asyncio.run(main._use_send_json(send, payload, 200))
+    body = next(event["body"] for event in events if event["type"] == "http.response.body")
+    result = json.loads(body.decode("utf-8"))
+    assert result["recommendation"]["title"] == "Collective Nervous Systems: How Cultures Regulate Human Coherence"
+    assert result["recommendation"]["url"] == "https://geralddaquila.com/2026/09/28/collective-nervous-systems-how-cultures-regulate-human-coherence/"
+    assert result["doorway_decision"] == "selected"
+    assert result["doorway_selection_source"] == "registered_society_resilience_contract"
+
+
+def test_society_resilience_shared_json_sender_clears_stale_doorway_on_no_handoff():
+    import asyncio
+    import json
+    import main
+    from deterministic_answer_recovery import _society_resilience_recovery
+
+    query = "What makes a society resilient? No links, please."
+    events = []
+
+    async def send(event):
+        events.append(event)
+
+    stale = {"title": "Stale doorway", "url": "https://geralddaquila.com/stale/"}
+    payload = {
+        "ok": True,
+        "intent": "TOPICAL_INQUIRY",
+        "query": query,
+        "response": "A resilient society has strong institutions and good infrastructure.",
+        "recommendation": stale,
+        "canonical_doorway": stale,
+        "doorway_decision": "selected",
+        "processing": "final_visitor_boundary_explicit_no_handoff",
+        "navigation_suppressed_by_task_contract": True,
+    }
+    asyncio.run(main._use_send_json(send, payload, 200))
+    body = next(event["body"] for event in events if event["type"] == "http.response.body")
+    result = json.loads(body.decode("utf-8"))
+    assert result["response"] == _society_resilience_recovery()
+    assert result["recommendation"] is None
+    assert result["canonical_doorway"] is None
+    assert result["doorway_url"] is None
+    assert result["doorway_decision"] == "omit"
+    assert result["doorway_selection_source"] == "explicit_no_handoff"
+
+
+def test_society_resilience_shared_json_sender_preserves_complete_provider_answer():
+    import asyncio
+    import json
+    import main
+    from deterministic_answer_recovery import registered_recovery_recommendation
+
+    query = "What makes a society resilient?"
+    provider_answer = (
+        "Societal resilience is the capacity to absorb shocks and disruption, keep essential services operating, "
+        "reorganize when needed, and adapt through learning. Ecological systems, economic networks, infrastructure, "
+        "public institutions, and cultural and social relationships are interdependent; no single sector can secure "
+        "resilience on its own.\\n\\n"
+        "A range of supply sources, backup capacity, and modular services can limit the spread of failures. Trust and "
+        "legitimate coordination allow people to share reliable information and mobilize resources; shared meaning and "
+        "cultural memory help communities interpret events and carry lessons forward. Feedback loops support correction, "
+        "while concentrated dependencies and exclusion can trigger cascading failures and leave unequal exposure and "
+        "recovery.\\n\\n"
+        "Assess resilience by asking whether essential services can continue, whether alternatives exist, whether affected "
+        "people can access support and shape decisions, and whether institutions learn. Indicators include continuity, "
+        "fair recovery, ecological integrity, adaptation, and whether repeated shocks lead to better arrangements rather "
+        "than restoring harmful conditions."
+    )
+    doorway = registered_recovery_recommendation(query)
+    events = []
+
+    async def send(event):
+        events.append(event)
+
+    payload = {
+        "ok": True,
+        "intent": "TOPICAL_INQUIRY",
+        "query": query,
+        "response": provider_answer,
+        "recommendation": None,
+        "canonical_doorway": None,
+    }
+    asyncio.run(main._use_send_json(send, payload, 200))
+    body = next(event["body"] for event in events if event["type"] == "http.response.body")
+    result = json.loads(body.decode("utf-8"))
+    assert result["response"] == provider_answer
+    assert result["recommendation"]["url"] == doorway["url"]
