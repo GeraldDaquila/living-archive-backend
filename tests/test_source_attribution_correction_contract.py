@@ -120,7 +120,7 @@ def test_live_acceptance_uses_one_consistent_qa_or_primary_target_and_exact_sha(
     assert 'source_attribution_impl_changed=true' in workflow
     assert "shared composition module" in workflow
     assert "source_attribution_impl_changed=false" in workflow
-    assert "source_attribution_correction_contract.py deterministic_answer_recovery.py main.py" in workflow
+    assert "for path in source_attribution_correction_contract.py general_guide_composition.py deterministic_answer_recovery.py main.py; do" in workflow
     assert "BASE_URL=https://living-archive-backend.onrender.com" in workflow
     assert "EXPECTED_COMMIT=$current_main_sha" in workflow
     assert "EXPECTED_COMMIT=$qa_sha" in workflow
