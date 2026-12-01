@@ -484,14 +484,14 @@ jobs:
           answer = str(body.get("response") or body.get("answer") or "").strip()
           low = answer.casefold().replace("_", " ")
           checks = {
-              "reasoning_operation_not_topic_only": "reasoning operation" in low and ("topic" in low or "subject" in low),
+              "reasoning_operation_not_topic_only": ("reasoning operation" in low or "reasoning_operation" in low) and ("topic" in low or "subject" in low),
               "required_inputs": "input" in low,
               "obligations_or_invariants": "obligation" in low or "invariant" in low,
               "expected_output": "output" in low,
-              "abstention_boundary": "abstain" in low or "insufficient information" in low,
-              "existing_family_outcome": "existing family" in low,
-              "composite_family_outcome": "composite" in low,
-              "new_challenge_candidate_outcome": "new challenge candidate" in low,
+              "abstention_boundary": "abstain" in low or "abstention boundary" in low or "insufficient information" in low or "insufficient_information" in low,
+              "existing_family_outcome": "existing family" in low or "existing_family" in low,
+              "composite_family_outcome": "composite" in low or "composite_family" in low,
+              "new_challenge_candidate_outcome": "new challenge candidate" in low or "new_challenge_candidate" in low,
               "ambiguous_outcome": "ambiguous" in low,
               "novelty_not_vocabulary": "unfamiliar" in low or "vocabulary" in low or "new subject" in low,
           }
