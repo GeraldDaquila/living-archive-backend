@@ -427,16 +427,22 @@ def main():
     )
     provider_lesson = next(
         (item for item in lessons._LESSONS
-         if item.get("id") == "general-guide-public-commons-civic-renewal-2026-11-24"),
+         if item.get("id") == "general-guide-public-commons-civic-renewal-2026-11-24"
+         or item.get("benchmark_id") == "general-guide-public-commons-civic-renewal-2026-11-24"),
         None,
     )
+    provider_policy_lesson = dict(provider_lesson) if provider_lesson else None
+    if provider_policy_lesson is not None:
+        provider_policy_lesson.setdefault(
+            "id", provider_policy_lesson.get("benchmark_id")
+        )
     provider_selected = select_provider_exhaustion_candidate(
-        provider_query, [provider_lesson] if provider_lesson else []
+        provider_query, [provider_policy_lesson] if provider_policy_lesson else []
     )
     provider_contribution = lessons.active_quality_contribution(provider_query)
     provider_without_outage = select_provider_exhaustion_candidate(
         "How should a guide explain civic commons in general terms?",
-        [provider_lesson] if provider_lesson else [],
+        [provider_policy_lesson] if provider_policy_lesson else [],
     )
 
     report = {
