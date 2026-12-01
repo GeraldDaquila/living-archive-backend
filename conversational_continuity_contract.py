@@ -3,7 +3,6 @@
 Recent visitor history may resolve references and preserve the thread. It is
 not, by itself, evidence for factual or Archive-specific claims.
 """
-import re
 
 
 def build_conversational_continuity_instruction(question: str, history_text: str) -> str:
