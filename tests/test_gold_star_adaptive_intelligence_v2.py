@@ -331,7 +331,7 @@ def test_transition_scenario_forecast_is_approved_standalone_gold_star():
     assert "scenarios can be quantified" in record["expected_response"]
     assert record["provenance"]["production_commit"] == "2e95069c5160d04c2937ca601643032dc5e2ca6c"
     assert record["question_family_review"]["family_id"] == "qf-d7885386630377a7"
-    assert registry["integrity_audit"]["approved_gold_star_count"] == 204
-    assert registry["integrity_audit"]["registry_record_count"] == 245
-    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 63
-    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 62
+    assert registry["integrity_audit"]["approved_gold_star_count"] == 205
+    assert registry["integrity_audit"]["registry_record_count"] == 246
+    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 64
+    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 63
