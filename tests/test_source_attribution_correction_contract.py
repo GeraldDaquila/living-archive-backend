@@ -105,32 +105,26 @@ def test_terminal_boundary_strips_unverified_source_policy_doorway():
     assert finalized["doorway_omission_reason"] == "no_independently_verified_source_attribution_correction_resource"
 
 
-def test_live_acceptance_uses_one_consistent_qa_or_primary_target_and_exact_sha():
+def test_live_acceptance_uses_local_exact_pr_candidate_and_live_primary_for_main():
     workflow_path = Path(__file__).parents[1] / ".github" / "workflows" / "source-attribution-correction-live-acceptance.yml"
     workflow = workflow_path.read_text(encoding="utf-8")
+    assert "ref: ${{ github.event.pull_request.head.sha || github.sha }}" in workflow
     assert "PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}" in workflow
-    assert "BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}" in workflow
     assert "PUSH_SHA: ${{ github.sha }}" in workflow
-    assert "git fetch origin main" in workflow
-    assert 'current_main_sha="$(git rev-parse FETCH_HEAD)"' in workflow
-    assert 'git diff --quiet "$PR_HEAD_SHA" "$current_main_sha" -- source_attribution_correction_contract.py general_guide_composition.py' in workflow
-    assert 'git diff --unified=0 "$PR_HEAD_SHA" "$current_main_sha" -- deterministic_answer_recovery.py | grep -Eq' in workflow
-    assert "source_attribution_correction|is_source_attribution|build_source_attribution" in workflow
-    assert 'git show "$PR_HEAD_SHA:main.py"' in workflow
-    assert 'git show "$current_main_sha:main.py"' in workflow
-    assert 'cmp -s /tmp/pr-main-normalized.py /tmp/base-main-normalized.py' in workflow
-    assert 'source_attribution_impl_changed=true' in workflow
-    assert "shared composition module" in workflow
-    assert "source_attribution_impl_changed=false" in workflow
-    assert "for path in source_attribution_correction_contract.py general_guide_composition.py deterministic_answer_recovery.py main.py; do" in workflow
+    assert "BASE_URL=http://127.0.0.1:10001" in workflow
     assert "BASE_URL=https://living-archive-backend.onrender.com" in workflow
-    assert "EXPECTED_COMMIT=$current_main_sha" in workflow
-    assert "EXPECTED_COMMIT=$qa_sha" in workflow
-    assert "BASE_URL=https://living-archive-source-attribution-y7zm.onrender.com" in workflow
+    assert "RENDER_GIT_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}" in workflow
+    assert "USE_REASONING_PROVIDER_MODE: deterministic_only" in workflow
+    assert 'USE_PINECONE_RETRIEVAL_BYPASS: "true"' in workflow
+    assert "Start deterministic local QA API for PR or branch acceptance" in workflow
+    assert "Wait for exact local candidate or Primary deployment" in workflow
     assert "EXPECTED_COMMIT=$PUSH_SHA" in workflow
-    assert "BASE_URL=https://living-archive-backend.onrender.com" in workflow
     assert "pull_request:" in workflow and "push:" in workflow
     assert "cancel-in-progress: true" in workflow
+    assert "living-archive-source-attribution-y7zm.onrender.com" not in workflow
+    assert "fix/source-attribution-correction-main-sync-20261130" not in workflow
+    push_section = workflow.split("  push:", 1)[1].split("  workflow_dispatch:", 1)[0]
+    assert ".github/workflows/source-attribution-correction-live-acceptance.yml" not in push_section
     assert 'body.get("authoritative_doorway") in (None, {})' in workflow
     assert 'body.get("doorway_url") is None' in workflow
 
