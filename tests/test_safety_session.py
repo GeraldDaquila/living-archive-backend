@@ -34,3 +34,62 @@ def test_safety_session_contains_no_visitor_text(monkeypatch):
         request_id=visitor_text,
     )
     assert visitor_text not in token
+
+
+def test_missing_secret_fails_closed(monkeypatch):
+    monkeypatch.setattr(safety_session, "_SECRET", b"")
+    assert safety_session.safety_session_available() is False
+    assert safety_session.issue_safety_session(
+        state="acute", question="Can you reach immediate support?"
+    ) == ""
+    assert safety_session.verify_safety_session("ss1.invalid.invalid") is None
+
+
+def test_expired_safety_session_is_rejected(monkeypatch):
+    monkeypatch.setattr(safety_session, "_SECRET", b"test-secret")
+    monkeypatch.setattr(safety_session.time, "time", lambda: 1_000)
+    token = safety_session.issue_safety_session(
+        state="current", question="Are you safe right now?"
+    )
+    monkeypatch.setattr(
+        safety_session.time, "time",
+        lambda: 1_000 + safety_session.SAFETY_SESSION_TTL_SECONDS + 1,
+    )
+    assert safety_session.verify_safety_session(token) is None
+
+
+def test_primary_issued_token_verifies_on_mirror_with_shared_secret(monkeypatch):
+    primary_secret = b"shared-deployment-secret"
+    monkeypatch.setattr(safety_session, "_SECRET", primary_secret)
+    token = safety_session.issue_safety_session(
+        state="acute_contact",
+        question="Can you contact emergency support now?",
+        request_id="primary-request",
+    )
+
+    # Simulate the independent Mirror process configured with the same secret.
+    monkeypatch.setattr(safety_session, "_SECRET", bytes(primary_secret))
+    assert safety_session.verify_safety_session(token) == {
+        "state": "acute_contact",
+        "question": "Can you contact emergency support now?",
+    }
+
+
+def test_primary_issued_token_is_rejected_on_mirror_with_different_secret(monkeypatch):
+    monkeypatch.setattr(safety_session, "_SECRET", b"primary-secret")
+    token = safety_session.issue_safety_session(
+        state="acute_contact",
+        question="Can you contact emergency support now?",
+    )
+
+    # A different replica secret must fail closed rather than accept the token.
+    monkeypatch.setattr(safety_session, "_SECRET", b"mirror-secret")
+    assert safety_session.verify_safety_session(token) is None
+
+
+def test_snapshot_never_exposes_session_secret(monkeypatch):
+    monkeypatch.setattr(safety_session, "_SECRET", b"do-not-expose-this")
+    snapshot = safety_session.safety_session_snapshot()
+    assert snapshot["available"] is True
+    assert "secret" not in snapshot
+    assert "do-not-expose-this" not in repr(snapshot)
