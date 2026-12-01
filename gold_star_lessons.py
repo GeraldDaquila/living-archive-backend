@@ -521,7 +521,7 @@ def select_lesson_candidates(
             query_subject_terms -= {
                 "decide", "choos", "move", "relocat", "relocate", "leave", "stay",
                 "accept", "declin", "commit", "separ", "city",
-                "whether", "another", "should",
+                "whether", "another", "wheth", "anoth", "should",
             }
         for candidate in candidates:
             subject_terms = candidate.get("subject_terms")
