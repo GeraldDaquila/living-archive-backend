@@ -1,0 +1,91 @@
+name: Guide Doorway Selection Evidence QA
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "main.py"
+      - "deterministic_answer_recovery.py"
+      - "general_guide_composition.py"
+      - "guide_direct_attribute_evidence.py"
+      - "guide_reflexive_critique.py"
+      - "guide_critique_evidence_integrity.py"
+      - "docs/qa/gold_standard_registry.json"
+      - "scripts/validate_gold_star_registry.py"
+      - "QA/V488_95_GENERAL_GUIDE_COMPOSITION_QA.py"
+      - "tests/test_guide_doorway_selection_evidence_state.py"
+      - "tests/test_guide_terminal_doorway_omission.py"
+      - "tests/test_general_guide_gold_standard_doorway_policy.py"
+      - "tests/test_guide_epistemic_category_distinction.py"
+      - "tests/test_guide_reflexive_critique_integration.py"
+      - "tests/test_archive_claim_doorway_authority.py"
+      - "tests/test_gold_star_response_floor.py"
+      - "tests/test_gold_standard_registry.py"
+      - ".github/workflows/guide-doorway-selection-evidence-qa.yml"
+  push:
+    branches: [main]
+    paths:
+      - "main.py"
+      - "deterministic_answer_recovery.py"
+      - "general_guide_composition.py"
+      - "guide_direct_attribute_evidence.py"
+      - "guide_reflexive_critique.py"
+      - "guide_critique_evidence_integrity.py"
+      - "docs/qa/gold_standard_registry.json"
+      - "scripts/validate_gold_star_registry.py"
+      - "QA/V488_95_GENERAL_GUIDE_COMPOSITION_QA.py"
+      - "tests/test_guide_doorway_selection_evidence_state.py"
+      - "tests/test_guide_terminal_doorway_omission.py"
+      - "tests/test_general_guide_gold_standard_doorway_policy.py"
+      - "tests/test_guide_epistemic_category_distinction.py"
+      - "tests/test_guide_reflexive_critique_integration.py"
+      - "tests/test_archive_claim_doorway_authority.py"
+      - "tests/test_gold_star_response_floor.py"
+      - "tests/test_gold_standard_registry.py"
+      - ".github/workflows/guide-doorway-selection-evidence-qa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guide-doorway-selection-evidence-qa-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  doorway-selection-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact tested revision
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install runtime and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest
+      - name: Compile runtime, validators, and QA harness
+        run: python -m py_compile main.py deterministic_answer_recovery.py general_guide_composition.py guide_direct_attribute_evidence.py guide_reflexive_critique.py guide_critique_evidence_integrity.py scripts/validate_gold_star_registry.py QA/V488_95_GENERAL_GUIDE_COMPOSITION_QA.py
+      - name: Validate canonical Gold Star registry
+        run: python scripts/validate_gold_star_registry.py
+      - name: Run exact Render doorway-evidence regression suite
+        env:
+          PYTHONPATH: .
+        run: |
+          python -m pytest -q \
+            tests/test_guide_doorway_selection_evidence_state.py \
+            tests/test_guide_terminal_doorway_omission.py \
+            tests/test_general_guide_gold_standard_doorway_policy.py \
+            tests/test_guide_epistemic_category_distinction.py \
+            tests/test_guide_reflexive_critique_integration.py \
+            tests/test_archive_claim_doorway_authority.py \
+            tests/test_gold_star_response_floor.py \
+            tests/test_gold_standard_registry.py
+      - name: Run provider-neutral General Guide composition QA
+        env:
+          PYTHONPATH: .
+        run: python QA/V488_95_GENERAL_GUIDE_COMPOSITION_QA.py
