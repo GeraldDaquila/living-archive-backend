@@ -6,6 +6,8 @@ on:
       - "safety_cross_instance.py"
       - "guide_runtime.py"
       - "tests/test_safety_cross_instance.py"
+      - "tests/test_safety_readiness_monitor_workflow.py"
+      - ".github/workflows/safety-production-readiness.yml"
       - ".github/workflows/safety-cross-instance-probe-contract.yml"
   push:
     branches:
