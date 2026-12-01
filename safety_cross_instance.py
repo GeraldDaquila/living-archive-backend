@@ -57,6 +57,9 @@ def _primary_configuration_status() -> dict[str, bool]:
         "trigger_present_and_long_enough": len(trigger) >= 32,
         "peer_present_and_long_enough": len(peer) >= 32,
         "visitor_session_secret_present": bool(session),
+        "trigger_peer_distinct": bool(trigger and peer and not hmac.compare_digest(trigger, peer)),
+        "trigger_session_distinct": bool(trigger and session and not hmac.compare_digest(trigger, session)),
+        "peer_session_distinct": bool(peer and session and not hmac.compare_digest(peer, session)),
         "probe_secrets_distinct": bool(
             trigger and peer and session
             and not hmac.compare_digest(trigger, peer)
