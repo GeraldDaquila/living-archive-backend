@@ -42,24 +42,30 @@ def test_mirror_is_not_woken_by_the_recurring_primary_monitor():
     assert "schedule" not in mirror_job
 
 
-def test_cross_instance_probe_is_manual_primary_first_and_uses_only_probe_trigger_secret():
+def test_cross_instance_probe_runs_after_independent_primary_and_mirror_readiness():
     workflow = (
         Path(__file__).parents[1]
         / ".github"
         / "workflows"
         / "safety-production-readiness.yml"
     ).read_text(encoding="utf-8")
-    assert "Verify Primary-issued synthetic Safety session on Mirror" in workflow
-    assert "if: github.event_name == 'workflow_dispatch'" in workflow
-    assert "secrets.SAFETY_PROBE_TRIGGER_SECRET" in workflow
-    assert "cross_instance_verification" in workflow
-    assert "not_configured" in workflow
-    assert 'raise SystemExit("Cross-instance verification is not configured.")' in workflow
+    assert "  cross-instance-verification:" in workflow
+    cross_job = workflow.split("  cross-instance-verification:", 1)[1]
+    assert "needs: [primary-readiness, mirror-readiness]" in cross_job
+    assert "if: github.event_name == 'workflow_dispatch'" in cross_job
+    assert "needs.primary-readiness.result == 'success'" in cross_job
+    assert "needs.mirror-readiness.result == 'success'" in cross_job
+    assert "Verify Primary-issued synthetic Safety session on Mirror" in cross_job
+    assert "secrets.SAFETY_PROBE_TRIGGER_SECRET" in cross_job
+    assert "cross_instance_verification" in cross_job
+    assert "not_configured" in cross_job
+    assert 'raise SystemExit("Cross-instance verification is not configured.")' in cross_job
     assert "SAFETY_SESSION_SECRET" not in workflow
     assert workflow.index("Discover and probe Primary application readiness") < workflow.index(
-        "Verify Primary-issued synthetic Safety session on Mirror"
-    ) < workflow.index("  mirror-readiness:")
-    probe_step = workflow.split(
-        "      - name: Verify Primary-issued synthetic Safety session on Mirror", 1
-    )[1].split("\n\n  mirror-readiness:", 1)[0]
-    assert "schedule" not in probe_step
+        "Discover and probe Mirror recovery readiness"
+    ) < workflow.index("Verify Primary-issued synthetic Safety session on Mirror")
+    mirror_job = workflow.split("  mirror-readiness:", 1)[1].split(
+        "  cross-instance-verification:", 1
+    )[0]
+    assert "needs: primary-readiness" in mirror_job
+    assert "cross-instance-verification" not in mirror_job
