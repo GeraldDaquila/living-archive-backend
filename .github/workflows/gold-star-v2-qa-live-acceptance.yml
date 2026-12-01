@@ -1,17 +1,7 @@
 name: Gold Star v2 Standalone QA live visitor capture
 
 on:
-  push:
-    branches:
-      - gold-star-v2-complete-architecture
-    paths:
-      - "scripts/capture_gold_star_wp3_pairs.py"
-      - "scripts/gold_star_qa_browser_acceptance.py"
-      - "main.py"
-      - "deterministic_answer_recovery.py"
-      - "tests/test_gold_star_task_recovery.py"
-      - "tests/test_gold_star_wp3_paired_capture.py"
-      - ".github/workflows/gold-star-v2-qa-live-acceptance.yml"
+  # Production/QA visitor capture is manual-only; deterministic PR validation remains separate.
   workflow_dispatch:
 
 permissions:
