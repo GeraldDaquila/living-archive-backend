@@ -179,7 +179,7 @@ jobs:
           trigger = os.getenv("PROBE_TRIGGER_SECRET", "")
           if not trigger:
               print(json.dumps({"cross_instance_verification": "not_configured"}))
-              raise SystemExit(0)
+              raise SystemExit("Cross-instance verification is not configured.")
 
           base = os.environ["BASE_URL"].rstrip("/")
           payload = {
