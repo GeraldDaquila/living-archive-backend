@@ -1,9 +1,9 @@
 import { chromium } from "playwright";
 
-const GUIDE_URL = "https://geralddaquila.com/the-guide-find-your-way2/?qa_live=extraordinary-claims-20261128";
+const GUIDE_URL = "https://geralddaquila.com/the-guide-find-your-way2/?qa_live=extraordinary-claims-visitor-20261201";
 const PRIMARY_API_ORIGIN = "https://living-archive-backend.onrender.com";
 const MIRROR_API_ORIGIN = "https://living-archive-backend-mirror.onrender.com";
-const QUERY = "How should the Guide respond to extraordinary claims?";
+const QUERY = "How can I assess an extraordinary claim when the evidence is incomplete without dismissing it or accepting it as certain?";
 const EXPECTED_TITLE = "Levels of Claim";
 const EXPECTED_URL = "https://geralddaquila.com/levels-of-claim/";
 const ROOT = ".archive-stage-wrapper[data-guide-instance='woody']";
