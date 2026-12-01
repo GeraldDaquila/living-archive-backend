@@ -78,7 +78,11 @@ from provider_bank import (
 )
 from guide_direct_attribute_evidence import direct_attribute_phrase as _direct_attribute_phrase, direct_attribute_supported as _direct_attribute_supported, direct_attribute_evidence_missing as _direct_attribute_evidence_missing, select_authoritative_doorway as _select_direct_attribute_doorway, archive_limitation_response as _archive_limitation_response
 import general_guide_composition
-from reversible_experiment_contract import apply_reversible_experiment_boundary
+from reversible_experiment_contract import (
+    apply_reversible_experiment_boundary,
+    is_reversible_experiment_question,
+    build_reversible_experiment_response,
+)
 import deterministic_answer_recovery
 import gold_star_evaluation_runner as _gold_star_eval_runner
 
@@ -18179,6 +18183,42 @@ async def _use_request_boundary(scope, receive, send):
                 },
                 "visitor_boundary_version": APP_VERSION,
             })
+
+    # This question family has a complete, bounded deterministic answer.
+    # Run it after the sitewide safety boundary but before ordinary routing,
+    # retrieval, or provider composition so the final response contract cannot
+    # be held hostage by an unrelated provider or retrieval delay. Exact
+    # approved Gold Star authority retains precedence.
+    if (
+        is_reversible_experiment_question(query)
+        and _final_exact_gold_standard_authority(query) is None
+    ):
+        request_id = "reversible-experiment-" + hashlib.sha1(
+            (query + "|" + _history_text(history)).encode("utf-8")
+        ).hexdigest()[:16]
+        response = build_reversible_experiment_response()
+        print(
+            "The Guide reversible-experiment boundary: answered before ordinary "
+            "routing, retrieval, or provider composition."
+        )
+        return await _use_send_json(send, {
+            "ok": True,
+            "version": APP_VERSION,
+            "fingerprint": DEPLOYMENT_FINGERPRINT,
+            "source_sha256": RUNTIME_SOURCE_SHA256,
+            "request_id": request_id,
+            "query": query,
+            "intent": "REVERSIBLE_EXPERIMENT",
+            "response": response,
+            "recommendation": None,
+            "canonical_doorway": None,
+            "doorway_decision": "omit",
+            "processing": "reversible_experiment_early_boundary",
+            "route_source": "guide_reversible_experiment_early_boundary",
+            "visitor_boundary_version": APP_VERSION,
+            "bypasses_retrieval": True,
+            "bypasses_provider_composition": True,
+        })
 
     # Answerable broad conceptual definitions are an answer boundary, not a
     # retrieval dependency. A provider, retrieval, or doorway failure must never

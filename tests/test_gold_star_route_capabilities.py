@@ -26,6 +26,7 @@ OBSERVED_GUIDE_ROUTES = (
     "guide_final_visitor_boundary",
     "guide_hypothetical_safety_calibration",
     "guide_missing_context_guard",
+    "guide_reversible_experiment_early_boundary",
     "guide_sitewide_safety_boundary",
     "registry_specific_destination",
 )
@@ -128,6 +129,17 @@ def test_epistemic_category_route_is_answer_first_and_keeps_resource_selection_s
     assert "epistemic_category_distinction" in capability["supported_task_families"]
     assert "adjudication_of_specific_empirical_claims" in capability["unsupported_task_families"]
     assert "specific_claim_requires_source_evidence" in capability["abstention_modes"]
+    assert capability["semantic_competence_certified"] is False
+
+
+def test_reversible_experiment_early_route_is_bounded_and_provider_independent():
+    capability = route_capability("guide_reversible_experiment_early_boundary")
+
+    assert capability["declaration_status"] == "declared"
+    assert capability["route_class"] == "answer_first_deterministic_method"
+    assert "small_reversible_experiment_design" in capability["supported_task_families"]
+    assert "high_risk_or_irreversible_interventions" in capability["unsupported_task_families"]
+    assert "provider_not_invoked" in capability["abstention_modes"]
     assert capability["semantic_competence_certified"] is False
 
 

@@ -38,6 +38,14 @@ _ROUTE_CAPABILITIES: Dict[str, Dict[str, Any]] = {
         "abstention_modes": ["outside_boundary", "clarification"],
         "scope": "A narrowly matched stable conceptual-definition boundary; not a general deterministic answer engine.",
     },
+    "guide_reversible_experiment_early_boundary": {
+        "route_class": "answer_first_deterministic_method",
+        "supported_task_families": ["small_reversible_experiment_design", "bounded_reflection_and_learning"],
+        "unsupported_task_families": ["high_risk_or_irreversible_interventions", "clinical_or_legal_decision_substitution", "unbounded_empirical_proof"],
+        "evidence_modes": ["predefined_reversible_experiment_contract", "bounded_general_knowledge"],
+        "abstention_modes": ["safety_interrupt_precedence", "outside_boundary", "no_archive_doorway", "retrieval_not_invoked", "provider_not_invoked"],
+        "scope": "Returns a bounded low-risk experiment and reflection method for matched questions only; it does not prove a broad insight, replace professional judgment, or select an Archive doorway.",
+    },
     "guide_early_deterministic_boundary": {
         "route_class": "purpose_built_deterministic",
         "supported_task_families": ["named_bounded_contract_response"],

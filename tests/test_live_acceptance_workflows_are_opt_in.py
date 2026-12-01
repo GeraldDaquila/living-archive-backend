@@ -23,3 +23,12 @@ def test_source_attribution_pull_request_path_remains_local():
     assert "pull_request:" in workflow
     assert 'http://127.0.0.1:10001' in workflow
     assert "RUN_LOCAL_QA=true" in workflow
+
+
+def test_general_guide_composition_primary_visitor_acceptance_is_explicitly_opt_in():
+    workflow = (ROOT / ".github/workflows/general-guide-composition-contract.yml").read_text(encoding="utf-8")
+    assert "workflow_dispatch:" in workflow
+    assert "run_live_primary:" in workflow
+    assert "default: false" in workflow
+    assert "if: github.event_name == 'workflow_dispatch' && inputs.run_live_primary == true" in workflow
+    assert "if: github.event_name == 'push'" not in workflow
