@@ -182,7 +182,7 @@ def _call_mirror(token: str, probe_id: str) -> bool:
 
 async def _primary_probe(request: Request):
     if not _enabled_primary():
-        return JSONResponse({"verified": False}, status_code=404)
+        return JSONResponse({"status": "not_enabled", "verified": False}, status_code=404)
     trigger_secret = _secret("SAFETY_PROBE_TRIGGER_SECRET")
     supplied = request.headers.get("authorization", "")
     if not supplied.startswith("Bearer ") or not hmac.compare_digest(
@@ -206,9 +206,9 @@ async def _primary_probe(request: Request):
     ):
         return JSONResponse({"status": "invalid_probe", "verified": False}, status_code=400)
     if not _allow_rate("primary-trigger"):
-        return JSONResponse({"verified": False}, status_code=429)
+        return JSONResponse({"status": "rate_limited", "verified": False}, status_code=429)
     if not _consume_nonce("primary-trigger", nonce):
-        return JSONResponse({"verified": False}, status_code=409)
+        return JSONResponse({"status": "rejected", "verified": False}, status_code=409)
 
     from safety_session import issue_safety_session
 
@@ -234,7 +234,7 @@ async def _primary_probe(request: Request):
 async def _mirror_verify(request: Request):
     peer_secret = _secret("SAFETY_PROBE_PEER_SECRET")
     if len(peer_secret) < 32:
-        return JSONResponse({"status": "not_enabled", "verified": False}, status_code=404)
+        return JSONResponse({"verified": False}, status_code=404)
     raw = await _bounded_body(request)
     payload = _json_object(raw) if raw is not None else None
     timestamp = request.headers.get("x-safety-probe-timestamp", "")
@@ -260,11 +260,11 @@ async def _mirror_verify(request: Request):
 
     expected = _signature(peer_secret, "POST", MIRROR_PATH, timestamp, nonce, raw)
     if not hmac.compare_digest(expected, supplied_signature):
-        return JSONResponse({"status": "rejected", "verified": False}, status_code=401)
+        return JSONResponse({"verified": False}, status_code=401)
     if not _allow_rate("mirror-peer"):
-        return JSONResponse({"status": "rate_limited", "verified": False}, status_code=429)
+        return JSONResponse({"verified": False}, status_code=429)
     if not _consume_nonce("mirror-peer", nonce):
-        return JSONResponse({"status": "rejected", "verified": False}, status_code=409)
+        return JSONResponse({"verified": False}, status_code=409)
 
     from safety_session import verify_safety_session
 
