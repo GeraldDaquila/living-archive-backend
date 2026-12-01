@@ -51,8 +51,7 @@ on:
       - "scripts/qa/lookup_gold_star_evidence.py"
       - "docs/qa/gold_star_visitor_evidence_manifest.json"
       - "docs/qa/GOLD_STAR_VISITOR_EVIDENCE_INDEX.md"
-      - "tests/test_gold_star_visitor_evidence_index.py"
-      - "tests/test_github_workflow_path_filters.py"
+      - "tests/test_gold_star_visitor_evidence_index.py tests/test_github_workflow_path_filters.py"
       - ".github/workflows/gold-standard-registry-validation.yml"
   push:
     branches: [main]
@@ -77,6 +76,7 @@ on:
       - "docs/qa/gold_star_visitor_evidence_manifest.json"
       - "docs/qa/GOLD_STAR_VISITOR_EVIDENCE_INDEX.md"
       - "tests/test_gold_star_visitor_evidence_index.py"
+      - "tests/test_github_workflow_path_filters.py"
       - ".github/workflows/gold-standard-registry-validation.yml"
   workflow_dispatch:
     inputs:
