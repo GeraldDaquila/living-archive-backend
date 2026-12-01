@@ -24,29 +24,38 @@ Current validated scope:
 - Python compilation of application, Guide, and Gold Star modules.
 - Gold Star registry validation.
 - General Guide composition QA.
-- Guide and registry regression suite.
+- Guide and registry regression suite, including the problem-boundary Gold Star suite.
+- Deterministic local problem-boundary API acceptance.
 - Deterministic Safety boundary QA and Safety regression suite.
 
 Validation evidence on 2026-12-01:
-- Commit: `f0899f41b7ae9fa4baf0385cc5944008586f875e`
-- Workflow run: `46555647838`
-- `registry-and-static-qa`: success.
-- `deterministic-safety`: success.
+- Baseline commit: `f0899f41b7ae9fa4baf0385cc5944008586f875e`
+- Baseline workflow run: `46555647838`; both `registry-and-static-qa` and `deterministic-safety` succeeded.
+- Expanded workflow run on PR #2409 head `1dc930db0bcc8b56ab8679919d7423d8bbfdcfd6`: run `46556573003`; both jobs succeeded. The registry/static job explicitly passed the problem-boundary Gold Star API acceptance and Guide/registry regression suite.
+- PR #2409 merged to main as `3b7baed8c9dab19bc56377fbf2a55e54c97e22f4`.
 
-This is a passing baseline, not proof that every bespoke Render QA probe has been migrated.
+Branch push filters now include `fix/**`, `feat/**`, `safety/**`, and `stewardship/**` in addition to `main` and `infra/**`.
+
+This is a passing backend baseline and exact problem-boundary parity, not proof that every bespoke Render QA probe has been migrated or that every branch-specific workflow has independently run on its deployed Render branch.
 
 ### Mini-USE
 
 Repository: `GeraldDaquila/mini-use-payhip`
 
-Existing GitHub workflows already provide the primary migration target:
+Existing GitHub workflows provide the primary migration target:
 - `.github/workflows/ci.yml`: syntax, full pytest regression, architecture validation.
 - `.github/workflows/case-discovery-regression.yml`: public case discovery and navigation security.
 - `.github/workflows/stewardship-audit.yml`: stewardship and landscape/voice audits.
 - `.github/workflows/live-catalogue-institutional-responsibility-e2e.yml`: live, read-only visitor journey acceptance against the deployed Mini-USE production endpoint.
 - `.github/workflows/production-smoke.yml`: live production smoke and visitor navigation contracts.
 
-Do not suspend the Mini-USE branch services until branch-specific checks are confirmed to run on the intended candidate/stewardship refs. Live E2E and smoke checks are deliberately separate from local unit tests and should remain read-only, bounded, and non-mutating.
+PR #118 merged to main as `93785cbaa8d74aa4a4ea35fbc840f652360277e0`. It enables CI and case-discovery push triggers on `fix/case-discovery-evidence-gate` and `stewardship-m0.9.68-audit`, as well as `main`.
+
+Validation evidence on PR #118 head `a454ad9c10d012351ab7c91fa0044bbfe741d020`:
+- Mini-USE Validation run `46556469172`: success, including complete pytest regression and architecture validation.
+- Public case discovery regression run `46556469286`: success, including public case discovery and navigation security.
+
+Important limitation: these runs validated the PR head, not independent pushes on the two deployed candidate/stewardship refs. The branch workflows are now enabled for future pushes, but the two Render branch services remain retirement-gated until branch-specific parity is evidenced. Live E2E and smoke checks are deliberately separate from local unit tests and should remain read-only, bounded, and non-mutating.
 
 ## Render service inventory and retirement gates
 
@@ -58,8 +67,8 @@ The following services were identified as non-production. Render service suspend
 | `living-archive-safety-staging` | Free; auto-deploy on | Backend deterministic Safety workflow; verify branch-specific differences | Suspend after parity confirmation |
 | `mini-use-payhip-m01554-candidate` | Free; auto-deploy on | Mini-USE CI + case-discovery + relevant live E2E on candidate ref | Suspend after candidate-ref check |
 | `mini-use-payhip-stewardship` | Free; auto-deploy on | Mini-USE CI + stewardship audit on stewardship ref | Suspend after stewardship-ref check |
-| `guide-problem-boundary-gold-star-qa2-20261120` | Free; auto-deploy on | Backend Guide/registry regression; consolidate duplicate problem-boundary suite | Suspend after exact test parity |
-| `guide-problem-boundary-gold-star-qa-20261120` | Free; auto-deploy on | Backend Guide/registry regression; consolidate duplicate problem-boundary suite | Suspend after exact test parity |
+| `guide-problem-boundary-gold-star-qa2-20261120` | Free; auto-deploy on | Backend Guide/registry regression; consolidated problem-boundary suite and local API acceptance passed in GitHub run `46556573003` | Candidate for reversible suspension; verify no other unique service behavior |
+| `guide-problem-boundary-gold-star-qa-20261120` | Free; auto-deploy on | Same exact suite and local API acceptance as duplicate QA2 service; passed in GitHub run `46556573003` | Candidate for reversible suspension; duplicate of QA2 |
 | `gold-star-lessons-shadow-qa` | Free; auto-deploy on | Backend Gold Star registry/Guide suites; confirm shadow-specific checks | Suspend after exact test parity |
 | `gold-standard-exemplars-qa` | Free; auto-deploy on | Backend Gold Star registry/Guide suites; confirm exemplar-specific checks | Suspend after exact test parity |
 | `oversoul-free-will-standalone-qa-20261120` | Free; not suspended | Identify exact start-command test coverage and add/confirm GitHub job | Suspend after parity |
@@ -101,3 +110,15 @@ The following services were identified as non-production. Render service suspend
 ## Dashboard intervention
 
 Render dashboard service pages use the service IDs in the service inventory maintained in the infrastructure handoff. The first intervention candidate is the paid safety candidate. Free-tier services are cleanup/sprawl candidates; suspension may free account resources but should not be described as guaranteed paid-compute savings.
+
+### Verified service details from 2026-12-01
+
+- The two problem-boundary QA services are separate free-tier Render web services but have identical branch and test/start commands. The GitHub consolidated workflow now runs the same compile, registry validation, seven-test-file pytest suite, and deterministic local API acceptance. Their dashboards are [QA2](https://dashboard.render.com/web/srv-dbvve3ajnfac738i8uvg) and [QA](https://dashboard.render.com/web/srv-dbvvbcnf3r2c7388nbd0). They are the strongest current reversible-suspension candidates after owner confirmation that no external consumer relies on their URLs.
+- Paid safety candidate dashboard: https://dashboard.render.com/web/srv-dc71g1lg1s2s73cp28rg. Its service is currently not suspended, paid 0.5 CPU / 512 MB, branch `safety/standalone-deterministic-20261109`, with auto-deploy off. The GitHub Safety job passes on the consolidation workflow; branch-specific execution is still a separate gate.
+- Safety staging dashboard: https://dashboard.render.com/web/srv-dbp19pmtlv9c73f62asg. Currently not suspended, Free, branch `safety/standalone-deterministic-20261109`.
+- Mini-USE candidate dashboard: https://dashboard.render.com/web/srv-db5jcg59fdbs73d3enfg. Currently not suspended, Free, branch `fix/case-discovery-evidence-gate`.
+- Mini-USE stewardship dashboard: https://dashboard.render.com/web/srv-dann00n40ujc73cg0t60. Currently not suspended, Free, branch `stewardship-m0.9.68-audit`.
+- The Mini-USE CI and case-discovery checks passed on the infrastructure PR head, but no run on either deployed branch has yet been evidenced. Keep both branch services active until that is verified.
+- The WordPress evidence service `living-archive-guide-evidence-qa` executes `RUN_WORDPRESS_LIVE_INTEGRATION=1` tests before its local API smoke. The incomplete-knowledge live probe POSTs a read-only query to Primary `/api/query`. Both are integration probes, not interchangeable with local deterministic tests; preserve them until equivalent bounded GitHub live acceptance passes.
+
+No Render service was suspended or deleted as part of this work. The connected Render interface exposes inspection but not a suspend/delete action.
