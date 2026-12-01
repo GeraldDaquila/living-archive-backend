@@ -1141,6 +1141,31 @@ def _guide_enforce_terminal_doorway_policy(payload, query):
         safe["navigation_suppressed_by_task_contract"] = True
         return safe
 
+    # A substantive evidence gate rejection is terminal for primary navigation.
+    # Do not let generic terminal recovery re-run canonical selection and
+    # resurrect the candidate that the evidence gate withheld.
+    if (
+        safe.get("doorway_selection_status") == "EVIDENCE_GATE_REJECTED"
+        and _final_exact_gold_standard_authority(query) is None
+    ):
+        for key in (
+            "recommendation", "recommendations", "canonical_doorway", "doorway",
+            "doorway_title", "doorway_url", "doorway_rationale",
+            "recommendation_title", "recommendation_url", "authoritative_doorway",
+            "canonical_recommendation", "archive_doorway",
+            "recommendation_canonical_primary", "recommendation_canonical_secondary",
+            "recommendation_canonical", "recommended_resource", "recommended_resources",
+        ):
+            safe[key] = None
+        safe["doorway_decision"] = "omit"
+        safe["doorway_selection_evaluated"] = True
+        safe["doorway_selection_source"] = "substantive_evidence_gate"
+        safe["doorway_omission_reason"] = (
+            "The substantive evidence gate did not authorize a primary doorway; no navigation candidate is promoted."
+        )
+        safe["navigation_suppressed_by_task_contract"] = True
+        return safe
+
     exact_standard = _final_exact_gold_standard_authority(query)
     if exact_standard is None:
         _method_contract = _guide_source_contradiction_method_doorway_contract(safe, query)
@@ -6547,6 +6572,19 @@ def _boundary_canonical_doorway(payload, query):
     context already attached to the visitor payload; it never invents a link or
     searches beyond the request evidence.
     """
+    # A failed/withheld substantive evidence gate is an authority decision,
+    # not merely a generation limitation. Navigation must not promote the same
+    # rejected candidate through this independent fallback.
+    if isinstance(payload, dict) and any(
+        payload.get(flag) is True
+        for flag in (
+            "frame_neutral_evidence_unavailable",
+            "question_structure_evidence_unavailable",
+            "evidence_sufficiency_unavailable",
+            "question_evidence_fit_unavailable",
+        )
+    ):
+        return None
     if _guide_query_explicitly_forbids_handoff(query):
         return None
     community_rule_doorway = _community_rule_design_canonical_doorway(query)
@@ -16568,11 +16606,28 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
         f"selected={bool(authoritative_doorway)}, "
         f"title={(authoritative_doorway or {}).get('title') or 'none'}"
     )
-    _visitor_recommendation = _prepare_visitor_doorway(authoritative_doorway)
-    if not _visitor_recommendation:
+    _doorway_evidence_gate_blocked = (
+        isinstance(context_data, dict)
+        and any(
+            context_data.get(flag) is True
+            for flag in (
+                "frame_neutral_evidence_unavailable",
+                "question_structure_evidence_unavailable",
+                "evidence_sufficiency_unavailable",
+                "question_evidence_fit_unavailable",
+            )
+        )
+    )
+    _visitor_recommendation = (
+        None if _doorway_evidence_gate_blocked
+        else _prepare_visitor_doorway(authoritative_doorway)
+    )
+    if not _visitor_recommendation and not _doorway_evidence_gate_blocked:
         try:
             _visitor_recommendation = _prepare_visitor_doorway(
-                _boundary_canonical_doorway({"recommendation": None}, query)
+                _boundary_canonical_doorway(
+                    {**context_data, "recommendation": None}, query
+                )
             )
         except Exception:
             _visitor_recommendation = None
@@ -16660,10 +16715,27 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
         "doorway_title": _visitor_recommendation.get("title") if isinstance(_visitor_recommendation, dict) else None,
         "doorway_url": _visitor_recommendation.get("url") if isinstance(_visitor_recommendation, dict) else None,
         "doorway_rationale": _visitor_recommendation.get("rationale") if isinstance(_visitor_recommendation, dict) else None,
-        "doorway_decision": "selected" if _visitor_recommendation else None,
-        "doorway_selection_status": "VERIFIED_RELEVANT_DESTINATION" if _visitor_recommendation else "NOT_EVALUATED",
-        "doorway_selection_evaluated": bool(_visitor_recommendation),
-        "doorway_selection_source": "final_authoritative_recommendation_contract" if _visitor_recommendation else None,
+        "doorway_decision": (
+            "omit" if _doorway_evidence_gate_blocked
+            else "selected" if _visitor_recommendation else None
+        ),
+        "doorway_selection_status": (
+            "EVIDENCE_GATE_REJECTED" if _doorway_evidence_gate_blocked
+            else "VERIFIED_RELEVANT_DESTINATION" if _visitor_recommendation
+            else "NOT_EVALUATED"
+        ),
+        "doorway_selection_evaluated": bool(
+            _visitor_recommendation or _doorway_evidence_gate_blocked
+        ),
+        "doorway_selection_source": (
+            "substantive_evidence_gate" if _doorway_evidence_gate_blocked
+            else "final_authoritative_recommendation_contract" if _visitor_recommendation
+            else None
+        ),
+        "doorway_omission_reason": (
+            "The substantive evidence gate did not authorize a primary doorway; no navigation candidate is promoted."
+            if _doorway_evidence_gate_blocked else None
+        ),
         "answer_basis": answer_basis,
         "evidence": _evidence_references,
         "evidence_validation": _evidence_assessment,
