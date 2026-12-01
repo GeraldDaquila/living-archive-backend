@@ -57,3 +57,10 @@ def test_transfer_evidence_documentation_covers_all_approved_formulations():
         assert benchmark_id in doc
     assert FAMILY_ID in doc
     assert "two separately approved formulations" in doc
+
+
+def test_gold_star_branch_family_runs_consolidated_github_qa():
+    workflow = (
+        ROOT / ".github" / "workflows" / "github-qa-consolidation.yml"
+    ).read_text(encoding="utf-8")
+    assert "'goldstar/**'" in workflow
