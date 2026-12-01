@@ -173,9 +173,8 @@ def _call_mirror(token: str, probe_id: str) -> bool:
             return bool(
                 payload
                 and len(json.dumps(payload)) <= 1024
-                and payload.get("protocol_version") == PROTOCOL_VERSION
                 and payload.get("verified") is True
-                and set(payload) == {"protocol_version", "verified"}
+                and set(payload) == {"verified"}
             )
     except Exception:
         return False
@@ -183,7 +182,7 @@ def _call_mirror(token: str, probe_id: str) -> bool:
 
 async def _primary_probe(request: Request):
     if not _enabled_primary():
-        return JSONResponse({"status": "not_enabled", "verified": False}, status_code=404)
+        return JSONResponse({"verified": False}, status_code=404)
     trigger_secret = _secret("SAFETY_PROBE_TRIGGER_SECRET")
     supplied = request.headers.get("authorization", "")
     if not supplied.startswith("Bearer ") or not hmac.compare_digest(
@@ -207,9 +206,9 @@ async def _primary_probe(request: Request):
     ):
         return JSONResponse({"status": "invalid_probe", "verified": False}, status_code=400)
     if not _allow_rate("primary-trigger"):
-        return JSONResponse({"status": "rate_limited", "verified": False}, status_code=429)
+        return JSONResponse({"verified": False}, status_code=429)
     if not _consume_nonce("primary-trigger", nonce):
-        return JSONResponse({"status": "rejected", "verified": False}, status_code=409)
+        return JSONResponse({"verified": False}, status_code=409)
 
     from safety_session import issue_safety_session
 
@@ -257,7 +256,7 @@ async def _mirror_verify(request: Request):
         or not re.fullmatch(r"^[0-9a-f]{64}$", supplied_signature)
         or not _fresh(parsed_timestamp)
     ):
-        return JSONResponse({"status": "rejected", "verified": False}, status_code=401)
+        return JSONResponse({"verified": False}, status_code=401)
 
     expected = _signature(peer_secret, "POST", MIRROR_PATH, timestamp, nonce, raw)
     if not hmac.compare_digest(expected, supplied_signature):
@@ -275,7 +274,7 @@ async def _mirror_verify(request: Request):
         "question": _SYNTHETIC_QUESTION,
     }
     return JSONResponse(
-        {"protocol_version": PROTOCOL_VERSION, "verified": verified},
+        {"verified": verified},
         status_code=200 if verified else 503,
     )
 
