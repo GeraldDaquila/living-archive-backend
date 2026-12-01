@@ -519,7 +519,7 @@ def select_lesson_candidates(
             # not the substantive subject. They cannot by themselves anchor
             # an unrelated personal decision to a reviewed Gold Star.
             query_subject_terms -= {
-                "decide", "choos", "move", "relocat", "leave", "stay",
+                "decide", "choos", "move", "relocat", "relocate", "leave", "stay",
                 "accept", "declin", "commit", "separ", "city",
                 "whether", "another",
             }
