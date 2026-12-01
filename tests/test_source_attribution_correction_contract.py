@@ -111,7 +111,11 @@ def test_live_acceptance_uses_one_consistent_qa_or_primary_target_and_exact_sha(
     assert "PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}" in workflow
     assert "BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}" in workflow
     assert "PUSH_SHA: ${{ github.sha }}" in workflow
-    assert 'git diff --quiet "$PR_HEAD_SHA" "$BASE_SHA" -- source_attribution_correction_contract.py deterministic_answer_recovery.py main.py' in workflow
+    assert 'git diff --quiet "$PR_HEAD_SHA" "$BASE_SHA" -- source_attribution_correction_contract.py deterministic_answer_recovery.py' in workflow
+    assert 'git show "$PR_HEAD_SHA:main.py"' in workflow
+    assert 'git show "$BASE_SHA:main.py"' in workflow
+    assert 'cmp -s /tmp/pr-main-normalized.py /tmp/base-main-normalized.py' in workflow
+    assert 'source_attribution_impl_changed=true' in workflow
     assert "shared composition module" in workflow
     assert "source_attribution_impl_changed=false" in workflow
     assert "source_attribution_correction_contract.py deterministic_answer_recovery.py main.py" in workflow
