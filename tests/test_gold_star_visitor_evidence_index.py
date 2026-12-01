@@ -123,8 +123,8 @@ def test_reconstruction_or_unapproved_record_does_not_become_approved_answer():
         status="USER_CONFIRMED_RECONSTRUCTION_NOT_HISTORICAL_EXACT",
         expected_response=None,
         reconstruction_candidate_response="A reconstructed answer, not historical.",
-        explicit_user_elevation_approval=False,
-        elevation_approval_evidence="",
+        explicit_user_elevation_approval=True,
+        elevation_approval_evidence="Approval evidence is not admission authority.",
     )
     result = lookup(_index([record]), benchmark_id="gold-1")[0]
     assert result["expected_response"] is None
