@@ -1,3 +1,4 @@
+from scripts.validate_gold_star_registry import valid_premature_admission_correction
 import json
 from pathlib import Path
 
@@ -347,3 +348,63 @@ def test_multi_asset_synthesis_gold_star_is_canonically_registered_and_near_miss
     assert len(numbered) == audit["numbered_gold_star_record_count"] == 39
     assert len(unassigned) == audit["unassigned_approved_gold_star_count"] == 165
     assert registry["audit"] == audit
+
+def _premature_admission_candidate():
+    base = {
+        "status": "USER_APPROVED_GOLD_STANDARD",
+        "gold_star_number": None,
+        "provenance": {
+            "structural_repair_commit": "7ca1c815170b91ea63a8e750aa5d51ffb7e059f5",
+            "production_commit": "08b1ff3604fe4ccfd1ce6812a812ab53a94e9aa9",
+            "production_deployment": "dep-dc6eltl6iffs73eccq4g",
+        },
+    }
+    candidate = {
+        "status": "PROVISIONAL_CANDIDATE_PENDING_USER_REVIEW",
+        "user_approved_at": None,
+        "explicit_user_elevation_approval": False,
+        "user_reviewed_response": False,
+        "runtime_transfer": False,
+        "gold_star_number": None,
+        "numbering_status": "NOT_APPLICABLE_PENDING_APPROVAL",
+        "freeze_policy": "provisional_candidate_pending_user_review",
+        "gold_star_capabilities": {
+            "generation_class": "provisional_response_quality_candidate",
+            "standalone_response_quality_exemplar": False,
+            "exact_answer_authority": False,
+            "active_quality_contributor": False,
+            "deterministic_fallback_eligible": False,
+        },
+        "admission_correction": {
+            "type": "PREMATURE_ADMISSION_CORRECTION",
+            "original_elevation_instruction_preceded_structural_repair": True,
+            "post_release_retest_completed": False,
+            "post_release_explicit_user_approval": False,
+            "structural_repair_commit": "7ca1c815170b91ea63a8e750aa5d51ffb7e059f5",
+            "production_commit": "08b1ff3604fe4ccfd1ce6812a812ab53a94e9aa9",
+            "production_deployment": "dep-dc6eltl6iffs73eccq4g",
+            "evidence_ref": "https://github.com/GeraldDaquila/living-archive-backend/pull/2340",
+            "reason": "The elevation instruction preceded the structural repair and live deployment; the required post-release retest and explicit approval are absent.",
+        },
+    }
+    return base, candidate
+
+
+def test_premature_admission_correction_is_allowed_only_with_bound_provenance_and_no_post_release_approval():
+    base, candidate = _premature_admission_candidate()
+    assert valid_premature_admission_correction(candidate, base) is True
+
+
+def test_premature_admission_correction_fails_closed_when_post_release_approval_or_authority_exists():
+    base, candidate = _premature_admission_candidate()
+    candidate["admission_correction"]["post_release_explicit_user_approval"] = True
+    assert valid_premature_admission_correction(candidate, base) is False
+
+    base, candidate = _premature_admission_candidate()
+    candidate["runtime_transfer"] = True
+    assert valid_premature_admission_correction(candidate, base) is False
+
+    base, candidate = _premature_admission_candidate()
+    candidate["admission_correction"]["production_commit"] = "different"
+    assert valid_premature_admission_correction(candidate, base) is False
+
