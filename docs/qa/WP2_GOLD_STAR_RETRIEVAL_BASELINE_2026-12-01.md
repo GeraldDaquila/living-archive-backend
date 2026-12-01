@@ -4,15 +4,16 @@
 
 ## Evidence identity
 
-- Workflow: [WP2 Gold Star retrieval baseline #46545653136](https://github.com/GeraldDaquila/living-archive-backend/actions/runs/46545653136)
+- Workflow: [WP2 Gold Star retrieval baseline #46546104542](https://github.com/GeraldDaquila/living-archive-backend/actions/runs/46546104542)
+- Repeat measurement: [WP2 Gold Star retrieval baseline #46545653136](https://github.com/GeraldDaquila/living-archive-backend/actions/runs/46545653136)
 - Artifact: `wp2-gold-star-retrieval-baseline`
-- Application commit (GitHub PR merge ref): `727f346e5e9ba9c365f095737870bfe9c03f34d4`
-- PR head: `e35ff26a7723e6daa2e33ea78e840d30806f05c0`
+- Application commit (GitHub PR merge ref): `714d7958ff85834691548d4b49fa14ad01b13213`
+- PR head: `5f148d09647ffc71c4ed18da45b1bdeb28f016e4`
 - PR base: `081b50bb0101fe4b4709fa4d82043053efead2c3`
 - Canonical registry SHA-256: `595a6257e0ebdcdcad564dfb9be34c5c405f5d5bd6bf65e6fb5cb1f93201c273`
 - Registry status: `RECOVERY_IN_PROGRESS`
 
-The artifact is reproducible from the canonical registry and fixed QA query cohort. The PR merge ref is the tested application snapshot; the PR head and base are recorded separately.
+The artifact is reproducible from the canonical registry and fixed QA query cohort. The PR merge ref is the tested application snapshot; the PR head and base are recorded separately. Two runs preserved the same cohort metrics and similar memory high-water readings; index-build and query-sweep times varied materially between runner samples, so report them as ranges rather than production budgets.
 
 ## Current retrieval population and controls
 
@@ -67,14 +68,14 @@ Measured on a Linux GitHub Actions runner using `BAAI/bge-small-en-v1.5`:
 
 | Measure | Result |
 |---|---:|
-| Model load time | 825 ms |
-| Vector materialization time for 204 records | 11,820 ms |
-| Process max-RSS before model | 40,976 KiB |
-| Process max-RSS after model load | 345,848 KiB |
-| Process max-RSS after index materialization | 457,724 KiB |
-| High-water RSS increase during model load | 304,872 KiB |
-| Additional high-water RSS increase during index materialization | 111,876 KiB |
-| Total high-water RSS increase | 416,748 KiB |
+| Model load time across two runs | 503–825 ms |
+| Vector materialization time for 204 records across two runs | 5,236–11,820 ms |
+| Process max-RSS before model | ~40,976 KiB |
+| Process max-RSS after model load | ~344,972–345,848 KiB |
+| Process max-RSS after index materialization | ~457,724–457,740 KiB |
+| High-water RSS increase during model load | 303,996–304,872 KiB |
+| Additional high-water RSS increase during index materialization | 111,876–112,768 KiB |
+| Total high-water RSS increase | 416,748–416,764 KiB |
 
 Cgroup memory counters were unavailable on the runner. These are process high-water RSS measurements on GitHub Actions, **not Render memory measurements**. They are nevertheless a strong reason not to enable the model/index blindly on a 512 MiB production service.
 
@@ -94,17 +95,17 @@ The warm selector/contribution measurements cover the full ten-query cohort per 
 
 | Measurement | p50 | p95 |
 |---|---:|---:|
-| Selector, ten-query sweep | 79.6 ms | 80.2 ms |
-| Active contribution, ten-query sweep | 80.9 ms | 83.4 ms |
+| Selector, ten-query sweep (two runs) | 47.2–79.6 ms | 48.4–80.2 ms |
+| Active contribution, ten-query sweep (two runs) | 47.4–80.9 ms | 48.4–83.4 ms |
 
 The existing lexical selector microbenchmark at the current 204-record registry size:
 
 | Selector | p50 | p95 |
 |---|---:|---:|
-| Legacy | 2.214 ms | 2.249 ms |
-| Indexed | 1.024 ms | 1.084 ms |
+| Legacy | 1.187 ms | 1.224 ms |
+| Indexed | 0.541 ms | 0.567 ms |
 
-This is approximately 2.16× faster at the current size. At 1,000 synthetic lessons, the measured p50 speedup is approximately 2.96×. The indexed lexical path is already materially faster; the main WP2 opportunity is relevance and applicability, not premature micro-optimization of lexical matching.
+This is approximately 2.20× faster at the current size. At 1,000 synthetic lessons, the measured p50 speedup is approximately 3.03×. The first run measured 2.16× at the current size, consistent with the same order of improvement. The indexed lexical path is already materially faster; the main WP2 opportunity is relevance and applicability, not premature micro-optimization of lexical matching.
 
 The real-BGE target score was 0.7883 for the held-out institutional-rebranding positive and 0.6259 for the garden-rebranding near-domain negative. The negative remains below the 0.65 semantic floor and correctly abstains in the current test.
 
