@@ -198,7 +198,7 @@
       "notes": "Simulated freshness challenge: query asks current requirements; the highly overlapping alternative is explicitly outdated and superseded. Author-authored expectation; scorer output must be observed, not assumed."
     },
     {
-      "case_id": "sim-exhaustion-consultation-negation-decoy",
+      "case_id": "sim-exhaustion-consultation-record-vs-policy-decoy",
       "pathway": "provider_bank_exhausted",
       "case_origin": "simulated",
       "query": "Were residents meaningfully consulted before the council approved the redevelopment?",
