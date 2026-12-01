@@ -9,6 +9,7 @@ import asyncio
 import hashlib
 import hmac
 import json
+import logging
 import os
 import re
 import secrets
@@ -48,19 +49,26 @@ def _visitor_session_secret() -> bytes:
     return _SECRET
 
 
-def _enabled_primary() -> bool:
+def _primary_configuration_status() -> dict[str, bool]:
     trigger = _secret("SAFETY_PROBE_TRIGGER_SECRET")
     peer = _secret("SAFETY_PROBE_PEER_SECRET")
     session = _visitor_session_secret()
-    return bool(
-        len(trigger) >= 32
-        and len(peer) >= 32
-        and session
-        and not hmac.compare_digest(trigger, peer)
-        and not hmac.compare_digest(trigger, session)
-        and not hmac.compare_digest(peer, session)
-        and _valid_mirror_url(os.getenv("SAFETY_PROBE_MIRROR_VERIFY_URL", ""))
-    )
+    return {
+        "trigger_present_and_long_enough": len(trigger) >= 32,
+        "peer_present_and_long_enough": len(peer) >= 32,
+        "visitor_session_secret_present": bool(session),
+        "probe_secrets_distinct": bool(
+            trigger and peer and session
+            and not hmac.compare_digest(trigger, peer)
+            and not hmac.compare_digest(trigger, session)
+            and not hmac.compare_digest(peer, session)
+        ),
+        "mirror_url_valid": _valid_mirror_url(os.getenv("SAFETY_PROBE_MIRROR_VERIFY_URL", "")),
+    }
+
+
+def _enabled_primary() -> bool:
+    return all(_primary_configuration_status().values())
 
 
 def _valid_mirror_url(value: str) -> bool:
@@ -193,7 +201,13 @@ def _call_mirror(token: str, probe_id: str) -> bool:
 
 
 async def _primary_probe(request: Request):
-    if not _enabled_primary():
+    configuration = _primary_configuration_status()
+    if not all(configuration.values()):
+        # Log only boolean configuration checks; never log secret values or lengths.
+        logging.getLogger(__name__).warning(
+            "Safety cross-instance probe is dormant; configuration checks: %s",
+            json.dumps(configuration, sort_keys=True),
+        )
         return JSONResponse({"status": "not_enabled", "verified": False}, status_code=404)
     trigger_secret = _secret("SAFETY_PROBE_TRIGGER_SECRET")
     supplied = request.headers.get("authorization", "")
