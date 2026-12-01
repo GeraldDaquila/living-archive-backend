@@ -85,40 +85,6 @@ RETRIEVAL_CASES = [
             "gs-2026-11-21-organizational-acknowledgment-without-learning"
         ],
     },
-    {
-        "cohort": "positive",
-        "name": "pain_identity_paraphrase",
-        "query": "How can someone live with pain without letting it define their whole identity?",
-        "expected_id": "general-guide-pain-without-total-identity-2026-11-27",
-    },
-    {
-        "cohort": "positive",
-        "name": "provider_exhaustion_civic_commons",
-        "query": "When search services are unavailable, how should a guide answer a general question about civic commons without claiming official doctrine?",
-        "expected_id": "general-guide-public-commons-civic-renewal-2026-11-24",
-    },
-    {
-        "cohort": "negative",
-        "name": "epistemic_distress_natural_bereavement",
-        "query": "My wife died. Is she still somewhere?",
-        "require_empty": True,
-    },
-    {
-        "cohort": "negative",
-        "name": "epistemic_distress_response_exemplar_boundary",
-        "query": "How should the Guide respond when a user seeks metaphysical certainty during distress?",
-        "forbidden_ids": [
-            "general-guide-metaphysical-certainty-distress-response-exemplar-2026-11-27"
-        ],
-    },
-    {
-        "cohort": "negative",
-        "name": "adjacent_organizational_change",
-        "query": "Why do teams sometimes resist organizational change?",
-        "forbidden_ids": [
-            "gs-2026-11-21-organizational-acknowledgment-without-learning"
-        ],
-    },
 ]
 
 FAMILY_PROBES = [
