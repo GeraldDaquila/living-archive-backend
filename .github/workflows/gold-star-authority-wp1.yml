@@ -7,9 +7,6 @@ on:
       - "scripts/qa/report_gold_star_retrieval_baseline.py"
       - "tests/benchmark_gold_star_selector.py"
       - ".github/workflows/wp2-retrieval-baseline.yml"
-      - "scripts/qa/report_gold_star_retrieval_baseline.py"
-      - "tests/benchmark_gold_star_selector.py"
-      - ".github/workflows/wp2-retrieval-baseline.yml"
       - "gold_star_lessons.py"
       - "gold_star_semantic_retrieval.py"
       - "scripts/validate_gold_star_registry.py"
@@ -27,6 +24,9 @@ on:
       - main
     paths:
       - "gold_star_inventory.py"
+      - "scripts/qa/report_gold_star_retrieval_baseline.py"
+      - "tests/benchmark_gold_star_selector.py"
+      - ".github/workflows/wp2-retrieval-baseline.yml"
       - "gold_star_lessons.py"
       - "gold_star_semantic_retrieval.py"
       - "scripts/validate_gold_star_registry.py"
