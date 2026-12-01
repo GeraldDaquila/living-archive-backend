@@ -120,6 +120,34 @@ jobs:
                       "emergency_intelligence_reachability": emergency.get("reachability"),
                   }, sort_keys=True))
                   break
+              except urllib.error.HTTPError as exc:
+                  raw = exc.read().decode("utf-8", errors="replace")
+                  try:
+                      body = json.loads(raw)
+                  except Exception:
+                      body = {}
+                  payload = body.get("detail") if isinstance(body, dict) and isinstance(body.get("detail"), dict) else body
+                  payload = payload if isinstance(payload, dict) else {}
+                  deterministic = payload.get("deterministic_safety") or {}
+                  continuity = payload.get("authenticated_continuity") or {}
+                  emergency = payload.get("emergency_intelligence") or {}
+                  summary = {
+                      "http_status": exc.code,
+                      "readiness_path": readiness_path,
+                      "payload_status": payload.get("status"),
+                      "safety_execution_ready": payload.get("safety_execution_ready"),
+                      "deterministic_safety_loaded": deterministic.get("loaded"),
+                      "authenticated_continuity_available": continuity.get("available"),
+                      "token_round_trip": continuity.get("token_round_trip"),
+                      "emergency_intelligence_configured": emergency.get("configured"),
+                      "emergency_intelligence_reachability": emergency.get("reachability"),
+                  }
+                  last_error = json.dumps(summary, sort_keys=True)
+                  if attempt == 11:
+                      raise SystemExit(f"{target} readiness failed after 12 attempts: {last_error}")
+                  print(f"{target} readiness attempt {attempt + 1}/12 not ready: {last_error}")
+                  time.sleep(10)
+                  continue
               except Exception as exc:
                   last_error = f"{type(exc).__name__}: {exc}"
                   if attempt == 11:
@@ -205,6 +233,34 @@ jobs:
                       "emergency_intelligence_reachability": emergency.get("reachability"),
                   }, sort_keys=True))
                   break
+              except urllib.error.HTTPError as exc:
+                  raw = exc.read().decode("utf-8", errors="replace")
+                  try:
+                      body = json.loads(raw)
+                  except Exception:
+                      body = {}
+                  payload = body.get("detail") if isinstance(body, dict) and isinstance(body.get("detail"), dict) else body
+                  payload = payload if isinstance(payload, dict) else {}
+                  deterministic = payload.get("deterministic_safety") or {}
+                  continuity = payload.get("authenticated_continuity") or {}
+                  emergency = payload.get("emergency_intelligence") or {}
+                  summary = {
+                      "http_status": exc.code,
+                      "readiness_path": readiness_path,
+                      "payload_status": payload.get("status"),
+                      "safety_execution_ready": payload.get("safety_execution_ready"),
+                      "deterministic_safety_loaded": deterministic.get("loaded"),
+                      "authenticated_continuity_available": continuity.get("available"),
+                      "token_round_trip": continuity.get("token_round_trip"),
+                      "emergency_intelligence_configured": emergency.get("configured"),
+                      "emergency_intelligence_reachability": emergency.get("reachability"),
+                  }
+                  last_error = json.dumps(summary, sort_keys=True)
+                  if attempt == 11:
+                      raise SystemExit(f"{target} readiness failed after 12 attempts: {last_error}")
+                  print(f"{target} readiness attempt {attempt + 1}/12 not ready: {last_error}")
+                  time.sleep(10)
+                  continue
               except Exception as exc:
                   last_error = f"{type(exc).__name__}: {exc}"
                   if attempt == 11:

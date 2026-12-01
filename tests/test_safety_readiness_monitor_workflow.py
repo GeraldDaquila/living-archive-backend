@@ -1,7 +1,7 @@
 from pathlib import Path
 
 
-def test_safety_production_monitor_checks_non_secret_application_readiness():
+def test_safety_production_monitor_discovers_route_and_logs_safe_readiness_fields():
     workflow = (
         Path(__file__).parents[1]
         / ".github"
@@ -11,12 +11,16 @@ def test_safety_production_monitor_checks_non_secret_application_readiness():
     assert 'cron: "*/10 * * * *"' in workflow
     assert "BASE_URL: https://living-archive-backend.onrender.com" in workflow
     assert "BASE_URL: https://living-archive-backend-mirror.onrender.com" in workflow
+    assert "/openapi.json" in workflow
+    assert 'path.endswith("/safety/readiness")' in workflow
+    assert "except urllib.error.HTTPError as exc" in workflow
     for field in (
         "safety_execution_ready",
         "deterministic_safety_loaded",
         "authenticated_continuity_available",
         "token_round_trip",
         "emergency_intelligence_reachability",
+        "readiness_path",
         "not_probed",
     ):
         assert field in workflow
