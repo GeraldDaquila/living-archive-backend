@@ -1,0 +1,108 @@
+name: Reasoning Family Primary Visitor Acceptance
+
+on:
+  push:
+    branches:
+      - audit/reasoning-family-live-acceptance-20261201
+    paths:
+      - ".github/workflows/reasoning-family-primary-acceptance.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  primary-visitor-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify exact current Primary deployment and visitor response
+        env:
+          EXPECTED_PRIMARY_SHA: fbf49ffc0ce676fee72eae7da9d5da128ad395c9
+        run: |
+          python - <<'PY'
+          import json, os, re, time, urllib.error, urllib.request
+          base = "https://living-archive-backend.onrender.com"
+          expected = os.environ["EXPECTED_PRIMARY_SHA"]
+          deadline = time.time() + 180
+          audit = {}
+          while time.time() < deadline:
+              try:
+                  with urllib.request.urlopen(base + "/api/integration-audit", timeout=12) as response:
+                      audit = json.loads(response.read().decode("utf-8"))
+                  actual = str(audit.get("deployment_commit_sha") or "")
+                  if actual == expected:
+                      break
+                  print(f"Waiting for expected Primary SHA; observed {actual or 'unknown'}")
+              except Exception as exc:
+                  print(f"Primary audit endpoint not ready: {type(exc).__name__}")
+              time.sleep(8)
+          else:
+              raise SystemExit(f"Primary SHA mismatch: expected {expected}, observed {audit.get('deployment_commit_sha')!r}")
+
+          query = "How should USE distinguish between a question that belongs to an existing reasoning family and one that represents a genuinely new reasoning challenge?"
+          payload = json.dumps({"query": query}, ensure_ascii=False).encode("utf-8")
+          request = urllib.request.Request(
+              base + "/api/query", data=payload, method="POST",
+              headers={"Content-Type": "application/json", "Accept": "application/json"},
+          )
+          try:
+              with urllib.request.urlopen(request, timeout=120) as response:
+                  status = response.status
+                  body = json.loads(response.read().decode("utf-8"))
+          except urllib.error.HTTPError as exc:
+              raise SystemExit(f"Visitor request failed: HTTP {exc.code}: {exc.read().decode('utf-8', errors='replace')[:1500]}")
+
+          answer = str(body.get("response") or body.get("answer") or "").strip()
+          low = answer.casefold().replace("_", " ")
+          checks = {
+              "reasoning_operation_not_topic_only": "reasoning operation" in low and ("topic" in low or "subject" in low),
+              "required_inputs": "input" in low,
+              "obligations_or_invariants": "obligation" in low or "invariant" in low,
+              "expected_output": "expected output" in low or "output" in low,
+              "abstention_boundary": "abstain" in low or "insufficient information" in low,
+              "existing_family_outcome": "existing family" in low,
+              "composite_family_outcome": "composite family" in low,
+              "new_challenge_candidate_outcome": "new challenge candidate" in low,
+              "insufficient_information_outcome": "insufficient information" in low,
+              "ambiguous_outcome": "ambiguous" in low,
+              "novelty_not_vocabulary": "unfamiliar vocabulary" in low or "vocabulary alone" in low or "new subject" in low,
+              "catalogue_evidence_limit": "catalogue" in low and ("structural descriptors" in low or "insufficient evidence" in low),
+              "five_outcomes": "five possible determinations" in low,
+          }
+          request_id = str(body.get("request_id") or "")
+          correlation_id = str(body.get("request_correlation_id") or "")
+          if status != 200 or body.get("ok") is not True or not answer:
+              raise SystemExit(f"Visitor response envelope invalid: HTTP {status}")
+          if not re.fullmatch(r"basic(?:-recovery)?-[0-9a-f]{16}", request_id):
+              raise SystemExit(f"Invalid request_id format: {request_id!r}")
+          if not re.fullmatch(r"[0-9a-f]{32}", correlation_id):
+              raise SystemExit(f"Invalid correlation ID format: {correlation_id!r}")
+          evidence = {
+              "expected_primary_sha": expected,
+              "observed_primary_sha": audit.get("deployment_commit_sha"),
+              "version": audit.get("version"),
+              "fingerprint": audit.get("fingerprint"),
+              "query": query,
+              "http_status": status,
+              "request_id": request_id,
+              "request_correlation_id": correlation_id,
+              "response_chars": len(answer),
+              "checks": checks,
+              "response": answer,
+          }
+          with open("reasoning-family-primary-acceptance.json", "w", encoding="utf-8") as output:
+              json.dump(evidence, output, ensure_ascii=False, indent=2)
+          print(json.dumps(evidence, ensure_ascii=False, sort_keys=True))
+          failed = [name for name, passed in checks.items() if not passed]
+          if failed:
+              raise SystemExit(f"Reasoning-family live acceptance failed: {failed}")
+          print("REASONING-FAMILY PRIMARY VISITOR ACCEPTANCE PASSED")
+          PY
+      - name: Upload acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reasoning-family-primary-acceptance-${{ github.run_id }}
+          path: reasoning-family-primary-acceptance.json
+          if-no-files-found: warn
+          retention-days: 30
