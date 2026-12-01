@@ -52,14 +52,14 @@ def test_existing_composer_injects_the_contract_before_recent_history():
 def test_unrelated_new_question_does_not_inherit_followup_instruction():
     assert build_conversational_continuity_instruction(
         "What is the capital of France?",
-        "visitor: Tell me about the Archive doorway.\\nGuide: It introduces a topic."
+        "visitor: Tell me about the Archive doorway.\nGuide: It introduces a topic."
     ) == ""
 
 
 def test_followup_references_activate_the_instruction():
     assert build_conversational_continuity_instruction(
         "How does that source support the point?",
-        "visitor: What does the doorway mean?\\nGuide: The page suggests a framework."
+        "visitor: What does the doorway mean?\nGuide: The page suggests a framework."
     )
     assert build_conversational_continuity_instruction(
         "Can you elaborate on the previous answer?",
