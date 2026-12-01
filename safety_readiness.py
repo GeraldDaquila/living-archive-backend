@@ -64,7 +64,6 @@ def build_safety_readiness_snapshot() -> dict[str, Any]:
         },
         "emergency_intelligence": {
             "configured": emergency_configured,
-            "endpoint": emergency_endpoint,
             "resource_owner": intelligence.get("resource_owner"),
             "reachability": "not_probed",
         },

@@ -1,0 +1,160 @@
+name: Safety production readiness monitor
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "safety_readiness.py"
+      - "safety_session.py"
+      - "safety_intelligence.py"
+      - "tests/test_safety_readiness_monitor_workflow.py"
+      - ".github/workflows/safety-production-readiness.yml"
+  push:
+    branches: [main]
+    paths:
+      - "safety_readiness.py"
+      - "safety_session.py"
+      - "safety_intelligence.py"
+      - "main.py"
+      - "tests/test_safety_readiness_monitor_workflow.py"
+      - ".github/workflows/safety-production-readiness.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: safety-production-readiness-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-monitor-contract:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependency
+        run: python -m pip install pytest
+      - name: Validate monitor contract
+        run: python -m pytest -q tests/test_safety_readiness_monitor_workflow.py
+
+  primary-readiness:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Probe Primary application readiness
+        env:
+          READINESS_URL: https://living-archive-backend.onrender.com/safety/readiness
+          TARGET_NAME: Primary
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import time
+          import urllib.error
+          import urllib.request
+
+          url = os.environ["READINESS_URL"]
+          target = os.environ["TARGET_NAME"]
+          last_error = "no response"
+          for attempt in range(12):
+              try:
+                  request = urllib.request.Request(
+                      url,
+                      headers={"Accept": "application/json", "User-Agent": "living-archive-safety-readiness-monitor"},
+                  )
+                  with urllib.request.urlopen(request, timeout=10) as response:
+                      status = response.status
+                      payload = json.loads(response.read().decode("utf-8"))
+                  if status != 200:
+                      raise RuntimeError(f"HTTP {status}")
+                  assert payload.get("status") == "ready", payload
+                  assert payload.get("safety_execution_ready") is True, payload
+                  deterministic = payload.get("deterministic_safety") or {}
+                  continuity = payload.get("authenticated_continuity") or {}
+                  emergency = payload.get("emergency_intelligence") or {}
+                  assert deterministic.get("loaded") is True, payload
+                  assert continuity.get("available") is True, payload
+                  assert continuity.get("token_round_trip") is True, payload
+                  assert emergency.get("reachability") == "not_probed", payload
+                  assert "secret" not in json.dumps(payload).casefold(), "readiness response disclosed secret material"
+                  print(json.dumps({
+                      "target": target,
+                      "status": payload.get("status"),
+                      "deterministic_safety_loaded": deterministic.get("loaded"),
+                      "authenticated_continuity_available": continuity.get("available"),
+                      "token_round_trip": continuity.get("token_round_trip"),
+                      "emergency_intelligence_reachability": emergency.get("reachability"),
+                  }, sort_keys=True))
+                  break
+              except Exception as exc:
+                  last_error = f"{type(exc).__name__}: {exc}"
+                  if attempt == 11:
+                      raise SystemExit(f"{target} readiness failed after 12 attempts: {last_error}")
+                  print(f"{target} readiness attempt {attempt + 1}/12 not ready: {last_error}")
+                  time.sleep(10)
+          PY
+
+  mirror-readiness:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Probe Mirror recovery readiness
+        env:
+          READINESS_URL: https://living-archive-backend-mirror.onrender.com/safety/readiness
+          TARGET_NAME: Mirror
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import time
+          import urllib.request
+
+          url = os.environ["READINESS_URL"]
+          target = os.environ["TARGET_NAME"]
+          last_error = "no response"
+          for attempt in range(12):
+              try:
+                  request = urllib.request.Request(
+                      url,
+                      headers={"Accept": "application/json", "User-Agent": "living-archive-safety-readiness-monitor"},
+                  )
+                  with urllib.request.urlopen(request, timeout=10) as response:
+                      status = response.status
+                      payload = json.loads(response.read().decode("utf-8"))
+                  if status != 200:
+                      raise RuntimeError(f"HTTP {status}")
+                  assert payload.get("status") == "ready", payload
+                  assert payload.get("safety_execution_ready") is True, payload
+                  deterministic = payload.get("deterministic_safety") or {}
+                  continuity = payload.get("authenticated_continuity") or {}
+                  emergency = payload.get("emergency_intelligence") or {}
+                  assert deterministic.get("loaded") is True, payload
+                  assert continuity.get("available") is True, payload
+                  assert continuity.get("token_round_trip") is True, payload
+                  assert emergency.get("reachability") == "not_probed", payload
+                  assert "secret" not in json.dumps(payload).casefold(), "readiness response disclosed secret material"
+                  print(json.dumps({
+                      "target": target,
+                      "status": payload.get("status"),
+                      "deterministic_safety_loaded": deterministic.get("loaded"),
+                      "authenticated_continuity_available": continuity.get("available"),
+                      "token_round_trip": continuity.get("token_round_trip"),
+                      "emergency_intelligence_reachability": emergency.get("reachability"),
+                  }, sort_keys=True))
+                  break
+              except Exception as exc:
+                  last_error = f"{type(exc).__name__}: {exc}"
+                  if attempt == 11:
+                      raise SystemExit(f"{target} readiness failed after 12 attempts: {last_error}")
+                  print(f"{target} readiness attempt {attempt + 1}/12 not ready: {last_error}")
+                  time.sleep(10)
+          PY

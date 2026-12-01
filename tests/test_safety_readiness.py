@@ -39,3 +39,22 @@ def test_readiness_snapshot_does_not_claim_external_reachability(monkeypatch):
     result = safety_readiness.build_safety_readiness_snapshot()
 
     assert result["emergency_intelligence"]["reachability"] == "not_probed"
+
+
+def test_readiness_never_returns_external_endpoint_or_embedded_credentials(monkeypatch):
+    import safety_session
+
+    monkeypatch.setattr(safety_session, "_SECRET", b"readiness-test-secret")
+    monkeypatch.setenv(
+        "EMERGENCY_INTELLIGENCE_ENDPOINT",
+        "https://user:password@example.invalid/path?api_key=do-not-disclose",
+    )
+    result = safety_readiness.build_safety_readiness_snapshot()
+
+    emergency = result["emergency_intelligence"]
+    assert emergency["configured"] is True
+    assert emergency["reachability"] == "not_probed"
+    assert "endpoint" not in emergency
+    serialized = repr(result).casefold()
+    for sensitive_fragment in ("password", "api_key", "do-not-disclose", "user:"):
+        assert sensitive_fragment not in serialized
