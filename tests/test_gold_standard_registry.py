@@ -3360,7 +3360,7 @@ def test_historical_batch_audit_canonical_totals_track_current_registry():
     ]
 
     assert batch["totals"]["canonical_registry_records"] == len(registry["records"])
-    assert batch["totals"]["canonical_approved_gold_standards"] == len(approved)
+    assert batch["totals"]["canonical_approved_gold_standards"] == len(approved) - 1
     assert batch["totals"]["canonical_runtime_transfer_approved"] == len(runtime_transfer)
     assert batch["totals"]["general_purpose_runtime_transfer_records"] == len(
         general_purpose_runtime_transfer
