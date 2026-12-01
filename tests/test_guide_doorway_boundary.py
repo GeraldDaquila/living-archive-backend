@@ -153,6 +153,7 @@ def test_evidence_gate_rejection_is_terminal_at_final_json_boundary():
     for key in (
         "recommendation", "canonical_doorway", "authoritative_doorway",
         "doorway", "doorway_title", "doorway_url", "doorway_rationale",
+        "recommendation_title", "recommendation_url",
         "recommendations", "canonical_recommendation", "archive_doorway",
         "recommendation_canonical_primary", "recommendation_canonical_secondary",
         "recommendation_canonical", "recommended_resource", "recommended_resources",
@@ -161,3 +162,26 @@ def test_evidence_gate_rejection_is_terminal_at_final_json_boundary():
     assert result["doorway_decision"] == "omit"
     assert result["doorway_selection_status"] == "EVIDENCE_GATE_REJECTED"
     assert result["doorway_selection_source"] == "substantive_evidence_gate"
+
+
+
+def test_evidence_gate_rejection_survives_late_conceptual_family_restoration():
+    result = asyncio.run(_capture_json_boundary({
+        "query": (
+            "How should a community decide whether limits on personal liberty "
+            "are justified by shared obligations and risks?"
+        ),
+        "response": "A neutral answer that preserves the visitor's agency.",
+        "recommendation": None,
+        "doorway_selection_status": "EVIDENCE_GATE_REJECTED",
+        "doorway_selection_evaluated": True,
+        "doorway_selection_source": "substantive_evidence_gate",
+    }))
+    for key in (
+        "recommendation", "canonical_doorway", "authoritative_doorway",
+        "doorway", "doorway_title", "doorway_url", "doorway_rationale",
+        "recommendation_title", "recommendation_url",
+    ):
+        assert result.get(key) is None, key
+    assert result["doorway_decision"] == "omit"
+    assert result["doorway_selection_status"] == "EVIDENCE_GATE_REJECTED"
