@@ -1,0 +1,60 @@
+"""Bounded guidance for evaluating candidate-lesson transfer across a reasoning family.
+
+This contract distinguishes item-level success from demonstrated generalization.
+It does not approve, create, or elevate a lesson or reasoning-family record.
+"""
+from __future__ import annotations
+
+import re
+
+_VERSION = "1.0"
+
+
+def is_candidate_lesson_transfer_question(question: str) -> bool:
+    """Recognize a candidate lesson that passes its seed item but fails same-family transfer."""
+    q = re.sub(r"\s+", " ", str(question or "")).strip().casefold()
+    candidate = bool(re.search(r"\b(?:candidate\s+lesson|lesson\s+candidate|candidate\s+exemplar)\b", q))
+    seed_success = bool(re.search(r"\b(?:pass(?:es|ed|ing)?|succeed(?:s|ed)?)\b.{0,100}\b(?:original|seed|initial)\s+(?:test\s+)?question\b|\b(?:original|seed|initial)\s+(?:test\s+)?question\b.{0,100}\b(?:pass(?:es|ed|ing)?|succeed(?:s|ed)?)\b", q))
+    transfer_failure = bool(re.search(r"\b(?:fail(?:s|ed|ure)?|does\s+not\s+transfer|cannot\s+generalize|cannot\s+generalise)\b.{0,120}\b(?:unfamiliar|novel|held[- ]out|unseen|different)\b|\b(?:unfamiliar|novel|held[- ]out|unseen|different)\b.{0,120}\b(?:fail(?:s|ed|ure)?|does\s+not\s+transfer)\b", q))
+    same_family = bool(re.search(r"\b(?:same|shared|matching)\s+(?:reasoning\s+)?famil(?:y|ies)\b|\bsame\s+reasoning\s+operation\b", q))
+    return candidate and seed_success and transfer_failure and same_family
+
+
+def build_candidate_lesson_transfer_recovery() -> str:
+    """Return a complete, source-independent decision rule without implying Archive doctrine."""
+    return (
+        "Treat this result as item-level success but failed transfer—not as demonstrated mastery. "
+        "Passing the original test shows that the candidate can answer that particular question; "
+        "it does not establish that the lesson captures the underlying reasoning. Failure on unfamiliar "
+        "questions in the same reasoning family is direct evidence that the lesson has not yet generalized.\n\n"
+        "Keep the candidate unapproved and ineligible for Gold Star elevation or runtime transfer. "
+        "Do not label the reasoning family itself as new merely because the lesson failed. First check "
+        "that the original and unfamiliar questions genuinely require the same reasoning operation, "
+        "essential inputs, obligations, expected output, and abstention boundary. Then inspect the "
+        "failure pattern: the lesson may have memorized surface wording, relied on a cue that disappeared, "
+        "omitted an invariant, misunderstood a condition, or claimed more than its evidence supports. "
+        "Repair the lesson around the portable reasoning operation and its limits, not around the wording "
+        "of the failed examples.\n\n"
+        "Retest the repaired candidate on the original question and on a held-out set of unfamiliar "
+        "questions that preserve the same reasoning demands while varying wording and context. Include "
+        "adjacent-family negative controls to check that the lesson does not overgeneralize. Require "
+        "substantive success across the held-out family, correct abstention at its boundary, and no "
+        "material regression on the original item. If it still fails, narrow or redesign the lesson and "
+        "repeat the evaluation; if the underlying operation truly differs, revise the family analysis "
+        "using structural evidence rather than topic resemblance. Only after the repair passes its "
+        "pre-registered tests, is reviewed in its actual visitor-facing state, and receives explicit "
+        "approval may it be considered for Gold Star elevation. This is a general evaluation rule, not "
+        "a claim that a particular Living Archive source establishes the result."
+    )
+
+
+def contract_snapshot() -> dict:
+    return {
+        "version": _VERSION,
+        "task_family": "candidate_lesson_transfer_generalization",
+        "seed_item_success_is_mastery": False,
+        "same_family_transfer_required": True,
+        "adjacent_family_negative_controls_required": True,
+        "automatic_gold_star_elevation": False,
+        "explicit_approval_required": True,
+    }
