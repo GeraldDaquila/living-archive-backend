@@ -244,7 +244,7 @@ def main() -> int:
         if args.list_approved:
             records = list_approved(index)
             if args.json:
-                print(json.dumps({"approved_count": len(records), "records": records}, ensure_ascii=False, indent=2))
+                print(json.dumps({\n                    "registry_revision": index["registry_revision"],\n                    "registry_sha256": index["registry_sha256"],\n                    "approved_count": len(records),\n                    "records": records,\n                }, ensure_ascii=False, indent=2))
             else:
                 for item in records:
                     print(json.dumps({
