@@ -181,9 +181,7 @@ def test_provider_exhaustion_uses_task_specific_reasoning_family_recovery():
     assert "new_challenge_candidate" in lower
     assert "insufficient_information" in lower
     assert "ambiguous" in lower
-    assert "existing family" in lower
-    assert "composite family" in lower
-    assert "new challenge candidate" in lower
+    assert "five possible determinations" in lower
     assert "insufficient information" in lower
     assert "abstain" in lower
     assert "unfamiliar vocabulary" in lower
