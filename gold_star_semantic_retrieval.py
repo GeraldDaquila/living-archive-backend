@@ -65,7 +65,14 @@ def _unit(vector):
 
 @lru_cache(maxsize=1)
 def _lesson_vectors():
-    lessons = _LESSON_SOURCE()
+    # Only cross-question runtime-transfer lessons participate in semantic
+    # paraphrase retrieval. Exact-answer authority is resolved by the exact
+    # selector before this index is consulted; response-quality exemplars and
+    # exact-only records must not consume embedding memory.
+    lessons = [
+        item for item in _LESSON_SOURCE()
+        if bool(item.get("runtime_transfer"))
+    ]
     model = _model()
     texts = [
         " | ".join((
