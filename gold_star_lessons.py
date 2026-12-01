@@ -507,8 +507,8 @@ def select_lesson_candidates(
     # exemplars, while leaving other inquiry families and semantic paraphrase
     # recovery unchanged.
     personal_practical_decision = bool(re.search(
-        r"\\bI\\b.{0,100}\\b(?:decide|choose|move|relocate|leave|stay|change jobs?|"
-        r"accept|decline|commit|separate|end the relationship)\\b",
+        r"\bI\b.{0,100}\b(?:decide|choose|move|relocate|leave|stay|change jobs?|"
+        r"accept|decline|commit|separate|end the relationship)\b",
         str(query or ""), re.IGNORECASE,
     ))
     if inquiry.get("family") == "personal_lived_reflective" or personal_practical_decision:
