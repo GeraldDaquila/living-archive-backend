@@ -15,7 +15,9 @@ on:
       - 'scripts/validate_gold_star_registry.py'
       - '.github/workflows/github-qa-consolidation.yml'
   push:
-    branches: [main]
+    branches:
+      - main
+      - 'infra/**'
     paths:
       - 'main.py'
       - 'use_core.py'
@@ -50,8 +52,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt pytest
       - name: Compile application and Guide modules
-        run: |
-          python -m compileall -q main.py use_core.py general_guide_composition.py deterministic_answer_recovery.py guide_*.py gold_star_*.py
+        run: python -m compileall -q main.py use_core.py general_guide_composition.py deterministic_answer_recovery.py guide_*.py gold_star_*.py
       - name: Validate Gold Star registry
         run: python scripts/validate_gold_star_registry.py
       - name: General Guide composition QA
