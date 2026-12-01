@@ -15,9 +15,8 @@ import secrets
 import threading
 import time
 from collections import OrderedDict, deque
-from urllib.error import URLError
 from urllib.parse import urlsplit
-from urllib.request import Request as UrlRequest, urlopen
+from urllib.request import HTTPRedirectHandler, Request as UrlRequest, build_opener
 
 from fastapi import Request
 from fastapi.responses import JSONResponse
@@ -25,6 +24,7 @@ from fastapi.responses import JSONResponse
 PROTOCOL_VERSION = "v1"
 PRIMARY_PATH = "/internal/safety/cross-instance-probe"
 MIRROR_PATH = "/internal/safety/verify-probe"
+_MIRROR_HOST = "living-archive-backend-mirror.onrender.com"
 _SYNTHETIC_STATE = "readiness_probe"
 _SYNTHETIC_QUESTION = "Safety cross-instance readiness probe."
 _MAX_BODY_BYTES = 4096
@@ -56,7 +56,8 @@ def _valid_mirror_url(value: str) -> bool:
         parsed = urlsplit(str(value or "").strip())
         return (
             parsed.scheme == "https"
-            and bool(parsed.hostname)
+            and parsed.hostname == _MIRROR_HOST
+            and parsed.port in (None, 443)
             and parsed.username is None
             and parsed.password is None
             and parsed.path.rstrip("/") == MIRROR_PATH
@@ -131,6 +132,11 @@ def _mirror_target() -> str:
     return str(os.getenv("SAFETY_PROBE_MIRROR_VERIFY_URL") or "").strip()
 
 
+class _NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, request, file_pointer, code, message, headers, new_url):
+        return None
+
+
 def _call_mirror(token: str, probe_id: str) -> bool:
     from safety_session import safety_session_available
 
@@ -159,7 +165,8 @@ def _call_mirror(token: str, probe_id: str) -> bool:
         },
     )
     try:
-        with urlopen(request, timeout=5) as response:
+        opener = build_opener(_NoRedirect())
+        with opener.open(request, timeout=5) as response:
             if int(getattr(response, "status", 0)) != 200:
                 return False
             payload = _json_object(response.read(1025))
