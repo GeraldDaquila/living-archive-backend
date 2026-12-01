@@ -1,6 +1,13 @@
 name: v487 production validation
 
 on:
+  workflow_dispatch:
+    inputs:
+      run_live_provider_smoke:
+        description: "Explicitly authorize the isolated live Provider Bank smoke test"
+        required: true
+        default: false
+        type: boolean
   pull_request:
   push:
     branches:
@@ -64,7 +71,10 @@ jobs:
         run: PYTHONPATH=. python -m pytest -q tests/test_v489_89_relational_return_clustered_topic_evidence.py
       - name: HRN redesigned native-retention boundary integrity
         run: PYTHONPATH=. python -m pytest -q tests/test_hrn_movement_brief_boundary.py
-      - name: v489.10 Guide request-boundary E2E regression
+      - name: v489.10 Guide request-boundary E2E regression (offline)
+        run: PYTHONPATH=. python -m pytest -q QA/V489_10_GUIDE_REQUEST_BOUNDARY_E2E.py
+      - name: Explicitly authorized live Provider Bank smoke test
+        if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.run_live_provider_smoke == true }}
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -73,7 +83,10 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           USE_LLM_PROVIDER_ORDER: ${{ vars.USE_LLM_PROVIDER_ORDER }}
-        run: PYTHONPATH=. python -m pytest -q QA/V489_10_GUIDE_REQUEST_BOUNDARY_E2E.py
+        run: >-
+          PYTHONPATH=. python -m pytest -q
+          QA/V489_10_GUIDE_REQUEST_BOUNDARY_E2E.py
+          -k test_compound_stewardship_question_with_real_provider_bank_when_credentials_exist
       - name: v489.94 bounded HRN provider budget and arbitration regression
         run: PYTHONPATH=. python QA/V489_84_HRN_PROVIDER_LANE_ARBITRATION_TESTS.py
       - name: v489.119 HRN provider budget and question-field contract regression

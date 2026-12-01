@@ -1242,7 +1242,9 @@ def test_live_browser_acceptance_covers_exact_humility_question_on_mobile_and_up
     assert "Spirituality Without Escapism: Staying Human During Awakening Narratives" in browser_script
     assert "guide-humility-live-mobile.png" in browser_script
     assert "guide-humility-live-mobile.png" in workflow
-    assert "if: github.event_name != 'pull_request'" in workflow
+    assert "workflow_dispatch:" in workflow
+    assert "pull_request:" not in workflow
+    assert "\n  push:" not in workflow
     assert "Upload real mobile visitor rendering evidence" in workflow
 
 

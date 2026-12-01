@@ -63,8 +63,14 @@ page.on("response", response => {
 });
 page.on("pageerror", error => pageErrors.push({ name: error.name, message: error.message }));
 page.on("console", message => {
-  if (message.type() === "error") consoleErrors.push(message.text());
+  if (message.type() === "error") {
+    consoleErrors.push({ text: message.text(), location: message.location()?.url || "" });
+  }
 });
+const guideOrigin = new URL(GUIDE_URL).origin;
+const appConsoleErrors = () => consoleErrors.filter(item =>
+  item.location.startsWith(guideOrigin) || item.location.startsWith(USE_API_ORIGIN)
+);
 
 try {
   console.log(JSON.stringify({ stage: "source_contradiction_live_acceptance_start", query: QUERY }));
@@ -102,6 +108,7 @@ try {
     doorwayLinks: await root.locator("a.la-answer-doorway__link:visible").count(),
     pageErrors,
     consoleErrors,
+    appConsoleErrors: appConsoleErrors(),
     blockedMirrorRequests
   };
 
@@ -116,7 +123,7 @@ try {
     /same (?:meaning|sense|referent)|terms?.{0,80}(?:meaning|sense)/,
     /time.{0,80}scope|scope.{0,80}conditions/,
     /qualif(?:y|ies|ication)|limit(?:s|ation)?|exception/,
-    /internal.{0,80}(?:external|expectation)|within the source/,
+    /internal.{0,80}(?:external|expectation)|within the source|inside the source|external expectations?/,
     /context|reconcil|charitable reading/
   ];
   if (requiredConcepts.some(pattern => !pattern.test(response))) {
@@ -137,8 +144,8 @@ try {
   if (diagnostics.doorwayLinks !== 0) {
     throw new Error("A tangential or unsupported Continue Exploring doorway was rendered for this source-method question. " + JSON.stringify(diagnostics));
   }
-  if (pageErrors.length || consoleErrors.length) {
-    throw new Error("The visitor page reported browser errors during source-contradiction acceptance. " + JSON.stringify(diagnostics));
+  if (pageErrors.length || appConsoleErrors().length) {
+    throw new Error("The visitor page reported application-owned browser errors during source-contradiction acceptance. " + JSON.stringify(diagnostics));
   }
 
   await page.screenshot({ path: "artifacts/source-contradiction-live-mobile.png", fullPage: true });

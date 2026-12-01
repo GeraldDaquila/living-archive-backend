@@ -1,41 +1,7 @@
 name: Guide Healthy Community Live Browser Acceptance
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - "main.py"
-      - "general_guide_*.py"
-      - "provider_bank.py"
-      - "humility_spiritual_maturity_contract.py"
-      - "community_rule_decision_contract.py"
-      - "QA/guide_healthy_community_live_e2e.mjs"
-      - "QA/guide_extraordinary_claims_live_e2e.mjs"
-      - "QA/source_contradiction_live_e2e.mjs"
-      - "tests/test_human_development_conceptual_recovery.py"
-      - ".github/workflows/guide-healthy-community-live-e2e.yml"
-      - "tests/test_conceptual_guide_grounding_boundary.py"
-      - "general_guide_gold_standards.py"
-      - "tests/test_general_guide_gold_standard_doorway_policy.py"
-      - "scripts/guide_live_evaluation.py"
-      - "docs/qa/guide_live_critical_evaluation_cases.json"
-      - "tests/test_guide_live_evaluation_runner.py"
-  push:
-    branches: [main]
-    paths:
-      - "main.py"
-      - "general_guide_*.py"
-      - "humility_spiritual_maturity_contract.py"
-      - "community_rule_decision_contract.py"
-      - "QA/guide_healthy_community_live_e2e.mjs"
-      - "QA/source_contradiction_live_e2e.mjs"
-      - ".github/workflows/guide-healthy-community-live-e2e.yml"
-      - "tests/test_conceptual_guide_grounding_boundary.py"
-      - "general_guide_gold_standards.py"
-      - "tests/test_general_guide_gold_standard_doorway_policy.py"
-      - "scripts/guide_live_evaluation.py"
-      - "docs/qa/guide_live_critical_evaluation_cases.json"
-      - "tests/test_guide_live_evaluation_runner.py"
+  # Live WordPress/Render acceptance is manual-only; PR coverage is provided by offline contracts.
   workflow_dispatch:
 
 permissions:
@@ -51,10 +17,6 @@ jobs:
   live-browser-acceptance:
     runs-on: ubuntu-latest
     timeout-minutes: 12
-    # The dedicated PR QA backend is not rebuilt for arbitrary pull requests.
-    # Run real WordPress visitor acceptance after the commit reaches main; PRs
-    # remain covered by mocked UI continuity and composition-contract tests.
-    if: github.event_name != 'pull_request'
     env:
       USE_API_ORIGIN: https://living-archive-backend.onrender.com
     steps:
