@@ -1,0 +1,19 @@
+{
+  "manifest_id": "living-archive-gold-star-visitor-evidence-manifest",
+  "schema_version": "1.0.0",
+  "status": "EVIDENCE_INDEX_ONLY_NO_RUNTIME_AUTHORITY",
+  "description": "Optional, append-only evidence locators keyed by canonical benchmark_id. The canonical registry remains the source of exact approved query/answer text. Empty or absent dimensions are MISSING, never inferred.",
+  "entries": [],
+  "evidence_dimensions": {
+    "live_api_replay": "Requires captured_at_utc, request_id, application_commit, deployment_id, response_sha256, and evidence_refs.",
+    "deployed_primary_path": "Requires application_commit, deployment_id, and evidence_refs.",
+    "browser_ui_observation": "Requires observed_at_utc, screenshot_sha256, and evidence_refs."
+  },
+  "classification_rules": [
+    "VERIFIED requires the required fields and at least one immutable evidence reference.",
+    "PARTIAL is incomplete evidence and does not satisfy an acceptance gate.",
+    "MISSING means no qualifying evidence was indexed.",
+    "NOT_APPLICABLE must be explicit; it is never inferred from absence.",
+    "A CI run, fixture, reconstruction, screenshot, live API response, and user approval are distinct evidence types."
+  ]
+}\n
