@@ -1,12 +1,7 @@
 name: Guide Reversible Experiment Production Visitor Acceptance
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "main.py"
-      - "reversible_experiment_contract.py"
-      - ".github/workflows/guide-reversible-experiment-live-qa.yml"
+  # Production visitor acceptance is manual-only to avoid automatic Render/provider usage.
   workflow_dispatch:
 
 permissions:
