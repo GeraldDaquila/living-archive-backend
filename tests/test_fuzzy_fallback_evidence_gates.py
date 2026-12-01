@@ -38,7 +38,7 @@ def test_current_procedure_excludes_superseded_notice():
 
 
 def test_case_specific_consultation_record_beats_policy_only_document():
-    case = _case("sim-exhaustion-consultation-negation-decoy")
+    case = _case("sim-exhaustion-consultation-record-vs-policy-decoy")
     record = assess_resource_evidence(case["query"], _candidate(case, "consultation-record"))
     policy = assess_resource_evidence(case["query"], _candidate(case, "consultation-policy-decoy"))
     assert record["diagnostic_eligible"] is True
