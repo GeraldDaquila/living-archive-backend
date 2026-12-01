@@ -500,6 +500,25 @@ def select_lesson_candidates(
     if not candidates:
         return []
 
+    # Personal lived/reflective questions require an explicit subject anchor
+    # in reviewed question/theme/variant metadata before any governed policy
+    # can nominate a lesson. This prevents broad decision/governance reasoning
+    # families from routing unrelated personal questions into institutional
+    # exemplars, while leaving other inquiry families and semantic paraphrase
+    # recovery unchanged.
+    if inquiry.get("family") == "personal_lived_reflective":
+        anchored = []
+        query_subject_terms = _concept_terms(query)
+        for candidate in candidates:
+            subject_terms = candidate.get("subject_terms")
+            if not subject_terms:
+                subject_terms = _lesson_subject_signature(candidate)
+            if query_subject_terms & subject_terms:
+                anchored.append(candidate)
+        candidates = anchored
+        if not candidates:
+            return []
+
     # A tightly scoped provider-exhaustion policy preserves a reviewed
     # answerability discipline when the visitor explicitly asks for a general
     # civic-commons explanation while distinguishing it from official doctrine.
@@ -588,7 +607,10 @@ def select_lesson_candidates(
     lexical_ranked = []
     for item in candidates:
         shared_signature = normalized_query_terms & item.get("signature_terms", set())
-        shared_subject = normalized_query_terms & item.get("subject_terms", set())
+        subject_terms = item.get("subject_terms")
+        if not subject_terms:
+            subject_terms = _lesson_subject_signature(item)
+        shared_subject = normalized_query_terms & subject_terms
         shared_variant = normalized_query_terms & item.get("variant_terms", set())
         shared_family = normalized_query_terms & item.get("reasoning_terms", set())
         # Reasoning-family vocabulary may improve ranking, but it cannot
