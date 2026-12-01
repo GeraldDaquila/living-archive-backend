@@ -1,10 +1,7 @@
 name: Nonprofit mission-care live visitor acceptance
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/nonprofit-mission-care-live-visitor-acceptance.yml"
+  # Production/QA visitor capture is manual-only; deterministic PR validation remains separate.
   workflow_dispatch:
 
 permissions:
