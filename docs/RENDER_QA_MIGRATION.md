@@ -122,3 +122,49 @@ Render dashboard service pages use the service IDs in the service inventory main
 - The WordPress evidence service `living-archive-guide-evidence-qa` executes `RUN_WORDPRESS_LIVE_INTEGRATION=1` tests before its local API smoke. The incomplete-knowledge live probe POSTs a read-only query to Primary `/api/query`. Both are integration probes, not interchangeable with local deterministic tests; preserve them until equivalent bounded GitHub live acceptance passes.
 
 No Render service was suspended or deleted as part of this work. The connected Render interface exposes inspection but not a suspend/delete action.
+
+## Pinecone quota and support-service migration audit
+
+**Audit date:** 2026-12-01  
+**User-reported allocation event:** Pinecone's free monthly egress allocation was exhausted during November and replenished on December 1. This is recorded as owner-provided operational context; the connected tools do not expose the Pinecone console, billing, usage, or quota telemetry, so the reset and remaining balance have not been independently verified here.
+
+### Separate the two cost surfaces
+
+- **Render:** persistent QA web services consume Render service capacity even when their only purpose is to run tests before starting a Uvicorn server. Those tests can generally move to ephemeral GitHub-hosted Actions runners.
+- **Pinecone:** GitHub Actions does not replace the managed vector database. Moving test execution to GitHub reduces Render QA footprint, but it does not automatically reduce production Pinecone reads, writes, storage, or egress.
+- **GitHub-hosted QA:** deterministic unit, regression, snapshot, and local API tests should use fixtures, a checked-in canonical snapshot, and explicit retrieval-bypass modes. They should not receive production Pinecone credentials unless a separately approved live integration test demonstrably requires them.
+
+### What the current source establishes
+
+1. `use_core.py` constructs the Pinecone client and index from `PINECONE_API_KEY` and `PINECONE_INDEX_NAME` (default index name `living-archive`). Pinecone remains a production runtime dependency; it is not being removed or relocated by this QA migration.
+2. `archive_crosslink.py` explicitly states that Pinecone is a shared retrieval service, not a synchronization mechanism. Its runtime `start_refresh(..., force=True)` path unconditionally returns false and logs `runtime_pinecone_sync_disabled=true` / `canonical_shared_index_no_monthly_sync`. Full-corpus inventory is documented as offline maintenance only.
+3. The canonical Archive Crosslink snapshot is stored in the backend repository and loaded from the version-controlled raw GitHub URL. The temporary bypass documentation identifies the snapshot as 2,026 canonical assets and explicitly says it supports discovery/navigation, not full-text substantiation.
+4. The bypass note says the temporary Pinecone retrieval bypass expires at 2026-12-01 00:00 UTC, after which Pinecone retrieval becomes eligible again without redeployment. That is a source-documented expiry, not proof that Pinecone quota or index health was independently checked on reset.
+5. `test_pinecone_no_routine_sync.py` protects the no-routine-sync boundary even when a forced refresh is requested.
+6. The repository contains `pinecone_retrieval_budget.py`, which defines a request-scoped candidate budget, a per-query top-k cap, and a monthly-egress circuit-breaker implementation. However, the inspected production index construction in `use_core.py` creates `pc.Index(...)` directly; this audit has not established that the budget wrapper is installed around that production index. Do not treat that module's presence as proof that its protections are active in production. Verify wiring and tests before relying on it.
+
+### Render support service: Pinecone bypass recovery QA
+
+- Service: `living-archive-pinecone-bypass-recovery-qa`
+- Render ID: `srv-dbvkce40916s73bdu270`
+- Dashboard: https://dashboard.render.com/web/srv-dbvkce40916s73bdu270
+- Workspace: Standalone QA (`tea-dbbbjqu7bikc73fv278g`)
+- State at inspection: not suspended; Free plan; auto-deploy off.
+- Branch: `fix/guide-pinecone-bypass-wordpress-evidence-recovery-2026-11-20`.
+- Its configured start command runs Gold Star registry validation, a shared deterministic pytest suite, General Guide composition QA, HRN relational-return QA, and then starts Uvicorn. The command does not show a live Pinecone query, vector upsert, delete, or index inventory operation.
+- The same broad regression command appears on the three WordPress-evidence QA services. Those three and the Pinecone-bypass recovery service are therefore candidates for consolidation into one or more GitHub workflows, after their exact assertions and any service-specific live integration requirements are separated.
+
+**Disposition:** strong candidate for reversible Render suspension once GitHub has run the exact tests and QA scripts from this service's configured start command on the relevant commit/branch. Do not suspend the distinct live WordPress integration service merely because this deterministic bypass QA service is migrated.
+
+### Pinecone cost-protection plan
+
+1. Keep Primary and Mirror connected to the production Pinecone index as currently configured; do not change credentials, index name, dimension, namespace, or retrieval routing in this migration.
+2. Move deterministic Pinecone-bypass and retrieval-contract tests to GitHub Actions. Use fakes, fixtures, and the canonical snapshot; assert that tests do not call Pinecone. No production Pinecone key should be needed for these jobs.
+3. Keep any real-Pinecone acceptance as a separate, opt-in, read-only, low-volume workflow. If required, use a dedicated least-privilege credential and explicit query/egress budget; never run full-index list/fetch, inventory, upsert, delete, or rebuild from routine CI.
+4. Keep full-corpus inventory and deliberate index maintenance as manually approved offline jobs with explicit record-count, page-count, wall-clock, and egress ceilings. The existing `archive_crosslink.py` inventory path is bounded to 50,000 vectors and a 600-second wall-clock budget, but it still enumerates/fetches the corpus and must not run as routine QA.
+5. Inspect Pinecone's December usage dashboard directly before scheduling any live acceptance. Record the plan's monthly egress allowance, usage-to-date, remaining allowance, index dimensions, vector count, and namespace counts. The current connector set did not provide these account-level values.
+6. Verify the request-budget wrapper is actually wired into the live index and has automated tests before treating its 64-candidate request budget, 32-per-query cap, or monthly circuit breaker as production safeguards.
+
+### Retirement gate and cost interpretation
+
+The Pinecone-bypass recovery Render service is a Render-footprint candidate, not a Pinecone-consumption driver based on its inspected command. Moving it to GitHub can reduce persistent Render QA services, but any Pinecone savings must come from eliminating routine live vector calls, avoiding corpus enumeration, and bounding necessary live retrieval. No Pinecone billing or usage reduction is claimed by this audit.
