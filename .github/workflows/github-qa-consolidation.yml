@@ -14,6 +14,7 @@ on:
       - 'QA/**'
       - 'scripts/validate_gold_star_registry.py'
       - 'scripts/guide_problem_boundary_api_smoke.py'
+      - 'scripts/guide_power_responsibility_api_smoke.py'
       - '.github/workflows/github-qa-consolidation.yml'
   push:
     branches:
@@ -35,6 +36,7 @@ on:
       - 'QA/**'
       - 'scripts/validate_gold_star_registry.py'
       - 'scripts/guide_problem_boundary_api_smoke.py'
+      - 'scripts/guide_power_responsibility_api_smoke.py'
       - '.github/workflows/github-qa-consolidation.yml'
 
 permissions:
@@ -59,7 +61,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt pytest
       - name: Compile application and Guide modules
-        run: python -m compileall -q main.py use_core.py general_guide_composition.py deterministic_answer_recovery.py guide_*.py gold_star_*.py
+        run: python -m compileall -q main.py use_core.py general_guide_composition.py deterministic_answer_recovery.py guide_*.py gold_star_*.py scripts/guide_power_responsibility_api_smoke.py
       - name: Validate Gold Star registry
         run: python scripts/validate_gold_star_registry.py
       - name: General Guide composition QA
@@ -68,6 +70,8 @@ jobs:
         run: python QA/V489_82_HRN_RELATIONAL_RETURN_QA.py
       - name: Problem-boundary Gold Star API acceptance
         run: python scripts/guide_problem_boundary_api_smoke.py
+      - name: Power and responsibility API acceptance
+        run: python scripts/guide_power_responsibility_api_smoke.py
       - name: Guide and registry regression suite
         run: |
           timeout --signal=TERM --kill-after=30s 12m pytest -q \
