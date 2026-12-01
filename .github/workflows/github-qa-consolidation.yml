@@ -64,6 +64,8 @@ jobs:
         run: python scripts/validate_gold_star_registry.py
       - name: General Guide composition QA
         run: python QA/V488_95_GENERAL_GUIDE_COMPOSITION_QA.py
+      - name: HRN relational-return QA
+        run: python QA/V489_82_HRN_RELATIONAL_RETURN_QA.py
       - name: Problem-boundary Gold Star API acceptance
         run: python scripts/guide_problem_boundary_api_smoke.py
       - name: Guide and registry regression suite
