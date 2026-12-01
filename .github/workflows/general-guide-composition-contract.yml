@@ -202,6 +202,13 @@ on:
       - "tests/test_formal_informal_institutional_dynamics.py"
       - "tests/test_guide_resource_discovery_evidence.py"
       - ".github/workflows/guide-resource-discovery-evidence.yml"
+  workflow_dispatch:
+    inputs:
+      run_live_primary:
+        description: "Explicitly authorize the deployed-primary visitor acceptance query"
+        required: false
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -455,7 +462,7 @@ jobs:
           if-no-files-found: error
           retention-days: 90
       - name: Verify reasoning-family answer on the deployed primary visitor path
-        if: github.event_name == 'push'
+        if: github.event_name == 'workflow_dispatch' && inputs.run_live_primary == true
         env:
           EXPECTED_COMMIT: ${{ github.sha }}
         run: |

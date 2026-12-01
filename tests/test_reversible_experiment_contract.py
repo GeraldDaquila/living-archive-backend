@@ -329,3 +329,51 @@ def test_outermost_visitor_boundary_reasserts_contract_after_final_response_muta
     assert "_terminal_exact_standard is None" in gate
     assert "SAFETY_INTERRUPT" in gate and "GLOSSARY_HANDOFF" in gate
     assert "handoff_pending" in gate
+
+
+def test_exact_reversible_experiment_question_returns_before_provider_or_retrieval(monkeypatch):
+    import asyncio
+    import json
+
+    monkeypatch.setattr(main, "classify_safety", lambda *args, **kwargs: None)
+    monkeypatch.setattr(main._base, "_inquiry_profile", lambda query: {"risk": False})
+    monkeypatch.setattr(main, "_hypothetical_safety_calibration_payload", lambda query: None)
+
+    fastapi_called = False
+    async def forbidden_fastapi(scope, receive, send):
+        nonlocal fastapi_called
+        fastapi_called = True
+        raise AssertionError("reversible experiment fast path must not enter ordinary routing")
+
+    monkeypatch.setattr(main, "_FASTAPI_APP", forbidden_fastapi)
+    messages = []
+
+    async def receive():
+        return {
+            "type": "http.request",
+            "body": json.dumps({"query": Q}).encode("utf-8"),
+            "more_body": False,
+        }
+
+    async def send(message):
+        messages.append(message)
+
+    asyncio.run(main._use_request_boundary(
+        {"type": "http", "method": "POST", "path": "/api/query", "headers": []},
+        receive,
+        send,
+    ))
+
+    assert not fastapi_called
+    raw = b"".join(
+        message.get("body", b"")
+        for message in messages
+        if message.get("type") == "http.response.body"
+    )
+    payload = json.loads(raw.decode("utf-8"))
+    assert payload["intent"] == "REVERSIBLE_EXPERIMENT"
+    assert payload["response"] == contract.build_reversible_experiment_response()
+    assert payload["doorway_decision"] == "omit"
+    assert payload["recommendation"] is None
+    assert payload["bypasses_retrieval"] is True
+    assert payload["bypasses_provider_composition"] is True
