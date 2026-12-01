@@ -6,6 +6,7 @@ canonical registry. Query cases are fixed QA fixtures, never live visitor data.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import statistics
@@ -67,9 +68,9 @@ def measure(fn, rounds=30):
     }
 
 def main():
-    registry = json.loads(
-        (ROOT / "docs/qa/gold_standard_registry.json").read_text(encoding="utf-8")
-    )
+    registry_path = ROOT / "docs/qa/gold_standard_registry.json"
+    registry_bytes = registry_path.read_bytes()
+    registry = json.loads(registry_bytes)
     records = registry["records"]
     approved = [r for r in records if r.get("status") == "USER_APPROVED_GOLD_STANDARD"]
     runtime = [r for r in lessons._LESSONS if r.get("runtime_transfer")]
@@ -146,8 +147,9 @@ def main():
     report = {
         "report_schema": "gold-star-retrieval-baseline-v1",
         "mode": "read_only_pre_change_baseline",
-        "registry_revision": registry.get("revision") or registry.get("registry_revision"),
-        "registry_status": registry.get("status"),
+        "application_commit": os.getenv("GITHUB_SHA"),
+        "registry_sha256": hashlib.sha256(registry_bytes).hexdigest(),
+        "registry_status": registry.get("registry_status") or registry.get("status"),
         "registry_counts": {
             "all_records": len(records),
             "approved_records": len(approved),
