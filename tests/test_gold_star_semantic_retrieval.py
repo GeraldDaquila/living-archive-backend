@@ -59,12 +59,34 @@ def test_semantic_retrieval_reuses_the_shared_use_core_model(monkeypatch):
             "known_theme": "A test theme",
             "reasoning_family": "A test reasoning family",
             "variants": [],
+            "runtime_transfer": True,
         }]
         monkeypatch.setattr(semantic, "_LESSON_SOURCE", lambda: lessons_for_test)
         vectors = semantic._lesson_vectors()
         assert list(vectors) == ["test-lesson"]
         assert len(vectors["test-lesson"]) == 384
         assert shared.calls[0][1] == 32
+
+        # The semantic index excludes non-runtime records even when they are
+        # approved for exact-answer authority or retained as quality exemplars.
+        semantic._lesson_vectors.cache_clear()
+        mixed_registry = [
+            {"id": "runtime", "query": "Runtime lesson", "known_theme": "Theme",
+             "reasoning_family": "Family", "variants": [], "runtime_transfer": True},
+            {"id": "exact-only", "query": "Exact only", "known_theme": "Theme",
+             "reasoning_family": "Family", "variants": [], "runtime_transfer": False,
+             "exact_answer_authority": True},
+            {"id": "quality-exemplar", "query": "Quality exemplar", "known_theme": "Theme",
+             "reasoning_family": "Family", "variants": [], "runtime_transfer": False},
+        ]
+        monkeypatch.setattr(semantic, "_LESSON_SOURCE", lambda: mixed_registry)
+        filtered_vectors = semantic._lesson_vectors()
+        assert list(filtered_vectors) == ["runtime"]
+        assert len(shared.calls[-1][0]) == 1
+
+        semantic._lesson_vectors.cache_clear()
+        monkeypatch.setattr(semantic, "_LESSON_SOURCE", lambda: lessons_for_test)
+        semantic._lesson_vectors()
 
         scores = semantic.rank_semantic_lessons("a test query", lessons_for_test)
         assert scores == {"test-lesson": 1.0}
