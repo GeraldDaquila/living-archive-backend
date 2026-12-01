@@ -1,0 +1,29 @@
+name: Visitor literal linebreak normalization
+
+on:
+  pull_request:
+    paths:
+      - "general_guide_composition.py"
+      - "tests/test_visitor_linebreak_normalization.py"
+      - ".github/workflows/visitor-literal-linebreak-normalization.yml"
+  push:
+    branches: [main]
+    paths:
+      - "general_guide_composition.py"
+      - "tests/test_visitor_linebreak_normalization.py"
+
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install project test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then python -m pip install -r requirements.txt; fi
+          python -m pip install pytest
+      - name: Run visitor linebreak normalization tests
+        run: python -m pytest -q tests/test_visitor_linebreak_normalization.py
