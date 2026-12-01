@@ -23,6 +23,7 @@ on:
       - 'feat/**'
       - 'safety/**'
       - 'stewardship/**'
+      - 'goldstar/**'
     paths:
       - 'main.py'
       - 'use_core.py'
