@@ -3404,3 +3404,44 @@ def test_promotion_family_responsibilities_gold_star_matches_frozen_fixture():
     assert audit["numbered_gold_star_record_count"] == 39
     assert audit["unassigned_approved_gold_star_count"] == 165
     assert registry["audit"] == audit
+
+
+def test_live_review_before_gold_star_elevation_policy_is_hardcoded():
+    registry = _registry()
+    policy = registry["elevation_workflow"]
+    assert policy["authority"] == "LIVE REVIEW BEFORE GOLD STAR ELEVATION"
+    assert policy["effective_date"] == "2026-11-15"
+    assert policy["required_sequence"] == [
+        "structural_fix",
+        "automated_validation",
+        "live_or_reviewable_production_deployment",
+        "user_review_of_actual_visitor_facing_response",
+        "explicit_user_approval_for_elevation",
+        "registry_elevation_and_regression_freeze",
+    ]
+    assert "must not be used as a prediction" in policy["prohibition"]
+    assert "deployment identity" in policy["runtime_requirement"]
+
+    # The rule is prospective: historical approvals remain intact, while every
+    # new elevation or substantive upgrade must carry review and approval evidence.
+    for record in registry["records"]:
+        provenance = record.get("provenance")
+        if not isinstance(provenance, dict):
+            continue
+        initiated = (
+            provenance.get("elevation_initiated_date")
+            or provenance.get("structural_revision_date")
+        )
+        if (
+            initiated
+            and initiated >= policy["effective_date"]
+            and record["status"] in {
+                "USER_APPROVED_GOLD_STANDARD",
+                "USER_APPROVED_GOLD_STANDARD_PENDING_FIXTURE",
+            }
+        ):
+            live_review = provenance.get("live_review")
+            assert isinstance(live_review, dict), record["benchmark_id"]
+            assert live_review.get("deployment_identity"), record["benchmark_id"]
+            assert live_review.get("user_reviewed_at"), record["benchmark_id"]
+            assert live_review.get("explicit_elevation_approval") is True, record["benchmark_id"]
