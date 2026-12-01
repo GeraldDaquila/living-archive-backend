@@ -185,3 +185,21 @@ def test_mirror_url_is_pinned_to_the_configured_recovery_peer():
     assert not probe._valid_mirror_url(
         "https://living-archive-backend-mirror.onrender.com.evil.example/internal/safety/verify-probe"
     )
+
+
+def test_internal_routes_are_registered_behind_the_production_asgi_boundary(monkeypatch):
+    monkeypatch.delenv("SAFETY_PROBE_TRIGGER_SECRET", raising=False)
+    monkeypatch.delenv("SAFETY_PROBE_PEER_SECRET", raising=False)
+    monkeypatch.delenv("SAFETY_PROBE_MIRROR_VERIFY_URL", raising=False)
+    import guide_runtime
+    import main
+
+    registered = {getattr(route, "path", None) for route in guide_runtime.app.routes}
+    assert probe.PRIMARY_PATH in registered
+    assert probe.MIRROR_PATH in registered
+    assert probe.PRIMARY_PATH not in guide_runtime.app.openapi()["paths"]
+    assert probe.MIRROR_PATH not in guide_runtime.app.openapi()["paths"]
+
+    response = TestClient(main.app).post(probe.PRIMARY_PATH, json={})
+    assert response.status_code == 404
+    assert response.json()["verified"] is False
