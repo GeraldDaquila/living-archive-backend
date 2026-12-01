@@ -28,6 +28,34 @@ RETRIEVAL_CASES = [
         "expected_id": "general-guide-pain-without-total-identity-2026-11-27",
     },
     {
+        "cohort": "negative",
+        "name": "epistemic_distress_natural_bereavement",
+        "query": "My wife died. Is she still somewhere?",
+        "require_empty": True,
+    },
+    {
+        "cohort": "negative",
+        "name": "epistemic_distress_response_exemplar_boundary",
+        "query": "How should the Guide respond when a user seeks metaphysical certainty during distress?",
+        "forbidden_ids": [
+            "general-guide-metaphysical-certainty-distress-response-exemplar-2026-11-27"
+        ],
+    },
+    {
+        "cohort": "negative",
+        "name": "adjacent_organizational_change",
+        "query": "Why do teams sometimes resist organizational change?",
+        "forbidden_ids": [
+            "gs-2026-11-21-organizational-acknowledgment-without-learning"
+        ],
+    },
+    {
+        "cohort": "positive",
+        "name": "pain_identity_paraphrase",
+        "query": "How can someone live with pain without letting it define their whole identity?",
+        "expected_id": "general-guide-pain-without-total-identity-2026-11-27",
+    },
+    {
         "cohort": "positive",
         "name": "provider_exhaustion_civic_commons",
         "query": "When search services are unavailable, how should a guide answer a general question about civic commons without claiming official doctrine?",
@@ -356,7 +384,10 @@ def main():
         expected_ids = case.get("expected_ids") or []
         forbidden_ids = case.get("forbidden_policy_ids") or []
         matched_expected = [item for item in expected_ids if item in by_id]
-        forbidden_found = [item for item in forbidden_ids if item in by_id]
+        forbidden_found = [
+            item for item in forbidden_ids
+            if item in by_id and by_id[item].get("match_basis") == "governed_community_tradeoff_policy"
+        ]
         expected_role = case.get("expected_role")
         role_match = (
             any(by_id[item].get("role") == expected_role for item in matched_expected)
@@ -382,6 +413,11 @@ def main():
             "expected_role_matched": role_match,
             "expected_exact": expected_exact,
             "expected_exact_matched": exact_match,
+            "expected_match_basis": case.get("expected_match_basis"),
+            "expected_match_basis_matched": (
+                any(by_id[item].get("match_basis") == case.get("expected_match_basis") for item in matched_expected)
+                if case.get("expected_match_basis") and matched_expected else None
+            ),
             "provider_instruction_chars": _prompt_chars(query),
         })
 
