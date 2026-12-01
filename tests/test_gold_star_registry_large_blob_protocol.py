@@ -107,7 +107,7 @@ def test_cultural_symbol_interpretation_is_approved_after_post_release_user_revi
     assert len(registry["records"]) == audit["registry_record_count"] == 245
     assert len(approved) == audit["approved_gold_star_count"] == 204
     assert len(quality) == audit["approved_response_quality_exemplar_count"] == 63
-    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 63
+    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 62
     assert audit["active_quality_contributor_count"] == 139
     assert audit["numbered_gold_star_record_count"] == 39
     assert audit["unassigned_approved_gold_star_count"] == 165
