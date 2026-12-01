@@ -3406,6 +3406,36 @@ def test_promotion_family_responsibilities_gold_star_matches_frozen_fixture():
     assert registry["audit"] == audit
 
 
+def _requires_live_review(provenance, effective_date):
+    """Treat a new elevation OR a later substantive revision as prospective."""
+    initiated_dates = (
+        provenance.get("elevation_initiated_date"),
+        provenance.get("structural_revision_date"),
+    )
+    return any(
+        isinstance(value, str) and value >= effective_date
+        for value in initiated_dates
+    )
+
+
+def test_live_review_date_gate_catches_upgrade_after_historical_elevation():
+    provenance = {
+        "elevation_initiated_date": "2026-11-01",
+        "structural_revision_date": "2026-11-15",
+    }
+    assert _requires_live_review(provenance, "2026-11-15")
+    assert _requires_live_review(
+        {"elevation_initiated_date": "2026-11-15"}, "2026-11-15"
+    )
+    assert not _requires_live_review(
+        {
+            "elevation_initiated_date": "2026-11-01",
+            "structural_revision_date": "2026-11-14",
+        },
+        "2026-11-15",
+    )
+
+
 def test_live_review_before_gold_star_elevation_policy_is_hardcoded():
     registry = _registry()
     policy = registry["elevation_workflow"]
@@ -3428,13 +3458,8 @@ def test_live_review_before_gold_star_elevation_policy_is_hardcoded():
         provenance = record.get("provenance")
         if not isinstance(provenance, dict):
             continue
-        initiated = (
-            provenance.get("elevation_initiated_date")
-            or provenance.get("structural_revision_date")
-        )
         if (
-            initiated
-            and initiated >= policy["effective_date"]
+            _requires_live_review(provenance, policy["effective_date"])
             and record["status"] in {
                 "USER_APPROVED_GOLD_STANDARD",
                 "USER_APPROVED_GOLD_STANDARD_PENDING_FIXTURE",
