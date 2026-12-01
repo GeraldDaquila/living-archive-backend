@@ -58,8 +58,10 @@ def test_problem_boundary_candidate_is_approved_and_active_learning():
     assert inventory["benchmark_count"] == len(registry["records"])
     assert inventory["benchmark_count"] == len(registry["records"])
     pending = [item for item in registry["records"] if item.get("status") == "PROVISIONAL_CANDIDATE_PENDING_USER_REVIEW"]
-    assert len(pending) == registry["integrity_audit"]["structural_candidates_pending_live_review"] == 1
-    assert pending[0]["benchmark_id"] == "general-guide-cultural-symbol-interpretation-2026-11-30"
+    assert len(pending) == registry["integrity_audit"]["structural_candidates_pending_live_review"] == 0
+    cultural_symbol = next(item for item in registry["records"] if item["benchmark_id"] == "general-guide-cultural-symbol-interpretation-2026-11-30")
+    assert cultural_symbol["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert cultural_symbol["runtime_transfer"] is False
     assert len(record["expected_response"].split("\n\n")) == 3
     assert record["gold_star_capabilities"]["exact_answer_authority"] is False
     assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False

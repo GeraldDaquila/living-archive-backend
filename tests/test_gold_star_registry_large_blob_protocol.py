@@ -63,7 +63,7 @@ def test_canonical_registry_and_fixture_reconcile_for_nonprofit_gold_star():
     assert doorway_record["numbering_status"] == "UNASSIGNED"
 
 
-def test_cultural_symbol_interpretation_remains_provisional_until_post_release_user_approval():
+def test_cultural_symbol_interpretation_is_approved_after_post_release_user_review():
     candidate_path = ROOT / "tests" / "fixtures" / "general-guide-cultural-symbol-interpretation-candidate-2026-11-30.json"
     near_miss_path = ROOT / "tests" / "fixtures" / "general-guide-cultural-symbol-interpretation-nearmiss-2026-11-30.json"
     candidate = json.loads(candidate_path.read_text(encoding="utf-8"))
@@ -72,35 +72,46 @@ def test_cultural_symbol_interpretation_remains_provisional_until_post_release_u
     record = next(item for item in registry["records"] if item["benchmark_id"] == candidate["benchmark_id"])
     approved_ids = {item["benchmark_id"] for item in registry["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD"}
 
-    assert candidate["disposition"] == "PROVISIONAL_CANDIDATE_PENDING_USER_REVIEW"
-    assert record["status"] == "PROVISIONAL_CANDIDATE_PENDING_USER_REVIEW"
-    assert record["explicit_user_elevation_approval"] is False
-    assert record["user_reviewed_response"] is False
-    assert record["numbering_status"] == "NOT_APPLICABLE_PENDING_APPROVAL"
+    assert candidate["disposition"] == "USER_APPROVED_GOLD_STANDARD"
+    assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert record["explicit_user_elevation_approval"] is True
+    assert record["user_reviewed_response"] is True
+    assert record["user_approved_at"] == "2026-12-01"
+    assert record["numbering_status"] == "UNASSIGNED"
     assert record["runtime_transfer"] is False
-    assert record["gold_star_capabilities"]["standalone_response_quality_exemplar"] is False
+    assert record["gold_star_capabilities"]["standalone_response_quality_exemplar"] is True
     assert record["gold_star_capabilities"]["exact_answer_authority"] is False
     assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
     assert record["gold_star_capabilities"]["active_quality_contributor"] is False
-    assert candidate["gold_star"]["approved"] is False
+    assert candidate["gold_star"]["approved"] is True
     assert candidate["gold_star"]["display_serial"] is None
-    assert record["benchmark_id"] not in approved_ids
+    assert record["benchmark_id"] in approved_ids
     assert near_miss["classification"] == "immutable_near_miss"
     assert near_miss["response"].startswith("A community’s shared cultural symbol carries meaning shaped by lived experience")
     assert near_miss["assessment"]["score"] == 8.8
     assert candidate["expected_response"] != near_miss["response"]
 
+    live = record["provenance"]["live_render_verification"]
+    assert live["status"] == "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED"
+    assert live["screenshot_filename"] == "image(20261201-072138).png"
+    assert live["screenshot_sha256"] == "4415e834d1009271133a48c69d39e487afd137037f0ef9d5de1164813f95495a"
+    assert live["doorway_decision"] == "INTENTIONALLY_NONE"
+    assert record["admission_correction"]["post_release_retest_completed"] is True
+    assert record["admission_correction"]["post_release_explicit_user_approval"] is True
+
     audit = registry["integrity_audit"]
     approved = [item for item in registry["records"] if item["status"] == "USER_APPROVED_GOLD_STANDARD"]
     quality = [item for item in approved if item.get("gold_star_capabilities", {}).get("generation_class") == "user_approved_response_quality_exemplar"]
     standalone = [item for item in approved if item.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True]
+    active = [item for item in approved if item.get("runtime_transfer") is True]
     assert len(registry["records"]) == audit["registry_record_count"] == 245
-    assert len(approved) == audit["approved_gold_star_count"] == 203
-    assert len(quality) == audit["approved_response_quality_exemplar_count"] == 62
-    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 61
+    assert len(approved) == audit["approved_gold_star_count"] == 204
+    assert len(quality) == audit["approved_response_quality_exemplar_count"] == 63
+    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 62
     assert audit["active_quality_contributor_count"] == 139
     assert audit["numbered_gold_star_record_count"] == 39
-    assert audit["unassigned_approved_gold_star_count"] == 164
+    assert audit["unassigned_approved_gold_star_count"] == 165
+    assert audit["structural_candidates_pending_live_review"] == 0
     assert registry["audit"] == audit
 
 def test_large_registry_git_database_runbook_is_present_and_complete():
@@ -149,12 +160,12 @@ def test_feedback_loop_distinction_gold_star_is_approved_without_runtime_authori
     quality = [item for item in approved if item.get("gold_star_capabilities", {}).get("generation_class") == "user_approved_response_quality_exemplar"]
     standalone = [item for item in approved if item.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True]
     assert len(registry["records"]) == audit["registry_record_count"] == 245
-    assert len(approved) == audit["approved_gold_star_count"] == 203
-    assert len(quality) == audit["approved_response_quality_exemplar_count"] == 62
-    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 61
+    assert len(approved) == audit["approved_gold_star_count"] == 204
+    assert len(quality) == audit["approved_response_quality_exemplar_count"] == 63
+    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 62
     assert audit["active_quality_contributor_count"] == 139
     assert audit["numbered_gold_star_record_count"] == 39
-    assert audit["unassigned_approved_gold_star_count"] == 164
+    assert audit["unassigned_approved_gold_star_count"] == 165
     assert registry["audit"] == audit
 
 
@@ -186,12 +197,12 @@ def test_promotion_family_responsibilities_gold_star_matches_frozen_fixture():
     quality = [item for item in approved if item.get("gold_star_capabilities", {}).get("generation_class") == "user_approved_response_quality_exemplar"]
     standalone = [item for item in approved if item.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True]
     assert len(registry["records"]) == audit["registry_record_count"] == 245
-    assert len(approved) == audit["approved_gold_star_count"] == 203
-    assert len(quality) == audit["approved_response_quality_exemplar_count"] == 62
-    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 61
+    assert len(approved) == audit["approved_gold_star_count"] == 204
+    assert len(quality) == audit["approved_response_quality_exemplar_count"] == 63
+    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 62
     assert audit["active_quality_contributor_count"] == 139
     assert audit["numbered_gold_star_record_count"] == 39
-    assert audit["unassigned_approved_gold_star_count"] == 164
+    assert audit["unassigned_approved_gold_star_count"] == 165
     assert registry["audit"] == audit
 
 
@@ -228,12 +239,12 @@ def test_interdisciplinary_domain_selection_gold_star_preserves_nearmiss_and_has
     quality = [item for item in approved if item.get("gold_star_capabilities", {}).get("generation_class") == "user_approved_response_quality_exemplar"]
     standalone = [item for item in approved if item.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True]
     assert len(registry["records"]) == audit["registry_record_count"] == 245
-    assert len(approved) == audit["approved_gold_star_count"] == 203
-    assert len(quality) == audit["approved_response_quality_exemplar_count"] == 62
-    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 61
+    assert len(approved) == audit["approved_gold_star_count"] == 204
+    assert len(quality) == audit["approved_response_quality_exemplar_count"] == 63
+    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 62
     assert audit["active_quality_contributor_count"] == 139
     assert audit["numbered_gold_star_record_count"] == 39
-    assert audit["unassigned_approved_gold_star_count"] == 164
+    assert audit["unassigned_approved_gold_star_count"] == 165
     assert registry["audit"] == audit
 
 
@@ -341,12 +352,12 @@ def test_multi_asset_synthesis_gold_star_is_canonically_registered_and_near_miss
     numbered = [item for item in approved if isinstance(item.get("gold_star_number"), int)]
     unassigned = [item for item in approved if item.get("numbering_status") == "UNASSIGNED"]
     assert len(registry["records"]) == audit["registry_record_count"] == 245
-    assert len(approved) == audit["approved_gold_star_count"] == 203
-    assert len(quality) == audit["approved_response_quality_exemplar_count"] == 62
-    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 61
+    assert len(approved) == audit["approved_gold_star_count"] == 204
+    assert len(quality) == audit["approved_response_quality_exemplar_count"] == 63
+    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 62
     assert len(active) == audit["active_quality_contributor_count"] == 139
     assert len(numbered) == audit["numbered_gold_star_record_count"] == 39
-    assert len(unassigned) == audit["unassigned_approved_gold_star_count"] == 164
+    assert len(unassigned) == audit["unassigned_approved_gold_star_count"] == 165
     assert registry["audit"] == audit
 
 def _premature_admission_candidate():
