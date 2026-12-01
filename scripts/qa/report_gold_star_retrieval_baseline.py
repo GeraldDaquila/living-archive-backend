@@ -9,6 +9,8 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import platform
+import resource
 import statistics
 import time
 from pathlib import Path
@@ -16,6 +18,7 @@ from pathlib import Path
 import gold_star_lessons as lessons
 import gold_star_semantic_retrieval as semantic
 from general_guide_composition import _build_gold_star_quality_instruction
+from inquiry_family_transfer_contract import classify_inquiry_family
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "artifacts" / "gold-star-retrieval-baseline.json"
@@ -84,18 +87,24 @@ def main():
     ]
 
     memory_before = semantic._memory_snapshot()
+    rss_before_kib = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    model_started = time.perf_counter()
+    semantic._model()
+    model_load_ms = (time.perf_counter() - model_started) * 1000
     index_started = time.perf_counter()
     vectors = semantic._lesson_vectors()
-    index_build_ms = (time.perf_counter() - index_started) * 1000
+    index_materialization_ms = (time.perf_counter() - index_started) * 1000
     memory_after = semantic._memory_snapshot()
+    rss_after_kib = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
 
     results = []
     positive_total = positive_top1 = positive_top3 = 0
-    negative_total = negative_violations = 0
+    negative_total = negative_violations = negative_with_candidates = 0
     prompt_chars = []
     candidate_counts = []
 
     for cohort, name, query, expected_id, forbidden_id, require_empty in CASES:
+        inquiry = classify_inquiry_family(query)
         candidates = lessons.select_lesson_candidates(query, limit=3)
         ids = [str(item.get("benchmark_id")) for item in candidates]
         contribution = lessons.active_quality_contribution(query)
@@ -110,17 +119,20 @@ def main():
             positive_top3 += expected_id in ids
         else:
             negative_total += 1
+            negative_with_candidates += bool(ids)
             violation = bool(ids) if require_empty else bool(forbidden_id and forbidden_id in ids)
             negative_violations += violation
 
         results.append({
             "cohort": cohort,
             "name": name,
+            "inquiry_family": inquiry.get("family"),
+            "inquiry_family_confidence": inquiry.get("confidence"),
             "query": query,
             "expected_id": expected_id,
             "candidate_ids": ids,
             "candidate_scores": [item.get("score") for item in candidates],
-            "match_bases": [item.get("match_basis", "lexical_or_semantic") for item in candidates],
+            "match_bases": [item.get("match_basis", "not_exposed_by_selector") for item in candidates],
             "top1_correct": bool(ids and ids[0] == expected_id) if expected_id else None,
             "expected_in_top3": expected_id in ids if expected_id else None,
             "negative_control_violation": violation if cohort == "negative" else None,
@@ -150,6 +162,8 @@ def main():
         "report_schema": "gold-star-retrieval-baseline-v1",
         "mode": "read_only_pre_change_baseline",
         "application_commit": os.getenv("GITHUB_SHA"),
+        "pr_head_sha": os.getenv("PR_HEAD_SHA"),
+        "pr_base_sha": os.getenv("PR_BASE_SHA"),
         "registry_sha256": hashlib.sha256(registry_bytes).hexdigest(),
         "registry_status": registry.get("registry_status") or registry.get("status"),
         "registry_counts": {
@@ -165,9 +179,14 @@ def main():
             "materialized_vector_count": len(vectors),
             "runtime_transfer_candidate_count": len(runtime),
             "non_runtime_metadata_vectors": max(0, len(vectors) - len(runtime)),
-            "build_ms": round(index_build_ms, 2),
+            "model_load_ms": round(model_load_ms, 2),
+            "vector_materialization_ms": round(index_materialization_ms, 2),
             "memory_before": memory_before,
             "memory_after": memory_after,
+            "process_maxrss_before_kib": rss_before_kib,
+            "process_maxrss_after_kib": rss_after_kib,
+            "process_maxrss_delta_kib": max(0, rss_after_kib - rss_before_kib),
+            "process_maxrss_platform": platform.system(),
             "warmup_opt_in_environment_value": os.getenv("GOLD_STAR_SEMANTIC_WARMUP_ENABLED"),
             "note": "Index was explicitly materialized by this QA benchmark; this is not evidence that production warmup is enabled.",
         },
@@ -193,6 +212,8 @@ def main():
             "negative_cases": negative_total,
             "negative_control_violations": negative_violations,
             "negative_control_violation_rate": round(negative_violations / negative_total, 4) if negative_total else None,
+            "negative_controls_with_any_candidates": negative_with_candidates,
+            "negative_candidate_noise_rate": round(negative_with_candidates / negative_total, 4) if negative_total else None,
             "max_contribution_candidates": max(candidate_counts, default=0),
             "p95_contribution_candidates": percentile(candidate_counts, 0.95) if candidate_counts else 0,
             "max_provider_instruction_chars": max(prompt_chars, default=0),
@@ -206,6 +227,7 @@ def main():
         "cases": results,
         "interpretation_limits": [
             "This is a small, fixed QA cohort, not a representative production visitor sample.",
+            "A negative control may return non-forbidden candidates; candidate noise is reported separately from a hard boundary violation and still requires applicability review.",
             "Top-3 recall measures candidate presence, not provider selection or successful application.",
             "No causal answer-quality improvement is claimed.",
             "Latency is measured on a GitHub-hosted runner after explicit index materialization, not on Render.",
@@ -219,7 +241,9 @@ def main():
         "positive_top1_accuracy": report["cohort_metrics"]["positive_top1_accuracy"],
         "positive_top3_recall": report["cohort_metrics"]["positive_top3_recall"],
         "negative_control_violation_rate": report["cohort_metrics"]["negative_control_violation_rate"],
-        "semantic_index_build_ms": report["semantic_index"]["build_ms"],
+        "negative_candidate_noise_rate": report["cohort_metrics"]["negative_candidate_noise_rate"],
+        "model_load_ms": report["semantic_index"]["model_load_ms"],
+        "vector_materialization_ms": report["semantic_index"]["vector_materialization_ms"],
         "selector_latency": selection_latency,
         "contribution_latency": contribution_latency,
     }, indent=2))
