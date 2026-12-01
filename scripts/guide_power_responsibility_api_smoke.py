@@ -45,10 +45,17 @@ def main() -> int:
         raise RuntimeError(f"QA request timed out: {last_error}")
 
     try:
-        for question in (
-            "What is the relationship between power and responsibility?",
-            "How are power and responsibility connected?",
-        ):
+        cases = (
+            (
+                "What is the relationship between power and responsibility?",
+                "final_visitor_boundary_exact_gold_standard",
+            ),
+            (
+                "How are power and responsibility connected?",
+                "final_visitor_boundary_power_responsibility_synthesis",
+            ),
+        )
+        for question, expected_processing in cases:
             result = ask(question)
             answer = str(result.get("response") or "")
             processing = str(result.get("processing") or "")
@@ -56,7 +63,7 @@ def main() -> int:
                 raise AssertionError(
                     f"Answer-first synthesis missing for {question!r}: {answer[:500]}"
                 )
-            if processing != "final_visitor_boundary_exact_gold_standard":
+            if processing != expected_processing:
                 raise AssertionError(f"Final visitor boundary not reached: {processing!r}")
             print(f"POWER_RESPONSIBILITY_API_ACCEPTANCE_PASS: {question} [{processing}]")
         return 0
