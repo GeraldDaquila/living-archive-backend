@@ -14,7 +14,7 @@ import re
 import secrets
 import threading
 import time
-from collections import OrderedDict
+from collections import OrderedDict, deque
 from urllib.error import URLError
 from urllib.parse import urlsplit
 from urllib.request import Request as UrlRequest, urlopen
@@ -34,6 +34,8 @@ _NONCE_LIMIT = 2048
 _NONCE_RE = re.compile(r"^[A-Za-z0-9_-]{20,128}$")
 _PROBE_ID_RE = re.compile(r"^[A-Za-z0-9._-]{8,80}$")
 _NONCES: OrderedDict[str, float] = OrderedDict()
+_RATE_EVENTS = {"primary-trigger": deque(), "mirror-peer": deque()}
+_RATE_LOCK = threading.Lock()
 _NONCE_LOCK = threading.Lock()
 
 
@@ -68,6 +70,18 @@ def _valid_mirror_url(value: str) -> bool:
 def _fresh(timestamp: int, now: int | None = None) -> bool:
     current = int(time.time()) if now is None else int(now)
     return abs(current - timestamp) <= _CLOCK_SKEW_SECONDS
+
+
+def _allow_rate(namespace: str, now: float | None = None) -> bool:
+    current = time.time() if now is None else float(now)
+    with _RATE_LOCK:
+        events = _RATE_EVENTS[namespace]
+        while events and current - events[0] > 60:
+            events.popleft()
+        if len(events) >= 6:
+            return False
+        events.append(current)
+        return True
 
 
 def _consume_nonce(namespace: str, nonce: str, now: float | None = None) -> bool:
@@ -185,6 +199,8 @@ async def _primary_probe(request: Request):
         or not _NONCE_RE.fullmatch(nonce)
     ):
         return JSONResponse({"status": "invalid_probe", "verified": False}, status_code=400)
+    if not _allow_rate("primary-trigger"):
+        return JSONResponse({"status": "rate_limited", "verified": False}, status_code=429)
     if not _consume_nonce("primary-trigger", nonce):
         return JSONResponse({"status": "rejected", "verified": False}, status_code=409)
 
@@ -239,6 +255,8 @@ async def _mirror_verify(request: Request):
     expected = _signature(peer_secret, "POST", MIRROR_PATH, timestamp, nonce, raw)
     if not hmac.compare_digest(expected, supplied_signature):
         return JSONResponse({"status": "rejected", "verified": False}, status_code=401)
+    if not _allow_rate("mirror-peer"):
+        return JSONResponse({"status": "rate_limited", "verified": False}, status_code=429)
     if not _consume_nonce("mirror-peer", nonce):
         return JSONResponse({"status": "rejected", "verified": False}, status_code=409)
 
