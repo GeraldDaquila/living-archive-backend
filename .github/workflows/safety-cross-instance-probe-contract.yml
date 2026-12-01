@@ -1,0 +1,52 @@
+name: Safety cross-instance probe contract
+
+on:
+  pull_request:
+    paths:
+      - "safety_cross_instance.py"
+      - "guide_runtime.py"
+      - "tests/test_safety_cross_instance.py"
+      - ".github/workflows/safety-cross-instance-probe-contract.yml"
+  push:
+    branches:
+      - main
+      - "feat/**"
+      - "fix/**"
+    paths:
+      - "safety_cross_instance.py"
+      - "guide_runtime.py"
+      - "tests/test_safety_cross_instance.py"
+      - ".github/workflows/safety-cross-instance-probe-contract.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: safety-cross-instance-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install runtime and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pytest
+      - name: Compile probe and runtime registration
+        run: python -m compileall -q safety_cross_instance.py guide_runtime.py
+      - name: Run isolated Safety peer-probe and continuity regressions
+        run: |
+          timeout --signal=TERM --kill-after=20s 5m pytest -q \
+            tests/test_safety_cross_instance.py \
+            tests/test_safety_session.py \
+            tests/test_safety_readiness.py
+
+# GitHub-hosted CI only. No Render service, production secret, or live endpoint
+# is touched by this workflow.
