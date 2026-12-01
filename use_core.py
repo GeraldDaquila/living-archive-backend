@@ -999,6 +999,7 @@ MAX_LEGACY_GENERATION_TOKENS = 290
 # excerpt. This is recommendation-quality protection, not a cardinality change.
 RECOMMENDATION_PRIMARY_EVIDENCE_MAX_CHARS = 760
 
+
 def _recommendation_primary_document(
     user_query: str,
     protected_documents: Optional[List[Dict[str, Any]]],
@@ -1996,7 +1997,8 @@ def _structural_relationship(
         collection_name != "pathways"
         or "guided pathways" in early_content
         or "living archive pathways" in early_content
-    ):        return "DESTINATION", 82
+    ):
+        return "DESTINATION", 82
 
     # Explicit collection-level formulations are high-confidence evidence.
     explicit_collection_patterns = (
@@ -2995,7 +2997,8 @@ def _d23_knowledge_hub_function(metadata: Dict[str, Any]) -> Dict[str, Any]:
         return {
             "function": _D23_KNOWLEDGE_HUB_FUNCTION_LABEL,
             "confidence": "strong",
-            "basis": "knowledge_hub_collection_and_organization_evidence",        }
+            "basis": "knowledge_hub_collection_and_organization_evidence",
+        }
 
     return {
         "function": None,
@@ -5992,7 +5995,8 @@ def _v135_duplicate_evidence_enrichment_self_audit() -> None:
     existing = {
         "title": "Reference Map Probe",
         "url": "https://example.invalid/reference-map-probe",
-        "text": "A visual structural orientation resource.",        "_use_resource_type_recognition": {"resource_type": None, "basis": "unknown"},
+        "text": "A visual structural orientation resource.",
+        "_use_resource_type_recognition": {"resource_type": None, "basis": "unknown"},
     }
     incoming = {
         "title": "Reference Map Probe",
@@ -6991,7 +6995,8 @@ def _function_targeted_candidate_search(question: str) -> List[Dict[str, Any]]:
 
 
 def _v276_canonical_cross_resource_publication_identity_self_audit() -> None:
-    """Verify exact cross-resource Essay references establish identity and generic references do not."""    target_title = "The Transformative Power of Loss: Finding Meaning in Grief Through Spiritual and Scientific Wisdom"
+    """Verify exact cross-resource Essay references establish identity and generic references do not."""
+    target_title = "The Transformative Power of Loss: Finding Meaning in Grief Through Spiritual and Scientific Wisdom"
     target = {
         "title": target_title,
         "url": "https://example.invalid/loss",
@@ -7990,7 +7995,8 @@ def _d30_archive_navigation_audit() -> None:
     explicit_source = {
         "title": "Explicit Source",
         "url": "https://geralddaquila.com/explicit-source/",
-        "next_url": essay["url"],    }
+        "next_url": essay["url"],
+    }
     explicit_docs = _apply_canonical_movement_logic(
         [explicit_source, essay],
         "Is there an established next resource from Explicit Source?",
@@ -10987,7 +10993,8 @@ def _select_evidence_rich_synthesis_roles(
     each retained role.
 
     The function is deterministic and does not infer latent relationships. It
-    only selects supplied resources using direct fit, conceptual novelty,    overlap, and bounded Content length.
+    only selects supplied resources using direct fit, conceptual novelty,
+    overlap, and bounded Content length.
     """
     if not documents:
         return []
@@ -11986,7 +11993,8 @@ def fetch_canonical_context(
         f"attached_enrichment={_v304_snapshot['attached_enrichment']:.3f}s, "
         f"candidate_count={_v302_candidate_count}, "
         f"calls={_v304_snapshot['calls']}, "
-        f"content_calls={_v304_snapshot['content_calls']}, "        f"content_chars={_v304_snapshot['content_chars']}"
+        f"content_calls={_v304_snapshot['content_calls']}, "
+        f"content_chars={_v304_snapshot['content_chars']}"
     )
 
     _v302_total_elapsed = time.perf_counter() - _v302_explicit_type_preparation_started
@@ -13985,6 +13993,7 @@ def _bound_existing_context_blocks(
     """
     if not context_blocks or max_chars <= 0 or max_resource_chars <= 0:
         return ""
+
     bounded: List[str] = []
     used = 0
 
@@ -14984,6 +14993,7 @@ def _v220_relational_provider_subset(
         hits = sum(sum(profiles[index][3].get("hits", {}).values()) for index in indices)
         protected_count = len(set(indices) & protected_indices)
         return (protected_count, 1 if 0 in indices else 0, len(covered), direct, hits, -sum(indices))
+
     effective_min = min_content
     effective_n = selected_n
     pair_rescue = False
@@ -15982,7 +15992,8 @@ def _deterministic_movement_evidence_fallback(
 
     title = _canonical_display_title(pairs[0][0])
     return (
-        "The supplied canonical evidence does not establish a next destination "        "from this point. It does surface "
+        "The supplied canonical evidence does not establish a next destination "
+        "from this point. It does surface "
         f"{title} as an available place to explore, but not as a "
         "defined next step. You can decide whether it fits your inquiry."
     )
@@ -16981,7 +16992,8 @@ def _log_provider_exception_diagnostic(
     diagnostic = {
         "stage": str(stage),
         "model": str(model_id),
-        "exception_class": type(exc).__name__,        "status_code": status_code,
+        "exception_class": type(exc).__name__,
+        "status_code": status_code,
         "error": str(exc)[:1000],
         "response_headers": response_headers,
         "response_body": response_body_text,
@@ -17981,6 +17993,7 @@ async def handle_query(
         raw_body = await request.json()
     except Exception:
         pass
+
     query_str: Optional[str] = None
 
     if payload:
