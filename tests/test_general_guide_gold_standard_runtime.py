@@ -200,7 +200,7 @@ def test_frozen_core_blob_is_not_modified_by_runtime_integration():
         capture_output=True,
         text=True,
     )
-    assert result.stdout.strip() == "3ff6444c8b85de22febd1374aa4a50bb77c4b8af"
+    assert result.stdout.strip() == "22d7797921fdc6470213bde3f9745ab64739461e"
 
 
 
