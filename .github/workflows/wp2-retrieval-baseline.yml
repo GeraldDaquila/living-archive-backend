@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "scripts/qa/report_gold_star_retrieval_baseline.py"
+      - "docs/qa/WP2_GOLD_STAR_RETRIEVAL_BASELINE_2026-12-01.md"
       - "tests/benchmark_gold_star_selector.py"
       - "gold_star_lessons.py"
       - "gold_star_semantic_retrieval.py"
