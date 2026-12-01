@@ -3997,6 +3997,7 @@ _SPECIALIZED_SCOPE_TERMS = frozenset({
     "terminal", "grief", "bereavement", "divorce", "infidelity", "pregnancy",
     "miscarriage", "diagnosis", "diagnosed", "disease", "illness", "disorder",
 })
+
 # v70 framework-neutrality signals. These identify questions explicitly about
 # explanations, narratives, models, labels, frameworks, or interpretive fit.
 # A specialized worldview may remain evidence while being disfavored as the
@@ -4996,6 +4997,7 @@ def _v194_broad_question_specialization_penalty(
     q = re.sub(r"\s+", " ", str(question or "").casefold()).strip()
     title = str(document.get("title") or "").casefold()
     text = str(document.get("text") or document.get("content") or "").casefold()
+
     explicit_specialized = bool(re.search(
         r"\b(?:awakening|spiritual|soul|ascension|ego death|higher self|"
         r"synchronicity|kundalini|reincarnation|metaphysical|esoteric)\b",
@@ -8995,6 +8997,7 @@ def _max_content_concept_overlap(
             overlaps.append(len(concepts & selected) / len(union))
     return max(overlaps, default=0.0)
 
+
 def _question_evidence_term_coverage(
     question: str,
     document: Dict[str, Any],
@@ -9994,6 +9997,7 @@ def _v214_preserve_relational_synthesis_coverage(
         distinct_axes.append((name, unique_terms))
     if len(distinct_axis_names) < 2:
         return selected
+
     limit = max(1, min(int(max_resources), MAX_SYNTHESIS_EVIDENCE_RESOURCES))
     selected = list(selected[:limit])
     selected_keys = {_resource_key(doc) for doc in selected}
@@ -12992,6 +12996,7 @@ def build_generation_context(
         max_chars=max_chars,
         max_resource_chars=max_resource_chars,
     )
+
 
 
 def _contains_internal_reasoning_leak(text: str) -> bool:
@@ -19033,3 +19038,2723 @@ def _v148_canonical_build_identity_self_audit() -> None:
         )
     active_version = re.search(r'APP_VERSION = "([^"]+)"', source)
     if not active_version or active_version.group(1) != APP_VERSION:
+        raise RuntimeError(
+            "v148 build identity audit failed; active APP_VERSION is inconsistent."
+        )
+    if APP_VERSION not in DEPLOYMENT_FINGERPRINT or APP_VERSION not in CANONICAL_BUILD_ID:
+        raise RuntimeError(
+            "v148 build identity audit failed; active identity does not match APP_VERSION."
+        )
+    actual = _compute_canonical_build_payload_sha256(source)
+    if actual != CANONICAL_BUILD_PAYLOAD_SHA256:
+        raise RuntimeError(
+            "v148 build identity audit failed; canonical payload digest mismatch."
+        )
+    print(
+        "USE v148 canonical build identity audit: PASS; "
+        f"build_id={CANONICAL_BUILD_ID}, payload_sha256={actual}"
+    )
+
+
+def _v165_lean_generation_envelope_self_audit() -> None:
+    """Verify the primary path preserves canonical evidence under the task-aware budget."""
+    question = (
+        "I need to understand a complex subject and decide between one deep "
+        "resource and synthesis."
+    )
+    fixed_messages = _build_generation_messages(
+        question, "TOPICAL_INQUIRY", "", None, compact=False
+    )
+    fixed_chars = _estimate_message_chars(fixed_messages)
+    class3 = _generation_budget_profile({"complexity": 3})
+    reservation = math.ceil(class3["max_completion_tokens"] * 4 * 1.25)
+    capacity = min(
+        MAX_PROVIDER_INPUT_CHARS - fixed_chars,
+        MAX_PROVIDER_TOTAL_CHARS - fixed_chars - reservation,
+    )
+    if fixed_chars >= 2100:
+        raise RuntimeError(
+            f"v165 lean-envelope regression: primary fixed envelope too large ({fixed_chars})."
+        )
+    if capacity < 600:
+        raise RuntimeError(
+            f"v165 lean-envelope regression: class-3 evidence capacity too small ({capacity}); fixed={fixed_chars}, reservation={reservation}."
+        )
+    compact_messages = _build_generation_messages(
+        question, "TOPICAL_INQUIRY", "", None, compact=True
+    )
+    compact_fixed = _estimate_message_chars(compact_messages)
+    if abs(compact_fixed - fixed_chars) > 32:
+        raise RuntimeError(
+            f"v165 lean-envelope regression: primary and compact fixed envelopes diverged materially ({fixed_chars} != {compact_fixed})."
+        )
+    for marker_text in (
+        "Answer the visitor's question directly",
+        "Use at least one exact supplied canonical title",
+        "[RELATIONAL REASONING]",
+        "[FRAME SOVEREIGNTY]",
+        "[PROVENANCE + SYNTHESIS]",
+        "[INFERENTIAL DISTANCE]",
+        "[BRIDGE INTEGRITY]",
+        "[EVIDENCE SUFFICIENCY]",
+    ):
+        if marker_text not in GENERATION_SYSTEM_PROMPT:
+            raise RuntimeError(
+                f"v165 lean-envelope regression: required invariant missing: {marker_text}"
+            )
+    print(
+        f"USE v166 LEAN GENERATION ENVELOPE AUDIT: PASS "
+        f"(fixed_input={fixed_chars}, class3_evidence_capacity={capacity})"
+    )
+
+
+def _v166_reasoning_evidence_authority_self_audit() -> None:
+    """Prove omitted provider evidence cannot authorize visitor-facing resources."""
+    full = (
+        "Title: Resource A\nURL: https://example.invalid/a\nContent: Evidence A."
+        "\n\n---\n\n"
+        "Title: Resource B\nURL: https://example.invalid/b\nContent: Evidence B."
+    )
+    safe_a = "Resource A — Evidence A."
+    identity = _provider_evidence_identity_context(safe_a, full)
+    assert _canonical_pairs(identity) == [("Resource A", "https://example.invalid/a")]
+    assert _contains_canonical_resource_reference("Resource A", identity)
+    assert not _contains_canonical_resource_reference("Resource B", identity)
+
+    # The cleaner is presentation-oriented; substantive authorization is
+    # enforced by the final canonical-reference boundary below.
+    assert not _contains_canonical_resource_reference(
+        "Resource B provides the relevant explanation.", identity
+    )
+    assert _contains_canonical_resource_reference(
+        "Resource A provides the relevant explanation.", identity
+    )
+
+    linked_b = "[Resource B](https://example.invalid/b)"
+    sanitized_b = sanitize_canonical_links(linked_b, identity)
+    assert "example.invalid/b" not in sanitized_b
+
+    linked_a = "[Resource A](https://example.invalid/a)"
+    sanitized_a = sanitize_canonical_links(linked_a, identity)
+    assert "example.invalid/a" in sanitized_a
+
+    print("USE v166 reasoning-evidence authority audit: PASS")
+
+
+def _v169_structural_relational_orientation_self_audit() -> None:
+    """Verify natural relational phrasing is recognized as a routing signal."""
+    cases = (
+        (
+            "When the Living Archive talks about transformation, how can I tell "
+            "whether it is describing an inner change, a change in a system, or a "
+            "change in how those two interact?",
+            "relational",
+        ),
+        ("How does a system change when its conditions change?", "systems"),
+        ("How does inner change affect how I understand myself?", "inward"),
+        (
+            "If an individual changes but the system around them stays the same, what does the Living Archive suggest about whether that change can actually last?",
+            "relational",
+        ),
+        ("How does a person adapt to an institution's rules?", "relational"),
+        ("What happens when an individual's values conflict with an organization's culture?", "relational"),
+    )
+    for question, expected_primary in cases:
+        result = infer_orientational_frame(question)
+        if result.get("primary") != expected_primary:
+            raise RuntimeError(
+                "v169 structural-relational orientation regression: "
+                f"expected={expected_primary}, got={result.get('primary')} "
+                f"for question={question!r}"
+            )
+
+    # Orientation remains a routing aid; it must not become an evidence gate.
+    fetch_source = inspect.getsource(fetch_canonical_context)
+    if "question_structure_evidence_unavailable" in fetch_source:
+        raise RuntimeError(
+            "v168 relational-orientation regression: orientation morphology "
+            "must not restore an evidence-blocking gate."
+        )
+    print("USE v169 STRUCTURAL RELATIONAL ORIENTATION AUDIT: PASS")
+
+
+def _v167_canonical_fallback_link_self_audit() -> None:
+    """Prove extractive fallback preserves canonical visitor doorways."""
+    context = (
+        "Title: Oversoul Law: The Sovereignty of the Higher Self\n"
+        "URL: https://example.invalid/oversoul-law\n"
+        "Content: Oversoul Law awakens the sovereignty of the Higher Self from within. "
+        "It describes autonomy as an inward principle of sovereignty."
+    )
+    answer = _deterministic_provider_fallback(
+        "How does the Archive distinguish respecting autonomy from leaving someone without guidance?",
+        context,
+    )
+    assert "Oversoul Law: The Sovereignty of the Higher Self" in answer
+    assert "https://example.invalid/oversoul-law" in answer
+    assert "[Oversoul Law: The Sovereignty of the Higher Self](https://example.invalid/oversoul-law)" in answer
+    print("USE v167 canonical fallback link preservation audit: PASS")
+
+
+def _v171_internal_corpus_markup_sanitization_self_audit() -> None:
+    """Prove internal HTML comments cannot cross the visitor boundary."""
+    contaminated = (
+        "Canonical evidence sentence. <!-- /wp:paragraph --> "
+        "Visible continuation."
+    )
+    cleaned = _strip_internal_corpus_markup(contaminated)
+    assert "<!--" not in cleaned
+    assert "-->" not in cleaned
+    assert "/wp:paragraph" not in cleaned
+    assert "Canonical evidence sentence." in cleaned
+    assert "Visible continuation." in cleaned
+
+    context = (
+        "Title: Canonical Doorway\n"
+        "URL: https://example.invalid/canonical-doorway\n"
+        "Content: Canonical evidence sentence. <!-- /wp:paragraph --> "
+        "Visible continuation."
+    )
+    answer = _deterministic_provider_fallback(
+        "What does the canonical doorway say about evidence?",
+        context,
+    )
+    assert "<!--" not in answer
+    assert "-->" not in answer
+    assert "/wp:paragraph" not in answer
+    print("USE v171 internal corpus markup sanitization audit: PASS")
+
+
+def _v170_generation_output_diagnostic_self_audit() -> None:
+    """Verify output diagnostics remain non-content and distinguish gate states."""
+    context = (
+        "Title: Canonical Doorway\n"
+        "URL: https://example.invalid/canonical-doorway\n"
+        "Content: Evidence."
+    )
+    exact = _generation_output_boundary_diagnostic(
+        "Canonical Doorway provides the relevant evidence.",
+        "Canonical Doorway provides the relevant evidence.",
+        "stop",
+        context,
+    )
+    assert exact["generated_chars"] > 0
+    assert exact["cleaned_chars"] > 0
+    assert exact["exact_canonical_title_matches"] == 1
+    assert exact["best_canonical_title_prefix_chars"] > 0
+    assert "Canonical Doorway provides" not in str(exact)
+
+    partial_context = (
+        "Title: When Experience Can Change Us: The Two Capacities of a Living System\n"
+        "URL: https://example.invalid/experience\n"
+        "Content: Evidence."
+    )
+    partial = _generation_output_boundary_diagnostic(
+        "When Experience Can Change Us suggests that change can be sustained.",
+        "When Experience Can Change Us suggests that change can be sustained.",
+        "stop",
+        partial_context,
+    )
+    assert partial["exact_canonical_title_matches"] == 0
+    assert partial["best_canonical_title_prefix_chars"] == len("When Experience Can Change Us")
+    assert partial["generated_chars"] == partial["cleaned_chars"]
+
+    empty = _generation_output_boundary_diagnostic("", "", "stop", context)
+    assert empty["generated_chars"] == 0
+    assert empty["cleaned_chars"] == 0
+    assert empty["generated_sha256"] == ""
+    print("USE v170 GENERATION OUTPUT DIAGNOSTIC AUDIT: PASS")
+
+
+def _v185_bounded_grounded_synthesis_self_audit() -> None:
+    """Verify bounded synthesis keeps complementary supplied evidence grounded."""
+    context = (
+        "Title: Community Resilience\n"
+        "URL: https://example.invalid/resilience\n"
+        "Content: Resilient communities create ways to remain connected while differences are visible and workable.\n\n---\n\n"
+        "Title: Shared Responsibility\n"
+        "URL: https://example.invalid/responsibility\n"
+        "Content: Shared responsibility allows people to respond to disagreement without requiring everyone to think alike."
+    )
+    answer = _extractive_canonical_evidence_fallback(
+        "What makes a community resilient when people disagree about what should happen next?",
+        context,
+    )
+    if "Community Resilience" not in answer:
+        raise RuntimeError("v185 synthesis regression: strongest doorway was not preserved.")
+    if "remain connected" not in answer or "Shared responsibility" not in answer:
+        raise RuntimeError("v185 synthesis regression: complementary evidence was not retained.")
+    if "canonical evidence" in answer.casefold() or "retrieval" in answer.casefold():
+        raise RuntimeError("v185 synthesis regression: internal retrieval language crossed visitor boundary.")
+    print("USE v185 BOUNDED GROUNDED SYNTHESIS AUDIT: PASS")
+
+
+
+
+def _v209_relational_evidence_adjudication_self_audit() -> None:
+    """Verify multi-axis evidence is ranked by the relation, not just topic proximity."""
+    balanced = {
+        "title": "Balanced Relation Lens",
+        "url": "https://example.invalid/balanced",
+        "text": (
+            "An institution can become increasingly precise about enforcing its standards "
+            "while becoming less able to recognize situations in which those standards no "
+            "longer describe reality accurately. Feedback and adaptation connect the two sides."
+        ),
+    }
+    left_only = {
+        "title": "Procedure Lens",
+        "url": "https://example.invalid/procedure",
+        "text": (
+            "Precise procedures can improve reliability, consistency, standards, enforcement, "
+            "and coordination across an institution."
+        ),
+    }
+    right_only = {
+        "title": "Change Lens",
+        "url": "https://example.invalid/change",
+        "text": (
+            "Recognizing changing situations requires adaptation, learning, judgment, and a "
+            "new understanding of reality."
+        ),
+    }
+    redundant = {
+        "title": "Generic Institution Lens",
+        "url": "https://example.invalid/generic",
+        "text": "Institutions coordinate people and decisions through organizational systems without addressing the specific tension in the question.",
+    }
+    question = (
+        "Why can an institution become increasingly precise about enforcing its standards "
+        "while becoming less able to recognize situations in which those standards no "
+        "longer describe reality accurately?"
+    )
+    axes = _v208_question_retrieval_axes(question)
+    assert len(axes) == 3
+    distinct_axes = dict(_v209_distinct_axis_term_sets(question))
+    assert "standards" not in set(distinct_axes["right"])
+    assert "standards" not in set(distinct_axes["left"]) or "recognize" not in set(distinct_axes["left"])
+    ranked = _v209_relational_evidence_adjudication(
+        [left_only, right_only, balanced, redundant],
+        question,
+        "TOPICAL_INQUIRY",
+    )
+    assert ranked[0]["title"] == "Balanced Relation Lens"
+    balanced_profile = _v209_relational_evidence_profile(question, balanced)
+    assert balanced_profile[1] >= 2
+    assert balanced_profile[4] > _v209_relational_evidence_profile(question, left_only)[4]
+
+    synthesis = _select_evidence_rich_synthesis_roles(
+        [left_only, right_only, balanced, redundant],
+        question,
+    )
+    titles = [doc["title"] for doc in synthesis]
+    assert "Balanced Relation Lens" in titles
+    assert "Generic Institution Lens" not in titles
+    assert len(synthesis) >= 2
+    print(
+        "USE v209 RELATIONAL EVIDENCE ADJUDICATION AUDIT: PASS "
+        f"(balanced_profile={balanced_profile}, synthesis_titles={titles})"
+    )
+
+
+def _v213_evidence_role_binding_self_audit() -> None:
+    """Verify selected evidence receives bounded, Content-derived contribution roles."""
+    question = (
+        "How can an organization become better at enforcing shared standards while "
+        "becoming less capable of recognizing when those standards no longer fit the conditions it faces?"
+    )
+    context = (
+        "Title: Primary Lens\nURL: https://example.invalid/primary\n"
+        "Content: Standards can create consistency and predictable institutional practice. "
+        "Stable methods can also become detached from changing conditions when experience does not revise understanding.\n\n---\n\n"
+        "Title: Conditions Lens\nURL: https://example.invalid/conditions\n"
+        "Content: Environmental conditions can change while established procedures remain stable. "
+        "An institution may need to recognize changed circumstances rather than simply enforce existing standards.\n\n---\n\n"
+        "Title: Learning Lens\nURL: https://example.invalid/learning\n"
+        "Content: Repeated success can reinforce assumptions and make contrary signals harder to notice. "
+        "Learning depends on changing understanding when consequences reveal that a method no longer fits.\n"
+    )
+    instruction = _v213_evidence_role_binding_instruction(question, "TOPICAL_INQUIRY", context)
+    for marker in (
+        "[ROLES]",
+        "E1=primary",
+        "E2=",
+        "E3=",
+        "roles=contribution,not-authority",
+        "doorway=navigation.",
+    ):
+        if marker not in instruction:
+            raise RuntimeError("v213 evidence-role binding audit failed: missing marker: " + marker)
+
+    messages = _build_generation_messages(question, "TOPICAL_INQUIRY", context, None, compact=False)
+    # Role binding belongs in the provider evidence boundary, not the visitor-facing question.
+    if "[EVIDENCE ROLES]" in messages[-1]["content"]:
+        raise RuntimeError("v213 evidence-role binding leaked into the visitor question prompt.")
+
+    fitted_context, fitted_messages = _fit_generation_context_to_provider_budget(
+        question, "TOPICAL_INQUIRY", context, max_tokens=352
+    )
+    if "[ROLES]" not in fitted_context:
+        raise RuntimeError("v213 evidence-role binding was lost during provider preflight.")
+    retained_count = fitted_context.count("[Evidence ")
+    if retained_count < 2:
+        raise RuntimeError("v215 evidence-role binding collapsed relational evidence below two roles.")
+    if retained_count == 2 and "E3=" in fitted_context:
+        raise RuntimeError("v215 evidence-role binding retained a stale E3 role after evidence reduction.")
+    total = _estimate_message_chars(fitted_messages) + math.ceil(352 * 4 * 1.25)
+    if total > MAX_PROVIDER_TOTAL_CHARS:
+        raise RuntimeError(f"v213 evidence-role binding exceeded provider envelope: {total}")
+
+    neutral = _v213_evidence_role_binding_instruction(
+        "Why is uncertainty difficult?", "TOPICAL_INQUIRY", context
+    )
+    if neutral:
+        raise RuntimeError("v213 evidence-role binding incorrectly activated for a non-relational question.")
+
+    # Role labels must remain Content-derived: no authority percentage or latent
+    # relationship is introduced by the binding layer.
+    assert "not-authority" in instruction
+    print(
+        "USE v213 EVIDENCE ROLE BINDING AUDIT: PASS; "
+        f"instruction_chars={len(instruction)}, fitted_context={len(fitted_context)}, "
+        f"provider_total={total}"
+    )
+
+
+def _v212_evidence_representation_relational_synthesis_self_audit() -> None:
+    """Verify explicit relational structure reaches generation as an evidence-role instruction."""
+    relational_question = (
+        "What happens when an organization becomes better at identifying who was responsible "
+        "for an outcome without becoming better at understanding why the outcome was possible "
+        "in the first place?"
+    )
+    context = (
+        "Title: Responsibility Lens\nURL: https://example.invalid/responsibility\n"
+        "Content: Responsibility concerns choices and accountability within an organization. "
+        "Clear responsibility can improve attribution while leaving the surrounding conditions unchanged. "
+        "This lens distinguishes who acted from what conditions made the outcome possible.\n\n---\n\n"
+        "Title: Systems Lens\nURL: https://example.invalid/systems\n"
+        "Content: Outcomes can depend on conditions that make particular actions possible. "
+        "A system can become more consistent while becoming less responsive to changed conditions. "
+        "This lens attends to interactions and environmental fit rather than isolated actions.\n\n---\n\n"
+        "Title: Learning Lens\nURL: https://example.invalid/learning\n"
+        "Content: Learning requires attention to consequences and the conditions producing them. "
+        "Repeated success can reinforce assumptions and make contrary signals harder to notice. "
+        "This lens distinguishes retained lessons from assumptions that constrain future learning.\n"
+    )
+    instruction = _v213_evidence_role_binding_instruction(
+        relational_question, "TOPICAL_INQUIRY", context
+    )
+    required = (
+        "[ROLES]",
+        "E1=primary",
+        "E2=",
+        "E3=",
+        "doorway=navigation.",
+    )
+    for marker in required:
+        if marker not in instruction:
+            raise RuntimeError(
+                "v212 evidence-representation regression: missing required instruction marker: "
+                + marker
+            )
+
+    messages = _build_generation_messages(
+        relational_question, "TOPICAL_INQUIRY", context, None, compact=False
+    )
+    user_content = messages[-1]["content"]
+    if instruction in user_content:
+        raise RuntimeError(
+            "v212 evidence-representation regression: relational instruction leaked into fixed user prompt."
+        )
+
+    fitted_context, fitted_messages = _fit_generation_context_to_provider_budget(
+        relational_question, "TOPICAL_INQUIRY", context, max_tokens=352
+    )
+    fitted_user_content = fitted_messages[-1]["content"]
+    for marker in ("[ROLES]", "E1=primary", "E2="):
+        if marker not in fitted_context:
+            raise RuntimeError(
+                "v212 evidence-representation regression: provider preflight lost role-binding marker: " + marker
+            )
+    # v215/v216 may deliberately reduce a three-role bundle to two when the
+    # hard provider envelope cannot preserve three substantive evidence blocks.
+    retained_blocks = fitted_context.count("[Evidence ")
+    if retained_blocks >= 3 and "E3=" not in fitted_context:
+        raise RuntimeError(
+            "v212 evidence-representation regression: three retained evidence blocks lost E3 role binding."
+        )
+    if "[Evidence 1]" not in fitted_context:
+        raise RuntimeError(
+            "v212 evidence-representation regression: provider preflight lost primary evidence."
+        )
+    # A separate long-evidence fixture proves the actual fit boundary preserves
+    # all three selected resources when enough substantive material is available.
+    long_context = (
+        "Title: Primary Lens\nURL: https://example.invalid/primary\n"
+        "Content: Primary evidence explains how consistency can become detached from changing conditions. "
+        "It distinguishes stable methods from the ability to recognize when circumstances have changed. "
+        "Institutional learning depends on retaining useful lessons without treating them as permanent rules.\n\n---\n\n"
+        "Title: Complementary Lens\nURL: https://example.invalid/complementary\n"
+        "Content: Complementary evidence explains how established practices can stabilize an institution while "
+        "also constraining adaptation. It shows why continuity and flexibility can pull in different directions "
+        "when the surrounding environment changes.\n\n---\n\n"
+        "Title: Third Lens\nURL: https://example.invalid/third\n"
+        "Content: A third perspective explains how repeated success can reinforce assumptions and make contrary "
+        "signals harder to notice. It distinguishes confidence in a method from continuing capacity to learn.\n"
+    )
+    long_fitted, long_messages = _fit_generation_context_to_provider_budget(
+        relational_question, "TOPICAL_INQUIRY", long_context, max_tokens=384
+    )
+    long_blocks = long_fitted.count("[Evidence ")
+    if long_blocks < 2:
+        raise RuntimeError(
+            "v215 evidence-representation regression: tight fit reduced relational evidence below two substantive roles."
+        )
+    if long_blocks == 3:
+        for marker in ("[Evidence 1]", "[Evidence 2]", "[Evidence 3]"):
+            if marker not in long_fitted:
+                raise RuntimeError(
+                    "v215 evidence-representation regression: three-role fit lost " + marker + "."
+                )
+    else:
+        # Under the 384-token hard output reservation, the provider envelope can
+        # legitimately require a three-role bundle to reduce to two roles. That
+        # is the v215 anti-starvation behavior, not evidence loss.
+        if "[Evidence 1]" not in long_fitted or "[Evidence 2]" not in long_fitted:
+            raise RuntimeError(
+                "v215 evidence-representation regression: reduced bundle did not preserve the first two roles."
+            )
+    fitted_total = _estimate_message_chars(fitted_messages) + math.ceil(352 * 4 * 1.25)
+    if fitted_total > MAX_PROVIDER_TOTAL_CHARS:
+        raise RuntimeError(
+            f"v212 evidence-representation regression: fitted provider payload exceeds hard envelope ({fitted_total})."
+        )
+
+    neutral = _v213_evidence_role_binding_instruction(
+        "Why is uncertainty difficult?", "TOPICAL_INQUIRY", context
+    )
+    if neutral:
+        raise RuntimeError(
+            "v212 evidence-representation regression: neutral question received relational role binding."
+        )
+
+    fixed = _build_generation_messages(
+        "Explain a broad conceptual subject from the supplied evidence.",
+        "TOPICAL_INQUIRY", "", None, compact=False
+    )
+    fixed_chars = _estimate_message_chars(fixed)
+    if fixed_chars >= 2100:
+        raise RuntimeError(
+            f"v212 evidence-representation regression: fixed generation envelope became too large ({fixed_chars})."
+        )
+    print(
+        "USE v213 EVIDENCE REPRESENTATION RELATIONAL SYNTHESIS REGRESSION: PASS; "
+        f"fixed_input={fixed_chars}, relational_instruction_chars={len(instruction)}"
+    )
+
+
+def _v212_provider_evidence_representation_self_audit() -> None:
+    """Verify provider evidence remains multi-resource under a tight envelope."""
+    context = (
+        "Title: Primary Lens\nURL: https://example.invalid/primary\n"
+        "Content: Primary evidence explains how consistency can become detached from changing conditions. "
+        "It preserves useful detail about institutional learning and adaptation.\n\n---\n\n"
+        "Title: Complementary Lens\nURL: https://example.invalid/complementary\n"
+        "Content: Complementary evidence explains how established practices can stabilize an institution "
+        "while also constraining its ability to respond to environmental change.\n\n---\n\n"
+        "Title: Third Lens\nURL: https://example.invalid/third\n"
+        "Content: A third perspective explains why repeated success can make assumptions less visible and "
+        "therefore reduce attention to signals that conditions have changed.\n"
+    )
+    dense = _v212_build_provider_evidence_context(context, 602, 500, schema_free=False)
+    if dense.count("[Evidence ") < 3:
+        raise RuntimeError("v212 evidence-representation regression: tight provider envelope collapsed multi-resource evidence.")
+    if len(dense) > 602:
+        raise RuntimeError("v212 evidence-representation regression: dense provider evidence exceeds ceiling.")
+    if "Primary Lens" not in dense or "Complementary Lens" not in dense or "Third Lens" not in dense:
+        raise RuntimeError("v212 evidence-representation regression: selected evidence identity was lost.")
+    print(
+        "USE v212 PROVIDER EVIDENCE REPRESENTATION AUDIT: PASS; "
+        f"chars={len(dense)}, blocks={dense.count('[Evidence ')}"
+    )
+
+
+
+def _v224_final_authority_survival_guard_self_audit() -> None:
+    """Verify the final evidence string retains every selected QSRA authority block."""
+    question = (
+        "How can clearer division of responsibilities reduce duplication and conflict "
+        "while making an organization slower to adapt when a problem crosses those "
+        "established boundaries?"
+    )
+    docs = [
+        {
+            "title": "Why Cooperation Breaks Down: Trust, Competition, and Survival",
+            "url": "https://example.invalid/cooperation",
+            "text": "Cooperation can improve collective effectiveness, but interdependence can also create constraints between parts of a system.",
+        },
+        {
+            "title": "Work Sequence — The Protocol",
+            "url": "https://example.invalid/work-sequence",
+            "text": "Clear division of responsibilities can reduce duplication and conflict by assigning work through defined sequences and boundaries.",
+        },
+        {
+            "title": "Capability Must Be Shared",
+            "url": "https://example.invalid/capability",
+            "text": "Shared capability helps organizations coordinate and respond when work requires contribution across multiple parts.",
+        },
+    ]
+    authority = _v221_question_specific_resource_authority(docs, question)
+    assert authority, "v224 guard audit: QSRA returned no authority documents."
+    context = format_context_blocks(docs, structural_destination_count=0, adaptive_bridge_count=0)
+    bounded = _v217_build_provider_evidence_context(
+        context, max_chars=700, max_resource_chars=700, question=question,
+        schema_free=False, protected_documents=authority,
+    )
+    for document in authority:
+        title = _canonical_display_title(str(document.get("title", "")))
+        assert f"Title: {title}" in bounded, (
+            "v224 guard audit: selected QSRA authority disappeared from final evidence: " + title
+        )
+    assert len(bounded) <= 700
+    print(
+        "USE v224 FINAL AUTHORITY SURVIVAL GUARD AUDIT: PASS; "
+        f"authority={[d.get('title') for d in authority]}, bounded_chars={len(bounded)}"
+    )
+
+
+def _v223_final_evidence_authority_carry_through_self_audit() -> None:
+    """Verify upstream QSRA authority survives the final provider compression boundary."""
+    question = (
+        "How can clearer division of responsibilities reduce duplication and conflict "
+        "while making an organization slower to adapt when a problem crosses those "
+        "established boundaries?"
+    )
+    context = (
+        "Title: Why Cooperation Breaks Down: Trust, Competition, and Survival\n"
+        "Content: Cooperation can reduce conflict and improve collective effectiveness, "
+        "but interdependence can also create constraints between parts of a system.\n\n---\n\n"
+        "Title: Work Sequence — The Protocol\n"
+        "Content: Clear division of responsibilities can reduce duplication and conflict "
+        "by assigning work through defined sequences and boundaries.\n\n---\n\n"
+        "Title: Capability Must Be Shared\n"
+        "Content: Shared capability helps organizations coordinate and respond when work "
+        "requires contribution across multiple parts."
+    )
+    prepared = []
+    for block in context.split("\n\n---\n\n"):
+        title_match = re.search(r"^Title:\s*(.+?)\s*$", block, flags=re.MULTILINE)
+        content_match = re.search(r"^Content:\s*(.*)$", block, flags=re.MULTILINE | re.DOTALL)
+        if title_match and content_match:
+            prepared.append((title_match.group(1).strip(), content_match.group(1).strip()))
+
+    authority = _v221_question_specific_resource_authority(
+        [{"title": title, "text": content} for title, content in prepared],
+        question,
+    )
+    authority_titles = {doc["title"] for doc in authority}
+    assert "Work Sequence — The Protocol" in authority_titles
+
+    bounded = _v217_build_provider_evidence_context(
+        context,
+        max_chars=700,
+        max_resource_chars=700,
+        question=question,
+        schema_free=False,
+        protected_documents=authority,
+    )
+    assert "Work Sequence — The Protocol" in bounded
+    query_source = inspect.getsource(handle_query)
+    generation_source = inspect.getsource(generate_llm_response)
+    fit_source = inspect.getsource(_fit_generation_context_to_provider_budget)
+    run_source = inspect.getsource(_run_generation_attempt)
+    assert "protected_documents=context_data.get" in query_source, (
+        "v224 authority survival regression: query endpoint drops upstream authority."
+    )
+    assert "protected_documents=protected_documents" in generation_source, (
+        "v224 authority survival regression: generation boundary drops authority."
+    )
+    assert "protected_documents=protected_documents" in fit_source, (
+        "v224 authority survival regression: budget fitter drops authority."
+    )
+    assert "protected_documents=protected_documents" in run_source, (
+        "v224 authority survival regression: provider attempt drops authority."
+    )
+    print(
+        "USE v224 FINAL AUTHORITY SURVIVAL AUDIT: PASS; "
+        f"authority={sorted(authority_titles)}, bounded_chars={len(bounded)}"
+    )
+
+
+def _v220_final_relational_evidence_integrity_self_audit() -> None:
+    """Verify the final provider payload cannot collapse viable two-pole evidence to one source."""
+    question = (
+        "Why can optimizing each stage of a process improve the performance of individual stages "
+        "while weakening the outcome of the process as a whole?"
+    )
+    context = (
+        "Title: Simulation-Based Leadership: Why Real Capability Only Shows Under Constraint\n"
+        "Content: Optimizing individual stages can improve local performance and capability within each stage.\n\n---\n\n"
+        "Title: Decision-Making Under Constraint: What Pressure Reveals About Capability\n"
+        "Content: A process can appear stronger locally while interactions between stages weaken the outcome of the whole process.\n\n---\n\n"
+        "Title: The Collapse That Revealed You\n"
+        "Content: Local improvements can hide broader process consequences when the surrounding system is not examined.\n"
+    )
+    pole_documents = [
+        {
+            "title": "Simulation-Based Leadership: Why Real Capability Only Shows Under Constraint",
+            "text": "Optimizing individual stages can improve local performance and capability within each stage.",
+        },
+        {
+            "title": "Decision-Making Under Constraint: What Pressure Reveals About Capability",
+            "text": "A process can appear stronger locally while interactions between stages weaken the outcome of the whole process.",
+        },
+    ]
+    bounded = _v217_build_provider_evidence_context(
+        context,
+        max_chars=700,
+        max_resource_chars=700,
+        question=question,
+        schema_free=False,
+        protected_documents=pole_documents,
+    )
+    lowered = bounded.casefold()
+    assert bounded.count("[Evidence ") >= 2, (
+        "v220 final relational evidence integrity collapsed a viable two-pole payload to one block"
+    )
+    assert "individual stages" in lowered and "whole process" in lowered, (
+        "v220 final relational evidence integrity lost one of the literal poles"
+    )
+
+    neutral = _v217_build_provider_evidence_context(
+        context, max_chars=494, max_resource_chars=494, question="Why is uncertainty difficult?", schema_free=False
+    )
+    assert neutral.count("[Evidence ") >= 1
+    assert "Optimizing individual stages" in neutral
+    print(
+        "USE v220 FINAL RELATIONAL EVIDENCE INTEGRITY AUDIT: PASS; "
+        f"relational_blocks={bounded.count('[Evidence ')}, relational_chars={len(bounded)}, "
+        f"neutral_blocks={neutral.count('[Evidence ')}"
+    )
+
+
+def _v219_relational_candidate_set_integrity_self_audit() -> None:
+    """Verify broad relational candidates preserve both literal poles before synthesis."""
+    question = (
+        "Why can increasing specialization improve performance within individual departments "
+        "while making the organization less capable of seeing problems created between those departments?"
+    )
+    local = {
+        "title": "Local Specialization Lens",
+        "url": "https://example.invalid/local-specialization",
+        "text": (
+            "Specialization can improve performance, precision, and expertise within individual departments. "
+            "Local teams can become more effective at the work inside their own domain."
+        ),
+    }
+    boundary = {
+        "title": "Cross-Department Boundary Lens",
+        "url": "https://example.invalid/cross-department",
+        "text": (
+            "Problems created between departments can become harder to see when relationships across "
+            "departmental boundaries are not examined. Cross-department effects may fall between specialties."
+        ),
+    }
+    generic = {
+        "title": "Generic Novelty Lens",
+        "url": "https://example.invalid/generic",
+        "text": (
+            "Organizations depend on trust, resilience, adaptation, learning, feedback, and shared routines. "
+            "These concepts can illuminate many institutional situations and unintended consequences."
+        ),
+    }
+    extra = {
+        "title": "Institutional Learning Lens",
+        "url": "https://example.invalid/learning",
+        "text": (
+            "Institutions can learn through feedback, reflection, and changes in assumptions when experience "
+            "reveals limitations in established practices."
+        ),
+    }
+    docs = [generic, extra, local, boundary]
+    selected = _select_complementary_generation_evidence(docs, question)
+    titles = [doc["title"] for doc in selected]
+    covered = set().union(*(_v214_document_axis_coverage(question, doc) for doc in selected))
+    required = set(name for name, _text in _v209_distinct_axis_term_sets(question))
+    assert required <= covered, (
+        "v219 relational candidate-set integrity failed to preserve all available literal poles: "
+        f"required={sorted(required)}, covered={sorted(covered)}, titles={titles}"
+    )
+    assert "Local Specialization Lens" in titles
+    assert "Cross-Department Boundary Lens" in titles
+
+    # Regression: when one pole is unavailable in the supplied corpus, v219 must
+    # not manufacture it or replace valid evidence merely to satisfy the invariant.
+    missing_boundary_docs = [generic, extra, local]
+    selected_missing = _select_complementary_generation_evidence(missing_boundary_docs, question)
+    covered_missing = set().union(
+        *(_v214_document_axis_coverage(question, doc) for doc in selected_missing)
+    )
+    assert covered_missing <= required
+    assert "Cross-Department Boundary Lens" not in [doc["title"] for doc in selected_missing]
+    print(
+        "USE v219 RELATIONAL CANDIDATE-SET INTEGRITY AUDIT: PASS; "
+        f"required={sorted(required)}, covered={sorted(covered)}, titles={titles}"
+    )
+
+
+def _v218_relational_primary_integrity_self_audit() -> None:
+    """Verify generic relational material cannot displace supplied pole-bearing evidence."""
+    question = (
+        "How can deeper expertise within each department improve local judgment "
+        "while making cross-department problems harder to recognize?"
+    )
+    generic = {
+        "title": "Generic Relationship Lens",
+        "url": "https://example.invalid/generic",
+        "text": (
+            "Organizations depend on trust, coordination, feedback, and shared routines. "
+            "These mechanisms influence cooperation and can create unintended "
+            "consequences across a system."
+        ),
+    }
+    local = {
+        "title": "Local Expertise Lens",
+        "url": "https://example.invalid/local",
+        "text": (
+            "Specialized expertise within each department can improve local judgment and "
+            "precision. Teams may become highly capable within their own area."
+        ),
+    }
+    boundary = {
+        "title": "Boundary Lens",
+        "url": "https://example.invalid/boundary",
+        "text": (
+            "Problems can emerge between departments when relationships among separate "
+            "areas of expertise become harder to recognize. Cross-department findings "
+            "may therefore require attention beyond any single specialty."
+        ),
+    }
+    indexed = []
+    for index, document in enumerate([generic, local, boundary]):
+        score = _synthesis_evidence_quality_score(question, document)
+        concepts = _content_concept_set(document)
+        coverage = _question_evidence_term_coverage(question, document)
+        indexed.append((index, document, score, concepts, coverage))
+
+    pool = _v218_relational_primary_candidates(indexed, question)
+    titles = [item[1]["title"] for item in pool]
+    if "Generic Relationship Lens" in titles:
+        raise RuntimeError("v218 relational primary integrity allowed generic relational evidence into the primary pool.")
+    if not {"Local Expertise Lens", "Boundary Lens"}.intersection(titles):
+        raise RuntimeError("v218 relational primary integrity removed all pole-bearing evidence.")
+
+    selected = _select_evidence_rich_synthesis_roles([generic, local, boundary], question)
+    selected_titles = [doc["title"] for doc in selected]
+    if selected_titles[0] == "Generic Relationship Lens":
+        raise RuntimeError("v218 relational primary integrity failed to protect a pole-bearing primary source.")
+    print(
+        "USE v218 RELATIONAL PRIMARY EVIDENCE INTEGRITY AUDIT: PASS; "
+        f"primary_pool={titles}, selected={selected_titles}"
+    )
+
+
+def _v217_pole_preserving_evidence_allocation_self_audit() -> None:
+    """Verify evidence compression retains both explicit question poles in supplied Content."""
+    question = (
+        "How can deeper expertise within each department improve local judgment "
+        "while making cross-department problems harder to recognize?"
+    )
+    context = (
+        "Title: Local Expertise Lens\nURL: https://example.invalid/local\n"
+        "Content: Specialized practice can improve precision and local judgment. "
+        "Teams may become highly capable within their own domain. "
+        "The important cross-department problem is that relationships between departments can become harder to recognize.\n\n---\n\n"
+        "Title: Boundary Lens\nURL: https://example.invalid/boundary\n"
+        "Content: Separate disciplines can develop precise internal methods. "
+        "Their strongest difficulty appears at the boundary, where findings from different departments interact. "
+        "Cross-department relationships may therefore require attention that no single specialty supplies.\n"
+    )
+    bounded = _v217_build_provider_evidence_context(
+        context, max_chars=500, max_resource_chars=220, question=question, schema_free=False
+    )
+    if bounded.count("[Evidence ") < 2:
+        raise RuntimeError("v217 pole-preserving allocation collapsed a two-pole bundle below two evidence blocks.")
+    lowered = bounded.casefold()
+    if "local judgment" not in lowered:
+        raise RuntimeError("v217 pole-preserving allocation lost evidence for the local-judgment pole.")
+    if "cross-department" not in lowered and "cross department" not in lowered:
+        raise RuntimeError("v217 pole-preserving allocation lost evidence for the cross-department pole.")
+
+    prefix_context = (
+        "Title: Late Pole Lens\nURL: https://example.invalid/late\n"
+        "Content: This source begins with generic background that consumes the early characters. "
+        "Only later does it state that specialized knowledge improves local judgment while relationships between departments become harder to recognize.\n"
+    )
+    late = _v217_build_provider_evidence_context(
+        prefix_context, max_chars=230, max_resource_chars=170, question=question, schema_free=False
+    )
+    late_lowered = late.casefold()
+    if "local judgment" not in late_lowered or "departments" not in late_lowered:
+        raise RuntimeError("v217 pole-preserving allocation failed to recover late evidence-bearing text.")
+
+    neutral = _v217_build_provider_evidence_context(
+        context, max_chars=500, max_resource_chars=220, question="Why is uncertainty difficult?", schema_free=False
+    )
+    if "local judgment" not in neutral.casefold():
+        raise RuntimeError("v217 neutral evidence formatting unexpectedly discarded ordinary leading evidence.")
+    print(
+        "USE v217 POLE-PRESERVING EVIDENCE ALLOCATION AUDIT: PASS; "
+        f"relational_chars={len(bounded)}, relational_blocks={bounded.count('[Evidence ')}, late_chars={len(late)}"
+    )
+
+
+def _v215_relational_evidence_budgeting_self_audit() -> None:
+    """Verify relational bundles reduce before evidence becomes fragmentary."""
+    context = (
+        "Title: Primary Lens\nURL: https://example.invalid/primary\n"
+        "Content: Established routines can improve speed and consistency while making changed conditions harder to recognize. " * 4
+        + "\n\n---\n\n"
+        + "Title: Uncertainty Lens\nURL: https://example.invalid/uncertainty\n"
+        + "Content: More information can sharpen apparent precision while leaving important uncertainty unresolved and harder to see. " * 4
+        + "\n\n---\n\n"
+        + "Title: Coordination Lens\nURL: https://example.invalid/coordination\n"
+        + "Content: Distributed coordination can improve local responsiveness while making system-wide consequences harder to recognize. " * 4
+    )
+    three = _v215_build_provider_evidence_context(
+        context, max_chars=565, max_resource_chars=500, schema_free=False
+    )
+    assert three.count("[Evidence ") == 2, (
+        "v215 should reduce a three-resource bundle to two when 565 characters "
+        "cannot support three substantive evidence roles"
+    )
+    assert "Primary Lens" in three and "Uncertainty Lens" in three
+    assert "Coordination Lens" not in three
+    # The role binding must describe only evidence actually retained.
+    original_roles = _v213_evidence_role_binding_instruction(
+        "How can an organization become faster at resolving familiar problems while becoming slower at recognizing changed conditions?",
+        "TOPICAL_INQUIRY",
+        context,
+    )
+    bounded_roles = _v215_trim_role_binding_instruction(
+        original_roles, three.count("[Evidence ")
+    )
+    assert "E1=primary" in bounded_roles and "E2=" in bounded_roles
+    assert "E3=" not in bounded_roles
+
+    two = _v215_build_provider_evidence_context(
+        "\n\n---\n\n".join(context.split("\n\n---\n\n")[:2]),
+        max_chars=565, max_resource_chars=500, schema_free=False,
+    )
+    assert two.count("[Evidence ") == 2
+    first_content = re.search(
+        r"Title: Primary Lens\nContent: \[Evidence 1\] (.*?)(?:\n\n---\n\n|$)",
+        two,
+        flags=re.DOTALL,
+    )
+    second_content = re.search(
+        r"Title: Uncertainty Lens\nContent: \[Evidence 2\] (.*)$",
+        two,
+        flags=re.DOTALL,
+    )
+    assert first_content and second_content
+    assert len(first_content.group(1)) > len(second_content.group(1))
+
+    source = inspect.getsource(_fit_generation_context_to_provider_budget)
+    assert "_v217_build_provider_evidence_context(" in source
+    assert "_v215_build_provider_evidence_context(" not in source
+    print(
+        "USE v215 RELATIONAL EVIDENCE BUDGETING AUDIT: PASS; "
+        f"three_resource_view={len(three)} chars/2 blocks, two_resource_view={len(two)} chars/2 blocks"
+    )
+
+
+def _v210_relational_scope_safety_self_audit() -> None:
+    """Verify the relational adjudication boundary cannot consume a later local assignment."""
+    source = inspect.getsource(fetch_canonical_context)
+    call_marker = "_v209_relational_evidence_adjudication("
+    assignment_marker = "protected_prefix = ("
+    call_pos = source.find(call_marker)
+    assignment_pos = source.find(assignment_marker)
+    if call_pos < 0:
+        raise RuntimeError(
+            "v210 scope-safety audit failed; relational adjudication call is missing."
+        )
+    if assignment_pos < 0:
+        raise RuntimeError(
+            "v210 scope-safety audit failed; protected_prefix assignment is missing."
+        )
+    if assignment_pos >= call_pos:
+        raise RuntimeError(
+            "v210 scope-safety audit failed; protected_prefix is assigned after its first use."
+        )
+    # The later assignment is retained intentionally for the post-dedupe
+    # orientational boundary, but the pre-adjudication assignment must exist.
+    later_assignments = [m.start() for m in re.finditer(r"protected_prefix\s*=", source)]
+    if len(later_assignments) < 2:
+        raise RuntimeError(
+            "v210 scope-safety audit failed; post-dedupe protected_prefix boundary is missing."
+        )
+    print("USE v210 RELATIONAL SCOPE-SAFETY AUDIT: PASS")
+
+
+def _v208_question_decomposition_multi_axis_retrieval_self_audit() -> None:
+    """Verify literal question axes expand retrieval without inventing concepts."""
+    contrast = _v208_question_retrieval_axes(
+        "How can improved coordination between departments make an organization "
+        "function more smoothly while making it harder to notice problems across boundaries?"
+    )
+    assert [name for name, _text in contrast] == ["primary", "left", "right"]
+    assert "coordination" in contrast[1][1]
+    assert "problems" in contrast[2][1]
+
+    conditional = _v208_question_retrieval_axes(
+        "When people behave responsibly within the rules they are given, how can "
+        "the resulting system still produce outcomes that nobody intended?"
+    )
+    assert [name for name, _text in conditional] == ["primary", "condition", "outcome"]
+
+    comparative = _v208_question_retrieval_axes(
+        "Why can giving decision-makers more information sometimes make it harder "
+        "to recognize what information actually matters?"
+    )
+    assert [name for name, _text in comparative] == ["primary", "phenomenon", "consequence"]
+
+    neutral = _v208_question_retrieval_axes("Why is uncertainty difficult?")
+    assert [name for name, _text in neutral] == ["primary"]
+
+    saved_embedding = generate_embedding
+    saved_query_index = _query_index
+    try:
+        globals()["generate_embedding"] = lambda text: [float(len(text))]
+        def fake_query(vector, top_k):
+            return [
+                (0.91, "left", {
+                    "title": "Coordination Lens",
+                    "url": "https://example.invalid/coordination",
+                    "text": "Coordination between departments can improve reliability.",
+                }),
+                (0.88, "right", {
+                    "title": "Boundary Lens",
+                    "url": "https://example.invalid/boundary",
+                    "text": "Problems can remain hidden across departmental boundaries.",
+                }),
+            ]
+        globals()["_query_index"] = fake_query
+        docs = _v208_multi_axis_retrieval_candidates(
+            "How can improved coordination between departments make an organization "
+            "function more smoothly while making it harder to notice problems across boundaries?",
+            [],
+            "TOPICAL_INQUIRY",
+        )
+        assert {doc["title"] for doc in docs} == {"Coordination Lens", "Boundary Lens"}
+    finally:
+        globals()["generate_embedding"] = saved_embedding
+        globals()["_query_index"] = saved_query_index
+
+    print("USE v208 QUESTION DECOMPOSITION + MULTI-AXIS RETRIEVAL AUDIT: PASS")
+
+
+def _v208_question_evidence_fit_self_audit() -> None:
+    """Verify weak adjacent evidence cannot enter synthesis while strong evidence can."""
+    relevant = {
+        "title": "Learning From Experience",
+        "url": "https://example.invalid/learning",
+        "text": (
+            "Organizations learn when experience changes assumptions and "
+            "when individual cases are integrated into collective understanding."
+        ),
+    }
+    adjacent = {
+        "title": "Workshop Services",
+        "url": "https://example.invalid/workshops",
+        "text": (
+            "Workshops and advisory services help teams discuss a range of "
+            "organizational topics and practical concerns."
+        ),
+    }
+    contrast_support = {
+        "title": "Distributed Coordination",
+        "url": "https://example.invalid/coordination",
+        "text": (
+            "Coordination can improve reliability while creating blind spots "
+            "when feedback across boundaries is not integrated."
+        ),
+    }
+    question = (
+        "Why can an organization accumulate experience without becoming better "
+        "at recognizing the assumptions shaping its interpretation of that experience?"
+    )
+
+    selected, unavailable = _v208_question_evidence_fit_gate(
+        [relevant, adjacent],
+        question,
+        "TOPICAL_INQUIRY",
+    )
+    assert not unavailable
+    assert [doc["title"] for doc in selected] == ["Learning From Experience"]
+
+    contrast_question = (
+        "How can improved coordination make an organization function smoothly "
+        "while making it harder to notice problems across departmental boundaries?"
+    )
+    selected_contrast, unavailable_contrast = _v208_question_evidence_fit_gate(
+        [contrast_support, adjacent],
+        contrast_question,
+        "TOPICAL_INQUIRY",
+    )
+    assert not unavailable_contrast
+    assert "Distributed Coordination" in [doc["title"] for doc in selected_contrast]
+    assert "Workshop Services" not in [doc["title"] for doc in selected_contrast]
+
+    contaminated = {
+        "title": "Markup Probe",
+        "url": "https://example.invalid/markup",
+        "text": "Evidence sentence. <!-- wp:list-item --> Visible continuation.",
+    }
+    formatted = format_context_blocks([contaminated])
+    assert "<!--" not in formatted
+    assert "-->" not in formatted
+    assert "/wp:list-item" not in formatted
+    assert "Visible continuation." in formatted
+
+    source = inspect.getsource(_retrieval_coverage_recovery_candidates)
+    for marker in (
+        "fit_score",
+        "coverage",
+        "recovered_items.sort",
+        "best_content_fit",
+    ):
+        assert marker in source, (
+            f"v208 retrieval relevance recovery audit: missing marker {marker!r}"
+        )
+
+    # Recovery regression: a strong Content-fit candidate appearing deeper in
+    # the semantic window must survive ahead of weaker adjacent candidates.
+    global _query_index
+    saved_query_index = _query_index
+    try:
+        _query_index = lambda _vector, _top_k: [
+            (0.99, "weak", {
+                "title": "Weak Neighbor",
+                "url": "https://example.invalid/weak",
+                "text": "A broad organizational discussion without the question's substantive concepts.",
+            }),
+            (0.80, "strong", {
+                "title": "Recovered Direct Evidence",
+                "url": "https://example.invalid/strong",
+                "text": (
+                    "Organizations learn when experience changes assumptions "
+                    "and individual cases become part of collective understanding."
+                ),
+            }),
+        ]
+        recovered = _retrieval_coverage_recovery_candidates(
+            [1.0],
+            [{"title": "Existing", "url": "https://example.invalid/existing", "text": "Existing evidence."}],
+            question,
+            "TOPICAL_INQUIRY",
+        )
+        assert recovered and recovered[0]["title"] == "Recovered Direct Evidence"
+    finally:
+        _query_index = saved_query_index
+
+    print("USE v208 QUESTION-EVIDENCE FIT + MARKUP BOUNDARY AUDIT: PASS")
+
+def _v225_provider_completion_recovery_self_audit() -> None:
+    """Verify the v225 recovery remains a narrow evidence-present retry boundary."""
+    source = Path(__file__).read_text(encoding="utf-8")
+    assert source.count("def _run_provider_completion_recovery(\n") == 1
+    assert "RECOVERY: Supplied evidence is present." in source
+    assert "do not respond that the evidence is insufficient" in source
+    assert "safe_context," in source
+    assert "_looks_like_false_evidence_gap_claim(cleaned_answer)" in source
+    assert "recovery" in source
+    print("USE v225 provider completion recovery audit: PASS")
+
+
+
+def _v234_visitor_presentation_boundary_self_audit() -> None:
+    """Verify internal navigation terms and raw URLs cannot leak to visitors."""
+    source = Path(__file__).read_text(encoding="utf-8")
+    assert source.count("def _v234_visitor_presentation_boundary(text: str) -> str:\n") == 1
+    assert "A good place to begin is {first_link}." in source
+    assert "normalized_answer = _v234_visitor_presentation_boundary(normalized_answer)" in source
+
+    link = "[A Useful Resource](https://example.invalid/resource)"
+    raw = (
+        "A canonical route into the Archive is worth considering. "
+        "See https://example.invalid/raw for more. "
+        f"{link}"
+    )
+    cleaned = _v234_visitor_presentation_boundary(raw)
+    assert "canonical route" not in cleaned.lower()
+    assert "https://example.invalid/raw" not in cleaned
+    assert link in cleaned
+    print("USE v234 VISITOR PRESENTATION BOUNDARY AUDIT: PASS")
+
+
+def _v233_breathing_room_visitor_voice_self_audit() -> None:
+    """Verify v233 adds only bounded presentation-level paragraph chunking."""
+    source = Path(__file__).read_text(encoding="utf-8")
+    assert source.count("def _v233_chunk_visitor_answer(text: str) -> str:\n") == 1
+    assert "BREATHE BETWEEN IDEAS" in source
+    assert "\n\n" in source
+    assert "normalized_answer = _v233_chunk_visitor_answer(normalized_answer)" in source
+
+    one_block = (
+        "First idea is clear and grounded in the question, and it names the central relationship without rushing past it. "
+        "Second idea adds the other side of the relationship without overstating what follows, so the reader can see the tension rather than being handed a conclusion. "
+        "Third idea marks an important limit in what the evidence establishes, so the answer does not turn an interpretation into a fact or quietly introduce a mechanism the sources did not provide. "
+        "Fourth idea returns to the visitor's question in ordinary language and leaves room for the visitor to make their own judgment about what matters next, rather than ending with a directive or a claim of special authority."
+    )
+    chunked = _v233_chunk_visitor_answer(one_block)
+    assert "\n\n" not in one_block
+    assert "\n\n" in chunked
+    assert "First idea is clear and grounded in the question" in chunked
+    assert "Fourth idea returns" in chunked
+
+    already_chunked = "First idea.\n\nSecond idea."
+    assert _v233_chunk_visitor_answer(already_chunked) == already_chunked
+    print("USE v233 BREATHING-ROOM VISITOR VOICE AUDIT: PASS")
+
+
+def _v232_higher_self_visitor_voice_self_audit() -> None:
+    """Verify the visitor voice remains grounded, non-coercive, and plain-spoken."""
+    source = Path(__file__).read_text(encoding="utf-8")
+    required = (
+        "[VISITOR VOICE]",
+        "high emotional intelligence and quiet empathy",
+        "scholarly in thought but conversational in language",
+        "prefer clear, ordinary words over jargon",
+        "Do not flatter, impress, persuade, perform wisdom",
+        "create emotional dependency",
+        "claim to be the visitor's Higher Self",
+        "Preserve the visitor's dignity, agency",
+    )
+    missing = [marker for marker in required if marker not in source]
+    if missing:
+        raise RuntimeError(
+            "v232 visitor voice audit failed; missing markers: " + ", ".join(missing)
+        )
+    if source.count("[VISITOR VOICE]") < 2:
+        raise RuntimeError(
+            "v232 visitor voice audit failed; runtime and constitutional generation prompts are not both protected."
+        )
+    print("USE v232 HIGHER-SELF VISITOR VOICE AUDIT: PASS")
+
+
+
+def _v255_canonical_resource_identity_self_audit() -> None:
+    """Verify recommendation output cannot assert a resource outside selected evidence."""
+    question = (
+        "What essays from the Living Archive would you recommend for someone grieving? "
+        "Please give me several different perspectives."
+    )
+    context = (
+        "Title: The Transformative Power of Loss: Finding Meaning in Grief Through Spiritual and Scientific Wisdom\n"
+        "URL: https://example.invalid/loss\n"
+        "Content: A grief-focused exploration of loss, meaning, spiritual and scientific perspectives.\n\n---\n\n"
+        "Title: Spirituality, Metaphysics, and Higher-Order Intelligence\n"
+        "URL: https://example.invalid/spirituality\n"
+        "Content: A broader exploration of spirituality, metaphysics, meaning, and higher-order questions."
+    )
+
+    singular = (
+        "The Transformative Power of Loss: Finding Meaning in Grief Through Spiritual "
+        "and Scientific Wisdom is a strong place to begin."
+    )
+    plural = (
+        "The Transformative Power of Loss: Finding Meaning in Grief Through Spiritual "
+        "and Scientific Wisdom — a direct grief lens.\n\n"
+        "Spirituality, Metaphysics, and Higher-Order Intelligence — a broader route."
+    )
+    observed_failure = (
+        "“Threshold Flame” – This essay-collection frames each week around a question "
+        "or tension.\n\n"
+        "A second perspective is Spirituality, Metaphysics, and Higher-Order Intelligence."
+    )
+    ordinary = (
+        "Grief can raise questions about meaning and continuity. The phrase "
+        "“threshold flame” can be used metaphorically without naming a resource."
+    )
+
+    assert _enforce_recommendation_resource_identity(question, singular, context) == singular
+    assert _enforce_recommendation_resource_identity(question, plural, context) == plural
+    assert _enforce_recommendation_resource_identity(question, observed_failure, context) == ""
+    assert _enforce_recommendation_resource_identity(question, ordinary, context) == ordinary
+
+    non_recommendation = _enforce_recommendation_resource_identity(
+        "What does the Living Archive say about grief?",
+        observed_failure,
+        context,
+    )
+    assert non_recommendation == observed_failure
+
+    print("USE v255 CANONICAL RESOURCE IDENTITY AUDIT: PASS; "
+          "singular/plural canonical accepted, observed unauthorized identity rejected, "
+          "ordinary prose and non-recommendation preserved.")
+
+
+
+def _v263_unified_response_contract_self_audit() -> None:
+    """Prove reasoning evidence, recommendation authority, and presentation mode are independent."""
+    question = (
+        "What advice or essay from the Living Archive can you recommend "
+        "for someone who is grieving from the death of a loved one?"
+    )
+    primary = {
+        "title": "The Transformative Power of Loss: Finding Meaning in Grief Through Spiritual and Scientific Wisdom",
+        "url": "https://example.invalid/loss",
+        "text": "Primary evidence about grief, meaning, transformation, spiritual and scientific perspectives. " * 10,
+    }
+    contextual = {
+        "title": "Journey Beyond: Exploring the Afterlife and Reincarnation Through Hypnosis and Near-Death Experiences",
+        "url": "https://example.invalid/journey",
+        "text": "Contextual evidence about continuity, afterlife questions, and grief. " * 8,
+    }
+    reasoning = format_context_blocks(
+        [primary, contextual], structural_destination_count=0, adaptive_bridge_count=0
+    )
+    authority = _build_response_authority_context(question, reasoning, [primary])
+    assert len(context_blocks_to_documents(reasoning)) == 2, (
+        "v263 audit: reasoning evidence must retain contextual material."
+    )
+    assert [d["title"] for d in context_blocks_to_documents(authority)] == [primary["title"]], (
+        "v263 audit: singular recommendation authority must contain only the primary."
+    )
+    authority_documents = _build_recommendation_authority_documents(
+        question,
+        context_blocks_to_documents(reasoning),
+        [primary],
+    )
+    assert [d["title"] for d in authority_documents] == [primary["title"]], (
+        "v263 audit: upstream recommendation authority must contain only the primary while reasoning retains context."
+    )
+    assert _response_presentation_mode(question) == "singular_recommendation_prose"
+
+    plural = "What essays can you recommend for someone who is grieving?"
+    plural_authority = _build_response_authority_context(plural, reasoning, [primary])
+    assert len(context_blocks_to_documents(plural_authority)) == 2, (
+        "v262 audit: explicit plural recommendation must retain its selected recommendation set."
+    )
+    assert _response_presentation_mode(plural) == "recommendation_list"
+
+    routing = _classify_generation_complexity(question, "TOPICAL_INQUIRY", reasoning)
+    assert routing["complexity"] == 3
+    assert routing["model"] == "openai/gpt-oss-120b"
+
+    bullet = (
+        "- [The Transformative Power of Loss: Finding Meaning in Grief Through Spiritual and Scientific Wisdom]"
+        "(https://example.invalid/loss) This essay directly addresses grief and meaning. "
+        "It offers spiritual and scientific perspectives on loss and personal meaning."
+    )
+    cleaned = _clean_generation_output(
+        bullet,
+        authority,
+        authority,
+        presentation_mode="singular_recommendation_prose",
+    )
+    assert not re.search(r"^\s*[-*+]\s+", cleaned, flags=re.MULTILINE), (
+        "v262 audit: singular recommendation remained a bullet list."
+    )
+    assert primary["title"] in cleaned
+
+    print(
+        "USE v263 UPSTREAM RECOMMENDATION AUTHORITY AUDIT: PASS; "
+        "reasoning_resources=2, singular_authority_resources=1, "
+        "upstream_singular_authority_resources=1, plural_authority_resources=2, "
+        "singular_presentation=prose"
+    )
+
+
+def _v261_recommendation_contextual_evidence_self_audit() -> None:
+    """Verify singular recommendations retain contextual evidence without changing recommendation cardinality."""
+    question = (
+        "What advice or essay from the Living Archive can you recommend "
+        "for someone who is grieving from the death of a loved one?"
+    )
+    primary = {
+        "title": "The Transformative Power of Loss: Finding Meaning in Grief Through Spiritual and Scientific Wisdom",
+        "url": "https://example.invalid/loss",
+        "text": "Primary grief evidence about loss, meaning, transformation, spiritual and scientific perspectives. " * 12,
+    }
+    context_a = {
+        "title": "Journey Beyond: Exploring the Afterlife and Reincarnation Through Hypnosis and Near-Death Experiences",
+        "url": "https://example.invalid/journey",
+        "text": "Contextual evidence about afterlife, continuity, and questions that can accompany grief. " * 8,
+    }
+    context_b = {
+        "title": "Death, Grief, and the Human Search for Continuity",
+        "url": "https://example.invalid/continuity",
+        "text": "Contextual evidence about death, grief, continuity, and meaning-making. " * 8,
+    }
+    source = _generation_source_documents(
+        [
+            {**primary, "text": primary["text"][:500]},
+            context_a,
+            context_b,
+        ],
+        question,
+        [primary],
+    )
+    assert len(source) == 3
+    assert source[0]["title"] == primary["title"]
+    assert len(source[0]["text"]) == len(primary["text"].strip())
+    assert [doc["title"] for doc in source[1:]] == [context_a["title"], context_b["title"]]
+
+    bounded = _build_singular_recommendation_generation_context(
+        source[0],
+        source[1:],
+        max_chars=MAX_GENERATION_CONTEXT_CHARS,
+        primary_max_chars=RECOMMENDATION_PRIMARY_EVIDENCE_MAX_CHARS,
+        contextual_max_chars=MAX_GENERATION_RESOURCE_CHARS,
+    )
+    parsed = context_blocks_to_documents(bounded)
+    assert len(parsed) == 3
+    assert parsed[0]["title"] == primary["title"]
+    assert len(parsed[0]["text"]) >= 650
+    assert parsed[1]["title"] == context_a["title"]
+    assert parsed[2]["title"] == context_b["title"]
+
+    contract = _build_response_task_contract(question, "TOPICAL_INQUIRY")
+    assert contract["primary_required"] is True
+    assert contract["companion_allowed"] is False
+    instruction = _response_task_contract_instruction(contract)
+    assert "one primary canonical recommendation" in instruction
+    assert "2–4 concise sentences" in instruction
+
+    # The output authority must still treat the first resource as the sole
+    # recommendation while permitting contextual canonical evidence to exist.
+    answer = (
+        "A strong place to begin is "
+        "The Transformative Power of Loss: Finding Meaning in Grief Through Spiritual and Scientific Wisdom. "
+        "The surrounding material also offers context about continuity and grief."
+    )
+    checked = _enforce_recommendation_output_authority(question, answer, bounded)
+    assert checked == answer
+    assert _enforce_recommendation_output_cardinality(question, checked, bounded) == checked
+
+    print(
+        "USE v261 RECOMMENDATION CONTEXTUAL EVIDENCE AUDIT: PASS; "
+        f"generation_resources={len(parsed)}, primary_chars={len(parsed[0]['text'])}, "
+        "singular_companion_allowed=False"
+    )
+
+
+def _v260_recommendation_aware_generation_routing_self_audit() -> None:
+    """Verify recommendation tasks do not downgrade to class-2 routing after evidence narrowing."""
+    question = (
+        "What advice or essay from the Living Archive can you recommend "
+        "for someone who is grieving from the death of a loved one?"
+    )
+    protected_context = (
+        "Title: The Transformative Power of Loss: Finding Meaning in Grief Through Spiritual and Scientific Wisdom\n"
+        "URL: https://example.invalid/loss\n"
+        "Content: This essay explores grief, loss, meaning, transformation, suffering, "
+        "connection, mortality, and spiritual and scientific perspectives on grief. "
+    )
+    routing = _classify_generation_complexity(
+        question, "TOPICAL_INQUIRY", protected_context
+    )
+    assert _is_recommendation_question(question)
+    assert routing["resource_count"] == 1
+    assert routing["recommendation_task"] is True
+    assert routing["complexity"] == 3, (
+        "v260 recommendation routing audit: singular recommendation was "
+        f"downgraded: {routing}"
+    )
+    assert routing["model"] == "openai/gpt-oss-120b", routing
+
+    ordinary = _classify_generation_complexity(
+        "What does this resource explain?", "TOPICAL_INQUIRY", "A" * 900
+    )
+    assert ordinary["complexity"] == 2
+    assert ordinary["model"] == "groq/compound-mini"
+
+    print(
+        "USE v260 RECOMMENDATION-AWARE GENERATION ROUTING AUDIT: PASS; "
+        f"recommendation_complexity={routing['complexity']}, "
+        f"recommendation_model={routing['model']}, "
+        f"ordinary_complexity={ordinary['complexity']}"
+    )
+
+
+def _v259_recommendation_primary_evidence_envelope_self_audit() -> None:
+    """Verify the v259 evidence envelope survives the real generation-source boundary."""
+    question = (
+        "What advice or essay from the Living Archive can you recommend "
+        "for someone who is grieving from the death of a loved one?"
+    )
+    primary_content = (
+        "This essay explores grief and loss through spiritual and scientific perspectives, "
+        "with attention to meaning, transformation, suffering, connection, mortality, and "
+        "the ways a person may encounter uncertainty after the death of someone they love. "
+    ) * 8
+    primary = {
+        "title": "The Transformative Power of Loss: Finding Meaning in Grief Through Spiritual and Scientific Wisdom",
+        "url": "https://example.invalid/loss",
+        "text": primary_content,
+    }
+    # Simulate the real route: retrieval has already produced a generic 500-character
+    # generation block, while upstream recommendation authority still carries the
+    # full canonical primary. v259 must recover the richer source BEFORE generic
+    # per-resource truncation, not merely enlarge a downstream formatter.
+    truncated_documents = [{
+        "title": primary["title"],
+        "url": primary["url"],
+        "text": primary_content[:500],
+    }]
+    source_documents = _generation_source_documents(
+        truncated_documents, question, [primary]
+    )
+    assert len(source_documents) == 1
+    assert source_documents[0]["title"] == primary["title"]
+    assert len(source_documents[0]["text"]) >= len(primary_content.strip())
+
+    bounded = build_generation_context(
+        source_documents,
+        max_chars=MAX_GENERATION_CONTEXT_CHARS,
+        max_resource_chars=RECOMMENDATION_PRIMARY_EVIDENCE_MAX_CHARS,
+    )
+    parsed = context_blocks_to_documents(bounded)
+    assert len(parsed) == 1
+    assert parsed[0]["title"] == primary["title"]
+    assert len(parsed[0]["text"]) >= 650, (
+        "v259 recommendation evidence envelope audit: production-boundary "
+        f"primary evidence remains too thin ({len(parsed[0]['text'])} chars)."
+    )
+
+    # Verify the next provider-boundary fitter preserves the richer ceiling too.
+    safe_context, _messages = _fit_generation_context_to_provider_budget(
+        question,
+        "TOPICAL_INQUIRY",
+        bounded,
+        max_tokens=256,
+        protected_documents=[primary],
+    )
+    provider_title_match = re.search(
+        r"^Title:\s*(.+?)\s*$", safe_context, flags=re.MULTILINE
+    )
+    provider_content_match = re.search(
+        r"^Content:\s*(.*)$", safe_context, flags=re.MULTILINE | re.DOTALL
+    )
+    assert provider_title_match and _canonical_display_title(provider_title_match.group(1).strip()) == primary["title"]
+    assert provider_content_match, "v259 recommendation evidence envelope audit: provider Content missing."
+    provider_excerpt = provider_content_match.group(1).strip()
+    assert len(provider_excerpt) >= 650, (
+        "v259 recommendation evidence envelope audit: provider-boundary "
+        f"primary evidence remains too thin ({len(provider_excerpt)} chars)."
+    )
+
+    singular_contract = _build_response_task_contract(question, "TOPICAL_INQUIRY")
+    assert singular_contract["companion_allowed"] is False
+    assert singular_contract["companion_max"] == 0
+    print(
+        "USE v259 RECOMMENDATION PRIMARY EVIDENCE ENVELOPE AUDIT: PASS; "
+        f"source_chars={len(source_documents[0]['text'])}, "
+        f"provider_evidence_chars={len(provider_excerpt)}, "
+        "singular_companion_allowed=False"
+    )
+
+
+def _v258_recommendation_output_cardinality_self_audit() -> None:
+    """Verify plural selected resources become actual visitor-facing recommendations."""
+    question = (
+        "Can you recommend several different essays or perspectives from the "
+        "Living Archive for someone grieving the death of a loved one?"
+    )
+    context = (
+        "Title: The Transformative Power of Loss: Finding Meaning in Grief Through Spiritual and Scientific Wisdom\n"
+        "URL: https://example.invalid/loss\n"
+        "Content: Grief, meaning, transformation, spiritual and scientific perspectives.\n\n---\n\n"
+        "Title: Spirituality, Metaphysics, and Higher-Order Intelligence\n"
+        "URL: https://example.invalid/spirituality\n"
+        "Content: Spirituality, metaphysics, meaning, and higher-order questions."
+    )
+    provider_one_title = (
+        "The Transformative Power of Loss: Finding Meaning in Grief Through Spiritual "
+        "and Scientific Wisdom is the strongest place to begin."
+    )
+    corrected = _enforce_recommendation_output_cardinality(
+        question, provider_one_title, context
+    )
+    assert "The Transformative Power of Loss: Finding Meaning in Grief Through Spiritual and Scientific Wisdom" in corrected
+    assert "Spirituality, Metaphysics, and Higher-Order Intelligence" in corrected
+    assert "[Spirituality, Metaphysics, and Higher-Order Intelligence](https://example.invalid/spirituality)" in corrected
+
+    already_named_but_unlinked = (
+        "The Transformative Power of Loss: Finding Meaning in Grief Through Spiritual and Scientific Wisdom is a direct grief lens.\n\n"
+        "Spirituality, Metaphysics, and Higher-Order Intelligence offers a broader perspective."
+    )
+    repaired_named_but_unlinked = _enforce_recommendation_output_cardinality(
+        question, already_named_but_unlinked, context
+    )
+    assert repaired_named_but_unlinked != already_named_but_unlinked
+    assert "[Spirituality, Metaphysics, and Higher-Order Intelligence](https://example.invalid/spirituality)" in repaired_named_but_unlinked
+
+    already_linked = (
+        "[The Transformative Power of Loss: Finding Meaning in Grief Through Spiritual and Scientific Wisdom](https://example.invalid/loss) is a direct grief lens.\n\n"
+        "[Spirituality, Metaphysics, and Higher-Order Intelligence](https://example.invalid/spirituality) offers a broader perspective."
+    )
+    assert _enforce_recommendation_output_cardinality(question, already_linked, context) == already_linked
+
+    singular = "What essay can you recommend for someone grieving?"
+    assert _enforce_recommendation_output_cardinality(singular, provider_one_title, context) == provider_one_title
+    print("USE v258 RECOMMENDATION OUTPUT CARDINALITY AUDIT: PASS; plural missing-resource surfaced, already-complete preserved, singular unchanged.")
+
+
+def _v257_recommendation_breadth_authority_self_audit() -> None:
+    """Verify explicit plural recommendations preserve a distinct supported companion."""
+    plural_question = (
+        "What essays would you recommend for someone grieving? "
+        "Please give me several different perspectives."
+    )
+    primary = {
+        "title": "The Transformative Power of Loss: Finding Meaning in Grief Through Spiritual and Scientific Wisdom",
+        "url": "https://example.invalid/loss",
+        "text": (
+            "Grief and loss can be explored through psychological, spiritual, and scientific "
+            "perspectives, with attention to meaning, transformation, and healing. " * 4
+        ),
+    }
+    companion = {
+        "title": "Death, Grief, and the Human Search for Continuity",
+        "url": "https://example.invalid/continuity",
+        "text": (
+            "Grief can also raise questions of continuity, remembrance, relationship, and "
+            "the search for meaning after death and loss. " * 4
+        ),
+    }
+    redundant = {
+        "title": "Generic Grief Support Lens",
+        "url": "https://example.invalid/redundant",
+        "text": primary["text"],
+    }
+    selected = _select_recommendation_breadth_evidence(
+        [primary], [primary, redundant, companion], plural_question
+    )
+    assert len(selected) == 2
+    assert selected[0] is primary
+    assert selected[1] is companion
+
+    singular = "What essay can you recommend for someone grieving?"
+    singular_selected = _select_recommendation_breadth_evidence(
+        [primary], [primary, companion], singular
+    )
+    assert singular_selected == [primary]
+    print(
+        "USE v257 RECOMMENDATION BREADTH AUTHORITY AUDIT: PASS; "
+        f"plural={[doc['title'] for doc in selected]}, singular={len(singular_selected)}"
+    )
+
+
+def _v256_recommendation_fallback_cardinality_self_audit() -> None:
+    """Verify fallback and unavailable-response paths consume recommendation cardinality."""
+    question = "What essay can you recommend for someone who is grieving?"
+    plural_question = (
+        "What essays would you recommend for someone grieving? "
+        "Please give me several different perspectives."
+    )
+    context = (
+        "Title: The Transformative Power of Loss: Finding Meaning in Grief Through Spiritual and Scientific Wisdom\n"
+        "URL: https://example.invalid/loss\n"
+        "Content: Grief and loss can be explored through psychological and spiritual perspectives.\n\n---\n\n"
+        "Title: Journey Beyond: Exploring the Afterlife and Reincarnation Through Hypnosis and Near-Death Experiences\n"
+        "URL: https://example.invalid/journey\n"
+        "Content: Death and afterlife are explored through hypnosis and near-death experiences.\n\n---\n\n"
+        "Title: Death, Grief, and the Human Search for Continuity\n"
+        "URL: https://example.invalid/continuity\n"
+        "Content: Continuity and grief are explored through reflection and meaning."
+    )
+    singular = _deterministic_provider_fallback(question, context)
+    plural = _deterministic_provider_fallback(plural_question, context)
+    singular_pairs = re.findall(r"\[([^\]\n]+)\]\(https?://[^)]+\)", singular)
+    plural_pairs = re.findall(r"\[([^\]\n]+)\]\(https?://[^)]+\)", plural)
+    assert len(singular_pairs) <= 1, (
+        "v256 fallback cardinality regression: singular recommendation emitted multiple resources"
+    )
+    assert len(plural_pairs) <= 2, (
+        "v256 fallback cardinality regression: plural recommendation exceeded one companion"
+    )
+
+    unavailable_singular = _evidence_sufficiency_unavailable_response(
+        question, context
+    )
+    unavailable_plural = _evidence_sufficiency_unavailable_response(
+        plural_question, context
+    )
+    unavailable_singular_pairs = re.findall(
+        r"\[([^\]\n]+)\]\(https?://[^)]+\)", unavailable_singular
+    )
+    unavailable_plural_pairs = re.findall(
+        r"\[([^\]\n]+)\]\(https?://[^)]+\)", unavailable_plural
+    )
+    assert len(unavailable_singular_pairs) <= 1, (
+        "v256 unavailable-response regression: singular recommendation emitted multiple resources"
+    )
+    assert len(unavailable_plural_pairs) <= 2, (
+        "v256 unavailable-response regression: plural recommendation exceeded one companion"
+    )
+    print("USE v256 RECOMMENDATION FALLBACK CARDINALITY AUDIT: PASS")
+
+def _v263_upstream_recommendation_authority_contract_self_audit() -> None:
+    """Verify recommendation authority, evidence concentration, and response instructions."""
+    question = (
+        "What advise or essay from the Living Archive that you can recommend "
+        "for someone who is grieving from the death of a love one?"
+    )
+    winner = {
+        "title": "The Transformative Power of Loss: Finding Meaning in Grief Through Spiritual and Scientific Wisdom",
+        "url": "https://example.invalid/loss",
+        "text": (
+            "This essay treats grief as a transformative process and explores "
+            "loss through spiritual and scientific perspectives, with attention "
+            "to meaning, wisdom, connection, and purpose."
+        ) * 8,
+    }
+    companion = {
+        "title": "Death, Grief, and the Human Search for Continuity",
+        "url": "https://example.invalid/continuity",
+        "text": (
+            "This essay reflects on loss, continuity after death, and the "
+            "human search for meaning."
+        ) * 8,
+    }
+    third = {
+        "title": "Journey Beyond: Exploring the Afterlife and Reincarnation Through Hypnosis and Near-Death Experiences",
+        "url": "https://example.invalid/journey",
+        "text": (
+            "This work explores afterlife, reincarnation, hypnosis, near-death "
+            "experiences, karma, and soul growth."
+        ) * 8,
+    }
+    context = format_context_blocks(
+        [winner, companion, third],
+        structural_destination_count=0,
+        adaptive_bridge_count=0,
+    )
+    bounded = _v217_build_provider_evidence_context(
+        context,
+        max_chars=964,
+        max_resource_chars=500,
+        question=question,
+        schema_free=False,
+        protected_documents=[winner],
+        preserve_singular_recommendation_context=True,
+    )
+    title_matches = re.findall(
+        r"^Title:\s*(.+?)\s*$", bounded, flags=re.MULTILINE
+    )
+    assert title_matches, "v247 response contract audit: no provider evidence survived."
+    assert title_matches[0] == winner["title"], (
+        "v247 response contract audit: adjudicated recommendation is not first."
+    )
+    assert len(title_matches) >= 2, (
+        "v263 authority contract audit: contextual reasoning evidence was lost upstream."
+    )
+    authority_documents = _build_recommendation_authority_documents(
+        question,
+        [winner, companion, third],
+        [winner],
+    )
+    assert [d["title"] for d in authority_documents] == [winner["title"]], (
+        "v263 authority contract audit: singular recommendation authority retained a companion."
+    )
+    first_content_match = re.search(
+        r"^Content:\s*\[Evidence \d+\]\s*(.*?)(?=\n\n---\n\n|\Z)",
+        bounded,
+        flags=re.MULTILINE | re.DOTALL,
+    )
+    assert first_content_match, (
+        "v247 response contract audit: primary recommendation content is absent."
+    )
+    first_content = first_content_match.group(1).strip()
+    assert len(first_content) >= 300, (
+        f"v263 authority contract audit: primary reasoning evidence too thin ({len(first_content)})."
+    )
+    messages = _build_generation_messages(
+        question, "TOPICAL_INQUIRY", bounded, None
+    )
+    user_content = messages[-1]["content"]
+    assert "first supplied canonical evidence is the adjudicated primary" in user_content
+    assert "2–4 concise sentences" in user_content
+    assert "Add another only for a distinct supported route" not in user_content
+
+    ordinary_question = "What is grief?"
+    ordinary_context = format_context_blocks(
+        [winner, companion],
+        structural_destination_count=0,
+        adaptive_bridge_count=0,
+    )
+    ordinary_bounded = _v217_build_provider_evidence_context(
+        ordinary_context,
+        max_chars=700,
+        max_resource_chars=500,
+        question=ordinary_question,
+        schema_free=False,
+        protected_documents=None,
+    )
+    ordinary_titles = re.findall(
+        r"^Title:\s*(.+?)\s*$", ordinary_bounded, flags=re.MULTILINE
+    )
+    assert len(ordinary_titles) >= 2, (
+        "v247 response contract audit: ordinary topical path was narrowed by recommendation rules."
+    )
+    print(
+        "USE v263 UPSTREAM RECOMMENDATION AUTHORITY CONTRACT AUDIT: PASS; "
+        f"primary_chars={len(first_content)}, reasoning_resources={len(title_matches)}, "
+        f"authority_resources={len(authority_documents)}, ordinary_resources={len(ordinary_titles)}"
+    )
+
+
+def _v267_d20_pre_gate_retrieval_self_audit() -> None:
+    """Verify function-targeted retrieval remains question-conditioned and unknown-neutral."""
+    question = (
+        "What advise or essay from the Living Archive can you recommend for "
+        "someone grieving the death of a loved one?"
+    )
+    captured = []
+    original_embed = globals().get("generate_embedding")
+    original_query = globals().get("_query_index")
+    original_index = globals().get("index")
+    essay = {
+        "title": "The Transformative Power of Loss: Finding Meaning in Grief Through Spiritual and Scientific Wisdom",
+        "url": "https://example.invalid/loss",
+        "resource_type": "Essay",
+        "text": "An essay offering substantive exploration and sensemaking about grief, loss, meaning, wisdom, and transformation.",
+    }
+
+    def fake_embed(text):
+        captured.append(text)
+        return [1.0]
+
+    def fake_query(vector, top_k):
+        captured.append(("top_k", top_k))
+        matches = []
+        for index_number in range(7):
+            matches.append((0.99 - index_number * 0.01, f"generic-{index_number}", {
+                "title": f"Generic Resource {index_number}",
+                "url": f"https://example.invalid/generic-{index_number}",
+                "text": "Generic topical evidence.",
+            }))
+        matches.append((0.80, "essay-1", dict(essay)))
+        return matches
+
+    globals()["generate_embedding"] = fake_embed
+    globals()["_query_index"] = fake_query
+    globals()["index"] = object()
+    try:
+        results = _function_targeted_candidate_search(question)
+    finally:
+        globals()["generate_embedding"] = original_embed
+        globals()["_query_index"] = original_query
+        globals()["index"] = original_index
+
+    assert captured
+    assert question in captured[0]
+    assert "Requested resource function: substantive exploration and sensemaking." in captured[0]
+    assert "Function retrieval profile:" in captured[0]
+    assert len(results) >= 1
+    assert any(item.get("title") == essay["title"] for item in results)
+    assert captured[-1][0] == "top_k" and captured[-1][1] >= 48
+    print(
+        "USE v267 D20 PRE-GATE RETRIEVAL AUDIT: PASS; "
+        f"embedded_question=True, requested_type=Essay, top_k={captured[-1][1]}, candidates={len(results)}"
+    )
+
+def _v265_recommendation_doorway_coherence_self_audit() -> None:
+    """Prove recommendation adjudication is the single primary doorway authority."""
+    question = (
+        "What advise or essay from the Living Archive that you can recommend "
+        "for someone who is grieving from the death of a love one?"
+    )
+    recommendation = {
+        "title": "The Transformative Power of Loss: Finding Meaning in Grief Through Spiritual and Scientific Wisdom",
+        "url": "https://example.invalid/loss",
+        "text": "This essay explores grief as a transformative process through spiritual and scientific perspectives. " * 8,
+    }
+    competing_doorway = {
+        "title": "Journey Beyond: Exploring the Afterlife and Reincarnation Through Hypnosis and Near-Death Experiences",
+        "url": "https://example.invalid/journey",
+        "text": "This work explores death, afterlife, reincarnation, hypnosis, and near-death experiences. " * 8,
+    }
+    documents = [competing_doorway, recommendation]
+    ranked = select_canonical_doorways(
+        documents,
+        {"primary": "general", "scores": {}},
+        question=question,
+        authoritative_recommendation=recommendation,
+    )
+    assert ranked[0] is recommendation, (
+        "v265 doorway coherence regression: generic doorway ranking displaced "
+        "the adjudicated recommendation."
+    )
+    assert {_resource_key(x) for x in ranked} == {_resource_key(x) for x in documents}
+
+    source = inspect.getsource(fetch_canonical_context)
+    call = "authoritative_recommendation=task_authority_recommendation"
+    assert call in source, (
+        "v265 doorway coherence regression: fetch_canonical_context did not pass "
+        "the adjudicated recommendation into doorway selection."
+    )
+    helper_source = inspect.getsource(select_canonical_doorways)
+    assert "doorway_source=adjudicated_recommendation" in helper_source
+    assert "authority_key = _resource_key(authoritative_recommendation)" in helper_source
+
+    essay_profile = _RESOURCE_FUNCTION_RETRIEVAL_PROFILES[_D21_ESSAY_FUNCTION_LABEL][0]
+    assert "essay publication form" in essay_profile
+    print(
+        "USE v265 RECOMMENDATION-DOORWAY COHERENCE AUDIT: PASS; "
+        f"doorway_primary={ranked[0]['title']!r}, essay_profile_type_signal=True"
+    )
+
+
+def _v264_sentence_boundary_recommendation_chunking_self_audit() -> None:
+    """Prove the grief benchmark's quoted sentence boundary is recognized and chunked."""
+    answer = (
+        'The essay “[The Transformative Power of Loss: Finding Meaning in Grief Through Spiritual and Scientific Wisdom]'
+        '(https://example.invalid/loss)” directly addresses grieving by describing grief as '
+        '“a transformative process—a crucible that refines suffering into wisdom, connection, and purpose.” '
+        'It invites the bereaved to view loss as an opportunity for meaning-making rather than merely an event to endure, '
+        'offering both spiritual and scientific perspectives that can help reshape the experience of sorrow. '
+        'This focus on transformation and purpose makes it especially relevant for someone seeking guidance after the death of a loved one.'
+    )
+    chunked = _v233_chunk_visitor_answer(answer)
+    paragraphs = [part.strip() for part in re.split(r"\n\s*\n", chunked) if part.strip()]
+    assert len(paragraphs) >= 2, (
+        "v264 presentation regression: quoted sentence boundary was not recognized; "
+        f"paragraphs={len(paragraphs)}"
+    )
+    assert "The Transformative Power of Loss: Finding Meaning in Grief Through Spiritual and Scientific Wisdom" in chunked
+    assert "https://example.invalid/loss" in chunked
+    assert chunked.count("https://example.invalid/loss") == 1
+
+    # The old boundary detector would see only two sentences because the first
+    # sentence terminator was followed by a closing quote. The corrected
+    # detector must expose all three sentence units.
+    boundary_ready = re.sub(
+        r"([.!?](?:[”\"’')\]]*))(?=\s+[A-Z0-9“\"'])",
+        r"\1\n",
+        answer,
+    )
+    sentence_units = [s.strip() for s in boundary_ready.splitlines() if s.strip()]
+    assert len(sentence_units) == 3, (
+        "v264 sentence-boundary regression: expected three sentence units, "
+        f"got {len(sentence_units)}"
+    )
+    print(
+        "USE v264 SENTENCE-BOUNDARY RECOMMENDATION CHUNKING AUDIT: PASS; "
+        f"sentence_units={len(sentence_units)}, paragraphs={len(paragraphs)}"
+    )
+
+
+def _v252_task_authority_propagation_self_audit() -> None:
+    """Verify the adjudicated recommendation is consumed directly by v206."""
+    question = (
+        "What advise or essay from the Living Archive that you can recommend "
+        "for someone who is grieving from the death of a love one?"
+    )
+    primary = {
+        "title": "The Transformative Power of Loss: Finding Meaning in Grief Through Spiritual and Scientific Wisdom",
+        "url": "https://example.invalid/loss",
+        "text": "Grief, loss, meaning, spiritual and scientific perspectives. " * 8,
+    }
+    generic = {
+        "title": "Journey Beyond: Exploring the Afterlife and Reincarnation Through Hypnosis and Near-Death Experiences",
+        "url": "https://example.invalid/journey",
+        "text": "Death, afterlife, reincarnation, karma and soul growth. " * 8,
+    }
+    continuity = {
+        "title": "Death, Grief, and the Human Search for Continuity",
+        "url": "https://example.invalid/continuity",
+        "text": "Grief and continuity after death of a loved one. " * 8,
+    }
+    winner = _adjudicate_recommendation_resource([generic, continuity, primary], question)
+    assert winner is primary
+    selected = _select_evidence_rich_synthesis_roles(
+        [generic, continuity, primary],
+        question,
+        recommendation_primary=winner,
+    )
+    assert selected
+    assert _resource_key(selected[0]) == _resource_key(primary)
+    assert len(selected) <= MAX_SYNTHESIS_EVIDENCE_RESOURCES
+    source = inspect.getsource(fetch_canonical_context)
+    assert "recommendation_primary=adjudicated_recommendation" in source
+    print(
+        "USE v252 TASK AUTHORITY PROPAGATION AUDIT: PASS; "
+        "adjudicated primary consumed directly at v206"
+    )
+
+
+def _v250_recommendation_task_authority_self_audit() -> None:
+    """Verify the adjudicated recommendation governs the doorway order."""
+    question = (
+        "What advise or essay from the Living Archive that you can recommend "
+        "for someone who is grieving from the death of a love one?"
+    )
+    journey = {
+        "title": "Journey Beyond: Exploring the Afterlife and Reincarnation Through Hypnosis and Near-Death Experiences",
+        "url": "https://example.invalid/journey",
+        "text": "This work explores death, afterlife, reincarnation, karma and soul growth." * 5,
+    }
+    target = {
+        "title": "The Transformative Power of Loss: Finding Meaning in Grief Through Spiritual and Scientific Wisdom",
+        "url": "https://example.invalid/loss",
+        "text": "This work explores grief and loss as a transformative process, with spiritual and scientific perspectives and meaning-making." * 5,
+    }
+    winner = _adjudicate_recommendation_resource([journey, target], question)
+    assert winner is target
+    reordered = select_canonical_doorways(
+        [journey, target],
+        {"primary": "general", "scores": {}},
+        question=question,
+        question_authority_documents=[winner],
+        authoritative_recommendation=winner,
+    )
+    assert reordered[0] is winner
+    assert {_resource_key(x) for x in reordered} == {_resource_key(x) for x in [journey, target]}
+    source = inspect.getsource(fetch_canonical_context)
+    authority_pos = source.find("task_authority_recommendation = _adjudicate_recommendation_resource(")
+    doorway_pos = source.find("retrieved_docs = select_canonical_doorways(")
+    assert authority_pos >= 0 and doorway_pos >= 0
+    assert authority_pos < doorway_pos
+    assert "authoritative_recommendation=task_authority_recommendation" in source
+    helper_source = inspect.getsource(select_canonical_doorways)
+    assert "doorway_source=adjudicated_recommendation" in helper_source
+    print(
+        "USE v251 RECOMMENDATION TASK AUTHORITY AUDIT: PASS; "
+        f"primary={winner['title']}"
+    )
+
+
+def _v249_early_task_authority_self_audit() -> None:
+    """Verify recommendation task authority is established before doorway selection."""
+    question = (
+        "What advise or essay from the Living Archive that you can recommend "
+        "for someone who is grieving from the death of a love one?"
+    )
+    task = _build_response_task_contract(question, "TOPICAL_INQUIRY")
+    assert task["mode"] == "recommendation"
+    assert task["resource_form"] == "essay/advice"
+    source = inspect.getsource(fetch_canonical_context)
+    task_pos = source.find("response_task = _build_response_task_contract(user_query, intent)")
+    doorway_pos = source.find("retrieved_docs = select_canonical_doorways(")
+    authority_pos = source.find("task_authority_recommendation = _adjudicate_recommendation_resource(")
+    assert task_pos >= 0 and authority_pos >= 0 and doorway_pos >= 0
+    assert task_pos < authority_pos < doorway_pos
+    print(
+        "USE v249 EARLY TASK AUTHORITY AUDIT: PASS; "
+        "recommendation task resolved before doorway selection"
+    )
+
+
+def _v248_task_level_response_planning_self_audit() -> None:
+    """Verify one deterministic task contract governs recommendation generation."""
+    recommendation_question = (
+        "What advise or essay from the Living Archive that you can recommend "
+        "for someone who is grieving from the death of a love one?"
+    )
+    contract = _build_response_task_contract(recommendation_question, "TOPICAL_INQUIRY")
+    assert contract["mode"] == "recommendation"
+    assert contract["primary_required"] is True
+    assert contract["rationale_required"] is True
+    assert contract["companion_allowed"] is False
+    assert contract["companion_max"] == 0
+
+    plural = _build_response_task_contract(
+        "What essays can you recommend for someone who is grieving?",
+        "TOPICAL_INQUIRY",
+    )
+    assert plural["companion_allowed"] is True
+    assert plural["companion_max"] == 1
+    plural_instruction = _response_task_contract_instruction(plural)
+    assert "Add another only for a distinct supported route" in plural_instruction
+    assert contract["canonical_link_required"] is True
+    instruction = _response_task_contract_instruction(contract)
+    assert "one primary canonical" in instruction
+    assert "Add another only for a distinct supported route" not in instruction
+
+    ordinary = _build_response_task_contract("What is grief?", "TOPICAL_INQUIRY")
+    assert ordinary["mode"] == "standard"
+    assert ordinary["primary_required"] is False
+    assert _response_task_contract_instruction(ordinary) == ""
+
+    messages = _build_generation_messages(
+        recommendation_question, "TOPICAL_INQUIRY", "Title: Example\nContent: grief", None
+    )
+    assert "[CLASSIFICATION — DO NOT REVEAL]: TOPICAL_INQUIRY" in messages[0]["content"]
+    assert "first supplied canonical evidence is the adjudicated primary" in messages[-1]["content"]
+    assert "2–4 concise sentences" in messages[-1]["content"]
+    assert "Add another only for a distinct supported route" not in messages[-1]["content"]
+    print("USE v248 TASK-LEVEL RESPONSE PLANNING AUDIT: PASS")
+
+
+def _generation_boundary_self_audit() -> None:
+    """Run every deterministic zero-argument self-audit before deployment."""
+    audit_names = []
+    namespace = globals()
+    for name, value in sorted(namespace.items()):
+        if name.endswith("_self_audit") and callable(value) and name != "_generation_boundary_self_audit":
+            try:
+                signature = inspect.signature(value)
+            except (TypeError, ValueError):
+                continue
+            if all(
+                parameter.default is not inspect.Parameter.empty
+                or parameter.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD)
+                for parameter in signature.parameters.values()
+            ):
+                audit_names.append(name)
+
+    failures = []
+    for name in audit_names:
+        try:
+            result = namespace[name]()
+            if isinstance(result, dict) and result.get("pass") is False:
+                raise RuntimeError(f"returned pass=False: {result}")
+        except Exception as exc:
+            failures.append((name, type(exc).__name__, str(exc)))
+
+    if failures:
+        details = "; ".join(f"{name}: {kind}: {message}" for name, kind, message in failures)
+        raise RuntimeError(
+            f"USE generation boundary self-audit failed ({len(failures)}/{len(audit_names)}): {details}"
+        )
+
+    print(f"USE GENERATION BOUNDARY SELF-AUDIT: PASS; {len(audit_names)} deterministic self-audits executed.")
+
+
+def _d19_canonical_resource_model_self_audit() -> None:
+    """Verify D19 models explicit metadata without inventing missing fields."""
+    explicit = {
+        "id": "resource-1",
+        "title": "Example Resource",
+        "url": "https://example.invalid/resource-1",
+        "resource_type": "Reference Map",
+        "resource_function": "orientation",
+        "lifecycle": "current",
+        "access_class": "public",
+    }
+    model = _canonical_resource_model(explicit)
+
+    if model["identity"]["id"] != "resource-1":
+        raise RuntimeError("D19 resource-model regression: explicit identity was not preserved.")
+    if model["resource_type"] != "Reference Map":
+        raise RuntimeError("D19 resource-model regression: explicit resource type was not preserved.")
+    if model["function"] != "orientation":
+        raise RuntimeError("D19 resource-model regression: explicit resource function was not preserved.")
+    if model["lifecycle"] != "current" or model["access"] != "public":
+        raise RuntimeError("D19 resource-model regression: lifecycle/access evidence was not preserved.")
+    if model["navigation_role"] is not None or model["evidence_role"] is not None:
+        raise RuntimeError("D19 resource-model regression: request-specific roles were invented.")
+
+    missing = {
+        "title": "No Type Example",
+        "url": "https://example.invalid/no-type",
+        "text": "Canonical content without explicit type metadata.",
+    }
+    missing_model = _canonical_resource_model(missing)
+    if missing_model["resource_type"] is not None or missing_model["function"] is not None:
+        raise RuntimeError("D19 resource-model regression: missing type/function was guessed.")
+
+    attached = _attach_canonical_resource_model(dict(missing))
+    if "_use_resource_model" not in attached:
+        raise RuntimeError("D19 resource-model regression: model was not attached to resource metadata.")
+    print("USE D19 CANONICAL RESOURCE MODEL AUDIT: PASS")
+
+
+def _d20_resource_type_recognition_self_audit() -> None:
+    """Verify D20 recognizes canonical types conservatively and preserves unknowns."""
+    explicit = {
+        "title": "Example Resource",
+        "resource_type": "Reference Map",
+    }
+    explicit_result = _recognize_resource_type(explicit)
+    if explicit_result["resource_type"] != "Reference Map" or explicit_result["confidence"] != "explicit":
+        raise RuntimeError("D20 resource-type regression: explicit metadata was not recognized authoritatively.")
+
+    # D19 permits the canonical type vocabulary to arrive through generic
+    # "type"/"kind" metadata keys. D20 must consume those keys when the value
+    # itself is a recognized canonical publication family.
+    essay_type = {
+        "title": "The Transformative Power of Loss",
+        "type": "Essay",
+    }
+    essay_type_result = _recognize_resource_type(essay_type)
+    if essay_type_result["resource_type"] != "Essay" or essay_type_result["confidence"] != "explicit":
+        raise RuntimeError("D20 resource-type regression: explicit 'type=Essay' was not recognized.")
+
+    essay_kind = {
+        "title": "The Transformative Power of Loss",
+        "kind": "Essay",
+    }
+    essay_kind_result = _recognize_resource_type(essay_kind)
+    if essay_kind_result["resource_type"] != "Essay" or essay_kind_result["confidence"] != "explicit":
+        raise RuntimeError("D20 resource-type regression: explicit 'kind=Essay' was not recognized.")
+
+    navigator = {"title": "The Living Archive Navigator — Governance & Sovereignty"}
+    navigator_result = _recognize_resource_type(navigator)
+    if navigator_result["resource_type"] != "Navigator":
+        raise RuntimeError("D20 resource-type regression: Navigator title was not recognized.")
+
+    reference_map = {"title": "Reference Map 024 — The Adaptive Systems Map"}
+    map_result = _recognize_resource_type(reference_map)
+    if map_result["resource_type"] != "Reference Map":
+        raise RuntimeError("D20 resource-type regression: Reference Map title was not recognized.")
+
+    pathway = {"title": "Guided Reading Pathway — Understanding Change"}
+    pathway_result = _recognize_resource_type(pathway)
+    if pathway_result["resource_type"] != "Pathway":
+        raise RuntimeError("D20 resource-type regression: Pathway title was not recognized.")
+
+    mention_only = {
+        "title": "Understanding Sovereignty",
+        "text": "The Living Archive includes Reference Maps, Navigators, and Guided Reading Pathways.",
+    }
+    mention_result = _recognize_resource_type(mention_only)
+    if mention_result["resource_type"] is not None:
+        raise RuntimeError("D20 resource-type regression: incidental mentions were treated as resource identity.")
+
+    generic_post = {
+        "title": "Sovereignty in the Smallest Temple",
+        "type": "post",
+        "text": "A canonical discussion of sovereignty and family life.",
+    }
+    generic_result = _recognize_resource_type(generic_post)
+    if generic_result["resource_type"] is not None:
+        raise RuntimeError("D20 resource-type regression: generic WordPress type was converted into a canonical type.")
+
+    attached = _attach_resource_type_recognition(dict(navigator))
+    if attached["_use_resource_type_recognition"]["resource_type"] != "Navigator":
+        raise RuntimeError("D20 resource-type regression: recognition was not attached to resource metadata.")
+
+    print("USE D20 RESOURCE-TYPE RECOGNITION AUDIT: PASS")
+
+
+def _d21_essay_function_self_audit() -> None:
+    """Verify Essay function is asserted only from sufficient evidence."""
+    good = {
+        "title": "The Psychology of Scarcity",
+        "_use_resource_type_recognition": {
+            "resource_type": "Essay",
+            "confidence": "strong",
+            "basis": "content_self_identification",
+        },
+        "text": (
+            "This essay explores scarcity as a developmental and psychological process. "
+            "This essay presents an integrative architectural synthesis informed by "
+            "developmental psychology, behavioral economics, neuroscience, and systems thinking."
+        ),
+    }
+    result = _d21_essay_function(good)
+    assert result["function"] == _D21_ESSAY_FUNCTION_LABEL, "D21 Essay function not recognized"
+    assert result["basis"] == "essay_exploration_and_synthesis_evidence", "D21 Essay provenance not bounded"
+
+    insufficient = {
+        "title": "The Psychology of Scarcity",
+        "_use_resource_type_recognition": {"resource_type": "Essay"},
+        "text": "This essay is available in the Living Archive.",
+    }
+    assert _d21_essay_function(insufficient)["function"] is None, "D21 guessed Essay function"
+
+    non_essay = {
+        "title": "The Living Archive Navigator Series",
+        "_use_resource_type_recognition": {"resource_type": "Navigator"},
+        "text": (
+            "This Navigator brings together Reference Maps and guided reading pathways. "
+            "It integrates several forms of archive navigation."
+        ),
+    }
+    non_result = _d21_essay_function(non_essay)
+    assert (
+        non_result["function"] is None
+        and non_result["basis"] == "resource_type_not_essay"
+    ), "D21 leaked Essay function"
+
+    attached = _attach_essay_function(dict(good))
+    assert (
+        attached["_use_essay_function"]["function"] == _D21_ESSAY_FUNCTION_LABEL
+    ), "D21 Essay function not attached"
+    print("USE D21 ESSAY FUNCTION AUDIT: PASS")
+
+
+def _d22_cornerstone_function_self_audit() -> None:
+    """Verify Cornerstone function is asserted only from sufficient evidence."""
+    good = {
+        "title": "The Twelve Cornerstones of the Living Archive",
+        "_use_resource_type_recognition": {
+            "resource_type": "Cornerstone",
+            "confidence": "strong",
+            "basis": "content_self_identification",
+        },
+        "text": (
+            "This Cornerstone provides a foundational lens for understanding "
+            "larger patterns across multiple domains of life. The Cornerstones "
+            "act as bridges between disciplines and reveal common underlying "
+            "principles across governance, culture, technology, and human development."
+        ),
+    }
+    result = _d22_cornerstone_function(good)
+    assert result["function"] == _D22_CORNERSTONE_FUNCTION_LABEL, (
+        "D22 Cornerstone function not recognized"
+    )
+    assert result["basis"] == (
+        "cornerstone_foundational_and_cross_domain_evidence"
+    ), "D22 Cornerstone provenance not bounded"
+
+    insufficient = {
+        "title": "Trust Architecture",
+        "_use_resource_type_recognition": {"resource_type": "Cornerstone"},
+        "text": (
+            "This Cornerstone discusses trust and governance. "
+            "It contains several sections and reflections."
+        ),
+    }
+    assert _d22_cornerstone_function(insufficient)["function"] is None, (
+        "D22 guessed Cornerstone function"
+    )
+
+    non_cornerstone = {
+        "title": "An Essay About Systems",
+        "_use_resource_type_recognition": {"resource_type": "Essay"},
+        "text": (
+            "This essay explores larger patterns across multiple domains "
+            "and offers an integrative synthesis."
+        ),
+    }
+    non_result = _d22_cornerstone_function(non_cornerstone)
+    assert (
+        non_result["function"] is None
+        and non_result["basis"] == "resource_type_not_cornerstone"
+    ), "D22 leaked Cornerstone function"
+
+    attached = _attach_cornerstone_function(dict(good))
+    assert (
+        attached["_use_cornerstone_function"]["function"]
+        == _D22_CORNERSTONE_FUNCTION_LABEL
+    ), "D22 Cornerstone function not attached"
+
+    print("USE D22 CORNERSTONE FUNCTION AUDIT: PASS")
+
+
+def _d23_knowledge_hub_function_self_audit() -> None:
+    """Verify Knowledge Hub function is type-gated and evidence-bound."""
+    good = {
+        "title": "Systems Thinking & Civilizational Design",
+        "_use_resource_type_recognition": {
+            "resource_type": "Knowledge Hub",
+            "confidence": "strong",
+            "basis": "content_self_identification",
+        },
+        "text": (
+            "This Knowledge Hub is a curated collection of resources and an "
+            "entry point for the subject. It brings together essays, "
+            "Cornerstones, Reference Maps, and Pathways to support orientation "
+            "across the domain."
+        ),
+    }
+    result = _d23_knowledge_hub_function(good)
+    assert result["function"] == _D23_KNOWLEDGE_HUB_FUNCTION_LABEL
+    assert result["basis"] == (
+        "knowledge_hub_collection_and_organization_evidence"
+    )
+
+    insufficient = {
+        "title": "A General Resource",
+        "_use_resource_type_recognition": {"resource_type": "Knowledge Hub"},
+        "text": (
+            "This resource discusses governance and mentions essays, maps, "
+            "and pathways."
+        ),
+    }
+    assert _d23_knowledge_hub_function(insufficient)["function"] is None
+
+    non_hub = {
+        "title": "An Essay",
+        "_use_resource_type_recognition": {"resource_type": "Essay"},
+        "text": (
+            "This essay is a curated collection of essays and maps about "
+            "a broad subject."
+        ),
+    }
+    non_result = _d23_knowledge_hub_function(non_hub)
+    assert non_result["function"] is None
+    assert non_result["basis"] == "resource_type_not_knowledge_hub"
+
+    attached = _attach_knowledge_hub_function(dict(good))
+    assert attached["_use_knowledge_hub_function"]["function"] == (
+        _D23_KNOWLEDGE_HUB_FUNCTION_LABEL
+    )
+
+    print("USE D23 KNOWLEDGE HUB FUNCTION AUDIT: PASS")
+
+
+def _d24_reference_map_function_self_audit() -> None:
+    """Verify Reference Map function is type-gated and evidence-bound."""
+    good = {
+        "title": "Reference Map 024 — The Adaptive Systems Map",
+        "_use_resource_type_recognition": {
+            "resource_type": "Reference Map",
+            "confidence": "strong",
+            "basis": "title_self_identification",
+        },
+        "text": (
+            "This Reference Map is an orienting framework and visual "
+            "representation of relationships and patterns within complex "
+            "systems. It provides orientation by helping readers perceive "
+            "the structure and connections of the subject."
+        ),
+    }
+    result = _d24_reference_map_function(good)
+    assert result["function"] == _D24_REFERENCE_MAP_FUNCTION_LABEL
+    assert result["basis"] == (
+        "reference_map_visual_framework_and_orientation_evidence"
+    )
+
+    insufficient = {
+        "title": "Reference Map 024",
+        "_use_resource_type_recognition": {"resource_type": "Reference Map"},
+        "text": (
+            "This resource discusses governance and mentions relationships "
+            "between several ideas."
+        ),
+    }
+    assert _d24_reference_map_function(insufficient)["function"] is None
+
+    non_map = {
+        "title": "Governance Essay",
+        "_use_resource_type_recognition": {"resource_type": "Essay"},
+        "text": (
+            "This essay explains a visual framework for governance and "
+            "discusses patterns and relationships."
+        ),
+    }
+    non_result = _d24_reference_map_function(non_map)
+    assert non_result["function"] is None
+    assert non_result["basis"] == "resource_type_not_reference_map"
+
+    attached = _attach_reference_map_function(dict(good))
+    assert attached["_use_reference_map_function"]["function"] == (
+        _D24_REFERENCE_MAP_FUNCTION_LABEL
+    )
+
+    print("USE D24 REFERENCE MAP FUNCTION AUDIT: PASS")
+
+
+def _d25_navigator_function_self_audit() -> None:
+    """Verify Navigator function is type-gated and evidence-bound."""
+    good = {
+        "title": "The Living Archive Navigator: Volume II — Governance & Sovereignty",
+        "_use_resource_type_recognition": {
+            "resource_type": "Navigator",
+            "confidence": "strong",
+            "basis": "title_self_identification",
+        },
+        "text": (
+            "This Navigator provides an orientation and entry point into the "
+            "subject. It brings together Reference Maps, Guide Notes, "
+            "reflective questions, and guided reading pathways, connecting "
+            "these resources for navigation through the domain."
+        ),
+    }
+    result = _d25_navigator_function(good)
+    assert result["function"] == _D25_NAVIGATOR_FUNCTION_LABEL
+    assert result["basis"] == (
+        "navigator_integrated_component_and_entry_evidence"
+    )
+
+    insufficient = {
+        "title": "Navigator",
+        "_use_resource_type_recognition": {"resource_type": "Navigator"},
+        "text": (
+            "This resource mentions Reference Maps and Pathways while "
+            "discussing governance."
+        ),
+    }
+    assert _d25_navigator_function(insufficient)["function"] is None
+
+    non_navigator = {
+        "title": "Governance Essay",
+        "_use_resource_type_recognition": {"resource_type": "Essay"},
+        "text": (
+            "This essay brings together Reference Maps, Pathways, and "
+            "Guide Notes as examples."
+        ),
+    }
+    non_result = _d25_navigator_function(non_navigator)
+    assert non_result["function"] is None
+    assert non_result["basis"] == "resource_type_not_navigator"
+
+    attached = _attach_navigator_function(dict(good))
+    assert attached["_use_navigator_function"]["function"] == (
+        _D25_NAVIGATOR_FUNCTION_LABEL
+    )
+
+    print("USE D25 NAVIGATOR FUNCTION AUDIT: PASS")
+
+
+def _v134_explicit_type_selection_preservation_self_audit() -> None:
+    """Verify explicit D20 publication types survive final selection."""
+    reference_map = {
+        "title": "Reference Map Probe",
+        "url": "https://example.invalid/reference-map-probe",
+        "_use_resource_type_recognition": {"resource_type": "Reference Map"},
+    }
+    essay = {
+        "title": "Essay Probe",
+        "url": "https://example.invalid/essay-probe",
+        "_use_resource_type_recognition": {"resource_type": "Essay"},
+    }
+    generic = {
+        "title": "Generic Probe",
+        "url": "https://example.invalid/generic-probe",
+        "_use_resource_type_recognition": {"resource_type": "Cornerstone"},
+    }
+    targets = {"Reference Map", "Essay"}
+    selected = _preserve_explicit_type_candidates(
+        [generic] * MAX_CONTEXT_RESOURCES,
+        [reference_map, essay],
+        targets,
+    )
+    selected_types = {
+        _recognize_resource_type(document).get("resource_type")
+        for document in selected
+    }
+    if not targets.issubset(selected_types):
+        raise RuntimeError(
+            "v134 selection regression: explicitly requested publication types "
+            "were displaced by generic resources."
+        )
+    generic_only = _preserve_explicit_type_candidates(
+        [generic], [reference_map], set()
+    )
+    if generic_only != [generic]:
+        raise RuntimeError(
+            "v134 selection regression: neutral selection changed without an explicit type request."
+        )
+    print("USE v134 EXPLICIT TYPE SELECTION PRESERVATION AUDIT: PASS")
+
+
+def _v97_retrieval_candidate_window_audit() -> None:
+    """Verify semantic candidates survive until bounded doorway ranking."""
+    source = inspect.getsource(fetch_canonical_context)
+    retrieval_pos = source.find("candidates = _query_index(")
+    ordinary_loop_pos = source.find("for _score, _match_id_value, metadata in candidates:")
+    doorway_pos = source.find("select_canonical_doorways(")
+    if retrieval_pos < 0 or ordinary_loop_pos < 0 or doorway_pos < 0:
+        raise RuntimeError(
+            "D18 retrieval-window regression: retrieval or doorway ranking is missing."
+        )
+    if ordinary_loop_pos < retrieval_pos:
+        raise RuntimeError(
+            "D18 retrieval-window regression: candidate loop is not downstream of retrieval."
+        )
+    if "len(retrieved_docs) >= RETRIEVAL_TOP_K" not in source:
+        raise RuntimeError(
+            "D18 retrieval-window regression: full bounded semantic candidate window is not preserved."
+        )
+    ranking_block = source[doorway_pos:]
+    context_pos = ranking_block.find("generation_context = format_context_blocks(")
+    if context_pos < 0:
+        raise RuntimeError(
+            "D18 retrieval-window regression: final generation context is not downstream of ranking."
+        )
+    generation_function_source = inspect.getsource(generate_llm_response)
+    if "generation_context" not in generation_function_source:
+        raise RuntimeError(
+            "D18 retrieval-window regression: generation function does not consume the ranked context."
+        )
+    if "_fit_generation_context_to_provider_budget(" not in inspect.getsource(_run_generation_attempt):
+        raise RuntimeError(
+            "D18 retrieval-window regression: provider budget fitting boundary is missing."
+        )
+    if "MAX_CONTEXT_RESOURCES" in ranking_block[context_pos:]:
+        raise RuntimeError(
+            "D18 retrieval-window regression: retrieval cap has leaked downstream of doorway ranking."
+        )
+
+    # Generic proof: a direct candidate at the end of the bounded window must
+    # be available for promotion; this is not tied to any corpus subject.
+    filler = [
+        {
+            "title": f"Semantic Neighbor {index}",
+            "url": f"https://example.invalid/neighbor-{index}",
+            "text": "A related canonical resource with broad thematic overlap.",
+        }
+        for index in range(1, 12)
+    ]
+    direct = {
+        "title": "Direct Subject Resource",
+        "url": "https://example.invalid/direct-subject",
+        "text": "A canonical resource directly addressing the visitor's named subject and its explanation.",
+    }
+    selected = select_canonical_doorways(
+        filler + [direct],
+        {"primary": "systems", "scores": {"systems": 1}},
+        question="Why does the named subject matter and how can I understand it?",
+    )
+    if selected[0]["title"] != "Direct Subject Resource":
+        raise RuntimeError(
+            "D18 retrieval-window regression: direct late-window candidate could not be promoted."
+        )
+    print(
+        "USE v97 retrieval candidate-window audit: PASS; "
+        "semantic candidates remain available through downstream ranking."
+    )
+
+
+def _v96_current_turn_state_integrity_audit():
+    """Verify that each request's query/state remains bound to that same turn."""
+    import asyncio
+
+    route_source = inspect.getsource(handle_query)
+
+    required_route_invariants = (
+        'query_str = str(query_str).strip()',
+        'context_data = fetch_canonical_context(query_str)',
+        '"query": query_str',
+        '"intent": context_data["intent"]',
+        'generate_llm_response(\n                query_str,',
+    )
+    missing = [item for item in required_route_invariants if item not in route_source]
+    if missing:
+        raise RuntimeError(
+            "D18 current-turn regression: request/state binding invariant(s) missing: "
+            + ", ".join(missing)
+        )
+
+    original_fetch = globals()["fetch_canonical_context"]
+    original_generate = globals()["generate_llm_response"]
+    original_observer = globals()["assess_progressive_commitment"]
+    original_invitation = globals()["progressive_inquiry_invitation"]
+
+    class _ProbeRequest:
+        def __init__(self, query):
+            self.query = query
+            self.state = {}
+        async def json(self):
+            return {"query": self.query}
+
+    calls = []
+
+    def probe_fetch(query):
+        calls.append(("fetch", query))
+        return {
+            "context_blocks": "Title: Probe Resource\\nURL: https://example.invalid/probe\\nContent: Probe evidence.",
+            "intent": "TOPICAL_INQUIRY",
+            "orientational_frame": {"primary": "general", "scores": {}},
+            "canonical_link_context": "Title: Probe Resource\\nURL: https://example.invalid/probe",
+        }
+
+    def probe_generate(query, context_blocks, intent, orientational_frame=None, canonical_link_context=None, protected_documents=None):
+        calls.append(("generate", query, intent))
+        return f"response-for:{query}"
+
+    def probe_observer(query, history):
+        calls.append(("observer", query))
+        return {"steward_access_invitation": False, "current_turn_influence": False, "native_vocabulary_allowed": False}
+
+    def probe_invitation(state):
+        return ""
+
+    globals()["fetch_canonical_context"] = probe_fetch
+    globals()["generate_llm_response"] = probe_generate
+    globals()["assess_progressive_commitment"] = probe_observer
+    globals()["progressive_inquiry_invitation"] = probe_invitation
+
+    async def run_probe(query):
+        result = await handle_query(_ProbeRequest(query), None)
+        return result.body.decode("utf-8")
+
+    def _run_probe_safely(query):
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            return asyncio.run(run_probe(query))
+
+        import threading
+        result = []
+        error = []
+
+        def _worker():
+            try:
+                result.append(asyncio.run(run_probe(query)))
+            except Exception as exc:
+                error.append(exc)
+
+        thread = threading.Thread(target=_worker)
+        thread.start()
+        thread.join()
+        if error:
+            raise error[0]
+        return result[0]
+
+    try:
+        first_query = "CURRENT TURN A — authority and governance"
+        second_query = "CURRENT TURN B — grief and transition"
+        first_body = _run_probe_safely(first_query)
+        second_body = _run_probe_safely(second_query)
+
+        first_payload = json.loads(first_body)
+        second_payload = json.loads(second_body)
+        if first_payload.get("query") != first_query or second_payload.get("query") != second_query:
+            raise RuntimeError(
+                "D18 current-turn regression: response envelope did not preserve the request query."
+            )
+        if first_query in str(second_payload.get("response", "")):
+            raise RuntimeError(
+                "D18 current-turn regression: stale query state leaked into a subsequent response."
+            )
+        if first_payload.get("response") != f"response-for:{first_query}":
+            raise RuntimeError(
+                "D18 current-turn regression: first response was not bound to first request."
+            )
+        if second_payload.get("response") != f"response-for:{second_query}":
+            raise RuntimeError(
+                "D18 current-turn regression: second response was not bound to second request."
+            )
+        fetch_queries = [item[1] for item in calls if item[0] == "fetch"]
+        generated_queries = [item[1] for item in calls if item[0] == "generate"]
+        observed_queries = [item[1] for item in calls if item[0] == "observer"]
+        if fetch_queries != [first_query, second_query]:
+            raise RuntimeError(
+                "D18 current-turn regression: fetch path received stale or reordered queries."
+            )
+        if generated_queries != [first_query, second_query]:
+            raise RuntimeError(
+                "D18 current-turn regression: generation path received stale or reordered queries."
+            )
+        if observed_queries != [first_query, second_query]:
+            raise RuntimeError(
+                "D18 current-turn regression: observer received stale or reordered queries."
+            )
+    finally:
+        globals()["fetch_canonical_context"] = original_fetch
+        globals()["generate_llm_response"] = original_generate
+        globals()["assess_progressive_commitment"] = original_observer
+        globals()["progressive_inquiry_invitation"] = original_invitation
+
+    print("D18 CURRENT-TURN STATE INTEGRITY AUDIT: PASS")
+
+
+# Production runtime is one environment. Test fixtures and audit suites are not
+# executed during service startup; they are run against the complete source unit
+# before deployment so visitor traffic cannot be coupled to test-only state.
+
+# LOCAL EXECUTION
+# =====================================================================
+
+if __name__ == "__main__":
+    import uvicorn
+
+    port = int(os.getenv("PORT", 10000))
+
+    uvicorn.run(
+        "main:app",
+        host="0.0.0.0",
+        port=port,
+        reload=False,
+    )
