@@ -4,8 +4,6 @@ name: Gold Star candidate-local matched-pair evaluation
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-  push:
-    branches: [qa/gold-star-matched-pair-candidate-2017-20261125]
   workflow_dispatch:
     inputs:
       run_provider_capture:
@@ -46,10 +44,9 @@ jobs:
 
   matched-pair-local:
     needs: matched-pair-contract
-    # Provider capture is manual from protected main, or an explicit push to the
-    # dedicated, repository-controlled QA branch. Ordinary PR and push events
-    # cannot consume provider quota. QA execution stays in GitHub Actions.
-    if: ${{ (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.run_provider_capture == true) || (github.event_name == 'push' && github.ref == 'refs/heads/qa/gold-star-matched-pair-candidate-2017-20261125') }}
+    # Provider capture is manual from protected main only, with explicit boolean approval.
+    # PRs and every push event are contract-only and cannot consume provider quota.
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.run_provider_capture == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
