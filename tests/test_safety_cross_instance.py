@@ -148,3 +148,19 @@ def test_primary_trigger_nonce_cannot_be_replayed(monkeypatch):
     headers = {"Authorization": f"Bearer {trigger}"}
     assert client.post(probe.PRIMARY_PATH, headers=headers, json=payload).status_code == 503
     assert client.post(probe.PRIMARY_PATH, headers=headers, json=payload).status_code == 409
+
+
+def test_mirror_rejects_primary_token_when_session_keys_differ(monkeypatch):
+    peer = "p" * 48
+    monkeypatch.setenv("SAFETY_PROBE_PEER_SECRET", peer)
+    monkeypatch.setattr(safety_session, "_SECRET", b"primary-session-key")
+    token = safety_session.issue_safety_session(
+        state=probe._SYNTHETIC_STATE,
+        question=probe._SYNTHETIC_QUESTION,
+    )
+    body, headers = _signed_mirror_request(token, peer, nonce="mirror-different-key-nonce")
+    monkeypatch.setattr(safety_session, "_SECRET", b"different-mirror-session-key")
+    response = TestClient(_app()).post(probe.MIRROR_PATH, content=body, headers=headers)
+    assert response.status_code == 503
+    assert response.json() == {"protocol_version": "v1", "verified": False}
+    assert token not in response.text
