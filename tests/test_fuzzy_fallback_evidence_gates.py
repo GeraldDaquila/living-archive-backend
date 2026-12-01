@@ -1,4 +1,4 @@
-""""Regression tests for shadow-only evidence sufficiency gates."""
+"""Regression tests for shadow-only evidence sufficiency gates."""
 import json
 from pathlib import Path
 
