@@ -56,7 +56,7 @@ def main() -> int:
                 raise AssertionError(
                     f"Answer-first synthesis missing for {question!r}: {answer[:500]}"
                 )
-            if processing != "final_visitor_boundary_power_responsibility_synthesis":
+            if processing != "final_visitor_boundary_exact_gold_standard":
                 raise AssertionError(f"Final visitor boundary not reached: {processing!r}")
             print(f"POWER_RESPONSIBILITY_API_ACCEPTANCE_PASS: {question} [{processing}]")
         return 0
