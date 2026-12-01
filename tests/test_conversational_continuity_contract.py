@@ -34,3 +34,16 @@ def test_instruction_requires_current_scope_and_source_support():
 
 def test_absent_question_adds_no_instruction():
     assert build_conversational_continuity_instruction("", "Guide: prior answer") == ""
+
+
+def test_existing_composer_injects_the_contract_before_recent_history():
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "general_guide_composition.py").read_text(
+        encoding="utf-8"
+    )
+    assert "from conversational_continuity_contract import build_conversational_continuity_instruction" in source
+    assert "build_conversational_continuity_instruction(question, history_text)" in source
+    assert source.index("build_conversational_continuity_instruction(question, history_text)") < source.index(
+        'f"Recent conversation context, if any:'
+    )
