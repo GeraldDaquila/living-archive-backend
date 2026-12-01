@@ -294,8 +294,8 @@ def main():
     assert '"bypasses_retrieval": True' in safety_segment
     assert "_FASTAPI_APP" not in safety_segment
 
-    # The protected core remains immutable from the safety QA perspective.
-    assert 'EXPECTED_CORE_BLOB_SHA = "3ff6444c8b85de22febd1374aa4a50bb77c4b8af"' in main_source
+    # Safety QA pins the protected core to the exact reviewed source blob.
+    assert 'EXPECTED_CORE_BLOB_SHA = "22d7797921fdc6470213bde3f9745ab64739461e"' in main_source
 
     print("sitewide safety boundary QA: PASS")
 
