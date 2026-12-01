@@ -105,7 +105,7 @@ def test_terminal_boundary_strips_unverified_source_policy_doorway():
     assert finalized["doorway_omission_reason"] == "no_independently_verified_source_attribution_correction_resource"
 
 
-def test_live_acceptance_uses_local_exact_pr_candidate_and_live_primary_for_main():
+def test_live_acceptance_uses_local_exact_pr_candidate_and_explicit_primary_dispatch():
     workflow_path = Path(__file__).parents[1] / ".github" / "workflows" / "source-attribution-correction-live-acceptance.yml"
     workflow = workflow_path.read_text(encoding="utf-8")
     assert "ref: ${{ github.event.pull_request.head.sha || github.sha }}" in workflow
@@ -119,12 +119,11 @@ def test_live_acceptance_uses_local_exact_pr_candidate_and_live_primary_for_main
     assert "Start deterministic local QA API for PR or branch acceptance" in workflow
     assert "Wait for exact local candidate or Primary deployment" in workflow
     assert "EXPECTED_COMMIT=$PUSH_SHA" in workflow
-    assert "pull_request:" in workflow and "push:" in workflow
+    assert "pull_request:" in workflow and "workflow_dispatch:" in workflow
+    assert "push:" not in workflow
     assert "cancel-in-progress: true" in workflow
     assert "living-archive-source-attribution-y7zm.onrender.com" not in workflow
     assert "fix/source-attribution-correction-main-sync-20261130" not in workflow
-    push_section = workflow.split("  push:", 1)[1].split("  workflow_dispatch:", 1)[0]
-    assert ".github/workflows/source-attribution-correction-live-acceptance.yml" not in push_section
     assert 'body.get("authoritative_doorway") in (None, {})' in workflow
     assert 'body.get("doorway_url") is None' in workflow
 

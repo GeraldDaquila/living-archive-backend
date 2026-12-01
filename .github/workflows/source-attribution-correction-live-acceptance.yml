@@ -11,15 +11,7 @@ on:
       - "tests/fixtures/general-guide-source-attribution-correction-candidate-2026-11-30.json"
       - "main.py"
       - "tests/test_source_attribution_correction_contract.py"
-  push:
-    branches: [main]
-    paths:
-      - "source_attribution_correction_contract.py"
-      - "general_guide_composition.py"
-      - "deterministic_answer_recovery.py"
-      - "tests/fixtures/general-guide-source-attribution-correction-candidate-2026-11-30.json"
-      - "main.py"
-      - "tests/test_source_attribution_correction_contract.py"
+  # Production/QA visitor capture is manual-only; deterministic PR validation remains separate.
   workflow_dispatch:
 
 permissions:
