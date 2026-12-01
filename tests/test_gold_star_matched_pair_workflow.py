@@ -77,12 +77,15 @@ def test_existing_mirror_capture_workflow_remains_main_only():
     assert "living-archive-backend-mirror.onrender.com" in workflow
     assert "matched-pair-local:" not in workflow
 
-def test_provider_capture_push_requires_the_dedicated_repository_qa_branch():
+def test_provider_capture_cannot_be_triggered_by_any_push():
     workflow = _workflow_text()
-    assert "qa/gold-star-matched-pair-candidate-2017-20261125" in workflow
-    assert "github.event_name == 'push'" in workflow
-    assert "github.ref == 'refs/heads/qa/gold-star-matched-pair-candidate-2017-20261125'" in workflow
-    assert "github.event_name == 'pull_request'" not in workflow
+    assert "workflow_dispatch:" in workflow
+    assert "run_provider_capture:" in workflow
+    assert "default: false" in workflow
+    assert "github.event_name == 'workflow_dispatch'" in workflow
+    assert "inputs.run_provider_capture == true" in workflow
+    assert "github.event_name == 'push'" not in workflow
+    assert "push:" not in workflow
 
 def test_candidate_local_capture_publishes_run_reference_for_blind_review():
     workflow = _workflow_text()
