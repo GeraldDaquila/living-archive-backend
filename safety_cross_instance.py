@@ -60,7 +60,7 @@ def _valid_mirror_url(value: str) -> bool:
             and parsed.port in (None, 443)
             and parsed.username is None
             and parsed.password is None
-            and parsed.path.rstrip("/") == MIRROR_PATH
+            and parsed.path == MIRROR_PATH
             and not parsed.query
             and not parsed.fragment
         )
