@@ -39,6 +39,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install test dependency
+        run: python -m pip install pytest
       - name: Validate monitor contract
         run: python -m pytest -q tests/test_safety_readiness_monitor_workflow.py
 
