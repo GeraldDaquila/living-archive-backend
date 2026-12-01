@@ -111,6 +111,10 @@ def classify_inquiry_family(query: str) -> Dict[str, Any]:
             ],
             "identity_focus": False,
         }
+    if re.search(r"\\b(?:garden|gardens|orchard|farm|land|watershed|place)\\b", text, re.I) and re.search(r"\\b(?:organize|organise|manage|plan|maintain|grow|cultivate|steward|design)\\w*\\b", text, re.I):
+        return {"version": _VERSION, "family": "place_stewardship_operations", "confidence": "high", "signals": ["place_subject", "operational_intent"], "identity_focus": False}
+    if re.search(r"^\\s*what\\s+is\\s+(?:individual\\s+)?(?:freedom|liberty|autonomy)\\s*\\??$", text, re.I):
+        return {"version": _VERSION, "family": "philosophical_definition", "confidence": "high", "signals": ["concept_definition_request"], "identity_focus": False}
     if _ORG_LEARNING_POSITIVE.search(text):
         return {"version": _VERSION, "family": "institutional_learning", "confidence": "high", "signals": ["organizational_subject", "repeated_failure", "acknowledgment_or_review"], "identity_focus": False}
     if _ORG_CHANGE_RESISTANCE.search(text):
@@ -155,6 +159,14 @@ def lesson_transfer_compatibility(
             "inquiry_family": family,
             "lesson_family": reasoning_family or "unknown",
         }
+
+    if family in {"place_stewardship_operations", "philosophical_definition"}:
+        community_policy_families = {
+            "community_freedom_shared_responsibility_proportionate_decision",
+            "community_rule_design_personal_liberty_shared_obligations",
+        }
+        if reasoning_family in community_policy_families:
+            return {"compatible": False, "reason": "community_policy_subject_mismatch", "inquiry_family": family, "lesson_family": reasoning_family}
 
     if family == "institutional_learning":
         if reasoning_family == "organizational_acknowledgment_without_institutional_learning":
