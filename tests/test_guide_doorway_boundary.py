@@ -108,3 +108,56 @@ def test_explicit_no_doorway_request_overrides_community_rule_family_mapping():
     assert main._boundary_canonical_doorway(
         {"recommendation": None}, query
     ) is None
+
+
+def test_evidence_gate_rejection_blocks_independent_canonical_fallback():
+    import main
+
+    query = "How can I understand a difficult transition without adopting a worldview?"
+    candidate = (
+        "Title: The Trauma of Separation from Source: Reclaiming the Soul's Original Wholeness\\n"
+        "URL: https://geralddaquila.com/example-specialized-resource/\\n"
+        "Content: A specialized worldview explanation."
+    )
+    payload = {
+        "recommendation": None,
+        "canonical_link_context": candidate,
+        "question_evidence_fit_unavailable": True,
+    }
+    assert main._boundary_canonical_doorway(payload, query) is None
+
+
+def test_evidence_gate_rejection_is_terminal_at_final_json_boundary():
+    result = asyncio.run(_capture_json_boundary({
+        "query": "How can I understand a difficult transition without adopting a worldview?",
+        "response": "A neutral answer that preserves the visitor's agency.",
+        "recommendation": {
+            "title": "The Trauma of Separation from Source",
+            "url": "https://geralddaquila.com/example-specialized-resource/",
+        },
+        "canonical_doorway": {
+            "title": "The Trauma of Separation from Source",
+            "url": "https://geralddaquila.com/example-specialized-resource/",
+        },
+        "authoritative_doorway": {
+            "title": "The Trauma of Separation from Source",
+            "url": "https://geralddaquila.com/example-specialized-resource/",
+        },
+        "doorway_title": "The Trauma of Separation from Source",
+        "doorway_url": "https://geralddaquila.com/example-specialized-resource/",
+        "doorway_decision": "omit",
+        "doorway_selection_status": "EVIDENCE_GATE_REJECTED",
+        "doorway_selection_evaluated": True,
+        "doorway_selection_source": "substantive_evidence_gate",
+    }))
+    for key in (
+        "recommendation", "canonical_doorway", "authoritative_doorway",
+        "doorway", "doorway_title", "doorway_url", "doorway_rationale",
+        "recommendations", "canonical_recommendation", "archive_doorway",
+        "recommendation_canonical_primary", "recommendation_canonical_secondary",
+        "recommendation_canonical", "recommended_resource", "recommended_resources",
+    ):
+        assert result.get(key) is None, key
+    assert result["doorway_decision"] == "omit"
+    assert result["doorway_selection_status"] == "EVIDENCE_GATE_REJECTED"
+    assert result["doorway_selection_source"] == "substantive_evidence_gate"
