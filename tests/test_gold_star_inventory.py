@@ -59,9 +59,7 @@ def test_every_active_structural_lesson_has_exactly_one_qualitative_review():
 
 def test_transferability_map_is_observational_and_never_authorizes_lessons():
     transfer_map = _load(QA / "gold_star_transferability_map.json")
-    description = " ".join(
-        str(transfer_map.get(key, "")) for key in ("title", "purpose", "description", "authority")
-    ).casefold()
-    serialized = json.dumps(transfer_map, ensure_ascii=False).casefold()
+    purpose = str(transfer_map.get("purpose", "")).casefold()
 
-    assert "not an authorization" in serialized or "observational" in description
+    assert "observational" in purpose
+    assert "does not authorize visitor-facing reuse" in purpose
