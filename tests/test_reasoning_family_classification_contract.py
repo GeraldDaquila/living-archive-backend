@@ -162,3 +162,31 @@ def test_user_approved_reasoning_family_gold_star_fixture_passes_and_preserves_n
     assert report["passed"], report["missing"]
     assert "five possible determinations" in fixture["response"].casefold()
     assert "four possible determinations" not in fixture["response"].casefold()
+
+def test_provider_exhaustion_uses_task_specific_reasoning_family_recovery():
+    from deterministic_answer_recovery import (
+        compose_recovery,
+        has_registered_recovery,
+        registered_recovery_recommendation,
+    )
+    query = "How should USE distinguish between a question that belongs to an existing reasoning family and one that represents a genuinely new reasoning challenge?"
+    answer = compose_recovery(query)
+    lower = answer.casefold()
+    assert "reasoning operation" in lower
+    assert "required inputs" in lower
+    assert "obligations" in lower
+    assert "expected output" in lower
+    assert "existing_family" in lower
+    assert "composite_family" in lower
+    assert "new_challenge_candidate" in lower
+    assert "insufficient_information" in lower
+    assert "ambiguous" in lower
+    assert "five possible determinations" in lower
+    assert "insufficient information" in lower
+    assert "abstain" in lower
+    assert "unfamiliar vocabulary" in lower
+    assert "qualitative review catalogue" in lower
+    assert "Start by defining the outcome the change must achieve" not in answer
+    assert has_registered_recovery(query)
+    assert registered_recovery_recommendation(query) is None
+

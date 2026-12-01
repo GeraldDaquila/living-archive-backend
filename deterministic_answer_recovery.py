@@ -12,6 +12,10 @@ from source_attribution_correction_contract import (
     is_source_attribution_correction_question,
     build_source_attribution_correction_recovery_response,
 )
+from reasoning_family_classification_contract import (
+    is_reasoning_family_classification_question,
+    build_reasoning_family_classification_recovery,
+)
 
 
 def _clean(value):
@@ -1265,6 +1269,7 @@ def has_registered_recovery(question):
         institutional_learning_failure
         or is_source_provenance_question(question)
         or is_source_attribution_correction_question(question)
+        or is_reasoning_family_classification_question(question)
         or is_guide_personal_decision_agency_question(question)
         or is_weekly_stewardship_action_question(question)
         or is_personal_stewardship_invitation_question(question)
@@ -2352,6 +2357,10 @@ def compose_recovery(question, *, underlying_question="", desired_movement=""):
         return "What would you like to understand or work through?"
     subject = _clean(underlying_question) or _subject(q)
     lower = q.casefold()
+
+    # Provider-independent, task-specific recovery remains available when providers are exhausted.
+    if is_reasoning_family_classification_question(q):
+        return build_reasoning_family_classification_recovery()
 
     # Provider-independent recovery for an answerable cross-domain classification method.
     if is_interdisciplinary_domain_selection_question(q):
