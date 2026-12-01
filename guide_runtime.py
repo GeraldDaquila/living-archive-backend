@@ -28,6 +28,10 @@ from fsd_episode_api import register_fsd_episode_routes
 register_fsd_routes(app, use_core)
 register_fsd_episode_routes(app, use_core)
 
+# Internal Safety continuity probes stay outside visitor UI and OpenAPI.
+from safety_cross_instance import register_safety_cross_instance_routes
+register_safety_cross_instance_routes(app)
+
 def _sanitize_visitor_output(text): return re.sub(r"\bUSE\b","The Guide",str(text or "")).replace("..",".")
 def _normalize_title(text): return re.sub(r"^[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F\u200D]+\s*","",str(text or "").strip()).strip()
 def _valid_doc_url(doc):
