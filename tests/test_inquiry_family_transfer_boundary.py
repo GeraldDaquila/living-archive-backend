@@ -492,3 +492,29 @@ def test_institutional_learning_is_distinguished_from_organizational_change_resi
     negative_ids = {item["benchmark_id"] for item in select_lesson_candidates(negative)}
     assert target in positive_ids
     assert target not in negative_ids
+
+
+def test_shared_garden_operations_excludes_community_policy_lessons():
+    from gold_star_lessons import select_lesson_candidates
+
+    query = "How should a community organize a shared garden?"
+    excluded = {
+        "gs-2026-11-22-community-freedom-shared-responsibility-decision",
+        "gs-2026-11-23-community-rule-design-liberty-shared-obligations",
+    }
+    assert classify_inquiry_family(query)["family"] == "place_stewardship_operations"
+    selected = {item["benchmark_id"] for item in select_lesson_candidates(query)}
+    assert not (selected & excluded)
+
+
+def test_abstract_freedom_definition_excludes_community_decision_lesson():
+    from gold_star_lessons import select_lesson_candidates
+
+    query = "What is individual freedom?"
+    excluded = {
+        "gs-2026-11-22-community-freedom-shared-responsibility-decision",
+        "gs-2026-11-23-community-rule-design-liberty-shared-obligations",
+    }
+    assert classify_inquiry_family(query)["family"] == "philosophical_definition"
+    selected = {item["benchmark_id"] for item in select_lesson_candidates(query)}
+    assert not (selected & excluded)
