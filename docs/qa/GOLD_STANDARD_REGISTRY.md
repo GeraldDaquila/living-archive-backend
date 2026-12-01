@@ -127,6 +127,32 @@
 
 ---
 
+## Gold Star transfer-evidence and approval governance — 2026-11-29
+
+- **Gold Star:** `general-guide-gold-star-transfer-evidence-2026-11-29` preserves the exact corrected live visitor-facing response to “A candidate Gold Star is generated from one unusually successful response. What additional evidence should be required before it is considered transferable and suitable for approval?” as an immutable standalone response-quality exemplar.
+- **Assessment:** 9.5/10 (assistant assessment, not a user-assigned rating).
+- **Near-miss preservation:** the original answer remains unchanged in `tests/fixtures/gold-star-transfer-evidence-nearmiss-2026-11-29.json` and GitHub issue #2261.
+- **Doorway:** intentionally omitted. **Beyond One Discipline** concerns interdisciplinary inquiry and does not teach matched-pair evaluation or Gold Star approval governance.
+- **Governance:** standalone response-quality exemplar only; exact-answer authority, deterministic fallback, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** the live screenshot confirms the corrected visitor-facing answer after production deployment. It does not establish provider invocation provenance, matched-pair transfer results, or measured visitor outcomes.
+- **Reconciled canonical registry at approval:** 219 records; 178 approved Gold Stars; 139 active runtime-transfer contributors; 37 approved response-quality exemplars (36 standalone); 39 assigned serials; 139 approved records unassigned; zero documented numbering gaps.
+
+---
+
+## Gold Star causal-effect evaluation — two separately approved formulations — 2026-11-29
+
+- **Visitor question:** “What evidence would demonstrate that an applied Gold Star actually improves response quality compared with the same query processed without that Gold Star?”
+- **Question family:** `qf-0b4687b1028e8d4d`. The registry preserves two distinct user-approved response formulations for this exact normalized question; they are separate immutable exemplars within one family, not duplicate benchmark IDs.
+- **Formulation from issue #2272:** `general-guide-gold-star-transfer-evidence-evaluation-2026-11-29` preserves the exact live visitor response that begins by treating one successful answer as a candidate rather than proof of transfer. It defines the lesson's subject, reasoning operation, qualifying conditions, intended family, and abstention boundary; then sets a pilot screening floor of at least 3 valid matched pairs across at least 2 case families, mean improvement of at least 0.25, a descriptive 95% paired confidence interval with lower bound above zero, improvement in at least two-thirds of cases, and non-compensatory safety, evidence-integrity, calibration, and case-critical gates. **Assessment:** 9.5/10 (assistant assessment, not a user-assigned rating). The user explicitly instructed “elevate to gold star” after reviewing the live screenshot on 2026-11-29.
+- **Formulation from issue #2283:** `general-guide-applied-gold-star-causal-effect-2026-11-29` preserves a separately approved answer that defines the paired treatment-minus-control effect, holds provider/model/runtime/prompt/retrieval/registry conditions constant, isolates lesson exposure, randomizes or counterbalances run order, bypasses caches, uses blind independent review, and reports uncertainty, improvement share, regressions, and hard-gate failures. **Assessment:** 9/10 (assistant assessment, not a user-assigned rating). The user explicitly instructed “elevate to gold star” after reviewing the exact screenshot response.
+- **Doorway:** none for either formulation. The evaluation-method question is self-contained and does not require a subject-resource continuation.
+- **Governance:** both are standalone response-quality exemplars only. Neither grants exact-answer authority, deterministic-fallback eligibility, active quality contribution, runtime/adaptive transfer, or a display serial.
+- **Evidence boundary:** the screenshots establish the exact visitor-facing answers. They do not establish that the proposed experiment was executed, that a Gold Star produced measured improvement, or that the lesson transfers universally. The two formulations preserve different approved explanations of the same evaluation question; neither is experimental outcome evidence.
+- **Family linkage:** each record names the other in `question_family_review.related_benchmark_ids`; the family audit classifies them as multiple standalone response-quality exemplars.
+- **Reconciled canonical registry after both formulations:** 246 records; 205 approved Gold Stars; 139 active runtime contributors; 66 approved non-runtime records; 64 response-quality exemplars (63 standalone); 39 numbered; 166 explicitly unassigned; zero duplicate benchmark IDs.
+
+---
+
 ## Gold Star — 2026-11-29
 
 - **Approved standalone response-quality exemplar:** `general-guide-archive-asset-selection-method-2026-11-29` preserves the exact corrected live visitor-facing response to “A visitor asks a broad question that could be answered by several Archive assets. How should USE identify the most relevant starting asset and distinguish it from useful secondary references?”
