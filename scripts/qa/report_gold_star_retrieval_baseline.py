@@ -91,11 +91,12 @@ def main():
     model_started = time.perf_counter()
     semantic._model()
     model_load_ms = (time.perf_counter() - model_started) * 1000
+    rss_after_model_load_kib = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     index_started = time.perf_counter()
     vectors = semantic._lesson_vectors()
     index_materialization_ms = (time.perf_counter() - index_started) * 1000
     memory_after = semantic._memory_snapshot()
-    rss_after_kib = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    rss_after_index_kib = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
 
     results = []
     positive_total = positive_top1 = positive_top3 = 0
@@ -184,8 +185,11 @@ def main():
             "memory_before": memory_before,
             "memory_after": memory_after,
             "process_maxrss_before_kib": rss_before_kib,
-            "process_maxrss_after_kib": rss_after_kib,
-            "process_maxrss_delta_kib": max(0, rss_after_kib - rss_before_kib),
+            "process_maxrss_after_model_load_kib": rss_after_model_load_kib,
+            "process_maxrss_after_index_kib": rss_after_index_kib,
+            "process_maxrss_model_load_delta_kib": max(0, rss_after_model_load_kib - rss_before_kib),
+            "process_maxrss_index_delta_kib": max(0, rss_after_index_kib - rss_after_model_load_kib),
+            "process_maxrss_total_delta_kib": max(0, rss_after_index_kib - rss_before_kib),
             "process_maxrss_platform": platform.system(),
             "warmup_opt_in_environment_value": os.getenv("GOLD_STAR_SEMANTIC_WARMUP_ENABLED"),
             "note": "Index was explicitly materialized by this QA benchmark; this is not evidence that production warmup is enabled.",
@@ -232,6 +236,7 @@ def main():
             "No causal answer-quality improvement is claimed.",
             "Latency is measured on a GitHub-hosted runner after explicit index materialization, not on Render.",
             "Memory snapshots are runner cgroup readings, not production memory telemetry.",
+            "Process RSS is the GitHub runner high-water mark and must not be treated as a Render memory measurement.",
         ],
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
