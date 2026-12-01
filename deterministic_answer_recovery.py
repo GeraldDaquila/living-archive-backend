@@ -1259,6 +1259,11 @@ def human_development_comparison_final_contract(question):
 def has_registered_recovery(question):
     """True only when a bounded deterministic recovery is explicitly registered."""
     try:
+        from candidate_lesson_transfer_contract import is_candidate_lesson_transfer_question
+        candidate_lesson_transfer = is_candidate_lesson_transfer_question(question)
+    except Exception:
+        candidate_lesson_transfer = False
+    try:
         from institutional_learning_failure_contract import (
             is_institutional_learning_failure_question,
         )
@@ -1266,7 +1271,8 @@ def has_registered_recovery(question):
     except Exception:
         institutional_learning_failure = False
     return bool(
-        institutional_learning_failure
+        candidate_lesson_transfer
+        or institutional_learning_failure
         or is_source_provenance_question(question)
         or is_source_attribution_correction_question(question)
         or is_reasoning_family_classification_question(question)
@@ -2367,6 +2373,14 @@ def compose_recovery(question, *, underlying_question="", desired_movement=""):
         return "What would you like to understand or work through?"
     subject = _clean(underlying_question) or _subject(q)
     lower = q.casefold()
+
+    # This bounded answer must survive both provider and Archive-retrieval failure.
+    from candidate_lesson_transfer_contract import (
+        is_candidate_lesson_transfer_question,
+        build_candidate_lesson_transfer_recovery,
+    )
+    if is_candidate_lesson_transfer_question(q):
+        return build_candidate_lesson_transfer_recovery()
 
     # Provider-independent, task-specific recovery remains available when providers are exhausted.
     if is_reasoning_family_classification_question(q):
