@@ -57,7 +57,7 @@ _GUIDE_RESPONSE_REQUEST = re.compile(
 )
 
 _ORG_LEARNING_POSITIVE = re.compile(
-    r"(?=.*\b(?:organization|organisation|institution|company|agency|teams?)\b)"
+    r"(?=.*\b(?:organizations?|organisations?|institutions?|companies|agencies|teams?)\b)"
     r"(?=.*\b(?:repeat|repeating|recur|repeated)\b)"
     r"(?=.*\b(?:failure|failures|mistakes|harm)\b)"
     r"(?=.*\b(?:acknowledg\w*|review\w*|report\w*|commitment\w*)\b).*",
