@@ -3,12 +3,14 @@ name: Standalone Deterministic Safety Validation
 on:
   push:
     branches:
+      - main
       - safety/standalone-deterministic-20261109
     paths:
       - 'safety_intelligence.py'
       - 'safety_utility.py'
       - 'safety_adapter.py'
       - 'safety_session.py'
+      - 'tests/test_safety_session.py'
       - 'main.py'
       - 'use_core.py'
       - 'tests/test_safety_first_turn_resource_handoff.py'
@@ -19,6 +21,8 @@ on:
       - 'safety_intelligence.py'
       - 'safety_utility.py'
       - 'safety_adapter.py'
+      - 'safety_session.py'
+      - 'tests/test_safety_session.py'
       - 'main.py'
       - 'tests/test_safety_first_turn_resource_handoff.py'
       - 'QA/V488_SAFETY_BOUNDARY_QA.py'
