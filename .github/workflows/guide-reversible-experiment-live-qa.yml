@@ -69,12 +69,26 @@ jobs:
               serviceWorkers: "block"
             });
             const requests = [];
+            const responses = [];
+            const failedRequests = [];
+            const pageErrors = [];
+            const consoleErrors = [];
             page.on("request", request => {
               if (request.method() === "POST" && request.url().includes("/api/query")) {
                 let body = {};
                 try { body = JSON.parse(request.postData() || "{}"); } catch {}
-                requests.push(body);
+                requests.push({ url: request.url(), body });
               }
+            });
+            page.on("response", response => {
+              if (response.url().includes("/api/query")) responses.push({ url: response.url(), status: response.status() });
+            });
+            page.on("requestfailed", request => {
+              if (request.url().includes("/api/query")) failedRequests.push({ url: request.url(), error: request.failure()?.errorText || "unknown" });
+            });
+            page.on("pageerror", error => pageErrors.push({ name: error.name, message: error.message }));
+            page.on("console", message => {
+              if (message.type() === "error") consoleErrors.push({ text: message.text(), location: message.location()?.url || "" });
             });
             await page.goto(visitorUrl, {waitUntil: "domcontentloaded"});
             const root = page.locator(".archive-stage-wrapper[data-guide-instance='woody']");
@@ -89,11 +103,25 @@ jobs:
               try { return JSON.parse(request.postData() || "{}").query === query; }
               catch { return false; }
             }, {timeout: 90000});
-            await submit.click();
-            const response = await responsePromise;
+            // Match the proven visitor-controller acceptance pattern: dispatch a DOM click
+            // without Playwright's navigation auto-wait, then inspect the actual API events.
+            await submit.evaluate(element => setTimeout(() => element.click(), 0));
+            let response;
+            try {
+              response = await responsePromise;
+            } catch (error) {
+              const diagnostics = {
+                requests, responses, failedRequests, pageErrors, consoleErrors,
+                visibleAnswer: await answer.innerText().catch(() => ""),
+                submitDisabled: await submit.isDisabled().catch(() => null),
+                inputValue: await input.inputValue().catch(() => ""),
+                waitError: error.message
+              };
+              throw new Error("No matching visitor API response arrived within 90 seconds. " + JSON.stringify(diagnostics));
+            }
             if (!response.ok()) throw new Error("Visitor API returned HTTP " + response.status());
             const payload = await response.json();
-            if (!requests.some(body => body.query === query)) {
+            if (!requests.some(item => item.body.query === query)) {
               throw new Error("WordPress visitor did not send the exact acceptance question");
             }
             const text = String(payload.response || payload.answer || "");
