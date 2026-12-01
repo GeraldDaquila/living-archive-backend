@@ -36,9 +36,8 @@ jobs:
   live-browser-acceptance:
     runs-on: ubuntu-latest
     timeout-minutes: 12
-    # The dedicated PR QA backend is not rebuilt for arbitrary pull requests.
-    # Run real WordPress visitor acceptance after the commit reaches main; PRs
-    # remain covered by mocked UI continuity and composition-contract tests.
+    # Real WordPress visitor acceptance is manual-only via workflow_dispatch.
+    # Pull requests remain covered by mocked UI continuity and composition-contract tests.
     if: github.event_name != 'pull_request'
     env:
       USE_API_ORIGIN: https://living-archive-backend.onrender.com
