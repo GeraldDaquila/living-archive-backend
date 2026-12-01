@@ -10,6 +10,7 @@ _FOLLOWUP_REFERENCE_PATTERNS = (
     r"\b(?:follow[ -]?up|continue(?:\s+from)?|carry\s+on|as\s+(?:you|we)\s+(?:said|noted|discussed|mentioned))\b",
     r"\b(?:that|this|those|these|same|previous|earlier)\s+(?:source|claim|point|idea|distinction|doorway|framework|answer|premise|argument|resource|page|approach|topic|discussion)\b",
     r"\b(?:the|your|our)\s+(?:previous|earlier|last|suggested)\s+(?:answer|claim|source|doorway|resource|point|discussion)\b",
+    r"\b(?:cited|mentioned|linked|suggested)\s+(?:archive\s+)?(?:source|passage|page|resource)\b",
     r"\b(?:what|why|how)\s+(?:did|does|do|was|were|is|are)\s+(?:you|that|this|it)\b",
     r"\b(?:elaborate|expand|go\s+deeper|explain\s+more)\b",
 )
