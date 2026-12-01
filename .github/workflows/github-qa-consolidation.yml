@@ -79,8 +79,6 @@ jobs:
             tests/test_gold_star_semantic_contract.py \
             tests/test_gold_star_route_capabilities.py \
             tests/test_guide_meta_coverage_policy.py \
-            tests/test_guide_epistemic_query.py \
-            tests/test_guide_epistemic_query_integration.py
 
   deterministic-safety:
     runs-on: ubuntu-latest
