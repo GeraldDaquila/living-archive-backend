@@ -16,4 +16,4 @@
     "NOT_APPLICABLE must be explicit; it is never inferred from absence.",
     "A CI run, fixture, reconstruction, screenshot, live API response, and user approval are distinct evidence types."
   ]
-}\n
+}
