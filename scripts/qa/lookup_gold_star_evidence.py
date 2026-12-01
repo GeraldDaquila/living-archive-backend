@@ -195,6 +195,12 @@ def build_index(registry: dict, registry_bytes: bytes, manifest: dict | None = N
     }
 
 
+def list_approved(index: dict) -> list[dict]:
+    """Return every approved Gold Star with its exact question and immutable ID."""
+    return [item for item in index["records"]
+            if item["registry_status"] == "USER_APPROVED_GOLD_STANDARD"]
+
+
 def lookup(index: dict, benchmark_id: str | None = None,
            query: str | None = None, contains: str | None = None) -> list[dict]:
     records = index["records"]
@@ -226,6 +232,7 @@ def main() -> int:
     group.add_argument("--query", help="Exact normalized query lookup; stored text is returned unchanged")
     group.add_argument("--contains", help="Substring discovery; may return multiple records")
     group.add_argument("--list-summary", action="store_true", help="Report inventory and evidence gaps")
+    group.add_argument("--list-approved", action="store_true", help="List every approved Gold Star ID and exact question")
     parser.add_argument("--json", action="store_true", help="Emit full machine-readable records")
     args = parser.parse_args()
 
@@ -234,6 +241,20 @@ def main() -> int:
         registry = json.loads(registry_bytes.decode("utf-8"))
         manifest = _load_json(args.manifest, "evidence manifest") if args.manifest.exists() else {"entries": []}
         index = build_index(registry, registry_bytes, manifest, args.registry_revision)
+        if args.list_approved:
+            records = list_approved(index)
+            if args.json:
+                print(json.dumps({"approved_count": len(records), "records": records}, ensure_ascii=False, indent=2))
+            else:
+                for item in records:
+                    print(json.dumps({
+                        "benchmark_id": item["benchmark_id"],
+                        "gold_star_number": item["gold_star_number"],
+                        "reasoning_family": item["reasoning_family"],
+                        "query": item["query"],
+                        "query_sha256": item["query_sha256"],
+                    }, ensure_ascii=False))
+            return 0
         if args.list_summary:
             records = index["records"]
             summary = {
