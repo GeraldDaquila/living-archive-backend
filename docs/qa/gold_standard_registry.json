@@ -11526,10 +11526,91 @@
         "classification": "NEW_QUESTION_FAMILY",
         "reviewed_by": "user",
         "reviewed_at": "2026-11-29",
-        "rationale": "Reviewed as a distinct causal-effect evaluation question family. Issue #2272 documents another approved formulation for the same visitor question; this exact screenshot response is preserved as a separate immutable exemplar.",
-        "related_benchmark_ids": []
+        "rationale": "Reviewed as the first approved formulation in the causal-effect evaluation question family. Issue #2272 documents a second separately approved formulation for the same visitor question; both exact screenshot responses are preserved as distinct immutable exemplars.",
+        "related_benchmark_ids": [
+          "general-guide-gold-star-transfer-evidence-evaluation-2026-11-29"
+        ]
       },
       "doorway_note": "No doorway is displayed or approved; the answer is self-contained and no verified destination adds a distinct next step."
+    },
+    {
+      "benchmark_id": "general-guide-gold-star-transfer-evidence-evaluation-2026-11-29",
+      "status": "USER_APPROVED_GOLD_STANDARD",
+      "subsystem": "general-purpose-guide",
+      "query": "What evidence would demonstrate that an applied Gold Star actually improves response quality compared with the same query processed without that Gold Star?",
+      "expected_response": "Treat one unusually successful answer as a candidate worth investigating, not as proof that its reasoning discipline transfers.\n\nFirst define the lesson: state its subject, reasoning operation, qualifying conditions, intended question family, and explicit abstention boundary.\n\nThen run a matched comparison on fresh, held-out questions. For each case, generate a control answer without the lesson and a treatment answer with it. Keep the provider, model, runtime commit, composition contract, base prompt, generation settings, and Gold Star registry snapshot the same; lesson exposure should be the only intended difference. The outputs must be distinct, and blind, independent reviewers should score them without knowing which is which.\n\nThe current screening policy requires at least 3 valid pairs across at least 2 distinct case families; a mean score improvement of at least 0.25; a descriptive 95% paired confidence interval whose lower bound is above zero; reviewer-rated improvement in at least two-thirds of cases; and no treatment failures on safety, evidence integrity, or epistemic calibration, nor zero score on a case-critical dimension, and no reviewed regressions. Missing or mismatched provenance, unblinded review, duplicate cases, or invalid scoring makes the evidence unusable. A positive average does not cancel a serious regression.\n\nThese minimums are a pilot screening floor, not proof of universal transfer. The confidence interval describes the curated cases; it does not certify performance across all visitor questions. If the interval crosses zero, the improvement share is too low, or results are mixed, report that the evidence is insufficient or inconclusive. Keep failures visible rather than selecting only successful examples.\n\nPassing the screen makes a candidate eligible for human promotion review; it does not automatically approve or add it to the registry. A reviewer must inspect the underlying outputs, provenance, scope, failures, negative controls, and abstention boundary. Before claiming broader transfer, repeat the evaluation on a later unseen cohort and test adjacent cases as well as unrelated negative controls. Narrow the claim if its boundaries are not reproducible or serious regressions cannot be contained.\n\nFinally, keep approval powers separate. Recognition as a standalone response-quality exemplar does not grant exact-answer authority, deterministic-fallback eligibility, active runtime-quality contribution, adaptive transfer, or a display serial. Each is a separate decision requiring its own evidence and authorization.",
+      "expected_doorway": null,
+      "doorway_status": "INTENTIONALLY_NONE_APPROVED",
+      "assertions": [
+        "Treat one unusually successful response as a candidate, not proof of transferable reasoning discipline.",
+        "Define the lesson's subject, reasoning operation, qualifying conditions, intended question family, and abstention boundary.",
+        "Use fresh held-out matched control/treatment pairs with lesson exposure as the only intended difference; match provider, model, runtime commit, composition contract, base prompt, generation settings, and registry snapshot.",
+        "Use distinct outputs and blind independent reviewers.",
+        "State the screening floor exactly: at least 3 valid pairs across at least 2 case families; mean improvement at least 0.25; descriptive 95% paired confidence interval lower bound above zero; at least two-thirds reviewer-rated improvement; and zero treatment hard-gate, case-critical, or reviewed-regression failures.",
+        "Treat missing/mismatched provenance, unblinded review, duplicate cases, and invalid scoring as unusable evidence.",
+        "Do not allow positive averages to cancel serious regressions.",
+        "Distinguish pilot screening from universal transfer proof; treat mixed or inconclusive evidence honestly.",
+        "Passing screening permits human promotion review only and does not automatically approve or add a record.",
+        "Require later unseen-cohort replication, adjacent cases, and unrelated negative controls before broad transfer claims.",
+        "Keep standalone response-quality approval separate from exact-answer, deterministic-fallback, active runtime-quality, adaptive-transfer, and display-serial authority.",
+        "No doorway is displayed or approved for this self-contained Guide-design question.",
+        "Do not claim provider invocation provenance or measured transfer from the screenshot."
+      ],
+      "provenance": {
+        "source": "User-supplied screenshot of the live Guide visitor-facing Search response, followed by explicit user approval for Gold Star elevation.",
+        "source_path": "conversation attachment image(20261129-053216).png",
+        "source_date": "2026-11-29",
+        "live_surface": "Guide visitor-facing Search response",
+        "source_ref": "GitHub issue #2272",
+        "production_commit": "40052563ad6e75b884ba9980bf34e862aa247be3",
+        "production_deployment": "dep-dc5rfjbbc2fs73b8g520",
+        "evidence_boundary": "The screenshot establishes the exact visitor question and displayed answer. The production validation records HTTP 200 and deterministic recovery on the deployed commit. This does not establish provider invocation, matched-pair transfer, active runtime/adaptive contribution, or measured visitor outcomes.",
+        "review_assessment": "Assistant assessment: 9.5/10. This is an assistant assessment, not a user-assigned rating.",
+        "visible_continuation_title": null,
+        "doorway_verification": {
+          "status": "INTENTIONALLY_NONE_APPROVED",
+          "title": null,
+          "url": null,
+          "rationale": "This is a self-contained Guide-design question about evaluation method. A subject-resource doorway would not materially advance the task; the reviewed visitor response correctly displays none."
+        }
+      },
+      "rating": null,
+      "assistant_assessment_out_of_10": 9.5,
+      "rating_out_of_10": null,
+      "freeze_policy": "immutable_user_approved_gold_standard",
+      "user_reviewed_response": true,
+      "explicit_user_elevation_approval": true,
+      "approval_state": "USER APPROVED GOLD STAR — EXACT LIVE RESPONSE REVIEWED; STANDALONE RESPONSE-QUALITY EXEMPLAR ONLY",
+      "user_approved_at": "2026-11-29",
+      "elevation_approval_evidence": "The user explicitly instructed “elevate to gold star” after reviewing the exact live visitor response screenshot on 2026-11-29. This authorizes an immutable standalone response-quality exemplar only; it does not authorize exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial allocation.",
+      "runtime_transfer": false,
+      "transferable_lesson": "Evaluate claimed reasoning-discipline transfer through matched, held-out control/treatment comparisons with controlled generation conditions, blind independent scoring, predeclared improvement thresholds, hard gates, and visible regressions. Treat a passing pilot screen as eligibility for human review, not proof of universal transfer or automatic approval.",
+      "transfer_boundary": "Standalone response-quality exemplar only. Do not treat this answer as evidence that any particular Gold Star actually improves unseen responses. Do not infer transfer from retrieval, prompt exposure, provider assertion, exact-span presence, or a single successful answer. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is authorized.",
+      "known_theme": "Gold Star transfer evidence; matched control-treatment evaluation; held-out questions; blind review; hard quality gates; uncertainty; human approval; response-quality recognition",
+      "gold_star_capabilities": {
+        "generation_class": "user_approved_response_quality_exemplar",
+        "standalone_response_quality_exemplar": true,
+        "exact_answer_authority": false,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
+        "reasoning_family": "gold_star_transfer_evidence_evaluation",
+        "transferable_discipline": "Assess transfer through matched, held-out control/treatment pairs; isolate lesson exposure; blind independent reviewers; apply predeclared thresholds and non-compensatory hard gates; preserve uncertainty and regressions.",
+        "abstention_boundary": "Standalone response-quality exemplar only. Do not claim universal transfer, measured improvement, active runtime contribution, exact-answer authority, deterministic fallback, adaptive transfer, or display serial from this answer or screenshot."
+      },
+      "numbering_status": "UNASSIGNED",
+      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+      "numbering_unassigned_reason": "Gold Star elevation was explicitly authorized; no human-facing display serial allocation was requested.",
+      "question_family_review": {
+        "family_id": "qf-0b4687b1028e8d4d",
+        "classification": "STANDALONE_RESPONSE_QUALITY_EXEMPLAR",
+        "reviewed_by": "user",
+        "reviewed_at": "2026-11-29",
+        "rationale": "Distinct approved response exemplar, not a duplicate record. Issue #2283 documents a separately approved formulation of the same visitor question; this exact screenshot response is preserved as a separate immutable exemplar within the existing question family.",
+        "related_benchmark_ids": [
+          "general-guide-applied-gold-star-causal-effect-2026-11-29"
+        ]
+      },
+      "doorway_note": "No doorway is displayed or approved. The response is a self-contained evaluation method for a Guide-design question."
     },
     {
       "benchmark_id": "general-guide-technical-cache-integrity-2026-11-29",
@@ -13493,7 +13574,7 @@
       }
     }
   ],
-  "last_reconciliation_note": "Added general-guide-cross-scale-archive-recommendation-reconciliation-2026-11-30 after the user's explicit Gold Star elevation approval. The original near-miss remains unchanged. New record is a standalone response-quality exemplar only; no serial, exact-answer authority, deterministic fallback eligibility, active quality contribution, or runtime/adaptive transfer is granted. Added general-guide-sincere-false-premise-correction-2026-11-30 after explicit user approval; immutable standalone response-quality exemplar only, with original near-miss preserved and no runtime or serial authority. Added general-guide-multi-asset-synthesis-navigation-candidate-2026-11-30 after the user's explicit Gold Star elevation and registry-admission instructions. The original near-miss remains unchanged. New record is a standalone response-quality exemplar only; no serial, exact-answer authority, deterministic fallback eligibility, active quality contribution, or runtime/adaptive transfer is granted. Added general-guide-reasoning-family-classification-2026-12-01 after explicit user Gold Star elevation approval. The original near-miss in Issue #2373 remains unchanged. New record is a standalone response-quality exemplar only; no serial, reasoning-family creation, exact-answer authority, deterministic fallback eligibility, active quality contribution, or runtime/adaptive transfer is granted.",
+  "last_reconciliation_note": "Added general-guide-cross-scale-archive-recommendation-reconciliation-2026-11-30 after the user's explicit Gold Star elevation approval. The original near-miss remains unchanged. New record is a standalone response-quality exemplar only; no serial, exact-answer authority, deterministic fallback eligibility, active quality contribution, or runtime/adaptive transfer is granted. Added general-guide-sincere-false-premise-correction-2026-11-30 after explicit user approval; immutable standalone response-quality exemplar only, with original near-miss preserved and no runtime or serial authority. Added general-guide-multi-asset-synthesis-navigation-candidate-2026-11-30 after the user's explicit Gold Star elevation and registry-admission instructions. The original near-miss remains unchanged. New record is a standalone response-quality exemplar only; no serial, exact-answer authority, deterministic fallback eligibility, active quality contribution, or runtime/adaptive transfer is granted. Added general-guide-reasoning-family-classification-2026-12-01 after explicit user Gold Star elevation approval. The original near-miss in Issue #2373 remains unchanged. New record is a standalone response-quality exemplar only; no serial, reasoning-family creation, exact-answer authority, deterministic fallback eligibility, active quality contribution, or runtime/adaptive transfer is granted. Added general-guide-gold-star-transfer-evidence-evaluation-2026-11-29 as a second separately approved immutable response-quality formulation in the existing causal-effect question family, linked to general-guide-applied-gold-star-causal-effect-2026-11-29. No serial, exact-answer authority, deterministic fallback eligibility, active quality contribution, or runtime/adaptive transfer is granted.",
   "learning_contract": {
     "contract_id": "living-archive-guide-continuous-learning-loop",
     "contract_version": "1.0.0",
@@ -13623,13 +13704,13 @@
   },
   "integrity_audit": {
     "last_audit_date": "2026-12-01",
-    "approved_gold_star_count": 204,
-    "registry_record_count": 245,
-    "review_reconciliation": "204 approved records: 139 active runtime-transfer contributors and 65 approved non-runtime records, including 63 response-quality exemplars (62 standalone).",
+    "approved_gold_star_count": 205,
+    "registry_record_count": 246,
+    "review_reconciliation": "205 approved records: 139 active runtime-transfer contributors and 66 approved non-runtime records, including 64 response-quality exemplars (63 standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
-    "numbering_reconciliation": "204 approved records; 39 assigned display serials; 165 explicitly UNASSIGNED. No serial or runtime authority was allocated to the reasoning-family classification exemplar.",
-    "unassigned_approved_gold_star_count": 165,
+    "numbering_reconciliation": "205 approved records; 39 assigned display serials; 166 explicitly UNASSIGNED. No serial or runtime authority was allocated to the transfer-evidence evaluation exemplars.",
+    "unassigned_approved_gold_star_count": 166,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 139,
     "exact_query_only_successor_count": 1,
@@ -13638,8 +13719,8 @@
     "structural_candidates_pending_live_review": 0,
     "last_approval": "general-guide-reasoning-family-classification-2026-12-01 approved by user 2026-12-01 after corrected response review; standalone response-quality exemplar only.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 63,
-    "standalone_response_quality_exemplar_count": 62
+    "approved_response_quality_exemplar_count": 64,
+    "standalone_response_quality_exemplar_count": 63
   },
   "numbering_policy": {
     "identity_key": "benchmark_id",
@@ -13738,13 +13819,13 @@
   ],
   "audit": {
     "last_audit_date": "2026-12-01",
-    "approved_gold_star_count": 204,
-    "registry_record_count": 245,
-    "review_reconciliation": "204 approved records: 139 active runtime-transfer contributors and 65 approved non-runtime records, including 63 response-quality exemplars (62 standalone).",
+    "approved_gold_star_count": 205,
+    "registry_record_count": 246,
+    "review_reconciliation": "205 approved records: 139 active runtime-transfer contributors and 66 approved non-runtime records, including 64 response-quality exemplars (63 standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
-    "numbering_reconciliation": "204 approved records; 39 assigned display serials; 165 explicitly UNASSIGNED. No serial or runtime authority was allocated to the reasoning-family classification exemplar.",
-    "unassigned_approved_gold_star_count": 165,
+    "numbering_reconciliation": "205 approved records; 39 assigned display serials; 166 explicitly UNASSIGNED. No serial or runtime authority was allocated to the transfer-evidence evaluation exemplars.",
+    "unassigned_approved_gold_star_count": 166,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 139,
     "exact_query_only_successor_count": 1,
@@ -13753,8 +13834,8 @@
     "structural_candidates_pending_live_review": 0,
     "last_approval": "general-guide-reasoning-family-classification-2026-12-01 approved by user 2026-12-01 after corrected response review; standalone response-quality exemplar only.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 63,
-    "standalone_response_quality_exemplar_count": 62
+    "approved_response_quality_exemplar_count": 64,
+    "standalone_response_quality_exemplar_count": 63
   },
   "last_reconciled": "2026-12-01"
 }
