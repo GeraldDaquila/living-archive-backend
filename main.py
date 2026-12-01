@@ -1101,9 +1101,10 @@ def _guide_enforce_terminal_doorway_policy(payload, query):
     """Make an explicit no-doorway decision terminal across every response path.
 
     Answer composition, canonical retrieval, and visitor navigation are separate
-    stages. Upstream omission notes are advisory; the shared final boundary
-    validates or recovers a relevant canonical destination before deciding to
-    omit. Only reviewed standards and explicit visitor instructions are terminal.
+    stages. Ordinary upstream omission notes are advisory; the shared final
+    boundary may recover a relevant canonical destination. An explicit
+    substantive-evidence rejection, reviewed standard, or visitor refusal is
+    terminal and cannot be reopened by a later selector.
     """
     safe = dict(payload) if isinstance(payload, dict) else {}
     from deterministic_answer_recovery import (
@@ -6576,7 +6577,7 @@ def _boundary_canonical_doorway(payload, query):
     # not merely a generation limitation. Navigation must not promote the same
     # rejected candidate through this independent fallback.
     if isinstance(payload, dict) and any(
-        payload.get(flag) is True
+        bool(payload.get(flag))
         for flag in (
             "frame_neutral_evidence_unavailable",
             "question_structure_evidence_unavailable",
@@ -16609,7 +16610,7 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
     _doorway_evidence_gate_blocked = (
         isinstance(context_data, dict)
         and any(
-            context_data.get(flag) is True
+            bool(context_data.get(flag))
             for flag in (
                 "frame_neutral_evidence_unavailable",
                 "question_structure_evidence_unavailable",
