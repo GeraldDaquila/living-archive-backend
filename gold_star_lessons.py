@@ -514,6 +514,14 @@ def select_lesson_candidates(
     if inquiry.get("family") == "personal_lived_reflective" or personal_practical_decision:
         anchored = []
         query_subject_terms = _concept_terms(query)
+        if personal_practical_decision:
+            # Movement/choice verbs and destination nouns describe the act,
+            # not the substantive subject. They cannot by themselves anchor
+            # an unrelated personal decision to a reviewed Gold Star.
+            query_subject_terms -= {
+                "decide", "choos", "move", "relocat", "leave", "stay",
+                "accept", "declin", "commit", "separ", "city",
+            }
         for candidate in candidates:
             subject_terms = candidate.get("subject_terms")
             if not subject_terms:
