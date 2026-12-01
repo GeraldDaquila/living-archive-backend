@@ -670,7 +670,7 @@ DEPLOYMENT_FINGERPRINT = "USE-v489.311-source-derived"
 
 # === CANONICAL BUILD IDENTITY (excluded from payload hash) ===
 CANONICAL_BUILD_ID = "USE-BUILD-v489.311-canonical"
-CANONICAL_BUILD_PAYLOAD_SHA256 = "7b15b5dd356174f05d5b47929ab1817115f09f97241b1c4fd16599993b3f0239"
+CANONICAL_BUILD_PAYLOAD_SHA256 = "165f49e21e2bbafd97874bc9cf1034ed7ac1cecf6ed5cd816c0f49be59ae4727"
 # === END CANONICAL BUILD IDENTITY ===
 
 def _canonical_source_payload(source: str) -> str:
@@ -18149,6 +18149,46 @@ def health_check():
         content={"status": "ok", "service": "USE", "version": APP_VERSION, "fingerprint": DEPLOYMENT_FINGERPRINT},
         headers=CORS_RESPONSE_HEADERS,
     )
+
+
+# =====================================================================
+# PRIMARY-FIRST SAFETY READINESS
+# =====================================================================
+
+@app.get("/safety/readiness")
+def safety_readiness_check():
+    """Non-secret readiness check for deterministic Safety and session continuity.
+
+    Emergency Intelligence is reported as a separate configured dependency.
+    This low-latency route does not perform an external network probe.
+    """
+    try:
+        from safety_readiness import build_safety_readiness_snapshot
+
+        readiness = build_safety_readiness_snapshot()
+        status_code = 200 if readiness.get("safety_execution_ready") else 503
+        return JSONResponse(
+            status_code=status_code,
+            content={
+                "service": "The Guide",
+                "version": APP_VERSION,
+                **readiness,
+            },
+            headers=CORS_RESPONSE_HEADERS,
+        )
+    except Exception:
+        # Never expose exception details or environment configuration in a
+        # public readiness response. Fail closed and keep the diagnostic small.
+        return JSONResponse(
+            status_code=503,
+            content={
+                "service": "The Guide",
+                "status": "not_ready",
+                "safety_execution_ready": False,
+                "error": "safety_readiness_check_failed",
+            },
+            headers=CORS_RESPONSE_HEADERS,
+        )
 
 
 # =====================================================================

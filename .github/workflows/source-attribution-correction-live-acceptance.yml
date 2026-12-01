@@ -49,6 +49,10 @@ jobs:
         run: |
           if [ "$EVENT_NAME" = "pull_request" ]; then
             git fetch origin "$BASE_SHA"
+            # The PR event's base SHA can be stale relative to an already-live
+            # main deployment. Resolve the current main tip for the live target.
+            git fetch origin main
+            current_main_sha="$(git rev-parse FETCH_HEAD)"
             # This acceptance suite protects source-attribution behavior.
             # The Archive asset-selection terminal gate is an isolated question
             # family in the shared composition module, so additive changes there
@@ -56,12 +60,20 @@ jobs:
             # source-attribution implementation files remain the deployment gate.
             git fetch origin "$PR_HEAD_SHA"
             source_attribution_impl_changed=false
-            if ! git diff --quiet "$PR_HEAD_SHA" "$BASE_SHA" -- source_attribution_correction_contract.py deterministic_answer_recovery.py main.py; then
+            if ! git diff --quiet "$PR_HEAD_SHA" "$current_main_sha" -- source_attribution_correction_contract.py deterministic_answer_recovery.py; then
+              source_attribution_impl_changed=true
+            fi
+            # main.py is also touched when the protected use_core.py blob changes.
+            # Normalize only that integrity-pin literal before deciding whether
+            # source-attribution behavior changed; substantive main.py edits still gate QA.
+            git show "$PR_HEAD_SHA:main.py" | sed -E 's/(EXPECTED_CORE_BLOB_SHA = ")[0-9a-f]+/\1<protected-core-sha>/' > /tmp/pr-main-normalized.py
+            git show "$current_main_sha:main.py" | sed -E 's/(EXPECTED_CORE_BLOB_SHA = ")[0-9a-f]+/\1<protected-core-sha>/' > /tmp/base-main-normalized.py
+            if ! cmp -s /tmp/pr-main-normalized.py /tmp/base-main-normalized.py; then
               source_attribution_impl_changed=true
             fi
             if [ "$source_attribution_impl_changed" = false ]; then
               echo "PR does not modify source-attribution-specific implementation; validate unchanged correction behavior against the exact primary base SHA."
-              echo "EXPECTED_COMMIT=$BASE_SHA" >> "$GITHUB_ENV"
+              echo "EXPECTED_COMMIT=$current_main_sha" >> "$GITHUB_ENV"
               echo "BASE_URL=https://living-archive-backend.onrender.com" >> "$GITHUB_ENV"
             else
               qa_branch="fix/source-attribution-correction-main-sync-20261130"
@@ -162,10 +174,14 @@ jobs:
                   raise SystemExit(f"{case['id']}: empty response")
               request_id = str(body.get("request_id") or "")
               correlation_id = str(body.get("request_correlation_id") or "")
-              if not re.fullmatch(r"basic(?:-recovery)?-[0-9a-f]{16}", request_id):
-                  raise SystemExit(f"{case['id']}: invalid request_id {request_id!r}")
-              if not re.fullmatch(r"[0-9a-f]{32}", correlation_id):
-                  raise SystemExit(f"{case['id']}: invalid request_correlation_id {correlation_id!r}")
+              # Only the dedicated correction-recovery route promises these
+              # correlation fields. Ordinary negative controls test routing
+              # and classification, not that separate response envelope.
+              if case["kind"] == "target":
+                  if not re.fullmatch(r"basic(?:-recovery)?-[0-9a-f]{16}", request_id):
+                      raise SystemExit(f"{case['id']}: invalid request_id {request_id!r}")
+                  if not re.fullmatch(r"[0-9a-f]{32}", correlation_id):
+                      raise SystemExit(f"{case['id']}: invalid request_correlation_id {correlation_id!r}")
 
               if case["kind"] == "target":
                   checks = {

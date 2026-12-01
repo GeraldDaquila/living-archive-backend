@@ -3,14 +3,20 @@ name: Standalone Deterministic Safety Validation
 on:
   push:
     branches:
+      - main
+      - 'fix/**'
       - safety/standalone-deterministic-20261109
     paths:
       - 'safety_intelligence.py'
       - 'safety_utility.py'
       - 'safety_adapter.py'
       - 'safety_session.py'
+      - 'safety_readiness.py'
+      - 'tests/test_safety_session.py'
+      - 'tests/test_safety_readiness.py'
       - 'main.py'
       - 'use_core.py'
+      - 'guide_runtime.py'
       - 'tests/test_safety_first_turn_resource_handoff.py'
       - 'QA/V488_SAFETY_BOUNDARY_QA.py'
       - '.github/workflows/safety-standalone-validation.yml'
@@ -19,6 +25,10 @@ on:
       - 'safety_intelligence.py'
       - 'safety_utility.py'
       - 'safety_adapter.py'
+      - 'safety_session.py'
+      - 'safety_readiness.py'
+      - 'tests/test_safety_session.py'
+      - 'tests/test_safety_readiness.py'
       - 'main.py'
       - 'tests/test_safety_first_turn_resource_handoff.py'
       - 'QA/V488_SAFETY_BOUNDARY_QA.py'
@@ -46,10 +56,10 @@ jobs:
           python -m pip install -r requirements.txt pytest
 
       - name: Compile safety and Guide modules
-        run: python -m compileall -q safety_intelligence.py safety_utility.py safety_adapter.py safety_session.py use_core.py main.py
+        run: python -m compileall -q safety_intelligence.py safety_utility.py safety_adapter.py safety_session.py safety_readiness.py use_core.py guide_runtime.py main.py
 
       - name: Deterministic safety boundary QA
         run: python QA/V488_SAFETY_BOUNDARY_QA.py
 
       - name: Safety state machine regression tests
-        run: timeout --signal=TERM --kill-after=30s 8m pytest -q tests/test_safety_first_turn_resource_handoff.py tests/test_safety_session.py
+        run: timeout --signal=TERM --kill-after=30s 8m pytest -q tests/test_safety_first_turn_resource_handoff.py tests/test_safety_session.py tests/test_safety_readiness.py

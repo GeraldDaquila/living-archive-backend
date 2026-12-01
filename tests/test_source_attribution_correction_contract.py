@@ -111,12 +111,18 @@ def test_live_acceptance_uses_one_consistent_qa_or_primary_target_and_exact_sha(
     assert "PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}" in workflow
     assert "BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}" in workflow
     assert "PUSH_SHA: ${{ github.sha }}" in workflow
-    assert 'git diff --quiet "$PR_HEAD_SHA" "$BASE_SHA" -- source_attribution_correction_contract.py deterministic_answer_recovery.py main.py' in workflow
+    assert "git fetch origin main" in workflow
+    assert 'current_main_sha="$(git rev-parse FETCH_HEAD)"' in workflow
+    assert 'git diff --quiet "$PR_HEAD_SHA" "$current_main_sha" -- source_attribution_correction_contract.py deterministic_answer_recovery.py' in workflow
+    assert 'git show "$PR_HEAD_SHA:main.py"' in workflow
+    assert 'git show "$current_main_sha:main.py"' in workflow
+    assert 'cmp -s /tmp/pr-main-normalized.py /tmp/base-main-normalized.py' in workflow
+    assert 'source_attribution_impl_changed=true' in workflow
     assert "shared composition module" in workflow
     assert "source_attribution_impl_changed=false" in workflow
-    assert "source_attribution_correction_contract.py deterministic_answer_recovery.py main.py" in workflow
+    assert "for path in source_attribution_correction_contract.py general_guide_composition.py deterministic_answer_recovery.py main.py; do" in workflow
     assert "BASE_URL=https://living-archive-backend.onrender.com" in workflow
-    assert "EXPECTED_COMMIT=$BASE_SHA" in workflow
+    assert "EXPECTED_COMMIT=$current_main_sha" in workflow
     assert "EXPECTED_COMMIT=$qa_sha" in workflow
     assert "BASE_URL=https://living-archive-source-attribution-y7zm.onrender.com" in workflow
     assert "EXPECTED_COMMIT=$PUSH_SHA" in workflow
