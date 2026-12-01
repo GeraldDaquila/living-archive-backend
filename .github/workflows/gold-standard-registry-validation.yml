@@ -135,6 +135,7 @@ jobs:
         run: |
           mkdir -p qa-artifacts
           python scripts/qa/report_gold_standard_registry.py --output qa-artifacts/gold-standard-registry-report.json
+          python scripts/qa/lookup_gold_star_evidence.py --list-approved --json > qa-artifacts/gold-star-visitor-evidence-index.json
           python scripts/qa/audit_gold_star_question_families.py --enforce-new-approvals --output qa-artifacts/gold-star-question-family-audit.json
       - name: Publish registry identity report
         uses: actions/upload-artifact@v4
