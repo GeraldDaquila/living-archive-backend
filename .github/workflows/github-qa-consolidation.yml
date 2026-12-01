@@ -88,7 +88,18 @@ jobs:
             tests/test_gold_star_semantic_contract.py \
             tests/test_gold_star_route_capabilities.py \
             tests/test_guide_meta_coverage_policy.py \
-            tests/test_guide_problem_boundary_gold_star.py
+            tests/test_guide_problem_boundary_gold_star.py \
+            tests/test_archive_crosslink.py \
+            tests/test_retrieval_failure_gold_star.py \
+            tests/test_gold_star_response_floor.py \
+            tests/test_gold_star_remedy_selection_runtime_boundary.py \
+            tests/test_guide_source_template_leak_boundary.py \
+            tests/test_archive_constitutional_recovery.py \
+            tests/test_archive_claim_doorway_authority.py \
+            tests/test_guide_reflective_balance_doorway.py \
+            tests/test_structural_doorway_presence.py \
+            tests/test_guide_healthy_community_answer_contract.py \
+            tests/test_resonance_confirmation_bias_recovery.py
 
   deterministic-safety:
     runs-on: ubuntu-latest
