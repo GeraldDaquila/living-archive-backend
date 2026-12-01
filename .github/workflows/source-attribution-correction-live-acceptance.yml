@@ -56,7 +56,15 @@ jobs:
             # source-attribution implementation files remain the deployment gate.
             git fetch origin "$PR_HEAD_SHA"
             source_attribution_impl_changed=false
-            if ! git diff --quiet "$PR_HEAD_SHA" "$BASE_SHA" -- source_attribution_correction_contract.py deterministic_answer_recovery.py main.py; then
+            if ! git diff --quiet "$PR_HEAD_SHA" "$BASE_SHA" -- source_attribution_correction_contract.py deterministic_answer_recovery.py; then
+              source_attribution_impl_changed=true
+            fi
+            # main.py is also touched when the protected use_core.py blob changes.
+            # Normalize only that integrity-pin literal before deciding whether
+            # source-attribution behavior changed; substantive main.py edits still gate QA.
+            git show "$PR_HEAD_SHA:main.py" | sed -E 's/(EXPECTED_CORE_BLOB_SHA = ")[0-9a-f]+/\\1<protected-core-sha>/' > /tmp/pr-main-normalized.py
+            git show "$BASE_SHA:main.py" | sed -E 's/(EXPECTED_CORE_BLOB_SHA = ")[0-9a-f]+/\\1<protected-core-sha>/' > /tmp/base-main-normalized.py
+            if ! cmp -s /tmp/pr-main-normalized.py /tmp/base-main-normalized.py; then
               source_attribution_impl_changed=true
             fi
             if [ "$source_attribution_impl_changed" = false ]; then
