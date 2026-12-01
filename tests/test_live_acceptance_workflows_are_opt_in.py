@@ -23,3 +23,14 @@ def test_source_attribution_pull_request_path_remains_local():
     assert "pull_request:" in workflow
     assert 'http://127.0.0.1:10001' in workflow
     assert "RUN_LOCAL_QA=true" in workflow
+
+
+def test_gold_star_matched_pair_provider_capture_requires_explicit_manual_approval():
+    workflow = (ROOT / ".github/workflows/gold-star-matched-pair-candidate.yml").read_text(encoding="utf-8")
+    assert "workflow_dispatch:" in workflow
+    assert "run_provider_capture:" in workflow
+    assert "default: false" in workflow
+    assert "github.event_name == 'workflow_dispatch'" in workflow
+    assert "inputs.run_provider_capture == true" in workflow
+    assert "push:" not in workflow
+    assert "qa/gold-star-matched-pair-candidate-2017-20261125" not in workflow
