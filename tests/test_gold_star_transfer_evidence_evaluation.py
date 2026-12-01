@@ -6,27 +6,27 @@ ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "docs" / "qa" / "gold_standard_registry.json"
 REGISTER = ROOT / "docs" / "qa" / "GOLD_STANDARD_REGISTRY.md"
 
-FIRST_ID = "general-guide-applied-gold-star-causal-effect-2026-11-29"
-SECOND_ID = "general-guide-gold-star-transfer-evidence-evaluation-2026-11-29"
-FAMILY_ID = "qf-0b4687b1028e8d4d"
+TRANSFER_ID = "general-guide-gold-star-transfer-evidence-2026-11-29"
+CAUSAL_EFFECT_ID = "general-guide-applied-gold-star-causal-effect-2026-11-29"
+HELD_CANDIDATE_ID = "general-guide-gold-star-transfer-evidence-evaluation-2026-11-29"
 
 
-def test_two_approved_causal_effect_formulations_are_preserved_in_one_family():
+def test_canonical_transfer_and_corrected_causal_effect_records_remain_distinct():
     registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
     records = {item["benchmark_id"]: item for item in registry["records"]}
-    first = records[FIRST_ID]
-    second = records[SECOND_ID]
+    transfer = records[TRANSFER_ID]
+    causal = records[CAUSAL_EFFECT_ID]
 
-    assert first["status"] == second["status"] == "USER_APPROVED_GOLD_STANDARD"
-    assert first["query"] == second["query"]
-    assert first["expected_response"] != second["expected_response"]
-    assert first["question_family_review"]["family_id"] == FAMILY_ID
-    assert second["question_family_review"]["family_id"] == FAMILY_ID
-    assert first["question_family_review"]["related_benchmark_ids"] == [SECOND_ID]
-    assert second["question_family_review"]["classification"] == "STANDALONE_RESPONSE_QUALITY_EXEMPLAR"
-    assert second["question_family_review"]["related_benchmark_ids"] == [FIRST_ID]
+    assert transfer["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert causal["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert transfer["query"] != causal["query"]
+    assert "additional evidence" in transfer["query"]
+    assert "improves response quality" in causal["query"]
+    assert "paired effect" in causal["expected_response"]
+    assert "same query" in causal["expected_response"]
+    assert HELD_CANDIDATE_ID not in records
 
-    for record in (first, second):
+    for record in (transfer, causal):
         capabilities = record["gold_star_capabilities"]
         assert record["user_reviewed_response"] is True
         assert record["explicit_user_elevation_approval"] is True
@@ -40,23 +40,23 @@ def test_two_approved_causal_effect_formulations_are_preserved_in_one_family():
         assert capabilities["deterministic_fallback_eligible"] is False
 
     audit = registry["integrity_audit"]
-    assert len(registry["records"]) == audit["registry_record_count"] == 246
-    assert audit["approved_gold_star_count"] == 205
-    assert audit["approved_response_quality_exemplar_count"] == 64
-    assert audit["standalone_response_quality_exemplar_count"] == 63
-    assert audit["unassigned_approved_gold_star_count"] == 166
+    assert len(registry["records"]) == audit["registry_record_count"] == 245
+    assert audit["approved_gold_star_count"] == 204
+    assert audit["approved_response_quality_exemplar_count"] == 63
+    assert audit["standalone_response_quality_exemplar_count"] == 62
+    assert audit["unassigned_approved_gold_star_count"] == 165
 
 
-def test_transfer_evidence_documentation_covers_all_approved_formulations():
+def test_documentation_preserves_the_hold_and_requires_original_screenshot_digest():
     doc = REGISTER.read_text(encoding="utf-8")
-    for benchmark_id in (
-        "general-guide-gold-star-transfer-evidence-2026-11-29",
-        FIRST_ID,
-        SECOND_ID,
-    ):
-        assert benchmark_id in doc
-    assert FAMILY_ID in doc
-    assert "two separately approved formulations" in doc
+    assert TRANSFER_ID in doc
+    assert CAUSAL_EFFECT_ID in doc
+    assert HELD_CANDIDATE_ID in doc
+    assert "PR #2273 was held" in doc
+    assert "issue #2274 was closed" in doc
+    assert "not yet admitted as a second canonical registry record" in doc
+    assert "image(20261129-053216).png" in doc
+    assert "Do not substitute the later #2283 screenshot" in doc
 
 
 def test_gold_star_branch_family_runs_consolidated_github_qa():
