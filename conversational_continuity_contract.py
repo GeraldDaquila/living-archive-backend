@@ -3,13 +3,35 @@
 Recent visitor history may resolve references and preserve the thread. It is
 not, by itself, evidence for factual or Archive-specific claims.
 """
+import re
+
+
+_FOLLOWUP_REFERENCE_PATTERNS = (
+    r"\b(?:follow[ -]?up|continue(?:\s+from)?|carry\s+on|as\s+(?:you|we)\s+(?:said|noted|discussed|mentioned))\b",
+    r"\b(?:that|this|those|these|same|previous|earlier)\s+(?:source|claim|point|idea|distinction|doorway|framework|answer|premise|argument|resource|page|approach|topic|discussion)\b",
+    r"\b(?:the|your|our)\s+(?:previous|earlier|last|suggested)\s+(?:answer|claim|source|doorway|resource|point|discussion)\b",
+    r"\b(?:what|why|how)\s+(?:did|does|do|was|were|is|are)\s+(?:you|that|this|it)\b",
+    r"\b(?:elaborate|expand|go\s+deeper|explain\s+more)\b",
+)
+
+
+def is_context_dependent_followup(question: str, history_text: str) -> bool:
+    """Recognize explicit references to prior turns without treating all later turns as follow-ups."""
+    question = str(question or "").strip()
+    history = str(history_text or "").strip()
+    return bool(
+        question
+        and history
+        and any(re.search(pattern, question, re.I) for pattern in _FOLLOWUP_REFERENCE_PATTERNS)
+    )
+
 
 
 def build_conversational_continuity_instruction(question: str, history_text: str) -> str:
     """Return a bounded instruction when the current request includes prior turns."""
     question = str(question or "").strip()
     history = str(history_text or "").strip()
-    if not question or not history:
+    if not is_context_dependent_followup(question, history):
         return ""
 
     return (
