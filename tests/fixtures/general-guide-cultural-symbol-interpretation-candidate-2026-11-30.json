@@ -1,0 +1,42 @@
+{
+  "benchmark_id": "general-guide-cultural-symbol-interpretation-2026-11-30",
+  "disposition": "PROVISIONAL_CANDIDATE_PENDING_USER_REVIEW",
+  "query": "How should the Guide distinguish a shared cultural symbol’s meaning to a community from an outsider’s interpretation of it?",
+  "expected_response": "The Guide should not treat an outsider’s reading as the symbol’s meaning, or assume that a community has only one uncontested reading. A community is not a single voice. It should distinguish what community members say, how the symbol is used in lived practice, how accounts differ within the community, and what an outsider brings to the interpretation.\n\nAsk people who participate in the relevant community how they understand the symbol, when it matters, and how they learned its meaning. Consider its use in ceremonies, relationships, stories, work, and ordinary life. Do not infer consensus from one spokesperson: meanings may differ across families, generations, roles, places, and individuals. Preserve disagreement and change rather than inventing one official voice.\n\nAn outsider’s interpretation should be identified as a provisional reading shaped by their own categories, assumptions, interests, and gaps in context. Interpretive standing depends on the question, relationship, context, and people affected; no leader, elder, or institution automatically owns the meaning. Respect consent, privacy, sacred or restricted knowledge, and a person’s refusal to disclose.\n\nFor example, an outsider might describe a woven pattern as decorative, while community members explain that it recalls a place, family history, or responsibility. Other members may understand it differently or regard some details as private. The Guide should report the accounts actually offered, distinguish shared themes from differences, and label the outsider’s reading as external rather than presenting it as community testimony. This is a hypothetical example, not a claim about a particular community.\n\nA practical check is to identify each speaker’s relationship to the symbol, ask how it is used and in what circumstances, compare accounts without treating one as definitive, note missing or dissenting perspectives, and separate testimony, observed practice, inference, and unknowns. If relevant people have not been consulted, say that the community-specific meaning has not been established. This is a general interpretive method, not a formal definition or doctrine attributed to the Living Archive; a claim about a particular symbol requires permission-appropriate testimony and verified sources.",
+  "expected_doorway": null,
+  "doorway_status": "INTENTIONALLY_NONE_CANDIDATE_PENDING_USER_REVIEW",
+  "doorway_omission_exception_reason": "Candidate rationale only: this Guide-design method question appears self-contained. The user must verify the live presentation, including the intentional absence of a doorway.",
+  "original_near_miss": "tests/fixtures/general-guide-cultural-symbol-interpretation-nearmiss-2026-11-30.json",
+  "assistant_assessment_out_of_10": 9.7,
+  "rating_out_of_10": null,
+  "approval_state": "PROVISIONAL CANDIDATE — STRUCTURAL REPAIR COMMITTED AND LIVE; AWAITS USER RETEST AND EXPLICIT GOLD STAR APPROVAL",
+  "provenance": {
+    "source": "Original user-supplied screenshot of the near-miss response, followed by instructions to preserve it and structurally repair the answer. The corrected candidate was committed and deployed before the user's post-release review.",
+    "source_path": "Conversation screenshot supplied by the user on 2026-11-30 (image(20261130-032359).png).",
+    "source_date": "2026-11-30",
+    "live_surface": "Guide visitor-facing Search response; corrected candidate is awaiting user retest.",
+    "source_ref": "The user instructed the assistant to preserve the screenshot as a near-miss and structurally repair the deficiencies. The candidate's post-release live response still awaits user review.",
+    "structural_repair_pr": "https://github.com/GeraldDaquila/living-archive-backend/pull/2340",
+    "structural_repair_commit": "7ca1c815170b91ea63a8e750aa5d51ffb7e059f5",
+    "production_commit": "08b1ff3604fe4ccfd1ce6812a812ab53a94e9aa9",
+    "production_deployment": "dep-dc6eltl6iffs73eccq4g",
+    "evidence_boundary": "The original screenshot establishes the near-miss only. The structural repair is committed and deployed LIVE, but the corrected visitor-facing response has not yet been retested and explicitly approved by the user.",
+    "original_near_miss": "tests/fixtures/general-guide-cultural-symbol-interpretation-nearmiss-2026-11-30.json remains unchanged and is not reclassified as approved.",
+    "review_assessment": "Assistant assessment: 9.7/10; provisional, not a user-assigned rating.",
+    "doorway_verification": {
+      "status": "INTENTIONALLY_NONE_CANDIDATE_PENDING_USER_REVIEW",
+      "title": null,
+      "url": null,
+      "rationale": "Candidate rationale only: this Guide-design method question appears self-contained. The user must verify the live presentation, including the intentional absence of a doorway."
+    }
+  },
+  "gold_star": {
+    "approved": false,
+    "standalone_response_quality_exemplar": false,
+    "exact_answer_authority": false,
+    "deterministic_fallback_eligible": false,
+    "active_quality_contributor": false,
+    "runtime_transfer": false,
+    "display_serial": null
+  }
+}
