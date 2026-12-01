@@ -12599,7 +12599,7 @@
           "rationale": "Candidate rationale only: this Guide-design method question appears self-contained. The user must verify the live presentation, including the intentional absence of a doorway."
         },
         "live_render_verification": {
-          "status": "USER_SUPPLIED_POST_DEPLOYMENT_LIVE_VISITOR_SCREENSHOT_REVIEWED_AND_APPROVED",
+          "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
           "reviewed_at": "2026-12-01",
           "screenshot_filename": "image(20261201-072138).png",
           "screenshot_sha256": "4415e834d1009271133a48c69d39e487afd137037f0ef9d5de1164813f95495a",
@@ -12615,7 +12615,7 @@
             "No continuation card or linked destination is visible; no doorway is certified.",
             "The Start another question control is a new-query control, not a further-reading doorway."
           ],
-          "evidence_boundary": "The screenshot verifies the visitor-facing answer and presentation reviewed by the user. It does not establish provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes."
+          "evidence_boundary": "The screenshot was captured after the structural correction's production deployment and before Gold Star registry admission. It verifies the visitor-facing answer and presentation the user reviewed before explicitly approving admission."
         }
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
