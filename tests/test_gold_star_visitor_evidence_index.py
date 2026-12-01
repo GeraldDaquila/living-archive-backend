@@ -6,6 +6,7 @@ import pytest
 from scripts.qa.lookup_gold_star_evidence import (
     build_index,
     lookup,
+    list_approved,
     normalize_question,
     sha256_text,
 )
@@ -142,3 +143,14 @@ def test_registry_byte_hash_is_stable_and_pinned_to_source_bytes():
 
 def test_query_lookup_returns_no_match_instead_of_fuzzy_guess():
     assert lookup(_index([_record()]), query="How do I find the right answer?") == []
+
+
+def test_approved_catalog_lists_all_and_only_approved_records_by_immutable_id():
+    index = _index([
+        _record("approved-1"),
+        _record("approved-2", query="How should we share responsibility?"),
+        _record("pending-1", status="CANDIDATE"),
+    ])
+    listed = list_approved(index)
+    assert {item["benchmark_id"] for item in listed} == {"approved-1", "approved-2"}
+    assert all(item["query"] for item in listed)
