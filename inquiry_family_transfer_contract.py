@@ -97,7 +97,11 @@ def classify_inquiry_family(query: str) -> Dict[str, Any]:
             ],
             "identity_focus": False,
         }
-    if _ORG_LEARNING_POSITIVE.search(text):\n        return {"version": _VERSION, "family": "institutional_learning", "confidence": "high", "signals": ["organizational_subject", "repeated_failure", "acknowledgment_or_review"], "identity_focus": False}\n    if _ORG_CHANGE_RESISTANCE.search(text):\n        return {"version": _VERSION, "family": "organizational_change_resistance", "confidence": "high", "signals": ["organizational_subject", "change_resistance"], "identity_focus": False}\n    if _GOVERNANCE_QUERY.search(text) and _GOVERNANCE_ACTION.search(text):
+    if _ORG_LEARNING_POSITIVE.search(text):
+        return {"version": _VERSION, "family": "institutional_learning", "confidence": "high", "signals": ["organizational_subject", "repeated_failure", "acknowledgment_or_review"], "identity_focus": False}
+    if _ORG_CHANGE_RESISTANCE.search(text):
+        return {"version": _VERSION, "family": "organizational_change_resistance", "confidence": "high", "signals": ["organizational_subject", "change_resistance"], "identity_focus": False}
+    if _GOVERNANCE_QUERY.search(text) and _GOVERNANCE_ACTION.search(text):
         return {"version": _VERSION, "family": "institutional_governance", "confidence": "high", "signals": ["governance_subject", "governance_action"], "identity_focus": bool(_IDENTITY_FOCUS.search(text))}
     subject = _LIVED_SUBJECT.search(text)
     frame = _LIVED_FRAME.search(text)
@@ -138,7 +142,16 @@ def lesson_transfer_compatibility(
             "lesson_family": reasoning_family or "unknown",
         }
 
-    if family == "institutional_learning":\n        if reasoning_family == "organizational_acknowledgment_without_institutional_learning":\n            return {"compatible": True, "reason": "approved_institutional_learning_family", "inquiry_family": family}\n        return {"compatible": False, "reason": "cross_family_transfer_blocked", "inquiry_family": family, "lesson_family": reasoning_family or "unknown"}\n\n    if family == "organizational_change_resistance":\n        if reasoning_family == "organizational_acknowledgment_without_institutional_learning":\n            return {"compatible": False, "reason": "adjacent_organizational_family_blocked", "inquiry_family": family, "lesson_family": reasoning_family}\n\n    if family == "technical_cache_integrity":
+    if family == "institutional_learning":
+        if reasoning_family == "organizational_acknowledgment_without_institutional_learning":
+            return {"compatible": True, "reason": "approved_institutional_learning_family", "inquiry_family": family}
+        return {"compatible": False, "reason": "cross_family_transfer_blocked", "inquiry_family": family, "lesson_family": reasoning_family or "unknown"}
+
+    if family == "organizational_change_resistance":
+        if reasoning_family == "organizational_acknowledgment_without_institutional_learning":
+            return {"compatible": False, "reason": "adjacent_organizational_family_blocked", "inquiry_family": family, "lesson_family": reasoning_family}
+
+    if family == "technical_cache_integrity":
         if reasoning_family == "technical_cache_integrity":
             return {
                 "compatible": True,
@@ -168,7 +181,10 @@ def lesson_transfer_compatibility(
         allowed.add("felt_truth_claim_discernment")
     if re.search(r"\b(?:soul|oversoul|personality)\b", q):
         allowed.add("personality_soul_oversoul_discernment")
-    pain_subject = bool(re.search(r"\\b(?:pain|suffer\\w*|hurt|wound\\w*)\\b", q))\n    if inquiry.get("identity_focus") and pain_subject:\n        allowed.add("pain_identity_distinction_and_self_continuity")\n    if reasoning_family in allowed and not _GOVERNANCE_FAMILY.search(reasoning_family):
+    pain_subject = bool(re.search(r"\b(?:pain|suffer\w*|hurt|wound\w*)\b, q))
+    if inquiry.get("identity_focus") and pain_subject:
+        allowed.add("pain_identity_distinction_and_self_continuity")
+    if reasoning_family in allowed and not _GOVERNANCE_FAMILY.search(reasoning_family):
         return {
             "compatible": True,
             "reason": "approved_lived_reflective_family",
