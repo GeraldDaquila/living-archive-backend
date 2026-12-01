@@ -36,5 +36,7 @@ def test_mirror_is_not_woken_by_the_recurring_primary_monitor():
         / "safety-production-readiness.yml"
     ).read_text(encoding="utf-8")
     mirror_job = workflow.split("  mirror-readiness:", 1)[1]
+    assert "needs: primary-readiness" in mirror_job
     assert "github.event_name == 'push' || github.event_name == 'workflow_dispatch'" in mirror_job
+    assert "needs.primary-readiness.result == 'success'" in mirror_job
     assert "schedule" not in mirror_job
