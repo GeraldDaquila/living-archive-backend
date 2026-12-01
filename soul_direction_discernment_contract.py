@@ -49,7 +49,7 @@ def build_soul_direction_discernment_recovery() -> str:
         "Urgency, fear, ambition, and spiritual excitement can overlap, but they are not the same signal. "
         "Urgency presses for immediate action: it can make delay feel intolerable, even when there is time to reflect. "
         "Fear organizes attention around a perceived threat or possible loss; it may be warning you about a real risk, "
-        "or it may be urging avoidance before the situation is understood.\\n\\n"
+        "or it may be urging avoidance before the situation is understood.\n\n"
         "Ambition is drawn toward an outcome such as achievement, recognition, status, or reward. "
         "That is not inherently wrong, but it is worth noticing whether the direction still matters when applause or "
         "the desired result is removed. Spiritual excitement can bring genuine inspiration, yet intensity, novelty, "
