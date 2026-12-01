@@ -28,7 +28,7 @@ def is_context_dependent_followup(question: str, history_text: str) -> bool:
 
 
 def build_conversational_continuity_instruction(question: str, history_text: str) -> str:
-    """Return a bounded instruction when the current request includes prior turns."""
+    """Return a bounded instruction for a context-dependent follow-up."""
     question = str(question or "").strip()
     history = str(history_text or "").strip()
     if not is_context_dependent_followup(question, history):
