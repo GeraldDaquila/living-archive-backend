@@ -49,7 +49,12 @@ def test_sincere_false_premise_is_admitted_as_standalone_gold_star_and_nearmiss_
     assert near_miss["doorway_title"] == fixture["doorway"]["title"]
     assert near_miss["doorway_disposition"] == "VISIBLE_IN_SCREENSHOT; destination URL not asserted"
     assert near_miss["response"] != fixture["response"]
-    assert registry["integrity_audit"]["registry_record_count"] == 243
-    assert registry["integrity_audit"]["approved_gold_star_count"] == 202
-    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 61
-    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 60
+    records = registry["records"]
+    approved = [item for item in records if item.get("status") == "USER_APPROVED_GOLD_STANDARD"]
+    quality = [item for item in approved if item.get("gold_star_capabilities", {}).get("generation_class") == "user_approved_response_quality_exemplar"]
+    standalone = [item for item in quality if item.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True]
+    audit = registry["integrity_audit"]
+    assert len(records) == audit["registry_record_count"]
+    assert len(approved) == audit["approved_gold_star_count"]
+    assert len(quality) == audit["approved_response_quality_exemplar_count"]
+    assert len(standalone) == audit["standalone_response_quality_exemplar_count"]
