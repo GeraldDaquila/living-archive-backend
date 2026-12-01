@@ -70,9 +70,13 @@ def test_mirror_rejects_tampered_signature_and_replay(monkeypatch):
     body, headers = _signed_mirror_request(token, peer, nonce="mirror-replay-nonce-00000001")
     bad = dict(headers, **{"X-Safety-Probe-Signature": "0" * 64})
     client = TestClient(_app())
-    assert client.post(probe.MIRROR_PATH, content=body, headers=bad).status_code == 401
+    bad_response = client.post(probe.MIRROR_PATH, content=body, headers=bad)
+    assert bad_response.status_code == 401
+    assert bad_response.json() == {"verified": False}
     assert client.post(probe.MIRROR_PATH, content=body, headers=headers).status_code == 200
-    assert client.post(probe.MIRROR_PATH, content=body, headers=headers).status_code == 409
+    replay = client.post(probe.MIRROR_PATH, content=body, headers=headers)
+    assert replay.status_code == 409
+    assert replay.json() == {"verified": False}
 
 
 def test_primary_to_mirror_probe_uses_distinct_credentials_and_returns_boolean_only(monkeypatch):
@@ -206,3 +210,14 @@ def test_internal_routes_are_registered_behind_the_production_asgi_boundary(monk
     response = TestClient(main.app).post(probe.PRIMARY_PATH, json={})
     assert response.status_code == 404
     assert response.json()["verified"] is False
+
+
+def test_mirror_disabled_response_is_boolean_only(monkeypatch):
+    monkeypatch.delenv("SAFETY_PROBE_PEER_SECRET", raising=False)
+    response = TestClient(_app()).post(
+        probe.MIRROR_PATH,
+        content=b"{}",
+        headers={"Content-Type": "application/json"},
+    )
+    assert response.status_code == 404
+    assert response.json() == {"verified": False}
