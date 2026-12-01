@@ -56,6 +56,20 @@ _GUIDE_RESPONSE_REQUEST = re.compile(
     re.I,
 )
 
+_ORG_LEARNING_POSITIVE = re.compile(
+    r"(?=.*\b(?:organization|organisation|institution|company|agency|teams?)\b)"
+    r"(?=.*\b(?:repeat|repeating|recur|repeated)\b)"
+    r"(?=.*\b(?:failure|failures|mistakes|harm)\b)"
+    r"(?=.*\b(?:acknowledg\w*|review\w*|report\w*|commitment\w*)\b).*",
+    re.I,
+)
+_ORG_CHANGE_RESISTANCE = re.compile(
+    r"(?=.*\b(?:teams?|organizations?|organisations?|institutions?)\b)"
+    r"(?=.*\b(?:resist\w*|resistance)\b)"
+    r"(?=.*\b(?:organizational|organisational|organization|organisation)\s+change\b).*",
+    re.I,
+)
+
 _GOVERNANCE_QUERY = re.compile(r"\b(?:community|communities|organization|organisation|institution|team|board|policy|rule|governance|stakeholder)\b", re.I)
 _GOVERNANCE_ACTION = re.compile(r"\b(?:decision|decide|authority|accountability|responsibility|outcome|rule|policy|tradeoff|limits?|restrict|allocate)\b", re.I)
 
