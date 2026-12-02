@@ -60,14 +60,14 @@ class AnswerDoorwayMobilePresentationTests(unittest.TestCase):
         self.assertIn("background: #f1f1f1 !important", DOORWAY_CSS)
         self.assertIn("border: 1px solid #ddd !important", DOORWAY_CSS)
         self.assertIn("background: #f7f5ef", DOORWAY_CSS)
-        self.assertIn("border-left: 2px solid #b89443", DOORWAY_CSS)
+        self.assertIn("border-left: 3px solid #b89443", DOORWAY_CSS)
 
     def test_desktop_base_and_mobile_breakpoint_both_remain_defined(self):
         # The shared base rules are the desktop/tablet baseline; the <=700px
         # block is the mobile override. These assertions guard the breakpoint
         # contract without pretending to be a real browser screenshot test.
         self.assertIn(".la-answer-doorway {", DOORWAY_CSS)
-        self.assertIn("font-size: 15px !important", DOORWAY_CSS)
+        self.assertIn("font-size: 16px !important", DOORWAY_CSS)
         self.assertIn("@media (max-width: 700px)", DOORWAY_CSS)
         self.assertIn("font-size: 15.5px !important", DOORWAY_CSS)
 
