@@ -14,6 +14,14 @@ VERSION = "1.0"
 # Each record is deliberately narrow. Task-family labels describe the kind of
 # operation a route is designed to perform, not a guarantee for every query.
 _ROUTE_CAPABILITIES: Dict[str, Dict[str, Any]] = {
+    "provider_registry_authority_early_boundary": {
+        "route_class": "answer_first_deterministic_method",
+        "supported_task_families": ["provider_health_and_registry_authority_reconciliation"],
+        "unsupported_task_families": ["live_node_audit", "registry_mutation_or_replication", "approval_adjudication", "unverified_runtime_parity_claim"],
+        "evidence_modes": ["canonical_git_main_artifact_identity", "registry_digest_and_provenance", "timestamped_provider_health_observations", "explicit_reconciliation_state_machine"],
+        "abstention_modes": ["live_state_not_inspected", "authority_unverifiable", "registry_mismatch_freeze", "provider_health_stale"],
+        "scope": "Explains how to distinguish operational server roles, canonical registry authority, and provider-health observations; it does not inspect or change live nodes, authorize a registry update, or attest to current parity.",
+    },
     "benchmark_domain_sample_reporting_early_boundary": {
         "route_class": "answer_first_deterministic_method",
         "supported_task_families": ["benchmark_domain_sample_reporting", "uneven_domain_sample_interpretation"],

@@ -1,0 +1,38 @@
+name: Guide Provider Registry Authority Reconciliation Contract
+on:
+  pull_request:
+    paths:
+      - "main.py"
+      - "provider_registry_authority_contract.py"
+      - "gold_star_route_capabilities.py"
+      - "tests/fixtures/general-guide-provider-registry-authority-reconciliation-nearmiss-2026-12-02.json"
+      - "tests/test_guide_provider_registry_authority_reconciliation.py"
+      - ".github/workflows/guide-provider-registry-authority-reconciliation.yml"
+  push:
+    branches: ["fix/provider-registry-authority-reconciliation-20261202"]
+    paths:
+      - "main.py"
+      - "provider_registry_authority_contract.py"
+      - "gold_star_route_capabilities.py"
+      - "tests/fixtures/general-guide-provider-registry-authority-reconciliation-nearmiss-2026-12-02.json"
+      - "tests/test_guide_provider_registry_authority_reconciliation.py"
+      - ".github/workflows/guide-provider-registry-authority-reconciliation.yml"
+permissions:
+  contents: read
+jobs:
+  provider-registry-authority-reconciliation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest -r requirements.txt
+      - name: Compile authority contract and visitor boundary
+        run: python -m py_compile main.py provider_registry_authority_contract.py gold_star_route_capabilities.py
+      - name: Run authority reconciliation regressions
+        run: python -m pytest -q tests/test_guide_provider_registry_authority_reconciliation.py tests/test_gold_star_route_capabilities.py
