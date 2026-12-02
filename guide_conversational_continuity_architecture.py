@@ -16,7 +16,7 @@ def is_guide_conversational_continuity_architecture_question(question: str) -> b
         return False
     system = bool(re.search(r"\b(?:USE|the Guide|Guide)\b", text, re.I))
     continuity = bool(re.search(
-        r"\b(?:conversational context|conversation(?:al)? history|prior discussion|previous discussion|follow[- ]?up|continuity)\b",
+        r"\b(?:conversational context|conversation(?:al)? history|prior discussion|previous discussion|follow[- ]?up|continuity|thread|earlier doorway)\b",
         text, re.I,
     ))
     evidence = bool(re.search(
