@@ -1,0 +1,42 @@
+name: Guide Gold Star Registry Coverage Contract
+
+on:
+  pull_request:
+    paths:
+      - "main.py"
+      - "deterministic_answer_recovery.py"
+      - "gold_star_route_capabilities.py"
+      - "tests/test_guide_gold_star_registry_coverage.py"
+      - "tests/test_gold_star_route_capabilities.py"
+      - ".github/workflows/guide-gold-star-registry-coverage.yml"
+  push:
+    branches:
+      - "fix/gold-star-registry-coverage-mainline-20261202"
+    paths:
+      - "main.py"
+      - "deterministic_answer_recovery.py"
+      - "gold_star_route_capabilities.py"
+      - "tests/test_guide_gold_star_registry_coverage.py"
+      - "tests/test_gold_star_route_capabilities.py"
+      - ".github/workflows/guide-gold-star-registry-coverage.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  registry-coverage-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install project test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest -r requirements.txt
+      - name: Compile visitor boundary and policy contracts
+        run: python -m py_compile main.py deterministic_answer_recovery.py gold_star_route_capabilities.py
+      - name: Run exact-question, negative-control, visitor-boundary, and route-capability tests
+        run: python -m pytest -q tests/test_guide_gold_star_registry_coverage.py tests/test_gold_star_route_capabilities.py

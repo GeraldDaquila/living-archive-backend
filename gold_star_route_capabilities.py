@@ -78,6 +78,14 @@ _ROUTE_CAPABILITIES: Dict[str, Dict[str, Any]] = {
         "abstention_modes": ["provider_not_invoked", "retrieval_not_invoked", "clarification_if_required_context_is_missing", "independent_doorway_gate"],
         "scope": "Answers the narrow Guide continuity/revalidation method question; it does not attest that a particular request had prior turns, retrieved a specific Archive source, or verified a destination. Any resource selection remains a separate visitor-boundary decision.",
     },
+    "guide_gold_star_registry_coverage_early_boundary": {
+        "route_class": "meta_governance_deterministic",
+        "supported_task_families": ["gold_star_registry_coverage_method", "canonical_asset_reasoning_challenge_mapping"],
+        "unsupported_task_families": ["claim_of_completed_registry_audit", "unverified_asset_inventory", "specific_subject_coverage_assessment", "automatic_gold_star_approval"],
+        "evidence_modes": ["dated_canonical_asset_inventory", "source_supported_reasoning_challenge_taxonomy", "asset_challenge_exemplar_traceability", "held_out_transfer_validation"],
+        "abstention_modes": ["no_archive_doorway", "provider_not_invoked", "retrieval_not_invoked", "audit_not_performed", "incomplete_inventory_or_mapping"],
+        "scope": "Explains an auditable method for assessing Gold Star registry coverage across canonical asset reasoning challenges; it does not claim that an inventory or registry audit has been completed, certify semantic competence, or approve a Gold Star.",
+    },
     "guide_meta_coverage_policy_early_boundary": {
         "route_class": "meta_governance_deterministic",
         "supported_task_families": ["guide_meta_coverage_policy", "archive_coverage_gap_evidence_threshold_explanation"],
