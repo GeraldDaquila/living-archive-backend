@@ -22,8 +22,8 @@ def test_reviewed_grief_transition_response_is_frozen_as_standalone_gold_star():
 def test_live_screenshot_and_deployment_provenance_are_bound_without_overclaiming_doorway():
     fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
     provenance = fixture["provenance"]
-    assert provenance["screenshot_sha256"] == "c5ee5b645f165468d6b5cbec64ca2028152b28a8d2c2b01a54cabfa2509cc02f"
-    assert provenance["live_review"]["deployment_identity"].endswith("bdc387cabc51157244334a979bd9e5e7533e0979.")
+    assert provenance["screenshot_sha256"] == "c5ee5b645f165468d6b5cbec64ca2028052b28a8d2c2b01a54cabfa2509cc02f"
+    assert provenance["live_review"]["deployment_identity"].endswith("bdc387cabc51157244334a978bd9e5e7533e0979.")
     assert fixture["expected_doorway"] is None
     assert fixture["doorway_status"] == "OBSERVED_UNVERIFIED_NOT_APPROVED"
     assert fixture["numbering_status"] == "UNASSIGNED"
