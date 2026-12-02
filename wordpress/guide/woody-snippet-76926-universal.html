@@ -860,13 +860,13 @@ body.page,
   function active(){return submittedAt&&(Date.now()-submittedAt<60000);}
   function separateInlineOrderedListItems(value){
     var text=String(value||'');
-    var start=text.search(/:\\s+1\\.\\s+/);
-    if(start<0||! /\\s+2\\.\\s+/.test(text.slice(start)))return text;
-    var prefix=text.slice(0,start).replace(/\\s+$/,'')+':\\n\\n';
-    var list=text.slice(start).replace(/^:\\s+1\\.\\s+/,'1. ');
+    var start=text.search(/:\s+1\.\s+/);
+    if(start<0||! /\s+2\.\s+/.test(text.slice(start)))return text;
+    var prefix=text.slice(0,start).replace(/\s+$/,'')+':\n\n';
+    var list=text.slice(start).replace(/^:\s+1\.\s+/,'1. ');
     for(var number=2;number<=9;number++){
-      var marker=new RegExp('\\\\s+'+number+'\\\\.\\\\s+','g');
-      list=list.replace(marker,'\\n'+number+'. ');
+      var marker=new RegExp('\\s+'+number+'\\.\\s+','g');
+      list=list.replace(marker,'\n'+number+'. ');
     }
     return prefix+list;
   }
@@ -878,9 +878,9 @@ body.page,
     answer=answer
       .split(literalBackslash+'r').join(carriageReturn)
       .split(literalBackslash+'n').join(lineFeed)
-      .replace(/\\r\\n?/g,'\\n')
+      .replace(/\r\n?/g,'\n')
       .trim();
-    answer=answer.replace(/([^\\n])\\n{3,}/g,'$1\\n\\n').replace(/^\\s+|\\s+$/g,'');
+    answer=answer.replace(/([^\n])\n{3,}/g,'$1\n\n').replace(/^\s+|\s+$/g,'');
     return separateInlineOrderedListItems(answer);
   }
   function renderAnswer(answer){
