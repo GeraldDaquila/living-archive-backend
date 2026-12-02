@@ -1147,6 +1147,41 @@ def _guide_enforce_terminal_doorway_policy(payload, query):
         safe["navigation_suppressed_by_task_contract"] = True
         return safe
 
+    from guide_conversational_continuity_architecture import (
+        is_guide_conversational_continuity_architecture_question,
+    )
+    if is_guide_conversational_continuity_architecture_question(query):
+        # A Guide-method explanation is not a request for a subject-specific
+        # Archive resource. Make the omission terminal and clear every public
+        # compatibility alias so a stale or adjacent doorway cannot reappear.
+        for key in (
+            "recommendation", "recommendations", "canonical_doorway", "doorway",
+            "doorway_title", "doorway_url", "doorway_rationale",
+            "recommendation_title", "recommendation_url", "authoritative_doorway",
+            "canonical_recommendation", "archive_doorway",
+            "recommendation_canonical_primary", "recommendation_canonical_secondary",
+            "recommendation_canonical", "recommended_resource", "recommended_resources",
+            "continue_exploring", "related_resource",
+        ):
+            safe[key] = None
+        safe["doorway_title"] = ""
+        safe["doorway_url"] = ""
+        safe["doorway_decision"] = "omit"
+        safe["doorway_decision_reason"] = (
+            "GUIDE_CONTINUITY_METHOD_QUESTION_NO_SUBJECT_SPECIFIC_ARCHIVE_DOORWAY"
+        )
+        safe["doorway_selection_status"] = "AUTHORIZED_OMISSION"
+        safe["doorway_selection_source"] = (
+            "guide_conversational_continuity_architecture_contract"
+        )
+        safe["doorway_selection_evaluated"] = True
+        safe["doorway_omission_reason"] = (
+            "This is a Guide continuity-method question, not a request for a "
+            "subject-specific Archive destination."
+        )
+        safe["navigation_suppressed_by_task_contract"] = True
+        return safe
+
     exact_standard = _final_exact_gold_standard_authority(query)
     if exact_standard is None:
         _method_contract = _guide_source_contradiction_method_doorway_contract(safe, query)
