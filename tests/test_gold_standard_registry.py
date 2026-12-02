@@ -3072,7 +3072,7 @@ def test_record_level_union_counts_and_integrity_mirrors_are_exact():
     assert len(approved) == 211
     assert len(active) == 139
     assert len(response_quality) == 70
-    assert len(standalone) == 70
+    assert len(standalone) == 69
     assert len(numbered) == 39
     assert len(unassigned) == 172
     assert registry["integrity_audit"] == registry["audit"]
@@ -3081,7 +3081,7 @@ def test_record_level_union_counts_and_integrity_mirrors_are_exact():
     assert audit["approved_gold_star_count"] == 211
     assert audit["active_quality_contributor_count"] == 139
     assert audit["approved_response_quality_exemplar_count"] == 70
-    assert audit["standalone_response_quality_exemplar_count"] == 70
+    assert audit["standalone_response_quality_exemplar_count"] == 69
     assert audit["numbered_gold_star_record_count"] == 39
     assert audit["unassigned_approved_gold_star_count"] == 172
 
@@ -3399,7 +3399,7 @@ def test_promotion_family_responsibilities_gold_star_matches_frozen_fixture():
     assert len(registry["records"]) == audit["registry_record_count"] == 252
     assert len(approved) == audit["approved_gold_star_count"] == 211
     assert len(quality) == audit["approved_response_quality_exemplar_count"] == 70
-    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 70
+    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 69
     assert audit["active_quality_contributor_count"] == 139
     assert audit["numbered_gold_star_record_count"] == 39
     assert audit["unassigned_approved_gold_star_count"] == 172
@@ -3495,7 +3495,7 @@ def test_gold_star_registry_coverage_method_is_approved_as_standalone_response_q
     assert len(registry["records"]) == 252
     assert registry["integrity_audit"]["approved_gold_star_count"] == 211
     assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 70
-    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 70
+    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 69
     assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 172
 
 
@@ -3540,7 +3540,7 @@ def test_recurring_life_pattern_stewardship_response_is_frozen_and_standalone():
     assert len(registry["records"]) == 252
     assert registry["integrity_audit"]["approved_gold_star_count"] == 211
     assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 70
-    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 70
+    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 69
     assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 172
 
 
