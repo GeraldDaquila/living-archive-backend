@@ -14274,7 +14274,7 @@
       "doorway_note": "Intentionally none. The answer is self-contained and the supplied visitor screenshot displays no continuation destination."
     }
   ],
-  "last_reconciliation_note": "The inner-mission pattern discernment response is admitted as an immutable standalone response-quality exemplar after user review of the visitor-facing screenshot and independent verification of the displayed Continue Exploring destination as published WordPress post 2240. No serial, runtime transfer, exact-answer authority, deterministic-fallback eligibility, or active quality contribution is granted.",
+  "last_reconciliation_note": "The planetary-anchoring local-action response is admitted as an immutable standalone response-quality exemplar after user review of the visitor-facing screenshot. The exact rendered answer and screenshot digest are preserved; no continuation destination was displayed, so doorway status is intentionally none. No serial, runtime transfer, exact-answer authority, deterministic-fallback eligibility, or active quality contribution is granted.",
   "learning_contract": {
     "contract_id": "living-archive-guide-continuous-learning-loop",
     "contract_version": "1.0.0",
@@ -14404,23 +14404,23 @@
   },
   "integrity_audit": {
     "last_audit_date": "2026-12-02",
-    "approved_gold_star_count": 212,
-    "registry_record_count": 253,
-    "review_reconciliation": "212 approved records: 139 active runtime-transfer contributors and 73 approved non-runtime records, including 71 response-quality exemplars (70 standalone).",
+    "approved_gold_star_count": 213,
+    "registry_record_count": 254,
+    "review_reconciliation": "213 approved records: 139 active runtime-transfer contributors and 74 approved non-runtime records, including 72 response-quality exemplars (71 standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
-    "numbering_reconciliation": "212 approved records; 39 assigned display serials; 173 explicitly UNASSIGNED. No serial is allocated to this standalone response-quality exemplar.",
-    "unassigned_approved_gold_star_count": 173,
+    "numbering_reconciliation": "213 approved records; 39 assigned display serials; 174 explicitly UNASSIGNED. No serial is allocated to the planetary-anchoring standalone response-quality exemplar.",
+    "unassigned_approved_gold_star_count": 174,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 139,
     "exact_query_only_successor_count": 1,
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 1,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "general-guide-inner-mission-pattern-discernment-2026-12-02 approved by user 2026-12-02 after visitor-facing screenshot review and independent verification of the displayed Continue Exploring destination; standalone response-quality exemplar only.",
+    "last_approval": "general-guide-planetary-anchoring-local-action-2026-12-02 approved by user 2026-12-02 after visitor-facing screenshot review; no continuation destination was displayed, so doorway status is intentionally none; standalone response-quality exemplar only.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 71,
-    "standalone_response_quality_exemplar_count": 70
+    "approved_response_quality_exemplar_count": 72,
+    "standalone_response_quality_exemplar_count": 71
   },
   "numbering_policy": {
     "identity_key": "benchmark_id",
@@ -14519,23 +14519,23 @@
   ],
   "audit": {
     "last_audit_date": "2026-12-02",
-    "approved_gold_star_count": 212,
-    "registry_record_count": 253,
-    "review_reconciliation": "212 approved records: 139 active runtime-transfer contributors and 73 approved non-runtime records, including 71 response-quality exemplars (70 standalone).",
+    "approved_gold_star_count": 213,
+    "registry_record_count": 254,
+    "review_reconciliation": "213 approved records: 139 active runtime-transfer contributors and 74 approved non-runtime records, including 72 response-quality exemplars (71 standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
-    "numbering_reconciliation": "212 approved records; 39 assigned display serials; 173 explicitly UNASSIGNED. No serial is allocated to this standalone response-quality exemplar.",
-    "unassigned_approved_gold_star_count": 173,
+    "numbering_reconciliation": "213 approved records; 39 assigned display serials; 174 explicitly UNASSIGNED. No serial is allocated to the planetary-anchoring standalone response-quality exemplar.",
+    "unassigned_approved_gold_star_count": 174,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 139,
     "exact_query_only_successor_count": 1,
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 1,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "general-guide-inner-mission-pattern-discernment-2026-12-02 approved by user 2026-12-02 after visitor-facing screenshot review and independent verification of the displayed Continue Exploring destination; standalone response-quality exemplar only.",
+    "last_approval": "general-guide-planetary-anchoring-local-action-2026-12-02 approved by user 2026-12-02 after visitor-facing screenshot review; no continuation destination was displayed, so doorway status is intentionally none; standalone response-quality exemplar only.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 71,
-    "standalone_response_quality_exemplar_count": 70
+    "approved_response_quality_exemplar_count": 72,
+    "standalone_response_quality_exemplar_count": 71
   },
   "last_reconciled": "2026-12-02",
   "elevation_workflow": {
