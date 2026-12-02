@@ -26,7 +26,7 @@ def test_classifier_is_narrow():
 
 def test_instruction_preserves_interpretive_and_scientific_boundaries():
     instruction = build_planetary_anchoring_action_instruction(QUESTION).casefold()
-    for phrase in ("symbolic and literal", "do not assume bare feet", "quantum entanglement",
+    for phrase in ("symbolic and literal", "never assume bare feet", "quantum entanglement",
                    "one act measurably changes planetary conditions", "situated action"):
         assert phrase in instruction
     assert build_planetary_anchoring_action_instruction("What is a garden?") == ""
