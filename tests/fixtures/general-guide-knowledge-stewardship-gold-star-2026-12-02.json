@@ -32,8 +32,8 @@
     "source": "User-supplied screenshot of the original Guide visitor-facing response, followed by explicit user instruction to preserve it as a near-miss, correct structural presentation, and elevate the corrected response. The answer wording is unchanged.",
     "source_date": "2026-12-02",
     "live_surface": "Guide visitor-facing Search response",
-    "screenshot_filename": "guide-mobile-render.png",
-    "screenshot_sha256": "1b529a51c415f4d449b9906828e5ee901c334e88d57ab0b79aecf1715071f85f",
+    "screenshot_filename": "image.png",
+    "screenshot_sha256": "8dd06dbfaad72c7ca7d83d43c2f0ad8b591b21b0831b3fc3f7b12b8284586621",
     "live_surface_url": "https://geralddaquila.com/the-guide-find-your-way2/",
     "answer_sha256": "16340c75d401fcdcf134bf87cceeea5a50bf6443c3ea57736ee334ee3254565d",
     "source_screenshot": {
@@ -68,12 +68,12 @@
       "destination_page_permalink": "https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/",
       "cache_purged_for_guide_page_id": 78833
     },
-    "evidence_boundary": "The user-supplied screenshot establishes the original visitor-facing question, answer, continuation copy, and pre-correction presentation. The post-fix screenshot is a Playwright browser capture of the live WordPress Guide page with the exact answer fixture supplied through an intercepted mock API response; it verifies the visitor-facing rendering, mobile typography, semantic ordered list, and continuation card/link. It does not establish a live backend API replay or provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes.",
+    "evidence_boundary": "The user-supplied screenshot is the pre-admission live visitor render that the user reviewed and explicitly directed us to preserve as a near-miss and elevate after correction. A separate post-fix Playwright capture of the live WordPress Guide page verifies the corrected list structure, mobile typography, and continuation link using the exact unchanged answer in an intercepted mock API response. Neither screenshot establishes live backend API replay or provider invocation provenance.",
     "live_render_verification": {
-      "status": "POST_FIX_LIVE_WORDPRESS_BROWSER_RENDER_VERIFIED",
+      "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
       "visitor_question": "How does stewardship apply to knowledge itself?",
-      "screenshot_filename": "guide-mobile-render.png",
-      "screenshot_sha256": "1b529a51c415f4d449b9906828e5ee901c334e88d57ab0b79aecf1715071f85f",
+      "screenshot_filename": "image.png",
+      "screenshot_sha256": "8dd06dbfaad72c7ca7d83d43c2f0ad8b591b21b0831b3fc3f7b12b8284586621",
       "continuation_card_heading": "CONTINUE EXPLORING",
       "continuation_card_text": "This related Living Archive resource offers a further point of exploration for the subject raised in your question. It is a separate reading pathway, not a claim that the page is the source of every statement in the answer.",
       "linked_destination_title": "Knowledge Stewardship in the AI Era",
@@ -92,7 +92,13 @@
       },
       "doorway_title": "Knowledge Stewardship in the AI Era",
       "doorway_url": "https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/",
-      "doorway_verified_permalink": "https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/"
+      "doorway_verified_permalink": "https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/",
+      "post_fix_render_reference": {
+        "screenshot_filename": "guide-mobile-render.png",
+        "screenshot_sha256": "1b529a51c415f4d449b9906828e5ee901c334e88d57ab0b79aecf1715071f85f",
+        "artifact_url": "https://github.com/GeraldDaquila/living-archive-backend/actions/runs/46838974985/artifacts/15582788947",
+        "captured_at_utc": "2026-12-02T08:11:39Z"
+      }
     },
     "near_miss_reference": "tests/fixtures/general-guide-knowledge-stewardship-nearmiss-2026-12-02.json"
   },
