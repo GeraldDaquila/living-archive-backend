@@ -1,3 +1,19 @@
+## The institutional meaning of a living Archive — approved 2026-12-02
+
+- **Gold Star:** `general-guide-archive-is-living-meaning-2026-12-02` preserves the corrected, source-grounded successor to “What does it mean to say the Archive is ‘living’?” as an immutable standalone response-quality exemplar. It explains the informational meaning through interconnected knowledge, memory, context, relationships, participation, cumulative learning, and adaptation; it distinguishes the separate symbolic/ontological usage for a person.
+- **Assessment:** 9.5/10 (assistant assessment; not a user-assigned rating).
+- **Near-miss preservation:** The original visitor response and its unrelated “Why Do I Feel Guilty When I Say No?” continuation remain unchanged in `tests/fixtures/archive-is-living-nearmiss-2026-12-02.json`.
+- **Canonical sources:** [The Living Glossary](https://geralddaquila.com/glossary/) supplies the distinct informational and symbolic/ontological uses. [Living Archives](https://geralddaquila.com/living-archives/) is a source-verified candidate continuation; published WordPress page ID 62661, slug `living-archives`. Its live Guide rendering remains unverified.
+- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-08ee1834c07d4233`.
+- **User approval:** The user explicitly instructed preservation of the original as a near-miss, structural correction, and Gold Star elevation on 2026-12-02.
+- **Governance:** Immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** The user-supplied screenshot establishes the original visitor-facing question, near-miss answer, and unrelated card. It does not show the corrected successor. The corrected answer is an authored, source-grounded exemplar separately reviewed and explicitly approved by the user. The Living Archives destination is verified as a published WordPress page, but its live Guide rendering remains unverified; it is not yet an approved doorway.
+- **Release gate:** The corrected doorway selector is covered by regression tests. A post-change live Guide screenshot is still required before approving the Living Archives destination as the visitor-facing doorway.
+
+- **Reconciled canonical registry:** 259 records; 218 approved Gold Stars; 140 active runtime contributors; 77 response-quality exemplars (75 standalone); 39 numbered; 179 explicitly unassigned; zero duplicate benchmark IDs.
+
+---
+
 ## Grounded compassionate action from received insight — approved 2026-12-02
 
 - **Gold Star:** `general-guide-inner-tension-compassionate-action-2026-12-02` preserves the reviewed visitor-facing answer to “What is the most grounded, compassionate action available now from whatever insight I receive?” as an immutable standalone response-quality exemplar. It offers a concrete, low-risk, reversible pause; invites gentle curiosity toward inner tension or an unmet feeling; acknowledges possible needs tentatively; and connects awareness with compassionate self-presence without forcing interpretation.
