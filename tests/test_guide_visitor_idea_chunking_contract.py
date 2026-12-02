@@ -19,6 +19,8 @@ def test_general_guide_contract_requires_semantic_chunks_without_a_fixed_templat
     assert "Do not impose a fixed number of paragraphs or a universal sequence" in source
     assert "VISITOR IDEA-CHUNKING AND READABILITY:" in source
     assert "The visitor should be able to pause after each idea" in source
+    assert "give each stage its own short paragraph with a bold lead-in" in source
+    assert "put each action in its own ordered-list item" in source
 
 
 def test_guide_answer_css_gives_semantic_chunks_readable_spacing_and_mobile_rhythm():
