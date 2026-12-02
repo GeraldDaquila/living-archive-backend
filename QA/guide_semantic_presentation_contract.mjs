@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const prompt = readFileSync("general_guide_composition.py", "utf8");
 const css = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css", "utf8");
 const controller = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.333.js", "utf8");
+const answerDoorway = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.js", "utf8");
 
 assert.match(prompt, /VISITOR IDEA-CHUNKING AND READABILITY:/);
 assert.match(prompt, /one main idea each/);
@@ -20,10 +21,10 @@ assert.match(controller, /sanitizeMarkdown\(html\)/);
 assert.match(controller, /target\.replaceChildren\(fragment\)/);
 console.log("PASS: Guide semantic chunking, shared rendering, and mobile typography contract");
 
-const observerStart = controller.indexOf("function observeVisitorAnswer()");
-const observerEnd = controller.indexOf("\n  if (document.readyState", observerStart);
+const observerStart = answerDoorway.indexOf("function observeVisitorAnswer()");
+const observerEnd = answerDoorway.indexOf("\n  if (document.readyState", observerStart);
 assert.ok(observerStart >= 0 && observerEnd > observerStart, "answer observer boundaries must be present");
-const observerSource = controller.slice(observerStart, observerEnd) + "\nthis.observeVisitorAnswer = observeVisitorAnswer;";
+const observerSource = answerDoorway.slice(observerStart, observerEnd) + "\nthis.observeVisitorAnswer = observeVisitorAnswer;";
 let mountedAnswer = null;
 const observed = [];
 const formatCalls = [];
