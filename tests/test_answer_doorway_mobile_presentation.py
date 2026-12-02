@@ -39,11 +39,16 @@ class AnswerDoorwayMobilePresentationTests(unittest.TestCase):
     def test_guide_mobile_answer_has_readable_type_and_paragraph_rhythm(self):
         self.assertIn("@media (max-width: 700px)", GUIDE_SNIPPET)
         self.assertIn('.archive-stage-wrapper[data-guide-instance="woody"] .response-box', GUIDE_SNIPPET)
-        self.assertIn("padding: 22px 20px 24px !important", GUIDE_SNIPPET)
+        self.assertIn("padding: 20px 17px 22px !important", GUIDE_SNIPPET)
         self.assertIn('.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text', GUIDE_SNIPPET)
-        self.assertIn("font-size: 20px !important", GUIDE_SNIPPET)
+        self.assertIn("font-size: 19px !important", GUIDE_SNIPPET)
         self.assertIn("line-height: 1.7 !important", GUIDE_SNIPPET)
-        self.assertIn("margin-bottom: 1.15em !important", GUIDE_SNIPPET)
+        self.assertIn("margin-bottom: 1.1em !important", GUIDE_SNIPPET)
+        self.assertIn("#archive-response-text ol", GUIDE_SNIPPET)
+        self.assertIn("#archive-response-text ul", GUIDE_SNIPPET)
+        self.assertIn("padding-left: 1.55em !important", GUIDE_SNIPPET)
+        self.assertIn("function separateInlineOrderedListItems(value)", GUIDE_SNIPPET)
+        self.assertIn("return separateInlineOrderedListItems(answer)", GUIDE_SNIPPET)
 
     def test_completed_answer_has_no_reserved_interlude_space(self):
         selector = (
