@@ -38,6 +38,7 @@ def test_knowledge_stewardship_gold_star_successor_corrects_identified_weaknesse
     assert candidate["numbering_status"] == "UNASSIGNED"
     assert candidate["provenance"]["near_miss_reference"].endswith("nearmiss-visitor-2026-12-02.json")
     assert candidate["expected_doorway"]["url"] == "https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/"
+    assert candidate["expected_doorway"]["rationale"] == "This related Living Archive resource offers a further point of exploration for the subject raised in your question. It is a separate reading pathway, not a claim that the page is the source of every statement in the answer."
     answer = candidate["expected_response"]
     assert "## Three connected responsibilities" in answer
     assert "## What stewardship asks in practice" in answer
@@ -70,6 +71,8 @@ def test_exact_knowledge_stewardship_query_resolves_to_complete_approved_answer(
     assert "community archive preserving oral histories" in standard["expected_response"]
     assert standard["doorway_title"] == "Knowledge Stewardship in the AI Era"
     assert standard["doorway_url"] == "https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/"
+    assert standard["doorway_rationale"] == "This related Living Archive resource offers a further point of exploration for the subject raised in your question. It is a separate reading pathway, not a claim that the page is the source of every statement in the answer."
+    assert standard["expected_doorway"]["rationale"] == standard["doorway_rationale"]
 
 
 def test_knowledge_stewardship_authority_does_not_fuzzily_capture_related_questions():
