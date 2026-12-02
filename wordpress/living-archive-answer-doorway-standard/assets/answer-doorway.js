@@ -29,8 +29,6 @@
     return url.href;
   }
 
-  function normalize(item) {
-    if (!item || typeof item !== 'object') return null;
   function isDecorativeEmojiCharacter(character) {
     var codePoint = character.codePointAt(0);
     return (codePoint >= 0x1F000 && codePoint <= 0x1FAFF) ||
@@ -50,6 +48,8 @@
     return characters.join('').trim();
   }
 
+  function normalize(item) {
+    if (!item || typeof item !== 'object') return null;
     var title = normalizeDisplayTitle(item.title);
     var rationale = typeof item.rationale === 'string' ? item.rationale.trim() : '';
     var rawUrl = typeof item.url === 'string' ? item.url.trim() : '';
