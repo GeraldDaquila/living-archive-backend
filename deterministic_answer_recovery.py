@@ -2038,6 +2038,92 @@ def _epistemic_category_distinction_recovery():
     )
 
 
+def is_guide_gold_star_registry_coverage_question(question):
+    """Recognize a question about registry coverage across canonical asset reasoning challenges."""
+    q = _clean(question).casefold()
+    registry = bool(re.search(r"\\bgold\\s+star\\s+registr(?:y|ies)\\b|\\bregistr(?:y|ies)\\b.{0,50}\\bgold\\s+star\\b", q))
+    coverage = bool(re.search(
+        r"\\b(?:cover(?:s|ed|ing|age)?|adequac(?:y|e)|adequately|represented|"
+        r"reasoning challenges?|canonical assets?|asset population|coverage gaps?)\\b",
+        q,
+    ))
+    return registry and coverage
+
+
+def has_guide_gold_star_registry_coverage_explanation(response):
+    """Require a concrete, bounded registry-to-asset coverage method."""
+    text = _clean(response).casefold()
+    required = (
+        r"canonical asset inventory",
+        r"reasoning challenge taxonomy",
+        r"asset-to-challenge",
+        r"gold star.*challenge",
+        r"coverage denominator",
+        r"held-out",
+        r"not infer",
+        r"coverage gap",
+    )
+    return all(re.search(pattern, text, re.S) for pattern in required)
+
+
+def _guide_gold_star_registry_coverage_recovery():
+    """Explain how to audit registry coverage without claiming an audit was performed."""
+    return (
+        "The Guide should assess Gold Star coverage as a traceable relationship between "
+        "the canonical asset population, the reasoning challenges those assets actually "
+        "present, and the approved exemplars that demonstrate reliable handling of those "
+        "challenges. A registry count by itself cannot establish adequacy. This is an "
+        "audit method, not a claim that the 2,000-plus assets or the current registry have "
+        "already been completely inventoried or assessed.\\n\\n"
+        "**1. Establish the canonical asset inventory.** Freeze a dated, deduplicated "
+        "inventory of canonical assets using stable asset identifiers and canonical URLs. "
+        "Record publication status, source version, asset type, access class, and whether "
+        "the asset is in scope. Reconcile the inventory against the authoritative register "
+        "and report exclusions and unresolved records. The coverage denominator must be "
+        "the verified in-scope population—not a remembered total, search result count, or "
+        "convenient subset.\\n\\n"
+        "**2. Build a reasoning-challenge taxonomy from the assets.** Identify the actual "
+        "reasoning work each asset asks a reader or Guide to perform: for example, "
+        "distinguishing evidence from interpretation; resolving ambiguity; handling "
+        "uncertainty; comparing competing obligations; recognizing authority and consent "
+        "boundaries; tracing systems and consequences; integrating multiple sources; "
+        "translating principles into practice; and knowing when to abstain. Allow an asset "
+        "to map to more than one challenge, but require a source passage and a short "
+        "rationale for every mapping. Do not infer a challenge from title keywords alone.\\n\\n"
+        "**3. Map approved Gold Stars to those challenges.** For each approved registry "
+        "record, preserve its exact question family, demonstrated reasoning capability, "
+        "evidence basis, boundary conditions, negative controls, and approval provenance. "
+        "Create an auditable asset-to-challenge-to-exemplar matrix. A Gold Star counts as "
+        "coverage only where its demonstrated capability genuinely matches the challenge; "
+        "the same exemplar must not be credited across unrelated challenge families merely "
+        "because the language sounds similar. Distinguish direct coverage, partial or "
+        "adjacent coverage, and no demonstrated coverage.\\n\\n"
+        "**4. Calculate coverage with explicit denominators.** Report at least two "
+        "complementary measures: the proportion of in-scope assets with one or more "
+        "source-supported challenge mappings that have a qualifying exemplar, and the "
+        "proportion of distinct challenge families with qualifying exemplar coverage. "
+        "Also report asset-weighted and challenge-family-weighted results separately, "
+        "because a large cluster of similar assets must not conceal a missing reasoning "
+        "family. Show uncovered, partially covered, multiply covered, disputed, and "
+        "unclassified items, with counts and the inventory version behind every figure.\\n\\n"
+        "**5. Test transfer, not just registry membership.** For each claimed challenge "
+        "family, use held-out assets and paraphrased visitor questions, adjacent-family "
+        "negative controls, and boundary cases that should trigger qualification or "
+        "abstention. Require source-grounded answers, correct limits, and no false "
+        "doorway or unsupported claim. A registered exemplar is evidence of a candidate "
+        "capability; it is not proof of reliable transfer until the held-out tests pass.\\n\\n"
+        "**6. Publish the limits and repair priorities.** A defensible audit states the "
+        "inventory date and scope, taxonomy version, mapping evidence, thresholds, test "
+        "results, and unresolved uncertainty. Prioritize gaps by consequence, prevalence, "
+        "and the importance of the reasoning challenge—not by the easiest way to increase "
+        "the Gold Star count. Do not infer adequate coverage from the number of approvals, "
+        "from an unverified inventory, or from a successful retrieval. A genuine coverage "
+        "gap is a documented absence of a qualifying exemplar after the relevant assets "
+        "and challenge mappings have been examined; otherwise report the result as "
+        "unassessed, incomplete, or not yet verified."
+    )
+
+
 def is_guide_meta_coverage_policy_question(question):
     """Recognize questions about when The Guide may declare an Archive coverage gap."""
     q = _clean(question).casefold()
