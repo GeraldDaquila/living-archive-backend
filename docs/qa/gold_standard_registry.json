@@ -14911,6 +14911,23 @@
             "The Continue Exploring card displays “Akashic Leadership & Soul Governance”; no destination URL is certified."
           ],
           "evidence_boundary": "The screenshot establishes the visitor-facing answer and visible card title only. It is not request-correlated provider provenance or evidence of deployment identity, cross-question transfer, or measured outcomes."
+        },
+        "live_render_verification": {
+          "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+          "reviewed_at": "2026-12-02",
+          "screenshot_filename": "image(4).webp",
+          "screenshot_sha256": "6e5df82ea0e3eee78270793c26be85c2606c8803b39afd63e436d3bb78ae3844",
+          "visitor_question": "How does stewardship operate when authority is limited?",
+          "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+          "doorway_title": "Akashic Leadership & Soul Governance",
+          "doorway_url": "",
+          "visual_contract": [
+            "The visitor-facing Search result shows the exact limited-authority stewardship question.",
+            "The answer defines stewardship, states its authority boundary, and presents four distinct operating disciplines.",
+            "The answer concludes with two practical examples and a clear synthesis of distributed, accountable power.",
+            "The Continue Exploring card displays “Akashic Leadership & Soul Governance”; no destination URL is certified."
+          ],
+          "evidence_boundary": "The screenshot establishes the visitor-facing answer and visible card title only. It is not request-correlated provider provenance or evidence of deployment identity, cross-question transfer, or measured outcomes."
         }
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
@@ -14945,10 +14962,11 @@
       },
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
       "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested.",
-      "observed_doorway_title": "Akashic Leadership & Soul Governance"
+      "observed_doorway_title": "Akashic Leadership & Soul Governance",
+      "assistant_assessment_out_of_10": 9.4
     }
   ],
-  "last_reconciliation_note": "Added general-guide-map-framework-witness-essay-practical-guide-2026-12-02 as an immutable standalone response-quality exemplar from the user-reviewed visitor screenshot. Preserved the visible continuation title as unverified provenance only; no doorway, runtime, exact-answer, deterministic-fallback, active-contributor, or display-serial authority is granted.",
+  "last_reconciliation_note": "Added general-guide-stewardship-limited-authority-2026-12-02 as an immutable standalone response-quality exemplar from the user-reviewed visitor screenshot. Preserved the visible continuation title as unverified provenance only; no doorway, runtime, exact-answer, deterministic-fallback, active-contributor, or display-serial authority is granted.",
   "learning_contract": {
     "contract_id": "living-archive-guide-continuous-learning-loop",
     "contract_version": "1.0.0",
@@ -15080,10 +15098,10 @@
     "last_audit_date": "2026-12-02",
     "approved_gold_star_count": 221,
     "registry_record_count": 262,
-    "review_reconciliation": "220 approved records: 140 active runtime-transfer contributors and 80 approved non-runtime records, including 79 response-quality exemplars (77 standalone).",
+    "review_reconciliation": "221 approved records: 140 active runtime-transfer contributors and 81 approved non-runtime records, including 80 response-quality exemplars (78 standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
-    "numbering_reconciliation": "220 approved records; 39 assigned display serials; 181 explicitly UNASSIGNED. No display serial allocated to the human-discernment-preservation response-quality exemplar.",
+    "numbering_reconciliation": "221 approved records; 39 assigned display serials; 182 explicitly UNASSIGNED. No display serial allocated to the limited-authority stewardship exemplar.",
     "unassigned_approved_gold_star_count": 182,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 140,
@@ -15091,7 +15109,7 @@
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 1,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "general-guide-human-discernment-preservation-2026-12-02 approved by user 2026-12-02 as a standalone response-quality exemplar; screenshot evidence includes the verified Living Glossary continuation; no runtime transfer, exact-answer authority, deterministic fallback, or display serial.",
+    "last_approval": "general-guide-stewardship-limited-authority-2026-12-02 approved by user 2026-12-02 as a standalone response-quality exemplar; screenshot evidence preserves the visible Akashic Leadership & Soul Governance card title as unverified provenance only; no runtime transfer, exact-answer authority, deterministic fallback, doorway authority, or display serial.",
     "calibration_candidates_pending_user_review": 0,
     "approved_response_quality_exemplar_count": 80,
     "standalone_response_quality_exemplar_count": 77
@@ -15195,10 +15213,10 @@
     "last_audit_date": "2026-12-02",
     "approved_gold_star_count": 221,
     "registry_record_count": 262,
-    "review_reconciliation": "220 approved records: 140 active runtime-transfer contributors and 80 approved non-runtime records, including 79 response-quality exemplars (77 standalone).",
+    "review_reconciliation": "221 approved records: 140 active runtime-transfer contributors and 81 approved non-runtime records, including 80 response-quality exemplars (78 standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
-    "numbering_reconciliation": "220 approved records; 39 assigned display serials; 181 explicitly UNASSIGNED. No display serial allocated to the human-discernment-preservation response-quality exemplar.",
+    "numbering_reconciliation": "221 approved records; 39 assigned display serials; 182 explicitly UNASSIGNED. No display serial allocated to the limited-authority stewardship exemplar.",
     "unassigned_approved_gold_star_count": 182,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 140,
@@ -15206,7 +15224,7 @@
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 1,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "general-guide-human-discernment-preservation-2026-12-02 approved by user 2026-12-02 as a standalone response-quality exemplar; screenshot evidence includes the verified Living Glossary continuation; no runtime transfer, exact-answer authority, deterministic fallback, or display serial.",
+    "last_approval": "general-guide-stewardship-limited-authority-2026-12-02 approved by user 2026-12-02 as a standalone response-quality exemplar; screenshot evidence preserves the visible Akashic Leadership & Soul Governance card title as unverified provenance only; no runtime transfer, exact-answer authority, deterministic fallback, doorway authority, or display serial.",
     "calibration_candidates_pending_user_review": 0,
     "approved_response_quality_exemplar_count": 80,
     "standalone_response_quality_exemplar_count": 77
