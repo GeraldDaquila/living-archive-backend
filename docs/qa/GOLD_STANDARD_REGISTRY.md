@@ -4,7 +4,7 @@
 - **Assessment:** 9.5/10 (assistant assessment; not a user-assigned rating).
 - **Visitor evidence:** User-supplied screenshot `image.png`; SHA-256 `340ad6cbb9d13a98e4ef2986962423b184552d5870db886b32fefd2bc2691bbe`. The screenshot establishes the exact visitor-facing question and six-part answer reviewed for approval.
 - **Doorway:** Intentionally none. The response is self-contained and no continuation destination is displayed or certified.
-- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-e873da9d2ea97d14`. This is a response-quality exemplar family label, not a declaration that a formal USE reasoning taxonomy family has been created.
+- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-7c457c3897d6d0ac`. This is a response-quality exemplar family label, not a declaration that a formal USE reasoning taxonomy family has been created.
 - **User approval:** The user explicitly instructed “elevate to gold star” on 2026-12-02 after reviewing the visitor-facing screenshot.
 - **Governance:** Immutable standalone response-quality exemplar only. It does not certify a completed archive-wide asset inventory or coverage audit; exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
 - **Evidence boundary:** The screenshot establishes the exact visitor-facing response and explicit user approval. It does not establish that the proposed inventory or registry-to-asset audit has been performed, provider invocation provenance, held-out cross-question transfer, production deployment identity, active runtime contribution, or measured visitor outcomes.
