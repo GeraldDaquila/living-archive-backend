@@ -12954,6 +12954,73 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
     request_deadline = time.monotonic() + GUIDE_REQUEST_BUDGET_SECONDS
     composition_repair_attempted = False
     query = str(query or "").strip()
+
+    # This Guide-method question must be resolved at the actual visitor request
+    # boundary, before provider-mode, provider-exhaustion, or generic fallback
+    # branches can bypass the shared composer contract. It describes the method;
+    # it does not claim that this request has verified a particular Archive source.
+    from guide_conversational_continuity_architecture import (
+        recovery_response as _guide_continuity_architecture_recovery,
+    )
+    _continuity_architecture_result = _guide_continuity_architecture_recovery(query)
+    if _continuity_architecture_result is not None:
+        _continuity_architecture_answer = str(
+            _continuity_architecture_result.get("response") or ""
+        ).strip()
+        if (
+            not _continuity_architecture_answer
+            or general_guide_composition.is_generic_nonanswer(
+                query, _continuity_architecture_answer
+            )
+            or general_guide_composition.is_meta_answer_failure(
+                _continuity_architecture_answer
+            )
+        ):
+            raise RuntimeError(
+                "Conversational-continuity architecture answer failed its visitor contract."
+            )
+        _continuity_architecture_request_id = (
+            "guide-continuity-architecture-"
+            + hashlib.sha1(
+                (query + "|" + _history_text(history)).encode("utf-8")
+            ).hexdigest()[:16]
+        )
+        print(
+            "The Guide early visitor boundary: "
+            "task=conversational_continuity_architecture, "
+            "provider_mode_bypass_protected=true, "
+            "provider_invoked=false, archive_claims=method_only."
+        )
+        return {
+            "ok": True,
+            "version": APP_VERSION,
+            "fingerprint": DEPLOYMENT_FINGERPRINT,
+            "source_sha256": RUNTIME_SOURCE_SHA256,
+            "request_id": _continuity_architecture_request_id,
+            "query": query,
+            "intent": "TOPICAL_INQUIRY",
+            "response": _continuity_architecture_answer,
+            "recommendation": None,
+            "canonical_doorway": None,
+            "doorway_title": None,
+            "doorway_url": None,
+            "answer_basis": dict(
+                _continuity_architecture_result.get("answer_basis") or {}
+            ),
+            "response_provenance": {
+                "class": "deterministic_recovery",
+                "provider": "guide_conversational_continuity_architecture_visitor_boundary",
+                "model": None,
+                "quality_adjusted_llm_eligible": False,
+                "llm_invoked": False,
+            },
+            "processing": "guide_conversational_continuity_architecture",
+            "route_source": "guide_conversational_continuity_architecture_early_boundary",
+            "recovery": "bounded_context_fresh_evidence_method_v2",
+            "gold_star_question_contract": _build_gold_star_question_contract(query),
+            "visitor_boundary_version": APP_VERSION,
+        }
+
     # Basic Inquiry does not receive a separate interpretive payload. Keep the
     # optional recovery context explicitly typed so late deterministic recovery
     # cannot reference an unbound local after provider exhaustion. If a future
