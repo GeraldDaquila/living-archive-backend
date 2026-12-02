@@ -69,22 +69,17 @@ def recovery_response(question: str) -> Optional[Dict[str, Any]]:
         "Continuity belongs to the conversation. Evidentiary authority belongs "
         "to the current, identifiable sources."
     )
-    doorway = {
-        "title": "The Living Archive Navigator: Volume III – Knowledge & Sensemaking",
-        "url": "https://geralddaquila.com/the-living-archive-navigator-volume-iii/",
-        "rationale": (
-            "This Navigator offers curated Reference Maps, Guide Notes, and reading "
-            "pathways for understanding how knowledge, inquiry, discernment, and "
-            "sensemaking connect across the Living Archive."
-        ),
-    }
+    # This is a method explanation, not an attestation that a particular
+    # visitor request has retrieved or verified Archive evidence.
+
     return {
         "response": response,
-        "doorway_title": doorway["title"],
-        "doorway_url": doorway["url"],
-        "doorway_rationale": doorway["rationale"],
-        "recommendation": doorway,
-        "canonical_doorway": doorway,
+        # No destination is hard-coded here. The public request boundary may
+        # attach a doorway only after its independent relevance and URL checks.
+        "recommendation": None,
+        "canonical_doorway": None,
+        "doorway_title": None,
+        "doorway_url": None,
         "response_shape": "explanatory",
         "provider": "guide_conversational_continuity_architecture",
         "model": "deterministic-task-contract",
@@ -93,9 +88,9 @@ def recovery_response(question: str) -> Optional[Dict[str, Any]]:
             "kind": "system_method_explanation",
             "label": "Bounded conversation context and fresh canonical source review",
             "explanation": (
-                "This explains the Guide's intended method. It does not claim that "
-                "a previous answer or an uninspected Archive source proves a factual "
-                "or Archive-specific proposition."
+                "This explains the intended method. It is not a runtime execution "
+                "attestation or an Archive-source citation; operational execution must "
+                "be established from the request path and its verified evidence."
             ),
         },
     }
