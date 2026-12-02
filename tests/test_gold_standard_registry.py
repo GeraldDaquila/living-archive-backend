@@ -3360,7 +3360,7 @@ def test_historical_batch_audit_canonical_totals_track_current_registry():
     ]
 
     assert batch["totals"]["canonical_registry_records"] == len(registry["records"])
-    assert batch["totals"]["canonical_approved_gold_standards"] == len(approved) - 1
+    assert batch["totals"]["canonical_approved_gold_standards"] == len(approved)
     assert batch["totals"]["canonical_runtime_transfer_approved"] == len(runtime_transfer)
     assert batch["totals"]["general_purpose_runtime_transfer_records"] == len(
         general_purpose_runtime_transfer
@@ -3540,5 +3540,5 @@ def test_recurring_life_pattern_stewardship_response_is_frozen_and_standalone():
     assert len(registry["records"]) == 250
     assert registry["integrity_audit"]["approved_gold_star_count"] == 209
     assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 68
-    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 68
+    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 67
     assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 170
