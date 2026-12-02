@@ -1,0 +1,65 @@
+{
+  "benchmark_id": "general-guide-planetary-anchoring-local-action-2026-12-02",
+  "status": "USER_APPROVED_GOLD_STANDARD",
+  "subsystem": "general-purpose-guide",
+  "query": "If planetary anchoring is understood symbolically or literally, what local, embodied action expresses that orientation today?",
+  "expected_response": "Planetary anchoring can be understood symbolically and literally, and the two readings can support each other. Symbolically, it is a way of remembering that your life is not separate from the living world that sustains it. Literally, it is the experience of being a body in a particular place, dependent on air, water, food, shelter, and other forms of life. You do not need to perform a prescribed ritual for either meaning to be real to you.\n\nBegin with attention to where you are. Pause for a moment and notice one immediate relationship: the air you breathe, the water you use, the ground beneath a building, a tree or bird nearby, or the people who care for the place. If direct contact with soil or grass is available and comfortable, you may choose that; if not, a moment of quiet attention from a doorway, window, pavement, or shared space is equally available. Adapt the practice to the place and access you actually have. The point is presence, not a test of access or purity.\n\nThen let that attention become one small act of stewardship suited to your actual surroundings: prevent food or water waste, care for a plant or habitat you are responsible for, dispose of litter properly, reduce a source of avoidable waste, or support a neighbor or local group caring for a shared place. Choose an action that is safe, welcome, and within your authority, care for shared places should respect the people and communities who live there.\n\nThe connection is practical: human health and daily life depend on ecological systems, and repeated choices can support or burden those systems. Systems thinking helps us see these relationships; quantum entanglement does not prove metaphysical unity or serve as evidence for ecological interconnectedness. One action does not change or stabilize planetary conditions by itself. Its value is that it expresses a relationship of care, and can become part of sustained household, community, and institutional practices.\n\nA useful principle is: let awareness of belonging become care for the particular place and relationships within your reach. If you describe the kind of place you are in, I can help identify an action that fits its real conditions.",
+  "expected_doorway": null,
+  "doorway_status": "INTENTIONALLY_NONE_APPROVED",
+  "doorway_omission_exception_reason": "The visitor response is complete and the supplied live screenshot displays no continuation card or destination; its footer reports that no results were found. The answer offers an optional conversational next step. Do not infer or invent an Archive destination.",
+  "screenshot_filename": "image(20261202-052601).webp",
+  "screenshot_sha256": "9cdb01cd2611dbe6eec87aaba8eae631dc665e1ca5d75c849aad0cf0d77200d6",
+  "provenance": {
+    "source": "User-supplied screenshot of the Guide visitor-facing Search response, reviewed and explicitly approved for Gold Star elevation on 2026-12-02.",
+    "source_date": "2026-12-02",
+    "live_surface": "Guide visitor-facing Search response",
+    "source_ref": "The user supplied the visitor-facing screenshot, reviewed the answer, and explicitly instructed “elevate as gold star” on 2026-12-02.",
+    "screenshot_filename": "image(20261202-052601).webp",
+    "screenshot_sha256": "9cdb01cd2611dbe6eec87aaba8eae631dc665e1ca5d75c849aad0cf0d77200d6",
+    "review_assessment": "Assistant assessment: 9.2/10; not a user-assigned rating.",
+    "evidence_boundary": "The supplied screenshot establishes the exact visitor question and rendered answer reviewed for this standalone response-quality approval. It shows no continuation destination and a 'No results are found' footer. It does not establish provider invocation provenance, deployment identity or commit, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes.",
+    "live_render_verification": {
+      "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+      "reviewed_at": "2026-12-02",
+      "screenshot_filename": "image(20261202-052601).webp",
+      "screenshot_sha256": "9cdb01cd2611dbe6eec87aaba8eae631dc665e1ca5d75c849aad0cf0d77200d6",
+      "visitor_question": "If planetary anchoring is understood symbolically or literally, what local, embodied action expresses that orientation today?",
+      "doorway_decision": "INTENTIONALLY_NONE",
+      "doorway_title": "",
+      "doorway_url": "",
+      "visual_contract": [
+        "The visitor-facing Search result shows the exact planetary-anchoring question and five-paragraph answer preserved in expected_response.",
+        "The answer treats symbolic and literal understandings as mutually supportive.",
+        "The answer offers accessible, situated actions without requiring bare feet or access to natural land.",
+        "The answer distinguishes ecological systems thinking from unsupported use of quantum entanglement as proof.",
+        "The answer calibrates the limits of individual action and invites optional contextual follow-up.",
+        "No continuation card or destination is displayed; the footer reports no results found."
+      ],
+      "evidence_boundary": "The screenshot verifies the visitor-facing answer and the absence of a continuation destination. It does not establish provider invocation provenance, deployment identity, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes."
+    }
+  },
+  "assistant_assessment_out_of_10": 9.2,
+  "rating_out_of_10": null,
+  "freeze_policy": "immutable_user_approved_gold_standard",
+  "runtime_transfer": false,
+  "gold_star_capabilities": {
+    "generation_class": "user_approved_response_quality_exemplar",
+    "standalone_response_quality_exemplar": true,
+    "exact_answer_authority": false,
+    "active_quality_contributor": false,
+    "deterministic_fallback_eligible": false,
+    "transferable_discipline": "Move from symbolic or literal planetary orientation to accessible, situated stewardship action without universalizing access, overstating impact, or displacing community authority.",
+    "abstention_boundary": "Do not prescribe barefoot contact or access to land; do not claim one act changes planetary conditions; do not use quantum entanglement as evidence for ecological or metaphysical claims; do not invent a doorway where none is surfaced; and do not infer runtime authority from standalone response-quality approval.",
+    "reasoning_family": "situated_planetary_stewardship_action"
+  },
+  "question_family_review": {
+    "family_id": "qf-aa355d3c14f28a3e",
+    "classification": "NEW_QUESTION_FAMILY",
+    "reviewed_by": "user",
+    "reviewed_at": "2026-12-02",
+    "rationale": "The canonical registry contains no other approved record with this normalized exact visitor question. This is a new response-quality exemplar family label, not a declaration that a formal USE reasoning taxonomy family has been created.",
+    "related_benchmark_ids": []
+  },
+  "numbering_status": "UNASSIGNED",
+  "admission_boundary": "Standalone response-quality exemplar only; no runtime authority, exact-answer authority, active quality contribution, deterministic fallback eligibility, or display serial."
+}
