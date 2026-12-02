@@ -27,7 +27,7 @@
       },
       "browser_ui_observation": {
         "status": "PENDING_POST_FIX_CAPTURE",
-        "note": "Prior browser screenshot documented an earlier answer version and is not evidence for this revised successor. Re-run the visitor UI capture against the revised answer before marking VERIFIED."
+        "note": "Post-fix visitor browser evidence has not yet been captured and reviewed. The earlier screenshot documents the immutable near-miss only; CI's intercepted mock API rendering test is not a substitute for a reviewed post-fix screenshot."
       }
     }
   ],
