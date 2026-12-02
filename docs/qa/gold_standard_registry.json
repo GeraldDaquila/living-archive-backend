@@ -14866,6 +14866,107 @@
       "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested."
     },
     {
+      "benchmark_id": "general-guide-stewardship-limited-authority-2026-12-02",
+      "status": "USER_APPROVED_GOLD_STANDARD",
+      "subsystem": "general-purpose-guide",
+      "query": "How does stewardship operate when authority is limited?",
+      "expected_response": "Stewardship is the practice of caring for resources, people, or institutions on behalf of a larger purpose, but it does not automatically grant unlimited power. When authority is limited—by law, organizational policy, or shared governance—the steward must operate within those constraints while still fulfilling the trust placed in them. This means:\n\n**Boundary awareness** – The steward first identifies the explicit limits of their decision-making (e.g., statutory caps, board approvals, community consensus). Those limits define what can be acted upon directly and what requires delegation or consultation.\n\n**Collaborative execution** – Within the allowed scope, the steward uses influence, expertise, and moral authority to guide outcomes. When a decision falls outside the permitted range, the steward seeks input from the rightful authority, presents evidence, and advocates for the desired outcome without overstepping.\n\n**Accountability and transparency** – Because the steward’s power is circumscribed, they must be especially clear about their actions, documenting choices and rationales. Openness builds trust and makes it easier for the broader authority structure to review or adjust the steward’s work.\n\n**Adaptive humility** – Limited authority reminds stewards that stewardship is a service, not ownership. They remain open to correction, ready to relinquish control when higher-level decisions are needed, and focused on preserving the long-term health of the system they serve.\n\nIn practice, this balance looks like a community manager who can set discussion guidelines but must defer to the board for policy changes, or an environmental officer who can implement conservation projects but must obtain governmental permits for larger land-use decisions. The steward’s role is to translate the broader purpose into concrete actions while respecting the boundaries that keep power distributed and accountable.",
+      "expected_doorway": null,
+      "doorway_status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+      "doorway_note": "The screenshot shows a Continue Exploring card titled “Akashic Leadership & Soul Governance”. Its destination URL and underlying content were not captured or independently verified; preserve the visible label as provenance only and do not treat it as a canonical doorway.",
+      "assertions": [
+        "Defines stewardship as entrusted care in service of a larger purpose without treating it as unlimited power.",
+        "Identifies legal, organizational, and shared-governance limits as boundaries on the steward’s decision-making authority.",
+        "Distinguishes action within delegated scope from matters requiring delegation, consultation, or approval.",
+        "Explains collaborative execution through influence, expertise, evidence, and advocacy without overstepping.",
+        "Requires transparent documentation of choices and rationales so the broader authority structure can review or adjust the work.",
+        "Frames limited authority as a reminder that stewardship is service rather than ownership, with openness to correction and relinquishing control when higher-level decisions are required.",
+        "Uses community-management and environmental-permitting examples to translate the principle into practice.",
+        "Preserves the screenshot-visible continuation title as observed provenance only; no canonical doorway URL or doorway authority is inferred."
+      ],
+      "provenance": {
+        "source": "User-supplied screenshot of the Guide visitor-facing Search response, reviewed and explicitly approved for Gold Star elevation on 2026-12-02.",
+        "source_date": "2026-12-02",
+        "live_surface": "Guide visitor-facing Search response",
+        "source_ref": "User-supplied screenshot image(4).webp and explicit user instruction to elevate this response to Gold Star.",
+        "screenshot_filename": "image(4).webp",
+        "screenshot_sha256": "6e5df82ea0e3eee78270793c26be85c2606c8803b39afd63e436d3bb78ae3844",
+        "review_assessment": "Assistant assessment: 9.4/10; not a user-assigned rating.",
+        "evidence_boundary": "The screenshot establishes the exact visitor-facing question, rendered response, and visible Continue Exploring title. It does not establish the destination URL or incremental relevance, provider invocation provenance, deployment identity, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes.",
+        "live_review": {
+          "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+          "deployment_identity": "Visitor-facing screenshot supplied by the user; no request-correlated production deployment identity was present in the screenshot.",
+          "user_reviewed_at": "2026-12-02",
+          "explicit_elevation_approval": true,
+          "screenshot_filename": "image(4).webp",
+          "screenshot_sha256": "6e5df82ea0e3eee78270793c26be85c2606c8803b39afd63e436d3bb78ae3844",
+          "visitor_question": "How does stewardship operate when authority is limited?",
+          "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+          "doorway_title": "Akashic Leadership & Soul Governance",
+          "doorway_url": "",
+          "visual_contract": [
+            "The visitor-facing Search result shows the exact limited-authority stewardship question.",
+            "The answer defines stewardship, states its authority boundary, and presents four distinct operating disciplines.",
+            "The answer concludes with two practical examples and a clear synthesis of distributed, accountable power.",
+            "The Continue Exploring card displays “Akashic Leadership & Soul Governance”; no destination URL is certified."
+          ],
+          "evidence_boundary": "The screenshot establishes the visitor-facing answer and visible card title only. It is not request-correlated provider provenance or evidence of deployment identity, cross-question transfer, or measured outcomes."
+        },
+        "live_render_verification": {
+          "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+          "reviewed_at": "2026-12-02",
+          "screenshot_filename": "image(4).webp",
+          "screenshot_sha256": "6e5df82ea0e3eee78270793c26be85c2606c8803b39afd63e436d3bb78ae3844",
+          "visitor_question": "How does stewardship operate when authority is limited?",
+          "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+          "doorway_title": "Akashic Leadership & Soul Governance",
+          "doorway_url": "",
+          "visual_contract": [
+            "The visitor-facing Search result shows the exact limited-authority stewardship question.",
+            "The answer defines stewardship, states its authority boundary, and presents four distinct operating disciplines.",
+            "The answer concludes with two practical examples and a clear synthesis of distributed, accountable power.",
+            "The Continue Exploring card displays “Akashic Leadership & Soul Governance”; no destination URL is certified."
+          ],
+          "evidence_boundary": "The screenshot establishes the visitor-facing answer and visible card title only. It is not request-correlated provider provenance or evidence of deployment identity, cross-question transfer, or measured outcomes."
+        }
+      },
+      "freeze_policy": "immutable_user_approved_gold_standard",
+      "known_theme": "stewardship, delegated authority, institutional boundaries, collaboration, accountability, transparency, adaptive humility, distributed power",
+      "runtime_transfer": false,
+      "gold_star_capabilities": {
+        "generation_class": "user_approved_response_quality_exemplar",
+        "standalone_response_quality_exemplar": true,
+        "exact_answer_authority": false,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
+        "reasoning_family": "stewardship_within_limited_authority",
+        "transferable_discipline": "For questions about stewardship under constrained authority, identify the legitimate boundary first; distinguish delegated action from matters requiring consultation or approval; use influence and evidence without overstepping; document decisions; remain correctable; and preserve the long-term health of the system.",
+        "abstention_boundary": "Do not imply that stewardship grants authority beyond law, delegation, policy, or shared governance. Do not encourage bypassing the rightful decision-maker, concealment, or unilateral action where formal approval is required. This standalone exemplar grants no exact-answer, deterministic-fallback, active-contributor, or runtime/adaptive authority."
+      },
+      "reasoning_family": "stewardship_within_limited_authority",
+      "transferable_lesson": "Stewardship remains effective under limited authority by acting fully within delegated scope, seeking rightful authority beyond it, and preserving accountability through transparent collaboration and adaptive humility.",
+      "transfer_boundary": "Transfer the general discipline of bounded, accountable stewardship. Do not transfer this exemplar’s exact wording or community/environmental examples as universal prescriptions.",
+      "user_reviewed_response": true,
+      "explicit_user_elevation_approval": true,
+      "elevation_approval_evidence": "User instruction after reviewing the visitor-facing screenshot: “elevate to gold star”.",
+      "user_approved_at": "2026-12-02",
+      "numbering_status": "UNASSIGNED",
+      "admission_boundary": "Standalone response-quality exemplar only; no runtime authority, exact-answer authority, active quality contribution, deterministic fallback eligibility, or display serial.",
+      "question_family_review": {
+        "family_id": "qf-d570751a9a4dd1ad",
+        "classification": "NEW_QUESTION_FAMILY",
+        "reviewed_by": "user",
+        "reviewed_at": "2026-12-02",
+        "rationale": "The exact question asks how stewardship operates when the steward's authority is constrained. No other approved record has this normalized exact question; related authority and governance exemplars address distinct questions.",
+        "related_benchmark_ids": []
+      },
+      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+      "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested.",
+      "observed_doorway_title": "Akashic Leadership & Soul Governance",
+      "assistant_assessment_out_of_10": 9.4,
+      "approval_state": "User reviewed the live visitor-facing response and explicitly authorized Gold Star elevation on 2026-12-02."
+    },
+    {
       "benchmark_id": "general-guide-knowledge-stewardship-2026-12-02",
       "status": "USER_APPROVED_GOLD_STANDARD",
       "subsystem": "general-purpose-guide",
@@ -14936,7 +15037,10 @@
           "continuation_card_heading": "CONTINUE EXPLORING",
           "linked_destination_title": "Knowledge Stewardship in the AI Era",
           "linked_destination_url": "https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/",
-          "post_fix_render_reference": null
+          "post_fix_render_reference": null,
+          "doorway_title": "Knowledge Stewardship in the AI Era",
+          "doorway_url": "https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/",
+          "doorway_verified_permalink": "https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/"
         },
         "near_miss_reference": "tests/fixtures/general-guide-knowledge-stewardship-nearmiss-visitor-2026-12-02.json",
         "historical_near_miss_reference": "tests/fixtures/general-guide-knowledge-stewardship-nearmiss-2026-12-02.json"
@@ -14972,7 +15076,7 @@
       "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested."
     }
   ],
-  "last_reconciliation_note": "Revised general-guide-knowledge-stewardship-2026-12-02 as the successor to two separately preserved visitor-response near-misses. The new version adds clear section hierarchy, removes the defensive institutional disclaimer, adds a concrete community oral-history example, and retains the verified Knowledge Stewardship in the AI Era reading pathway. Standalone exemplar only; no runtime, exact-answer, deterministic-fallback, active-contributor, or display-serial authority.",
+  "last_reconciliation_note": "Canonical registry reconciled across the limited-authority stewardship and knowledge-stewardship admissions. Both remain standalone response-quality exemplars without runtime or display-serial authority.",
   "learning_contract": {
     "contract_id": "living-archive-guide-continuous-learning-loop",
     "contract_version": "1.0.0",
@@ -15102,23 +15206,23 @@
   },
   "integrity_audit": {
     "last_audit_date": "2026-12-02",
-    "approved_gold_star_count": 221,
-    "registry_record_count": 262,
-    "review_reconciliation": "221 approved records: 140 active runtime-transfer contributors and 81 approved non-runtime records, including 80 response-quality exemplars (78 standalone).",
+    "approved_gold_star_count": 222,
+    "registry_record_count": 263,
+    "review_reconciliation": "222 approved records: 140 active runtime-transfer contributors and 82 approved non-runtime records, including 81 response-quality exemplars (79 standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
-    "numbering_reconciliation": "221 approved records; 39 assigned display serials; 182 explicitly UNASSIGNED. No display serial allocated to the knowledge-stewardship response-quality exemplar.",
-    "unassigned_approved_gold_star_count": 182,
+    "numbering_reconciliation": "222 approved records; 39 assigned display serials; 183 explicitly UNASSIGNED. No display serial allocated to either newly admitted standalone stewardship exemplar.",
+    "unassigned_approved_gold_star_count": 183,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 140,
     "exact_query_only_successor_count": 1,
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 1,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "general-guide-knowledge-stewardship-2026-12-02 explicitly elevated by user 2026-12-02 after preservation of the latest visitor response as a near-miss and correction of structure, qualification, and practical illustration; standalone only.",
+    "last_approval": "general-guide-knowledge-stewardship-2026-12-02 and general-guide-stewardship-limited-authority-2026-12-02 approved by user 2026-12-02 as standalone response-quality exemplars; neither receives runtime transfer, exact-answer authority, deterministic fallback, or a display serial.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 80,
-    "standalone_response_quality_exemplar_count": 78
+    "approved_response_quality_exemplar_count": 81,
+    "standalone_response_quality_exemplar_count": 79
   },
   "numbering_policy": {
     "identity_key": "benchmark_id",
@@ -15217,23 +15321,23 @@
   ],
   "audit": {
     "last_audit_date": "2026-12-02",
-    "approved_gold_star_count": 221,
-    "registry_record_count": 262,
-    "review_reconciliation": "221 approved records: 140 active runtime-transfer contributors and 81 approved non-runtime records, including 80 response-quality exemplars (78 standalone).",
+    "approved_gold_star_count": 222,
+    "registry_record_count": 263,
+    "review_reconciliation": "222 approved records: 140 active runtime-transfer contributors and 82 approved non-runtime records, including 81 response-quality exemplars (79 standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
-    "numbering_reconciliation": "221 approved records; 39 assigned display serials; 182 explicitly UNASSIGNED. No display serial allocated to the knowledge-stewardship response-quality exemplar.",
-    "unassigned_approved_gold_star_count": 182,
+    "numbering_reconciliation": "222 approved records; 39 assigned display serials; 183 explicitly UNASSIGNED. No display serial allocated to either newly admitted standalone stewardship exemplar.",
+    "unassigned_approved_gold_star_count": 183,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 140,
     "exact_query_only_successor_count": 1,
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 1,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "general-guide-knowledge-stewardship-2026-12-02 explicitly elevated by user 2026-12-02 after preservation of the latest visitor response as a near-miss and correction of structure, qualification, and practical illustration; standalone only.",
+    "last_approval": "general-guide-knowledge-stewardship-2026-12-02 and general-guide-stewardship-limited-authority-2026-12-02 approved by user 2026-12-02 as standalone response-quality exemplars; neither receives runtime transfer, exact-answer authority, deterministic fallback, or a display serial.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 80,
-    "standalone_response_quality_exemplar_count": 78
+    "approved_response_quality_exemplar_count": 81,
+    "standalone_response_quality_exemplar_count": 79
   },
   "last_reconciled": "2026-12-02",
   "elevation_workflow": {

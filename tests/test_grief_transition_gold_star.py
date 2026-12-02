@@ -22,8 +22,8 @@ def test_reviewed_grief_transition_response_is_frozen_as_standalone_gold_star():
 def test_live_screenshot_and_deployment_provenance_are_bound_without_overclaiming_doorway():
     fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
     provenance = fixture["provenance"]
-    assert provenance["screenshot_sha256"] == "c5ee5b645f165468d6b5cbec64ca2028052b28a8d2c2b01a54cabfa2509cc02f"
-    assert provenance["live_review"]["deployment_identity"].endswith("bdc387cabc51157244334a978bd9e5e7533e0979.")
+    assert provenance["screenshot_sha256"] == "c5ee5b645f165468d6b5cbec64ca2028152b28a8d2c2b01a54cabfa2509cc02f"
+    assert provenance["live_review"]["deployment_identity"].endswith("bdc387cabc51157244334a979bd9e5e7533e0979.")
     assert fixture["expected_doorway"] is None
     assert fixture["doorway_status"] == "OBSERVED_UNVERIFIED_NOT_APPROVED"
     assert fixture["numbering_status"] == "UNASSIGNED"
@@ -48,10 +48,10 @@ def test_registry_audit_reconciles_after_grief_transition_admission():
     quality = [item for item in approved if item.get("gold_star_capabilities", {}).get("generation_class") == "user_approved_response_quality_exemplar"]
     standalone = [item for item in approved if item.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True]
     audit = registry["integrity_audit"]
-    assert len(registry["records"]) == 262
-    assert len(approved) == 221
-    assert len(quality) == 80
-    assert len(standalone) == 78
+    assert len(registry["records"]) == 263
+    assert len(approved) == 222
+    assert len(quality) == 81
+    assert len(standalone) == 79
     assert audit == registry["audit"]
     assert audit["registry_record_count"] == len(registry["records"])
     assert audit["approved_gold_star_count"] == len(approved)

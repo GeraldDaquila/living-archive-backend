@@ -1,0 +1,20 @@
+{
+  "benchmark_id": "general-guide-stewardship-limited-authority-2026-12-02",
+  "status": "USER_APPROVED_GOLD_STANDARD",
+  "question": "How does stewardship operate when authority is limited?",
+  "response": "Stewardship is the practice of caring for resources, people, or institutions on behalf of a larger purpose, but it does not automatically grant unlimited power. When authority is limited—by law, organizational policy, or shared governance—the steward must operate within those constraints while still fulfilling the trust placed in them. This means:\n\n**Boundary awareness** – The steward first identifies the explicit limits of their decision-making (e.g., statutory caps, board approvals, community consensus). Those limits define what can be acted upon directly and what requires delegation or consultation.\n\n**Collaborative execution** – Within the allowed scope, the steward uses influence, expertise, and moral authority to guide outcomes. When a decision falls outside the permitted range, the steward seeks input from the rightful authority, presents evidence, and advocates for the desired outcome without overstepping.\n\n**Accountability and transparency** – Because the steward’s power is circumscribed, they must be especially clear about their actions, documenting choices and rationales. Openness builds trust and makes it easier for the broader authority structure to review or adjust the steward’s work.\n\n**Adaptive humility** – Limited authority reminds stewards that stewardship is a service, not ownership. They remain open to correction, ready to relinquish control when higher-level decisions are needed, and focused on preserving the long-term health of the system they serve.\n\nIn practice, this balance looks like a community manager who can set discussion guidelines but must defer to the board for policy changes, or an environmental officer who can implement conservation projects but must obtain governmental permits for larger land-use decisions. The steward’s role is to translate the broader purpose into concrete actions while respecting the boundaries that keep power distributed and accountable.",
+  "screenshot_filename": "image(4).webp",
+  "screenshot_sha256": "6e5df82ea0e3eee78270793c26be85c2606c8803b39afd63e436d3bb78ae3844",
+  "rating_out_of_10": 9.4,
+  "doorway": {
+    "decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+    "title": "Akashic Leadership & Soul Governance",
+    "url": "",
+    "note": "The visitor screenshot shows this continuation title. Its destination URL and underlying page were not independently verified; retain the visible title as provenance only."
+  },
+  "user_reviewed_response": true,
+  "explicit_user_elevation_approval": true,
+  "approval_state": "User reviewed the visitor-facing screenshot and explicitly instructed “elevate to gold star” on 2026-12-02.",
+  "evidence_boundary": "The screenshot establishes the visible question, rendered answer, and continuation-card title. It does not establish the destination URL, provider invocation provenance, deployment identity, held-out transfer, active runtime contribution, or measured visitor outcomes.",
+  "admission_boundary": "Immutable standalone response-quality exemplar only; no exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial."
+}
