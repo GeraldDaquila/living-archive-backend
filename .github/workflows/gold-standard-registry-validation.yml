@@ -57,6 +57,8 @@ on:
       - "docs/qa/INNER_MISSION_PATTERN_RESPONSE_REVIEW_2026-12-02.md"
       - "tests/test_inner_mission_pattern_response_candidate.py"
       - "tests/test_inner_mission_pattern_gold_star_admission.py"
+      - "tests/fixtures/general-guide-planetary-anchoring-local-action-gold-star-2026-12-02.json"
+      - "tests/test_planetary_anchoring_gold_star_admission.py"
       - "tests/test_guide_conversational_continuity_source_revalidation_gold_star.py"
       - "guide_conversational_continuity_architecture.py"
       - ".github/workflows/gold-standard-registry-validation.yml"
