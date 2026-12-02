@@ -942,7 +942,9 @@ def test_community_rule_prompt_loads_only_relevant_task_modules_and_keeps_defaul
     assert "QUESTION-FIRST, TASK-DEPENDENT COMPOSITION GOVERNANCE" in prompt
     assert "For consequential action under uncertainty" in prompt
     assert "GOLD STAR INTEGRATION RULE" in prompt
-    assert "A doorway is a separate but default part of the Guide's role" in prompt
+    assert "A doorway is an optional, separate part of the Guide's role" in prompt
+    assert "contributes a distinct next step beyond the completed answer" in prompt
+    assert "When no distinct continuation is warranted, omit the doorway and end cleanly" in prompt
     assert "include one concise, verified Living Archive destination" in prompt
     assert "AUTONOMY, ADAPTIVITY, RESILIENCE, AND IMPROVEMENT" not in prompt
     assert "GOLD STAR REMEDY SELECTION" not in prompt
