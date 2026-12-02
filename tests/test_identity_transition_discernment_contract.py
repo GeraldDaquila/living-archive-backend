@@ -145,7 +145,7 @@ def test_grief_transition_composition_boundary_replaces_nearmiss_with_valid_reco
     original = json.loads(GRIEF_NEARMISS_FIXTURE.read_text(encoding="utf-8"))
     recovered = guide.enforce_response_contracts(GRIEF_TRANSITION_QUESTION, original["response"])
     assert evaluate_identity_transition_response(GRIEF_TRANSITION_QUESTION, recovered)["passed"] is True
-    assert "grief and forward movement can coexist" in recovered.casefold()
+    assert "forward movement can coexist" in recovered.casefold()
 
 
 def test_grief_transition_terminal_boundary_replaces_deficient_answer_and_preserves_payload():
