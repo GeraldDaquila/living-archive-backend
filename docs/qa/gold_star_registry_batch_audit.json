@@ -4,7 +4,7 @@
   "generated_from_registry": "docs/qa/gold_standard_registry.json",
   "totals": {
     "canonical_registry_records": 249,
-    "canonical_approved_gold_standards": 208,
+    "canonical_approved_gold_standards": 207,
     "canonical_runtime_transfer_approved": 139,
     "general_purpose_runtime_transfer_records": 135,
     "general_purpose_transfer_map_entries": 135,
