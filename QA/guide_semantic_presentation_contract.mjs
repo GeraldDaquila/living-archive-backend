@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import vm from "node:vm";
 import { readFileSync } from "node:fs";
 
 const prompt = readFileSync("general_guide_composition.py", "utf8");
@@ -18,3 +19,39 @@ assert.equal((controller.match(/renderGuideAnswerContent\(responseText, data\.re
 assert.match(controller, /sanitizeMarkdown\(html\)/);
 assert.match(controller, /target\.replaceChildren\(fragment\)/);
 console.log("PASS: Guide semantic chunking, shared rendering, and mobile typography contract");
+
+const observerStart = controller.indexOf("function observeVisitorAnswer()");
+const observerEnd = controller.indexOf("\\n  if (document.readyState", observerStart);
+assert.ok(observerStart >= 0 && observerEnd > observerStart, "answer observer boundaries must be present");
+const observerSource = controller.slice(observerStart, observerEnd) + "\\nthis.observeVisitorAnswer = observeVisitorAnswer;";
+let mountedAnswer = null;
+const observed = [];
+const formatCalls = [];
+class FakeMutationObserver {
+  constructor(callback) { this.callback = callback; this.target = null; this.options = null; this.disconnected = false; observed.push(this); }
+  observe(target, options) { this.target = target; this.options = options; }
+  disconnect() { this.disconnected = true; }
+}
+const fakeDocument = { documentElement: { dataset: {} }, querySelector() { return mountedAnswer; } };
+const observerContext = {
+  document: fakeDocument,
+  MutationObserver: FakeMutationObserver,
+  formatLongSingleBlockParagraphs(target) { formatCalls.push(["paragraphs", target]); },
+  formatInlineOrderedSteps(target) { formatCalls.push(["steps", target]); }
+};
+vm.createContext(observerContext);
+vm.runInContext(observerSource, observerContext);
+observerContext.observeVisitorAnswer();
+assert.equal(observed.length, 1, "late-mount discovery observer must be installed when answer is absent");
+assert.equal(observed[0].target, fakeDocument.documentElement);
+mountedAnswer = { dataset: {} };
+observed[0].callback();
+assert.equal(mountedAnswer.dataset.laReadableAnswerObserver, "1", "late-mounted answer must receive the scoped observer");
+assert.equal(observed[0].disconnected, true, "discovery observer must disconnect after the answer mounts");
+assert.equal(observed.length, 2, "one scoped answer observer must replace discovery");
+assert.equal(observed[1].target, mountedAnswer);
+assert.equal(observed[1].options.characterData, true, "text-node updates must be observed");
+assert.deepEqual(formatCalls.map(call => call[0]), ["paragraphs", "steps"]);
+observed[1].callback();
+assert.deepEqual(formatCalls.map(call => call[0]), ["paragraphs", "steps", "paragraphs", "steps"]);
+console.log("PASS: late-mounted Guide answers receive the scoped visitor-formatting observer");
