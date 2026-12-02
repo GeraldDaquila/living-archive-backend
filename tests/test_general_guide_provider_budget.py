@@ -943,7 +943,9 @@ def test_community_rule_prompt_loads_only_relevant_task_modules_and_keeps_option
     assert "For consequential action under uncertainty" in prompt
     assert "GOLD STAR INTEGRATION RULE" in prompt
     assert "A doorway is an optional, separate part of the Guide's role" in prompt
-    assert "include one concise, verified Living Archive destination" in prompt
+    assert "A doorway is an optional, separate part of the Guide's role" in prompt
+    assert "contributes a distinct next step that the completed answer does not already provide" in prompt
+    assert "no distinct continuation is warranted, omit the doorway and end cleanly" in prompt
     assert "AUTONOMY, ADAPTIVITY, RESILIENCE, AND IMPROVEMENT" not in prompt
     assert "GOLD STAR REMEDY SELECTION" not in prompt
     assert "QUOTED-PASSAGE CONTEXT RESTORATION" not in prompt
