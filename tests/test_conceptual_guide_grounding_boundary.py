@@ -485,3 +485,20 @@ def test_trust_community_stewardship_uses_bounded_three_paragraph_recovery():
     assert "already_attempted=composition_repair_attempted" in inquiry
     assert "deadline_monotonic=request_deadline" in inquiry
     assert "composition_repair_attempted = True" in inquiry
+
+
+def test_selected_canonical_body_fetch_obeys_the_shared_request_deadline_at_every_visitor_callsite():
+    fetch_start = SOURCE.index("def _wordpress_fetch_selected_canonical_body(")
+    fetch_end = SOURCE.index("\ndef _canonical_conceptual_search_queries", fetch_start)
+    fetcher = SOURCE[fetch_start:fetch_end]
+    assert "deadline_monotonic=None" in fetcher
+    assert "_guide_bounded_retrieval_timeout(" in fetcher
+    assert "5.0, deadline_monotonic" in fetcher
+    assert "if fetch_timeout is not None and fetch_timeout <= 0.0:" in fetcher
+    assert "timeout=fetch_timeout or 5.0" in fetcher
+
+    inquiry_start = SOURCE.index("def _basic_inquiry_response(")
+    inquiry_end = SOURCE.index("def _v48831_basic_inquiry_seam_self_audit", inquiry_start)
+    inquiry = SOURCE[inquiry_start:inquiry_end]
+    assert "node_url, deadline_monotonic=request_deadline" in inquiry
+    assert 'authoritative_doorway.get("url") or "",\n                    deadline_monotonic=request_deadline' in inquiry
