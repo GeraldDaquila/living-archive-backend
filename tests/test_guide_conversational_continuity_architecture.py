@@ -79,8 +79,8 @@ def test_composer_invokes_contract_before_provider_generation():
     source = (Path(__file__).resolve().parents[1] / "general_guide_composition.py").read_text(
         encoding="utf-8"
     )
-    assert "from guide_conversational_continuity_architecture import recovery_response" in source
-    assert "guide_conversational_continuity_architecture_recovery = recovery_response(question)" in source
-    assert source.index("guide_conversational_continuity_architecture_recovery = recovery_response(question)") < source.index(
+    assert "from guide_conversational_continuity_architecture import recovery_response as _guide_conversational_continuity_architecture_recovery" in source
+    assert "_guide_conversational_continuity_architecture_recovery(question)" in source
+    assert source.index("_guide_conversational_continuity_architecture_recovery(question)") < source.index(
         "question_contract_json = json.dumps"
     )
