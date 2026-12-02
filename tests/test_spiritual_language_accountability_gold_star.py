@@ -23,7 +23,7 @@ def test_screenshot_provenance_and_unverified_continuation_are_kept_distinct():
     provenance = fixture["provenance"]
     assert provenance["screenshot_sha256"] == "137aa842d66cb21ffc77dff84f35b8e3e11b86ea7e07d7a0f8273ab03487986f"
     assert provenance["live_render_verification"]["visitor_question"] == fixture["query"]
-    assert provenance["live_render_verification"]["doorway_decision"] == "OBSERVED_UNVERIFIED"
+    assert provenance["live_render_verification"]["doorway_decision"] == "OBSERVED_UNVERIFIED_NOT_APPROVED"
     assert provenance["live_render_verification"]["doorway_url"] == ""
     assert fixture["doorway_status"] == "OBSERVED_UNVERIFIED_NOT_APPROVED"
     assert fixture["expected_doorway"] is None
