@@ -13539,11 +13539,15 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
     if (
         _contextual_retrieval_query
         and not correction_subject
-        and not concept_subject
-        and not discovery_subject
         and not source_trace_request
     ):
-        resource_query = _contextual_retrieval_query
+        # Keep any existing concept/discovery retrieval anchor as an additional
+        # hint. The explicit current follow-up stays first; history only expands
+        # recall and never substitutes for canonical evidence.
+        if resource_query and resource_query.casefold() not in _contextual_retrieval_query.casefold():
+            resource_query = f"{_contextual_retrieval_query} | {resource_query}"[:1600]
+        else:
+            resource_query = _contextual_retrieval_query
         print(
             "The Guide contextual retrieval boundary: "
             "prior_turn_search_hints=true, prior_answer_as_evidence=false"
