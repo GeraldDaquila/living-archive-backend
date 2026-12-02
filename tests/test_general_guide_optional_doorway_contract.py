@@ -35,7 +35,7 @@ def test_general_guide_doorway_is_optional_not_a_default_engagement_element():
     for phrase in forbidden_defaults:
         assert phrase not in source
     assert "It is optional, not a default element." in source
-    assert "adds a distinct next step beyond the answer itself" in source
+    assert "contributes a distinct next step that the completed answer does not already provide" in source
     assert "omit it and let the answer stand on its own" in source
 
 
