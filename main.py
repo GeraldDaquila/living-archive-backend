@@ -1051,39 +1051,10 @@ def _guide_outer_registered_recovery_is_valid(query, response):
     """Accept only a complete, task-matched registered deterministic recovery."""
     from provider_registry_authority_contract import (
         is_provider_registry_authority_question,
-        provider_registry_authority_response,
         has_provider_registry_authority_response,
     )
     if is_provider_registry_authority_question(query):
-        response = str(safe.get("response") or safe.get("answer") or "").strip()
-        if not has_provider_registry_authority_response(response):
-            response = provider_registry_authority_response()
-        safe["response"] = response
-        if "answer" in safe:
-            safe["answer"] = response
-        for key in (
-            "recommendation", "recommendations", "canonical_doorway", "doorway",
-            "doorway_title", "doorway_url", "doorway_rationale", "recommendation_title",
-            "recommendation_url", "authoritative_doorway", "canonical_recommendation",
-            "archive_doorway", "recommendation_canonical_primary",
-            "recommendation_canonical_secondary", "recommendation_canonical",
-            "recommended_resource", "recommended_resources", "continue_exploring",
-            "related_resource",
-        ):
-            safe[key] = None
-        safe["doorway_title"] = ""
-        safe["doorway_url"] = ""
-        safe["doorway_decision"] = "omit"
-        safe["doorway_selection_status"] = "AUTHORIZED_OMISSION"
-        safe["doorway_selection_evaluated"] = True
-        safe["doorway_selection_source"] = "provider_registry_authority_contract"
-        safe["doorway_omission_reason"] = (
-            "This is a method question about canonical authority and reconciliation, "
-            "not a request for an Archive destination."
-        )
-        safe["navigation_suppressed_by_task_contract"] = True
-        return safe
-
+        return has_provider_registry_authority_response(response)
     from deterministic_answer_recovery import (
         is_guide_gold_star_registry_coverage_question,
         has_guide_gold_star_registry_coverage_explanation,
@@ -1151,6 +1122,41 @@ def _guide_enforce_terminal_doorway_policy(payload, query):
     omit. Only reviewed standards and explicit visitor instructions are terminal.
     """
     safe = dict(payload) if isinstance(payload, dict) else {}
+    from provider_registry_authority_contract import (
+        is_provider_registry_authority_question,
+        provider_registry_authority_response,
+        has_provider_registry_authority_response,
+    )
+    if is_provider_registry_authority_question(query):
+        response = str(safe.get("response") or safe.get("answer") or "").strip()
+        if not has_provider_registry_authority_response(response):
+            response = provider_registry_authority_response()
+        safe["response"] = response
+        if "answer" in safe:
+            safe["answer"] = response
+        for key in (
+            "recommendation", "recommendations", "canonical_doorway", "doorway",
+            "doorway_title", "doorway_url", "doorway_rationale", "recommendation_title",
+            "recommendation_url", "authoritative_doorway", "canonical_recommendation",
+            "archive_doorway", "recommendation_canonical_primary",
+            "recommendation_canonical_secondary", "recommendation_canonical",
+            "recommended_resource", "recommended_resources", "continue_exploring",
+            "related_resource",
+        ):
+            safe[key] = None
+        safe["doorway_title"] = ""
+        safe["doorway_url"] = ""
+        safe["doorway_decision"] = "omit"
+        safe["doorway_selection_status"] = "AUTHORIZED_OMISSION"
+        safe["doorway_selection_evaluated"] = True
+        safe["doorway_selection_source"] = "provider_registry_authority_contract"
+        safe["doorway_omission_reason"] = (
+            "This is a method question about canonical authority and reconciliation, "
+            "not a request for an Archive destination."
+        )
+        safe["navigation_suppressed_by_task_contract"] = True
+        return safe
+
     from benchmark_reporting_contract import (
         is_benchmark_domain_sample_reporting_question,
         benchmark_domain_sample_reporting_response,
