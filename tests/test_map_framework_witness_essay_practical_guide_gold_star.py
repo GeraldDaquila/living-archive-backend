@@ -24,7 +24,7 @@ def test_standalone_boundary_and_question_family_identity():
     assert f["runtime_transfer"] is False and c["standalone_response_quality_exemplar"] is True
     assert c["exact_answer_authority"] is False and c["active_quality_contributor"] is False and c["deterministic_fallback_eligible"] is False
     assert f["numbering_status"]=="UNASSIGNED" and "gold_star_number" not in f
-    n=re.sub(r"\\s+"," ",f["query"]).strip().casefold(); n=re.sub(r"[?.!]+$","",n).strip()
+    n=re.sub(r"\s+"," ",f["query"]).strip().casefold(); n=re.sub(r"[?.!]+$","",n).strip()
     assert f["question_family_review"]["family_id"]=="qf-"+hashlib.sha256(n.encode()).hexdigest()[:16]
 
 def test_canonical_inventory_reconciles():
