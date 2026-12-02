@@ -1,0 +1,44 @@
+name: Candidate lesson Gold Star evidence gate
+
+on:
+  push:
+    branches: [stewardship/port-gold-star-evidence-gate-main-20261203]
+    paths:
+      - "candidate_lesson_gold_star_evaluation.py"
+      - "candidate_lesson_transfer_contract.py"
+      - "tests/test_candidate_lesson_gold_star_evaluation.py"
+      - "tests/test_candidate_lesson_transfer_contract.py"
+      - ".github/workflows/candidate-lesson-gold-star-evidence-gate.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "candidate_lesson_gold_star_evaluation.py"
+      - "candidate_lesson_transfer_contract.py"
+      - "tests/test_candidate_lesson_gold_star_evaluation.py"
+      - "tests/test_candidate_lesson_transfer_contract.py"
+      - ".github/workflows/candidate-lesson-gold-star-evidence-gate.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: candidate-lesson-gold-star-evidence-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deterministic-evidence-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile evidence gate
+        run: python -m py_compile candidate_lesson_gold_star_evaluation.py
+      - name: Test evidence thresholds, transfer contract, regression routing, and approval boundary
+        run: |
+          python -m pip install pytest
+          python -m pytest -q tests/test_candidate_lesson_gold_star_evaluation.py tests/test_candidate_lesson_transfer_contract.py
