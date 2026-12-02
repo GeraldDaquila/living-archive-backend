@@ -17,6 +17,14 @@ def test_candidate_lesson_same_family_transfer_failure_is_recognized():
     assert is_candidate_lesson_transfer_question(QUESTION)
 
 
+def test_unfamiliar_same_family_variants_are_recognized_across_surface_changes():
+    variants = (
+        "The candidate lesson solved its seed item correctly, but it does not generalize to novel questions in the same reasoning family. What should happen?",
+        "A lesson candidate succeeds on the initial test question but cannot transfer to unseen prompts testing the same reasoning operation.",
+    )
+    assert all(is_candidate_lesson_transfer_question(q) for q in variants)
+
+
 def test_unrelated_question_does_not_enter_candidate_lesson_transfer_contract():
     assert not is_candidate_lesson_transfer_question(
         "A candidate lesson passes its original test question. What is the next milestone?"
