@@ -737,6 +737,47 @@ def validate_new_approval_live_render_evidence(current_records, base_records):
     return new_approvals
 
 
+
+def validate_exact_query_release_candidates(registry, records):
+    """Validate bounded exact-query candidates without counting them as Gold Stars."""
+    candidates = registry.get("exact_query_release_candidates") or []
+    if not isinstance(candidates, list):
+        fail("exact_query_release_candidates must be an array")
+    by_id = {item.get("benchmark_id"): item for item in records if isinstance(item, dict)}
+    seen_ids = set()
+    seen_questions = set()
+    for candidate in candidates:
+        if not isinstance(candidate, dict):
+            fail("exact-query release candidate must be an object")
+        benchmark_id = str(candidate.get("benchmark_id") or "").strip()
+        if not benchmark_id or benchmark_id in by_id or benchmark_id in seen_ids:
+            fail("exact-query release candidate has a missing or duplicate benchmark_id")
+        seen_ids.add(benchmark_id)
+        capabilities = candidate.get("gold_star_capabilities") or {}
+        predecessor_id = str(candidate.get("replaces_exact_query_runtime_authority_of") or "").strip()
+        predecessor = by_id.get(predecessor_id)
+        question = normalize_exact_question(candidate.get("query"))
+        if (
+            candidate.get("status") != "USER_APPROVED_RELEASE_CANDIDATE"
+            or candidate.get("runtime_transfer") is not False
+            or capabilities.get("exact_answer_authority") is not True
+            or capabilities.get("active_quality_contributor") is not False
+            or capabilities.get("deterministic_fallback_eligible") is not False
+            or not predecessor
+            or predecessor.get("runtime_exact_query_successor") != benchmark_id
+            or normalize_exact_question(predecessor.get("query")) != question
+            or str(candidate.get("expected_response") or "").strip()
+                != str(predecessor.get("expected_response") or "").strip()
+            or candidate.get("expected_doorway") != predecessor.get("expected_doorway")
+            or not question
+        ):
+            fail(f"{benchmark_id} has invalid exact-query release-candidate authority")
+        if question in seen_questions:
+            fail(f"duplicate exact-query release candidates for normalized question: {question}")
+        seen_questions.add(question)
+    return candidates
+
+
 def main():
     registry = load_json(REGISTRY, "canonical registry")
     reviews = load_json(REVIEWS, "qualitative-transfer registry")
@@ -756,6 +797,7 @@ def main():
     except (subprocess.CalledProcessError, json.JSONDecodeError) as exc:
         fail(f"cannot load canonical main registry for live-render evidence gate: {exc}")
     validate_new_approval_live_render_evidence(records, baseline_registry.get("records", []))
+    release_candidates = validate_exact_query_release_candidates(registry, records)
 
     ids = [r.get("benchmark_id") for r in records]
     if any(not value for value in ids):
@@ -782,7 +824,7 @@ def main():
         if isinstance(record.get("gold_star_capabilities"), dict)
         and record["gold_star_capabilities"].get("generation_class") == "user_approved_response_quality_exemplar"
     ]
-    authority_records = active + exact_only
+    authority_records = active + exact_only + release_candidates
 
     for record in active:
         legacy = record.get("legacy_approval_grandfathered") is True
