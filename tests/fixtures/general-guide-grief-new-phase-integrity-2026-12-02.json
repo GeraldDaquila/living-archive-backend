@@ -6,7 +6,7 @@
   "expected_response": "Before entering a new phase, it may be necessary to grieve whatever the transition has made impossible to carry forward in its former form. This is not necessarily a person, relationship, or external circumstance. It may be an anticipated future that will never materialize, a possibility that has closed, a role that has ended, an identity that no longer expresses who we are becoming, or something genuinely loved that cannot accompany us into what comes next. These are possibilities, not assumptions about your life.\n\nThere is an important distinction between grieving a loss and releasing an attachment. Grief acknowledges the significance of what was: what mattered, what was hoped for, what was shared, and what can no longer be recovered in the same way. Release, by contrast, concerns what we choose not to continue carrying. Sometimes something must be mourned without being rejected. A relationship may end while its meaning remains. An earlier identity may be honored without being resumed. A cherished aspiration may deserve grief even when another direction becomes necessary.\n\nGrief does not need to be completed before life can move forward. It is not an examination that must be passed before the next chapter becomes legitimate. We may mourn while rebuilding, remember while discovering, and experience sadness alongside genuine anticipation. Sometimes we move forward, then return to what remains unresolved, and move forward again. Integration is not a straight line.\n\nThe deeper question is not simply what must be left behind, but what must be honestly acknowledged so that the future is not built upon denial. What has ended, changed, or become unavailable? What did it mean to you? What remains valuable and can be carried forward in a different form? What are you choosing to release, and what deserves to be mourned without being rejected?\n\nYou do not have to force a final answer or make an irreversible decision to prove that you are ready. Grief, uncertainty, and forward movement can coexist. Give the loss honest recognition, allow its meaning to become clearer over time, and take the next proportionate step that your actual circumstances permit. If grief is overwhelming or making daily life difficult, support from someone you trust or a qualified professional may help; seeking support does not mean you have failed to integrate the loss.\n\nA new phase is entered with integrity not when we have stopped grieving, but when we no longer need to falsify the past in order to participate honestly in the future. This is a general reflection, not a diagnosis or a claim that the Living Archive prescribes a universal sequence for grief. Your circumstances and judgment matter.",
   "expected_doorway": null,
   "doorway_status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
-  "doorway_note": "The visitor screenshot shows a continuation/resource card beneath the answer, but the title and destination cannot be reliably established from the supplied low-resolution capture. Preserve the visible existence of the card as provenance only; no canonical doorway is approved.",
+  "doorway_note": "The screenshot visibly displays the continuation title “Temporal Integration Healing”; its destination URL and underlying content have not been independently verified, so the title is retained as provenance only.",
   "rating_out_of_10": 9.2,
   "approval_state": "User reviewed the live visitor-facing response and explicitly requested Gold Star elevation on 2026-12-02.",
   "user_reviewed_response": true,
@@ -35,7 +35,26 @@
       "approval_evidence": "User message: “elevate to gold star”.",
       "reviewed_surface": "User-supplied screenshot of the Guide visitor-facing Search result."
     },
-    "evidence_boundary": "The screenshot establishes the visitor-facing question and rendered answer. The production deployment identity is independently verified as live at commit bdc387cabc51157244334a978bd9e5e7533e0979. The continuation/resource card is visible but its exact title and destination are not established by this capture. The screenshot does not establish provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes."
+    "evidence_boundary": "The screenshot establishes the visitor-facing question and rendered answer. The production deployment identity is independently verified as live at commit bdc387cabc51157244334a978bd9e5e7533e0979. The continuation/resource card is visible but its exact title and destination are not established by this capture. The screenshot does not establish provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes.",
+    "live_render_verification": {
+      "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+      "reviewed_at": "2026-12-02",
+      "screenshot_filename": "image(20261202-060550).webp",
+      "screenshot_sha256": "c5ee5b645f165468d6b5cbec64ca2028052b28a8d2c2b01a54cabfa2509cc02f",
+      "visitor_question": "What must be grieved before a new phase can be entered with integrity?",
+      "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+      "doorway_title": "Temporal Integration Healing",
+      "doorway_url": "",
+      "deployment_identity": "Render production service living-archive-backend; deployment dep-dc7r8ggu01pc73d2ki5g? no; deployment dep-dc7r8ggu01pc73anufl0; commit bdc387cabc51157244334a978bd9e5e7533e0979.",
+      "visual_contract": [
+        "The visitor-facing Search result shows the exact question and the grief-aware answer.",
+        "Possible losses are framed conditionally rather than assumed.",
+        "The answer distinguishes grief from release and allows grief to coexist with forward movement.",
+        "The answer does not make completed grief a prerequisite for entering a new phase.",
+        "The continuation title “Temporal Integration Healing” is visible, but its destination URL and underlying content are not independently verified."
+      ],
+      "evidence_boundary": "The screenshot establishes the visitor-facing question, answer, and visible continuation title. The production deployment identity is independently verified as live at commit bdc387cabc51157244334a978bd9e5e7533e0979. The screenshot does not establish the target URL or content, provider invocation provenance, held-out transfer, active runtime contribution, or measured visitor outcomes."
+    }
   },
   "freeze_policy": "immutable_user_approved_gold_standard",
   "known_theme": "grief, transition, new phase, mourning, release, loss, identity, continuity, forward movement, integrity",
@@ -65,5 +84,6 @@
     "related_benchmark_ids": []
   },
   "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
-  "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested."
+  "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested.",
+  "observed_doorway_title": "Temporal Integration Healing"
 }
