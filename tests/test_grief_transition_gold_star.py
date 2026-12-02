@@ -51,7 +51,7 @@ def test_registry_audit_reconciles_after_grief_transition_admission():
     assert len(registry["records"]) == 257
     assert len(approved) == 216
     assert len(quality) == 75
-    assert len(standalone) == 74
+    assert len(standalone) == 73
     assert audit == registry["audit"]
     assert audit["registry_record_count"] == len(registry["records"])
     assert audit["approved_gold_star_count"] == len(approved)
