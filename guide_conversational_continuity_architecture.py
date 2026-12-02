@@ -20,7 +20,7 @@ def is_guide_conversational_continuity_architecture_question(question: str) -> b
         text, re.I,
     ))
     evidence = bool(re.search(
-        r"\b(?:archive sources?|sources?|evidence|re-?evaluat\w*|re-?validat\w*|verify|retriev\w*)\b",
+        r"\b(?:archive sources?|sources?|evidence|proof|re-?evaluat\w*|re-?validat\w*|verify|retriev\w*)\b",
         text, re.I,
     ))
     architecture = bool(re.search(
