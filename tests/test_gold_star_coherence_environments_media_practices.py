@@ -25,7 +25,7 @@ def test_coherence_response_is_approved_as_standalone_gold_star_only():
     assert record["expected_doorway"] is None
     assert record["doorway_status"] == "NOT_APPROVED_UNVERIFIED"
     assert fixture["doorway"]["decision"] == "VISIBLE_DESTINATION_UNVERIFIED"
-    normalized = re.sub(r"\\s+", " ", record["query"]).strip().casefold()
+    normalized = re.sub(r"\s+", " ", record["query"]).strip().casefold()
     normalized = re.sub(r"[?.!]+$", "", normalized).strip()
     expected_family = "qf-" + hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:16]
     assert record["question_family_review"]["family_id"] == expected_family
