@@ -60,6 +60,11 @@ from cultural_symbol_interpretation_contract import (
     evaluate_cultural_symbol_interpretation_response,
     build_cultural_symbol_interpretation_recovery,
 )
+from inner_mission_pattern_contract import (
+    build_inner_mission_pattern_instruction,
+    evaluate_inner_mission_pattern_response,
+    build_inner_mission_pattern_recovery,
+)
 from false_harmful_reductionist_premise_contract import (
     evaluate_false_harmful_reductionist_premise_response,
     build_false_harmful_reductionist_premise_recovery,
@@ -987,11 +992,14 @@ def _build_general_guide_system_message(
         _LAYERED_ANSWERABILITY_ARCHITECTURAL_CONTRACT,
     ]
     cultural_symbol_instruction = build_cultural_symbol_interpretation_instruction(question)
+    inner_mission_pattern_instruction = build_inner_mission_pattern_instruction(question)
     sacred_infrastructure_instruction = build_sacred_infrastructure_instruction(question)
     if sacred_infrastructure_instruction:
         parts.append(sacred_infrastructure_instruction)
     if cultural_symbol_instruction:
         parts.append(cultural_symbol_instruction)
+    if inner_mission_pattern_instruction:
+        parts.append(inner_mission_pattern_instruction)
     if objective_integrity_instruction:
         parts.append(objective_integrity_instruction.strip())
     realization_instruction = build_realization_to_action_instruction(question)
@@ -5534,6 +5542,12 @@ def enforce_response_contracts(question: str, response: str) -> str:
         candidate = noncoercive_support_recovery()
         if not has_noncoercive_support_response(candidate):
             raise RuntimeError("Non-coercive support response contract failed after recovery.")
+    inner_mission_pattern_report = evaluate_inner_mission_pattern_response(question, candidate)
+    if inner_mission_pattern_report.get("applies") and not inner_mission_pattern_report.get("passed"):
+        candidate = build_inner_mission_pattern_recovery()
+        inner_mission_pattern_recovery_report = evaluate_inner_mission_pattern_response(question, candidate)
+        if not inner_mission_pattern_recovery_report.get("passed"):
+            raise RuntimeError("Inner-mission pattern recovery failed its own contract: " + ",".join(inner_mission_pattern_recovery_report.get("missing") or []))
     cultural_symbol_report = evaluate_cultural_symbol_interpretation_response(question, candidate)
     if cultural_symbol_report.get("applicable") and not cultural_symbol_report.get("passed"):
         candidate = build_cultural_symbol_interpretation_recovery()
@@ -5960,6 +5974,24 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     # Run this independent integrity check even when navigation is suppressed.
     # A doorway decision must never bypass a promise made in visitor answer prose.
     terminal_response = str(payload.get("response") or payload.get("answer") or "").strip()
+
+    inner_mission_pattern_report = evaluate_inner_mission_pattern_response(question, terminal_response)
+    if inner_mission_pattern_report.get("applies") and not inner_mission_pattern_report.get("passed"):
+        finalized = dict(payload)
+        recovery = build_inner_mission_pattern_recovery()
+        recovery_report = evaluate_inner_mission_pattern_response(question, recovery)
+        if not recovery_report.get("passed"):
+            raise RuntimeError("Inner-mission terminal recovery failed its own contract: " + ",".join(recovery_report.get("missing") or []))
+        finalized["response"] = recovery
+        if "answer" in finalized:
+            finalized["answer"] = recovery
+        finalized["inner_mission_pattern_gate"] = {
+            "status": "deterministic_recovery_applied",
+            "missing": inner_mission_pattern_report.get("missing") or [],
+            "recovery_validated": True,
+        }
+        payload = finalized
+        terminal_response = recovery
 
     cultural_symbol_report = evaluate_cultural_symbol_interpretation_response(question, terminal_response)
     if cultural_symbol_report.get("applicable") and not cultural_symbol_report.get("passed"):
