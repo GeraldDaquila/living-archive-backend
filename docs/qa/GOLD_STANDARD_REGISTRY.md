@@ -1,3 +1,18 @@
+## Preserving human discernment — approved 2026-12-02
+
+- **Gold Star:** `general-guide-human-discernment-preservation-2026-12-02` preserves the exact visitor-facing response to “What does it mean for the Guide to preserve human discernment rather than substitute for it?” as an immutable standalone response-quality exemplar. It defines discernment as the human ability to organize perception, give meaning to experience, and decide what to act on; then explains how context, reflective questions, non-authoritative voice, and agency help the Guide strengthen rather than replace judgment.
+- **Assessment:** 9.4/10 (assistant assessment; not a user-assigned rating).
+- **Visitor evidence:** User-supplied screenshot `image.png`; SHA-256 `3b403cc998df56e73fc28ff7b7929485bd97014ba50d277282e7154a1d63011a`.
+- **Verified continuation:** The screenshot shows a “CONTINUE EXPLORING” card linking to “Living Glossary.” The published WordPress page was independently verified: page ID 5578, slug `glossary`, permalink [https://geralddaquila.com/glossary/](https://geralddaquila.com/glossary/).
+- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-9f8cb6b33b0db44a`.
+- **User approval:** The user explicitly instructed “elevate to gold star” on 2026-12-02 after reviewing the live visitor-facing screenshot.
+- **Governance:** Immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** The screenshot establishes the exact visitor-facing question, answer, continuation-card copy, and linked destination. It does not establish provider invocation provenance, production deployment identity, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes.
+
+- **Reconciled canonical registry:** 261 records; 220 approved Gold Stars; 140 active runtime contributors; 79 response-quality exemplars (77 standalone); 39 numbered; 181 explicitly unassigned; zero duplicate benchmark IDs.
+
+---
+
 ## The institutional meaning of a living Archive — approved 2026-12-02
 
 - **Gold Star:** `general-guide-archive-is-living-meaning-2026-12-02` preserves the corrected, source-grounded successor to “What does it mean to say the Archive is ‘living’?” as an immutable standalone response-quality exemplar. It explains the informational meaning through interconnected knowledge, memory, context, relationships, participation, cumulative learning, and adaptation; it distinguishes the separate symbolic/ontological usage for a person.
