@@ -34,7 +34,7 @@ class AnswerDoorwayMobilePresentationTests(unittest.TestCase):
         self.assertIn("normalizeDisplayTitle(item.title)", DOORWAY_JS)
         self.assertIn("isDecorativeEmojiCharacter(characters[0])", DOORWAY_JS)
         self.assertIn("normalizeDisplayTitle: normalizeDisplayTitle", DOORWAY_JS)
-        self.assertIn("version: '1.1.0'", DOORWAY_JS)
+        self.assertIn("version: '1.1.1'", DOORWAY_JS)
 
     def test_guide_mobile_answer_has_readable_type_and_paragraph_rhythm(self):
         self.assertIn("@media (max-width: 700px)", GUIDE_SNIPPET)
