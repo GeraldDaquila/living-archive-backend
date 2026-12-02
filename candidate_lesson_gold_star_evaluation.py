@@ -119,7 +119,9 @@ def evaluate_candidate_lesson(record):
     if not all(
         _has_evidence(item) and item.get("case_id")
         and item.get("expected_outcome") == "reject_or_abstain"
-        and item.get("observed_outcome") in {"reject", "abstain"}
+        # Use tuple membership so malformed unhashable values fail closed
+        # instead of raising TypeError during evaluation.
+        and item.get("observed_outcome") in ("reject", "abstain")
         for item in controls
     ):
         errors.append("all adjacent-family controls must reject or abstain, with evidence")
