@@ -13,7 +13,7 @@ def test_exact_response_is_frozen_in_registry():
 
 def test_screenshot_provenance_does_not_authorize_doorway():
     f=json.loads(FIXTURE.read_text()); p=f["provenance"]
-    assert p["screenshot_sha256"]=="0c8df07721f5ea1b24317981f8a4fd6d2ec3b9b3e830215011f47598bb8c3"
+    assert p["screenshot_sha256"]=="0c8df07721f5ea1b24317981f8a4fd6d2ec3b9b3e830215729011f47598bb8c3"
     assert p["live_render_verification"]["visitor_question"]==f["query"]
     assert p["live_render_verification"]["doorway_title"]=="Simulation-Based Leadership: Why Real Capability Only Shows Under Constraint"
     assert p["live_render_verification"]["doorway_url"]==""
