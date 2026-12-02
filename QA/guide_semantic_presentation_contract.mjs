@@ -21,9 +21,9 @@ assert.match(controller, /target\.replaceChildren\(fragment\)/);
 console.log("PASS: Guide semantic chunking, shared rendering, and mobile typography contract");
 
 const observerStart = controller.indexOf("function observeVisitorAnswer()");
-const observerEnd = controller.indexOf("\\n  if (document.readyState", observerStart);
+const observerEnd = controller.indexOf("\n  if (document.readyState", observerStart);
 assert.ok(observerStart >= 0 && observerEnd > observerStart, "answer observer boundaries must be present");
-const observerSource = controller.slice(observerStart, observerEnd) + "\\nthis.observeVisitorAnswer = observeVisitorAnswer;";
+const observerSource = controller.slice(observerStart, observerEnd) + "\nthis.observeVisitorAnswer = observeVisitorAnswer;";
 let mountedAnswer = null;
 const observed = [];
 const formatCalls = [];
