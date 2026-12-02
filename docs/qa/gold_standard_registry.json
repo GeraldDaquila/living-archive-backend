@@ -13854,7 +13854,7 @@
       "doorway_note": "Intentionally none. The response is self-contained and the screenshot shows no continuation destination."
     }
   ],
-  "last_reconciliation_note": "Approved the benchmark domain-sample reporting response as an immutable standalone response-quality exemplar after user review of the exact visitor-facing screenshot. The original weak benchmark-reporting answer remains preserved separately as an immutable near-miss. No serial, runtime transfer, exact-answer authority, deterministic-fallback eligibility, or active quality contribution was granted.",
+  "last_reconciliation_note": "Approved the benchmark domain-sample reporting response as an immutable standalone response-quality exemplar after user review of the exact visitor-facing screenshot. The original weak benchmark-reporting answer remains preserved separately as an immutable near-miss. No serial, runtime transfer, exact-answer authority, deterministic-fallback eligibility, or active quality contribution was granted. The normalized question-family fingerprint and unique-family audit baseline were reconciled to the canonical normalizer.",
   "learning_contract": {
     "contract_id": "living-archive-guide-continuous-learning-loop",
     "contract_version": "1.0.0",
