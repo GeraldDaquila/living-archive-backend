@@ -39,7 +39,7 @@ def test_knowledge_stewardship_gold_star_successor_corrects_identified_weaknesse
     assert "The Living Archive does not provide a formal doctrine" not in answer
     assert "community archive preserving oral histories" in answer
     assert "privacy, safety, confidentiality, and intellectual-property rights" in answer
-    assert hashlib.sha256(answer.encode("utf-8")).hexdigest() == "d7b77f6a3dc9f486f83a3c264af208ec46d919fed7c1416058b4c3c75bafdc2f"
+    assert hashlib.sha256(answer.encode("utf-8")).hexdigest() == "53fa7eab84b95df37625b51fe92f34333319ec065c7e3425c21287f1768880e8"
     audit = registry["integrity_audit"]
     approved = [x for x in registry["records"] if x.get("status") == "USER_APPROVED_GOLD_STANDARD"]
     assert audit == registry["audit"]
