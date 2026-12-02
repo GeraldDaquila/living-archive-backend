@@ -78,6 +78,7 @@ from provider_bank import (
 )
 from guide_direct_attribute_evidence import direct_attribute_phrase as _direct_attribute_phrase, direct_attribute_supported as _direct_attribute_supported, direct_attribute_evidence_missing as _direct_attribute_evidence_missing, select_authoritative_doorway as _select_direct_attribute_doorway, archive_limitation_response as _archive_limitation_response
 import general_guide_composition
+from contextual_retrieval_subject import build_contextual_retrieval_query
 from reversible_experiment_contract import (
     apply_reversible_experiment_boundary,
     is_reversible_experiment_question,
@@ -13530,6 +13531,22 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
         print(
             "The Guide critique routing boundary: answer_task=true, "
             "subject_discovery=false, resource_summary_override=false"
+        )
+    # For explicit referential follow-ups, add only the prior visitor topic and
+    # prior doorway title as bounded search hints. The current question remains
+    # primary; retrieved canonical content, not prior Guide prose, is evidence.
+    _contextual_retrieval_query = build_contextual_retrieval_query(query, history)
+    if (
+        _contextual_retrieval_query
+        and not correction_subject
+        and not concept_subject
+        and not discovery_subject
+        and not source_trace_request
+    ):
+        resource_query = _contextual_retrieval_query
+        print(
+            "The Guide contextual retrieval boundary: "
+            "prior_turn_search_hints=true, prior_answer_as_evidence=false"
         )
     # Check the published Glossary before vector/canonical Archive retrieval.
     # Carry the exact source snapshot into composition to avoid a second fetch.
