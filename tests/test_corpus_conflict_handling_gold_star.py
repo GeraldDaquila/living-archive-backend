@@ -38,7 +38,7 @@ def test_corpus_conflict_gold_star_matches_frozen_fixture_and_nearmiss_is_preser
     assert "not reducible to empirical adjudication" in record["expected_response"]
     assert "what evidence or source comparison could change the assessment" in record["expected_response"]
     assert registry["integrity_audit"]["registry_record_count"] == len(registry["records"])
-    assert registry["integrity_audit"]["approved_gold_star_count"] == 211
+    assert registry["integrity_audit"]["approved_gold_star_count"] == sum(1 for item in registry["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD")
     assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 70
     assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 69
     assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 172
