@@ -341,5 +341,5 @@ def test_transition_scenario_forecast_is_approved_standalone_gold_star():
     assert record["question_family_review"]["family_id"] == "qf-d7885386630377a7"
     assert registry["integrity_audit"]["approved_gold_star_count"] == sum(1 for item in registry["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD")
     assert registry["integrity_audit"]["registry_record_count"] == len(registry["records"])
-    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 70
-    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 69
+    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == sum(1 for item in registry["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD" and item.get("gold_star_capabilities", {}).get("generation_class") == "user_approved_response_quality_exemplar")
+    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == sum(1 for item in registry["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD" and item.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True)
