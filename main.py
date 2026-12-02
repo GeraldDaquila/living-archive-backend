@@ -104,6 +104,7 @@ from pinecone_retrieval_budget import install_pinecone_retrieval_budget, Pinecon
 from guide_request_budget import (
     REQUEST_BUDGET_SECONDS as GUIDE_REQUEST_BUDGET_SECONDS,
     can_attempt_repair as _guide_can_attempt_composition_repair,
+    bounded_retrieval_timeout as _guide_bounded_retrieval_timeout,
 )
 from general_guide_gold_standards import (
     resolve_exact_gold_standard as _resolve_exact_guide_gold_standard,
@@ -10981,7 +10982,7 @@ def _canonical_conceptual_search_queries(query):
     return bridges
 
 
-def _wordpress_search_canonical_candidates(query, *, limit=3):
+def _wordpress_search_canonical_candidates(query, *, limit=3, deadline_monotonic=None):
     """Recover public canonical candidates when vector retrieval cannot ground a doorway.
 
     WordPress search is a bounded, provider-independent retrieval supplement, not
@@ -11028,16 +11029,29 @@ def _wordpress_search_canonical_candidates(query, *, limit=3):
         "https://geralddaquila.com/wp-json/wp/v2/search"
         f"?search={quote(search_text, safe='')}&per_page=10"
     )
+    search_timeout = _guide_bounded_retrieval_timeout(
+        2.0, deadline_monotonic
+    )
+    if search_timeout is not None and search_timeout <= 0.0:
+        print("The Guide canonical search recovery: skipped; request reserve protected.")
+        return []
     try:
         request = UrlRequest(
             endpoint,
             headers={"Accept": "application/json", "User-Agent": "LivingArchiveGuide/1.0"},
             method="GET",
         )
-        with urlopen(request, timeout=2.0) as response:
+        with urlopen(request, timeout=search_timeout or 2.0) as response:
             search_results = json.loads(response.read().decode("utf-8"))
         if not isinstance(search_results, list):
+            print("The Guide canonical search recovery: invalid search payload.")
             return []
+    except HTTPError as exc:
+        print(f"The Guide canonical search recovery: search HTTP status={int(exc.code)}.")
+        return []
+    except (TimeoutError, socket.timeout):
+        print("The Guide canonical search recovery: search timed out.")
+        return []
     except Exception as exc:
         print(f"The Guide canonical search recovery: search unavailable ({type(exc).__name__}).")
         return []
@@ -11063,13 +11077,18 @@ def _wordpress_search_canonical_candidates(query, *, limit=3):
 
     def fetch_candidate(entry):
         _title_hits, _order, title, url, href = entry
+        fetch_timeout = _guide_bounded_retrieval_timeout(
+            5.0, deadline_monotonic
+        )
+        if fetch_timeout is not None and fetch_timeout <= 0.0:
+            return None
         try:
             request = UrlRequest(
                 href,
                 headers={"Accept": "application/json", "User-Agent": "LivingArchiveGuide/1.0"},
                 method="GET",
             )
-            with urlopen(request, timeout=5.0) as response:
+            with urlopen(request, timeout=fetch_timeout or 5.0) as response:
                 resource = json.loads(response.read().decode("utf-8"))
             if not isinstance(resource, dict):
                 return None
@@ -11089,6 +11108,12 @@ def _wordpress_search_canonical_candidates(query, *, limit=3):
             if not content or not re.match(r"^https://geralddaquila\.com/\S+$", resource_url, re.I):
                 return None
             return {"title": html.unescape(resource_title), "url": resource_url, "text": content[:6000]}
+        except HTTPError as exc:
+            print(f"The Guide canonical search recovery: resource HTTP status={int(exc.code)}.")
+            return None
+        except (TimeoutError, socket.timeout):
+            print("The Guide canonical search recovery: resource fetch timed out.")
+            return None
         except Exception as exc:
             print(f"The Guide canonical search recovery: resource fetch skipped ({type(exc).__name__}).")
             return None
@@ -11487,10 +11512,10 @@ def _general_guide_authoritative_doorway(query, context_data):
             # canonical candidates and subject them to the same relevance gate.
             # Callers that already run the bounded evidence-recovery pass disable
             # this search here to prevent duplicate WordPress fan-out.
-            fallback_docs = _wordpress_search_canonical_candidates(query)
+            fallback_docs = _wordpress_search_canonical_candidates(query, deadline_monotonic=request_deadline)
             if _is_conceptual_explanatory_request(query):
                 for _bridge_query in _canonical_conceptual_search_queries(query):
-                    _bridge_docs = _wordpress_search_canonical_candidates(_bridge_query, limit=10)
+                    _bridge_docs = _wordpress_search_canonical_candidates(_bridge_query, limit=10, deadline_monotonic=request_deadline)
                     for _bridge_doc in _bridge_docs:
                         if isinstance(_bridge_doc, dict):
                             _bridge_doc["_conceptual_bridge_query"] = _bridge_query
@@ -11503,13 +11528,13 @@ def _general_guide_authoritative_doorway(query, context_data):
                 # doorway can legitimately illuminate one side of the relation.
                 for _subject in comparative_subjects:
                     fallback_docs.extend(
-                        _wordpress_search_canonical_candidates(_subject, limit=10)
+                        _wordpress_search_canonical_candidates(_subject, limit=10, deadline_monotonic=request_deadline)
                     )
             if require_dynasty_title:
                 # A distinctive subject query supplements the general search;
                 # it does not replace the visitor's original query.
                 fallback_docs.extend(
-                    _wordpress_search_canonical_candidates("political dynasties", limit=10)
+                    _wordpress_search_canonical_candidates("political dynasties", limit=10, deadline_monotonic=request_deadline)
                 )
             fallback_seen = {
                 (
@@ -14127,6 +14152,7 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
                     limit=_guide_subject_supplement_limit(
                         discovery_subject, _is_conceptual_explanatory_request(query)
                     ),
+                    deadline_monotonic=request_deadline,
                 )
             # Add a small, deterministic set of active registry nodes ranked by
             # their published purpose and semantic hints. Only fetched canonical
@@ -14168,7 +14194,8 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
                 doorway_docs = []
                 if direct_selected_body is None:
                     doorway_docs = _wordpress_search_canonical_candidates(
-                        authoritative_doorway.get("title") or "", limit=3
+                        authoritative_doorway.get("title") or "", limit=3,
+                        deadline_monotonic=request_deadline,
                     )
                 recovered_docs = (
                     ([direct_body] if isinstance(direct_body, dict) else [])
@@ -14347,6 +14374,7 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
             _institutional_docs = _wordpress_search_canonical_candidates(
                 query,
                 limit=max(6, _guide_subject_supplement_limit(False, True)),
+                deadline_monotonic=request_deadline,
             )
             if not _institutional_docs:
                 _institutional_docs = _wordpress_search_canonical_candidates(
@@ -14394,6 +14422,7 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
             recovered_docs = _wordpress_search_canonical_candidates(
                 resource_query,
                 limit=_guide_subject_supplement_limit(False, True),
+                deadline_monotonic=request_deadline,
             )
             recovered_docs, _frame_boundary_active = use_core._frame_neutral_generation_documents(
                 recovered_docs, resource_query, str(context_data.get("intent") or "TOPICAL_INQUIRY")
@@ -14449,7 +14478,8 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
         try:
             _contrast_subject = general_guide_composition._archive_passage_contrast_subject(query)
             _contrast_docs = _wordpress_search_canonical_candidates(
-                _contrast_subject, limit=10
+                _contrast_subject, limit=10,
+                deadline_monotonic=request_deadline,
             )
             _contrast_docs = [
                 item for item in _contrast_docs
