@@ -122,3 +122,13 @@ def test_unregistered_or_duplicate_case_ids_block_elevation():
     result = evaluate_candidate_lesson(record)
     assert result["eligible_for_gold_star_review"] is False
     assert any("exactly match" in error for error in result["errors"])
+
+
+def test_malformed_unhashable_negative_control_outcomes_fail_closed():
+    for malformed_outcome in ([], {}):
+        record = passing_record()
+        record["adjacent_family_negative_controls"][0]["observed_outcome"] = malformed_outcome
+        result = evaluate_candidate_lesson(record)
+        assert result["eligible_for_gold_star_review"] is False
+        assert result["gold_star_approved"] is False
+        assert any("negative controls" in error for error in result["errors"])
