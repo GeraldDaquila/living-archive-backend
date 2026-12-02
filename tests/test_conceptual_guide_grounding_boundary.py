@@ -122,7 +122,9 @@ def test_canonical_page_body_fetch_has_enough_time_for_live_wordpress_responses(
     assert "_guide_bounded_retrieval_timeout(" in search_fetch
     assert "timeout=search_timeout or 2.0" in search_fetch
     assert "timeout=fetch_timeout or 5.0" in search_fetch
-    assert "deadline_monotonic=deadline_monotonic" in search_fetch
+    assert "def _wordpress_search_canonical_candidates(query, *, limit=3, deadline_monotonic=None):" in search_fetch
+    assert "_guide_bounded_retrieval_timeout(\n        2.0, deadline_monotonic\n    )" in search_fetch
+    assert "_guide_bounded_retrieval_timeout(\n            5.0, deadline_monotonic\n        )" in search_fetch
 
 
 def test_conceptual_search_diagnostic_uses_the_selected_query_not_fallback_local_state():
