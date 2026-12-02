@@ -15,6 +15,7 @@ OBSERVED_GUIDE_ROUTES = (
     "deterministic-systems-preparation-entry",
     "guide_basic_inquiry",
     "guide_basic_inquiry_recovery",
+    "guide_conversational_continuity_architecture_early_boundary",
     "guide_broad_conceptual_boundary",
     "guide_direct_attribute_fail_closed",
     "guide_early_answer_boundary",
@@ -173,4 +174,17 @@ def test_reflexive_critique_route_is_answer_first_and_keeps_archive_claims_bound
     assert "reflexive_institutional_critique_method" in capability["supported_task_families"]
     assert "verification_of_archive_specific_doctrinal_truth" in capability["unsupported_task_families"]
     assert "archive_specific_claim_requires_source_evidence" in capability["abstention_modes"]
+    assert capability["semantic_competence_certified"] is False
+
+
+def test_conversational_continuity_method_route_is_narrow_and_provider_independent():
+    capability = route_capability(
+        "guide_conversational_continuity_architecture_early_boundary"
+    )
+    assert capability["declaration_status"] == "declared"
+    assert capability["route_class"] == "answer_first_deterministic_method"
+    assert "guide_continuity_method_explanation" in capability["supported_task_families"]
+    assert "claim_of_live_request_execution" in capability["unsupported_task_families"]
+    assert "provider_not_invoked" in capability["abstention_modes"]
+    assert "retrieval_not_invoked" in capability["abstention_modes"]
     assert capability["semantic_competence_certified"] is False
