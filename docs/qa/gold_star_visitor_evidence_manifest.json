@@ -20,13 +20,14 @@
           "Primary controller asset verified live: wp-content/plugins/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js.",
           "Woody snippet 76926 verified active and loading guide-controller-v489.335.js?ver=489337.",
           "Guide page 78833 verified published; page cache purged after the plugin and snippet update.",
-          "Destination page 61922 verified published at https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/."
+          "Destination page 61922 verified published at https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/.",
+          "Site-wide LiteSpeed cache purge and preload completed on 2026-12-02 after the browser test detected a stale optimized-script reference; the subsequent live browser run passed."
         ],
         "note": "The deployment identifier is a WordPress update-batch label; no separate hosting deployment ID or Render deployment was used."
       },
       "browser_ui_observation": {
         "status": "VERIFIED",
-        "observed_at_utc": "2026-12-02T08:11:39Z",
+        "observed_at_utc": "2026-12-02T08:21:59Z",
         "screenshot_filename": "guide-mobile-render.png",
         "screenshot_sha256": "1b529a51c415f4d449b9906828e5ee901c334e88d57ab0b79aecf1715071f85f",
         "viewport": "390x844 mobile emulation",
@@ -34,9 +35,10 @@
         "linked_destination_title": "Knowledge Stewardship in the AI Era",
         "linked_destination_url": "https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/",
         "evidence_refs": [
-          "https://github.com/GeraldDaquila/living-archive-backend/actions/runs/46838974985",
-          "https://github.com/GeraldDaquila/living-archive-backend/actions/runs/46838974985/artifacts/15582788947",
-          "https://github.com/GeraldDaquila/living-archive-backend/commit/440193ae37a67d9124eb6ca91fab5cbc2cc46448"
+          "https://github.com/GeraldDaquila/living-archive-backend/actions/runs/46840384436",
+          "https://github.com/GeraldDaquila/living-archive-backend/actions/runs/46840384436/artifacts/15583547655",
+          "https://github.com/GeraldDaquila/living-archive-backend/commit/440193ae37a67d9124eb6ca91fab5cbc2cc46448",
+          "Post-deployment browser capture executed after the site-wide LiteSpeed cache purge and preload."
         ]
       }
     }
