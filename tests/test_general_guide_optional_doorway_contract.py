@@ -58,7 +58,7 @@ def test_local_embodiment_contract_preserves_symbolic_and_literal_readings_and_a
         "different places, abilities, access conditions, and ecological circumstances",
         "do not assume bare feet, private land, soil, mobility",
         "without overstating its planetary impact",
-        "one optional, subject-specific invitation",
+        "A single optional, subject-specific invitation",
         "do not append a generic question",
     ):
         assert phrase in section
