@@ -72,3 +72,32 @@ def test_undeclared_authority_fails_closed():
         exact_question_match=True,
     )
     assert result["status"] == "authority_undeclared"
+
+
+def test_three_recent_december_second_gold_stars_remain_exemplar_only():
+    import json
+    from pathlib import Path
+
+    registry_path = (
+        Path(__file__).resolve().parents[1]
+        / "docs/qa/gold_standard_registry.json"
+    )
+    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    expected_ids = {
+        "general-guide-coherence-environments-media-people-practices-2026-12-02",
+        "general-guide-recurring-life-pattern-stewardship-curriculum-2026-12-02",
+        "general-guide-inner-tension-compassionate-action-2026-12-02",
+    }
+    records = {
+        record["benchmark_id"]: record
+        for record in registry["records"]
+        if record.get("benchmark_id") in expected_ids
+    }
+    assert set(records) == expected_ids
+    for record in records.values():
+        capabilities = record["gold_star_capabilities"]
+        assert authority_mode(capabilities) == "EXEMPLAR_ONLY"
+        assert record["runtime_transfer"] is False
+        assert capabilities["exact_answer_authority"] is False
+        assert capabilities["active_quality_contributor"] is False
+        assert capabilities["deterministic_fallback_eligible"] is False
