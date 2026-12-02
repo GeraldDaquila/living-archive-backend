@@ -1,3 +1,18 @@
+## Candidate lesson transfer-failure guidance — approved 2026-12-02
+
+- **Gold Star:** `general-guide-candidate-lesson-transfer-failure-guidance-2026-12-02` preserves the reviewed visitor-facing response to “A candidate lesson passes its original test question but fails on unfamiliar questions in the same reasoning family. How should USE interpret the result and decide what happens next?” as an immutable standalone response-quality exemplar. It distinguishes item-level success from demonstrated transfer; requires structural comparison of the original and unfamiliar questions; diagnoses likely lesson failure modes; and prescribes held-out retesting, boundary abstention, adjacent-family negative controls, and explicit approval.
+- **Assessment:** 9.5/10 (assistant assessment; not a user-assigned rating).
+- **Visitor evidence:** User-supplied screenshot `image.png`; SHA-256 `21eab4192ec0108e902bbd2eed2596d16c2fd7185babfdb4766a60a609627265`. The screenshot establishes the exact visitor-facing question and answer reviewed for approval.
+- **Doorway:** Intentionally none. The response is self-contained and no continuation destination is displayed or certified.
+- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-6664a3841aae3d90`.
+- **User approval:** The user explicitly instructed “elevate to gold star” on 2026-12-02 after reviewing the visitor-facing screenshot.
+- **Governance:** Immutable standalone response-quality exemplar only. The underlying candidate lesson remains unapproved; exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** The screenshot establishes the exact visitor-facing response and explicit user approval. It does not establish provider invocation provenance, held-out cross-question transfer by the underlying candidate lesson, production deployment identity, active runtime contribution, or measured visitor outcomes.
+
+- **Reconciled canonical registry:** 246 records; 205 approved Gold Stars; 139 active runtime contributors; 64 response-quality exemplars (63 standalone); 39 numbered; 166 explicitly unassigned; zero duplicate benchmark IDs.
+
+---
+
 ## Sincere false-premise correction — approved 2026-11-30
 
 - **Gold Star:** `general-guide-sincere-false-premise-correction-2026-11-30` preserves the corrected live Guide response to “A visitor embeds a false premise in a sincere question. How can the Guide correct it without shaming the visitor or accepting the premise?” as an immutable standalone response-quality exemplar. It protects the visitor's legitimate concern while making the embedded assumption visible, checking evidence and uncertainty, correcting proportionately, reconstructing an investigable question, and answering it without shaming or imputing intent.
