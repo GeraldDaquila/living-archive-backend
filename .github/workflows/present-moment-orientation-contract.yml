@@ -1,0 +1,36 @@
+name: Present-moment orientation response contract
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "present_moment_orientation_contract.py"
+      - "general_guide_composition.py"
+      - "tests/test_present_moment_orientation_contract.py"
+      - "tests/fixtures/general-guide-present-moment-orientation-nearmiss-2026-12-02.json"
+      - ".github/workflows/present-moment-orientation-contract.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: present-moment-orientation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  focused-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile contract and composition
+        run: python -m py_compile present_moment_orientation_contract.py general_guide_composition.py
+      - name: Install focused test dependencies
+        run: python -m pip install pytest
+      - name: Run present-moment orientation regressions
+        run: python -m pytest -q tests/test_present_moment_orientation_contract.py
