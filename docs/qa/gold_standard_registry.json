@@ -13655,7 +13655,7 @@
       },
       "assistant_assessment_out_of_10": 9.5,
       "rating_out_of_10": null,
-      "freeze_policy": "Preserve the exact approved question, answer, intentional doorway omission, and screenshot evidence. Any change requires explicit user authorization and a separately documented benchmark-version review.",
+      "freeze_policy": "Preserve approved expected_response. Change only with explicit user authorization and a separately documented benchmark-version change.",
       "runtime_transfer": false,
       "transferable_lesson": "For a continuity-dependent follow-up, use supplied recent turns only to resolve references and retain relevant context; make the new question primary; retrieve and evaluate canonical sources afresh; distinguish source statements, synthesis, and inference; and reassess navigation independently.",
       "transfer_boundary": "Standalone response-quality exemplar only. This approval does not certify that runtime multi-turn retrieval and evidence evaluation have passed a live behavioral acceptance test. It grants no runtime transfer, adaptive contribution, exact-answer authority, or deterministic-fallback eligibility.",
