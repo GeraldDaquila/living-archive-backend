@@ -3,8 +3,8 @@ import { readFileSync, mkdirSync } from "node:fs";
 
 const GUIDE_URL = "https://geralddaquila.com/the-guide-find-your-way2/?qa_verify=guide-continuity-20261018c&qa_run=20261119b";
 const API_PATTERN = /\/api\/query(?:\/|\?|$)/;
-const EXPECTED_CONTROLLER_ARTIFACT = "guide-controller-v489.334.js";
-const CANDIDATE_CONTROLLER_SOURCE = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.334.js", "utf8");
+const EXPECTED_CONTROLLER_ARTIFACT = "guide-controller-v489.335.js";
+const CANDIDATE_CONTROLLER_SOURCE = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js", "utf8");
 const CANDIDATE_ANSWER_CSS = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css", "utf8");
 const CANDIDATE_GUIDE_MARKUP = readFileSync("wordpress/guide/woody-snippet-76926-universal.html", "utf8");
 const CANDIDATE_WAITING_INTERLUDE_MARKUP = CANDIDATE_GUIDE_MARKUP.match(/<div id="archive-waiting-interlude"[^>]*><\/div>/)?.[0] || "";
@@ -19,13 +19,16 @@ const QUESTIONS = [
   "How might this shape the way people make decisions together?",
   "I'm new to the Living Archive. I care about healthier communities, but I don't know its vocabulary or where to begin.",
   "What is one concrete way to practice this in a neighborhood?",
+  "How does stewardship apply to knowledge itself?",
   "Why do organizations repeat failures they publicly acknowledge?"
 ];
+// Exact answer from the retained 2026-12-02 near-miss; the browser test verifies its corrected rendering without rewriting its wording.
 const ASSISTANT_ANSWERS = [
   "Stewardship means caring responsibly for something entrusted to you, such as shared spaces, time, or relationships. Small acts of care help preserve what others rely on.",
   "People make better decisions together when they can speak honestly while still considering the needs of the group. Shared responsibility works best when disagreement is safe and practical.",
   "A healthy community is one where people can participate, raise concerns, work through differences, and have a meaningful say in decisions that affect them. Look at whose voices are heard, how responsibility is shared, whether people can disagree safely, and what happens when someone is excluded or harmed. You do not need the Archive's vocabulary to start. A useful place to continue is the article below.",
   "A neighborhood can practice stewardship by maintaining a shared garden or common space together. That makes care visible, distributes responsibility, and gives neighbors a reason to cooperate. What shared place in your neighborhood could benefit from that kind of care?",
+  "Stewardship of knowledge means caring for information as a shared resource that people rely on for learning, decision-making, and cultural continuity. It involves three core responsibilities:\n\n**Preservation** – ensuring that valuable knowledge is kept safe from loss, corruption, or obsolescence. This can mean archiving documents, maintaining digital backups, or curating oral traditions so future generations can access them.\n\n**Accessibility** – making sure that the knowledge is reachable by those who need it, while respecting legitimate limits (e.g., privacy, security, or intellectual-property rights). Good stewards provide clear pathways—catalogues, search tools, open-access policies, or educational programs—so the information can be discovered and used responsibly.\n\n**Responsibility** – recognizing that the way knowledge is presented and shared shapes understanding and power dynamics. Stewards must guard against bias, misinformation, and misuse, and they should credit original creators, preserve provenance, and be transparent about any alterations or interpretations they introduce.\n\nIn practice, a knowledge steward might: 1. Audit a collection to identify gaps, redundancies, or at-risk items. 2. Implement preservation measures such as format migration, redundant storage, or community-based oral-history projects. 3. Design access policies that balance openness with ethical constraints, providing tiered access where appropriate. 4. Establish clear attribution standards and documentation of changes to maintain provenance. 5. Foster a culture of critical engagement, encouraging users to verify sources and understand the context of the information they consume.\n\nBy treating knowledge as a commons rather than a private commodity, stewardship helps sustain an informed public, supports innovation, and protects the integrity of our shared intellectual heritage.",
   "Because acknowledging a failure and changing the conditions that produced it are two different things. Public acknowledgment shows that a problem has been named; it does not, by itself, show that the organization has learned or become able to correct it.\n\nSeveral mechanisms can keep the same failure recurring: unchanged procedures and routines; incentives that still reward the old behavior; responsibility without sufficient authority or resources; information that cannot challenge the organization's assumptions; and lessons that never become institutional memory.\n\nLearning requires consequences to revise what the organization understands and that understanding to change what it does.\n\nA practical test is to ask who owns the correction, what authority and resources they have, which incentive or procedure changed, and what outcome will be measured and reviewed.\n\nThese are common mechanisms, not a diagnosis of every organization; identifying the dominant cause in a particular case requires evidence. If you have a particular organization in mind, which part of this sequence seems most likely to be breaking down?"
 ];
 const FOLLOWUP = "Can you explain your previous answer in simpler terms?";
@@ -169,6 +172,12 @@ await page.route("**/*", async route => {
       };
     } else if (query === QUESTIONS[4]) {
       recommendation = {
+        title: "Knowledge Stewardship in the AI Era",
+        url: "https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/",
+        rationale: "This related Living Archive resource offers a further point of exploration for the subject raised in your question. It is a separate reading pathway, not a claim that the page is the source of every statement in the answer."
+      };
+    } else if (query === QUESTIONS[5]) {
+      recommendation = {
         title: "When Experience Can Change Us: The Two Capacities of a Living System",
         url: "https://geralddaquila.com/when-experience-can-change-us-the-two-capacities-of-a-living-system/",
         rationale: "This Living Archive essay examines how consequential experience can change an institution's understanding, and how that understanding can or cannot change the way it operates. It is a deeper continuation, not the evidence source for this general explanation."
@@ -214,7 +223,7 @@ await page.route("**/*", async route => {
 
 // Replace only the page's controller asset with the PR candidate. The live
 // WordPress HTML/CSS and page structure remain real; API traffic stays mocked.
-// This executes v489.334 in-browser without activating it on production.
+// This executes v489.335 in-browser without activating it on production.
 await page.route("**/*", async route => {
   const url = route.request().url();
   if (/guide-controller-v489\.\d+\.js(?:\?|$)/.test(url)) {
@@ -244,7 +253,7 @@ try {
     box.insertBefore(node, text);
   }, CANDIDATE_WAITING_INTERLUDE_MARKUP);
   await page.addStyleTag({ content: CANDIDATE_WAITING_INTERLUDE_CSS });
-  if (!candidateControllerServed) throw new Error("Candidate controller v489.334 was not requested/injected; browser test would otherwise exercise production code.");
+  if (!candidateControllerServed) throw new Error("Candidate controller v489.335 was not requested/injected; browser test would otherwise exercise production code.");
   const root = page.locator(ROOT);
   await root.waitFor({ state: "attached" });
   const input = root.locator("#archive-query-input");
@@ -303,10 +312,25 @@ try {
     // response to the page. This direct Promise-based mock isolates the live
     // WordPress controller/UI contract from browser network plumbing.
     window.__guideApiRequests = [];
-    const qaQuestions = ["What does stewardship mean in everyday life?","How might this shape the way people make decisions together?","I'm new to the Living Archive. I care about healthier communities, but I don't know its vocabulary or where to begin.","What is one concrete way to practice this in a neighborhood?","Why do organizations repeat failures they publicly acknowledge?"];
-    const qaAnswers = ["Stewardship means caring responsibly for something entrusted to you, such as shared spaces, time, or relationships. Small acts of care help preserve what others rely on.","People make better decisions together when they can speak honestly while still considering the needs of the group. Shared responsibility works best when disagreement is safe and practical.","A healthy community is one where people can participate, raise concerns, work through differences, and have a meaningful say in decisions that affect them. Look at whose voices are heard, how responsibility is shared, whether people can disagree safely, and what happens when someone is excluded or harmed. You do not need the Archive's vocabulary to start. A useful place to continue is the article below.","A neighborhood can practice stewardship by maintaining a shared garden or common space together. That makes care visible, distributes responsibility, and gives neighbors a reason to cooperate. What shared place in your neighborhood could benefit from that kind of care?","Because acknowledging a failure and changing the conditions that produced it are two different things. Public acknowledgment shows that a problem has been named; it does not, by itself, show that the organization has learned or become able to correct it.\n\nSeveral mechanisms can keep the same failure recurring: unchanged procedures and routines; incentives that still reward the old behavior; responsibility without sufficient authority or resources; information that cannot challenge the organization's assumptions; and lessons that never become institutional memory.\n\nLearning requires consequences to revise what the organization understands and that understanding to change what it does.\n\nA practical test is to ask who owns the correction, what authority and resources they have, which incentive or procedure changed, and what outcome will be measured and reviewed.\n\nThese are common mechanisms, not a diagnosis of every organization; identifying the dominant cause in a particular case requires evidence. If you have a particular organization in mind, which part of this sequence seems most likely to be breaking down?"];
+    const qaQuestions = [
+  "What does stewardship mean in everyday life?",
+  "How might this shape the way people make decisions together?",
+  "I'm new to the Living Archive. I care about healthier communities, but I don't know its vocabulary or where to begin.",
+  "What is one concrete way to practice this in a neighborhood?",
+  "How does stewardship apply to knowledge itself?",
+  "Why do organizations repeat failures they publicly acknowledge?"
+];
+    const qaAnswers = [
+  "Stewardship means caring responsibly for something entrusted to you, such as shared spaces, time, or relationships. Small acts of care help preserve what others rely on.",
+  "People make better decisions together when they can speak honestly while still considering the needs of the group. Shared responsibility works best when disagreement is safe and practical.",
+  "A healthy community is one where people can participate, raise concerns, work through differences, and have a meaningful say in decisions that affect them. Look at whose voices are heard, how responsibility is shared, whether people can disagree safely, and what happens when someone is excluded or harmed. You do not need the Archive's vocabulary to start. A useful place to continue is the article below.",
+  "A neighborhood can practice stewardship by maintaining a shared garden or common space together. That makes care visible, distributes responsibility, and gives neighbors a reason to cooperate. What shared place in your neighborhood could benefit from that kind of care?",
+  "Stewardship of knowledge means caring for information as a shared resource that people rely on for learning, decision-making, and cultural continuity. It involves three core responsibilities:\n\n**Preservation** – ensuring that valuable knowledge is kept safe from loss, corruption, or obsolescence. This can mean archiving documents, maintaining digital backups, or curating oral traditions so future generations can access them.\n\n**Accessibility** – making sure that the knowledge is reachable by those who need it, while respecting legitimate limits (e.g., privacy, security, or intellectual-property rights). Good stewards provide clear pathways—catalogues, search tools, open-access policies, or educational programs—so the information can be discovered and used responsibly.\n\n**Responsibility** – recognizing that the way knowledge is presented and shared shapes understanding and power dynamics. Stewards must guard against bias, misinformation, and misuse, and they should credit original creators, preserve provenance, and be transparent about any alterations or interpretations they introduce.\n\nIn practice, a knowledge steward might: 1. Audit a collection to identify gaps, redundancies, or at-risk items. 2. Implement preservation measures such as format migration, redundant storage, or community-based oral-history projects. 3. Design access policies that balance openness with ethical constraints, providing tiered access where appropriate. 4. Establish clear attribution standards and documentation of changes to maintain provenance. 5. Foster a culture of critical engagement, encouraging users to verify sources and understand the context of the information they consume.\n\nBy treating knowledge as a commons rather than a private commodity, stewardship helps sustain an informed public, supports innovation, and protects the integrity of our shared intellectual heritage.",
+  "Because acknowledging a failure and changing the conditions that produced it are two different things. Public acknowledgment shows that a problem has been named; it does not, by itself, show that the organization has learned or become able to correct it.\n\nSeveral mechanisms can keep the same failure recurring: unchanged procedures and routines; incentives that still reward the old behavior; responsibility without sufficient authority or resources; information that cannot challenge the organization's assumptions; and lessons that never become institutional memory.\n\nLearning requires consequences to revise what the organization understands and that understanding to change what it does.\n\nA practical test is to ask who owns the correction, what authority and resources they have, which incentive or procedure changed, and what outcome will be measured and reviewed.\n\nThese are common mechanisms, not a diagnosis of every organization; identifying the dominant cause in a particular case requires evidence. If you have a particular organization in mind, which part of this sequence seems most likely to be breaking down?"
+];
     const recommendation = { title: "What Healthy Communities Actually Look Like", url: "https://geralddaquila.com/2025/10/07/t4-codex-overflow-communities-governance-by-resonance/", rationale: "This article explores how community health depends on shared participation, meaningful voice, and the conditions that let people work through differences." };
     const institutionalDoorway = { title: "When Experience Can Change Us: The Two Capacities of a Living System", url: "https://geralddaquila.com/when-experience-can-change-us-the-two-capacities-of-a-living-system/", rationale: "This Living Archive essay examines how consequential experience can change an institution's understanding, and how that understanding can or cannot change the way it operates. It is a deeper continuation, not the evidence source for this general explanation." };
+    const knowledgeDoorway = { title: "Knowledge Stewardship in the AI Era", url: "https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/", rationale: "This related Living Archive resource offers a further point of exploration for the subject raised in your question. It is a separate reading pathway, not a claim that the page is the source of every statement in the answer." };
     const qaFollowup = "Can you explain your previous answer in simpler terms?";
     const qaWaitingProbe = "QA-only delayed response used to verify the rolling loading interlude.";
     const originalFetch = window.fetch.bind(window);
@@ -324,7 +348,7 @@ try {
       const request = { body, postData: JSON.stringify(body), url };
       window.__guideApiRequests.push(request);
       console.log("[Guide QA API] " + JSON.stringify(request));
-      const selectedDoorway = query === qaQuestions[2] ? recommendation : (query === qaQuestions[4] ? institutionalDoorway : null);
+      const selectedDoorway = query === qaQuestions[2] ? recommendation : (query === qaQuestions[4] ? knowledgeDoorway : (query === qaQuestions[5] ? institutionalDoorway : null));
       const payload = answer ? {
         ok: true, version: "qa-ui-contract", fingerprint: "qa-ui-contract-mock-only",
         source_sha256: "qa-only", request_id: "qa-" + window.__guideApiRequests.length,
@@ -476,7 +500,7 @@ try {
           documentScrollWidth: document.documentElement.scrollWidth
         };
       });
-      if (mobileMetrics.viewportWidth !== 390 || mobileMetrics.answerFontSize !== "18px" ||
+      if (mobileMetrics.viewportWidth !== 390 || mobileMetrics.answerFontSize !== "20px" ||
           mobileMetrics.answerScrollWidth > mobileMetrics.answerClientWidth + 1 ||
           mobileMetrics.answerParagraphCount < 5 ||
           mobileMetrics.rootScrollWidth > mobileMetrics.rootClientWidth + 1 ||
@@ -581,6 +605,40 @@ try {
       await page.screenshot({ path: "artifacts/guide-mobile-render.png", fullPage: true });
       mark("mobile_render_evidence", { ...mobileMetrics, languageSwitcherMetrics });
     }
+    if (i === 4) {
+      const listMetrics = await answer.evaluate(node => {
+        const list = node.querySelector("ol");
+        const items = list ? Array.from(list.querySelectorAll(":scope > li")).map(item => item.innerText.trim()) : [];
+        const style = list && list.querySelector("li") ? getComputedStyle(list.querySelector("li")) : null;
+        return { orderedLists: node.querySelectorAll("ol").length, items, fontSize: style && style.fontSize, listStyle: list && getComputedStyle(list).listStyleType };
+      });
+      if (listMetrics.orderedLists !== 1 || listMetrics.items.length !== 5 ||
+          !listMetrics.items[0].startsWith("Audit a collection") ||
+          !listMetrics.items[1].startsWith("Implement preservation") ||
+          !listMetrics.items[2].startsWith("Design access") ||
+          !listMetrics.items[3].startsWith("Establish clear attribution") ||
+          !listMetrics.items[4].startsWith("Foster a culture") ||
+          listMetrics.fontSize !== "20px" || listMetrics.listStyle !== "decimal") {
+        throw new Error("Inline numbered recommendations were not rendered as a readable ordered list: " + JSON.stringify(listMetrics));
+      }
+      mkdirSync("artifacts", { recursive: true });
+      await page.screenshot({ path: "artifacts/guide-mobile-render.png", fullPage: true });
+      mark("inline_ordered_list_rendered", listMetrics);
+      const knowledgeCard = root.locator("#archive-recommendation .la-answer-doorway");
+      const knowledgeLink = knowledgeCard.locator("a.la-answer-doorway__link");
+      const knowledgeRationale = knowledgeCard.locator(".la-answer-doorway__rationale");
+      await knowledgeCard.waitFor({ state: "visible" });
+      const knowledgeRationaleText = (await knowledgeRationale.innerText()).trim();
+      if (!knowledgeRationaleText.includes("separate reading pathway") || !knowledgeRationaleText.includes("source of every statement")) {
+        throw new Error("Knowledge stewardship doorway rationale mismatch: " + JSON.stringify(knowledgeRationaleText));
+      }
+      const knowledgeLinkData = await knowledgeLink.evaluate(node => ({ title: node.innerText.trim(), href: node.href }));
+      if (knowledgeLinkData.title !== "Knowledge Stewardship in the AI Era" ||
+          knowledgeLinkData.href !== "https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/") {
+        throw new Error("Knowledge stewardship doorway destination mismatch: " + JSON.stringify(knowledgeLinkData));
+      }
+      mark("knowledge_stewardship_doorway_rendered", knowledgeLinkData);
+    }
     if (i === 2) {
       const doorway = root.locator("#archive-recommendation .la-answer-doorway");
       const link = doorway.locator("a.la-answer-doorway__link");
@@ -600,7 +658,7 @@ try {
       }
       mark("canonical_recommendation_link_rendered", linkData);
     }
-    if (i === 4) {
+    if (i === 5) {
       const doorway = root.locator("#archive-recommendation .la-answer-doorway");
       const link = doorway.locator("a.la-answer-doorway__link");
       const rationale = doorway.locator(".la-answer-doorway__rationale");
@@ -627,7 +685,7 @@ try {
   const answerBeforeReply = await answer.innerText();
   await panelInput.fill(FOLLOWUP);
   const replyResponsePromise = page.waitForFunction(
-    () => (window.__guideApiRequests || []).length >= 7,
+    () => (window.__guideApiRequests || []).length >= 8,
     null,
     { timeout: 12_000 }
   );
@@ -651,7 +709,7 @@ try {
   // The dedicated Reply should carry the immediately preceding question and answer,
   // not unrelated questions submitted as separate main-form searches.
   // Compare structured content directly: JSON.stringify escapes paragraph newlines.
-  const expectedHistoryItems = [QUESTIONS[4], ASSISTANT_ANSWERS[4]];
+  const expectedHistoryItems = [QUESTIONS[5], ASSISTANT_ANSWERS[5]];
   const foundHistoryItems = expectedHistoryItems.filter(item =>
     historyEntries.some(entry => entry && entry.content === item)
   );
@@ -680,7 +738,7 @@ try {
     note: "API responses were intercepted and mocked; this verifies the live WordPress controller UI contract only, not backend behavior."
   });
 
-  if (pageApiRequests.length !== 7) throw new Error("Expected exactly 7 intercepted API requests, got " + pageApiRequests.length);
+  if (pageApiRequests.length !== 8) throw new Error("Expected exactly 8 intercepted API requests, got " + pageApiRequests.length);
   if (!continuityPassed) throw new Error("Ordinary Reply request did not carry the expected prior conversation history.");
   if (guideControllerErrors.length) throw new Error("Guide controller browser errors: " + JSON.stringify(guideControllerErrors));
   if (pageErrors.length) throw new Error("Uncaught browser errors: " + JSON.stringify(pageErrors));

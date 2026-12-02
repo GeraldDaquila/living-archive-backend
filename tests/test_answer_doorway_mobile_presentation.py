@@ -41,8 +41,8 @@ class AnswerDoorwayMobilePresentationTests(unittest.TestCase):
         self.assertIn('.archive-stage-wrapper[data-guide-instance="woody"] .response-box', GUIDE_SNIPPET)
         self.assertIn("padding: 20px 17px 22px !important", GUIDE_SNIPPET)
         self.assertIn('.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text', GUIDE_SNIPPET)
-        self.assertIn("font-size: 19px !important", GUIDE_SNIPPET)
-        self.assertIn("line-height: 1.7 !important", GUIDE_SNIPPET)
+        self.assertIn("font-size: 20px !important", GUIDE_SNIPPET)
+        self.assertIn("line-height: 1.78 !important", GUIDE_SNIPPET)
         self.assertIn("margin-bottom: 1.1em !important", GUIDE_SNIPPET)
         self.assertIn("#archive-response-text ol", GUIDE_SNIPPET)
         self.assertIn("#archive-response-text ul", GUIDE_SNIPPET)
@@ -77,8 +77,8 @@ class AnswerDoorwayMobilePresentationTests(unittest.TestCase):
         self.assertIn("font-size: 16.5px !important", DOORWAY_CSS)
 
     def test_shared_asset_version_is_bumped_for_cache_refresh(self):
-        self.assertIn("Version: 1.1.0", PLUGIN_PHP)
-        self.assertIn("LA_ANSWER_DOORWAY_VERSION', '1.1.0'", PLUGIN_PHP)
+        self.assertIn("Version: 1.1.1", PLUGIN_PHP)
+        self.assertIn("LA_ANSWER_DOORWAY_VERSION', '1.1.1'", PLUGIN_PHP)
 
 
 if __name__ == "__main__":

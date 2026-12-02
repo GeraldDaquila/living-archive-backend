@@ -10,6 +10,8 @@ on:
       - 'general_guide_composition.py'
       - 'wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css'
       - 'wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.333.js'
+      - 'wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js'
+      - 'QA/guide_inline_ordered_list_behavior.mjs'
   push:
     branches: [main]
     paths:
@@ -32,4 +34,6 @@ jobs:
       - name: Validate semantic chunking and mobile presentation contract
         run: |
           node --check wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.333.js
+          node --check wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js
+          node QA/guide_inline_ordered_list_behavior.mjs
           node QA/guide_semantic_presentation_contract.mjs
