@@ -629,3 +629,114 @@ def test_practical_stewardship_request_bypasses_oversized_composition_envelope(m
     assert payload["answer_basis"]["label"] == "General knowledge"
     assert payload["processing"] == "basic_inquiry"
 
+
+
+
+CONTINUITY_ARCHITECTURE_QUERY = (
+    "A visitor follows a suggested doorway and asks a follow-up question that "
+    "depends on the previous discussion. How should USE preserve conversational "
+    "context while re-evaluating the relevant Archive sources?"
+)
+
+
+async def _post_query_through_outer_visitor_boundary(query, history=None):
+    body = json.dumps({
+        "query": query,
+        "history": history or [],
+    }).encode("utf-8")
+    sent = []
+    consumed = False
+
+    async def receive():
+        nonlocal consumed
+        if not consumed:
+            consumed = True
+            return {"type": "http.request", "body": body, "more_body": False}
+        return {"type": "http.disconnect"}
+
+    async def send(message):
+        sent.append(message)
+
+    scope = {
+        "type": "http",
+        "asgi": {"version": "3.0", "spec_version": "2.3"},
+        "http_version": "1.1",
+        "method": "POST",
+        "scheme": "https",
+        "path": "/api/query",
+        "raw_path": b"/api/query",
+        "query_string": b"",
+        "root_path": "",
+        "headers": [(b"content-type", b"application/json")],
+        "client": ("127.0.0.1", 43123),
+        "server": ("testserver", 443),
+    }
+    await use_main._guide_outer_visitor_response_boundary(scope, receive, send)
+    start = next(
+        message for message in sent
+        if message["type"] == "http.response.start"
+    )
+    response_body = b"".join(
+        message.get("body", b"")
+        for message in sent
+        if message["type"] == "http.response.body"
+    )
+    return start["status"], json.loads(response_body.decode("utf-8"))
+
+
+def test_continuity_architecture_answer_survives_actual_visitor_path_in_deterministic_only_mode(monkeypatch):
+    # This is the regression the composer-only test could not detect: the public
+    # request boundary has deterministic/provider bypass branches before compose().
+    composition_calls = _install_controlled_provider_and_retrieval(monkeypatch)
+    monkeypatch.setenv("USE_REASONING_PROVIDER_MODE", "deterministic_only")
+    monkeypatch.setattr(
+        use_main,
+        "_guide_restore_verified_doorway",
+        lambda payload, query: payload,
+    )
+
+    assert not use_main._basic_inquiry_requires_macro_routing(
+        CONTINUITY_ARCHITECTURE_QUERY
+    )
+    status, payload = asyncio.run(
+        _post_query_through_outer_visitor_boundary(
+            CONTINUITY_ARCHITECTURE_QUERY,
+            history=[
+                {
+                    "role": "user",
+                    "content": "What did the previous Archive doorway establish?",
+                },
+                {
+                    "role": "assistant",
+                    "content": "The earlier answer discussed a related source.",
+                    "recommendation": {
+                        "title": "Prior Navigator doorway",
+                        "url": "https://geralddaquila.com/prior-navigator/",
+                    },
+                },
+            ],
+        )
+    )
+
+    assert status == 200
+    assert payload["ok"] is True
+    answer = payload["response"].casefold()
+    for required in (
+        "bounded context",
+        "new question primary",
+        "retrieve canonical source material",
+        "conversation history, not evidence",
+        "directly states",
+        "synthesizes across sources",
+        "interpretation or inference",
+        "reassess the doorway",
+    ):
+        assert required in answer
+    assert "start by defining the outcome" not in answer
+    assert payload["route_source"] == (
+        "guide_conversational_continuity_architecture_early_boundary"
+    )
+    assert payload["response_provenance"]["provider"] == (
+        "guide_conversational_continuity_architecture_visitor_boundary"
+    )
+    assert composition_calls == []
