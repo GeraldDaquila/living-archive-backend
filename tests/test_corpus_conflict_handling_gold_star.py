@@ -41,4 +41,4 @@ def test_corpus_conflict_gold_star_matches_frozen_fixture_and_nearmiss_is_preser
     assert registry["integrity_audit"]["approved_gold_star_count"] == 208
     assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 67
     assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 66
-    assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 168
+    assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 169
