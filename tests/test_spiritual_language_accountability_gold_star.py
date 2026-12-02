@@ -40,6 +40,9 @@ def test_admission_is_standalone_without_runtime_or_serial_authority():
     assert capabilities["active_quality_contributor"] is False
     assert capabilities["deterministic_fallback_eligible"] is False
     assert fixture["numbering_status"] == "UNASSIGNED"
+    assert fixture["numbering_unassigned_reason_code"] == "NO_SERIAL_ALLOCATION_REQUESTED"
+    assert fixture["question_family_review"]["family_id"] == "qf-54921690dd69998f"
+    assert fixture["question_family_review"]["classification"] == "NEW_QUESTION_FAMILY"
     assert "gold_star_number" not in fixture
 
 
