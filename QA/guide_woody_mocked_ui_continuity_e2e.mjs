@@ -607,24 +607,37 @@ try {
       mark("mobile_render_evidence", { ...mobileMetrics, languageSwitcherMetrics });
     }
     if (i === 4) {
-      const listMetrics = await answer.evaluate(node => {
-        const list = node.querySelector("ol");
-        const items = list ? Array.from(list.querySelectorAll(":scope > li")).map(item => item.innerText.trim()) : [];
-        const style = list && list.querySelector("li") ? getComputedStyle(list.querySelector("li")) : null;
-        return { orderedLists: node.querySelectorAll("ol").length, items, fontSize: style && style.fontSize, listStyle: list && getComputedStyle(list).listStyleType };
+      const structureMetrics = await answer.evaluate(node => {
+        const headings = Array.from(node.querySelectorAll("h2")).map(item => item.innerText.trim());
+        const paragraphs = node.querySelectorAll("p").length;
+        const body = node.innerText || "";
+        const firstParagraph = node.querySelector("p");
+        const style = firstParagraph ? getComputedStyle(firstParagraph) : null;
+        return {
+          headings,
+          paragraphs,
+          fontSize: style && style.fontSize,
+          lineHeight: style && style.lineHeight,
+          hasOralHistoryExample: body.includes("community archive preserving oral histories"),
+          hasContextBoundary: body.includes("should not automatically follow the same access rules"),
+          hasDefensiveDisclaimer: body.includes("The Living Archive does not provide a formal doctrine")
+        };
       });
-      if (listMetrics.orderedLists !== 1 || listMetrics.items.length !== 5 ||
-          !listMetrics.items[0].startsWith("Audit a collection") ||
-          !listMetrics.items[1].startsWith("Implement preservation") ||
-          !listMetrics.items[2].startsWith("Design access") ||
-          !listMetrics.items[3].startsWith("Establish clear attribution") ||
-          !listMetrics.items[4].startsWith("Foster a culture") ||
-          listMetrics.fontSize !== "20px" || listMetrics.listStyle !== "decimal") {
-        throw new Error("Inline numbered recommendations were not rendered as a readable ordered list: " + JSON.stringify(listMetrics));
+      if (JSON.stringify(structureMetrics.headings) !== JSON.stringify([
+            "Three connected responsibilities",
+            "What stewardship asks in practice",
+            "A concrete example"
+          ]) ||
+          structureMetrics.paragraphs < 6 ||
+          structureMetrics.fontSize !== "20px" ||
+          !structureMetrics.hasOralHistoryExample ||
+          !structureMetrics.hasContextBoundary ||
+          structureMetrics.hasDefensiveDisclaimer) {
+        throw new Error("Knowledge stewardship section hierarchy, concrete example, context boundary, or mobile typography mismatch: " + JSON.stringify(structureMetrics));
       }
       mkdirSync("artifacts", { recursive: true });
       await page.screenshot({ path: "artifacts/guide-mobile-render.png", fullPage: true });
-      mark("inline_ordered_list_rendered", listMetrics);
+      mark("knowledge_stewardship_structured_sections_rendered", structureMetrics);
       const knowledgeCard = root.locator("#archive-recommendation .la-answer-doorway");
       const knowledgeLink = knowledgeCard.locator("a.la-answer-doorway__link");
       const knowledgeRationale = knowledgeCard.locator(".la-answer-doorway__rationale");
