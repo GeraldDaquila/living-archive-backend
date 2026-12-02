@@ -22,6 +22,7 @@ const QUESTIONS = [
   "Why do organizations repeat failures they publicly acknowledge?",
   "How does stewardship apply to knowledge itself?"
 ];
+// Exact answer from the retained 2026-12-02 near-miss; the browser test verifies its corrected rendering without rewriting its wording.
 const ASSISTANT_ANSWERS = [
   "Stewardship means caring responsibly for something entrusted to you, such as shared spaces, time, or relationships. Small acts of care help preserve what others rely on.",
   "People make better decisions together when they can speak honestly while still considering the needs of the group. Shared responsibility works best when disagreement is safe and practical.",
