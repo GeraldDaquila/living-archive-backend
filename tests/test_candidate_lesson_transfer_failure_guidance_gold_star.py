@@ -16,7 +16,7 @@ def test_candidate_lesson_transfer_guidance_gold_star_is_frozen_and_bounded():
     assert record["query"] == fixture["query"]
     assert record["expected_response"] == fixture["expected_response"]
     assert record["provenance"]["screenshot_sha256"] == fixture["screenshot_sha256"]
-    assert record["live_render_verification"]["screenshot_sha256"] == fixture["screenshot_sha256"]
+    assert record["provenance"]["live_render_verification"]["screenshot_sha256"] == fixture["screenshot_sha256"]
     assert record["doorway_status"] == fixture["doorway_status"] == "INTENTIONALLY_NONE_APPROVED"
     assert record["expected_doorway"] is None
     assert record["runtime_transfer"] is fixture["runtime_transfer"] is False
