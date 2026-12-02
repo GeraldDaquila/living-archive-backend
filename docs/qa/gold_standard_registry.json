@@ -14089,7 +14089,7 @@
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
       "numbering_unassigned_reason": "Standalone response-quality approval only; no human-facing display serial was requested.",
       "question_family_review": {
-        "family_id": "qf-inner-tension-compassionate-action-2026-12-02",
+        "family_id": "qf-986b26cef7e7507b",
         "classification": "NEW_QUESTION_FAMILY",
         "reviewed_by": "user",
         "reviewed_at": "2026-12-02",
@@ -14099,7 +14099,7 @@
       "observed_doorway_title": "Staying Regulated and Compassionate in a World on Edge"
     }
   ],
-  "last_reconciliation_note": "Both the coherence environments/media/people/practices response and the recurring-life-pattern stewardship response are admitted as immutable standalone response-quality exemplars following user review of their respective visitor-facing screenshots. Each retains its separate provenance and evidence boundary. No serial, runtime transfer, exact-answer authority, deterministic-fallback eligibility, or active quality contribution is granted.",
+  "last_reconciliation_note": "The grounded compassionate-action response is admitted as an immutable standalone response-quality exemplar following user review of its visitor-facing screenshot. Its displayed Continue Exploring title is retained as unverified provenance only. No serial, runtime transfer, exact-answer authority, deterministic-fallback eligibility, or active quality contribution is granted.",
   "learning_contract": {
     "contract_id": "living-archive-guide-continuous-learning-loop",
     "contract_version": "1.0.0",
