@@ -11112,7 +11112,7 @@ def _wordpress_search_canonical_candidates(query, *, limit=3, deadline_monotonic
         except HTTPError as exc:
             print(f"The Guide canonical search recovery: resource HTTP status={int(exc.code)}.")
             return None
-        except (TimeoutError, socket.timeout):
+        except TimeoutError:
             print("The Guide canonical search recovery: resource fetch timed out.")
             return None
         except Exception as exc:
