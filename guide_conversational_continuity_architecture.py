@@ -14,17 +14,17 @@ def is_guide_conversational_continuity_architecture_question(question: str) -> b
     text = str(question or "").strip()
     if not text:
         return False
-    system = bool(re.search(r"\\b(?:USE|the Guide|Guide)\\b", text, re.I))
+    system = bool(re.search(r"\b(?:USE|the Guide|Guide)\b", text, re.I))
     continuity = bool(re.search(
-        r"\\b(?:conversational context|conversation(?:al)? history|prior discussion|previous discussion|follow[- ]?up|continuity)\\b",
+        r"\b(?:conversational context|conversation(?:al)? history|prior discussion|previous discussion|follow[- ]?up|continuity)\b",
         text, re.I,
     ))
     evidence = bool(re.search(
-        r"\\b(?:archive sources?|sources?|evidence|re-?evaluat\\w*|re-?validat\\w*|verify|retriev\\w*)\\b",
+        r"\b(?:archive sources?|sources?|evidence|re-?evaluat\w*|re-?validat\w*|verify|retriev\w*)\b",
         text, re.I,
     ))
     architecture = bool(re.search(
-        r"\\b(?:how should|how can|how does|what should|design|architecture|preserv\\w*|maintain\\w*)\\b",
+        r"\b(?:how should|how can|how does|what should|design|architecture|preserv\w*|maintain\w*)\b",
         text, re.I,
     ))
     return system and continuity and evidence and architecture
