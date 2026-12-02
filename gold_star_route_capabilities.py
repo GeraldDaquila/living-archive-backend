@@ -70,6 +70,14 @@ _ROUTE_CAPABILITIES: Dict[str, Dict[str, Any]] = {
         "abstention_modes": ["archive_specific_claim_requires_source_evidence", "no_archive_doorway", "retrieval_not_invoked", "provider_not_invoked"],
         "scope": "Answers the recognized good-faith institutional worldview critique method independently of retrieval and providers; it does not certify Archive-specific claims or select a canonical resource.",
     },
+    "guide_conversational_continuity_architecture_early_boundary": {
+        "route_class": "answer_first_deterministic_method",
+        "supported_task_families": ["guide_continuity_method_explanation"],
+        "unsupported_task_families": ["claim_of_live_request_execution", "archive_specific_source_claim_without_retrieval", "unverified_destination_selection"],
+        "evidence_modes": ["bounded_method_contract", "explicit_conversation_history_vs_archive_evidence_boundary"],
+        "abstention_modes": ["provider_not_invoked", "retrieval_not_invoked", "clarification_if_required_context_is_missing", "independent_doorway_gate"],
+        "scope": "Answers the narrow Guide continuity/revalidation method question; it does not attest that a particular request had prior turns, retrieved a specific Archive source, or verified a destination. Any resource selection remains a separate visitor-boundary decision.",
+    },
     "guide_meta_coverage_policy_early_boundary": {
         "route_class": "meta_governance_deterministic",
         "supported_task_families": ["guide_meta_coverage_policy", "archive_coverage_gap_evidence_threshold_explanation"],
