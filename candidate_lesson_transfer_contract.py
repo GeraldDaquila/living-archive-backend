@@ -14,7 +14,13 @@ def is_candidate_lesson_transfer_question(question: str) -> bool:
     """Recognize a candidate lesson that passes its seed item but fails same-family transfer."""
     q = re.sub(r"\s+", " ", str(question or "")).strip().casefold()
     candidate = bool(re.search(r"\b(?:candidate\s+lesson|lesson\s+candidate|candidate\s+exemplar)\b", q))
-    seed_success = bool(re.search(r"\b(?:pass(?:es|ed|ing)?|succeed(?:s|ed)?|solv(?:e|es|ed)|answer(?:s|ed)?\s+correctly)\b.{0,120}\b(?:original|seed|initial)\s+(?:(?:test\s+)?(?:question|item))\b|\b(?:original|seed|initial)\s+(?:(?:test\s+)?(?:question|item))\b.{0,120}\b(?:pass(?:es|ed|ing)?|succeed(?:s|ed)?|solv(?:e|es|ed)|answer(?:s|ed)?\s+correctly)\b", q))
+    seed_success = bool(re.search(
+        r"\b(?:pass(?:es|ed|ing)?|succeed(?:s|ed)?|solv(?:e|es|ed))\b.{0,120}\b(?:original|seed|initial)\s+(?:(?:test\s+)?(?:question|item))\b"
+        r"|\b(?:original|seed|initial)\s+(?:(?:test\s+)?(?:question|item))\b.{0,120}\b(?:pass(?:es|ed|ing)?|succeed(?:s|ed)?|solv(?:e|es|ed))\b"
+        r"|\banswer(?:s|ed)?\s+(?:the\s+)?(?:original|seed|initial)\s+(?:(?:test\s+)?(?:question|item))\s+correctly\b"
+        r"|\bcorrectly\s+answer(?:s|ed)?\s+(?:the\s+)?(?:original|seed|initial)\s+(?:(?:test\s+)?(?:question|item))\b",
+        q,
+    ))
     transfer_failure = bool(re.search(r"\b(?:fail(?:s|ed|ure)?|does\s+not\s+transfer|cannot\s+transfer|does\s+not\s+generalize|does\s+not\s+generalise|cannot\s+generalize|cannot\s+generalise|does\s+not\s+carry\s+over)\b.{0,140}\b(?:unfamiliar|novel|held[- ]out|unseen|different)\b|\b(?:unfamiliar|novel|held[- ]out|unseen|different)\b.{0,140}\b(?:fail(?:s|ed|ure)?|does\s+not\s+transfer|cannot\s+transfer|does\s+not\s+generalize|does\s+not\s+generalise|cannot\s+generalize|cannot\s+generalise)\b", q))
     same_family = bool(re.search(r"\b(?:same|shared|matching)\s+(?:reasoning\s+)?famil(?:y|ies)\b|\bsame\s+reasoning\s+operation\b", q))
     return candidate and seed_success and transfer_failure and same_family
