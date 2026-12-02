@@ -3575,3 +3575,31 @@ def test_inner_tension_compassionate_action_is_approved_standalone_response_qual
     assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == sum(1 for item in registry["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD" and item.get("gold_star_capabilities", {}).get("generation_class") == "user_approved_response_quality_exemplar")
     assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == sum(1 for item in registry["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD" and item.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True)
     assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == sum(1 for item in registry["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD" and item.get("numbering_status") == "UNASSIGNED")
+
+def test_limited_authority_stewardship_gold_star_is_frozen_and_standalone():
+    registry = _registry()
+    fixture = json.loads((ROOT / "tests/fixtures/general-guide-stewardship-limited-authority-gold-star-2026-12-02.json").read_text(encoding="utf-8"))
+    record = next(item for item in registry["records"] if item["benchmark_id"] == fixture["benchmark_id"])
+    assert record["status"] == fixture["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert record["query"] == fixture["question"]
+    assert record["expected_response"] == fixture["response"]
+    assert record["provenance"]["screenshot_sha256"] == fixture["screenshot_sha256"] == "6e5df82ea0e3eee78270793c26be85c2606c8803b39afd63e436d3bb78ae3844"
+    assert record["user_reviewed_response"] is True and record["explicit_user_elevation_approval"] is True
+    assert record["runtime_transfer"] is False
+    assert record["gold_star_capabilities"]["standalone_response_quality_exemplar"] is True
+    assert record["gold_star_capabilities"]["exact_answer_authority"] is False
+    assert record["gold_star_capabilities"]["active_quality_contributor"] is False
+    assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
+    assert record["numbering_status"] == "UNASSIGNED"
+    assert record["expected_doorway"] is None
+    assert record["doorway_status"] == "OBSERVED_UNVERIFIED_NOT_APPROVED"
+    assert record["observed_doorway_title"] == "Akashic Leadership & Soul Governance"
+    assert record["question_family_review"]["classification"] == "NEW_QUESTION_FAMILY"
+    assert registry["integrity_audit"] == registry["audit"]
+    approved = [item for item in registry["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD"]
+    assert registry["integrity_audit"]["registry_record_count"] == len(registry["records"])
+    assert registry["integrity_audit"]["approved_gold_star_count"] == len(approved)
+    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == sum(1 for item in approved if item.get("gold_star_capabilities", {}).get("generation_class") == "user_approved_response_quality_exemplar")
+    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == sum(1 for item in approved if item.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True)
+    assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == sum(1 for item in approved if item.get("numbering_status") == "UNASSIGNED")
+

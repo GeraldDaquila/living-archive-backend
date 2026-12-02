@@ -2769,3 +2769,14 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Governance:** Immutable standalone response-quality exemplar only. No display serial, exact-answer authority, deterministic-fallback eligibility, active quality contribution, or runtime/adaptive transfer is granted.
 - **Evidence boundary:** The screenshot establishes the visible visitor-facing question, response, and card copy only. It does not establish provider invocation provenance, deployment identity, held-out transfer, or measured visitor outcomes.
 - **Reconciled canonical registry:** 260 records; 219 approved Gold Stars; 140 active runtime contributors; 78 response-quality exemplars (76 standalone); 39 numbered; 180 explicitly unassigned.
+
+
+## Stewardship within limited authority — approved 2026-12-02
+
+- **Gold Star:** `general-guide-stewardship-limited-authority-2026-12-02` preserves the exact visitor-facing response to “How does stewardship operate when authority is limited?” as an immutable standalone response-quality exemplar. It distinguishes delegated action from decisions requiring consultation or formal approval, and organizes bounded stewardship around boundary awareness, collaborative execution, accountability and transparency, and adaptive humility.
+- **Assessment:** 9.4/10 (assistant assessment; not a user-assigned rating).
+- **Visitor evidence:** User-supplied screenshot `image(4).webp`; SHA-256 `6e5df82ea0e3eee78270793c26be85c2606c8803b39afd63e436d3bb78ae3844`. User explicitly instructed “elevate to gold star” on 2026-12-02.
+- **Doorway:** The screenshot visibly displays “Akashic Leadership & Soul Governance”. Its destination URL and underlying content were not independently verified; the title is retained as observed provenance only and no canonical doorway authority is granted.
+- **Governance:** Immutable standalone response-quality exemplar only. No display serial, exact-answer authority, deterministic-fallback eligibility, active quality contribution, or runtime/adaptive transfer is granted.
+- **Evidence boundary:** The screenshot establishes the visitor-facing question, answer, and card title. It does not establish provider invocation provenance, deployment identity, held-out transfer, or measured visitor outcomes.
+- **Reconciled canonical registry:** 262 records; 221 approved Gold Stars; 140 active runtime contributors; 80 response-quality exemplars (78 standalone); 39 numbered; 182 explicitly unassigned.
