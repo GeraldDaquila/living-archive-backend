@@ -34,7 +34,7 @@ class AnswerDoorwayMobilePresentationTests(unittest.TestCase):
         self.assertIn("normalizeDisplayTitle(item.title)", DOORWAY_JS)
         self.assertIn("isDecorativeEmojiCharacter(characters[0])", DOORWAY_JS)
         self.assertIn("normalizeDisplayTitle: normalizeDisplayTitle", DOORWAY_JS)
-        self.assertIn("version: '1.1.0'", DOORWAY_JS)
+        self.assertIn("version: '1.1.1'", DOORWAY_JS)
 
     def test_guide_mobile_answer_has_readable_type_and_paragraph_rhythm(self):
         self.assertIn("@media (max-width: 700px)", GUIDE_SNIPPET)
@@ -77,8 +77,8 @@ class AnswerDoorwayMobilePresentationTests(unittest.TestCase):
         self.assertIn("font-size: 16.5px !important", DOORWAY_CSS)
 
     def test_shared_asset_version_is_bumped_for_cache_refresh(self):
-        self.assertIn("Version: 1.1.0", PLUGIN_PHP)
-        self.assertIn("LA_ANSWER_DOORWAY_VERSION', '1.1.0'", PLUGIN_PHP)
+        self.assertIn("Version: 1.1.1", PLUGIN_PHP)
+        self.assertIn("LA_ANSWER_DOORWAY_VERSION', '1.1.1'", PLUGIN_PHP)
 
 
 if __name__ == "__main__":
