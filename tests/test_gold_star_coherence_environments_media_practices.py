@@ -36,12 +36,12 @@ def test_coherence_response_is_approved_as_standalone_gold_star_only():
     approved = [x for x in registry["records"] if x["status"] == "USER_APPROVED_GOLD_STANDARD"]
     quality = [x for x in approved if x.get("gold_star_capabilities", {}).get("generation_class") == "user_approved_response_quality_exemplar"]
     standalone = [x for x in approved if x.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True]
-    assert len(registry["records"]) == 250
-    assert len(approved) == registry["integrity_audit"]["approved_gold_star_count"] == 209
-    assert len(quality) == registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 68
-    assert len(standalone) == registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 67
+    assert len(registry["records"]) == 251
+    assert len(approved) == registry["integrity_audit"]["approved_gold_star_count"] == 210
+    assert len(quality) == registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 69
+    assert len(standalone) == registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 68
     assert registry["integrity_audit"]["active_quality_contributor_count"] == 139
-    assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 170
+    assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 171
     assert registry["audit"] == registry["integrity_audit"]
     batch = json.loads((ROOT / "docs" / "qa" / "gold_star_registry_batch_audit.json").read_text(encoding="utf-8"))
     assert batch["totals"]["canonical_registry_records"] == len(registry["records"])
