@@ -1,3 +1,16 @@
+## Coherence across environments, media, people, and practices — approved 2026-12-02
+
+- **Gold Star:** `general-guide-coherence-environments-media-people-practices-2026-12-02` preserves the reviewed visitor-facing answer to “Which environments, media, people, and practices make my coherence, and which quietly fragment it?” as an immutable standalone response-quality exemplar. It distinguishes coherence-supporting and coherence-fragmenting conditions across environments, media, relationships, and practices, and closes with a reversible self-inquiry experiment.
+- **Assessment:** 9.5/10 (assistant assessment; not a user-assigned rating).
+- **Visitor evidence:** User-supplied screenshot `image.png`; SHA-256 `bf81ed34d76c2fa291bec06c2e3a896fa09f841c50c8dd9bec5d7d0628021c0b`.
+- **Visible continuation evidence:** The screenshot shows an inline Living Archive reference and a Continue Exploring card titled “Why Social Media Makes Us Anxious: FOMO, Comparison, and Mental Health Explained.” Their canonical destination URLs and relevance were not independently verified; neither is granted doorway authority.
+- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-caf0d063cfc56d8b`.
+- **User approval:** The user explicitly instructed “elevate to gold star” on 2026-12-02 after reviewing the visitor-facing screenshot.
+- **Governance:** Immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** The screenshot establishes the exact visitor-facing question and rendered answer reviewed for approval. It does not establish deployment identity, provider invocation provenance, held-out cross-question transfer, active runtime contribution, measured visitor outcomes, or verified destination URLs.
+
+- **Reconciled canonical registry:** 250 records; 209 approved Gold Stars; 139 active runtime contributors; 68 response-quality exemplars (67 standalone); 39 numbered; 170 explicitly unassigned; zero duplicate benchmark IDs.
+
 ## Gold Star registry-coverage assessment method — approved 2026-12-02
 
 - **Gold Star:** `general-guide-gold-star-registry-coverage-method-2026-12-02` preserves the reviewed visitor-facing response to “How should USE determine whether its Gold Star registry adequately covers the reasoning challenges represented across the Living Archive's 2,000-plus canonical assets?” as an immutable standalone response-quality exemplar. It sets out a six-part method: establish a canonical asset inventory; derive a source-grounded reasoning-challenge taxonomy; map approved exemplars to those challenges; calculate asset- and challenge-family-weighted coverage with explicit denominators; test transfer on held-out cases and negative controls; and publish uncertainty and repair priorities.
