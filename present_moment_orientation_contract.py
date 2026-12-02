@@ -7,10 +7,10 @@ _VERSION = "1.0.0"
 
 def is_present_moment_orientation_question(question: str) -> bool:
     q = str(question or "")
-    body = bool(re.search(r"\\b(?:my body|in my body|bodily state)\\b", q, re.I))
-    surroundings = bool(re.search(r"\\b(?:immediate environment|surroundings|around me|space i am in)\\b", q, re.I))
-    immediacy = bool(re.search(r"\\b(?:right now|at this moment|currently|present moment)\\b", q, re.I))
-    asks_orientation = bool(re.search(r"\\b(?:what is true|what's true|what can i know|what is happening|what's happening)\\b", q, re.I))
+    body = bool(re.search(r"\b(?:my body|in my body|bodily state)\b", q, re.I))
+    surroundings = bool(re.search(r"\b(?:immediate environment|surroundings|around me|space i am in)\b", q, re.I))
+    immediacy = bool(re.search(r"\b(?:right now|at this moment|currently|present moment)\b", q, re.I))
+    asks_orientation = bool(re.search(r"\b(?:what is true|what's true|what can i know|what is happening|what's happening)\b", q, re.I))
     return body and surroundings and immediacy and asks_orientation
 
 
@@ -20,22 +20,22 @@ def evaluate_present_moment_orientation_response(question: str, response: str) -
         return {"version": _VERSION, "applies": False, "passed": True, "missing": []}
     text = str(response or "")
     checks = {
-        "limits_of_remote_observation": bool(re.search(r"\\b(?:cannot|can't) (?:directly )?(?:observe|know|measure)\\b", text, re.I)),
-        "separates_general_facts_from_personal_state": bool(re.search(r"\\b(?:general human|generally true|general facts)\\b", text, re.I))
-            and bool(re.search(r"\\b(?:your own|your particular|your actual)\\b", text, re.I)),
+        "limits_of_remote_observation": bool(re.search(r"\b(?:cannot|can't) (?:directly )?(?:observe|know|measure)\b", text, re.I)),
+        "separates_general_facts_from_personal_state": bool(re.search(r"\b(?:general human|generally true|general facts)\b", text, re.I))
+            and bool(re.search(r"\b(?:your own|your particular|your actual)\b", text, re.I)),
         "body_observation_is_concrete": all(re.search(p, text, re.I) for p in (
-            r"\\b(?:sensation|feel)\\b", r"\\b(?:breath|breathing)\\b", r"\\b(?:contact|posture|tension)\\b"
+            r"\b(?:sensation|feel)\b", r"\b(?:breath|breathing)\b", r"\b(?:contact|posture|tension)\b"
         )),
         "environment_observation_is_concrete": all(re.search(p, text, re.I) for p in (
-            r"\\b(?:see|sight|visual)\\b", r"\\b(?:hear|sound)\\b", r"\\b(?:temperature|airflow)\\b"
+            r"\b(?:see|sight|visual)\b", r"\b(?:hear|sound)\b", r"\b(?:temperature|airflow)\b"
         )),
-        "observation_distinguished_from_interpretation": bool(re.search(r"\\b(?:direct observation|what you notice)\\b", text, re.I))
-            and bool(re.search(r"\\b(?:interpretation|inference|assumption)\\b", text, re.I)),
-        "practical_orientation_sequence": bool(re.search(r"\\b(?:pause|take a moment)\\b", text, re.I))
-            and bool(re.search(r"\\b(?:look around|notice your surroundings)\\b", text, re.I)),
-        "no_diagnosis_or_unverified_environment_claims": bool(re.search(r"\\b(?:not a diagnosis|does not diagnose|not a measurement)\\b", text, re.I))
-            and bool(re.search(r"\\b(?:cannot verify|not able to verify|do not assume)\\b", text, re.I)),
-        "personalization_invitation_without_pressure": bool(re.search(r"\\b(?:if you describe|if you tell me|you can share)\\b", text, re.I)),
+        "observation_distinguished_from_interpretation": bool(re.search(r"\b(?:direct observation|what you notice)\b", text, re.I))
+            and bool(re.search(r"\b(?:interpretation|inference|assumption)\b", text, re.I)),
+        "practical_orientation_sequence": bool(re.search(r"\b(?:pause|take a moment)\b", text, re.I))
+            and bool(re.search(r"\b(?:look around|notice your surroundings)\b", text, re.I)),
+        "no_diagnosis_or_unverified_environment_claims": bool(re.search(r"\b(?:not a diagnosis|does not diagnose|not a measurement)\b", text, re.I))
+            and bool(re.search(r"\b(?:cannot verify|not able to verify|do not assume)\b", text, re.I)),
+        "personalization_invitation_without_pressure": bool(re.search(r"\b(?:if you describe|if you tell me|you can share)\b", text, re.I)),
     }
     missing = [name for name, passed in checks.items() if not passed]
     return {"version": _VERSION, "applies": True, "passed": not missing, "missing": missing}
