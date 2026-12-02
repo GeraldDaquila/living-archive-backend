@@ -56,9 +56,9 @@ def main():
     assert_true("def _general_guide_authoritative_doorway(query, context_data, *, deadline_monotonic=None):" in MAIN_TEXT, "evidence-ranked recommendation selector with optional request deadline is missing")
     assert_true("A syntactically valid URL is not proof of relevance" in MAIN_TEXT, "recommendation relevance guard is missing")
     assert_true("A title overlap alone is not enough to make a canonical doorway relevant." in MAIN_TEXT, "title-only doorway matches are not rejected")
-    assert_true("def _wordpress_search_canonical_candidates(query, *, limit=3):" in MAIN_TEXT, "bounded provider-independent canonical search recovery is missing")
+    assert_true("def _wordpress_search_canonical_candidates(query, *, limit=3, deadline_monotonic=None):" in MAIN_TEXT, "bounded provider-independent canonical search recovery is missing")
     assert_true("from concurrent.futures import ThreadPoolExecutor" in MAIN_TEXT and "executor.map(fetch_candidate, candidate_slice)" in MAIN_TEXT, "canonical search candidate fetches are not concurrent and order-preserving")
-    assert_true("fallback_docs = _wordpress_search_canonical_candidates(query)" in MAIN_TEXT, "canonical search recovery is not connected to missing-doorway recovery")
+    assert_true("fallback_docs = _search_candidates(query)" in MAIN_TEXT, "canonical search recovery is not connected to missing-doorway recovery")
     assert_true("primary = _canonical_primary_from_docs(evidence_docs, query, profile)" in MAIN_TEXT, "recovered candidates do not pass through the shared relevance gate")
     assert_true("score = (metrics[2], metrics[3], metrics[0], metrics[1], context[2], context[1], -index)" in MAIN_TEXT, "canonical doorway ranking does not prioritize evidence in the resource body")
     # Navigation selection is independent from answer synthesis sufficiency.
