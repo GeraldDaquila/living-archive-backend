@@ -385,6 +385,17 @@ def _select_verified_doorway_conceptual_family(query):
     )
     if stewardship_significance:
         return "stewardship_significance"
+    # Institutional questions asking what it means for the Archive to be
+    # "living" need the Archive's own informational definition and memory
+    # architecture, not a generic definition or an unrelated personal topic.
+    archive_is_living = (
+        re.search(r"\\b(?:the\\s+)?archive\\b", text, re.I)
+        and re.search(r"\\b(?:living|alive)\\b", text, re.I)
+        and re.search(r"\\b(?:what|why|how|meaning|mean|describe|understand)\\b", text, re.I)
+        and re.search(r"\\b(?:is|being|called|means?|meaning|describes?)\\b", text, re.I)
+    )
+    if archive_is_living:
+        return "living_archive_meaning"
     # Questions asking how to evaluate extraordinary claims need the Archive's
     # constitutional distinction among observation, interpretation,
     # explanation, framework, speculation, and metaphysical reflection.
@@ -651,6 +662,16 @@ _VERIFIED_CONCEPTUAL_FAMILY_DOORWAYS = {
             "time while showing why relationships among information matter for understanding. It is "
             "a relevant next step for considering why a digital archive should preserve context, not "
             "merely accumulate content."
+        ),
+    },
+    "living_archive_meaning": {
+        "title": "Living Archives",
+        "url": "https://geralddaquila.com/living-archives/",
+        "rationale": (
+            "This published Living Archive cornerstone examines archives as systems of memory rather "
+            "than static repositories. It directly develops the relationship among preserved context, "
+            "visible connections, cumulative learning, continuity, and adaptation, making it a "
+            "question-specific continuation for asking why this Archive is described as living."
         ),
     },
     "stewardship_consent_relational_legitimacy": _stewardship_consent_doorway(),

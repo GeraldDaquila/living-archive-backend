@@ -1,3 +1,18 @@
+## The institutional meaning of a living Archive — approved 2026-12-02
+
+- **Gold Star:** `general-guide-archive-is-living-meaning-2026-12-02` preserves the corrected, source-grounded successor to the visitor question “What does it mean to say the Archive is ‘living’?” as an immutable standalone response-quality exemplar. It explains the informational meaning of a living archive through interconnected knowledge, memory, context, relationships, participation, cumulative learning, and adaptation; it distinguishes the separate symbolic/ontological usage for a person.
+- **Assessment:** 9.5/10 (assistant assessment; not a user-assigned rating).
+- **Near-miss preservation:** The original screenshot response and its unrelated “Why Do I Feel Guilty When I Say No?” continuation are retained unchanged in `tests/fixtures/archive-is-living-nearmiss-2026-12-02.json`.
+- **Canonical sources:** [The Living Glossary](https://geralddaquila.com/glossary/) supplies the distinct informational and symbolic/ontological uses. [Living Archives](https://geralddaquila.com/living-archives/) is the verified continuation; published WordPress page ID 62661, slug `living-archives`.
+- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-08ee1834c07d4233`.
+- **User approval:** The user explicitly instructed preservation of the original as a near-miss, structural correction, and Gold Star elevation on 2026-12-02.
+- **Governance:** Immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** The screenshot establishes the original visitor-facing question, answer, and unrelated card. The corrected successor is an authored, source-grounded exemplar, not a live production replay. The source page and destination were independently verified in WordPress.
+
+- **Reconciled canonical registry:** 258 records; 217 approved Gold Stars; 140 active runtime contributors; 76 response-quality exemplars (74 standalone); 39 numbered; 178 explicitly unassigned; zero duplicate benchmark IDs.
+
+---
+
 ## Grounded compassionate action from received insight — approved 2026-12-02
 
 - **Gold Star:** `general-guide-inner-tension-compassionate-action-2026-12-02` preserves the reviewed visitor-facing answer to “What is the most grounded, compassionate action available now from whatever insight I receive?” as an immutable standalone response-quality exemplar. It offers a concrete, low-risk, reversible pause; invites gentle curiosity toward inner tension or an unmet feeling; acknowledges possible needs tentatively; and connects awareness with compassionate self-presence without forcing interpretation.
