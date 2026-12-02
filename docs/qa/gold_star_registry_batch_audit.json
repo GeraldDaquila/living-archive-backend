@@ -1,6 +1,6 @@
 {
   "status": "BATCH_AUDIT",
-  "purpose": "Historical batch classification snapshot for the original approved tranche. Canonical inventory totals below are computed from the current registry; classifications remain the explicitly scoped 23-record historical batch and must not be interpreted as the full current approved inventory.",
+  "purpose": "Historical batch classification snapshot for the original approved tranche. The totals below are the canonical registry and transfer-map counts recorded when this batch audit was generated; they are historical snapshots, not live totals. Classifications remain the explicitly scoped 23-record historical batch and must not be interpreted as the full current approved inventory.",
   "generated_from_registry": "docs/qa/gold_standard_registry.json",
   "totals": {
     "canonical_registry_records": 252,

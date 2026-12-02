@@ -97,11 +97,27 @@ def test_canonical_registry_audit_counts_reconcile_after_addition():
     quality = [r for r in approved if r.get("gold_star_capabilities", {}).get("generation_class") == "user_approved_response_quality_exemplar"]
     standalone = [r for r in quality if r.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True]
     unassigned = [r for r in approved if r.get("numbering_status") == "UNASSIGNED"]
+    numbered = [r for r in approved if r.get("numbering_status") == "ASSIGNED"]
+    exact_only = [
+        r for r in approved
+        if r.get("runtime_transfer") is False
+        and not r.get("superseded_by_benchmark_id")
+        and r.get("gold_star_capabilities", {}).get("generation_class") != "user_approved_response_quality_exemplar"
+    ]
+    superseded = [r for r in approved if r.get("superseded_by_benchmark_id")]
+    pending = [r for r in records if r.get("status") == "RECOVERED_HISTORICAL_RESPONSE_PENDING_APPROVAL_EVIDENCE"]
     audit = registry["integrity_audit"]
     assert registry["audit"] == audit
-    assert len(records) == audit["registry_record_count"] == 252
-    assert len(approved) == audit["approved_gold_star_count"] == 211
-    assert len(active) == audit["active_quality_contributor_count"] == 139
-    assert len(quality) == audit["approved_response_quality_exemplar_count"] == 70
-    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 69
-    assert len(unassigned) == audit["unassigned_approved_gold_star_count"] == 172
+    assert len(records) == audit["registry_record_count"]
+    assert len(approved) == audit["approved_gold_star_count"]
+    assert len(active) == audit["active_quality_contributor_count"]
+    assert len(quality) == audit["approved_response_quality_exemplar_count"]
+    assert len(standalone) == audit["standalone_response_quality_exemplar_count"]
+    assert len(unassigned) == audit["unassigned_approved_gold_star_count"]
+    assert len(numbered) == audit["numbered_gold_star_record_count"]
+    assert max(r["gold_star_number"] for r in numbered) == audit["highest_assigned_gold_star_number"]
+    assert len(exact_only) == audit["exact_query_only_successor_count"]
+    assert len(superseded) == audit["superseded_historical_reference_count"]
+    assert len(pending) == audit["pending_approval_evidence_count"]
+    assert len(registry["numbering_gap_register"]) == audit["documented_numbering_gap_count"]
+    assert any(r.get("benchmark_id") == "general-guide-inner-mission-pattern-discernment-2026-12-02" for r in approved)

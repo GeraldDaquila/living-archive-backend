@@ -68,9 +68,9 @@ def test_existing_approved_inventory_and_active_contributor_counts_are_preserved
     active = [item for item in approved if item.get("runtime_transfer") is True]
     assert approved
     assert len(active) <= len(approved)
-    # The approved ledger retains seventy-two non-contributing records:
+    # The approved ledger retains seventy-three non-contributing records:
     # one exact-query-only successor, one superseded historical reference, one
-    # paired governance exemplar, sixty-nine standalone response-quality exemplars.
+    # paired governance exemplar, and seventy standalone response-quality exemplars.
     # Keep this exact set synchronized with the canonical registry; none is runtime-transfer eligible.
     assert len({item["benchmark_id"] for item in approved}) == len(approved)
     assert len({item["benchmark_id"] for item in active}) == len(active)
@@ -134,6 +134,7 @@ def test_existing_approved_inventory_and_active_contributor_counts_are_preserved
         "general-guide-archive-revisability-boundedness-2026-11-30",
         "general-guide-transition-scenario-forecast-2026-11-30",
         "general-guide-recurring-life-pattern-stewardship-curriculum-2026-12-02",
+        "general-guide-inner-mission-pattern-discernment-2026-12-02",
         "general-guide-inner-tension-compassionate-action-2026-12-02",
         "general-guide-coherence-environments-media-people-practices-2026-12-02",
         "general-guide-feedback-loop-distinction-2026-11-30",
@@ -338,7 +339,7 @@ def test_transition_scenario_forecast_is_approved_standalone_gold_star():
     assert "scenarios can be quantified" in record["expected_response"]
     assert record["provenance"]["production_commit"] == "2e95069c5160d04c2937ca601643032dc5e2ca6c"
     assert record["question_family_review"]["family_id"] == "qf-d7885386630377a7"
-    assert registry["integrity_audit"]["approved_gold_star_count"] == 211
-    assert registry["integrity_audit"]["registry_record_count"] == 252
-    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 70
-    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 69
+    assert registry["integrity_audit"]["approved_gold_star_count"] == sum(1 for item in registry["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD")
+    assert registry["integrity_audit"]["registry_record_count"] == len(registry["records"])
+    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == sum(1 for item in registry["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD" and item.get("gold_star_capabilities", {}).get("generation_class") == "user_approved_response_quality_exemplar")
+    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == sum(1 for item in registry["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD" and item.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True)
