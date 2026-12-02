@@ -9,6 +9,9 @@ from time import monotonic as _monotonic
 REQUEST_BUDGET_SECONDS = 24.0
 PROVIDER_CALL_MINIMUM_SECONDS = 1.0
 REPAIR_RESERVE_SECONDS = 6.0
+# Keep enough time after canonical discovery for one ordinary composition,
+# the bounded integrity repair, and final visitor-boundary validation.
+RETRIEVAL_RESERVE_SECONDS = 12.0
 
 
 def composition_provider_deadline(
@@ -62,3 +65,25 @@ def can_attempt_repair(
     if already_attempted:
         return False
     return remaining_seconds(deadline_monotonic, now=now) >= REPAIR_RESERVE_SECONDS
+
+
+def bounded_retrieval_timeout(
+    base_timeout: float | None,
+    deadline_monotonic: float | None,
+    *,
+    now: float | None = None,
+) -> float | None:
+    """Bound retrieval while preserving the composition and repair window.
+
+    A zero result means no outbound retrieval operation should be started.
+    The reserve is deliberately separate from the ordinary provider timeout:
+    canonical discovery must not consume the time needed to answer the visitor.
+    """
+    if deadline_monotonic is None:
+        return base_timeout
+    available = remaining_seconds(deadline_monotonic, now=now) - RETRIEVAL_RESERVE_SECONDS
+    if available < PROVIDER_CALL_MINIMUM_SECONDS:
+        return 0.0
+    if base_timeout is None:
+        return available
+    return min(max(0.0, float(base_timeout)), available)
