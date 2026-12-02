@@ -9,10 +9,12 @@
   "approval": "User explicitly instructed “elevate to gold star” on 2026-12-02 after reviewing this exact visitor-facing screenshot.",
   "approval_scope": "Immutable standalone response-quality exemplar only; no runtime transfer, exact-answer authority, deterministic-fallback eligibility, active quality contribution, or display serial allocation.",
   "doorway": {
-    "decision": "VISIBLE_DESTINATION_UNVERIFIED",
+    "decision": "VERIFIED_CANONICAL_DESTINATION",
     "title": "Why Social Media Makes Us Anxious: FOMO, Comparison, and Mental Health Explained",
-    "url": null,
-    "reason": "The screenshot displays a Continue Exploring card and an inline Living Archive reference, but the canonical destination URLs and their relevance were not independently verified. No doorway authority is granted."
+    "url": "https://geralddaquila.com/2025/06/10/why-social-media-makes-us-anxious-fomo-comparison-and-mental-health-explained/",
+    "wordpress_post_id": 2529,
+    "reason": "The published post directly addresses social comparison, FOMO, and social-media-related distress, contextualizing the answer's discussion of media-driven fragmentation.",
+    "inline_reference_discrepancy": "The screenshot's inline text names “Sacred Simplicity: Designing a Meaningful Life Around Your Light”; the published WordPress post title is “Sacred Simplicity: Designing a Minimalist Life Around Your Light.” The inline title mismatch is not certified as a doorway."
   },
-  "evidence_boundary": "The screenshot establishes the visitor-facing question, answer, and visible Continue Exploring card reviewed for approval. It does not establish deployment identity, provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes."
+  "evidence_boundary": "The screenshot establishes the visitor-facing question, answer, and displayed card. WordPress MCP verifies the card destination as published post 2529 with the canonical permalink. The inline Sacred Simplicity title differs from the published post title and is not certified. Deployment identity, provider invocation provenance, held-out transfer, runtime contribution, and measured visitor outcomes are not established."
 }
