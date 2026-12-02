@@ -158,6 +158,7 @@ def test_existing_approved_inventory_and_active_contributor_counts_are_preserved
         "general-guide-conversational-continuity-source-revalidation-2026-12-02",
         "general-guide-gold-star-registry-coverage-method-2026-12-02",
         "general-guide-benchmark-domain-sample-reporting-2026-12-02",
+        "general-guide-knowledge-stewardship-2026-12-02",
         "general-guide-stewardship-limited-authority-2026-12-02",
     }
 
