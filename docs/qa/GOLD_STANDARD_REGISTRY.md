@@ -2716,3 +2716,14 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Evidence boundary:** The screenshot establishes the visitor-facing question, answer, and card. WordPress independently verifies post 2240 and its canonical permalink. Render independently confirmed both services live on commit `7354e952c55a64a0377de86882a6b471df9f5ee2`; the screenshot is not cryptographically bound to a request ID or provider invocation. No held-out transfer or measured visitor outcome is claimed.
 
 - **Reconciled canonical registry:** 253 records; 212 approved Gold Stars; 139 active runtime contributors; 71 response-quality exemplars (70 standalone); 39 numbered; 173 explicitly unassigned; zero duplicate benchmark IDs.
+
+
+## Smallest faithful action — embodied awareness — approved 2026-12-02
+
+- **Gold Star:** `general-guide-smallest-faithful-action-embodied-awareness-2026-12-02` preserves the exact visitor-facing response to “What is the smallest faithful action that embodies this awareness?” as an immutable standalone response-quality exemplar. The answer proposes one mindful breath as a low-complexity practice, explains attention, intention, and embodiment, and qualifies the spiritual/mindfulness references as general traditions rather than a verified Archive quotation.
+- **Assessment:** 9.0/10 (assistant assessment; not a user-assigned rating).
+- **Visitor evidence:** User-supplied screenshot `image.webp`; SHA-256 `4422a6bb5e2fdb99bfc6d6916aeb367e60e790bccff3d48b454465fe6c0dffad`. User explicitly instructed “elevate to gold star” on 2026-12-02.
+- **Doorway:** The visible Continue Exploring title is “Stewardship”. Its destination URL and incremental relevance are unverified; no canonical doorway authority is granted.
+- **Governance:** Standalone response-quality exemplar only. No display serial, exact-answer authority, deterministic-fallback eligibility, active quality contribution, or runtime/adaptive transfer is granted.
+- **Evidence boundary:** The screenshot establishes the visible visitor-facing question, response, and card title only. It does not establish provider invocation provenance, deployment identity, held-out transfer, or measured visitor outcomes.
+- **Reconciled canonical registry:** 258 records; 217 approved Gold Stars; 140 active runtime contributors; 76 response-quality exemplars (74 standalone); 39 numbered; 178 explicitly unassigned.
