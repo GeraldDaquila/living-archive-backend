@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 import { readFileSync, mkdirSync } from "node:fs";
 
-const GUIDE_URL = "https://geralddaquila.com/the-guide-find-your-way2/?qa_verify=guide-continuity-20261018c&qa_run=20261119b";
+const GUIDE_URL = `https://geralddaquila.com/the-guide-find-your-way2/?qa_verify=guide-continuity-20261202d&qa_run=${Date.now()}`;
 const API_PATTERN = /\/api\/query(?:\/|\?|$)/;
 const EXPECTED_CONTROLLER_ARTIFACT = "guide-controller-v489.335.js";
 const CANDIDATE_CONTROLLER_SOURCE = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js", "utf8");
@@ -237,6 +237,7 @@ await page.route("**/*", async route => {
 
 try {
   mark("test_start", { url: GUIDE_URL, mode: "intercepted_mock_api_only" });
+  await page.setExtraHTTPHeaders({ "Cache-Control": "no-cache, no-store, max-age=0", "Pragma": "no-cache" });
   await page.goto(GUIDE_URL, { waitUntil: "domcontentloaded" });
   await page.addStyleTag({ content: CANDIDATE_ANSWER_CSS });
   // The public WordPress page may still carry the previous snippet. Inject
