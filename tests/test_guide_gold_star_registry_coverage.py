@@ -1,5 +1,8 @@
 """Visitor-boundary contract for Gold Star registry coverage questions."""
 
+import asyncio
+import json
+
 import deterministic_answer_recovery as recovery
 import main
 
@@ -101,3 +104,64 @@ def test_terminal_visitor_boundary_repairs_bad_answer_and_clears_every_doorway_a
     assert result["doorway_decision"] == "omit"
     assert result["doorway_selection_status"] == "AUTHORIZED_OMISSION"
     assert result["navigation_suppressed_by_task_contract"] is True
+
+
+
+async def _post_exact_question_through_outer_visitor_boundary(query):
+    body = json.dumps({"query": query, "history": []}).encode("utf-8")
+    sent = []
+    consumed = False
+
+    async def receive():
+        nonlocal consumed
+        if not consumed:
+            consumed = True
+            return {"type": "http.request", "body": body, "more_body": False}
+        return {"type": "http.disconnect"}
+
+    async def send(message):
+        sent.append(message)
+
+    scope = {
+        "type": "http",
+        "asgi": {"version": "3.0", "spec_version": "2.3"},
+        "http_version": "1.1",
+        "method": "POST",
+        "scheme": "https",
+        "path": "/api/query",
+        "raw_path": b"/api/query",
+        "query_string": b"",
+        "root_path": "",
+        "headers": [(b"content-type", b"application/json")],
+        "client": ("127.0.0.1", 43123),
+        "server": ("testserver", 443),
+    }
+    await main._guide_outer_visitor_response_boundary(scope, receive, send)
+    start = next(message for message in sent if message["type"] == "http.response.start")
+    response_body = b"".join(
+        message.get("body", b"")
+        for message in sent
+        if message["type"] == "http.response.body"
+    )
+    return start["status"], json.loads(response_body.decode("utf-8"))
+
+
+def test_exact_screenshot_question_survives_outer_asgi_boundary_in_deterministic_only_mode(monkeypatch):
+    def forbidden(*args, **kwargs):
+        raise AssertionError("The exact method question must not invoke retrieval or a provider.")
+
+    monkeypatch.setenv("USE_REASONING_PROVIDER_MODE", "deterministic_only")
+    monkeypatch.setattr(main.use_core, "fetch_canonical_context", forbidden)
+    monkeypatch.setattr(main, "route_with_model_bank", forbidden)
+
+    status, payload = asyncio.run(_post_exact_question_through_outer_visitor_boundary(QUESTION))
+
+    assert status == 200
+    assert payload["ok"] is True
+    assert recovery.has_guide_gold_star_registry_coverage_explanation(payload["response"])
+    assert "start by defining the outcome" not in payload["response"].casefold()
+    assert payload["route_source"] == "guide_gold_star_registry_coverage_early_boundary"
+    assert payload["response_provenance"]["llm_invoked"] is False
+    assert payload.get("recommendation") is None
+    assert payload.get("canonical_doorway") is None
+    assert payload.get("doorway_decision") == "omit"
