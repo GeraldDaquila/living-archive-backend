@@ -1,0 +1,18 @@
+{
+  "fixture_id": "general-guide-recurring-life-pattern-stewardship-curriculum-2026-12-02",
+  "status": "USER_APPROVED_GOLD_STANDARD",
+  "source": "user_supplied_visitor_facing_screenshot",
+  "question": "What recurring life pattern may be a curriculum rather than a punishment—and what capacity is it asking me to develop?",
+  "response": "A recurring life pattern that feels like a punishment can actually be a curriculum—a series of situations that repeatedly invite you to practice a particular capacity. One common example is the “caretaker loop,” where you repeatedly find yourself caring for others who are overwhelmed, dependent, or in crisis. Instead of viewing these moments as merely burdens, they can be understood as a curriculum for developing stewardship: the ability to hold responsibility for something larger than yourself, yet nurture growth, and to act with sustained, compassionate presence.\n\nWhen this pattern shows up, ask yourself what it is asking you to become. Is it urging you to learn how to set boundaries while still offering support? Is it calling you to practice discernment about when to intervene and when to step back? The core capacity being cultivated is often stewardship, which includes:\n\n1. **Responsibility** – recognizing that you are entrusted with another’s well-being and taking it seriously.\n2. **Discernment** – seeing the deeper needs behind the surface crisis and choosing actions that foster long-term growth.\n3. **Bounded generosity** – offering help without losing yourself, maintaining your own wholeness while serving.\n\nBy reframing the pattern as a curriculum, you shift from feeling punished to seeing each recurrence as a lesson that builds these stewardship skills. The more you practice, the more the capacity strengthens, eventually allowing you to respond to similar situations with greater ease and wisdom.\n\n**Next Step:** Explore the “Soul Blueprint Reading” series, which offers reflective frameworks for recognizing and working with recurring life patterns.",
+  "screenshot_filename": "image(8).webp",
+  "screenshot_sha256": "455c2cf993a693c8afd99014b9e89d84064ecba77e49f44b60df8ae16c7f6055",
+  "approval": "User explicitly instructed “elevate to gold star” on 2026-12-02 after reviewing this exact visitor-facing screenshot.",
+  "approval_scope": "Immutable standalone response-quality exemplar only; no runtime transfer, exact-answer authority, deterministic-fallback eligibility, active quality contribution, or display serial allocation.",
+  "doorway": {
+    "decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+    "title": "Why Stewardship?",
+    "url": null,
+    "reason": "The screenshot displays the title, but no canonical destination URL was independently verified."
+  },
+  "evidence_boundary": "The screenshot establishes the visitor-facing question, answer, and displayed card title. It does not establish deployment identity, provider invocation provenance, canonical destination URL, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes."
+}
