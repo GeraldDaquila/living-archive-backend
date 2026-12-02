@@ -70,3 +70,38 @@ def test_candidate_lesson_transfer_is_registered_for_deterministic_recovery():
     from deterministic_answer_recovery import has_registered_recovery
 
     assert has_registered_recovery(QUESTION)
+
+
+
+def test_gold_star_matrix_covers_five_unfamiliar_same_family_paraphrases():
+    cases = (
+        "A candidate lesson answers the original question correctly but fails unfamiliar prompts in the same reasoning family.",
+        "The lesson candidate solved its initial test item, but does not generalize to unseen items in the same family.",
+        "A candidate exemplar passed the seed question and cannot transfer to novel questions from the same reasoning family.",
+        "The candidate lesson succeeds on its original item, yet it fails held-out questions that test the same reasoning family.",
+        "A candidate lesson answers the initial question correctly, but fails on different unfamiliar questions in the same reasoning family.",
+    )
+    assert all(is_candidate_lesson_transfer_question(case) for case in cases)
+    response = build_candidate_lesson_transfer_recovery().casefold()
+    assert "at least five held-out same-family cases" in response
+    assert "at least a 90% pass rate" in response
+    assert "at least two boundary cases" in response
+    assert "at least three adjacent-family negative controls" in response
+    assert "does not itself approve or register the award" in response
+
+
+def test_gold_star_matrix_rejects_two_boundary_cases():
+    cases = (
+        "A candidate lesson passes its original test question. What should happen next?",
+        "A candidate lesson passes its seed question but fails unfamiliar questions in a different reasoning family.",
+    )
+    assert all(not is_candidate_lesson_transfer_question(case) for case in cases)
+
+
+def test_gold_star_matrix_rejects_three_adjacent_family_negative_controls():
+    cases = (
+        "A candidate lesson passes its original test question but fails unfamiliar questions in an adjacent reasoning family.",
+        "A candidate lesson succeeds on its seed item but fails novel examples about a different topic.",
+        "A candidate lesson passes its original question and struggles with adjacent-family negative controls.",
+    )
+    assert all(not is_candidate_lesson_transfer_question(case) for case in cases)
