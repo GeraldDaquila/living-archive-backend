@@ -3,8 +3,8 @@
   "purpose": "Historical batch classification snapshot for the original approved tranche. The totals below are the canonical registry and transfer-map counts recorded when this batch audit was generated; they are historical snapshots, not live totals. Classifications remain the explicitly scoped 23-record historical batch and must not be interpreted as the full current approved inventory.",
   "generated_from_registry": "docs/qa/gold_standard_registry.json",
   "totals": {
-    "canonical_registry_records": 254,
-    "canonical_approved_gold_standards": 213,
+    "canonical_registry_records": 255,
+    "canonical_approved_gold_standards": 214,
     "canonical_runtime_transfer_approved": 139,
     "general_purpose_runtime_transfer_records": 135,
     "general_purpose_transfer_map_entries": 135,

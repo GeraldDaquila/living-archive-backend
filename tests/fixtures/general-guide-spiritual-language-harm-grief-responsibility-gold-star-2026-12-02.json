@@ -1,0 +1,83 @@
+{
+  "benchmark_id": "general-guide-spiritual-language-harm-grief-responsibility-2026-12-02",
+  "status": "USER_APPROVED_GOLD_STANDARD",
+  "subsystem": "general-purpose-guide",
+  "query": "Am I using spiritual language to explain away harm, avoid grief, or evade ordinary responsibility?",
+  "expected_response": "It can be helpful to pause and ask yourself a few concrete questions about the way you're speaking about harm, grief, or responsibility. The Living Archive consistently warns against outsourcing accountability to metaphor or 'spiritual' framing, urging personal responsibility and discernment.\n\n**Self-inquiry checklist**\n\n1. **What am I describing?** Identify the concrete situation (a hurtful action, a loss, a duty) rather than labeling it only in spiritual terms.\n2. **Who is affected?** List the people (including yourself) who experience the impact.\n3. **What language am I using?** Note any phrases that turn the issue into a 'lesson,' 'karma,' or 'spiritual growth' without naming the concrete cause.\n4. **What responsibility am I avoiding?** Ask whether you are sidestepping a specific action you could take (apology, repair, setting a boundary, grieving).\n5. **What would genuine responsibility look like?** Imagine the next step you could take that directly addresses the harm or loss.\n\nIf you find that spiritual language is consistently substituting for these concrete steps, try a reversible experiment for one week: describe any conflict or pain you encounter using only factual statements (who, what, when, how) and then note what actions you feel compelled to take. Compare this to your usual pattern of framing the same events spiritually. If the factual framing leads to clearer next steps or less avoidance, it suggests the spiritual language was serving as a shield.\n\nThe Archive's orientation emphasizes that language is provisional and that meaning should emerge from pattern, consequence, and coherence over time. Applying that principle means testing whether your spiritual phrasing holds up when you examine the outcomes it produces. If it repeatedly deflects responsibility, the evidence points toward a need to shift toward more direct, accountable language.\n\n**Bottom line:** Spiritual language is not inherently wrong, but when it functions to explain away harm, dodge grief, or evade ordinary responsibility, it undermines personal accountability. Use the checklist and the short experiment above to see whether your phrasing is serving insight or avoidance, and adjust accordingly.",
+  "expected_doorway": null,
+  "doorway_status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+  "observed_doorway_title": "Healing the Soul's Layers: A Multidisciplinary Exploration of Body, Mind, and Spirit in Spiritual Awakening",
+  "doorway_note": "The user-supplied visitor screenshot displays this continuation title as a link. Its destination and underlying content have not been independently verified in this elevation pass; preserve the observed title as provenance only and do not treat it as a canonical doorway.",
+  "assistant_assessment_out_of_10": 9,
+  "rating_out_of_10": null,
+  "approval_state": "USER APPROVED GOLD STAR — exact visitor-facing response reviewed and explicitly approved for elevation on 2026-12-02.",
+  "user_reviewed_response": true,
+  "explicit_user_elevation_approval": true,
+  "elevation_approval_evidence": "User instruction on 2026-12-02 after reviewing the visitor-facing screenshot: “elevate to gold star”.",
+  "assertions": [
+    "Directly addresses the visitor's self-question about spiritual language being used to explain away harm, avoid grief, or evade ordinary responsibility.",
+    "Moves from naming the concrete situation to identifying affected people, examining language, recognizing avoided responsibility, and specifying a next responsible action.",
+    "Distinguishes spiritual language as a potentially meaningful mode of expression from its use as a shield against accountability.",
+    "Offers a reversible one-week factual-description experiment rather than diagnosing the visitor or prescribing a universal remedy.",
+    "Applies the Archive's provisional-language orientation through pattern, consequence, and coherence over time.",
+    "Preserves the continuation title as observed screenshot content only; no unverified destination is promoted to canonical authority."
+  ],
+  "provenance": {
+    "source": "User-supplied screenshot of the Guide visitor-facing Search response, reviewed and explicitly approved for Gold Star elevation on 2026-12-02.",
+    "source_date": "2026-12-02",
+    "live_surface": "Guide visitor-facing Search response",
+    "source_ref": "User-supplied screenshot and explicit instruction “elevate to gold star” on 2026-12-02.",
+    "screenshot_filename": "image.png",
+    "screenshot_sha256": "137aa842d66cb21ffc77dff84f35b8e3e11b86ea7e07d7a0f8273ab03487986f",
+    "review_assessment": "Assistant assessment: 9.0/10; not a user-assigned rating.",
+    "evidence_boundary": "The supplied screenshot establishes the exact visitor question, rendered answer, and visible continuation title. The screenshot alone does not establish the destination URL or content of the continuation resource, provider invocation provenance, deployment identity or commit, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes.",
+    "live_render_verification": {
+      "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+      "reviewed_at": "2026-12-02",
+      "screenshot_filename": "image.png",
+      "screenshot_sha256": "137aa842d66cb21ffc77dff84f35b8e3e11b86ea7e07d7a0f8273ab03487986f",
+      "visitor_question": "Am I using spiritual language to explain away harm, avoid grief, or evade ordinary responsibility?",
+      "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+      "doorway_title": "Healing the Soul's Layers: A Multidisciplinary Exploration of Body, Mind, and Spirit in Spiritual Awakening",
+      "doorway_url": "",
+      "visual_contract": [
+        "The visitor-facing Search result shows the exact question and the five-part self-inquiry checklist preserved in expected_response.",
+        "The response distinguishes concrete events and consequences from spiritual labels that may obscure them.",
+        "The response identifies affected people, including the visitor, rather than treating the issue as purely internal.",
+        "The response proposes a reversible one-week experiment using factual descriptions and observation of resulting actions.",
+        "The response applies provisional language and meaning through pattern, consequence, and coherence over time.",
+        "The continuation title is visible, but its destination and content remain unverified."
+      ],
+      "evidence_boundary": "The screenshot verifies the visitor-facing answer and the visible continuation title. It does not establish the target URL or content, provider invocation provenance, deployment identity, held-out transfer, active runtime contribution, or measured visitor outcomes."
+    }
+  },
+  "freeze_policy": "immutable_user_approved_gold_standard",
+  "known_theme": "spiritual language; spiritual bypassing; harm; grief; ordinary responsibility; personal accountability; discernment; provisional language; reversible self-inquiry",
+  "runtime_transfer": false,
+  "gold_star_capabilities": {
+    "generation_class": "user_approved_response_quality_exemplar",
+    "standalone_response_quality_exemplar": true,
+    "exact_answer_authority": false,
+    "active_quality_contributor": false,
+    "deterministic_fallback_eligible": false,
+    "reasoning_family": "spiritual_language_accountability_self_inquiry",
+    "transferable_discipline": "When a visitor questions whether spiritual framing is displacing ordinary responsibility, return attention to the concrete event, affected people, language used, avoided action, and a proportionate next step; use observable patterns and consequences to distinguish insight from avoidance.",
+    "abstention_boundary": "Do not diagnose the visitor, assume the facts or nature of harm, prescribe confrontation where unsafe, pathologize spiritual language itself, or treat spiritual framing as inherently evasive. Do not certify the observed continuation title as a canonical destination without independently verifying its URL and content. Standalone approval grants no runtime authority, exact-answer authority, active contribution, or deterministic fallback eligibility."
+  },
+  "reasoning_family": "spiritual_language_accountability_self_inquiry",
+  "transferable_lesson": "A useful test of spiritual framing is whether it helps people face concrete events, affected people, grief, and responsibility—or repeatedly converts them into abstractions that defer accountable action.",
+  "transfer_boundary": "Transfer the self-inquiry structure only to closely related questions about spiritual framing and accountability. Do not diagnose motive, assume harm details, or transfer this exact answer or observed continuation to unrelated questions. This is a standalone response-quality exemplar only.",
+  "user_approved_at": "2026-12-02",
+  "numbering_status": "UNASSIGNED",
+  "admission_boundary": "Standalone response-quality exemplar only; no runtime authority, exact-answer authority, active quality contribution, deterministic fallback eligibility, or display serial.",
+  "question_family_review": {
+    "family_id": "qf-54921690dd69998f",
+    "classification": "NEW_QUESTION_FAMILY",
+    "reviewed_by": "user",
+    "reviewed_at": "2026-12-02",
+    "rationale": "This exact question asks the visitor to examine whether their own spiritual language is displacing attention to harm, grief, and ordinary responsibility. It is distinct from the conceptual definition of spiritual bypassing and from the prior relational scenario about contemplative practice delaying an urgent conversation.",
+    "related_benchmark_ids": []
+  },
+  "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+  "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested."
+}
