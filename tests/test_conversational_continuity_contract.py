@@ -130,3 +130,17 @@ def test_basic_inquiry_passes_contextual_search_hints_to_canonical_retrieval():
         "context_data = use_core.fetch_canonical_context(resource_query)"
     )
     assert "prior_answer_as_evidence=false" in source
+
+
+def test_contextual_retrieval_augments_instead_of_suppressing_existing_concept_retrieval():
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "main.py").read_text(encoding="utf-8")
+    start = source.index("    _contextual_retrieval_query = build_contextual_retrieval_query(query, history)")
+    end = source.index("    # Check the published Glossary", start)
+    block = source[start:end]
+    assert "not correction_subject" in block
+    assert "not source_trace_request" in block
+    assert "not concept_subject" not in block
+    assert "not discovery_subject" not in block
+    assert "_contextual_retrieval_query} | {resource_query" in block
