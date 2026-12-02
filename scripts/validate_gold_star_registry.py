@@ -718,10 +718,20 @@ def validate_new_approval_live_render_evidence(current_records, base_records):
             if not str(verification.get("doorway_verified_permalink") or "").strip():
                 fail(f"{benchmark_id} live screenshot doorway lacks an independently verified canonical permalink")
         elif doorway is None:
-            if verification.get("doorway_decision") != "INTENTIONALLY_NONE":
-                fail(f"{benchmark_id} has no doorway but lacks screenshot evidence of intentional omission")
-            if verification.get("doorway_title") or verification.get("doorway_url"):
-                fail(f"{benchmark_id} intentional doorway omission conflicts with a visible doorway")
+            doorway_decision = verification.get("doorway_decision")
+            if doorway_decision == "INTENTIONALLY_NONE":
+                if verification.get("doorway_title") or verification.get("doorway_url"):
+                    fail(f"{benchmark_id} intentional doorway omission conflicts with a visible doorway")
+            elif doorway_decision == "OBSERVED_UNVERIFIED_NOT_APPROVED":
+                observed_title = record.get("observed_doorway_title")
+                if record.get("doorway_status") != "OBSERVED_UNVERIFIED_NOT_APPROVED":
+                    fail(f"{benchmark_id} observed doorway lacks the matching unapproved doorway status")
+                if not str(observed_title or "").strip() or verification.get("doorway_title") != observed_title:
+                    fail(f"{benchmark_id} observed unverified doorway title does not match screenshot evidence")
+                if verification.get("doorway_url") not in ("", None):
+                    fail(f"{benchmark_id} unverified doorway must not carry an unverified URL")
+            else:
+                fail(f"{benchmark_id} has no approved doorway but lacks a recognized screenshot doorway decision")
         else:
             fail(f"{benchmark_id} has an invalid expected_doorway state")
     return new_approvals
