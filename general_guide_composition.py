@@ -21,6 +21,7 @@ from typing import Any, Dict, List, Optional
 
 from gold_star_question_contract import build_question_contract, validate_question_contract
 from conversational_continuity_contract import build_conversational_continuity_instruction
+from guide_conversational_continuity_architecture import recovery_response as _guide_conversational_continuity_architecture_recovery
 from response_promise_contract import (
     evaluate_response_promise_completeness,
     build_incomplete_promise_recovery,
@@ -6903,6 +6904,20 @@ def compose(
     question_contract = build_question_contract(question)
     if not validate_question_contract(question_contract).get("valid"):
         raise RuntimeError("General Guide question contract failed schema validation.")
+
+    # USE-architecture questions need a task-specific answer, not generic
+    # stewardship reflection. Resolve this before provider generation so the
+    # visitor receives the actual continuity/revalidation method consistently.
+    guide_conversational_continuity_architecture_recovery = (
+        _guide_conversational_continuity_architecture_recovery(question)
+    )
+    if guide_conversational_continuity_architecture_recovery is not None:
+        _emit_guide_outcome(
+            "deterministic_boundary",
+            source="guide_conversational_continuity_architecture",
+            semantic_status="direct_architecture_answer_and_source_boundary",
+        )
+        return guide_conversational_continuity_architecture_recovery
 
     # This verified Archive example family has a complete, source-grounded
     # answer contract. Resolve it before provider generation so outages or a
