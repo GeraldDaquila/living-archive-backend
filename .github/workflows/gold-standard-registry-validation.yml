@@ -51,6 +51,9 @@ on:
       - "docs/qa/gold_star_visitor_evidence_manifest.json"
       - "docs/qa/GOLD_STAR_VISITOR_EVIDENCE_INDEX.md"
       - "tests/test_gold_star_visitor_evidence_index.py"
+      - "tests/fixtures/general-guide-conversational-continuity-source-revalidation-gold-star-2026-12-02.json"
+      - "tests/test_guide_conversational_continuity_source_revalidation_gold_star.py"
+      - "guide_conversational_continuity_architecture.py"
       - ".github/workflows/gold-standard-registry-validation.yml"
   push:
     branches: [main]
