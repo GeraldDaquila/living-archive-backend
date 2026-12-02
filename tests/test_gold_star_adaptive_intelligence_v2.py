@@ -140,6 +140,7 @@ def test_existing_approved_inventory_and_active_contributor_counts_are_preserved
         "general-guide-spiritual-language-harm-grief-responsibility-2026-12-02",
         "general-guide-grief-new-phase-integrity-2026-12-02",
         "general-guide-smallest-faithful-action-embodied-awareness-2026-12-02",
+        "general-guide-map-framework-witness-essay-practical-guide-2026-12-02",
         "general-guide-archive-is-living-meaning-2026-12-02",
         "general-guide-coherence-environments-media-people-practices-2026-12-02",
         "general-guide-feedback-loop-distinction-2026-11-30",
