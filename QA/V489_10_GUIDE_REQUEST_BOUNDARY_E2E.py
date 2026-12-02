@@ -629,3 +629,228 @@ def test_practical_stewardship_request_bypasses_oversized_composition_envelope(m
     assert payload["answer_basis"]["label"] == "General knowledge"
     assert payload["processing"] == "basic_inquiry"
 
+
+CONTINUITY_ARCHITECTURE_QUERY = (
+    "A visitor follows a suggested doorway and asks a follow-up question that "
+    "depends on the previous discussion. How should USE preserve conversational "
+    "context while re-evaluating the relevant Archive sources?"
+)
+
+
+async def _post_query_through_outer_visitor_boundary(query, history=None):
+    body = json.dumps({
+        "query": query,
+        "history": history or [],
+    }).encode("utf-8")
+    sent = []
+    consumed = False
+
+    async def receive():
+        nonlocal consumed
+        if not consumed:
+            consumed = True
+            return {"type": "http.request", "body": body, "more_body": False}
+        return {"type": "http.disconnect"}
+
+    async def send(message):
+        sent.append(message)
+
+    scope = {
+        "type": "http",
+        "asgi": {"version": "3.0", "spec_version": "2.3"},
+        "http_version": "1.1",
+        "method": "POST",
+        "scheme": "https",
+        "path": "/api/query",
+        "raw_path": b"/api/query",
+        "query_string": b"",
+        "root_path": "",
+        "headers": [(b"content-type", b"application/json")],
+        "client": ("127.0.0.1", 43123),
+        "server": ("testserver", 443),
+    }
+    await use_main._guide_outer_visitor_response_boundary(scope, receive, send)
+    start = next(
+        message for message in sent
+        if message["type"] == "http.response.start"
+    )
+    response_body = b"".join(
+        message.get("body", b"")
+        for message in sent
+        if message["type"] == "http.response.body"
+    )
+    return start["status"], json.loads(response_body.decode("utf-8"))
+
+
+def test_continuity_architecture_answer_survives_actual_visitor_path_in_deterministic_only_mode(monkeypatch):
+    # This is the regression the composer-only test could not detect: the public
+    # request boundary has deterministic/provider bypass branches before compose().
+    composition_calls = _install_controlled_provider_and_retrieval(monkeypatch)
+    monkeypatch.setenv("USE_REASONING_PROVIDER_MODE", "deterministic_only")
+    monkeypatch.setattr(
+        use_main,
+        "_guide_restore_verified_doorway",
+        lambda payload, query: payload,
+    )
+
+    assert not use_main._basic_inquiry_requires_macro_routing(
+        CONTINUITY_ARCHITECTURE_QUERY
+    )
+    status, payload = asyncio.run(
+        _post_query_through_outer_visitor_boundary(
+            CONTINUITY_ARCHITECTURE_QUERY,
+            history=[
+                {
+                    "role": "user",
+                    "content": "What did the previous Archive doorway establish?",
+                },
+                {
+                    "role": "assistant",
+                    "content": "The earlier answer discussed a related source.",
+                    "recommendation": {
+                        "title": "Prior Navigator doorway",
+                        "url": "https://geralddaquila.com/prior-navigator/",
+                    },
+                },
+            ],
+        )
+    )
+
+    assert status == 200
+    assert payload["ok"] is True
+    answer = payload["response"].casefold()
+    for required in (
+        "bounded context",
+        "new question primary",
+        "retrieve canonical source material",
+        "conversation history, not evidence",
+        "directly states",
+        "synthesizes across sources",
+        "interpretation or inference",
+        "reassess the doorway",
+    ):
+        assert required in answer
+    assert "start by defining the outcome" not in answer
+    assert payload["route_source"] == (
+        "guide_conversational_continuity_architecture_early_boundary"
+    )
+    assert payload["response_provenance"]["provider"] == (
+        "guide_conversational_continuity_architecture_visitor_boundary"
+    )
+    assert composition_calls == []
+
+
+
+def test_referential_followup_uses_prior_turns_as_hints_and_fresh_retrieval_as_evidence(monkeypatch):
+    composition_calls = _install_controlled_provider_and_retrieval(monkeypatch)
+    monkeypatch.setenv("USE_REASONING_PROVIDER_MODE", "auto")
+    monkeypatch.setattr(
+        use_main,
+        "_guide_restore_verified_doorway",
+        lambda payload, query: payload,
+    )
+    followup_answer = (
+        "The current canonical source supports the point by connecting stewardship "
+        "with responsibilities and decisions that affect other people. The earlier "
+        "discussion helps identify the topic and doorway, but the earlier Guide "
+        "answer is not evidence for the claim.\n\n"
+        "The retrieved Applied Stewardship Program material describes a case-based "
+        "framework for ethical leadership and systems responsibility, including "
+        "decisions that influence others and shared resources. That supports the "
+        "narrower relationship between stewardship and institutional responsibility; "
+        "it does not establish every broader conclusion that might have appeared "
+        "in the previous answer.\n\n"
+        "The conclusion should therefore stay within what the current source text "
+        "supports. If a stronger claim is needed, retrieve additional canonical "
+        "material or qualify the inference rather than treating the prior answer "
+        "as proof."
+    )
+
+    def controlled_followup_provider(**kwargs):
+        composition_calls.append(kwargs["operation"])
+        candidate = {
+            "response": followup_answer,
+            "doorway_title": CANONICAL_TITLE,
+            "response_shape": "explanatory",
+        }
+        parsed = kwargs["parse"](json.dumps(candidate, ensure_ascii=False))
+        return {
+            "parsed": parsed,
+            "provider": "controlled_test_provider",
+            "model": "controlled_test_model",
+            "preference_order": ["controlled_test_provider:controlled_test_model"],
+        }
+
+    monkeypatch.setattr(
+        general_guide_composition,
+        "route_with_model_bank",
+        controlled_followup_provider,
+    )
+
+    retrieval_queries = []
+    original_fetch = use_main.use_core.fetch_canonical_context
+
+    def capture_retrieval_query(query):
+        retrieval_queries.append(query)
+        return original_fetch(query)
+
+    monkeypatch.setattr(
+        use_main.use_core,
+        "fetch_canonical_context",
+        capture_retrieval_query,
+    )
+
+    composition_inputs = {}
+    original_compose = general_guide_composition.compose
+
+    def capture_composition_inputs(**kwargs):
+        composition_inputs["history_text"] = kwargs.get("history_text") or ""
+        composition_inputs["context_data"] = kwargs.get("context_data") or {}
+        return original_compose(**kwargs)
+
+    monkeypatch.setattr(
+        general_guide_composition,
+        "compose",
+        capture_composition_inputs,
+    )
+
+    prior_topic = (
+        "What does the Archive say about stewardship and institutional responsibility?"
+    )
+    prior_answer = (
+        "PRIOR_GUIDE_ANSWER_IS_CONTEXT_ONLY: the earlier response described a framework."
+    )
+    doorway_title = "Stewardship and Institutional Responsibility"
+    status, payload = asyncio.run(
+        _post_query_through_outer_visitor_boundary(
+            "How does that source support the point?",
+            history=[
+                {"role": "user", "content": prior_topic},
+                {
+                    "role": "assistant",
+                    "content": prior_answer,
+                    "recommendation": {
+                        "title": doorway_title,
+                        "url": "https://geralddaquila.com/stewardship/",
+                    },
+                },
+            ],
+        )
+    )
+
+    assert status == 200
+    assert payload["ok"] is True
+    assert "current canonical source supports the point" in payload["response"].casefold()
+    assert retrieval_queries
+    contextual_query = retrieval_queries[0]
+    assert contextual_query.startswith("How does that source support the point?")
+    assert prior_topic.casefold() in contextual_query.casefold()
+    assert doorway_title.casefold() in contextual_query.casefold()
+    assert "PRIOR_GUIDE_ANSWER_IS_CONTEXT_ONLY" not in contextual_query
+    assert prior_topic in composition_inputs["history_text"]
+    assert prior_answer in composition_inputs["history_text"]
+    assert "Applied Stewardship Program" in str(
+        composition_inputs["context_data"].get("generation_authority_protected_docs")
+    )
+    assert prior_answer not in str(composition_inputs["context_data"])
+    assert composition_calls == ["general_guide_composition"]
