@@ -33,7 +33,7 @@ def test_knowledge_stewardship_gold_star_successor_corrects_identified_weaknesse
     assert candidate["gold_star_capabilities"]["standalone_response_quality_exemplar"] is True
     assert candidate["runtime_exact_query_successor"] == "general-guide-knowledge-stewardship-exact-query-release-2026-12-02"
     assert candidate["runtime_exact_answer_authority_delegated"] is True
-    assert candidate["gold_star_capabilities"]["active_quality_contribution"] is False
+    assert candidate["gold_star_capabilities"]["active_quality_contributor"] is False
     assert candidate["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
     assert candidate["numbering_status"] == "UNASSIGNED"
     assert candidate["provenance"]["near_miss_reference"].endswith("nearmiss-visitor-2026-12-02.json")
@@ -85,7 +85,7 @@ def test_exact_query_release_candidate_preserves_gold_star_authority_boundaries(
         if item["benchmark_id"] == "general-guide-knowledge-stewardship-2026-12-02"
     )
     candidate = next(
-        item for item in registry["records"]
+        item for item in registry["exact_query_release_candidates"]
         if item["benchmark_id"] == "general-guide-knowledge-stewardship-exact-query-release-2026-12-02"
     )
     assert predecessor["status"] == "USER_APPROVED_GOLD_STANDARD"
