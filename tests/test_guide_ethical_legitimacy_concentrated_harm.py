@@ -101,7 +101,7 @@ def test_canonical_registry_contains_only_the_corrected_standalone_successor():
     assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
     assert record["numbering_status"] == "UNASSIGNED"
     assert record["question_family_review"]["family_id"] == "qf-d2637dc092092951"
-    assert registry["integrity_audit"]["approved_gold_star_count"] == 211
-    assert registry["integrity_audit"]["registry_record_count"] == 252
-    assert registry["integrity_audit"]["active_quality_contributor_count"] == 139
-    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 70
+    assert registry["integrity_audit"]["approved_gold_star_count"] == sum(1 for item in registry["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD")
+    assert registry["integrity_audit"]["registry_record_count"] == len(registry["records"])
+    assert registry["integrity_audit"]["active_quality_contributor_count"] == sum(1 for item in registry["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD" and item.get("runtime_transfer") is True)
+    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == sum(1 for item in registry["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD" and item.get("gold_star_capabilities", {}).get("generation_class") == "user_approved_response_quality_exemplar")

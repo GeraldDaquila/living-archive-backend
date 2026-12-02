@@ -3404,7 +3404,7 @@ def test_promotion_family_responsibilities_gold_star_matches_frozen_fixture():
     assert len(approved) == audit["approved_gold_star_count"]
     assert len(quality) == audit["approved_response_quality_exemplar_count"]
     assert len(standalone) == audit["standalone_response_quality_exemplar_count"]
-    assert audit["active_quality_contributor_count"] == len(active)
+    assert audit["active_quality_contributor_count"] == sum(1 for item in approved if item.get("runtime_transfer") is True)
     assert audit["numbered_gold_star_record_count"] == len(numbered)
     assert audit["unassigned_approved_gold_star_count"] == len(unassigned)
     assert registry["audit"] == audit
