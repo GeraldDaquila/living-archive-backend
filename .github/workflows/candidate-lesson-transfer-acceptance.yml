@@ -1,0 +1,141 @@
+name: Candidate lesson transfer recovery acceptance
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "main.py"
+      - "deterministic_answer_recovery.py"
+      - "candidate_lesson_transfer_contract.py"
+      - "tests/test_candidate_lesson_transfer_contract.py"
+      - ".github/workflows/candidate-lesson-transfer-acceptance.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: candidate-lesson-transfer-acceptance-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  candidate-local-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      PYTHONPATH: .
+    steps:
+      - name: Check out exact PR head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install runtime and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pytest
+      - name: Compile candidate recovery modules
+        run: python -m py_compile main.py deterministic_answer_recovery.py candidate_lesson_transfer_contract.py
+      - name: Run candidate lesson transfer unit and dispatch tests
+        run: python -m pytest -q tests/test_candidate_lesson_transfer_contract.py
+      - name: Configure deterministic local candidate API
+        env:
+          PORT: "10002"
+          RENDER_GIT_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          USE_REASONING_PROVIDER_MODE: deterministic_only
+          USE_PINECONE_RETRIEVAL_BYPASS: "true"
+        run: |
+          nohup python -m uvicorn main:app --host 127.0.0.1 --port "$PORT" > /tmp/candidate-lesson-transfer-qa.log 2>&1 &
+          echo $! > /tmp/candidate-lesson-transfer-qa.pid
+      - name: Wait for exact candidate readiness
+        env:
+          EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python - <<'PY'
+          import json, os, time, urllib.request
+          base = "http://127.0.0.1:10002"
+          expected = os.environ["EXPECTED_COMMIT"]
+          deadline = time.time() + 180
+          last = {}
+          while time.time() < deadline:
+              try:
+                  with urllib.request.urlopen(base + "/api/integration-audit", timeout=10) as response:
+                      last = json.loads(response.read().decode("utf-8"))
+                  if last.get("ok") is True and last.get("deployment_commit_sha") == expected:
+                      print(json.dumps({
+                          "deployment_commit_sha": last.get("deployment_commit_sha"),
+                          "version": last.get("version"),
+                          "fingerprint": last.get("fingerprint"),
+                      }, sort_keys=True))
+                      break
+              except Exception as exc:
+                  print(f"Waiting for local candidate: {type(exc).__name__}")
+              time.sleep(3)
+          else:
+              raise SystemExit(f"Local candidate did not report expected commit {expected}; observed {last!r}")
+          PY
+      - name: Verify substantive answer under deterministic provider and retrieval outage
+        run: |
+          python - <<'PY'
+          import json, re, time, urllib.error, urllib.request
+          base = "http://127.0.0.1:10002"
+          query = (
+              "A candidate lesson passes its original test question but fails on unfamiliar "
+              "questions in the same reasoning family. How should USE interpret the result "
+              "and decide what happens next?"
+          )
+          payload = json.dumps({"query": query}, ensure_ascii=False).encode("utf-8")
+          request = urllib.request.Request(
+              base + "/api/query",
+              data=payload,
+              method="POST",
+              headers={"Content-Type": "application/json", "Accept": "application/json"},
+          )
+          try:
+              with urllib.request.urlopen(request, timeout=90) as response:
+                  status = response.status
+                  body = json.loads(response.read().decode("utf-8"))
+          except urllib.error.HTTPError as exc:
+              status = exc.code
+              raw = exc.read().decode("utf-8", errors="replace")
+              try:
+                  body = json.loads(raw)
+              except Exception:
+                  body = {"raw": raw[:2000]}
+          answer = str(body.get("response") or body.get("answer") or "").strip()
+          low = answer.casefold()
+          checks = {
+              "http_200": status == 200,
+              "substantive_answer": len(answer) >= 700,
+              "seed_success_not_mastery": "item-level success" in low and "not as demonstrated mastery" in low,
+              "transfer_failure_identified": "failed transfer" in low and "has not yet generalized" in low,
+              "candidate_not_approved": "keep the candidate unapproved" in low and "ineligible for gold star" in low,
+              "same_family_structural_diagnosis": "same reasoning family" in low and "same reasoning operation" in low,
+              "repair_targets_portable_reasoning": "portable reasoning operation" in low,
+              "held_out_transfer_retest": "held-out set" in low and "unfamiliar" in low,
+              "adjacent_family_negative_controls": "adjacent-family negative controls" in low,
+              "no_auto_elevation": "explicit approval" in low,
+              "no_fabricated_archive_source": "not a claim that a particular living archive source establishes the result" in low,
+              "no_unverified_url": not re.search(r"https?://", answer, re.I),
+          }
+          failed = [name for name, passed in checks.items() if not passed]
+          result = {
+              "http_status": status,
+              "response_chars": len(answer),
+              "checks": checks,
+              "response": answer,
+          }
+          print(json.dumps(result, ensure_ascii=False, sort_keys=True))
+          if failed:
+              raise SystemExit(f"Candidate lesson transfer acceptance failed: {failed}")
+          print("CANDIDATE LESSON TRANSFER RECOVERY ACCEPTANCE PASSED")
+          PY
+      - name: Stop local candidate API
+        if: always()
+        run: |
+          if [ -f /tmp/candidate-lesson-transfer-qa.pid ]; then
+            kill "$(cat /tmp/candidate-lesson-transfer-qa.pid)" || true
+          fi
