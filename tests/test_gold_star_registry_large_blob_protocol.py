@@ -110,7 +110,7 @@ def test_cultural_symbol_interpretation_is_approved_after_post_release_user_revi
     assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 67
     assert audit["active_quality_contributor_count"] == 139
     assert audit["numbered_gold_star_record_count"] == 39
-    assert audit["unassigned_approved_gold_star_count"] == 169
+    assert audit["unassigned_approved_gold_star_count"] == 170
     assert audit["structural_candidates_pending_live_review"] == 0
     assert registry["audit"] == audit
 
@@ -165,7 +165,7 @@ def test_feedback_loop_distinction_gold_star_is_approved_without_runtime_authori
     assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 67
     assert audit["active_quality_contributor_count"] == 139
     assert audit["numbered_gold_star_record_count"] == 39
-    assert audit["unassigned_approved_gold_star_count"] == 169
+    assert audit["unassigned_approved_gold_star_count"] == 170
     assert registry["audit"] == audit
 
 
@@ -202,7 +202,7 @@ def test_promotion_family_responsibilities_gold_star_matches_frozen_fixture():
     assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 67
     assert audit["active_quality_contributor_count"] == 139
     assert audit["numbered_gold_star_record_count"] == 39
-    assert audit["unassigned_approved_gold_star_count"] == 169
+    assert audit["unassigned_approved_gold_star_count"] == 170
     assert registry["audit"] == audit
 
 
@@ -244,7 +244,7 @@ def test_interdisciplinary_domain_selection_gold_star_preserves_nearmiss_and_has
     assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 67
     assert audit["active_quality_contributor_count"] == 139
     assert audit["numbered_gold_star_record_count"] == 39
-    assert audit["unassigned_approved_gold_star_count"] == 169
+    assert audit["unassigned_approved_gold_star_count"] == 170
     assert registry["audit"] == audit
 
 
@@ -357,7 +357,7 @@ def test_multi_asset_synthesis_gold_star_is_canonically_registered_and_near_miss
     assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 67
     assert len(active) == audit["active_quality_contributor_count"] == 139
     assert len(numbered) == audit["numbered_gold_star_record_count"] == 39
-    assert len(unassigned) == audit["unassigned_approved_gold_star_count"] == 169
+    assert len(unassigned) == audit["unassigned_approved_gold_star_count"] == 170
     assert registry["audit"] == audit
 
 def _premature_admission_candidate():
