@@ -933,7 +933,7 @@ def test_general_guide_rechecks_minimum_timeout_at_transport_boundary(monkeypatc
     assert "minimum_timeout_seconds=5.00" in output
 
 
-def test_community_rule_prompt_loads_only_relevant_task_modules_and_keeps_default_doorway():
+def test_community_rule_prompt_loads_only_relevant_task_modules_and_keeps_optional_doorway():
     question = "How should a community decide whether limits on personal liberty are justified by shared obligations and risks?"
     prompt = guide_composition._build_general_guide_system_prompt(
         question, gold_star_guidance=True
@@ -943,8 +943,8 @@ def test_community_rule_prompt_loads_only_relevant_task_modules_and_keeps_defaul
     assert "For consequential action under uncertainty" in prompt
     assert "GOLD STAR INTEGRATION RULE" in prompt
     assert "A doorway is an optional, separate part of the Guide's role" in prompt
-    assert "contributes a distinct next step beyond the completed answer" in prompt
-    assert "When no distinct continuation is warranted, omit the doorway and end cleanly" in prompt
+    assert "a verified Archive doorway is optional, never a default engagement element" in prompt
+    assert "If no such continuation is warranted, omit the doorway and end cleanly" in prompt
     assert "include one concise, verified Living Archive destination" in prompt
     assert "AUTONOMY, ADAPTIVITY, RESILIENCE, AND IMPROVEMENT" not in prompt
     assert "GOLD STAR REMEDY SELECTION" not in prompt
