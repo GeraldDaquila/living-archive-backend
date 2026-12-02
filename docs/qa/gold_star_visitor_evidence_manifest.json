@@ -26,8 +26,8 @@
         "note": "The deployment identifier is a WordPress update-batch label; no separate hosting deployment ID or Render deployment was used."
       },
       "browser_ui_observation": {
-        "status": "PENDING_POST_FIX_CAPTURE",
-        "note": "Post-fix visitor browser evidence has not yet been captured and reviewed. The earlier screenshot documents the immutable near-miss only; CI's intercepted mock API rendering test is not a substitute for a reviewed post-fix screenshot."
+        "status": "MISSING",
+        "note": "No qualifying post-fix visitor browser screenshot has yet been captured and reviewed. The earlier screenshot documents the immutable near-miss; the CI intercepted-mock rendering test is not a substitute for a reviewed post-fix visitor screenshot."
       }
     }
   ],
