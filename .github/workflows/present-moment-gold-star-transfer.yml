@@ -1,0 +1,37 @@
+name: Present-moment Gold Star transfer activation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/qa/gold_standard_registry.json"
+      - "docs/qa/gold_star_qualitative_transfer_review.json"
+      - "gold_star_lessons.py"
+      - "inquiry_family_transfer_contract.py"
+      - "tests/test_present_moment_orientation_gold_star_transfer.py"
+      - ".github/workflows/present-moment-gold-star-transfer.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: present-moment-gold-star-transfer-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bounded-transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile transfer selector
+        run: python -m py_compile gold_star_lessons.py inquiry_family_transfer_contract.py
+      - name: Install focused test dependency
+        run: python -m pip install pytest
+      - name: Validate governed runtime transfer
+        run: python -m pytest -q tests/test_present_moment_orientation_gold_star_transfer.py tests/test_gold_star_lessons.py
