@@ -74,11 +74,12 @@ def recovery_response(question: str) -> Optional[Dict[str, Any]]:
 
     return {
         "response": response,
-        "doorway_title": doorway["title"],
-        "doorway_url": doorway["url"],
-        "doorway_rationale": doorway["rationale"],
-        "recommendation": doorway,
-        "canonical_doorway": doorway,
+        # No destination is hard-coded here. The public request boundary may
+        # attach a doorway only after its independent relevance and URL checks.
+        "recommendation": None,
+        "canonical_doorway": None,
+        "doorway_title": None,
+        "doorway_url": None,
         "response_shape": "explanatory",
         "provider": "guide_conversational_continuity_architecture",
         "model": "deterministic-task-contract",
