@@ -64,7 +64,7 @@ def test_recovery_answers_the_architecture_question_not_generic_stewardship():
         assert required in answer
     assert "define the outcome" not in answer
     assert "the guide should preserve" in answer
-    assert not re.search(r"\\bUSE\\b", result["response"], re.I)
+    assert not re.search(r"\bUSE\b", result["response"], re.I)
 
 
 def test_method_contract_does_not_invent_a_fixed_archive_doorway():
