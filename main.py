@@ -11353,7 +11353,7 @@ def _harm_repair_candidate_has_direct_fit(query, document):
     return title_fit and body_fit
 
 
-def _general_guide_authoritative_doorway(query, context_data):
+def _general_guide_authoritative_doorway(query, context_data, *, deadline_monotonic=None):
     """Select a relevant canonical doorway from retrieved evidence only.
     A syntactically valid URL is not proof of relevance. Provider/core preselection
     is treated as a candidate, never as authority by itself. Rank retrieved
@@ -11370,6 +11370,14 @@ def _general_guide_authoritative_doorway(query, context_data):
     def _record_selection_state(status, **details):
         if isinstance(trace, dict):
             trace.update({"status": status, **details})
+
+    def _search_candidates(search_query, *, limit=3):
+        # Preserve legacy callers and test doubles when no visitor deadline is in scope.
+        if deadline_monotonic is None:
+            return _wordpress_search_canonical_candidates(search_query, limit=limit)
+        return _wordpress_search_canonical_candidates(
+            search_query, limit=limit, deadline_monotonic=deadline_monotonic
+        )
 
     if _guide_query_explicitly_forbids_handoff(query):
         _record_selection_state("AUTHORIZED_OMISSION", reason="visitor_requested_no_handoff")
@@ -11513,10 +11521,10 @@ def _general_guide_authoritative_doorway(query, context_data):
             # canonical candidates and subject them to the same relevance gate.
             # Callers that already run the bounded evidence-recovery pass disable
             # this search here to prevent duplicate WordPress fan-out.
-            fallback_docs = _wordpress_search_canonical_candidates(query, deadline_monotonic=request_deadline)
+            fallback_docs = _search_candidates(query)
             if _is_conceptual_explanatory_request(query):
                 for _bridge_query in _canonical_conceptual_search_queries(query):
-                    _bridge_docs = _wordpress_search_canonical_candidates(_bridge_query, limit=10, deadline_monotonic=request_deadline)
+                    _bridge_docs = _search_candidates(_bridge_query, limit=10)
                     for _bridge_doc in _bridge_docs:
                         if isinstance(_bridge_doc, dict):
                             _bridge_doc["_conceptual_bridge_query"] = _bridge_query
@@ -11529,13 +11537,13 @@ def _general_guide_authoritative_doorway(query, context_data):
                 # doorway can legitimately illuminate one side of the relation.
                 for _subject in comparative_subjects:
                     fallback_docs.extend(
-                        _wordpress_search_canonical_candidates(_subject, limit=10, deadline_monotonic=request_deadline)
+                        _search_candidates(_subject, limit=10)
                     )
             if require_dynasty_title:
                 # A distinctive subject query supplements the general search;
                 # it does not replace the visitor's original query.
                 fallback_docs.extend(
-                    _wordpress_search_canonical_candidates("political dynasties", limit=10, deadline_monotonic=request_deadline)
+                    _search_candidates("political dynasties", limit=10)
                 )
             fallback_seen = {
                 (
