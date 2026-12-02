@@ -14814,7 +14814,7 @@
         "live_surface_url": "https://geralddaquila.com/the-guide-find-your-way2/",
         "evidence_boundary": "The screenshot establishes the exact visitor-facing question, rendered answer, Continue Exploring card heading and copy, and visible Living Glossary link. The linked destination was independently verified as a published WordPress page. It does not establish provider invocation provenance, production deployment identity, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes.",
         "live_render_verification": {
-          "status": "USER_SUPPLIED_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+          "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
           "visitor_question": "What does it mean for the Guide to preserve human discernment rather than substitute for it?",
           "screenshot_filename": "image.png",
           "screenshot_sha256": "3b403cc998df56e73fc28ff7b7929485bd97014ba50d277282e7154a1d63011a",
@@ -14829,7 +14829,10 @@
             "status": "publish",
             "permalink": "https://geralddaquila.com/glossary/",
             "verified_at": "2026-12-02"
-          }
+          },
+          "doorway_title": "Living Glossary",
+          "doorway_url": "https://geralddaquila.com/glossary/",
+          "doorway_verified_permalink": "https://geralddaquila.com/glossary/"
         }
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
