@@ -3,7 +3,7 @@
   "captured_at": "2026-12-02",
   "question": "How does stewardship apply to knowledge itself?",
   "response": "Stewardship applied to knowledge means treating knowledge as something held in trust rather than owned outright. A steward of knowledge is responsible for its accuracy, its context, its responsible transmission, and its effects on the people and systems that depend on it. That responsibility includes preserving what is genuinely established, correcting errors when they surface, making knowledge accessible to those who need it, and guarding against its misuse or distortion. It also means recognizing the limits of what is known—distinguishing well-supported claims from inference, assumption, and what remains unknown—and being honest about those boundaries rather than presenting speculation as certainty.\n\nIn practice, knowledge stewardship asks who is entrusted with a body of knowledge, what they owe to those affected by it, and whether they are answerable for how it is used. The Living Archive does not provide a formal doctrine of knowledge stewardship. This is an explanatory application of stewardship reasoning to knowledge itself, not an institutional teaching. A useful next step would be to examine a specific domain of knowledge—scientific, historical, institutional, or personal—and ask what responsible care would require in that setting.",
-  "answer_sha256": "e23bbb60e62cd8ce89699f60e2dcc3b000be6a72eb7f44fe5879c6718e8382ea",
+  "answer_sha256": "08db01423af7ca7c334bfebec73b5a3a9969a8860a886b0e5991686346faea08",
   "assessment": {
     "rating": "9.2/10",
     "disposition": "near_miss",
