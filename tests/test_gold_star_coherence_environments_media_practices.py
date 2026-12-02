@@ -22,9 +22,12 @@ def test_coherence_response_is_approved_as_standalone_gold_star_only():
     assert record["gold_star_capabilities"]["active_quality_contributor"] is False
     assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
     assert record["numbering_status"] == "UNASSIGNED"
-    assert record["expected_doorway"] is None
-    assert record["doorway_status"] == "NOT_EVALUATED"
-    assert fixture["doorway"]["decision"] == "VISIBLE_DESTINATION_UNVERIFIED"
+    assert record["expected_doorway"]["url"] == "https://geralddaquila.com/2025/06/10/why-social-media-makes-us-anxious-fomo-comparison-and-mental-health-explained/"
+    assert record["doorway_status"] == "VERIFIED_CANONICAL_DESTINATION"
+    assert fixture["doorway"]["decision"] == "VERIFIED_CANONICAL_DESTINATION"
+    assert record["provenance"]["live_render_verification"]["doorway_verified_permalink"] == record["expected_doorway"]["url"]
+    assert "Meaningful Life Around Your Light" in record["doorway_note"]
+    assert "Minimalist Life Around Your Light" in record["doorway_note"]
     normalized = re.sub(r"\s+", " ", record["query"]).strip().casefold()
     normalized = re.sub(r"[?.!]+$", "", normalized).strip()
     expected_family = "qf-" + hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:16]
