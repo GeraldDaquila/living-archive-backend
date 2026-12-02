@@ -43,7 +43,7 @@ assert.match(source, /GUIDE_LOADING_INTERLUDE_MESSAGES/);
 assert.match(source, /prefers-reduced-motion: reduce/);
 assert.match(source, /startGuideLoadingInterlude\(responseText\);/);
 assert.match(source, /stopGuideLoadingInterlude\(responseText\);/);
-assert.match(markup, /guide-controller-v489\.334\.js\?ver=489336/);
+assert.match(markup, /guide-controller-v489\.335\.js\?ver=489337/);
 assert.doesNotMatch(markup, /guide-controller-v489\.329\.js/);
 assert.doesNotMatch(markup, /Guide waiting interlude: quality-first latency communication/);
 
