@@ -66,3 +66,5 @@ def test_present_moment_gold_star_never_gains_deterministic_fallback_authority()
     paraphrase = "What can I directly notice in my body and immediate surroundings at this moment?"
     assert lessons.deterministic_fallback_contribution(exact) is None
     assert lessons.deterministic_fallback_contribution(paraphrase) is None
+
+# This file is the focused regression gate for the bounded transfer contract.
