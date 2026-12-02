@@ -70,6 +70,14 @@ _ROUTE_CAPABILITIES: Dict[str, Dict[str, Any]] = {
         "abstention_modes": ["archive_specific_claim_requires_source_evidence", "no_archive_doorway", "retrieval_not_invoked", "provider_not_invoked"],
         "scope": "Answers the recognized good-faith institutional worldview critique method independently of retrieval and providers; it does not certify Archive-specific claims or select a canonical resource.",
     },
+    "guide_gold_star_registry_coverage_early_boundary": {
+        "route_class": "meta_governance_deterministic",
+        "supported_task_families": ["gold_star_registry_coverage_method", "canonical_asset_reasoning_challenge_mapping"],
+        "unsupported_task_families": ["claim_of_completed_registry_audit", "unverified_asset_inventory", "specific_subject_coverage_assessment", "automatic_gold_star_approval"],
+        "evidence_modes": ["dated_canonical_asset_inventory", "source_supported_reasoning_challenge_taxonomy", "asset_challenge_exemplar_traceability", "held_out_transfer_validation"],
+        "abstention_modes": ["no_archive_doorway", "provider_not_invoked", "retrieval_not_invoked", "audit_not_performed", "incomplete_inventory_or_mapping"],
+        "scope": "Explains an auditable method for assessing Gold Star registry coverage across canonical asset reasoning challenges; it does not claim that an inventory or registry audit has been completed, certify semantic competence, or approve a Gold Star.",
+    },
     "guide_meta_coverage_policy_early_boundary": {
         "route_class": "meta_governance_deterministic",
         "supported_task_families": ["guide_meta_coverage_policy", "archive_coverage_gap_evidence_threshold_explanation"],
