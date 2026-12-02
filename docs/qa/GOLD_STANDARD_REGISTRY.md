@@ -2743,3 +2743,14 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Governance:** Standalone response-quality exemplar only. No display serial, exact-answer authority, deterministic-fallback eligibility, active quality contribution, or runtime/adaptive transfer is granted.
 - **Evidence boundary:** The screenshot establishes the visible visitor-facing question, response, and card title only. It does not establish provider invocation provenance, deployment identity, held-out transfer, or measured visitor outcomes.
 - **Reconciled canonical registry:** 258 records; 217 approved Gold Stars; 140 active runtime contributors; 76 response-quality exemplars (74 standalone); 39 numbered; 178 explicitly unassigned.
+
+
+## Map, framework, witness, essay, and practical guide — approved 2026-12-02
+
+- **Gold Star:** `general-guide-map-framework-witness-essay-practical-guide-2026-12-02` preserves the exact visitor-facing response to “What is the difference between a map, a framework, a witness, an essay, and a practical guide?” as an immutable standalone response-quality exemplar. It distinguishes a map as a spatial/relational representation; a framework as an organizing structure of concepts and logical relationships; a witness as first-hand observation or testimony; an essay as interpretive argument; and a practical guide as actionable implementation instruction.
+- **Assessment:** 9.1/10 (assistant assessment; not a user-assigned rating).
+- **Visitor evidence:** User-supplied screenshot `image(1).webp`; SHA-256 `0c8df07721f5ea1b24317981f8a4fd6d2ec3b9b3e830215011f47598bb8c3`. User explicitly instructed “elevate to gold star” on 2026-12-02.
+- **Doorway:** The visible Continue Exploring card is titled “Simulation-Based Leadership: Why Real Capability Only Shows Under Constraint”. Its destination URL and incremental relevance are unverified; the card copy explicitly describes a separate reading pathway. No canonical doorway authority is granted.
+- **Governance:** Immutable standalone response-quality exemplar only. No display serial, exact-answer authority, deterministic-fallback eligibility, active quality contribution, or runtime/adaptive transfer is granted.
+- **Evidence boundary:** The screenshot establishes the visible visitor-facing question, response, and card copy only. It does not establish provider invocation provenance, deployment identity, held-out transfer, or measured visitor outcomes.
+- **Reconciled canonical registry:** 260 records; 219 approved Gold Stars; 140 active runtime contributors; 78 response-quality exemplars (76 standalone); 39 numbered; 180 explicitly unassigned.
