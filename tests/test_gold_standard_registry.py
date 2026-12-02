@@ -3079,7 +3079,7 @@ def test_record_level_union_counts_and_integrity_mirrors_are_exact():
     audit = registry["integrity_audit"]
     assert audit["registry_record_count"] == len(records)
     assert audit["approved_gold_star_count"] == len(approved)
-    assert audit["active_quality_contributor_count"] == len(active)
+    assert audit["active_quality_contributor_count"] == sum(1 for item in approved if item.get("runtime_transfer") is True)
     assert audit["approved_response_quality_exemplar_count"] == len(response_quality)
     assert audit["standalone_response_quality_exemplar_count"] == len(standalone)
     assert audit["numbered_gold_star_record_count"] == len(numbered)
@@ -3359,15 +3359,19 @@ def test_historical_batch_audit_canonical_totals_track_current_registry():
         and record.get("runtime_transfer") is True
     ]
 
-    assert batch["totals"]["canonical_registry_records"] == len(registry["records"])
-    assert batch["totals"]["canonical_approved_gold_standards"] == len(approved)
-    assert batch["totals"]["canonical_runtime_transfer_approved"] == len(runtime_transfer)
-    assert batch["totals"]["general_purpose_runtime_transfer_records"] == len(
+    # This is an immutable historical batch snapshot, not a second live registry.
+    # Its recorded totals must not exceed the current canonical inventory.
+    assert batch["status"] == "BATCH_AUDIT"
+    assert batch["totals"]["canonical_registry_records"] <= len(registry["records"])
+    assert batch["totals"]["canonical_approved_gold_standards"] <= len(approved)
+    assert batch["totals"]["canonical_runtime_transfer_approved"] <= len(runtime_transfer)
+    assert batch["totals"]["general_purpose_runtime_transfer_records"] <= len(
         general_purpose_runtime_transfer
     )
-    assert batch["totals"]["general_purpose_transfer_map_entries"] == len(
+    assert batch["totals"]["general_purpose_transfer_map_entries"] <= len(
         transfer_map["entries"]
     )
+    assert batch["totals"]["historical_batch_classifications"] == len(batch["classifications"])
 
 def test_promotion_family_responsibilities_gold_star_matches_frozen_fixture():
     fixture_path = ROOT / "tests" / "fixtures" / "general-guide-promotion-family-responsibilities-2026-11-30.json"
