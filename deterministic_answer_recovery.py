@@ -2041,10 +2041,11 @@ def _epistemic_category_distinction_recovery():
 def is_guide_gold_star_registry_coverage_question(question):
     """Recognize a question about registry coverage across canonical asset reasoning challenges."""
     q = _clean(question).casefold()
-    registry = bool(re.search(r"\bgold\s+star\s+registr(?:y|ies)\b|\bregistr(?:y|ies)\b.{0,50}\bgold\s+star\b", q))
+    registry = bool(re.search(r"\bgold\s+stars?\b", q))
     coverage = bool(re.search(
-        r"\b(?:cover(?:s|ed|ing|age)?|adequac(?:y|e)|adequately|represented|"
-        r"reasoning challenges?|canonical assets?|asset population|coverage gaps?)\b",
+        r"\b(?:cover(?:s|ed|ing|age)?|adequac(?:y|e)|adequately|represent(?:s|ed|ing)?|"
+        r"reasoning challenges?|canonical assets?|canonical asset (?:collection|corpus|population)|"
+        r"asset population|coverage gaps?)\b",
         q,
     ))
     return registry and coverage
