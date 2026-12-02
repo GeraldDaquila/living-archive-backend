@@ -27,7 +27,10 @@ def evaluate_present_moment_orientation_response(question: str, response: str) -
             r"\b(?:sensation|feel)\b", r"\b(?:breath|breathing)\b", r"\b(?:contact|posture|tension)\b"
         )),
         "environment_observation_is_concrete": all(re.search(p, text, re.I) for p in (
-            r"\b(?:see|sight|visual)\b", r"\b(?:hear|sound)\b", r"\b(?:temperature|airflow)\b"
+            r"\b(?:see|sight|visual)\b", r"\b(?:hear|sound)\b", r"\b(?:temperature|airflow)\b",
+            r"\b(?:look around|observe what you can actually see)\b",
+            r"\b(?:listen for|note sounds you can hear)\b",
+            r"\b(?:notice the temperature|airflow on your skin)\b",
         )),
         "observation_distinguished_from_interpretation": bool(re.search(r"\b(?:direct observation|what you notice)\b", text, re.I))
             and bool(re.search(r"\b(?:interpretation|inference|assumption)\b", text, re.I)),
