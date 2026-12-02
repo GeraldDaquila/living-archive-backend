@@ -56,6 +56,8 @@ def test_archive_and_workflow_contract_tests_trigger_registry_validation():
         "tests/test_smallest_faithful_action_gold_star.py",
         "tests/test_map_framework_witness_essay_practical_guide_gold_star.py",
         "tests/fixtures/general-guide-map-framework-witness-essay-practical-guide-gold-star-2026-12-02.json",
+        "tests/test_human_discernment_preservation_gold_star.py",
+        "tests/fixtures/general-guide-human-discernment-preservation-gold-star-2026-12-02.json",
     }
 
     for event in ("pull_request", "push"):
