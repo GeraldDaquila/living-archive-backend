@@ -51,16 +51,20 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
     """Load exact approved answers and explicitly authorized exact-query release candidates."""
     payload = json.loads(_REGISTRY_PATH.read_text(encoding="utf-8"))
     records = payload.get("records")
+    release_candidates = payload.get("exact_query_release_candidates") or []
     if not isinstance(records, list):
         raise ValueError("Gold-standard registry records must be a list.")
+    if not isinstance(release_candidates, list):
+        raise ValueError("Gold-standard exact-query release candidates must be a list.")
+    all_records = records + release_candidates
 
     records_by_id = {
         str(record.get("benchmark_id") or ""): record
-        for record in records
+        for record in all_records
         if isinstance(record, dict)
     }
     standards: Dict[str, Dict[str, str]] = {}
-    for record in records:
+    for record in all_records:
         if not isinstance(record, dict) or record.get("status") not in _ELIGIBLE_STATUSES:
             continue
         # A Gold Star may remain an approved structural-learning exemplar while

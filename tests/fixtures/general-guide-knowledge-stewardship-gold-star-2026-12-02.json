@@ -105,5 +105,8 @@
     "related_benchmark_ids": []
   },
   "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
-  "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested."
+  "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested.",
+  "runtime_exact_query_successor": "general-guide-knowledge-stewardship-exact-query-release-2026-12-02",
+  "runtime_exact_answer_authority_delegated": true,
+  "runtime_successor_reason": "The original approved Gold Star remains preserved as a standalone response-quality exemplar. Exact normalized-query delivery is delegated to a bounded release candidate containing the same immutable approved response and verified doorway. This prevents a weaker provider-generated answer from replacing the approved response while keeping cross-question transfer, deterministic fallback, and active quality contribution disabled."
 }
