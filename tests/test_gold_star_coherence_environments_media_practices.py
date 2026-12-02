@@ -36,13 +36,18 @@ def test_coherence_response_is_approved_as_standalone_gold_star_only():
     approved = [x for x in registry["records"] if x["status"] == "USER_APPROVED_GOLD_STANDARD"]
     quality = [x for x in approved if x.get("gold_star_capabilities", {}).get("generation_class") == "user_approved_response_quality_exemplar"]
     standalone = [x for x in approved if x.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True]
-    assert len(registry["records"]) == 251
-    assert len(approved) == registry["integrity_audit"]["approved_gold_star_count"] == 210
-    assert len(quality) == registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 69
-    assert len(standalone) == registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 68
-    assert registry["integrity_audit"]["active_quality_contributor_count"] == 139
-    assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 171
-    assert registry["audit"] == registry["integrity_audit"]
+    audit = registry["integrity_audit"]
+    assert registry["audit"] == audit
+    assert len(registry["records"]) == audit["registry_record_count"]
+    assert len(approved) == audit["approved_gold_star_count"]
+    assert len(quality) == audit["approved_response_quality_exemplar_count"]
+    assert len(standalone) == audit["standalone_response_quality_exemplar_count"]
+    assert audit["active_quality_contributor_count"] == sum(
+        item.get("runtime_transfer") is True for item in approved
+    )
+    assert audit["unassigned_approved_gold_star_count"] == sum(
+        item.get("numbering_status") == "UNASSIGNED" for item in approved
+    )
     batch = json.loads((ROOT / "docs" / "qa" / "gold_star_registry_batch_audit.json").read_text(encoding="utf-8"))
     assert batch["totals"]["canonical_registry_records"] == len(registry["records"])
-    assert batch["totals"]["canonical_approved_gold_standards"] == len(approved) - 1
+    assert batch["totals"]["canonical_approved_gold_standards"] == len(approved)

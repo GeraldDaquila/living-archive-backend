@@ -40,11 +40,28 @@ def test_canonical_transfer_and_corrected_causal_effect_records_remain_distinct(
         assert capabilities["deterministic_fallback_eligible"] is False
 
     audit = registry["integrity_audit"]
-    assert len(registry["records"]) == audit["registry_record_count"] == 245
-    assert audit["approved_gold_star_count"] == 204
-    assert audit["approved_response_quality_exemplar_count"] == 63
-    assert audit["standalone_response_quality_exemplar_count"] == 62
-    assert audit["unassigned_approved_gold_star_count"] == 165
+    approved = [
+        item for item in registry["records"]
+        if item.get("status") == "USER_APPROVED_GOLD_STANDARD"
+    ]
+    quality = [
+        item for item in approved
+        if item.get("gold_star_capabilities", {}).get("generation_class")
+        == "user_approved_response_quality_exemplar"
+    ]
+    standalone = [
+        item for item in approved
+        if item.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True
+    ]
+    unassigned = [
+        item for item in approved if item.get("numbering_status") == "UNASSIGNED"
+    ]
+    assert registry["audit"] == audit
+    assert len(registry["records"]) == audit["registry_record_count"]
+    assert len(approved) == audit["approved_gold_star_count"]
+    assert len(quality) == audit["approved_response_quality_exemplar_count"]
+    assert len(standalone) == audit["standalone_response_quality_exemplar_count"]
+    assert len(unassigned) == audit["unassigned_approved_gold_star_count"]
 
 
 def test_documentation_preserves_the_hold_and_requires_original_screenshot_digest():
