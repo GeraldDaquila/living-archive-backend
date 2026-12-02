@@ -73,7 +73,7 @@ def build_planetary_anchoring_action_recovery() -> str:
         "a tree or bird nearby, or the people who care for the place. If direct contact with "
         "soil or grass is available and comfortable, you may choose it; if not, a moment of "
         "quiet attention from a doorway, window, pavement, or shared space is equally "
-        "available. The point is presence, not a test of access or purity.\n\n"
+        "available. Adapt the practice to the place and access you actually have. The point is presence, not a test of access or purity.\n\n"
         "Then let that attention become one small act of stewardship suited to your actual "
         "surroundings: prevent food or water waste, care for a plant or habitat you are "
         "responsible for, dispose of litter properly, reduce a source of avoidable waste, "
