@@ -10916,10 +10916,17 @@ def _guide_html_to_source_text(raw_html):
         blocks.append(block)
     return "\n".join(blocks)
 
-def _wordpress_fetch_selected_canonical_body(url):
-    """Fetch the selected public Archive page directly when search misses its body."""
+def _wordpress_fetch_selected_canonical_body(url, *, deadline_monotonic=None):
+    """Fetch a selected public Archive page within the shared Guide request deadline."""
     import html
     from urllib.parse import urlparse
+
+    fetch_timeout = _guide_bounded_retrieval_timeout(
+        5.0, deadline_monotonic
+    )
+    if fetch_timeout is not None and fetch_timeout <= 0.0:
+        print("The Guide selected canonical body fetch: skipped; request reserve protected.")
+        return None
 
     candidate_url = str(url or "").strip()
     parsed = urlparse(candidate_url)
@@ -10939,7 +10946,7 @@ def _wordpress_fetch_selected_canonical_body(url):
             headers={"Accept": "text/html", "User-Agent": "LivingArchiveGuide/1.0"},
             method="GET",
         )
-        with urlopen(request, timeout=5.0) as response:
+        with urlopen(request, timeout=fetch_timeout or 5.0) as response:
             final_url = str(response.geturl() or "").strip()
             raw_html = response.read(1_000_000).decode("utf-8", errors="replace")
         final = urlparse(final_url)
@@ -14177,7 +14184,9 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
                     if not node_url or node_url.rstrip("/").casefold() in known_urls:
                         continue
                     try:
-                        node_body = _wordpress_fetch_selected_canonical_body(node_url)
+                        node_body = _wordpress_fetch_selected_canonical_body(
+                            node_url, deadline_monotonic=request_deadline
+                        )
                     except Exception:
                         node_body = None
                     if isinstance(node_body, dict):
@@ -14198,7 +14207,8 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
                 # fails; all returned documents still pass the same downstream
                 # URL, body, frame-neutral, and subject-fit checks.
                 direct_body = _wordpress_fetch_selected_canonical_body(
-                    authoritative_doorway.get("url") or ""
+                    authoritative_doorway.get("url") or "",
+                    deadline_monotonic=request_deadline,
                 )
                 direct_selected_body = direct_body if isinstance(direct_body, dict) else None
                 doorway_docs = []
