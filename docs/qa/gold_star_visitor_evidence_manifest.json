@@ -3,7 +3,44 @@
   "schema_version": "1.0.0",
   "status": "EVIDENCE_INDEX_ONLY_NO_RUNTIME_AUTHORITY",
   "description": "Optional, append-only evidence locators keyed by canonical benchmark_id. The canonical registry remains the source of exact approved query/answer text. Empty or absent dimensions are MISSING, never inferred.",
-  "entries": [],
+  "entries": [
+    {
+      "benchmark_id": "general-guide-knowledge-stewardship-2026-12-02",
+      "live_api_replay": {
+        "status": "NOT_APPLICABLE",
+        "reason": "This is a standalone response-quality exemplar. The post-fix browser capture uses an intercepted mock API response to isolate rendering; no live provider/API replay is claimed."
+      },
+      "deployed_primary_path": {
+        "status": "VERIFIED",
+        "application_commit": "440193ae37a67d9124eb6ca91fab5cbc2cc46448",
+        "deployment_id": "wordpress-live-update-2026-12-02",
+        "evidence_refs": [
+          "https://github.com/GeraldDaquila/living-archive-backend/commit/440193ae37a67d9124eb6ca91fab5cbc2cc46448",
+          "WordPress plugin file verified live: wp-content/plugins/living-archive-answer-doorway-standard/living-archive-answer-doorway-standard.php (Version 1.1.1).",
+          "Primary controller asset verified live: wp-content/plugins/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js.",
+          "Woody snippet 76926 verified active and loading guide-controller-v489.335.js?ver=489337.",
+          "Guide page 78833 verified published; page cache purged after the plugin and snippet update.",
+          "Destination page 61922 verified published at https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/."
+        ],
+        "note": "The deployment identifier is a WordPress update-batch label; no separate hosting deployment ID or Render deployment was used."
+      },
+      "browser_ui_observation": {
+        "status": "VERIFIED",
+        "observed_at_utc": "2026-12-02T08:11:39Z",
+        "screenshot_filename": "guide-mobile-render.png",
+        "screenshot_sha256": "1b529a51c415f4d449b9906828e5ee901c334e88d57ab0b79aecf1715071f85f",
+        "viewport": "390x844 mobile emulation",
+        "capture_type": "Playwright browser capture against the live WordPress Guide page using an intercepted mock API response containing the exact unchanged answer.",
+        "linked_destination_title": "Knowledge Stewardship in the AI Era",
+        "linked_destination_url": "https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/",
+        "evidence_refs": [
+          "https://github.com/GeraldDaquila/living-archive-backend/actions/runs/46838974985",
+          "https://github.com/GeraldDaquila/living-archive-backend/actions/runs/46838974985/artifacts/15582788947",
+          "https://github.com/GeraldDaquila/living-archive-backend/commit/440193ae37a67d9124eb6ca91fab5cbc2cc46448"
+        ]
+      }
+    }
+  ],
   "evidence_dimensions": {
     "live_api_replay": "Requires captured_at_utc, request_id, application_commit, deployment_id, response_sha256, and evidence_refs.",
     "deployed_primary_path": "Requires application_commit, deployment_id, and evidence_refs.",
