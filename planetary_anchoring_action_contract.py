@@ -51,7 +51,7 @@ def evaluate_planetary_anchoring_action_response(question: str, response: str) -
         "does_not_assume_barefoot_or_land_access": not bool(re.search(r"must (?:stand|walk) barefoot|begin by standing barefoot|you need (?:soil|a garden|private land)", text)),
         "ecological_mechanism": any(term in text for term in ("water", "soil", "habitat", "living systems", "local ecosystem", "waste", "native")),
         "scale_and_limits": bool(re.search(r"one action.{0,160}(?:does not|cannot).{0,100}(?:change|stabilize|solve|measure)", text)),
-        "science_boundary": bool(re.search(r"quantum.{0,180}(?:does not|cannot|is not).{0,100}(?:prove|evidence|demonstrate)", text)) or "does not rely on quantum physics" in text),
+        "science_boundary": bool(re.search(r"quantum.{0,180}(?:does not|cannot|is not).{0,100}(?:prove|evidence|demonstrate)", text) or "does not rely on quantum physics" in text),
         "stewardship_connection": any(term in text for term in ("stewardship", "care for", "responsibility to", "care of")),
         "specific_invitation_or_clean_close": bool(re.search(r"(?:tell me|share|describe).{0,100}(?:local|place|environment|community)", text)) or text.endswith(("today.", "there.", "together.")),
     }
