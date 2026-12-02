@@ -131,4 +131,4 @@ def test_malformed_unhashable_negative_control_outcomes_fail_closed():
         result = evaluate_candidate_lesson(record)
         assert result["eligible_for_gold_star_review"] is False
         assert result["gold_star_approved"] is False
-        assert any("negative controls" in error for error in result["errors"])
+        assert any("adjacent-family controls" in error for error in result["errors"])
