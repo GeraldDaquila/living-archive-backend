@@ -53,7 +53,7 @@ def main():
     assert_true("condition that makes your freedom meaningful" in MAIN_TEXT, "original synthesis conclusion is missing")
     assert_true("calibrated_general_knowledge_recovery" in recovery_block, "calibrated conceptual fallback provider marker is missing")
     assert_true("When a situation is difficult, it helps to separate what you know from what you think it means." in recovery_block, "reflective question recovery is not visitor-useful")
-    assert_true("def _general_guide_authoritative_doorway(query, context_data):" in MAIN_TEXT, "evidence-ranked recommendation selector is missing")
+    assert_true("def _general_guide_authoritative_doorway(query, context_data, *, deadline_monotonic=None):" in MAIN_TEXT, "evidence-ranked recommendation selector with optional request deadline is missing")
     assert_true("A syntactically valid URL is not proof of relevance" in MAIN_TEXT, "recommendation relevance guard is missing")
     assert_true("A title overlap alone is not enough to make a canonical doorway relevant." in MAIN_TEXT, "title-only doorway matches are not rejected")
     assert_true("def _wordpress_search_canonical_candidates(query, *, limit=3):" in MAIN_TEXT, "bounded provider-independent canonical search recovery is missing")
