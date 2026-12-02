@@ -49,7 +49,7 @@ def test_stewardship_presentation_uses_the_task_dependent_quality_standard():
     assert "choose the response form that makes the answer easiest to understand and use" in prompt
     assert "Do not impose a fixed number of paragraphs or a universal sequence" in prompt
     assert "A doorway is an optional, separate part of the Guide's role" in prompt
-    assert "contributes a distinct next step that the completed answer does not already provide" in prompt
+    assert "adds a distinct next step that the completed answer does not already provide" in prompt
     assert "no distinct continuation is warranted, omit the doorway and end cleanly" in prompt
     assert "ordinary general-purpose questions" in prompt
     assert "simple factual lookup may need one or two sentences" in prompt
@@ -240,7 +240,7 @@ def test_gold_standard_is_the_task_dependent_general_quality_contract():
     assert "Do not impose a fixed number of paragraphs or a universal sequence" in prompt
     assert "Do not append a generic clarification prompt merely to prolong the exchange" in prompt
     assert "A doorway is an optional, separate part of the Guide's role" in prompt
-    assert "contributes a distinct next step that the completed answer does not already provide" in prompt
+    assert "adds a distinct next step that the completed answer does not already provide" in prompt
     assert "no distinct continuation is warranted, omit the doorway and end cleanly" in prompt
     assert "Do not substitute the general Compass merely because a narrower destination was not found" in prompt
     assert "choose the response form that makes the answer easiest to understand and use" in prompt
