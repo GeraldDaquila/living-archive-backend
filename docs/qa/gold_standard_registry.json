@@ -14102,7 +14102,7 @@
       "benchmark_id": "general-guide-inner-mission-pattern-discernment-2026-12-02",
       "status": "USER_APPROVED_GOLD_STANDARD",
       "subsystem": "general-purpose-guide",
-      "query": "What inner 'memory', calling, or symbolic pattern keeps returning across different chapters of my life?",
+      "query": "What inner \"memory\", calling, or symbolic pattern keeps returning across different chapters of my life?",
       "expected_response": "A recurring inner memory, calling, or symbolic pattern can be worth exploring, especially when it appears across different chapters of your life. But recurrence alone does not tell us why it is happening. It does not prove an unresolved core need, a hidden memory, a spiritual message, or a predetermined mission. Begin by separating what you notice from the meaning you may be giving it.\n\nDescribe the pattern concretely: what repeats—a symbol, situation, relationship dynamic, choice, or feeling? When does it appear, what is happening around it, and what changes each time? This keeps observation distinct from interpretation.\n\nYou can explore several lenses without treating any as a conclusion. A psychological or projection lens asks how earlier needs, fears, or expectations may shape your interpretation; recurrence alone does not establish projection. A values or calling lens asks whether the pattern points toward a commitment or contribution that matters to you, tested against your considered choices and actions. A symbolic or spiritual lens may offer meaning within your own tradition without proving an objectively verified message or instruction.\n\nThe Inner Mission Spiral can be used as a reflective framework, not a diagnosis or universal explanation. Other possibilities include familiar environments, habit, recurring roles, selective attention, and coincidence. More than one explanation may fit, and it is reasonable to leave the meaning open.\n\nTry recording each occurrence's context, feeling, and action before interpreting it. Note what repeats and what changes; include a counterexample or an occasion when the pattern did not appear. Compare two or three explanations and ask what would support or weaken each. If you choose to act, begin with a small step consistent with your own values; avoid a major decision based solely on a symbol or feeling.\n\nThe aim is not to force a hidden meaning from every recurrence, but to understand what is happening and decide what you want to do with that understanding. If you share one concrete example, we can examine it without assuming its meaning in advance.",
       "expected_doorway": {
         "title": "Projection: The Mirror of Our Inner Shadows",
@@ -14137,7 +14137,7 @@
           "reviewed_at": "2026-12-02",
           "screenshot_filename": "image.png",
           "screenshot_sha256": "5c6448a0d9e62156890d8f019196c84bd91b31f9db8d040c7cd2be38ac88806c",
-          "visitor_question": "What inner 'memory', calling, or symbolic pattern keeps returning across different chapters of my life?",
+          "visitor_question": "What inner \"memory\", calling, or symbolic pattern keeps returning across different chapters of my life?",
           "doorway_decision": "VERIFIED_CANONICAL_DESTINATION",
           "doorway_title": "Projection: The Mirror of Our Inner Shadows",
           "doorway_url": "https://geralddaquila.com/2025/06/04/projection-the-mirror-of-our-inner-shadows/",
@@ -14181,7 +14181,7 @@
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
       "numbering_unassigned_reason": "Standalone response-quality approval only; no human-facing display serial was requested.",
       "question_family_review": {
-        "family_id": "qf-8ed1039e650a9f83",
+        "family_id": "qf-a6e8700ee99f083e",
         "classification": "NEW_QUESTION_FAMILY",
         "reviewed_by": "user",
         "reviewed_at": "2026-12-02",
