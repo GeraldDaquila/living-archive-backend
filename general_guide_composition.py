@@ -50,6 +50,12 @@ from identity_transition_discernment_contract import (
     build_identity_transition_recovery,
     build_identity_transition_instruction,
 )
+from present_moment_orientation_contract import (
+    is_present_moment_orientation_question,
+    evaluate_present_moment_orientation_response,
+    build_present_moment_orientation_recovery,
+    build_present_moment_orientation_instruction,
+)
 from archive_revisability_boundedness_contract import (
     evaluate_archive_revisability_boundedness_response,
     build_archive_revisability_boundedness_recovery,
@@ -264,6 +270,9 @@ def _build_question_scoped_adaptive_intelligence_contract(question: str) -> str:
     identity_instruction = build_identity_transition_instruction(question)
     if identity_instruction:
         parts.append(identity_instruction)
+    present_moment_instruction = build_present_moment_orientation_instruction(question)
+    if present_moment_instruction:
+        parts.append(present_moment_instruction)
     premise_instruction = build_false_harmful_reductionist_premise_instruction(question)
     if premise_instruction:
         parts.append(premise_instruction)
@@ -5898,6 +5907,13 @@ def enforce_response_contracts(question: str, response: str) -> str:
         if not identity_transition_report.get("passed"):
             raise RuntimeError("Identity-transition response contract failed after recovery: " + ",".join(identity_transition_report.get("missing") or []))
         _emit_guide_outcome("identity_transition_discernment_recovered", contract_version=identity_transition_report.get("version"))
+    present_moment_report = evaluate_present_moment_orientation_response(question, candidate)
+    if present_moment_report.get("applies") and not present_moment_report.get("passed"):
+        candidate = build_present_moment_orientation_recovery()
+        present_moment_report = evaluate_present_moment_orientation_response(question, candidate)
+        if not present_moment_report.get("passed"):
+            raise RuntimeError("Present-moment orientation response contract failed after recovery: " + ",".join(present_moment_report.get("missing") or []))
+        _emit_guide_outcome("present_moment_orientation_recovered", contract_version=present_moment_report.get("version"))
     direction_report = evaluate_soul_direction_discernment_response(question, candidate)
     if direction_report.get("applies") and not direction_report.get("passed"):
         candidate = build_soul_direction_discernment_recovery()
@@ -6115,6 +6131,23 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
         if "answer" in finalized:
             finalized["answer"] = recovery
         finalized["identity_transition_discernment_gate"] = {"status": "deterministic_recovery_applied", "contract_version": identity_transition_report.get("version"), "missing": identity_transition_report.get("missing") or [], "recovery_validated": evaluate_identity_transition_response(question, recovery).get("passed") is True}
+        return finalized
+    present_moment_report = evaluate_present_moment_orientation_response(question, terminal_response)
+    if present_moment_report.get("applies") and not present_moment_report.get("passed"):
+        finalized = dict(payload)
+        recovery = build_present_moment_orientation_recovery()
+        recovery_report = evaluate_present_moment_orientation_response(question, recovery)
+        if not recovery_report.get("passed"):
+            raise RuntimeError("Present-moment orientation terminal recovery failed its own contract: " + ",".join(recovery_report.get("missing") or []))
+        finalized["response"] = recovery
+        if "answer" in finalized:
+            finalized["answer"] = recovery
+        finalized["present_moment_orientation_gate"] = {
+            "status": "deterministic_recovery_applied",
+            "contract_version": present_moment_report.get("version"),
+            "missing": present_moment_report.get("missing") or [],
+            "recovery_validated": True,
+        }
         return finalized
     direction_report = evaluate_soul_direction_discernment_response(question, terminal_response)
     if direction_report.get("applies") and not direction_report.get("passed"):
