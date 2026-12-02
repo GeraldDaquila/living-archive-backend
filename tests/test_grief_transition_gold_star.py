@@ -48,10 +48,10 @@ def test_registry_audit_reconciles_after_grief_transition_admission():
     quality = [item for item in approved if item.get("gold_star_capabilities", {}).get("generation_class") == "user_approved_response_quality_exemplar"]
     standalone = [item for item in approved if item.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True]
     audit = registry["integrity_audit"]
-    assert len(registry["records"]) == 259
-    assert len(approved) == 218
-    assert len(quality) == 77
-    assert len(standalone) == 75
+    assert len(registry["records"]) == 260
+    assert len(approved) == 219
+    assert len(quality) == 78
+    assert len(standalone) == 76
     assert audit == registry["audit"]
     assert audit["registry_record_count"] == len(registry["records"])
     assert audit["approved_gold_star_count"] == len(approved)
