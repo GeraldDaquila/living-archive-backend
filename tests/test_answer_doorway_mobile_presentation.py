@@ -24,6 +24,9 @@ class AnswerDoorwayMobilePresentationTests(unittest.TestCase):
         self.assertIn("font-size: 12.5px !important", DOORWAY_CSS)
         self.assertIn("font-size: 16.5px !important", DOORWAY_CSS)
         self.assertIn("font-size: 20px !important", DOORWAY_CSS)
+        self.assertIn("font-size: 19px !important", DOORWAY_CSS)
+        self.assertIn("font-size: 16px !important", DOORWAY_CSS)
+        self.assertIn("width: fit-content", DOORWAY_CSS)
         self.assertIn("focus-visible", DOORWAY_CSS)
 
     def test_doorway_title_strips_only_leading_decorative_emoji(self):
@@ -66,7 +69,7 @@ class AnswerDoorwayMobilePresentationTests(unittest.TestCase):
         self.assertIn(".la-answer-doorway {", DOORWAY_CSS)
         self.assertIn("font-size: 16px !important", DOORWAY_CSS)
         self.assertIn("@media (max-width: 700px)", DOORWAY_CSS)
-        self.assertIn("font-size: 15.5px !important", DOORWAY_CSS)
+        self.assertIn("font-size: 16.5px !important", DOORWAY_CSS)
 
     def test_shared_asset_version_is_bumped_for_cache_refresh(self):
         self.assertIn("Version: 1.1.0", PLUGIN_PHP)
