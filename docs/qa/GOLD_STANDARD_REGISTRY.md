@@ -2662,3 +2662,14 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Doorway:** Intentionally none; the screenshot displays no continuation destination.
 - **Governance:** Immutable standalone response-quality exemplar only. No display serial, exact-answer authority, deterministic-fallback eligibility, active quality contribution, or runtime/adaptive transfer is granted. The screenshot does not establish deployment identity, provider invocation provenance, held-out transfer, or measured visitor outcomes.
 - **Reconciled canonical registry:** 249 records; 208 approved Gold Stars; 139 active runtime contributors; 67 response-quality exemplars (66 standalone); 39 numbered; 169 explicitly unassigned; zero duplicate benchmark IDs.
+
+
+## Recurring life patterns as a stewardship curriculum — approved 2026-12-02
+
+- **Gold Star:** `general-guide-recurring-life-pattern-stewardship-curriculum-2026-12-02` preserves the reviewed visitor-facing answer to “What recurring life pattern may be a curriculum rather than a punishment—and what capacity is it asking me to develop?” as an immutable standalone response-quality exemplar. It frames the caretaker loop as an illustrative possibility, distinguishes responsibility, discernment, and bounded generosity, and keeps personal boundaries and wholeness within the meaning of stewardship.
+- **Assessment:** 9.2/10 (assistant assessment; not a user-assigned rating).
+- **Visitor evidence:** User-supplied screenshot `image(8).webp`; SHA-256 `455c2cf993a693c8afd99014b9e89d84064ecba77e49f44b60df8ae16c7f6055`.
+- **Observed continuation:** The screenshot displays a Continue Exploring card titled “Why Stewardship?” Its canonical URL was not independently verified, so the title is retained as provenance only and no doorway is approved.
+- **Governance:** Immutable standalone response-quality exemplar only. No display serial, exact-answer authority, deterministic-fallback eligibility, active quality contribution, or runtime/adaptive transfer is granted. The response is not a diagnosis and does not establish a predetermined meaning for recurring patterns.
+- **Evidence boundary:** The screenshot establishes the visitor-facing question, answer, and displayed card title. It does not establish deployment identity, provider invocation provenance, canonical destination URL, held-out transfer, active runtime contribution, or measured visitor outcomes.
+- **Reconciled canonical registry:** 250 records; 209 approved Gold Stars; 139 active runtime contributors; 68 response-quality exemplars (67 standalone); 39 numbered; 170 explicitly unassigned; zero duplicate benchmark IDs.
