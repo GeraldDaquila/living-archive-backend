@@ -877,6 +877,7 @@ def main():
             "INTENTIONALLY_NONE_APPROVED",
             "LEGACY_INCOMPLETE_NOT_APPROVED",
             "NOT_APPROVED_CONCEPTUAL_MISMATCH",
+            "OBSERVED_UNVERIFIED_NOT_APPROVED",
             # Explicitly unevaluated is a valid evidence state, never an approved omission.
             "NOT_EVALUATED",
         }
