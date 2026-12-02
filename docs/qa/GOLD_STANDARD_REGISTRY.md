@@ -1,3 +1,18 @@
+## Grounded compassionate action from received insight — approved 2026-12-02
+
+- **Gold Star:** `general-guide-inner-tension-compassionate-action-2026-12-02` preserves the reviewed visitor-facing answer to “What is the most grounded, compassionate action available now from whatever insight I receive?” as an immutable standalone response-quality exemplar. It offers a concrete, low-risk, reversible pause; invites gentle curiosity toward inner tension or an unmet feeling; acknowledges possible needs tentatively; and connects awareness with compassionate self-presence without forcing interpretation.
+- **Assessment:** 9.1/10 (assistant assessment; not a user-assigned rating).
+- **Visitor evidence:** User-supplied screenshot `image(9).webp`; SHA-256 `947173fd80e7094e6a9d1b5a1d116b2745444aecec3a1c86218283297d28e070`.
+- **Visible continuation evidence:** The screenshot shows a Continue Exploring card titled “Staying Regulated and Compassionate in a World on Edge.” Its canonical destination URL was not independently verified; no doorway authority is granted.
+- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-inner-tension-compassionate-action-2026-12-02`.
+- **User approval:** The user explicitly instructed “elevate to gold star” on 2026-12-02 after reviewing the visitor-facing screenshot.
+- **Governance:** Immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** The screenshot establishes the exact visitor-facing question, rendered answer, and visible card title reviewed for approval. It does not establish deployment identity, provider invocation provenance, canonical destination URL, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes.
+
+- **Reconciled canonical registry:** 252 records; 211 approved Gold Stars; 139 active runtime contributors; 70 response-quality exemplars (69 standalone); 39 numbered; 172 explicitly unassigned; zero duplicate benchmark IDs.
+
+---
+
 ## Coherence across environments, media, people, and practices — approved 2026-12-02
 
 - **Gold Star:** `general-guide-coherence-environments-media-people-practices-2026-12-02` preserves the reviewed visitor-facing answer to “Which environments, media, people, and practices make my coherence, and which quietly fragment it?” as an immutable standalone response-quality exemplar. It distinguishes coherence-supporting and coherence-fragmenting conditions across environments, media, relationships, and practices, and closes with a reversible self-inquiry experiment.

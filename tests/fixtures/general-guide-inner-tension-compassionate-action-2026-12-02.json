@@ -1,0 +1,18 @@
+{
+  "fixture_id": "general-guide-inner-tension-compassionate-action-2026-12-02",
+  "status": "USER_APPROVED_GOLD_STANDARD",
+  "source": "user_supplied_visitor_facing_screenshot",
+  "question": "What is the most grounded, compassionate action available now from whatever insight I receive?",
+  "response": "A grounded, compassionate step you can take right now is to pause, notice any inner tension or unmet feeling, and meet it with gentle curiosity. Sit quietly for a few minutes, place a hand on the area of the body where you sense the feeling, and simply ask, “What is this trying to tell me?” Allow any images, memories, or sensations to arise without trying to fix them. Then, acknowledge the need behind the feeling—perhaps a longing for safety, connection, or rest—and offer yourself a kind statement such as, “It’s okay to feel this; I’m here for you.” This practice integrates the insight you receive (the awareness of the feeling) with compassionate action (holding it gently), which aligns with the Archive’s guidance on embodying the Higher Self through shadow-work and inner-child healing. It is low-risk, reversible, and can be repeated whenever new insight arises, gradually building a habit of compassionate self-presence.\n\nIf you wish to explore this further, the Archive’s article “Embodying the Higher Self in Daily Life: A Soulful Journey of Integration” offers additional practices and context for turning insight into embodied, compassionate action.",
+  "screenshot_filename": "image(9).webp",
+  "screenshot_sha256": "947173fd80e7094e6a9d1b5a1d116b2745444aecec3a1c86218283297d28e070",
+  "approval": "User explicitly instructed “elevate to gold star” on 2026-12-02 after reviewing this exact visitor-facing screenshot.",
+  "approval_scope": "Immutable standalone response-quality exemplar only; no runtime transfer, exact-answer authority, deterministic-fallback eligibility, active quality contribution, or display serial allocation.",
+  "doorway": {
+    "decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+    "title": "Staying Regulated and Compassionate in a World on Edge",
+    "url": null,
+    "reason": "The screenshot displays the title, but no canonical destination URL was independently verified."
+  },
+  "evidence_boundary": "The screenshot establishes the visitor-facing question, answer, and displayed card title. It does not establish deployment identity, provider invocation provenance, canonical destination URL, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes."
+}
