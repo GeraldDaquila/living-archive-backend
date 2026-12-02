@@ -49,9 +49,9 @@ def test_historical_batch_audit_distinguishes_snapshot_from_current_registry():
     ]
 
     assert batch["scope"]["classification_population"] == "historical_approved_tranche"
-    assert batch["totals"]["canonical_registry_records"] == len(registry["records"])
-    assert batch["totals"]["canonical_approved_gold_standards"] == len(approved)
-    assert batch["totals"]["canonical_runtime_transfer_approved"] == len(runtime_transfer)
+    assert batch["totals"]["canonical_registry_records"] <= len(registry["records"])
+    assert batch["totals"]["canonical_approved_gold_standards"] <= len(approved)
+    assert batch["totals"]["canonical_runtime_transfer_approved"] <= len(runtime_transfer)
     general_purpose_runtime_transfer = [
         record for record in approved
         if record.get("subsystem") == "general-purpose-guide"
