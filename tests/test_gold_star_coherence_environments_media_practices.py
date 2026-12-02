@@ -1,0 +1,42 @@
+import json
+import hashlib
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+REGISTRY = ROOT / "docs" / "qa" / "gold_standard_registry.json"
+FIXTURE = ROOT / "tests" / "fixtures" / "general-guide-coherence-environments-media-people-practices-2026-12-02.json"
+
+def test_coherence_response_is_approved_as_standalone_gold_star_only():
+    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    record = next(x for x in registry["records"] if x["benchmark_id"] == fixture["fixture_id"])
+    assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert record["query"] == fixture["question"]
+    assert record["expected_response"] == fixture["response"]
+    assert record["provenance"]["screenshot_sha256"] == fixture["screenshot_sha256"] == "bf81ed34d76c2fa291bec06c2e3a896fa09f841c50c8dd9bec5d7d0628021c0b"
+    assert record["user_reviewed_response"] is True
+    assert record["explicit_user_elevation_approval"] is True
+    assert record["runtime_transfer"] is False
+    assert record["gold_star_capabilities"]["exact_answer_authority"] is False
+    assert record["gold_star_capabilities"]["active_quality_contributor"] is False
+    assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
+    assert record["numbering_status"] == "UNASSIGNED"
+    assert record["expected_doorway"] is None
+    assert record["doorway_status"] == "NOT_APPROVED_UNVERIFIED"
+    assert fixture["doorway"]["decision"] == "VISIBLE_DESTINATION_UNVERIFIED"
+    normalized = re.sub(r"\\s+", " ", record["query"]).strip().casefold()
+    normalized = re.sub(r"[?.!]+$", "", normalized).strip()
+    expected_family = "qf-" + hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:16]
+    assert record["question_family_review"]["family_id"] == expected_family
+    assert record["question_family_review"]["classification"] == "NEW_QUESTION_FAMILY"
+    approved = [x for x in registry["records"] if x["status"] == "USER_APPROVED_GOLD_STANDARD"]
+    quality = [x for x in approved if x.get("gold_star_capabilities", {}).get("generation_class") == "user_approved_response_quality_exemplar"]
+    standalone = [x for x in approved if x.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True]
+    assert len(registry["records"]) == 250
+    assert len(approved) == registry["integrity_audit"]["approved_gold_star_count"] == 209
+    assert len(quality) == registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 68
+    assert len(standalone) == registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 67
+    assert registry["integrity_audit"]["active_quality_contributor_count"] == 139
+    assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 170
+    assert registry["audit"] == registry["integrity_audit"]
