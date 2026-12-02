@@ -1,0 +1,19 @@
+{
+  "status": "immutable_near_miss",
+  "captured_at": "2026-12-02",
+  "question": "What does it mean to say the Archive is \"living\"?",
+  "response": "I can't define it mean to say the Archive is 'living' reliably from the information available in this response alone. I don't want to invent a definition or imply that a guess is established knowledge.\n\nThe meaning of it mean to say the Archive is 'living' can depend on the field or institution using it. Separate the term's ordinary meaning, any formal definition, and the way it is applied in practice.\n\nFor a general concept, a reliable dictionary or subject reference can establish the ordinary meaning; for an institution-specific use, its published governing text is the authority to check. That is a limit on this unfamiliar term, not a claim that the question is unanswerable in principle.",
+  "assessment": {
+    "rating": "6.2/10",
+    "disposition": "near_miss",
+    "reason": "The response demonstrates restraint about unsupported definitions, but it does not answer a question for which the Archive has a published definition. It also contains malformed repeated wording and offers an unrelated continuation about guilt when saying no."
+  },
+  "doorway": {
+    "rendered": true,
+    "disposition": "irrelevant_recommendation",
+    "observed_title": "Why Do I Feel Guilty When I Say No?",
+    "url": null,
+    "reason": "The displayed title does not address the informational meaning, memory architecture, or continuity of the Living Archive."
+  },
+  "gold_star": false
+}

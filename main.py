@@ -385,6 +385,19 @@ def _select_verified_doorway_conceptual_family(query):
     )
     if stewardship_significance:
         return "stewardship_significance"
+    # Institutional questions asking what it means for the Archive to be
+    # "living" need the Archive's own informational definition and memory
+    # architecture, not a generic definition or an unrelated personal topic.
+    archive_is_living = (
+        re.search(
+            r"\barchive\b.{0,40}\b(?:is|being|called|described as)\b.{0,15}\b(?:living|alive)\b",
+            text,
+            re.I,
+        )
+        and re.search(r"\b(?:what|why|how|meaning|mean|describe|understand)\b", text, re.I)
+    )
+    if archive_is_living:
+        return "living_archive_meaning"
     # Questions asking how to evaluate extraordinary claims need the Archive's
     # constitutional distinction among observation, interpretation,
     # explanation, framework, speculation, and metaphysical reflection.
@@ -651,6 +664,16 @@ _VERIFIED_CONCEPTUAL_FAMILY_DOORWAYS = {
             "time while showing why relationships among information matter for understanding. It is "
             "a relevant next step for considering why a digital archive should preserve context, not "
             "merely accumulate content."
+        ),
+    },
+    "living_archive_meaning": {
+        "title": "Living Archives",
+        "url": "https://geralddaquila.com/living-archives/",
+        "rationale": (
+            "This published Living Archive cornerstone examines archives as systems of memory rather "
+            "than static repositories. It directly develops the relationship among preserved context, "
+            "visible connections, cumulative learning, continuity, and adaptation, making it a "
+            "question-specific continuation for asking why this Archive is described as living."
         ),
     },
     "stewardship_consent_relational_legitimacy": _stewardship_consent_doorway(),
@@ -6949,6 +6972,25 @@ def _guide_restore_verified_doorway(payload, query):
                 safe["doorway_selection_status"] = "VERIFIED_RELEVANT_DESTINATION"
                 safe["doorway_selection_evaluated"] = True
                 safe["doorway_selection_source"] = "reviewed_digital_archive_context_preservation_family"
+                safe["doorway_omission_reason"] = None
+                safe["doorway_omission_exception_reason"] = None
+                return safe
+
+        if _family == "living_archive_meaning":
+            _family_candidate = _normalize_authoritative_recommendation(
+                _VERIFIED_CONCEPTUAL_FAMILY_DOORWAYS.get(_family)
+            )
+            if _family_candidate is not None:
+                safe["recommendation"] = _family_candidate
+                safe["canonical_doorway"] = _family_candidate
+                safe["authoritative_doorway"] = _family_candidate
+                safe["doorway_title"] = _family_candidate["title"]
+                safe["doorway_url"] = _family_candidate["url"]
+                safe["doorway_rationale"] = _family_candidate["rationale"]
+                safe["doorway_decision"] = "selected"
+                safe["doorway_selection_status"] = "VERIFIED_RELEVANT_DESTINATION"
+                safe["doorway_selection_evaluated"] = True
+                safe["doorway_selection_source"] = "reviewed_living_archive_meaning_family"
                 safe["doorway_omission_reason"] = None
                 safe["doorway_omission_exception_reason"] = None
                 return safe
