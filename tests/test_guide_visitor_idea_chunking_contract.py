@@ -93,7 +93,8 @@ def test_final_visitor_renderer_reflows_long_single_block_answers_without_losing
     assert "document.documentElement.dataset.laAnswerDiscoveryObserver" in source
     assert "discoveryObserver.observe(document.documentElement, { childList: true, subtree: true })" in source
     assert "characterData: true" in source
-    assert "formatLongSingleBlockParagraphs(root); formatInlineOrderedSteps(root);" in source
+    assert "formatLongSingleBlockParagraphs(target);" in source
+    assert "formatInlineOrderedSteps(target);" in source
     assert "version: '1.0.6'" in source
     css = (ROOT / "wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css").read_text(encoding="utf-8")
     assert "Answer + Doorway Standard v1.0.8" in css
