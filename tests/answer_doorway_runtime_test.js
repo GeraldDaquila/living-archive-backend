@@ -15,7 +15,9 @@ vm.runInNewContext(
 );
 const doorway = context.window.LivingArchiveAnswerDoorway;
 
-assert.equal(doorway.version, '1.0.6');
+assert.equal(doorway.version, '1.1.0');
+assert.equal(doorway.normalizeDisplayTitle('📋 Stewardship Readiness'), 'Stewardship Readiness');
+assert.equal(doorway.normalizeDisplayTitle('A living 📋 Archive'), 'A living 📋 Archive');
 assert.equal(doorway.normalizeUrl('https://geralddaquila.com/systems-structure/'), 'https://geralddaquila.com/systems-structure/');
 for (const url of [
   '/systems-structure/',
@@ -31,6 +33,12 @@ for (const url of [
 ]) {
   assert.equal(doorway.normalizeUrl(url), null, 'must reject ' + url);
 }
+const normalizedEmojiTitle = doorway.normalize({
+  title: '📋 Systems, Governance, and Organizational Design',
+  url: 'https://geralddaquila.com/systems-structure/',
+  rationale: 'This hub examines how structures, incentives, governance arrangements, and complexity shape system behavior.'
+});
+assert.equal(normalizedEmojiTitle.title, 'Systems, Governance, and Organizational Design');
 assert.ok(doorway.normalize({
   title: 'Systems, Governance, and Organizational Design',
   url: 'https://geralddaquila.com/systems-structure/',
