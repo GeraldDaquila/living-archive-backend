@@ -3082,8 +3082,8 @@ def test_record_level_union_counts_and_integrity_mirrors_are_exact():
     assert audit["active_quality_contributor_count"] == sum(1 for item in approved if item.get("runtime_transfer") is True)
     assert audit["approved_response_quality_exemplar_count"] == len(response_quality)
     assert audit["standalone_response_quality_exemplar_count"] == len(standalone)
-    assert audit["numbered_gold_star_record_count"] == len(numbered)
-    assert audit["unassigned_approved_gold_star_count"] == len(unassigned)
+    assert audit["numbered_gold_star_record_count"] == sum(1 for item in approved if item.get("numbering_status") == "ASSIGNED")
+    assert audit["unassigned_approved_gold_star_count"] == sum(1 for item in approved if item.get("numbering_status") == "UNASSIGNED")
 
 
 def test_user_approved_mixed_source_provenance_response_is_standalone_gold_star():
