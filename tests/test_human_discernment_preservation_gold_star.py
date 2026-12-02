@@ -35,6 +35,10 @@ def test_live_screenshot_provenance_and_verified_glossary_doorway_are_exact():
     assert live["continuation_card_heading"] == "CONTINUE EXPLORING"
     assert live["linked_destination_title"] == "Living Glossary"
     assert live["linked_destination_url"] == "https://geralddaquila.com/glossary/"
+    assert live["doorway_title"] == "Living Glossary"
+    assert live["doorway_url"] == "https://geralddaquila.com/glossary/"
+    assert live["doorway_verified_permalink"] == "https://geralddaquila.com/glossary/"
+    assert live["status"] == "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED"
     assert live["linked_destination_verification"]["post_id"] == 5578
     assert live["linked_destination_verification"]["status"] == "publish"
     assert fixture["expected_doorway"] == {
