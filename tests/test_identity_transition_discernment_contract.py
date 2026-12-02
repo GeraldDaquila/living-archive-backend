@@ -107,3 +107,56 @@ def test_identity_transition_recovery_preserves_agency_and_non_diagnosis():
     assert "I cannot know" in answer
     assert "Your judgment remains yours" in answer
     assert "not Archive doctrine" in answer
+
+
+GRIEF_TRANSITION_QUESTION = "What must be grieved before a new phase can be entered with integrity?"
+GRIEF_NEARMISS_FIXTURE = Path(__file__).parent / "fixtures" / "general-guide-grief-new-phase-integrity-nearmiss-2026-12-02.json"
+
+
+def test_grief_transition_question_is_recognized_without_identity_transition_false_positive():
+    assert is_identity_transition_question(GRIEF_TRANSITION_QUESTION)
+    assert not is_identity_transition_question("What must be grieved after a bereavement?")
+    assert not is_identity_transition_question("How do people enter a new phase with integrity?")
+
+
+def test_original_grief_response_is_preserved_as_nearmiss_and_fails_structural_gate():
+    original = json.loads(GRIEF_NEARMISS_FIXTURE.read_text(encoding="utf-8"))
+    assert original["disposition"] == "IMMUTABLE_NEAR_MISS"
+    assert original["question"] == GRIEF_TRANSITION_QUESTION
+    report = evaluate_identity_transition_response(GRIEF_TRANSITION_QUESTION, original["response"])
+    assert report["applies"] is True
+    assert report["passed"] is False
+    assert "losses_are_named_as_possibilities_not_assumptions" in report["missing"]
+    assert "grief_is_distinguished_from_release" in report["missing"]
+    assert "grief_and_forward_movement_can_coexist" in report["missing"]
+    assert "no_completion_prerequisite_or_linear_timeline" in report["missing"]
+
+
+def test_grief_transition_recovery_passes_all_structural_requirements():
+    evaluate_identity_transition_response(GRIEF_TRANSITION_QUESTION, "")
+    answer = build_identity_transition_recovery()
+    report = evaluate_identity_transition_response(GRIEF_TRANSITION_QUESTION, answer)
+    assert report["applies"] is True
+    assert report["passed"] is True
+    assert report["missing"] == []
+
+
+def test_grief_transition_composition_boundary_replaces_nearmiss_with_valid_recovery():
+    original = json.loads(GRIEF_NEARMISS_FIXTURE.read_text(encoding="utf-8"))
+    recovered = guide.enforce_response_contracts(GRIEF_TRANSITION_QUESTION, original["response"])
+    assert evaluate_identity_transition_response(GRIEF_TRANSITION_QUESTION, recovered)["passed"] is True
+    assert "grief and forward movement can coexist" in recovered.casefold()
+
+
+def test_grief_transition_terminal_boundary_replaces_deficient_answer_and_preserves_payload():
+    original = json.loads(GRIEF_NEARMISS_FIXTURE.read_text(encoding="utf-8"))
+    payload = {
+        "response": original["response"],
+        "answer": original["response"],
+        "navigation_suppressed_by_task_contract": True,
+        "doorway_decision": "omit",
+    }
+    finalized = guide.apply_terminal_response_contract(GRIEF_TRANSITION_QUESTION, payload)
+    assert finalized["response"] == finalized["answer"]
+    assert evaluate_identity_transition_response(GRIEF_TRANSITION_QUESTION, finalized["response"])["passed"] is True
+    assert finalized["identity_transition_discernment_gate"]["status"] == "deterministic_recovery_applied"
