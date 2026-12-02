@@ -774,6 +774,14 @@ def main():
     exact_only = validate_exact_only_successors(approved, active)
     superseded = validate_superseded_references(approved, active)
     quality_only = validate_response_quality_exemplars(approved, active)
+    # The audit field counts every approved record carrying this generation class,
+    # including an active contributor that also retains the classification. The
+    # quality_only collection above remains the stricter non-runtime subset.
+    quality_classified = [
+        record for record in approved
+        if isinstance(record.get("gold_star_capabilities"), dict)
+        and record["gold_star_capabilities"].get("generation_class") == "user_approved_response_quality_exemplar"
+    ]
     authority_records = active + exact_only
 
     for record in active:
@@ -1001,7 +1009,7 @@ def main():
         "active_quality_contributor_count": len(active),
         "exact_query_only_successor_count": len(exact_only),
         "superseded_historical_reference_count": len(superseded),
-        "approved_response_quality_exemplar_count": len(quality_only),
+        "approved_response_quality_exemplar_count": len(quality_classified),
         "pending_approval_evidence_count": len(pending_approval),
         "numbered_gold_star_record_count": len(current_numbers),
         "highest_assigned_gold_star_number": max(current_numbers.values(), default=0),
@@ -1022,7 +1030,8 @@ def main():
     print(
         "GOLD STAR INTEGRITY PASS: "
         f"{len(approved)} approved ({len(active)} learning contributors, "
-        f"{len(exact_only)} exact-query-only successors, {len(superseded)} superseded historical references, {len(quality_only)} response-quality exemplars), {len(records)} total records, "
+        f"{len(exact_only)} exact-query-only successors, {len(superseded)} superseded historical references, "
+        f"{len(quality_only)} non-runtime response-quality exemplars, {len(quality_classified)} response-quality-classified records), {len(records)} total records, "
         f"{len(current_numbers)} numbered, max #{max(current_numbers.values(), default=0)}, "
         f"{len(entries)} reviews, {len(exact_authority)} exact-answer authorities; "
         "canonical-main assignment immutability PASS"
