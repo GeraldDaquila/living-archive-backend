@@ -13800,7 +13800,7 @@
         "review_assessment": "Assistant assessment: 9.5/10; not a user-assigned rating.",
         "evidence_boundary": "The screenshot establishes the exact visitor question and rendered answer reviewed for this standalone response-quality approval. It shows no Continue Exploring destination. It does not establish provider invocation provenance, deployment identity or commit, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes.",
         "live_render_verification": {
-          "status": "USER_SUPPLIED_VISITOR_FACING_SCREENSHOT_REVIEWED",
+          "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
           "reviewed_at": "2026-12-02",
           "screenshot_filename": "image(7).webp",
           "screenshot_sha256": "ddcadb3b3bee90389644c42e0e4af1c82d49b0ee2ca4ad47d593687294c790a9",
