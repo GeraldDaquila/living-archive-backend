@@ -59,6 +59,20 @@ def evaluate_candidate_lesson(record):
     elif registered_at > started_at:
         errors.append("evaluation plan must be preregistered before evaluation starts")
 
+    preregistered_cases = prereg.get("cases")
+    if not isinstance(preregistered_cases, list) or not preregistered_cases:
+        errors.append("preregistration must enumerate case IDs and expected outcomes")
+        preregistered_cases = []
+    preregistered_by_id = {}
+    for case in preregistered_cases:
+        if not isinstance(case, dict) or not case.get("case_id") or not case.get("expected_outcome"):
+            errors.append("each preregistered case needs a case_id and expected_outcome")
+            continue
+        case_id = str(case["case_id"])
+        if case_id in preregistered_by_id:
+            errors.append(f"duplicate preregistered case_id: {case_id}")
+        preregistered_by_id[case_id] = case
+
     seed = record.get("seed_item")
     if not _has_evidence(seed):
         errors.append("seed_item with evidence_ref is required")
@@ -109,6 +123,26 @@ def evaluate_candidate_lesson(record):
         for item in controls
     ):
         errors.append("all adjacent-family controls must reject or abstain, with evidence")
+
+    actual_cases = [item for item in [seed] + transfer + abstention + controls if isinstance(item, dict)]
+    actual_by_id = {}
+    for case in actual_cases:
+        case_id = str(case.get("case_id") or "")
+        if not case_id:
+            errors.append("every evaluated case needs a case_id")
+            continue
+        if case_id in actual_by_id:
+            errors.append(f"duplicate evaluated case_id: {case_id}")
+        actual_by_id[case_id] = case
+    if set(actual_by_id) != set(preregistered_by_id):
+        errors.append("evaluated case IDs must exactly match the preregistered case set")
+    for case_id in set(actual_by_id) & set(preregistered_by_id):
+        actual = actual_by_id[case_id]
+        planned = preregistered_by_id[case_id]
+        if actual.get("expected_outcome") != planned.get("expected_outcome"):
+            errors.append(f"expected outcome changed after preregistration for case_id: {case_id}")
+        if planned.get("expected_operation") and actual.get("expected_operation") != planned.get("expected_operation"):
+            errors.append(f"expected operation changed after preregistration for case_id: {case_id}")
 
     review = record.get("visitor_facing_review")
     if not isinstance(review, dict) or review.get("reviewed") is not True or not review.get("artifact_ref"):
