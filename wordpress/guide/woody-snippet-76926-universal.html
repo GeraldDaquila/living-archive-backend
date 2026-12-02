@@ -734,14 +734,27 @@ body.page,
     padding: 20px 17px 22px !important; background: #fff !important; border: 1px solid #d5d8dc !important; box-shadow: 0 5px 18px rgba(0,0,0,.045) !important; color: #20242b !important;
   }
   .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text {
-    color: #20242b !important; font-size: 18px !important; line-height: 1.65 !important; font-weight: 400 !important; letter-spacing: .002em !important;
+    color: #20242b !important; font-size: 19px !important; line-height: 1.7 !important; font-weight: 400 !important; letter-spacing: .002em !important;
   }
   .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text p,
   .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text li,
   .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text blockquote,
   .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text td,
   .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text th {
-    color: #20242b !important; font-size: 18px !important; line-height: 1.65 !important; font-weight: 400 !important;
+    color: #20242b !important; font-size: 19px !important; line-height: 1.7 !important; font-weight: 400 !important;
+  }
+  .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text p {
+    margin-top: 0 !important; margin-bottom: 1.1em !important;
+  }
+  .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ol,
+  .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text ul {
+    margin: .35em 0 1.15em !important; padding-left: 1.55em !important;
+  }
+  .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text li {
+    padding-left: .2em !important; margin: 0 0 .55em !important;
+  }
+  .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text li:last-child {
+    margin-bottom: 0 !important;
   }
   .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text h1,
   .archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text h2,
@@ -845,6 +858,18 @@ body.page,
     return !!(payload && payload.doorway_decision === 'omit');
   }
   function active(){return submittedAt&&(Date.now()-submittedAt<60000);}
+  function separateInlineOrderedListItems(value){
+    var text=String(value||'');
+    var start=text.search(/:\\s+1\\.\\s+/);
+    if(start<0||! /\\s+2\\.\\s+/.test(text.slice(start)))return text;
+    var prefix=text.slice(0,start).replace(/\\s+$/,'')+':\\n\\n';
+    var list=text.slice(start).replace(/^:\\s+1\\.\\s+/,'1. ');
+    for(var number=2;number<=9;number++){
+      var marker=new RegExp('\\\\s+'+number+'\\\\.\\\\s+','g');
+      list=list.replace(marker,'\\n'+number+'. ');
+    }
+    return prefix+list;
+  }
   function normalizeAnswer(raw){
     var answer=String(raw||'');
     var literalBackslash=String.fromCharCode(92);
@@ -853,9 +878,10 @@ body.page,
     answer=answer
       .split(literalBackslash+'r').join(carriageReturn)
       .split(literalBackslash+'n').join(lineFeed)
-      .replace(/\r\n?/g,'\n')
+      .replace(/\\r\\n?/g,'\\n')
       .trim();
-    return answer.replace(/([^\n])\n{3,}/g,'$1\n\n').replace(/^\s+|\s+$/g,'');
+    answer=answer.replace(/([^\\n])\\n{3,}/g,'$1\\n\\n').replace(/^\\s+|\\s+$/g,'');
+    return separateInlineOrderedListItems(answer);
   }
   function renderAnswer(answer){
     var html = answer.split(/\n{2,}/).map(function (part) {
