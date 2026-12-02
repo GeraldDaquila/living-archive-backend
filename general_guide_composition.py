@@ -65,6 +65,11 @@ from inner_mission_pattern_contract import (
     evaluate_inner_mission_pattern_response,
     build_inner_mission_pattern_recovery,
 )
+from planetary_anchoring_action_contract import (
+    build_planetary_anchoring_action_instruction,
+    evaluate_planetary_anchoring_action_response,
+    build_planetary_anchoring_action_recovery,
+)
 from false_harmful_reductionist_premise_contract import (
     evaluate_false_harmful_reductionist_premise_response,
     build_false_harmful_reductionist_premise_recovery,
@@ -993,6 +998,7 @@ def _build_general_guide_system_message(
     ]
     cultural_symbol_instruction = build_cultural_symbol_interpretation_instruction(question)
     inner_mission_pattern_instruction = build_inner_mission_pattern_instruction(question)
+    planetary_anchoring_action_instruction = build_planetary_anchoring_action_instruction(question)
     sacred_infrastructure_instruction = build_sacred_infrastructure_instruction(question)
     if sacred_infrastructure_instruction:
         parts.append(sacred_infrastructure_instruction)
@@ -1000,6 +1006,8 @@ def _build_general_guide_system_message(
         parts.append(cultural_symbol_instruction)
     if inner_mission_pattern_instruction:
         parts.append(inner_mission_pattern_instruction)
+    if planetary_anchoring_action_instruction:
+        parts.append(planetary_anchoring_action_instruction)
     if objective_integrity_instruction:
         parts.append(objective_integrity_instruction.strip())
     realization_instruction = build_realization_to_action_instruction(question)
@@ -5545,6 +5553,12 @@ def enforce_response_contracts(question: str, response: str) -> str:
         candidate = noncoercive_support_recovery()
         if not has_noncoercive_support_response(candidate):
             raise RuntimeError("Non-coercive support response contract failed after recovery.")
+    planetary_anchoring_action_report = evaluate_planetary_anchoring_action_response(question, candidate)
+    if planetary_anchoring_action_report.get("applies") and not planetary_anchoring_action_report.get("passed"):
+        candidate = build_planetary_anchoring_action_recovery()
+        planetary_anchoring_action_recovery_report = evaluate_planetary_anchoring_action_response(question, candidate)
+        if not planetary_anchoring_action_recovery_report.get("passed"):
+            raise RuntimeError("Planetary-anchoring recovery failed its own contract: " + ",".join(planetary_anchoring_action_recovery_report.get("missing") or []))
     inner_mission_pattern_report = evaluate_inner_mission_pattern_response(question, candidate)
     if inner_mission_pattern_report.get("applies") and not inner_mission_pattern_report.get("passed"):
         candidate = build_inner_mission_pattern_recovery()
@@ -5977,6 +5991,24 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     # Run this independent integrity check even when navigation is suppressed.
     # A doorway decision must never bypass a promise made in visitor answer prose.
     terminal_response = str(payload.get("response") or payload.get("answer") or "").strip()
+
+    planetary_anchoring_action_report = evaluate_planetary_anchoring_action_response(question, terminal_response)
+    if planetary_anchoring_action_report.get("applies") and not planetary_anchoring_action_report.get("passed"):
+        finalized = dict(payload)
+        recovery = build_planetary_anchoring_action_recovery()
+        recovery_report = evaluate_planetary_anchoring_action_response(question, recovery)
+        if not recovery_report.get("passed"):
+            raise RuntimeError("Planetary-anchoring terminal recovery failed its own contract: " + ",".join(recovery_report.get("missing") or []))
+        finalized["response"] = recovery
+        if "answer" in finalized:
+            finalized["answer"] = recovery
+        finalized["planetary_anchoring_action_gate"] = {
+            "status": "deterministic_recovery_applied",
+            "missing": planetary_anchoring_action_report.get("missing") or [],
+            "recovery_validated": True,
+        }
+        payload = finalized
+        terminal_response = recovery
 
     inner_mission_pattern_report = evaluate_inner_mission_pattern_response(question, terminal_response)
     if inner_mission_pattern_report.get("applies") and not inner_mission_pattern_report.get("passed"):
