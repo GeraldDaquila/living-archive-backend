@@ -216,6 +216,7 @@ def validate_learning_integrity(
                 "LEGACY_INCOMPLETE_NOT_APPROVED",
                 "NOT_APPROVED_CONCEPTUAL_MISMATCH",
                 "TITLE_OBSERVED_URL_NOT_CAPTURED",
+                "OBSERVED_UNVERIFIED_NOT_APPROVED",
                 # Explicit unknown historical state; recognized for integrity only,
                 # never interpreted as an approved omission or a no-match result.
                 "NOT_EVALUATED",
