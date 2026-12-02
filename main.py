@@ -1147,6 +1147,41 @@ def _guide_enforce_terminal_doorway_policy(payload, query):
         safe["navigation_suppressed_by_task_contract"] = True
         return safe
 
+    from guide_conversational_continuity_architecture import (
+        is_guide_conversational_continuity_architecture_question,
+    )
+    if is_guide_conversational_continuity_architecture_question(query):
+        # A Guide-method explanation is not a request for a subject-specific
+        # Archive resource. Make the omission terminal and clear every public
+        # compatibility alias so a stale or adjacent doorway cannot reappear.
+        for key in (
+            "recommendation", "recommendations", "canonical_doorway", "doorway",
+            "doorway_title", "doorway_url", "doorway_rationale",
+            "recommendation_title", "recommendation_url", "authoritative_doorway",
+            "canonical_recommendation", "archive_doorway",
+            "recommendation_canonical_primary", "recommendation_canonical_secondary",
+            "recommendation_canonical", "recommended_resource", "recommended_resources",
+            "continue_exploring", "related_resource",
+        ):
+            safe[key] = None
+        safe["doorway_title"] = ""
+        safe["doorway_url"] = ""
+        safe["doorway_decision"] = "omit"
+        safe["doorway_decision_reason"] = (
+            "GUIDE_CONTINUITY_METHOD_QUESTION_NO_SUBJECT_SPECIFIC_ARCHIVE_DOORWAY"
+        )
+        safe["doorway_selection_status"] = "AUTHORIZED_OMISSION"
+        safe["doorway_selection_source"] = (
+            "guide_conversational_continuity_architecture_contract"
+        )
+        safe["doorway_selection_evaluated"] = True
+        safe["doorway_omission_reason"] = (
+            "This is a Guide continuity-method question, not a request for a "
+            "subject-specific Archive destination."
+        )
+        safe["navigation_suppressed_by_task_contract"] = True
+        return safe
+
     exact_standard = _final_exact_gold_standard_authority(query)
     if exact_standard is None:
         _method_contract = _guide_source_contradiction_method_doorway_contract(safe, query)
@@ -12954,6 +12989,73 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
     request_deadline = time.monotonic() + GUIDE_REQUEST_BUDGET_SECONDS
     composition_repair_attempted = False
     query = str(query or "").strip()
+
+    # Resolve this narrow Guide-method question at the visitor request boundary,
+    # before provider-mode, provider-exhaustion, or generic fallback branches can
+    # bypass the shared composer contract. This is a method explanation, not an
+    # attestation that this request has verified a particular Archive source.
+    from guide_conversational_continuity_architecture import (
+        recovery_response as _guide_continuity_architecture_recovery,
+    )
+    _continuity_architecture_result = _guide_continuity_architecture_recovery(query)
+    if _continuity_architecture_result is not None:
+        _continuity_architecture_answer = str(
+            _continuity_architecture_result.get("response") or ""
+        ).strip()
+        if (
+            not _continuity_architecture_answer
+            or general_guide_composition.is_generic_nonanswer(
+                query, _continuity_architecture_answer
+            )
+            or general_guide_composition.is_meta_answer_failure(
+                _continuity_architecture_answer
+            )
+        ):
+            raise RuntimeError(
+                "Conversational-continuity architecture answer failed its visitor contract."
+            )
+        _continuity_architecture_request_id = (
+            "guide-continuity-architecture-"
+            + hashlib.sha1(
+                (query + "|" + _history_text(history)).encode("utf-8")
+            ).hexdigest()[:16]
+        )
+        print(
+            "The Guide early visitor boundary: "
+            "task=conversational_continuity_architecture, "
+            "provider_mode_bypass_protected=true, "
+            "provider_invoked=false, archive_claims=method_only."
+        )
+        return {
+            "ok": True,
+            "version": APP_VERSION,
+            "fingerprint": DEPLOYMENT_FINGERPRINT,
+            "source_sha256": RUNTIME_SOURCE_SHA256,
+            "request_id": _continuity_architecture_request_id,
+            "query": query,
+            "intent": "TOPICAL_INQUIRY",
+            "response": _continuity_architecture_answer,
+            "recommendation": None,
+            "canonical_doorway": None,
+            "doorway_title": None,
+            "doorway_url": None,
+            "answer_basis": dict(
+                _continuity_architecture_result.get("answer_basis") or {}
+            ),
+            "response_provenance": {
+                "class": "deterministic_recovery",
+                "provider": "guide_conversational_continuity_architecture_visitor_boundary",
+                "model": None,
+                "quality_adjusted_llm_eligible": False,
+                "llm_invoked": False,
+            },
+            "processing": "guide_conversational_continuity_architecture",
+            "route_source": "guide_conversational_continuity_architecture_early_boundary",
+            "recovery": "bounded_context_fresh_evidence_method_v2",
+            "gold_star_question_contract": _build_gold_star_question_contract(query),
+            "visitor_boundary_version": APP_VERSION,
+        }
+
     # Basic Inquiry does not receive a separate interpretive payload. Keep the
     # optional recovery context explicitly typed so late deterministic recovery
     # cannot reference an unbound local after provider exhaustion. If a future
@@ -14914,7 +15016,16 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
                 term for term, pattern in _subject_patterns.items()
                 if re.search(pattern, _doc_normalized)
             }
-            _doc_coverage = len(_present_subjects) / len(_conceptual_subject_phrases)
+            # Referential follow-ups often omit the prior topic's subject words.
+            # This specialized trust/community/stewardship contract applies only
+            # when the current question itself names at least one of those subjects.
+            # With no applicable subject phrase, skip this specialized coverage
+            # score; do not divide by zero or infer a subject from retrieved hints.
+            _doc_coverage = (
+                len(_present_subjects) / len(_conceptual_subject_phrases)
+                if _conceptual_subject_phrases
+                else 0.0
+            )
             # Require all key concepts and an explicit relationship signal in
             # the same canonical body. Generic stewardship advice must not
             # qualify merely because it mentions one adjacent theme.
