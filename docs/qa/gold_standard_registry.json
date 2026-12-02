@@ -15158,54 +15158,6 @@
       "observed_doorway_title": "Why Cooperation Breaks Down: Trust, Competition, and Survival",
       "assistant_assessment_out_of_10": 9.2,
       "rating_out_of_10": null
-    },
-    {
-      "benchmark_id": "general-guide-knowledge-stewardship-exact-query-release-2026-12-02",
-      "status": "USER_APPROVED_RELEASE_CANDIDATE",
-      "subsystem": "general-purpose-guide",
-      "query": "How does stewardship apply to knowledge itself?",
-      "expected_response": "Stewardship applied to knowledge means treating knowledge as something held in trust rather than owned outright. A knowledge steward is accountable for how knowledge is preserved, interpreted, shared, and used—and for the effects those choices have on the people and systems that rely on it.\n\n## Three connected responsibilities\n\n**Preserve integrity.** Protect knowledge from loss, corruption, and distortion; correct errors when they are discovered; and retain provenance so people can understand where information came from and how it has changed.\n\n**Enable responsible access.** Make knowledge understandable and available to those who need it, while respecting legitimate limits such as privacy, safety, confidentiality, and intellectual-property rights. Access should be designed rather than assumed.\n\n**Interpret and transmit honestly.** Distinguish established evidence from inference, assumption, and unresolved questions. Communicate uncertainty clearly, credit original contributors, preserve context, and guard against uses that mislead, exploit, or harm.\n\n## What stewardship asks in practice\n\nA knowledge steward asks: Who is entrusted with this knowledge? Who may be affected by it? What context must travel with it? Who can access it, under what conditions, and who is answerable when it is misrepresented or misused?\n\n## A concrete example\n\nConsider a community archive preserving oral histories. Stewardship means recording each speaker’s consent and the context of the testimony, preserving the original account, making appropriate versions accessible, protecting sensitive details when necessary, and distinguishing the speaker’s words from later interpretation. The aim is neither unrestricted disclosure nor control for its own sake, but faithful preservation with responsible access.\n\nThe precise duties depend on the knowledge, its provenance, the people affected, and the risks of disclosure or use. A public scientific dataset, a community oral history, and a confidential institutional record should not automatically follow the same access rules.\n\nKnowledge stewardship therefore treats knowledge as a shared trust: something to preserve with care, make usable with discernment, and transmit with honesty. It supports learning and collective decision-making while protecting the integrity of the record and the dignity of the people connected to it.",
-      "expected_doorway": {
-        "title": "Knowledge Stewardship in the AI Era",
-        "url": "https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/"
-      },
-      "doorway_status": "VERIFIED_CANONICAL_DESTINATION",
-      "observed_doorway_title": "Knowledge Stewardship in the AI Era",
-      "assistant_assessment_out_of_10": 9.8,
-      "approval_state": "Exact-query release candidate created from the already user-approved, immutable knowledge-stewardship Gold Star. The user explicitly requested structural correction and restoration of Gold Star behavior on 2026-12-02.",
-      "user_reviewed_response": true,
-      "explicit_user_elevation_approval": true,
-      "elevation_approval_evidence": "The user explicitly approved the corrected response as a Gold Star in the 2026-12-02 conversation; this release candidate does not alter or re-adjudicate the approved answer text.",
-      "assertions": [
-        "Serves the exact normalized visitor question with the complete immutable approved response rather than allowing a weaker generated answer to replace it.",
-        "Preserves the three connected responsibilities: preserve integrity, enable responsible access, and interpret and transmit honestly.",
-        "Preserves the practical accountability questions and the community oral-history example.",
-        "Preserves the verified Knowledge Stewardship in the AI Era doorway as a separate continuation.",
-        "Does not fuzzy-match related questions or transfer the exact wording to other questions.",
-        "Does not enable runtime/adaptive transfer, active quality contribution, or deterministic fallback."
-      ],
-      "provenance": {
-        "source_ref": "general-guide-knowledge-stewardship-2026-12-02",
-        "source_date": "2026-12-02",
-        "source_type": "exact_query_successor_of_user_approved_gold_star",
-        "predecessor_benchmark_id": "general-guide-knowledge-stewardship-2026-12-02",
-        "evidence_boundary": "The answer text and doorway are copied unchanged from the approved predecessor. The user-provided malformed visitor screenshot remains a separate immutable near-miss. Live post-fix visitor rendering remains to be captured after deployment."
-      },
-      "freeze_policy": "immutable_exact_query_release_candidate",
-      "gold_star_capabilities": {
-        "generation_class": "exact_query_release_candidate",
-        "standalone_response_quality_exemplar": false,
-        "exact_answer_authority": true,
-        "active_quality_contributor": false,
-        "deterministic_fallback_eligible": false,
-        "reasoning_family": "knowledge_stewardship_as_shared_commons",
-        "transferable_discipline": "Steward knowledge as a shared trust: preserve integrity and provenance, enable context-sensitive responsible access, communicate uncertainty honestly, and remain accountable for effects on people and systems.",
-        "abstention_boundary": "Only the exact normalized approved question may receive this response. Do not fuzzy-match related questions, reuse the wording for unrelated questions, or make specific legal, privacy, security, or intellectual-property determinations without context."
-      },
-      "runtime_transfer": false,
-      "replaces_exact_query_runtime_authority_of": "general-guide-knowledge-stewardship-2026-12-02",
-      "numbering_status": "NOT_APPLICABLE_RELEASE_CANDIDATE",
-      "user_approved_at": "2026-12-02"
     }
   ],
   "last_reconciliation_note": "Added general-guide-efficiency-undermines-stewardship-2026-12-02 as a user-approved standalone response-quality exemplar alongside the existing knowledge-stewardship exemplar. The exact screenshot answer is frozen; the visible continuation title is provenance only. No runtime transfer, exact-answer authority, deterministic fallback, canonical doorway, or display serial is granted.",
@@ -15339,7 +15291,7 @@
   "integrity_audit": {
     "last_audit_date": "2026-12-02",
     "approved_gold_star_count": 223,
-    "registry_record_count": 265,
+    "registry_record_count": 264,
     "review_reconciliation": "223 approved records: 140 active runtime-transfer contributors and 83 approved non-runtime records, including 82 response-quality exemplars (79 standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
@@ -15454,7 +15406,7 @@
   "audit": {
     "last_audit_date": "2026-12-02",
     "approved_gold_star_count": 223,
-    "registry_record_count": 265,
+    "registry_record_count": 264,
     "review_reconciliation": "223 approved records: 140 active runtime-transfer contributors and 83 approved non-runtime records, including 82 response-quality exemplars (79 standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
@@ -15487,5 +15439,55 @@
     "prohibition": "Registry elevation must not be used as a prediction that an unreviewed production response will be Gold Star quality.",
     "runtime_requirement": "Live review evidence must identify the reviewed response state or deployment identity and record the user's explicit approval.",
     "historical_boundary": "Records elevated before the effective date are historical and are not retroactively invalidated. The policy applies to elevations or substantive upgrades initiated on or after the effective date."
-  }
+  },
+  "exact_query_release_candidates": [
+    {
+      "benchmark_id": "general-guide-knowledge-stewardship-exact-query-release-2026-12-02",
+      "status": "USER_APPROVED_RELEASE_CANDIDATE",
+      "subsystem": "general-purpose-guide",
+      "query": "How does stewardship apply to knowledge itself?",
+      "expected_response": "Stewardship applied to knowledge means treating knowledge as something held in trust rather than owned outright. A knowledge steward is accountable for how knowledge is preserved, interpreted, shared, and used—and for the effects those choices have on the people and systems that rely on it.\n\n## Three connected responsibilities\n\n**Preserve integrity.** Protect knowledge from loss, corruption, and distortion; correct errors when they are discovered; and retain provenance so people can understand where information came from and how it has changed.\n\n**Enable responsible access.** Make knowledge understandable and available to those who need it, while respecting legitimate limits such as privacy, safety, confidentiality, and intellectual-property rights. Access should be designed rather than assumed.\n\n**Interpret and transmit honestly.** Distinguish established evidence from inference, assumption, and unresolved questions. Communicate uncertainty clearly, credit original contributors, preserve context, and guard against uses that mislead, exploit, or harm.\n\n## What stewardship asks in practice\n\nA knowledge steward asks: Who is entrusted with this knowledge? Who may be affected by it? What context must travel with it? Who can access it, under what conditions, and who is answerable when it is misrepresented or misused?\n\n## A concrete example\n\nConsider a community archive preserving oral histories. Stewardship means recording each speaker’s consent and the context of the testimony, preserving the original account, making appropriate versions accessible, protecting sensitive details when necessary, and distinguishing the speaker’s words from later interpretation. The aim is neither unrestricted disclosure nor control for its own sake, but faithful preservation with responsible access.\n\nThe precise duties depend on the knowledge, its provenance, the people affected, and the risks of disclosure or use. A public scientific dataset, a community oral history, and a confidential institutional record should not automatically follow the same access rules.\n\nKnowledge stewardship therefore treats knowledge as a shared trust: something to preserve with care, make usable with discernment, and transmit with honesty. It supports learning and collective decision-making while protecting the integrity of the record and the dignity of the people connected to it.",
+      "expected_doorway": {
+        "title": "Knowledge Stewardship in the AI Era",
+        "url": "https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/"
+      },
+      "doorway_status": "VERIFIED_CANONICAL_DESTINATION",
+      "observed_doorway_title": "Knowledge Stewardship in the AI Era",
+      "assistant_assessment_out_of_10": 9.8,
+      "approval_state": "Exact-query release candidate created from the already user-approved, immutable knowledge-stewardship Gold Star. The user explicitly requested structural correction and restoration of Gold Star behavior on 2026-12-02.",
+      "user_reviewed_response": true,
+      "explicit_user_elevation_approval": true,
+      "elevation_approval_evidence": "The user explicitly approved the corrected response as a Gold Star in the 2026-12-02 conversation; this release candidate does not alter or re-adjudicate the approved answer text.",
+      "assertions": [
+        "Serves the exact normalized visitor question with the complete immutable approved response rather than allowing a weaker generated answer to replace it.",
+        "Preserves the three connected responsibilities: preserve integrity, enable responsible access, and interpret and transmit honestly.",
+        "Preserves the practical accountability questions and the community oral-history example.",
+        "Preserves the verified Knowledge Stewardship in the AI Era doorway as a separate continuation.",
+        "Does not fuzzy-match related questions or transfer the exact wording to other questions.",
+        "Does not enable runtime/adaptive transfer, active quality contribution, or deterministic fallback."
+      ],
+      "provenance": {
+        "source_ref": "general-guide-knowledge-stewardship-2026-12-02",
+        "source_date": "2026-12-02",
+        "source_type": "exact_query_successor_of_user_approved_gold_star",
+        "predecessor_benchmark_id": "general-guide-knowledge-stewardship-2026-12-02",
+        "evidence_boundary": "The answer text and doorway are copied unchanged from the approved predecessor. The user-provided malformed visitor screenshot remains a separate immutable near-miss. Live post-fix visitor rendering remains to be captured after deployment."
+      },
+      "freeze_policy": "immutable_exact_query_release_candidate",
+      "gold_star_capabilities": {
+        "generation_class": "exact_query_release_candidate",
+        "standalone_response_quality_exemplar": false,
+        "exact_answer_authority": true,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
+        "reasoning_family": "knowledge_stewardship_as_shared_commons",
+        "transferable_discipline": "Steward knowledge as a shared trust: preserve integrity and provenance, enable context-sensitive responsible access, communicate uncertainty honestly, and remain accountable for effects on people and systems.",
+        "abstention_boundary": "Only the exact normalized approved question may receive this response. Do not fuzzy-match related questions, reuse the wording for unrelated questions, or make specific legal, privacy, security, or intellectual-property determinations without context."
+      },
+      "runtime_transfer": false,
+      "replaces_exact_query_runtime_authority_of": "general-guide-knowledge-stewardship-2026-12-02",
+      "numbering_status": "NOT_APPLICABLE_RELEASE_CANDIDATE",
+      "user_approved_at": "2026-12-02"
+    }
+  ]
 }
