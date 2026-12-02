@@ -29,8 +29,8 @@ def test_standalone_boundary_and_question_family_identity():
 
 def test_canonical_inventory_reconciles():
     r=json.loads(REGISTRY.read_text()); a=r["audit"]; approved=[x for x in r["records"] if x.get("status")=="USER_APPROVED_GOLD_STANDARD"]
-    assert a==r["integrity_audit"] and len(r["records"])==260 and len(approved)==219
+    assert a==r["integrity_audit"] and len(r["records"])==261 and len(approved)==220
     assert a["active_quality_contributor_count"]==140
-    assert a["approved_response_quality_exemplar_count"]==78
-    assert a["standalone_response_quality_exemplar_count"]==76
-    assert a["unassigned_approved_gold_star_count"]==180
+    assert a["approved_response_quality_exemplar_count"]==79
+    assert a["standalone_response_quality_exemplar_count"]==77
+    assert a["unassigned_approved_gold_star_count"]==181
