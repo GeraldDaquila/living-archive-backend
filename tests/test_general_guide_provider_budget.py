@@ -1578,3 +1578,30 @@ def test_specialist_quality_contracts_are_question_scoped_without_weakening_univ
     assert "RELATIONAL SYNTHESIS — CONCEPT-PAIR QUESTIONS" not in community
     assert "TRANSPARENCY AND TRUST RECIPROCITY" in transparency
     assert "Being entrusted with responsibility does not automatically confer authority" in consent
+
+
+def test_canonical_retrieval_preserves_composition_and_repair_reserve():
+    from guide_request_budget import (
+        RETRIEVAL_RESERVE_SECONDS,
+        bounded_retrieval_timeout,
+    )
+
+    deadline = 124.0
+    assert RETRIEVAL_RESERVE_SECONDS == 12.0
+    assert bounded_retrieval_timeout(5.0, deadline, now=100.0) == 5.0
+    assert bounded_retrieval_timeout(5.0, deadline, now=108.0) == 4.0
+
+
+def test_canonical_retrieval_stops_when_only_reserved_window_remains():
+    from guide_request_budget import bounded_retrieval_timeout
+
+    deadline = 124.0
+    assert bounded_retrieval_timeout(2.0, deadline, now=112.0) == 0.0
+    assert bounded_retrieval_timeout(2.0, deadline, now=123.1) == 0.0
+
+
+def test_canonical_retrieval_preserves_legacy_unbounded_call_contract():
+    from guide_request_budget import bounded_retrieval_timeout
+
+    assert bounded_retrieval_timeout(2.0, None, now=100.0) == 2.0
+    assert bounded_retrieval_timeout(None, 124.0, now=100.0) == 12.0
