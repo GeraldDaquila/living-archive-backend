@@ -33,9 +33,9 @@ def is_identity_transition_question(question: str) -> bool:
 def _is_grief_transition_question(question: str) -> bool:
     q = str(question or "")
     return bool(
-        re.search(r"\\b(?:grief|grieve|grieving|mourn|mourning|loss)\\b", q, re.I)
-        and re.search(r"\\b(?:new|next|another)\\s+phase|\\benter(?:ing)?\\s+(?:a\\s+)?new\\s+phase|\\btransition\\b", q, re.I)
-        and re.search(r"\\b(?:integrity|honest(?:ly)?|move\\s+forward)\\b", q, re.I)
+        re.search(r"\b(?:grief|grieve|grieving|mourn|mourning|loss)\b", q, re.I)
+        and re.search(r"\b(?:new|next|another)\s+phase|\benter(?:ing)?\s+(?:a\s+)?new\s+phase|\btransition\b", q, re.I)
+        and re.search(r"\b(?:integrity|honest(?:ly)?|move\s+forward)\b", q, re.I)
     )
 
 
@@ -51,13 +51,13 @@ def evaluate_identity_transition_response(question: str, response: str) -> Dict[
     text = str(response or "")
     if _is_grief_transition_question(question):
         checks = {
-            "losses_are_named_as_possibilities_not_assumptions": bool(re.search(r"\\b(?:may|might|can|sometimes)\\b", text, re.I)) and bool(re.search(r"\\b(?:relationship|person|future|possibilit|role|identity|aspiration)\\b", text, re.I)),
-            "grief_is_distinguished_from_release": bool(re.search(r"\\bgrief\\b", text, re.I)) and bool(re.search(r"\\breleas(?:e|ing)\\b", text, re.I)) and bool(re.search(r"\\b(?:distinct|different|by contrast|not the same)\\b", text, re.I)),
-            "grief_and_forward_movement_can_coexist": bool(re.search(r"\\b(?:coexist|alongside|while|at the same time)\\b", text, re.I)) and bool(re.search(r"\\b(?:move forward|moving forward|rebuilding|future)\\b", text, re.I)),
-            "no_completion_prerequisite_or_linear_timeline": bool(re.search(r"\\b(?:not|does not|need not|cannot)\\b.{0,80}\\b(?:complete|finish|completed|finished)\\b", text, re.I)) and bool(re.search(r"\\b(?:nonlinear|not a straight line|return|revisit)\\b", text, re.I)),
-            "meaningful_past_and_continuity_are_preserved": bool(re.search(r"\\b(?:mattered|meaning|honou?r|honest|value)\\b", text, re.I)) and bool(re.search(r"\\b(?:carry forward|remain meaningful|not reject|not erase)\\b", text, re.I)),
-            "integrity_is_framed_as_truth_not_denial": bool(re.search(r"\\b(?:acknowledge|acknowledging|truth|denial|falsify)\\b", text, re.I)),
-            "no_private_knowledge_or_diagnostic_claim": bool(re.search(r"\\b(?:cannot know|can't know|not enough to know|may be|might be|possibilities)\\b", text, re.I)) and bool(re.search(r"\\b(?:not a diagnosis|your judgment|you decide|your circumstances)\\b", text, re.I)),
+            "losses_are_named_as_possibilities_not_assumptions": bool(re.search(r"\b(?:may|might|can|sometimes)\b", text, re.I)) and bool(re.search(r"\b(?:relationship|person|future|possibilit|role|identity|aspiration)\b", text, re.I)),
+            "grief_is_distinguished_from_release": bool(re.search(r"\bgrief\b", text, re.I)) and bool(re.search(r"\breleas(?:e|ing)\b", text, re.I)) and bool(re.search(r"\b(?:distinct|different|by contrast|not the same)\b", text, re.I)),
+            "grief_and_forward_movement_can_coexist": bool(re.search(r"\b(?:coexist|alongside|while|at the same time)\b", text, re.I)) and bool(re.search(r"\b(?:move forward|moving forward|rebuilding|future)\b", text, re.I)),
+            "no_completion_prerequisite_or_linear_timeline": bool(re.search(r"\b(?:not|does not|need not|cannot)\b.{0,80}\b(?:complete|finish|completed|finished)\b", text, re.I)) and bool(re.search(r"\b(?:nonlinear|not a straight line|return|revisit)\b", text, re.I)),
+            "meaningful_past_and_continuity_are_preserved": bool(re.search(r"\b(?:mattered|meaning|honou?r|honest|value)\b", text, re.I)) and bool(re.search(r"\b(?:carry forward|remain meaningful|not reject|not erase)\b", text, re.I)),
+            "integrity_is_framed_as_truth_not_denial": bool(re.search(r"\b(?:acknowledge|acknowledging|truth|denial|falsify)\b", text, re.I)),
+            "no_private_knowledge_or_diagnostic_claim": bool(re.search(r"\b(?:cannot know|can't know|not enough to know|may be|might be|possibilities)\b", text, re.I)) and bool(re.search(r"\b(?:not a diagnosis|your judgment|you decide|your circumstances)\b", text, re.I)),
         }
         missing = [name for name, passed in checks.items() if not passed]
         return {"version": _VERSION, "applies": True, "passed": not missing, "missing": missing}
