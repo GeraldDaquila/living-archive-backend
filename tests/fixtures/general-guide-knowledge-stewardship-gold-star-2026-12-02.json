@@ -45,13 +45,13 @@
     "post_fix_screenshot": {
       "filename": "guide-mobile-render.png",
       "sha256": "1b529a51c415f4d449b9906828e5ee901c334e88d57ab0b79aecf1715071f85f",
-      "artifact_url": "https://github.com/GeraldDaquila/living-archive-backend/actions/runs/46838974985/artifacts/15582788947",
-      "artifact_id": 15582788947,
-      "workflow_run_id": 46838974985,
-      "workflow_run_url": "https://github.com/GeraldDaquila/living-archive-backend/actions/runs/46838974985",
-      "captured_at_utc": "2026-12-02T08:11:39Z",
+      "artifact_url": "https://github.com/GeraldDaquila/living-archive-backend/actions/runs/46840384436/artifacts/15583547655",
+      "artifact_id": 15583547655,
+      "workflow_run_id": 46840384436,
+      "workflow_run_url": "https://github.com/GeraldDaquila/living-archive-backend/actions/runs/46840384436",
+      "captured_at_utc": "2026-12-02T08:21:59Z",
       "viewport": "390x844 mobile emulation",
-      "capture_type": "Playwright browser capture against the live WordPress Guide page with an intercepted mock API response containing the exact unchanged answer."
+      "capture_type": "Playwright browser capture against the live WordPress Guide page with an intercepted mock API response containing the exact unchanged answer; captured after the site-wide LiteSpeed cache purge and preload."
     },
     "production": {
       "application_commit": "440193ae37a67d9124eb6ca91fab5cbc2cc46448",
@@ -66,7 +66,9 @@
       "destination_page_id": 61922,
       "destination_page_status": "publish",
       "destination_page_permalink": "https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/",
-      "cache_purged_for_guide_page_id": 78833
+      "cache_purged_for_guide_page_id": 78833,
+      "sitewide_litespeed_cache_purge_completed": true,
+      "cache_preload_completed": true
     },
     "evidence_boundary": "The user-supplied screenshot is the pre-admission live visitor render that the user reviewed and explicitly directed us to preserve as a near-miss and elevate after correction. A separate post-fix Playwright capture of the live WordPress Guide page verifies the corrected list structure, mobile typography, and continuation link using the exact unchanged answer in an intercepted mock API response. Neither screenshot establishes live backend API replay or provider invocation provenance.",
     "live_render_verification": {
@@ -96,8 +98,10 @@
       "post_fix_render_reference": {
         "screenshot_filename": "guide-mobile-render.png",
         "screenshot_sha256": "1b529a51c415f4d449b9906828e5ee901c334e88d57ab0b79aecf1715071f85f",
-        "artifact_url": "https://github.com/GeraldDaquila/living-archive-backend/actions/runs/46838974985/artifacts/15582788947",
-        "captured_at_utc": "2026-12-02T08:11:39Z"
+        "artifact_url": "https://github.com/GeraldDaquila/living-archive-backend/actions/runs/46840384436/artifacts/15583547655",
+        "artifact_id": 15583547655,
+        "workflow_run_id": 46840384436,
+        "captured_at_utc": "2026-12-02T08:21:59Z"
       }
     },
     "near_miss_reference": "tests/fixtures/general-guide-knowledge-stewardship-nearmiss-2026-12-02.json"
