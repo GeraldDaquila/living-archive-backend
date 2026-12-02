@@ -14953,7 +14953,7 @@
       "numbering_status": "UNASSIGNED",
       "admission_boundary": "Standalone response-quality exemplar only; no runtime authority, exact-answer authority, active quality contribution, deterministic fallback eligibility, or display serial.",
       "question_family_review": {
-        "family_id": "qf-f86098c3e2c37ca0",
+        "family_id": "qf-d570751a9a4dd1ad",
         "classification": "NEW_QUESTION_FAMILY",
         "reviewed_by": "user",
         "reviewed_at": "2026-12-02",
