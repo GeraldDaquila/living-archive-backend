@@ -740,3 +740,81 @@ def test_continuity_architecture_answer_survives_actual_visitor_path_in_determin
         "guide_conversational_continuity_architecture_visitor_boundary"
     )
     assert composition_calls == []
+
+
+
+def test_referential_followup_uses_prior_turns_as_hints_and_fresh_retrieval_as_evidence(monkeypatch):
+    composition_calls = _install_controlled_provider_and_retrieval(monkeypatch)
+    monkeypatch.setenv("USE_REASONING_PROVIDER_MODE", "auto")
+    monkeypatch.setattr(
+        use_main,
+        "_guide_restore_verified_doorway",
+        lambda payload, query: payload,
+    )
+
+    retrieval_queries = []
+    original_fetch = use_main.use_core.fetch_canonical_context
+
+    def capture_retrieval_query(query):
+        retrieval_queries.append(query)
+        return original_fetch(query)
+
+    monkeypatch.setattr(
+        use_main.use_core,
+        "fetch_canonical_context",
+        capture_retrieval_query,
+    )
+
+    composition_inputs = {}
+    original_compose = general_guide_composition.compose
+
+    def capture_composition_inputs(**kwargs):
+        composition_inputs["history_text"] = kwargs.get("history_text") or ""
+        composition_inputs["context_data"] = kwargs.get("context_data") or {}
+        return original_compose(**kwargs)
+
+    monkeypatch.setattr(
+        general_guide_composition,
+        "compose",
+        capture_composition_inputs,
+    )
+
+    prior_topic = (
+        "What does the Archive say about stewardship and institutional responsibility?"
+    )
+    prior_answer = (
+        "PRIOR_GUIDE_ANSWER_IS_CONTEXT_ONLY: the earlier response described a framework."
+    )
+    doorway_title = "Stewardship and Institutional Responsibility"
+    status, payload = asyncio.run(
+        _post_query_through_outer_visitor_boundary(
+            "How does that source support the point?",
+            history=[
+                {"role": "user", "content": prior_topic},
+                {
+                    "role": "assistant",
+                    "content": prior_answer,
+                    "recommendation": {
+                        "title": doorway_title,
+                        "url": "https://geralddaquila.com/stewardship/",
+                    },
+                },
+            ],
+        )
+    )
+
+    assert status == 200
+    assert payload["ok"] is True
+    assert payload["response"] == ANSWER
+    assert retrieval_queries
+    contextual_query = retrieval_queries[0]
+    assert contextual_query.startswith("How does that source support the point?")
+    assert prior_topic.casefold() in contextual_query.casefold()
+    assert doorway_title.casefold() in contextual_query.casefold()
+    assert "PRIOR_GUIDE_ANSWER_IS_CONTEXT_ONLY" not in contextual_query
+    assert prior_topic in composition_inputs["history_text"]
+    assert prior_answer in composition_inputs["history_text"]
+    assert "Applied Stewardship Program" in str(
+        composition_inputs["context_data"].get("generation_authority_protected_docs")
+    )
+    assert composition_calls == ["general_guide_composition"]
