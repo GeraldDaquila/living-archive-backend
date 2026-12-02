@@ -29,9 +29,28 @@
     return url.href;
   }
 
+  function isDecorativeEmojiCharacter(character) {
+    var codePoint = character.codePointAt(0);
+    return (codePoint >= 0x1F000 && codePoint <= 0x1FAFF) ||
+      (codePoint >= 0x2600 && codePoint <= 0x27BF) ||
+      (codePoint >= 0x2300 && codePoint <= 0x23FF) ||
+      (codePoint >= 0x2B00 && codePoint <= 0x2BFF) ||
+      (codePoint >= 0x1F1E6 && codePoint <= 0x1F1FF) ||
+      (codePoint >= 0x1F3FB && codePoint <= 0x1F3FF) ||
+      codePoint === 0xFE0F || codePoint === 0x200D || codePoint === 0x20E3;
+  }
+
+  function normalizeDisplayTitle(value) {
+    var characters = Array.from(typeof value === 'string' ? value.trim() : '');
+    while (characters.length && (isDecorativeEmojiCharacter(characters[0]) || characters[0].trim() === '')) {
+      characters.shift();
+    }
+    return characters.join('').trim();
+  }
+
   function normalize(item) {
     if (!item || typeof item !== 'object') return null;
-    var title = typeof item.title === 'string' ? item.title.trim() : '';
+    var title = normalizeDisplayTitle(item.title);
     var rationale = typeof item.rationale === 'string' ? item.rationale.trim() : '';
     var rawUrl = typeof item.url === 'string' ? item.url.trim() : '';
     var safeUrl = normalizeUrl(rawUrl);
@@ -405,8 +424,9 @@
   }
 
   window.LivingArchiveAnswerDoorway = Object.freeze({
-    version: '1.0.6',
+    version: '1.1.0',
     normalize: normalize,
+    normalizeDisplayTitle: normalizeDisplayTitle,
     normalizeUrl: normalizeUrl,
     sanitizeMarkdown: sanitizeMarkdown,
     render: render,
