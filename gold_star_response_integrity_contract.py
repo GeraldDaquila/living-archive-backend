@@ -48,7 +48,7 @@ def _presentation_normalize(value: Any) -> str:
     text = re.sub(r"<[^>]*>", " ", text)
     # Remove Markdown bold delimiters without altering list markers or punctuation.
     text = text.replace("**", "")
-    return re.sub(r"\\s+", " ", text).strip()
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def classify_response_variation(approved_response: Any, observed_response: Any) -> dict[str, Any]:
