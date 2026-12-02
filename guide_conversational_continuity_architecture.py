@@ -36,7 +36,7 @@ def recovery_response(question: str) -> Optional[Dict[str, Any]]:
         return None
 
     response = (
-        "USE should preserve **the thread of the conversation without carrying "
+        "The Guide should preserve **the thread of the conversation without carrying "
         "forward the authority of an old answer**. Treat conversational continuity "
         "and source verification as two linked but separate operations.\n\n"
         "**1. Preserve bounded context.** Use the recent turns actually supplied "
@@ -65,7 +65,7 @@ def recovery_response(question: str) -> Optional[Dict[str, Any]]:
         "follow-up. Keep it only when it advances the visitor’s inquiry; otherwise "
         "omit it.\n\n"
         "The governing rule is: **remember enough to understand what the visitor "
-        "means; retrieve and verify enough to justify what USE now says.** "
+        "means; retrieve and verify enough to justify what the Guide now says.** "
         "Continuity belongs to the conversation. Evidentiary authority belongs "
         "to the current, identifiable sources."
     )
