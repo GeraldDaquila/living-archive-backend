@@ -9,8 +9,8 @@ import re
 from typing import Any
 
 QUESTION_PATTERN = re.compile(
-    r"(?=.*\\b(?:inner\\s+)?(?:memory|memories|calling|callings|symbolic\\s+pattern|recurring\\s+pattern|life\\s+pattern)\\b)"
-    r"(?=.*\\b(?:return|returning|repeat|repeating|recurr|across\\s+(?:different\\s+)?chapters|keeps\\s+showing\\s+up)\\b).*",
+    r"(?=.*\b(?:inner\s+)?(?:memory|memories|calling|callings|symbolic\s+pattern|recurring\s+pattern|life\s+pattern)\b)"
+    r"(?=.*\b(?:return|returning|repeat|repeating|recurr|across\s+(?:different\s+)?chapters|keeps\s+showing\s+up)\b).*",
     re.I | re.S,
 )
 
