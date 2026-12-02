@@ -1,0 +1,52 @@
+{
+  "fixture_id": "general-guide-inner-mission-pattern-response-candidate-2026-12-02",
+  "status": "CANDIDATE_PENDING_LIVE_REVIEW",
+  "subsystem": "general-purpose-guide",
+  "visitor_question": "What inner 'memory', calling, or symbolic pattern keeps returning across different chapters of my life?",
+  "provenance": {
+    "source": "User-supplied Guide visitor-facing screenshot",
+    "source_date": "2026-12-02",
+    "screenshot_filename": "image.png",
+    "screenshot_sha256": "548a1e9b75d144c94216156f894d8a7cf0683626e71529bb0fdddb6ad6456eb5",
+    "live_surface": "Guide visitor-facing Search response",
+    "evidence_boundary": "The screenshot establishes the displayed question, original answer, visible next-step text, and Continue Exploring card. It does not establish deployment identity, provider/model provenance, destination canonical URL, or any corrected successor's live rendering."
+  },
+  "immutable_near_miss": {
+    "status": "IMMUTABLE_NEAR_MISS",
+    "response": "Recurring inner 'memory' or symbolic pattern often shows up as a theme that repeatedly draws your attention—like a personal myth, a recurring conflict, or an inner calling. Gerald Daquila describes this as the Inner Mission Spiral: a subtle drive to keep taking on new activities, missions, or healings without pause, which masks an unhealed internal void. When the same motif (e.g., feeling called to serve, repeatedly encountering similar relational conflicts, or a persistent sense of not being enough) resurfaces across life chapters, it is usually the psyche signaling an unresolved core need.\n\nTwo common lenses help identify the pattern:\n\nProjection — The motif may appear as a mirror of your inner shadow. You notice the same trigger in others, yet it reflects a need or fear you haven't acknowledged consciously.\n\nAwakening reminder — As awakening unfolds, the soul repeatedly signals the need to remember its original nature, often through familiar symbols (water, light, a specific phrase) that surface in different contexts.\n\nTo explore the pattern, try this simple observation:\n\n1. When the motif appears, pause and note the exact feeling, thought, and external situation.\n2. Ask yourself, 'What old story does this echo?' and write a brief note.\n3. Over a week, review the notes for common threads—same fear, desire, or unfinished task.\n\nSeeing the recurring thread can point you toward the underlying 'memory' that needs acknowledgment, integration, or release.\n\nNext step: Read Gerald Daquila's article 'The Frequency of Enough: Finding the Inner Mission Spiral' for a deeper dive into why these cycles arise and how to move toward feeling enough.",
+    "observed_continue_exploring_title": "Projection: The Mirror of Our Inner Shadows",
+    "observed_continue_exploring_url": null,
+    "preservation_note": "Preserve verbatim as the near-miss. Its assertion that recurrence usually signals an unresolved core need, its unqualified projection/awakening explanations, and its claim of an unhealed internal void are the defects under repair. The displayed article and card destinations are not independently verified."
+  },
+  "candidate_successor": {
+    "status": "PROPOSED_RESPONSE_PENDING_LIVE_REVIEW",
+    "response": "A recurring inner memory, calling, or symbolic pattern can be worth exploring, especially when it appears across different chapters of your life. But recurrence alone does not tell us why it is happening. It does not prove that you have an unresolved core need, a hidden memory, a spiritual message, or a predetermined mission. Begin by separating what you notice from the meaning you may be giving it.\n\nA useful first step is to describe the pattern as concretely as possible: What repeats—a symbol, a kind of situation, a relationship dynamic, a choice, or a feeling? When does it appear, what is happening around it, and what is different each time? This keeps observation distinct from interpretation.\n\nYou can then explore several possible lenses without treating any one of them as a conclusion:\n\n- **Psychological or projection lens:** Earlier needs, fears, and expectations can shape the meaning we give to a symbol or to another person's behaviour. Ask what in your experience supports this possibility, and what might challenge it. Repeatedly noticing a motif does not, by itself, establish projection.\n- **Values or calling lens:** A recurring concern may point toward a value, commitment, or kind of contribution that matters to you. Test that possibility against your considered choices and actions, not simply the intensity of the feeling.\n- **Symbolic or spiritual lens:** Within a personal or spiritual tradition, a symbol may offer a meaningful prompt for reflection. That personal meaning can matter without proving that the symbol is an objectively verified message or instruction.\n\nThe Inner Mission Spiral can be approached as a reflective framework for examining recurring inner themes—not as a diagnosis, proof of an unhealed void, or an explanation that must fit every recurrence. The pattern may also be influenced by familiar environments, habits, recurring roles, selective attention, or coincidence. More than one explanation may be relevant, and it is reasonable to leave the meaning open.\n\nTry this short observation exercise:\n\n1. When the pattern appears, record the specific event, context, feeling, and action without interpreting it yet.\n2. Note what is genuinely repeated and what changes from one occurrence to another. Include an occasion when the pattern did not appear, if you can.\n3. Write down two or three possible explanations and ask what evidence would support or weaken each one.\n4. Choose a small, grounded action that reflects a value you endorse. Avoid making a major decision solely because a symbol or recurring feeling seems to demand it.\n\nThe aim is not to force a hidden meaning out of every recurrence. It is to become more attentive to what is happening, test interpretations fairly, and decide what—if anything—you want to do with what you learn. If you share one concrete example of the pattern, we can examine it across its different appearances without assuming its meaning in advance.",
+    "assertions": [
+      "Distinguish observed recurrence from inferred meaning.",
+      "State explicitly that recurrence alone does not prove an unresolved need, hidden memory, spiritual message, or predetermined mission.",
+      "Present psychological/projection, values/calling, and symbolic/spiritual accounts as possible interpretive lenses rather than established explanations.",
+      "Do not diagnose the visitor or assert an unhealed void.",
+      "Treat the Inner Mission Spiral as a reflective framework, not a diagnosis or universal causal explanation.",
+      "Include alternative explanations such as environment, habit, recurring roles, attention, and coincidence.",
+      "Give an actionable observation exercise that records context and counterexamples and tests competing interpretations.",
+      "Preserve visitor agency and avoid drastic action based solely on a symbol or feeling.",
+      "Invite one concrete example before personalizing the interpretation."
+    ],
+    "doorway_status": "NOT_EVALUATED",
+    "doorway_policy": "Do not surface the screenshot's article/card as a verified doorway until the canonical destination and direct relevance are independently verified."
+  },
+  "approval_boundary": {
+    "intended_classification": "STANDALONE_RESPONSE_QUALITY_EXEMPLAR",
+    "runtime_transfer": false,
+    "exact_answer_authority": false,
+    "active_quality_contributor": false,
+    "deterministic_fallback_eligible": false,
+    "display_serial": "UNASSIGNED",
+    "admission_blockers": [
+      "The corrected successor has not yet been captured in the actual visitor-facing interface.",
+      "The user has not yet reviewed the corrected successor as rendered live.",
+      "The displayed continuation destination has not been independently verified."
+    ],
+    "explicit_user_request": "The user instructed: preserve the original as a near-miss, fix the deficiencies, and turn the corrected successor into a Gold Star. This authorizes preparation and review of the successor, but does not substitute for the required live-render evidence."
+  }
+}
