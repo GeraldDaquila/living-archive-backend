@@ -84,3 +84,17 @@ def test_composer_invokes_contract_before_provider_generation():
     assert source.index("_guide_conversational_continuity_architecture_recovery(question)") < source.index(
         "question_contract_json = json.dumps"
     )
+
+def test_actual_general_guide_composer_returns_architecture_answer_before_provider_use():
+    from general_guide_composition import compose
+
+    result = compose(
+        use_core=None,
+        query=QUESTION,
+        context_data={},
+    )
+    assert result is not None
+    assert result["provider"] == "guide_conversational_continuity_architecture"
+    assert "bounded context" in result["response"].casefold()
+    assert "conversation history, not evidence" in result["response"].casefold()
+    assert result["answer_basis"]["kind"] == "system_method_explanation"
