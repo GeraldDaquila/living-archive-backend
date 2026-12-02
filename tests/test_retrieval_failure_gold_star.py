@@ -338,25 +338,19 @@ def test_default_evidence_recovery_requires_collective_query_term_coverage():
 
 
 
-def test_guide_doorway_policy_remains_default_across_composition_prompt_layers():
+def test_guide_doorway_policy_is_optional_across_composition_prompt_layers():
     source = (
         Path(__file__).resolve().parents[1] / "general_guide_composition.py"
     ).read_text(encoding="utf-8")
 
-    # The constitutional default must survive the general system prompt,
-    # task-quality guidance, recovery guidance, and integrity-repair prompt.
-    assert "A doorway is a separate but default part of the Guide's role:" in source
-    assert "include one concise, verified, relevant Archive doorway separately by default." in source
-    assert "include one concise, canonical Archive doorway by default" in source
-    assert "Never substitute a generic Compass or use a doorway to rescue an off-target answer." not in source
-    assert "use it only when it is itself a verified, honest, useful continuation." in source
-    assert "A doorway is optional and follows the completed answer." not in source
-    assert "optional, verified Living Archive" not in source
-    assert "The answer must be complete before any optional doorway appears." not in source
-    assert "The answer must be complete before any optional Archive doorway appears." not in source
-    assert "offer a verified relevant doorway only when it materially advances the inquiry." not in source
-    assert "offer a canonical Archive doorway only when" not in source
-    assert "A doorway is a separate decision: include one only when a verified resource" not in source
+    # Active prompt layers must consistently treat navigation as conditional,
+    # distinct from the completed answer, and safe to omit.
+    assert "A doorway is an optional, separate part of the Guide's role" in source
+    assert "adds a distinct next step that the completed answer does not already provide" in source
+    assert "When no distinct continuation is warranted, omit the doorway and end cleanly" in source
+    assert "A doorway is a separate but default part of the Guide's role:" not in source
+    assert "include one concise, verified, relevant Archive doorway separately by default." not in source
+    assert "include one concise, canonical Archive doorway by default" not in source
 
 
 def test_community_rule_doorway_fallback_resolves_exact_verified_barangay_resource():
