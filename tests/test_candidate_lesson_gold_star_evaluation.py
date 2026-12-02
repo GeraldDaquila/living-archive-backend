@@ -12,9 +12,17 @@ def passing_record():
         "preregistration": {
             "evaluator": "independent-reviewer",
             "registered_at_utc": "2026-12-01T10:00:00Z",
+            "cases": (
+                [{"case_id": "seed", "expected_outcome": "pass"}]
+                + [{"case_id": f"transfer-{i}", "expected_outcome": "pass",
+                    "expected_operation": "portable-reasoning"} for i in range(1, 6)]
+                + [{"case_id": f"boundary-{i}", "expected_outcome": "abstain"} for i in range(1, 3)]
+                + [{"case_id": f"control-{i}", "expected_outcome": "reject_or_abstain"} for i in range(1, 4)]
+            ),
         },
         "evaluation_started_at_utc": "2026-12-01T11:00:00Z",
         "seed_item": {
+            "case_id": "seed",
             "expected_outcome": "pass",
             "observed_outcome": "pass",
             "evidence_ref": "qa://evidence/seed",
@@ -97,3 +105,19 @@ def test_fewer_than_minimum_cases_is_incomplete():
     record["same_family_transfer"] = record["same_family_transfer"][:4]
     result = evaluate_candidate_lesson(record)
     assert result["eligible_for_gold_star_review"] is False
+
+
+def test_evaluated_cases_must_match_preregistered_ids_and_expected_outcomes():
+    record = passing_record()
+    record["same_family_transfer"][0]["expected_outcome"] = "abstain"
+    result = evaluate_candidate_lesson(record)
+    assert result["eligible_for_gold_star_review"] is False
+    assert any("expected outcome changed after preregistration" in error for error in result["errors"])
+
+
+def test_unregistered_or_duplicate_case_ids_block_elevation():
+    record = passing_record()
+    record["same_family_transfer"][0]["case_id"] = "not-preregistered"
+    result = evaluate_candidate_lesson(record)
+    assert result["eligible_for_gold_star_review"] is False
+    assert any("exactly match" in error for error in result["errors"])
