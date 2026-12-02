@@ -2700,3 +2700,19 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Doorway:** Intentionally none; the screenshot displays no continuation destination.
 - **Governance:** Immutable standalone response-quality exemplar only. No display serial, exact-answer authority, deterministic-fallback eligibility, active quality contribution, or runtime/adaptive transfer is granted. The screenshot does not establish deployment identity, provider invocation provenance, held-out transfer, or measured visitor outcomes.
 - **Reconciled canonical registry:** 249 records; 208 approved Gold Stars; 139 active runtime contributors; 67 response-quality exemplars (66 standalone); 39 numbered; 169 explicitly unassigned; zero duplicate benchmark IDs.
+
+
+## Inner-mission pattern discernment — approved 2026-12-02
+
+- **Gold Star:** `general-guide-inner-mission-pattern-discernment-2026-12-02` preserves the exact visitor-facing answer to “What inner 'memory', calling, or symbolic pattern keeps returning across different chapters of my life?” as an immutable standalone response-quality exemplar. It separates recurring observation from inferred cause; offers psychological/projection, values/calling, and symbolic/spiritual lenses as possibilities; includes ordinary alternatives and counterexample checking; and protects visitor agency.
+- **Assessment:** 9.4/10 (assistant assessment; not a user-assigned rating).
+- **Near-miss preservation:** `tests/fixtures/general-guide-inner-mission-pattern-response-candidate-2026-12-02.json` retains the original screenshot answer verbatim as `IMMUTABLE_NEAR_MISS`. The earlier proposed successor remains distinct; the approved text is the exact answer in the later user-supplied live screenshot.
+- **Structural repair and production:** PR [#2494](https://github.com/GeraldDaquila/living-archive-backend/pull/2494) merged as `7354e952c55a64a0377de86882a6b471df9f5ee2`; primary deployment `dep-dc7q8jkipgvc73ds3uu0` and USE2-Mirror deployment `dep-dc7q8jcipgvc73ds3uhg` were both confirmed LIVE on that commit before this screenshot review.
+- **Visitor evidence:** User-supplied screenshot `image.png`; SHA-256 `5c6448a0d9e62156890d8f019196c84bd91b31f9db8d040c7cd2be38ac88806c`. The screenshot shows the exact question, rendered answer, and Continue Exploring card.
+- **Doorway:** **Projection: The Mirror of Our Inner Shadows** — https://geralddaquila.com/2025/06/04/projection-the-mirror-of-our-inner-shadows/ — published WordPress post **2240**, independently verified through the connected Living Archive WordPress site. The card itself describes the article as a separate reading pathway, not the source of every statement in the answer.
+- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-8ed1039e650a9f83`. This is an exact-question response-quality label, not a declaration of a new USE reasoning taxonomy family.
+- **User approval:** The user reviewed the visitor-facing screenshot and explicitly instructed “elevate to gold star” on 2026-12-02.
+- **Governance:** Immutable standalone response-quality exemplar only. No display serial, exact-answer authority, deterministic fallback eligibility, active quality contribution, or runtime/adaptive transfer is granted. The original near-miss remains unchanged.
+- **Evidence boundary:** The screenshot establishes the visitor-facing question, answer, and card. WordPress independently verifies post 2240 and its canonical permalink. Render independently confirmed both services live on commit `7354e952c55a64a0377de86882a6b471df9f5ee2`; the screenshot is not cryptographically bound to a request ID or provider invocation. No held-out transfer or measured visitor outcome is claimed.
+
+- **Reconciled canonical registry:** 253 records; 212 approved Gold Stars; 139 active runtime contributors; 71 response-quality exemplars (70 standalone); 39 numbered; 173 explicitly unassigned; zero duplicate benchmark IDs.
