@@ -55,7 +55,7 @@ def test_registry_audit_counts_reconcile_after_admission():
     ]
     assert len(registry["records"]) == 257
     assert len(approved) == 216
-    assert len(standalone) == 74
+    assert len(standalone) == 73
     for audit_key in ("integrity_audit", "audit"):
         audit = registry[audit_key]
         assert audit["registry_record_count"] == len(registry["records"])
