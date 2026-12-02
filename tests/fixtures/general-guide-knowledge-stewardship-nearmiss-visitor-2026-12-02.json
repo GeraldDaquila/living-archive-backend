@@ -1,0 +1,30 @@
+{
+  "status": "immutable_near_miss",
+  "captured_at": "2026-12-02",
+  "question": "How does stewardship apply to knowledge itself?",
+  "response": "Stewardship applied to knowledge means treating knowledge as something held in trust rather than owned outright. A steward of knowledge is responsible for its accuracy, its context, its responsible transmission, and its effects on the people and systems that depend on it. That responsibility includes preserving what is genuinely established, correcting errors when they surface, making knowledge accessible to those who need it, and guarding against its misuse or distortion. It also means recognizing the limits of what is known—distinguishing well-supported claims from inference, assumption, and what remains unknown—and being honest about those boundaries rather than presenting speculation as certainty.\n\nIn practice, knowledge stewardship asks who is entrusted with a body of knowledge, what they owe to those affected by it, and whether they are answerable for how it is used. The Living Archive does not provide a formal doctrine of knowledge stewardship. This is an explanatory application of stewardship reasoning to knowledge itself, not an institutional teaching. A useful next step would be to examine a specific domain of knowledge—scientific, historical, institutional, or personal—and ask what responsible care would require in that setting.",
+  "answer_sha256": "08db01423af7ca7c334bfebec73b5a3a9969a8860a886b0e5991686346faea08",
+  "assessment": {
+    "rating": "9.2/10",
+    "disposition": "near_miss",
+    "reason": "The answer has a strong trust-based definition and careful epistemic boundaries, but its structure does not make the responsibilities and practical application sufficiently scannable; the institutional disclaimer is defensive and interrupts the argument; and it offers no concrete example to show how the principles work."
+  },
+  "doorway": {
+    "rendered": true,
+    "disposition": "verified_recommendation",
+    "observed_title": "Knowledge Stewardship in the AI Era",
+    "url": "https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/",
+    "wordpress_post_id": 61922,
+    "reason": "The continuation is presented as a separate reading pathway, not as the source of every answer statement."
+  },
+  "source_screenshot": {
+    "filename": "image.png",
+    "sha256": "d1d0707a51d288e7b5bc170f28f393055109e38ec5515bb81dc3fd03cd2f48bc",
+    "source": "User-provided screenshot in the conversation on 2026-12-02"
+  },
+  "gold_star": false,
+  "retention_note": "Preserve this exact visitor-facing answer as an immutable near-miss. The successor improves hierarchy, removes the defensive institutional disclaimer, adds a grounded example, and retains the original trust-based stewardship thesis.",
+  "successor_benchmark_id": "general-guide-knowledge-stewardship-2026-12-02",
+  "question_family_id": "qf-b1a38f4c66a78eb0",
+  "historical_near_miss_reference": "tests/fixtures/general-guide-knowledge-stewardship-nearmiss-2026-12-02.json"
+}

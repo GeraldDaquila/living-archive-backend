@@ -3,7 +3,41 @@
   "schema_version": "1.0.0",
   "status": "EVIDENCE_INDEX_ONLY_NO_RUNTIME_AUTHORITY",
   "description": "Optional, append-only evidence locators keyed by canonical benchmark_id. The canonical registry remains the source of exact approved query/answer text. Empty or absent dimensions are MISSING, never inferred.",
-  "entries": [],
+  "entries": [
+    {
+      "benchmark_id": "general-guide-knowledge-stewardship-2026-12-02",
+      "live_api_replay": {
+        "status": "NOT_APPLICABLE",
+        "reason": "This is a standalone response-quality exemplar. The post-fix browser capture uses an intercepted mock API response to isolate rendering; no live provider/API replay is claimed."
+      },
+      "deployed_primary_path": {
+        "status": "VERIFIED",
+        "application_commit": "440193ae37a67d9124eb6ca91fab5cbc2cc46448",
+        "deployment_id": "wordpress-live-update-2026-12-02",
+        "evidence_refs": [
+          "https://github.com/GeraldDaquila/living-archive-backend/commit/440193ae37a67d9124eb6ca91fab5cbc2cc46448",
+          "WordPress plugin file verified live: wp-content/plugins/living-archive-answer-doorway-standard/living-archive-answer-doorway-standard.php (Version 1.1.1).",
+          "Primary controller asset verified live: wp-content/plugins/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js.",
+          "Woody snippet 76926 verified active and loading guide-controller-v489.335.js?ver=489337.",
+          "Guide page 78833 verified published; page cache purged after the plugin and snippet update.",
+          "Destination page 61922 verified published at https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/.",
+          "Site-wide LiteSpeed cache purge and preload completed on 2026-12-02 after the browser test detected a stale optimized-script reference; the subsequent live browser run passed."
+        ],
+        "note": "The deployment identifier is a WordPress update-batch label; no separate hosting deployment ID or Render deployment was used."
+      },
+      "browser_ui_observation": {
+        "status": "VERIFIED",
+        "observed_at_utc": "2026-12-02T09:00:00Z",
+        "screenshot_sha256": "9c6f4e725a7f56cef4933e16cc47a60522cf8e0724cbfbf56b4a7643aab275e1",
+        "evidence_refs": [
+          "https://github.com/GeraldDaquila/living-archive-backend/actions/runs/46846347852",
+          "https://github.com/GeraldDaquila/living-archive-backend/actions/runs/46846347852/artifacts/15587122919",
+          "QA/guide_woody_mocked_ui_continuity_e2e.mjs — full-page mobile screenshot reviewed; 390×844 viewport, 20px answer text, responsive overflow checks passed."
+        ],
+        "note": "Post-fix mobile visitor UI screenshot captured from the live WordPress Guide page and visually reviewed. The browser used the actual WordPress HTML/CSS/controller with intercepted mock API responses; this verifies visitor-side rendering and layout only, not a live provider/API replay. The original near-miss screenshot remains separate and unchanged."
+      }
+    }
+  ],
   "evidence_dimensions": {
     "live_api_replay": "Requires captured_at_utc, request_id, application_commit, deployment_id, response_sha256, and evidence_refs.",
     "deployed_primary_path": "Requires application_commit, deployment_id, and evidence_refs.",

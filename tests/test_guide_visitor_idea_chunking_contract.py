@@ -29,15 +29,16 @@ def test_guide_answer_css_gives_semantic_chunks_readable_spacing_and_mobile_rhyt
     ).read_text(encoding="utf-8")
     assert "#archive-response-text > p" in source
     assert "margin: 0 0 1.1em" in source
-    assert "font-size: 18px !important" in source
+    assert "font-size: 19px !important" in source
+    assert "font-size: 20px !important" in source
     assert "line-height: 1.75 !important" in source
     assert "@media (max-width: 700px)" in source
     assert "margin-bottom: 1.2em !important" in source
     assert "line-height: 1.78 !important" in source
     assert "#archive-response-text li" in source
     plugin = (ROOT / "wordpress/living-archive-answer-doorway-standard/living-archive-answer-doorway-standard.php").read_text(encoding="utf-8")
-    assert "Version: 1.0.9" in plugin
-    assert "define('LA_ANSWER_DOORWAY_VERSION', '1.0.9')" in plugin
+    assert "Version: 1.1.1" in plugin
+    assert "define('LA_ANSWER_DOORWAY_VERSION', '1.1.1')" in plugin
 
 
 def test_guide_answer_renderer_preserves_backend_semantic_boundaries_instead_of_splitting_sentences():
@@ -95,9 +96,9 @@ def test_final_visitor_renderer_reflows_long_single_block_answers_without_losing
     assert "document.documentElement.dataset.laAnswerDiscoveryObserver" in source
     assert "discoveryObserver.observe(document.documentElement, { childList: true, subtree: true })" in source
     assert "characterData: true" in source
-    assert "version: '1.0.6'" in source
+    assert "version: '1.1.0'" in source
     css = (ROOT / "wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css").read_text(encoding="utf-8")
-    assert "Answer + Doorway Standard v1.0.8" in css
+    assert "Answer + Doorway Standard v1.1.1" in css
     assert "p.la-visitor-paragraph-chunk { margin-bottom: 1.2em" in css
 
 

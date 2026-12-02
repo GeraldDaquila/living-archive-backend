@@ -40,17 +40,8 @@
       codePoint === 0xFE0F || codePoint === 0x200D || codePoint === 0x20E3;
   }
 
-  // Provider titles may arrive HTML-entity encoded (for example, '&amp;').
-  // Decode once as text before assigning through textContent; never inject markup.
-  function decodeHtmlEntities(value) {
-    var decoder = document.createElement('textarea');
-    decoder.innerHTML = String(value == null ? '' : value);
-    return decoder.value;
-  }
-
   function normalizeDisplayTitle(value) {
-    var decoded = decodeHtmlEntities(typeof value === 'string' ? value.trim() : '');
-    var characters = Array.from(decoded);
+    var characters = Array.from(typeof value === 'string' ? value.trim() : '');
     while (characters.length && (isDecorativeEmojiCharacter(characters[0]) || characters[0].trim() === '')) {
       characters.shift();
     }
@@ -433,7 +424,7 @@
   }
 
   window.LivingArchiveAnswerDoorway = Object.freeze({
-    version: '1.1.1',
+    version: '1.1.0',
     normalize: normalize,
     normalizeDisplayTitle: normalizeDisplayTitle,
     normalizeUrl: normalizeUrl,

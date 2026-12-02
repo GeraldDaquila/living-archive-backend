@@ -5,16 +5,7 @@ const vm = require('node:vm');
 
 const context = {
   window: { location: { origin: 'https://geralddaquila.com' } },
-  document: {
-    readyState: 'loading',
-    addEventListener: function () {},
-    createElement: function () {
-      return {
-        value: '',
-        set innerHTML(value) { this.value = String(value).replace(/&amp;/gi, '&'); }
-      };
-    }
-  },
+  document: { readyState: 'loading', addEventListener: function () {} },
   URL: URL
 };
 vm.runInNewContext(
@@ -24,11 +15,9 @@ vm.runInNewContext(
 );
 const doorway = context.window.LivingArchiveAnswerDoorway;
 
-assert.equal(doorway.version, '1.1.1');
+assert.equal(doorway.version, '1.1.0');
 assert.equal(doorway.normalizeDisplayTitle('📋 Stewardship Readiness'), 'Stewardship Readiness');
 assert.equal(doorway.normalizeDisplayTitle('A living 📋 Archive'), 'A living 📋 Archive');
-assert.equal(doorway.normalizeDisplayTitle('Akashic Leadership &amp; Soul Governance'), 'Akashic Leadership & Soul Governance');
-assert.equal(doorway.normalizeDisplayTitle('A & B'), 'A & B', 'literal ampersands must remain unchanged');
 assert.equal(doorway.normalizeUrl('https://geralddaquila.com/systems-structure/'), 'https://geralddaquila.com/systems-structure/');
 for (const url of [
   '/systems-structure/',
@@ -50,12 +39,6 @@ const normalizedEmojiTitle = doorway.normalize({
   rationale: 'This hub examines how structures, incentives, governance arrangements, and complexity shape system behavior.'
 });
 assert.equal(normalizedEmojiTitle.title, 'Systems, Governance, and Organizational Design');
-const normalizedEntityTitle = doorway.normalize({
-  title: 'Akashic Leadership &amp; Soul Governance',
-  url: 'https://geralddaquila.com/systems-structure/',
-  rationale: 'A related resource for further exploration.'
-});
-assert.equal(normalizedEntityTitle.title, 'Akashic Leadership & Soul Governance');
 assert.ok(doorway.normalize({
   title: 'Systems, Governance, and Organizational Design',
   url: 'https://geralddaquila.com/systems-structure/',
