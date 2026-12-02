@@ -13554,7 +13554,24 @@
         "screenshot_filename": "image.png",
         "screenshot_sha256": "21eab4192ec0108e902bbd2eed2596d16c2fd7185babfdb4766a60a609627265",
         "review_assessment": "Assistant assessment: 9.5/10; not a user-assigned rating.",
-        "evidence_boundary": "The user-supplied screenshot establishes the exact visitor question and rendered answer reviewed for this standalone response-quality approval. The screenshot shows no continuation destination. It does not establish provider invocation provenance, held-out cross-question transfer by the underlying candidate lesson, production deployment identity, active runtime contribution, or measured visitor outcomes."
+        "evidence_boundary": "The user-supplied screenshot establishes the exact visitor question and rendered answer reviewed for this standalone response-quality approval. The screenshot shows no continuation destination. It does not establish provider invocation provenance, held-out cross-question transfer by the underlying candidate lesson, production deployment identity, active runtime contribution, or measured visitor outcomes.",
+        "live_render_verification": {
+          "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+          "reviewed_at": "2026-12-02",
+          "screenshot_filename": "image.png",
+          "screenshot_sha256": "21eab4192ec0108e902bbd2eed2596d16c2fd7185babfdb4766a60a609627265",
+          "visitor_question": "A candidate lesson passes its original test question but fails on unfamiliar questions in the same reasoning family. How should USE interpret the result and decide what happens next?",
+          "doorway_decision": "INTENTIONALLY_NONE",
+          "doorway_title": "",
+          "doorway_url": "",
+          "visual_contract": [
+            "The visitor-facing Search result shows the exact question and five-paragraph evaluation-guidance answer preserved in expected_response.",
+            "The answer distinguishes item-level success from same-family transfer and keeps the candidate lesson unapproved while transfer failure remains unresolved.",
+            "The answer requires structural family comparison, diagnosis, held-out retesting, boundary abstention, and adjacent-family negative controls.",
+            "No continuation doorway is displayed or certified."
+          ],
+          "evidence_boundary": "The screenshot verifies the visitor-facing answer reviewed by the user. It does not establish provider invocation provenance, held-out cross-question transfer, production deployment identity, active runtime contribution, or measured visitor outcomes."
+        }
       },
       "assistant_assessment_out_of_10": 9.5,
       "rating_out_of_10": null,
@@ -13590,23 +13607,6 @@
         "reviewed_at": "2026-12-02",
         "rationale": "The canonical registry contains no other approved record with this normalized exact visitor question. The approval is limited to a standalone response-quality exemplar and does not create a USE reasoning taxonomy family.",
         "related_benchmark_ids": []
-      },
-      "live_render_verification": {
-        "status": "USER_SUPPLIED_VISITOR_FACING_SCREENSHOT_REVIEWED",
-        "reviewed_at": "2026-12-02",
-        "screenshot_filename": "image.png",
-        "screenshot_sha256": "21eab4192ec0108e902bbd2eed2596d16c2fd7185babfdb4766a60a609627265",
-        "visitor_question": "A candidate lesson passes its original test question but fails on unfamiliar questions in the same reasoning family. How should USE interpret the result and decide what happens next?",
-        "doorway_decision": "INTENTIONALLY_NONE",
-        "doorway_title": "",
-        "doorway_url": "",
-        "visual_contract": [
-          "The visitor-facing Search result shows the exact question and five-paragraph evaluation-guidance answer preserved in expected_response.",
-          "The answer distinguishes item-level success from same-family transfer and keeps the candidate lesson unapproved while transfer failure remains unresolved.",
-          "The answer requires structural family comparison, diagnosis, held-out retesting, boundary abstention, and adjacent-family negative controls.",
-          "No continuation doorway is displayed or certified."
-        ],
-        "evidence_boundary": "The screenshot verifies the visitor-facing answer reviewed by the user. It does not establish provider invocation provenance, held-out cross-question transfer, production deployment identity, active runtime contribution, or measured visitor outcomes."
       }
     }
   ],
@@ -13854,13 +13854,13 @@
     }
   ],
   "audit": {
-    "last_audit_date": "2026-12-01",
+    "last_audit_date": "2026-12-02",
     "approved_gold_star_count": 205,
     "registry_record_count": 246,
     "review_reconciliation": "205 approved records: 139 active runtime-transfer contributors and 66 approved non-runtime records, including 64 response-quality exemplars (63 standalone). Candidate-lesson transfer-failure guidance is approved as a standalone response-quality exemplar only; the underlying candidate lesson remains unapproved.",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
-    "numbering_reconciliation": "204 approved records; 39 assigned display serials; 165 explicitly UNASSIGNED. No serial is allocated to the cultural-symbol response-quality exemplar.",
+    "numbering_reconciliation": "205 approved records; 39 assigned display serials; 166 explicitly UNASSIGNED. No serial is allocated to this standalone response-quality exemplar.",
     "unassigned_approved_gold_star_count": 166,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 139,
