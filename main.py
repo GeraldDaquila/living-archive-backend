@@ -1050,6 +1050,40 @@ def _guide_registered_fact_matches_current_response(query, response, recovery):
 def _guide_outer_registered_recovery_is_valid(query, response):
     """Do not let generic-nonanswer heuristics reject a complete meta-policy recovery."""
     from deterministic_answer_recovery import (
+        is_guide_gold_star_registry_coverage_question,
+        has_guide_gold_star_registry_coverage_explanation,
+        _guide_gold_star_registry_coverage_recovery,
+    )
+    if is_guide_gold_star_registry_coverage_question(query):
+        response = str(safe.get("response") or safe.get("answer") or "").strip()
+        if not has_guide_gold_star_registry_coverage_explanation(response):
+            response = _guide_gold_star_registry_coverage_recovery()
+        safe["response"] = response
+        if "answer" in safe:
+            safe["answer"] = response
+        for key in (
+            "recommendation", "recommendations", "canonical_doorway", "doorway",
+            "doorway_title", "doorway_url", "doorway_rationale",
+            "recommendation_title", "recommendation_url", "authoritative_doorway",
+            "canonical_recommendation", "archive_doorway",
+            "recommendation_canonical_primary", "recommendation_canonical_secondary",
+            "recommendation_canonical", "recommended_resource", "recommended_resources",
+            "continue_exploring", "related_resource",
+        ):
+            safe[key] = None
+        safe["doorway_title"] = ""
+        safe["doorway_url"] = ""
+        safe["doorway_decision"] = "omit"
+        safe["doorway_selection_status"] = "AUTHORIZED_OMISSION"
+        safe["doorway_selection_evaluated"] = True
+        safe["doorway_selection_source"] = "guide_gold_star_registry_coverage_contract"
+        safe["doorway_omission_reason"] = (
+            "This is a method question about registry coverage, not a request for an Archive resource."
+        )
+        safe["navigation_suppressed_by_task_contract"] = True
+        return safe
+
+    from deterministic_answer_recovery import (
         is_guide_meta_coverage_policy_question,
         has_guide_meta_coverage_policy_explanation,
     )
@@ -13073,6 +13107,66 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
             "processing": "reflexive_critique_answer_first",
             "route_source": "guide_early_answer_boundary",
             "recovery": "reflexive_critique_methodological_answer_v1",
+            "visitor_boundary_version": APP_VERSION,
+        }
+    # Registry-coverage assessment is distinct from the general policy for
+    # declaring an Archive content gap. Resolve the method question before
+    # retrieval/provider selection so generic composition cannot replace it.
+    from deterministic_answer_recovery import (
+        is_guide_gold_star_registry_coverage_question,
+        has_guide_gold_star_registry_coverage_explanation,
+        _guide_gold_star_registry_coverage_recovery,
+    )
+    if is_guide_gold_star_registry_coverage_question(query):
+        _answer = _guide_gold_star_registry_coverage_recovery()
+        if not has_guide_gold_star_registry_coverage_explanation(_answer):
+            raise RuntimeError("Gold Star registry coverage method failed its completeness contract.")
+        _request_id = "guide-gold-star-registry-coverage-" + hashlib.sha1(
+            query.encode("utf-8")
+        ).hexdigest()[:16]
+        print(
+            "The Guide early deterministic boundary: "
+            "source=gold_star_registry_coverage_method, retrieval_invoked=false, "
+            "provider_invoked=false, registry_audit_performed=false"
+        )
+        return {
+            "ok": True,
+            "version": APP_VERSION,
+            "fingerprint": DEPLOYMENT_FINGERPRINT,
+            "source_sha256": RUNTIME_SOURCE_SHA256,
+            "request_id": _request_id,
+            "query": query,
+            "intent": "TOPICAL_INQUIRY",
+            "response": _answer,
+            "recommendation": None,
+            "canonical_doorway": None,
+            "doorway_title": None,
+            "doorway_url": None,
+            "doorway_decision": "omit",
+            "doorway_omission_reason": (
+                "This is a method question about registry coverage, not a request for an Archive resource."
+            ),
+            "navigation_suppressed_by_task_contract": True,
+            "answer_basis": {
+                "kind": "guide_policy",
+                "label": "Gold Star registry coverage method",
+                "explanation": (
+                    "This describes an auditable method for assessing registry coverage. "
+                    "It does not claim that the canonical asset inventory or current registry "
+                    "has already been completely audited."
+                ),
+            },
+            "response_provenance": {
+                "class": "deterministic_recovery",
+                "provider": "guide_gold_star_registry_coverage_contract",
+                "model": None,
+                "quality_adjusted_llm_eligible": False,
+                "llm_invoked": False,
+            },
+            "processing": "guide_gold_star_registry_coverage_deterministic",
+            "route_source": "guide_gold_star_registry_coverage_early_boundary",
+            "recovery": "guide_gold_star_registry_coverage_method_v1",
+            "gold_star_question_contract": _build_gold_star_question_contract(query),
             "visitor_boundary_version": APP_VERSION,
         }
     # Guide coverage-policy questions are answered from the shared meta-
