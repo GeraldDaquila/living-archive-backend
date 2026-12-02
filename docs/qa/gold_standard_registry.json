@@ -15050,20 +15050,20 @@
       "runtime_transfer": false,
       "gold_star_capabilities": {
         "generation_class": "user_approved_response_quality_exemplar",
-        "standalone_response_quality_exemplar": true,
-        "exact_answer_authority": false,
+        "standalone_response_quality_exemplar": false,
+        "exact_answer_authority": true,
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
         "reasoning_family": "knowledge_stewardship_as_shared_commons",
         "transferable_discipline": "Steward knowledge as a shared trust: preserve integrity and provenance, enable context-sensitive responsible access, communicate uncertainty honestly, and remain accountable for effects on people and systems.",
-        "abstention_boundary": "Do not make specific legal, privacy, security, or intellectual-property determinations about a collection without context. This standalone exemplar grants no exact-answer authority, active contribution, deterministic fallback eligibility, or runtime/adaptive transfer."
+        "abstention_boundary": "Serve the immutable approved answer only for the exact normalized question. Do not infer legal, privacy, security, or intellectual-property determinations about a collection without context. This authority grants no cross-question exact-answer reuse, active quality contribution, deterministic fallback eligibility, or runtime/adaptive transfer."
       },
       "reasoning_family": "knowledge_stewardship_as_shared_commons",
       "transferable_lesson": "Steward knowledge as a shared trust: preserve integrity and provenance, enable context-sensitive responsible access, communicate uncertainty honestly, and remain accountable for effects on people and systems.",
-      "transfer_boundary": "Transfer the trust-based framing, the three responsibilities, and context-sensitive access discipline. Do not reuse this exact wording or example for unrelated questions. This standalone exemplar has no exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial.",
+      "transfer_boundary": "Transfer the trust-based framing, the three responsibilities, and context-sensitive access discipline. Do not reuse this exact wording or example for unrelated or merely similar questions. Exact-answer authority is limited to the normalized approved query; there is no deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial.",
       "user_approved_at": "2026-12-02",
       "numbering_status": "UNASSIGNED",
-      "admission_boundary": "Standalone response-quality exemplar only; no runtime authority, exact-answer authority, active quality contribution, deterministic fallback eligibility, or display serial.",
+      "admission_boundary": "Exact normalized-query response authority only; no cross-question reuse, active quality contribution, deterministic fallback eligibility, runtime/adaptive transfer, or display serial.",
       "question_family_review": {
         "family_id": "qf-b1a38f4c66a78eb0",
         "classification": "NEW_QUESTION_FAMILY",
@@ -15289,7 +15289,7 @@
     "last_audit_date": "2026-12-02",
     "approved_gold_star_count": 223,
     "registry_record_count": 264,
-    "review_reconciliation": "223 approved records: 140 active runtime-transfer contributors and 83 approved non-runtime records, including 82 response-quality exemplars (80 standalone).",
+    "review_reconciliation": "223 approved records: 140 active runtime-transfer contributors and 83 approved non-runtime records, including 82 response-quality exemplars (79 standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
     "numbering_reconciliation": "223 approved records; 39 assigned display serials; 184 explicitly UNASSIGNED. No display serial allocated to the efficiency-and-stewardship exemplar.",
@@ -15303,7 +15303,7 @@
     "last_approval": "general-guide-efficiency-undermines-stewardship-2026-12-02 approved by user 2026-12-02 as a standalone response-quality exemplar; screenshot evidence preserves the visible “Why Cooperation Breaks Down: Trust, Competition, and Survival” card title as unverified provenance only; no runtime transfer, exact-answer authority, deterministic fallback, doorway authority, or display serial.",
     "calibration_candidates_pending_user_review": 0,
     "approved_response_quality_exemplar_count": 82,
-    "standalone_response_quality_exemplar_count": 80
+    "standalone_response_quality_exemplar_count": 79
   },
   "numbering_policy": {
     "identity_key": "benchmark_id",
@@ -15404,7 +15404,7 @@
     "last_audit_date": "2026-12-02",
     "approved_gold_star_count": 223,
     "registry_record_count": 264,
-    "review_reconciliation": "223 approved records: 140 active runtime-transfer contributors and 83 approved non-runtime records, including 82 response-quality exemplars (80 standalone).",
+    "review_reconciliation": "223 approved records: 140 active runtime-transfer contributors and 83 approved non-runtime records, including 82 response-quality exemplars (79 standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
     "numbering_reconciliation": "223 approved records; 39 assigned display serials; 184 explicitly UNASSIGNED. No display serial allocated to the efficiency-and-stewardship exemplar.",
@@ -15418,7 +15418,7 @@
     "last_approval": "general-guide-efficiency-undermines-stewardship-2026-12-02 approved by user 2026-12-02 as a standalone response-quality exemplar; screenshot evidence preserves the visible “Why Cooperation Breaks Down: Trust, Competition, and Survival” card title as unverified provenance only; no runtime transfer, exact-answer authority, deterministic fallback, doorway authority, or display serial.",
     "calibration_candidates_pending_user_review": 0,
     "approved_response_quality_exemplar_count": 82,
-    "standalone_response_quality_exemplar_count": 80
+    "standalone_response_quality_exemplar_count": 79
   },
   "last_reconciled": "2026-12-02",
   "elevation_workflow": {
