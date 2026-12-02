@@ -14125,6 +14125,7 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
     discovery_selected_evidence = []
     direct_selected_body = None
     registry_discovery_docs = []
+    recovered_docs = []  # Keep downstream recovery state defined if an earlier fetch fails.
     # Ordinary conceptual inquiries already have a bounded retrieval context.
     # When canonical selection has produced a valid doorway, do not place a
     # WordPress search/fetch recovery in front of the answer. That second
