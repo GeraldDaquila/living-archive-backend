@@ -1,0 +1,20 @@
+{
+  "fixture_id": "general-guide-planetary-anchoring-local-action-nearmiss-2026-12-02",
+  "status": "IMMUTABLE_NEAR_MISS",
+  "captured_at": "2026-12-02",
+  "question": "If planetary anchoring is understood symbolically or literally, what local, embodied action expresses that orientation today?",
+  "response": "A concrete way to embody planetary anchoring today is to practice a daily “ground-and-grow” ritual. Begin by standing barefoot on natural earth—soil, grass, or sand—to feel the planet’s physical presence. While breathing slowly, set an intention that links your personal well-being to the health of the broader ecosystem (for example, “May my breath support the air that sustains all life”).\n\nThen, engage in a small, tangible act that benefits the local environment: planting a native seedling, tending a community garden plot, or cleaning a short stretch of shoreline. As you work, visualize the roots or the cleaned space extending outward, joining a larger web of regenerative effort. This embodied sequence translates the symbolic idea of planetary anchoring into a lived, local action that both grounds you and contributes to the planet’s collective resilience.",
+  "visible_doorway": null,
+  "visible_controls": [
+    "Search",
+    "Start another question"
+  ],
+  "screenshot_reference": "User-supplied visitor screenshot, 2026-12-02.",
+  "screenshot_sha256": "2c78fd86ea7613d074b5162255ee1e63de21a075605adb468f42064b2ad08ff1",
+  "assistant_assessment": {
+    "rating": 8.4,
+    "classification": "near-miss",
+    "reason": "The answer is coherent and practical, but treats one literal ritual as the primary interpretation, assumes barefoot access to natural earth, and misses an optional invitation to identify locally meaningful action. The absence of a separate doorway is not itself a defect; the answer should stand alone and offer a conversational opening only when it adds genuine value."
+  },
+  "preservation_rule": "Keep this exact visitor response and screenshot provenance immutable. The corrected successor must be a separate artifact and must not overwrite or demote this near-miss."
+}
