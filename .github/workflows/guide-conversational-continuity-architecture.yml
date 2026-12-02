@@ -7,6 +7,8 @@ on:
       - "guide_conversational_continuity_architecture.py"
       - "tests/test_guide_conversational_continuity_architecture.py"
       - "general_guide_composition.py"
+      - "main.py"
+      - "QA/V489_10_GUIDE_REQUEST_BOUNDARY_E2E.py"
       - ".github/workflows/guide-conversational-continuity-architecture.yml"
 
 permissions:
@@ -27,9 +29,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Compile contract and composer
-        run: python -m py_compile guide_conversational_continuity_architecture.py general_guide_composition.py
-      - name: Run held-out, boundary, negative-control, and integration tests
+      - name: Compile visitor boundary, contract, and composer
+        run: python -m py_compile main.py guide_conversational_continuity_architecture.py general_guide_composition.py
+      - name: Run contract and actual visitor-boundary acceptance tests
         run: |
-          python -m pip install pytest
-          python -m pytest -q tests/test_guide_conversational_continuity_architecture.py
+          python -m pip install pytest -r requirements.txt
+          python -m pytest -q tests/test_guide_conversational_continuity_architecture.py QA/V489_10_GUIDE_REQUEST_BOUNDARY_E2E.py
