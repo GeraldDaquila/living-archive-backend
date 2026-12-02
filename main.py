@@ -6975,6 +6975,25 @@ def _guide_restore_verified_doorway(payload, query):
                 safe["doorway_omission_reason"] = None
                 safe["doorway_omission_exception_reason"] = None
                 return safe
+
+        if _family == "living_archive_meaning":
+            _family_candidate = _normalize_authoritative_recommendation(
+                _VERIFIED_CONCEPTUAL_FAMILY_DOORWAYS.get(_family)
+            )
+            if _family_candidate is not None:
+                safe["recommendation"] = _family_candidate
+                safe["canonical_doorway"] = _family_candidate
+                safe["authoritative_doorway"] = _family_candidate
+                safe["doorway_title"] = _family_candidate["title"]
+                safe["doorway_url"] = _family_candidate["url"]
+                safe["doorway_rationale"] = _family_candidate["rationale"]
+                safe["doorway_decision"] = "selected"
+                safe["doorway_selection_status"] = "VERIFIED_RELEVANT_DESTINATION"
+                safe["doorway_selection_evaluated"] = True
+                safe["doorway_selection_source"] = "reviewed_living_archive_meaning_family"
+                safe["doorway_omission_reason"] = None
+                safe["doorway_omission_exception_reason"] = None
+                return safe
         if _family == "humility_spiritual_maturity":
             _family_candidate = _normalize_authoritative_recommendation(
                 _VERIFIED_CONCEPTUAL_FAMILY_DOORWAYS.get(_family)
