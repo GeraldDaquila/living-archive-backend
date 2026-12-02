@@ -29,6 +29,10 @@ def test_knowledge_stewardship_gold_star_successor_corrects_identified_weaknesse
     assert candidate["explicit_user_elevation_approval"] is True
     assert candidate["user_reviewed_response"] is True
     assert candidate["runtime_transfer"] is False
+    assert candidate["gold_star_capabilities"]["exact_answer_authority"] is True
+    assert candidate["gold_star_capabilities"]["standalone_response_quality_exemplar"] is False
+    assert candidate["gold_star_capabilities"]["active_quality_contribution"] is False
+    assert candidate["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
     assert candidate["numbering_status"] == "UNASSIGNED"
     assert candidate["provenance"]["near_miss_reference"].endswith("nearmiss-visitor-2026-12-02.json")
     assert candidate["expected_doorway"]["url"] == "https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/"
@@ -47,3 +51,26 @@ def test_knowledge_stewardship_gold_star_successor_corrects_identified_weaknesse
     assert audit["approved_gold_star_count"] == len(approved)
     assert audit["approved_response_quality_exemplar_count"] == sum(1 for x in approved if x.get("gold_star_capabilities", {}).get("generation_class") == "user_approved_response_quality_exemplar")
     assert audit["standalone_response_quality_exemplar_count"] == sum(1 for x in approved if x.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True)
+
+
+def test_exact_knowledge_stewardship_query_resolves_to_complete_approved_answer():
+    from general_guide_gold_standards import resolve_exact_gold_standard
+
+    standard = resolve_exact_gold_standard("How does stewardship apply to knowledge itself?")
+    assert standard is not None
+    assert standard["benchmark_id"] == "general-guide-knowledge-stewardship-2026-12-02"
+    assert standard["expected_response"].startswith(
+        "Stewardship applied to knowledge means treating knowledge as something held in trust"
+    )
+    assert "## Three connected responsibilities" in standard["expected_response"]
+    assert "## What stewardship asks in practice" in standard["expected_response"]
+    assert "## A concrete example" in standard["expected_response"]
+    assert "community archive preserving oral histories" in standard["expected_response"]
+    assert standard["doorway_title"] == "Knowledge Stewardship in the AI Era"
+    assert standard["doorway_url"] == "https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/"
+
+
+def test_knowledge_stewardship_authority_does_not_fuzzily_capture_related_questions():
+    from general_guide_gold_standards import resolve_exact_gold_standard
+
+    assert resolve_exact_gold_standard("How should we steward shared knowledge?") is None
