@@ -367,13 +367,36 @@
   }
 
   function observeVisitorAnswer() {
-    var root = document.querySelector('.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text');
-    if (!root || root.dataset.laReadableAnswerObserver === '1') return;
-    root.dataset.laReadableAnswerObserver = '1';
-    formatLongSingleBlockParagraphs(root);
-    formatInlineOrderedSteps(root);
-    var observer = new MutationObserver(function () { formatLongSingleBlockParagraphs(root); formatInlineOrderedSteps(root); });
-    observer.observe(root, { childList: true, subtree: true });
+    var selector = '.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-text';
+    var root = document.querySelector(selector);
+
+    function attachAnswerObserver(target) {
+      if (!target || target.dataset.laReadableAnswerObserver === '1') return false;
+      target.dataset.laReadableAnswerObserver = '1';
+      formatLongSingleBlockParagraphs(target);
+      formatInlineOrderedSteps(target);
+      var answerObserver = new MutationObserver(function () {
+        formatLongSingleBlockParagraphs(target);
+        formatInlineOrderedSteps(target);
+      });
+      answerObserver.observe(target, { childList: true, subtree: true, characterData: true });
+      return true;
+    }
+
+    if (attachAnswerObserver(root)) return;
+    if (!document.documentElement || document.documentElement.dataset.laAnswerDiscoveryObserver === '1') return;
+
+    // The Guide shortcode can mount after DOMContentLoaded. Observe briefly
+    // for its answer node, then keep observation scoped to that node.
+    document.documentElement.dataset.laAnswerDiscoveryObserver = '1';
+    var discoveryObserver = new MutationObserver(function () {
+      var mounted = document.querySelector(selector);
+      if (!mounted) return;
+      attachAnswerObserver(mounted);
+      discoveryObserver.disconnect();
+      delete document.documentElement.dataset.laAnswerDiscoveryObserver;
+    });
+    discoveryObserver.observe(document.documentElement, { childList: true, subtree: true });
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', observeVisitorAnswer, { once: true });
@@ -382,7 +405,7 @@
   }
 
   window.LivingArchiveAnswerDoorway = Object.freeze({
-    version: '1.0.5',
+    version: '1.0.6',
     normalize: normalize,
     normalizeUrl: normalizeUrl,
     sanitizeMarkdown: sanitizeMarkdown,
