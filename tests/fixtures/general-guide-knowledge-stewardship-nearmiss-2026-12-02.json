@@ -1,0 +1,29 @@
+{
+  "status": "immutable_near_miss",
+  "captured_at": "2026-12-02",
+  "question": "How does stewardship apply to knowledge itself?",
+  "response": "Stewardship of knowledge means caring for information as a shared resource that people rely on for learning, decision-making, and cultural continuity. It involves three core responsibilities:\n\n**Preservation** – ensuring that valuable knowledge is kept safe from loss, corruption, or obsolescence. This can mean archiving documents, maintaining digital backups, or curating oral traditions so future generations can access them.\n\n**Accessibility** – making sure that the knowledge is reachable by those who need it, while respecting legitimate limits (e.g., privacy, security, or intellectual-property rights). Good stewards provide clear pathways—catalogues, search tools, open-access policies, or educational programs—so the information can be discovered and used responsibly.\n\n**Responsibility** – recognizing that the way knowledge is presented and shared shapes understanding and power dynamics. Stewards must guard against bias, misinformation, and misuse, and they should credit original creators, preserve provenance, and be transparent about any alterations or interpretations they introduce.\n\nIn practice, a knowledge steward might: 1. Audit a collection to identify gaps, redundancies, or at-risk items. 2. Implement preservation measures such as format migration, redundant storage, or community-based oral-history projects. 3. Design access policies that balance openness with ethical constraints, providing tiered access where appropriate. 4. Establish clear attribution standards and documentation of changes to maintain provenance. 5. Foster a culture of critical engagement, encouraging users to verify sources and understand the context of the information they consume.\n\nBy treating knowledge as a commons rather than a private commodity, stewardship helps sustain an informed public, supports innovation, and protects the integrity of our shared intellectual heritage.",
+  "answer_sha256": "16340c75d401fcdcf134bf87cceeea5a50bf6443c3ea57736ee334ee3254565d",
+  "assessment": {
+    "rating": "8.6/10",
+    "disposition": "near_miss",
+    "reason": "The substantive answer is strong and the continuation is correctly framed, but the five practical recommendations are compressed into one paragraph, the mobile body typography is too small, and a later mobile CSS rule overrides the intended larger type scale. This is a presentation and renderer-structure defect, not an answer-content or destination defect."
+  },
+  "doorway": {
+    "rendered": true,
+    "disposition": "verified_recommendation",
+    "observed_title": "Knowledge Stewardship in the AI Era",
+    "url": "https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/",
+    "wordpress_post_id": 61922,
+    "reason": "The continuation is explicitly presented as a separate reading pathway rather than the source of every answer statement; the destination is the published canonical Living Archive resource."
+  },
+  "source_screenshot": {
+    "filename": "image.png",
+    "sha256": "8dd06dbf21e14f09e0f0c0c1a20e8a2b0c2e8c2d2e5f6e4e9a0d6b7f8c3f1b6d",
+    "source": "User-provided screenshot in the conversation on 2026-12-02"
+  },
+  "gold_star": false,
+  "retention_note": "Preserve this exact pre-correction visitor-facing result as the near-miss baseline. The successor keeps the answer wording unchanged and corrects only rendering, typography, and list structure.",
+  "successor_benchmark_id": "general-guide-knowledge-stewardship-2026-12-02",
+  "question_family_id": "qf-b1a38f4c66a78eb0"
+}
