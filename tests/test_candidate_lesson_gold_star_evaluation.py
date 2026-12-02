@@ -52,20 +52,21 @@ def passing_record():
 
 def test_complete_evidence_packet_becomes_eligible_but_not_automatically_approved():
     result = evaluate_candidate_lesson(passing_record())
-    assert result["status"] == "ELIGIBLE_FOR_EXPLICIT_APPROVAL"
+    assert result["status"] == "ELIGIBLE_FOR_HUMAN_ADJUDICATION"
     assert result["eligible_for_gold_star_review"] is True
     assert result["gold_star_approved"] is False
 
 
-def test_explicit_recorded_approval_is_required_for_gold_star_status():
+def test_evaluator_never_confers_gold_star_status_from_self_asserted_approval_fields():
     record = passing_record()
     record["explicit_approval"] = {
         "approved": True, "approver": "authorized-steward",
         "approval_ref": "approval://gold-star/decision-001",
     }
     result = evaluate_candidate_lesson(record)
-    assert result["status"] == "GOLD_STAR_APPROVED"
-    assert result["gold_star_approved"] is True
+    assert result["status"] == "ELIGIBLE_FOR_HUMAN_ADJUDICATION"
+    assert result["approval_record_present"] is True
+    assert result["gold_star_approved"] is False
 
 
 def test_near_miss_baseline_cannot_be_omitted_or_overwritten_by_repair():
