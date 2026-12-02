@@ -14,7 +14,13 @@ def is_candidate_lesson_transfer_question(question: str) -> bool:
     """Recognize a candidate lesson that passes its seed item but fails same-family transfer."""
     q = re.sub(r"\s+", " ", str(question or "")).strip().casefold()
     candidate = bool(re.search(r"\b(?:candidate\s+lesson|lesson\s+candidate|candidate\s+exemplar)\b", q))
-    seed_success = bool(re.search(r"\b(?:pass(?:es|ed|ing)?|succeed(?:s|ed)?|solv(?:e|es|ed)|answer(?:s|ed)?\s+correctly)\b.{0,120}\b(?:original|seed|initial)\s+(?:(?:test\s+)?(?:question|item))\b|\b(?:original|seed|initial)\s+(?:(?:test\s+)?(?:question|item))\b.{0,120}\b(?:pass(?:es|ed|ing)?|succeed(?:s|ed)?|solv(?:e|es|ed)|answer(?:s|ed)?\s+correctly)\b", q))
+    seed_success = bool(re.search(
+        r"\b(?:pass(?:es|ed|ing)?|succeed(?:s|ed)?|solv(?:e|es|ed))\b.{0,120}\b(?:original|seed|initial)\s+(?:(?:test\s+)?(?:question|item))\b"
+        r"|\b(?:original|seed|initial)\s+(?:(?:test\s+)?(?:question|item))\b.{0,120}\b(?:pass(?:es|ed|ing)?|succeed(?:s|ed)?|solv(?:e|es|ed))\b"
+        r"|\banswer(?:s|ed)?\s+(?:the\s+)?(?:original|seed|initial)\s+(?:(?:test\s+)?(?:question|item))\s+correctly\b"
+        r"|\bcorrectly\s+answer(?:s|ed)?\s+(?:the\s+)?(?:original|seed|initial)\s+(?:(?:test\s+)?(?:question|item))\b",
+        q,
+    ))
     transfer_failure = bool(re.search(r"\b(?:fail(?:s|ed|ure)?|does\s+not\s+transfer|cannot\s+transfer|does\s+not\s+generalize|does\s+not\s+generalise|cannot\s+generalize|cannot\s+generalise|does\s+not\s+carry\s+over)\b.{0,140}\b(?:unfamiliar|novel|held[- ]out|unseen|different)\b|\b(?:unfamiliar|novel|held[- ]out|unseen|different)\b.{0,140}\b(?:fail(?:s|ed|ure)?|does\s+not\s+transfer|cannot\s+transfer|does\s+not\s+generalize|does\s+not\s+generalise|cannot\s+generalize|cannot\s+generalise)\b", q))
     same_family = bool(re.search(r"\b(?:same|shared|matching)\s+(?:reasoning\s+)?famil(?:y|ies)\b|\bsame\s+reasoning\s+operation\b", q))
     return candidate and seed_success and transfer_failure and same_family
@@ -44,7 +50,15 @@ def build_candidate_lesson_transfer_recovery() -> str:
         "using structural evidence rather than topic resemblance. Only after the repair passes its "
         "pre-registered tests, is reviewed in its actual visitor-facing state, and receives explicit "
         "approval may it be considered for Gold Star elevation. This is a general evaluation rule, not "
-        "a claim that a particular Living Archive source establishes the result."
+        "a claim that a particular Living Archive source establishes the result. "
+        "Make the evaluation reproducible: preregister the cases and expected outcomes before testing; "
+        "retain the near-miss artifact unchanged; record each case ID, expected operation, observed "
+        "outcome, and evidence reference. Require at least five held-out same-family cases with at "
+        "least a 90% pass rate, at least two boundary cases with correct abstention, and at least "
+        "three adjacent-family negative controls with no false acceptance. The original seed item "
+        "must still pass. Review the repaired lesson in its actual visitor-facing state and retain "
+        "that review as evidence. Passing these gates makes the lesson eligible for explicit Gold Star "
+        "adjudication; it does not itself approve or register the award."
     )
 
 
@@ -57,4 +71,11 @@ def contract_snapshot() -> dict:
         "adjacent_family_negative_controls_required": True,
         "automatic_gold_star_elevation": False,
         "explicit_approval_required": True,
+        "minimum_held_out_same_family_cases": 5,
+        "minimum_same_family_pass_rate": 0.90,
+        "minimum_boundary_abstention_cases": 2,
+        "minimum_adjacent_family_negative_controls": 3,
+        "preregistration_required": True,
+        "evidence_record_required": True,
+        "visitor_facing_review_required": True,
     }
