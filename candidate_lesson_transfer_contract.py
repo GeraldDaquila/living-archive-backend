@@ -44,7 +44,15 @@ def build_candidate_lesson_transfer_recovery() -> str:
         "using structural evidence rather than topic resemblance. Only after the repair passes its "
         "pre-registered tests, is reviewed in its actual visitor-facing state, and receives explicit "
         "approval may it be considered for Gold Star elevation. This is a general evaluation rule, not "
-        "a claim that a particular Living Archive source establishes the result."
+        "a claim that a particular Living Archive source establishes the result. "
+        "Make the evaluation reproducible: preregister the cases and expected outcomes before testing; "
+        "retain the near-miss artifact unchanged; record each case ID, expected operation, observed "
+        "outcome, and evidence reference. Require at least five held-out same-family cases with at "
+        "least a 90% pass rate, at least two boundary cases with correct abstention, and at least "
+        "three adjacent-family negative controls with no false acceptance. The original seed item "
+        "must still pass. Review the repaired lesson in its actual visitor-facing state and retain "
+        "that review as evidence. Passing these gates makes the lesson eligible for explicit Gold Star "
+        "adjudication; it does not itself approve or register the award."
     )
 
 
@@ -57,4 +65,11 @@ def contract_snapshot() -> dict:
         "adjacent_family_negative_controls_required": True,
         "automatic_gold_star_elevation": False,
         "explicit_approval_required": True,
+        "minimum_held_out_same_family_cases": 5,
+        "minimum_same_family_pass_rate": 0.90,
+        "minimum_boundary_abstention_cases": 2,
+        "minimum_adjacent_family_negative_controls": 3,
+        "preregistration_required": True,
+        "evidence_record_required": True,
+        "visitor_facing_review_required": True,
     }
