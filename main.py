@@ -389,10 +389,12 @@ def _select_verified_doorway_conceptual_family(query):
     # "living" need the Archive's own informational definition and memory
     # architecture, not a generic definition or an unrelated personal topic.
     archive_is_living = (
-        re.search(r"\\b(?:the\\s+)?archive\\b", text, re.I)
-        and re.search(r"\\b(?:living|alive)\\b", text, re.I)
-        and re.search(r"\\b(?:what|why|how|meaning|mean|describe|understand)\\b", text, re.I)
-        and re.search(r"\\b(?:is|being|called|means?|meaning|describes?)\\b", text, re.I)
+        re.search(
+            r"\barchive\b.{0,40}\b(?:is|being|called|described as)\b.{0,15}\b(?:living|alive)\b",
+            text,
+            re.I,
+        )
+        and re.search(r"\b(?:what|why|how|meaning|mean|describe|understand)\b", text, re.I)
     )
     if archive_is_living:
         return "living_archive_meaning"
