@@ -65,3 +65,68 @@ def test_followup_references_activate_the_instruction():
         "Can you elaborate on the previous answer?",
         "Guide: Here is the earlier explanation."
     )
+
+
+def test_referential_followup_retrieval_uses_prior_visitor_topic_and_doorway_as_hints():
+    from contextual_retrieval_subject import build_contextual_retrieval_query
+
+    history = [
+        {"role": "user", "content": "What does the Archive say about stewardship and institutional responsibility?"},
+        {
+            "role": "assistant",
+            "content": "The Archive discusses a related framework.",
+            "recommendation": {
+                "title": "Stewardship and Institutional Responsibility",
+                "url": "https://geralddaquila.com/stewardship/",
+            },
+        },
+    ]
+    result = build_contextual_retrieval_query(
+        "How does that source support the point?",
+        history,
+    )
+    assert result.startswith("How does that source support the point?")
+    assert "stewardship and institutional responsibility" in result.casefold()
+    assert "Stewardship and Institutional Responsibility" in result
+    assert "The Archive discusses a related framework" not in result
+
+
+def test_retrieval_context_fails_closed_without_prior_topic_or_doorway():
+    from contextual_retrieval_subject import build_contextual_retrieval_query
+
+    assert build_contextual_retrieval_query(
+        "How does that source support the point?",
+        [{"role": "assistant", "content": "A prior explanation with no source identity."}],
+    ) == ""
+
+
+def test_unrelated_question_does_not_inherit_prior_retrieval_topic():
+    from contextual_retrieval_subject import build_contextual_retrieval_query
+
+    assert build_contextual_retrieval_query(
+        "What is the capital of France?",
+        [{"role": "user", "content": "What does the Archive say about stewardship?"}],
+    ) == ""
+
+
+def test_referential_followup_retrieval_preserves_no_doorway_opt_out():
+    from contextual_retrieval_subject import build_contextual_retrieval_query
+
+    result = build_contextual_retrieval_query(
+        "How does that source support the point? Please don't suggest another page.",
+        [{"role": "user", "content": "What does the Archive say about stewardship?"}],
+    )
+    assert result
+    assert "Please don't suggest another page" in result
+
+
+def test_basic_inquiry_passes_contextual_search_hints_to_canonical_retrieval():
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "main.py").read_text(encoding="utf-8")
+    assert "from contextual_retrieval_subject import build_contextual_retrieval_query" in source
+    assert "build_contextual_retrieval_query(query, history)" in source
+    assert source.index("build_contextual_retrieval_query(query, history)") < source.index(
+        "context_data = use_core.fetch_canonical_context(resource_query)"
+    )
+    assert "prior_answer_as_evidence=false" in source
