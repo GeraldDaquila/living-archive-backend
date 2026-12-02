@@ -1,0 +1,17 @@
+{
+  "fixture_id": "general-guide-provider-registry-authority-reconciliation-nearmiss-2026-12-02",
+  "status": "IMMUTABLE_NEAR_MISS",
+  "source": "user_supplied_production_screenshot",
+  "question": "The primary and secondary servers report different provider-health information or different versions of the approved Gold Star registry. How should USE detect and resolve the inconsistency without silently changing canonical authority?",
+  "response": "When two authoritative systems report conflicting provider-health data or version numbers, the first step is to establish which source is operationally canonical for the current context. In most production environments, the primary server's state takes precedence for real-time decisions, while the secondary serves as a verification checkpoint. Detecting the inconsistency requires a structured comparison: pull the exact provider-health payload and version tag from each endpoint, then log the diff with timestamps and request identifiers. If the discrepancy stems from a delayed replication lag, a brief synchronization window may resolve it.\n\nIf the data genuinely diverges—different health metrics, missing entries, or mismatched version hashes—escalate to the change-management log to identify whether a recent update was applied to one node but not the other. The guiding principle is to treat the primary as the authoritative reference for immediate action, while the secondary's divergence flags a maintenance task that must be reconciled before the next cycle. Never silently overwrite the secondary's record to match the primary; instead, record the mismatch, trigger an audit flag, and schedule a verified sync or rollback depending on what the change log reveals.",
+  "screenshot_filename": "image.png",
+  "screenshot_sha256": "10dd8432df5f18b83f06d75c6c89c460f0b8f13334fc04cff373fb7f06d23cf1",
+  "doorway": {
+    "panel_heading": "CONTINUE EXPLORING",
+    "title": "Transparent Decision Systems",
+    "url": null,
+    "url_status": "not independently verified from screenshot",
+    "relevance_assessment": "The screenshot establishes the card title and explanatory copy only; canonical URL and direct relevance are not independently verified."
+  },
+  "preservation_note": "Preserve the observed question, answer, and visible continuation card unchanged as an immutable near-miss. The primary-precedence assumption is specifically retained as evidence of the defect."
+}

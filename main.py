@@ -1049,6 +1049,12 @@ def _guide_registered_fact_matches_current_response(query, response, recovery):
 
 def _guide_outer_registered_recovery_is_valid(query, response):
     """Accept only a complete, task-matched registered deterministic recovery."""
+    from provider_registry_authority_contract import (
+        is_provider_registry_authority_question,
+        has_provider_registry_authority_response,
+    )
+    if is_provider_registry_authority_question(query):
+        return has_provider_registry_authority_response(response)
     from deterministic_answer_recovery import (
         is_guide_gold_star_registry_coverage_question,
         has_guide_gold_star_registry_coverage_explanation,
@@ -1116,6 +1122,41 @@ def _guide_enforce_terminal_doorway_policy(payload, query):
     omit. Only reviewed standards and explicit visitor instructions are terminal.
     """
     safe = dict(payload) if isinstance(payload, dict) else {}
+    from provider_registry_authority_contract import (
+        is_provider_registry_authority_question,
+        provider_registry_authority_response,
+        has_provider_registry_authority_response,
+    )
+    if is_provider_registry_authority_question(query):
+        response = str(safe.get("response") or safe.get("answer") or "").strip()
+        if not has_provider_registry_authority_response(response):
+            response = provider_registry_authority_response()
+        safe["response"] = response
+        if "answer" in safe:
+            safe["answer"] = response
+        for key in (
+            "recommendation", "recommendations", "canonical_doorway", "doorway",
+            "doorway_title", "doorway_url", "doorway_rationale", "recommendation_title",
+            "recommendation_url", "authoritative_doorway", "canonical_recommendation",
+            "archive_doorway", "recommendation_canonical_primary",
+            "recommendation_canonical_secondary", "recommendation_canonical",
+            "recommended_resource", "recommended_resources", "continue_exploring",
+            "related_resource",
+        ):
+            safe[key] = None
+        safe["doorway_title"] = ""
+        safe["doorway_url"] = ""
+        safe["doorway_decision"] = "omit"
+        safe["doorway_selection_status"] = "AUTHORIZED_OMISSION"
+        safe["doorway_selection_evaluated"] = True
+        safe["doorway_selection_source"] = "provider_registry_authority_contract"
+        safe["doorway_omission_reason"] = (
+            "This is a method question about canonical authority and reconciliation, "
+            "not a request for an Archive destination."
+        )
+        safe["navigation_suppressed_by_task_contract"] = True
+        return safe
+
     from benchmark_reporting_contract import (
         is_benchmark_domain_sample_reporting_question,
         benchmark_domain_sample_reporting_response,
@@ -13062,6 +13103,48 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
     request_deadline = time.monotonic() + GUIDE_REQUEST_BUDGET_SECONDS
     composition_repair_attempted = False
     query = str(query or "").strip()
+
+    # Resolve primary/secondary authority questions before provider selection,
+    # retrieval, or generic fallback. This is a bounded method explanation only;
+    # it does not inspect or mutate live node state.
+    from provider_registry_authority_contract import (
+        is_provider_registry_authority_question,
+        provider_registry_authority_response,
+        has_provider_registry_authority_response,
+    )
+    if is_provider_registry_authority_question(query):
+        _authority_answer = provider_registry_authority_response()
+        if not has_provider_registry_authority_response(_authority_answer):
+            raise RuntimeError("Provider/registry authority answer failed its visitor contract.")
+        _authority_request_id = (
+            "provider-registry-authority-"
+            + hashlib.sha1(query.encode("utf-8")).hexdigest()[:16]
+        )
+        print(
+            "The Guide early visitor boundary: "
+            "task=provider_registry_authority_reconciliation, "
+            "provider_invoked=false, retrieval_invoked=false, "
+            "live_node_audit=false."
+        )
+        return {
+            "ok": True, "version": APP_VERSION, "fingerprint": DEPLOYMENT_FINGERPRINT,
+            "source_sha256": RUNTIME_SOURCE_SHA256, "request_id": _authority_request_id,
+            "query": query, "intent": "TOPICAL_INQUIRY", "response": _authority_answer,
+            "recommendation": None, "canonical_doorway": None, "doorway_title": "",
+            "doorway_url": "", "doorway_decision": "omit",
+            "doorway_selection_status": "AUTHORIZED_OMISSION",
+            "doorway_selection_source": "provider_registry_authority_contract",
+            "navigation_suppressed_by_task_contract": True,
+            "response_provenance": {
+                "class": "deterministic_recovery",
+                "provider": "provider_registry_authority_early_boundary",
+                "model": None, "quality_adjusted_llm_eligible": False, "llm_invoked": False,
+            },
+            "processing": "provider_registry_authority_deterministic",
+            "route_source": "provider_registry_authority_early_boundary",
+            "gold_star_question_contract": _build_gold_star_question_contract(query),
+            "visitor_boundary_version": APP_VERSION,
+        }
 
     # Resolve benchmark reporting before provider selection or generic fallback.
     from benchmark_reporting_contract import (
