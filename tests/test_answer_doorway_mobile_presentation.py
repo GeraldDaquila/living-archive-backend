@@ -67,7 +67,7 @@ class AnswerDoorwayMobilePresentationTests(unittest.TestCase):
         # block is the mobile override. These assertions guard the breakpoint
         # contract without pretending to be a real browser screenshot test.
         self.assertIn(".la-answer-doorway {", DOORWAY_CSS)
-        self.assertIn("font-size: 15px !important", DOORWAY_CSS)
+        self.assertIn("font-size: 16px !important", DOORWAY_CSS)
         self.assertIn("@media (max-width: 700px)", DOORWAY_CSS)
         self.assertIn("font-size: 15.5px !important", DOORWAY_CSS)
 
