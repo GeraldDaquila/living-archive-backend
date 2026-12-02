@@ -26,8 +26,15 @@
         "note": "The deployment identifier is a WordPress update-batch label; no separate hosting deployment ID or Render deployment was used."
       },
       "browser_ui_observation": {
-        "status": "MISSING",
-        "note": "No qualifying post-fix visitor browser screenshot has yet been captured and reviewed. The earlier screenshot documents the immutable near-miss; the CI intercepted-mock rendering test is not a substitute for a reviewed post-fix visitor screenshot."
+        "status": "VERIFIED",
+        "observed_at_utc": "2026-12-02T09:00:00Z",
+        "screenshot_sha256": "9c6f4e725a7f56cef4933e16cc47a60522cf8e0724cbfbf56b4a7643aab275e1",
+        "evidence_refs": [
+          "https://github.com/GeraldDaquila/living-archive-backend/actions/runs/46846347852",
+          "https://github.com/GeraldDaquila/living-archive-backend/actions/runs/46846347852/artifacts/15587122919",
+          "QA/guide_woody_mocked_ui_continuity_e2e.mjs — full-page mobile screenshot reviewed; 390×844 viewport, 20px answer text, responsive overflow checks passed."
+        ],
+        "note": "Post-fix mobile visitor UI screenshot captured from the live WordPress Guide page and visually reviewed. The browser used the actual WordPress HTML/CSS/controller with intercepted mock API responses; this verifies visitor-side rendering and layout only, not a live provider/API replay. The original near-miss screenshot remains separate and unchanged."
       }
     }
   ],
