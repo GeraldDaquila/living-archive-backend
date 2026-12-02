@@ -88,7 +88,7 @@ def test_final_visitor_renderer_reflows_long_single_block_answers_without_losing
     assert "cloneMappedRange(map, bounds.start, bounds.end)" in source
     assert "root.childNodes || []" in source
     assert "paragraph.textContent = chunk" in source
-    assert "formatLongSingleBlockParagraphs(root);" in source
+    assert "formatLongSingleBlockParagraphs(target);" in source
     assert "formatLongSingleBlockParagraphs(target);" in source
     assert "formatInlineOrderedSteps(target);" in source
     assert "function attachAnswerObserver(target)" in source
