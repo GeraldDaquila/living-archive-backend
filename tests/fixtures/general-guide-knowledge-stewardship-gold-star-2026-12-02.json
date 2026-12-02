@@ -69,7 +69,10 @@
       "continuation_card_heading": "CONTINUE EXPLORING",
       "linked_destination_title": "Knowledge Stewardship in the AI Era",
       "linked_destination_url": "https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/",
-      "post_fix_render_reference": null
+      "post_fix_render_reference": null,
+      "doorway_title": "Knowledge Stewardship in the AI Era",
+      "doorway_url": "https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/",
+      "doorway_verified_permalink": "https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/"
     },
     "near_miss_reference": "tests/fixtures/general-guide-knowledge-stewardship-nearmiss-visitor-2026-12-02.json",
     "historical_near_miss_reference": "tests/fixtures/general-guide-knowledge-stewardship-nearmiss-2026-12-02.json"
