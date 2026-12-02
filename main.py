@@ -16,6 +16,7 @@ import threading
 import time
 import uuid
 from urllib.request import Request as UrlRequest, urlopen
+from urllib.error import HTTPError
 from shared_evidence import normalize_documents_for_use, CONTRACT_VERSION as SHARED_EVIDENCE_CONTRACT_VERSION
 from guide_fuzzy_shadow_observer import record_shadow_comparison as _record_guide_fuzzy_shadow_comparison
 from shared_intelligence_primitives import normalize_claims as _shared_normalize_claims, build_synthesis_material as _shared_build_synthesis_material
@@ -11049,7 +11050,7 @@ def _wordpress_search_canonical_candidates(query, *, limit=3, deadline_monotonic
     except HTTPError as exc:
         print(f"The Guide canonical search recovery: search HTTP status={int(exc.code)}.")
         return []
-    except (TimeoutError, socket.timeout):
+    except TimeoutError:
         print("The Guide canonical search recovery: search timed out.")
         return []
     except Exception as exc:
@@ -14380,6 +14381,7 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
                 _institutional_docs = _wordpress_search_canonical_candidates(
                     resource_query,
                     limit=max(6, _guide_subject_supplement_limit(False, True)),
+                    deadline_monotonic=request_deadline,
                 )
             if _institutional_docs:
                 _institutional_doorway = _normalize_authoritative_recommendation(
