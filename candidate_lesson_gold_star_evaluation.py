@@ -149,23 +149,23 @@ def evaluate_candidate_lesson(record):
         errors.append("actual visitor-facing review with artifact_ref is required")
 
     approval = record.get("explicit_approval")
-    approval_valid = (
+    approval_record_present = (
         isinstance(approval, dict)
         and approval.get("approved") is True
         and bool(approval.get("approver"))
         and bool(approval.get("approval_ref"))
     )
 
+    # This evaluator cannot authenticate an approver, resolve evidence references,
+    # or verify the visitor-facing artifact. It therefore never confers award status.
     eligible = not errors
-    approved = eligible and approval_valid
-    status = "GOLD_STAR_APPROVED" if approved else (
-        "ELIGIBLE_FOR_EXPLICIT_APPROVAL" if eligible else "INCOMPLETE_OR_FAILED"
-    )
+    status = "ELIGIBLE_FOR_HUMAN_ADJUDICATION" if eligible else "INCOMPLETE_OR_FAILED"
     return {
         "schema_version": SCHEMA_VERSION,
         "status": status,
         "eligible_for_gold_star_review": eligible,
-        "gold_star_approved": approved,
+        "approval_record_present": approval_record_present,
+        "gold_star_approved": False,
         "same_family_pass_rate": round(transfer_rate, 4),
         "same_family_cases": len(transfer),
         "boundary_abstention_cases": len(abstention),
