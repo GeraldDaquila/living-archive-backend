@@ -52,6 +52,7 @@ def test_archive_and_workflow_contract_tests_trigger_registry_validation():
         "tests/test_archive_inquiry_certainty_gold_star.py",
         "tests/test_github_workflow_path_filters.py",
         "tests/test_spiritual_language_accountability_gold_star.py",
+        "tests/test_grief_transition_gold_star.py",
     }
 
     for event in ("pull_request", "push"):

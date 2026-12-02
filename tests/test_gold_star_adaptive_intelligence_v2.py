@@ -138,6 +138,8 @@ def test_existing_approved_inventory_and_active_contributor_counts_are_preserved
         "general-guide-inner-tension-compassionate-action-2026-12-02",
         "general-guide-planetary-anchoring-local-action-2026-12-02",
         "general-guide-spiritual-language-harm-grief-responsibility-2026-12-02",
+        "general-guide-grief-new-phase-integrity-2026-12-02",
+        "general-guide-present-moment-body-environment-orientation-2026-12-02",
         "general-guide-coherence-environments-media-people-practices-2026-12-02",
         "general-guide-feedback-loop-distinction-2026-11-30",
         "general-guide-promotion-family-responsibilities-2026-11-30",
