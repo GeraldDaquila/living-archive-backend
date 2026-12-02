@@ -14418,7 +14418,7 @@
       "runtime_transfer": true,
       "gold_star_capabilities": {
         "generation_class": "user_approved_response_quality_exemplar",
-        "standalone_response_quality_exemplar": true,
+        "standalone_response_quality_exemplar": false,
         "exact_answer_authority": false,
         "active_quality_contributor": true,
         "deterministic_fallback_eligible": false,
@@ -14427,8 +14427,8 @@
         "abstention_boundary": "Transfer only to questions genuinely asking for present-moment orientation to the visitor's own body and immediate surroundings. Do not transfer to diagnosis, symptom interpretation, emergency assessment, environmental hazard detection, remote sensing, or claims about medical status, air quality, or safety. Do not transfer the exemplar's exact wording, examples, claims, response shape, or doorway. Never grant deterministic fallback or exact-answer authority."
       },
       "reasoning_family": "present_moment_observation_without_remote_claims",
-      "transferable_lesson": "Present-moment guidance is trustworthy when it helps the visitor notice what is actually available while keeping general knowledge, direct observation, inference, and unknowns distinct.",
-      "transfer_boundary": "Bounded structural runtime transfer only, under the qualitative review. Do not transfer exact answer wording, factual claims, examples, citations, or doorway. Do not treat the response as medical or environmental assessment. No deterministic fallback or exact-answer authority.",
+      "transferable_lesson": "For present-moment questions about the visitor's own body and immediate surroundings, help them distinguish general human knowledge from what they can directly notice, reasonable inference, and what remains unknown. State that the assistant has no direct sensory access or measurements; offer concrete, non-diagnostic sensory checks; and never claim to observe or verify the visitor's actual bodily or environmental state.",
+      "transfer_boundary": "Transfer only to questions genuinely asking for present-moment orientation to the visitor's own body and immediate surroundings. Do not transfer to diagnosis, symptom interpretation, emergency assessment, environmental hazard detection, remote sensing, or claims about medical status, air quality, or safety. Do not transfer the exemplar's exact wording, examples, claims, response shape, or doorway. Never grant deterministic fallback or exact-answer authority.",
       "user_approved_at": "2026-12-02",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
@@ -14588,7 +14588,7 @@
     "last_approval": "general-guide-present-moment-body-environment-orientation-2026-12-02 approved by user 2026-12-02 after visitor-facing screenshot review; bounded structural runtime transfer separately authorized 2026-12-02; no exact-answer or deterministic fallback authority.",
     "calibration_candidates_pending_user_review": 0,
     "approved_response_quality_exemplar_count": 74,
-    "standalone_response_quality_exemplar_count": 73
+    "standalone_response_quality_exemplar_count": 72
   },
   "numbering_policy": {
     "identity_key": "benchmark_id",
@@ -14703,7 +14703,7 @@
     "last_approval": "general-guide-present-moment-body-environment-orientation-2026-12-02 approved by user 2026-12-02 after visitor-facing screenshot review; bounded structural runtime transfer separately authorized 2026-12-02; no exact-answer or deterministic fallback authority.",
     "calibration_candidates_pending_user_review": 0,
     "approved_response_quality_exemplar_count": 74,
-    "standalone_response_quality_exemplar_count": 73
+    "standalone_response_quality_exemplar_count": 72
   },
   "last_reconciled": "2026-12-02",
   "elevation_workflow": {
