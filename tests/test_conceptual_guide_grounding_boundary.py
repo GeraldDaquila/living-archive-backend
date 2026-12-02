@@ -115,8 +115,17 @@ def test_conceptual_retrieval_keeps_the_central_concept_in_the_canonical_search_
 def test_canonical_page_body_fetch_has_enough_time_for_live_wordpress_responses():
     selected_fetch = SOURCE[SOURCE.index("def _wordpress_fetch_selected_canonical_body"):SOURCE.index("def _wordpress_search_canonical_candidates")]
     search_fetch = SOURCE[SOURCE.index("def _wordpress_search_canonical_candidates"):SOURCE.index("def _comparative_subject_terms")]
-    assert "urlopen(request, timeout=5.0)" in selected_fetch
-    assert "urlopen(request, timeout=5.0)" in search_fetch
+    assert "_guide_bounded_retrieval_timeout(" in selected_fetch
+    assert "timeout=fetch_timeout or 5.0" in selected_fetch
+    # Search and candidate fetches are now deadline-aware. Assert that each
+    # outbound call uses its computed bounded timeout rather than requiring
+    # the old hard-coded timeout literal.
+    assert "_guide_bounded_retrieval_timeout(" in search_fetch
+    assert "timeout=search_timeout or 2.0" in search_fetch
+    assert "timeout=fetch_timeout or 5.0" in search_fetch
+    assert "def _wordpress_search_canonical_candidates(query, *, limit=3, deadline_monotonic=None):" in search_fetch
+    assert "_guide_bounded_retrieval_timeout(\n        2.0, deadline_monotonic\n    )" in search_fetch
+    assert "_guide_bounded_retrieval_timeout(\n            5.0, deadline_monotonic\n        )" in search_fetch
 
 
 def test_conceptual_search_diagnostic_uses_the_selected_query_not_fallback_local_state():
@@ -477,3 +486,20 @@ def test_trust_community_stewardship_uses_bounded_three_paragraph_recovery():
     assert "already_attempted=composition_repair_attempted" in inquiry
     assert "deadline_monotonic=request_deadline" in inquiry
     assert "composition_repair_attempted = True" in inquiry
+
+
+def test_selected_canonical_body_fetch_obeys_the_shared_request_deadline_at_every_visitor_callsite():
+    fetch_start = SOURCE.index("def _wordpress_fetch_selected_canonical_body(")
+    fetch_end = SOURCE.index("\ndef _canonical_conceptual_search_queries", fetch_start)
+    fetcher = SOURCE[fetch_start:fetch_end]
+    assert "deadline_monotonic=None" in fetcher
+    assert "_guide_bounded_retrieval_timeout(" in fetcher
+    assert "5.0, deadline_monotonic" in fetcher
+    assert "if fetch_timeout is not None and fetch_timeout <= 0.0:" in fetcher
+    assert "timeout=fetch_timeout or 5.0" in fetcher
+
+    inquiry_start = SOURCE.index("def _basic_inquiry_response(")
+    inquiry_end = SOURCE.index("def _v48831_basic_inquiry_seam_self_audit", inquiry_start)
+    inquiry = SOURCE[inquiry_start:inquiry_end]
+    assert "node_url, deadline_monotonic=request_deadline" in inquiry
+    assert 'authoritative_doorway.get("url") or "",\n                    deadline_monotonic=request_deadline' in inquiry
