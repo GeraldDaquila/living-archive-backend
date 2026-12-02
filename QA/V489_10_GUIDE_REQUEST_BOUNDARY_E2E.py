@@ -751,6 +751,43 @@ def test_referential_followup_uses_prior_turns_as_hints_and_fresh_retrieval_as_e
         "_guide_restore_verified_doorway",
         lambda payload, query: payload,
     )
+    followup_answer = (
+        "The current canonical source supports the point by connecting stewardship "
+        "with responsibilities and decisions that affect other people. The earlier "
+        "discussion helps identify the topic and doorway, but the earlier Guide "
+        "answer is not evidence for the claim.\n\n"
+        "The retrieved Applied Stewardship Program material describes a case-based "
+        "framework for ethical leadership and systems responsibility, including "
+        "decisions that influence others and shared resources. That supports the "
+        "narrower relationship between stewardship and institutional responsibility; "
+        "it does not establish every broader conclusion that might have appeared "
+        "in the previous answer.\n\n"
+        "The conclusion should therefore stay within what the current source text "
+        "supports. If a stronger claim is needed, retrieve additional canonical "
+        "material or qualify the inference rather than treating the prior answer "
+        "as proof."
+    )
+
+    def controlled_followup_provider(**kwargs):
+        composition_calls.append(kwargs["operation"])
+        candidate = {
+            "response": followup_answer,
+            "doorway_title": CANONICAL_TITLE,
+            "response_shape": "explanatory",
+        }
+        parsed = kwargs["parse"](json.dumps(candidate, ensure_ascii=False))
+        return {
+            "parsed": parsed,
+            "provider": "controlled_test_provider",
+            "model": "controlled_test_model",
+            "preference_order": ["controlled_test_provider:controlled_test_model"],
+        }
+
+    monkeypatch.setattr(
+        general_guide_composition,
+        "route_with_model_bank",
+        controlled_followup_provider,
+    )
 
     retrieval_queries = []
     original_fetch = use_main.use_core.fetch_canonical_context
@@ -805,7 +842,7 @@ def test_referential_followup_uses_prior_turns_as_hints_and_fresh_retrieval_as_e
 
     assert status == 200
     assert payload["ok"] is True
-    assert payload["response"] == ANSWER
+    assert "current canonical source supports the point" in payload["response"].casefold()
     assert retrieval_queries
     contextual_query = retrieval_queries[0]
     assert contextual_query.startswith("How does that source support the point?")
@@ -817,4 +854,5 @@ def test_referential_followup_uses_prior_turns_as_hints_and_fresh_retrieval_as_e
     assert "Applied Stewardship Program" in str(
         composition_inputs["context_data"].get("generation_authority_protected_docs")
     )
+    assert prior_answer not in str(composition_inputs["context_data"])
     assert composition_calls == ["general_guide_composition"]
