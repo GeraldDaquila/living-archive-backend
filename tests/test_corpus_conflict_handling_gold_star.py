@@ -37,8 +37,8 @@ def test_corpus_conflict_gold_star_matches_frozen_fixture_and_nearmiss_is_preser
     assert record["provenance"]["original_near_miss"].endswith("corpus-conflict-handling-nearmiss-2026-11-30.json")
     assert "not reducible to empirical adjudication" in record["expected_response"]
     assert "what evidence or source comparison could change the assessment" in record["expected_response"]
-    assert registry["integrity_audit"]["registry_record_count"] == 248
-    assert registry["integrity_audit"]["approved_gold_star_count"] == 207
-    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 66
-    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 65
-    assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 168
+    assert registry["integrity_audit"]["registry_record_count"] == 249
+    assert registry["integrity_audit"]["approved_gold_star_count"] == 208
+    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 67
+    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 66
+    assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 169

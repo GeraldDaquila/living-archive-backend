@@ -2651,3 +2651,14 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Evidence boundary:** The screenshot establishes the exact visitor-facing answer reviewed for approval; the live acceptance workflow establishes the corrected answer passed on the prior production commit. The approval commit is now LIVE on the primary Render service. Provider invocation provenance, held-out cross-question transfer, active runtime contribution, and measured visitor outcomes are not claimed.
 
 - **Reconciled canonical registry:** 245 records; 204 approved Gold Stars; 139 active runtime contributors; 63 response-quality exemplars (62 standalone); 39 numbered; 165 explicitly unassigned. No serial or runtime authority was allocated to this exemplar.
+
+
+## Benchmark domain-sample reporting — approved 2026-12-02
+
+- **Gold Star:** `general-guide-benchmark-domain-sample-reporting-2026-12-02` preserves the reviewed visitor-facing answer to “How should USE report a 95% benchmark success rate when some domains have very few test questions and others have extensive coverage?” as an immutable standalone response-quality exemplar. It requires domain-level numerators, denominators, observed rates, and uncertainty; distinguishes micro-average, macro-average, and median domain rate; separates sparse evidence from failure; and limits conclusions to what the evaluation design supports.
+- **Assessment:** 9.5/10 (assistant assessment; not a user-assigned rating).
+- **Near-miss preservation:** The original weak answer remains unchanged in `tests/fixtures/general-guide-benchmark-domain-sample-reporting-nearmiss-2026-12-02.json`.
+- **Visitor evidence:** User-supplied screenshot `image(7).webp`; SHA-256 `ddcadb3b3bee90389644c42e0e4af1c82d49b0ee2ca4ad47d593687294c790a9`.
+- **Doorway:** Intentionally none; the screenshot displays no continuation destination.
+- **Governance:** Immutable standalone response-quality exemplar only. No display serial, exact-answer authority, deterministic-fallback eligibility, active quality contribution, or runtime/adaptive transfer is granted. The screenshot does not establish deployment identity, provider invocation provenance, held-out transfer, or measured visitor outcomes.
+- **Reconciled canonical registry:** 249 records; 208 approved Gold Stars; 139 active runtime contributors; 67 response-quality exemplars (66 standalone); 39 numbered; 169 explicitly unassigned; zero duplicate benchmark IDs.
