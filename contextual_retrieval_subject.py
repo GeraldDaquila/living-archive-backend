@@ -8,12 +8,12 @@ import re
 
 
 _FOLLOWUP_PATTERNS = (
-    r"\\b(?:that|this|those|these|same|previous|earlier|above)\\s+(?:source|passage|page|resource|claim|point|argument|topic|discussion|doorway)\\b",
-    r"\\b(?:the|your|our)\\s+(?:previous|earlier|last|suggested)\\s+(?:source|passage|page|resource|claim|point|answer|doorway)\\b",
-    r"\\b(?:cited|mentioned|linked|suggested)\\s+(?:archive\\s+)?(?:source|passage|page|resource)\\b",
-    r"\\b(?:follow[ -]?up|continue(?:\\s+from)?|carry\\s+on)\\b",
-    r"\\b(?:elaborate|expand|go\\s+deeper|explain\\s+more)\\b",
-    r"\\bhow\\s+(?:does|did|do|is|was)\\s+(?:that|this|it|the\\s+source)\\b",
+    r"\b(?:that|this|those|these|same|previous|earlier|above)\s+(?:source|passage|page|resource|claim|point|argument|topic|discussion|doorway)\b",
+    r"\b(?:the|your|our)\s+(?:previous|earlier|last|suggested)\s+(?:source|passage|page|resource|claim|point|answer|doorway)\b",
+    r"\b(?:cited|mentioned|linked|suggested)\s+(?:archive\s+)?(?:source|passage|page|resource)\b",
+    r"\b(?:follow[ -]?up|continue(?:\s+from)?|carry\s+on)\b",
+    r"\b(?:elaborate|expand|go\s+deeper|explain\s+more)\b",
+    r"\bhow\s+(?:does|did|do|is|was)\s+(?:that|this|it|the\s+source)\b",
 )
 
 
@@ -68,11 +68,11 @@ def _prior_search_hints(history):
     if not text:
         return "", ""
     for line in text.splitlines()[-24:]:
-        match = re.match(r"\\s*(visitor|user|human)\\s*(?:question)?\\s*:\\s*(.+)", line, re.I)
+        match = re.match(r"\s*(visitor|user|human)\s*(?:question)?\s*:\s*(.+)", line, re.I)
         if match:
             visitor_question = match.group(2).strip()[:500]
         title_match = re.match(
-            r"\\s*(?:doorway_title|recommendation_title|continue exploring)\\s*:\\s*(.+)",
+            r"\s*(?:doorway_title|recommendation_title|continue exploring)\s*:\s*(.+)",
             line,
             re.I,
         )
@@ -85,7 +85,7 @@ def build_contextual_retrieval_query(question, history):
     """Return a search-only query for explicit follow-ups, or empty if unsafe."""
     current = str(question or "").strip()
     history_text = (
-        "\\n".join(str(item) for item in history[-8:])
+        "\n".join(str(item) for item in history[-8:])
         if isinstance(history, (list, tuple))
         else str(history or "")
     )
