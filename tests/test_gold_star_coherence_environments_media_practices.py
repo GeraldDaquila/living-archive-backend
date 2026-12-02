@@ -43,3 +43,6 @@ def test_coherence_response_is_approved_as_standalone_gold_star_only():
     assert registry["integrity_audit"]["active_quality_contributor_count"] == 139
     assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 170
     assert registry["audit"] == registry["integrity_audit"]
+    batch = json.loads((ROOT / "docs" / "qa" / "gold_star_registry_batch_audit.json").read_text(encoding="utf-8"))
+    assert batch["totals"]["canonical_registry_records"] == len(registry["records"])
+    assert batch["totals"]["canonical_approved_gold_standards"] == len(approved) - 1
