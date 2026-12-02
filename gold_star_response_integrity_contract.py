@@ -46,9 +46,8 @@ def _presentation_normalize(value: Any) -> str:
     text = html.unescape(str(value or ""))
     text = unicodedata.normalize("NFKC", text)
     text = re.sub(r"<[^>]*>", " ", text)
-    # Remove only common inline emphasis markers; retain list markers and punctuation.
-    text = re.sub(r"(?<!\\*)\\*\\*(.*?)\\*\\*(?!\\*)", r"\\1", text)
-    text = re.sub(r"(?<!_)_(.*?)_(?!_)", r"\\1", text)
+    # Remove Markdown bold delimiters without altering list markers or punctuation.
+    text = text.replace("**", "")
     return re.sub(r"\\s+", " ", text).strip()
 
 
