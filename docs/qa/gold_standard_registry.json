@@ -13844,7 +13844,7 @@
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
       "numbering_unassigned_reason": "Standalone response-quality approval only; no human-facing display serial was requested.",
       "question_family_review": {
-        "family_id": "qf-d20d30176cb6732f",
+        "family_id": "qf-0a7a46d8bc412a9b",
         "classification": "NEW_QUESTION_FAMILY",
         "reviewed_by": "user",
         "reviewed_at": "2026-12-02",
