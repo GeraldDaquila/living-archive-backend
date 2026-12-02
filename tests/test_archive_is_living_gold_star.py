@@ -89,10 +89,19 @@ def test_registry_record_is_standalone_and_does_not_claim_runtime_authority():
     assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
     assert record["query"] == QUESTION
     assert record["expected_response"] == fixture["expected_response"]
-    assert record["expected_doorway"] == {
-        key: fixture["doorway"][key] for key in ("title", "url", "rationale")
-    }
-    assert record["doorway_status"] == "VERIFIED_CANONICAL_DESTINATION"
+    assert record["expected_doorway"] is None
+    assert record["doorway_status"] == "OBSERVED_UNVERIFIED_NOT_APPROVED"
+    assert record["observed_doorway_title"] == "Why Do I Feel Guilty When I Say No?"
+    assert record["candidate_doorway"]["title"] == fixture["doorway"]["title"]
+    assert record["candidate_doorway"]["url"] == fixture["doorway"]["url"]
+    assert record["candidate_doorway"]["live_render_status"] == "NOT_YET_VERIFIED"
+    evidence = record["provenance"]["live_render_verification"]
+    assert evidence["status"] == "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED"
+    assert evidence["visitor_question"] == QUESTION
+    assert evidence["screenshot_sha256"] == fixture["provenance"]["live_render_verification"]["screenshot_sha256"]
+    assert evidence["doorway_decision"] == "OBSERVED_UNVERIFIED_NOT_APPROVED"
+    assert evidence["doorway_title"] == record["observed_doorway_title"]
+    assert evidence["doorway_url"] == ""
     assert record["runtime_transfer"] is False
     assert record["gold_star_capabilities"]["standalone_response_quality_exemplar"] is True
     assert record["gold_star_capabilities"]["exact_answer_authority"] is False

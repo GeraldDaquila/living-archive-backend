@@ -14535,14 +14535,10 @@
       "subsystem": "general-purpose-guide",
       "query": "What does it mean to say the Archive is \"living\"?",
       "expected_response": "The Living Archive's own vocabulary uses “living” in a descriptive, informational sense: a continuously evolving body of interconnected knowledge, interpretation, memory, and lived practice that develops through ongoing participation rather than static preservation alone. The [Living Glossary](https://geralddaquila.com/glossary/) records this as the informational meaning of the term.\n\nThat means the Archive does more than store documents. It preserves the context and relationships that make them intelligible, keeps knowledge accessible, and allows accumulated learning to be interpreted, connected, applied, and refined as new questions and experience emerge. The published Living Archives cornerstone develops this idea by treating archives as systems of memory: they preserve context and relationships so learning can continue across time.\n\nOne distinction matters: the same glossary also records a separate symbolic/ontological use of “Living Archive” for a person whose life reflects integrated memory, ethical continuity, and responsibility. That is different from the institutional/informational meaning relevant here. In this question, “living” describes an evolving knowledge commons—not a claim that the Archive is a person or that its contents are beyond revision.",
-      "expected_doorway": {
-        "title": "Living Archives",
-        "url": "https://geralddaquila.com/living-archives/",
-        "rationale": "This published Living Archive cornerstone examines archives as systems of memory rather than static repositories. It directly develops the relationship among preserved context, visible connections, cumulative learning, continuity, and adaptation, making it a question-specific continuation for asking why this Archive is described as living."
-      },
-      "doorway_status": "VERIFIED_CANONICAL_DESTINATION",
+      "expected_doorway": null,
+      "doorway_status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
       "observed_doorway_title": "Why Do I Feel Guilty When I Say No?",
-      "doorway_note": "The original visible recommendation was unrelated and is retained in the immutable near-miss fixture only.",
+      "doorway_note": "The user-supplied pre-admission screenshot shows this unrelated recommendation. It is retained as observed evidence but is not approved as the expected doorway. The corrected Living Archives destination remains a separately source-verified candidate until it is confirmed in a live Guide render.",
       "assistant_assessment_out_of_10": 9.5,
       "rating_out_of_10": null,
       "approval_state": "User instructed preservation of the original as a near-miss, structural correction, and Gold Star elevation on 2026-12-02.",
@@ -14569,7 +14565,17 @@
           "https://geralddaquila.com/living-archives/"
         ],
         "source_verification": "The Living Glossary's informational and symbolic/ontological definitions were checked against the published glossary. The Living Archives destination was independently read as published WordPress page ID 62661, slug living-archives, status publish.",
-        "evidence_boundary": "The screenshot establishes the exact visitor question, original near-miss answer, and unrelated visible recommendation. The WordPress source check establishes the published informational definition and the canonical Living Archives destination. The screenshot does not show the corrected successor live; this is an authored, source-grounded successor approved as a standalone response-quality exemplar, not a production replay or proof of runtime transfer."
+        "evidence_boundary": "The user-supplied screenshot is pre-admission live visitor evidence for the exact question and original near-miss only. It records the unrelated visible recommendation as observed and unapproved. The corrected answer is an authored, source-grounded successor separately reviewed and explicitly approved by the user. The Living Archives destination is independently verified as a published WordPress page, but its rendering in the Guide has not yet been observed. This record is a standalone answer-quality exemplar; it does not claim the corrected answer or candidate doorway has been replayed live.",
+        "live_render_verification": {
+          "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+          "visitor_question": "What does it mean to say the Archive is \"living\"?",
+          "screenshot_filename": "image.png",
+          "screenshot_sha256": "69a949cef8a2e32dd7f4890186c29bb03282c1f0b41b01755a468cafdc369d37",
+          "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+          "doorway_title": "Why Do I Feel Guilty When I Say No?",
+          "doorway_url": "",
+          "review_note": "The user supplied this screenshot before Gold Star elevation. It verifies the visitor question and the actually rendered near-miss response/recommendation. It does not verify the corrected successor answer or the candidate Living Archives doorway as a live rendering."
+        }
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
       "known_theme": "Living Archive, memory, continuity, context, relationships, adaptive knowledge, institutional meaning",
@@ -14599,7 +14605,20 @@
         "related_benchmark_ids": []
       },
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
-      "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested."
+      "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested.",
+      "candidate_doorway": {
+        "title": "Living Archives",
+        "url": "https://geralddaquila.com/living-archives/",
+        "rationale": "This published Living Archive cornerstone examines archives as systems of memory rather than static repositories. It directly develops the relationship among preserved context, visible connections, cumulative learning, continuity, and adaptation, making it a question-specific continuation for asking why this Archive is described as living.",
+        "source_verification": {
+          "source": "WordPress canonical page record",
+          "post_id": 62661,
+          "slug": "living-archives",
+          "status": "publish",
+          "verified_at": "2026-12-02"
+        },
+        "live_render_status": "NOT_YET_VERIFIED"
+      }
     }
   ],
   "last_reconciliation_note": "Added general-guide-archive-is-living-meaning-2026-12-02 as a user-approved standalone response-quality exemplar. The original visitor screenshot response and unrelated continuation remain preserved as an immutable near-miss. The corrected successor is grounded in the published Living Glossary and the verified Living Archives cornerstone. No exact-answer authority, deterministic fallback, active quality contribution, runtime transfer, or display serial was allocated.",

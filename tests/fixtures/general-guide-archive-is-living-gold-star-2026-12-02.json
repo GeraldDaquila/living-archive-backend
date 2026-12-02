@@ -10,7 +10,7 @@
     "role": "standalone_response_quality_exemplar"
   },
   "doorway": {
-    "rendered": true,
+    "rendered": false,
     "title": "Living Archives",
     "url": "https://geralddaquila.com/living-archives/",
     "rationale": "This published Living Archive cornerstone examines archives as systems of memory rather than static repositories. It directly develops the relationship among preserved context, visible connections, cumulative learning, continuity, and adaptation, making it a question-specific continuation for asking why this Archive is described as living.",
@@ -19,8 +19,10 @@
       "post_id": 62661,
       "slug": "living-archives",
       "status": "publish",
-      "verified_at": "2026-12-02"
-    }
+      "verified_at": "2026-12-02",
+      "live_render_status": "NOT_YET_VERIFIED"
+    },
+    "status": "SOURCE_VERIFIED_CANDIDATE_NOT_LIVE_RENDER_VERIFIED"
   },
   "provenance": {
     "source": "User-supplied screenshot of the Guide visitor-facing response, followed by explicit instruction to preserve the original as a near-miss, correct its structural weaknesses, and elevate the successor.",
@@ -33,7 +35,17 @@
       "https://geralddaquila.com/living-archives/"
     ],
     "source_verification": "The Living Glossary's informational and symbolic/ontological definitions were checked against the published glossary. The Living Archives destination was independently read as published WordPress page ID 62661, slug living-archives.",
-    "evidence_boundary": "The screenshot establishes the exact visitor question, original near-miss answer, and unrelated visible recommendation. The WordPress source check establishes the published informational definition and the canonical Living Archives destination. The screenshot does not show the corrected successor live; this is an authored, source-grounded successor approved as a standalone response-quality exemplar, not a production replay or proof of runtime transfer."
+    "evidence_boundary": "The user-supplied screenshot is pre-admission live visitor evidence for the exact question and original near-miss only. It records the unrelated visible recommendation as observed and unapproved. The corrected answer is an authored, source-grounded successor separately reviewed and explicitly approved by the user. The Living Archives destination is independently verified as a published WordPress page, but its rendering in the Guide has not yet been observed. This record is a standalone answer-quality exemplar; it does not claim the corrected answer or candidate doorway has been replayed live.",
+    "live_render_verification": {
+      "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+      "visitor_question": "What does it mean to say the Archive is \"living\"?",
+      "screenshot_filename": "image.png",
+      "screenshot_sha256": "69a949cef8a2e32dd7f4890186c29bb03282c1f0b41b01755a468cafdc369d37",
+      "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+      "doorway_title": "Why Do I Feel Guilty When I Say No?",
+      "doorway_url": "",
+      "review_note": "The user supplied this screenshot before Gold Star elevation. It verifies the visitor question and the actually rendered near-miss response/recommendation. It does not verify the corrected successor answer or the candidate Living Archives doorway as a live rendering."
+    }
   },
   "near_miss_reference": "tests/fixtures/archive-is-living-nearmiss-2026-12-02.json",
   "gold_star": {
@@ -42,6 +54,8 @@
     "deterministic_fallback_eligible": false,
     "active_quality_contributor": false,
     "runtime_transfer": false,
-    "display_serial": "UNASSIGNED"
+    "display_serial": "UNASSIGNED",
+    "doorway_approval": false,
+    "doorway_live_render_verified": false
   }
 }
