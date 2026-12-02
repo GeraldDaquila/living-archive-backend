@@ -1,0 +1,26 @@
+name: Guide Benchmark Domain Sample Reporting Contract
+on:
+  pull_request:
+    paths: ["main.py","benchmark_reporting_contract.py","gold_star_route_capabilities.py","tests/fixtures/general-guide-benchmark-domain-sample-reporting-nearmiss-2026-12-02.json","tests/test_guide_benchmark_domain_sample_reporting.py","tests/test_gold_star_route_capabilities.py",".github/workflows/guide-benchmark-domain-sample-reporting.yml"]
+  push:
+    branches: ["fix/benchmark-domain-sample-reporting-20261202"]
+    paths: ["main.py","benchmark_reporting_contract.py","gold_star_route_capabilities.py","tests/fixtures/general-guide-benchmark-domain-sample-reporting-nearmiss-2026-12-02.json","tests/test_guide_benchmark_domain_sample_reporting.py","tests/test_gold_star_route_capabilities.py",".github/workflows/guide-benchmark-domain-sample-reporting.yml"]
+permissions:
+  contents: read
+jobs:
+  benchmark-domain-reporting-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest -r requirements.txt
+      - name: Compile reporting contract and visitor boundary
+        run: python -m py_compile main.py benchmark_reporting_contract.py gold_star_route_capabilities.py
+      - name: Run benchmark reporting regressions
+        run: python -m pytest -q tests/test_guide_benchmark_domain_sample_reporting.py tests/test_gold_star_route_capabilities.py
