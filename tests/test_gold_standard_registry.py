@@ -3517,3 +3517,28 @@ def test_benchmark_domain_sample_reporting_gold_star_is_frozen_and_standalone():
     assert "micro-average" in record["expected_response"] and "macro-average" in record["expected_response"]
     assert len(registry["records"]) == 249
     assert registry["integrity_audit"]["approved_gold_star_count"] == 208
+
+
+def test_recurring_life_pattern_stewardship_response_is_frozen_and_standalone():
+    registry = json.loads((ROOT / "docs" / "qa" / "gold_standard_registry.json").read_text(encoding="utf-8"))
+    record = next(x for x in registry["records"] if x["benchmark_id"] == "general-guide-recurring-life-pattern-stewardship-curriculum-2026-12-02")
+    fixture = json.loads((ROOT / "tests" / "fixtures" / "general-guide-recurring-life-pattern-stewardship-curriculum-2026-12-02.json").read_text(encoding="utf-8"))
+    assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert record["query"] == fixture["question"]
+    assert record["expected_response"] == fixture["response"]
+    assert record["provenance"]["screenshot_sha256"] == fixture["screenshot_sha256"] == "455c2cf993a693c8afd99014b9e89d84064ecba77e49f44b60df8ae16c7f6055"
+    assert record["user_reviewed_response"] is True and record["explicit_user_elevation_approval"] is True
+    assert record["runtime_transfer"] is False
+    assert record["gold_star_capabilities"]["exact_answer_authority"] is False
+    assert record["gold_star_capabilities"]["active_quality_contributor"] is False
+    assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
+    assert record["numbering_status"] == "UNASSIGNED"
+    assert record["expected_doorway"] is None
+    assert record["doorway_status"] == "OBSERVED_UNVERIFIED_NOT_APPROVED"
+    assert record["observed_doorway_title"] == "Why Stewardship?"
+    assert "bounded generosity" in record["expected_response"]
+    assert len(registry["records"]) == 250
+    assert registry["integrity_audit"]["approved_gold_star_count"] == 209
+    assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 68
+    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 67
+    assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == 170
