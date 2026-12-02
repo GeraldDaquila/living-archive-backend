@@ -14,6 +14,14 @@ VERSION = "1.0"
 # Each record is deliberately narrow. Task-family labels describe the kind of
 # operation a route is designed to perform, not a guarantee for every query.
 _ROUTE_CAPABILITIES: Dict[str, Dict[str, Any]] = {
+    "benchmark_domain_sample_reporting_early_boundary": {
+        "route_class": "answer_first_deterministic_method",
+        "supported_task_families": ["benchmark_domain_sample_reporting", "uneven_domain_sample_interpretation"],
+        "unsupported_task_families": ["claim_of_unmeasured_domain_reliability", "population_generalization_without_sampling_support", "unverified_live_benchmark_results"],
+        "evidence_modes": ["predefined_statistical_reporting_contract", "per_domain_numerator_denominator_and_uncertainty", "explicit_aggregation_definitions"],
+        "abstention_modes": ["provider_not_invoked", "retrieval_not_invoked", "no_archive_doorway", "insufficient_sample_evidence"],
+        "scope": "Explains how to report benchmark performance under uneven domain sample sizes; it does not calculate unprovided results, certify population reliability, or select an unrelated Archive destination.",
+    },
     "guide_basic_inquiry": {
         "route_class": "guide_composition",
         "supported_task_families": ["explanation", "analysis", "comparison", "synthesis", "drafting", "planning", "summarization"],

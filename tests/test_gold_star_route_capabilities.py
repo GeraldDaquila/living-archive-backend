@@ -10,6 +10,7 @@ from gold_star_route_capabilities import (
 
 
 OBSERVED_GUIDE_ROUTES = (
+    "benchmark_domain_sample_reporting_early_boundary",
     "bounded_safety_conversation",
     "deterministic-formation-preparation-entry",
     "deterministic-systems-preparation-entry",

@@ -1,0 +1,17 @@
+{
+  "fixture_id": "general-guide-benchmark-domain-sample-reporting-nearmiss-2026-12-02",
+  "status": "IMMUTABLE_NEAR_MISS",
+  "source": "user_supplied_production_screenshot",
+  "question": "How should USE report a 95% benchmark success rate when some domains have very few test questions and others have extensive coverage?",
+  "response": "When reporting aggregate benchmark results, distinguish between domains with sparse coverage and those with extensive test sets. A 95% overall success rate can be misleading if it combines domains with very few questions—where a single correct answer inflates the percentage—with domains that have hundreds of items. Report each domain’s success rate separately, note the number of questions per domain, and provide a weighted or median rate if a single summary is necessary. Transparency about sample size per domain allows readers to assess whether the rate reflects robust performance or selective results.",
+  "screenshot_filename": "image(6).webp",
+  "screenshot_sha256": "40aaadccacc2f6d19025d8104ab4359696f5e254434da57e591c28065a0a4c9c",
+  "preservation_note": "Preserve the observed answer and unrelated Continue Exploring card as historical evidence. Do not overwrite or reclassify this near-miss.",
+  "doorway": {
+    "panel_heading": "CONTINUE EXPLORING",
+    "title": "Living Life Sans Regrets: A Multidisciplinary Guide for New Graduates",
+    "url": null,
+    "url_status": "not independently verified from screenshot",
+    "relevance_assessment": "No evident topical connection to benchmark sample-size reporting or statistical evaluation."
+  }
+}
