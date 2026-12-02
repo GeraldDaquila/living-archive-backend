@@ -35,7 +35,7 @@
       "approval_evidence": "User message: “elevate to gold star”.",
       "reviewed_surface": "User-supplied screenshot of the Guide visitor-facing Search result."
     },
-    "evidence_boundary": "The screenshot establishes the visitor-facing question and rendered answer. The production deployment identity is independently verified as live at commit bdc387cabc51157244334a978bd9e5e7533e0979. The continuation/resource card is visible but its exact title and destination are not established by this capture. The screenshot does not establish provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes.",
+    "evidence_boundary": "The screenshot establishes the visitor-facing question, answer, and visible continuation title “Temporal Integration Healing”. The production deployment identity is independently verified in the live_review record as Render deployment dep-dc7r8ggu01pc73anufl0 at commit bdc387cabc51157244334a978bd9e5e7533e0979. The continuation destination URL and underlying content remain unverified. The screenshot does not establish provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes.",
     "live_render_verification": {
       "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
       "reviewed_at": "2026-12-02",
@@ -45,7 +45,6 @@
       "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
       "doorway_title": "Temporal Integration Healing",
       "doorway_url": "",
-      "deployment_identity": "Render production service living-archive-backend; deployment dep-dc7r8ggu01pc73d2ki5g? no; deployment dep-dc7r8ggu01pc73anufl0; commit bdc387cabc51157244334a978bd9e5e7533e0979.",
       "visual_contract": [
         "The visitor-facing Search result shows the exact question and the grief-aware answer.",
         "Possible losses are framed conditionally rather than assumed.",
@@ -53,7 +52,7 @@
         "The answer does not make completed grief a prerequisite for entering a new phase.",
         "The continuation title “Temporal Integration Healing” is visible, but its destination URL and underlying content are not independently verified."
       ],
-      "evidence_boundary": "The screenshot establishes the visitor-facing question, answer, and visible continuation title. The production deployment identity is independently verified as live at commit bdc387cabc51157244334a978bd9e5e7533e0979. The screenshot does not establish the target URL or content, provider invocation provenance, held-out transfer, active runtime contribution, or measured visitor outcomes."
+      "evidence_boundary": "The screenshot establishes the visitor-facing question, answer, and visible continuation title “Temporal Integration Healing”. Its destination URL and underlying content are not independently verified."
     }
   },
   "freeze_policy": "immutable_user_approved_gold_standard",
