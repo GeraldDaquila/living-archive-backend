@@ -7,6 +7,9 @@ ROOT = Path(__file__).resolve().parent
 DOORWAY_CSS = (
     ROOT.parent / "wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css"
 ).read_text(encoding="utf-8")
+DOORWAY_JS = (
+    ROOT.parent / "wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.js"
+).read_text(encoding="utf-8")
 GUIDE_SNIPPET = (
     ROOT.parent / "wordpress/guide/woody-snippet-76926-universal.html"
 ).read_text(encoding="utf-8")
@@ -19,9 +22,19 @@ class AnswerDoorwayMobilePresentationTests(unittest.TestCase):
     def test_shared_doorway_has_readable_mobile_type_scale(self):
         self.assertIn("@media (max-width: 700px)", DOORWAY_CSS)
         self.assertIn("font-size: 12.5px !important", DOORWAY_CSS)
-        self.assertIn("font-size: 15.5px !important", DOORWAY_CSS)
-        self.assertIn("font-size: 17.5px !important", DOORWAY_CSS)
+        self.assertIn("font-size: 16.5px !important", DOORWAY_CSS)
+        self.assertIn("font-size: 20px !important", DOORWAY_CSS)
+        self.assertIn("font-size: 19px !important", DOORWAY_CSS)
+        self.assertIn("font-size: 16px !important", DOORWAY_CSS)
+        self.assertIn("width: fit-content", DOORWAY_CSS)
         self.assertIn("focus-visible", DOORWAY_CSS)
+
+    def test_doorway_title_strips_only_leading_decorative_emoji(self):
+        self.assertIn("function normalizeDisplayTitle(value)", DOORWAY_JS)
+        self.assertIn("normalizeDisplayTitle(item.title)", DOORWAY_JS)
+        self.assertIn("isDecorativeEmojiCharacter(characters[0])", DOORWAY_JS)
+        self.assertIn("normalizeDisplayTitle: normalizeDisplayTitle", DOORWAY_JS)
+        self.assertIn("version: '1.1.0'", DOORWAY_JS)
 
     def test_guide_mobile_answer_has_readable_type_and_paragraph_rhythm(self):
         self.assertIn("@media (max-width: 700px)", GUIDE_SNIPPET)
@@ -47,7 +60,7 @@ class AnswerDoorwayMobilePresentationTests(unittest.TestCase):
         self.assertIn("background: #f1f1f1 !important", DOORWAY_CSS)
         self.assertIn("border: 1px solid #ddd !important", DOORWAY_CSS)
         self.assertIn("background: #f7f5ef", DOORWAY_CSS)
-        self.assertIn("border-left: 2px solid #b89443", DOORWAY_CSS)
+        self.assertIn("border-left: 3px solid #b89443", DOORWAY_CSS)
 
     def test_desktop_base_and_mobile_breakpoint_both_remain_defined(self):
         # The shared base rules are the desktop/tablet baseline; the <=700px
@@ -59,8 +72,8 @@ class AnswerDoorwayMobilePresentationTests(unittest.TestCase):
         self.assertIn("font-size: 15.5px !important", DOORWAY_CSS)
 
     def test_shared_asset_version_is_bumped_for_cache_refresh(self):
-        self.assertIn("Version: 1.0.9", PLUGIN_PHP)
-        self.assertIn("LA_ANSWER_DOORWAY_VERSION', '1.0.9'", PLUGIN_PHP)
+        self.assertIn("Version: 1.1.0", PLUGIN_PHP)
+        self.assertIn("LA_ANSWER_DOORWAY_VERSION', '1.1.0'", PLUGIN_PHP)
 
 
 if __name__ == "__main__":
