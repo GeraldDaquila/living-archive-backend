@@ -126,7 +126,7 @@ def _install_controlled_provider_and_retrieval(monkeypatch, context_flags=None):
     # The bounded practical-recovery route does not call fetch_canonical_context.
     # Supply its independently verified canonical search result at the selector's
     # actual recovery seam, and only for this matching inquiry.
-    def controlled_canonical_search(query, limit=5):
+    def controlled_canonical_search(query, limit=5, *, deadline_monotonic=None):
         normalized_query = str(query or "").casefold()
         if "community" not in normalized_query or "stewardship" not in normalized_query:
             return []
