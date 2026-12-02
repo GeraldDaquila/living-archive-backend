@@ -1,13 +1,13 @@
-/* Living Archive Answer + Doorway Standard v1.0.8
+/* Living Archive Answer + Doorway Standard v1.1.0
    Shared responsive hierarchy for Living Archive modules. */
 .la-answer-doorway {
   box-sizing: border-box;
   width: 100%;
-  margin: 1.15rem 0 0;
-  padding: 15px 17px 14px;
+  margin: 1.2rem 0 0;
+  padding: 18px 20px 18px;
   border: 1px solid #e2ded4;
-  border-left: 2px solid #b89443;
-  border-radius: 8px;
+  border-left: 3px solid #b89443;
+  border-radius: 9px;
   background: #f7f5ef;
   color: #302d27;
 }
@@ -23,19 +23,21 @@
 .la-answer-doorway .la-answer-doorway__rationale {
   margin: 0 0 10px !important;
   color: #514b41 !important;
-  font-size: 15px !important;
+  font-size: 16px !important;
   font-weight: 400 !important;
-  line-height: 1.6 !important;
+  line-height: 1.65 !important;
   letter-spacing: normal;
 }
 .la-answer-doorway .la-answer-doorway__link {
-  display: inline-block;
-  min-height: 24px;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 28px;
   padding: 2px 0;
   color: #24211c !important;
-  font-size: 17px !important;
-  font-weight: 650 !important;
-  line-height: 1.5 !important;
+  font-size: 19px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
@@ -56,7 +58,7 @@
 @media (max-width: 700px) {
   .la-answer-doorway {
     margin-top: 1rem;
-    padding: 14px 14px 13px;
+    padding: 17px 17px 16px;
   }
   .la-answer-doorway .la-answer-doorway__label {
     margin-bottom: 8px;
@@ -64,12 +66,12 @@
   }
   .la-answer-doorway .la-answer-doorway__rationale {
     margin-bottom: 10px !important;
-    font-size: 15.5px !important;
+    font-size: 16.5px !important;
     line-height: 1.65 !important;
   }
   .la-answer-doorway .la-answer-doorway__link {
-    font-size: 17.5px !important;
-    line-height: 1.5 !important;
+    font-size: 20px !important;
+    line-height: 1.4 !important;
   }
 }
 
