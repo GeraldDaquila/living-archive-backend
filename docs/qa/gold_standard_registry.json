@@ -13677,7 +13677,7 @@
       "user_approved_at": "2026-12-02",
       "elevation_approval_evidence": "The user explicitly instructed “elevate to gold star” after reviewing the exact production visitor-facing screenshot.",
       "numbering_status": "UNASSIGNED",
-      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_AUTHORIZED",
+      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
       "numbering_unassigned_reason": "Gold Star approval is granted by benchmark_id. The user authorized elevation but did not separately authorize allocation of a display serial; no historical gap is inferred or consumed.",
       "question_family_review": {
         "family_id": "qf-df898b9673ce3594",
