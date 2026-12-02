@@ -97,6 +97,8 @@ on:
       - "tests/test_community_rule_decision_contract.py"
       - "tests/test_general_guide_practical_next_step_contract.py"
       - "tests/test_general_guide_optional_doorway_contract.py"
+      - "planetary_anchoring_action_contract.py"
+      - "tests/test_planetary_anchoring_action_contract.py"
       - "tests/fixtures/general-guide-planetary-anchoring-local-action-nearmiss-2026-12-02.json"
       - "tests/test_general_guide_mechanism_example_grounding.py"
       - "test_feedback_loop_distinction_live_recovery.py"
