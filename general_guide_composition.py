@@ -20,6 +20,7 @@ from collections import OrderedDict
 from typing import Any, Dict, List, Optional
 
 from gold_star_question_contract import build_question_contract, validate_question_contract
+from conversational_continuity_contract import build_conversational_continuity_instruction
 from response_promise_contract import (
     evaluate_response_promise_completeness,
     build_incomplete_promise_recovery,
@@ -7243,7 +7244,9 @@ def compose(
         + correction_instruction
         + style_instruction
         + f"Suggested response shape (use your judgment; do not mention it): {shape}\n\n"
-        f"Recent conversation context, if any:\n{_normalize_space(history_text)[:1600]}\n\n"
+        + build_conversational_continuity_instruction(question, history_text)
+        + "\n\n"
+        + f"Recent conversation context, if any:\n{_normalize_space(history_text)[:1600]}\n\n"
         + (
             "Response pacing for this visitor: slow down. First recognize the specific difficulty they named in natural, non-formulaic language; do not open with generic sympathy or presume what their loss means. Then ask exactly one gentle, open question about what feels hardest or what they would like to say more about. Do not turn the disclosure into a task-management exercise, list examples of basic tasks, offer advice before understanding their need, or infer suicidality from grief alone. End with the question so the conversation has a clear, humane next step.\n\n"
             if _requires_distress_sensitive_pacing(question)

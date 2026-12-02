@@ -1,0 +1,15 @@
+{
+  "fixture_id": "general-guide-conversational-continuity-source-revalidation-nearmiss-2026-12-02",
+  "status": "IMMUTABLE_NEAR_MISS",
+  "source": "user_supplied_production_screenshot",
+  "question": "A visitor follows a suggested doorway and asks a follow-up question that depends on the previous discussion. How should USE preserve conversational context while re-evaluating the relevant Archive sources?",
+  "response": "When a visitor follows a doorway and then asks a follow-up question, the system should treat the new question as a fresh inquiry that can reference the prior exchange without re-proving its own foundations. The Living Archive's approach to conversational context is grounded in its constitutional method: careful observation before architectural interpretation, and the disciplined conversation of multiple ways of knowing. A follow-up question may legitimately assume shared premises from the previous turn—such as the nature of the doorway topic, any definitions that were established, or the interpretive framework that was invoked—but it should not require the system to re-prove those premises from first principles each time. Instead, the system can acknowledge the conversational thread, restate only the premises that are genuinely needed for the new question, and then proceed to re-evaluate Archive sources with the same rigor applied to any new query.\n\nThis means checking whether the new question introduces different evidentiary demands, whether it shifts the interpretive frame, and whether any previously established premises still hold or need adjustment. The goal is to preserve the useful continuity of the conversation while allowing each question to be answered on its own terms, drawing on Archive material that is relevant, verified, and appropriately scoped to the question at hand. A concise, verified Living Archive doorway that relates to the follow-up topic should be included as a next step, unless doing so would detract from or weaken the answer. The Living Archive does not maintain a persistent conversation state across sessions; each new exchange is evaluated independently, but the visitor's prior engagement is respected as context that can inform—rather than substitute for—the evidentiary work of the new question.",
+  "doorway": {
+    "panel_heading": "CONTINUE EXPLORING",
+    "rationale": "This related Living Archive resource offers a further point of exploration for the subject raised in your question. It is a separate reading pathway, not a claim that this page is the source of every statement in the answer.",
+    "title": "Spirituality, Metaphysics, and Higher-Order Intelligence",
+    "url": null,
+    "url_status": "not independently verified from screenshot"
+  },
+  "preservation_note": "Preserve the observed visitor answer and doorway presentation as historical evidence. Do not overwrite or reclassify this fixture."
+}
