@@ -1048,45 +1048,15 @@ def _guide_registered_fact_matches_current_response(query, response, recovery):
 
 
 def _guide_outer_registered_recovery_is_valid(query, response):
-    """Do not let generic-nonanswer heuristics reject a complete meta-policy recovery."""
+    """Accept only a complete, task-matched registered deterministic recovery."""
     from deterministic_answer_recovery import (
         is_guide_gold_star_registry_coverage_question,
         has_guide_gold_star_registry_coverage_explanation,
-        _guide_gold_star_registry_coverage_recovery,
-    )
-    if is_guide_gold_star_registry_coverage_question(query):
-        response = str(safe.get("response") or safe.get("answer") or "").strip()
-        if not has_guide_gold_star_registry_coverage_explanation(response):
-            response = _guide_gold_star_registry_coverage_recovery()
-        safe["response"] = response
-        if "answer" in safe:
-            safe["answer"] = response
-        for key in (
-            "recommendation", "recommendations", "canonical_doorway", "doorway",
-            "doorway_title", "doorway_url", "doorway_rationale",
-            "recommendation_title", "recommendation_url", "authoritative_doorway",
-            "canonical_recommendation", "archive_doorway",
-            "recommendation_canonical_primary", "recommendation_canonical_secondary",
-            "recommendation_canonical", "recommended_resource", "recommended_resources",
-            "continue_exploring", "related_resource",
-        ):
-            safe[key] = None
-        safe["doorway_title"] = ""
-        safe["doorway_url"] = ""
-        safe["doorway_decision"] = "omit"
-        safe["doorway_selection_status"] = "AUTHORIZED_OMISSION"
-        safe["doorway_selection_evaluated"] = True
-        safe["doorway_selection_source"] = "guide_gold_star_registry_coverage_contract"
-        safe["doorway_omission_reason"] = (
-            "This is a method question about registry coverage, not a request for an Archive resource."
-        )
-        safe["navigation_suppressed_by_task_contract"] = True
-        return safe
-
-    from deterministic_answer_recovery import (
         is_guide_meta_coverage_policy_question,
         has_guide_meta_coverage_policy_explanation,
     )
+    if is_guide_gold_star_registry_coverage_question(query):
+        return has_guide_gold_star_registry_coverage_explanation(response)
     if is_guide_meta_coverage_policy_question(query):
         return has_guide_meta_coverage_policy_explanation(response)
     return bool(
@@ -1146,6 +1116,40 @@ def _guide_enforce_terminal_doorway_policy(payload, query):
     omit. Only reviewed standards and explicit visitor instructions are terminal.
     """
     safe = dict(payload) if isinstance(payload, dict) else {}
+    from deterministic_answer_recovery import (
+        is_guide_gold_star_registry_coverage_question,
+        has_guide_gold_star_registry_coverage_explanation,
+        _guide_gold_star_registry_coverage_recovery,
+    )
+    if is_guide_gold_star_registry_coverage_question(query):
+        response = str(safe.get("response") or safe.get("answer") or "").strip()
+        if not has_guide_gold_star_registry_coverage_explanation(response):
+            response = _guide_gold_star_registry_coverage_recovery()
+        safe["response"] = response
+        if "answer" in safe:
+            safe["answer"] = response
+        for key in (
+            "recommendation", "recommendations", "canonical_doorway", "doorway",
+            "doorway_title", "doorway_url", "doorway_rationale",
+            "recommendation_title", "recommendation_url", "authoritative_doorway",
+            "canonical_recommendation", "archive_doorway",
+            "recommendation_canonical_primary", "recommendation_canonical_secondary",
+            "recommendation_canonical", "recommended_resource", "recommended_resources",
+            "continue_exploring", "related_resource",
+        ):
+            safe[key] = None
+        safe["doorway_title"] = ""
+        safe["doorway_url"] = ""
+        safe["doorway_decision"] = "omit"
+        safe["doorway_selection_status"] = "AUTHORIZED_OMISSION"
+        safe["doorway_selection_evaluated"] = True
+        safe["doorway_selection_source"] = "guide_gold_star_registry_coverage_contract"
+        safe["doorway_omission_reason"] = (
+            "This is a method question about registry coverage, not a request for an Archive resource."
+        )
+        safe["navigation_suppressed_by_task_contract"] = True
+        return safe
+
     from deterministic_answer_recovery import (
         is_guide_meta_coverage_policy_question,
         has_guide_meta_coverage_policy_explanation,
