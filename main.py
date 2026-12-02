@@ -14981,7 +14981,16 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
                 term for term, pattern in _subject_patterns.items()
                 if re.search(pattern, _doc_normalized)
             }
-            _doc_coverage = len(_present_subjects) / len(_conceptual_subject_phrases)
+            # Referential follow-ups often omit the prior topic's subject words.
+            # This specialized trust/community/stewardship contract applies only
+            # when the current question itself names at least one of those subjects.
+            # With no applicable subject phrase, skip this specialized coverage
+            # score; do not divide by zero or infer a subject from retrieved hints.
+            _doc_coverage = (
+                len(_present_subjects) / len(_conceptual_subject_phrases)
+                if _conceptual_subject_phrases
+                else 0.0
+            )
             # Require all key concepts and an explicit relationship signal in
             # the same canonical body. Generic stewardship advice must not
             # qualify merely because it mentions one adjacent theme.
