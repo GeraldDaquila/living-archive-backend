@@ -115,7 +115,8 @@ def test_conceptual_retrieval_keeps_the_central_concept_in_the_canonical_search_
 def test_canonical_page_body_fetch_has_enough_time_for_live_wordpress_responses():
     selected_fetch = SOURCE[SOURCE.index("def _wordpress_fetch_selected_canonical_body"):SOURCE.index("def _wordpress_search_canonical_candidates")]
     search_fetch = SOURCE[SOURCE.index("def _wordpress_search_canonical_candidates"):SOURCE.index("def _comparative_subject_terms")]
-    assert "urlopen(request, timeout=5.0)" in selected_fetch
+    assert "_guide_bounded_retrieval_timeout(" in selected_fetch
+    assert "timeout=fetch_timeout or 5.0" in selected_fetch
     # Search and candidate fetches are now deadline-aware. Assert that each
     # outbound call uses its computed bounded timeout rather than requiring
     # the old hard-coded timeout literal.
