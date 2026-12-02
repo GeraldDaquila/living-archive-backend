@@ -63,10 +63,11 @@ def test_recovery_answers_the_architecture_question_not_generic_stewardship():
     assert "define the outcome" not in answer
 
 
-def test_doorway_is_verified_and_relevant_to_knowledge_and_sensemaking():
+def test_method_contract_does_not_invent_a_fixed_archive_doorway():
     result = recovery_response(QUESTION)
-    assert result["doorway_url"] == "https://geralddaquila.com/the-living-archive-navigator-volume-iii/"
-    assert "Knowledge & Sensemaking" in result["doorway_title"]
+    assert result.get("recommendation") is None
+    assert result.get("doorway_url") is None
+    assert "not a runtime execution" in result["answer_basis"]["explanation"]
 
 
 def test_unrelated_question_has_no_recovery():
