@@ -1,6 +1,14 @@
 name: Candidate lesson Gold Star evidence gate
 
 on:
+  push:
+    branches: [stewardship/port-gold-star-evidence-gate-main-20261203]
+    paths:
+      - "candidate_lesson_gold_star_evaluation.py"
+      - "candidate_lesson_transfer_contract.py"
+      - "tests/test_candidate_lesson_gold_star_evaluation.py"
+      - "tests/test_candidate_lesson_transfer_contract.py"
+      - ".github/workflows/candidate-lesson-gold-star-evidence-gate.yml"
   pull_request:
     branches: [main]
     paths:
