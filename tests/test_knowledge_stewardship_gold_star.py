@@ -29,8 +29,10 @@ def test_knowledge_stewardship_gold_star_successor_corrects_identified_weaknesse
     assert candidate["explicit_user_elevation_approval"] is True
     assert candidate["user_reviewed_response"] is True
     assert candidate["runtime_transfer"] is False
-    assert candidate["gold_star_capabilities"]["exact_answer_authority"] is True
-    assert candidate["gold_star_capabilities"]["standalone_response_quality_exemplar"] is False
+    assert candidate["gold_star_capabilities"]["exact_answer_authority"] is False
+    assert candidate["gold_star_capabilities"]["standalone_response_quality_exemplar"] is True
+    assert candidate["runtime_exact_query_successor"] == "general-guide-knowledge-stewardship-exact-query-release-2026-12-02"
+    assert candidate["runtime_exact_answer_authority_delegated"] is True
     assert candidate["gold_star_capabilities"]["active_quality_contribution"] is False
     assert candidate["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
     assert candidate["numbering_status"] == "UNASSIGNED"
@@ -58,7 +60,7 @@ def test_exact_knowledge_stewardship_query_resolves_to_complete_approved_answer(
 
     standard = resolve_exact_gold_standard("How does stewardship apply to knowledge itself?")
     assert standard is not None
-    assert standard["benchmark_id"] == "general-guide-knowledge-stewardship-2026-12-02"
+    assert standard["benchmark_id"] == "general-guide-knowledge-stewardship-exact-query-release-2026-12-02"
     assert standard["expected_response"].startswith(
         "Stewardship applied to knowledge means treating knowledge as something held in trust"
     )
@@ -74,3 +76,30 @@ def test_knowledge_stewardship_authority_does_not_fuzzily_capture_related_questi
     from general_guide_gold_standards import resolve_exact_gold_standard
 
     assert resolve_exact_gold_standard("How should we steward shared knowledge?") is None
+
+
+def test_exact_query_release_candidate_preserves_gold_star_authority_boundaries():
+    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    predecessor = next(
+        item for item in registry["records"]
+        if item["benchmark_id"] == "general-guide-knowledge-stewardship-2026-12-02"
+    )
+    candidate = next(
+        item for item in registry["records"]
+        if item["benchmark_id"] == "general-guide-knowledge-stewardship-exact-query-release-2026-12-02"
+    )
+    assert predecessor["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert predecessor["runtime_transfer"] is False
+    assert predecessor["gold_star_capabilities"]["exact_answer_authority"] is False
+    assert predecessor["runtime_exact_query_successor"] == candidate["benchmark_id"]
+    assert candidate["status"] == "USER_APPROVED_RELEASE_CANDIDATE"
+    assert candidate["replaces_exact_query_runtime_authority_of"] == predecessor["benchmark_id"]
+    assert candidate["query"] == predecessor["query"]
+    assert candidate["expected_response"] == predecessor["expected_response"]
+    assert candidate["expected_doorway"] == predecessor["expected_doorway"]
+    assert candidate["runtime_transfer"] is False
+    assert candidate["gold_star_capabilities"]["exact_answer_authority"] is True
+    assert candidate["gold_star_capabilities"]["active_quality_contributor"] is False
+    assert candidate["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
+    assert registry["audit"]["registry_record_count"] == len(registry["records"])
+    assert registry["integrity_audit"] == registry["audit"]
