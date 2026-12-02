@@ -33,7 +33,7 @@ def is_identity_transition_question(question: str) -> bool:
 def _is_grief_transition_question(question: str) -> bool:
     q = str(question or "")
     return bool(
-        re.search(r"\b(?:grief|grieve|grieving|mourn|mourning|loss)\b", q, re.I)
+        re.search(r"\b(?:grief|grieve|grieved|grieving|mourn|mourning|loss)\b", q, re.I)
         and re.search(r"\b(?:new|next|another)\s+phase|\benter(?:ing)?\s+(?:a\s+)?new\s+phase|\btransition\b", q, re.I)
         and re.search(r"\b(?:integrity|honest(?:ly)?|move\s+forward)\b", q, re.I)
     )
