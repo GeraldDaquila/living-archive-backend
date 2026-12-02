@@ -14,8 +14,8 @@ assert.match(css, /#archive-response-text[\s\S]*?font-size: 19px !important/);
 assert.match(css, /@media \(max-width: 700px\)[\s\S]*?font-size: 20px !important/);
 assert.match(css, /max-width: 66ch/);
 assert.match(css, /line-height: 1\.78 !important/);
-assert.match(controller, /USE_FRONTEND_BUILD = 'v489\.333-semantic-answer-presentation'/);
-assert.match(controller, /function renderGuideAnswerContent\(/);
+assert.match(controller, /USE_FRONTEND_BUILD = 'v489\.335-inline-ordered-list-normalization'/);
+assert.match(controller, /function normalizeGuideInlineOrderedListItems\(/);\nassert.match(controller, /function renderGuideAnswerContent\(/);
 assert.equal((controller.match(/renderGuideAnswerContent\(responseText, data\.response\)/g) || []).length, 2,
   "main answers and ordinary follow-ups must share the same renderer");
 assert.match(controller, /sanitizeMarkdown\(html\)/);
