@@ -23,7 +23,7 @@ def test_coherence_response_is_approved_as_standalone_gold_star_only():
     assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
     assert record["numbering_status"] == "UNASSIGNED"
     assert record["expected_doorway"] is None
-    assert record["doorway_status"] == "NOT_APPROVED_UNVERIFIED"
+    assert record["doorway_status"] == "NOT_EVALUATED"
     assert fixture["doorway"]["decision"] == "VISIBLE_DESTINATION_UNVERIFIED"
     normalized = re.sub(r"\s+", " ", record["query"]).strip().casefold()
     normalized = re.sub(r"[?.!]+$", "", normalized).strip()
