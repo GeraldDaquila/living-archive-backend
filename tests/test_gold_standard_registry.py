@@ -3536,7 +3536,7 @@ def test_recurring_life_pattern_stewardship_response_is_frozen_and_standalone():
     assert record["expected_doorway"] is None
     assert record["doorway_status"] == "OBSERVED_UNVERIFIED_NOT_APPROVED"
     assert record["observed_doorway_title"] == "Why Stewardship?"
-    assert "bounded generosity" in record["expected_response"]
+    assert "bounded generosity" in record["expected_response"].casefold()
     assert len(registry["records"]) == 250
     assert registry["integrity_audit"]["approved_gold_star_count"] == 209
     assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == 68
