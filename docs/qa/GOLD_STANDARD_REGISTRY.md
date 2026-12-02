@@ -2791,3 +2791,14 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Governance:** Immutable standalone response-quality exemplar only. No runtime transfer, active quality-contributor, exact-answer, deterministic-fallback, or display-serial authority is granted.
 - **Evidence boundary:** The pre-admission screenshot establishes the reviewed visitor response and doorway. Post-fix browser presentation evidence remains a separate acceptance item and is not inferred from the earlier screenshot or mocked test.
 - **Reconciled canonical registry:** 263 records; 222 approved Gold Stars; 140 active runtime contributors; 81 response-quality exemplars (79 standalone); 39 numbered; 183 explicitly unassigned.
+
+
+## Efficiency and stewardship — approved 2026-12-02
+
+- **Gold Star:** `general-guide-efficiency-undermines-stewardship-2026-12-02` preserves the exact visitor-facing response to “When does efficiency undermine stewardship?” as an immutable standalone response-quality exemplar. It distinguishes efficiency as a performance metric from stewardship as responsibility for the well-being of the whole system, identifying misaligned incentives, friction reduction without regard for human agency, and sacrificing long-term health for immediate results.
+- **Assessment:** 9.2/10 (assistant assessment; not a user-assigned rating).
+- **Visitor evidence:** User-supplied screenshot `image(5).webp`; SHA-256 `b9ed87d1a9bfddf570b4634d5e1a1dc9dec247f2561071c17cd3f25c0202621a`. User explicitly instructed “elevate to gold star” on 2026-12-02.
+- **Doorway:** The visible Continue Exploring card is titled “Why Cooperation Breaks Down: Trust, Competition, and Survival”. Its destination URL and underlying content are unverified; no canonical doorway authority is granted.
+- **Governance:** Immutable standalone response-quality exemplar only. No display serial, exact-answer authority, deterministic-fallback eligibility, active quality contribution, or runtime/adaptive transfer is granted.
+- **Evidence boundary:** The screenshot establishes the visitor-facing question, answer, and card title only. It does not establish provider invocation provenance, deployment identity, held-out transfer, or measured visitor outcomes.
+- **Reconciled canonical registry:** 264 records; 223 approved Gold Stars; 140 active runtime contributors; 82 response-quality exemplars (80 standalone); 39 numbered; 184 explicitly unassigned.
