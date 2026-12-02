@@ -737,6 +737,11 @@ def test_continuity_architecture_answer_survives_actual_visitor_path_in_determin
     assert payload["response_provenance"]["provider"] == (
         "guide_conversational_continuity_architecture_visitor_boundary"
     )
+    assert payload.get("recommendation") is None
+    assert payload.get("canonical_doorway") is None
+    assert payload.get("authoritative_doorway") is None
+    assert payload.get("doorway_url") in (None, "")
+    assert payload.get("doorway_decision") == "omit"
     assert composition_calls == []
 
 
@@ -854,3 +859,42 @@ def test_referential_followup_uses_prior_turns_as_hints_and_fresh_retrieval_as_e
     )
     assert prior_answer not in str(composition_inputs["context_data"])
     assert composition_calls == ["general_guide_composition"]
+
+
+def test_continuity_method_terminal_gate_clears_stale_doorway_aliases():
+    stale = {
+        "response": "The Guide should preserve bounded context and re-evaluate evidence.",
+        "recommendation": {
+            "title": "Stale Navigator doorway",
+            "url": "https://geralddaquila.com/the-living-archive-navigator-volume-iii/",
+        },
+        "canonical_doorway": {"title": "Stale Navigator doorway", "url": "https://geralddaquila.com/the-living-archive-navigator-volume-iii/"},
+        "authoritative_doorway": {"title": "Stale Navigator doorway", "url": "https://geralddaquila.com/the-living-archive-navigator-volume-iii/"},
+        "doorway": {"title": "Stale Navigator doorway", "url": "https://geralddaquila.com/the-living-archive-navigator-volume-iii/"},
+        "doorway_title": "Stale Navigator doorway",
+        "doorway_url": "https://geralddaquila.com/the-living-archive-navigator-volume-iii/",
+        "doorway_rationale": "An earlier response selected this resource.",
+        "recommendation_title": "Stale Navigator doorway",
+        "recommendation_url": "https://geralddaquila.com/the-living-archive-navigator-volume-iii/",
+        "continue_exploring": {"title": "Stale Navigator doorway"},
+        "related_resource": {"title": "Stale Navigator doorway"},
+    }
+    result = use_main._guide_enforce_terminal_doorway_policy(
+        stale, CONTINUITY_ARCHITECTURE_QUERY
+    )
+
+    assert result["response"] == stale["response"]
+    for key in (
+        "recommendation", "canonical_doorway", "authoritative_doorway", "doorway",
+        "doorway_rationale", "recommendation_title", "recommendation_url",
+        "continue_exploring", "related_resource",
+    ):
+        assert result[key] is None
+    assert result["doorway_title"] == ""
+    assert result["doorway_url"] == ""
+    assert result["doorway_decision"] == "omit"
+    assert result["doorway_selection_status"] == "AUTHORIZED_OMISSION"
+    assert result["doorway_selection_source"] == (
+        "guide_conversational_continuity_architecture_contract"
+    )
+    assert result["navigation_suppressed_by_task_contract"] is True
