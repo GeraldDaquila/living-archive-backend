@@ -28,7 +28,7 @@ def test_http_success_receipt_is_bounded_and_digest_only(monkeypatch):
     finally:
         provider_bank.set_http_transport_receipt_sink(previous)
     assert result["choices"][0]["message"]["content"] == "synthetic"
-    assert events[0]["outcome"] == "request_started"
+    assert events[0]["outcome"] == "request_prepared"
     terminal = events[-1]
     assert terminal["outcome"] == "http_response_received"
     assert terminal["http_status"] == 200
@@ -73,3 +73,26 @@ def test_request_id_extractor_rejects_unbounded_or_unsafe_values():
     assert provider_bank._bounded_transport_request_id({"x-request-id": "x" * 129}) is None
     assert provider_bank._bounded_transport_request_id({"x-request-id": "bad value"}) is None
     assert provider_bank._bounded_transport_request_id({"authorization": "secret"}) is None
+
+
+def test_receipt_sinks_are_isolated_between_threads(monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+
+    body = b'{"ok":true}'
+    monkeypatch.setattr(provider_bank.urllib.request, "urlopen", lambda *a, **k: FakeResponse(body))
+    left, right = [], []
+
+    def run_with_sink(sink):
+        with provider_bank.http_transport_receipt_scope(sink.append):
+            provider_bank._http_json("https://mock.invalid", {}, {}, "qa-lane", "qa-model")
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        a = pool.submit(run_with_sink, left)
+        b = pool.submit(run_with_sink, right)
+        a.result()
+        b.result()
+
+    assert left and right
+    assert all(record["provider"] == "qa-lane" for record in left + right)
+    assert left is not right
+    assert left[0]["outcome"] == right[0]["outcome"] == "request_prepared"
