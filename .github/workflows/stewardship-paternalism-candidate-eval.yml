@@ -9,8 +9,10 @@ on:
       - "scripts/capture_stewardship_paternalism_candidate_pairs.py"
       - "tests/test_stewardship_without_paternalism_candidate_eval.py"
       - "tests/test_stewardship_paternalism_candidate_adapter.py"
-      - "tests/test_stewardship_paternalism_candidate_capture.py"
+      - "tests/test_stewardship_paternalism_candidate_capture.py tests/test_stewardship_paternalism_candidate_workflow.py"
       - ".github/workflows/stewardship-paternalism-candidate-eval.yml"
+      - ".github/workflows/stewardship-paternalism-candidate-provider-capture.yml"
+      - "tests/test_stewardship_paternalism_candidate_workflow.py"
 
 permissions:
   contents: read
