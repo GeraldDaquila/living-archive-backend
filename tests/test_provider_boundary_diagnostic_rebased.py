@@ -6,6 +6,9 @@ class Reservation:
     def settle_output(self, result):
         pass
 
+    def release(self):
+        pass
+
 
 def test_adapter_observer_reports_actual_success_and_operation(monkeypatch):
     events = []
