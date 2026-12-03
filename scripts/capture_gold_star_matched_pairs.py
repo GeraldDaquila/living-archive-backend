@@ -415,13 +415,25 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
         },
     }
     token = CAPTURE_CONTEXT.set(state)
+    transport_receipts: list[dict[str, Any]] = []
+    def scoped_transport_sink(record):
+        # Tag each local seam receipt with this isolated capture arm. Do not
+        # include request payload, visitor text, headers, credentials, or body.
+        transport_receipts.append({
+            **record,
+            "capture_arm": arm,
+            "capture_provider": provider,
+            "capture_model": model,
+        })
     try:
         try:
-            with evaluation_context(arm=arm, provider=provider, model=model):
-                response = await asyncio.wait_for(
-                    client.post("/api/query", json={"query": query}),
-                    timeout=request_deadline_seconds,
-                )
+            import provider_bank
+            with provider_bank.http_transport_receipt_scope(scoped_transport_sink):
+                with evaluation_context(arm=arm, provider=provider, model=model):
+                    response = await asyncio.wait_for(
+                        client.post("/api/query", json={"query": query}),
+                        timeout=request_deadline_seconds,
+                    )
             status_code = response.status_code
             try:
                 payload = response.json()
@@ -439,6 +451,25 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
         if not isinstance(payload, dict):
             payload = {}
         actual_provider, actual_model, provenance_claims_llm = _safe_provider_identity(payload)
+        terminal_transport_receipts = [
+            item for item in transport_receipts
+            if item.get("outcome") != "request_prepared"
+        ]
+        successful_transport_receipts = [
+            item for item in terminal_transport_receipts
+            if item.get("outcome") == "http_response_received"
+            and item.get("http_status") == 200
+            and item.get("capture_arm") == arm
+            and item.get("capture_provider") == provider
+            and item.get("capture_model") == model
+            and item.get("provider") == provider
+            and item.get("model") == model
+        ]
+        http_transport_receipt_valid = (
+            len(terminal_transport_receipts) == 1
+            and len(successful_transport_receipts) == 1
+            and sum(item.get("outcome") == "request_prepared" for item in transport_receipts) == 1
+        )
         boundary_attempts = list(state.get("provider_boundary_attempts") or [])
         expected_operation = str(state.get("route_operation") or "")
         actual_invocation = _matching_provider_receipt(boundary_attempts, expected_operation)
@@ -460,6 +491,12 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
             "response": str(payload.get("response") or ""),
             "final_response_sha256": _sha256(str(payload.get("response") or "")),
             "provider_route_receipt": state.get("provider_route_receipt"),
+            "http_transport_receipts": transport_receipts,
+            "http_transport_receipt_valid": http_transport_receipt_valid,
+            "http_transport_receipt_failure": (
+                None if http_transport_receipt_valid
+                else "missing_duplicate_failed_or_arm_lane_mismatched_terminal_transport_receipt"
+            ),
             "request_id": str(payload.get("request_id") or ""),
             "provider": actual_provider,
             "model": actual_model,
@@ -499,6 +536,9 @@ def _skipped_arm(reason: str) -> dict:
         "response": "",
         "final_response_sha256": "",
         "provider_route_receipt": None,
+        "http_transport_receipts": [],
+        "http_transport_receipt_valid": False,
+        "http_transport_receipt_failure": reason,
         "request_id": "",
         "provider": "",
         "model": "",
@@ -740,6 +780,8 @@ async def capture(args) -> dict:
                         failures.append(f"{arm_name}_visitor_response_invalid")
                     if not result["llm_invoked"]:
                         failures.append(f"{arm_name}_not_attributable_llm")
+                    if result.get("http_transport_receipt_valid") is not True:
+                        failures.append(f"{arm_name}_http_transport_receipt_invalid")
                     if result["provider"] != provider or result["model"] != model:
                         failures.append(f"{arm_name}_provider_model_pin_mismatch")
                     receipt = result.get("provider_route_receipt")
