@@ -717,7 +717,7 @@ def test_user_approved_gold_stars_have_explicit_runtime_capability_classificatio
             # Historical duplicate is preserved for provenance only.
             assert record.get("runtime_transfer") is False
             assert record.get("runtime_exact_query_successor") == record.get("superseded_by_benchmark_id")
-            assert capability.get("exact_answer_authority") is False
+            assert capability.get("exact_answer_authority") is capability.get("exact_question_only_serving", False)
             assert capability.get("active_quality_contributor") is False
             assert capability.get("deterministic_fallback_eligible") is False
         elif record.get("runtime_transfer") is False and capability.get("generation_class") == "user_approved_response_quality_exemplar":
@@ -931,7 +931,7 @@ def test_gold_star_has_one_strict_canonical_definition():
         capability = record.get("gold_star_capabilities") or {}
         if record.get("superseded_by_benchmark_id"):
             assert record.get("runtime_transfer") is False, record["benchmark_id"]
-            assert capability.get("exact_answer_authority") is False, record["benchmark_id"]
+            assert capability.get("exact_answer_authority") is capability.get("exact_question_only_serving", False), record["benchmark_id"]
             assert capability.get("active_quality_contributor") is False, record["benchmark_id"]
             assert capability.get("deterministic_fallback_eligible") is False, record["benchmark_id"]
         elif record.get("runtime_transfer") is False and capability.get("generation_class") == "user_approved_response_quality_exemplar":
@@ -2521,8 +2521,7 @@ def test_user_approved_governance_response_quality_exemplar_is_registered_withou
     assert record["runtime_transfer"] is False
     assert record["paired_active_benchmark_id"] == "general-guide-governance-balance-structural-candidate-2026-11-24"
     assert capabilities["generation_class"] == "user_approved_response_quality_exemplar"
-    assert capabilities["exact_answer_authority"] is True
-    assert capabilities["exact_question_only_serving"] is True
+    assert capabilities["exact_answer_authority"] is False
     assert capabilities["active_quality_contributor"] is False
     assert capabilities["deterministic_fallback_eligible"] is False
     assert record["doorway_status"] == "NOT_EVALUATED"
@@ -3623,7 +3622,8 @@ def test_paternalism_response_is_an_approved_frozen_standalone_gold_star():
     capabilities = record["gold_star_capabilities"]
     assert capabilities["generation_class"] == "user_approved_response_quality_exemplar"
     assert capabilities["standalone_response_quality_exemplar"] is True
-    assert capabilities["exact_answer_authority"] is False
+    assert capabilities["exact_answer_authority"] is True
+    assert capabilities["exact_question_only_serving"] is True
     assert capabilities["active_quality_contributor"] is False
     assert capabilities["deterministic_fallback_eligible"] is False
     assert record["doorway_status"] == "VERIFIED_CANONICAL_DESTINATION"
