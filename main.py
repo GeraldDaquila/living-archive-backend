@@ -453,6 +453,21 @@ def _select_verified_doorway_conceptual_family(query):
     )
     if contemplative_relational_accountability:
         return "contemplative_practice_relational_accountability"
+    # Accountability-and-humility questions form a distinct reciprocal
+    # relationship family. Do not capture generic mentions of either concept
+    # or simple comparisons that do not ask how the two reinforce one another.
+    accountability_humility = (
+        re.search(r"\\baccountab\\w*\\b", text, re.I)
+        and re.search(r"\\bhumility\\b", text, re.I)
+        and re.search(
+            r"\\b(?:reinforc\\w*|strengthen\\w*|support\\w*|complement\\w*|"
+            r"interplay|interact\\w*|mutual|reciprocal|relationship|relate|work together)\\b",
+            text,
+            re.I,
+        )
+    )
+    if accountability_humility:
+        return "accountability_humility"
     # Humility/spiritual-maturity questions have a direct, verified Archive
     # continuation. Require the relational task plus both concepts; generic
     # mentions of humility or spirituality alone must not capture navigation.
@@ -733,6 +748,17 @@ _VERIFIED_CONCEPTUAL_FAMILY_DOORWAYS = {
             "of spiritual ideals and neglecting personal responsibility. It offers a direct continuation "
             "for considering whether contemplative practice supports engagement with harm and repair "
             "or displaces the conversation those responsibilities require."
+        ),
+    },
+    "accountability_humility": {
+        "title": "The Difference Between Power and Responsibility",
+        "url": "https://geralddaquila.com/2026/11/30/the-difference-between-power-and-responsibility/",
+        "rationale": (
+            "This Archive essay connects ethical responsibility and accountability, "
+            "describes accountability as a stabilizing structure, and explicitly identifies "
+            "humility, feedback, and self-reflection as safeguards against becoming insulated "
+            "from reality. It extends the personal feedback loop between humility and "
+            "accountability into the wider practice of responsible influence."
         ),
     },
     "humility_spiritual_maturity": {
@@ -7042,6 +7068,25 @@ def _guide_restore_verified_doorway(payload, query):
                 safe["doorway_omission_reason"] = None
                 safe["doorway_omission_exception_reason"] = None
                 return safe
+        if _family == "accountability_humility":
+            _family_candidate = _normalize_authoritative_recommendation(
+                _VERIFIED_CONCEPTUAL_FAMILY_DOORWAYS.get(_family)
+            )
+            if _family_candidate is not None:
+                safe["recommendation"] = _family_candidate
+                safe["canonical_doorway"] = _family_candidate
+                safe["authoritative_doorway"] = _family_candidate
+                safe["doorway_title"] = _family_candidate["title"]
+                safe["doorway_url"] = _family_candidate["url"]
+                safe["doorway_rationale"] = _family_candidate["rationale"]
+                safe["doorway_decision"] = "selected"
+                safe["doorway_selection_status"] = "VERIFIED_RELEVANT_DESTINATION"
+                safe["doorway_selection_evaluated"] = True
+                safe["doorway_selection_source"] = "reviewed_accountability_humility_family"
+                safe["doorway_omission_reason"] = None
+                safe["doorway_omission_exception_reason"] = None
+                return safe
+
         if _family == "humility_spiritual_maturity":
             _family_candidate = _normalize_authoritative_recommendation(
                 _VERIFIED_CONCEPTUAL_FAMILY_DOORWAYS.get(_family)
