@@ -204,5 +204,22 @@ def test_provider_bank_dispatch_calls_each_lane_descriptor(monkeypatch):
             [{"role": "user", "content": "synthetic"}], 32,
         )
         assert result == "descriptor-dispatched"
-        assert calls, f"{provider} did not invoke its descriptor adapter"
+        assert len(calls) == 1, f"{provider} did not invoke its descriptor adapter exactly once"
+        args, kwargs = calls[0]
+        assert kwargs == {"timeout": None}
+        if provider == "groq":
+            assert args == (True, "test-model", [{"role": "user", "content": "synthetic"}], 32, None)
+        elif provider == "gemini":
+            assert args == ("test-key", "test-model", [{"role": "user", "content": "synthetic"}], 32, None)
+        elif provider == "workers_ai":
+            assert args == ("test-token", "test-account", "test-model", [{"role": "user", "content": "synthetic"}], 32, None)
+        else:
+            expected_base = {
+                "openrouter": "https://openrouter.ai/api/v1",
+                "mistral": "https://api.mistral.ai/v1",
+                "nvidia": "https://integrate.api.nvidia.com/v1",
+                "cloudflare_gateway": "https://api.cloudflare.com/client/v4/accounts/test-account/ai/v1",
+            }[provider]
+            expected_key = "test-token" if provider == "cloudflare_gateway" else "test-key"
+            assert args == (expected_base, expected_key, provider, "test-model", [{"role": "user", "content": "synthetic"}], 32, None)
         calls.clear()
