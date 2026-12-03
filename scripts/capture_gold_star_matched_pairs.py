@@ -388,8 +388,8 @@ def _generation_config_for_lane(provider: str, model: str, arm_state: dict, inte
     raise ValueError(f"Matched-pair generation fingerprint is not defined for provider: {provider}")
 
 
-def _validate_http_transport_receipts(receipts: list[dict], arm: str, provider: str, model: str) -> bool:
-    """Require one arm/lane-matched successful HTTP terminal receipt and one prepared marker."""
+def _validate_http_transport_receipts(receipts: list[dict], arm: str, provider: str, model: str, operation: str) -> bool:
+    """Require one arm/lane/operation-matched successful HTTP terminal and prepared receipt."""
     if not isinstance(receipts, list):
         return False
     prepared = [item for item in receipts if isinstance(item, dict) and item.get("outcome") == "request_prepared"]
@@ -407,7 +407,9 @@ def _validate_http_transport_receipts(receipts: list[dict], arm: str, provider: 
         and item.get("provider") == provider
         and item.get("model") == model
     ]
-    return len(prepared) == 1 and len(terminal) == 1 and len(successful) == 1
+    return bool(operation) and len(prepared) == 1 and len(terminal) == 1 and len(successful) == 1 and all(
+        item.get("capture_operation") == operation for item in prepared + terminal
+    )
 
 
 async def _request_arm(client, evaluation_context, provider, model, query, arm, request_deadline_seconds):
@@ -446,6 +448,7 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
             "capture_arm": arm,
             "capture_provider": provider,
             "capture_model": model,
+            "capture_operation": str(state.get("route_operation") or ""),
         })
     try:
         try:
@@ -474,7 +477,7 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
             payload = {}
         actual_provider, actual_model, provenance_claims_llm = _safe_provider_identity(payload)
         http_transport_receipt_valid = _validate_http_transport_receipts(
-            transport_receipts, arm, provider, model
+            transport_receipts, arm, provider, model, str(state.get("route_operation") or "")
         )
         boundary_attempts = list(state.get("provider_boundary_attempts") or [])
         expected_operation = str(state.get("route_operation") or "")
