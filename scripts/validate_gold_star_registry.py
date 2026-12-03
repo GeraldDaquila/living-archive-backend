@@ -114,7 +114,7 @@ def validate_superseded_references(approved_records, active_records):
             record.get("runtime_transfer") is False
             and record.get("runtime_exact_query_successor") == successor_id
             and isinstance(capabilities, dict)
-            and capabilities.get("exact_answer_authority") is False
+            and capabilities.get("exact_answer_authority") is capabilities.get("exact_question_only_serving", False)
             and capabilities.get("active_quality_contributor") is False
             and capabilities.get("deterministic_fallback_eligible") is False
             and capabilities.get("superseded_by_benchmark_id") == successor_id
