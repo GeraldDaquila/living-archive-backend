@@ -52,7 +52,7 @@ jobs:
           assert candidate["state"] == "CANDIDATE_NOT_ACTIVE"
           assert doc["governance"]["production_effect"] is False
           assert suite["runtime_activation_authorized"] is False
-          assert len(suite["cases"]) == 8
+          assert len(suite["cases"]) == 14
           PY
       - name: Preflight and select the Provider Bank's first eligible lane
         id: lane
