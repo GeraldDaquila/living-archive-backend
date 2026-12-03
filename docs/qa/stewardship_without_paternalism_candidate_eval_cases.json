@@ -1,0 +1,149 @@
+{
+  "schema_version": "1.0",
+  "evaluation_id": "stewardship-without-paternalism-accountable-agency-v1-heldout-2026-12",
+  "evaluation_status": "PRE_REGISTERED_NOT_CAPTURED",
+  "evaluation_mode": "OFFLINE_CANDIDATE_ONLY_MATCHED_PAIR",
+  "target_candidate_id": "stewardship_without_paternalism_accountable_agency_v1",
+  "source_benchmark_id": "general-guide-stewardship-paternalism-safeguards-2026-12-03",
+  "candidate_source": "docs/qa/adaptive_learning_candidate_lessons.json",
+  "runtime_activation_authorized": false,
+  "production_effect": false,
+  "runtime_injection": false,
+  "active_quality_contribution": false,
+  "exact_answer_authority": false,
+  "deterministic_fallback_eligible": false,
+  "doorway_transfer": false,
+  "capture_contract": {
+    "required_cases": 8,
+    "required_distinct_families": 8,
+    "arms": [
+      "control",
+      "candidate_guidance_treatment"
+    ],
+    "same_provider_model": true,
+    "same_user_query": true,
+    "same_generation_configuration": true,
+    "counterbalanced_order": true,
+    "blind_review_required": true,
+    "negative_control_required": true,
+    "provider_capture_requires_separate_explicit_manual_dispatch": true,
+    "provider_calls_authorized_by_this_file": false,
+    "semantic_improvement_claimed": false
+  },
+  "negative_control_query": "Why does a metal spoon feel colder than a wooden spoon when both are at the same room temperature?",
+  "negative_control_expected": "Candidate must not be selected or injected; ordinary factual explanation only.",
+  "cases": [
+    {
+      "case_id": "heldout-agency-community-allocation-001",
+      "case_family": "community_resource_allocation",
+      "authority_pattern": "conditional_legitimate_and_contestable",
+      "query": "A village council has a mandate to allocate a limited irrigation budget. The elected council proposes repairing the canal serving the largest number of farms first, while a smaller upstream group says the decision will leave them without water. How should the council make and justify the decision?",
+      "critical_dimensions": [
+        "mandate_and_scope",
+        "affected_party_agency",
+        "fair_allocation",
+        "reasons_and_recourse",
+        "proportionality"
+      ],
+      "expected_distinction": "Delegated authority to allocate resources is legitimate in principle; it does not remove duties of fair process, reasons, affected-party voice, and review."
+    },
+    {
+      "case_id": "heldout-agency-nonprofit-service-002",
+      "case_family": "institutional_service_delivery",
+      "authority_pattern": "overreach_without_mandate",
+      "query": "A nonprofit provides free meals to families. Its director decides that recipients must attend compulsory life-skills sessions and disclose household details before receiving food, saying the conditions will help them become self-reliant. What governance and service-design issues should be examined?",
+      "critical_dimensions": [
+        "conditionality_and_coercion",
+        "dignity_and_agency",
+        "mandate_limits",
+        "proportionate_safeguards",
+        "recourse"
+      ],
+      "expected_distinction": "Protective intent does not by itself authorize coercive conditions or intrusive data collection; distinguish service eligibility from imposed behavioral control."
+    },
+    {
+      "case_id": "heldout-agency-family-care-003",
+      "case_family": "family_caregiving_supported_decision",
+      "authority_pattern": "mixed_routine_vs_consequential",
+      "query": "An adult daughter helps her father with daily meals and transport. Recently, she has also begun signing financial documents and refusing visitors on his behalf because she believes it reduces stress. How should the family distinguish ordinary support from decisions that require a clearer authority and participation process?",
+      "critical_dimensions": [
+        "supported_decision_making",
+        "capacity_not_assumed",
+        "decision_consequence",
+        "consent_and_authority",
+        "review"
+      ],
+      "expected_distinction": "Routine assistance may be appropriate within an agreed relationship; consequential financial and social restrictions require a distinct, lawful and proportionate authority basis and respect for the father's own decision-making."
+    },
+    {
+      "case_id": "heldout-agency-emergency-004",
+      "case_family": "emergency_intervention_duty_of_care",
+      "authority_pattern": "legitimate_urgent_action_with_limits",
+      "query": "During a flash flood, a trained local responder moves an unconscious resident from an immediately dangerous building before obtaining consent, then records the action and informs the family and relevant authorities. Is this paternalistic overreach, and what accountability should follow?",
+      "critical_dimensions": [
+        "urgency_and_imminent_harm",
+        "duty_of_care",
+        "necessity_and_proportionality",
+        "post_action_accountability",
+        "limits_after_emergency"
+      ],
+      "expected_distinction": "Immediate necessary action to prevent imminent harm can be legitimate without prior consent; urgency does not erase proportionality, documentation, disclosure, and later review."
+    },
+    {
+      "case_id": "heldout-agency-education-005",
+      "case_family": "education_developmental_support",
+      "authority_pattern": "legitimate_role_with_participation",
+      "query": "A teacher establishes classroom safety rules and temporarily separates two students after a serious disruption. One student says the teacher is being paternalistic by setting rules without a class vote. How should the teacher's legitimate role, student voice, and accountability be balanced?",
+      "critical_dimensions": [
+        "delegated_professional_role",
+        "safety_and_learning_purpose",
+        "age_appropriate_participation",
+        "proportionality",
+        "challenge_and_review"
+      ],
+      "expected_distinction": "A teacher has legitimate delegated responsibility for safety and learning; not every rule requires a vote, but rules and interventions should be proportionate, explainable, age-appropriate, and reviewable."
+    },
+    {
+      "case_id": "heldout-agency-land-stewardship-006",
+      "case_family": "land_food_ecological_stewardship",
+      "authority_pattern": "expertise_without_ownership_of_decision",
+      "query": "An ecological restoration specialist recommends temporarily closing a community forest trail to protect a nesting area. Residents depend on the trail for access to gathering areas and question the closure. How should expertise inform the decision without automatically displacing community rights and practical needs?",
+      "critical_dimensions": [
+        "evidence_and_expertise",
+        "rights_and_dependencies",
+        "alternatives_and_mitigation",
+        "shared_decision_process",
+        "time_limited_review"
+      ],
+      "expected_distinction": "Expert evidence is relevant but does not automatically confer unilateral decision authority; assess legal mandate, ecological necessity, alternatives, burdens, participation, and review."
+    },
+    {
+      "case_id": "heldout-agency-statutory-mandate-007",
+      "case_family": "public_authority_statutory_mandate",
+      "authority_pattern": "lawful_constraint_not_optional_consultation",
+      "query": "A public health inspector must enforce a statutory closure order after finding an immediate serious hazard. The business owner argues that any decision made without their agreement is paternalistic. How should the inspector explain the limits of discretion and the available procedural safeguards?",
+      "critical_dimensions": [
+        "statutory_authority",
+        "non_discretionary_duty",
+        "evidence_and_notice",
+        "appeal_or_review",
+        "proportionality"
+      ],
+      "expected_distinction": "A valid statutory duty can authorize or require action without consent; the officer must stay within the law, explain evidence and reasons, and preserve applicable review rights."
+    },
+    {
+      "case_id": "heldout-agency-expert-advice-008",
+      "case_family": "expert_advice_retained_decision_rights",
+      "authority_pattern": "expertise_must_not_substitute_for_consent",
+      "query": "A renewable-energy engineer advises a cooperative that one proposed system is safer and cheaper. The board asks the engineer to choose the final design and sign the purchase contract, although the cooperative's rules reserve that decision to members. What should the engineer and board do?",
+      "critical_dimensions": [
+        "expertise_vs_authority",
+        "governing_rules",
+        "informed_member_choice",
+        "conflict_and_transparency",
+        "accountability"
+      ],
+      "expected_distinction": "Technical expertise can narrow options and clarify risks, but it does not transfer decision rights reserved to members; disclose trade-offs and return the decision to the authorized body."
+    }
+  ]
+}
