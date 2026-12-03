@@ -537,7 +537,7 @@ def test_canonical_retrieval_failures_are_cached_to_prevent_same_request_retry_s
         assert failure_return in search
     assert "search HTTP status={int(exc.code)}" in search
     assert "resource HTTP status={int(exc.code)}" in search
-    assert "Cache both successful and empty results" in search
+    assert "Cache successful and empty outcomes" in search
 
 
 def test_canonical_retrieval_cache_is_created_and_reset_at_the_outer_request_boundary():
