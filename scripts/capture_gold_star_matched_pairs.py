@@ -632,6 +632,11 @@ async def capture(args) -> dict:
     for candidate in eligible:
         candidate_provider = str(candidate.get("provider") or "").strip()
         candidate_model = str(candidate.get("model") or "").strip()
+        # This capture evidence currently requires the shared urllib HTTP JSON
+        # seam. Groq's SDK route cannot satisfy this receipt contract yet.
+        if candidate_provider == "groq":
+            unsupported_lanes.append(f"{candidate_provider}/{candidate_model}:sdk_transport_receipt_unavailable")
+            continue
         try:
             _generation_config_for_lane(
                 candidate_provider, candidate_model,
