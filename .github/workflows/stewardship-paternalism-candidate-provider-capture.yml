@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       run_provider_capture:
-        description: "Explicitly authorize the 16-call candidate-specific matched-pair capture"
+        description: "Explicitly authorize the 28-call candidate-specific matched-pair capture"
         required: true
         default: false
         type: boolean
