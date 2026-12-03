@@ -14371,7 +14371,7 @@
       "approval_state": "USER APPROVED GOLD STAR — PRESENT-MOMENT BODY AND ENVIRONMENT ORIENTATION RESPONSE; BOUNDED STRUCTURAL RUNTIME TRANSFER AUTHORIZED",
       "user_reviewed_response": true,
       "explicit_user_elevation_approval": true,
-      "elevation_approval_evidence": "The user reviewed the visitor-facing screenshot and explicitly instructed “elevate to gold star” on 2026-12-02. This authorizes immutable standalone response-quality admission only; it does not grant runtime authority, exact-answer authority, deterministic fallback eligibility, active quality contribution, or display serial allocation.",
+      "elevation_approval_evidence": "The user explicitly approved Gold Star elevation on 2026-12-02. The user subsequently authorized bounded structural runtime transfer after being told the exemplar was standalone and inactive, instructing “continue and merge to main.” This later authorization applies only to the separately governed structural guidance described in the qualitative transfer review; it does not authorize exact-answer authority, deterministic fallback eligibility, reuse of the frozen answer or doorway, or display serial allocation.",
       "assertions": [
         "Explicitly states that the Guide cannot directly observe or measure the visitor's body or immediate environment through chat.",
         "Separates general facts about human physiology from visitor-specific sensations and measurements that must be noticed or reported.",
