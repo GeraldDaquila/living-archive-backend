@@ -26,6 +26,7 @@ def test_exact_question_serves_frozen_answer_and_corrected_doorway():
     assert resolved["expected_response"] == fixture["expected_response"]
     assert resolved["doorway_title"] == fixture["expected_doorway"]["title"]
     assert resolved["doorway_url"] == fixture["expected_doorway"]["url"]
+    assert resolved["doorway_rationale"] == fixture["expected_doorway"]["rationale"]
 
 
 def test_exact_answer_authority_is_bounded_to_the_exact_question():
@@ -43,10 +44,11 @@ def test_frozen_answer_and_corrected_doorway_are_preserved_verbatim():
     assert fixture["expected_doorway"]["url"] == "https://geralddaquila.com/2026/05/31/what-is-overflow-reframing-abundance-beyond-wealth-accumulation/"
 
 
-def test_standalone_gold_star_has_no_broad_runtime_learning_or_fallback():
+def test_standalone_gold_star_has_exact_question_only_authority_without_transfer_or_fallback():
     fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
     caps = fixture["gold_star_capabilities"]
     assert caps["exact_answer_authority"] is True
+    assert caps["exact_question_only_serving"] is True
     assert caps["standalone_response_quality_exemplar"] is True
     assert caps["active_quality_contributor"] is False
     assert caps["deterministic_fallback_eligible"] is False
