@@ -3067,11 +3067,19 @@ def _quota_guarded_call(use_core, item, messages, max_tokens, schema=None, timeo
     except QuotaAdmissionDenied as exc:
         # Normalize internal denial detail to a bounded, non-sensitive diagnostic code.
         raw_reason = str(getattr(exc, "reason", "") or "").casefold()
-        allowed_denial_reasons = {
-            "tpm_budget", "rpm_budget", "daily_budget", "provider_cooldown",
-            "rate_limited", "credentials_missing", "quota_denied",
+        denial_reason_aliases = {
+            "tpm_budget_exhausted": "tpm_budget",
+            "rpm_budget_exhausted": "rpm_budget",
+            "daily_budget_exhausted": "daily_budget",
+            "tpm_budget": "tpm_budget",
+            "rpm_budget": "rpm_budget",
+            "daily_budget": "daily_budget",
+            "provider_cooldown": "provider_cooldown",
+            "rate_limited": "rate_limited",
+            "credentials_missing": "credentials_missing",
+            "quota_denied": "quota_denied",
         }
-        bounded_reason = raw_reason if raw_reason in allowed_denial_reasons else "quota_denied"
+        bounded_reason = denial_reason_aliases.get(raw_reason, "quota_denied")
         _emit_provider_boundary_diagnostic({
             "provider_invoked": False, "provider": provider, "model": model,
             "outcome": "quota_admission_denied",
