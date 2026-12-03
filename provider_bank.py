@@ -1050,7 +1050,6 @@ def _http_json(url, headers, payload, provider, model, timeout=None):
             receipt_sink(record)
         except Exception:
             pass
-    emit_receipt(outcome="request_prepared", http_status=None, request_id=None, response_sha256=None, error_category=None)
     if timeout is None:
         timeout = _provider_http_timeout()
     else:
@@ -1062,6 +1061,9 @@ def _http_json(url, headers, payload, provider, model, timeout=None):
         url, data=json.dumps(payload).encode("utf-8"),
         headers={**headers, "Content-Type": "application/json"}, method="POST"
     )
+    # Emit only after the outbound request object is fully constructed; this
+    # remains local preparation evidence, not proof urlopen/socket/upstream receipt.
+    emit_receipt(outcome="request_prepared", http_status=None, request_id=None, response_sha256=None, error_category=None)
     # urllib's timeout is an inactivity timeout on socket operations, not a
     # total response deadline: a server can drip-feed body bytes and keep read()
     # alive far beyond the configured provider budget. Start one monotonic
