@@ -21,6 +21,7 @@ from scripts.stewardship_paternalism_candidate_adapter import (
 ROOT = Path(__file__).resolve().parents[1]
 CASE_SET_PATH = ROOT / "docs/qa/stewardship_without_paternalism_candidate_eval_cases.json"
 CANDIDATE_PATH = ROOT / "docs/qa/adaptive_learning_candidate_lessons.json"
+_BASE_INSTALL_OBSERVERS = capture_harness._install_observers
 
 
 def _load_candidate_and_cases():
@@ -69,7 +70,7 @@ def candidate_contribution_for_query(
 
 
 def _install_candidate_observers(composition, main_module, candidate, cases):
-    restore_base = capture_harness._install_observers(composition, main_module)
+    restore_base = _BASE_INSTALL_OBSERVERS(composition, main_module)
 
     def candidate_only_contribution(query):
         from gold_star_evaluation_context import current_evaluation_context
