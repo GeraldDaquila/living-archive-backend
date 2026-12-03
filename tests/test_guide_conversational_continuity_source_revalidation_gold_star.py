@@ -36,7 +36,7 @@ def test_conversational_continuity_gold_star_matches_reviewed_production_render(
     assert record["question_family_review"]["family_id"] == fixture["question_family_id"]
     assert record["question_family_review"]["classification"] == "NEW_QUESTION_FAMILY"
     assert record["numbering_status"] == "UNASSIGNED"
-    assert "does not certify runtime multi-turn" in record["transfer_boundary"]
+    assert "does not certify that runtime multi-turn" in record["transfer_boundary"]
 
 
 def test_conversational_continuity_gold_star_exact_question_and_answer_are_unique():

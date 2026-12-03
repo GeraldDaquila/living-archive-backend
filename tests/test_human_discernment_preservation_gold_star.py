@@ -81,10 +81,10 @@ def test_registry_inventory_and_audit_reconcile_after_admission():
     standalone = [item for item in approved if item.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True]
     audit = registry["integrity_audit"]
     assert audit == registry["audit"]
-    assert audit["registry_record_count"] == len(registry["records"]) == 261
-    assert audit["approved_gold_star_count"] == len(approved) == 220
+    assert audit["registry_record_count"] == len(registry["records"]) == 266
+    assert audit["approved_gold_star_count"] == len(approved) == 225
     assert audit["active_quality_contributor_count"] == len(active) == 140
-    assert audit["approved_response_quality_exemplar_count"] == len(quality) == 79
-    assert audit["standalone_response_quality_exemplar_count"] == len(standalone) == 77
+    assert audit["approved_response_quality_exemplar_count"] == len(quality) == 84
+    assert audit["standalone_response_quality_exemplar_count"] == len(standalone) == 82
     assert audit["numbered_gold_star_record_count"] == 39
-    assert audit["unassigned_approved_gold_star_count"] == 181
+    assert audit["unassigned_approved_gold_star_count"] == 186

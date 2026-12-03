@@ -29,6 +29,29 @@ def test_exact_question_serves_frozen_answer_and_corrected_doorway():
     assert resolved["doorway_rationale"] == fixture["expected_doorway"]["rationale"]
 
 
+def test_terminal_exact_gold_star_restoration_synchronizes_all_public_doorway_aliases():
+    import main
+
+    fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
+    frozen_response = fixture["expected_response"]
+    restored = main._guide_restore_verified_doorway(
+        {"response": frozen_response, "answer": frozen_response},
+        fixture["query"],
+    )
+    expected = fixture["expected_doorway"]
+
+    assert restored["response"] == frozen_response
+    assert restored["answer"] == frozen_response
+    assert restored["recommendation"]["title"] == expected["title"]
+    assert restored["recommendation"]["url"] == expected["url"]
+    assert restored["canonical_doorway"] == restored["recommendation"]
+    assert restored["authoritative_doorway"] == restored["recommendation"]
+    assert restored["doorway_title"] == expected["title"]
+    assert restored["doorway_url"] == expected["url"]
+    assert restored["doorway_rationale"] == expected["rationale"]
+    assert restored["doorway_selection_source"] == "approved_exact_gold_standard"
+
+
 def test_exact_answer_authority_is_bounded_to_the_exact_question():
     fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
     assert resolve_exact_gold_standard(fixture["query"]) is not None

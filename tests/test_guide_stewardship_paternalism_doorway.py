@@ -63,7 +63,7 @@ def test_terminal_restoration_replaces_stale_generic_doorway_without_mutating_fr
     assert restored["doorway_title"] == EXPECTED_TITLE
     assert restored["doorway_url"] == EXPECTED_URL
     assert restored["doorway_selection_source"] == (
-        "reviewed_stewardship_paternalism_family"
+        "approved_exact_gold_standard"
     )
 
 

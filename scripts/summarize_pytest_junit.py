@@ -15,6 +15,9 @@ def main() -> int:
 
     root = ET.parse(args.junit_xml).getroot()
     cases = root.findall(".//testcase")
+    suites = root.findall(".//testsuite")
+    suite_reported_tests = sum(int(suite.attrib.get("tests", "0")) for suite in suites)
+    aggregate_subtests = max(0, suite_reported_tests - len(cases))
     failures = []
     errors = []
     skipped = []
@@ -35,12 +38,14 @@ def main() -> int:
     lines = [
         "# Pytest diagnostic inventory",
         "",
-        f"- Test cases recorded: {len(cases)}",
+        f"- JUnit suite-reported total: {suite_reported_tests}",
+        f"- Testcase elements recorded: {len(cases)}",
+        f"- Subtests included in the suite total but not expanded as testcase elements: {aggregate_subtests}",
         f"- Failures: {len(failures)}",
         f"- Errors: {len(errors)}",
         f"- Skipped: {len(skipped)}",
         "",
-        "> All failures/errors below are UNRESOLVED pending contract-level review. This report does not classify or retire tests.",
+        "> Pytest subtests contribute to the suite total but are not emitted as individual testcase elements. All failures/errors below are UNRESOLVED pending contract-level review. This report does not classify or retire tests.",
         "",
         "## Failures",
         "",

@@ -7309,6 +7309,7 @@ def _guide_restore_verified_doorway(payload, query):
                 exact_doorway["rationale"] = exact_rationale
             safe["recommendation"] = exact_doorway
             safe["canonical_doorway"] = exact_doorway
+            safe["authoritative_doorway"] = exact_doorway
             safe["doorway_title"] = exact_title
             safe["doorway_url"] = exact_url
             safe["doorway_rationale"] = exact_rationale or None

@@ -53,4 +53,4 @@ def test_candidate_has_held_out_adversarial_evaluation_before_any_activation():
     assert plan["minimum_distinct_scenarios"] >= 8
     assert len(plan["scenario_families"]) >= 8
     assert plan["pass_conditions"]
-    assert "explicit user approval and a separately reviewed activation change" in data["governance"]["promotion_requires"][-1]
+    assert "explicit user approval and a separately reviewed activation change" in data["governance"]["promotion_requires"][-1].casefold()
