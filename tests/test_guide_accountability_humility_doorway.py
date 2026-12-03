@@ -52,7 +52,7 @@ def test_terminal_restore_replaces_unrelated_doorway_without_mutating_answer(mon
         "response": original_response,
         "recommendation": {
             "title": "Centralization vs Decentralization",
-            "url": "https://geralddaquila.com/2026/11/16/centralization-vs-decentralization/",
+            "url": "",
             "rationale": "An unrelated governance continuation.",
         },
         "canonical_doorway": {
