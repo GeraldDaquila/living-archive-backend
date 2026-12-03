@@ -16,7 +16,7 @@ def test_stewardship_without_paternalism_is_a_separate_inactive_learning_candida
     assert governance["activation_state"] == "CANDIDATE_ONLY_NOT_ACTIVE"
     assert governance["runtime_injection"] is False
     assert governance["production_effect"] is False
-    assert all(item["prohibited_capabilities"].values() is False for _ in [0])
+    assert all(value is False for value in item["prohibited_capabilities"].values())
 
 
 def test_candidate_does_not_change_gold_star_or_active_transfer_inventory():
