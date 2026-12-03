@@ -74,8 +74,8 @@ jobs:
               print(f"- {item.get('provider')}/{item.get('model')}")
           print(f"Selected exact Provider Bank lane: {provider}/{model}")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"provider={provider}\\n")
-              output.write(f"model={model}\\n")
+              output.write(f"provider={provider}\n")
+              output.write(f"model={model}\n")
           PY
       - name: Run candidate-specific same-provider, same-model ASGI captures
         run: >-
