@@ -4,7 +4,7 @@
 Define bounded evidence emitted at the shared outbound HTTP transport seam for explicitly opted-in matched-pair capture. This contract is diagnostic and must not influence visitor response generation, provider arbitration, retries, quotas, or fallback behavior.
 
 ## Receipt fields
-- capture/request correlation identifier and operation
+- capture-arm correlation, selected operation, and provider/model identity
 - selected Provider Bank provider and model
 - transport outcome: not_started, request_prepared, http_response_received, http_error, network_error, timeout, or malformed_response
 - HTTP status when a response exists
@@ -33,7 +33,7 @@ A matched-pair arm may be described as HTTP-transport-observed only when its rec
 - no changes to provider selection, routing, retries, quota, or production visitor behavior
 
 ## Implementation status
-The Provider Bank seam and synthetic tests implement the receipt observer. The matched-pair capture script does not yet install a per-arm observer or validate transport receipts, so these receipts are not yet end-to-end capture evidence. No live provider call, paid capture, deployment, candidate activation, or registry mutation is authorized by this document.
+The Provider Bank seam, synthetic observer tests, and matched-pair capture script implement arm-scoped receipt collection and fail-closed validation. Capture requires exactly one prepared marker and one successful HTTP 200 terminal receipt matching the capture arm, selected provider/model, and operation. This remains local transport evidence, not independently authenticated upstream execution or semantic certification. No live provider call, paid capture, deployment, candidate activation, or registry mutation is authorized by this document.
 
 
 ## Receipt observer scope
