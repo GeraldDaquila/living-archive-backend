@@ -94,7 +94,7 @@ jobs:
           --inter-call-delay-seconds 65
           --output-dir artifacts/stewardship-paternalism-candidate-pairs
       - name: Upload blind review package
-        if: always()
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: stewardship-paternalism-blind-review-${{ github.run_id }}
@@ -102,7 +102,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
       - name: Upload evidence and separate unblinding key
-        if: always()
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: stewardship-paternalism-evidence-${{ github.run_id }}
