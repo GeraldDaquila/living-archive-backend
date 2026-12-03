@@ -1,0 +1,25 @@
+name: Stewardship without paternalism candidate evaluation contract
+
+on:
+  pull_request:
+    paths:
+      - "docs/qa/adaptive_learning_candidate_lessons.json"
+      - "docs/qa/stewardship_without_paternalism_candidate_eval_cases.json"
+      - "tests/test_stewardship_without_paternalism_candidate_eval.py"
+      - ".github/workflows/stewardship-paternalism-candidate-eval.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  candidate-evaluation-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out proposed evaluation contract
+        uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate candidate-only governance and held-out case suite
+        run: python -m pytest -q tests/test_stewardship_without_paternalism_candidate_eval.py
