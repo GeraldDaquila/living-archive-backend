@@ -5,13 +5,13 @@ from scripts.capture_stewardship_paternalism_candidate_pairs import (
 )
 
 
-def test_candidate_runner_loads_exact_inactive_candidate_and_eight_families():
+def test_candidate_runner_loads_exact_inactive_candidate_and_fourteen_families():
     suite, candidate, cases = _load_candidate_and_cases()
     assert candidate["candidate_id"] == CANDIDATE_ID
     assert candidate["state"] == "CANDIDATE_NOT_ACTIVE"
     assert suite["runtime_activation_authorized"] is False
-    assert len(cases) == 8
-    assert len({case["case_family"] for case in cases}) == 8
+    assert len(cases) == 14
+    assert len({case["case_family"] for case in cases}) == 14
 
 
 def test_candidate_runner_injects_only_exact_treatment_case():
@@ -78,3 +78,13 @@ def test_capture_evidence_projection_preserves_candidate_case_identity():
     assert item["benchmark_id"] == CANDIDATE_ID
     assert item["evaluation_case_id"] == case["case_id"]
     assert contribution["evaluation_only"] is True
+
+
+def test_adjacent_family_negative_controls_receive_no_candidate_contribution():
+    _suite, candidate, cases = _load_candidate_and_cases()
+    negatives = [case for case in cases if case["case_family"].startswith("adjacent_negative_")]
+    assert len(negatives) == 3
+    for case in negatives:
+        assert candidate_contribution_for_query(
+            candidate, cases, query=case["query"], arm="treatment"
+        ) is None

@@ -39,10 +39,10 @@ def _load_candidate_and_cases():
     if candidate_doc.get("governance", {}).get("production_effect") is not False:
         raise RuntimeError("Candidate governance no longer prohibits production effect.")
     cases = suite.get("cases")
-    if not isinstance(cases, list) or len(cases) != 8:
-        raise RuntimeError("Candidate capture requires exactly eight pre-registered cases.")
-    if len({item.get("case_family") for item in cases if isinstance(item, dict)}) != 8:
-        raise RuntimeError("Candidate capture requires eight distinct scenario families.")
+    if not isinstance(cases, list) or len(cases) != 14:
+        raise RuntimeError("Candidate capture requires exactly fourteen pre-registered cases.")
+    if len({item.get("case_family") for item in cases if isinstance(item, dict)}) != 14:
+        raise RuntimeError("Candidate capture requires fourteen distinct scenario families.")
     if suite.get("runtime_activation_authorized") is not False:
         raise RuntimeError("Candidate capture file must not authorize runtime activation.")
     return suite, candidate, cases
@@ -60,6 +60,9 @@ def candidate_contribution_for_query(
         return None
     case = next((item for item in cases if item.get("query") == query), None)
     if case is None:
+        return None
+    # Adjacent-family negative controls deliberately receive no candidate lesson.
+    if str(case.get("case_family") or "").startswith("adjacent_negative_"):
         return None
     return build_evaluation_only_contribution(
         candidate,
