@@ -1036,6 +1036,25 @@ def _build_evaluation_template(report: dict) -> dict:
     }
 
 
+
+def _capture_integrity_passed(report: dict) -> bool:
+    """Gate artifact capture integrity, not provider-reported lesson adoption."""
+    cases = report.get("cases")
+    return bool(cases) and all(
+        item.get("control", {}).get("http_status") == 200
+        and item.get("treatment", {}).get("http_status") == 200
+        and item.get("control", {}).get("llm_invoked") is True
+        and item.get("treatment", {}).get("llm_invoked") is True
+        and item.get("control", {}).get("provider") == report.get("provider")
+        and item.get("treatment", {}).get("provider") == report.get("provider")
+        and item.get("control", {}).get("model") == report.get("model")
+        and item.get("treatment", {}).get("model") == report.get("model")
+        and item.get("base_prompt_fingerprint")
+        and item.get("generation_config_fingerprint")
+        for item in cases
+    )
+
+
 def main_cli() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts/gold-star-matched-pairs"))
@@ -1098,19 +1117,7 @@ def main_cli() -> int:
         json.dumps(evaluation_template, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
-    capture_integrity_passed = bool(report.get("cases")) and all(
-        item.get("control", {}).get("http_status") == 200
-        and item.get("treatment", {}).get("http_status") == 200
-        and item.get("control", {}).get("llm_invoked") is True
-        and item.get("treatment", {}).get("llm_invoked") is True
-        and item.get("control", {}).get("provider") == report.get("provider")
-        and item.get("treatment", {}).get("provider") == report.get("provider")
-        and item.get("control", {}).get("model") == report.get("model")
-        and item.get("treatment", {}).get("model") == report.get("model")
-        and item.get("base_prompt_fingerprint")
-        and item.get("generation_config_fingerprint")
-        for item in report.get("cases", [])
-    )
+    capture_integrity_passed = _capture_integrity_passed(report)
     report["capture_integrity"] = {
         "passed": capture_integrity_passed,
         "meaning": (
