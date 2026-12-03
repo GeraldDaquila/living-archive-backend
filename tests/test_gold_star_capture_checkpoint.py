@@ -30,3 +30,21 @@ def test_checkpoint_can_be_replaced_after_next_arm_without_losing_previous(tmp_p
     saved = json.loads(path.read_text(encoding="utf-8"))
     assert saved["completed_arm_count"] == 2
     assert [item["arm"] for item in saved["arms"]] == ["control", "treatment"]
+
+
+def test_provider_capture_workflow_preserves_checkpoint_only_on_failure():
+    from pathlib import Path
+
+    workflow = (
+        Path(__file__).resolve().parents[1]
+        / ".github/workflows/objective-integrity-matched-pair.yml"
+    ).read_text(encoding="utf-8")
+
+    assert "Preserve partial arm checkpoint if capture fails" in workflow
+    assert "if: failure()" in workflow
+    assert "capture-progress.json" in workflow
+    assert "retention-days: 7" in workflow
+    assert "if-no-files-found: ignore" in workflow
+    assert workflow.index("Preserve partial arm checkpoint if capture fails") < workflow.index(
+        "Generate signed GitHub provenance attestations for capture outputs"
+    )
