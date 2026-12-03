@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""Fail-closed validation of paired capture evidence before blind human review.
+"""Check paired evidence-package consistency before blind review preparation.
 
-This checks provenance and pairing, not answer quality. It emits no verdict about
-candidate efficacy. The unblinding key is intentionally not an input.
+IMPORTANT LIMITATION: JSON fields claiming invocation, receipt verification, lane
+identity, or hashes are self-asserted by the package. This validator checks
+internal consistency only; it cannot establish that a real provider/model was
+invoked or authenticate a receipt. A passing result is NOT trusted capture
+provenance, review authorization, answer quality, or candidate efficacy.
+The unblinding key is intentionally not an input.
 """
 from __future__ import annotations
 
@@ -109,10 +113,12 @@ def main() -> int:
     blind = json.loads(args.blind_review.read_text(encoding="utf-8"))
     errors = validate_packages(evidence, blind)
     result = {
-        "status": "BLIND_REVIEW_INTAKE_VALID" if not errors else "BLIND_REVIEW_INTAKE_REJECTED",
+        "status": "PACKAGE_CONSISTENCY_VALID_PROVENANCE_UNVERIFIED" if not errors else "PACKAGE_CONSISTENCY_REJECTED",
         "case_count": len(evidence.get("cases", [])) if isinstance(evidence.get("cases"), list) else 0,
         "errors": errors,
+        "trusted_capture_provenance_verified": False,
         "semantic_quality_or_efficacy_certified": False,
+        "review_authorized": False,
         "unblinding_key_used": False,
     }
     print(json.dumps(result, indent=2))
