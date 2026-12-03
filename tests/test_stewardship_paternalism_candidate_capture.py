@@ -5,7 +5,7 @@ from scripts.capture_stewardship_paternalism_candidate_pairs import (
 )
 
 
-def test_candidate_runner_loads_exact_inactive_candidate_and_eight_families():
+def test_candidate_runner_loads_exact_inactive_candidate_and_fourteen_families():
     suite, candidate, cases = _load_candidate_and_cases()
     assert candidate["candidate_id"] == CANDIDATE_ID
     assert candidate["state"] == "CANDIDATE_NOT_ACTIVE"
