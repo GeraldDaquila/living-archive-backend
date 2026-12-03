@@ -3127,17 +3127,17 @@ def _call(use_core, item, messages, max_tokens, schema=None, timeout_override=No
     if provider == "mistral":
         key = os.getenv("MISTRAL_API_KEY")
         if not key: raise ProviderCallError("Mistral API key unavailable", provider, model, category="unavailable")
-        return _openai_compatible("https://api.mistral.ai/v1", key, provider, model, messages, max_tokens, schema, timeout=timeout_override)
+        return _provider_adapter_descriptor(provider).adapter("https://api.mistral.ai/v1", key, provider, model, messages, max_tokens, schema, timeout=timeout_override)
     if provider == "nvidia":
         key = str(os.getenv("NVIDIA_API_KEY") or "").strip()
         if not key or key.casefold().startswith(("replace_with_", "your_", "placeholder")):
             raise ProviderCallError("NVIDIA API key unavailable", provider, model, category="unavailable")
-        return _openai_compatible("https://integrate.api.nvidia.com/v1", key, provider, model, messages, max_tokens, schema, timeout=timeout_override)
+        return _provider_adapter_descriptor(provider).adapter("https://integrate.api.nvidia.com/v1", key, provider, model, messages, max_tokens, schema, timeout=timeout_override)
     if provider == "cloudflare_gateway":
         token, account = _cloudflare_credentials()
         if not token or not account: raise ProviderCallError("Cloudflare credentials unavailable", provider, model, category="unavailable")
         base = "https://api.cloudflare.com/client/v4/accounts/" + urllib.parse.quote(account, safe="") + "/ai/v1"
-        return _openai_compatible(base, token, provider, model, messages, max_tokens, schema, timeout=timeout_override)
+        return _provider_adapter_descriptor(provider).adapter(base, token, provider, model, messages, max_tokens, schema, timeout=timeout_override)
     if provider == "workers_ai":
         token, account = _cloudflare_credentials()
         if not token or not account: raise ProviderCallError("Workers AI credentials unavailable", provider, model, category="unavailable")
