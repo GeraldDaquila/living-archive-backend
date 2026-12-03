@@ -135,7 +135,7 @@ async def fail_closed_request_arm(original_request_arm, client, evaluation_conte
         }
         output_dir.mkdir(parents=True, exist_ok=True)
         (output_dir / "capture-invalid.json").write_text(
-            json.dumps(diagnostic, ensure_ascii=False, indent=2) + "\\n",
+            json.dumps(diagnostic, ensure_ascii=False, indent=2),
             encoding="utf-8",
         )
         raise RuntimeError(
