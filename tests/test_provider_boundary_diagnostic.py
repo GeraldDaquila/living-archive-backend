@@ -1,0 +1,64 @@
+"""Regression tests for opt-in provider-boundary attribution receipts."""
+import provider_bank
+
+
+class _Reservation:
+    def settle_output(self, result):
+        return None
+
+    def release(self):
+        return None
+
+
+def test_provider_boundary_sink_records_invoked_provider_and_model(monkeypatch):
+    events = []
+    provider_bank.set_provider_boundary_diagnostic_sink(events.append)
+    monkeypatch.setattr(provider_bank, "reserve_provider_call", lambda *args: _Reservation())
+    monkeypatch.setattr(provider_bank, "_call", lambda *args, **kwargs: "synthetic provider answer")
+    try:
+        result = provider_bank._quota_guarded_call(
+            None, {"provider": "qa-provider", "model": "qa-model"},
+            [{"role": "user", "content": "synthetic"}], 32, operation="qa_capture",
+        )
+    finally:
+        provider_bank.set_provider_boundary_diagnostic_sink(None)
+
+    assert result == "synthetic provider answer"
+    assert events[0]["provider_invoked"] is True
+    assert events[0]["provider"] == "qa-provider"
+    assert events[0]["model"] == "qa-model"
+    assert events[0]["outcome"] == "attempt_started"
+    assert events[-1]["outcome"] == "provider_response"
+    assert events[-1]["fallback_reason"] is None
+    assert "content" not in events[0]
+
+
+def test_provider_boundary_sink_records_pretransport_quota_denial(monkeypatch):
+    events = []
+    provider_bank.set_provider_boundary_diagnostic_sink(events.append)
+
+    class Denied(Exception):
+        reason = "tpm_budget"
+
+    monkeypatch.setattr(provider_bank, "reserve_provider_call", lambda *args: (_ for _ in ()).throw(
+        provider_bank.QuotaAdmissionDenied("budget denied", reason="tpm_budget")
+    ))
+    try:
+        try:
+            provider_bank._quota_guarded_call(
+                None, {"provider": "qa-provider", "model": "qa-model"},
+                [{"role": "user", "content": "synthetic"}], 32, operation="qa_capture",
+            )
+        except provider_bank.QuotaAdmissionDenied:
+            pass
+        else:
+            raise AssertionError("quota denial must propagate")
+    finally:
+        provider_bank.set_provider_boundary_diagnostic_sink(None)
+
+    assert len(events) == 1
+    assert events[0]["provider_invoked"] is False
+    assert events[0]["provider"] == "qa-provider"
+    assert events[0]["model"] == "qa-model"
+    assert events[0]["outcome"] == "quota_admission_denied"
+    assert events[0]["fallback_reason"] == "tpm_budget"
