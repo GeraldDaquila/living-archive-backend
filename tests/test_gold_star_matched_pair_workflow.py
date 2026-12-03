@@ -14,7 +14,7 @@ def test_harness_contract_runs_on_pull_requests_without_provider_calls():
     assert "matched-pair-local:" in workflow
     assert "needs: matched-pair-contract" in workflow
     assert "Run matched-pair harness contract tests" in workflow
-    assert "Run same-provider, same-model control/treatment captures" in workflow
+    assert "Run Provider Bank-selected matched control/treatment captures" in workflow
     assert "pull_request:" in workflow
     assert "workflow_dispatch:" in workflow
     assert "default: false" in workflow
@@ -31,21 +31,20 @@ def test_provider_capture_requires_explicit_manual_opt_in_from_main():
     assert "qa/gold-star-matched-pair-main-1969" not in workflow
 
 
-def test_candidate_local_matched_pair_capture_is_exactly_pinned_and_provider_isolated():
+def test_candidate_local_capture_uses_provider_bank_without_hardcoded_llm():
     workflow = _workflow_text()
-    assert 'USE_GUIDE_EVALUATION_PROVIDER_ORDER: "groq"' in workflow
-    assert "GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}" in workflow
+    assert "USE_GUIDE_EVALUATION_PROVIDER_ORDER" not in workflow
+    assert "GROQ_API_KEY" not in workflow
     assert "OPENROUTER_API_KEY" not in workflow
     assert "GEMINI_API_KEY" not in workflow
-    assert "--provider groq" in workflow
-    assert "--model openai/gpt-oss-120b" in workflow
+    assert "--provider-bank" in workflow
+    assert "--provider groq" not in workflow
+    assert "--model openai/gpt-oss-120b" not in workflow
     assert "scripts/capture_gold_star_matched_pairs.py" in workflow
     assert "actions/checkout@v4" in workflow
     assert "gold-star-blind-review-" in workflow
     assert "gold-star-unblinding-evidence-" in workflow
     assert "paired-evaluation-template.json" in workflow
-    assert "--provider=openrouter" not in workflow
-    assert "--model=openai/gpt-oss-20b" not in workflow
     assert "--inter-call-delay-seconds 65" in workflow
     assert "--provider-timeout-seconds 10" in workflow
     assert ".onrender.com" not in workflow
@@ -93,3 +92,13 @@ def test_candidate_local_capture_publishes_run_reference_for_blind_review():
     assert "Publish capture run reference to PR #2018" in workflow
     assert "gh pr comment 2018" in workflow
     assert "actions/runs/" in workflow
+
+ 
+def test_capture_script_selects_currently_eligible_provider_bank_lane():
+    source = (
+        Path(__file__).resolve().parents[1]
+        / "scripts/capture_gold_star_matched_pairs.py"
+    ).read_text(encoding="utf-8")
+    assert "chosen = _choose_provider_candidate(eligible, \"\", \"\")" in source
+    assert "currently eligible lane from the Provider Bank" in source
+    assert "args.provider, args.model" not in source
