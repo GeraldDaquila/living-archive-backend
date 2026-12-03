@@ -1,0 +1,31 @@
+import json
+
+from scripts.capture_gold_star_matched_pairs import _write_capture_checkpoint
+
+
+def test_capture_checkpoint_is_atomic_and_records_partial_progress(tmp_path):
+    checkpoint = {
+        "status": "in_progress",
+        "completed_arm_count": 1,
+        "arms": [{"case_id": "heldout-1", "arm": "control", "result": {"response": "partial"}}],
+        "note": "Partial capture evidence only; not attested or a completed evaluation.",
+    }
+
+    path = _write_capture_checkpoint(tmp_path / "capture", checkpoint)
+
+    assert path.name == "capture-progress.json"
+    assert json.loads(path.read_text(encoding="utf-8")) == checkpoint
+    assert not (path.parent / "capture-progress.json.tmp").exists()
+
+
+def test_checkpoint_can_be_replaced_after_next_arm_without_losing_previous(tmp_path):
+    output_dir = tmp_path / "capture"
+    first = {"completed_arm_count": 1, "arms": [{"arm": "control"}]}
+    second = {"completed_arm_count": 2, "arms": [{"arm": "control"}, {"arm": "treatment"}]}
+
+    _write_capture_checkpoint(output_dir, first)
+    path = _write_capture_checkpoint(output_dir, second)
+
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    assert saved["completed_arm_count"] == 2
+    assert [item["arm"] for item in saved["arms"]] == ["control", "treatment"]
