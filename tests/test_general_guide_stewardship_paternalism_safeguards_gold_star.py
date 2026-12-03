@@ -61,3 +61,4 @@ def test_registry_inventory_and_post_correction_live_review_reconcile():
     assert audit["standalone_response_quality_exemplar_count"] == len(standalone) == 82
     assert audit["numbered_gold_star_record_count"] == 39
     assert audit["unassigned_approved_gold_star_count"] == 186
+
