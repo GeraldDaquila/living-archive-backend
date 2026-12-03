@@ -87,8 +87,7 @@ jobs:
       - name: Run candidate-specific same-provider, same-model ASGI captures
         run: >-
           python scripts/capture_stewardship_paternalism_candidate_pairs.py
-          --provider "${{ steps.lane.outputs.provider }}"
-          --model "${{ steps.lane.outputs.model }}"
+          --provider-bank
           --provider-timeout-seconds 10
           --inter-call-delay-seconds 65
           --output-dir artifacts/stewardship-paternalism-candidate-pairs
