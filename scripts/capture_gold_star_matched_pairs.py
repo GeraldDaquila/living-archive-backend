@@ -418,9 +418,19 @@ def _validate_http_transport_receipts(receipts: list[dict], arm: str, provider: 
         and item.get("capture_model") == model
         and item.get("provider") == provider
         and item.get("model") == model
+        and isinstance(item.get("response_sha256"), str)
+        and len(item.get("response_sha256")) == 64
+        and all(char in "0123456789abcdef" for char in item.get("response_sha256"))
     ]
-    return bool(operation) and len(prepared) == 1 and len(terminal) == 1 and len(successful) == 1 and all(
-        item.get("capture_operation") == operation for item in prepared + terminal
+    return (
+        bool(operation)
+        and len(receipts) == 2
+        and receipts[0].get("outcome") == "request_prepared"
+        and receipts[1].get("outcome") == "http_response_received"
+        and len(prepared) == 1
+        and len(terminal) == 1
+        and len(successful) == 1
+        and all(item.get("capture_operation") == operation for item in prepared + terminal)
     )
 
 
