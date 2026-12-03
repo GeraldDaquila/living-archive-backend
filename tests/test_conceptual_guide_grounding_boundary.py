@@ -515,3 +515,33 @@ def test_canonical_retrieval_diagnostics_are_correlated_to_the_active_request_wi
     assert "hashlib.sha256(" in search
     assert "search_fingerprint={_search_fingerprint}" in search
     assert "search_text={search_text}" not in search
+
+def test_canonical_retrieval_results_are_reused_within_one_visitor_request():
+    search_start = SOURCE.index("def _wordpress_search_canonical_candidates(")
+    search_end = SOURCE.index("def _is_direct_comparison_query", search_start)
+    search = SOURCE[search_start:search_end]
+    assert "_GUIDE_CANONICAL_RETRIEVAL_CACHE.get()" in search
+    assert "_retrieval_cache_key = (_search_fingerprint, int(limit))" in search
+    assert 'request cache hit' in search
+    assert "return [dict(item) for item in _cached_candidates if isinstance(item, dict)]" in search
+    assert "return _remember_request_retrieval(recovered)" in search
+
+
+def test_canonical_retrieval_failures_are_cached_to_prevent_same_request_retry_storms():
+    search_start = SOURCE.index("def _wordpress_search_canonical_candidates(")
+    search_end = SOURCE.index("def _is_direct_comparison_query", search_start)
+    search = SOURCE[search_start:search_end]
+    for failure_return in (
+        "return _remember_request_retrieval([])",
+    ):
+        assert failure_return in search
+    assert "search HTTP status={int(exc.code)}" in search
+    assert "resource HTTP status={int(exc.code)}" in search
+    assert "Cache both successful and empty results" in search
+
+
+def test_canonical_retrieval_cache_is_created_and_reset_at_the_outer_request_boundary():
+    assert '_GUIDE_CANONICAL_RETRIEVAL_CACHE = ContextVar(' in SOURCE
+    boundary = SOURCE[SOURCE.index('    _doorway_search_token = _GUIDE_CANONICAL_DOORWAY_SEARCH_ATTEMPTED.set(False)'):]
+    assert '_retrieval_cache_token = _GUIDE_CANONICAL_RETRIEVAL_CACHE.set({})' in boundary
+    assert '_GUIDE_CANONICAL_RETRIEVAL_CACHE.reset(_retrieval_cache_token)' in boundary
