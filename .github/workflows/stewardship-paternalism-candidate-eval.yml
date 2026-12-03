@@ -6,8 +6,10 @@ on:
       - "docs/qa/adaptive_learning_candidate_lessons.json"
       - "docs/qa/stewardship_without_paternalism_candidate_eval_cases.json"
       - "scripts/stewardship_paternalism_candidate_adapter.py"
+      - "scripts/capture_stewardship_paternalism_candidate_pairs.py"
       - "tests/test_stewardship_without_paternalism_candidate_eval.py"
       - "tests/test_stewardship_paternalism_candidate_adapter.py"
+      - "tests/test_stewardship_paternalism_candidate_capture.py"
       - ".github/workflows/stewardship-paternalism-candidate-eval.yml"
 
 permissions:
@@ -26,4 +28,4 @@ jobs:
       - name: Install test runner
         run: python -m pip install pytest
       - name: Validate candidate-only governance, held-out suite, and adapter isolation
-        run: python -m pytest -q tests/test_stewardship_without_paternalism_candidate_eval.py tests/test_stewardship_paternalism_candidate_adapter.py
+        run: python -m pytest -q tests/test_stewardship_without_paternalism_candidate_eval.py tests/test_stewardship_paternalism_candidate_adapter.py tests/test_stewardship_paternalism_candidate_capture.py
