@@ -32,7 +32,7 @@ def test_each_arm_starts_from_same_state_and_suppresses_shared_hooks():
         assert bank._sync_shared_state() is None
         assert bank._persist_shared_state() is True
         bank._STATE["provider_cursor"] += 99
-        return {"arm": args[-1]}
+        return {"arm": args[5]}
 
     wrapped = _make_isolated_request_arm(request_arm, bank)
     assert asyncio.run(wrapped(None, None, "p", "m", "q", "control", timeout_seconds=10)) == {"arm": "control"}
