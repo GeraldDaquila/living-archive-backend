@@ -3065,10 +3065,17 @@ def _quota_guarded_call(use_core, item, messages, max_tokens, schema=None, timeo
     try:
         reservation = reserve_provider_call(provider, model, messages, max_tokens)
     except QuotaAdmissionDenied as exc:
+        # Normalize internal denial detail to a bounded, non-sensitive diagnostic code.
+        raw_reason = str(getattr(exc, "reason", "") or "").casefold()
+        allowed_denial_reasons = {
+            "tpm_budget", "rpm_budget", "daily_budget", "provider_cooldown",
+            "rate_limited", "credentials_missing", "quota_denied",
+        }
+        bounded_reason = raw_reason if raw_reason in allowed_denial_reasons else "quota_denied"
         _emit_provider_boundary_diagnostic({
             "provider_invoked": False, "provider": provider, "model": model,
             "outcome": "quota_admission_denied",
-            "fallback_reason": str(getattr(exc, "reason", "quota_denied") or "quota_denied"),
+            "fallback_reason": bounded_reason,
             "operation": str(operation or "unknown"),
         })
         # Admission failures happen before transport. Record the structured,
