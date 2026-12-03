@@ -163,6 +163,7 @@ def test_existing_approved_inventory_and_active_contributor_counts_are_preserved
         "general-guide-stewardship-limited-authority-2026-12-02",
         "general-guide-responsible-intervention-overreach-2026-12-03",
         "general-guide-stewardship-paternalism-safeguards-2026-12-03",
+        "general-guide-accountability-humility-reciprocal-reinforcement-candidate-2026-12-03",
     }
 
 
