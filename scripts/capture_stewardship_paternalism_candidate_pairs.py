@@ -301,40 +301,11 @@ def main() -> int:
     )
 
     async def fail_closed_isolated_arm(client, evaluation_context, provider, model, query, arm, timeout_seconds):
-        result = await isolated_request_arm(
-            client, evaluation_context, provider, model, query, arm, timeout_seconds
+        return await fail_closed_request_arm(
+            isolated_request_arm, client, evaluation_context, provider, model,
+            query, arm, timeout_seconds,
+            Path("artifacts/stewardship-paternalism-candidate-pairs"),
         )
-        failures = validate_capture_arm(result, provider=provider, model=model)
-        if failures:
-            output_dir = Path("artifacts/stewardship-paternalism-candidate-pairs")
-            diagnostic = {
-                "schema_version": "1.0",
-                "status": "CAPTURE_INVALID",
-                "reason_codes": failures,
-                "first_invalid_arm": arm,
-                "case_query_sha256": capture_harness._sha256(query),
-                "expected_provider": provider,
-                "expected_model": model,
-                "observed_provider": result.get("provider"),
-                "observed_model": result.get("model"),
-                "http_status": result.get("http_status"),
-                "provider_route_receipt": result.get("provider_route_receipt"),
-                "response_provenance": result.get("response_provenance"),
-                "response_sha256": result.get("final_response_sha256"),
-                "paid_calls_after_invalid_arm": 0,
-                "blind_review_package_permitted": False,
-                "semantic_review_permitted": False,
-            }
-            output_dir.mkdir(parents=True, exist_ok=True)
-            (output_dir / "capture-invalid.json").write_text(
-                json.dumps(diagnostic, ensure_ascii=False, indent=2) + "\\n",
-                encoding="utf-8",
-            )
-            raise RuntimeError(
-                "FAIL CLOSED: invalid Provider Bank capture arm; no further paid calls. "
-                + ", ".join(failures)
-            )
-        return result
 
     original_capture = capture_harness.capture
     capture_harness.CASE_SET_PATH = CASE_SET_PATH
