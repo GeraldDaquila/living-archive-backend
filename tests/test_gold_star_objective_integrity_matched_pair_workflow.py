@@ -33,3 +33,20 @@ def test_provider_capture_requires_explicit_manual_opt_in_from_main():
 def test_adaptation_evaluation_ci_is_part_of_pilot_contract():
     workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/objective-integrity-matched-pair.yml").read_text(encoding="utf-8")
     assert "tests/test_gold_star_adaptation_evaluation.py" in workflow
+
+
+def test_capture_job_attests_outputs_with_github_workflow_provenance():
+    workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/objective-integrity-matched-pair.yml").read_text(encoding="utf-8")
+    capture_job = workflow.split("  matched-pair-capture:", 1)[1]
+    assert "id-token: write" in capture_job
+    assert "attestations: write" in capture_job
+    assert "uses: actions/attest@v4" in capture_job
+    assert "matched-pair-evidence.json" in capture_job
+    assert "blind-review-package.json" in capture_job
+    assert "unblinding-key.json" in capture_job
+    assert "paired-evaluation-template.json" in capture_job
+    assert "Generate signed GitHub provenance attestations for capture outputs" in capture_job
+    # GitHub attestation proves workflow/artifact origin and digest, not the truth
+    # of provider-reported invocation fields or semantic quality.
+    assert "run_provider_capture:" in workflow
+    assert "default: false" in workflow
