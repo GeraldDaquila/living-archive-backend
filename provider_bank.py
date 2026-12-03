@@ -3084,7 +3084,7 @@ def _quota_guarded_call(use_core, item, messages, max_tokens, schema=None, timeo
         print(
             "USE provider quota admission denied: "
             f"operation={operation or 'unknown'}, provider={provider}, model={model}, "
-            f"reason={str(getattr(exc, 'reason', 'unknown') or 'unknown')}, "
+            f"reason={bounded_reason}, "
             f"budget_kind={str(getattr(exc, 'budget_kind', None) or 'none')}, "
             f"budget_limit={getattr(exc, 'budget_limit', None)}, "
             f"request_cost={getattr(exc, 'request_cost', None)}, "
