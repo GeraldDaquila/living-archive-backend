@@ -11,7 +11,9 @@ def digest(s):
 def arm(answer, provider="bank", model="dynamic-model"):
     return {
         "response": answer, "http_status": 200, "ok": True, "llm_invoked": True,
-        "provider": provider, "model": model, "final_response_sha256": digest(answer),\n        "response_provenance": {"llm_invoked": True, "class": "llm"},\n        "route_source": "provider_bank",
+        "provider": provider, "model": model, "final_response_sha256": digest(answer),
+        "response_provenance": {"llm_invoked": True, "class": "llm"},
+        "route_source": "provider_bank",
         "provider_route_receipt": {
             "verified": True, "invocation_id": "receipt-" + digest(answer)[:8],
             "provider": provider, "model": model, "route_response_present": True,
@@ -68,7 +70,22 @@ class BlindReviewIntakeTests(unittest.TestCase):
         blind["cases"][0]["responses"]["A"] = "invented answer"
         self.assertTrue(any("blind_answers_do_not_match" in e for e in validate_packages(evidence, blind)))
 
-    def test_missing_explicit_capture_integrity_rejected(self):\n        evidence, blind = packages()\n        evidence["cases"][0]["acceptance"].pop("capture_integrity_passed")\n        self.assertTrue(any("capture_integrity_not_explicitly_passed" in e for e in validate_packages(evidence, blind)))\n\n    def test_missing_model_generation_provenance_rejected(self):\n        evidence, blind = packages()\n        evidence["cases"][0]["control"].pop("response_provenance")\n        self.assertTrue(any("response_provenance_not_verified" in e for e in validate_packages(evidence, blind)))\n\n    def test_fallback_route_source_rejected(self):\n        evidence, blind = packages()\n        evidence["cases"][0]["treatment"]["route_source"] = "deterministic_recovery"\n        self.assertTrue(any("fallback_or_unverified_route_source" in e for e in validate_packages(evidence, blind)))\n\n    def test_missing_case_or_arm_rejected(self):
+    def test_missing_explicit_capture_integrity_rejected(self):
+        evidence, blind = packages()
+        evidence["cases"][0]["acceptance"].pop("capture_integrity_passed")
+        self.assertTrue(any("capture_integrity_not_explicitly_passed" in e for e in validate_packages(evidence, blind)))
+
+    def test_missing_model_generation_provenance_rejected(self):
+        evidence, blind = packages()
+        evidence["cases"][0]["control"].pop("response_provenance")
+        self.assertTrue(any("response_provenance_not_verified" in e for e in validate_packages(evidence, blind)))
+
+    def test_fallback_route_source_rejected(self):
+        evidence, blind = packages()
+        evidence["cases"][0]["treatment"]["route_source"] = "deterministic_recovery"
+        self.assertTrue(any("fallback_or_unverified_route_source" in e for e in validate_packages(evidence, blind)))
+
+    def test_missing_case_or_arm_rejected(self):
         evidence, blind = packages()
         evidence["cases"][0].pop("treatment")
         self.assertTrue(any("treatment" in e for e in validate_packages(evidence, blind)))
