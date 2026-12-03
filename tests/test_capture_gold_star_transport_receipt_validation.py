@@ -91,8 +91,7 @@ def test_receipt_validator_rejects_operation_mismatch():
 
 
 def test_capture_fingerprint_excludes_sdk_only_groq_lanes():
-    from scripts.capture_gold_star_matched_pairs import _generation_config_for_lane
+    from scripts.capture_gold_star_matched_pairs import _http_receipt_capture_lane_supported
 
-    # The evidence fingerprint models an HTTP seam receipt; it must not claim
-    # support for the Provider Bank's SDK-only Groq adapter path.
-    assert "sdk_transport_receipt_unavailable" in "groq/sdk_transport_receipt_unavailable"
+    assert not _http_receipt_capture_lane_supported("groq", "openai/gpt-oss-120b")
+    assert _http_receipt_capture_lane_supported("gemini", "gemini-2.5-flash")
