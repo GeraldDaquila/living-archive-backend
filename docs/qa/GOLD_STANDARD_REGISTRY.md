@@ -2813,4 +2813,4 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Governance:** Immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
 - **Evidence boundary:** The screenshot establishes the visitor-facing question, answer, and visible continuation title. WordPress independently verifies the destination page title, published status, page ID, and permalink. The screenshot does not establish provider invocation provenance, request-level deployment identity, held-out cross-question transfer, or measured visitor outcomes.
 
-- **Reconciled canonical registry:** 266 records; 225 approved Gold Stars; 140 active runtime contributors; 84 response-quality exemplars (82 standalone); 39 numbered; 186 explicitly unassigned; zero duplicate benchmark IDs.
+- **Reconciled canonical registry:** 265 records; 224 approved Gold Stars; 140 active runtime contributors; 83 response-quality exemplars (81 standalone); 39 numbered; 185 explicitly unassigned; zero duplicate benchmark IDs.
