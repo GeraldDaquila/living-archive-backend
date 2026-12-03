@@ -6,12 +6,16 @@ not generate answers or certify semantic improvement.
 """
 from __future__ import annotations
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
-from stewardship_paternalism_candidate_adapter import CANDIDATE_ID, build_evaluation_only_contribution
-
 ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS_DIR = ROOT / "scripts"
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+from stewardship_paternalism_candidate_adapter import CANDIDATE_ID, build_evaluation_only_contribution
 CASE_SET = ROOT / "docs/qa/stewardship_without_paternalism_candidate_eval_cases.json"
 CANDIDATE_SET = ROOT / "docs/qa/adaptive_learning_candidate_lessons.json"
 REPORT = ROOT / "artifacts/qa/stewardship_paternalism_offline_structural_eval.json"
