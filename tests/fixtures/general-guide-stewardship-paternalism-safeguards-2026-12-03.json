@@ -1,0 +1,81 @@
+{
+  "benchmark_id": "general-guide-stewardship-paternalism-safeguards-2026-12-03",
+  "status": "USER_APPROVED_GOLD_STANDARD",
+  "subsystem": "general-purpose-guide",
+  "query": "Can stewardship become paternalistic? What safeguards are needed?",
+  "expected_response": "Stewardship can slide into paternalism when the steward assumes they know what is best for others without genuine participation, consent, or accountability. This tends to happen when power is concentrated, transparency is low, and feedback loops are missing.\n\n**Key dynamics that create paternalistic stewardship**\n\n- **Decision-making without representation** — The steward makes choices on behalf of a community or recipient without involving those affected.\n- **Assumed superiority** — The belief that the steward's expertise or values automatically trump local knowledge or preferences.\n- **Control of resources** — Limiting access or distributing resources in ways that serve the steward's agenda rather than the collective good.\n- **Lack of recourse** — Stakeholders cannot challenge or appeal decisions, and there is no meaningful way for correction.\n\n**Safeguards to keep stewardship accountable and non-paternalistic**\n\n1. **Participatory governance** — Meaningful democratic structures (e.g., councils, advisory boards, co-design workshops) that give stakeholders real influence over decisions.\n2. **Transparency and open data** — Publish budgets, criteria, and reasoning; allow independent audits and informed public scrutiny.\n3. **Feedback and grievance mechanisms** — Establish clear, accessible channels for concerns, with guaranteed response times and the ability to review decisions.\n4. **Distributed authority** — Avoid concentration of power by rotating roles, sharing responsibilities, and establishing checks and balances.\n5. **Periodic review and sunset clauses** — Set regular evaluations of stewardship practices and clear conditions under which authority is withdrawn or renegotiated.\n6. **Ethical frameworks and codes of conduct** — Explicit ethical principles (e.g., respect for autonomy, beneficence, justice) that guide decisions and are agreed by all stewards.\n7. **Capacity-building for stakeholders** — Invest in education and resources so community members can meaningfully participate and hold stewards accountable.\n\nWhen these safeguards are built into the design of stewardship arrangements, the risk of paternalism is reduced and stewardship remains a collaborative, trust-based relationship that fosters long-term empowerment.",
+  "expected_doorway": {
+    "title": "What Is Overflow? Reframing Abundance Beyond Wealth Accumulation",
+    "url": "https://geralddaquila.com/2026/05/31/what-is-overflow-reframing-abundance-beyond-wealth-accumulation/",
+    "rationale": "This Living Archive essay directly examines stewardship's shadow: care can become control, responsibility paternalism, and protection domination. It explains that healthy stewardship remains accountable, strengthens agency, and creates capacity rather than dependency. It is therefore a direct conceptual continuation of the question, unlike the previously displayed Sovereign Kit inventory, which concerns operational resource readiness."
+  },
+  "doorway_status": "VERIFIED_CANONICAL_DESTINATION",
+  "observed_doorway_title": "Standard Inventory — The “Sovereign Kit”",
+  "assertions": [
+    "Explains that stewardship becomes paternalistic when a steward substitutes their judgment for affected people's participation, consent, or accountability.",
+    "Identifies four structural dynamics: decision-making without representation, assumed superiority, control of resources, and lack of recourse.",
+    "Sets out seven safeguards: participatory governance; transparency and open data; feedback and grievance mechanisms; distributed authority; periodic review and sunset clauses; ethical frameworks and codes of conduct; and stakeholder capacity-building.",
+    "Connects these safeguards to the governing purpose of stewardship: a collaborative, trust-based relationship that strengthens agency rather than creating dependency.",
+    "Preserves the corrected What Is Overflow? continuation because it directly examines care becoming control, responsibility becoming paternalism, and the need to strengthen agency and capacity.",
+    "Retains the originally displayed Sovereign Kit title as provenance only; it is not approved as the continuation for this question."
+  ],
+  "provenance": {
+    "source": "User-supplied screenshot of the Guide visitor-facing Search response, reviewed and explicitly approved for Gold Star elevation after correcting the doorway recommendation.",
+    "source_date": "2026-12-03",
+    "live_surface": "Guide visitor-facing Search response",
+    "source_ref": "User-supplied image(3).webp and explicit user instruction to elevate after addressing the doorway weakness.",
+    "screenshot_filename": "image(3).webp",
+    "screenshot_sha256": "270e78ff3855774549de9483c20e6f0d6c19a6efb2209c713ace6d5413d36369",
+    "review_assessment": "Assistant assessment: 9.3/10; not a user-assigned rating.",
+    "observed_doorway": {
+      "title": "Standard Inventory — The “Sovereign Kit”",
+      "disposition": "RETAINED_AS_OBSERVED_PROVENANCE_ONLY",
+      "reason": "The destination concerns operational resource readiness and is not sufficiently direct for a question about paternalistic stewardship and safeguards."
+    },
+    "canonical_destination_verification": {
+      "method": "WordPress REST API and connected Living Archive content retrieval",
+      "post_id": 56921,
+      "post_type": "post",
+      "status": "publish",
+      "title": "What Is Overflow? Reframing Abundance Beyond Wealth Accumulation",
+      "permalink": "https://geralddaquila.com/2026/05/31/what-is-overflow-reframing-abundance-beyond-wealth-accumulation/",
+      "content_match": "The published essay explicitly addresses the shadow of stewardship: care can become control, responsibility paternalism, and protection domination; healthy stewardship remains accountable, strengthens agency, and creates capacity rather than dependency."
+    },
+    "evidence_boundary": "The screenshot establishes the exact visitor-facing question, answer, and originally displayed Sovereign Kit title. The replacement destination is independently verified as a published Living Archive post (ID 56921) with content directly relevant to the question. The screenshot does not establish that the corrected destination has already been rendered in a live visitor response, provider invocation provenance, request-level deployment identity, held-out transfer, or measured visitor outcomes."
+  },
+  "freeze_policy": "immutable_user_approved_gold_standard",
+  "known_theme": "stewardship, paternalism, participation, consent, accountability, agency, institutional safeguards, distributed authority",
+  "runtime_transfer": false,
+  "transferable_lesson": "For this standalone exemplar, identify how stewardship authority can become paternalistic and specify institutional safeguards that preserve affected people's agency, meaningful participation, recourse, and capacity. This record does not authorize active runtime or adaptive transfer.",
+  "transfer_boundary": "Exact-answer authority applies only to the normalized exact question recorded here. Do not transfer exact wording or the seven-item list as a universal governance code. Specific authority, consent, representation, review, and remedy requirements depend on the institution, affected people, governing mandate, and context. No active structural transfer or runtime/adaptive transfer is authorized.",
+  "gold_star_capabilities": {
+    "generation_class": "user_approved_response_quality_exemplar",
+    "standalone_response_quality_exemplar": true,
+    "exact_answer_authority": true,
+    "active_quality_contributor": false,
+    "deterministic_fallback_eligible": false,
+    "reasoning_family": "stewardship_without_paternalism_accountable_agency",
+    "transferable_discipline": "NOT_AUTHORIZED: this record is a standalone response-quality exemplar and does not authorize active runtime or adaptive transfer.",
+    "abstention_boundary": "Do not treat the seven safeguards as a complete legal or constitutional test for every institution. Do not assume consultation alone is participation, formal transparency alone creates accountability, or expertise alone confers authority. No exact-answer authority, deterministic fallback, active quality contribution, or runtime/adaptive transfer is granted. Exact-answer authority is limited to this exact normalized question; do not apply to paraphrases or adjacent questions."
+  },
+  "reasoning_family": "stewardship_without_paternalism_accountable_agency",
+  "user_reviewed_response": true,
+  "explicit_user_elevation_approval": true,
+  "approval_state": "User reviewed the visitor-facing response and explicitly authorized Gold Star elevation on 2026-12-03 after the doorway recommendation was corrected.",
+  "elevation_approval_evidence": "User instruction on 2026-12-03: “elevate to gold star, after addressing weakness of doorway recommendation”.",
+  "user_approved_at": "2026-12-03",
+  "numbering_status": "UNASSIGNED",
+  "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+  "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested.",
+  "question_family_review": {
+    "family_id": "qf-051240bfa923707c",
+    "classification": "NEW_QUESTION_FAMILY",
+    "reviewed_by": "user",
+    "reviewed_at": "2026-12-03",
+    "rationale": "The canonical registry contains no approved record for this normalized exact visitor question. It is admitted as a new exact-question family and solely as a standalone response-quality exemplar, not as a formal USE reasoning taxonomy family.",
+    "related_benchmark_ids": []
+  },
+  "admission_boundary": "Exact-query answer authority for this one normalized exact question only, plus standalone response-quality exemplar. No active quality contribution, deterministic fallback eligibility, runtime/adaptive transfer, or display serial.",
+  "assistant_assessment_out_of_10": 9.3,
+  "rating_out_of_10": null
+}
