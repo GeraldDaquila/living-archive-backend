@@ -97,17 +97,10 @@ def test_near_miss_is_immutable_and_candidate_is_not_prematurely_registered():
     assert candidate["status"] == "GOLD_STAR_APPROVED_STANDALONE_EXEMPLAR"
     assert candidate["expected_doorway"]["title"] == EXPECTED_TITLE
     assert candidate["expected_doorway"]["url"] == EXPECTED_URL
-    assert candidate["expected_response"] == (
-        "Accountability and humility reinforce each other because each one makes the other possible and sustainable. "
-        "Accountability without humility easily becomes blame, defensiveness, or performance—people admit fault only "
-        "to protect their image, not to change. Humility without accountability easily becomes passive self-criticism "
-        "or vague good intentions that never reach behavior.\\n\\n"
-        "Together they form a loop: humility lets a person see their own part in a problem without collapsing into shame, "
-        "and accountability turns that insight into repair, changed behavior, and restored trust. Each success in owning "
-        "a mistake deepens humility, and each act of honest self-appraisal makes future accountability easier. The "
-        "relationship is not about endless self-condemnation: it is about clear-eyed responsibility paired with the "
-        "willingness to learn and make amends."
-    )
+    expected_frozen_answer = """Accountability and humility reinforce each other because each one makes the other possible and sustainable. Accountability without humility easily becomes blame, defensiveness, or performance—people admit fault only to protect their image, not to change. Humility without accountability easily becomes passive self-criticism or vague good intentions that never reach behavior.
+
+Together they form a loop: humility lets a person see their own part in a problem without collapsing into shame, and accountability turns that insight into repair, changed behavior, and restored trust. Each success in owning a mistake deepens humility, and each act of honest self-appraisal makes future accountability easier. The relationship is not about endless self-condemnation: it is about clear-eyed responsibility paired with the willingness to learn and make amends."""
+    assert candidate["expected_response"] == expected_frozen_answer
     assert candidate["user_reviewed_response"] is True
     assert candidate["explicit_user_elevation_approval"] is True
     assert candidate["rating_out_of_10"] == 9.3
