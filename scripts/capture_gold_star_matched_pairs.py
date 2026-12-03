@@ -566,16 +566,17 @@ async def capture(args) -> dict:
             transport=transport, base_url="http://gold-star-evaluation.local",
             timeout=httpx.Timeout(args.timeout_seconds),
         ) as client:
-            provider_lane_available = True
             provider_attempted = False
             for case_index, case in enumerate(cases):
                 arms = {}
                 call_order = _counterbalanced_arm_order(case_index)
                 attempted_arm_order = []
+                # A failed arm invalidates its matched pair, but should not suppress
+                # independent, pre-registered cases. Keep exact provider/model pinning
+                # and the original per-arm failure gates; never clear or bypass real
+                # Provider Bank health state, and never fall back to a sibling lane.
+                # Continue the suite so the evidence records each case's own outcome.
                 for arm in call_order:
-                    if not provider_lane_available:
-                        arms[arm] = _skipped_arm("previous_pinned_provider_attempt_unavailable")
-                        continue
                     if provider_attempted and args.inter_call_delay_seconds:
                         await asyncio.sleep(args.inter_call_delay_seconds)
                     attempted_arm_order.append(arm)
@@ -583,16 +584,6 @@ async def capture(args) -> dict:
                         client, evaluation_context, provider, model, case["query"], arm
                     )
                     provider_attempted = True
-                    result = arms[arm]
-                    if (
-                        not result["llm_invoked"]
-                        or result["provider"] != provider
-                        or result["model"] != model
-                        or result["http_status"] != 200
-                    ):
-                        # A deterministic fallback, 429, timeout, or attribution mismatch
-                        # closes this pinned lane. Do not spend more quota on doomed pairs.
-                        provider_lane_available = False
 
                 control, treatment = arms["control"], arms["treatment"]
                 failures = []
