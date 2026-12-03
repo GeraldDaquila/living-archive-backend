@@ -11037,6 +11037,26 @@ def _wordpress_search_canonical_candidates(query, *, limit=3, deadline_monotonic
         "https://geralddaquila.com/wp-json/wp/v2/search"
         f"?search={quote(search_text, safe='')}&per_page=10"
     )
+    # Correlate canonical discovery with the active visitor request without
+    # logging visitor wording or raw search terms. This makes repeated-search
+    # diagnosis distinguishable from concurrent requests in Render logs.
+    _retrieval_request_id = None
+    try:
+        _retrieval_context = _gold_star_ledger.current_request_context()
+        if isinstance(_retrieval_context, dict):
+            _retrieval_request_id = str(
+                _retrieval_context.get("request_id") or ""
+            ).strip().casefold() or None
+    except Exception:
+        _retrieval_request_id = None
+    _search_fingerprint = hashlib.sha256(
+        search_text.casefold().encode("utf-8")
+    ).hexdigest()[:12]
+    print(
+        "The Guide canonical search recovery: started "
+        f"request_id={_retrieval_request_id or 'unavailable'} "
+        f"search_fingerprint={_search_fingerprint} limit={int(limit)}."
+    )
     search_timeout = _guide_bounded_retrieval_timeout(
         2.0, deadline_monotonic
     )
@@ -11133,7 +11153,12 @@ def _wordpress_search_canonical_candidates(query, *, limit=3, deadline_monotonic
     candidate_slice = ranked[:limit]
     with ThreadPoolExecutor(max_workers=max(1, min(limit, len(candidate_slice)))) as executor:
         recovered = [item for item in executor.map(fetch_candidate, candidate_slice) if item]
-    print(f"The Guide canonical search recovery: search_terms={len(search_text.split())}, candidates={len(recovered)}.")
+    print(
+        "The Guide canonical search recovery: completed "
+        f"request_id={_retrieval_request_id or 'unavailable'} "
+        f"search_fingerprint={_search_fingerprint} "
+        f"search_terms={len(search_text.split())} candidates={len(recovered)}."
+    )
     return recovered
 
 
