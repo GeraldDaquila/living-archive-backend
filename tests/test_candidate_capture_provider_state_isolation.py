@@ -58,7 +58,7 @@ def test_original_hooks_and_baseline_restore_after_arm_exception():
 
     wrapped = _make_isolated_request_arm(failing_request, bank)
     with pytest.raises(RuntimeError, match="simulated capture failure"):
-        asyncio.run(wrapped(None, None, "p", "m", "q", "control"))
+        asyncio.run(wrapped(None, None, "p", "m", "q", "control", timeout_seconds=10))
 
     assert bank._STATE == {"models": {"lane": {"failures": 2}}, "quality": {}, "provider_cursor": 4}
     assert bank._sync_shared_state is original_sync
