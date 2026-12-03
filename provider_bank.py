@@ -995,19 +995,35 @@ def _provider_http_timeout():
 
 
 
-# Optional evaluation-only transport receipt sink. Never affects routing/results.
-_HTTP_TRANSPORT_RECEIPT_SINK = None
+# Optional evaluation-only receipt observer is context-local, never process-global.
+# This prevents concurrent Guide requests from cross-associating transport receipts.
+_HTTP_TRANSPORT_RECEIPT_SINK = contextvars.ContextVar(
+    "use_http_transport_receipt_sink", default=None
+)
 
 def set_http_transport_receipt_sink(sink):
-    global _HTTP_TRANSPORT_RECEIPT_SINK
+    """Set the receipt sink for the current execution context; return prior sink."""
     if sink is not None and not callable(sink):
         raise TypeError("transport receipt sink must be callable or None")
-    previous = _HTTP_TRANSPORT_RECEIPT_SINK
-    _HTTP_TRANSPORT_RECEIPT_SINK = sink
+    previous = _HTTP_TRANSPORT_RECEIPT_SINK.get()
+    _HTTP_TRANSPORT_RECEIPT_SINK.set(sink)
     return previous
 
 def _get_http_transport_receipt_sink():
-    return _HTTP_TRANSPORT_RECEIPT_SINK
+    return _HTTP_TRANSPORT_RECEIPT_SINK.get()
+
+from contextlib import contextmanager
+
+@contextmanager
+def http_transport_receipt_scope(sink):
+    """Temporarily scope evaluation receipts to this request/task context."""
+    if sink is not None and not callable(sink):
+        raise TypeError("transport receipt sink must be callable or None")
+    token = _HTTP_TRANSPORT_RECEIPT_SINK.set(sink)
+    try:
+        yield
+    finally:
+        _HTTP_TRANSPORT_RECEIPT_SINK.reset(token)
 
 def _bounded_transport_request_id(headers_obj):
     """Extract only known provider request-ID headers, normalized and capped."""
@@ -1034,7 +1050,7 @@ def _http_json(url, headers, payload, provider, model, timeout=None):
             receipt_sink(record)
         except Exception:
             pass
-    emit_receipt(outcome="request_started", http_status=None, request_id=None, response_sha256=None, error_category=None)
+    emit_receipt(outcome="request_prepared", http_status=None, request_id=None, response_sha256=None, error_category=None)
     if timeout is None:
         timeout = _provider_http_timeout()
     else:
