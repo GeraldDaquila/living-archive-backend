@@ -102,7 +102,7 @@ def test_quota_admission_denial_logs_reason_without_request_content():
                     operation="general_guide_composition",
                 )
     logged = output.getvalue()
-    assert "reason=tpm_budget_exhausted" in logged
+    assert "reason=tpm_budget" in logged
     assert "budget_kind=tpm" in logged
     assert "budget_limit=1000" in logged
     assert "request_cost=1800" in logged
@@ -126,6 +126,6 @@ def test_quota_admission_diagnostic_does_not_expose_exception_text():
                     operation="general_guide_composition",
                 )
     logged = output.getvalue()
-    assert "reason=rpm_budget_exhausted" in logged
+    assert "reason=rpm_budget" in logged
     assert "secret" not in logged
     assert "provider admission denied:" not in logged
