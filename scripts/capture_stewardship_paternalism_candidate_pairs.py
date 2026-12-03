@@ -191,29 +191,25 @@ def main() -> int:
     original_installer = capture_harness._install_observers
     original_request_arm = capture_harness._request_arm
 
-    # Candidate-only isolation: each arm starts from the same process-local
-    # Provider Bank snapshot, and shared health refresh/persistence is disabled
-    # for the duration of that ASGI request. Experimental capture must never
-    # mutate WordPress shared provider-health state.
+    # Capture executes paired requests serially in this harness. Take an
+    # independent local Provider Bank snapshot for every arm and suppress
+    # shared-state refresh/write calls only while that arm is executing.
     import copy
     import provider_bank
 
     baseline_provider_state = copy.deepcopy(provider_bank._STATE)
     original_sync_shared_state = provider_bank._sync_shared_state
     original_persist_shared_state = provider_bank._persist_shared_state
+    original_request_arm = capture_harness._request_arm
 
-    def isolated_sync_shared_state(*args, **kwargs):
-        return None
-
-    def isolated_persist_shared_state(*args, **kwargs):
-        return True
-
-    async def isolated_request_arm(*args, **kwargs):
+    async def isolated_request_arm(client, evaluation_context, provider, model, query, arm):
         provider_bank._STATE = copy.deepcopy(baseline_provider_state)
-        provider_bank._sync_shared_state = isolated_sync_shared_state
-        provider_bank._persist_shared_state = isolated_persist_shared_state
+        provider_bank._sync_shared_state = lambda *args, **kwargs: None
+        provider_bank._persist_shared_state = lambda *args, **kwargs: True
         try:
-            return await original_request_arm(*args, **kwargs)
+            return await original_request_arm(
+                client, evaluation_context, provider, model, query, arm
+            )
         finally:
             provider_bank._STATE = copy.deepcopy(baseline_provider_state)
             provider_bank._sync_shared_state = original_sync_shared_state
