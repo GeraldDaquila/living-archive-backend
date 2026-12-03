@@ -221,6 +221,18 @@ def _safe_provider_identity(payload: dict) -> tuple[str, str, bool]:
     return provider, model, bool(attributable)
 
 
+def _receipt_confirms_provider_response(provenance_claims_llm: bool, provider: str, model: str, receipt: dict | None) -> bool:
+    """Fail closed unless a successful adapter receipt matches final provenance."""
+    return bool(
+        provenance_claims_llm
+        and isinstance(receipt, dict)
+        and receipt.get("provider_invoked") is True
+        and receipt.get("outcome") == "provider_response"
+        and str(receipt.get("provider") or "") == str(provider or "")
+        and str(receipt.get("model") or "") == str(model or "")
+    )
+
+
 def _exact_provider_model_candidates(candidates: list[dict], provider: str, model: str) -> list[dict]:
     """Return only the exact pinned lane; never admit sibling-model fallback."""
     return [
@@ -402,12 +414,8 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
         # Final response labels alone are not provider evidence. Fail closed unless
         # the adapter-boundary receipt proves a successful response from the exact
         # provider/model claimed by the response envelope.
-        llm_invoked = bool(
-            provenance_claims_llm
-            and actual_invocation
-            and actual_invocation.get("outcome") == "provider_response"
-            and str(actual_invocation.get("provider") or "") == actual_provider
-            and str(actual_invocation.get("model") or "") == actual_model
+        llm_invoked = _receipt_confirms_provider_response(
+            provenance_claims_llm, actual_provider, actual_model, actual_invocation
         )
         if actual_invocation:
             boundary_summary = {
