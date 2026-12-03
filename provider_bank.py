@@ -3036,6 +3036,27 @@ def _call(use_core, item, messages, max_tokens, schema=None, timeout_override=No
 _PROVIDER_OPERATION_CONTEXT = contextvars.ContextVar("use_provider_operation_context", default=None)
 
 
+# Optional evaluation-only observer. It receives bounded metadata only; never prompts, answers, or credentials.
+_PROVIDER_BOUNDARY_DIAGNOSTIC_SINK = None
+
+def set_provider_boundary_diagnostic_sink(sink):
+    """Install a temporary, caller-owned observer for isolated QA capture."""
+    global _PROVIDER_BOUNDARY_DIAGNOSTIC_SINK
+    _PROVIDER_BOUNDARY_DIAGNOSTIC_SINK = sink if callable(sink) else None
+
+def get_provider_boundary_diagnostic_sink():
+    """Return the currently installed observer so isolated callers can restore it."""
+    return _PROVIDER_BOUNDARY_DIAGNOSTIC_SINK
+
+def _emit_provider_boundary_diagnostic(record):
+    sink = _PROVIDER_BOUNDARY_DIAGNOSTIC_SINK
+    if callable(sink):
+        try:
+            sink(dict(record))
+        except Exception:
+            # Diagnostic observers must never alter provider routing or answer behavior.
+            pass
+
 def _quota_guarded_call(use_core, item, messages, max_tokens, schema=None, timeout_override=None, operation=None):
     """Apply bounded quota admission and record safe latency diagnostics."""
     operation = operation or _PROVIDER_OPERATION_CONTEXT.get()
@@ -3044,6 +3065,12 @@ def _quota_guarded_call(use_core, item, messages, max_tokens, schema=None, timeo
     try:
         reservation = reserve_provider_call(provider, model, messages, max_tokens)
     except QuotaAdmissionDenied as exc:
+        _emit_provider_boundary_diagnostic({
+            "provider_invoked": False, "provider": provider, "model": model,
+            "outcome": "quota_admission_denied",
+            "fallback_reason": str(getattr(exc, "reason", "quota_denied") or "quota_denied"),
+            "operation": str(operation or "unknown"),
+        })
         # Admission failures happen before transport. Record the structured,
         # non-secret reason so route-level denial counts are diagnosable.
         # Never log request content, credentials, or upstream error bodies.
@@ -3065,6 +3092,12 @@ def _quota_guarded_call(use_core, item, messages, max_tokens, schema=None, timeo
         _gold_star_trace.record_provider_candidate_attempt("general_guide_composition")
     started = time.perf_counter()
     outcome = "error"
+    bounded_error_reason = "provider_error_or_timeout"
+    _emit_provider_boundary_diagnostic({
+        "provider_invoked": True, "provider": provider, "model": model,
+        "outcome": "attempt_started", "fallback_reason": None,
+        "operation": str(operation or "unknown"),
+    })
     try:
         result = _call(
             use_core, item, messages, max_tokens, schema,
@@ -3073,8 +3106,29 @@ def _quota_guarded_call(use_core, item, messages, max_tokens, schema=None, timeo
         reservation.settle_output(result)
         outcome = "ok"
         return result
+    except Exception as exc:
+        category = str(getattr(exc, "category", "") or "").casefold()
+        allowed_categories = {"unavailable", "timeout", "rate_limit", "quota", "invalid_response", "transport"}
+        if category in allowed_categories:
+            bounded_error_reason = category
+        elif isinstance(exc, TimeoutError):
+            bounded_error_reason = "timeout"
+        elif isinstance(exc, urllib.error.HTTPError):
+            bounded_error_reason = "http_error"
+        elif isinstance(exc, urllib.error.URLError):
+            bounded_error_reason = "transport"
+        else:
+            bounded_error_reason = "provider_error"
+        raise
     finally:
         elapsed = time.perf_counter() - started
+        _emit_provider_boundary_diagnostic({
+            "provider_invoked": True, "provider": provider, "model": model,
+            "outcome": "provider_response" if outcome == "ok" else "provider_error",
+            "fallback_reason": None if outcome == "ok" else bounded_error_reason,
+            "operation": str(operation or "unknown"),
+            "elapsed_seconds": round(elapsed, 3),
+        })
         if outcome == "ok":
             with _PROVIDER_LATENCY_LOCK:
                 previous = _PROVIDER_LATENCY_EWMA.get((provider, model))
