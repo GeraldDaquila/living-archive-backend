@@ -21,6 +21,8 @@ def test_present_moment_orientation_is_admitted_as_standalone_gold_star():
     assert record["explicit_user_elevation_approval"] is True
     assert record["freeze_policy"] == "immutable_user_approved_gold_standard"
     assert record["runtime_transfer"] is True
+    assert record["runtime_transfer_authorization"]["authorized_by"] == "user"
+    assert record["runtime_transfer_authorization"]["scope"].startswith("Cross-question structural guidance only")
     assert record["numbering_status"] == "UNASSIGNED"
     caps = record["gold_star_capabilities"]
     assert caps["standalone_response_quality_exemplar"] is False
