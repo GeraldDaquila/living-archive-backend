@@ -683,19 +683,10 @@ def test_user_approved_gold_stars_have_explicit_runtime_capability_classificatio
         record for record in registry["records"]
         if record["status"] == "USER_APPROVED_GOLD_STANDARD"
     ]
-    # Gold Stars are an intentionally growing registry. Validate the
-    # classification invariant for every approved exemplar rather than freezing
-    # the test to a historical record count.
     assert approved
     for record in approved:
         capability = record.get("gold_star_capabilities")
-        # Canonical continuation records predate the capability object and carry
-        # their transfer contract in the record-level fields.
         if not capability:
-            # Some historically approved exemplars are canonical learning records
-            # but do not yet have an exact response fixture. They remain in the
-            # single approved inventory; fixture incompleteness is evidence
-            # metadata, not a second approval status.
             if record.get("fixture_state") == "PENDING_EXACT_FIXTURE":
                 assert record.get("provenance", {}).get("evidence_boundary")
                 assert record.get("freeze_policy")
@@ -707,29 +698,16 @@ def test_user_approved_gold_stars_have_explicit_runtime_capability_classificatio
             assert record.get("transferable_lesson")
             assert record.get("transfer_boundary")
             continue
-        # Historical provenance determines generation class; do not erase
-        # distinct approved recovery and delegated-judgment classes.
         assert capability.get("generation_class")
-        # Some approved records are qualitative-transfer exemplars by explicit
-        # capability contract; exact replay authority must not be invented.
         assert isinstance(capability.get("exact_answer_authority"), bool)
         if record.get("superseded_by_benchmark_id"):
-            # Historical duplicate is preserved for provenance only.
             assert record.get("runtime_transfer") is False
             assert record.get("runtime_exact_query_successor") == record.get("superseded_by_benchmark_id")
+            assert capability.get("exact_answer_authority") is False
+            assert capability.get("active_quality_contributor") is False
+            assert capability.get("deterministic_fallback_eligible") is False
+        elif record.get("runtime_transfer") is False and capability.get("generation_class") == "user_approved_response_quality_exemplar":
             assert capability.get("exact_answer_authority") is capability.get("exact_question_only_serving", False)
-            assert capability.get("active_quality_contributor") is False
-            assert capability.get("deterministic_fallback_eligible") is False
-        elif record.get("runtime_transfer") is False and capability.get("generation_class") == "user_approved_response_quality_exemplar":
-            assert capability.get("exact_answer_authority") is False
-            assert capability.get("active_quality_contributor") is False
-            assert capability.get("deterministic_fallback_eligible") is False
-            if capability.get("standalone_response_quality_exemplar") is True:
-                assert not record.get("paired_active_benchmark_id")
-            else:
-                assert record.get("paired_active_benchmark_id")
-        elif record.get("runtime_transfer") is False and capability.get("generation_class") == "user_approved_response_quality_exemplar":
-            assert capability.get("exact_answer_authority") is False
             assert capability.get("active_quality_contributor") is False
             assert capability.get("deterministic_fallback_eligible") is False
             if capability.get("standalone_response_quality_exemplar") is True:
@@ -931,11 +909,11 @@ def test_gold_star_has_one_strict_canonical_definition():
         capability = record.get("gold_star_capabilities") or {}
         if record.get("superseded_by_benchmark_id"):
             assert record.get("runtime_transfer") is False, record["benchmark_id"]
-            assert capability.get("exact_answer_authority") is capability.get("exact_question_only_serving", False), record["benchmark_id"]
+            assert capability.get("exact_answer_authority") is False, record["benchmark_id"]
             assert capability.get("active_quality_contributor") is False, record["benchmark_id"]
             assert capability.get("deterministic_fallback_eligible") is False, record["benchmark_id"]
         elif record.get("runtime_transfer") is False and capability.get("generation_class") == "user_approved_response_quality_exemplar":
-            assert capability.get("exact_answer_authority") is False, record["benchmark_id"]
+            assert capability.get("exact_answer_authority") is capability.get("exact_question_only_serving", False), record["benchmark_id"]
             assert capability.get("active_quality_contributor") is False, record["benchmark_id"]
             assert capability.get("deterministic_fallback_eligible") is False, record["benchmark_id"]
             if capability.get("standalone_response_quality_exemplar") is True:
@@ -952,7 +930,6 @@ def test_gold_star_has_one_strict_canonical_definition():
             assert capability.get("active_quality_contributor") is True, record["benchmark_id"]
         assert isinstance(capability.get("deterministic_fallback_eligible"), bool), record["benchmark_id"]
         assert record.get("fixture_state") != "PENDING_EXACT_FIXTURE", record["benchmark_id"]
-
 
 def test_incomplete_evidence_records_are_not_counted_as_gold_stars():
     registry = _registry()
