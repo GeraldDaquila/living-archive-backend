@@ -4,9 +4,9 @@
 Define bounded evidence emitted at the shared outbound HTTP transport seam for explicitly opted-in matched-pair capture. This contract is diagnostic and must not influence visitor response generation, provider arbitration, retries, quotas, or fallback behavior.
 
 ## Receipt fields
-- capture/request correlation identifier and operation
+- capture-arm correlation, selected operation, and provider/model identity
 - selected Provider Bank provider and model
-- transport outcome: not_started, request_started, http_response_received, http_error, network_error, timeout, or malformed_response
+- transport outcome: not_started, request_prepared, http_response_received, http_error, network_error, timeout, or malformed_response
 - HTTP status when a response exists
 - provider request identifier only when extracted from a documented response header and normalized to a bounded opaque string
 - response-body SHA-256 digest; never include response body or prompt text
@@ -21,7 +21,7 @@ Do not record credentials, authorization headers, full headers, prompts, answers
 4. Independently authenticated upstream invocation: requires provider-signed or separately trusted transport evidence. This contract does not claim that level.
 
 ## Fail-closed capture attribution
-A matched-pair arm may be described as HTTP-transport-observed only when its receipt correlates to the exact arm/operation and records request_started plus a terminal HTTP response or transport outcome. Missing, mismatched, duplicate, or malformed receipts do not count. Adapter response provenance alone must not be upgraded to HTTP-observed status.
+A matched-pair arm may be described as HTTP-transport-observed only when its receipt correlates to the exact arm/operation and records request_prepared plus a terminal HTTP response or transport outcome. Missing, mismatched, duplicate, or malformed receipts do not count. Adapter response provenance alone must not be upgraded to HTTP-observed status.
 
 ## Test requirements
 - mock successful HTTP response and assert status, bounded request ID, digest, and correlation
@@ -32,5 +32,14 @@ A matched-pair arm may be described as HTTP-transport-observed only when its rec
 - observer exceptions do not alter provider call results
 - no changes to provider selection, routing, retries, quota, or production visitor behavior
 
-## Status
-Contract/documentation only. Implementation and synthetic tests are a separate reviewable change. No live provider call, paid capture, deployment, candidate activation, or registry mutation is authorized by this document.
+## Implementation status
+The Provider Bank seam, synthetic observer tests, and matched-pair capture script implement arm-scoped receipt collection and fail-closed validation. Capture requires exactly one prepared marker and one successful HTTP 200 terminal receipt matching the capture arm, selected provider/model, and operation. This remains local transport evidence, not independently authenticated upstream execution or semantic certification. No live provider call, paid capture, deployment, candidate activation, or registry mutation is authorized by this document.
+
+
+## Receipt observer scope
+
+The optional sink is stored in a Python execution-context variable, not a process-global mutable slot. Capture code should install it with `http_transport_receipt_scope(sink)` around the evaluation operation. This isolates concurrent request/task contexts and resets automatically when the scope exits. The initial `request_prepared` event records local request construction only; it does not prove that `urlopen` ran, a socket connected, or the upstream provider received the request.
+
+
+## Current capture lane eligibility
+The matched-pair HTTP-receipt capture harness currently excludes the Groq Provider Bank lane because its production adapter uses the Groq SDK rather than the shared `_http_json` seam. Eligible lanes must pass the harness's generation-configuration fingerprint and emit exactly one arm/operation/provider/model-matched prepared marker plus one HTTP 200 terminal receipt. This is an evidence coverage restriction for this harness only; it does not remove Groq from Provider Bank eligibility or affect normal routing.
