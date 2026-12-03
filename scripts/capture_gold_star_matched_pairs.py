@@ -480,12 +480,43 @@ async def capture(args) -> dict:
     # No provider or model is hardcoded by the workflow. The selected lane is
     # recorded and held constant for both arms of each pair; if it becomes
     # unavailable, the pair fails closed rather than silently switching lanes.
+    # The capture must know how to fingerprint the selected lane's effective
+    # generation settings before producing evidence. Provider Bank includes more
+    # production lanes than this evaluation harness currently fingerprints; do
+    # not let an unsupported lane run six paid calls and then crash at report
+    # construction with no artifacts. Filter only by this evidence capability,
+    # not by provider preference, and fail clearly if none remain.
+    fingerprintable = []
+    unsupported_lanes = []
+    for candidate in eligible:
+        candidate_provider = str(candidate.get("provider") or "").strip()
+        candidate_model = str(candidate.get("model") or "").strip()
+        try:
+            _generation_config_for_lane(
+                candidate_provider, candidate_model,
+                {
+                    "route_operation": "general_guide_composition",
+                    "requested_max_tokens": 1800,
+                    "max_tokens": 1800,
+                    "schema_mode": "json_object",
+                    "schema_sha256": None,
+                    "provider_timeout_seconds": args.provider_timeout_seconds,
+                },
+                args.inter_call_delay_seconds,
+            )
+        except ValueError:
+            unsupported_lanes.append(f"{candidate_provider}/{candidate_model}")
+            continue
+        fingerprintable.append(candidate)
     try:
-        chosen = _choose_provider_candidate(eligible, "", "")
+        chosen = _choose_provider_candidate(fingerprintable, "", "")
     except RuntimeError as exc:
         raise RuntimeError(
-            "Provider Bank has no currently eligible provider/model for this operation. "
-            "Check its configured credentials, health, and routing policy; do not bypass them."
+            "Provider Bank has no eligible lane supported by this matched-pair "
+            "evidence fingerprint. No provider calls were made. "
+            f"Unsupported eligible lanes: {', '.join(unsupported_lanes) or 'none'}. "
+            "Extend and test the lane-specific generation fingerprint before capture; "
+            "do not bypass Provider Bank health, credentials, or routing policy."
         ) from exc
     provider = str(chosen.get("provider") or "").strip()
     model = str(chosen.get("model") or "").strip()
