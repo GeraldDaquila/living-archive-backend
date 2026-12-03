@@ -89,7 +89,21 @@ def validate(sheet: dict | None = None, require_locked: bool = False):
     }
     flags = set(protocol.get("critical_failure_flags", []))
     outcomes = set(protocol.get("pairwise_outcome_codes", []))
-    review_errors = {r.get("case_id", "MISSING_ID"): validate_review(r, dimensions, flags, outcomes, require_locked) for r in reviews}
+    # An untouched template is a valid package-only state: it proves protocol
+    # and case coverage without pretending blank reviews are scores. Once any
+    # review data is entered, validate every row; completed scoring stays gated.
+    template_only = (not require_locked and all(
+        not r.get("answer_x", "").strip() and not r.get("answer_y", "").strip()
+        and all(not r.get(who, {}).get("scores")
+                and not r.get(who, {}).get("rationale", "").strip()
+                and not r.get(who, {}).get("pairwise_outcome", "")
+                and not r.get(who, {}).get("critical_failure_flags", [])
+                for who in ("reviewer_1", "reviewer_2", "adjudication"))
+        and r.get("adjudication", {}).get("locked") is False for r in reviews))
+    review_errors = {} if template_only else {
+        r.get("case_id", "MISSING_ID"): validate_review(r, dimensions, flags, outcomes, require_locked)
+        for r in reviews
+    }
     review_errors = {k:v for k,v in review_errors.items() if v}
     checks["review_scores_and_flags_valid"] = not review_errors
     checks["all_reviews_locked"] = all(r.get("adjudication", {}).get("locked") is True for r in reviews) if require_locked else True
