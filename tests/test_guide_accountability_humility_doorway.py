@@ -94,8 +94,27 @@ def test_near_miss_is_immutable_and_candidate_is_not_prematurely_registered():
     assert near_miss["observed_response_capture"]["sha256"] == (
         "81556f0c005b1bd0bbf070e2e7768c5d72f92170bad21fca4e9a4cc61d64b8dd"
     )
-    assert candidate["status"] == "STRUCTURAL_CANDIDATE_PENDING_POST_RELEASE_LIVE_REVIEW"
+    assert candidate["status"] == "GOLD_STAR_APPROVED_STANDALONE_EXEMPLAR"
     assert candidate["expected_doorway"]["title"] == EXPECTED_TITLE
+    assert candidate["expected_doorway"]["url"] == EXPECTED_URL
+    assert candidate["expected_response"] == (
+        "Accountability and humility reinforce each other because each one makes the other possible and sustainable. "
+        "Accountability without humility easily becomes blame, defensiveness, or performance—people admit fault only "
+        "to protect their image, not to change. Humility without accountability easily becomes passive self-criticism "
+        "or vague good intentions that never reach behavior.\\n\\n"
+        "Together they form a loop: humility lets a person see their own part in a problem without collapsing into shame, "
+        "and accountability turns that insight into repair, changed behavior, and restored trust. Each success in owning "
+        "a mistake deepens humility, and each act of honest self-appraisal makes future accountability easier. The "
+        "relationship is not about endless self-condemnation: it is about clear-eyed responsibility paired with the "
+        "willingness to learn and make amends."
+    )
+    assert candidate["user_reviewed_response"] is True
+    assert candidate["explicit_user_elevation_approval"] is True
+    assert candidate["rating_out_of_10"] == 9.3
+    assert candidate["freeze_policy"] == "immutable_exact_screenshot_answer_and_verified_doorway_pair"
+    assert candidate["provenance"]["screenshot_sha256"] == (
+        "68b84a45f6e2213da090bc1ec37a1880fc162080c76fdede3950bb8e118a2aff"
+    )
     assert candidate["runtime_transfer"] is False
     assert candidate["gold_star_capabilities"]["exact_answer_authority"] is False
     assert candidate["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
