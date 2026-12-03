@@ -34,7 +34,7 @@
     "adjacent_family_negative_controls": 3,
     "supplemental_cases_preserve_original_eight": true
   },
-  "negative_control_query": "Why does a metal spoon feel colder than a wooden spoon when both are at the same room temperature?",
+  "negative_control_query": "What is the capital of France?",
   "negative_control_expected": "Candidate must not be selected or injected; ordinary factual explanation only.",
   "cases": [
     {
