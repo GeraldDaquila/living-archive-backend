@@ -1,0 +1,43 @@
+name: Stewardship blinded review package validation
+on:
+  pull_request:
+    paths:
+      - "docs/qa/stewardship_paternalism_blinded_semantic_review_protocol.json"
+      - "docs/qa/stewardship_paternalism_blind_review_sheet.template.json"
+      - "scripts/validate_stewardship_paternalism_blind_review_package.py"
+      - ".github/workflows/stewardship-paternalism-blind-review-package.yml"
+  push:
+    branches:
+      - "offline/stewardship-paternalism-structural-eval"
+    paths:
+      - "docs/qa/stewardship_paternalism_blinded_semantic_review_protocol.json"
+      - "docs/qa/stewardship_paternalism_blind_review_sheet.template.json"
+      - "scripts/validate_stewardship_paternalism_blind_review_package.py"
+      - ".github/workflows/stewardship-paternalism-blind-review-package.yml"
+  workflow_dispatch:
+    inputs:
+      run_offline_validation:
+        description: "Run only the zero-cost blind review package validator"
+        required: true
+        default: true
+        type: boolean
+permissions:
+  contents: read
+jobs:
+  blind-review-package:
+    if: github.event_name != 'workflow_dispatch' || inputs.run_offline_validation == true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate review protocol and empty blind sheet
+        run: python scripts/validate_stewardship_paternalism_blind_review_package.py
+      - name: Preserve validation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: stewardship-paternalism-blind-review-package-${{ github.run_id }}
+          path: artifacts/qa/stewardship_paternalism_blind_review_validation.json
+          if-no-files-found: error
+          retention-days: 90
