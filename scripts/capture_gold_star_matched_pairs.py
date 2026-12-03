@@ -388,6 +388,28 @@ def _generation_config_for_lane(provider: str, model: str, arm_state: dict, inte
     raise ValueError(f"Matched-pair generation fingerprint is not defined for provider: {provider}")
 
 
+def _validate_http_transport_receipts(receipts: list[dict], arm: str, provider: str, model: str) -> bool:
+    """Require one arm/lane-matched successful HTTP terminal receipt and one prepared marker."""
+    if not isinstance(receipts, list):
+        return False
+    prepared = [item for item in receipts if isinstance(item, dict) and item.get("outcome") == "request_prepared"]
+    terminal = [
+        item for item in receipts
+        if isinstance(item, dict) and item.get("outcome") != "request_prepared"
+    ]
+    successful = [
+        item for item in terminal
+        if item.get("outcome") == "http_response_received"
+        and item.get("http_status") == 200
+        and item.get("capture_arm") == arm
+        and item.get("capture_provider") == provider
+        and item.get("capture_model") == model
+        and item.get("provider") == provider
+        and item.get("model") == model
+    ]
+    return len(prepared) == 1 and len(terminal) == 1 and len(successful) == 1
+
+
 async def _request_arm(client, evaluation_context, provider, model, query, arm, request_deadline_seconds):
     import httpx
 
@@ -451,24 +473,8 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
         if not isinstance(payload, dict):
             payload = {}
         actual_provider, actual_model, provenance_claims_llm = _safe_provider_identity(payload)
-        terminal_transport_receipts = [
-            item for item in transport_receipts
-            if item.get("outcome") != "request_prepared"
-        ]
-        successful_transport_receipts = [
-            item for item in terminal_transport_receipts
-            if item.get("outcome") == "http_response_received"
-            and item.get("http_status") == 200
-            and item.get("capture_arm") == arm
-            and item.get("capture_provider") == provider
-            and item.get("capture_model") == model
-            and item.get("provider") == provider
-            and item.get("model") == model
-        ]
-        http_transport_receipt_valid = (
-            len(terminal_transport_receipts) == 1
-            and len(successful_transport_receipts) == 1
-            and sum(item.get("outcome") == "request_prepared" for item in transport_receipts) == 1
+        http_transport_receipt_valid = _validate_http_transport_receipts(
+            transport_receipts, arm, provider, model
         )
         boundary_attempts = list(state.get("provider_boundary_attempts") or [])
         expected_operation = str(state.get("route_operation") or "")
