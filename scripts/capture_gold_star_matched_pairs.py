@@ -326,7 +326,7 @@ def _generation_config_for_lane(provider: str, model: str, arm_state: dict, inte
     raise ValueError(f"Matched-pair generation fingerprint is not defined for provider: {provider}")
 
 
-async def _request_arm(client, evaluation_context, provider, model, query, arm):
+async def _request_arm(client, evaluation_context, provider, model, query, arm, request_deadline_seconds):
     import httpx
 
     state: dict[str, Any] = {
@@ -353,13 +353,20 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm):
     try:
         try:
             with evaluation_context(arm=arm, provider=provider, model=model):
-                response = await client.post("/api/query", json={"query": query})
+                response = await asyncio.wait_for(
+                    client.post("/api/query", json={"query": query}),
+                    timeout=request_deadline_seconds,
+                )
             status_code = response.status_code
             try:
                 payload = response.json()
             except ValueError:
                 payload = {}
             error_type = None
+        except asyncio.TimeoutError:
+            status_code = None
+            payload = {}
+            error_type = "ASGIRequestDeadlineExceeded"
         except httpx.HTTPError as exc:
             status_code = None
             payload = {}
@@ -593,7 +600,8 @@ async def capture(args) -> dict:
                         flush=True,
                     )
                     arms[arm] = await _request_arm(
-                        client, evaluation_context, provider, model, case["query"], arm
+                        client, evaluation_context, provider, model, case["query"], arm,
+                        args.timeout_seconds,
                     )
                     provider_attempted = True
                     print(
