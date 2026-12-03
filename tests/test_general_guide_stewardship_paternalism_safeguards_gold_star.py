@@ -99,6 +99,18 @@ def test_registry_inventory_and_post_correction_live_review_reconcile():
     assert audit["unassigned_approved_gold_star_count"] == 186
 
 
+def test_third_post_correction_visitor_screenshot_is_preserved_as_evidence():
+    registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
+    record = next(x for x in registry["records"] if x["benchmark_id"] == "general-guide-stewardship-paternalism-safeguards-2026-12-03")
+    reviews = record["provenance"]["additional_post_release_live_reviews"]
+    review = next(x for x in reviews if x["screenshot_filename"] == "image(10).webp")
+    assert review["status"] == "USER_SUPPLIED_THIRD_POST_CORRECTION_LIVE_VISITOR_SCREENSHOT_REVIEWED"
+    assert review["screenshot_sha256"] == "f1856e2e0cc4e1037019d73cc60a24cc0d192ecd3705b95c63dc25cc3f467787"
+    assert review["doorway_url"] == record["expected_doorway"]["url"]
+    assert "four structural dynamics" in review["response_assessment"]
+    assert "seven safeguards" in review["response_assessment"]
+
+
 def test_second_post_correction_visitor_screenshot_is_preserved_as_evidence():
     registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
     record = next(x for x in registry["records"] if x["benchmark_id"] == "general-guide-stewardship-paternalism-safeguards-2026-12-03")
