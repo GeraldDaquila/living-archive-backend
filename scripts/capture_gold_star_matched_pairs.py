@@ -734,6 +734,15 @@ async def capture(args) -> dict:
                     if provider_attempted and args.inter_call_delay_seconds:
                         await asyncio.sleep(args.inter_call_delay_seconds)
                     attempted_arm_order.append(arm)
+                    checkpoint["in_flight_arm"] = {
+                        "case_index": case_index + 1,
+                        "case_id": str(case.get("case_id") or ""),
+                        "arm": arm,
+                        "started_at": datetime.now(timezone.utc).isoformat(),
+                    }
+                    checkpoint["last_attempted_case_index"] = case_index + 1
+                    checkpoint["last_attempted_arm"] = arm
+                    _write_capture_checkpoint(args.output_dir, checkpoint)
                     print(
                         f"CAPTURE_PROGRESS start case={case_index + 1}/{len(cases)} "
                         f"case_id={case.get('case_id')} arm={arm} "
@@ -755,6 +764,7 @@ async def capture(args) -> dict:
                     checkpoint["completed_arm_count"] = len(checkpoint["arms"])
                     checkpoint["last_completed_case_index"] = case_index + 1
                     checkpoint["last_completed_arm"] = arm
+                    checkpoint["in_flight_arm"] = None
                     _write_capture_checkpoint(args.output_dir, checkpoint)
                     print(
                         f"CAPTURE_PROGRESS done case={case_index + 1}/{len(cases)} "
