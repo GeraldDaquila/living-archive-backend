@@ -8,6 +8,11 @@ on:
         required: true
         default: false
         type: boolean
+      provider_model:
+        description: "Pinned Groq model for the matched-pair evaluation; choose an approved model available to the repository credential"
+        required: true
+        default: "openai/gpt-oss-120b"
+        type: string
 
 permissions:
   contents: read
@@ -58,7 +63,7 @@ jobs:
         run: >-
           python scripts/capture_stewardship_paternalism_candidate_pairs.py
           --provider groq
-          --model openai/gpt-oss-120b
+          --model "${{ inputs.provider_model }}"
           --provider-timeout-seconds 10
           --inter-call-delay-seconds 65
           --output-dir artifacts/stewardship-paternalism-candidate-pairs
