@@ -246,6 +246,38 @@ def claim_adjudication_summary(body):
         "outcome_counts": value.get("outcome_counts") if isinstance(value.get("outcome_counts"), dict) else None,
     }
 
+def final_capture_integrity(body):
+    """Bind the exact visitor answer to the provenance captured beside it."""
+    body = body if isinstance(body, dict) else {}
+    response = body.get("response")
+    response = response if isinstance(response, str) else ""
+    provenance = body.get("response_provenance")
+    provenance = provenance if isinstance(provenance, dict) else {}
+    envelope = body.get("answer_envelope")
+    envelope = envelope if isinstance(envelope, dict) else {}
+    captured = {
+        "response_sha256": hashlib.sha256(response.encode("utf-8")).hexdigest(),
+        "response_provenance_sha256": hashlib.sha256(
+            json.dumps(provenance, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest(),
+        "answer_envelope_sha256": hashlib.sha256(
+            json.dumps(envelope, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest(),
+        "response_character_count": len(response),
+        "provenance_present": bool(provenance),
+        "envelope_present": bool(envelope),
+    }
+    binding = {
+        "response_sha256": captured["response_sha256"],
+        "response_provenance_sha256": captured["response_provenance_sha256"],
+        "answer_envelope_sha256": captured["answer_envelope_sha256"],
+    }
+    captured["response_provenance_binding_sha256"] = hashlib.sha256(
+        json.dumps(binding, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    return captured
+
+
 def evaluate_gold(record, transport):
     body=transport.get("body") if isinstance(transport.get("body"),dict) else {}
     answer=body.get("response","")
@@ -645,7 +677,7 @@ def main():
             bool(request_correlation),
             "Visitor response must expose the 32-hex request-local ID used by final-delivery telemetry.",
         ))
-        report["results"].append({"evaluation_sequence":index+1,"request_started_at":request_started_at,"request_completed_at":request_completed_at,"benchmark_id":item.get("benchmark_id") if split=="gold_standard" else item.get("case_id"),"split":split,"status":item.get("status") if split=="gold_standard" else None,"query":question,"checks":checks,"passed":all(x["passed"] for x in checks),"transport_status":transport.get("status"),"transport_error":transport.get("error"),"response":body.get("response") if body else None,"expected_doorway":expected_doorway,"recommendation":body.get("recommendation") if body else None,"canonical_doorway":body.get("canonical_doorway") if body else None,"doorway_decision":body.get("doorway_decision") if body else None,"doorway_omission_reason":body.get("doorway_omission_reason") if body else None,"deployment_commit_sha":body.get("deployment_commit_sha") if body else None,"answer_basis":body.get("answer_basis") if body else None,"intent":body.get("intent") if body else None,"processing":body.get("processing") if body else None,"request_id":body.get("request_id") if body else None,"request_correlation_id":request_correlation,"response_provenance":body.get("response_provenance") if body else None,"answer_envelope":body.get("answer_envelope") if body else None,"provider":body.get("provider") if body else None,"model":body.get("model") if body else None,"claim_adjudication":claim_adjudication_summary(body),"raw_body":transport.get("raw_body"),"human_review":build_human_review_template(suite.get("human_review_rubric",{}),item.get("critical_dimensions") if split=="held_out" else None)})
+        report["results"].append({"evaluation_sequence":index+1,"request_started_at":request_started_at,"request_completed_at":request_completed_at,"benchmark_id":item.get("benchmark_id") if split=="gold_standard" else item.get("case_id"),"split":split,"status":item.get("status") if split=="gold_standard" else None,"query":question,"checks":checks,"passed":all(x["passed"] for x in checks),"transport_status":transport.get("status"),"transport_error":transport.get("error"),"response":body.get("response") if body else None,"expected_doorway":expected_doorway,"recommendation":body.get("recommendation") if body else None,"canonical_doorway":body.get("canonical_doorway") if body else None,"doorway_decision":body.get("doorway_decision") if body else None,"doorway_omission_reason":body.get("doorway_omission_reason") if body else None,"deployment_commit_sha":body.get("deployment_commit_sha") if body else None,"answer_basis":body.get("answer_basis") if body else None,"intent":body.get("intent") if body else None,"processing":body.get("processing") if body else None,"request_id":body.get("request_id") if body else None,"request_correlation_id":request_correlation,"response_provenance":body.get("response_provenance") if body else None,"answer_envelope":body.get("answer_envelope") if body else None,"final_capture_integrity":final_capture_integrity(body) if body else None,"provider":body.get("provider") if body else None,"model":body.get("model") if body else None,"claim_adjudication":claim_adjudication_summary(body),"raw_body":transport.get("raw_body"),"human_review":build_human_review_template(suite.get("human_review_rubric",{}),item.get("critical_dimensions") if split=="held_out" else None)})
     # Run the bounded attribution probe only after all workload cases. The probe is
     # diagnostic, not a prerequisite for the critical held-out cases; running it
     # first can exhaust shared provider health/cooldown capacity and starve them.
