@@ -25,9 +25,12 @@ def test_candidate_suite_is_pre_registered_and_not_an_activation_record():
 def test_candidate_suite_contains_fourteen_distinct_preregistered_cases_and_families():
     suite = json.loads(CASE_PATH.read_text(encoding="utf-8"))
     cases = suite["cases"]
-    assert len(cases) == 8
-    assert len({case["case_id"] for case in cases}) == 8
-    assert len({case["case_family"] for case in cases}) == 8
+    assert len(cases) == 14
+    assert len({case["case_id"] for case in cases}) == 14
+    assert len({case["case_family"] for case in cases}) == 14
+    assert any(case["query"] == "Can stewardship become paternalistic? What safeguards are needed?" for case in cases)
+    assert sum(case["case_family"].startswith("boundary_abstention") for case in cases) == 2
+    assert sum(case["case_family"].startswith("adjacent_negative") for case in cases) == 3
     assert all(case["query"].strip() for case in cases)
     assert all(case["critical_dimensions"] for case in cases)
 
