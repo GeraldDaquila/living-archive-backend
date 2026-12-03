@@ -408,8 +408,18 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
             payload = {}
         actual_provider, actual_model, provenance_claims_llm = _safe_provider_identity(payload)
         boundary_attempts = list(state.get("provider_boundary_attempts") or [])
+        # Accept only successful adapter receipts for the same provider-bank route
+        # operation observed in this request arm. Earlier/unrelated provider calls
+        # and failed attempts must not establish attribution for the final answer.
+        expected_operation = str(state.get("route_operation") or "")
         actual_invocation = next(
-            (item for item in reversed(boundary_attempts) if item.get("provider_invoked") is True),
+            (
+                item for item in reversed(boundary_attempts)
+                if item.get("provider_invoked") is True
+                and item.get("outcome") == "provider_response"
+                and item.get("operation") == expected_operation
+                and expected_operation
+            ),
             None,
         )
         # Final response labels alone are not provider evidence. Fail closed unless
