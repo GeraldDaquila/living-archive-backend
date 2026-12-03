@@ -44,7 +44,9 @@ def _git_sha() -> str:
 
 
 def _install_observers(composition, main_module):
-    """Observe Gold Star application while isolating unrelated auxiliary provider work."""
+    """Observe Gold Star application and Provider Bank adapter receipts in isolated QA."""
+    import provider_bank as provider_bank_module
+    original_provider_boundary_sink = provider_bank_module.get_provider_boundary_diagnostic_sink()
     original_contribution = composition._gold_star_active_quality_contribution
     original_normalizer = composition._normalize_gold_star_provider_adjudication
     original_route = composition.route_with_model_bank
@@ -113,6 +115,21 @@ def _install_observers(composition, main_module):
             "claim_count": 0,
         }
 
+    def observe_provider_boundary(record):
+        state = CAPTURE_CONTEXT.get()
+        if state is not None:
+            state.setdefault("provider_boundary_attempts", []).append({
+                "provider_invoked": record.get("provider_invoked") is True,
+                "provider": str(record.get("provider") or ""),
+                "model": str(record.get("model") or ""),
+                "outcome": str(record.get("outcome") or "unknown"),
+                "fallback_reason": str(record.get("fallback_reason") or "") or None,
+                "operation": str(record.get("operation") or ""),
+                "elapsed_seconds": record.get("elapsed_seconds"),
+            })
+
+    provider_bank_module.set_provider_boundary_diagnostic_sink(observe_provider_boundary)
+
     def observe_route(**kwargs):
         state = CAPTURE_CONTEXT.get()
         if state is not None:
@@ -126,6 +143,7 @@ def _install_observers(composition, main_module):
                 state["user_content_sha256"] = _sha256(
                     str(user_message.get("content") or "")
                 )
+            state["provider_bank_route_invoked"] = True
             state["route_operation"] = str(kwargs.get("operation") or "")
             state["max_tokens"] = kwargs.get("max_tokens")
             schema = kwargs.get("schema")
@@ -163,6 +181,7 @@ def _install_observers(composition, main_module):
     main_module._adjudicate_final_visitor_claims = suppress_auxiliary_claim_adjudication
 
     def restore():
+        provider_bank_module.set_provider_boundary_diagnostic_sink(original_provider_boundary_sink)
         composition._gold_star_active_quality_contribution = original_contribution
         composition._normalize_gold_star_provider_adjudication = original_normalizer
         composition.route_with_model_bank = original_route
@@ -221,6 +240,29 @@ def _safe_provider_identity(payload: dict) -> tuple[str, str, bool]:
         and not any(marker in identity for marker in deterministic_markers)
     )
     return provider, model, bool(attributable)
+
+
+def _matching_provider_receipt(attempts: list[dict], expected_operation: str) -> dict | None:
+    """Return only a successful adapter receipt matching this request's route operation."""
+    if not expected_operation:
+        return None
+    return next((
+        item for item in reversed(attempts)
+        if item.get("provider_invoked") is True
+        and item.get("outcome") == "provider_response"
+        and item.get("operation") == expected_operation
+    ), None)
+
+
+def _receipt_confirms_provider_response(provenance_claims_llm: bool, provider: str, model: str, receipt: dict | None) -> bool:
+    """Fail closed unless the successful adapter receipt matches final provenance."""
+    return bool(
+        provenance_claims_llm and isinstance(receipt, dict)
+        and receipt.get("provider_invoked") is True
+        and receipt.get("outcome") == "provider_response"
+        and str(receipt.get("provider") or "") == str(provider or "")
+        and str(receipt.get("model") or "") == str(model or "")
+    )
 
 
 def _exact_provider_model_candidates(candidates: list[dict], provider: str, model: str) -> list[dict]:
@@ -361,6 +403,8 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
         "schema_sha256": None,
         "schema_mode": None,
         "provider_timeout_seconds": None,
+        "provider_bank_route_invoked": False,
+        "provider_boundary_attempts": [],
         "provider_adjudication": {
             "status": "not_observed",
             "selected_candidate_ids": [],
@@ -394,7 +438,21 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
             error_type = type(exc).__name__
         if not isinstance(payload, dict):
             payload = {}
-        actual_provider, actual_model, llm_invoked = _safe_provider_identity(payload)
+        actual_provider, actual_model, provenance_claims_llm = _safe_provider_identity(payload)
+        boundary_attempts = list(state.get("provider_boundary_attempts") or [])
+        expected_operation = str(state.get("route_operation") or "")
+        actual_invocation = _matching_provider_receipt(boundary_attempts, expected_operation)
+        llm_invoked = _receipt_confirms_provider_response(
+            provenance_claims_llm, actual_provider, actual_model, actual_invocation
+        )
+        boundary_summary = {
+            "provider_invoked": bool(actual_invocation),
+            "provider": actual_invocation.get("provider") if actual_invocation else None,
+            "model": actual_invocation.get("model") if actual_invocation else None,
+            "outcome": actual_invocation.get("outcome") if actual_invocation else "no_matching_successful_receipt",
+            "fallback_reason": actual_invocation.get("fallback_reason") if actual_invocation else "operation_or_receipt_mismatch",
+            "source": "provider_bank_adapter_boundary",
+        }
         return {
             "http_status": status_code,
             "transport_error_type": error_type,
@@ -406,6 +464,8 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
             "provider": actual_provider,
             "model": actual_model,
             "llm_invoked": llm_invoked,
+            "provider_boundary_diagnostic": boundary_summary,
+            "provider_boundary_attempts": boundary_attempts,
             "response_provenance": payload.get("response_provenance") or {},
             "answer_envelope": payload.get("answer_envelope"),
             "retrieved_candidates": state["retrieved_candidates"],
