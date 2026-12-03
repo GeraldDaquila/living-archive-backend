@@ -48,3 +48,19 @@ def test_provider_capture_workflow_preserves_checkpoint_only_on_failure():
     assert workflow.index("Preserve partial arm checkpoint if capture fails") < workflow.index(
         "Generate signed GitHub provenance attestations for capture outputs"
     )
+
+
+def test_capture_runner_persists_in_flight_arm_before_request_and_clears_after():
+    from pathlib import Path
+
+    source = (
+        Path(__file__).resolve().parents[1]
+        / "scripts/capture_gold_star_matched_pairs.py"
+    ).read_text(encoding="utf-8")
+    start = source.index('checkpoint["in_flight_arm"] = {')
+    request = source.index("arms[arm] = await _request_arm(", start)
+    completed = source.index('checkpoint["in_flight_arm"] = None', request)
+
+    assert start < source.index("_write_capture_checkpoint(args.output_dir, checkpoint)", start) < request
+    assert request < completed
+    assert '"started_at": datetime.now(timezone.utc).isoformat()' in source
