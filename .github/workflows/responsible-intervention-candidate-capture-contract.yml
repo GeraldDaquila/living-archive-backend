@@ -1,0 +1,28 @@
+name: Responsible intervention candidate capture contract
+
+on:
+  pull_request:
+    paths:
+      - "scripts/capture_responsible_intervention_candidate_pairs.py"
+      - "docs/qa/responsible_intervention_runtime_transfer_heldouts_2026-12-03.json"
+      - "docs/qa/adaptive_learning_candidate_lessons.json"
+      - "tests/test_responsible_intervention_candidate_capture.py"
+      - ".github/workflows/responsible-intervention-candidate-provider-capture.yml"
+      - ".github/workflows/responsible-intervention-candidate-capture-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  capture-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test runner
+        run: python -m pip install pytest
+      - name: Validate exact proposed suite and candidate isolation
+        run: python -m pytest -q tests/test_responsible_intervention_candidate_capture.py
