@@ -1085,6 +1085,18 @@ def main_cli() -> int:
     output_dir.mkdir(parents=True, exist_ok=True)
     blind_cases = report.pop("_blind_review_cases")
     unblinding_key = report.pop("_unblinding_key")
+    capture_integrity_passed = _capture_integrity_passed(report)
+    report["capture_integrity"] = {
+        "passed": capture_integrity_passed,
+        "meaning": (
+            "All paired arms returned HTTP 200 with verified attribution to the "
+            "same selected Provider Bank lane and recorded prompt/config fingerprints. "
+            "This does not require provider-reported lesson selection or semantic application."
+        ),
+        "interpretation": "intention_to_treat_blind_review_eligible" if capture_integrity_passed else "capture_invalid",
+    }
+    # Record capture validity in the signed evidence artifact and blind scoring
+    # template, not only in the console summary.
     evaluation_template = _build_evaluation_template(report)
     (output_dir / "matched-pair-evidence.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
@@ -1117,16 +1129,6 @@ def main_cli() -> int:
         json.dumps(evaluation_template, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
-    capture_integrity_passed = _capture_integrity_passed(report)
-    report["capture_integrity"] = {
-        "passed": capture_integrity_passed,
-        "meaning": (
-            "All paired arms returned HTTP 200 with verified attribution to the "
-            "same selected Provider Bank lane and recorded prompt/config fingerprints. "
-            "This does not require provider-reported lesson selection or semantic application."
-        ),
-        "interpretation": "intention_to_treat_blind_review_eligible" if capture_integrity_passed else "capture_invalid",
-    }
     # Per-case lesson retrieval, selection, and application gates remain separately
     # recorded in acceptance. They are diagnostic/mediator outcomes, not a reason
     # to discard valid blinded answers from an intention-to-treat quality comparison.
