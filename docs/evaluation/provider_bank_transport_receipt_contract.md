@@ -6,7 +6,7 @@ Define bounded evidence emitted at the shared outbound HTTP transport seam for e
 ## Receipt fields
 - capture/request correlation identifier and operation
 - selected Provider Bank provider and model
-- transport outcome: not_started, request_started, http_response_received, http_error, network_error, timeout, or malformed_response
+- transport outcome: not_started, request_prepared, http_response_received, http_error, network_error, timeout, or malformed_response
 - HTTP status when a response exists
 - provider request identifier only when extracted from a documented response header and normalized to a bounded opaque string
 - response-body SHA-256 digest; never include response body or prompt text
@@ -34,3 +34,8 @@ A matched-pair arm may be described as HTTP-transport-observed only when its rec
 
 ## Status
 Contract/documentation only. Implementation and synthetic tests are a separate reviewable change. No live provider call, paid capture, deployment, candidate activation, or registry mutation is authorized by this document.
+
+
+## Receipt observer scope
+
+The optional sink is stored in a Python execution-context variable, not a process-global mutable slot. Capture code should install it with `http_transport_receipt_scope(sink)` around the evaluation operation. This isolates concurrent request/task contexts and resets automatically when the scope exits. The initial `request_prepared` event records local request construction only; it does not prove that `urlopen` ran, a socket connected, or the upstream provider received the request.
