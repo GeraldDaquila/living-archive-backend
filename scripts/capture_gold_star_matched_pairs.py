@@ -222,6 +222,21 @@ def _safe_provider_identity(payload: dict) -> tuple[str, str, bool]:
     return provider, model, bool(attributable)
 
 
+def _matching_provider_receipt(attempts: list[dict], expected_operation: str) -> dict | None:
+    """Return only a successful provider receipt tied to this request operation."""
+    if not expected_operation:
+        return None
+    return next(
+        (
+            item for item in reversed(attempts)
+            if item.get("provider_invoked") is True
+            and item.get("outcome") == "provider_response"
+            and item.get("operation") == expected_operation
+        ),
+        None,
+    )
+
+
 def _receipt_confirms_provider_response(provenance_claims_llm: bool, provider: str, model: str, receipt: dict | None) -> bool:
     """Fail closed unless a successful adapter receipt matches final provenance."""
     return bool(
@@ -412,16 +427,7 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
         # operation observed in this request arm. Earlier/unrelated provider calls
         # and failed attempts must not establish attribution for the final answer.
         expected_operation = str(state.get("route_operation") or "")
-        actual_invocation = next(
-            (
-                item for item in reversed(boundary_attempts)
-                if item.get("provider_invoked") is True
-                and item.get("outcome") == "provider_response"
-                and item.get("operation") == expected_operation
-                and expected_operation
-            ),
-            None,
-        )
+        actual_invocation = _matching_provider_receipt(boundary_attempts, expected_operation)
         # Final response labels alone are not provider evidence. Fail closed unless
         # the adapter-boundary receipt proves a successful response from the exact
         # provider/model claimed by the response envelope.
