@@ -74,3 +74,15 @@ def test_registry_inventory_and_post_correction_live_review_reconcile():
     assert audit["standalone_response_quality_exemplar_count"] == len(standalone) == 82
     assert audit["numbered_gold_star_record_count"] == 39
     assert audit["unassigned_approved_gold_star_count"] == 186
+
+
+def test_second_post_correction_visitor_screenshot_is_preserved_as_evidence():
+    registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
+    record = next(x for x in registry["records"] if x["benchmark_id"] == "general-guide-stewardship-paternalism-safeguards-2026-12-03")
+    reviews = record["provenance"]["additional_post_release_live_reviews"]
+    review = next(x for x in reviews if x["screenshot_filename"] == "image(9).webp")
+    assert review["status"] == "USER_SUPPLIED_SECOND_POST_CORRECTION_LIVE_VISITOR_SCREENSHOT_REVIEWED"
+    assert review["screenshot_sha256"] == "ddcd0fafd60bac346f977cb42da13cc9abe86060622e3d6ec966f9d3432974d4"
+    assert review["doorway_url"] == record["expected_doorway"]["url"]
+    assert "four structural dynamics" in review["response_assessment"]
+    assert "seven safeguards" in review["response_assessment"]
