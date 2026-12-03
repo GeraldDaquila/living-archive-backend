@@ -90,7 +90,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: objective-integrity-blind-review-${{ github.run_id }}
-          path: artifacts/objective-integrity-matched-pairs-groq-qwen27b/blind-review-package.json
+          path: artifacts/objective-integrity-matched-pairs-provider-bank/blind-review-package.json
           if-no-files-found: warn
           retention-days: 90
       - name: Upload unblinding evidence separately
@@ -99,8 +99,8 @@ jobs:
         with:
           name: objective-integrity-unblinding-evidence-${{ github.run_id }}
           path: |
-            artifacts/objective-integrity-matched-pairs-groq-qwen27b/matched-pair-evidence.json
-            artifacts/objective-integrity-matched-pairs-groq-qwen27b/unblinding-key.json
-            artifacts/objective-integrity-matched-pairs-groq-qwen27b/paired-evaluation-template.json
+            artifacts/objective-integrity-matched-pairs-provider-bank/matched-pair-evidence.json
+            artifacts/objective-integrity-matched-pairs-provider-bank/unblinding-key.json
+            artifacts/objective-integrity-matched-pairs-provider-bank/paired-evaluation-template.json
           if-no-files-found: warn
           retention-days: 90
