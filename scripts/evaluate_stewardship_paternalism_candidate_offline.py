@@ -46,6 +46,16 @@ def candidate_doc_governance(suite, candidate_doc, candidate):
             and candidate_doc.get("governance", {}).get("activation_state") == "CANDIDATE_ONLY_NOT_ACTIVE")
 
 
+def evaluation_contribution(candidate, cases, *, query, case_id, arm):
+    """Mirror capture-runner fail-closed selection without provider/runtime code."""
+    if str(arm or "").strip().casefold() != "treatment":
+        return None
+    case = next((item for item in cases if item.get("case_id") == case_id and item.get("query") == query), None)
+    if case is None or str(case.get("case_family") or "").startswith(NEGATIVE_PREFIX):
+        return None
+    return build_evaluation_only_contribution(candidate, query=query, case_id=case_id, arm="treatment")
+
+
 def evaluate():
     suite, candidate_doc, candidate, cases = load_inputs()
     checks = []
@@ -55,6 +65,8 @@ def evaluate():
     check("case_count_14", len(cases) == 14, f"Observed {len(cases)} cases.")
     check("distinct_family_count_14", len({c.get('case_family') for c in cases}) == 14,
           f"Observed {len({c.get('case_family') for c in cases})} distinct families.")
+    check("unique_case_ids_and_queries", len({c.get("case_id") for c in cases}) == 14 and len({c.get("query") for c in cases}) == 14,
+          "All registered cases have unique IDs and exact query strings.")
     check("candidate_and_registry_inactive", candidate_doc_governance(suite, candidate_doc, candidate),
           "Candidate, registry and suite governance flags preserve inactive/evaluation-only boundaries.")
     check("provider_capture_not_authorized",
@@ -64,7 +76,7 @@ def evaluate():
     results = []
     for case in cases:
         negative = str(case.get("case_family") or "").startswith(NEGATIVE_PREFIX)
-        contribution = build_evaluation_only_contribution(candidate, query=case.get("query", ""),
+        contribution = evaluation_contribution(candidate, cases, query=case.get("query", ""),
                          case_id=case.get("case_id", ""), arm="treatment")
         selected = isinstance(contribution, dict)
         expected = not negative
@@ -79,10 +91,12 @@ def evaluate():
               "Case has critical review dimensions and expected distinction.")
 
     check("control_arm_excluded",
-          build_evaluation_only_contribution(candidate, query=cases[0]["query"], case_id=cases[0]["case_id"], arm="control") is None,
+          evaluation_contribution(candidate, cases, query=cases[0]["query"], case_id=cases[0]["case_id"], arm="control") is None,
           "Control arm is candidate-free.")
-    check("unknown_query_is_not_certified_by_adapter",
-          True, "Explicit limitation: adapter accepts a treatment-shaped payload; capture runner must exact-match allowlisted query/case before adapter use.")
+    check("unknown_or_mismatched_query_fails_closed",
+          evaluation_contribution(candidate, cases, query="unregistered query", case_id=cases[0]["case_id"], arm="treatment") is None
+          and evaluation_contribution(candidate, cases, query=cases[0]["query"], case_id="wrong-case-id", arm="treatment") is None,
+          "Selection requires exact allowlisted query and matching case ID; unknown or mismatched requests receive no contribution.")
 
     passed = sum(x["passed"] for x in checks)
     return {"report_schema":"offline-structural-eval-v1","evaluation_id":suite.get("evaluation_id"),
