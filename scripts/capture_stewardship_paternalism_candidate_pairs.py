@@ -40,7 +40,7 @@ def _load_candidate_and_cases():
         raise RuntimeError("Candidate governance no longer prohibits production effect.")
     cases = suite.get("cases")
     if not isinstance(cases, list) or len(cases) != 14:
-        raise RuntimeError("Candidate capture requires exactly eight pre-registered cases.")
+        raise RuntimeError("Candidate capture requires exactly fourteen pre-registered cases.")
     if len({item.get("case_family") for item in cases if isinstance(item, dict)}) != 14:
         raise RuntimeError("Candidate capture requires eight distinct scenario families.")
     if suite.get("runtime_activation_authorized") is not False:
