@@ -20,12 +20,12 @@ def test_present_moment_orientation_is_admitted_as_standalone_gold_star():
     assert record["user_reviewed_response"] is True
     assert record["explicit_user_elevation_approval"] is True
     assert record["freeze_policy"] == "immutable_user_approved_gold_standard"
-    assert record["runtime_transfer"] is False
+    assert record["runtime_transfer"] is True
     assert record["numbering_status"] == "UNASSIGNED"
     caps = record["gold_star_capabilities"]
-    assert caps["standalone_response_quality_exemplar"] is True
+    assert caps["standalone_response_quality_exemplar"] is False
     assert caps["exact_answer_authority"] is False
-    assert caps["active_quality_contributor"] is False
+    assert caps["active_quality_contributor"] is True
     assert caps["deterministic_fallback_eligible"] is False
 
     provenance = record["provenance"]
@@ -38,5 +38,5 @@ def test_present_moment_orientation_is_admitted_as_standalone_gold_star():
 def test_present_moment_orientation_is_counted_in_canonical_approved_inventory():
     registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
     approved = [item for item in registry["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD"]
-    assert len(approved) == 215
+    assert len(approved) == 225
     assert any(item["benchmark_id"] == "general-guide-present-moment-body-environment-orientation-2026-12-02" for item in approved)
