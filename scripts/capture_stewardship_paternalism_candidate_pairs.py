@@ -197,13 +197,13 @@ def _make_isolated_request_arm(original_request_arm, provider_bank):
     original_sync_shared_state = provider_bank._sync_shared_state
     original_persist_shared_state = provider_bank._persist_shared_state
 
-    async def isolated_request_arm(client, evaluation_context, provider, model, query, arm):
+    async def isolated_request_arm(client, evaluation_context, provider, model, query, arm, timeout_seconds):
         provider_bank._STATE = copy.deepcopy(baseline_provider_state)
         provider_bank._sync_shared_state = lambda *args, **kwargs: None
         provider_bank._persist_shared_state = lambda *args, **kwargs: True
         try:
             return await original_request_arm(
-                client, evaluation_context, provider, model, query, arm
+                client, evaluation_context, provider, model, query, arm, timeout_seconds
             )
         finally:
             provider_bank._STATE = copy.deepcopy(baseline_provider_state)
