@@ -993,7 +993,48 @@ def _provider_http_timeout():
     return max(5.0, min(10.0, configured))
 
 
+
+
+# Optional evaluation-only transport receipt sink. Never affects routing/results.
+_HTTP_TRANSPORT_RECEIPT_SINK = None
+
+def set_http_transport_receipt_sink(sink):
+    global _HTTP_TRANSPORT_RECEIPT_SINK
+    if sink is not None and not callable(sink):
+        raise TypeError("transport receipt sink must be callable or None")
+    previous = _HTTP_TRANSPORT_RECEIPT_SINK
+    _HTTP_TRANSPORT_RECEIPT_SINK = sink
+    return previous
+
+def _get_http_transport_receipt_sink():
+    return _HTTP_TRANSPORT_RECEIPT_SINK
+
+def _bounded_transport_request_id(headers_obj):
+    """Extract only known provider request-ID headers, normalized and capped."""
+    if headers_obj is None:
+        return None
+    for name in ("x-request-id", "request-id", "x-goog-request-id", "cf-ray"):
+        try:
+            value = str(headers_obj.get(name) or "").strip()
+        except Exception:
+            value = ""
+        if value and len(value) <= 128 and all(ch.isalnum() or ch in "-_.:" for ch in value):
+            return value
+    return None
 def _http_json(url, headers, payload, provider, model, timeout=None):
+    """Perform provider HTTP JSON call; optional receipt sink is QA-only."""
+    receipt_sink = _get_http_transport_receipt_sink()
+    receipt_started = time.monotonic()
+    receipt_base = {"schema_version": 1, "provider": str(provider), "model": str(model)}
+    def emit_receipt(**fields):
+        if receipt_sink is None:
+            return
+        record = {**receipt_base, **fields, "elapsed_ms": max(0, int((time.monotonic() - receipt_started) * 1000))}
+        try:
+            receipt_sink(record)
+        except Exception:
+            pass
+    emit_receipt(outcome="request_started", http_status=None, request_id=None, response_sha256=None, error_category=None)
     if timeout is None:
         timeout = _provider_http_timeout()
     else:
@@ -1065,8 +1106,14 @@ def _http_json(url, headers, payload, provider, model, timeout=None):
     try:
         with urllib.request.urlopen(req, timeout=timeout) as response:
             body = read_body_bounded(response)
+            status = getattr(response, "status", None)
+            headers_obj = getattr(response, "headers", {})
+            request_id = _bounded_transport_request_id(headers_obj)
+            digest = hashlib.sha256(body).hexdigest()
+            emit_receipt(outcome="http_response_received", http_status=status, request_id=request_id, response_sha256=digest, error_category=None)
             return json.loads(body.decode("utf-8", errors="replace"))
     except urllib.error.HTTPError as exc:
+        emit_receipt(outcome="http_error", http_status=int(exc.code), request_id=_bounded_transport_request_id(exc.headers), response_sha256=None, error_category="http_error")
         try:
             body = read_body_bounded(exc, max_bytes=400).decode(
                 "utf-8", errors="replace"
@@ -1080,11 +1127,13 @@ def _http_json(url, headers, payload, provider, model, timeout=None):
             provider, model, exc.code, retry_after, "http_error"
         ) from exc
     except TimeoutError as exc:
+        emit_receipt(outcome="timeout", http_status=None, request_id=None, response_sha256=None, error_category="timeout")
         raise ProviderCallError(
             provider + "/" + model + " exceeded total HTTP timeout: " + str(exc),
             provider, model, category="timeout"
         ) from exc
     except urllib.error.URLError as exc:
+        emit_receipt(outcome="network_error", http_status=None, request_id=None, response_sha256=None, error_category="network_failure")
         if isinstance(getattr(exc, "reason", None), TimeoutError):
             raise ProviderCallError(
                 provider + "/" + model + " exceeded total HTTP timeout: " + str(exc),
