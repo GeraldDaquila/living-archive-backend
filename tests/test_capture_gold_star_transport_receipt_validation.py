@@ -172,6 +172,10 @@ def test_evidence_adapter_declaration_stays_aligned_with_provider_bank_dispatch(
         "cloudflare_gateway": "_openai_compatible(",
     }
     for provider, adapter_call in expected_dispatch_calls.items():
-        assert f'provider == "{provider}"' in dispatch_source
-        assert adapter_call in dispatch_source
+        marker = f'if provider == "{provider}"'
+        assert marker in dispatch_source
+        branch_start = dispatch_source.index(marker)
+        next_branch = dispatch_source.find("\\n    if provider == ", branch_start + len(marker))
+        branch = dispatch_source[branch_start:next_branch if next_branch >= 0 else len(dispatch_source)]
+        assert adapter_call in branch, f"{provider} dispatch branch drifted from declared adapter"
         assert provider_bank._provider_adapter_name(provider) in provider_bank._TRANSPORT_EVIDENCE_BY_ADAPTER
