@@ -51,6 +51,7 @@ def _install_observers(composition, main_module):
     original_route = composition.route_with_model_bank
     original_system_builder = composition._build_general_guide_system_message
     original_claim_adjudication = main_module._adjudicate_final_visitor_claims
+    original_provider_boundary_sink = provider_bank_module.get_provider_boundary_diagnostic_sink()
 
     def observe_system_builder(question, **kwargs):
         system_message = original_system_builder(question, **kwargs)
@@ -160,7 +161,7 @@ def _install_observers(composition, main_module):
     main_module._adjudicate_final_visitor_claims = suppress_auxiliary_claim_adjudication
 
     def restore():
-        provider_bank_module.set_provider_boundary_diagnostic_sink(None)
+        provider_bank_module.set_provider_boundary_diagnostic_sink(original_provider_boundary_sink)
         composition._gold_star_active_quality_contribution = original_contribution
         composition._normalize_gold_star_provider_adjudication = original_normalizer
         composition.route_with_model_bank = original_route
