@@ -486,3 +486,35 @@ def test_capture_integrity_rejects_provider_mismatch_or_failed_http_arm():
     }
 
     assert _capture_integrity_passed(report) is False
+
+
+def test_capture_integrity_is_carried_into_scoring_template_without_blind_arm_labels():
+    from scripts.capture_gold_star_matched_pairs import _build_evaluation_template
+
+    report = {
+        "evaluation_id": "integrity-template-test",
+        "capture_integrity": {
+            "passed": True,
+            "interpretation": "intention_to_treat_blind_review_eligible",
+        },
+        "cases": [{
+            "case_id": "case-1",
+            "case_family": "community_rule_design",
+            "critical_dimensions": [],
+            "runtime_commit": "abc123",
+            "composition_contract_version": "v1",
+            "provider": "provider-x",
+            "model": "model-y",
+            "base_prompt_fingerprint": "base-hash",
+            "generation_config_fingerprint": "config-hash",
+            "gold_star_registry_sha256": "registry-hash",
+        }],
+    }
+
+    template = _build_evaluation_template(report)
+
+    assert template["capture_integrity"] == report["capture_integrity"]
+    assert template["status"] == "awaiting_blind_human_review"
+    assert "control" in template["records"][0]
+    assert "treatment" in template["records"][0]
+    assert "responses" not in template["records"][0]
