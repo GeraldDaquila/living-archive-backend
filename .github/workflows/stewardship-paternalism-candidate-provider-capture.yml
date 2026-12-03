@@ -1,0 +1,83 @@
+name: Stewardship paternalism candidate provider capture
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_provider_capture:
+        description: "Explicitly authorize the 16-call candidate-specific matched-pair capture"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  candidate-provider-capture:
+    # No PR, push, schedule, or automatic provider calls. This job is available
+    # only after the workflow is merged to main and explicitly dispatched there.
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.run_provider_capture == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      PYTHONPATH: .
+      USE_PROVIDER_BANK_MAX_ATTEMPTS: "2"
+      USE_GUIDE_EVALUATION_PROVIDER_ORDER: "groq"
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      PINECONE_API_KEY: ${{ secrets.PINECONE_API_KEY }}
+      PINECONE_INDEX_NAME: ${{ secrets.PINECONE_INDEX_NAME }}
+    steps:
+      - name: Check out the exact dispatched main commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: requirements.txt
+      - name: Install candidate runtime and ASGI test transport
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt httpx
+      - name: Verify inactive candidate and pre-registered suite
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          doc = json.loads(Path("docs/qa/adaptive_learning_candidate_lessons.json").read_text())
+          suite = json.loads(Path("docs/qa/stewardship_without_paternalism_candidate_eval_cases.json").read_text())
+          cid = suite["target_candidate_id"]
+          candidate = next(item for item in doc["candidates"] if item["candidate_id"] == cid)
+          assert candidate["state"] == "CANDIDATE_NOT_ACTIVE"
+          assert doc["governance"]["production_effect"] is False
+          assert suite["runtime_activation_authorized"] is False
+          assert len(suite["cases"]) == 8
+          PY
+      - name: Run candidate-specific same-provider, same-model ASGI captures
+        run: >-
+          python scripts/capture_stewardship_paternalism_candidate_pairs.py
+          --provider groq
+          --model openai/gpt-oss-120b
+          --provider-timeout-seconds 10
+          --inter-call-delay-seconds 65
+          --output-dir artifacts/stewardship-paternalism-candidate-pairs
+      - name: Upload blind review package
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stewardship-paternalism-blind-review-${{ github.run_id }}
+          path: artifacts/stewardship-paternalism-candidate-pairs/blind-review-package.json
+          if-no-files-found: warn
+          retention-days: 90
+      - name: Upload evidence and separate unblinding key
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stewardship-paternalism-evidence-${{ github.run_id }}
+          path: |
+            artifacts/stewardship-paternalism-candidate-pairs/matched-pair-evidence.json
+            artifacts/stewardship-paternalism-candidate-pairs/unblinding-key.json
+            artifacts/stewardship-paternalism-candidate-pairs/paired-evaluation-template.json
+          if-no-files-found: warn
+          retention-days: 90
