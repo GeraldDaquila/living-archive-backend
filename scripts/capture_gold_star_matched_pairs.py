@@ -486,6 +486,20 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
         CAPTURE_CONTEXT.reset(token)
 
 
+
+
+def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
+    """Atomically persist in-progress arm evidence without review/unblinding outputs."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    target = output_dir / "capture-progress.json"
+    temporary = output_dir / "capture-progress.json.tmp"
+    temporary.write_text(
+        json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\\n",
+        encoding="utf-8",
+    )
+    temporary.replace(target)
+    return target
+
 def _counterbalanced_arm_order(case_index: int) -> tuple[str, str]:
     """Alternate treatment-first and control-first order across adjacent cases."""
     return ("control", "treatment") if case_index % 2 == 0 else ("treatment", "control")
@@ -685,6 +699,18 @@ async def capture(args) -> dict:
     records = []
     blind_cases = []
     unblinding = {}
+    checkpoint = {
+        "schema_version": "1.0",
+        "status": "in_progress",
+        "evaluation_id": suite["evaluation_id"],
+        "runtime_commit": runtime_commit,
+        "provider": provider,
+        "model": model,
+        "case_count": len(cases),
+        "completed_arm_count": 0,
+        "arms": [],
+        "note": "Partial capture evidence only; not attested or a completed evaluation.",
+    }
     try:
         transport = httpx.ASGITransport(app=main.app)
         async with httpx.AsyncClient(
@@ -722,6 +748,16 @@ async def capture(args) -> dict:
                         args.timeout_seconds,
                     )
                     provider_attempted = True
+                    checkpoint["arms"].append({
+                        "case_index": case_index + 1,
+                        "case_id": str(case.get("case_id") or ""),
+                        "arm": arm,
+                        "result": arms[arm],
+                    })
+                    checkpoint["completed_arm_count"] = len(checkpoint["arms"])
+                    checkpoint["last_completed_case_index"] = case_index + 1
+                    checkpoint["last_completed_arm"] = arm
+                    _write_capture_checkpoint(args.output_dir, checkpoint)
                     print(
                         f"CAPTURE_PROGRESS done case={case_index + 1}/{len(cases)} "
                         f"case_id={case.get('case_id')} arm={arm} "
