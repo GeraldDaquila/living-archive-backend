@@ -124,3 +124,30 @@ def test_receipt_validator_rejects_missing_or_malformed_response_digest():
     assert not _validate_http_transport_receipts(
         receipts, "control", "provider-a", "model-x", "guide-compose",
     )
+
+
+
+def test_transport_evidence_declarations_resolve_to_real_provider_bank_adapters():
+    """Every declared evidence adapter must exist as a callable Bank adapter."""
+    import provider_bank
+
+    declared_providers = {
+        "groq": "_groq",
+        "gemini": "_gemini",
+        "workers_ai": "_workers_ai",
+        "openrouter": "_compatible",
+        "nvidia": "_compatible",
+        "mistral": "_compatible",
+        "cloudflare_gateway": "_compatible",
+    }
+    for provider, expected_adapter in declared_providers.items():
+        adapter_name = provider_bank._provider_adapter_name(provider)
+        assert adapter_name == expected_adapter
+        assert callable(getattr(provider_bank, adapter_name, None))
+        assert provider_bank.transport_evidence_mode(provider, "test-model") in {
+            "sdk_uninstrumented", "shared_http_json_receipt",
+        }
+
+    assert set(provider_bank._TRANSPORT_EVIDENCE_BY_ADAPTER) == {
+        "_groq", "_gemini", "_compatible", "_workers_ai",
+    }
