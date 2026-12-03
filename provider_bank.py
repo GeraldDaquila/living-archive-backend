@@ -3044,6 +3044,10 @@ def set_provider_boundary_diagnostic_sink(sink):
     global _PROVIDER_BOUNDARY_DIAGNOSTIC_SINK
     _PROVIDER_BOUNDARY_DIAGNOSTIC_SINK = sink if callable(sink) else None
 
+def get_provider_boundary_diagnostic_sink():
+    """Return the currently installed observer so isolated callers can restore it."""
+    return _PROVIDER_BOUNDARY_DIAGNOSTIC_SINK
+
 def _emit_provider_boundary_diagnostic(record):
     sink = _PROVIDER_BOUNDARY_DIAGNOSTIC_SINK
     if callable(sink):
