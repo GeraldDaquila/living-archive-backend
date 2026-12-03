@@ -360,8 +360,8 @@ def _select_verified_doorway_conceptual_family(query):
     # stewardship overview. Keep this family distinct from the narrower
     # stewardship/consent relationship question.
     if (
-        re.search(r"\\bstewardship\\b", text, re.I)
-        and re.search(r"\\bpaternal(?:ism|istic|ist)?\\b", text, re.I)
+        re.search(r"\bstewardship\b", text, re.I)
+        and re.search(r"\bpaternal(?:ism|istic|ist)?\b", text, re.I)
     ):
         return "stewardship_paternalism_safeguards"
     if is_stewardship_consent_relationship_question(text):
