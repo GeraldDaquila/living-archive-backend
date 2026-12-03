@@ -189,6 +189,36 @@ def main() -> int:
     original_case_set_path = capture_harness.CASE_SET_PATH
     original_loader = capture_harness._load_cases
     original_installer = capture_harness._install_observers
+    original_request_arm = capture_harness._request_arm
+
+    # Candidate-only isolation: each arm starts from the same process-local
+    # Provider Bank snapshot, and shared health refresh/persistence is disabled
+    # for the duration of that ASGI request. Experimental capture must never
+    # mutate WordPress shared provider-health state.
+    import copy
+    import provider_bank
+
+    baseline_provider_state = copy.deepcopy(provider_bank._STATE)
+    original_sync_shared_state = provider_bank._sync_shared_state
+    original_persist_shared_state = provider_bank._persist_shared_state
+
+    def isolated_sync_shared_state(*args, **kwargs):
+        return None
+
+    def isolated_persist_shared_state(*args, **kwargs):
+        return True
+
+    async def isolated_request_arm(*args, **kwargs):
+        provider_bank._STATE = copy.deepcopy(baseline_provider_state)
+        provider_bank._sync_shared_state = isolated_sync_shared_state
+        provider_bank._persist_shared_state = isolated_persist_shared_state
+        try:
+            return await original_request_arm(*args, **kwargs)
+        finally:
+            provider_bank._STATE = copy.deepcopy(baseline_provider_state)
+            provider_bank._sync_shared_state = original_sync_shared_state
+            provider_bank._persist_shared_state = original_persist_shared_state
+
     original_capture = capture_harness.capture
     capture_harness.CASE_SET_PATH = CASE_SET_PATH
     capture_harness._load_cases = lambda _path=CASE_SET_PATH: (
@@ -198,6 +228,7 @@ def main() -> int:
         _install_candidate_observers(composition, main_module, candidate, cases)
     )
     capture_harness.capture = _capture_with_separated_outcomes
+    capture_harness._request_arm = isolated_request_arm
     try:
         return capture_harness.main_cli()
     finally:
@@ -205,6 +236,9 @@ def main() -> int:
         capture_harness._load_cases = original_loader
         capture_harness._install_observers = original_installer
         capture_harness.capture = original_capture
+        capture_harness._request_arm = original_request_arm
+        provider_bank._sync_shared_state = original_sync_shared_state
+        provider_bank._persist_shared_state = original_persist_shared_state
 
 
 if __name__ == "__main__":
