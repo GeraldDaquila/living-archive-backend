@@ -1,0 +1,81 @@
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from scripts.verify_provider_capture_attestations import (
+    REQUIRED_ARTIFACTS,
+    SIGNER_WORKFLOW,
+    verify_artifact,
+    verify_capture_directory,
+)
+
+
+class ProviderCaptureAttestationVerifierTests(unittest.TestCase):
+    def test_missing_artifact_fails_closed(self):
+        result = verify_artifact(Path("/tmp/nonexistent-capture-artifact.json"))
+        self.assertFalse(result["verified"])
+        self.assertEqual(result["reason"], "artifact_missing")
+
+    def test_attestation_command_pins_repo_and_signer_workflow(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            artifact = Path(tmp) / "evidence.json"
+            artifact.write_text("{}", encoding="utf-8")
+            completed = subprocess.CompletedProcess(
+                args=["gh"], returncode=0, stdout=json.dumps([{"verificationResult": {}}]), stderr=""
+            )
+            with patch("scripts.verify_provider_capture_attestations.subprocess.run", return_value=completed) as run:
+                result = verify_artifact(artifact)
+            self.assertTrue(result["verified"])
+            command = run.call_args.args[0]
+            self.assertIn("--repo", command)
+            self.assertIn("GeraldDaquila/living-archive-backend", command)
+            self.assertIn("--signer-workflow", command)
+            self.assertIn(SIGNER_WORKFLOW, command)
+            self.assertIn("--format", command)
+            self.assertIn("json", command)
+
+    def test_verifier_failure_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            artifact = Path(tmp) / "evidence.json"
+            artifact.write_text("{}", encoding="utf-8")
+            completed = subprocess.CompletedProcess(
+                args=["gh"], returncode=1, stdout="", stderr="no matching attestation"
+            )
+            with patch("scripts.verify_provider_capture_attestations.subprocess.run", return_value=completed):
+                result = verify_artifact(artifact)
+            self.assertFalse(result["verified"])
+            self.assertEqual(result["reason"], "github_attestation_verification_failed")
+
+    def test_directory_requires_all_four_signed_artifacts_and_withholds_semantic_claims(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            for name in REQUIRED_ARTIFACTS:
+                (directory / name).write_text("{}", encoding="utf-8")
+            completed = subprocess.CompletedProcess(
+                args=["gh"], returncode=0, stdout=json.dumps([{"verified": True}]), stderr=""
+            )
+            with patch("scripts.verify_provider_capture_attestations.subprocess.run", return_value=completed):
+                result = verify_capture_directory(directory)
+            self.assertTrue(result["all_artifacts_verified"])
+            self.assertEqual(result["status"], "GITHUB_ARTIFACT_PROVENANCE_VERIFIED_LIMITED_SCOPE")
+            self.assertFalse(result["trusted_capture_provenance_verified"])
+            self.assertFalse(result["provider_invocation_independently_authenticated"])
+            self.assertFalse(result["semantic_quality_or_efficacy_certified"])
+            self.assertFalse(result["review_authorized"])
+            self.assertEqual(result["artifact_count"], 4)
+
+    def test_missing_one_of_four_artifacts_fails_directory_verification(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            for name in REQUIRED_ARTIFACTS[:-1]:
+                (directory / name).write_text("{}", encoding="utf-8")
+            result = verify_capture_directory(directory)
+            self.assertFalse(result["all_artifacts_verified"])
+            self.assertEqual(result["status"], "GITHUB_ARTIFACT_PROVENANCE_REJECTED")
+
+
+if __name__ == "__main__":
+    unittest.main()
