@@ -41,7 +41,7 @@ def test_provider_boundary_sink_records_pretransport_quota_denial(monkeypatch):
         reason = "tpm_budget"
 
     monkeypatch.setattr(provider_bank, "reserve_provider_call", lambda *args: (_ for _ in ()).throw(
-        provider_bank.QuotaAdmissionDenied("budget denied", reason="tpm_budget")
+        provider_bank.QuotaAdmissionDenied("qa-provider", "qa-model", "tpm_budget")
     ))
     try:
         try:
