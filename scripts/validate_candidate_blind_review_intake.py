@@ -51,6 +51,10 @@ def validate_packages(evidence: dict, blind: dict) -> list[str]:
         acceptance = _obj(case.get("acceptance"))
         if acceptance.get("passed") is not True:
             errors.append(f"{case_id}:capture_acceptance_not_passed")
+        if acceptance.get("capture_integrity_passed") is not True:
+            errors.append(f"{case_id}:capture_integrity_not_explicitly_passed")
+        if acceptance.get("capture_integrity_failures") not in ([], None):
+            errors.append(f"{case_id}:capture_integrity_failures_present")
         if acceptance.get("semantic_application_certified") is not False:
             errors.append(f"{case_id}:semantic_certification_not_withheld")
         if str(case.get("provider") or "") != expected_provider or str(case.get("model") or "") != expected_model:
@@ -67,6 +71,12 @@ def validate_packages(evidence: dict, blind: dict) -> list[str]:
                 errors.append(f"{case_id}:{arm_name}:visitor_generation_not_valid")
             if arm.get("provider") != expected_provider or arm.get("model") != expected_model:
                 errors.append(f"{case_id}:{arm_name}:provider_model_mismatch")
+            provenance = _obj(arm.get("response_provenance"))
+            if provenance.get("llm_invoked") is not True or str(provenance.get("class") or "").casefold() not in {"llm", "language_model", "model_generation"}:
+                errors.append(f"{case_id}:{arm_name}:response_provenance_not_verified_model_generation")
+            route_source = str(arm.get("route_source") or "").casefold()
+            if not route_source or any(marker in route_source for marker in ("fallback", "recovery", "registry", "deterministic")):
+                errors.append(f"{case_id}:{arm_name}:fallback_or_unverified_route_source")
             receipt = _obj(arm.get("provider_route_receipt"))
             if receipt.get("verified") is not True or not str(receipt.get("invocation_id") or ""):
                 errors.append(f"{case_id}:{arm_name}:verified_invocation_receipt_missing")
