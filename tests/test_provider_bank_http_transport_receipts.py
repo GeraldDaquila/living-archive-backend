@@ -96,3 +96,29 @@ def test_receipt_sinks_are_isolated_between_threads(monkeypatch):
     assert all(record["provider"] == "qa-lane" for record in left + right)
     assert left is not right
     assert left[0]["outcome"] == right[0]["outcome"] == "request_prepared"
+
+
+def test_receipt_scope_propagates_through_asyncio_to_thread(monkeypatch):
+    """The app's async request path uses asyncio.to_thread for sync provider work."""
+    import asyncio
+
+    body = b'{"ok":true}'
+    events = []
+    monkeypatch.setattr(
+        provider_bank.urllib.request,
+        "urlopen",
+        lambda *a, **k: FakeResponse(body),
+    )
+
+    async def run_in_request_context():
+        with provider_bank.http_transport_receipt_scope(events.append):
+            return await asyncio.to_thread(
+                provider_bank._http_json,
+                "https://mock.invalid", {}, {}, "qa-lane", "qa-model",
+            )
+
+    assert asyncio.run(run_in_request_context()) == {"ok": True}
+    assert [event["outcome"] for event in events] == [
+        "request_prepared", "http_response_received",
+    ]
+    assert all(event["provider"] == "qa-lane" for event in events)
