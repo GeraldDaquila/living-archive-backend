@@ -10,7 +10,7 @@ REGISTRY_PATH = ROOT / "docs" / "qa" / "gold_standard_registry.json"
 FIXTURE_PATH = ROOT / "tests" / "fixtures" / "general-guide-stewardship-paternalism-safeguards-2026-12-03.json"
 
 
-def test_original_paternalism_answer_is_exact_runtime_authority_for_one_question():
+def test_original_paternalism_answer_is_exact_release_candidate_authority_for_one_question():
     fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
     resolved = resolve_exact_gold_standard(fixture["query"])
     assert resolved is not None
@@ -49,11 +49,11 @@ def test_standalone_authority_does_not_grant_runtime_learning_or_fallback():
     fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
     caps = fixture["gold_star_capabilities"]
     assert caps["exact_answer_authority"] is True
-    assert caps["standalone_response_quality_exemplar"] is True
+    assert caps["standalone_response_quality_exemplar"] is False
     assert caps["active_quality_contributor"] is False
     assert caps["deterministic_fallback_eligible"] is False
     assert fixture["runtime_transfer"] is False
-    assert fixture["numbering_status"] == "UNASSIGNED"
+    assert fixture["numbering_status"] == "NOT_APPLICABLE_RELEASE_CANDIDATE"
 
 
 def test_registry_inventory_and_release_candidate_state_reconcile():
