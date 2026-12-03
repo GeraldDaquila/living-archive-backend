@@ -39,3 +39,7 @@ The Provider Bank seam, synthetic observer tests, and matched-pair capture scrip
 ## Receipt observer scope
 
 The optional sink is stored in a Python execution-context variable, not a process-global mutable slot. Capture code should install it with `http_transport_receipt_scope(sink)` around the evaluation operation. This isolates concurrent request/task contexts and resets automatically when the scope exits. The initial `request_prepared` event records local request construction only; it does not prove that `urlopen` ran, a socket connected, or the upstream provider received the request.
+
+
+## Current capture lane eligibility
+The matched-pair HTTP-receipt capture harness currently excludes the Groq Provider Bank lane because its production adapter uses the Groq SDK rather than the shared `_http_json` seam. Eligible lanes must pass the harness's generation-configuration fingerprint and emit exactly one arm/operation/provider/model-matched prepared marker plus one HTTP 200 terminal receipt. This is an evidence coverage restriction for this harness only; it does not remove Groq from Provider Bank eligibility or affect normal routing.
