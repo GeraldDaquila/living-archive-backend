@@ -39,7 +39,7 @@ def test_exact_authority_keeps_original_answer_verbatim_and_doorway_independent(
 
 def test_question_family_identity_matches_normalized_exact_question():
     fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
-    normalized = re.sub(r"\\s+", " ", fixture["query"]).strip().casefold()
+    normalized = re.sub(r"\s+", " ", fixture["query"]).strip().casefold()
     normalized = re.sub(r"[?.!]+$", "", normalized).strip()
     expected = "qf-" + hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:16]
     assert fixture["question_family_review"]["family_id"] == expected
