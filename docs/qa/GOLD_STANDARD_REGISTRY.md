@@ -2814,3 +2814,16 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Evidence boundary:** The screenshot establishes the visitor-facing question, answer, and visible continuation title. WordPress independently verifies the destination page title, published status, page ID, and permalink. The screenshot does not establish provider invocation provenance, request-level deployment identity, held-out cross-question transfer, or measured visitor outcomes.
 
 - **Reconciled canonical registry:** 265 records; 224 approved Gold Stars; 140 active runtime contributors; 83 response-quality exemplars (81 standalone); 39 numbered; 185 explicitly unassigned; zero duplicate benchmark IDs.
+
+## Stewardship and paternalism — approved 2026-12-03
+
+- **Gold Star:** `general-guide-stewardship-paternalism-safeguards-2026-12-03` preserves the reviewed visitor-facing response to “Can stewardship become paternalistic? What safeguards are needed?” as an immutable standalone response-quality exemplar. It explains how decision-making without representation, assumed superiority, control of resources, and lack of recourse can turn stewardship into paternalism, then identifies seven safeguards that keep stewardship accountable and non-paternalistic.
+- **Assessment:** 9.3/10 (assistant assessment; not a user-assigned rating).
+- **Visitor evidence:** User-supplied screenshot `image(3).webp`; SHA-256 `270e78ff3855774549de9483c20e6f0d6c19a6efb2209c713ace6d5413d36369`. User explicitly instructed elevation after correction of the doorway recommendation on 2026-12-03.
+- **Corrected continuation:** “What Is Overflow? Reframing Abundance Beyond Wealth Accumulation”; published WordPress post ID 56921; canonical permalink [https://geralddaquila.com/2026/05/31/what-is-overflow-reframing-abundance-beyond-wealth-accumulation/](https://geralddaquila.com/2026/05/31/what-is-overflow-reframing-abundance-beyond-wealth-accumulation/). The essay directly addresses care becoming control, responsibility becoming paternalism, and healthy stewardship strengthening agency rather than dependency.
+- **Superseded observed doorway:** “Standard Inventory — The ‘Sovereign Kit’” is retained as provenance only; it is not approved as the continuation for this question.
+- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-051240bfa923707c`.
+- **Governance:** Immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** The screenshot establishes the visitor-facing question, answer, and original Sovereign Kit title. WordPress independently verifies the replacement destination's title, published status, post ID, permalink, and relevant content. The screenshot does not establish that the corrected destination has already been rendered in a live visitor response, provider invocation provenance, request-level deployment identity, held-out transfer, or measured visitor outcomes.
+
+- **Reconciled canonical registry:** 266 records; 225 approved Gold Stars; 140 active runtime contributors; 84 response-quality exemplars (82 standalone); 39 numbered; 186 explicitly unassigned; zero duplicate benchmark IDs.
