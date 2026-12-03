@@ -63,8 +63,7 @@ jobs:
           PY
       - name: Verify fail-closed capture contract with mocked provider responses
         run: python -m unittest tests.test_candidate_capture_fail_closed
-      - name: Preflight and select the Provider Bank's first eligible lane
-        id: lane
+      - name: Preflight Provider Bank eligible lanes (capture harness makes final evidence-capable selection)
         run: |
           python - <<'PY'
           import os
@@ -73,18 +72,14 @@ jobs:
           eligible = provider_bank.candidates(main.use_core, operation="general_guide_composition")
           if not eligible:
               raise SystemExit("FAIL CLOSED: Provider Bank has no eligible lane for general_guide_composition.")
-          chosen = eligible[0]
-          provider = str(chosen.get("provider") or "").strip()
-          model = str(chosen.get("model") or "").strip()
-          if not provider or not model:
-              raise SystemExit("FAIL CLOSED: Provider Bank returned incomplete provider/model identity.")
-          print("Provider Bank eligible lanes in bank order:")
+          print("Provider Bank eligible lanes in bank order (capture harness filters for required evidence capabilities):")
           for item in eligible:
-              print(f"- {item.get('provider')}/{item.get('model')}")
-          print(f"Selected exact Provider Bank lane: {provider}/{model}")
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"provider={provider}\n")
-              output.write(f"model={model}\n")
+              provider = str(item.get("provider") or "").strip()
+              model = str(item.get("model") or "").strip()
+              if not provider or not model:
+                  raise SystemExit("FAIL CLOSED: Provider Bank returned incomplete provider/model identity.")
+              print(f"- {provider}/{model}")
+          print("Preflight does not select a capture lane; the capture harness selects from the evidence-capable subset.")
           PY
       - name: Run candidate-specific same-provider, same-model ASGI captures
         run: >-
@@ -94,7 +89,7 @@ jobs:
           --inter-call-delay-seconds 65
           --output-dir artifacts/stewardship-paternalism-candidate-pairs
       - name: Upload blind review package
-        if: always()
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: stewardship-paternalism-blind-review-${{ github.run_id }}
@@ -102,7 +97,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
       - name: Upload evidence and separate unblinding key
-        if: always()
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: stewardship-paternalism-evidence-${{ github.run_id }}
