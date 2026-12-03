@@ -191,16 +191,15 @@ def main() -> int:
     original_installer = capture_harness._install_observers
     original_request_arm = capture_harness._request_arm
 
-    # Capture executes paired requests serially in this harness. Take an
-    # independent local Provider Bank snapshot for every arm and suppress
-    # shared-state refresh/write calls only while that arm is executing.
+    # Provider Bank isolation is tested independently in a focused unit test.
+    # Keep the wrapper minimal: snapshot local health state, disable shared
+    # refresh/write during each serial arm, then restore in all exit paths.
     import copy
     import provider_bank
 
     baseline_provider_state = copy.deepcopy(provider_bank._STATE)
     original_sync_shared_state = provider_bank._sync_shared_state
     original_persist_shared_state = provider_bank._persist_shared_state
-    original_request_arm = capture_harness._request_arm
 
     async def isolated_request_arm(client, evaluation_context, provider, model, query, arm):
         provider_bank._STATE = copy.deepcopy(baseline_provider_state)
