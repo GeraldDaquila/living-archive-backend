@@ -23,7 +23,7 @@ def arm(answer, provider="bank", model="dynamic-model"):
 
 
 def packages():
-    control, treatment = "Real baseline answer.", "Real candidate answer."
+    control, treatment = "Baseline answer.", "Candidate answer."
     evidence = {
         "provider": "bank", "model": "dynamic-model", "semantic_certification": False,
         "cases": [{
@@ -41,9 +41,20 @@ def packages():
 
 
 class BlindReviewIntakeTests(unittest.TestCase):
-    def test_valid_real_receipt_backed_pair_passes_intake_only(self):
+    def test_consistent_package_passes_consistency_checks_only(self):
         evidence, blind = packages()
         self.assertEqual(validate_packages(evidence, blind), [])
+
+    def test_self_asserted_receipt_claims_are_not_trusted_provenance(self):
+        # This synthetic package can satisfy structural checks because the validator
+        # has no independent signature, attestation, or trusted invocation log.
+        evidence, blind = packages()
+        for case in evidence["cases"]:
+            for arm_name in ("control", "treatment"):
+                case[arm_name]["provider_route_receipt"]["verified"] = True
+                case[arm_name]["provider_route_receipt"]["invocation_id"] = "made-up-id"
+        self.assertEqual(validate_packages(evidence, blind), [])
+        # Passing this function must never be described as proof of a real invocation.
 
     def test_invalid_capture_acceptance_rejected(self):
         evidence, blind = packages()
