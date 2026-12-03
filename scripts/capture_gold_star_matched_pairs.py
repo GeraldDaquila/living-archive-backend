@@ -1021,6 +1021,7 @@ def _build_evaluation_template(report: dict) -> dict:
         "schema_version": "1.0",
         "evaluation_id": report["evaluation_id"],
         "status": "awaiting_blind_human_review",
+        "capture_integrity": report.get("capture_integrity"),
         "instructions": (
             "Score Response A and Response B in the blind review package first. "
             "Only after scoring, consult the separate unblinding key and map scores "
