@@ -7,6 +7,7 @@ from scripts.guide_live_evaluation import (
     classify_llm_payload,
     claim_adjudication_summary,
     evaluate_gold,
+    final_capture_integrity,
     evaluate_held,
     select_gold_standard_sample,
     prioritize_heldout_cases,
@@ -1303,3 +1304,30 @@ def test_live_heldout_noncoercive_support_case_rejects_an_incomplete_refusal():
     assert "concrete_non_directive_sample_language" in failed
     assert "support_is_not_intervention_or_treatment" in failed
     assert "conditional_immediate_danger_escalation" in failed
+
+
+def test_final_capture_integrity_binds_exact_answer_and_provenance():
+    body = {
+        "response": "Final visitor answer.",
+        "response_provenance": {
+            "class": "llm",
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "llm_invoked": True,
+        },
+        "answer_envelope": {"evidence": {"provenance_class": "llm"}},
+    }
+    captured = final_capture_integrity(body)
+    assert captured["provenance_present"] is True
+    assert captured["envelope_present"] is True
+    assert captured["response_character_count"] == len(body["response"])
+    assert len(captured["response_sha256"]) == 64
+    assert len(captured["response_provenance_sha256"]) == 64
+    assert len(captured["answer_envelope_sha256"]) == 64
+    assert len(captured["response_provenance_binding_sha256"]) == 64
+
+    changed_answer = dict(body, response="Rewritten final visitor answer.")
+    changed_provenance = dict(body, response_provenance=dict(body["response_provenance"], llm_invoked=False))
+    assert final_capture_integrity(changed_answer)["response_provenance_binding_sha256"] != captured["response_provenance_binding_sha256"]
+    assert final_capture_integrity(changed_provenance)["response_provenance_binding_sha256"] != captured["response_provenance_binding_sha256"]
+    assert final_capture_integrity(body)["response_provenance_binding_sha256"] == captured["response_provenance_binding_sha256"]
