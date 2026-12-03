@@ -416,3 +416,24 @@ def test_qwen_groq_generation_fingerprint_matches_actual_reasoning_and_token_lim
     assert config["requested_max_tokens"] == 1800
     assert config["reasoning_effort"] == "none"
     assert config["reasoning_format"] == "hidden"
+
+
+def test_candidate_suite_target_candidate_id_is_resolved_before_legacy_lesson_fallback(tmp_path):
+    import json
+    from scripts.capture_gold_star_matched_pairs import _load_cases
+
+    suite = {
+        "target_candidate_id": "stewardship_without_paternalism_accountable_agency_v1",
+        "cases": [
+            {"case_id": "case-1", "case_family": "family-a"},
+            {"case_id": "case-2", "case_family": "family-b"},
+            {"case_id": "case-3", "case_family": "family-c"},
+        ],
+    }
+    path = tmp_path / "candidate-suite.json"
+    path.write_text(json.dumps(suite), encoding="utf-8")
+
+    _loaded_suite, _cases, target_id = _load_cases(path)
+
+    assert target_id == "stewardship_without_paternalism_accountable_agency_v1"
+    assert target_id != TARGET_LESSON_ID

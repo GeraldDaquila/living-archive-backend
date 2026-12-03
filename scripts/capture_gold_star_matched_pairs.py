@@ -175,7 +175,7 @@ def _load_cases(case_set_path: Path = CASE_SET_PATH):
     families = {str(item.get("case_family") or "") for item in cases}
     if "" in families or len(families) < 2:
         raise RuntimeError("Held-out evaluation requires at least two named case families.")
-    target_id = str(suite.get("target_benchmark_id") or TARGET_LESSON_ID).strip()
+    target_id = str(suite.get("target_benchmark_id") or suite.get("target_candidate_id") or TARGET_LESSON_ID).strip()
     if not target_id:
         raise RuntimeError("Held-out evaluation suite must name its target_benchmark_id.")
     return suite, cases, target_id
