@@ -23,6 +23,8 @@ def fake_bank():
 def test_each_arm_starts_from_same_state_and_suppresses_shared_hooks():
     bank, calls = fake_bank()
     baseline = copy.deepcopy(bank._STATE)
+    original_sync = bank._sync_shared_state
+    original_persist = bank._persist_shared_state
     observed = []
 
     async def request_arm(*args):
@@ -38,8 +40,8 @@ def test_each_arm_starts_from_same_state_and_suppresses_shared_hooks():
 
     assert observed == [baseline, baseline]
     assert bank._STATE == baseline
-    assert bank._sync_shared_state is not None
-    assert bank._persist_shared_state is not None
+    assert bank._sync_shared_state is original_sync
+    assert bank._persist_shared_state is original_persist
     assert calls == []
 
 
