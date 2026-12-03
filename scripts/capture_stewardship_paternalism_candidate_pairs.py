@@ -245,8 +245,6 @@ def main() -> int:
         capture_harness._install_observers = original_installer
         capture_harness.capture = original_capture
         capture_harness._request_arm = original_request_arm
-        provider_bank._sync_shared_state = original_sync_shared_state
-        provider_bank._persist_shared_state = original_persist_shared_state
 
 
 if __name__ == "__main__":
