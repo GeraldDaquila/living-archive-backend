@@ -10,8 +10,8 @@ def test_candidate_runner_loads_exact_inactive_candidate_and_fourteen_families()
     assert candidate["candidate_id"] == CANDIDATE_ID
     assert candidate["state"] == "CANDIDATE_NOT_ACTIVE"
     assert suite["runtime_activation_authorized"] is False
-    assert len(cases) == 8
-    assert len({case["case_family"] for case in cases}) == 8
+    assert len(cases) == 14
+    assert len({case["case_family"] for case in cases}) == 14
 
 
 def test_candidate_runner_injects_only_exact_treatment_case():
