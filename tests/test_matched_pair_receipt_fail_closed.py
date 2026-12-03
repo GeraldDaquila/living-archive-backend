@@ -44,3 +44,13 @@ def test_receipt_cannot_override_non_llm_response_provenance():
     assert _receipt_confirms_provider_response(
         False, "groq", "qwen/qwen3.8-27b", _receipt()
     ) is False
+
+
+def test_receipt_selection_requires_same_operation_and_success():
+    from scripts.capture_gold_star_matched_pairs import _matching_provider_receipt
+    good = _receipt(operation="guide_composition", outcome="provider_response")
+    unrelated = _receipt(operation="claim_adjudication", outcome="provider_response")
+    failed = _receipt(operation="guide_composition", outcome="provider_error")
+    assert _matching_provider_receipt([unrelated, failed, good], "guide_composition") == good
+    assert _matching_provider_receipt([unrelated], "guide_composition") is None
+    assert _matching_provider_receipt([good], "") is None
