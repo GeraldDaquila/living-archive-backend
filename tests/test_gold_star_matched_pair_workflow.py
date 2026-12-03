@@ -103,6 +103,8 @@ def test_capture_script_selects_currently_eligible_provider_bank_lane():
         Path(__file__).resolve().parents[1]
         / "scripts/capture_gold_star_matched_pairs.py"
     ).read_text(encoding="utf-8")
-    assert "chosen = _choose_provider_candidate(eligible, \"\", \"\")" in source
+    assert "fingerprintable = []" in source
+    assert "chosen = _choose_provider_candidate(fingerprintable, \"\", \"\")" in source
+    assert "No provider calls were made." in source
     assert "currently eligible lane from the Provider Bank" in source
     assert "args.provider, args.model" not in source
