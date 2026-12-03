@@ -53,9 +53,9 @@ def test_registry_audit_counts_reconcile_after_admission():
         item for item in approved
         if item.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True
     ]
-    assert len(registry["records"]) == 264
-    assert len(approved) == 223
-    assert len(standalone) == 80
+    assert len(registry["records"]) == 265
+    assert len(approved) == 224
+    assert len(standalone) == 81
     for audit_key in ("integrity_audit", "audit"):
         audit = registry[audit_key]
         assert audit["registry_record_count"] == len(registry["records"])

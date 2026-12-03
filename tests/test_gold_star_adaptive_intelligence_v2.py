@@ -68,9 +68,9 @@ def test_existing_approved_inventory_and_active_contributor_counts_are_preserved
     active = [item for item in approved if item.get("runtime_transfer") is True]
     assert approved
     assert len(active) <= len(approved)
-    # The approved ledger retains eighty-three non-contributing records:
+    # The approved ledger retains eighty-four non-contributing records:
     # one exact-query-only successor, one superseded historical reference, one
-    # paired governance exemplar, and eighty standalone response-quality exemplars.
+    # paired governance exemplar, and eighty-one standalone response-quality exemplars.
     # Keep this exact set synchronized with the canonical registry; none is runtime-transfer eligible.
     assert len({item["benchmark_id"] for item in approved}) == len(approved)
     assert len({item["benchmark_id"] for item in active}) == len(active)
@@ -161,6 +161,7 @@ def test_existing_approved_inventory_and_active_contributor_counts_are_preserved
         "general-guide-knowledge-stewardship-2026-12-02",
         "general-guide-efficiency-undermines-stewardship-2026-12-02",
         "general-guide-stewardship-limited-authority-2026-12-02",
+        "general-guide-responsible-intervention-overreach-2026-12-03",
     }
 
 

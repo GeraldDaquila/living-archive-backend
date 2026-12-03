@@ -69,11 +69,11 @@ def test_registry_inventory_and_audit_reconcile_after_admission():
     standalone = [item for item in approved if item.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True]
     audit = registry["integrity_audit"]
     assert audit == registry["audit"]
-    assert audit["registry_record_count"] == len(registry["records"]) == 264
-    assert audit["approved_gold_star_count"] == len(approved) == 223
+    assert audit["registry_record_count"] == len(registry["records"]) == 265
+    assert audit["approved_gold_star_count"] == len(approved) == 224
     assert audit["active_quality_contributor_count"] == len(active) == 140
     assert audit["exact_query_only_successor_count"] == 1
-    assert audit["approved_response_quality_exemplar_count"] == len(quality) == 82
-    assert audit["standalone_response_quality_exemplar_count"] == len(standalone) == 80
+    assert audit["approved_response_quality_exemplar_count"] == len(quality) == 83
+    assert audit["standalone_response_quality_exemplar_count"] == len(standalone) == 81
     assert audit["numbered_gold_star_record_count"] == sum(1 for item in approved if item.get("numbering_status") == "ASSIGNED") == 39
-    assert audit["unassigned_approved_gold_star_count"] == sum(1 for item in approved if item.get("numbering_status") == "UNASSIGNED") == 184
+    assert audit["unassigned_approved_gold_star_count"] == sum(1 for item in approved if item.get("numbering_status") == "UNASSIGNED") == 185
