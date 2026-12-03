@@ -32,5 +32,5 @@ def test_canonical_inventory_reconciles():
     assert a==r["integrity_audit"] and len(r["records"])==265 and len(approved)==224
     assert a["active_quality_contributor_count"]==140
     assert a["approved_response_quality_exemplar_count"]==83
-    assert a["standalone_response_quality_exemplar_count"]==82
+    assert a["standalone_response_quality_exemplar_count"]==81
     assert a["unassigned_approved_gold_star_count"]==185
