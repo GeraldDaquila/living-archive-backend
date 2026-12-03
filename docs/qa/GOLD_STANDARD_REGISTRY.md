@@ -2802,3 +2802,15 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Governance:** Immutable standalone response-quality exemplar only. No display serial, exact-answer authority, deterministic-fallback eligibility, active quality contribution, or runtime/adaptive transfer is granted.
 - **Evidence boundary:** The screenshot establishes the visitor-facing question, answer, and card title only. It does not establish provider invocation provenance, deployment identity, held-out transfer, or measured visitor outcomes.
 - **Reconciled canonical registry:** 264 records; 223 approved Gold Stars; 140 active runtime contributors; 82 response-quality exemplars (80 standalone); 39 numbered; 184 explicitly unassigned.
+
+## Responsible intervention and overreach — approved 2026-12-03
+
+- **Gold Star:** `general-guide-responsible-intervention-overreach-2026-12-03` preserves the reviewed visitor-facing response to “What distinguishes responsible intervention from overreach?” as an immutable standalone response-quality exemplar. It distinguishes responsible intervention through clear purpose, proportionality, consent or legitimate authority, accountability, and sustainability from overreach through unjustified scope, disregard for autonomy, excessive force or control, lack of accountability, and undermining systems.
+- **Assessment:** 9.2/10 (assistant assessment; not a user-assigned rating).
+- **Visitor evidence:** User-supplied screenshot `image.webp`; SHA-256 `eba51664945ee24f8279ae25d2048e09df7f47d5ddb11d54400a8deaed9e2d78`. User explicitly instructed “elevate to gold star” on 2026-12-03.
+- **Verified continuation:** “Global Editorial Integrity Principle”; published WordPress page ID 76838; canonical permalink [https://geralddaquila.com/global-editorial-integrity-principle/](https://geralddaquila.com/global-editorial-integrity-principle/).
+- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-31d9cf4551c31b93`.
+- **Governance:** Immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** The screenshot establishes the visitor-facing question, answer, and visible continuation title. WordPress independently verifies the destination page title, published status, page ID, and permalink. The screenshot does not establish provider invocation provenance, request-level deployment identity, held-out cross-question transfer, or measured visitor outcomes.
+
+- **Reconciled canonical registry:** 265 records; 224 approved Gold Stars; 140 active runtime contributors; 83 response-quality exemplars (81 standalone); 39 numbered; 185 explicitly unassigned; zero duplicate benchmark IDs.
