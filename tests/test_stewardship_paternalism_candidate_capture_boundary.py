@@ -23,11 +23,11 @@ def _candidate():
     return next(x for x in doc["candidates"] if x["candidate_id"] == CANDIDATE_ID)
 
 
-def test_capture_loader_requires_inactive_candidate_and_eight_distinct_cases():
+def test_capture_loader_requires_inactive_candidate_and_fourteen_distinct_cases():
     suite, candidate, cases = _load_candidate_and_cases()
     assert candidate["state"] == "CANDIDATE_NOT_ACTIVE"
-    assert len(cases) == 8
-    assert len({case["case_family"] for case in cases}) == 8
+    assert len(cases) == 14
+    assert len({case["case_family"] for case in cases}) == 14
     assert suite["runtime_activation_authorized"] is False
 
 
