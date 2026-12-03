@@ -3088,6 +3088,7 @@ def _quota_guarded_call(use_core, item, messages, max_tokens, schema=None, timeo
         _gold_star_trace.record_provider_candidate_attempt("general_guide_composition")
     started = time.perf_counter()
     outcome = "error"
+    bounded_error_reason = "provider_error_or_timeout"
     _emit_provider_boundary_diagnostic({
         "provider_invoked": True, "provider": provider, "model": model,
         "outcome": "attempt_started", "fallback_reason": None,
@@ -3101,12 +3102,26 @@ def _quota_guarded_call(use_core, item, messages, max_tokens, schema=None, timeo
         reservation.settle_output(result)
         outcome = "ok"
         return result
+    except Exception as exc:
+        category = str(getattr(exc, "category", "") or "").casefold()
+        allowed_categories = {"unavailable", "timeout", "rate_limit", "quota", "invalid_response", "transport"}
+        if category in allowed_categories:
+            bounded_error_reason = category
+        elif isinstance(exc, TimeoutError):
+            bounded_error_reason = "timeout"
+        elif isinstance(exc, urllib.error.HTTPError):
+            bounded_error_reason = "http_error"
+        elif isinstance(exc, urllib.error.URLError):
+            bounded_error_reason = "transport"
+        else:
+            bounded_error_reason = "provider_error"
+        raise
     finally:
         elapsed = time.perf_counter() - started
         _emit_provider_boundary_diagnostic({
             "provider_invoked": True, "provider": provider, "model": model,
             "outcome": "provider_response" if outcome == "ok" else "provider_error",
-            "fallback_reason": None if outcome == "ok" else "provider_error_or_timeout",
+            "fallback_reason": None if outcome == "ok" else bounded_error_reason,
             "operation": str(operation or "unknown"),
             "elapsed_seconds": round(elapsed, 3),
         })
