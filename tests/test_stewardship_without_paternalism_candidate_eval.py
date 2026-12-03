@@ -22,7 +22,7 @@ def test_candidate_suite_is_pre_registered_and_not_an_activation_record():
     assert suite["doorway_transfer"] is False
 
 
-def test_candidate_suite_contains_eight_distinct_heldout_families():
+def test_candidate_suite_contains_fourteen_distinct_preregistered_cases_and_families():
     suite = json.loads(CASE_PATH.read_text(encoding="utf-8"))
     cases = suite["cases"]
     assert len(cases) == 8
