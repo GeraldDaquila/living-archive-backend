@@ -70,7 +70,7 @@ def test_existing_approved_inventory_and_active_contributor_counts_are_preserved
     assert len(active) <= len(approved)
     # The approved ledger retains eighty-four non-contributing records:
     # one exact-query-only successor, one superseded historical reference, one
-    # paired governance exemplar, and eighty-one standalone response-quality exemplars.
+    # paired governance exemplar, and eighty-two standalone response-quality exemplars.
     # Keep this exact set synchronized with the canonical registry; none is runtime-transfer eligible.
     assert len({item["benchmark_id"] for item in approved}) == len(approved)
     assert len({item["benchmark_id"] for item in active}) == len(active)

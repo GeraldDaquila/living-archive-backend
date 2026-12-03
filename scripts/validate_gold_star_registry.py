@@ -744,6 +744,12 @@ def validate_exact_query_release_candidates(registry, records):
     if not isinstance(candidates, list):
         fail("exact_query_release_candidates must be an array")
     by_id = {item.get("benchmark_id"): item for item in records if isinstance(item, dict)}
+    approved_questions = {
+        normalize_exact_question(item.get("query"))
+        for item in records
+        if isinstance(item, dict) and item.get("status") == APPROVED_STATUS
+        and normalize_exact_question(item.get("query"))
+    }
     seen_ids = set()
     seen_questions = set()
     for candidate in candidates:
@@ -753,25 +759,77 @@ def validate_exact_query_release_candidates(registry, records):
         if not benchmark_id or benchmark_id in by_id or benchmark_id in seen_ids:
             fail("exact-query release candidate has a missing or duplicate benchmark_id")
         seen_ids.add(benchmark_id)
-        capabilities = candidate.get("gold_star_capabilities") or {}
+        capabilities = candidate.get("gold_star_capabilities")
+        if not isinstance(capabilities, dict):
+            fail(f"{benchmark_id} has missing exact-query release-candidate capabilities")
         predecessor_id = str(candidate.get("replaces_exact_query_runtime_authority_of") or "").strip()
         predecessor = by_id.get(predecessor_id)
         question = normalize_exact_question(candidate.get("query"))
-        if (
-            candidate.get("status") != "USER_APPROVED_RELEASE_CANDIDATE"
-            or candidate.get("runtime_transfer") is not False
-            or capabilities.get("exact_answer_authority") is not True
-            or capabilities.get("active_quality_contributor") is not False
-            or capabilities.get("deterministic_fallback_eligible") is not False
-            or not predecessor
-            or predecessor.get("runtime_exact_query_successor") != benchmark_id
-            or normalize_exact_question(predecessor.get("query")) != question
-            or str(candidate.get("expected_response") or "").strip()
-                != str(predecessor.get("expected_response") or "").strip()
-            or candidate.get("expected_doorway") != predecessor.get("expected_doorway")
-            or not question
-        ):
-            fail(f"{benchmark_id} has invalid exact-query release-candidate authority")
+        family_review = candidate.get("question_family_review")
+        is_new_family = (
+            isinstance(family_review, dict)
+            and family_review.get("classification") == "NEW_QUESTION_FAMILY"
+        )
+
+        common_valid = (
+            candidate.get("status") == "USER_APPROVED_RELEASE_CANDIDATE"
+            and candidate.get("runtime_transfer") is False
+            and capabilities.get("generation_class") == "exact_query_release_candidate"
+            and capabilities.get("exact_answer_authority") is True
+            and capabilities.get("active_quality_contributor") is False
+            and capabilities.get("deterministic_fallback_eligible") is False
+            and bool(str(candidate.get("expected_response") or "").strip())
+            and bool(question)
+            and candidate.get("user_reviewed_response") is True
+            and candidate.get("explicit_user_elevation_approval") is True
+            and bool(str(candidate.get("elevation_approval_evidence") or "").strip())
+            and candidate.get("freeze_policy") == "immutable_exact_query_release_candidate"
+        )
+
+        if is_new_family:
+            doorway = candidate.get("expected_doorway")
+            provenance = candidate.get("provenance")
+            verification = (
+                provenance.get("canonical_destination_verification")
+                if isinstance(provenance, dict) else None
+            )
+            new_family_valid = (
+                not predecessor_id
+                and not any(
+                    item.get("runtime_exact_query_successor") == benchmark_id
+                    for item in records if isinstance(item, dict)
+                )
+                and question not in approved_questions
+                and family_review.get("reviewed_by") == "user"
+                and bool(str(family_review.get("reviewed_at") or "").strip())
+                and bool(str(family_review.get("rationale") or "").strip())
+                and family_review.get("related_benchmark_ids") == []
+                and isinstance(doorway, dict)
+                and bool(str(doorway.get("title") or "").strip())
+                and str(doorway.get("url") or "").startswith("https://")
+                and bool(str(doorway.get("rationale") or "").strip())
+                and candidate.get("doorway_status") == "VERIFIED_CANONICAL_DESTINATION"
+                and isinstance(verification, dict)
+                and verification.get("status") == "publish"
+                and verification.get("title") == doorway.get("title")
+                and verification.get("permalink") == doorway.get("url")
+                and candidate.get("numbering_status") == "NOT_APPLICABLE_RELEASE_CANDIDATE"
+            )
+            if not common_valid or not new_family_valid:
+                fail(f"{benchmark_id} has invalid new-question-family release-candidate authority")
+        else:
+            successor_valid = (
+                bool(predecessor_id)
+                and isinstance(predecessor, dict)
+                and predecessor.get("runtime_exact_query_successor") == benchmark_id
+                and normalize_exact_question(predecessor.get("query")) == question
+                and str(candidate.get("expected_response") or "").strip()
+                    == str(predecessor.get("expected_response") or "").strip()
+                and candidate.get("expected_doorway") == predecessor.get("expected_doorway")
+            )
+            if not common_valid or not successor_valid:
+                fail(f"{benchmark_id} has invalid exact-query release-candidate authority")
+
         if question in seen_questions:
             fail(f"duplicate exact-query release candidates for normalized question: {question}")
         seen_questions.add(question)

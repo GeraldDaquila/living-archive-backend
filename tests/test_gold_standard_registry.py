@@ -3603,3 +3603,36 @@ def test_limited_authority_stewardship_gold_star_is_frozen_and_standalone():
     assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == sum(1 for item in approved if item.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True)
     assert registry["integrity_audit"]["unassigned_approved_gold_star_count"] == sum(1 for item in approved if item.get("numbering_status") == "UNASSIGNED")
 
+
+
+
+def test_paternalism_release_candidate_is_a_new_exact_question_family_not_a_gold_star_count():
+    registry = _registry()
+    candidate = next(
+        item for item in registry.get("exact_query_release_candidates", [])
+        if item["benchmark_id"] == "general-guide-stewardship-paternalism-safeguards-2026-12-03"
+    )
+    assert candidate["status"] == "USER_APPROVED_RELEASE_CANDIDATE"
+    assert candidate["question_family_review"]["classification"] == "NEW_QUESTION_FAMILY"
+    assert candidate["question_family_review"]["reviewed_by"] == "user"
+    assert candidate["question_family_review"]["related_benchmark_ids"] == []
+    assert candidate["user_reviewed_response"] is True
+    assert candidate["explicit_user_elevation_approval"] is True
+    assert candidate["runtime_transfer"] is False
+    capabilities = candidate["gold_star_capabilities"]
+    assert capabilities["generation_class"] == "exact_query_release_candidate"
+    assert capabilities["exact_answer_authority"] is True
+    assert capabilities["active_quality_contributor"] is False
+    assert capabilities["deterministic_fallback_eligible"] is False
+    assert candidate["doorway_status"] == "VERIFIED_CANONICAL_DESTINATION"
+    assert candidate["expected_doorway"]["title"] == (
+        "What Is Overflow? Reframing Abundance Beyond Wealth Accumulation"
+    )
+    assert candidate["expected_doorway"]["url"] == (
+        "https://geralddaquila.com/2026/05/31/what-is-overflow-reframing-abundance-beyond-wealth-accumulation/"
+    )
+    assert candidate["numbering_status"] == "NOT_APPLICABLE_RELEASE_CANDIDATE"
+    assert not any(
+        item["benchmark_id"] == candidate["benchmark_id"]
+        for item in registry["records"]
+    )
