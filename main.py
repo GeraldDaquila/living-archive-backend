@@ -457,11 +457,11 @@ def _select_verified_doorway_conceptual_family(query):
     # relationship family. Do not capture generic mentions of either concept
     # or simple comparisons that do not ask how the two reinforce one another.
     accountability_humility = (
-        re.search(r"\\baccountab\\w*\\b", text, re.I)
-        and re.search(r"\\bhumility\\b", text, re.I)
+        re.search(r"\baccountab\w*\b", text, re.I)
+        and re.search(r"\bhumility\b", text, re.I)
         and re.search(
-            r"\\b(?:reinforc\\w*|strengthen\\w*|support\\w*|complement\\w*|"
-            r"interplay|interact\\w*|mutual|reciprocal|relationship|relate|work together)\\b",
+            r"\b(?:reinforc\w*|strengthen\w*|support\w*|complement\w*|"
+            r"interplay|interact\w*|mutual|reciprocal|relationship|relate|work together)\b",
             text,
             re.I,
         )
