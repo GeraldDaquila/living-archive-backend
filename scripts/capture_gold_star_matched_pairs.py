@@ -390,13 +390,20 @@ def _generation_config_for_lane(provider: str, model: str, arm_state: dict, inte
 
 def _validate_http_transport_receipts(receipts: list[dict], arm: str, provider: str, model: str, operation: str) -> bool:
     """Require one arm/lane/operation-matched successful HTTP terminal and prepared receipt."""
-    if not isinstance(receipts, list):
+    if not isinstance(receipts, list) or not receipts or any(not isinstance(item, dict) for item in receipts):
         return False
-    prepared = [item for item in receipts if isinstance(item, dict) and item.get("outcome") == "request_prepared"]
-    terminal = [
-        item for item in receipts
-        if isinstance(item, dict) and item.get("outcome") != "request_prepared"
-    ]
+    prepared = [item for item in receipts if item.get("outcome") == "request_prepared"]
+    terminal = [item for item in receipts if item.get("outcome") != "request_prepared"]
+    expected_identity = {
+        "capture_arm": arm,
+        "capture_provider": provider,
+        "capture_model": model,
+        "capture_operation": operation,
+        "provider": provider,
+        "model": model,
+    }
+    if any(any(item.get(key) != value for key, value in expected_identity.items()) for item in receipts):
+        return False
     successful = [
         item for item in terminal
         if item.get("outcome") == "http_response_received"
