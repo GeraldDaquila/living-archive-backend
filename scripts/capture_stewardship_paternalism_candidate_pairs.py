@@ -61,6 +61,9 @@ def candidate_contribution_for_query(
     case = next((item for item in cases if item.get("query") == query), None)
     if case is None:
         return None
+    # Adjacent-family negative controls deliberately receive no candidate lesson.
+    if str(case.get("case_family") or "").startswith("adjacent_negative_"):
+        return None
     return build_evaluation_only_contribution(
         candidate,
         query=query,
