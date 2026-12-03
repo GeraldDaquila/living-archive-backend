@@ -154,3 +154,24 @@ def test_transport_evidence_declarations_resolve_to_real_provider_bank_adapters(
     assert set(provider_bank._TRANSPORT_EVIDENCE_BY_ADAPTER) == {
         "_groq", "_gemini", "_compatible", "_workers_ai",
     }
+
+
+def test_evidence_adapter_declaration_stays_aligned_with_provider_bank_dispatch():
+    """Fail tests if _call routes a declared lane through a different adapter."""
+    import inspect
+    import provider_bank
+
+    dispatch_source = inspect.getsource(provider_bank._call)
+    expected_dispatch_calls = {
+        "groq": "_groq(",
+        "gemini": "_gemini(",
+        "workers_ai": "_workers(",
+        "openrouter": "_openai_compatible(",
+        "nvidia": "_openai_compatible(",
+        "mistral": "_openai_compatible(",
+        "cloudflare_gateway": "_openai_compatible(",
+    }
+    for provider, adapter_call in expected_dispatch_calls.items():
+        assert f'provider == "{provider}"' in dispatch_source
+        assert adapter_call in dispatch_source
+        assert provider_bank._provider_adapter_name(provider) in provider_bank._TRANSPORT_EVIDENCE_BY_ADAPTER
