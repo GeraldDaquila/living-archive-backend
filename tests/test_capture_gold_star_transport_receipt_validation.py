@@ -1,0 +1,68 @@
+"""Fail-closed synthetic tests for capture-arm HTTP transport receipt attribution."""
+from scripts.capture_gold_star_matched_pairs import _validate_http_transport_receipts
+
+
+def _receipts(**overrides):
+    prepared = {
+        "outcome": "request_prepared",
+        "provider": "provider-a",
+        "model": "model-x",
+        "capture_arm": "control",
+        "capture_provider": "provider-a",
+        "capture_model": "model-x",
+    }
+    terminal = {
+        "outcome": "http_response_received",
+        "http_status": 200,
+        "provider": "provider-a",
+        "model": "model-x",
+        "capture_arm": "control",
+        "capture_provider": "provider-a",
+        "capture_model": "model-x",
+        "response_sha256": "a" * 64,
+    }
+    terminal.update(overrides)
+    return [prepared, terminal]
+
+
+def test_receipt_validator_accepts_one_matching_successful_arm():
+    assert _validate_http_transport_receipts(
+        _receipts(), "control", "provider-a", "model-x"
+    )
+
+
+def test_receipt_validator_rejects_missing_or_prepared_only_receipts():
+    assert not _validate_http_transport_receipts([], "control", "provider-a", "model-x")
+    assert not _validate_http_transport_receipts(
+        [_receipts()[0]], "control", "provider-a", "model-x"
+    )
+
+
+def test_receipt_validator_rejects_duplicate_terminal_receipts():
+    receipts = _receipts()
+    receipts.append(dict(receipts[-1]))
+    assert not _validate_http_transport_receipts(
+        receipts, "control", "provider-a", "model-x"
+    )
+
+
+def test_receipt_validator_rejects_arm_or_lane_mismatch():
+    assert not _validate_http_transport_receipts(
+        _receipts(capture_arm="treatment"), "control", "provider-a", "model-x"
+    )
+    assert not _validate_http_transport_receipts(
+        _receipts(provider="provider-b"), "control", "provider-a", "model-x"
+    )
+    assert not _validate_http_transport_receipts(
+        _receipts(model="model-y"), "control", "provider-a", "model-x"
+    )
+
+
+def test_receipt_validator_rejects_http_error_and_non_200():
+    assert not _validate_http_transport_receipts(
+        _receipts(outcome="http_error", http_status=429),
+        "control", "provider-a", "model-x",
+    )
+    assert not _validate_http_transport_receipts(
+        _receipts(http_status=503), "control", "provider-a", "model-x"
+    )
