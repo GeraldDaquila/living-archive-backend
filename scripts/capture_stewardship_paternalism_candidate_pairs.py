@@ -184,18 +184,14 @@ async def _capture_with_separated_outcomes(args):
 _ORIGINAL_CAPTURE = capture_harness.capture
 
 
-def main() -> int:
-    suite, candidate, cases = _load_candidate_and_cases()
-    original_case_set_path = capture_harness.CASE_SET_PATH
-    original_loader = capture_harness._load_cases
-    original_installer = capture_harness._install_observers
-    original_request_arm = capture_harness._request_arm
+def _make_isolated_request_arm(original_request_arm, provider_bank):
+    """Return an arm wrapper that isolates local Provider Bank state.
 
-    # Provider Bank isolation is tested independently in a focused unit test.
-    # Keep the wrapper minimal: snapshot local health state, disable shared
-    # refresh/write during each serial arm, then restore in all exit paths.
+    Shared-state sync/persist are disabled only for the awaited arm. The
+    baseline is restored and the original hooks reinstated even on exceptions.
+    The caller guarantees serial execution because these are module globals.
+    """
     import copy
-    import provider_bank
 
     baseline_provider_state = copy.deepcopy(provider_bank._STATE)
     original_sync_shared_state = provider_bank._sync_shared_state
@@ -213,6 +209,23 @@ def main() -> int:
             provider_bank._STATE = copy.deepcopy(baseline_provider_state)
             provider_bank._sync_shared_state = original_sync_shared_state
             provider_bank._persist_shared_state = original_persist_shared_state
+
+    return isolated_request_arm
+
+
+def main() -> int:
+    suite, candidate, cases = _load_candidate_and_cases()
+    original_case_set_path = capture_harness.CASE_SET_PATH
+    original_loader = capture_harness._load_cases
+    original_installer = capture_harness._install_observers
+    original_request_arm = capture_harness._request_arm
+
+    # These module-global hooks require serial arm execution.
+    import provider_bank
+
+    isolated_request_arm = _make_isolated_request_arm(
+        original_request_arm, provider_bank
+    )
 
     original_capture = capture_harness.capture
     capture_harness.CASE_SET_PATH = CASE_SET_PATH
