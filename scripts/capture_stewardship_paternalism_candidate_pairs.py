@@ -72,6 +72,79 @@ def candidate_contribution_for_query(
     )
 
 
+def validate_capture_arm(result: dict[str, Any], *, provider: str, model: str) -> list[str]:
+    """Require a genuine, receipt-backed exact Provider Bank generation before continuing."""
+    failures = []
+    if result.get("http_status") != 200 or result.get("ok") is not True:
+        failures.append("visitor_http_or_ok_failure")
+    if not str(result.get("response") or "").strip():
+        failures.append("visitor_answer_empty")
+    if result.get("llm_invoked") is not True:
+        failures.append("response_not_attributable_to_llm")
+    if result.get("provider") != provider or result.get("model") != model:
+        failures.append("provider_bank_lane_identity_mismatch")
+    provenance = result.get("response_provenance")
+    provenance = provenance if isinstance(provenance, dict) else {}
+    if provenance.get("llm_invoked") is not True:
+        failures.append("response_provenance_llm_invoked_missing")
+    if str(provenance.get("class") or "").casefold() not in {
+        "llm", "language_model", "model_generation"
+    }:
+        failures.append("response_provenance_not_model_generation")
+    receipt = result.get("provider_route_receipt")
+    if not isinstance(receipt, dict) or receipt.get("verified") is not True:
+        failures.append("provider_execution_receipt_unverified")
+    else:
+        if not str(receipt.get("invocation_id") or "").strip():
+            failures.append("provider_execution_invocation_id_missing")
+        if receipt.get("provider") != provider or receipt.get("model") != model:
+            failures.append("provider_execution_receipt_lane_mismatch")
+        if receipt.get("route_response_present") is not True or not receipt.get("route_response_sha256"):
+            failures.append("provider_execution_receipt_answer_missing")
+        if receipt.get("route_response_sha256") != result.get("final_response_sha256"):
+            failures.append("visitor_answer_not_identical_to_provider_output")
+    source = str(result.get("route_source") or "").casefold()
+    if any(marker in source for marker in ("fallback", "recovery", "registry", "deterministic")):
+        failures.append("fallback_or_recovery_route_source")
+    return failures
+
+
+async def fail_closed_request_arm(original_request_arm, client, evaluation_context, provider, model, query, arm, timeout_seconds, output_dir):
+    result = await original_request_arm(
+        client, evaluation_context, provider, model, query, arm, timeout_seconds
+    )
+    failures = validate_capture_arm(result, provider=provider, model=model)
+    if failures:
+        diagnostic = {
+            "schema_version": "1.0",
+            "status": "CAPTURE_INVALID",
+            "reason_codes": failures,
+            "first_invalid_arm": arm,
+            "case_query_sha256": capture_harness._sha256(query),
+            "expected_provider": provider,
+            "expected_model": model,
+            "observed_provider": result.get("provider"),
+            "observed_model": result.get("model"),
+            "http_status": result.get("http_status"),
+            "provider_route_receipt": result.get("provider_route_receipt"),
+            "response_provenance": result.get("response_provenance"),
+            "response_sha256": result.get("final_response_sha256"),
+            "paid_calls_after_invalid_arm": 0,
+            "blind_review_package_permitted": False,
+            "semantic_review_permitted": False,
+        }
+        output_dir.mkdir(parents=True, exist_ok=True)
+        (output_dir / "capture-invalid.json").write_text(
+            json.dumps(diagnostic, ensure_ascii=False, indent=2) + "\\n",
+            encoding="utf-8",
+        )
+        raise RuntimeError(
+            "FAIL CLOSED: Provider Bank capture arm is not a verified exact-lane model response; "
+            f"no further provider calls made. Reasons: {', '.join(failures)}"
+        )
+    return result
+
+
 def _install_candidate_observers(composition, main_module, candidate, cases):
     restore_base = _BASE_INSTALL_OBSERVERS(composition, main_module)
     from scripts.stewardship_candidate_paired_schema import apply_common_pair_schema
@@ -227,6 +300,42 @@ def main() -> int:
         original_request_arm, provider_bank
     )
 
+    async def fail_closed_isolated_arm(client, evaluation_context, provider, model, query, arm, timeout_seconds):
+        result = await isolated_request_arm(
+            client, evaluation_context, provider, model, query, arm, timeout_seconds
+        )
+        failures = validate_capture_arm(result, provider=provider, model=model)
+        if failures:
+            output_dir = Path("artifacts/stewardship-paternalism-candidate-pairs")
+            diagnostic = {
+                "schema_version": "1.0",
+                "status": "CAPTURE_INVALID",
+                "reason_codes": failures,
+                "first_invalid_arm": arm,
+                "case_query_sha256": capture_harness._sha256(query),
+                "expected_provider": provider,
+                "expected_model": model,
+                "observed_provider": result.get("provider"),
+                "observed_model": result.get("model"),
+                "http_status": result.get("http_status"),
+                "provider_route_receipt": result.get("provider_route_receipt"),
+                "response_provenance": result.get("response_provenance"),
+                "response_sha256": result.get("final_response_sha256"),
+                "paid_calls_after_invalid_arm": 0,
+                "blind_review_package_permitted": False,
+                "semantic_review_permitted": False,
+            }
+            output_dir.mkdir(parents=True, exist_ok=True)
+            (output_dir / "capture-invalid.json").write_text(
+                json.dumps(diagnostic, ensure_ascii=False, indent=2) + "\\n",
+                encoding="utf-8",
+            )
+            raise RuntimeError(
+                "FAIL CLOSED: invalid Provider Bank capture arm; no further paid calls. "
+                + ", ".join(failures)
+            )
+        return result
+
     original_capture = capture_harness.capture
     capture_harness.CASE_SET_PATH = CASE_SET_PATH
     capture_harness._load_cases = lambda _path=CASE_SET_PATH: (
@@ -236,7 +345,7 @@ def main() -> int:
         _install_candidate_observers(composition, main_module, candidate, cases)
     )
     capture_harness.capture = _capture_with_separated_outcomes
-    capture_harness._request_arm = isolated_request_arm
+    capture_harness._request_arm = fail_closed_isolated_arm
     try:
         return capture_harness.main_cli()
     finally:
