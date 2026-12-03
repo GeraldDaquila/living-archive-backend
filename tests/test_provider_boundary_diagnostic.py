@@ -74,3 +74,47 @@ def test_diagnostic_sink_getter_allows_exact_prior_observer_restore():
     provider_bank.set_provider_boundary_diagnostic_sink(prior)
     assert provider_bank.get_provider_boundary_diagnostic_sink() is prior
     provider_bank.set_provider_boundary_diagnostic_sink(None)
+
+
+
+def test_diagnostic_sink_exception_does_not_change_provider_result(monkeypatch):
+    provider_bank.set_provider_boundary_diagnostic_sink(
+        lambda record: (_ for _ in ()).throw(RuntimeError("observer failure"))
+    )
+    monkeypatch.setattr(provider_bank, "reserve_provider_call", lambda *args: _Reservation())
+    monkeypatch.setattr(provider_bank, "_call", lambda *args, **kwargs: "provider answer")
+    try:
+        result = provider_bank._quota_guarded_call(
+            None, {"provider": "qa-provider", "model": "qa-model"},
+            [{"role": "user", "content": "synthetic"}], 32, operation="qa_capture",
+        )
+    finally:
+        provider_bank.set_provider_boundary_diagnostic_sink(None)
+    assert result == "provider answer"
+
+
+def test_unrecognized_quota_reason_is_normalized_to_bounded_code(monkeypatch):
+    events = []
+    provider_bank.set_provider_boundary_diagnostic_sink(events.append)
+    monkeypatch.setattr(
+        provider_bank, "reserve_provider_call",
+        lambda *args: (_ for _ in ()).throw(
+            provider_bank.QuotaAdmissionDenied(
+                "qa-provider", "qa-model", "secret-or-unbounded-internal-detail"
+            )
+        ),
+    )
+    try:
+        try:
+            provider_bank._quota_guarded_call(
+                None, {"provider": "qa-provider", "model": "qa-model"},
+                [{"role": "user", "content": "synthetic"}], 32, operation="qa_capture",
+            )
+        except provider_bank.QuotaAdmissionDenied:
+            pass
+        else:
+            raise AssertionError("quota denial must propagate")
+    finally:
+        provider_bank.set_provider_boundary_diagnostic_sink(None)
+    assert events[0]["fallback_reason"] == "quota_denied"
+    assert "secret-or-unbounded-internal-detail" not in str(events)
