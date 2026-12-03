@@ -1,17 +1,20 @@
 from pathlib import Path
 
 
-def test_groq_qwen27b_paired_pilot_is_provider_pinned_and_provider_isolated():
+def test_objective_integrity_pilot_uses_provider_bank_dynamic_lane():
     workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/objective-integrity-matched-pair.yml").read_text(encoding="utf-8")
-    assert 'USE_LLM_PROVIDER_ORDER: "groq"' in workflow
-    assert "GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}" in workflow
-    assert "GROQ_API_KEY" in workflow
-    assert "GEMINI_API_KEY" not in workflow
-    assert "CLOUDFLARE_API_TOKEN" not in workflow
-    assert "CLOUDFLARE_ACCOUNT_ID" not in workflow
-    assert "--provider groq" in workflow
-    assert "--model qwen/qwen3.8-27b" in workflow
-    assert "objective_integrity_matched_pair_cases_groq_qwen27b.json" in workflow
+    assert "Provider Bank" in workflow
+    assert "--provider-bank" in workflow
+    assert "USE_LLM_PROVIDER_ORDER: \"groq\"" not in workflow
+    assert "--provider groq" not in workflow
+    assert "--model qwen/qwen3.8-27b" not in workflow
+    assert "objective_integrity_matched_pair_cases_provider_bank.json" in workflow
+    for credential in (
+        "GROQ_API_KEY", "OPENROUTER_API_KEY", "GEMINI_API_KEY",
+        "GOOGLE_GEMINI_API_KEY", "MISTRAL_API_KEY", "NVIDIA_API_KEY",
+        "CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID",
+    ):
+        assert credential in workflow
 
 
 def test_provider_capture_requires_explicit_manual_opt_in_from_main():
