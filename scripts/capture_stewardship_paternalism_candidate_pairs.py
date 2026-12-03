@@ -125,11 +125,68 @@ def _install_candidate_observers(composition, main_module, candidate, cases):
     return restore
 
 
+async def _capture_with_separated_outcomes(args):
+    """Keep technical pair validity separate from candidate relevance/application.
+
+    Provider-reported rejection, non-selection, or missing application evidence
+    is a candidate outcome for blind quality review, not a transport/pairing
+    failure. Invalid/mismatched provider responses and mismatched prompts or
+    generation configuration remain hard capture failures.
+    """
+    report = await _ORIGINAL_CAPTURE(args)
+    candidate_failure_codes = {
+        "target_gold_star_not_retrieved",
+        "target_gold_star_not_selected_by_provider",
+        "target_gold_star_application_span_not_observed",
+        "target_gold_star_cross_domain_selector_leak",
+    }
+    for record in report.get("cases", []):
+        acceptance = record.get("acceptance")
+        if not isinstance(acceptance, dict):
+            continue
+        failures = list(acceptance.get("failures") or [])
+        capture_failures = [code for code in failures if code not in candidate_failure_codes]
+        candidate_outcomes = [code for code in failures if code in candidate_failure_codes]
+        acceptance["capture_integrity_passed"] = not capture_failures
+        acceptance["capture_integrity_failures"] = capture_failures
+        acceptance["candidate_outcome_codes"] = candidate_outcomes
+        acceptance["candidate_behavior_observed"] = {
+            "retrieved": acceptance.get("target_gold_star_candidate_retrieved") is True,
+            "selected": acceptance.get("target_gold_star_candidate_selected") is True,
+            "application_span_observed": acceptance.get("target_gold_star_application_span_observed") is True,
+        }
+        # Preserve legacy overall field for downstream tools, but make it mean
+        # technical pair integrity; candidate benefit remains unscored.
+        acceptance["failures"] = capture_failures
+        acceptance["passed"] = not capture_failures
+        acceptance["semantic_application_certified"] = False
+    report["capture_integrity_passed_case_count"] = sum(
+        item.get("acceptance", {}).get("capture_integrity_passed") is True
+        for item in report.get("cases", [])
+    )
+    report["candidate_outcome_case_count"] = sum(
+        bool(item.get("acceptance", {}).get("candidate_outcome_codes"))
+        for item in report.get("cases", [])
+    )
+    report["candidate_quality_verdict"] = "NOT_EVALUATED_BLIND_REVIEW_REQUIRED"
+    report["interpretation"] = (
+        "Capture integrity is evaluated separately from candidate relevance and application. "
+        "Provider rejection/non-selection or absent application evidence is recorded as a "
+        "candidate outcome, not a technical capture failure. This artifact still does not "
+        "certify semantic application or improvement; blind human review remains mandatory."
+    )
+    return report
+
+
+_ORIGINAL_CAPTURE = capture_harness.capture
+
+
 def main() -> int:
     suite, candidate, cases = _load_candidate_and_cases()
     original_case_set_path = capture_harness.CASE_SET_PATH
     original_loader = capture_harness._load_cases
     original_installer = capture_harness._install_observers
+    original_capture = capture_harness.capture
     capture_harness.CASE_SET_PATH = CASE_SET_PATH
     capture_harness._load_cases = lambda _path=CASE_SET_PATH: (
         suite, cases, CANDIDATE_ID
@@ -137,12 +194,14 @@ def main() -> int:
     capture_harness._install_observers = lambda composition, main_module: (
         _install_candidate_observers(composition, main_module, candidate, cases)
     )
+    capture_harness.capture = _capture_with_separated_outcomes
     try:
         return capture_harness.main_cli()
     finally:
         capture_harness.CASE_SET_PATH = original_case_set_path
         capture_harness._load_cases = original_loader
         capture_harness._install_observers = original_installer
+        capture_harness.capture = original_capture
 
 
 if __name__ == "__main__":
