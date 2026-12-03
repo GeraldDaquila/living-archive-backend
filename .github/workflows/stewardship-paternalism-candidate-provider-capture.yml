@@ -9,9 +9,9 @@ on:
         default: false
         type: boolean
       provider_model:
-        description: "Pinned Groq model for the matched-pair evaluation; choose an approved model available to the repository credential"
+        description: "Exact Groq model lane to pin for the whole matched-pair run; use a model confirmed healthy and available to the repository credential"
         required: true
-        default: "openai/gpt-oss-20b"
+        default: "openai/gpt-oss-120b"
         type: string
 
 permissions:
@@ -59,8 +59,24 @@ jobs:
           assert suite["runtime_activation_authorized"] is False
           assert len(suite["cases"]) == 8
           PY
+      - name: Preflight exact provider/model lane against Provider Bank eligibility
+        run: |
+          python - <<'PY'
+          import main
+          import provider_bank
+          requested = "groq"
+          model = "${{ inputs.provider_model }}"
+          eligible = provider_bank.candidates(main.use_core, operation="general_guide_composition")
+          matches = [item for item in eligible if item.get("provider") == requested and item.get("model") == model]
+          if len(matches) != 1:
+              print("Eligible Provider Bank lanes:")
+              for item in eligible:
+                  print(f"- {item.get('provider')}/{item.get('model')}")
+              raise SystemExit(f"FAIL CLOSED: requested lane {requested}/{model} is not uniquely eligible.")
+          print(f"Provider Bank eligible lane pinned for complete pairs: {requested}/{model}")
+          PY
       - name: Confirm selected provider model
-        run: echo "Matched-pair capture will pin Groq model ${{ inputs.provider_model }}; no model fallback is permitted."
+        run: echo "Matched-pair capture pins Groq model ${{ inputs.provider_model }} for complete pairs; sibling fallback is prohibited."
       - name: Run candidate-specific same-provider, same-model ASGI captures
         run: >-
           python scripts/capture_stewardship_paternalism_candidate_pairs.py
