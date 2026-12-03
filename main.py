@@ -6947,6 +6947,28 @@ def _guide_restore_verified_doorway(payload, query):
         and not _gold_star_doorway_omission_is_justified(exact_standard)
     ):
         _family = _select_verified_doorway_conceptual_family(query)
+        # The stewardship/paternalism family is a reviewed, question-specific
+        # continuation. It must outrank an earlier broad candidate even when
+        # that candidate has already passed generic relevance checks. This is
+        # selection precedence only: never rewrite the visitor's answer.
+        if _family == "stewardship_paternalism_safeguards":
+            _family_candidate = _normalize_authoritative_recommendation(
+                _VERIFIED_CONCEPTUAL_FAMILY_DOORWAYS.get(_family)
+            )
+            if _family_candidate is not None:
+                safe["recommendation"] = _family_candidate
+                safe["canonical_doorway"] = _family_candidate
+                safe["authoritative_doorway"] = _family_candidate
+                safe["doorway_title"] = _family_candidate["title"]
+                safe["doorway_url"] = _family_candidate["url"]
+                safe["doorway_rationale"] = _family_candidate["rationale"]
+                safe["doorway_decision"] = "selected"
+                safe["doorway_selection_status"] = "VERIFIED_RELEVANT_DESTINATION"
+                safe["doorway_selection_evaluated"] = True
+                safe["doorway_selection_source"] = "reviewed_stewardship_paternalism_family"
+                safe["doorway_omission_reason"] = None
+                safe["doorway_omission_exception_reason"] = None
+                return safe
         if _family == "one_sided_team_conflict_context":
             _family_candidate = _normalize_authoritative_recommendation(
                 _VERIFIED_CONCEPTUAL_FAMILY_DOORWAYS.get(_family)
