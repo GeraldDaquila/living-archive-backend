@@ -508,7 +508,7 @@ def test_selected_canonical_body_fetch_obeys_the_shared_request_deadline_at_ever
 
 def test_canonical_retrieval_diagnostics_are_correlated_to_the_active_request_without_logging_query_text():
     search_start = SOURCE.index("def _wordpress_search_canonical_candidates(")
-    search_end = SOURCE.index("\\ndef _is_direct_comparison_query", search_start)
+    search_end = SOURCE.index("def _is_direct_comparison_query", search_start)
     search = SOURCE[search_start:search_end]
     assert "_gold_star_ledger.current_request_context()" in search
     assert 'request_id={_retrieval_request_id or \'unavailable\'}' in search
