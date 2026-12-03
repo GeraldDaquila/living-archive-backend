@@ -170,3 +170,39 @@ def test_provider_bank_dispatch_invokes_descriptor_adapter():
     # OpenAI-compatible lanes share the same descriptor adapter while retaining
     # their provider-specific endpoint/key configuration inside _call.
     assert provider_bank._PROVIDER_ADAPTERS["openrouter"].adapter is provider_bank._PROVIDER_ADAPTERS["nvidia"].adapter
+
+
+def test_provider_bank_dispatch_calls_each_lane_descriptor(monkeypatch):
+    """Exercise _call so each provider dispatch is tied to its descriptor callable."""
+    import provider_bank
+
+    calls = []
+    def adapter(*args, **kwargs):
+        calls.append((args, kwargs))
+        return "descriptor-dispatched"
+
+    cases = [
+        ("groq", {}),
+        ("gemini", {"GEMINI_API_KEY": "test-key"}),
+        ("workers_ai", {}),
+        ("openrouter", {"OPENROUTER_API_KEY": "test-key"}),
+        ("mistral", {"MISTRAL_API_KEY": "test-key"}),
+        ("nvidia", {"NVIDIA_API_KEY": "test-key"}),
+        ("cloudflare_gateway", {}),
+    ]
+    monkeypatch.setattr(provider_bank, "_cloudflare_credentials", lambda: ("test-token", "test-account"))
+    for provider, env in cases:
+        for key in ("GEMINI_API_KEY", "GOOGLE_GEMINI_API_KEY", "OPENROUTER_API_KEY",
+                    "MISTRAL_API_KEY", "NVIDIA_API_KEY"):
+            monkeypatch.delenv(key, raising=False)
+        for key, value in env.items():
+            monkeypatch.setenv(key, value)
+        descriptor = provider_bank._provider_adapter_descriptor(provider)
+        monkeypatch.setattr(descriptor, "adapter", adapter)
+        result = provider_bank._call(
+            True, {"provider": provider, "model": "test-model"},
+            [{"role": "user", "content": "synthetic"}], 32,
+        )
+        assert result == "descriptor-dispatched"
+        assert calls, f"{provider} did not invoke its descriptor adapter"
+        calls.clear()
