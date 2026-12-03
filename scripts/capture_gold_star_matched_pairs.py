@@ -571,6 +571,11 @@ async def capture(args) -> dict:
                 arms = {}
                 call_order = _counterbalanced_arm_order(case_index)
                 attempted_arm_order = []
+                print(
+                    f"CAPTURE_PROGRESS case={case_index + 1}/{len(cases)} "
+                    f"case_id={case.get('case_id')} arm_order={','.join(call_order)}",
+                    flush=True,
+                )
                 # A failed arm invalidates its matched pair, but should not suppress
                 # independent, pre-registered cases. Keep exact provider/model pinning
                 # and the original per-arm failure gates; never clear or bypass real
@@ -580,10 +585,25 @@ async def capture(args) -> dict:
                     if provider_attempted and args.inter_call_delay_seconds:
                         await asyncio.sleep(args.inter_call_delay_seconds)
                     attempted_arm_order.append(arm)
+                    print(
+                        f"CAPTURE_PROGRESS start case={case_index + 1}/{len(cases)} "
+                        f"case_id={case.get('case_id')} arm={arm} "
+                        f"calls_completed={2 * case_index + len(attempted_arm_order) - 1}/"
+                        f"{2 * len(cases)}",
+                        flush=True,
+                    )
                     arms[arm] = await _request_arm(
                         client, evaluation_context, provider, model, case["query"], arm
                     )
                     provider_attempted = True
+                    print(
+                        f"CAPTURE_PROGRESS done case={case_index + 1}/{len(cases)} "
+                        f"case_id={case.get('case_id')} arm={arm} "
+                        f"calls_completed={2 * case_index + len(attempted_arm_order)}/"
+                        f"{2 * len(cases)} http_status={arms[arm].get('http_status')} "
+                        f"provider={arms[arm].get('provider')} model={arms[arm].get('model')}",
+                        flush=True,
+                    )
 
                 control, treatment = arms["control"], arms["treatment"]
                 failures = []

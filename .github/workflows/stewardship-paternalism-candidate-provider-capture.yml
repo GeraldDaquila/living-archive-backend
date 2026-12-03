@@ -18,7 +18,9 @@ jobs:
     # only after the workflow is merged to main and explicitly dispatched there.
     if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.run_provider_capture == true }}
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    # 28 calls spaced 65s apart require ~30m in throttling alone; allow setup,
+    # bounded provider latency, and artifact upload without a premature cutoff.
+    timeout-minutes: 60
     env:
       PYTHONPATH: .
       USE_PROVIDER_BANK_MAX_ATTEMPTS: "2"
