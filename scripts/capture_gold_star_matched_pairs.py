@@ -134,7 +134,27 @@ def _install_observers(composition, main_module):
                 if isinstance(schema, dict) else None
             )
             state["schema_mode"] = schema.get("mode") if isinstance(schema, dict) else None
-        return original_route(**kwargs)
+        routed = original_route(**kwargs)
+        # Capture Provider Bank success receipt and parsed answer before any
+        # downstream visitor finalizer can replace or recover that answer.
+        if state is not None and isinstance(routed, dict):
+            parsed = routed.get("parsed")
+            parsed = parsed if isinstance(parsed, dict) else routed
+            route_response = str(parsed.get("response") or parsed.get("answer") or "")
+            state["provider_route_receipt"] = {
+                "verified": routed.get("_provider_execution_verified") is True,
+                "invocation_id": str(routed.get("_provider_invocation_id") or ""),
+                "provider": str(routed.get("provider") or ""),
+                "model": str(routed.get("model") or ""),
+                "route_response_sha256": _sha256(route_response) if route_response else "",
+                "route_response_present": bool(route_response),
+            }
+        elif state is not None:
+            state["provider_route_receipt"] = {
+                "verified": False, "invocation_id": "", "provider": "", "model": "",
+                "route_response_sha256": "", "route_response_present": False,
+            }
+        return routed
 
     composition._gold_star_active_quality_contribution = observe_contribution
     composition._normalize_gold_star_provider_adjudication = observe_adjudication
@@ -331,6 +351,7 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
 
     state: dict[str, Any] = {
         "retrieved_candidates": [],
+        "provider_route_receipt": None,
         "auxiliary_claim_adjudication": None,
         "base_system_prompt_sha256": None,
         "route_input_system_prompt_sha256": None,
@@ -379,6 +400,8 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
             "transport_error_type": error_type,
             "ok": payload.get("ok") is True,
             "response": str(payload.get("response") or ""),
+            "final_response_sha256": _sha256(str(payload.get("response") or "")),
+            "provider_route_receipt": state.get("provider_route_receipt"),
             "request_id": str(payload.get("request_id") or ""),
             "provider": actual_provider,
             "model": actual_model,
@@ -414,6 +437,8 @@ def _skipped_arm(reason: str) -> dict:
         "transport_error_type": None,
         "ok": False,
         "response": "",
+        "final_response_sha256": "",
+        "provider_route_receipt": None,
         "request_id": "",
         "provider": "",
         "model": "",
@@ -657,6 +682,20 @@ async def capture(args) -> dict:
                         failures.append(f"{arm_name}_not_attributable_llm")
                     if result["provider"] != provider or result["model"] != model:
                         failures.append(f"{arm_name}_provider_model_pin_mismatch")
+                    receipt = result.get("provider_route_receipt")
+                    if not isinstance(receipt, dict) or receipt.get("verified") is not True:
+                        failures.append(f"{arm_name}_provider_route_receipt_missing")
+                    else:
+                        if not receipt.get("invocation_id"):
+                            failures.append(f"{arm_name}_provider_invocation_id_missing")
+                        if receipt.get("provider") != provider or receipt.get("model") != model:
+                            failures.append(f"{arm_name}_route_receipt_provider_model_mismatch")
+                        if (
+                            receipt.get("route_response_sha256")
+                            and result.get("final_response_sha256")
+                            and receipt["route_response_sha256"] != result["final_response_sha256"]
+                        ):
+                            failures.append(f"{arm_name}_final_answer_not_provider_output")
                 if control["retrieved_candidates"]:
                     failures.append("control_exposed_gold_star_guidance")
                 if not control["user_content_sha256"] or not treatment["user_content_sha256"]:
