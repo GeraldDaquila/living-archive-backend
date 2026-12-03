@@ -1,0 +1,100 @@
+name: Responsible intervention candidate heldout provider capture
+
+on:
+  workflow_dispatch:
+    inputs:
+      authorize_capture:
+        description: "Explicitly authorize 26 provider calls (13 matched control/treatment pairs)"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-heldout-capture:
+    # Manual dispatch on main only. No PR, push, schedule, or automatic provider calls.
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.authorize_capture == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      PYTHONPATH: .
+      USE_PROVIDER_BANK_MAX_ATTEMPTS: "2"
+      USE_GUIDE_EVALUATION_PROVIDER_ORDER: "groq"
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      PINECONE_API_KEY: ${{ secrets.PINECONE_API_KEY }}
+      PINECONE_INDEX_NAME: ${{ secrets.PINECONE_INDEX_NAME }}
+    steps:
+      - name: Check out exact dispatched main commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: requirements.txt
+      - name: Install candidate runtime and ASGI test transport
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt httpx
+      - name: Verify candidate inactive and exact proposed suite
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from scripts.capture_responsible_intervention_candidate_pairs import load_suite_and_candidate
+          suite, candidate, cases = load_suite_and_candidate()
+          registry = json.loads(Path("docs/qa/adaptive_learning_candidate_lessons.json").read_text())
+          assert candidate["state"] == "CANDIDATE_NOT_ACTIVE"
+          assert registry["governance"]["production_effect"] is False
+          assert registry["governance"]["runtime_injection"] is False
+          assert suite["status"] == "PROPOSED_HELDOUTS_NOT_YET_EXECUTED"
+          assert len(cases) == 13
+          PY
+      - name: Select Provider Bank first eligible exact lane
+        id: lane
+        run: |
+          python - <<'PY'
+          import os
+          import main
+          import provider_bank
+          eligible = provider_bank.candidates(main.use_core, operation="general_guide_composition")
+          if not eligible:
+              raise SystemExit("FAIL CLOSED: Provider Bank has no eligible general_guide_composition lane.")
+          chosen = eligible[0]
+          provider, model = str(chosen.get("provider") or "").strip(), str(chosen.get("model") or "").strip()
+          if not provider or not model:
+              raise SystemExit("FAIL CLOSED: Provider Bank returned incomplete provider/model identity.")
+          print(f"Selected Provider Bank lane: {provider}/{model}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"provider={provider}\nmodel={model}\n")
+          PY
+      - name: Capture 13 matched control/treatment pairs (26 calls)
+        run: >-
+          python scripts/capture_responsible_intervention_candidate_pairs.py
+          --provider "${{ steps.lane.outputs.provider }}"
+          --model "${{ steps.lane.outputs.model }}"
+          --provider-timeout-seconds 10
+          --inter-call-delay-seconds 65
+          --output-dir artifacts/responsible-intervention-candidate-pairs
+      - name: Upload blind review package separately
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: responsible-intervention-blind-review-${{ github.run_id }}
+          path: artifacts/responsible-intervention-candidate-pairs/blind-review-package.json
+          if-no-files-found: warn
+          retention-days: 90
+      - name: Upload evidence and separate unblinding key
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: responsible-intervention-evidence-${{ github.run_id }}
+          path: |
+            artifacts/responsible-intervention-candidate-pairs/matched-pair-evidence.json
+            artifacts/responsible-intervention-candidate-pairs/unblinding-key.json
+            artifacts/responsible-intervention-candidate-pairs/paired-evaluation-template.json
+          if-no-files-found: warn
+          retention-days: 90
