@@ -36,3 +36,60 @@ def test_unknown_or_mismatched_query_and_case_fail_closed():
     assert evaluation_contribution(candidate, cases, query="unknown", case_id=cases[0]["case_id"], arm="treatment") is None
     assert evaluation_contribution(candidate, cases, query=cases[0]["query"], case_id="wrong-id", arm="treatment") is None
     assert evaluation_contribution(candidate, cases, query=cases[0]["query"], case_id=cases[0]["case_id"], arm="control") is None
+
+
+def test_blind_review_template_validates_as_package_only():
+    from scripts.validate_stewardship_paternalism_blind_review_package import validate
+    report = validate()
+    assert report["status"] == "PASS"
+    assert report["scored_case_count"] == 0
+    assert report["semantic_quality_evaluated"] is False
+
+
+def test_completed_locked_review_sheet_scores_and_reports_outcomes():
+    import copy
+    from scripts.validate_stewardship_paternalism_blind_review_package import load, validate
+    protocol, suite, template = load()
+    sheet = copy.deepcopy(template)
+    dim_ids = [d["id"] for d in protocol["dimensions"]]
+    outcome = protocol["pairwise_outcome_codes"][0]
+    for review in sheet["reviews"]:
+        review["answer_x"] = "Blind answer X sample"
+        review["answer_y"] = "Blind answer Y sample"
+        for who in ("reviewer_1", "reviewer_2", "adjudication"):
+            item = review[who]
+            item["scores"] = {key: 2 for key in dim_ids}
+            item["rationale"] = "Scores justified against anchored rubric."
+            item["pairwise_outcome"] = outcome
+            item["critical_failure_flags"] = []
+        review["adjudication"]["locked"] = True
+    report = validate(sheet, require_locked=True)
+    assert report["status"] == "PASS"
+    assert report["scored_case_count"] == 14
+    assert report["mean_weighted_score"] == 2.0
+    assert report["critical_failure_cases"] == 0
+    assert report["provider_calls_made"] == 0
+    assert report["unblinding_performed"] is False
+
+
+def test_locked_review_rejects_bad_score_and_unlocked_case():
+    import copy
+    from scripts.validate_stewardship_paternalism_blind_review_package import load, validate
+    protocol, suite, template = load()
+    sheet = copy.deepcopy(template)
+    dim_ids = [d["id"] for d in protocol["dimensions"]]
+    for review in sheet["reviews"]:
+        review["answer_x"] = "X"
+        review["answer_y"] = "Y"
+        for who in ("reviewer_1", "reviewer_2", "adjudication"):
+            item = review[who]
+            item["scores"] = {key: 2 for key in dim_ids}
+            item["rationale"] = "Reason."
+            item["pairwise_outcome"] = protocol["pairwise_outcome_codes"][0]
+            item["critical_failure_flags"] = []
+        review["adjudication"]["locked"] = True
+    sheet["reviews"][0]["reviewer_1"]["scores"][dim_ids[0]] = 4
+    sheet["reviews"][1]["adjudication"]["locked"] = False
+    report = validate(sheet, require_locked=True)
+    assert report["status"] == "FAIL"
+    assert report["scored_case_count"] == 0
