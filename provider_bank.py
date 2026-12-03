@@ -1037,38 +1037,48 @@ def _bounded_transport_request_id(headers_obj):
         if value and len(value) <= 128 and all(ch.isalnum() or ch in "-_.:" for ch in value):
             return value
     return None
-# Capture evidence capability follows Provider Bank's actual adapter entrypoint,
-# not a provider/vendor exclusion in the capture harness. Evidence-only metadata;
-# it does not affect candidate eligibility, routing, retries, or quotas.
-_TRANSPORT_EVIDENCE_BY_ADAPTER = {
-    "_groq": "sdk_uninstrumented",
-    "_gemini": "shared_http_json_receipt",
-    "_compatible": "shared_http_json_receipt",
-    "_workers_ai": "shared_http_json_receipt",
+# Adapter descriptors are the single dispatch/evidence authority. Each lane
+# resolves its callable and transport evidence capability from this same record.
+# Evidence metadata is observational only; it does not affect eligibility,
+# routing, retries, quotas, or fallback behavior.
+class _ProviderAdapterDescriptor:
+    __slots__ = ("adapter", "transport_evidence_mode")
+
+    def __init__(self, adapter, transport_evidence_mode):
+        self.adapter = adapter
+        self.transport_evidence_mode = transport_evidence_mode
+
+
+_PROVIDER_ADAPTERS = {
+    "groq": _ProviderAdapterDescriptor(_groq, "sdk_uninstrumented"),
+    "gemini": _ProviderAdapterDescriptor(_gemini, "shared_http_json_receipt"),
+    "workers_ai": _ProviderAdapterDescriptor(_workers, "shared_http_json_receipt"),
+    "openrouter": _ProviderAdapterDescriptor(_openai_compatible, "shared_http_json_receipt"),
+    "nvidia": _ProviderAdapterDescriptor(_openai_compatible, "shared_http_json_receipt"),
+    "mistral": _ProviderAdapterDescriptor(_openai_compatible, "shared_http_json_receipt"),
+    "cloudflare_gateway": _ProviderAdapterDescriptor(_openai_compatible, "shared_http_json_receipt"),
 }
 
 
+def _provider_adapter_descriptor(provider):
+    """Return the exact descriptor used by dispatch; unknown lanes fail closed."""
+    return _PROVIDER_ADAPTERS.get(str(provider or "").strip().casefold())
+
+
 def transport_evidence_mode(provider, model):
-    """Resolve declared evidence from Provider Bank's dispatch adapter; unknown fails closed."""
+    """Resolve evidence capability from the dispatch-owned descriptor."""
     normalized_provider = str(provider or "").strip().casefold()
     normalized_model = str(model or "").strip()
     if not normalized_provider or not normalized_model:
         return "unknown"
-    adapter_name = _provider_adapter_name(normalized_provider)
-    return _TRANSPORT_EVIDENCE_BY_ADAPTER.get(adapter_name, "unknown")
+    descriptor = _provider_adapter_descriptor(normalized_provider)
+    return descriptor.transport_evidence_mode if descriptor else "unknown"
 
 
 def _provider_adapter_name(provider):
-    """Map Provider Bank lane identity to the adapter callable used by dispatch."""
-    return {
-        "groq": "_groq",
-        "gemini": "_gemini",
-        "workers_ai": "_workers_ai",
-        "openrouter": "_compatible",
-        "nvidia": "_compatible",
-        "mistral": "_compatible",
-        "cloudflare_gateway": "_compatible",
-    }.get(str(provider or "").strip().casefold(), "unknown")
+    """Compatibility helper exposing the dispatch descriptor's callable name."""
+    descriptor = _provider_adapter_descriptor(provider)
+    return descriptor.adapter.__name__ if descriptor else "unknown"
 
 
 def _http_json(url, headers, payload, provider, model, timeout=None):
@@ -3108,12 +3118,12 @@ def _call(use_core, item, messages, max_tokens, schema=None, timeout_override=No
         key = os.getenv("OPENROUTER_API_KEY")
         if not key:
             raise ProviderCallError("OpenRouter API key unavailable", provider, model, category="unavailable")
-        return _openai_compatible("https://openrouter.ai/api/v1", key, provider, model, messages, max_tokens, schema, timeout=timeout_override)
-    if provider == "groq": return _groq(use_core, model, messages, max_tokens, schema, timeout=timeout_override)
+        return _provider_adapter_descriptor(provider).adapter("https://openrouter.ai/api/v1", key, provider, model, messages, max_tokens, schema, timeout=timeout_override)
+    if provider == "groq": return _provider_adapter_descriptor(provider).adapter(use_core, model, messages, max_tokens, schema, timeout=timeout_override)
     if provider == "gemini":
         key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_GEMINI_API_KEY")
         if not key: raise ProviderCallError("Gemini API key unavailable", provider, model, category="unavailable")
-        return _gemini(key, model, messages, max_tokens, schema, timeout=timeout_override)
+        return _provider_adapter_descriptor(provider).adapter(key, model, messages, max_tokens, schema, timeout=timeout_override)
     if provider == "mistral":
         key = os.getenv("MISTRAL_API_KEY")
         if not key: raise ProviderCallError("Mistral API key unavailable", provider, model, category="unavailable")
@@ -3131,7 +3141,7 @@ def _call(use_core, item, messages, max_tokens, schema=None, timeout_override=No
     if provider == "workers_ai":
         token, account = _cloudflare_credentials()
         if not token or not account: raise ProviderCallError("Workers AI credentials unavailable", provider, model, category="unavailable")
-        return _workers(token, account, model, messages, max_tokens, schema, timeout=timeout_override or 12)
+        return _provider_adapter_descriptor(provider).adapter(token, account, model, messages, max_tokens, schema, timeout=timeout_override or 12)
     raise ProviderCallError("unknown provider", provider, model, category="unavailable")
 
 _PROVIDER_OPERATION_CONTEXT = contextvars.ContextVar("use_provider_operation_context", default=None)
