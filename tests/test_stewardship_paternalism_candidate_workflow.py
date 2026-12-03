@@ -16,7 +16,7 @@ def test_provider_capture_workflow_is_manual_opt_in_and_main_only():
     assert "schedule:" not in source
 
 
-def test_provider_capture_workflow_pins_one_exact_provider_model_and_no_render():
+def test_provider_capture_workflow_uses_provider_bank_selected_lane_and_no_render():
     source = WORKFLOW.read_text(encoding="utf-8")
     assert "provider_bank.candidates" in source
     assert "steps.lane.outputs.provider" in source
