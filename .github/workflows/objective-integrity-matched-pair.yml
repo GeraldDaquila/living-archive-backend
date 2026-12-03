@@ -89,6 +89,14 @@ jobs:
           --provider-timeout-seconds 10
           --inter-call-delay-seconds 65
           --output-dir artifacts/objective-integrity-matched-pairs-provider-bank
+      - name: Preserve partial arm checkpoint if capture fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: objective-integrity-partial-capture-${{ github.run_id }}
+          path: artifacts/objective-integrity-matched-pairs-provider-bank/capture-progress.json
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Generate signed GitHub provenance attestations for capture outputs
         uses: actions/attest@v4
         with:
