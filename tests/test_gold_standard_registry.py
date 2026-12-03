@@ -3606,33 +3606,29 @@ def test_limited_authority_stewardship_gold_star_is_frozen_and_standalone():
 
 
 
-def test_paternalism_release_candidate_is_a_new_exact_question_family_not_a_gold_star_count():
+def test_paternalism_response_is_an_approved_frozen_standalone_gold_star():
     registry = _registry()
-    candidate = next(
-        item for item in registry.get("exact_query_release_candidates", [])
+    record = next(
+        item for item in registry["records"]
         if item["benchmark_id"] == "general-guide-stewardship-paternalism-safeguards-2026-12-03"
     )
-    assert candidate["status"] == "USER_APPROVED_RELEASE_CANDIDATE"
-    assert candidate["question_family_review"]["classification"] == "NEW_QUESTION_FAMILY"
-    assert candidate["question_family_review"]["reviewed_by"] == "user"
-    assert candidate["question_family_review"]["related_benchmark_ids"] == []
-    assert candidate["user_reviewed_response"] is True
-    assert candidate["explicit_user_elevation_approval"] is True
-    assert candidate["runtime_transfer"] is False
-    capabilities = candidate["gold_star_capabilities"]
-    assert capabilities["generation_class"] == "exact_query_release_candidate"
-    assert capabilities["exact_answer_authority"] is True
+    assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert record["question_family_review"]["classification"] == "NEW_QUESTION_FAMILY"
+    assert record["question_family_review"]["reviewed_by"] == "user"
+    assert record["question_family_review"]["related_benchmark_ids"] == []
+    assert record["user_reviewed_response"] is True
+    assert record["explicit_user_elevation_approval"] is True
+    assert record["runtime_transfer"] is False
+    capabilities = record["gold_star_capabilities"]
+    assert capabilities["generation_class"] == "user_approved_response_quality_exemplar"
+    assert capabilities["standalone_response_quality_exemplar"] is True
+    assert capabilities["exact_answer_authority"] is False
     assert capabilities["active_quality_contributor"] is False
     assert capabilities["deterministic_fallback_eligible"] is False
-    assert candidate["doorway_status"] == "VERIFIED_CANONICAL_DESTINATION"
-    assert candidate["expected_doorway"]["title"] == (
-        "What Is Overflow? Reframing Abundance Beyond Wealth Accumulation"
-    )
-    assert candidate["expected_doorway"]["url"] == (
-        "https://geralddaquila.com/2026/05/31/what-is-overflow-reframing-abundance-beyond-wealth-accumulation/"
-    )
-    assert candidate["numbering_status"] == "NOT_APPLICABLE_RELEASE_CANDIDATE"
-    assert not any(
-        item["benchmark_id"] == candidate["benchmark_id"]
-        for item in registry["records"]
-    )
+    assert record["doorway_status"] == "VERIFIED_CANONICAL_DESTINATION"
+    assert record["expected_doorway"]["title"] == "What Is Overflow? Reframing Abundance Beyond Wealth Accumulation"
+    assert record["expected_doorway"]["url"] == "https://geralddaquila.com/2026/05/31/what-is-overflow-reframing-abundance-beyond-wealth-accumulation/"
+    assert record["numbering_status"] == "UNASSIGNED"
+    assert record["provenance"]["live_render_verification"]["status"] == "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED"
+    assert record["benchmark_id"] not in {item["benchmark_id"] for item in registry.get("exact_query_release_candidates", [])}
+

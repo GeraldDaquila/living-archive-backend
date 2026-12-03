@@ -68,9 +68,9 @@ def test_existing_approved_inventory_and_active_contributor_counts_are_preserved
     active = [item for item in approved if item.get("runtime_transfer") is True]
     assert approved
     assert len(active) <= len(approved)
-    # The approved ledger retains eighty-four non-contributing records:
+    # The approved ledger retains eighty-five non-contributing records:
     # one exact-query-only successor, one superseded historical reference, one
-    # paired governance exemplar, and eighty-two standalone response-quality exemplars.
+    # paired governance exemplar, and eighty-two standalone response-quality exemplars plus the paternalism exemplar.
     # Keep this exact set synchronized with the canonical registry; none is runtime-transfer eligible.
     assert len({item["benchmark_id"] for item in approved}) == len(approved)
     assert len({item["benchmark_id"] for item in active}) == len(active)
@@ -162,6 +162,7 @@ def test_existing_approved_inventory_and_active_contributor_counts_are_preserved
         "general-guide-efficiency-undermines-stewardship-2026-12-02",
         "general-guide-stewardship-limited-authority-2026-12-02",
         "general-guide-responsible-intervention-overreach-2026-12-03",
+        "general-guide-stewardship-paternalism-safeguards-2026-12-03",
     }
 
 
@@ -354,3 +355,4 @@ def test_transition_scenario_forecast_is_approved_standalone_gold_star():
     assert registry["integrity_audit"]["registry_record_count"] == len(registry["records"])
     assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == sum(1 for item in registry["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD" and item.get("gold_star_capabilities", {}).get("generation_class") == "user_approved_response_quality_exemplar")
     assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == sum(1 for item in registry["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD" and item.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True)
+
