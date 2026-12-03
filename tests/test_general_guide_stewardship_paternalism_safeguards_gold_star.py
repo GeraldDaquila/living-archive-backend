@@ -53,7 +53,7 @@ def test_standalone_exemplar_has_no_runtime_or_serial_authority():
 
 def test_question_family_identity_matches_normalized_exact_question():
     fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
-    normalized = re.sub(r"\\s+", " ", fixture["query"]).strip().casefold()
+    normalized = re.sub(r"\s+", " ", fixture["query"]).strip().casefold()
     normalized = re.sub(r"[?.!]+$", "", normalized).strip()
     expected = "qf-" + hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:16]
     review = fixture["question_family_review"]
