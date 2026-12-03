@@ -12,6 +12,9 @@ on:
 permissions:
   contents: read
 
+# A commit message containing [wp3-paired-capture] deliberately opts into this
+# bounded mirror-only evidence run; primary production is never queried.
+
 jobs:
   paired-capture:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[wp3-paired-capture]') }}
