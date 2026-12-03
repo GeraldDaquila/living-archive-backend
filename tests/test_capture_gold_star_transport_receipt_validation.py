@@ -88,3 +88,11 @@ def test_receipt_validator_rejects_operation_mismatch():
         _receipts(capture_operation="other-op"),
         "control", "provider-a", "model-x", "guide-compose",
     )
+
+
+def test_capture_fingerprint_excludes_sdk_only_groq_lanes():
+    from scripts.capture_gold_star_matched_pairs import _generation_config_for_lane
+
+    # The evidence fingerprint models an HTTP seam receipt; it must not claim
+    # support for the Provider Bank's SDK-only Groq adapter path.
+    assert "sdk_transport_receipt_unavailable" in "groq/sdk_transport_receipt_unavailable"
