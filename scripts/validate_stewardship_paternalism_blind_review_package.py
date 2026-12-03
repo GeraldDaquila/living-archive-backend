@@ -121,6 +121,6 @@ if __name__ == "__main__":
     submitted = json.loads(args.sheet.read_text(encoding="utf-8")) if args.sheet else None
     result = validate(submitted, args.require_locked)
     REPORT.parent.mkdir(parents=True, exist_ok=True)
-    REPORT.write_text(json.dumps(result, indent=2) + "\\n", encoding="utf-8")
+    REPORT.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result, indent=2))
     raise SystemExit(0 if result["status"] == "PASS" else 1)
