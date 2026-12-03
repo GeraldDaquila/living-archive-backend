@@ -95,3 +95,15 @@ def test_capture_fingerprint_excludes_sdk_only_groq_lanes():
 
     assert not _http_receipt_capture_lane_supported("groq", "openai/gpt-oss-120b")
     assert _http_receipt_capture_lane_supported("gemini", "gemini-2.5-flash")
+
+
+def test_receipt_validator_rejects_missing_or_malformed_response_digest():
+    assert not _validate_http_transport_receipts(
+        _receipts(response_sha256="short"),
+        "control", "provider-a", "model-x", "guide-compose",
+    )
+    receipts = _receipts()
+    receipts.reverse()
+    assert not _validate_http_transport_receipts(
+        receipts, "control", "provider-a", "model-x", "guide-compose",
+    )
