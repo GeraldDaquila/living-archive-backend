@@ -2521,7 +2521,8 @@ def test_user_approved_governance_response_quality_exemplar_is_registered_withou
     assert record["runtime_transfer"] is False
     assert record["paired_active_benchmark_id"] == "general-guide-governance-balance-structural-candidate-2026-11-24"
     assert capabilities["generation_class"] == "user_approved_response_quality_exemplar"
-    assert capabilities["exact_answer_authority"] is False
+    assert capabilities["exact_answer_authority"] is True
+    assert capabilities["exact_question_only_serving"] is True
     assert capabilities["active_quality_contributor"] is False
     assert capabilities["deterministic_fallback_eligible"] is False
     assert record["doorway_status"] == "NOT_EVALUATED"
