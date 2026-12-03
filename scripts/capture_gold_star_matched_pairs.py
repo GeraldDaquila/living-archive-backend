@@ -353,13 +353,20 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm):
     try:
         try:
             with evaluation_context(arm=arm, provider=provider, model=model):
-                response = await client.post("/api/query", json={"query": query})
+                response = await asyncio.wait_for(
+                    client.post("/api/query", json={"query": query}),
+                    timeout=90.0,
+                )
             status_code = response.status_code
             try:
                 payload = response.json()
             except ValueError:
                 payload = {}
             error_type = None
+        except asyncio.TimeoutError:
+            status_code = None
+            payload = {}
+            error_type = "ASGIRequestDeadlineExceeded"
         except httpx.HTTPError as exc:
             status_code = None
             payload = {}
