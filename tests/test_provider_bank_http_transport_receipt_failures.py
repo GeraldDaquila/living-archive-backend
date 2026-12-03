@@ -4,10 +4,6 @@ import urllib.error
 import provider_bank
 
 
-def _with_receipt_sink(monkeypatch, sink):
-    previous = provider_bank.set_http_transport_receipt_sink(sink)
-    monkeypatch.addfinalizer(lambda: provider_bank.set_http_transport_receipt_sink(previous))
-
 
 def test_url_error_emits_bounded_network_failure_receipt(monkeypatch):
     events = []
