@@ -62,3 +62,15 @@ def test_provider_boundary_sink_records_pretransport_quota_denial(monkeypatch):
     assert events[0]["model"] == "qa-model"
     assert events[0]["outcome"] == "quota_admission_denied"
     assert events[0]["fallback_reason"] == "tpm_budget"
+
+
+def test_diagnostic_sink_getter_allows_exact_prior_observer_restore():
+    prior = lambda record: None
+    temporary = lambda record: None
+    provider_bank.set_provider_boundary_diagnostic_sink(prior)
+    assert provider_bank.get_provider_boundary_diagnostic_sink() is prior
+    provider_bank.set_provider_boundary_diagnostic_sink(temporary)
+    assert provider_bank.get_provider_boundary_diagnostic_sink() is temporary
+    provider_bank.set_provider_boundary_diagnostic_sink(prior)
+    assert provider_bank.get_provider_boundary_diagnostic_sink() is prior
+    provider_bank.set_provider_boundary_diagnostic_sink(None)
