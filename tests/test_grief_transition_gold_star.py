@@ -48,10 +48,10 @@ def test_registry_audit_reconciles_after_grief_transition_admission():
     quality = [item for item in approved if item.get("gold_star_capabilities", {}).get("generation_class") == "user_approved_response_quality_exemplar"]
     standalone = [item for item in approved if item.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True]
     audit = registry["integrity_audit"]
-    assert len(registry["records"]) == 265
-    assert len(approved) == 224
-    assert len(quality) == 83
-    assert len(standalone) == 81
+    assert len(registry["records"]) == 266
+    assert len(approved) == 225
+    assert len(quality) == 84
+    assert len(standalone) == 82
     assert audit == registry["audit"]
     assert audit["registry_record_count"] == len(registry["records"])
     assert audit["approved_gold_star_count"] == len(approved)
@@ -59,3 +59,4 @@ def test_registry_audit_reconciles_after_grief_transition_admission():
     assert audit["standalone_response_quality_exemplar_count"] == len(standalone)
     assert audit["numbered_gold_star_record_count"] == sum(1 for item in approved if item.get("numbering_status") == "ASSIGNED")
     assert audit["unassigned_approved_gold_star_count"] == sum(1 for item in approved if item.get("numbering_status") == "UNASSIGNED")
+
