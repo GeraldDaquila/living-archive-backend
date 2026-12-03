@@ -101,6 +101,10 @@ _GUIDE_CANONICAL_DOORWAY_SEARCH_ATTEMPTED = ContextVar(
     "guide_canonical_doorway_search_attempted",
     default=False,
 )
+_GUIDE_CANONICAL_RETRIEVAL_CACHE = ContextVar(
+    "guide_canonical_retrieval_cache",
+    default=None,
+)
 from pinecone_retrieval_budget import install_pinecone_retrieval_budget, PineconeRequestBudgetMiddleware
 from guide_request_budget import (
     REQUEST_BUDGET_SECONDS as GUIDE_REQUEST_BUDGET_SECONDS,
@@ -11052,6 +11056,27 @@ def _wordpress_search_canonical_candidates(query, *, limit=3, deadline_monotonic
     _search_fingerprint = hashlib.sha256(
         search_text.casefold().encode("utf-8")
     ).hexdigest()[:12]
+    # Reuse canonical candidates within this visitor request. Cache both successful
+    # and empty results so a WordPress 429/timeout cannot trigger a retry storm
+    # when later composition/finalization stages ask for the same query again.
+    _request_retrieval_cache = _GUIDE_CANONICAL_RETRIEVAL_CACHE.get()
+    _retrieval_cache_key = (_search_fingerprint, int(limit))
+    if isinstance(_request_retrieval_cache, dict) and _retrieval_cache_key in _request_retrieval_cache:
+        _cached_candidates = _request_retrieval_cache[_retrieval_cache_key]
+        print(
+            "The Guide canonical search recovery: request cache hit "
+            f"request_id={_retrieval_request_id or 'unavailable'} "
+            f"search_fingerprint={_search_fingerprint} limit={int(limit)} "
+            f"candidates={len(_cached_candidates)}."
+        )
+        return [dict(item) for item in _cached_candidates if isinstance(item, dict)]
+
+    def _remember_request_retrieval(items):
+        if isinstance(_request_retrieval_cache, dict):
+            _request_retrieval_cache[_retrieval_cache_key] = [
+                dict(item) for item in items if isinstance(item, dict)
+            ]
+        return items
     print(
         "The Guide canonical search recovery: started "
         f"request_id={_retrieval_request_id or 'unavailable'} "
@@ -11062,7 +11087,7 @@ def _wordpress_search_canonical_candidates(query, *, limit=3, deadline_monotonic
     )
     if search_timeout is not None and search_timeout <= 0.0:
         print("The Guide canonical search recovery: skipped; request reserve protected.")
-        return []
+        return _remember_request_retrieval([])
     try:
         request = UrlRequest(
             endpoint,
@@ -11073,16 +11098,16 @@ def _wordpress_search_canonical_candidates(query, *, limit=3, deadline_monotonic
             search_results = json.loads(response.read().decode("utf-8"))
         if not isinstance(search_results, list):
             print("The Guide canonical search recovery: invalid search payload.")
-            return []
+            return _remember_request_retrieval([])
     except HTTPError as exc:
         print(f"The Guide canonical search recovery: search HTTP status={int(exc.code)}.")
-        return []
+        return _remember_request_retrieval([])
     except TimeoutError:
         print("The Guide canonical search recovery: search timed out.")
-        return []
+        return _remember_request_retrieval([])
     except Exception as exc:
         print(f"The Guide canonical search recovery: search unavailable ({type(exc).__name__}).")
-        return []
+        return _remember_request_retrieval([])
 
     ranked = []
     for index, item in enumerate(search_results):
@@ -11159,7 +11184,7 @@ def _wordpress_search_canonical_candidates(query, *, limit=3, deadline_monotonic
         f"search_fingerprint={_search_fingerprint} "
         f"search_terms={len(search_text.split())} candidates={len(recovered)}."
     )
-    return recovered
+    return _remember_request_retrieval(recovered)
 
 
 def _is_direct_comparison_query(query):
@@ -20899,6 +20924,7 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
             _gold_star_response_completed = True
 
     _doorway_search_token = _GUIDE_CANONICAL_DOORWAY_SEARCH_ATTEMPTED.set(False)
+    _retrieval_cache_token = _GUIDE_CANONICAL_RETRIEVAL_CACHE.set({})
     try:
         await _use_request_boundary(
             scope, _use_replay_receive(raw_body), _capture_json_response
@@ -20940,6 +20966,7 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
         finally:
             _gold_star_ledger.end_request_context(_gold_star_request_context_token)
             _GUIDE_CANONICAL_DOORWAY_SEARCH_ATTEMPTED.reset(_doorway_search_token)
+            _GUIDE_CANONICAL_RETRIEVAL_CACHE.reset(_retrieval_cache_token)
 
 
 app = streaming_entry(_guide_outer_visitor_response_boundary)
