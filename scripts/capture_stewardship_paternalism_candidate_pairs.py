@@ -71,6 +71,23 @@ def candidate_contribution_for_query(
 
 def _install_candidate_observers(composition, main_module, candidate, cases):
     restore_base = _BASE_INSTALL_OBSERVERS(composition, main_module)
+    from scripts.stewardship_candidate_paired_schema import apply_common_pair_schema
+
+    observed_route = composition.route_with_model_bank
+
+    def paired_schema_route(**kwargs):
+        state = capture_harness.CAPTURE_CONTEXT.get()
+        adjusted, requested_schema_fingerprint = apply_common_pair_schema(kwargs)
+        if state is not None:
+            state["requested_schema_sha256"] = requested_schema_fingerprint
+            state["paired_output_schema_policy"] = "shared_text_mode"
+        return observed_route(**adjusted)
+
+    # Candidate treatment can activate a provider-side structured adjudication
+    # schema. That auxiliary schema is not part of the visitor answer quality
+    # comparison, so use the same output mode for both arms in this isolated
+    # capture. Preserve the requested schema hash in diagnostic evidence.
+    composition.route_with_model_bank = paired_schema_route
 
     def candidate_only_contribution(query):
         from gold_star_evaluation_context import current_evaluation_context

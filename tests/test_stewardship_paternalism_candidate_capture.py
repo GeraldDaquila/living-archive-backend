@@ -56,7 +56,7 @@ def test_candidate_capture_observer_uses_original_harness_installer(monkeypatch)
         return lambda: called.append("restored")
 
     monkeypatch.setattr(runner, "_BASE_INSTALL_OBSERVERS", base_installer)
-    composition = SimpleNamespace()
+    composition = SimpleNamespace(route_with_model_bank=lambda **kwargs: kwargs)
     main_module = SimpleNamespace()
     _suite, candidate, cases = _load_candidate_and_cases()
     restore = runner._install_candidate_observers(
