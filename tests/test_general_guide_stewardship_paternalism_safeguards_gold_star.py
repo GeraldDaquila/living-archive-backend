@@ -18,8 +18,20 @@ def test_paternalism_answer_is_an_approved_frozen_gold_star_exemplar():
     assert record["freeze_policy"] == "immutable_user_approved_gold_standard"
 
 
-def test_gold_star_does_not_create_exact_query_runtime_authority_or_paraphrase_matching():
-    assert resolve_exact_gold_standard("Can stewardship become paternalistic? What safeguards are needed?") is None
+def test_exact_question_serves_frozen_answer_and_corrected_doorway():
+    fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
+    resolved = resolve_exact_gold_standard(fixture["query"])
+    assert resolved is not None
+    assert resolved["benchmark_id"] == fixture["benchmark_id"]
+    assert resolved["expected_response"] == fixture["expected_response"]
+    assert resolved["doorway_title"] == fixture["expected_doorway"]["title"]
+    assert resolved["doorway_url"] == fixture["expected_doorway"]["url"]
+    assert resolved["doorway_rationale"] == fixture["expected_doorway"]["rationale"]
+
+
+def test_exact_answer_authority_is_bounded_to_the_exact_question():
+    fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
+    assert resolve_exact_gold_standard(fixture["query"]) is not None
     assert resolve_exact_gold_standard("How can stewardship avoid paternalism?") is None
     assert resolve_exact_gold_standard("What safeguards prevent paternalistic leadership?") is None
 
@@ -32,10 +44,11 @@ def test_frozen_answer_and_corrected_doorway_are_preserved_verbatim():
     assert fixture["expected_doorway"]["url"] == "https://geralddaquila.com/2026/05/31/what-is-overflow-reframing-abundance-beyond-wealth-accumulation/"
 
 
-def test_standalone_gold_star_does_not_grant_runtime_learning_or_fallback():
+def test_standalone_gold_star_has_exact_question_only_authority_without_transfer_or_fallback():
     fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
     caps = fixture["gold_star_capabilities"]
-    assert caps["exact_answer_authority"] is False
+    assert caps["exact_answer_authority"] is True
+    assert caps["exact_question_only_serving"] is True
     assert caps["standalone_response_quality_exemplar"] is True
     assert caps["active_quality_contributor"] is False
     assert caps["deterministic_fallback_eligible"] is False
@@ -61,4 +74,3 @@ def test_registry_inventory_and_post_correction_live_review_reconcile():
     assert audit["standalone_response_quality_exemplar_count"] == len(standalone) == 82
     assert audit["numbered_gold_star_record_count"] == 39
     assert audit["unassigned_approved_gold_star_count"] == 186
-

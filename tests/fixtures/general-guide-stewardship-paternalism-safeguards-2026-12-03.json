@@ -7,7 +7,7 @@
   "expected_doorway": {
     "title": "What Is Overflow? Reframing Abundance Beyond Wealth Accumulation",
     "url": "https://geralddaquila.com/2026/05/31/what-is-overflow-reframing-abundance-beyond-wealth-accumulation/",
-    "rationale": "This Living Archive essay directly examines stewardship's shadow: care can become control, responsibility paternalism, and protection domination. It explains that healthy stewardship remains accountable, strengthens agency, and creates capacity rather than dependency. It is therefore a direct conceptual continuation of the question, unlike the previously displayed Sovereign Kit inventory, which concerns operational resource readiness."
+    "rationale": "This Living Archive essay directly examines stewardship's shadow: care can become control, responsibility paternalism, and protection domination. It explains that healthy stewardship remains accountable, strengthens agency, and creates capacity rather than dependency. It is a direct continuation for a visitor asking how stewardship can become paternalistic and what safeguards keep it accountable."
   },
   "doorway_status": "VERIFIED_CANONICAL_DESTINATION",
   "observed_doorway_title": "Standard Inventory — The “Sovereign Kit”",
@@ -79,12 +79,13 @@
   "gold_star_capabilities": {
     "generation_class": "user_approved_response_quality_exemplar",
     "standalone_response_quality_exemplar": true,
-    "exact_answer_authority": false,
+    "exact_answer_authority": true,
     "active_quality_contributor": false,
     "deterministic_fallback_eligible": false,
     "reasoning_family": "stewardship_without_paternalism_accountable_agency",
     "transferable_discipline": "NOT_AUTHORIZED: this record is a standalone response-quality exemplar and does not authorize active runtime or adaptive transfer.",
-    "abstention_boundary": "Do not treat the seven safeguards as a complete legal or constitutional test for every institution. Do not assume consultation alone is participation, formal transparency alone creates accountability, or expertise alone confers authority. Do not transfer exact wording or the seven-item list as a universal governance code. No exact-answer authority, deterministic fallback, active quality contribution, or runtime/adaptive transfer is granted."
+    "abstention_boundary": "Do not treat the seven safeguards as a complete legal or constitutional test for every institution. Do not assume consultation alone is participation, formal transparency alone creates accountability, or expertise alone confers authority. Do not transfer exact wording or the seven-item list as a universal governance code. Exact-answer authority applies only to the normalized exact question recorded here; no paraphrase matching, active quality contribution, deterministic fallback, or runtime/adaptive transfer is authorized.",
+    "exact_question_only_serving": true
   },
   "reasoning_family": "stewardship_without_paternalism_accountable_agency",
   "user_reviewed_response": true,
@@ -101,7 +102,7 @@
     "rationale": "The canonical registry contains no approved record for this normalized exact visitor question. It is admitted as a new exact-question family and solely as a standalone response-quality exemplar, not as a formal USE reasoning taxonomy family.",
     "related_benchmark_ids": []
   },
-  "admission_boundary": "Standalone response-quality exemplar only; no runtime authority, exact-answer authority, active quality contribution, deterministic fallback eligibility, or display serial.",
+  "admission_boundary": "Exact-question serving only for the normalized question recorded here; no paraphrase matching, cross-question transfer, active quality contribution, deterministic fallback eligibility, or display serial.",
   "assistant_assessment_out_of_10": 9.5,
   "rating_out_of_10": null,
   "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
