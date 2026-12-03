@@ -142,6 +142,7 @@ def _install_observers(composition, main_module):
                 state["user_content_sha256"] = _sha256(
                     str(user_message.get("content") or "")
                 )
+            state["provider_bank_route_invoked"] = True
             state["route_operation"] = str(kwargs.get("operation") or "")
             state["max_tokens"] = kwargs.get("max_tokens")
             schema = kwargs.get("schema")
@@ -357,6 +358,8 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
         "schema_sha256": None,
         "schema_mode": None,
         "provider_timeout_seconds": None,
+        "provider_bank_route_invoked": False,
+        "provider_boundary_attempts": [],
         "provider_adjudication": {
             "status": "not_observed",
             "selected_candidate_ids": [],
@@ -391,6 +394,34 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
         if not isinstance(payload, dict):
             payload = {}
         actual_provider, actual_model, llm_invoked = _safe_provider_identity(payload)
+        boundary_attempts = list(state.get("provider_boundary_attempts") or [])
+        actual_invocation = next(
+            (item for item in reversed(boundary_attempts) if item.get("provider_invoked") is True),
+            None,
+        )
+        if actual_invocation:
+            boundary_summary = {
+                "provider_invoked": True,
+                "provider": actual_invocation.get("provider"),
+                "model": actual_invocation.get("model"),
+                "outcome": actual_invocation.get("outcome"),
+                "fallback_reason": actual_invocation.get("fallback_reason"),
+                "source": "provider_bank_candidate_boundary",
+            }
+        else:
+            denial = next((item for item in reversed(boundary_attempts) if item.get("fallback_reason")), None)
+            boundary_summary = {
+                "provider_invoked": False,
+                "provider": denial.get("provider") if denial else None,
+                "model": denial.get("model") if denial else None,
+                "outcome": denial.get("outcome") if denial else (
+                    "route_not_selected" if not state.get("provider_bank_route_invoked") else "no_candidate_attempt"
+                ),
+                "fallback_reason": denial.get("fallback_reason") if denial else (
+                    "route_not_selected" if not state.get("provider_bank_route_invoked") else "no_candidate_attempt"
+                ),
+                "source": "provider_bank_candidate_boundary",
+            }
         return {
             "http_status": status_code,
             "transport_error_type": error_type,
@@ -400,6 +431,8 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
             "provider": actual_provider,
             "model": actual_model,
             "llm_invoked": llm_invoked,
+            "provider_boundary_diagnostic": boundary_summary,
+            "provider_boundary_attempts": boundary_attempts,
             "response_provenance": payload.get("response_provenance") or {},
             "answer_envelope": payload.get("answer_envelope"),
             "retrieved_candidates": state["retrieved_candidates"],
