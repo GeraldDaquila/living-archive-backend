@@ -93,7 +93,7 @@ def test_diagnostic_sink_exception_does_not_change_provider_result(monkeypatch):
     assert result == "provider answer"
 
 
-def test_unrecognized_quota_reason_is_normalized_to_bounded_code(monkeypatch):
+def test_unrecognized_quota_reason_is_normalized_to_bounded_code(monkeypatch, capsys):
     events = []
     provider_bank.set_provider_boundary_diagnostic_sink(events.append)
     monkeypatch.setattr(
@@ -118,3 +118,6 @@ def test_unrecognized_quota_reason_is_normalized_to_bounded_code(monkeypatch):
         provider_bank.set_provider_boundary_diagnostic_sink(None)
     assert events[0]["fallback_reason"] == "quota_denied"
     assert "secret-or-unbounded-internal-detail" not in str(events)
+    log_output = capsys.readouterr().out
+    assert "reason=quota_denied" in log_output
+    assert "secret-or-unbounded-internal-detail" not in log_output
