@@ -313,10 +313,13 @@ def _effective_max_tokens(provider: str, model: str, operation: str, requested: 
 
 
 def _http_receipt_capture_lane_supported(provider: str, model: str) -> bool:
-    """Current receipt evidence supports shared HTTP JSON lanes, not Groq's SDK path."""
+    """Ask Provider Bank's adapter evidence declaration; unknown modes fail closed."""
     normalized_provider = str(provider or "").strip().casefold()
     normalized_model = str(model or "").strip()
-    return bool(normalized_provider and normalized_model and normalized_provider != "groq")
+    if not normalized_provider or not normalized_model:
+        return False
+    import provider_bank
+    return provider_bank.transport_evidence_mode(normalized_provider, normalized_model) == "shared_http_json_receipt"
 
 
 def _generation_config_for_lane(provider: str, model: str, arm_state: dict, inter_call_delay_seconds: float) -> dict:
