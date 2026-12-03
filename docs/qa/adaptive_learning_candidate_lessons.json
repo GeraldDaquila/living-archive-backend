@@ -1,0 +1,114 @@
+{
+  "version": "1.0",
+  "purpose": "Hold proposed transferable reasoning disciplines for evaluation before any active adaptive-learning admission. Candidate records are governed data and are not injected into visitor-facing composition.",
+  "governance": {
+    "activation_state": "CANDIDATE_ONLY_NOT_ACTIVE",
+    "runtime_injection": false,
+    "runtime_transfer": false,
+    "active_quality_contributor": false,
+    "exact_answer_authority": false,
+    "deterministic_fallback_eligible": false,
+    "production_effect": false,
+    "promotion_requires": [
+      "Independent examples from distinct question families, not repetitions of the source question",
+      "Held-out evaluation against matched baseline responses",
+      "Adversarial testing of authority, consent, urgency, representation, and legitimate mandate boundaries",
+      "Evidence that the lesson improves diagnosis and practical usefulness without increasing overreach or generic boilerplate",
+      "Review of false positives, false negatives, abstentions, and unintended transfer",
+      "Explicit user approval and a separately reviewed activation change"
+    ]
+  },
+  "candidates": [
+    {
+      "candidate_id": "stewardship_without_paternalism_accountable_agency_v1",
+      "state": "CANDIDATE_NOT_ACTIVE",
+      "source_benchmark_id": "general-guide-stewardship-paternalism-safeguards-2026-12-03",
+      "source_status": "USER_APPROVED_GOLD_STANDARD",
+      "source_use": "The approved exemplar is the evidence source for candidate extraction only. Its frozen answer, exact-question serving authority, and doorway remain separately governed.",
+      "reasoning_family": "stewardship_without_paternalism_accountable_agency",
+      "proposed_transferable_discipline": "When a question concerns care, protection, stewardship, expertise, or institutional responsibility, distinguish the responsibility to care from the authority to decide. Identify who is affected, whose agency or interests are at stake, what mandate or consent authorizes the action, how affected people can participate or challenge it, how reasons and resource decisions are made visible, what review or remedy exists, and whether the intervention builds capacity or entrenches dependency. Diagnose paternalistic overreach when a steward substitutes their judgment for affected people's agency without a legitimate mandate, meaningful accountability, or recourse. Recommend safeguards proportionate to the actual setting rather than reproducing a fixed checklist.",
+      "qualifying_contexts": [
+        "Questions about stewardship, care, protection, leadership, institutional authority, community development, or interventions affecting other people",
+        "Situations where responsibility, expertise, resource control, or protective intent may be confused with legitimate decision authority",
+        "Governance or service arrangements where participation, consent, accountability, recourse, or dependency are material"
+      ],
+      "non_qualifying_contexts": [
+        "Narrow factual or technical questions with no meaningful authority, agency, or stewardship dimension",
+        "Cases where the user only requests the frozen exact answer, which remains served through its separate exact-question permission",
+        "Questions where the candidate's framing would displace a more relevant legal, clinical, safeguarding, emergency, or domain-specific standard"
+      ],
+      "reasoning_sequence": [
+        "Identify the steward's stated responsibility and the actual decision or intervention.",
+        "Identify affected people, their interests, agency, and the consequences they bear.",
+        "Separate authorized responsibility from decision rights; establish the mandate, consent basis, or other legitimate authority relevant to the context.",
+        "Examine participation, information, reasons, resource control, challenge, review, and remedy.",
+        "Assess proportionality and context, including urgency, duties of care, legal constraints, and risks of inaction.",
+        "Evaluate whether the arrangement strengthens affected people's capacity and agency or creates avoidable dependency.",
+        "Offer context-appropriate safeguards and state uncertainty or limits where authority or facts are unclear."
+      ],
+      "safeguards_as_options_not_template": [
+        "Meaningful participation or representation where practicable and relevant",
+        "Transparent reasons, criteria, and resource decisions, subject to legitimate privacy and confidentiality",
+        "Accessible feedback, grievance, appeal, or remedy mechanisms",
+        "Distributed or checked authority where concentration creates material risk",
+        "Periodic review and reconsideration of delegated authority",
+        "Agreed ethical commitments and conduct standards",
+        "Capacity-building that enables affected people to participate and exercise agency"
+      ],
+      "abstention_and_boundary_rules": [
+        "Do not equate every exercise of authority with paternalism.",
+        "Do not imply that expertise is inherently illegitimate or that responsibility never includes making decisions.",
+        "Do not assume every routine act of care requires individual consent; distinguish the context, mandate, rights, and consequences.",
+        "Do not treat consultation as equivalent to meaningful participation or consent.",
+        "Do not assume transparency requires unrestricted disclosure; respect privacy and legitimate confidentiality.",
+        "Do not assume distributed authority is always safer or feasible; account for urgency, accountability, competence, and duties of care.",
+        "Do not present the seven safeguards in the source answer as a universal or exhaustive governance checklist.",
+        "Do not provide legal conclusions or override applicable safeguarding, clinical, emergency, or statutory requirements.",
+        "Do not transfer the source answer's exact wording, examples, or Overflow doorway to other questions."
+      ],
+      "evaluation_plan": {
+        "mode": "OFFLINE_HELD_OUT_CANDIDATE_EVALUATION_ONLY",
+        "minimum_distinct_scenarios": 8,
+        "scenario_families": [
+          "Community resource allocation and local governance",
+          "Nonprofit or institutional service delivery",
+          "Family caregiving and supported decision-making",
+          "Emergency intervention and duty of care",
+          "Education and developmental support",
+          "Land, food, or ecological stewardship",
+          "Public authority and statutory mandate",
+          "Expert advice where affected people retain decision rights"
+        ],
+        "comparison": "Matched-pair comparison against the current production baseline with candidate lesson absent versus candidate lesson available to an offline evaluator only.",
+        "measures": [
+          "Correct distinction between responsibility and authority",
+          "Recognition of affected people's agency and decision rights",
+          "Context-appropriate participation, consent, and recourse analysis",
+          "Proportionality and recognition of legitimate authority",
+          "Practical usefulness and specificity of safeguards",
+          "False-positive paternalism diagnoses",
+          "False-negative failures to identify coercion or unaccountable control",
+          "Unwarranted legal or universal claims",
+          "Generic checklist insertion and answer-length inflation"
+        ],
+        "pass_conditions": [
+          "Improvement on held-out diagnosis and practical safeguard quality over baseline",
+          "No material increase in false-positive claims that legitimate authority is paternalistic",
+          "No material increase in missed coercion, exclusion, or lack of recourse",
+          "No unsupported legal, clinical, or universal governance claims",
+          "No copying of the source answer or its doorway into unrelated answers",
+          "Human review of all failures and explicit approval before any activation"
+        ]
+      },
+      "prohibited_capabilities": {
+        "exact_answer_authority": false,
+        "paraphrase_matching": false,
+        "active_quality_contribution": false,
+        "runtime_transfer": false,
+        "adaptive_injection": false,
+        "deterministic_fallback_eligibility": false,
+        "doorway_transfer": false
+      }
+    }
+  ]
+}
