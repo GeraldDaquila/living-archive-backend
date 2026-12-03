@@ -1039,21 +1039,48 @@ def _build_evaluation_template(report: dict) -> dict:
 
 
 def _capture_integrity_passed(report: dict) -> bool:
-    """Gate artifact capture integrity, not provider-reported lesson adoption."""
+    """Gate paired evidence integrity, not provider-reported lesson adoption."""
     cases = report.get("cases")
-    return bool(cases) and all(
-        item.get("control", {}).get("http_status") == 200
-        and item.get("treatment", {}).get("http_status") == 200
-        and item.get("control", {}).get("llm_invoked") is True
-        and item.get("treatment", {}).get("llm_invoked") is True
-        and item.get("control", {}).get("provider") == report.get("provider")
-        and item.get("treatment", {}).get("provider") == report.get("provider")
-        and item.get("control", {}).get("model") == report.get("model")
-        and item.get("treatment", {}).get("model") == report.get("model")
-        and item.get("base_prompt_fingerprint")
-        and item.get("generation_config_fingerprint")
-        for item in cases
-    )
+    if not isinstance(cases, list) or not cases:
+        return False
+    for item in cases:
+        if not isinstance(item, dict):
+            return False
+        control = item.get("control")
+        treatment = item.get("treatment")
+        if not isinstance(control, dict) or not isinstance(treatment, dict):
+            return False
+        if not all(
+            arm.get("http_status") == 200
+            and arm.get("llm_invoked") is True
+            and arm.get("provider") == report.get("provider")
+            and arm.get("model") == report.get("model")
+            and arm.get("response")
+            and arm.get("base_system_prompt_sha256")
+            and arm.get("route_input_system_prompt_sha256")
+            and arm.get("user_content_sha256")
+            and arm.get("generation_config_fingerprint")
+            and arm.get("schema_mode") is not None
+            and arm.get("schema_sha256") is not None
+            and arm.get("provider_timeout_seconds") is not None
+            for arm in (control, treatment)
+        ):
+            return False
+        if control.get("user_content_sha256") != treatment.get("user_content_sha256"):
+            return False
+        if control.get("base_system_prompt_sha256") != item.get("control", {}).get("base_system_prompt_sha256"):
+            return False
+        if control.get("generation_config_fingerprint") != treatment.get("generation_config_fingerprint"):
+            return False
+        if control.get("schema_mode") != treatment.get("schema_mode"):
+            return False
+        if control.get("schema_sha256") != treatment.get("schema_sha256"):
+            return False
+        if control.get("provider_timeout_seconds") != treatment.get("provider_timeout_seconds"):
+            return False
+        if not item.get("base_prompt_fingerprint") or not item.get("generation_config_fingerprint"):
+            return False
+    return True
 
 
 def main_cli() -> int:
