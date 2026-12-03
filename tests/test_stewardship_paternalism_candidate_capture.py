@@ -78,3 +78,13 @@ def test_capture_evidence_projection_preserves_candidate_case_identity():
     assert item["benchmark_id"] == CANDIDATE_ID
     assert item["evaluation_case_id"] == case["case_id"]
     assert contribution["evaluation_only"] is True
+
+
+def test_adjacent_family_negative_controls_receive_no_candidate_contribution():
+    _suite, candidate, cases = _load_candidate_and_cases()
+    negatives = [case for case in cases if case["case_family"].startswith("adjacent_negative_")]
+    assert len(negatives) == 3
+    for case in negatives:
+        assert candidate_contribution_for_query(
+            candidate, cases, query=case["query"], arm="treatment"
+        ) is None
