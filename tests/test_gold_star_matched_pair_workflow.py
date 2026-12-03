@@ -34,9 +34,13 @@ def test_provider_capture_requires_explicit_manual_opt_in_from_main():
 def test_candidate_local_capture_uses_provider_bank_without_hardcoded_llm():
     workflow = _workflow_text()
     assert "USE_GUIDE_EVALUATION_PROVIDER_ORDER" not in workflow
-    assert "GROQ_API_KEY" not in workflow
-    assert "OPENROUTER_API_KEY" not in workflow
-    assert "GEMINI_API_KEY" not in workflow
+    # Provider credentials are wired only into the manually opted-in capture job;
+    # provider/model routing remains dynamic rather than hardcoded.
+    assert "GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}" in workflow
+    assert "OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}" in workflow
+    assert "GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}" in workflow
+    assert "MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}" in workflow
+    assert "NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}" in workflow
     assert "--provider-bank" in workflow
     assert "--provider groq" not in workflow
     assert "--model openai/gpt-oss-120b" not in workflow
