@@ -96,6 +96,8 @@ def test_capture_lane_support_uses_provider_bank_adapter_evidence_mode():
 
     assert transport_evidence_mode("groq", "openai/gpt-oss-120b") == "sdk_uninstrumented"
     assert transport_evidence_mode("gemini", "gemini-2.5-flash") == "shared_http_json_receipt"
+    assert transport_evidence_mode("openrouter", "openrouter/free") == "shared_http_json_receipt"
+    assert transport_evidence_mode("future-provider", "future-model") == "unknown"
     assert transport_evidence_mode("", "model") == "unknown"
     assert transport_evidence_mode("gemini", "") == "unknown"
     assert not _http_receipt_capture_lane_supported("groq", "openai/gpt-oss-120b")
