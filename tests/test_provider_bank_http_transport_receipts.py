@@ -122,3 +122,37 @@ def test_receipt_scope_propagates_through_asyncio_to_thread(monkeypatch):
         "request_prepared", "http_response_received",
     ]
     assert all(event["provider"] == "qa-lane" for event in events)
+
+
+
+def test_request_prepared_receipt_follows_request_construction_and_precedes_urlopen(monkeypatch):
+    """The marker must describe a constructed Request, never merely intent to build one."""
+    events = []
+    order = []
+    original_request = provider_bank.urllib.request.Request
+
+    def tracked_request(*args, **kwargs):
+        request = original_request(*args, **kwargs)
+        order.append("request_constructed")
+        return request
+
+    def tracked_urlopen(request, *args, **kwargs):
+        assert isinstance(request, original_request)
+        assert order == ["request_constructed", "request_prepared"]
+        order.append("urlopen_entered")
+        return FakeResponse(b'{"ok":true}')
+
+    def receipt_sink(record):
+        events.append(record)
+        if record.get("outcome") == "request_prepared":
+            order.append("request_prepared")
+
+    monkeypatch.setattr(provider_bank.urllib.request, "Request", tracked_request)
+    monkeypatch.setattr(provider_bank.urllib.request, "urlopen", tracked_urlopen)
+    with provider_bank.http_transport_receipt_scope(receipt_sink):
+        assert provider_bank._http_json("https://mock.invalid", {}, {}, "qa-lane", "qa-model") == {"ok": True}
+
+    assert order == ["request_constructed", "request_prepared", "urlopen_entered"]
+    assert [record["outcome"] for record in events] == [
+        "request_prepared", "http_response_received",
+    ]
