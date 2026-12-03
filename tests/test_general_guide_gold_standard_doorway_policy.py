@@ -300,3 +300,43 @@ def test_exact_gold_star_doorway_survives_terminal_family_selection(monkeypatch)
     assert result["doorway_title"] == expected["title"]
     assert result["doorway_url"] == expected["url"]
     assert result["doorway_selection_source"] == "approved_exact_gold_standard"
+
+def test_stewardship_paternalism_uses_the_shadow_of_stewardship_doorway():
+    query = "Can stewardship become paternalistic? What safeguards are needed?"
+    family = main._select_verified_doorway_conceptual_family(query)
+    assert family == "stewardship_paternalism_safeguards"
+
+    expected = {
+        "title": "What Is Overflow? Reframing Abundance Beyond Wealth Accumulation",
+        "url": "https://geralddaquila.com/2026/05/31/what-is-overflow-reframing-abundance-beyond-wealth-accumulation/",
+        "rationale": (
+            "This Living Archive essay directly examines stewardship's shadow: care can become "
+            "control, responsibility paternalism, and protection domination. It explains that "
+            "healthy stewardship remains accountable, strengthens agency, and creates capacity "
+            "rather than dependency. It is a direct continuation for a visitor asking how "
+            "stewardship can become paternalistic and what safeguards keep it accountable."
+        ),
+    }
+    assert main._VERIFIED_CONCEPTUAL_FAMILY_DOORWAYS[family] == expected
+    assert main._select_guide_node_fallback_doorway(query) == expected
+
+    restored = main._guide_restore_verified_doorway(
+        {"response": "A complete answer about accountable, non-paternalistic stewardship."},
+        query,
+    )
+    assert restored["recommendation"] == expected
+    assert restored["canonical_doorway"] == expected
+    assert restored["doorway_title"] == expected["title"]
+    assert restored["doorway_url"] == expected["url"]
+
+
+def test_stewardship_paternalism_family_does_not_capture_adjacent_stewardship_questions():
+    assert main._select_verified_doorway_conceptual_family(
+        "What is the relationship between stewardship and consent?"
+    ) == "stewardship_consent_relational_legitimacy"
+    assert main._select_verified_doorway_conceptual_family(
+        "Why does stewardship matter?"
+    ) == "stewardship_significance"
+    assert main._select_verified_doorway_conceptual_family(
+        "Can a family become paternalistic?"
+    ) != "stewardship_paternalism_safeguards"

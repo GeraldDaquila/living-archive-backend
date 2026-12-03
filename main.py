@@ -355,6 +355,15 @@ def _select_verified_doorway_conceptual_family(query):
     )
     if transformation_rebranding:
         return "transformation_rebranding"
+    # Paternalism questions about stewardship need a direct continuation
+    # on the shadow side of stewardship, not a generic inventory or broad
+    # stewardship overview. Keep this family distinct from the narrower
+    # stewardship/consent relationship question.
+    if (
+        re.search(r"\bstewardship\b", text, re.I)
+        and re.search(r"\bpaternal(?:ism|istic|ist)?\b", text, re.I)
+    ):
+        return "stewardship_paternalism_safeguards"
     if is_stewardship_consent_relationship_question(text):
         return "stewardship_consent_relational_legitimacy"
     # Community rule design that constrains personal liberty in the name of
@@ -683,6 +692,17 @@ _VERIFIED_CONCEPTUAL_FAMILY_DOORWAYS = {
         ),
     },
     "stewardship_consent_relational_legitimacy": _stewardship_consent_doorway(),
+    "stewardship_paternalism_safeguards": {
+        "title": "What Is Overflow? Reframing Abundance Beyond Wealth Accumulation",
+        "url": "https://geralddaquila.com/2026/05/31/what-is-overflow-reframing-abundance-beyond-wealth-accumulation/",
+        "rationale": (
+            "This Living Archive essay directly examines stewardship's shadow: care can become "
+            "control, responsibility paternalism, and protection domination. It explains that "
+            "healthy stewardship remains accountable, strengthens agency, and creates capacity "
+            "rather than dependency. It is a direct continuation for a visitor asking how "
+            "stewardship can become paternalistic and what safeguards keep it accountable."
+        ),
+    },
     "extraordinary_claim_discernment": {
         "title": "Levels of Claim",
         "url": "https://geralddaquila.com/levels-of-claim/",
