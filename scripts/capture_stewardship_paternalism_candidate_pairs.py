@@ -42,7 +42,7 @@ def _load_candidate_and_cases():
     if not isinstance(cases, list) or len(cases) != 14:
         raise RuntimeError("Candidate capture requires exactly fourteen pre-registered cases.")
     if len({item.get("case_family") for item in cases if isinstance(item, dict)}) != 14:
-        raise RuntimeError("Candidate capture requires eight distinct scenario families.")
+        raise RuntimeError("Candidate capture requires fourteen distinct scenario families.")
     if suite.get("runtime_activation_authorized") is not False:
         raise RuntimeError("Candidate capture file must not authorize runtime activation.")
     return suite, candidate, cases
