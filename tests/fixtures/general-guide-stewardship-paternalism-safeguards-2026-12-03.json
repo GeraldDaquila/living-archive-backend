@@ -1,6 +1,6 @@
 {
   "benchmark_id": "general-guide-stewardship-paternalism-safeguards-2026-12-03",
-  "status": "USER_APPROVED_GOLD_STANDARD",
+  "status": "USER_APPROVED_RELEASE_CANDIDATE",
   "subsystem": "general-purpose-guide",
   "query": "Can stewardship become paternalistic? What safeguards are needed?",
   "expected_response": "Stewardship can slide into paternalism when the steward assumes they know what is best for others without genuine participation, consent, or accountability. This tends to happen when power is concentrated, transparency is low, and feedback loops are missing.\n\n**Key dynamics that create paternalistic stewardship**\n\n- **Decision-making without representation** — The steward makes choices on behalf of a community or recipient without involving those affected.\n- **Assumed superiority** — The belief that the steward's expertise or values automatically trump local knowledge or preferences.\n- **Control of resources** — Limiting access or distributing resources in ways that serve the steward's agenda rather than the collective good.\n- **Lack of recourse** — Stakeholders cannot challenge or appeal decisions, and there is no meaningful way for correction.\n\n**Safeguards to keep stewardship accountable and non-paternalistic**\n\n1. **Participatory governance** — Meaningful democratic structures (e.g., councils, advisory boards, co-design workshops) that give stakeholders real influence over decisions.\n2. **Transparency and open data** — Publish budgets, criteria, and reasoning; allow independent audits and informed public scrutiny.\n3. **Feedback and grievance mechanisms** — Establish clear, accessible channels for concerns, with guaranteed response times and the ability to review decisions.\n4. **Distributed authority** — Avoid concentration of power by rotating roles, sharing responsibilities, and establishing checks and balances.\n5. **Periodic review and sunset clauses** — Set regular evaluations of stewardship practices and clear conditions under which authority is withdrawn or renegotiated.\n6. **Ethical frameworks and codes of conduct** — Explicit ethical principles (e.g., respect for autonomy, beneficence, justice) that guide decisions and are agreed by all stewards.\n7. **Capacity-building for stakeholders** — Invest in education and resources so community members can meaningfully participate and hold stewards accountable.\n\nWhen these safeguards are built into the design of stewardship arrangements, the risk of paternalism is reduced and stewardship remains a collaborative, trust-based relationship that fosters long-term empowerment.",
@@ -41,16 +41,17 @@
       "permalink": "https://geralddaquila.com/2026/05/31/what-is-overflow-reframing-abundance-beyond-wealth-accumulation/",
       "content_match": "The published essay explicitly addresses the shadow of stewardship: care can become control, responsibility paternalism, and protection domination; healthy stewardship remains accountable, strengthens agency, and creates capacity rather than dependency."
     },
-    "evidence_boundary": "The screenshot establishes the exact visitor-facing question, answer, and originally displayed Sovereign Kit title. The replacement destination is independently verified as a published Living Archive post (ID 56921) with content directly relevant to the question. The screenshot does not establish that the corrected destination has already been rendered in a live visitor response, provider invocation provenance, request-level deployment identity, held-out transfer, or measured visitor outcomes."
+    "evidence_boundary": "The supplied screenshot establishes the exact visitor-facing question and original answer. The corrected Overflow destination is independently verified as a published Living Archive post (ID 56921). The corrected destination has not yet been captured in a post-release live visitor response; live_render_verification remains pending.",
+    "post_release_live_review": "PENDING"
   },
-  "freeze_policy": "immutable_user_approved_gold_standard",
+  "freeze_policy": "immutable_exact_query_release_candidate",
   "known_theme": "stewardship, paternalism, participation, consent, accountability, agency, institutional safeguards, distributed authority",
   "runtime_transfer": false,
   "transferable_lesson": "For this standalone exemplar, identify how stewardship authority can become paternalistic and specify institutional safeguards that preserve affected people's agency, meaningful participation, recourse, and capacity. This record does not authorize active runtime or adaptive transfer.",
   "transfer_boundary": "Exact-answer authority applies only to the normalized exact question recorded here. Do not transfer exact wording or the seven-item list as a universal governance code. Specific authority, consent, representation, review, and remedy requirements depend on the institution, affected people, governing mandate, and context. No active structural transfer or runtime/adaptive transfer is authorized.",
   "gold_star_capabilities": {
-    "generation_class": "user_approved_response_quality_exemplar",
-    "standalone_response_quality_exemplar": true,
+    "generation_class": "exact_query_release_candidate",
+    "standalone_response_quality_exemplar": false,
     "exact_answer_authority": true,
     "active_quality_contributor": false,
     "deterministic_fallback_eligible": false,
@@ -64,9 +65,7 @@
   "approval_state": "User reviewed the visitor-facing response and explicitly authorized Gold Star elevation on 2026-12-03 after the doorway recommendation was corrected.",
   "elevation_approval_evidence": "User instruction on 2026-12-03: “elevate to gold star, after addressing weakness of doorway recommendation”.",
   "user_approved_at": "2026-12-03",
-  "numbering_status": "UNASSIGNED",
-  "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
-  "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested.",
+  "numbering_status": "NOT_APPLICABLE_RELEASE_CANDIDATE",
   "question_family_review": {
     "family_id": "qf-051240bfa923707c",
     "classification": "NEW_QUESTION_FAMILY",
