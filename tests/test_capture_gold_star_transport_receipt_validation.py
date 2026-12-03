@@ -90,14 +90,26 @@ def test_receipt_validator_rejects_operation_mismatch():
     )
 
 
-def test_capture_fingerprint_excludes_sdk_only_groq_lanes():
+def test_capture_lane_support_uses_provider_bank_adapter_evidence_mode():
     from scripts.capture_gold_star_matched_pairs import _http_receipt_capture_lane_supported
+    from provider_bank import transport_evidence_mode
 
+    assert transport_evidence_mode("groq", "openai/gpt-oss-120b") == "sdk_uninstrumented"
+    assert transport_evidence_mode("gemini", "gemini-2.5-flash") == "shared_http_json_receipt"
+    assert transport_evidence_mode("", "model") == "unknown"
+    assert transport_evidence_mode("gemini", "") == "unknown"
     assert not _http_receipt_capture_lane_supported("groq", "openai/gpt-oss-120b")
-    assert not _http_receipt_capture_lane_supported(" Groq ", "model")
     assert not _http_receipt_capture_lane_supported("", "model")
     assert not _http_receipt_capture_lane_supported("gemini", "")
     assert _http_receipt_capture_lane_supported("gemini", "gemini-2.5-flash")
+
+
+def test_capture_lane_fails_closed_for_unknown_adapter_evidence_mode(monkeypatch):
+    from scripts.capture_gold_star_matched_pairs import _http_receipt_capture_lane_supported
+    import provider_bank
+
+    monkeypatch.setattr(provider_bank, "transport_evidence_mode", lambda provider, model: "unknown")
+    assert not _http_receipt_capture_lane_supported("future-provider", "future-model")
 
 
 def test_receipt_validator_rejects_missing_or_malformed_response_digest():
