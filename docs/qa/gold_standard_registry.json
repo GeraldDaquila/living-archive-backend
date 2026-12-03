@@ -15434,7 +15434,8 @@
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
         "transferable_discipline": "NOT_AUTHORIZED: this record is a standalone response-quality exemplar and does not authorize active runtime or adaptive transfer.",
-        "abstention_boundary": "Do not treat humility as self-negation or accountability as shame, blame, or control. Do not infer responsible conduct from acknowledgment alone; the response's example of repair and follow-through remains part of the frozen answer, not a universal diagnostic test. No exact-answer authority, deterministic fallback, active quality contribution, or runtime/adaptive transfer is granted."
+        "abstention_boundary": "Do not treat humility as self-negation or accountability as shame, blame, or control. Do not infer responsible conduct from acknowledgment alone; the response's example of repair and follow-through remains part of the frozen answer, not a universal diagnostic test. No exact-answer authority, deterministic fallback, active quality contribution, or runtime/adaptive transfer is granted.",
+        "reasoning_family": "accountability_humility_reciprocal_reinforcement"
       },
       "reasoning_family": "accountability_humility_reciprocal_reinforcement",
       "user_reviewed_response": true,
