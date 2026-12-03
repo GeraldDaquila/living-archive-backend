@@ -6,7 +6,7 @@ REGISTRY_PATH = ROOT / "docs" / "qa" / "gold_standard_registry.json"
 FIXTURE_PATH = ROOT / "tests" / "fixtures" / "general_guide_present_moment_orientation_gold_standard.json"
 
 
-def test_present_moment_orientation_is_admitted_as_standalone_gold_star():
+def test_present_moment_orientation_is_admitted_with_bounded_structural_transfer():
     registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
     fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
     record = next(item for item in registry["records"] if item["benchmark_id"] == fixture["benchmark_id"])
