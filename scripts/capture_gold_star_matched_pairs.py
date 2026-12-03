@@ -1098,14 +1098,40 @@ def main_cli() -> int:
         json.dumps(evaluation_template, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
+    capture_integrity_passed = bool(report.get("cases")) and all(
+        item.get("control", {}).get("http_status") == 200
+        and item.get("treatment", {}).get("http_status") == 200
+        and item.get("control", {}).get("llm_invoked") is True
+        and item.get("treatment", {}).get("llm_invoked") is True
+        and item.get("control", {}).get("provider") == report.get("provider")
+        and item.get("treatment", {}).get("provider") == report.get("provider")
+        and item.get("control", {}).get("model") == report.get("model")
+        and item.get("treatment", {}).get("model") == report.get("model")
+        and item.get("base_prompt_fingerprint")
+        and item.get("generation_config_fingerprint")
+        for item in report.get("cases", [])
+    )
+    report["capture_integrity"] = {
+        "passed": capture_integrity_passed,
+        "meaning": (
+            "All paired arms returned HTTP 200 with verified attribution to the "
+            "same selected Provider Bank lane and recorded prompt/config fingerprints. "
+            "This does not require provider-reported lesson selection or semantic application."
+        ),
+        "interpretation": "intention_to_treat_blind_review_eligible" if capture_integrity_passed else "capture_invalid",
+    }
+    # Per-case lesson retrieval, selection, and application gates remain separately
+    # recorded in acceptance. They are diagnostic/mediator outcomes, not a reason
+    # to discard valid blinded answers from an intention-to-treat quality comparison.
     summary = {
         key: report[key] for key in (
             "runtime_commit", "provider", "model", "target_benchmark_id", "case_count",
             "passed_case_count", "failed_case_count",
         )
     }
+    summary["capture_integrity"] = report["capture_integrity"]
     print(json.dumps(summary, indent=2))
-    return 0 if report["failed_case_count"] == 0 else 1
+    return 0 if capture_integrity_passed else 1
 
 
 if __name__ == "__main__":
