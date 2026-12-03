@@ -14,6 +14,7 @@ def test_capture_checkpoint_is_atomic_and_records_partial_progress(tmp_path):
     path = _write_capture_checkpoint(tmp_path / "capture", checkpoint)
 
     assert path.name == "capture-progress.json"
+    assert path.read_text(encoding="utf-8").endswith("\\n")
     assert json.loads(path.read_text(encoding="utf-8")) == checkpoint
     assert not (path.parent / "capture-progress.json.tmp").exists()
 
