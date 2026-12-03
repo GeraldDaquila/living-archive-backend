@@ -312,6 +312,11 @@ def _effective_max_tokens(provider: str, model: str, operation: str, requested: 
     return min(effective, model_limit) if model_limit > 0 else effective
 
 
+def _http_receipt_capture_lane_supported(provider: str, model: str) -> bool:
+    """Current receipt evidence supports shared HTTP JSON lanes, not Groq's SDK path."""
+    return bool(provider and model and str(provider).strip() != "groq")
+
+
 def _generation_config_for_lane(provider: str, model: str, arm_state: dict, inter_call_delay_seconds: float) -> dict:
     """Fingerprint the effective provider payload settings, not another lane's defaults."""
     common = {
@@ -634,7 +639,7 @@ async def capture(args) -> dict:
         candidate_model = str(candidate.get("model") or "").strip()
         # This capture evidence currently requires the shared urllib HTTP JSON
         # seam. Groq's SDK route cannot satisfy this receipt contract yet.
-        if candidate_provider == "groq":
+        if not _http_receipt_capture_lane_supported(candidate_provider, candidate_model):
             unsupported_lanes.append(f"{candidate_provider}/{candidate_model}:sdk_transport_receipt_unavailable")
             continue
         try:
