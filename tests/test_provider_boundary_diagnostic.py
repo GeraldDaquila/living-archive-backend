@@ -121,3 +121,30 @@ def test_unrecognized_quota_reason_is_normalized_to_bounded_code(monkeypatch, ca
     log_output = capsys.readouterr().out
     assert "reason=quota_denied" in log_output
     assert "secret-or-unbounded-internal-detail" not in log_output
+
+
+def test_legacy_budget_exhausted_codes_map_to_bounded_reason(monkeypatch, capsys):
+    events = []
+    provider_bank.set_provider_boundary_diagnostic_sink(events.append)
+    monkeypatch.setattr(
+        provider_bank, "reserve_provider_call",
+        lambda *args: (_ for _ in ()).throw(
+            provider_bank.QuotaAdmissionDenied(
+                "qa-provider", "qa-model", "tpm_budget_exhausted"
+            )
+        ),
+    )
+    try:
+        try:
+            provider_bank._quota_guarded_call(
+                None, {"provider": "qa-provider", "model": "qa-model"},
+                [{"role": "user", "content": "synthetic"}], 32, operation="qa_capture",
+            )
+        except provider_bank.QuotaAdmissionDenied:
+            pass
+        else:
+            raise AssertionError("quota denial must propagate")
+    finally:
+        provider_bank.set_provider_boundary_diagnostic_sink(None)
+    assert events[0]["fallback_reason"] == "tpm_budget"
+    assert "reason=tpm_budget" in capsys.readouterr().out
