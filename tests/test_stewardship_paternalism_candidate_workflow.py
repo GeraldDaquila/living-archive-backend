@@ -30,3 +30,11 @@ def test_provider_capture_workflow_uses_provider_bank_selected_lane_and_no_rende
     assert "capture_stewardship_paternalism_candidate_pairs.py" in source
     assert "render" not in source.casefold()
     assert "runtime_activation_authorized" in source
+
+
+
+def test_capture_artifact_uploads_require_successful_capture():
+    source = WORKFLOW.read_text(encoding="utf-8")
+    assert "Upload blind review package\\n        if: success()" in source
+    assert "Upload evidence and separate unblinding key\\n        if: success()" in source
+    assert "if: always()" not in source
