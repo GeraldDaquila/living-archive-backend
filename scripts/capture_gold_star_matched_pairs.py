@@ -476,15 +476,17 @@ async def capture(args) -> dict:
     eligible = provider_bank.candidates(
         main.use_core, operation="general_guide_composition"
     )
+    # Choose a currently eligible lane from the Provider Bank at capture time.
+    # No provider or model is hardcoded by the workflow. The selected lane is
+    # recorded and held constant for both arms of each pair; if it becomes
+    # unavailable, the pair fails closed rather than silently switching lanes.
     try:
-        chosen = _choose_provider_candidate(eligible, args.provider, args.model)
+        chosen = _choose_provider_candidate(eligible, "", "")
     except RuntimeError as exc:
-        if not eligible:
-            raise RuntimeError(
-                "No eligible provider/model is configured in this GitHub Actions runner. "
-                "Configure an approved provider credential as a repository or environment secret."
-            ) from exc
-        raise
+        raise RuntimeError(
+            "Provider Bank has no currently eligible provider/model for this operation. "
+            "Check its configured credentials, health, and routing policy; do not bypass them."
+        ) from exc
     provider = str(chosen.get("provider") or "").strip()
     model = str(chosen.get("model") or "").strip()
     if not provider or not model:
@@ -869,8 +871,10 @@ def main_cli() -> int:
         "--provider-timeout-seconds", type=float, default=8.0,
         help="Evaluation-only timeout for the exact pinned lane; bounded to 5-10 seconds.",
     )
-    parser.add_argument("--provider", default="", help="Optional exact provider pin.")
-    parser.add_argument("--model", default="", help="Optional exact model pin.")
+    parser.add_argument(
+        "--provider-bank", action="store_true", default=True,
+        help="Select the currently eligible provider/model through Provider Bank (default).",
+    )
     parser.add_argument(
         "--inter-call-delay-seconds", type=float, default=65.0,
         help="Delay between pinned provider calls to respect the 60-second TPM window.",
