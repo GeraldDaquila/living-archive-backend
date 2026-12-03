@@ -101,16 +101,16 @@ jobs:
         run: |
           python scripts/verify_provider_capture_attestations.py \
             --capture-dir artifacts/objective-integrity-matched-pairs-provider-bank
-      - name: Upload blinded reviewer package
-        if: always()
+      - name: Upload blinded reviewer package (only after verified capture)
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: objective-integrity-blind-review-${{ github.run_id }}
           path: artifacts/objective-integrity-matched-pairs-provider-bank/blind-review-package.json
           if-no-files-found: warn
           retention-days: 90
-      - name: Upload unblinding evidence separately
-        if: always()
+      - name: Upload unblinding evidence separately (only after verified capture)
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: objective-integrity-unblinding-evidence-${{ github.run_id }}
