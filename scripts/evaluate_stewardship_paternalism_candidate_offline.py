@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from scripts.stewardship_paternalism_candidate_adapter import CANDIDATE_ID, build_evaluation_only_contribution
+from stewardship_paternalism_candidate_adapter import CANDIDATE_ID, build_evaluation_only_contribution
 
 ROOT = Path(__file__).resolve().parents[1]
 CASE_SET = ROOT / "docs/qa/stewardship_without_paternalism_candidate_eval_cases.json"
