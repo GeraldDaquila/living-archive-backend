@@ -94,6 +94,9 @@ def test_capture_fingerprint_excludes_sdk_only_groq_lanes():
     from scripts.capture_gold_star_matched_pairs import _http_receipt_capture_lane_supported
 
     assert not _http_receipt_capture_lane_supported("groq", "openai/gpt-oss-120b")
+    assert not _http_receipt_capture_lane_supported(" Groq ", "model")
+    assert not _http_receipt_capture_lane_supported("", "model")
+    assert not _http_receipt_capture_lane_supported("gemini", "")
     assert _http_receipt_capture_lane_supported("gemini", "gemini-2.5-flash")
 
 
