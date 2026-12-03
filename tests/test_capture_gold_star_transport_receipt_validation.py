@@ -68,3 +68,23 @@ def test_receipt_validator_rejects_http_error_and_non_200():
     assert not _validate_http_transport_receipts(
         _receipts(http_status=503), "control", "provider-a", "model-x", "guide-compose"
     )
+
+
+def test_receipt_validator_rejects_malformed_entries_and_prepared_identity_mismatch():
+    receipts = _receipts()
+    receipts.append("not-a-receipt")
+    assert not _validate_http_transport_receipts(
+        receipts, "control", "provider-a", "model-x", "guide-compose"
+    )
+    receipts = _receipts()
+    receipts[0]["capture_arm"] = "treatment"
+    assert not _validate_http_transport_receipts(
+        receipts, "control", "provider-a", "model-x", "guide-compose"
+    )
+
+
+def test_receipt_validator_rejects_operation_mismatch():
+    assert not _validate_http_transport_receipts(
+        _receipts(capture_operation="other-op"),
+        "control", "provider-a", "model-x", "guide-compose",
+    )
