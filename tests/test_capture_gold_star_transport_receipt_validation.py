@@ -101,9 +101,12 @@ def test_capture_lane_support_uses_provider_bank_adapter_evidence_mode():
     assert transport_evidence_mode("", "model") == "unknown"
     assert transport_evidence_mode("gemini", "") == "unknown"
     assert not _http_receipt_capture_lane_supported("groq", "openai/gpt-oss-120b")
+    assert not _http_receipt_capture_lane_supported("future-provider", "future-model")
     assert not _http_receipt_capture_lane_supported("", "model")
     assert not _http_receipt_capture_lane_supported("gemini", "")
     assert _http_receipt_capture_lane_supported("gemini", "gemini-2.5-flash")
+    assert _http_receipt_capture_lane_supported("openrouter", "openrouter/free")
+    assert _http_receipt_capture_lane_supported("workers_ai", "@cf/model")
 
 
 def test_capture_lane_fails_closed_for_unknown_adapter_evidence_mode(monkeypatch):
