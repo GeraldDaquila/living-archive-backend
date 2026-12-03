@@ -61,6 +61,8 @@ jobs:
           assert suite["runtime_activation_authorized"] is False
           assert len(suite["cases"]) == 14
           PY
+      - name: Verify fail-closed capture contract with mocked provider responses
+        run: python -m unittest tests.test_candidate_capture_fail_closed
       - name: Preflight and select the Provider Bank's first eligible lane
         id: lane
         run: |
@@ -108,5 +110,6 @@ jobs:
             artifacts/stewardship-paternalism-candidate-pairs/matched-pair-evidence.json
             artifacts/stewardship-paternalism-candidate-pairs/unblinding-key.json
             artifacts/stewardship-paternalism-candidate-pairs/paired-evaluation-template.json
+            artifacts/stewardship-paternalism-candidate-pairs/capture-invalid.json
           if-no-files-found: warn
           retention-days: 90
