@@ -35,3 +35,10 @@ jobs:
         run: python -m pytest -q tests/test_stewardship_without_paternalism_candidate_eval.py tests/test_stewardship_paternalism_candidate_adapter.py tests/test_stewardship_paternalism_candidate_capture.py tests/test_stewardship_paternalism_candidate_offline_eval.py
       - name: Execute zero-cost structural audit and emit report
         run: python scripts/evaluate_stewardship_paternalism_candidate_offline.py
+      - name: Preserve offline structural audit evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: stewardship-paternalism-offline-structural-audit-${{ github.run_id }}
+          path: artifacts/qa/stewardship_paternalism_offline_structural_eval.json
+          if-no-files-found: error
+          retention-days: 90
