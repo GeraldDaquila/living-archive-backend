@@ -1037,6 +1037,27 @@ def _bounded_transport_request_id(headers_obj):
         if value and len(value) <= 128 and all(ch.isalnum() or ch in "-_.:" for ch in value):
             return value
     return None
+# Capture evidence capability is declared by Provider Bank adapter family, not inferred
+# by the evaluation script from provider/vendor identity. This is evidence-only;
+# it does not participate in candidate eligibility, routing, retries, or quotas.
+_HTTP_TRANSPORT_EVIDENCE_MODES = {
+    "groq_sdk": "sdk_uninstrumented",
+    "shared_http_json": "shared_http_json_receipt",
+}
+
+
+def transport_evidence_mode(provider, model):
+    """Return the adapter's declared receipt evidence mode; unknown fails closed."""
+    normalized_provider = str(provider or "").strip().casefold()
+    normalized_model = str(model or "").strip()
+    if not normalized_provider or not normalized_model:
+        return "unknown"
+    # Provider Bank currently dispatches Groq through its SDK adapter; remaining
+    # configured lanes use the shared HTTP JSON seam for transport receipts.
+    adapter_family = "groq_sdk" if normalized_provider == "groq" else "shared_http_json"
+    return _HTTP_TRANSPORT_EVIDENCE_MODES.get(adapter_family, "unknown")
+
+
 def _http_json(url, headers, payload, provider, model, timeout=None):
     """Perform provider HTTP JSON call; optional receipt sink is QA-only."""
     receipt_sink = _get_http_transport_receipt_sink()
