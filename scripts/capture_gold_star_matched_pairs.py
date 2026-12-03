@@ -393,11 +393,21 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
             error_type = type(exc).__name__
         if not isinstance(payload, dict):
             payload = {}
-        actual_provider, actual_model, llm_invoked = _safe_provider_identity(payload)
+        actual_provider, actual_model, provenance_claims_llm = _safe_provider_identity(payload)
         boundary_attempts = list(state.get("provider_boundary_attempts") or [])
         actual_invocation = next(
             (item for item in reversed(boundary_attempts) if item.get("provider_invoked") is True),
             None,
+        )
+        # Final response labels alone are not provider evidence. Fail closed unless
+        # the adapter-boundary receipt proves a successful response from the exact
+        # provider/model claimed by the response envelope.
+        llm_invoked = bool(
+            provenance_claims_llm
+            and actual_invocation
+            and actual_invocation.get("outcome") == "provider_response"
+            and str(actual_invocation.get("provider") or "") == actual_provider
+            and str(actual_invocation.get("model") or "") == actual_model
         )
         if actual_invocation:
             boundary_summary = {
