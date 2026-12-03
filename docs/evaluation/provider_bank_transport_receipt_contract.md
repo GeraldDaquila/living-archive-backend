@@ -21,7 +21,7 @@ Do not record credentials, authorization headers, full headers, prompts, answers
 4. Independently authenticated upstream invocation: requires provider-signed or separately trusted transport evidence. This contract does not claim that level.
 
 ## Fail-closed capture attribution
-A matched-pair arm may be described as HTTP-transport-observed only when its receipt correlates to the exact arm/operation and records request_started plus a terminal HTTP response or transport outcome. Missing, mismatched, duplicate, or malformed receipts do not count. Adapter response provenance alone must not be upgraded to HTTP-observed status.
+A matched-pair arm may be described as HTTP-transport-observed only when its receipt correlates to the exact arm/operation and records request_prepared plus a terminal HTTP response or transport outcome. Missing, mismatched, duplicate, or malformed receipts do not count. Adapter response provenance alone must not be upgraded to HTTP-observed status.
 
 ## Test requirements
 - mock successful HTTP response and assert status, bounded request ID, digest, and correlation
@@ -32,8 +32,8 @@ A matched-pair arm may be described as HTTP-transport-observed only when its rec
 - observer exceptions do not alter provider call results
 - no changes to provider selection, routing, retries, quota, or production visitor behavior
 
-## Status
-Contract/documentation only. Implementation and synthetic tests are a separate reviewable change. No live provider call, paid capture, deployment, candidate activation, or registry mutation is authorized by this document.
+## Implementation status
+The Provider Bank seam and synthetic tests implement the receipt observer. The matched-pair capture script does not yet install a per-arm observer or validate transport receipts, so these receipts are not yet end-to-end capture evidence. No live provider call, paid capture, deployment, candidate activation, or registry mutation is authorized by this document.
 
 
 ## Receipt observer scope
