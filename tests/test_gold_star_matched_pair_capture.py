@@ -437,3 +437,52 @@ def test_candidate_suite_target_candidate_id_is_resolved_before_legacy_lesson_fa
 
     assert target_id == "stewardship_without_paternalism_accountable_agency_v1"
     assert target_id != TARGET_LESSON_ID
+
+
+def test_capture_integrity_allows_blind_review_when_lesson_application_gate_fails():
+    from scripts.capture_gold_star_matched_pairs import _capture_integrity_passed
+
+    report = {
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b",
+        "cases": [{
+            "base_prompt_fingerprint": "base-sha",
+            "generation_config_fingerprint": "config-sha",
+            "acceptance": {
+                "passed": False,
+                "failures": ["target_gold_star_not_selected_by_provider"],
+            },
+            "control": {
+                "http_status": 200, "llm_invoked": True,
+                "provider": "groq", "model": "openai/gpt-oss-120b",
+            },
+            "treatment": {
+                "http_status": 200, "llm_invoked": True,
+                "provider": "groq", "model": "openai/gpt-oss-120b",
+            },
+        }],
+    }
+
+    assert _capture_integrity_passed(report) is True
+
+
+def test_capture_integrity_rejects_provider_mismatch_or_failed_http_arm():
+    from scripts.capture_gold_star_matched_pairs import _capture_integrity_passed
+
+    report = {
+        "provider": "groq", "model": "openai/gpt-oss-120b",
+        "cases": [{
+            "base_prompt_fingerprint": "base-sha",
+            "generation_config_fingerprint": "config-sha",
+            "control": {
+                "http_status": 200, "llm_invoked": True,
+                "provider": "groq", "model": "openai/gpt-oss-120b",
+            },
+            "treatment": {
+                "http_status": 200, "llm_invoked": True,
+                "provider": "gemini", "model": "gemini-3.8-flash",
+            },
+        }],
+    }
+
+    assert _capture_integrity_passed(report) is False
