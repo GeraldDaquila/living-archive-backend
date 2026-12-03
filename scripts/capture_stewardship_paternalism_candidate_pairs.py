@@ -87,6 +87,8 @@ def _install_candidate_observers(composition, main_module, candidate, cases):
                     "benchmark_id": str(item.get("benchmark_id") or ""),
                     "role": str(item.get("role") or ""),
                     "activation_condition": str(item.get("activation_condition") or ""),
+                    "evaluation_case_id": str(item.get("evaluation_case_id") or ""),
+                    "evaluation_only": result.get("evaluation_only") is True,
                 }
                 for item in result.get("candidates", [])
                 if isinstance(item, dict)
