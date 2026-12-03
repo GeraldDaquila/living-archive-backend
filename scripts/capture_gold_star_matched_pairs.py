@@ -44,7 +44,8 @@ def _git_sha() -> str:
 
 
 def _install_observers(composition, main_module):
-    """Observe Gold Star application while isolating unrelated auxiliary provider work."""
+    """Observe Gold Star application and provider-boundary receipts in isolated QA capture."""
+    import provider_bank as provider_bank_module
     original_contribution = composition._gold_star_active_quality_contribution
     original_normalizer = composition._normalize_gold_star_provider_adjudication
     original_route = composition.route_with_model_bank
@@ -113,6 +114,21 @@ def _install_observers(composition, main_module):
             "claim_count": 0,
         }
 
+    def observe_provider_boundary(record):
+        state = CAPTURE_CONTEXT.get()
+        if state is not None:
+            state.setdefault("provider_boundary_attempts", []).append({
+                "provider_invoked": record.get("provider_invoked") is True,
+                "provider": str(record.get("provider") or ""),
+                "model": str(record.get("model") or ""),
+                "outcome": str(record.get("outcome") or "unknown"),
+                "fallback_reason": str(record.get("fallback_reason") or "") or None,
+                "operation": str(record.get("operation") or ""),
+                "elapsed_seconds": record.get("elapsed_seconds"),
+            })
+
+    provider_bank_module.set_provider_boundary_diagnostic_sink(observe_provider_boundary)
+
     def observe_route(**kwargs):
         state = CAPTURE_CONTEXT.get()
         if state is not None:
@@ -143,6 +159,7 @@ def _install_observers(composition, main_module):
     main_module._adjudicate_final_visitor_claims = suppress_auxiliary_claim_adjudication
 
     def restore():
+        provider_bank_module.set_provider_boundary_diagnostic_sink(None)
         composition._gold_star_active_quality_contribution = original_contribution
         composition._normalize_gold_star_provider_adjudication = original_normalizer
         composition.route_with_model_bank = original_route
