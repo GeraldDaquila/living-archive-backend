@@ -201,8 +201,9 @@ class TransportOriginAttestationTests(unittest.TestCase):
         c.record(first.finish(TransportDisposition.TIMEOUT))
         self.assertEqual(c.incomplete_invocations(), ())
         events = c.snapshot()
-        self.assertEqual(events[0].invocation_id, events[3].invocation_id)
+        self.assertEqual(events[0].invocation_id, events[4].invocation_id)
         self.assertEqual(events[1].invocation_id, events[2].invocation_id)
+        self.assertEqual(events[1].invocation_id, events[3].invocation_id)
         self.assertNotEqual(events[0].invocation_id, events[1].invocation_id)
 
     def test_phase_collector_rejects_fabricated_entry_without_provenance(self):
