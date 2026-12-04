@@ -9,14 +9,14 @@ def history(provider="gemini", model="model-x", ending=TransportDisposition.PARS
     collector = TransportPhaseCollector()
     call = TransportInvocation(provider, model)
     collector.record(call.enter())
-    phases = [TransportDisposition.RESPONSE_RECEIVED,
-              TransportDisposition.BODY_COMPLETE,
-              TransportDisposition.DECODE_COMPLETE]
-    for phase in phases:
-        collector.record(call.observe(phase, response_received=True, http_status=200))
     if ending in (TransportDisposition.TIMEOUT, TransportDisposition.NETWORK_ERROR):
+        # Model a pre-response terminal failure: no headers/body/decode/parse phases.
         collector.record(call.finish(ending, response_received=False, http_status=None))
     else:
+        for phase in (TransportDisposition.RESPONSE_RECEIVED,
+                      TransportDisposition.BODY_COMPLETE,
+                      TransportDisposition.DECODE_COMPLETE):
+            collector.record(call.observe(phase, response_received=True, http_status=200))
         collector.record(call.finish(ending, response_received=True, http_status=200))
     return call, collector.snapshot()
 
