@@ -214,8 +214,7 @@ class TransportOriginAttestationTests(unittest.TestCase):
         c.record(entry)
         with self.assertRaises(ValueError):
             c.record(entry)
-        c.record(TransportAttestation(call.invocation_id, call.provider, call.model,
-            TransportDisposition.TIMEOUT))
+        c.record(call.finish(TransportDisposition.TIMEOUT))
         with self.assertRaises(ValueError):
             c.record(call.observe(TransportDisposition.RESPONSE_RECEIVED, response_received=True, http_status=200))
 
