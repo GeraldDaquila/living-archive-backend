@@ -14,6 +14,7 @@ from typing import Sequence
 REPOSITORY = "GeraldDaquila/living-archive-backend"
 WORKFLOW_NAME = "USE Offline Candidate Gate"
 REQUIRED_JOB = "Offline registry, Guide and safety QA"
+ATTESTATION_JOB = "Attest validated report (no candidate code)"
 REQUIRED_STEPS = (
     "Checkout exact candidate commit",
     "Verify candidate SHA is pinned",
@@ -28,7 +29,6 @@ REQUIRED_STEPS = (
     "Verify evidence-attestation verifier contract",
     "Execute mandatory full-offline manifest suites",
     "Write SHA-bound candidate evidence report",
-    "Attest candidate evidence report with GitHub provenance",
     "Upload SHA-bound candidate evidence report",
 )
 
@@ -88,6 +88,29 @@ def verify_run(run_id: int, expected_sha: str, *, gh: str = "gh") -> dict:
         or step_by_name[name].get("conclusion") != "success"
     ]
     checks["required_steps_completed_successfully"] = not missing_or_failed
+
+    attest_job = next((item for item in jobs if isinstance(item, dict) and item.get("name") == ATTESTATION_JOB), None) if isinstance(jobs, list) else None
+    checks["attestation_job_present"] = attest_job is not None
+    checks["attestation_job_completed_successfully"] = bool(
+        attest_job and attest_job.get("status") == "completed" and attest_job.get("conclusion") == "success"
+    )
+    attest_steps = attest_job.get("steps") if isinstance(attest_job, dict) else None
+    attest_step_by_name = {
+        item.get("name"): item for item in attest_steps
+        if isinstance(item, dict) and isinstance(item.get("name"), str)
+    } if isinstance(attest_steps, list) else {}
+    required_attestation_steps = (
+        "Download candidate evidence artifact only",
+        "Verify report identity and bind to candidate job outcome",
+        "Attest report artifact with GitHub provenance",
+    )
+    missing_or_failed_attestation_steps = [
+        name for name in required_attestation_steps
+        if name not in attest_step_by_name
+        or attest_step_by_name[name].get("status") != "completed"
+        or attest_step_by_name[name].get("conclusion") != "success"
+    ]
+    checks["required_attestation_steps_completed_successfully"] = not missing_or_failed_attestation_steps
     return {
         "verified": all(checks.values()),
         "status": "GITHUB_ACTIONS_RUN_AND_JOB_EVIDENCE_VERIFIED" if all(checks.values()) else "GITHUB_ACTIONS_RUN_EVIDENCE_REJECTED",
@@ -96,6 +119,7 @@ def verify_run(run_id: int, expected_sha: str, *, gh: str = "gh") -> dict:
         "expected_candidate_sha": expected_sha,
         "checks": checks,
         "failed_or_missing_steps": missing_or_failed,
+        "failed_or_missing_attestation_steps": missing_or_failed_attestation_steps,
         "scope_limitations": [
             "GitHub API/CLI run metadata and reported job/step conclusions only",
             "does not prove the semantic correctness of test assertions",
