@@ -585,6 +585,13 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
         and _valid_checkpoint_timestamp(in_flight["started_at"])
     ):
         raise ValueError("Capture checkpoint in-flight arm must contain valid progress metadata only.")
+    if in_flight is not None:
+        in_flight_key = (in_flight["case_index"], in_flight["arm"])
+        if in_flight_key in set(arm_keys):
+            raise ValueError("Capture checkpoint in-flight arm cannot already be marked completed.")
+        prior_in_flight_case_id = case_ids_by_index.get(in_flight["case_index"])
+        if prior_in_flight_case_id is not None and prior_in_flight_case_id != in_flight["case_id"]:
+            raise ValueError("Capture checkpoint in-flight case ID must match completed pair metadata.")
     output_dir.mkdir(parents=True, exist_ok=True)
     target = output_dir / "capture-progress.json"
     temporary = output_dir / "capture-progress.json.tmp"
