@@ -164,7 +164,7 @@ def evaluate_paired_case(record: Any) -> dict[str, Any]:
     if (
         not isinstance(critical, list)
         or not critical
-        or any(not isinstance(item, str) or not item.strip() for item in critical)
+        or any(not isinstance(item, str) or item not in SCORE_DIMENSIONS for item in critical)
         or len(set(critical)) != len(critical)
     ):
         return {"valid": False, "status": "invalid", "reason": "invalid_critical_dimensions"}
