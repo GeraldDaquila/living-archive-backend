@@ -554,5 +554,21 @@ class TransportOriginAttestationTests(unittest.TestCase):
             response_received=True, http_status=200,
         ).terminal)
 
+    def test_phase_collector_rejects_duplicate_id_from_second_lifecycle(self):
+        collector = TransportPhaseCollector()
+        first = TransportInvocation("gemini", "model-x")
+        second = TransportInvocation("gemini", "model-x")
+        first_entry = first.enter()
+        collector.record(first_entry)
+        second_entry = second.enter()
+        forged_same_id = TransportAttestation(
+            first_entry.invocation_id, second_entry.provider, second_entry.model,
+            second_entry.disposition, _provenance_token=second_entry._provenance_token)
+        before = collector.snapshot()
+        with self.assertRaises(ValueError):
+            collector.record(forged_same_id)
+        self.assertEqual(collector.snapshot(), before)
+        self.assertEqual(collector.incomplete_invocations(), (first.invocation_id,))
+
 if __name__ == "__main__":
     unittest.main()
