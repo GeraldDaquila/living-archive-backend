@@ -12,7 +12,8 @@
       "TIMEOUT",
       "MISSING_EVIDENCE"
     ],
-    "fail_closed": "A mandatory suite that is pending, skipped, timed out, failed, or lacks valid candidate-bound evidence cannot be treated as green.",
+    "fail_closed": true,
+    "fail_closed_description": "A mandatory suite that is pending, skipped, timed out, failed, or lacks valid candidate-bound evidence cannot be treated as green.",
     "live_suite_separation": "Live provider, production visitor, deployment, mutation, and Render checks are not candidate-offline suites and must never be silently included here.",
     "no_release_claim": "Passing this offline inventory alone does not certify live release readiness."
   },

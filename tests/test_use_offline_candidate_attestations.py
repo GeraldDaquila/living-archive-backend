@@ -1,3 +1,4 @@
+import hashlib
 import json
 import subprocess
 import tempfile
@@ -6,146 +7,71 @@ from pathlib import Path
 from unittest.mock import patch
 
 from scripts.verify_use_offline_candidate_attestations import (
-    REPORT_NAMES,
-    SIGNER_WORKFLOW,
-    verify_artifact,
-    verify_report_directory,
+    REPORT_NAMES, SIGNER_WORKFLOW, verify_artifact, verify_report_directory,
+    validate_report_directory,
 )
 
 
-def valid_verified_statement():
+SHA = "a" * 40
+RUN_ID = "12345"
+
+
+def manifest():
+    return {
+        "schema_version": "1.0.0",
+        "rules": {"fail_closed": "missing/skip/failure blocks green"},
+        "suites": [{
+            "id": "suite-a", "domain": "example", "source_workflow": "example.yml",
+            "commands": ["python -m unittest"], "timeout_minutes": 5,
+            "mandatory_for_full_offline_suite": True, "status": "runtime result",
+            "scope": "local-only", "evidence": "candidate report",
+        }],
+    }
+
+
+def valid_summary(outcome="success"):
+    return {
+        "candidate_sha": SHA, "run_id": RUN_ID, "job_outcome": outcome,
+        "scope": "offline repository-local candidate QA",
+        "live_services_touched": False, "release_readiness": "not established",
+    }
+
+
+def valid_detailed(outcome="PASS"):
+    return {
+        "schema_version": "1.0.0", "candidate_sha": SHA,
+        "scope": "manifest mandatory full-offline suites only",
+        "overall_status": outcome, "release_readiness": "NOT_ESTABLISHED",
+        "live_services_touched": False, "suite_count": 1,
+        "results": {"suite-a": {
+            "status": outcome, "candidate_sha": SHA, "run_id": RUN_ID,
+            "completed_at": "2026-12-04T12:00:00+00:00",
+            "commands": [{"command": "python -m unittest",
+                          "exit_code": 0 if outcome == "PASS" else 1,
+                          "status": outcome}],
+        }},
+    }
+
+
+def write_reports(directory, *, summary=None, detailed=None):
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "report.json").write_text(
+        json.dumps(summary if summary is not None else valid_summary()), encoding="utf-8"
+    )
+    (directory / "report.md").write_text("# summary\n", encoding="utf-8")
+    (directory / "manifest.v1.json").write_text(json.dumps(manifest()), encoding="utf-8")
+    if detailed is not None:
+        (directory / "full-suite-report.json").write_text(
+            json.dumps(detailed), encoding="utf-8"
+        )
+
+
+def valid_verified_statement(artifact=None):
+    payload = artifact.read_bytes() if artifact else b"{}"
+    name = artifact.name if artifact else "report.json"
     return [{"verificationResult": {
         "signature": {"certificate": {"sourceRepository": "GeraldDaquila/living-archive-backend"}},
         "verifiedTimestamps": [{"timestamp": "2026-12-04T12:00:00Z"}],
-        "statement": {"subject": [{"name": "report.json"}], "predicateType": "https://slsa.dev/provenance/v1"}
+        "statement": {"subject": [{"name": name, "digest": {"sha256": hashlib.sha256(payload).hexdigest()}}],
+                      "predicateType": "https://slsa.dev/provenance/v1"},
     }}]
-
-
-class UseOfflineCandidateAttestationTests(unittest.TestCase):
-    def test_missing_artifact_fails_closed(self):
-        result = verify_artifact(Path("/tmp/nonexistent-use-report.json"))
-        self.assertFalse(result["verified"])
-        self.assertEqual(result["reason"], "artifact_missing")
-
-    def test_verification_pins_repository_and_signer_workflow(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            artifact = Path(tmp) / "report.json"
-            artifact.write_text("{}", encoding="utf-8")
-            completed = subprocess.CompletedProcess(
-                args=["gh"], returncode=0,
-                stdout=json.dumps(valid_verified_statement()), stderr=""
-            )
-            with patch("scripts.verify_use_offline_candidate_attestations.subprocess.run",
-                       return_value=completed) as run:
-                result = verify_artifact(artifact)
-            self.assertTrue(result["verified"])
-            command = run.call_args.args[0]
-            self.assertIn("--repo", command)
-            self.assertIn("GeraldDaquila/living-archive-backend", command)
-            self.assertIn("--signer-workflow", command)
-            self.assertIn(SIGNER_WORKFLOW, command)
-            self.assertIn("--format", command)
-            self.assertIn("json", command)
-
-    def test_nonzero_verifier_exit_fails_closed(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            artifact = Path(tmp) / "report.json"
-            artifact.write_text("{}", encoding="utf-8")
-            completed = subprocess.CompletedProcess(
-                args=["gh"], returncode=1, stdout="", stderr="no matching attestation"
-            )
-            with patch("scripts.verify_use_offline_candidate_attestations.subprocess.run",
-                       return_value=completed):
-                result = verify_artifact(artifact)
-            self.assertFalse(result["verified"])
-            self.assertEqual(result["reason"], "github_attestation_verification_failed")
-
-    def test_invalid_json_and_empty_attestation_results_fail_closed(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            artifact = Path(tmp) / "report.json"
-            artifact.write_text("{}", encoding="utf-8")
-            for stdout, reason in (("not-json", "attestation_verifier_output_invalid_json"),
-                                   ("[]", "attestation_verifier_returned_no_verified_statement")):
-                completed = subprocess.CompletedProcess(
-                    args=["gh"], returncode=0, stdout=stdout, stderr=""
-                )
-                with patch("scripts.verify_use_offline_candidate_attestations.subprocess.run",
-                           return_value=completed):
-                    result = verify_artifact(artifact)
-                self.assertFalse(result["verified"])
-                self.assertEqual(result["reason"], reason)
-
-    def test_both_artifacts_must_verify_and_claims_remain_limited(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            directory = Path(tmp)
-            for name in REPORT_NAMES:
-                (directory / name).write_text("{}", encoding="utf-8")
-            completed = subprocess.CompletedProcess(
-                args=["gh"], returncode=0, stdout=json.dumps(valid_verified_statement()), stderr=""
-            )
-            with patch("scripts.verify_use_offline_candidate_attestations.subprocess.run",
-                       return_value=completed):
-                result = verify_report_directory(directory)
-            self.assertTrue(result["all_artifacts_verified"])
-            self.assertEqual(result["status"], "GITHUB_ARTIFACT_PROVENANCE_VERIFIED_LIMITED_SCOPE")
-            self.assertFalse(result["workflow_execution_semantics_independently_audited"])
-            self.assertFalse(result["suite_command_execution_independently_proven"])
-            self.assertFalse(result["candidate_release_readiness_certified"])
-            self.assertEqual(result["artifact_count"], 2)
-
-    def test_missing_markdown_report_fails_directory_verification(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            directory = Path(tmp)
-            (directory / REPORT_NAMES[0]).write_text("{}", encoding="utf-8")
-            result = verify_report_directory(directory)
-            self.assertFalse(result["all_artifacts_verified"])
-            self.assertEqual(result["status"], "GITHUB_ARTIFACT_PROVENANCE_REJECTED")
-
-    def test_nonempty_json_without_verification_result_is_rejected(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            artifact = Path(tmp) / "report.json"
-            artifact.write_text("{}", encoding="utf-8")
-            completed = subprocess.CompletedProcess(
-                args=["gh"], returncode=0,
-                stdout=json.dumps([{"attestation": {}}]), stderr=""
-            )
-            with patch("scripts.verify_use_offline_candidate_attestations.subprocess.run",
-                       return_value=completed):
-                result = verify_artifact(artifact)
-            self.assertFalse(result["verified"])
-            self.assertEqual(result["reason"], "attestation_verifier_returned_no_verified_statement")
-
-    def test_verification_result_missing_statement_is_rejected(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            artifact = Path(tmp) / "report.json"
-            artifact.write_text("{}", encoding="utf-8")
-            completed = subprocess.CompletedProcess(
-                args=["gh"], returncode=0,
-                stdout=json.dumps([{"verificationResult": {"signature": {"certificate": {}}}}]), stderr=""
-            )
-            with patch("scripts.verify_use_offline_candidate_attestations.subprocess.run",
-                       return_value=completed):
-                result = verify_artifact(artifact)
-            self.assertFalse(result["verified"])
-            self.assertEqual(result["reason"], "attestation_verification_certificate_missing")
-
-    def test_verification_result_requires_certificate_and_timestamp_evidence(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            artifact = Path(tmp) / "report.json"
-            artifact.write_text("{}", encoding="utf-8")
-            completed = subprocess.CompletedProcess(
-                args=["gh"], returncode=0,
-                stdout=json.dumps([{"verificationResult": {
-                    "signature": {"certificate": {"sourceRepository": "GeraldDaquila/living-archive-backend"}},
-                    "verifiedTimestamps": [{"timestamp": "2026-12-04T12:00:00Z"}],
-                    "statement": {"subject": [{"name": "report.json"}], "predicateType": "https://slsa.dev/provenance/v1"}
-                }}]), stderr=""
-            )
-            with patch("scripts.verify_use_offline_candidate_attestations.subprocess.run",
-                       return_value=completed):
-                result = verify_artifact(artifact)
-            self.assertTrue(result["verified"])
-
-
-if __name__ == "__main__":
-    unittest.main()

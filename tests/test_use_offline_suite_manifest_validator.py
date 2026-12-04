@@ -11,7 +11,7 @@ SPEC.loader.exec_module(validator)
 def valid_manifest():
     return {
         "schema_version": "1.0.0",
-        "rules": {"fail_closed": "missing/skip/failure blocks green"},
+        "rules": {"fail_closed": True},
         "suites": [{
             "id": "suite-a",
             "domain": "example",
@@ -68,6 +68,13 @@ class ManifestValidatorTests(unittest.TestCase):
         data = valid_manifest()
         data["rules"] = {}
         self.assertTrue(any("fail_closed" in e for e in validator.validate_manifest(data)))
+
+    def test_non_boolean_or_false_fail_closed_rule_fails(self):
+        for value in (False, "yes", 1, None):
+            data = valid_manifest()
+            data["rules"]["fail_closed"] = value
+            self.assertTrue(any("fail_closed must be literal true" in e
+                                for e in validator.validate_manifest(data)))
 
     def test_non_boolean_pilot_scope_fails_even_without_full_scope_field(self):
         data = valid_manifest()

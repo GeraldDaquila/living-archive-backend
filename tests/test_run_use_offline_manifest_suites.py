@@ -107,6 +107,25 @@ class ManifestRunnerTests(unittest.TestCase):
             self.assertEqual(record["status"], "TIMEOUT")
             self.assertEqual(record["commands"][0]["status"], "TIMEOUT")
 
+    def test_suite_timeout_is_shared_across_commands(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "manifest.json"
+            data = manifest("true")
+            data["suites"][0]["commands"] = ["first", "second"]
+            path.write_text(json.dumps(data), encoding="utf-8")
+            completed = subprocess.CompletedProcess(args="first", returncode=0, stdout="ok", stderr="")
+            with patch("scripts.run_use_offline_manifest_suites.time.monotonic", side_effect=[0, 59, 61]), \
+                 patch("scripts.run_use_offline_manifest_suites.subprocess.run", return_value=completed) as run:
+                report = run_manifest(path, SHA, root / "report.json")
+            record = report["results"]["mini-suite"]
+            self.assertEqual(report["overall_status"], "FAIL_CLOSED")
+            self.assertEqual(record["status"], "TIMEOUT")
+            self.assertEqual(len(record["commands"]), 2)
+            self.assertEqual(record["commands"][0]["status"], "PASS")
+            self.assertEqual(record["commands"][1]["status"], "TIMEOUT")
+            run.assert_called_once()
+
     def test_runner_stops_suite_after_first_failed_command(self):
         command = "false"
         with tempfile.TemporaryDirectory() as tmp:

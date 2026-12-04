@@ -101,8 +101,8 @@ def verify_run(run_id: int, expected_sha: str, *, gh: str = "gh") -> dict:
     } if isinstance(attest_steps, list) else {}
     required_attestation_steps = (
         "Download candidate evidence artifact only",
-        "Verify report identity and bind to candidate job outcome",
-        "Attest report artifact with GitHub provenance",
+        "Verify summary and detailed report against manifest and job outcome",
+        "Attest candidate evidence reports with GitHub provenance",
     )
     missing_or_failed_attestation_steps = [
         name for name in required_attestation_steps
