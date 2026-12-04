@@ -11,6 +11,11 @@ from transport_origin_attestation import (
 
 
 class TransportOriginAttestationTests(unittest.TestCase):
+    def test_invocation_rejects_non_string_identity_instead_of_coercing(self):
+        for provider, model in ((None, "model-x"), (123, "model-x"), ("gemini", None), ("gemini", 456)):
+            with self.assertRaises(TypeError):
+                TransportInvocation(provider, model)
+
     def test_identity_is_minted_only_at_transport_entry(self):
         call = TransportInvocation("Groq", "model-x")
         self.assertEqual(call.invocation_id, "")
