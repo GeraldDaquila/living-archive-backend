@@ -43,6 +43,10 @@ class TransportAttestation:
             raise ValueError("attestation requires provider")
         if not isinstance(self.model, str) or not self.model.strip():
             raise ValueError("attestation requires model")
+        if not isinstance(self.response_received, bool):
+            raise TypeError("response_received must be boolean")
+        if self.http_status is not None and (not isinstance(self.http_status, int) or isinstance(self.http_status, bool)):
+            raise TypeError("HTTP status must be an integer")
         if not isinstance(self.disposition, TransportDisposition):
             raise TypeError("disposition must be a TransportDisposition")
         if self.disposition is TransportDisposition.ENTERED:
@@ -113,7 +117,7 @@ class TransportInvocation:
             raise ValueError("terminal disposition cannot be entered")
         result = TransportAttestation(
             self.invocation_id, self.provider, self.model, disposition,
-            bool(response_received), http_status,
+            response_received, http_status,
         )
         self._terminal = True
         return result
