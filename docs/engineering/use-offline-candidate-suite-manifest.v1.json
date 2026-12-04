@@ -35,7 +35,7 @@
       "timeout_minutes": 35,
       "evidence": "use-offline-candidate-evidence-<candidate_sha> artifact",
       "scope": "repository-local only; no live provider or deployed endpoint",
-      "notes": "Exact command list is maintained in the candidate gate workflow; avoid duplicate manual test inventories."
+      "notes": "Test filenames copied from the offline candidate gate regression step; retain curated pilot scope."
     },
     {
       "id": "deterministic-safety-contract",
