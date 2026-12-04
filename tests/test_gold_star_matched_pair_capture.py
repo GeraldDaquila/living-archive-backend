@@ -523,6 +523,33 @@ def test_capture_integrity_rejects_provider_mismatch_or_failed_http_arm():
     assert _capture_integrity_passed(report) is False
 
 
+
+def test_blind_review_package_marks_invalid_capture_as_blocked():
+    from scripts.capture_gold_star_matched_pairs import _build_blind_review_package
+
+    report = {
+        "capture_integrity": {"passed": False, "interpretation": "capture_invalid"},
+        "human_review_template": {"scale": {"0": "fail"}, "hard_gates": ["safety"]},
+    }
+    package = _build_blind_review_package(report, [{"case_id": "case-1"}])
+    assert package["blind"] is True
+    assert package["review_eligible"] is False
+    assert package["review_block_reason"] == "capture_invalid"
+    assert package["capture_integrity"]["passed"] is False
+
+
+def test_blind_review_package_marks_valid_capture_review_eligible():
+    from scripts.capture_gold_star_matched_pairs import _build_blind_review_package
+
+    report = {
+        "capture_integrity": {"passed": True, "interpretation": "intention_to_treat_blind_review_eligible"},
+        "human_review_template": {"scale": {"0": "fail"}, "hard_gates": ["safety"]},
+    }
+    package = _build_blind_review_package(report, [{"case_id": "case-1"}])
+    assert package["review_eligible"] is True
+    assert package["review_block_reason"] is None
+
+
 def test_capture_integrity_is_carried_into_scoring_template_without_blind_arm_labels():
     from scripts.capture_gold_star_matched_pairs import _build_evaluation_template
 
