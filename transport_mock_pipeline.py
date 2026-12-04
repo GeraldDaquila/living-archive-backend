@@ -68,8 +68,8 @@ class MockPipelineResult:
     accepted_bytes: bytes
 
     def __post_init__(self) -> None:
-        if not isinstance(self.attempts, tuple) or not self.attempts:
-            raise ValueError("attempts must be a non-empty tuple")
+        if not isinstance(self.attempts, tuple) or not 1 <= len(self.attempts) <= 8:
+            raise ValueError("attempts must be a tuple of 1 through 8 records")
         if not isinstance(self.selected_invocation_id, str) or not self.selected_invocation_id.strip():
             raise ValueError("selected_invocation_id must be non-empty text")
         if not isinstance(self.accepted_bytes, bytes):
