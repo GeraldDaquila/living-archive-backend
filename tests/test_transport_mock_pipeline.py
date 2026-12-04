@@ -140,7 +140,7 @@ class MockPipelineTests(unittest.TestCase):
         attempt = result.attempts[0]
         rejected = type(attempt)(attempt.invocation_id, attempt.provider, attempt.model,
             attempt.response_byte_length, attempt.response_sha256,
-            attempt.extracted_byte_length, attempt.extracted_sha256, False, "rejected")
+            attempt.extracted_byte_length, attempt.extracted_sha256, False, "callback_error")
         with self.assertRaises(ValueError):
             MockPipelineResult((rejected,), result.selected_invocation_id,
                                result.accepted_bytes)
@@ -189,7 +189,7 @@ class MockPipelineTests(unittest.TestCase):
         attempts = caught.exception.attempts
         self.assertEqual(len(attempts), 3)
         self.assertEqual(len({a.invocation_id for a in attempts}), 3)
-        self.assertTrue(all(a.terminal == "callback_error:TimeoutError" for a in attempts))
+        self.assertTrue(all(a.terminal == "callback_error" for a in attempts))
         self.assertNotIn("private detail", str(caught.exception))
         self.assertNotIn("response", repr(attempts))
         self.assertNotIn("private detail", repr(attempts))
