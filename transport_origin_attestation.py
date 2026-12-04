@@ -332,7 +332,8 @@ class TransportPhaseCollector:
                 raise ValueError("first phase must be transport entry")
             if event._provenance_token is None:
                 raise ValueError("entry lacks invocation provenance token")
-            self._tokens[ident] = event._provenance_token
+            if ident in self._tokens:
+                raise ValueError("invocation ID already reserved by another lifecycle")
             next_state = (event.provider, event.model, "entered", None)
         else:
             provider, model, phase, status = state
@@ -391,6 +392,8 @@ class TransportPhaseCollector:
 
         # Commit state and event only after all transition checks pass.
         self._state[ident] = next_state
+        if state is None:
+            self._tokens[ident] = event._provenance_token
         self._events.append(event)
 
     def snapshot(self):
