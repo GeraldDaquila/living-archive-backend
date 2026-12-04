@@ -255,7 +255,7 @@ def execute_mockable_transport(
         ))
         raise TypeError("transport returned invalid HTTP status metadata")
     if not 100 <= status <= 599:
-        collector.record(invocation.finish(
+        record_best_effort(invocation.finish(
             TransportDisposition.RESPONSE_METADATA_ERROR, response_received=True
         ))
         raise ValueError("transport returned out-of-range HTTP status metadata")
