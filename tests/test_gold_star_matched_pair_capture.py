@@ -660,3 +660,33 @@ def test_capture_integrity_rejects_missing_or_malformed_case_family():
     report = deepcopy(_valid_integrity_report())
     report["cases"][0] = "not-an-object"
     assert _capture_integrity_passed(report) is False
+
+
+def test_capture_checkpoint_rejects_final_evidence_and_review_key_fields(tmp_path):
+    import pytest
+    from scripts.capture_gold_star_matched_pairs import _write_capture_checkpoint
+
+    for forbidden in ("unblinding_key", "_unblinding_key", "blind_review_package", "attestation"):
+        checkpoint = {
+            "schema_version": "1.0",
+            "status": "in_progress",
+            "evaluation_id": "checkpoint-test",
+            "completed_arm_count": 0,
+            "arms": [],
+            forbidden: {"secret": "must-not-be-checkpointed"},
+        }
+        with pytest.raises(ValueError, match="forbidden"):
+            _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+def test_capture_checkpoint_requires_in_progress_status_and_arm_list(tmp_path):
+    import pytest
+    from scripts.capture_gold_star_matched_pairs import _write_capture_checkpoint
+
+    for checkpoint in (
+        {"schema_version": "1.0", "status": "completed", "arms": []},
+        {"schema_version": "1.0", "status": "in_progress", "arms": {}},
+        {"schema_version": "1.0", "status": "in_progress"},
+    ):
+        with pytest.raises(ValueError, match="checkpoint"):
+            _write_capture_checkpoint(tmp_path, checkpoint)
