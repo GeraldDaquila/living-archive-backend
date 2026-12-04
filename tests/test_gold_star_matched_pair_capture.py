@@ -754,3 +754,17 @@ def test_load_cases_rejects_non_list_configured_case_ids(tmp_path):
     path.write_text(json.dumps(suite), encoding="utf-8")
     with pytest.raises(RuntimeError, match="case_ids must be a list"):
         _load_cases(path)
+
+
+@pytest.mark.parametrize("field", ["critical_dimensions", "rubric"])
+def test_load_cases_rejects_missing_or_empty_review_criteria(field, tmp_path):
+    import json
+    from scripts.capture_gold_star_matched_pairs import _load_cases, CASE_SET_PATH
+
+    for value in (None, [], [" "]):
+        suite = json.loads(CASE_SET_PATH.read_text(encoding="utf-8"))
+        suite["cases"][0][field] = value
+        path = tmp_path / "cases.json"
+        path.write_text(json.dumps(suite), encoding="utf-8")
+        with pytest.raises(RuntimeError, match=field + " must be a non-empty list"):
+            _load_cases(path)
