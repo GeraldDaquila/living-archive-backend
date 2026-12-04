@@ -94,6 +94,8 @@ def validate_report_directory(
     expected_run_id: str, expected_job_outcome: str,
 ) -> dict:
     errors: list[str] = []
+    if expected_job_outcome != "success":
+        errors.append("offline QA job outcome must be success before evidence can validate")
     summary, issues = _read_json(directory / "report.json", "summary report")
     errors.extend(issues)
     detailed, issues = _read_json(directory / "full-suite-report.json", "full-suite report")
@@ -118,6 +120,14 @@ def validate_report_directory(
         errors.append(f"manifest: cannot read valid JSON: {exc}")
     if manifest is not None:
         errors.extend(f"manifest: {issue}" for issue in validate_manifest(manifest))
+        bundled_path = directory / "manifest.v1.json"
+        if manifest_path.resolve() != bundled_path.resolve() and bundled_path.exists():
+            try:
+                bundled_manifest = json.loads(bundled_path.read_text(encoding="utf-8"))
+                if bundled_manifest != manifest:
+                    errors.append("bundled attested manifest does not match validation manifest")
+            except (OSError, json.JSONDecodeError) as exc:
+                errors.append(f"bundled attested manifest: cannot read valid JSON: {exc}")
 
     mandatory_ids = (
         mandatory_suite_ids(manifest, "full_offline_suite")
