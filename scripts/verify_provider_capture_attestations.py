@@ -34,7 +34,7 @@ def _gh_version_supported(gh: str) -> tuple[bool, str]:
         return False, f"gh_version_unavailable: {exc}"
     if completed.returncode != 0:
         return False, "gh_version_command_failed"
-    match = re.search(r"^gh version (\\d+)\\.(\\d+)\\.(\\d+)", completed.stdout.strip())
+    match = re.search(r"^gh version (\d+)\\.(\d+)\\.(\d+)", completed.stdout.strip())
     if not match:
         return False, "gh_version_output_unrecognized"
     version = tuple(int(part) for part in match.groups())
