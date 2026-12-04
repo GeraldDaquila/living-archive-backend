@@ -29,6 +29,7 @@ class MockPipelineResult:
     accepted_bytes: bytes
 
 
+@dataclass(frozen=True)
 class MockAttemptDiagnostic:
     """Payload-free attempt summary retained only on pipeline exhaustion."""
 
