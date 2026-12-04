@@ -139,6 +139,12 @@ def test_reviewer_disagreement_remains_review_required():
     assert result["status"] == "review_required"
 
 
+def test_batch_rejects_empty_oversized_and_non_mapping_inputs():
+    assert evaluation.evaluate_batch([])["reason"] == "empty_records"
+    assert evaluation.evaluate_batch([_pair()] * 101)["reason"] == "batch_size_exceeds_limit"
+    assert evaluation.evaluate_batch([_pair(), "not-a-review-pair"])["reason"] == "record_not_mapping"
+
+
 def test_batch_requires_multiple_cases_and_distinct_families():
     result = evaluation.evaluate_batch([_pair()])
     assert result["status"] == "evidence_insufficient"
