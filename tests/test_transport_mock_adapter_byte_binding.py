@@ -35,6 +35,16 @@ class MockAdapterByteBindingAcceptanceTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             run_mock_adapter_acceptance("Gemini", "model-x", "raw text")
 
+    def test_result_return_boundary_rechecks_all_evidence_bindings(self):
+        result = run_mock_adapter_acceptance(
+            "Gemini", "model-z", b"raw", extracted_bytes=b"canonical",
+            bank_bytes=b"canonical", transform_id="json-field-v3")
+        self.assertEqual(result.selection.invocation_id, result.acceptance.invocation_id)
+        self.assertEqual(result.byte_evidence.output_sha256,
+                         result.adapter_binding.extracted_sha256)
+        self.assertEqual(result.byte_evidence.output_sha256,
+                         result.output.output_sha256)
+        self.assertEqual(result.extracted_bytes, b"canonical")
 
 if __name__ == "__main__":
     unittest.main()
