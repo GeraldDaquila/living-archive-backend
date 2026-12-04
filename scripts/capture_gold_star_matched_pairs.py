@@ -1307,13 +1307,14 @@ def _capture_integrity_passed(report: dict) -> bool:
         and isinstance(item.get("case_id"), str)
         and item["case_id"]
         and item["case_id"] == item["case_id"].strip()
+        and isinstance(item.get("case_family"), str)
+        and item["case_family"]
+        and item["case_family"] == item["case_family"].strip()
         for item in cases
     ):
         return False
     actual_case_ids = [item["case_id"] for item in cases]
-    actual_families = {
-        str(item.get("case_family") or "") for item in cases if isinstance(item, dict)
-    }
+    actual_families = {item["case_family"] for item in cases}
     if (
         len(actual_case_ids) != len(cases)
         or actual_case_ids != expected_case_ids
