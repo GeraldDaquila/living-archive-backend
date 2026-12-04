@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import json
 import subprocess
+import tempfile
 from pathlib import Path
 from typing import Sequence
 
@@ -31,14 +32,8 @@ REQUIRED_ARTIFACTS = (
 def verify_artifact(path: Path, *, gh: str = "gh") -> dict:
     if not path.is_file():
         return {"artifact": str(path), "verified": False, "reason": "artifact_missing"}
-    command = [
-        gh, "attestation", "verify", str(path),
-        "--repo", REPOSITORY,
-        "--signer-workflow", SIGNER_WORKFLOW,
-        "--format", "json",
-    ]
-    # Snapshot bytes before verification and compare afterward to prevent a TOCTOU
-    # replacement from making the verified artifact differ from the reported digest.
+    # Verify a private byte-for-byte snapshot, not the mutable source path.
+    # This closes the replacement race between CLI file access and our digest check.
     try:
         artifact_bytes_before = path.read_bytes()
     except OSError as exc:
@@ -47,9 +42,18 @@ def verify_artifact(path: Path, *, gh: str = "gh") -> dict:
             "reason": "artifact_read_failed", "detail": str(exc),
         }
     try:
-        completed = subprocess.run(
-            command, check=False, capture_output=True, text=True, timeout=120
-        )
+        with tempfile.NamedTemporaryFile(prefix="capture-attestation-", suffix=path.suffix) as snapshot:
+            snapshot.write(artifact_bytes_before)
+            snapshot.flush()
+            command = [
+                gh, "attestation", "verify", snapshot.name,
+                "--repo", REPOSITORY,
+                "--signer-workflow", SIGNER_WORKFLOW,
+                "--format", "json",
+            ]
+            completed = subprocess.run(
+                command, check=False, capture_output=True, text=True, timeout=120
+            )
     except (OSError, subprocess.TimeoutExpired) as exc:
         return {
             "artifact": str(path), "verified": False,
