@@ -720,3 +720,25 @@ def test_load_cases_rejects_malformed_or_duplicate_case_identity(suite, message,
     path.write_text(json.dumps(suite), encoding="utf-8")
     with pytest.raises(RuntimeError, match=message):
         _load_cases(path)
+
+
+@pytest.mark.parametrize(
+    "mutation, message",
+    [
+        (lambda suite: suite.pop("evaluation_id"), "evaluation_id"),
+        (lambda suite: suite["cases"][0].update(query=[]), "non-empty string query"),
+        (lambda suite: suite["cases"][0].update(case_family=2), "non-empty string case_family"),
+        (lambda suite: suite["cases"][0].update(rubric="score"), "rubric must be a list"),
+        (lambda suite: suite.update(target_benchmark_id=[]), "target_benchmark_id"),
+    ],
+)
+def test_load_cases_preflights_required_capture_fields(mutation, message, tmp_path):
+    import json
+    from scripts.capture_gold_star_matched_pairs import _load_cases, CASE_SET_PATH
+
+    suite = json.loads(CASE_SET_PATH.read_text(encoding="utf-8"))
+    mutation(suite)
+    path = tmp_path / "cases.json"
+    path.write_text(json.dumps(suite), encoding="utf-8")
+    with pytest.raises(RuntimeError, match=message):
+        _load_cases(path)
