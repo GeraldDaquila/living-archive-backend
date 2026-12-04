@@ -72,6 +72,46 @@ def aggregate(results: dict[str, str], mandatory_ids: set[str]) -> str:
     return "PASS"
 
 
+
+
+def mandatory_suite_ids(data: object, scope: str = 'offline_pilot') -> set[str]:
+    '''Return explicitly mandatory suite IDs for the requested gate scope.'''
+    if not isinstance(data, dict) or not isinstance(data.get('suites'), list):
+        return set()
+    field = {'offline_pilot': 'mandatory_for_offline_pilot', 'full_offline_suite': 'mandatory_for_full_offline_suite'}.get(scope)
+    if field is None:
+        raise ValueError(f'unknown gate scope: {scope}')
+    return {s['id'] for s in data['suites'] if isinstance(s, dict) and s.get(field) is True and isinstance(s.get('id'), str)}
+
+def validate_evidence(data: object, evidence: object, expected_sha: str, scope: str = 'offline_pilot') -> list[str]:
+    '''Check evidence envelope completeness and exact candidate identity, not authenticity.'''
+    errors: list[str] = []
+    if not isinstance(expected_sha, str) or len(expected_sha) != 40 or any(c not in '0123456789abcdefABCDEF' for c in expected_sha):
+        errors.append('expected_sha must be a full 40-character hexadecimal commit SHA')
+    if not isinstance(evidence, dict):
+        return errors + ['evidence root must be an object']
+    if evidence.get('candidate_sha') != expected_sha:
+        errors.append('evidence candidate_sha does not match expected SHA')
+    results = evidence.get('results')
+    if not isinstance(results, dict):
+        return errors + ['evidence.results must be an object keyed by suite ID']
+    if not isinstance(data, dict) or not isinstance(data.get('suites'), list):
+        return errors + ['manifest must contain a suites array']
+    known = {s.get('id') for s in data['suites'] if isinstance(s, dict)}
+    unknown = set(results) - known
+    if unknown:
+        errors.append('evidence contains unknown suite IDs: ' + ', '.join(sorted(unknown)))
+    for sid in sorted(mandatory_suite_ids(data, scope)):
+        record = results.get(sid)
+        if not isinstance(record, dict):
+            errors.append(f'{sid}: missing evidence record')
+            continue
+        if record.get('status') != 'PASS': errors.append(f'{sid}: mandatory status is not PASS')
+        if record.get('candidate_sha') != expected_sha: errors.append(f'{sid}: candidate SHA mismatch')
+        if not isinstance(record.get('run_id'), (str, int)) or str(record.get('run_id')).strip() == '': errors.append(f'{sid}: run_id missing')
+        if not isinstance(record.get('completed_at'), str) or not record['completed_at'].strip(): errors.append(f'{sid}: completed_at missing')
+    return errors
+
 def main() -> int:
     path = Path(sys.argv[1] if len(sys.argv) > 1 else
                 "docs/engineering/use-offline-candidate-suite-manifest.v1.json")
