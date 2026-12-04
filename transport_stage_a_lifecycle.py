@@ -162,12 +162,13 @@ class StageALifecycleCollector:
     def incomplete_invocations(self):
         return tuple(ident for ident, state in self._states.items() if state[3] != "terminal")
 
-    def successful_invocations(self):
-        """Return attempts ending in parse-complete; terminal failures are not success."""
-        outcomes = {}
-        for event in self._events:
-            if event.event_type in self._TERMINAL:
-                outcomes[event.invocation_id] = event.event_type
-        return tuple(ident for ident, outcome in outcomes.items()
-                     if outcome is StageAEventType.PARSE_COMPLETE)
+    def parse_completed_invocations(self):
+        """Return parse-complete attempts; this is not adapter acceptance or bank success."""
+        return tuple(
+            ident for ident, state in self._states.items()
+            if state[3] == "terminal"
+            and any(event.invocation_id == ident
+                    and event.event_type is StageAEventType.PARSE_COMPLETE
+                    for event in self._events)
+        )
 
