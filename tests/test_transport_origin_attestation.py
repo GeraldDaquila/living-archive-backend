@@ -7,6 +7,7 @@ from transport_origin_attestation import (
     TransportInvocation,
     preflight_denial,
     TransportAttemptCollector,
+    execute_mockable_transport,
 )
 
 
@@ -248,6 +249,37 @@ class TransportOriginAttestationTests(unittest.TestCase):
         self.assertEqual(collector.incomplete_invocations(), (call.invocation_id,))
         collector.record(call.finish(TransportDisposition.TIMEOUT))
         self.assertEqual(collector.incomplete_invocations(), ())
+
+    def test_mockable_transport_records_entry_and_response_without_changing_return(self):
+        collector = TransportAttemptCollector()
+        call = TransportInvocation("gemini", "model-x")
+        payload = {"choices": [{"text": "fixture"}]}
+        result = execute_mockable_transport(call, collector, lambda: (payload, 200))
+        self.assertEqual(result, (payload, 200))
+        events = collector.snapshot()
+        self.assertEqual([event.disposition for event in events], [TransportDisposition.ENTERED, TransportDisposition.RESPONSE_RECEIVED])
+        self.assertEqual(events[0].invocation_id, events[1].invocation_id)
+
+    def test_mockable_transport_records_timeout_without_exception_text(self):
+        collector = TransportAttemptCollector()
+        call = TransportInvocation("gemini", "model-x")
+        def timeout_call():
+            raise TimeoutError("sensitive provider detail must not enter receipt")
+        with self.assertRaises(TimeoutError):
+            execute_mockable_transport(call, collector, timeout_call)
+        events = collector.snapshot()
+        self.assertEqual(events[-1].disposition, TransportDisposition.TIMEOUT)
+        self.assertNotIn("sensitive provider detail", repr(events))
+
+    def test_mockable_transport_does_not_fabricate_status_when_metadata_invalid(self):
+        collector = TransportAttemptCollector()
+        call = TransportInvocation("gemini", "model-x")
+        with self.assertRaises(TypeError):
+            execute_mockable_transport(call, collector, lambda: (object(), True))
+        terminal = collector.snapshot()[-1]
+        self.assertEqual(terminal.disposition, TransportDisposition.RESPONSE_METADATA_ERROR)
+        self.assertTrue(terminal.response_received)
+        self.assertIsNone(terminal.http_status)
 
     def test_snapshot_is_point_in_time_immutable(self):
         collector = TransportAttemptCollector()
