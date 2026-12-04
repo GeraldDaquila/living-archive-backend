@@ -497,12 +497,10 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
         raise ValueError("Capture checkpoint must identify its evaluation.")
     if not isinstance(checkpoint.get("runtime_commit"), str) or not checkpoint["runtime_commit"]:
         raise ValueError("Capture checkpoint must identify its runtime commit.")
-    if not isinstance(checkpoint.get("case_count"), int) or checkpoint["case_count"] < 1:
-        raise ValueError("Capture checkpoint must declare a positive case count.")
+    if type(checkpoint.get("case_count")) is not int or checkpoint["case_count"] < 1:
+        raise ValueError("Capture checkpoint must declare a positive integer case count.")
     if type(checkpoint.get("completed_arm_count")) is not int:
         raise ValueError("Capture checkpoint completed-arm count must be an integer.")
-    if type(checkpoint.get("case_count")) is not int:
-        raise ValueError("Capture checkpoint case count must be an integer.")
     for field in ("evaluation_id", "runtime_commit", "provider", "model"):
         value = checkpoint.get(field)
         if value is not None and (
