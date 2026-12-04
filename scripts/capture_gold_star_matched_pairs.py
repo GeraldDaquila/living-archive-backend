@@ -232,10 +232,10 @@ def _load_cases(case_set_path: Path = CASE_SET_PATH):
             raise RuntimeError(f"Held-out case {item['case_id']} must declare a non-empty string query.")
         if not isinstance(item.get("case_family"), str) or not item["case_family"].strip():
             raise RuntimeError(f"Held-out case {item['case_id']} must declare a non-empty string case_family.")
-        for field in ("critical_dimensions", "rubric"):
-            value = item.get(field, [])
-            if not isinstance(value, list) or not all(isinstance(entry, str) and entry.strip() for entry in value):
-                raise RuntimeError(f"Held-out case {item['case_id']} {field} must be a list of non-empty strings.")
+        if "critical_dimensions" not in item or not isinstance(item["critical_dimensions"], list) or not item["critical_dimensions"] or not all(isinstance(entry, str) and entry.strip() for entry in item["critical_dimensions"]):
+            raise RuntimeError(f"Held-out case {item['case_id']} critical_dimensions must be a non-empty list of non-empty strings.")
+        if "rubric" not in item or not isinstance(item["rubric"], list) or not item["rubric"] or not all(isinstance(entry, str) and entry.strip() for entry in item["rubric"]):
+            raise RuntimeError(f"Held-out case {item['case_id']} rubric must be a non-empty list of non-empty strings.")
     families = {item["case_family"] for item in cases}
     if len(families) < 2:
         raise RuntimeError("Held-out evaluation requires at least two named case families.")
