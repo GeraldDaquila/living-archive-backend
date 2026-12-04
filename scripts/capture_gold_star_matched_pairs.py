@@ -1357,6 +1357,16 @@ def _capture_integrity_passed(report: dict) -> bool:
         # governed Gold Star contribution.
         if control.get("base_system_prompt_sha256") != treatment.get("base_system_prompt_sha256"):
             return False
+        # The intervention must actually alter the system prompt sent to the
+        # provider. A recorded acceptance failure is not enough: otherwise an
+        # unchanged control/treatment pair could be incorrectly cleared for review.
+        if (
+            not control.get("route_input_system_prompt_sha256")
+            or not treatment.get("route_input_system_prompt_sha256")
+            or control.get("route_input_system_prompt_sha256")
+            == treatment.get("route_input_system_prompt_sha256")
+        ):
+            return False
         expected_base_fingerprint = _sha256(
             "NON_ADAPTIVE_BASE_SYSTEM_PROMPT_SHA256\n"
             + str(control.get("base_system_prompt_sha256") or "")
