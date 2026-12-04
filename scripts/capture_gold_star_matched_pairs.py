@@ -669,6 +669,12 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
         # case or reverse the next arm in the currently active pair.
         if in_flight_index > len(case_progress) + 1:
             raise ValueError("Capture checkpoint in-flight case must be the next sequential case.")
+        if (
+            case_progress
+            and in_flight_index == len(case_progress) + 1
+            and case_progress[-1]["arm_count"] != 2
+        ):
+            raise ValueError("Capture checkpoint cannot start the next case before the prior pair is complete.")
         if case_progress and in_flight_index == case_progress[-1]["case_index"]:
             completed_for_case = [
                 arm["arm"] for arm in checkpoint["arms"]
