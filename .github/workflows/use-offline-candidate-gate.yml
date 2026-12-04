@@ -117,23 +117,32 @@ jobs:
             tests/test_safety_session.py \
             tests/test_safety_readiness.py
 
-      - name: Record offline-only scope
+      - name: Write SHA-bound candidate evidence report
         if: always()
+        shell: bash
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || inputs.candidate_sha }}
+          QA_OUTCOME: ${{ job.status }}
         run: |
-          {
-            echo "## Candidate Gate Scope"
-            echo "- Candidate SHA: $(git rev-parse HEAD)"
-            echo "- Execution: GitHub-hosted runner; repository-local tests and deterministic QA only"
-            echo "- Live providers, production visitor endpoints, Render, deployments and secrets: not used"
-            echo "- This workflow reports offline candidate validation only; it does not certify live release readiness"
-            echo "- QA job outcome: ${{ job.status }}"
-          } >> "$GITHUB_STEP_SUMMARY"
+          set -euo pipefail
+          mkdir -p candidate-evidence
+          cat > candidate-evidence/report.md <<EOF
+          # USE Offline Candidate Evidence
+          - Candidate commit SHA: $CANDIDATE_SHA
+          - Workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+          - Offline QA job outcome: $QA_OUTCOME
+          - Scope: repository-local compile, registry, deterministic Guide/API QA and safety regression checks
+          - Live providers, production visitor endpoints, Render, deployments and production secrets: NOT USED
+          - Interpretation: this evidence covers offline candidate validation only; it does not certify live release readiness
+          EOF
+          python -c "import json,os; json.dump({\"candidate_sha\":os.environ[\"CANDIDATE_SHA\"],\"run_id\":os.environ[\"GITHUB_RUN_ID\"],\"job_outcome\":os.environ[\"QA_OUTCOME\"],\"scope\":\"offline repository-local compile, registry, Guide/API and deterministic safety QA\",\"live_services_touched\":False,\"release_readiness\":\"not established\"},open(\"candidate-evidence/report.json\",\"w\"),indent=2); print()"
+          cat candidate-evidence/report.md >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload candidate evidence summary
+      - name: Upload SHA-bound evidence report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: use-offline-candidate-evidence-${{ github.event.pull_request.head.sha || inputs.candidate_sha }}
           if-no-files-found: error
           retention-days: 30
-          path: .github/workflows/use-offline-candidate-gate.yml
+          path: candidate-evidence/
