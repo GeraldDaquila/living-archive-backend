@@ -78,6 +78,16 @@ def verify_artifact(path: Path, *, gh: str = "gh") -> dict:
         if not isinstance(statement, dict) or not isinstance(statement.get("subject"), list) or not statement.get("subject") or not statement.get("predicateType"):
             return {"artifact": str(path), "verified": False,
                     "reason": "attestation_verified_statement_incomplete"}
+        subjects = statement["subject"]
+        if not any(
+            isinstance(subject, dict)
+            and subject.get("name") in {path.name, path.as_posix()}
+            and isinstance(subject.get("digest"), dict)
+            and subject["digest"]
+            for subject in subjects
+        ):
+            return {"artifact": str(path), "verified": False,
+                    "reason": "attestation_subject_mismatch"}
     return {"artifact": str(path), "verified": True,
             "verified_attestation_count": len(verified), "repository": REPOSITORY,
             "signer_workflow": SIGNER_WORKFLOW,
