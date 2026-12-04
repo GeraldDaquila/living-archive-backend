@@ -58,6 +58,14 @@ def validate_report_directory(
         errors.append(f"manifest: cannot read valid JSON: {exc}")
     if manifest is not None:
         errors.extend(f"manifest: {issue}" for issue in validate_manifest(manifest))
+        if (manifest_path.resolve() != (directory / "manifest.v1.json").resolve()
+                and (directory / "manifest.v1.json").exists()):
+            try:
+                bundled_manifest = json.loads((directory / "manifest.v1.json").read_text(encoding="utf-8"))
+                if bundled_manifest != manifest:
+                    errors.append("bundled attested manifest does not match validation manifest")
+            except (OSError, json.JSONDecodeError) as exc:
+                errors.append(f"bundled attested manifest: cannot read valid JSON: {exc}")
 
     mandatory_ids = (
         mandatory_suite_ids(manifest, "full_offline_suite")
