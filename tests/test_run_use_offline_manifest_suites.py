@@ -61,6 +61,24 @@ class ManifestRunnerTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 run_manifest(path, "not-a-sha", Path(tmp) / "out.json")
 
+    def test_report_is_checked_against_manifest_envelope(self):
+        from scripts.validate_use_offline_suite_manifest import validate_evidence
+        report, _saved = self.run_case("true")
+        self.assertEqual(validate_evidence(manifest("true"), report, SHA, scope="full_offline_suite"), [])
+
+    def test_missing_mandatory_result_is_rejected(self):
+        from scripts.validate_use_offline_suite_manifest import validate_evidence
+        report, _saved = self.run_case("true")
+        report["results"].pop("mini-suite")
+        errors = validate_evidence(manifest("true"), report, SHA, scope="full_offline_suite")
+        self.assertTrue(any("missing evidence record" in error for error in errors))
+
+    def test_stale_candidate_sha_is_rejected(self):
+        from scripts.validate_use_offline_suite_manifest import validate_evidence
+        report, _saved = self.run_case("true")
+        errors = validate_evidence(manifest("true"), report, "a" * 40, scope="full_offline_suite")
+        self.assertTrue(any("candidate_sha" in error for error in errors))
+
 
 if __name__ == "__main__":
     unittest.main()
