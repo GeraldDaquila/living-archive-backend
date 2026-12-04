@@ -625,3 +625,38 @@ def test_capture_checkpoint_atomically_replaces_progress_without_review_key_mate
     assert "unblinding_key" not in persisted
     assert "_unblinding_key" not in persisted
     assert not (tmp_path / "capture-progress.json.tmp").exists()
+
+
+def test_capture_integrity_rejects_empty_or_duplicate_pre_registered_case_ids():
+    from copy import deepcopy
+    from scripts.capture_gold_star_matched_pairs import _capture_integrity_passed
+
+    report = _valid_integrity_report()
+    report["pre_registered_case_ids"] = []
+    assert _capture_integrity_passed(report) is False
+
+    report = deepcopy(_valid_integrity_report())
+    report["pre_registered_case_ids"] = ["case-1", "case-1", "case-3"]
+    assert _capture_integrity_passed(report) is False
+
+
+def test_capture_integrity_rejects_duplicate_actual_case_records():
+    from copy import deepcopy
+    from scripts.capture_gold_star_matched_pairs import _capture_integrity_passed
+
+    report = deepcopy(_valid_integrity_report())
+    report["cases"][1]["case_id"] = report["cases"][0]["case_id"]
+    assert _capture_integrity_passed(report) is False
+
+
+def test_capture_integrity_rejects_missing_or_malformed_case_family():
+    from copy import deepcopy
+    from scripts.capture_gold_star_matched_pairs import _capture_integrity_passed
+
+    report = deepcopy(_valid_integrity_report())
+    report["cases"][0]["case_family"] = ""
+    assert _capture_integrity_passed(report) is False
+
+    report = deepcopy(_valid_integrity_report())
+    report["cases"][0] = "not-an-object"
+    assert _capture_integrity_passed(report) is False
