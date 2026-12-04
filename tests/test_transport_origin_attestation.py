@@ -168,6 +168,23 @@ class TransportOriginAttestationTests(unittest.TestCase):
                 )
 
 
+    def test_phase_collector_rejects_fabricated_entry_without_provenance(self):
+        c = TransportPhaseCollector()
+        fabricated = TransportAttestation("made-up", "gemini", "model-x",
+            TransportDisposition.ENTERED)
+        with self.assertRaises(ValueError):
+            c.record(fabricated)
+
+    def test_phase_collector_rejects_event_from_different_invocation_token(self):
+        c = TransportPhaseCollector()
+        first = TransportInvocation("gemini", "model-x")
+        second = TransportInvocation("gemini", "model-x")
+        c.record(first.enter())
+        second.enter()
+        with self.assertRaises(ValueError):
+            c.record(second.observe(TransportDisposition.RESPONSE_RECEIVED,
+                response_received=True, http_status=200))
+
     def test_phase_collector_accepts_complete_successful_lifecycle(self):
         c = TransportPhaseCollector()
         call = TransportInvocation("gemini", "model-x")
@@ -178,8 +195,7 @@ class TransportOriginAttestationTests(unittest.TestCase):
             TransportDisposition.DECODE_COMPLETE,
             TransportDisposition.PARSE_COMPLETE,
         ):
-            c.record(TransportAttestation(call.invocation_id, call.provider, call.model,
-                phase, response_received=True, http_status=200))
+            c.record(call.observe(phase, response_received=True, http_status=200))
         self.assertEqual(c.incomplete_invocations(), ())
         self.assertEqual(len(c.snapshot()), 5)
 
@@ -187,11 +203,9 @@ class TransportOriginAttestationTests(unittest.TestCase):
         c = TransportPhaseCollector()
         call = TransportInvocation("gemini", "model-x")
         c.record(call.enter())
-        c.record(TransportAttestation(call.invocation_id, call.provider, call.model,
-            TransportDisposition.RESPONSE_RECEIVED, response_received=True, http_status=200))
+        c.record(call.observe(TransportDisposition.RESPONSE_RECEIVED, response_received=True, http_status=200))
         with self.assertRaises(ValueError):
-            c.record(TransportAttestation(call.invocation_id, call.provider, call.model,
-                TransportDisposition.PARSE_COMPLETE, response_received=True, http_status=200))
+            c.record(call.observe(TransportDisposition.PARSE_COMPLETE, response_received=True, http_status=200))
 
     def test_phase_collector_rejects_duplicate_entry_and_post_terminal_event(self):
         c = TransportPhaseCollector()
@@ -203,8 +217,7 @@ class TransportOriginAttestationTests(unittest.TestCase):
         c.record(TransportAttestation(call.invocation_id, call.provider, call.model,
             TransportDisposition.TIMEOUT))
         with self.assertRaises(ValueError):
-            c.record(TransportAttestation(call.invocation_id, call.provider, call.model,
-                TransportDisposition.RESPONSE_RECEIVED, response_received=True, http_status=200))
+            c.record(call.observe(TransportDisposition.RESPONSE_RECEIVED, response_received=True, http_status=200))
 
     def test_phase_collector_rejects_provider_model_cross_binding(self):
         c = TransportPhaseCollector()
@@ -212,7 +225,8 @@ class TransportOriginAttestationTests(unittest.TestCase):
         c.record(call.enter())
         with self.assertRaises(ValueError):
             c.record(TransportAttestation(call.invocation_id, "openai", "other-model",
-                TransportDisposition.RESPONSE_RECEIVED, response_received=True, http_status=200))
+                TransportDisposition.RESPONSE_RECEIVED, response_received=True, http_status=200,
+                _provenance_token=call._provenance_token))
 
     def test_phase_events_distinguish_headers_body_decode_and_parse(self):
         common = dict(invocation_id="phase-id", provider="gemini", model="model-x",
