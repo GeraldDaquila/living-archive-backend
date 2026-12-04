@@ -220,6 +220,8 @@ def _load_cases(case_set_path: Path = CASE_SET_PATH):
         case_ids = list(CASE_IDS) if Path(case_set_path) == CASE_SET_PATH else list(by_id)
     if len(case_ids) < 3 or len(set(case_ids)) != len(case_ids):
         raise RuntimeError("Held-out evaluation requires at least three distinct case IDs.")
+    if set(case_ids) != set(by_id):
+        raise RuntimeError("Configured case_ids must select the entire case corpus; omitted or extra cases are not allowed.")
     missing = [case_id for case_id in case_ids if case_id not in by_id]
     if missing:
         raise RuntimeError("Held-out evaluation cases missing: " + ", ".join(missing))
