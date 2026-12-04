@@ -233,10 +233,15 @@ class TransportAttemptCollector:
             next_state = ("entered", attestation.provider, attestation.model)
         else:
             if state is None or state[0] != "entered":
-                raise ValueError("terminal event requires one prior entry")
+                raise ValueError("phase event requires one prior entry")
             if (attestation.provider, attestation.model) != (state[1], state[2]):
-                raise ValueError("terminal provider/model must match entry")
-            next_state = ("terminal", state[1], state[2])
+                raise ValueError("phase provider/model must match entry")
+            # Intermediate milestones remain open; only an explicit terminal
+            # disposition closes the attempt. RESPONSE_RECEIVED is not terminal.
+            next_state = (
+                "terminal" if attestation.terminal else "entered",
+                state[1], state[2],
+            )
         # Commit collector state only after all validation above succeeds.
         self._attempts.append(attestation)
         self._states[invocation_id] = next_state
