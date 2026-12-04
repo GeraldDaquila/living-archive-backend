@@ -1185,7 +1185,7 @@ def main_cli() -> int:
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     (output_dir / "blind-review-package.json").write_text(
-        json.dumps(_build_blind_review_package(report, blind_cases), ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(_build_blind_review_package(report, blind_cases), ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     (output_dir / "unblinding-key.json").write_text(
