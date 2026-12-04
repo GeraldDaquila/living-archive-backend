@@ -127,7 +127,7 @@ class UseOfflineCandidateAttestationTests(unittest.TestCase):
                        return_value=completed):
                 result = verify_artifact(artifact)
             self.assertFalse(result["verified"])
-            self.assertEqual(result["reason"], "attestation_verifier_returned_no_verified_statement")
+            self.assertEqual(result["reason"], "attestation_verification_certificate_missing")
 
     def test_verification_result_requires_certificate_and_timestamp_evidence(self):
         with tempfile.TemporaryDirectory() as tmp:
