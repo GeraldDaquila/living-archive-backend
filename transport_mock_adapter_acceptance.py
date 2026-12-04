@@ -19,6 +19,7 @@ from transport_output_acceptance import OutputAcceptance
 from transport_attempt_selection import SelectedAttempt
 from transport_selected_output_gate import SelectedOutput
 from transport_selected_output_bytes_gate import validate_selected_output_bytes
+from transport_selected_output_gate import validate_selected_output
 
 
 @dataclass(frozen=True)
@@ -76,5 +77,25 @@ def run_mock_adapter_acceptance(provider: str, model: str, response_bytes: bytes
                             invocation.model, evidence.output_sha256)
     validate_selected_output_bytes(
         collector.snapshot(), selection, acceptance, output, evidence, accepted)
-    return MockAdapterResult(collector.snapshot(), selection, acceptance, output,
-                             evidence, binding, extracted)
+    # Revalidate the complete result object at its public return boundary. This
+    # guards accidental field swaps or mutation by a future harness extension.
+    validate_adapter_byte_binding(
+        binding, invocation_id=selection.invocation_id,
+        provider=selection.provider, model=selection.model,
+        response_bytes=response_bytes, extracted_bytes=extracted,
+        transform_id=transform_id)
+    validate_selected_output(
+        collector.snapshot(), selection, acceptance, output)
+    validate_selected_output_bytes(
+        collector.snapshot(), selection, acceptance, output, evidence, accepted)
+    result = MockAdapterResult(collector.snapshot(), selection, acceptance,
+                               output, evidence, binding, extracted)
+    if result.selection.invocation_id != result.acceptance.invocation_id:
+        raise ValueError("returned selection and acceptance invocation mismatch")
+    if result.byte_evidence.output_sha256 != result.adapter_binding.extracted_sha256:
+        raise ValueError("returned byte evidence and adapter extraction digest mismatch")
+    if result.byte_evidence.output_sha256 != result.output.output_sha256:
+        raise ValueError("returned byte evidence and selected output digest mismatch")
+    if result.extracted_bytes != accepted:
+        raise ValueError("Provider Bank accepted bytes differ from returned extraction")
+    return result
