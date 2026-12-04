@@ -64,3 +64,50 @@ def test_capture_runner_persists_in_flight_arm_before_request_and_clears_after()
     assert start < source.index("_write_capture_checkpoint(args.output_dir, checkpoint)", start) < request
     assert request < completed
     assert '"started_at": datetime.now(timezone.utc).isoformat()' in source
+
+
+def test_checkpoint_rejects_unrecognized_fields_even_when_not_named_sensitive(tmp_path):
+    checkpoint = {
+        "status": "in_progress",
+        "arms": [{"case_index": 1, "case_id": "heldout-1", "arm": "control"}],
+        "unexpected_payload": {"raw_model_output": "could leak"},
+    }
+
+    import pytest
+
+    with pytest.raises(ValueError, match="outside the progress schema"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+def test_checkpoint_arm_records_only_progress_metadata(tmp_path):
+    checkpoint = {
+        "status": "in_progress",
+        "arms": [{
+            "case_index": 1,
+            "case_id": "heldout-1",
+            "arm": "control",
+            "result": {"response": "should not persist"},
+        }],
+    }
+
+    import pytest
+
+    with pytest.raises(ValueError, match="progress metadata only"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+def test_checkpoint_allows_in_flight_progress_metadata(tmp_path):
+    checkpoint = {
+        "status": "in_progress",
+        "arms": [{"case_index": 1, "case_id": "heldout-1", "arm": "control"}],
+        "in_flight_arm": {
+            "case_index": 1,
+            "case_id": "heldout-1",
+            "arm": "treatment",
+            "started_at": "2026-12-04T00:00:00+00:00",
+        },
+    }
+
+    path = _write_capture_checkpoint(tmp_path, checkpoint)
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    assert saved["in_flight_arm"]["arm"] == "treatment"
