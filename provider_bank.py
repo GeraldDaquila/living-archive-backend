@@ -1041,46 +1041,6 @@ def _bounded_transport_request_id(headers_obj):
 # resolves its callable and transport evidence capability from this same record.
 # Evidence metadata is observational only; it does not affect eligibility,
 # routing, retries, quotas, or fallback behavior.
-class _ProviderAdapterDescriptor:
-    __slots__ = ("adapter", "transport_evidence_mode")
-
-    def __init__(self, adapter, transport_evidence_mode):
-        self.adapter = adapter
-        self.transport_evidence_mode = transport_evidence_mode
-
-
-_PROVIDER_ADAPTERS = {
-    "groq": _ProviderAdapterDescriptor(_groq, "sdk_uninstrumented"),
-    "gemini": _ProviderAdapterDescriptor(_gemini, "shared_http_json_receipt"),
-    "workers_ai": _ProviderAdapterDescriptor(_workers, "shared_http_json_receipt"),
-    "openrouter": _ProviderAdapterDescriptor(_openai_compatible, "shared_http_json_receipt"),
-    "nvidia": _ProviderAdapterDescriptor(_openai_compatible, "shared_http_json_receipt"),
-    "mistral": _ProviderAdapterDescriptor(_openai_compatible, "shared_http_json_receipt"),
-    "cloudflare_gateway": _ProviderAdapterDescriptor(_openai_compatible, "shared_http_json_receipt"),
-}
-
-
-def _provider_adapter_descriptor(provider):
-    """Return the exact descriptor used by dispatch; unknown lanes fail closed."""
-    return _PROVIDER_ADAPTERS.get(str(provider or "").strip().casefold())
-
-
-def transport_evidence_mode(provider, model):
-    """Resolve evidence capability from the dispatch-owned descriptor."""
-    normalized_provider = str(provider or "").strip().casefold()
-    normalized_model = str(model or "").strip()
-    if not normalized_provider or not normalized_model:
-        return "unknown"
-    descriptor = _provider_adapter_descriptor(normalized_provider)
-    return descriptor.transport_evidence_mode if descriptor else "unknown"
-
-
-def _provider_adapter_name(provider):
-    """Compatibility helper exposing the dispatch descriptor's callable name."""
-    descriptor = _provider_adapter_descriptor(provider)
-    return descriptor.adapter.__name__ if descriptor else "unknown"
-
-
 def _http_json(url, headers, payload, provider, model, timeout=None):
     """Perform provider HTTP JSON call; optional receipt sink is QA-only."""
     receipt_sink = _get_http_transport_receipt_sink()
@@ -3111,6 +3071,45 @@ def _normalize_operation_result(operation, parsed, messages=None):
         if not isinstance(parsed.get("resource_intro"), str):
             parsed["resource_intro"] = ""
     return parsed
+
+class _ProviderAdapterDescriptor:
+    __slots__ = ("adapter", "transport_evidence_mode")
+
+    def __init__(self, adapter, transport_evidence_mode):
+        self.adapter = adapter
+        self.transport_evidence_mode = transport_evidence_mode
+
+
+_PROVIDER_ADAPTERS = {
+    "groq": _ProviderAdapterDescriptor(_groq, "sdk_uninstrumented"),
+    "gemini": _ProviderAdapterDescriptor(_gemini, "shared_http_json_receipt"),
+    "workers_ai": _ProviderAdapterDescriptor(_workers, "shared_http_json_receipt"),
+    "openrouter": _ProviderAdapterDescriptor(_openai_compatible, "shared_http_json_receipt"),
+    "nvidia": _ProviderAdapterDescriptor(_openai_compatible, "shared_http_json_receipt"),
+    "mistral": _ProviderAdapterDescriptor(_openai_compatible, "shared_http_json_receipt"),
+    "cloudflare_gateway": _ProviderAdapterDescriptor(_openai_compatible, "shared_http_json_receipt"),
+}
+
+
+def _provider_adapter_descriptor(provider):
+    """Return the exact descriptor used by dispatch; unknown lanes fail closed."""
+    return _PROVIDER_ADAPTERS.get(str(provider or "").strip().casefold())
+
+
+def transport_evidence_mode(provider, model):
+    """Resolve evidence capability from the dispatch-owned descriptor."""
+    normalized_provider = str(provider or "").strip().casefold()
+    normalized_model = str(model or "").strip()
+    if not normalized_provider or not normalized_model:
+        return "unknown"
+    descriptor = _provider_adapter_descriptor(normalized_provider)
+    return descriptor.transport_evidence_mode if descriptor else "unknown"
+
+
+def _provider_adapter_name(provider):
+    """Compatibility helper exposing the dispatch descriptor's callable name."""
+    descriptor = _provider_adapter_descriptor(provider)
+    return descriptor.adapter.__name__ if descriptor else "unknown"
 
 def _call(use_core, item, messages, max_tokens, schema=None, timeout_override=None):
     provider, model = item["provider"], item["model"]
