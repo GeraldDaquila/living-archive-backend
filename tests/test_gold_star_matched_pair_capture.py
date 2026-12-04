@@ -701,3 +701,22 @@ def test_capture_checkpoint_writes_one_json_line_terminated_by_newline(tmp_path)
     raw = target.read_bytes()
     assert raw.endswith(b"\\n")
     assert not raw.endswith(b"\\\\n")
+
+
+@pytest.mark.parametrize(
+    "suite, message",
+    [
+        ([], "must be a JSON object"),
+        ({"cases": [{"case_id": "same"}, {"case_id": "same"}, {"case_id": "third"}]}, "IDs must be unique"),
+        ({"cases": [{"case_id": "one"}, {"case_id": []}, {"case_id": "three"}]}, "non-empty string case_id"),
+        ({"cases": [{"case_id": "one"}, {"case_id": "two"}, {"case_id": "three"}], "case_ids": ["one", [], "three"]}, "case_ids must be non-empty strings"),
+    ],
+)
+def test_load_cases_rejects_malformed_or_duplicate_case_identity(suite, message, tmp_path):
+    import json
+    from scripts.capture_gold_star_matched_pairs import _load_cases
+
+    path = tmp_path / "cases.json"
+    path.write_text(json.dumps(suite), encoding="utf-8")
+    with pytest.raises(RuntimeError, match=message):
+        _load_cases(path)
