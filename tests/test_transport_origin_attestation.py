@@ -64,6 +64,12 @@ class TransportOriginAttestationTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             call.finish(TransportDisposition.RESPONSE_RECEIVED, response_received=True, http_status=200)
 
+    def test_attestation_rejects_coerced_response_flag_and_boolean_status(self):
+        with self.assertRaises(TypeError):
+            TransportAttestation("id", "gemini", "model-x", TransportDisposition.TIMEOUT, response_received=1)
+        with self.assertRaises(TypeError):
+            TransportAttestation("id", "gemini", "model-x", TransportDisposition.HTTP_ERROR, http_status=True)
+
     def test_fabricated_empty_identity_is_rejected(self):
         with self.assertRaises(ValueError):
             TransportAttestation("", "gemini", "model-x", TransportDisposition.TIMEOUT)
