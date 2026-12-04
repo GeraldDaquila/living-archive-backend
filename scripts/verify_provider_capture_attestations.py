@@ -37,6 +37,15 @@ def verify_artifact(path: Path, *, gh: str = "gh") -> dict:
         "--signer-workflow", SIGNER_WORKFLOW,
         "--format", "json",
     ]
+    # Snapshot bytes before verification and compare afterward to prevent a TOCTOU
+    # replacement from making the verified artifact differ from the reported digest.
+    try:
+        artifact_bytes_before = path.read_bytes()
+    except OSError as exc:
+        return {
+            "artifact": str(path), "verified": False,
+            "reason": "artifact_read_failed", "detail": str(exc),
+        }
     try:
         completed = subprocess.run(
             command, check=False, capture_output=True, text=True, timeout=120
@@ -68,12 +77,18 @@ def verify_artifact(path: Path, *, gh: str = "gh") -> dict:
     # Bind the parsed verification result to the exact artifact and require
     # evidence of the verified signing certificate; never trust array presence.
     try:
-        expected_digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        artifact_bytes_after = path.read_bytes()
     except OSError as exc:
         return {
             "artifact": str(path), "verified": False,
             "reason": "artifact_read_failed", "detail": str(exc),
         }
+    if artifact_bytes_after != artifact_bytes_before:
+        return {
+            "artifact": str(path), "verified": False,
+            "reason": "artifact_changed_during_verification",
+        }
+    expected_digest = hashlib.sha256(artifact_bytes_before).hexdigest()
     matching_results = []
     for entry in verified:
         if not isinstance(entry, dict):
