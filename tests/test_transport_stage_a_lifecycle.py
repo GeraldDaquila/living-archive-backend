@@ -1,0 +1,87 @@
+import unittest
+
+from transport_stage_a_lifecycle import StageAEvent, StageAEventType as E, StageALifecycleCollector
+
+
+def ev(ident, seq, kind, status=None, count=None, digest=None):
+    return StageAEvent(ident, "mock-provider", "fixture-model", seq, kind, status, count, digest)
+
+
+class StageALifecycleTests(unittest.TestCase):
+    def test_partial_body_then_failure_never_becomes_complete(self):
+        c = StageALifecycleCollector()
+        c.record(ev("a", 0, E.TRANSPORT_ENTERED))
+        c.record(ev("a", 1, E.RESPONSE_HEADERS, 200))
+        c.record(ev("a", 2, E.BODY_PROGRESS, 200, 12))
+        c.record(ev("a", 3, E.BODY_PROGRESS, 200, 31))
+        c.record(ev("a", 4, E.BODY_FAILED, 200, 31))
+        self.assertEqual(c.incomplete_invocations(), ())
+        kinds = [x.event_type for x in c.snapshot()]
+        self.assertNotIn(E.BODY_COMPLETE, kinds)
+        self.assertNotIn(E.DECODE_COMPLETE, kinds)
+        self.assertNotIn(E.PARSE_COMPLETE, kinds)
+
+    def test_progress_must_be_monotonic_and_rejection_is_atomic(self):
+        c = StageALifecycleCollector()
+        c.record(ev("a", 0, E.TRANSPORT_ENTERED))
+        c.record(ev("a", 1, E.RESPONSE_HEADERS, 200))
+        c.record(ev("a", 2, E.BODY_PROGRESS, 200, 20))
+        before = c.snapshot()
+        with self.assertRaises(ValueError):
+            c.record(ev("a", 3, E.BODY_PROGRESS, 200, 19))
+        self.assertEqual(c.snapshot(), before)
+        self.assertEqual(c.incomplete_invocations(), ("a",))
+
+    def test_body_complete_digest_required_before_decode_parse(self):
+        c = StageALifecycleCollector()
+        c.record(ev("a", 0, E.TRANSPORT_ENTERED))
+        c.record(ev("a", 1, E.RESPONSE_HEADERS, 200))
+        c.record(ev("a", 2, E.BODY_PROGRESS, 200, 30))
+        c.record(ev("a", 3, E.BODY_COMPLETE, 200, 30, "sha256:full-body"))
+        c.record(ev("a", 4, E.DECODE_COMPLETE, 200, 30, "sha256:full-body"))
+        c.record(ev("a", 5, E.PARSE_COMPLETE, 200, 30, "sha256:full-body"))
+        self.assertEqual(c.incomplete_invocations(), ())
+        self.assertEqual(len(c.snapshot()), 6)
+
+    def test_decode_cannot_follow_body_failure(self):
+        c = StageALifecycleCollector()
+        c.record(ev("a", 0, E.TRANSPORT_ENTERED))
+        c.record(ev("a", 1, E.RESPONSE_HEADERS, 200))
+        c.record(ev("a", 2, E.BODY_PROGRESS, 200, 9))
+        c.record(ev("a", 3, E.BODY_FAILED, 200, 9))
+        before = c.snapshot()
+        with self.assertRaises(ValueError):
+            c.record(ev("a", 4, E.DECODE_COMPLETE, 200, 9, "sha256:partial"))
+        self.assertEqual(c.snapshot(), before)
+
+    def test_sequence_and_identity_are_per_attempt_and_interleaving_safe(self):
+        c = StageALifecycleCollector()
+        c.record(ev("a", 0, E.TRANSPORT_ENTERED))
+        c.record(ev("b", 0, E.TRANSPORT_ENTERED))
+        c.record(ev("a", 1, E.RESPONSE_HEADERS, 200))
+        c.record(ev("b", 1, E.RESPONSE_HEADERS, 201))
+        c.record(ev("b", 2, E.BODY_COMPLETE, 201, 4, "sha256:b"))
+        c.record(ev("a", 2, E.BODY_FAILED, 200, 0))
+        self.assertEqual(c.incomplete_invocations(), ())
+        before = c.snapshot()
+        with self.assertRaises(ValueError):
+            c.record(ev("b", 4, E.DECODE_COMPLETE, 201, 4, "sha256:b"))
+        self.assertEqual(c.snapshot(), before)
+
+    def test_event_cannot_claim_successful_body_without_digest(self):
+        with self.assertRaises(ValueError):
+            ev("a", 1, E.BODY_COMPLETE, 200, 10)
+
+    def test_post_terminal_events_rejected(self):
+        c = StageALifecycleCollector()
+        c.record(ev("a", 0, E.TRANSPORT_ENTERED))
+        c.record(ev("a", 1, E.RESPONSE_HEADERS, 200))
+        c.record(ev("a", 2, E.BODY_FAILED, 200, 0))
+        before = c.snapshot()
+        with self.assertRaises(ValueError):
+            c.record(ev("a", 3, E.BODY_PROGRESS, 200, 1))
+        self.assertEqual(c.snapshot(), before)
+
+
+if __name__ == "__main__":
+    unittest.main()
