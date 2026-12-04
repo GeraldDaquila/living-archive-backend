@@ -511,7 +511,7 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
     target = output_dir / "capture-progress.json"
     temporary = output_dir / "capture-progress.json.tmp"
     temporary.write_text(
-        json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     temporary.replace(target)
