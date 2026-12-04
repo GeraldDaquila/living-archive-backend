@@ -527,7 +527,9 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
             raise ValueError(f"Capture checkpoint {field} must be a valid case index.")
     for field in ("last_attempted_arm", "last_completed_arm"):
         value = checkpoint.get(field)
-        if value is not None and value not in {"control", "treatment"}:
+        if value is not None and (
+            not isinstance(value, str) or value not in {"control", "treatment"}
+        ):
             raise ValueError(f"Capture checkpoint {field} must be a known arm.")
     for field in ("evaluation_id", "runtime_commit", "provider", "model"):
         value = checkpoint.get(field)
@@ -559,6 +561,7 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
         and isinstance(arm.get("case_id"), str)
         and 1 <= len(arm["case_id"]) <= 256
         and not any(character.isspace() for character in arm["case_id"])
+        and isinstance(arm.get("arm"), str)
         and arm.get("arm") in {"control", "treatment"}
         for arm in checkpoint["arms"]
     ):
@@ -595,6 +598,7 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
         and isinstance(in_flight.get("case_id"), str)
         and 1 <= len(in_flight["case_id"]) <= 256
         and not any(character.isspace() for character in in_flight["case_id"])
+        and isinstance(in_flight.get("arm"), str)
         and in_flight.get("arm") in {"control", "treatment"}
         and isinstance(in_flight.get("started_at"), str)
         and _valid_checkpoint_timestamp(in_flight["started_at"])
