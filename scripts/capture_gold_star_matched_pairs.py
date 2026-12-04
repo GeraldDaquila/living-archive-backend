@@ -199,6 +199,8 @@ def _load_cases(case_set_path: Path = CASE_SET_PATH):
     raw_cases = suite.get("cases", [])
     if not isinstance(raw_cases, list) or not raw_cases:
         raise RuntimeError("Held-out evaluation case set must contain a non-empty cases list.")
+    if "case_ids" not in suite:
+        raise RuntimeError("Held-out evaluation suite must explicitly preregister its case_ids list.")
     by_id = {}
     for item in raw_cases:
         if not isinstance(item, dict):
