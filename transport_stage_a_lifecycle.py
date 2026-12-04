@@ -103,7 +103,7 @@ class StageALifecycleCollector:
                     raise ValueError("headers must follow entry")
                 next_state = (provider, model, event.sequence, "headers", event.http_status, 0)
             elif kind is StageAEventType.BODY_PROGRESS:
-                if phase != "headers" or event.http_status != status or event.observed_body_bytes is None:
+                if phase not in {"headers", "reading"} or event.http_status != status or event.observed_body_bytes is None:
                     raise ValueError("body progress requires headers, matching status, and byte count")
                 if event.observed_body_bytes < bytes_seen:
                     raise ValueError("body byte progress cannot decrease")
