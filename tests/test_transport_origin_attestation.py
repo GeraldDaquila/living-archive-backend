@@ -249,6 +249,16 @@ class TransportOriginAttestationTests(unittest.TestCase):
         collector.record(call.finish(TransportDisposition.TIMEOUT))
         self.assertEqual(collector.incomplete_invocations(), ())
 
+    def test_snapshot_is_point_in_time_immutable(self):
+        collector = TransportAttemptCollector()
+        call = TransportInvocation("gemini", "model-x")
+        collector.record(call.enter())
+        earlier = collector.snapshot()
+        collector.record(call.finish(TransportDisposition.TIMEOUT))
+        self.assertEqual(len(earlier), 1)
+        self.assertEqual(len(collector.snapshot()), 2)
+        self.assertIsInstance(earlier, tuple)
+
     def test_callers_have_independent_collectors(self):
         first = TransportAttemptCollector()
         second = TransportAttemptCollector()
