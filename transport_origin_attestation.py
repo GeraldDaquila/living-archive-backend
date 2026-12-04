@@ -308,8 +308,10 @@ class TransportPhaseCollector:
                 raise ValueError("first phase must be transport entry")
             if event._provenance_token is None:
                 raise ValueError("entry lacks invocation provenance token")
+            # Validate first, then atomically commit collector state.
+            next_state = (event.provider, event.model, "entered")
             self._tokens[ident] = event._provenance_token
-            self._state[ident] = (event.provider, event.model, "entered")
+            self._state[ident] = next_state
         else:
             provider, model, phase = state
             if event._provenance_token is not self._tokens.get(ident):
