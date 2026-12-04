@@ -231,9 +231,10 @@ class TransportOriginAttestationTests(unittest.TestCase):
             TransportDisposition.RESPONSE_RECEIVED,
             TransportDisposition.BODY_COMPLETE,
             TransportDisposition.DECODE_COMPLETE,
-            TransportDisposition.PARSE_COMPLETE,
         ):
             c.record(call.observe(phase, response_received=True, http_status=200))
+        c.record(call.finish(TransportDisposition.PARSE_COMPLETE,
+            response_received=True, http_status=200))
         self.assertEqual(c.incomplete_invocations(), ())
         self.assertEqual(len(c.snapshot()), 5)
 
@@ -508,7 +509,7 @@ class TransportOriginAttestationTests(unittest.TestCase):
             response_received=True, http_status=200))
         collector.record(call.observe(TransportDisposition.DECODE_COMPLETE,
             response_received=True, http_status=200))
-        collector.record(call.observe(TransportDisposition.PARSE_ERROR,
+        collector.record(call.finish(TransportDisposition.PARSE_ERROR,
             response_received=True, http_status=200))
         self.assertEqual(collector.incomplete_invocations(), ())
 
