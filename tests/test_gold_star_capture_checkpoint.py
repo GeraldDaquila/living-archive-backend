@@ -530,3 +530,55 @@ def test_checkpoint_accepts_sequential_complete_pairs_and_final_partial_pair(tmp
         ],
     }
     assert _write_capture_checkpoint(tmp_path, checkpoint).exists()
+
+
+
+def test_checkpoint_rejects_in_flight_future_case(tmp_path):
+    import pytest
+
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 3, "completed_arm_count": 0,
+        "arms": [],
+        "last_attempted_case_index": 3, "last_attempted_arm": "control",
+        "in_flight_arm": {
+            "case_index": 3, "case_id": "heldout-3", "arm": "control",
+            "started_at": "2026-12-04T00:00:00+00:00",
+        },
+    }
+    with pytest.raises(ValueError, match="next sequential case"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+def test_checkpoint_rejects_treatment_as_first_arm_of_new_case(tmp_path):
+    import pytest
+
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 0,
+        "arms": [],
+        "last_attempted_case_index": 1, "last_attempted_arm": "treatment",
+        "in_flight_arm": {
+            "case_index": 1, "case_id": "heldout-1", "arm": "treatment",
+            "started_at": "2026-12-04T00:00:00+00:00",
+        },
+    }
+    with pytest.raises(ValueError, match="start a new case with its control arm"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+def test_checkpoint_requires_treatment_after_completed_control(tmp_path):
+    import pytest
+
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 1,
+        "arms": [{"case_index": 1, "case_id": "heldout-1", "arm": "control"}],
+        "last_attempted_case_index": 1, "last_attempted_arm": "control",
+        "in_flight_arm": {
+            "case_index": 1, "case_id": "heldout-1", "arm": "control",
+            "started_at": "2026-12-04T00:00:00+00:00",
+        },
+    }
+    with pytest.raises(ValueError, match="control-then-treatment order"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
