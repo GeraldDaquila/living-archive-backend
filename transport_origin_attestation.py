@@ -127,7 +127,7 @@ class TransportAttemptCollector:
 
     def __init__(self) -> None:
         self._attempts: list[TransportAttestation] = []
-        self._states: dict[str, str] = {}
+        self._states: dict[str, tuple[str, str, str]] = {}
 
     def record(self, attestation: TransportAttestation) -> None:
         if not isinstance(attestation, TransportAttestation):
@@ -137,11 +137,13 @@ class TransportAttemptCollector:
         if attestation.disposition is TransportDisposition.ENTERED:
             if state is not None:
                 raise ValueError("duplicate transport invocation entry")
-            self._states[invocation_id] = "entered"
+            self._states[invocation_id] = ("entered", attestation.provider, attestation.model)
         else:
-            if state != "entered":
+            if state is None or state[0] != "entered":
                 raise ValueError("terminal event requires one prior entry")
-            self._states[invocation_id] = "terminal"
+            if (attestation.provider, attestation.model) != (state[1], state[2]):
+                raise ValueError("terminal provider/model must match entry")
+            self._states[invocation_id] = ("terminal", state[1], state[2])
         self._attempts.append(attestation)
 
     def snapshot(self) -> tuple[TransportAttestation, ...]:
@@ -152,5 +154,5 @@ class TransportAttemptCollector:
         """List IDs without terminal disposition; caller decides fail-closed use."""
         return tuple(
             invocation_id for invocation_id, state in self._states.items()
-            if state != "terminal"
+            if state[0] != "terminal"
         )
