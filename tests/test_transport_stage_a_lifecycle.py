@@ -180,5 +180,34 @@ class StageALifecycleTests(unittest.TestCase):
                     ev("a", 1, kind, 200, 8, None)
 
 
+    def test_terminal_body_decode_parse_failures_are_not_successful_invocations(self):
+        for terminal_kind, setup in (
+            (E.BODY_FAILED, ()),
+            (E.DECODE_FAILED, (E.BODY_COMPLETE,)),
+            (E.PARSE_FAILED, (E.BODY_COMPLETE, E.DECODE_COMPLETE)),
+        ):
+            c = StageALifecycleCollector()
+            c.record(ev("a", 0, E.TRANSPORT_ENTERED))
+            c.record(ev("a", 1, E.RESPONSE_HEADERS, 200))
+            seq = 2
+            for prior in setup:
+                if prior is E.BODY_COMPLETE:
+                    c.record(ev("a", seq, prior, 200, 5, "sha256:body"))
+                elif prior is E.DECODE_COMPLETE:
+                    c.record(ev("a", seq, prior, 200, 5, "sha256:body"))
+                seq += 1
+            count = 5 if setup else 0
+            digest = "sha256:body" if setup else None
+            c.record(ev("a", seq, terminal_kind, 200, count, digest))
+            self.assertEqual(c.successful_invocations(), ())
+        c = StageALifecycleCollector()
+        c.record(ev("a", 0, E.TRANSPORT_ENTERED))
+        c.record(ev("a", 1, E.RESPONSE_HEADERS, 200))
+        c.record(ev("a", 2, E.BODY_COMPLETE, 200, 5, "sha256:body"))
+        c.record(ev("a", 3, E.DECODE_COMPLETE, 200, 5, "sha256:body"))
+        c.record(ev("a", 4, E.PARSE_COMPLETE, 200, 5, "sha256:body"))
+        self.assertEqual(c.successful_invocations(), ("a",))
+
+
 if __name__ == "__main__":
     unittest.main()
