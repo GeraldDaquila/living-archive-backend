@@ -408,23 +408,23 @@ def test_qwen_groq_generation_fingerprint_matches_actual_reasoning_and_token_lim
     assert config["reasoning_format"] == "hidden"
 
 
-def test_candidate_suite_target_candidate_id_is_resolved_before_legacy_lesson_fallback(tmp_path):
+def test_candidate_suite_requires_explicit_case_ids_and_target_benchmark(tmp_path):
     import json
     from scripts.capture_gold_star_matched_pairs import _load_cases
 
     suite = {
-        "target_candidate_id": "stewardship_without_paternalism_accountable_agency_v1",
+        "evaluation_id": "candidate-suite",
+        "case_ids": ["case-1", "case-2", "case-3"],
+        "target_benchmark_id": "stewardship_without_paternalism_accountable_agency_v1",
         "cases": [
-            {"case_id": "case-1", "case_family": "family-a"},
-            {"case_id": "case-2", "case_family": "family-b"},
-            {"case_id": "case-3", "case_family": "family-c"},
+            {"case_id": "case-1", "case_family": "family-a", "query": "question 1", "critical_dimensions": ["directness"], "rubric": ["answer directly"]},
+            {"case_id": "case-2", "case_family": "family-b", "query": "question 2", "critical_dimensions": ["directness"], "rubric": ["answer directly"]},
+            {"case_id": "case-3", "case_family": "family-c", "query": "question 3", "critical_dimensions": ["directness"], "rubric": ["answer directly"]},
         ],
     }
     path = tmp_path / "candidate-suite.json"
     path.write_text(json.dumps(suite), encoding="utf-8")
-
     _loaded_suite, _cases, target_id = _load_cases(path)
-
     assert target_id == "stewardship_without_paternalism_accountable_agency_v1"
     assert target_id != TARGET_LESSON_ID
 
