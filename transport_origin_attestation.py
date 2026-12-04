@@ -26,6 +26,7 @@ class TransportDisposition(str, Enum):
     DECODE_ERROR = "decode_error"
     PARSE_ERROR = "parse_error"
     RESPONSE_METADATA_ERROR = "response_metadata_error"
+    UNEXPECTED_HTTP_STATUS = "unexpected_http_status"
 
 
 @dataclass(frozen=True)
@@ -67,6 +68,11 @@ class TransportAttestation:
         if self.disposition is TransportDisposition.RESPONSE_METADATA_ERROR:
             if not self.response_received or self.http_status is not None:
                 raise ValueError("response metadata failure requires response and unknown status")
+        if self.disposition is TransportDisposition.UNEXPECTED_HTTP_STATUS:
+            if not self.response_received or self.http_status is None:
+                raise ValueError("unexpected status requires response and status")
+            if 200 <= self.http_status <= 299 or 400 <= self.http_status <= 599:
+                raise ValueError("unexpected status disposition excludes 2xx and 4xx/5xx")
         if self.disposition in (TransportDisposition.BODY_READ_ERROR, TransportDisposition.DECODE_ERROR, TransportDisposition.PARSE_ERROR):
             if not self.response_received or self.http_status is None:
                 raise ValueError("post-response failure requires response and status")
@@ -219,7 +225,7 @@ def execute_mockable_transport(
     elif 400 <= status <= 599:
         disposition = TransportDisposition.HTTP_ERROR
     else:
-        disposition = TransportDisposition.PARSE_ERROR
+        disposition = TransportDisposition.UNEXPECTED_HTTP_STATUS
     collector.record(invocation.finish(
         disposition, response_received=True, http_status=status
     ))
