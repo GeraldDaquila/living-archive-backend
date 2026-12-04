@@ -56,6 +56,11 @@ class TransportAttestation:
         if self.disposition is TransportDisposition.HTTP_ERROR:
             if self.http_status is None or not 400 <= self.http_status <= 599:
                 raise ValueError("HTTP error disposition requires error status")
+        if self.disposition in (TransportDisposition.BODY_READ_ERROR, TransportDisposition.DECODE_ERROR, TransportDisposition.PARSE_ERROR):
+            if not self.response_received or self.http_status is None:
+                raise ValueError("post-response failure requires response and status")
+            if not 200 <= self.http_status <= 299:
+                raise ValueError("post-response failure requires successful HTTP status")
         if self.http_status is not None and not 100 <= self.http_status <= 599:
             raise ValueError("HTTP status must be between 100 and 599")
         if self.disposition in {TransportDisposition.NETWORK_ERROR, TransportDisposition.TIMEOUT}:
