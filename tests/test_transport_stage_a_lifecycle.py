@@ -130,5 +130,19 @@ class StageALifecycleTests(unittest.TestCase):
             self.assertEqual(c.snapshot(), before)
 
 
+    def test_non_2xx_response_headers_are_transport_evidence_not_success(self):
+        for status in (400, 503):
+            c = StageALifecycleCollector()
+            c.record(ev("a", 0, E.TRANSPORT_ENTERED))
+            c.record(ev("a", 1, E.RESPONSE_HEADERS, status))
+            c.record(ev("a", 2, E.BODY_FAILED, status, 0))
+            self.assertEqual(c.incomplete_invocations(), ())
+            kinds = [x.event_type for x in c.snapshot()]
+            self.assertNotIn(E.BODY_COMPLETE, kinds)
+            self.assertNotIn(E.DECODE_COMPLETE, kinds)
+            self.assertNotIn(E.PARSE_COMPLETE, kinds)
+
+
+
 if __name__ == "__main__":
     unittest.main()
