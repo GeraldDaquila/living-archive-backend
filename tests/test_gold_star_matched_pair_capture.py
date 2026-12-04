@@ -1,4 +1,5 @@
 import pytest
+from copy import deepcopy
 
 from scripts.capture_gold_star_matched_pairs import (
     CASE_IDS,
@@ -102,7 +103,7 @@ def test_review_template_matches_governed_paired_evaluation_schema_without_answe
         "cases": [{
             "case_id": "case-1",
             "case_family": "community_rule_design",
-            "critical_dimensions": ["legitimate_shared_purpose"],
+            "critical_dimensions": ["answer_directness"],
             **shared,
         }],
     })
