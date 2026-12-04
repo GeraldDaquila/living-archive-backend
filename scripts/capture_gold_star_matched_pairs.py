@@ -1293,12 +1293,24 @@ def _capture_integrity_passed(report: dict) -> bool:
         not isinstance(cases, list) or not cases
         or not isinstance(expected_case_ids, list)
         or len(expected_case_ids) < 3
+        or not all(
+            isinstance(case_id, str) and case_id and case_id == case_id.strip()
+            for case_id in expected_case_ids
+        )
         or len(set(expected_case_ids)) != len(expected_case_ids)
     ):
         return False
-    actual_case_ids = [
-        str(item.get("case_id") or "") for item in cases if isinstance(item, dict)
-    ]
+    # Treat this integrity gate as adversarial input: don't stringify malformed
+    # identifiers or allow unhashable values to escape as a TypeError.
+    if not all(
+        isinstance(item, dict)
+        and isinstance(item.get("case_id"), str)
+        and item["case_id"]
+        and item["case_id"] == item["case_id"].strip()
+        for item in cases
+    ):
+        return False
+    actual_case_ids = [item["case_id"] for item in cases]
     actual_families = {
         str(item.get("case_family") or "") for item in cases if isinstance(item, dict)
     }
