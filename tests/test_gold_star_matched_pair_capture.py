@@ -558,6 +558,11 @@ def test_capture_integrity_is_carried_into_scoring_template_without_blind_arm_la
 
     assert template["capture_integrity"] == report["capture_integrity"]
     assert template["status"] == "awaiting_blind_human_review"
+
+    invalid_report = deepcopy(report)
+    invalid_report["capture_integrity"] = {"passed": False, "interpretation": "capture_invalid"}
+    invalid_template = _build_evaluation_template(invalid_report)
+    assert invalid_template["status"] == "blocked_capture_invalid"
     assert "control" in template["records"][0]
     assert "treatment" in template["records"][0]
     assert "responses" not in template["records"][0]
