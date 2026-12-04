@@ -1,4 +1,5 @@
 name: Transport-origin attestation prototype tests
+# Candidate-only workflow; runs each standalone contract suite plus integrated mock gates.
 
 on:
   pull_request:
