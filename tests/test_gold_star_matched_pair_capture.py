@@ -718,7 +718,19 @@ def test_capture_checkpoint_writes_one_json_line_terminated_by_newline(tmp_path)
         ([], "must be a JSON object"),
         ({"case_ids": ["same", "same", "third"], "cases": [{"case_id": "same"}, {"case_id": "third"}]}, "distinct case IDs"),
         ({"case_ids": ["one", "two", "three"], "cases": [{"case_id": "one"}, {"case_id": []}, {"case_id": "three"}]}, "non-empty string case_id"),
-        ({"evaluation_id": "malformed-case-ids", "case_ids": ["one", "two", "three"], "cases": [{"case_id": "one"}, {"case_id": "two"}, {"case_id": "three"}]}, "case_ids must be a list of trimmed"),
+        ({
+            "evaluation_id": "malformed-case-ids",
+            "target_benchmark_id": "target-benchmark",
+            "case_ids": ["one", "two", "three"],
+            "cases": [
+                {"case_id": "one", "query": "query one", "case_family": "family one",
+                 "critical_dimensions": ["dimension one"], "rubric": ["criterion one"]},
+                {"case_id": "two", "query": "query two", "case_family": "family two",
+                 "critical_dimensions": ["dimension two"], "rubric": ["criterion two"]},
+                {"case_id": "three", "query": "query three", "case_family": "family three",
+                 "critical_dimensions": ["dimension three"], "rubric": ["criterion three"]},
+            ],
+        }, "case_ids must be a list of trimmed"),
     ],
 )
 def test_load_cases_rejects_malformed_or_duplicate_case_identity(suite, message, tmp_path):
