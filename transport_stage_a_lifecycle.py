@@ -121,6 +121,9 @@ class StageALifecycleCollector:
             elif kind is StageAEventType.DECODE_FAILED:
                 if phase != "body" or event.http_status != status:
                     raise ValueError("decode failure requires complete body and matching status")
+                body_event = next(item for item in reversed(self._events) if item.invocation_id == ident and item.event_type is StageAEventType.BODY_COMPLETE)
+                if event.body_digest != body_event.body_digest or event.observed_body_bytes != body_event.observed_body_bytes:
+                    raise ValueError("decode failure must bind completed-body digest and length")
                 next_state = (provider, model, event.sequence, "terminal", status, bytes_seen)
             elif kind is StageAEventType.PARSE_COMPLETE:
                 if phase != "decoded" or event.http_status != status:
@@ -132,6 +135,9 @@ class StageALifecycleCollector:
             elif kind is StageAEventType.PARSE_FAILED:
                 if phase != "decoded" or event.http_status != status:
                     raise ValueError("parse failure requires decode and matching status")
+                decode_event = next(item for item in reversed(self._events) if item.invocation_id == ident and item.event_type is StageAEventType.DECODE_COMPLETE)
+                if event.body_digest != decode_event.body_digest or event.observed_body_bytes != decode_event.observed_body_bytes:
+                    raise ValueError("parse failure must bind decode-input digest and length")
                 next_state = (provider, model, event.sequence, "terminal", status, bytes_seen)
             else:
                 raise ValueError("entry cannot recur within an attempt")
