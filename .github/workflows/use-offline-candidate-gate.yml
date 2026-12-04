@@ -60,7 +60,7 @@ jobs:
 
       - name: Compile candidate runtime and QA scripts
         run: |
-          python -m compileall -q main.py use_core.py general_guide_composition.py deterministic_answer_recovery.py guide_*.py gold_star_*.py scripts/guide_power_responsibility_api_smoke.py scripts/validate_candidate_blind_review_intake.py scripts/verify_use_offline_candidate_attestations.py scripts/verify_use_offline_candidate_run.py
+          python -m compileall -q main.py use_core.py general_guide_composition.py deterministic_answer_recovery.py guide_*.py gold_star_*.py scripts/guide_power_responsibility_api_smoke.py scripts/validate_candidate_blind_review_intake.py scripts/verify_use_offline_candidate_attestations.py scripts/verify_use_offline_candidate_run.py scripts/run_use_offline_manifest_suites.py
           python -m compileall -q safety_intelligence.py safety_utility.py safety_adapter.py safety_session.py safety_readiness.py guide_runtime.py
 
       - name: Validate Gold Star registry
@@ -124,7 +124,7 @@ jobs:
             tests/test_safety_readiness.py
 
       - name: Verify evidence-attestation verifier contract
-        run: python -m pytest -q tests/test_use_offline_candidate_attestations.py tests/test_use_offline_suite_manifest_validator.py tests/test_verify_use_offline_candidate_run.py
+        run: python -m pytest -q tests/test_use_offline_candidate_attestations.py tests/test_use_offline_suite_manifest_validator.py tests/test_verify_use_offline_candidate_run.py tests/test_run_use_offline_manifest_suites.py
 
       - name: Execute mandatory full-offline manifest suites
         timeout-minutes: 90
