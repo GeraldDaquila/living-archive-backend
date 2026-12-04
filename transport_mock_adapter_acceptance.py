@@ -13,7 +13,7 @@ from transport_origin_attestation import (
 )
 from transport_output_bytes_evidence import OutputBytesEvidence, attest_output_bytes
 from transport_adapter_byte_binding import (
-    bind_adapter_bytes, validate_adapter_byte_binding,
+    AdapterByteBinding, bind_adapter_bytes, validate_adapter_byte_binding,
 )
 from transport_output_acceptance import OutputAcceptance
 from transport_attempt_selection import SelectedAttempt
