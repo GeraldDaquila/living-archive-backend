@@ -721,7 +721,7 @@ def test_capture_checkpoint_writes_one_json_line_terminated_by_newline(tmp_path)
         ({
             "evaluation_id": "malformed-case-ids",
             "target_benchmark_id": "target-benchmark",
-            "case_ids": ["one", "two", "three"],
+            "case_ids": ["one", "two ", "three"],
             "cases": [
                 {"case_id": "one", "query": "query one", "case_family": "family one",
                  "critical_dimensions": ["dimension one"], "rubric": ["criterion one"]},
