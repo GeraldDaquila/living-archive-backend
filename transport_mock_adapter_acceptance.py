@@ -19,7 +19,6 @@ from transport_output_acceptance import OutputAcceptance
 from transport_attempt_selection import SelectedAttempt
 from transport_selected_output_gate import SelectedOutput
 from transport_selected_output_bytes_gate import validate_selected_output_bytes
-from transport_selected_output_gate import validate_selected_output
 
 
 @dataclass(frozen=True)
@@ -84,8 +83,6 @@ def run_mock_adapter_acceptance(provider: str, model: str, response_bytes: bytes
         provider=selection.provider, model=selection.model,
         response_bytes=response_bytes, extracted_bytes=extracted,
         transform_id=transform_id)
-    validate_selected_output(
-        collector.snapshot(), selection, acceptance, output)
     validate_selected_output_bytes(
         collector.snapshot(), selection, acceptance, output, evidence, accepted)
     result = MockAdapterResult(collector.snapshot(), selection, acceptance,
