@@ -32,6 +32,8 @@ def validate_report_directory(
     expected_run_id: str, expected_job_outcome: str,
 ) -> dict:
     errors: list[str] = []
+    if expected_job_outcome != "success":
+        errors.append("offline QA job outcome must be success before evidence can validate")
     summary, issues = _read_json(directory / "report.json", "summary report")
     errors.extend(issues)
     detailed, issues = _read_json(directory / "full-suite-report.json", "full-suite report")
