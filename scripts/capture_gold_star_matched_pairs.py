@@ -500,7 +500,9 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
         raise ValueError("Capture checkpoint must be an in-progress object.")
     if not isinstance(checkpoint.get("arms"), list):
         raise ValueError("Capture checkpoint must contain an arms list.")
-    if checkpoint.get("completed_arm_count") != len(checkpoint["arms"]):
+    if type(checkpoint.get("completed_arm_count")) is not int:
+        raise ValueError("Capture checkpoint completed-arm count must be an integer.")
+    if checkpoint["completed_arm_count"] != len(checkpoint["arms"]):
         raise ValueError("Capture checkpoint completed-arm count must match progress records.")
     if not isinstance(checkpoint.get("evaluation_id"), str) or not checkpoint["evaluation_id"]:
         raise ValueError("Capture checkpoint must identify its evaluation.")
@@ -508,8 +510,6 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
         raise ValueError("Capture checkpoint must identify its runtime commit.")
     if type(checkpoint.get("case_count")) is not int or checkpoint["case_count"] < 1:
         raise ValueError("Capture checkpoint must declare a positive integer case count.")
-    if type(checkpoint.get("completed_arm_count")) is not int:
-        raise ValueError("Capture checkpoint completed-arm count must be an integer.")
     for field in ("evaluation_id", "runtime_commit", "provider", "model"):
         value = checkpoint.get(field)
         if value is not None and (
