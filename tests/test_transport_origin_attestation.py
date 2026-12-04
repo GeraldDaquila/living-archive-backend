@@ -410,6 +410,46 @@ class TransportOriginAttestationTests(unittest.TestCase):
         collector.record(call.finish(TransportDisposition.TIMEOUT))
         self.assertEqual(collector.incomplete_invocations(), ())
 
+    def test_attempt_collector_keeps_response_phase_open_until_parse_complete(self):
+        collector = TransportAttemptCollector()
+        call = TransportInvocation("gemini", "model-x")
+        entered = call.enter()
+        response = call.observe(
+            TransportDisposition.RESPONSE_RECEIVED,
+            response_received=True, http_status=200,
+        )
+        body = call.observe(
+            TransportDisposition.BODY_COMPLETE,
+            response_received=True, http_status=200,
+        )
+        decoded = call.observe(
+            TransportDisposition.DECODE_COMPLETE,
+            response_received=True, http_status=200,
+        )
+        parsed = call.finish(
+            TransportDisposition.PARSE_COMPLETE,
+            response_received=True, http_status=200,
+        )
+
+        collector.record(entered)
+        collector.record(response)
+        self.assertEqual(collector.incomplete_invocations(), (call.invocation_id,))
+        collector.record(body)
+        collector.record(decoded)
+        self.assertEqual(collector.incomplete_invocations(), (call.invocation_id,))
+        collector.record(parsed)
+        self.assertEqual(collector.incomplete_invocations(), ())
+        self.assertEqual(
+            [event.disposition for event in collector.snapshot()],
+            [
+                TransportDisposition.ENTERED,
+                TransportDisposition.RESPONSE_RECEIVED,
+                TransportDisposition.BODY_COMPLETE,
+                TransportDisposition.DECODE_COMPLETE,
+                TransportDisposition.PARSE_COMPLETE,
+            ],
+        )
+
     def test_mockable_transport_records_entry_and_response_without_changing_return(self):
         collector = TransportAttemptCollector()
         call = TransportInvocation("gemini", "model-x")
