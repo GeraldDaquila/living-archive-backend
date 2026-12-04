@@ -322,7 +322,7 @@ class TransportOriginAttestationTests(unittest.TestCase):
         first = TransportInvocation("openrouter", "router/free")
         second = TransportInvocation("openrouter", "router/free")
         collector.record(first.enter())
-        collector.record(first.finish(TransportDisposition.RESPONSE_RECEIVED, response_received=True, http_status=200))
+        collector.record(first.finish(TransportDisposition.PARSE_COMPLETE, response_received=True, http_status=200))
         collector.record(second.enter())
         collector.record(second.finish(TransportDisposition.NETWORK_ERROR))
         records = collector.snapshot()
