@@ -242,6 +242,16 @@ class MockPipelineTests(unittest.TestCase):
                                                "accepted").terminal,
                          "accepted")
 
+    def test_provider_and_model_inputs_fail_closed_before_callbacks(self):
+        calls = []
+        for provider, model in (("", "model"), ("provider", " "),
+                                (None, "model"), ("provider", 3)):
+            with self.subTest(provider=provider, model=model), self.assertRaises(ValueError):
+                run_injected_mock_pipeline(provider, model,
+                    lambda: calls.append("transport") or b"r",
+                    lambda raw: b"e", lambda payload: True)
+        self.assertEqual(calls, [])
+
     def test_attempt_bound_validated(self):
         for count in (0, 9, True, 1.5):
             with self.subTest(count=count), self.assertRaises(ValueError):
