@@ -57,6 +57,14 @@ class TransportOriginAttestationTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             call.enter()
 
+    def test_invalid_terminal_does_not_close_invocation(self):
+        call = TransportInvocation("gemini", "model-x")
+        call.enter()
+        with self.assertRaises(ValueError):
+            call.finish(TransportDisposition.HTTP_ERROR, http_status=429)
+        valid = call.finish(TransportDisposition.TIMEOUT)
+        self.assertEqual(valid.disposition, TransportDisposition.TIMEOUT)
+
     def test_terminal_disposition_is_single_use(self):
         call = TransportInvocation("gemini", "model-x")
         call.enter()
