@@ -182,8 +182,18 @@ class TransportInvocation:
             raise RuntimeError("transport invocation already has terminal disposition")
         if not isinstance(disposition, TransportDisposition):
             raise TypeError("disposition must be a TransportDisposition")
-        if disposition is TransportDisposition.ENTERED:
-            raise ValueError("terminal disposition cannot be entered")
+        if disposition not in {
+            TransportDisposition.PARSE_COMPLETE,
+            TransportDisposition.HTTP_ERROR,
+            TransportDisposition.NETWORK_ERROR,
+            TransportDisposition.TIMEOUT,
+            TransportDisposition.BODY_READ_ERROR,
+            TransportDisposition.DECODE_ERROR,
+            TransportDisposition.PARSE_ERROR,
+            TransportDisposition.RESPONSE_METADATA_ERROR,
+            TransportDisposition.UNEXPECTED_HTTP_STATUS,
+        }:
+            raise ValueError("finish() requires a terminal disposition; use observe() for intermediate phases")
         result = TransportAttestation(
             self.invocation_id, self.provider, self.model, disposition,
             response_received, http_status, self._provenance_token,
