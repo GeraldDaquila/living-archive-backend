@@ -445,7 +445,11 @@ def test_capture_integrity_allows_blind_review_when_lesson_application_gate_fail
     report = {
         "provider": "groq",
         "model": "openai/gpt-oss-120b",
-        "cases": [{
+        "pre_registered_case_ids": ["case-1", "case-2", "case-3"],
+        "cases": [
+        *[{
+            "case_id": case_id,
+            "case_family": family,
             "base_prompt_fingerprint": "base-sha",
             "generation_config_fingerprint": "config-sha",
             "acceptance": {
@@ -476,10 +480,23 @@ def test_capture_integrity_allows_blind_review_when_lesson_application_gate_fail
                 "schema_sha256": "same-schema",
                 "provider_timeout_seconds": 10,
             },
-        }],
+        } for case_id, family in [
+            ("case-1", "family-a"), ("case-2", "family-b"), ("case-3", "family-b")
+        ]],
     }
 
     assert _capture_integrity_passed(report) is True
+    from copy import deepcopy
+    incomplete = deepcopy(report)
+    incomplete["cases"].pop()
+    assert _capture_integrity_passed(incomplete) is False
+    wrong_cohort = deepcopy(report)
+    wrong_cohort["cases"][0]["case_id"] = "unregistered-case"
+    assert _capture_integrity_passed(wrong_cohort) is False
+    one_family = deepcopy(report)
+    for item in one_family["cases"]:
+        item["case_family"] = "same-family"
+    assert _capture_integrity_passed(one_family) is False
 
 
 def test_capture_integrity_rejects_provider_mismatch_or_failed_http_arm():
