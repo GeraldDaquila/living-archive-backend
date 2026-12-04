@@ -270,3 +270,38 @@ def test_checkpoint_rejects_boolean_completed_arm_count_even_when_length_matches
     }
     with pytest.raises(ValueError, match="completed-arm count must be an integer"):
         _write_capture_checkpoint(tmp_path, checkpoint)
+
+def test_checkpoint_rejects_out_of_range_summary_progress_index(tmp_path):
+    import pytest
+
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 0,
+        "arms": [], "last_attempted_case_index": 2,
+    }
+    with pytest.raises(ValueError, match="valid case index"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+def test_checkpoint_rejects_unknown_summary_arm(tmp_path):
+    import pytest
+
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 0,
+        "arms": [], "last_completed_arm": "reviewer-payload",
+    }
+    with pytest.raises(ValueError, match="known arm"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+def test_checkpoint_rejects_excessive_case_count(tmp_path):
+    import pytest
+
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 1001, "completed_arm_count": 0,
+        "arms": [],
+    }
+    with pytest.raises(ValueError, match="progress-artifact bound"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
