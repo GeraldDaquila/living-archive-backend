@@ -510,6 +510,22 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
         raise ValueError("Capture checkpoint must identify its runtime commit.")
     if type(checkpoint.get("case_count")) is not int or checkpoint["case_count"] < 1:
         raise ValueError("Capture checkpoint must declare a positive integer case count.")
+    if checkpoint.get("schema_version") not in (None, "1.0"):
+        raise ValueError("Capture checkpoint schema version must be 1.0.")
+    if checkpoint["case_count"] > 1000:
+        raise ValueError("Capture checkpoint case count exceeds the progress-artifact bound.")
+    if checkpoint["completed_arm_count"] > 2000:
+        raise ValueError("Capture checkpoint arm count exceeds the progress-artifact bound.")
+    for field in ("last_attempted_case_index", "last_completed_case_index"):
+        value = checkpoint.get(field)
+        if value is not None and (
+            type(value) is not int or not 1 <= value <= checkpoint["case_count"]
+        ):
+            raise ValueError(f"Capture checkpoint {field} must be a valid case index.")
+    for field in ("last_attempted_arm", "last_completed_arm"):
+        value = checkpoint.get(field)
+        if value is not None and value not in {"control", "treatment"}:
+            raise ValueError(f"Capture checkpoint {field} must be a known arm.")
     for field in ("evaluation_id", "runtime_commit", "provider", "model"):
         value = checkpoint.get(field)
         if value is not None and (
