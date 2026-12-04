@@ -653,6 +653,19 @@ def test_capture_integrity_rejects_unhashable_or_noncanonical_case_ids():
     assert _capture_integrity_passed(report) is False
 
 
+def test_capture_integrity_rejects_noncanonical_case_family():
+    from copy import deepcopy
+    from scripts.capture_gold_star_matched_pairs import _capture_integrity_passed
+
+    report = deepcopy(_valid_integrity_report())
+    report["cases"][0]["case_family"] = {"unexpected": "object"}
+    assert _capture_integrity_passed(report) is False
+
+    report = deepcopy(_valid_integrity_report())
+    report["cases"][0]["case_family"] = " padded-family "
+    assert _capture_integrity_passed(report) is False
+
+
 def test_capture_integrity_rejects_empty_or_duplicate_pre_registered_case_ids():
     from copy import deepcopy
     from scripts.capture_gold_star_matched_pairs import _capture_integrity_passed
