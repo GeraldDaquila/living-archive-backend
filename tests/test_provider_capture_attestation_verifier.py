@@ -92,7 +92,7 @@ class ProviderCaptureAttestationVerifierTests(unittest.TestCase):
                     }
                 }]), stderr=""
             )
-            with patch("scripts.verify_provider_capture_attestations.subprocess.run", return_value=completed), patch.object(Path, "read_bytes", side_effect=OSError("read denied")):
+            with patch("scripts.verify_provider_capture_attestations.subprocess.run", side_effect=lambda command, **kwargs: GH_VERSION_OK if command == ["gh", "version"] else completed), patch.object(Path, "read_bytes", side_effect=OSError("read denied")):
                 result = verify_artifact(artifact)
             self.assertFalse(result["verified"])
             self.assertEqual(result["reason"], "artifact_read_failed")
@@ -135,7 +135,9 @@ class ProviderCaptureAttestationVerifierTests(unittest.TestCase):
                 }]), stderr=""
             )
 
-            def replace_artifact(*args, **kwargs):
+            def replace_artifact(command, **kwargs):
+                if command == ["gh", "version"]:
+                    return GH_VERSION_OK
                 artifact.write_text('{"replaced":true}', encoding="utf-8")
                 return completed
 
@@ -151,7 +153,7 @@ class ProviderCaptureAttestationVerifierTests(unittest.TestCase):
             completed = subprocess.CompletedProcess(
                 args=["gh"], returncode=1, stdout="", stderr="no matching attestation"
             )
-            with patch("scripts.verify_provider_capture_attestations.subprocess.run", return_value=completed):
+            with patch("scripts.verify_provider_capture_attestations.subprocess.run", side_effect=lambda command, **kwargs: GH_VERSION_OK if command == ["gh", "version"] else completed):
                 result = verify_artifact(artifact)
             self.assertFalse(result["verified"])
             self.assertEqual(result["reason"], "github_attestation_verification_failed")
