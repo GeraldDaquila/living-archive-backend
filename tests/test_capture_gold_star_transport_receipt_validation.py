@@ -130,52 +130,96 @@ def test_receipt_validator_rejects_missing_or_malformed_response_digest():
 
 
 
-def test_transport_evidence_declarations_resolve_to_real_provider_bank_adapters():
-    """Every declared evidence adapter must exist as a callable Bank adapter."""
+def test_transport_evidence_capabilities_are_owned_by_dispatch_descriptors():
+    """Each capture capability comes from the exact descriptor used by dispatch."""
     import provider_bank
 
-    declared_providers = {
-        "groq": "_groq",
-        "gemini": "_gemini",
-        "workers_ai": "_workers_ai",
-        "openrouter": "_compatible",
-        "nvidia": "_compatible",
-        "mistral": "_compatible",
-        "cloudflare_gateway": "_compatible",
+    expected = {
+        "groq": ("_groq", "sdk_uninstrumented"),
+        "gemini": ("_gemini", "shared_http_json_receipt"),
+        "workers_ai": ("_workers", "shared_http_json_receipt"),
+        "openrouter": ("_openai_compatible", "shared_http_json_receipt"),
+        "nvidia": ("_openai_compatible", "shared_http_json_receipt"),
+        "mistral": ("_openai_compatible", "shared_http_json_receipt"),
+        "cloudflare_gateway": ("_openai_compatible", "shared_http_json_receipt"),
     }
-    for provider, expected_adapter in declared_providers.items():
-        adapter_name = provider_bank._provider_adapter_name(provider)
-        assert adapter_name == expected_adapter
-        assert callable(getattr(provider_bank, adapter_name, None))
-        assert provider_bank.transport_evidence_mode(provider, "test-model") in {
-            "sdk_uninstrumented", "shared_http_json_receipt",
-        }
+    for provider, (adapter_name, evidence_mode) in expected.items():
+        descriptor = provider_bank._provider_adapter_descriptor(provider)
+        assert descriptor is not None
+        assert descriptor.adapter is getattr(provider_bank, adapter_name)
+        assert callable(descriptor.adapter)
+        assert descriptor.transport_evidence_mode == evidence_mode
+        assert provider_bank.transport_evidence_mode(provider, "test-model") == evidence_mode
+        assert provider_bank._provider_adapter_name(provider) == adapter_name
 
-    assert set(provider_bank._TRANSPORT_EVIDENCE_BY_ADAPTER) == {
-        "_groq", "_gemini", "_compatible", "_workers_ai",
-    }
+    assert provider_bank._provider_adapter_descriptor("future-provider") is None
+    assert provider_bank.transport_evidence_mode("future-provider", "model") == "unknown"
+    assert provider_bank.transport_evidence_mode("gemini", "") == "unknown"
 
 
-def test_evidence_adapter_declaration_stays_aligned_with_provider_bank_dispatch():
-    """Fail tests if _call routes a declared lane through a different adapter."""
+def test_provider_bank_dispatch_invokes_descriptor_adapter():
+    """Dispatch calls the descriptor's callable rather than a parallel adapter map."""
     import inspect
     import provider_bank
 
     dispatch_source = inspect.getsource(provider_bank._call)
-    expected_dispatch_calls = {
-        "groq": "_groq(",
-        "gemini": "_gemini(",
-        "workers_ai": "_workers(",
-        "openrouter": "_openai_compatible(",
-        "nvidia": "_openai_compatible(",
-        "mistral": "_openai_compatible(",
-        "cloudflare_gateway": "_openai_compatible(",
-    }
-    for provider, adapter_call in expected_dispatch_calls.items():
-        marker = f'if provider == "{provider}"'
-        assert marker in dispatch_source
-        branch_start = dispatch_source.index(marker)
-        next_branch = dispatch_source.find("\\n    if provider == ", branch_start + len(marker))
-        branch = dispatch_source[branch_start:next_branch if next_branch >= 0 else len(dispatch_source)]
-        assert adapter_call in branch, f"{provider} dispatch branch drifted from declared adapter"
-        assert provider_bank._provider_adapter_name(provider) in provider_bank._TRANSPORT_EVIDENCE_BY_ADAPTER
+    assert "_provider_adapter_descriptor(provider).adapter(" in dispatch_source
+    assert "_TRANSPORT_EVIDENCE_BY_ADAPTER" not in inspect.getsource(provider_bank)
+    for provider in provider_bank._PROVIDER_ADAPTERS:
+        assert f'if provider == "{provider}"' in dispatch_source or provider == "openrouter"
+    # OpenAI-compatible lanes share the same descriptor adapter while retaining
+    # their provider-specific endpoint/key configuration inside _call.
+    assert provider_bank._PROVIDER_ADAPTERS["openrouter"].adapter is provider_bank._PROVIDER_ADAPTERS["nvidia"].adapter
+
+
+def test_provider_bank_dispatch_calls_each_lane_descriptor(monkeypatch):
+    """Exercise _call so each provider dispatch is tied to its descriptor callable."""
+    import provider_bank
+
+    calls = []
+    def adapter(*args, **kwargs):
+        calls.append((args, kwargs))
+        return "descriptor-dispatched"
+
+    cases = [
+        ("groq", {}),
+        ("gemini", {"GEMINI_API_KEY": "test-key"}),
+        ("workers_ai", {}),
+        ("openrouter", {"OPENROUTER_API_KEY": "test-key"}),
+        ("mistral", {"MISTRAL_API_KEY": "test-key"}),
+        ("nvidia", {"NVIDIA_API_KEY": "test-key"}),
+        ("cloudflare_gateway", {}),
+    ]
+    monkeypatch.setattr(provider_bank, "_cloudflare_credentials", lambda: ("test-token", "test-account"))
+    for provider, env in cases:
+        for key in ("GEMINI_API_KEY", "GOOGLE_GEMINI_API_KEY", "OPENROUTER_API_KEY",
+                    "MISTRAL_API_KEY", "NVIDIA_API_KEY"):
+            monkeypatch.delenv(key, raising=False)
+        for key, value in env.items():
+            monkeypatch.setenv(key, value)
+        descriptor = provider_bank._provider_adapter_descriptor(provider)
+        monkeypatch.setattr(descriptor, "adapter", adapter)
+        result = provider_bank._call(
+            True, {"provider": provider, "model": "test-model"},
+            [{"role": "user", "content": "synthetic"}], 32,
+        )
+        assert result == "descriptor-dispatched"
+        assert len(calls) == 1, f"{provider} did not invoke its descriptor adapter exactly once"
+        args, kwargs = calls[0]
+        assert kwargs == {"timeout": None}
+        if provider == "groq":
+            assert args == (True, "test-model", [{"role": "user", "content": "synthetic"}], 32, None)
+        elif provider == "gemini":
+            assert args == ("test-key", "test-model", [{"role": "user", "content": "synthetic"}], 32, None)
+        elif provider == "workers_ai":
+            assert args == ("test-token", "test-account", "test-model", [{"role": "user", "content": "synthetic"}], 32, None)
+        else:
+            expected_base = {
+                "openrouter": "https://openrouter.ai/api/v1",
+                "mistral": "https://api.mistral.ai/v1",
+                "nvidia": "https://integrate.api.nvidia.com/v1",
+                "cloudflare_gateway": "https://api.cloudflare.com/client/v4/accounts/test-account/ai/v1",
+            }[provider]
+            expected_key = "test-token" if provider == "cloudflare_gateway" else "test-key"
+            assert args == (expected_base, expected_key, provider, "test-model", [{"role": "user", "content": "synthetic"}], 32, None)
+        calls.clear()
