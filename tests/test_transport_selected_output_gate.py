@@ -13,9 +13,10 @@ def fixture():
     collector.record(call.enter())
     for phase in (TransportDisposition.RESPONSE_RECEIVED,
                   TransportDisposition.BODY_COMPLETE,
-                  TransportDisposition.DECODE_COMPLETE,
-                  TransportDisposition.PARSE_COMPLETE):
+                  TransportDisposition.DECODE_COMPLETE):
         collector.record(call.observe(phase, response_received=True, http_status=200))
+    collector.record(call.finish(TransportDisposition.PARSE_COMPLETE,
+                                 response_received=True, http_status=200))
     events = collector.snapshot()
     selection = SelectedAttempt(call.invocation_id, call.provider, call.model, "route_policy_selected")
     acceptance = OutputAcceptance(call.invocation_id, call.provider, call.model,
