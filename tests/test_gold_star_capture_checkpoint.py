@@ -372,3 +372,45 @@ def test_checkpoint_rejects_in_flight_case_id_drift(tmp_path):
     }
     with pytest.raises(ValueError, match="must match completed pair metadata"):
         _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+def test_checkpoint_rejects_last_completed_summary_not_in_arm_records(tmp_path):
+    import pytest
+
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 2, "completed_arm_count": 1,
+        "arms": [{"case_index": 1, "case_id": "heldout-1", "arm": "control"}],
+        "last_completed_case_index": 2, "last_completed_arm": "treatment",
+    }
+    with pytest.raises(ValueError, match="identify a completed arm"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+def test_checkpoint_rejects_unpaired_last_attempted_summary_fields(tmp_path):
+    import pytest
+
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 0,
+        "arms": [], "last_attempted_case_index": 1,
+    }
+    with pytest.raises(ValueError, match="must be supplied together"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+def test_checkpoint_last_attempted_summary_matches_in_flight_arm(tmp_path):
+    import pytest
+
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 0,
+        "arms": [],
+        "last_attempted_case_index": 1, "last_attempted_arm": "control",
+        "in_flight_arm": {
+            "case_index": 1, "case_id": "heldout-1", "arm": "treatment",
+            "started_at": "2026-12-04T00:00:00+00:00",
+        },
+    }
+    with pytest.raises(ValueError, match="must match its in-flight arm"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
