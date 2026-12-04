@@ -58,11 +58,37 @@ def verify_artifact(path: Path, *, gh: str = "gh") -> dict:
             "artifact": str(path), "verified": False,
             "reason": "attestation_verifier_returned_no_verified_statement",
         }
+    # A zero exit code and nonempty JSON array are not sufficient evidence if
+    # the output is malformed or lacks the verification result structure.
+    # GitHub CLI documents verificationResult.signature.certificate,
+    # verificationResult.verifiedTimestamps, and verificationResult.statement.
+    for item in verified:
+        if not isinstance(item, dict):
+            return {"artifact": str(path), "verified": False,
+                    "reason": "attestation_verifier_output_invalid_entry"}
+        result = item.get("verificationResult")
+        if not isinstance(result, dict):
+            return {"artifact": str(path), "verified": False,
+                    "reason": "attestation_verifier_returned_no_verified_statement"}
+        signature = result.get("signature")
+        certificate = signature.get("certificate") if isinstance(signature, dict) else None
+        timestamps = result.get("verifiedTimestamps")
+        statement = result.get("statement")
+        if not isinstance(certificate, dict) or not certificate:
+            return {"artifact": str(path), "verified": False,
+                    "reason": "attestation_verification_certificate_missing"}
+        if not isinstance(timestamps, list) or not timestamps:
+            return {"artifact": str(path), "verified": False,
+                    "reason": "attestation_verified_timestamp_missing"}
+        if not isinstance(statement, dict) or not isinstance(statement.get("subject"), list) or not statement.get("subject") or not statement.get("predicateType"):
+            return {"artifact": str(path), "verified": False,
+                    "reason": "attestation_verified_statement_incomplete"}
     return {
         "artifact": str(path), "verified": True,
         "verified_attestation_count": len(verified),
         "repository": REPOSITORY,
         "signer_workflow": SIGNER_WORKFLOW,
+        "verification_output_structure_checked": True,
     }
 
 
