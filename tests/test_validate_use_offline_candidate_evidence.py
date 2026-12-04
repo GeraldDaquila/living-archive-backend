@@ -65,6 +65,16 @@ class CandidateEvidenceValidationTests(unittest.TestCase):
             expected_run_id=RUN, expected_job_outcome="success",
         )
 
+
+    def test_bundled_attested_manifest_mismatch_is_rejected(self):
+        bundled = self.reports / "manifest.v1.json"
+        altered = dict(self.manifest)
+        altered["suites"] = []
+        bundled.write_text(json.dumps(altered), encoding="utf-8")
+        result = self.validate()
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("bundled attested manifest" in e for e in result["errors"]))
+
     def test_valid_candidate_bound_mandatory_report_passes(self):
         result = self.validate()
         self.assertTrue(result["valid"], result["errors"])
