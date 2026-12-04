@@ -7,17 +7,25 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Callable
+import hashlib
 
 from transport_origin_attestation import TransportInvocation
 
 
+def _digest(data: bytes | None) -> str | None:
+    return hashlib.sha256(data).hexdigest() if data is not None else None
+
+
 @dataclass(frozen=True)
 class MockAttempt:
+    """Payload-free per-attempt result; retain digest/length, not response bytes."""
     invocation_id: str
     provider: str
     model: str
-    response_bytes: bytes | None
-    extracted_bytes: bytes | None
+    response_byte_length: int | None
+    response_sha256: str | None
+    extracted_byte_length: int | None
+    extracted_sha256: str | None
     accepted: bool
     terminal: str
 
@@ -32,7 +40,6 @@ class MockPipelineResult:
 @dataclass(frozen=True)
 class MockAttemptDiagnostic:
     """Payload-free attempt summary retained only on pipeline exhaustion."""
-
     invocation_id: str
     provider: str
     model: str
@@ -42,7 +49,6 @@ class MockAttemptDiagnostic:
 
 class MockPipelineError(RuntimeError):
     """Exhausted mock run with bounded, content-free attempt diagnostics."""
-
     def __init__(self, attempts: tuple[MockAttemptDiagnostic, ...]):
         super().__init__("no mock attempt reached exact-byte acceptance")
         self.attempts = attempts
@@ -63,7 +69,9 @@ def run_injected_mock_pipeline(
     callback. Every retry gets a new invocation. This seam does not synthesize
     response/body/decode/parse phase receipts: its transport callback only
     supplies mock bytes. The exact extracted bytes are passed to acceptance,
-    which must return literal True.
+    which must return literal True. Returned attempt summaries retain hashes and
+    lengths only; raw response/extraction payloads are not copied into history.
+    The selected accepted bytes are returned separately for the mock consumer.
     """
     if not callable(transport) or not callable(extract) or not callable(accept):
         raise TypeError("transport, extract, and accept must be callable")
@@ -94,9 +102,12 @@ def run_injected_mock_pipeline(
             # Do not retain exception text, request content, or secrets.
             terminal = "callback_error:" + type(exc).__name__
 
-        attempts.append(MockAttempt(invocation.invocation_id, invocation.provider,
-                                   invocation.model, response, extracted, accepted,
-                                   terminal))
+        attempts.append(MockAttempt(
+            invocation.invocation_id, invocation.provider, invocation.model,
+            len(response) if response is not None else None, _digest(response),
+            len(extracted) if extracted is not None else None, _digest(extracted),
+            accepted, terminal,
+        ))
         if accepted:
             ids = [item.invocation_id for item in attempts]
             if len(ids) != len(set(ids)):
