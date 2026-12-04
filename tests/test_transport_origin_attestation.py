@@ -260,6 +260,14 @@ class TransportOriginAttestationTests(unittest.TestCase):
         self.assertEqual([event.disposition for event in events], [TransportDisposition.ENTERED, TransportDisposition.RESPONSE_RECEIVED])
         self.assertEqual(events[0].invocation_id, events[1].invocation_id)
 
+    def test_mockable_transport_classifies_redirect_as_unexpected_status(self):
+        collector = TransportAttemptCollector()
+        call = TransportInvocation("gemini", "model-x")
+        execute_mockable_transport(call, collector, lambda: (object(), 302))
+        terminal = collector.snapshot()[-1]
+        self.assertEqual(terminal.disposition, TransportDisposition.UNEXPECTED_HTTP_STATUS)
+        self.assertEqual(terminal.http_status, 302)
+
     def test_mockable_transport_records_timeout_without_exception_text(self):
         collector = TransportAttemptCollector()
         call = TransportInvocation("gemini", "model-x")
