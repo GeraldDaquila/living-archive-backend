@@ -5,6 +5,8 @@ on:
     paths:
       - "transport_origin_attestation.py"
       - "tests/test_transport_origin_attestation.py"
+      - "transport_mock_adapter_acceptance.py"
+      - "tests/test_transport_mock_adapter_acceptance.py"
       - ".github/workflows/transport-origin-attestation-tests.yml"
   push:
     branches:
@@ -27,3 +29,5 @@ jobs:
           python-version: "3.11"
       - name: Run isolated transport attestation tests
         run: python -m unittest discover -s tests -p "test_transport_origin_attestation.py" -v
+      - name: Run mock adapter acceptance seam tests
+        run: python -m unittest discover -s tests -p "test_transport_mock_adapter_acceptance.py" -v
