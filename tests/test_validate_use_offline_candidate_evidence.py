@@ -25,7 +25,7 @@ class CandidateEvidenceValidationTests(unittest.TestCase):
                 "scope": "offline", "evidence": "full report",
             }],
         }
-        self.manifest_path.write_text(json.dumps(self.manifest), encoding="utf-8")
+        self.manifest_path.write_text(json.dumps(self.manifest), encoding="utf-8")\n        (self.reports / "manifest.v1.json").write_text(json.dumps(self.manifest), encoding="utf-8")
         self.write_reports()
 
     def tearDown(self):
