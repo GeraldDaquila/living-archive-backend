@@ -250,7 +250,7 @@ def execute_mockable_transport(
     if not isinstance(status, int) or isinstance(status, bool):
         # A response object was returned, but the adapter cannot safely
         # attest status; record a bounded post-response failure.
-        collector.record(invocation.finish(
+        record_best_effort(invocation.finish(
             TransportDisposition.RESPONSE_METADATA_ERROR, response_received=True
         ))
         raise TypeError("transport returned invalid HTTP status metadata")
@@ -265,7 +265,7 @@ def execute_mockable_transport(
         disposition = TransportDisposition.HTTP_ERROR
     else:
         disposition = TransportDisposition.UNEXPECTED_HTTP_STATUS
-    collector.record(invocation.finish(
+    record_best_effort(invocation.finish(
         disposition, response_received=True, http_status=status
     ))
     return response, status
