@@ -1,7 +1,7 @@
 # USE Offline Candidate Gate — Adoption Gap and Closure Plan
 
 **Audit date:** 2026-12-04  
-**Current candidate:** `3f67d0feb6908bb6792e39fba4cf04d128ff91c5`  
+**Current candidate:** `14ea5bf1629ce16ac555b2b00d63797aeb261407`  
 **Related draft PR:** #2596  
 **Status:** Engineering finding; no release or governance approval implied
 
@@ -11,7 +11,7 @@
 - Compile, registry validation, Guide composition QA, HRN relational-return QA, local API smoke contracts, selected Guide/registry regression, deterministic safety QA, and safety state-machine tests passed.
 - Safety state-machine suite reported 37 passed.
 - A SHA-bound Markdown/JSON evidence artifact was uploaded and inspected.
-- The PR remains draft, open, unmerged, mergeable, and has no submitted reviews, inline review threads, or discussion comments at this audit.
+- PR #2596 remains draft, open, and unmerged; evidence updates and comments have been added as the pilot evolved.
 - The successful result is offline candidate evidence only. It does not establish live provider behavior, deployed runtime identity, visitor acceptance, deployment readiness, or production release readiness.
 
 ## Material design/implementation discrepancy
@@ -64,5 +64,5 @@ Only after the manifest, full inventory, failure-path tests, repeat runs, and re
 
 ## Decision
 
-**Current status: pilot passed; gate adoption pending.**  
+**Current status: pilot passed and exact-head revalidated on `14ea5bf1629ce16ac555b2b00d63797aeb261407`; gate adoption pending.**  
 Production, Render configuration, secrets, branch protection, main branch, and live visitor/provider systems remain untouched.
