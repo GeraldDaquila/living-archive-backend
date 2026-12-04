@@ -69,10 +69,23 @@ class ManifestValidatorTests(unittest.TestCase):
         data["rules"] = {}
         self.assertTrue(any("fail_closed" in e for e in validator.validate_manifest(data)))
 
-    def test_non_boolean_mandatory_scope_fails(self):
+    def test_non_boolean_pilot_scope_fails_even_without_full_scope_field(self):
         data = valid_manifest()
         data["suites"][0]["mandatory_for_offline_pilot"] = "yes"
-        self.assertTrue(any("must be booleans" in e for e in validator.validate_manifest(data)))
+        self.assertTrue(any("mandatory_for_offline_pilot must be a boolean" in e
+                            for e in validator.validate_manifest(data)))
+
+    def test_non_boolean_full_scope_fails_even_when_pilot_is_valid(self):
+        data = valid_manifest()
+        data["suites"][0]["mandatory_for_full_offline_suite"] = 1
+        self.assertTrue(any("mandatory_for_full_offline_suite must be a boolean" in e
+                            for e in validator.validate_manifest(data)))
+
+    def test_missing_both_scope_fields_fails(self):
+        data = valid_manifest()
+        del data["suites"][0]["mandatory_for_offline_pilot"]
+        self.assertTrue(any("must declare boolean mandatory scope" in e
+                            for e in validator.validate_manifest(data)))
 
     def test_missing_mandatory_evidence_blocks(self):
         self.assertEqual(validator.aggregate({}, {"suite-a"}), "FAIL_CLOSED")
