@@ -84,6 +84,20 @@ class MockPipelineTests(unittest.TestCase):
             MockPipelineResult((corrupted,), result.selected_invocation_id,
                                result.accepted_bytes)
 
+    def test_result_rejects_second_acceptance_after_selected_attempt(self):
+        result = run_injected_mock_pipeline(
+            "mock-provider", "mock-model", lambda: b"raw",
+            lambda raw: b"accepted", lambda payload: True, max_attempts=1)
+        attempt = result.attempts[0]
+        later_accepted = type(attempt)(
+            "different-invocation", attempt.provider, attempt.model,
+            attempt.response_byte_length, attempt.response_sha256,
+            attempt.extracted_byte_length, attempt.extracted_sha256, True, "accepted")
+        with self.assertRaises(ValueError):
+            MockPipelineResult((attempt, later_accepted),
+                               result.selected_invocation_id,
+                               result.accepted_bytes)
+
     def test_result_rejects_unaccepted_selected_attempt(self):
         result = run_injected_mock_pipeline(
             "mock-provider", "mock-model", lambda: b"raw",
