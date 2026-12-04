@@ -1118,7 +1118,7 @@ async def capture(args) -> dict:
         "model": model,
         "provider_call_spacing_seconds": args.inter_call_delay_seconds,
         "provider_call_timeout_seconds": args.provider_timeout_seconds,
-        "arm_order_policy": "counterbalanced_by_case_index_control_first_on_even_treatment_first_on_odd",
+        "arm_order_policy": "counterbalanced_zero_based_case_index_even_control_first_odd_treatment_first",
         "composition_contract_version": COMPOSITION_CONTRACT_VERSION,
         "gold_star_registry_sha256": registry_sha,
         "selector_negative_control": {
