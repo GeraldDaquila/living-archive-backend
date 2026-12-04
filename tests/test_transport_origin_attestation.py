@@ -168,6 +168,38 @@ class TransportOriginAttestationTests(unittest.TestCase):
                 )
 
 
+    def test_phase_collector_rejected_event_does_not_mutate_state(self):
+        c = TransportPhaseCollector()
+        call = TransportInvocation("gemini", "model-x")
+        entry = call.enter()
+        c.record(entry)
+        bad = call.observe(TransportDisposition.PARSE_COMPLETE,
+            response_received=True, http_status=200)
+        before = c.snapshot()
+        with self.assertRaises(ValueError):
+            c.record(bad)
+        self.assertEqual(c.snapshot(), before)
+        self.assertEqual(c.incomplete_invocations(), (call.invocation_id,))
+        c.record(call.observe(TransportDisposition.RESPONSE_RECEIVED,
+            response_received=True, http_status=200))
+        self.assertEqual(len(c.snapshot()), 2)
+
+    def test_phase_collector_keeps_concurrent_attempts_isolated(self):
+        c = TransportPhaseCollector()
+        first = TransportInvocation("gemini", "model-a")
+        second = TransportInvocation("openrouter", "model-b")
+        c.record(first.enter())
+        c.record(second.enter())
+        c.record(second.observe(TransportDisposition.RESPONSE_RECEIVED,
+            response_received=True, http_status=200))
+        c.record(first.observe(TransportDisposition.TIMEOUT,
+            response_received=False, http_status=None))
+        self.assertEqual(c.incomplete_invocations(), ())
+        events = c.snapshot()
+        self.assertEqual(events[0].invocation_id, events[3].invocation_id)
+        self.assertEqual(events[1].invocation_id, events[2].invocation_id)
+        self.assertNotEqual(events[0].invocation_id, events[1].invocation_id)
+
     def test_phase_collector_rejects_fabricated_entry_without_provenance(self):
         c = TransportPhaseCollector()
         fabricated = TransportAttestation("made-up", "gemini", "model-x",
