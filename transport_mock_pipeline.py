@@ -49,8 +49,11 @@ class MockPipelineResult:
                     if attempt.invocation_id == self.selected_invocation_id]
         if len(selected) != 1 or not selected[0].accepted:
             raise ValueError("selected invocation must identify exactly one accepted attempt")
-        if any(attempt.accepted for attempt in self.attempts[:-1]):
-            raise ValueError("selected accepted attempt must be the first and only acceptance")
+        accepted_attempts = [attempt for attempt in self.attempts if attempt.accepted]
+        if len(accepted_attempts) != 1:
+            raise ValueError("attempt history must contain exactly one accepted attempt")
+        if selected[0] is not self.attempts[-1]:
+            raise ValueError("selected acceptance must terminate the attempt history")
         if selected[0].extracted_byte_length != len(self.accepted_bytes):
             raise ValueError("accepted bytes length does not match selected attempt evidence")
         if selected[0].extracted_sha256 != _digest(self.accepted_bytes):
