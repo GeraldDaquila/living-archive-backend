@@ -2,7 +2,7 @@
 import unittest
 import hashlib
 
-from transport_mock_pipeline import MockPipelineError, MockPipelineResult, run_injected_mock_pipeline
+from transport_mock_pipeline import MockAttemptDiagnostic, MockPipelineError, MockPipelineResult, run_injected_mock_pipeline
 
 
 class MockPipelineTests(unittest.TestCase):
@@ -202,6 +202,26 @@ class MockPipelineTests(unittest.TestCase):
         self.assertNotIn("private detail", str(caught.exception))
         self.assertNotIn("response", repr(attempts))
         self.assertNotIn("private detail", repr(attempts))
+
+    def test_exhaustion_diagnostic_rejects_malformed_identity_and_disposition(self):
+        for args in (
+            ("", "provider", "model", False, "callback_error"),
+            ("id", " ", "model", False, "callback_error"),
+            ("id", "provider", "model", 1, "callback_error"),
+            ("id", "provider", "model", False, "unknown"),
+            ("id", "provider", "model", True, "callback_error"),
+            ("id", "provider", "model", False, "accepted"),
+        ):
+            with self.subTest(args=args), self.assertRaises((ValueError, TypeError)):
+                MockAttemptDiagnostic(*args)
+
+    def test_exhaustion_diagnostic_accepts_closed_valid_states(self):
+        self.assertEqual(MockAttemptDiagnostic("id", "provider", "model", False,
+                                               "callback_error").terminal,
+                         "callback_error")
+        self.assertEqual(MockAttemptDiagnostic("id", "provider", "model", True,
+                                               "accepted").terminal,
+                         "accepted")
 
     def test_attempt_bound_validated(self):
         for count in (0, 9, True, 1.5):
