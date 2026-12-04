@@ -499,6 +499,15 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
         raise ValueError("Capture checkpoint must identify its runtime commit.")
     if not isinstance(checkpoint.get("case_count"), int) or checkpoint["case_count"] < 1:
         raise ValueError("Capture checkpoint must declare a positive case count.")
+    for field in ("evaluation_id", "runtime_commit", "provider", "model"):
+        value = checkpoint.get(field)
+        if value is not None and (
+            not isinstance(value, str) or not value or len(value) > 128
+            or any(character.isspace() for character in value)
+        ):
+            raise ValueError(f"Capture checkpoint {field} must be a bounded identifier.")
+    if checkpoint.get("note") != "Partial capture evidence only; not attested or a completed evaluation.":
+        raise ValueError("Capture checkpoint note must use the fixed partial-evidence disclaimer.")
     # Persist only a deliberately small, public progress schema. Arm outputs
     # contain response/provenance payloads and may acquire new sensitive fields
     # over time; copying arbitrary nested result dictionaries here would make a
