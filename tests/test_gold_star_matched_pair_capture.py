@@ -600,3 +600,28 @@ def test_capture_integrity_rejects_unbound_case_base_prompt_fingerprint():
     report["cases"][0]["base_prompt_fingerprint"] = "unbound-case-fingerprint"
 
     assert _capture_integrity_passed(report) is False
+
+
+def test_capture_checkpoint_atomically_replaces_progress_without_review_key_material(tmp_path):
+    import json
+    from scripts.capture_gold_star_matched_pairs import _write_capture_checkpoint
+
+    checkpoint = {
+        "schema_version": "1.0",
+        "status": "in_progress",
+        "evaluation_id": "checkpoint-test",
+        "completed_arm_count": 1,
+        "arms": [{"case_id": "case-1", "arm": "control", "result": {"response": "partial output"}}],
+        "note": "Partial capture evidence only; not attested or a completed evaluation.",
+    }
+    target = _write_capture_checkpoint(tmp_path, checkpoint)
+    checkpoint["completed_arm_count"] = 2
+    checkpoint["arms"].append({"case_id": "case-1", "arm": "treatment", "result": {"response": "partial output"}})
+    _write_capture_checkpoint(tmp_path, checkpoint)
+
+    persisted = json.loads(target.read_text(encoding="utf-8"))
+    assert persisted == checkpoint
+    assert persisted["status"] == "in_progress"
+    assert "unblinding_key" not in persisted
+    assert "_unblinding_key" not in persisted
+    assert not (tmp_path / "capture-progress.json.tmp").exists()
