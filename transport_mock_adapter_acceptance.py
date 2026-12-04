@@ -1,8 +1,8 @@
-"""Mock-only adapter extraction/acceptance harness for candidate attestation.
+"""Mock adapter-to-acceptance harness with explicit response/extraction binding.
 
-This models the trusted sequence: transport lifecycle completes, adapter
-extracts exact output bytes, then Provider Bank acceptance validates those
-same bytes. It performs no provider/network calls and is not runtime-wired.
+No network or provider code is invoked. The response and extracted payloads are
+caller-supplied mock bytes; this models the future boundary but cannot authenticate
+their physical origin.
 """
 from __future__ import annotations
 
@@ -12,6 +12,9 @@ from transport_origin_attestation import (
     TransportDisposition, TransportInvocation, TransportPhaseCollector,
 )
 from transport_output_bytes_evidence import attest_output_bytes
+from transport_adapter_byte_binding import (
+    bind_adapter_bytes, validate_adapter_byte_binding,
+)
 from transport_output_acceptance import OutputAcceptance
 from transport_attempt_selection import SelectedAttempt
 from transport_selected_output_gate import SelectedOutput
@@ -25,13 +28,15 @@ class MockAdapterResult:
     acceptance: OutputAcceptance
     output: SelectedOutput
     byte_evidence: object
+    adapter_binding: object
     extracted_bytes: bytes
 
 
 def run_mock_adapter_acceptance(provider: str, model: str, response_bytes: bytes,
                                 *, extracted_bytes: bytes | None = None,
-                                bank_bytes: bytes | None = None) -> MockAdapterResult:
-    """Produce local mock evidence and validate accepted output byte identity."""
+                                bank_bytes: bytes | None = None,
+                                transform_id: str = "mock-extract-v1") -> MockAdapterResult:
+    """Model response → extraction → Provider Bank exact-byte acceptance."""
     if not isinstance(response_bytes, bytes):
         raise TypeError("mock response must be bytes")
     extracted = response_bytes if extracted_bytes is None else extracted_bytes
@@ -47,12 +52,20 @@ def run_mock_adapter_acceptance(provider: str, model: str, response_bytes: bytes
                   TransportDisposition.DECODE_COMPLETE):
         collector.record(invocation.observe(
             phase, response_received=True, http_status=200))
-    # Parse completion closes the attempt; terminal events use finish().
     collector.record(invocation.finish(
         TransportDisposition.PARSE_COMPLETE,
         response_received=True, http_status=200))
 
-    # In this mock seam the adapter extraction boundary is explicit.
+    # Simulate a trusted adapter producing a declared transform binding.
+    binding = bind_adapter_bytes(invocation.invocation_id, invocation.provider,
+                                 invocation.model, response_bytes, extracted,
+                                 transform_id=transform_id)
+    validate_adapter_byte_binding(
+        binding, invocation_id=invocation.invocation_id,
+        provider=invocation.provider, model=invocation.model,
+        response_bytes=response_bytes, extracted_bytes=extracted,
+        transform_id=transform_id)
+
     evidence = attest_output_bytes(invocation.invocation_id, invocation.provider,
                                   invocation.model, extracted)
     selection = SelectedAttempt(invocation.invocation_id, invocation.provider,
@@ -64,4 +77,4 @@ def run_mock_adapter_acceptance(provider: str, model: str, response_bytes: bytes
     validate_selected_output_bytes(
         collector.snapshot(), selection, acceptance, output, evidence, accepted)
     return MockAdapterResult(collector.snapshot(), selection, acceptance, output,
-                             evidence, extracted)
+                             evidence, binding, extracted)
