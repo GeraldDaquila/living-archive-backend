@@ -131,7 +131,7 @@ jobs:
         env:
           CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || inputs.candidate_sha }}
         run: |
-          python scripts/run_use_offline_manifest_suites.py --candidate-sha "$CANDIDATE_SHA"
+          PYTHONPATH=. python scripts/run_use_offline_manifest_suites.py --candidate-sha "$CANDIDATE_SHA"
 
       - name: Write SHA-bound candidate evidence report
         if: always()
