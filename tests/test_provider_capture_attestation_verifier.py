@@ -171,7 +171,7 @@ class ProviderCaptureAttestationVerifierTests(unittest.TestCase):
                     }
                 }]), stderr=""
             )
-            with patch("scripts.verify_provider_capture_attestations.subprocess.run", return_value=completed):
+            with patch("scripts.verify_provider_capture_attestations.subprocess.run", side_effect=lambda command, **kwargs: GH_VERSION_OK if command == ["gh", "version"] else completed):
                 result = verify_capture_directory(directory)
             self.assertTrue(result["all_artifacts_verified"])
             self.assertEqual(result["status"], "GITHUB_ARTIFACT_PROVENANCE_VERIFIED_LIMITED_SCOPE")
