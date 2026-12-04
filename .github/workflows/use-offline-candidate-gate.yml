@@ -26,8 +26,6 @@ jobs:
     timeout-minutes: 120
     permissions:
       contents: read
-      id-token: write
-      attestations: write
     steps:
       - name: Checkout exact candidate commit
         uses: actions/checkout@v4
@@ -154,14 +152,6 @@ jobs:
           python -c "import json,os; json.dump({\"candidate_sha\":os.environ[\"CANDIDATE_SHA\"],\"run_id\":os.environ[\"GITHUB_RUN_ID\"],\"job_outcome\":os.environ[\"QA_OUTCOME\"],\"scope\":\"offline repository-local compile, registry, Guide/API and deterministic safety QA\",\"live_services_touched\":False,\"release_readiness\":\"not established\"},open(\"candidate-evidence/report.json\",\"w\"),indent=2); print()"
           cat candidate-evidence/report.md >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Attest candidate evidence report with GitHub provenance
-        if: always()
-        uses: actions/attest@v4
-        with:
-          subject-path: |
-            candidate-evidence/report.json
-            candidate-evidence/report.md
-
       - name: Upload SHA-bound candidate evidence report
         if: always()
         uses: actions/upload-artifact@v4
@@ -170,3 +160,46 @@ jobs:
           if-no-files-found: error
           retention-days: 30
           path: candidate-evidence/
+
+  attest-evidence:
+    name: Attest validated report (no candidate code)
+    needs: offline-qa
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download candidate evidence artifact only
+        uses: actions/download-artifact@v4
+        with:
+          name: use-offline-candidate-evidence-${{ github.event.pull_request.head.sha || inputs.candidate_sha }}
+          path: candidate-evidence
+
+      - name: Verify report identity and bind to candidate job outcome
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || inputs.candidate_sha }}
+          EXPECTED_RUN_ID: ${{ github.run_id }}
+          EXPECTED_JOB_OUTCOME: ${{ needs.offline-qa.result }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          report = json.loads(Path('candidate-evidence/report.json').read_text())
+          assert report.get('candidate_sha') == os.environ['EXPECTED_SHA'], 'candidate SHA mismatch'
+          assert str(report.get('run_id')) == os.environ['EXPECTED_RUN_ID'], 'workflow run ID mismatch'
+          assert report.get('job_outcome') == os.environ['EXPECTED_JOB_OUTCOME'], 'candidate job outcome mismatch'
+          assert report.get('live_services_touched') is False, 'live-service scope assertion missing'
+          assert report.get('release_readiness') == 'not established', 'release-readiness boundary missing'
+          print('Artifact report identity verified; attestation is provenance only, not semantic test proof.')
+          PY
+
+      - name: Attest report artifact with GitHub provenance
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            candidate-evidence/report.json
+            candidate-evidence/report.md
