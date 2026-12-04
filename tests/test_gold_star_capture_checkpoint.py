@@ -5,9 +5,10 @@ from scripts.capture_gold_star_matched_pairs import _write_capture_checkpoint
 
 def test_capture_checkpoint_is_atomic_and_records_partial_progress(tmp_path):
     checkpoint = {
-        "status": "in_progress",
-        "completed_arm_count": 1,
-        "arms": [{"case_id": "heldout-1", "arm": "control", "result": {"response": "partial"}}],
+        "schema_version": "1.0", "status": "in_progress",
+        "evaluation_id": "evaluation-1", "runtime_commit": "abc123",
+        "case_count": 1, "completed_arm_count": 1,
+        "arms": [{"case_index": 1, "case_id": "heldout-1", "arm": "control"}],
         "note": "Partial capture evidence only; not attested or a completed evaluation.",
     }
 
@@ -21,8 +22,8 @@ def test_capture_checkpoint_is_atomic_and_records_partial_progress(tmp_path):
 
 def test_checkpoint_can_be_replaced_after_next_arm_without_losing_previous(tmp_path):
     output_dir = tmp_path / "capture"
-    first = {"status": "in_progress", "completed_arm_count": 1, "arms": [{"arm": "control"}]}
-    second = {"status": "in_progress", "completed_arm_count": 2, "arms": [{"arm": "control"}, {"arm": "treatment"}]}
+    first = {"status": "in_progress", "evaluation_id": "evaluation-1", "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 1, "arms": [{"case_index": 1, "case_id": "heldout-1", "arm": "control"}]}
+    second = {"status": "in_progress", "evaluation_id": "evaluation-1", "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 2, "arms": [{"case_index": 1, "case_id": "heldout-1", "arm": "control"}, {"case_index": 1, "case_id": "heldout-1", "arm": "treatment"}]}
 
     _write_capture_checkpoint(output_dir, first)
     path = _write_capture_checkpoint(output_dir, second)
@@ -68,7 +69,8 @@ def test_capture_runner_persists_in_flight_arm_before_request_and_clears_after()
 
 def test_checkpoint_rejects_unrecognized_fields_even_when_not_named_sensitive(tmp_path):
     checkpoint = {
-        "status": "in_progress",
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 1,
         "arms": [{"case_index": 1, "case_id": "heldout-1", "arm": "control"}],
         "unexpected_payload": {"raw_model_output": "could leak"},
     }
@@ -81,7 +83,8 @@ def test_checkpoint_rejects_unrecognized_fields_even_when_not_named_sensitive(tm
 
 def test_checkpoint_arm_records_only_progress_metadata(tmp_path):
     checkpoint = {
-        "status": "in_progress",
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 1,
         "arms": [{
             "case_index": 1,
             "case_id": "heldout-1",
@@ -98,7 +101,8 @@ def test_checkpoint_arm_records_only_progress_metadata(tmp_path):
 
 def test_checkpoint_allows_in_flight_progress_metadata(tmp_path):
     checkpoint = {
-        "status": "in_progress",
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 1,
         "arms": [{"case_index": 1, "case_id": "heldout-1", "arm": "control"}],
         "in_flight_arm": {
             "case_index": 1,
