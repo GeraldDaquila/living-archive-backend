@@ -127,6 +127,25 @@ class TransportOriginAttestationTests(unittest.TestCase):
                 "orphan-id", "gemini", "model-x", TransportDisposition.TIMEOUT
             ))
 
+
+    def test_collector_rejects_terminal_provider_or_model_mismatch(self):
+        collector = TransportAttemptCollector()
+        entry = TransportAttestation(
+            "shared-id", "gemini", "model-x", TransportDisposition.ENTERED
+        )
+        collector.record(entry)
+        mismatched_provider = TransportAttestation(
+            "shared-id", "groq", "model-x", TransportDisposition.TIMEOUT
+        )
+        with self.assertRaises(ValueError):
+            collector.record(mismatched_provider)
+        mismatched_model = TransportAttestation(
+            "shared-id", "gemini", "model-other", TransportDisposition.TIMEOUT
+        )
+        with self.assertRaises(ValueError):
+            collector.record(mismatched_model)
+        self.assertEqual(collector.incomplete_invocations(), ("shared-id",))
+
     def test_collector_reports_unfinished_attempts(self):
         collector = TransportAttemptCollector()
         call = TransportInvocation("gemini", "model-x")
