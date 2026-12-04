@@ -787,3 +787,15 @@ def test_load_cases_rejects_configured_subset_of_case_corpus(tmp_path):
     path.write_text(json.dumps(suite), encoding="utf-8")
     with pytest.raises(RuntimeError, match="entire case corpus"):
         _load_cases(path)
+
+
+def test_load_cases_requires_explicit_case_id_preregistration(tmp_path):
+    import json
+    from scripts.capture_gold_star_matched_pairs import _load_cases, CASE_SET_PATH
+
+    suite = json.loads(CASE_SET_PATH.read_text(encoding="utf-8"))
+    del suite["case_ids"]
+    path = tmp_path / "cases.json"
+    path.write_text(json.dumps(suite), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="explicitly preregister"):
+        _load_cases(path)
