@@ -1159,6 +1159,9 @@ def main_cli() -> int:
         json.dumps({
             "schema_version": "1.0",
             "blind": True,
+            "capture_integrity": report["capture_integrity"],
+            "review_eligible": capture_integrity_passed,
+            "review_block_reason": None if capture_integrity_passed else "capture_invalid",
             "cases": blind_cases,
             "scoring_scale": report["human_review_template"]["scale"],
             "hard_gates": report["human_review_template"]["hard_gates"],
