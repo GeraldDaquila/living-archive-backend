@@ -598,7 +598,6 @@ async def capture(args) -> dict:
                     "schema_sha256": None,
                     "provider_timeout_seconds": args.provider_timeout_seconds,
                 },
-                args.inter_call_delay_seconds,
             )
         except ValueError:
             unsupported_lanes.append(f"{candidate_provider}/{candidate_model}")
