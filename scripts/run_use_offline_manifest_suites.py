@@ -39,14 +39,18 @@ def run_manifest(manifest_path: Path, candidate_sha: str, output_path: Path) -> 
         if suite_id not in required:
             continue
         started = time.time()
+        suite_deadline = time.monotonic() + int(suite["timeout_minutes"]) * 60
         commands = []
         suite_status = "PASS"
         for command in suite["commands"]:
             try:
+                remaining_seconds = suite_deadline - time.monotonic()
+                if remaining_seconds <= 0:
+                    raise subprocess.TimeoutExpired(command, int(suite["timeout_minutes"]) * 60)
                 completed = subprocess.run(
                     ["bash", "-o", "pipefail", "-c", command],
                     check=False,
-                    timeout=int(suite["timeout_minutes"]) * 60,
+                    timeout=remaining_seconds,
                     text=True,
                     capture_output=True,
                     env=os.environ.copy(),
