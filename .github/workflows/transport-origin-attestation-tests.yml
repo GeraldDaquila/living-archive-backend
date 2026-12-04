@@ -1,0 +1,29 @@
+name: Transport-origin attestation prototype tests
+
+on:
+  pull_request:
+    paths:
+      - "transport_origin_attestation.py"
+      - "tests/test_transport_origin_attestation.py"
+      - ".github/workflows/transport-origin-attestation-tests.yml"
+  push:
+    branches:
+      - "diagnostic/transport-origin-provider-attestation-20261204"
+    paths:
+      - "transport_origin_attestation.py"
+      - "tests/test_transport_origin_attestation.py"
+      - ".github/workflows/transport-origin-attestation-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  deterministic-unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run isolated transport attestation tests
+        run: python -m unittest discover -s tests -p "test_transport_origin_attestation.py" -v
