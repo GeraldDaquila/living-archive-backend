@@ -1,0 +1,100 @@
+import json
+import subprocess
+import unittest
+from unittest.mock import patch
+
+from scripts.verify_use_offline_candidate_run import (
+    REQUIRED_JOB, REQUIRED_STEPS, WORKFLOW_NAME, verify_run,
+)
+
+SHA = "6801ceda1eeba81b105c55864259998b1da2bb6a"
+
+
+def successful_run():
+    return {
+        "databaseId": 12345,
+        "name": WORKFLOW_NAME,
+        "workflowName": WORKFLOW_NAME,
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": SHA,
+        "headBranch": "engineering/github-use-release-control-foundation",
+        "jobs": [{
+            "name": REQUIRED_JOB,
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [{"name": name, "status": "completed", "conclusion": "success"}
+                      for name in REQUIRED_STEPS],
+        }],
+    }
+
+
+class CandidateRunEvidenceTests(unittest.TestCase):
+    def invoke(self, payload):
+        proc = subprocess.CompletedProcess(
+            args=["gh"], returncode=0, stdout=json.dumps(payload), stderr=""
+        )
+        with patch("scripts.verify_use_offline_candidate_run.subprocess.run",
+                   return_value=proc):
+            return verify_run(12345, SHA)
+
+    def test_exact_successful_run_and_required_steps_pass(self):
+        result = self.invoke(successful_run())
+        self.assertTrue(result["verified"])
+        self.assertEqual(result["status"], "GITHUB_ACTIONS_RUN_AND_JOB_EVIDENCE_VERIFIED")
+
+    def test_wrong_run_id_fails(self):
+        payload = successful_run()
+        payload["databaseId"] = 999
+        self.assertFalse(self.invoke(payload)["verified"])
+
+    def test_wrong_sha_fails(self):
+        payload = successful_run()
+        payload["headSha"] = "a" * 40
+        self.assertFalse(self.invoke(payload)["verified"])
+
+    def test_wrong_workflow_fails(self):
+        payload = successful_run()
+        payload["workflowName"] = "untrusted workflow"
+        self.assertFalse(self.invoke(payload)["verified"])
+
+    def test_wrong_event_fails(self):
+        payload = successful_run()
+        payload["event"] = "workflow_dispatch"
+        self.assertFalse(self.invoke(payload)["verified"])
+
+    def test_failed_job_fails(self):
+        payload = successful_run()
+        payload["jobs"][0]["conclusion"] = "failure"
+        self.assertFalse(self.invoke(payload)["verified"])
+
+    def test_missing_or_failed_required_step_fails(self):
+        payload = successful_run()
+        payload["jobs"][0]["steps"][0]["conclusion"] = "failure"
+        self.assertFalse(self.invoke(payload)["verified"])
+        payload = successful_run()
+        payload["jobs"][0]["steps"].pop()
+        self.assertFalse(self.invoke(payload)["verified"])
+
+    def test_wrong_branch_fails(self):
+        payload = successful_run()
+        payload["headBranch"] = "main"
+        self.assertFalse(self.invoke(payload)["verified"])
+
+    def test_invalid_inputs_fail_before_query(self):
+        self.assertFalse(verify_run(0, SHA)["verified"])
+        self.assertFalse(verify_run(123, "bad-sha")["verified"])
+
+    def test_query_failure_fails_closed(self):
+        proc = subprocess.CompletedProcess(args=["gh"], returncode=1,
+                                          stdout="", stderr="run not found")
+        with patch("scripts.verify_use_offline_candidate_run.subprocess.run",
+                   return_value=proc):
+            result = verify_run(12345, SHA)
+        self.assertFalse(result["verified"])
+        self.assertEqual(result["reason"], "github_run_query_failed")
+
+
+if __name__ == "__main__":
+    unittest.main()
