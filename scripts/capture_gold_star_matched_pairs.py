@@ -194,17 +194,28 @@ def _install_observers(composition, main_module):
 def _load_cases(case_set_path: Path = CASE_SET_PATH):
     """Load a pre-registered held-out suite and its explicit target lesson."""
     suite = json.loads(Path(case_set_path).read_text(encoding="utf-8"))
+    if not isinstance(suite, dict):
+        raise RuntimeError("Held-out evaluation case set must be a JSON object.")
     raw_cases = suite.get("cases", [])
     if not isinstance(raw_cases, list) or not raw_cases:
         raise RuntimeError("Held-out evaluation case set must contain a non-empty cases list.")
-    by_id = {
-        str(item.get("case_id") or ""): item
-        for item in raw_cases if isinstance(item, dict)
-    }
+    by_id = {}
+    for item in raw_cases:
+        if not isinstance(item, dict):
+            raise RuntimeError("Held-out evaluation cases must be JSON objects.")
+        case_id = item.get("case_id")
+        if not isinstance(case_id, str) or not case_id.strip():
+            raise RuntimeError("Each held-out evaluation case must have a non-empty string case_id.")
+        if case_id in by_id:
+            raise RuntimeError(f"Held-out evaluation case IDs must be unique: {case_id}")
+        by_id[case_id] = item
     configured_ids = suite.get("case_ids")
-    case_ids = list(configured_ids) if isinstance(configured_ids, list) else (
-        list(CASE_IDS) if Path(case_set_path) == CASE_SET_PATH else list(by_id)
-    )
+    if isinstance(configured_ids, list):
+        if not all(isinstance(case_id, str) and case_id.strip() for case_id in configured_ids):
+            raise RuntimeError("Configured held-out case_ids must be non-empty strings.")
+        case_ids = list(configured_ids)
+    else:
+        case_ids = list(CASE_IDS) if Path(case_set_path) == CASE_SET_PATH else list(by_id)
     if len(case_ids) < 3 or len(set(case_ids)) != len(case_ids):
         raise RuntimeError("Held-out evaluation requires at least three distinct case IDs.")
     missing = [case_id for case_id in case_ids if case_id not in by_id]
