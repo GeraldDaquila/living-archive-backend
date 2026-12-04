@@ -582,3 +582,16 @@ def test_checkpoint_requires_treatment_after_completed_control(tmp_path):
     }
     with pytest.raises(ValueError, match="control-then-treatment order"):
         _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+
+def test_checkpoint_rejects_treatment_before_control_in_completed_records(tmp_path):
+    import pytest
+
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 1,
+        "arms": [{"case_index": 1, "case_id": "heldout-1", "arm": "treatment"}],
+    }
+    with pytest.raises(ValueError, match="control-then-treatment order"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
