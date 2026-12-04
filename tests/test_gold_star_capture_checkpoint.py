@@ -115,3 +115,20 @@ def test_checkpoint_allows_in_flight_progress_metadata(tmp_path):
     path = _write_capture_checkpoint(tmp_path, checkpoint)
     saved = json.loads(path.read_text(encoding="utf-8"))
     assert saved["in_flight_arm"]["arm"] == "treatment"
+
+
+def test_capture_runner_checkpoint_stores_arm_metadata_not_raw_result():
+    from pathlib import Path
+
+    source = (
+        Path(__file__).resolve().parents[1]
+        / "scripts/capture_gold_star_matched_pairs.py"
+    ).read_text(encoding="utf-8")
+    start = source.index('checkpoint["arms"].append({')
+    end = source.index("})", start)
+    record = source[start:end]
+    assert '"case_index"' in record
+    assert '"case_id"' in record
+    assert '"arm"' in record
+    assert '"result"' not in record
+    assert "arms[arm]" not in record
