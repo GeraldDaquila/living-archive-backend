@@ -49,6 +49,10 @@ def validate_manifest(data: object) -> list[str]:
             not isinstance(c, str) or not c.strip() for c in commands
         ):
             errors.append(f"{prefix}.commands must be a non-empty string array")
+        elif any(marker in command.lower() for command in commands for marker in ("[workflow-listed", "[explicit test", "placeholder", "todo:", "tbd")):
+            errors.append(f"{prefix}.commands must not contain placeholder instructions")
+        elif len(set(commands)) != len(commands):
+            errors.append(f"{prefix}.commands must not contain duplicate command strings")
         timeout = suite.get("timeout_minutes")
         if not isinstance(timeout, int) or timeout <= 0:
             errors.append(f"{prefix}.timeout_minutes must be a positive integer")
