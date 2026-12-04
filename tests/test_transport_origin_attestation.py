@@ -308,6 +308,29 @@ class TransportOriginAttestationTests(unittest.TestCase):
         self.assertTrue(terminal.response_received)
         self.assertIsNone(terminal.http_status)
 
+    def test_collector_failure_does_not_prevent_transport_or_replace_return(self):
+        class BrokenCollector:
+            def record(self, event):
+                raise RuntimeError("observer detail must not escape")
+
+        call = TransportInvocation("gemini", "model-x")
+        expected = ({"fixture": "response"}, 200)
+        actual = execute_mockable_transport(call, BrokenCollector(), lambda: expected)
+        self.assertEqual(actual, expected)
+
+    def test_collector_failure_does_not_replace_original_transport_exception(self):
+        class BrokenCollector:
+            def record(self, event):
+                raise RuntimeError("observer detail must not escape")
+
+        call = TransportInvocation("gemini", "model-x")
+        original = TimeoutError("original transport exception")
+        def transport():
+            raise original
+        with self.assertRaises(TimeoutError) as caught:
+            execute_mockable_transport(call, BrokenCollector(), transport)
+        self.assertIs(caught.exception, original)
+
     def test_snapshot_is_point_in_time_immutable(self):
         collector = TransportAttemptCollector()
         call = TransportInvocation("gemini", "model-x")
