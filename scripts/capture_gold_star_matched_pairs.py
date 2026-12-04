@@ -583,8 +583,13 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
             case_progress.append({"case_index": case_index, "arm_count": 0, "arms": []})
         case_progress[-1]["arm_count"] += 1
         case_progress[-1]["arms"].append(arm["arm"])
-        if case_progress[-1]["arms"] not in (["control"], ["control", "treatment"]):
-            raise ValueError("Capture checkpoint completed arms must follow control-then-treatment order.")
+        expected_order = (
+            ["control", "treatment"]
+            if case_index % 2 == 1
+            else ["treatment", "control"]
+        )
+        if case_progress[-1]["arms"] != expected_order[:case_progress[-1]["arm_count"]]:
+            raise ValueError("Capture checkpoint completed arms must follow the runner's counterbalanced order.")
     case_ids_by_index = {}
     for arm in checkpoint["arms"]:
         prior_case_id = case_ids_by_index.setdefault(arm["case_index"], arm["case_id"])
@@ -643,13 +648,24 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
                 arm["arm"] for arm in checkpoint["arms"]
                 if arm["case_index"] == in_flight_index
             ]
-            expected_next_arm = "treatment" if completed_for_case == ["control"] else "control"
-            if completed_for_case == ["control", "treatment"]:
+            expected_order = (
+                ["control", "treatment"]
+                if in_flight_index % 2 == 1
+                else ["treatment", "control"]
+            )
+            if completed_for_case == expected_order:
                 raise ValueError("Capture checkpoint in-flight case cannot already have both arms completed.")
+            expected_next_arm = expected_order[len(completed_for_case)]
             if in_flight_arm != expected_next_arm:
-                raise ValueError("Capture checkpoint in-flight arm must follow control-then-treatment order.")
-        elif in_flight_index == len(case_progress) + 1 and in_flight_arm != "control":
-            raise ValueError("Capture checkpoint must start a new case with its control arm.")
+                raise ValueError("Capture checkpoint in-flight arm must follow the runner's counterbalanced order.")
+        elif in_flight_index == len(case_progress) + 1:
+            expected_order = (
+                ["control", "treatment"]
+                if in_flight_index % 2 == 1
+                else ["treatment", "control"]
+            )
+            if in_flight_arm != expected_order[0]:
+                raise ValueError("Capture checkpoint in-flight arm must start the next case in counterbalanced order.")
         in_flight_key = (in_flight_index, in_flight_arm)
         if in_flight_key in set(arm_keys):
             raise ValueError("Capture checkpoint in-flight arm cannot already be marked completed.")
