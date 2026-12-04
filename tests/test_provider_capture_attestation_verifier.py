@@ -38,6 +38,23 @@ class ProviderCaptureAttestationVerifierTests(unittest.TestCase):
             self.assertIn("--format", command)
             self.assertIn("json", command)
 
+
+    def test_direct_verification_result_shape_is_supported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            artifact = Path(tmp) / "evidence.json"
+            artifact.write_text("{}", encoding="utf-8")
+            completed = subprocess.CompletedProcess(
+                args=["gh"], returncode=0, stdout=json.dumps([{
+                    "verificationResult": {
+                        "certificate": {"identity": "signed"},
+                        "statement": {"subject": [{"digest": {"sha256": hashlib.sha256(b"{}").hexdigest()}}]},
+                    }
+                }]), stderr=""
+            )
+            with patch("scripts.verify_provider_capture_attestations.subprocess.run", return_value=completed):
+                result = verify_artifact(artifact)
+            self.assertTrue(result["verified"])
+
     def test_verifier_failure_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             artifact = Path(tmp) / "evidence.json"
