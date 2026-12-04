@@ -222,13 +222,25 @@ def _load_cases(case_set_path: Path = CASE_SET_PATH):
     if missing:
         raise RuntimeError("Held-out evaluation cases missing: " + ", ".join(missing))
     cases = [by_id[case_id] for case_id in case_ids]
-    families = {str(item.get("case_family") or "") for item in cases}
-    if "" in families or len(families) < 2:
+    evaluation_id = suite.get("evaluation_id")
+    if not isinstance(evaluation_id, str) or not evaluation_id.strip():
+        raise RuntimeError("Held-out evaluation suite must declare a non-empty string evaluation_id.")
+    for item in cases:
+        if not isinstance(item.get("query"), str) or not item["query"].strip():
+            raise RuntimeError(f"Held-out case {item['case_id']} must declare a non-empty string query.")
+        if not isinstance(item.get("case_family"), str) or not item["case_family"].strip():
+            raise RuntimeError(f"Held-out case {item['case_id']} must declare a non-empty string case_family.")
+        for field in ("critical_dimensions", "rubric"):
+            value = item.get(field, [])
+            if not isinstance(value, list) or not all(isinstance(entry, str) and entry.strip() for entry in value):
+                raise RuntimeError(f"Held-out case {item['case_id']} {field} must be a list of non-empty strings.")
+    families = {item["case_family"] for item in cases}
+    if len(families) < 2:
         raise RuntimeError("Held-out evaluation requires at least two named case families.")
-    target_id = str(suite.get("target_benchmark_id") or suite.get("target_candidate_id") or TARGET_LESSON_ID).strip()
-    if not target_id:
-        raise RuntimeError("Held-out evaluation suite must name its target_benchmark_id.")
-    return suite, cases, target_id
+    target_id = suite.get("target_benchmark_id") or suite.get("target_candidate_id") or TARGET_LESSON_ID
+    if not isinstance(target_id, str) or not target_id.strip():
+        raise RuntimeError("Held-out evaluation suite must name a non-empty string target_benchmark_id.")
+    return suite, cases, target_id.strip()
 
 
 def _safe_provider_identity(payload: dict) -> tuple[str, str, bool]:
