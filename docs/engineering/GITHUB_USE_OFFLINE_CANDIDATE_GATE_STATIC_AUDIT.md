@@ -2,8 +2,8 @@
 
 **Audit date:** 2026-12-04  
 **Workflow:** `.github/workflows/use-offline-candidate-gate.yml`  
-**Inspected revision:** `85badff61b93a124f8237ad1aa89093329c62a87`  
-**Status:** Static review only; no workflow run or runner validation
+**Inspected revision:** `14ea5bf1629ce16ac555b2b00d63797aeb261407`  
+**Status:** Static review plus exact-head workflow execution; adoption remains pending
 
 ## Findings
 
@@ -30,3 +30,12 @@ Artifact upload path is the report directory, which is generated in the report s
 - Do not add it to required branch protection until event/check-name reliability is demonstrated.
 
 No production release readiness is established by this audit.
+
+
+## Executed candidate evidence update (2026-12-04)
+
+- Exact-head candidate gate run [47282556053](https://github.com/GeraldDaquila/living-archive-backend/actions/runs/47282556053) succeeded on `14ea5bf1629ce16ac555b2b00d63797aeb261407`.
+- The run generated artifact `use-offline-candidate-evidence-14ea5bf1629ce16ac555b2b00d63797aeb261407` (artifact ID `15816324383`, SHA-256 `2410b1dd20ae70ab14a2dbe2f5f42cf17620f1773b04247c3614a3d371c9e794`).
+- This proves the selected offline gate executes successfully for this SHA; it does not by itself resolve the reporter design concerns above or demonstrate fail-closed behavior under intentionally failed candidate suites.
+- A full pytest diagnostic on the same SHA completed with 4,302 reported tests, 0 failures/errors, and 25 explicit skips. This broader diagnostic is separate from the nine-suite manifest gate.
+- Required-check/branch-protection adoption remains unapproved and untested.
