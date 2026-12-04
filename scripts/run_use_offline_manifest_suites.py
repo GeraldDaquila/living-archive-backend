@@ -17,10 +17,10 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from validate_use_offline_suite_manifest import (
-    mandatory_suite_ids,
-    validate_manifest,
-)
+try:
+    from validate_use_offline_suite_manifest import mandatory_suite_ids, validate_manifest
+except ImportError:
+    from scripts.validate_use_offline_suite_manifest import mandatory_suite_ids, validate_manifest
 
 
 def run_manifest(manifest_path: Path, candidate_sha: str, output_path: Path) -> dict:
