@@ -29,6 +29,14 @@ class MockPipelineResult:
     accepted_bytes: bytes
 
 
+class MockPipelineError(RuntimeError):
+    """Exhausted mock run with bounded, content-free attempt diagnostics."""
+
+    def __init__(self, attempts: tuple[MockAttempt, ...]):
+        super().__init__("no mock attempt reached exact-byte acceptance")
+        self.attempts = attempts
+
+
 def run_injected_mock_pipeline(
     provider: str,
     model: str,
@@ -91,4 +99,4 @@ def run_injected_mock_pipeline(
             return MockPipelineResult(tuple(attempts), invocation.invocation_id,
                                       extracted)
 
-    raise RuntimeError("no mock attempt reached exact-byte acceptance")
+    raise MockPipelineError(tuple(attempts))
