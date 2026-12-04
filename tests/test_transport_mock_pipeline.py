@@ -72,6 +72,15 @@ class MockPipelineTests(unittest.TestCase):
         self.assertNotIn("failed extraction content", repr(result.attempts))
         self.assertEqual(result.accepted_bytes, b"winner")
 
+    def test_result_rejects_malformed_selected_invocation_id(self):
+        result = run_injected_mock_pipeline(
+            "mock-provider", "mock-model", lambda: b"raw",
+            lambda raw: b"accepted", lambda payload: True, max_attempts=1)
+        for selected_id in (None, "", "   ", 7):
+            with self.subTest(selected_id=selected_id), self.assertRaises(ValueError):
+                MockPipelineResult(result.attempts, selected_id,
+                                   result.accepted_bytes)
+
     def test_result_rejects_non_attempt_history_item(self):
         result = run_injected_mock_pipeline(
             "mock-provider", "mock-model", lambda: b"raw",
