@@ -31,11 +31,7 @@ class TransportOriginAttestationTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             call.finish(TransportDisposition.TIMEOUT)
         entered = call.enter()
-        terminal = call.finish(
-            TransportDisposition.RESPONSE_RECEIVED,
-            response_received=True,
-            http_status=200,
-        )
+        terminal = call.finish(TransportDisposition.RESPONSE_RECEIVED, response_received=True, http_status=200)
         self.assertEqual(terminal.invocation_id, entered.invocation_id)
         self.assertTrue(terminal.response_received)
         self.assertTrue(terminal.terminal)
@@ -51,12 +47,7 @@ class TransportOriginAttestationTests(unittest.TestCase):
     def test_response_received_is_not_valid_generation_or_bank_acceptance(self):
         call = TransportInvocation("groq", "model-x")
         call.enter()
-        terminal = call.finish(
-            TransportDisposition.RESPONSE_RECEIVED,
-            response_received=True,
-            http_status=200,
-        )
-        # This record intentionally has no generation-success/acceptance flag.
+        terminal = call.finish(TransportDisposition.RESPONSE_RECEIVED, response_received=True, http_status=200)
         self.assertTrue(terminal.response_received)
 
     def test_invocation_id_is_single_use(self):
@@ -65,34 +56,37 @@ class TransportOriginAttestationTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             call.enter()
 
+    def test_terminal_disposition_is_single_use(self):
+        call = TransportInvocation("gemini", "model-x")
+        call.enter()
+        call.finish(TransportDisposition.TIMEOUT)
+        with self.assertRaises(RuntimeError):
+            call.finish(TransportDisposition.RESPONSE_RECEIVED, response_received=True, http_status=200)
+
     def test_fabricated_empty_identity_is_rejected(self):
         with self.assertRaises(ValueError):
-            TransportAttestation(
-                "", "gemini", "model-x", TransportDisposition.TIMEOUT
-            )
+            TransportAttestation("", "gemini", "model-x", TransportDisposition.TIMEOUT)
 
     def test_entry_event_cannot_claim_response(self):
         with self.assertRaises(ValueError):
-            TransportAttestation(
-                "id", "gemini", "model-x",
-                TransportDisposition.ENTERED,
-                response_received=True,
-            )
+            TransportAttestation("id", "gemini", "model-x", TransportDisposition.ENTERED, response_received=True)
 
-    def test_response_disposition_requires_response_flag(self):
+    def test_response_disposition_requires_success_status_and_response_flag(self):
         with self.assertRaises(ValueError):
-            TransportAttestation(
-                "id", "gemini", "model-x",
-                TransportDisposition.RESPONSE_RECEIVED,
-            )
+            TransportAttestation("id", "gemini", "model-x", TransportDisposition.RESPONSE_RECEIVED)
+        with self.assertRaises(ValueError):
+            TransportAttestation("id", "gemini", "model-x", TransportDisposition.RESPONSE_RECEIVED, response_received=True, http_status=500)
 
-    def test_invalid_http_status_rejected(self):
+    def test_http_error_disposition_requires_error_status(self):
         with self.assertRaises(ValueError):
-            TransportAttestation(
-                "id", "gemini", "model-x",
-                TransportDisposition.HTTP_ERROR,
-                http_status=999,
-            )
+            TransportAttestation("id", "gemini", "model-x", TransportDisposition.HTTP_ERROR, http_status=200)
+        with self.assertRaises(ValueError):
+            TransportAttestation("id", "gemini", "model-x", TransportDisposition.HTTP_ERROR, http_status=999)
+
+    def test_transport_failure_cannot_claim_response(self):
+        for disposition in (TransportDisposition.TIMEOUT, TransportDisposition.NETWORK_ERROR):
+            with self.assertRaises(ValueError):
+                TransportAttestation("id", "gemini", "model-x", disposition, response_received=True)
 
 
 if __name__ == "__main__":
