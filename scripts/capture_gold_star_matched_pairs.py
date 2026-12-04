@@ -1244,7 +1244,11 @@ def _build_evaluation_template(report: dict) -> dict:
     return {
         "schema_version": "1.0",
         "evaluation_id": report["evaluation_id"],
-        "status": "awaiting_blind_human_review",
+        "status": (
+            "awaiting_blind_human_review"
+            if (report.get("capture_integrity") or {}).get("passed") is True
+            else "blocked_capture_invalid"
+        ),
         "capture_integrity": report.get("capture_integrity"),
         "instructions": (
             "Score Response A and Response B in the blind review package first. "
