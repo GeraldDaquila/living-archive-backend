@@ -81,11 +81,9 @@ def verify_artifact(path: Path, *, gh: str = "gh") -> dict:
         result = entry.get("verificationResult")
         if not isinstance(result, dict):
             continue
-        # GitHub CLI output shape can vary by CLI release. Support a nested
-        # verificationResult or the direct result object, but always require
-        # a signing certificate and the exact statement subject digest.
-        verification = result.get("verificationResult")
-        verification = verification if isinstance(verification, dict) else result
+        # The official gh attestation verify --format json schema places
+        # certificate and statement directly under verificationResult.
+        verification = result
         signature = verification.get("signature")
         signature = signature if isinstance(signature, dict) else {}
         certificate = signature.get("certificate") or verification.get("certificate")
