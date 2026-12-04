@@ -357,7 +357,7 @@ def test_checkpoint_rejects_in_flight_arm_already_marked_completed(tmp_path):
             "started_at": "2026-12-04T00:00:00+00:00",
         },
     }
-    with pytest.raises(ValueError, match="cannot already be marked completed"):
+    with pytest.raises(ValueError, match="in-flight arm must follow the runner's counterbalanced order"):
         _write_capture_checkpoint(tmp_path, checkpoint)
 
 
@@ -597,7 +597,7 @@ def test_checkpoint_rejects_treatment_before_control_in_completed_records(tmp_pa
         "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 1,
         "arms": [{"case_index": 1, "case_id": "heldout-1", "arm": "treatment"}],
     }
-    with pytest.raises(ValueError, match="control-then-treatment order"):
+    with pytest.raises(ValueError, match="completed arms must follow the runner's counterbalanced order"):
         _write_capture_checkpoint(tmp_path, checkpoint)
 
 
