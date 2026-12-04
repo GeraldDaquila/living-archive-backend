@@ -154,5 +154,12 @@ class CandidateEvidenceValidationTests(unittest.TestCase):
             self.assertFalse(self.validate()["valid"])
 
 
+    def test_boolean_exit_code_is_rejected_as_not_integer_zero(self):
+        detailed = self.detailed()
+        detailed["results"]["suite-a"]["commands"][0]["exit_code"] = False
+        self.write_reports(detailed=detailed)
+        self.assertFalse(self.validate()["valid"])
+
+
 if __name__ == "__main__":
     unittest.main()
