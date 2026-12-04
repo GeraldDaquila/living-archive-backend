@@ -32,8 +32,8 @@ def successful_run():
             "conclusion": "success",
             "steps": [{"name": name, "status": "completed", "conclusion": "success"} for name in (
                 "Download candidate evidence artifact only",
-                "Verify report identity and bind to candidate job outcome",
-                "Attest report artifact with GitHub provenance",
+                "Verify summary and detailed report against manifest and job outcome",
+                "Attest candidate evidence reports with GitHub provenance",
             )],
         }],
     }
@@ -159,7 +159,7 @@ class CandidateRunEvidenceTests(unittest.TestCase):
     def test_attestation_step_is_not_expected_in_candidate_job(self):
         payload = successful_run()
         candidate_steps = payload["jobs"][0]["steps"]
-        self.assertNotIn("Attest candidate evidence report with GitHub provenance", [s["name"] for s in candidate_steps])
+        self.assertNotIn("Attest candidate evidence reports with GitHub provenance", [s["name"] for s in candidate_steps])
         self.assertTrue(self.invoke(payload)["verified"])
 
 
