@@ -460,7 +460,7 @@ def _valid_integrity_report():
         {
             "case_id": case_id,
             "case_family": family,
-            "base_prompt_fingerprint": "base-sha",
+            "base_prompt_fingerprint": __import__("hashlib").sha256(b"NON_ADAPTIVE_BASE_SYSTEM_PROMPT_SHA256\\nbase-prompt\\nUSER_CONTENT_SHA256\\nsame-user").hexdigest(),
             "generation_config_fingerprint": "config-sha",
             "acceptance": {
                 "passed": False,
