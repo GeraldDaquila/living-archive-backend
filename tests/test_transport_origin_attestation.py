@@ -513,6 +513,22 @@ class TransportOriginAttestationTests(unittest.TestCase):
             response_received=True, http_status=200))
         self.assertEqual(collector.incomplete_invocations(), ())
 
+    def test_observe_rejects_terminal_dispositions_and_finish_owns_closure(self):
+        call = TransportInvocation("gemini", "model-x")
+        call.enter()
+        for disposition in (
+            TransportDisposition.PARSE_COMPLETE,
+            TransportDisposition.TIMEOUT,
+            TransportDisposition.PARSE_ERROR,
+        ):
+            with self.assertRaises(ValueError):
+                call.observe(disposition, response_received=True, http_status=200)
+        terminal = call.finish(TransportDisposition.TIMEOUT)
+        self.assertTrue(terminal.terminal)
+        with self.assertRaises(RuntimeError):
+            call.observe(TransportDisposition.BODY_COMPLETE,
+                response_received=True, http_status=200)
+
     def test_terminal_property_tracks_lifecycle_end_not_every_phase(self):
         call = TransportInvocation("gemini", "model-x")
         self.assertFalse(call.enter().terminal)
