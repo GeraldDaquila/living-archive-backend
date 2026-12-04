@@ -72,6 +72,14 @@ class MockPipelineTests(unittest.TestCase):
         self.assertNotIn("failed extraction content", repr(result.attempts))
         self.assertEqual(result.accepted_bytes, b"winner")
 
+    def test_result_rejects_non_attempt_history_item(self):
+        result = run_injected_mock_pipeline(
+            "mock-provider", "mock-model", lambda: b"raw",
+            lambda raw: b"accepted", lambda payload: True, max_attempts=1)
+        with self.assertRaisesRegex(TypeError, "MockAttempt records"):
+            MockPipelineResult((None,), result.selected_invocation_id,
+                               result.accepted_bytes)
+
     def test_result_rejects_selected_attempt_digest_mismatch(self):
         result = run_injected_mock_pipeline(
             "mock-provider", "mock-model", lambda: b"raw",
