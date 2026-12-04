@@ -11,6 +11,13 @@ on:
       - "tests/test_transport_mock_adapter_byte_binding.py"
       - "transport_mock_adapter_acceptance.py"
       - "tests/test_transport_mock_adapter_acceptance.py"
+      - "tests/test_transport_selected_output_gate.py"
+      - "tests/test_transport_selected_output_bytes_gate.py"
+      - "transport_attempt_selection.py"
+      - "transport_output_acceptance.py"
+      - "transport_selected_output_gate.py"
+      - "transport_output_bytes_evidence.py"
+      - "transport_selected_output_bytes_gate.py"
       - ".github/workflows/transport-origin-attestation-tests.yml"
   push:
     branches:
@@ -23,6 +30,13 @@ on:
       - "tests/test_transport_adapter_byte_binding.py"
       - "transport_mock_adapter_acceptance.py"
       - "tests/test_transport_mock_adapter_acceptance.py"
+      - "tests/test_transport_selected_output_gate.py"
+      - "tests/test_transport_selected_output_bytes_gate.py"
+      - "transport_attempt_selection.py"
+      - "transport_output_acceptance.py"
+      - "transport_selected_output_gate.py"
+      - "transport_output_bytes_evidence.py"
+      - "transport_selected_output_bytes_gate.py"
       - ".github/workflows/transport-origin-attestation-tests.yml"
 
 permissions:
@@ -46,3 +60,7 @@ jobs:
         run: python -m unittest discover -s tests -p "test_transport_mock_adapter_byte_binding.py" -v
       - name: Run mock adapter acceptance seam tests
         run: python -m unittest discover -s tests -p "test_transport_mock_adapter_acceptance.py" -v
+      - name: Run selected-attempt/output consistency gate tests
+        run: python -m unittest discover -s tests -p "test_transport_selected_output_gate.py" -v
+      - name: Run selected-output exact-byte gate tests
+        run: python -m unittest discover -s tests -p "test_transport_selected_output_bytes_gate.py" -v
