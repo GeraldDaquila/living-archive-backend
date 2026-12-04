@@ -210,9 +210,11 @@ def _load_cases(case_set_path: Path = CASE_SET_PATH):
             raise RuntimeError(f"Held-out evaluation case IDs must be unique: {case_id}")
         by_id[case_id] = item
     configured_ids = suite.get("case_ids")
-    if isinstance(configured_ids, list):
+    if configured_ids is not None:
+        if not isinstance(configured_ids, list):
+            raise RuntimeError("Configured held-out case_ids must be a list of non-empty strings.")
         if not all(isinstance(case_id, str) and case_id.strip() for case_id in configured_ids):
-            raise RuntimeError("Configured held-out case_ids must be non-empty strings.")
+            raise RuntimeError("Configured held-out case_ids must be a list of non-empty strings.")
         case_ids = list(configured_ids)
     else:
         case_ids = list(CASE_IDS) if Path(case_set_path) == CASE_SET_PATH else list(by_id)
