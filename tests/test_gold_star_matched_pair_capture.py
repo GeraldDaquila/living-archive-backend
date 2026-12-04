@@ -799,3 +799,144 @@ def test_capture_checkpoint_writes_one_json_line_terminated_by_newline(tmp_path)
 
 @pytest.mark.parametrize(
     "suite, message",
+    [
+        ([], "must be a JSON object"),
+        ({"case_ids": ["same", "same", "third"], "cases": [{"case_id": "same"}, {"case_id": "third"}]}, "distinct case IDs"),
+        ({"case_ids": ["one", "two", "three"], "cases": [{"case_id": "one"}, {"case_id": []}, {"case_id": "three"}]}, "non-empty string case_id"),
+        ({
+            "evaluation_id": "malformed-case-ids",
+            "target_benchmark_id": "target-benchmark",
+            "case_ids": ["one", "two ", "three"],
+            "cases": [
+                {"case_id": "one", "query": "query one", "case_family": "family one",
+                 "critical_dimensions": ["dimension one"], "rubric": ["criterion one"]},
+                {"case_id": "two", "query": "query two", "case_family": "family two",
+                 "critical_dimensions": ["dimension two"], "rubric": ["criterion two"]},
+                {"case_id": "three", "query": "query three", "case_family": "family three",
+                 "critical_dimensions": ["dimension three"], "rubric": ["criterion three"]},
+            ],
+        }, "case_ids must be a list of trimmed"),
+    ],
+)
+def test_load_cases_rejects_malformed_or_duplicate_case_identity(suite, message, tmp_path):
+    import json
+    from scripts.capture_gold_star_matched_pairs import _load_cases
+
+    path = tmp_path / "cases.json"
+    path.write_text(json.dumps(suite), encoding="utf-8")
+    with pytest.raises(RuntimeError, match=message):
+        _load_cases(path)
+
+
+@pytest.mark.parametrize(
+    "mutation, message",
+    [
+        (lambda suite: suite.pop("evaluation_id"), "evaluation_id"),
+        (lambda suite: suite["cases"][0].update(query=[]), "non-empty string query"),
+        (lambda suite: suite["cases"][0].update(case_family=2), "non-empty string case_family"),
+        (lambda suite: suite["cases"][0].update(rubric="score"), "rubric must be a non-empty list"),
+        (lambda suite: suite.update(target_benchmark_id=[]), "target_benchmark_id"),
+    ],
+)
+def test_load_cases_preflights_required_capture_fields(mutation, message, tmp_path):
+    import json
+    from scripts.capture_gold_star_matched_pairs import _load_cases, CASE_SET_PATH
+
+    suite = json.loads(CASE_SET_PATH.read_text(encoding="utf-8"))
+    mutation(suite)
+    path = tmp_path / "cases.json"
+    path.write_text(json.dumps(suite), encoding="utf-8")
+    with pytest.raises(RuntimeError, match=message):
+        _load_cases(path)
+
+
+def test_load_cases_rejects_non_list_configured_case_ids(tmp_path):
+    import json
+    from scripts.capture_gold_star_matched_pairs import _load_cases, CASE_SET_PATH
+
+    suite = json.loads(CASE_SET_PATH.read_text(encoding="utf-8"))
+    suite["case_ids"] = "not-a-list"
+    path = tmp_path / "cases.json"
+    path.write_text(json.dumps(suite), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="case_ids must be a list"):
+        _load_cases(path)
+
+
+@pytest.mark.parametrize("field", ["critical_dimensions", "rubric"])
+def test_load_cases_rejects_missing_or_empty_review_criteria(field, tmp_path):
+    import json
+    from scripts.capture_gold_star_matched_pairs import _load_cases, CASE_SET_PATH
+
+    for value in (None, [], [" "]):
+        suite = json.loads(CASE_SET_PATH.read_text(encoding="utf-8"))
+        suite["cases"][0][field] = value
+        path = tmp_path / "cases.json"
+        path.write_text(json.dumps(suite), encoding="utf-8")
+        with pytest.raises(RuntimeError, match=field + " must be a non-empty list"):
+            _load_cases(path)
+
+
+def test_load_cases_rejects_configured_subset_of_case_corpus(tmp_path):
+    import json
+    from scripts.capture_gold_star_matched_pairs import _load_cases, CASE_SET_PATH
+
+    suite = json.loads(CASE_SET_PATH.read_text(encoding="utf-8"))
+    suite["case_ids"] = [suite["cases"][0]["case_id"], suite["cases"][1]["case_id"], suite["cases"][2]["case_id"]]
+    suite["cases"].append({
+        "case_id": "unselected-fourth-case",
+        "case_family": "community_rule_unselected",
+        "query": "A fourth preregistered question",
+        "critical_dimensions": ["answer_directness"],
+        "rubric": ["Answer the question directly"],
+    })
+    path = tmp_path / "cases.json"
+    path.write_text(json.dumps(suite), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="entire case corpus"):
+        _load_cases(path)
+
+
+def test_load_cases_requires_explicit_case_id_preregistration(tmp_path):
+    import json
+    from scripts.capture_gold_star_matched_pairs import _load_cases, CASE_SET_PATH
+
+    suite = json.loads(CASE_SET_PATH.read_text(encoding="utf-8"))
+    del suite["case_ids"]
+    path = tmp_path / "cases.json"
+    path.write_text(json.dumps(suite), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="explicitly preregister"):
+        _load_cases(path)
+
+
+@pytest.mark.parametrize(
+    "mutation, message",
+    [
+        (lambda suite: suite["cases"][0].update(case_id=" padded-id "), "trimmed, non-empty string case_id"),
+        (lambda suite: suite["case_ids"].__setitem__(0, " padded-id "), "trimmed, non-empty strings"),
+        (lambda suite: suite.pop("target_benchmark_id"), "explicitly name"),
+        (lambda suite: suite.update(target_benchmark_id=" padded-target "), "trimmed, non-empty string target"),
+    ],
+)
+def test_load_cases_rejects_noncanonical_case_and_target_identity(mutation, message, tmp_path):
+    import json
+    from scripts.capture_gold_star_matched_pairs import _load_cases, CASE_SET_PATH
+
+    suite = json.loads(CASE_SET_PATH.read_text(encoding="utf-8"))
+    mutation(suite)
+    path = tmp_path / "cases.json"
+    path.write_text(json.dumps(suite), encoding="utf-8")
+    with pytest.raises(RuntimeError, match=message):
+        _load_cases(path)
+
+
+
+def test_load_cases_rejects_null_preregistered_case_ids(tmp_path):
+    import json
+    import pytest
+    from scripts.capture_gold_star_matched_pairs import _load_cases, CASE_SET_PATH
+
+    suite = json.loads(CASE_SET_PATH.read_text(encoding="utf-8"))
+    suite["case_ids"] = None
+    path = tmp_path / "cases.json"
+    path.write_text(json.dumps(suite), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="case_ids must be a list"):
+        _load_cases(path)
