@@ -146,6 +146,21 @@ class TransportOriginAttestationTests(unittest.TestCase):
             collector.record(mismatched_model)
         self.assertEqual(collector.incomplete_invocations(), ("shared-id",))
 
+
+    def test_collector_rejects_any_event_after_terminal(self):
+        collector = TransportAttemptCollector()
+        call = TransportInvocation("gemini", "model-x")
+        entered = call.enter()
+        terminal = call.finish(TransportDisposition.TIMEOUT)
+        collector.record(entered)
+        collector.record(terminal)
+        late_terminal = TransportAttestation(
+            entered.invocation_id, "gemini", "model-x", TransportDisposition.TIMEOUT
+        )
+        with self.assertRaises(ValueError):
+            collector.record(late_terminal)
+        self.assertEqual(len(collector.snapshot()), 2)
+
     def test_collector_reports_unfinished_attempts(self):
         collector = TransportAttemptCollector()
         call = TransportInvocation("gemini", "model-x")
