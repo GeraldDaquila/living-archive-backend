@@ -478,5 +478,39 @@ class TransportOriginAttestationTests(unittest.TestCase):
         self.assertEqual(len(second.snapshot()), 0)
 
 
+    def test_phase_collector_rejects_body_decode_parse_failure_before_headers(self):
+        for disposition in (
+            TransportDisposition.BODY_READ_ERROR,
+            TransportDisposition.DECODE_ERROR,
+            TransportDisposition.PARSE_ERROR,
+        ):
+            collector = TransportPhaseCollector()
+            call = TransportInvocation("gemini", "model-x")
+            collector.record(call.enter())
+            event = call.observe(disposition, response_received=True, http_status=200)
+            with self.assertRaises(ValueError):
+                collector.record(event)
+            self.assertEqual(len(collector.snapshot()), 1)
+            self.assertEqual(collector.incomplete_invocations(), (call.invocation_id,))
+
+    def test_phase_collector_requires_matching_status_after_headers(self):
+        collector = TransportPhaseCollector()
+        call = TransportInvocation("gemini", "model-x")
+        collector.record(call.enter())
+        collector.record(call.observe(TransportDisposition.RESPONSE_RECEIVED,
+            response_received=True, http_status=200))
+        mismatched = call.observe(TransportDisposition.BODY_COMPLETE,
+            response_received=True, http_status=201)
+        with self.assertRaises(ValueError):
+            collector.record(mismatched)
+        self.assertEqual(len(collector.snapshot()), 2)
+        collector.record(call.observe(TransportDisposition.BODY_COMPLETE,
+            response_received=True, http_status=200))
+        collector.record(call.observe(TransportDisposition.DECODE_COMPLETE,
+            response_received=True, http_status=200))
+        collector.record(call.observe(TransportDisposition.PARSE_ERROR,
+            response_received=True, http_status=200))
+        self.assertEqual(collector.incomplete_invocations(), ())
+
 if __name__ == "__main__":
     unittest.main()
