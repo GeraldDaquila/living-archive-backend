@@ -39,3 +39,12 @@ No production release readiness is established by this audit.
 - This proves the selected offline gate executes successfully for this SHA; it does not by itself resolve the reporter design concerns above or demonstrate fail-closed behavior under intentionally failed candidate suites.
 - A full pytest diagnostic on the same SHA completed with 4,302 reported tests, 0 failures/errors, and 25 explicit skips. This broader diagnostic is separate from the nine-suite manifest gate.
 - Required-check/branch-protection adoption remains unapproved and untested.
+
+
+## Follow-on static review (2026-12-04)
+
+- Candidate-run verifier tests expanded at commit `75b9097f77580c11acc3b40f140959f839824c9e` to reject skipped required steps, absent/wrong named job, and in-progress run status.
+- Attestation verification review found a malformed-output acceptance gap: successful CLI exit plus a nonempty JSON array was previously enough, even if entries lacked documented verificationResult fields. The verifier now requires per-entry certificate, verified timestamp, and complete statement/subject/predicateType structures; corresponding malformed and incomplete-output tests were added.
+- GitHub CLI documentation describes successful JSON output as containing attestation and verificationResult, including signature certificate, verified timestamps, and statement. This check is structural corroboration of the CLI's success, not a replacement for the CLI's cryptographic verification or signer identity flags.
+- Latest code/test commits: `92a64964b4f8746c6ff3723fcf15bcc183776d24` and `b7fc0147d07bb8f8afe963e3e0ec36f66435b63a`. The GitHub run lookup has not returned fresh CI for these revisions. Changes remain unverified by Actions until exact-head workflow evidence exists.
+- Remaining broader concern: workflow report/reporter reliability after early setup failures and explicit suite status reporting still need targeted design/test closure. No adoption or release claim.
