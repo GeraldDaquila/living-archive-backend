@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "purpose": "Source-controlled offline suite inventory and candidate-evidence schema. The structural validator now checks mandatory suite evidence records against a requested candidate SHA. The candidate gate still runs its curated offline pilot commands; full-suite command execution and automatic evidence generation remain pending.",
-  "candidate_gate_status": "manifest evidence-envelope validation implemented; full-suite execution adoption pending",
+  "purpose": "Source-controlled offline suite inventory and candidate-evidence schema. The structural validator now checks mandatory suite evidence records against a requested candidate SHA. The candidate gate runs the manifest's nine mandatory full-offline suite records and writes per-suite exact-SHA evidence to full-suite-report.json. Coverage remains a selected offline suite set, not the full 117-workflow portfolio.",
+  "candidate_gate_status": "manifest runner implemented and executed for nine mandatory offline suites on candidate 3f67d0feb6908bb6792e39fba4cf04d128ff91c5; broader portfolio adoption pending",
   "rules": {
     "candidate_sha_binding": "Every executed suite must record the exact candidate commit SHA.",
     "mandatory_result_semantics": [
@@ -31,7 +31,7 @@
         "pytest -q tests/test_guide_systemwide_three_paragraph_default.py tests/test_gold_standard_registry.py tests/test_gold_star_qualitative_transfer_review.py tests/test_gold_star_exact_only_successor_validation.py tests/test_general_guide_perception_contract.py tests/test_guide_entrusted_stewardship_identification.py tests/test_guide_incomplete_knowledge.py tests/test_guide_power_responsibility_synthesis.py tests/test_gold_star_adaptive_intelligence_v2.py tests/test_gold_star_transferability_map.py tests/test_gold_star_remedy_selection.py tests/test_guide_doorway_selection_evidence_state.py tests/test_guide_terminal_doorway_omission.py tests/test_general_guide_gold_standard_doorway_policy.py tests/test_guide_epistemic_category_distinction.py tests/test_gold_star_question_contract.py tests/test_gold_star_semantic_contract.py tests/test_gold_star_route_capabilities.py tests/test_guide_meta_coverage_policy.py tests/test_guide_problem_boundary_gold_star.py tests/test_archive_crosslink.py tests/test_retrieval_failure_gold_star.py tests/test_gold_star_response_floor.py tests/test_gold_star_remedy_selection_runtime_boundary.py tests/test_guide_source_template_leak_boundary.py tests/test_archive_constitutional_recovery.py tests/test_archive_claim_doorway_authority.py tests/test_guide_reflective_balance_doorway.py tests/test_structural_doorway_presence.py tests/test_guide_healthy_community_answer_contract.py tests/test_resonance_confirmation_bias_recovery.py tests/test_candidate_blind_review_evidence_intake.py"
       ],
       "mandatory_for_offline_pilot": true,
-      "status": "passed-on-candidate-3b615021690eb4d7e90e376bc4245fd819476746",
+      "status": "run-by-run result recorded in candidate-bound full-suite-report.json",
       "timeout_minutes": 35,
       "evidence": "use-offline-candidate-evidence-<candidate_sha> artifact",
       "scope": "repository-local only; no live provider or deployed endpoint",
@@ -62,7 +62,7 @@
         "python scripts/gold_star_wp3_simulation.py --output artifacts/gold-star-wp3-simulation.json"
       ],
       "mandatory_for_full_offline_suite": true,
-      "status": "not-yet-run-by-candidate-gate",
+      "status": "run-by-run result recorded in candidate-bound full-suite-report.json",
       "timeout_minutes": 10,
       "evidence": "workflow simulation artifact plus candidate-bound suite report",
       "scope": "offline tests and explicitly simulated evaluation only",
