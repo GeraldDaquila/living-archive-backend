@@ -66,23 +66,23 @@ def write_reports(directory, *, summary=None, detailed=None):
         )
 
 
-def valid_verified_statement():
+def valid_verified_statement(artifact=None):
     return [{"verificationResult": {
         "signature": {"certificate": {"sourceRepository": "GeraldDaquila/living-archive-backend"}},
         "verifiedTimestamps": [{"timestamp": "2026-12-04T12:00:00Z"}],
-        "statement": {"subject": [{"name": name, "digest": {"sha256": digest}}],
+        "statement": {"subject": [{"name": artifact.name if artifact else "report.json", "digest": {"sha256": hashlib.sha256(artifact.read_bytes() if artifact else b\"{}\").hexdigest()}}],
                       "predicateType": "https://slsa.dev/provenance/v1"},
     }}]
 
 
 class UseOfflineCandidateAttestationTests(unittest.TestCase):
     def test_verifier_supports_package_import(self):
-        completed = subprocess.CompletedProcess(
-            args=["gh"], returncode=0, stdout=json.dumps(valid_verified_statement(artifact)), stderr=""
-        )
         with tempfile.TemporaryDirectory() as tmp:
             artifact = Path(tmp) / "report.json"
             artifact.write_text("{}", encoding="utf-8")
+            completed = subprocess.CompletedProcess(
+                args=["gh"], returncode=0, stdout=json.dumps(valid_verified_statement(artifact)), stderr=""
+            )
             with patch("scripts.verify_use_offline_candidate_attestations.subprocess.run",
                        return_value=completed):
                 result = verify_artifact(artifact)
@@ -115,11 +115,12 @@ class UseOfflineCandidateAttestationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
             write_reports(directory, detailed=valid_detailed())
-            completed = subprocess.CompletedProcess(
-                args=["gh"], returncode=0, stdout=json.dumps(valid_verified_statement()), stderr=""
-            )
+            def verified_for_command(command, **kwargs):
+                artifact = Path(command[3])
+                return subprocess.CompletedProcess(args=command, returncode=0,
+                    stdout=json.dumps(valid_verified_statement(artifact)), stderr="")
             with patch("scripts.verify_use_offline_candidate_attestations.subprocess.run",
-                       return_value=completed) as run:
+                       side_effect=verified_for_command) as run:
                 result = verify_report_directory(directory)
             self.assertTrue(result["all_artifacts_verified"])
             self.assertEqual(run.call_count, 3)
@@ -142,6 +143,7 @@ class UseOfflineCandidateAttestationTests(unittest.TestCase):
             root = Path(tmp)
             reports = root / "reports"
             write_reports(reports, detailed=valid_detailed())
+            (reports / "manifest.v1.json").unlink()
             manifest_path = root / "manifest.json"
             manifest_path.write_text(json.dumps(manifest()), encoding="utf-8")
             result = validate_report_directory(
