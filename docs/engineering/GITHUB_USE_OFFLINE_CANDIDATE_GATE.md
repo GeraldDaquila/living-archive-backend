@@ -30,5 +30,5 @@ The artifact includes candidate SHA, run URL/ID, workflow job outcome, offline s
 
 - This gate does not exercise live provider credentials, external retrieval services, Render service identity, production WordPress, visitor acceptance, deployed configuration, or live health.
 - It is not yet a branch-protection required check; the PR status name and event behavior must be observed and validated first.
-- The exact workflow has been committed but has not yet run on GitHub Actions. Its commands are sourced from existing workflows, not independently demonstrated green on this branch.
+- The workflow ran successfully on exact candidate SHA `3f67d0feb6908bb6792e39fba4cf04d128ff91c5` (run 47277041109). Its nine mandatory full-offline manifest suites passed, and a per-suite SHA-bound `full-suite-report.json` was included in the uploaded evidence artifact. The gate is still a curated offline pilot, not a comprehensive workflow portfolio gate.
 - It must not be used as sole release approval. Live acceptance remains a separately controlled, explicit operation.
