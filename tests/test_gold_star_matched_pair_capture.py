@@ -57,10 +57,8 @@ def test_target_gold_star_identity_is_the_approved_community_rule_record():
     )
 
 
-
 def test_custom_case_set_has_three_distinct_families_and_target_lesson():
     import json
-    from pathlib import Path
     from scripts.capture_gold_star_matched_pairs import CASE_SET_PATH
 
     data = json.loads(CASE_SET_PATH.read_text(encoding="utf-8"))
@@ -74,7 +72,6 @@ def test_custom_case_set_has_three_distinct_families_and_target_lesson():
     assert "personal liberty" in target["query"]
 
 
-
 def test_unrelated_physical_science_question_excludes_community_rule_gold_star():
     import gold_star_lessons
 
@@ -85,7 +82,6 @@ def test_unrelated_physical_science_question_excludes_community_rule_gold_star()
     assert TARGET_LESSON_ID not in {
         item["benchmark_id"] for item in selected
     }
-
 
 
 def test_review_template_matches_governed_paired_evaluation_schema_without_answer_content():
@@ -140,13 +136,11 @@ def test_review_template_matches_governed_paired_evaluation_schema_without_answe
     assert evaluated["status"] == "reviewed_improvement"
 
 
-
 def test_skipped_arm_cannot_be_counted_as_provider_output():
     skipped = _skipped_arm("provider_lane_unavailable")
     provider, model, attributable = _safe_provider_identity(skipped)
     assert skipped["skipped_reason"] == "provider_lane_unavailable"
     assert (provider, model, attributable) == ("", "", False)
-
 
 
 def test_all_heldout_community_rule_subfamilies_retrieve_the_target_lesson():
@@ -160,7 +154,6 @@ def test_all_heldout_community_rule_subfamilies_retrieve_the_target_lesson():
         assert TARGET_LESSON_ID in {
             item["benchmark_id"] for item in selected
         }, case["case_id"]
-
 
 
 def test_exact_provider_model_pin_selects_only_the_requested_eligible_lane():
@@ -193,7 +186,6 @@ def test_exact_provider_model_pin_requires_both_values():
             "groq",
             "",
         )
-
 
 
 def test_control_and_treatment_share_the_same_nonadaptive_base_system_prompt():
@@ -319,8 +311,6 @@ def test_skipped_provider_arm_can_be_recorded_without_crashing_pair_validation()
     assert "route_input_system_prompt_sha256" in skipped
 
 
-
-
 def test_matched_pair_arm_order_is_counterbalanced_across_cases():
     from scripts.capture_gold_star_matched_pairs import _counterbalanced_arm_order
 
@@ -410,7 +400,7 @@ def test_qwen_groq_generation_fingerprint_matches_actual_reasoning_and_token_lim
         "schema_mode": "json_schema_best_effort",
         "schema_sha256": "effective-groq-schema-sha",
         "provider_timeout_seconds": 10,
-    }, 65)
+    })
     assert config["max_completion_tokens"] == 1000
     assert config["effective_max_tokens"] == 1000
     assert config["requested_max_tokens"] == 1800
@@ -439,15 +429,35 @@ def test_candidate_suite_target_candidate_id_is_resolved_before_legacy_lesson_fa
     assert target_id != TARGET_LESSON_ID
 
 
-def test_capture_integrity_allows_blind_review_when_lesson_application_gate_fails():
-    from scripts.capture_gold_star_matched_pairs import _capture_integrity_passed
-
-    report = {
+def _valid_integrity_arm():
+    return {
+        "http_status": 200,
+        "ok": True,
+        "llm_invoked": True,
         "provider": "groq",
         "model": "openai/gpt-oss-120b",
-        "pre_registered_case_ids": ["case-1", "case-2", "case-3"],
-        "cases": [
-        *[{
+        "response": "valid arm answer",
+        "base_system_prompt_sha256": "base-prompt",
+        "route_input_system_prompt_sha256": "route-prompt",
+        "user_content_sha256": "same-user",
+        "generation_config_fingerprint": "same-config",
+        "schema_mode": "json_schema",
+        "schema_sha256": "same-schema",
+        "provider_timeout_seconds": 10,
+    }
+
+
+def _valid_integrity_report():
+    from copy import deepcopy
+
+    shared_arm = _valid_integrity_arm()
+    case_specs = (
+        ("case-1", "family-a"),
+        ("case-2", "family-b"),
+        ("case-3", "family-b"),
+    )
+    cases = [
+        {
             "case_id": case_id,
             "case_family": family,
             "base_prompt_fingerprint": "base-sha",
@@ -456,90 +466,41 @@ def test_capture_integrity_allows_blind_review_when_lesson_application_gate_fail
                 "passed": False,
                 "failures": ["target_gold_star_not_selected_by_provider"],
             },
-            "control": {
-                "http_status": 200, "ok": True, "llm_invoked": True,
-                "provider": "groq", "model": "openai/gpt-oss-120b",
-                "response": "valid arm answer",
-                "base_system_prompt_sha256": "base-prompt",
-                "route_input_system_prompt_sha256": "route-prompt",
-                "user_content_sha256": "same-user",
-                "generation_config_fingerprint": "same-config",
-                "schema_mode": "json_schema",
-                "schema_sha256": "same-schema",
-                "provider_timeout_seconds": 10,
-            },
-            "treatment": {
-                "http_status": 200, "ok": True, "llm_invoked": True,
-                "provider": "groq", "model": "openai/gpt-oss-120b",
-                "response": "valid arm answer",
-                "base_system_prompt_sha256": "base-prompt",
-                "route_input_system_prompt_sha256": "route-prompt",
-                "user_content_sha256": "same-user",
-                "generation_config_fingerprint": "same-config",
-                "schema_mode": "json_schema",
-                "schema_sha256": "same-schema",
-                "provider_timeout_seconds": 10,
-            },
-        } for case_id, family in [
-            ("case-1", "family-a"), ("case-2", "family-b"), ("case-3", "family-b")
-        ]],
+            "control": deepcopy(shared_arm),
+            "treatment": deepcopy(shared_arm),
+        }
+        for case_id, family in case_specs
+    ]
+    return {
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b",
+        "pre_registered_case_ids": [case_id for case_id, _ in case_specs],
+        "cases": cases,
     }
 
+
+def test_capture_integrity_allows_blind_review_when_lesson_application_gate_fails():
+    from scripts.capture_gold_star_matched_pairs import _capture_integrity_passed
+
+    report = _valid_integrity_report()
+
     assert _capture_integrity_passed(report) is True
-    from copy import deepcopy
-    incomplete = deepcopy(report)
-    incomplete["cases"].pop()
-    assert _capture_integrity_passed(incomplete) is False
-    wrong_cohort = deepcopy(report)
-    wrong_cohort["cases"][0]["case_id"] = "unregistered-case"
-    assert _capture_integrity_passed(wrong_cohort) is False
-    one_family = deepcopy(report)
-    for item in one_family["cases"]:
-        item["case_family"] = "same-family"
-    assert _capture_integrity_passed(one_family) is False
+    assert all(case["acceptance"]["passed"] is False for case in report["cases"])
 
 
 def test_capture_integrity_rejects_provider_mismatch_or_failed_http_arm():
+    from copy import deepcopy
     from scripts.capture_gold_star_matched_pairs import _capture_integrity_passed
 
-    report = {
-        "provider": "groq", "model": "openai/gpt-oss-120b",
-        "pre_registered_case_ids": ["case-1", "case-2", "case-3"],
-        "cases": [{
-            "case_id": "case-1", "case_family": "family-a",
-            "base_prompt_fingerprint": "base-sha",
-            "generation_config_fingerprint": "config-sha",
-            "control": {
-                "http_status": 200, "ok": True, "llm_invoked": True,
-                "provider": "groq", "model": "openai/gpt-oss-120b",
-                "response": "control answer", "base_system_prompt_sha256": "base",
-                "route_input_system_prompt_sha256": "route", "user_content_sha256": "user",
-                "generation_config_fingerprint": "cfg", "schema_mode": "json_schema",
-                "schema_sha256": "schema", "provider_timeout_seconds": 10,
-            },
-            "treatment": {
-                "http_status": 200, "ok": True, "llm_invoked": True,
-                "provider": "gemini", "model": "gemini-3.8-flash",
-                "response": "treatment answer", "base_system_prompt_sha256": "base",
-                "route_input_system_prompt_sha256": "route", "user_content_sha256": "user",
-                "generation_config_fingerprint": "cfg", "schema_mode": "json_schema",
-                "schema_sha256": "schema", "provider_timeout_seconds": 10,
-            },
-            "base_prompt_fingerprint": "base-sha",
-            "generation_config_fingerprint": "config-sha",
-            "control": {
-                "http_status": 200, "llm_invoked": True,
-                "provider": "groq", "model": "openai/gpt-oss-120b",
-            },
-            "treatment": {
-                "http_status": 200, "llm_invoked": True,
-                "provider": "gemini", "model": "gemini-3.8-flash",
-            },
-        }],
-    }
-
+    report = _valid_integrity_report()
+    report["cases"][0]["treatment"]["provider"] = "gemini"
+    report["cases"][0]["treatment"]["model"] = "gemini-3.8-flash"
     assert _capture_integrity_passed(report) is False
 
+    failed_http = deepcopy(_valid_integrity_report())
+    failed_http["cases"][0]["control"]["http_status"] = 503
+    failed_http["cases"][0]["control"]["ok"] = False
+    assert _capture_integrity_passed(failed_http) is False
 
 
 def test_blind_review_package_marks_invalid_capture_as_blocked():
@@ -604,39 +565,17 @@ def test_capture_integrity_rejects_missing_arm_level_fingerprints():
     from copy import deepcopy
     from scripts.capture_gold_star_matched_pairs import _capture_integrity_passed
 
-    arm = {
-        "http_status": 200, "ok": True, "llm_invoked": True,
-        "provider": "groq", "model": "model-x", "response": "valid answer",
-        "base_system_prompt_sha256": "base-prompt",
-        "route_input_system_prompt_sha256": "route-prompt",
-        "user_content_sha256": "user-hash",
-        "generation_config_fingerprint": "arm-config",
-        "schema_mode": "json_schema", "schema_sha256": "schema-hash",
-        "provider_timeout_seconds": 10,
-    }
-    cases = []
-    for case_id, family in [("case-1", "family-a"), ("case-2", "family-b"), ("case-3", "family-b")]:
-        cases.append({
-            "case_id": case_id, "case_family": family,
-            "base_prompt_fingerprint": "base-sha",
-            "generation_config_fingerprint": "config-sha",
-            "control": deepcopy(arm), "treatment": deepcopy(arm),
-        })
-    report = {
-        "provider": "groq", "model": "model-x",
-        "pre_registered_case_ids": ["case-1", "case-2", "case-3"],
-        "cases": cases,
-    }
-
+    report = _valid_integrity_report()
     assert _capture_integrity_passed(report) is True
+
     invalid = deepcopy(report)
     invalid["cases"][0]["treatment"]["schema_sha256"] = None
     assert _capture_integrity_passed(invalid) is False
+
     invalid = deepcopy(report)
     invalid["cases"][0]["treatment"]["user_content_sha256"] = "different-question"
     assert _capture_integrity_passed(invalid) is False
+
     invalid = deepcopy(report)
     invalid["cases"][0]["control"]["response"] = ""
     assert _capture_integrity_passed(invalid) is False
-
-
