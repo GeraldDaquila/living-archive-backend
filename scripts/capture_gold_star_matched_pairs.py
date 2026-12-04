@@ -491,22 +491,35 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
         raise ValueError("Capture checkpoint must be an in-progress object.")
     if not isinstance(checkpoint.get("arms"), list):
         raise ValueError("Capture checkpoint must contain an arms list.")
-    forbidden_fields = {
-        "unblinding_key", "_unblinding_key", "blind_review_package",
-        "attestation", "attestations", "reviewer_verdicts",
+    # Persist only a deliberately small, public progress schema. Arm outputs
+    # contain response/provenance payloads and may acquire new sensitive fields
+    # over time; copying arbitrary nested result dictionaries here would make a
+    # denylist fragile and could leak final evidence into the partial artifact.
+    allowed_checkpoint_fields = {
+        "schema_version", "status", "evaluation_id", "runtime_commit",
+        "provider", "model", "case_count", "completed_arm_count", "arms",
+        "note", "in_flight_arm", "last_attempted_case_index",
+        "last_attempted_arm", "last_completed_case_index",
+        "last_completed_arm",
     }
-    def contains_forbidden_field(value):
-        if isinstance(value, dict):
-            return any(
-                str(key).casefold() in forbidden_fields
-                or contains_forbidden_field(item)
-                for key, item in value.items()
-            )
-        if isinstance(value, list):
-            return any(contains_forbidden_field(item) for item in value)
-        return False
-    if contains_forbidden_field(checkpoint):
-        raise ValueError("Capture checkpoint contains forbidden final/review/key fields.")
+    if set(checkpoint) - allowed_checkpoint_fields:
+        raise ValueError("Capture checkpoint contains fields outside the progress schema.")
+    if not all(
+        isinstance(arm, dict)
+        and set(arm) <= {"case_index", "case_id", "arm"}
+        and isinstance(arm.get("case_id"), str)
+        and arm.get("arm") in {"control", "treatment"}
+        for arm in checkpoint["arms"]
+    ):
+        raise ValueError("Capture checkpoint arms must contain progress metadata only.")
+    in_flight = checkpoint.get("in_flight_arm")
+    if in_flight is not None and not (
+        isinstance(in_flight, dict)
+        and set(in_flight) <= {"case_index", "case_id", "arm", "started_at"}
+        and isinstance(in_flight.get("case_id"), str)
+        and in_flight.get("arm") in {"control", "treatment"}
+    ):
+        raise ValueError("Capture checkpoint in-flight arm must contain progress metadata only.")
     output_dir.mkdir(parents=True, exist_ok=True)
     target = output_dir / "capture-progress.json"
     temporary = output_dir / "capture-progress.json.tmp"
