@@ -639,3 +639,21 @@ def test_checkpoint_rejects_wrong_first_arm_for_even_case_index(tmp_path):
     }
     with pytest.raises(ValueError, match="counterbalanced order"):
         _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+def test_checkpoint_rejects_starting_next_case_before_prior_pair_complete(tmp_path):
+    import pytest
+
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 2, "completed_arm_count": 1,
+        "arms": [{ "case_index": 1, "case_id": "heldout-1", "arm": "control" }],
+        "last_attempted_case_index": 2, "last_attempted_arm": "treatment",
+        "last_completed_case_index": 1, "last_completed_arm": "control",
+        "in_flight_arm": {
+            "case_index": 2, "case_id": "heldout-2", "arm": "treatment",
+            "started_at": "2026-12-04T00:00:00+00:00",
+        },
+    }
+    with pytest.raises(ValueError, match="prior pair is complete"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
