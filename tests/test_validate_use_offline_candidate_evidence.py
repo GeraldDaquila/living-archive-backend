@@ -66,6 +66,11 @@ class CandidateEvidenceValidationTests(unittest.TestCase):
         )
 
 
+    def test_missing_bundled_attested_manifest_is_rejected(self):
+        result = self.validate()
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("bundled attested manifest is missing" in e for e in result["errors"]))
+
     def test_bundled_attested_manifest_mismatch_is_rejected(self):
         bundled = self.reports / "manifest.v1.json"
         altered = dict(self.manifest)
