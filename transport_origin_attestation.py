@@ -130,6 +130,17 @@ class TransportInvocation:
             _provenance_token=self._provenance_token,
         )
 
+    def observe(self, disposition: TransportDisposition, *, response_received: bool, http_status: Optional[int]):
+        """Create a phase event bound to this invocation's private provenance."""
+        if not self.invocation_id:
+            raise RuntimeError("phase event before transport entry")
+        if self._terminal:
+            raise RuntimeError("phase event after invocation terminal")
+        return TransportAttestation(
+            self.invocation_id, self.provider, self.model, disposition,
+            response_received, http_status, self._provenance_token,
+        )
+
     def finish(
         self,
         disposition: TransportDisposition,
