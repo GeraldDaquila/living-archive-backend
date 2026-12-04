@@ -204,14 +204,23 @@ def execute_mockable_transport(
     """
     if not callable(transport_call):
         raise TypeError("transport_call must be callable")
-    collector.record(invocation.enter())
+    # Attestation is observational here: collector failure must not prevent
+    # the transport call or replace its original return/exception. A missing
+    # record means downstream attestation acceptance must fail closed.
+    def record_best_effort(event):
+        try:
+            collector.record(event)
+        except Exception:
+            pass
+
+    record_best_effort(invocation.enter())
     try:
         response, status = transport_call()
     except TimeoutError:
-        collector.record(invocation.finish(TransportDisposition.TIMEOUT))
+        record_best_effort(invocation.finish(TransportDisposition.TIMEOUT))
         raise
     except Exception:
-        collector.record(invocation.finish(TransportDisposition.NETWORK_ERROR))
+        record_best_effort(invocation.finish(TransportDisposition.NETWORK_ERROR))
         raise
     if not isinstance(status, int) or isinstance(status, bool):
         # A response object was returned, but the adapter cannot safely
