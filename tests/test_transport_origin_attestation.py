@@ -24,7 +24,7 @@ class TransportOriginAttestationTests(unittest.TestCase):
         self.assertTrue(entered.invocation_id)
         self.assertEqual(entered.provider, "groq")
         self.assertEqual(entered.disposition, TransportDisposition.ENTERED)
-        self.assertTrue(entered.transport_entered)
+        self.assertTrue(entered.has_invocation_identity)
         self.assertFalse(entered.terminal)
 
     def test_preflight_denial_does_not_mint_transport_identity(self):
@@ -49,7 +49,7 @@ class TransportOriginAttestationTests(unittest.TestCase):
         terminal = call.finish(TransportDisposition.TIMEOUT)
         self.assertEqual(terminal.invocation_id, entered.invocation_id)
         self.assertFalse(terminal.response_received)
-        self.assertTrue(terminal.transport_entered)
+        self.assertTrue(terminal.has_invocation_identity)
 
     def test_response_received_is_not_valid_generation_or_bank_acceptance(self):
         call = TransportInvocation("groq", "model-x")
@@ -63,6 +63,15 @@ class TransportOriginAttestationTests(unittest.TestCase):
         terminal = call.finish(TransportDisposition.TIMEOUT)
         self.assertTrue(terminal.transport_entered)
         self.assertTrue(terminal.terminal)
+
+
+    def test_identity_property_does_not_claim_transport_entry(self):
+        # A public record with a fabricated ID is not lifecycle-validated proof.
+        fabricated = TransportAttestation(
+            "fabricated-id", "gemini", "model-x", TransportDisposition.TIMEOUT
+        )
+        self.assertTrue(fabricated.has_invocation_identity)
+        self.assertFalse(hasattr(fabricated, "transport_entered"))
 
     def test_invocation_id_is_single_use(self):
         call = TransportInvocation("gemini", "model-x")
