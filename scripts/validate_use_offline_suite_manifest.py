@@ -81,8 +81,8 @@ def validate_manifest(data: object) -> list[str]:
             errors.append(f"{prefix}.status must be explicit")
 
     rules = data.get("rules")
-    if not isinstance(rules, dict) or not rules.get("fail_closed"):
-        errors.append("rules.fail_closed must be defined")
+    if not isinstance(rules, dict) or rules.get("fail_closed") is not True:
+        errors.append("rules.fail_closed must be literal true")
     return errors
 
 
