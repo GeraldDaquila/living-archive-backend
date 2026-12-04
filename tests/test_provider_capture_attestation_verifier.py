@@ -25,7 +25,12 @@ class ProviderCaptureAttestationVerifierTests(unittest.TestCase):
             artifact = Path(tmp) / "evidence.json"
             artifact.write_text("{}", encoding="utf-8")
             completed = subprocess.CompletedProcess(
-                args=["gh"], returncode=0, stdout=json.dumps([{"verificationResult": {"signature": {"certificate": {"identity": "signed"}}, "statement": {"subject": [{"digest": {"sha256": hashlib.sha256(b"{}").hexdigest()}}]}}]), stderr=""
+                args=["gh"], returncode=0, stdout=json.dumps([{
+                    "verificationResult": {
+                        "signature": {"certificate": {"identity": "signed"}},
+                        "statement": {"subject": [{"digest": {"sha256": hashlib.sha256(b"{}").hexdigest()}}]},
+                    }
+                }]), stderr=""
             )
             with patch("scripts.verify_provider_capture_attestations.subprocess.run", return_value=completed) as run:
                 result = verify_artifact(artifact)
@@ -91,7 +96,12 @@ class ProviderCaptureAttestationVerifierTests(unittest.TestCase):
             for name in REQUIRED_ARTIFACTS:
                 (directory / name).write_text("{}", encoding="utf-8")
             completed = subprocess.CompletedProcess(
-                args=["gh"], returncode=0, stdout=json.dumps([{"verificationResult": {"signature": {"certificate": {"identity": "signed"}}, "statement": {"subject": [{"digest": {"sha256": hashlib.sha256(b"{}").hexdigest()}}]}}]), stderr=""
+                args=["gh"], returncode=0, stdout=json.dumps([{
+                    "verificationResult": {
+                        "signature": {"certificate": {"identity": "signed"}},
+                        "statement": {"subject": [{"digest": {"sha256": hashlib.sha256(b"{}").hexdigest()}}]},
+                    }
+                }]), stderr=""
             )
             with patch("scripts.verify_provider_capture_attestations.subprocess.run", return_value=completed):
                 result = verify_capture_directory(directory)
