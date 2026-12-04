@@ -329,25 +329,27 @@ class TransportPhaseCollector:
                     TransportDisposition.PARSE_ERROR,
                 }:
                     raise ValueError("body/decode/parse failure before response")
-                self._state[ident] = (provider, model, "terminal")
+                next_state = (provider, model, "terminal")
             elif event.disposition is TransportDisposition.RESPONSE_RECEIVED:
                 if phase != "entered":
                     raise ValueError("response headers must follow entry")
-                self._state[ident] = (provider, model, "headers")
+                next_state = (provider, model, "headers")
             elif event.disposition is TransportDisposition.BODY_COMPLETE:
                 if phase != "headers":
                     raise ValueError("body complete must follow response headers")
-                self._state[ident] = (provider, model, "body")
+                next_state = (provider, model, "body")
             elif event.disposition is TransportDisposition.DECODE_COMPLETE:
                 if phase != "body":
                     raise ValueError("decode complete must follow body complete")
-                self._state[ident] = (provider, model, "decoded")
+                next_state = (provider, model, "decoded")
             elif event.disposition is TransportDisposition.PARSE_COMPLETE:
                 if phase != "decoded":
                     raise ValueError("parse complete must follow decode complete")
-                self._state[ident] = (provider, model, "terminal")
+                next_state = (provider, model, "terminal")
             else:
                 raise ValueError("unsupported phase transition")
+            # Event list and state commit together only after validation.
+            self._state[ident] = next_state
         self._events.append(event)
 
     def snapshot(self):
