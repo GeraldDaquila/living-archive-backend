@@ -26,6 +26,7 @@ REQUIRED_STEPS = (
     "Deterministic safety boundary QA",
     "Safety state-machine regressions",
     "Verify evidence-attestation verifier contract",
+    "Execute mandatory full-offline manifest suites",
     "Write SHA-bound candidate evidence report",
     "Attest candidate evidence report with GitHub provenance",
     "Upload SHA-bound candidate evidence report",
