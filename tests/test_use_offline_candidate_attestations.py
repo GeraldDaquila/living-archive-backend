@@ -1,3 +1,4 @@
+import hashlib
 import json
 import subprocess
 import tempfile
@@ -68,7 +69,7 @@ def valid_verified_statement():
     return [{"verificationResult": {
         "signature": {"certificate": {"sourceRepository": "GeraldDaquila/living-archive-backend"}},
         "verifiedTimestamps": [{"timestamp": "2026-12-04T12:00:00Z"}],
-        "statement": {"subject": [{"name": "report.json", "digest": {"sha256": "b" * 64}}],
+        "statement": {"subject": [{"name": "report.json", "digest": {"sha256": hashlib.sha256(b"{}").hexdigest()}}],
                       "predicateType": "https://slsa.dev/provenance/v1"},
     }}]
 
@@ -282,6 +283,37 @@ class UseOfflineCandidateAttestationTests(unittest.TestCase):
                 result = verify_artifact(artifact)
             self.assertFalse(result["verified"])
             self.assertEqual(result["reason"], "attestation_subject_mismatch")
+
+    def test_verifier_rejects_malformed_sha256_digest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            artifact = Path(tmp) / "report.json"
+            artifact.write_text("{}", encoding="utf-8")
+            for digest in ("b" * 63, "g" * 64, ""):
+                statement = valid_verified_statement()
+                statement[0]["verificationResult"]["statement"]["subject"][0]["digest"]["sha256"] = digest
+                completed = subprocess.CompletedProcess(
+                    args=["gh"], returncode=0, stdout=json.dumps(statement), stderr=""
+                )
+                with patch("scripts.verify_use_offline_candidate_attestations.subprocess.run",
+                           return_value=completed):
+                    result = verify_artifact(artifact)
+                self.assertFalse(result["verified"])
+                self.assertEqual(result["reason"], "attestation_subject_digest_mismatch")
+
+    def test_verifier_rejects_well_formed_but_wrong_sha256_digest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            artifact = Path(tmp) / "report.json"
+            artifact.write_text("{}", encoding="utf-8")
+            statement = valid_verified_statement()
+            statement[0]["verificationResult"]["statement"]["subject"][0]["digest"]["sha256"] = "b" * 64
+            completed = subprocess.CompletedProcess(
+                args=["gh"], returncode=0, stdout=json.dumps(statement), stderr=""
+            )
+            with patch("scripts.verify_use_offline_candidate_attestations.subprocess.run",
+                       return_value=completed):
+                result = verify_artifact(artifact)
+            self.assertFalse(result["verified"])
+            self.assertEqual(result["reason"], "attestation_subject_digest_mismatch")
 
     def test_verifier_rejects_attestation_for_wrong_subject(self):
         with tempfile.TemporaryDirectory() as tmp:
