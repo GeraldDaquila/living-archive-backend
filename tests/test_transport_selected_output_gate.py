@@ -56,6 +56,12 @@ class CombinedSelectedOutputGateTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             SelectedOutput(output.invocation_id, output.provider, output.model, "short")
 
+    def test_rejects_non_hex_or_uppercase_digest(self):
+        events, selection, acceptance, output = fixture()
+        for digest in ("g" * 64, "A" * 64):
+            with self.subTest(digest=digest), self.assertRaises(ValueError):
+                SelectedOutput(output.invocation_id, output.provider, output.model, digest)
+
 
 if __name__ == "__main__":
     unittest.main()
