@@ -137,6 +137,35 @@ class UseOfflineCandidateAttestationTests(unittest.TestCase):
             self.assertTrue(result["valid"], result["errors"])
             self.assertEqual(result["mandatory_suite_count"], 1)
 
+    def test_failed_upstream_outcome_rejected_even_when_summary_matches(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reports = root / "reports"
+            write_reports(reports, summary=valid_summary("failure"), detailed=valid_detailed())
+            manifest_path = root / "manifest.json"
+            manifest_path.write_text(json.dumps(manifest()), encoding="utf-8")
+            result = validate_report_directory(
+                reports, manifest_path=manifest_path, expected_sha=SHA,
+                expected_run_id=RUN_ID, expected_job_outcome="failure",
+            )
+            self.assertFalse(result["valid"])
+            self.assertTrue(any("outcome must be success" in error for error in result["errors"]))
+
+    def test_attested_manifest_copy_must_match_validated_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reports = root / "reports"
+            write_reports(reports, detailed=valid_detailed())
+            (reports / "manifest.v1.json").write_text(json.dumps({"suites": []}), encoding="utf-8")
+            manifest_path = root / "manifest.json"
+            manifest_path.write_text(json.dumps(manifest()), encoding="utf-8")
+            result = validate_report_directory(
+                reports, manifest_path=manifest_path, expected_sha=SHA,
+                expected_run_id=RUN_ID, expected_job_outcome="success",
+            )
+            self.assertFalse(result["valid"])
+            self.assertTrue(any("bundled attested manifest" in error for error in result["errors"]))
+
     def test_wrong_sha_run_id_and_job_outcome_are_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
