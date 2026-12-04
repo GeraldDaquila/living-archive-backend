@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -21,6 +22,27 @@ SIGNER_WORKFLOW = (
     "GeraldDaquila/living-archive-backend/"
     ".github/workflows/objective-integrity-matched-pair.yml"
 )
+MINIMUM_GH_VERSION = (2, 102, 0)
+
+
+def _gh_version_supported(gh: str) -> tuple[bool, str]:
+    try:
+        completed = subprocess.run(
+            [gh, "version"], check=False, capture_output=True, text=True, timeout=20
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return False, f"gh_version_unavailable: {exc}"
+    if completed.returncode != 0:
+        return False, "gh_version_command_failed"
+    match = re.search(r"^gh version (\\d+)\\.(\\d+)\\.(\\d+)", completed.stdout.strip())
+    if not match:
+        return False, "gh_version_output_unrecognized"
+    version = tuple(int(part) for part in match.groups())
+    if version < MINIMUM_GH_VERSION:
+        return False, f"gh_version_unsupported: {'.'.join(map(str, version))}; require >=2.102.0"
+    return True, ".".join(map(str, version))
+
+
 REQUIRED_ARTIFACTS = (
     "matched-pair-evidence.json",
     "blind-review-package.json",
@@ -30,6 +52,9 @@ REQUIRED_ARTIFACTS = (
 
 
 def verify_artifact(path: Path, *, gh: str = "gh") -> dict:
+    supported, version_detail = _gh_version_supported(gh)
+    if not supported:
+        return {"artifact": str(path), "verified": False, "reason": version_detail}
     if not path.is_file():
         return {"artifact": str(path), "verified": False, "reason": "artifact_missing"}
     # Verify a private byte-for-byte snapshot, not the mutable source path.
