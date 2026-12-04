@@ -39,7 +39,7 @@ class ProviderCaptureAttestationVerifierTests(unittest.TestCase):
             self.assertIn("json", command)
 
 
-    def test_direct_verification_result_shape_is_supported(self):
+    def test_direct_certificate_without_signature_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             artifact = Path(tmp) / "evidence.json"
             artifact.write_text("{}", encoding="utf-8")
@@ -53,7 +53,7 @@ class ProviderCaptureAttestationVerifierTests(unittest.TestCase):
             )
             with patch("scripts.verify_provider_capture_attestations.subprocess.run", return_value=completed):
                 result = verify_artifact(artifact)
-            self.assertTrue(result["verified"])
+            self.assertFalse(result["verified"])
 
 
     def test_artifact_read_error_fails_closed(self):
