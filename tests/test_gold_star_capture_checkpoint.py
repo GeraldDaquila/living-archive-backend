@@ -21,8 +21,8 @@ def test_capture_checkpoint_is_atomic_and_records_partial_progress(tmp_path):
 
 def test_checkpoint_can_be_replaced_after_next_arm_without_losing_previous(tmp_path):
     output_dir = tmp_path / "capture"
-    first = {"completed_arm_count": 1, "arms": [{"arm": "control"}]}
-    second = {"completed_arm_count": 2, "arms": [{"arm": "control"}, {"arm": "treatment"}]}
+    first = {"status": "in_progress", "completed_arm_count": 1, "arms": [{"arm": "control"}]}
+    second = {"status": "in_progress", "completed_arm_count": 2, "arms": [{"arm": "control"}, {"arm": "treatment"}]}
 
     _write_capture_checkpoint(output_dir, first)
     path = _write_capture_checkpoint(output_dir, second)
@@ -40,12 +40,12 @@ def test_provider_capture_workflow_preserves_checkpoint_only_on_failure():
         / ".github/workflows/objective-integrity-matched-pair.yml"
     ).read_text(encoding="utf-8")
 
-    assert "Preserve partial arm checkpoint if capture fails" in workflow
-    assert "if: failure()" in workflow
+    assert "Preserve partial arm checkpoint after failure or cancellation" in workflow
+    assert "if: failure() || cancelled()" in workflow
     assert "capture-progress.json" in workflow
     assert "retention-days: 7" in workflow
     assert "if-no-files-found: ignore" in workflow
-    assert workflow.index("Preserve partial arm checkpoint if capture fails") < workflow.index(
+    assert workflow.index("Preserve partial arm checkpoint after failure or cancellation") < workflow.index(
         "Generate signed GitHub provenance attestations for capture outputs"
     )
 
