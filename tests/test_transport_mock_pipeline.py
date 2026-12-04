@@ -215,6 +215,25 @@ class MockPipelineTests(unittest.TestCase):
             with self.subTest(args=args), self.assertRaises((ValueError, TypeError)):
                 MockAttemptDiagnostic(*args)
 
+    def test_pipeline_error_rejects_malformed_diagnostic_history(self):
+        rejected = MockAttemptDiagnostic("id", "provider", "model", False,
+                                         "callback_error")
+        accepted = MockAttemptDiagnostic("accepted-id", "provider", "model", True,
+                                         "accepted")
+        for attempts in ((), [rejected], (None,), (rejected, rejected),
+                         (accepted,), tuple(rejected for _ in range(9))):
+            with self.subTest(attempts=attempts), self.assertRaises((ValueError, TypeError)):
+                MockPipelineError(attempts)
+
+    def test_pipeline_error_accepts_unique_rejected_diagnostics(self):
+        records = (
+            MockAttemptDiagnostic("id-1", "provider", "model", False, "callback_error"),
+            MockAttemptDiagnostic("id-2", "provider", "model", False, "callback_error"),
+        )
+        error = MockPipelineError(records)
+        self.assertEqual(error.attempts, records)
+        self.assertNotIn("private", str(error))
+
     def test_exhaustion_diagnostic_accepts_closed_valid_states(self):
         self.assertEqual(MockAttemptDiagnostic("id", "provider", "model", False,
                                                "callback_error").terminal,
