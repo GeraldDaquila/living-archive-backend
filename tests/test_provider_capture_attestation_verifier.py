@@ -14,7 +14,26 @@ from scripts.verify_provider_capture_attestations import (
 )
 
 
+GH_VERSION_OK = subprocess.CompletedProcess(args=["gh", "version"], returncode=0, stdout="gh version 2.102.0 (2026-12-01)\\n", stderr="")
+
+
 class ProviderCaptureAttestationVerifierTests(unittest.TestCase):
+
+    def test_vulnerable_cli_version_fails_closed_before_attestation(self):
+        old = subprocess.CompletedProcess(args=["gh", "version"], returncode=0, stdout="gh version 2.101.0\\n", stderr="")
+        with patch("scripts.verify_provider_capture_attestations.subprocess.run", return_value=old) as run:
+            result = verify_artifact(Path("/tmp/nonexistent-capture-artifact.json"))
+        self.assertFalse(result["verified"])
+        self.assertIn("gh_version_unsupported", result["reason"])
+        run.assert_called_once_with(["gh", "version"], check=False, capture_output=True, text=True, timeout=20)
+
+    def test_unparseable_cli_version_fails_closed(self):
+        malformed = subprocess.CompletedProcess(args=["gh", "version"], returncode=0, stdout="GitHub CLI unknown\\n", stderr="")
+        with patch("scripts.verify_provider_capture_attestations.subprocess.run", return_value=malformed):
+            result = verify_artifact(Path("/tmp/nonexistent-capture-artifact.json"))
+        self.assertFalse(result["verified"])
+        self.assertEqual(result["reason"], "gh_version_output_unrecognized")
+
     def test_missing_artifact_fails_closed(self):
         result = verify_artifact(Path("/tmp/nonexistent-capture-artifact.json"))
         self.assertFalse(result["verified"])
@@ -32,7 +51,7 @@ class ProviderCaptureAttestationVerifierTests(unittest.TestCase):
                     }
                 }]), stderr=""
             )
-            with patch("scripts.verify_provider_capture_attestations.subprocess.run", return_value=completed) as run:
+            with patch("scripts.verify_provider_capture_attestations.subprocess.run", side_effect=lambda command, **kwargs: GH_VERSION_OK if command == ["gh", "version"] else completed) as run:
                 result = verify_artifact(artifact)
             self.assertTrue(result["verified"])
             command = run.call_args.args[0]
@@ -92,6 +111,8 @@ class ProviderCaptureAttestationVerifierTests(unittest.TestCase):
             )
 
             def inspect_snapshot(command, **kwargs):
+                if command == ["gh", "version"]:
+                    return GH_VERSION_OK
                 snapshot = Path(command[3])
                 self.assertNotEqual(snapshot, artifact)
                 self.assertEqual(snapshot.read_bytes(), b"{}")
