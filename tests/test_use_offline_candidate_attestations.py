@@ -151,6 +151,20 @@ class UseOfflineCandidateAttestationTests(unittest.TestCase):
             self.assertFalse(result["valid"])
             self.assertTrue(any("outcome must be success" in error for error in result["errors"]))
 
+    def test_missing_attested_manifest_copy_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reports = root / "reports"
+            write_reports(reports, detailed=valid_detailed())
+            manifest_path = root / "manifest.json"
+            manifest_path.write_text(json.dumps(manifest()), encoding="utf-8")
+            result = validate_report_directory(
+                reports, manifest_path=manifest_path, expected_sha=SHA,
+                expected_run_id=RUN_ID, expected_job_outcome="success",
+            )
+            self.assertFalse(result["valid"])
+            self.assertTrue(any("bundled attested manifest is missing" in error for error in result["errors"]))
+
     def test_attested_manifest_copy_must_match_validated_manifest(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
