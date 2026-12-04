@@ -444,3 +444,32 @@ def test_checkpoint_last_attempted_without_flight_must_match_last_completed(tmp_
     }
     with pytest.raises(ValueError, match="must match the most recent completed arm"):
         _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+def test_checkpoint_rejects_unhashable_arm_metadata_without_type_error(tmp_path):
+    import pytest
+
+    cases = [
+        {
+            "status": "in_progress", "evaluation_id": "evaluation-1",
+            "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 0,
+            "arms": [], "last_attempted_case_index": 1, "last_attempted_arm": ["control"],
+        },
+        {
+            "status": "in_progress", "evaluation_id": "evaluation-1",
+            "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 1,
+            "arms": [{"case_index": 1, "case_id": "heldout-1", "arm": ["control"]}],
+        },
+        {
+            "status": "in_progress", "evaluation_id": "evaluation-1",
+            "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 0,
+            "arms": [],
+            "in_flight_arm": {
+                "case_index": 1, "case_id": "heldout-1", "arm": ["control"],
+                "started_at": "2026-12-04T00:00:00+00:00",
+            },
+        },
+    ]
+    for checkpoint in cases:
+        with pytest.raises(ValueError):
+            _write_capture_checkpoint(tmp_path, checkpoint)
