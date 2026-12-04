@@ -6,6 +6,7 @@ Real adapter and Provider Bank instrumentation remain a separate integration gat
 from __future__ import annotations
 
 from dataclasses import dataclass
+import re
 
 from transport_attempt_selection import SelectedAttempt, validate_selected_attempt
 from transport_output_acceptance import OutputAcceptance, validate_output_acceptance
@@ -23,8 +24,8 @@ class SelectedOutput:
                             ("provider", self.provider), ("model", self.model)):
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{name} must be non-empty text")
-        if not isinstance(self.output_sha256, str) or len(self.output_sha256) != 64:
-            raise ValueError("output_sha256 must be a 64-character digest")
+        if not isinstance(self.output_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", self.output_sha256):
+            raise ValueError("output_sha256 must be lowercase SHA-256 hex")
 
 
 def validate_selected_output(transport_events, selection: SelectedAttempt,
