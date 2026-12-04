@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "purpose": "Source-controlled offline suite inventory and candidate-evidence schema. The structural validator now checks mandatory suite evidence records against a requested candidate SHA. The candidate gate runs the manifest's nine mandatory full-offline suite records and writes per-suite exact-SHA evidence to full-suite-report.json. Coverage remains a selected offline suite set, not the full 117-workflow portfolio.",
-  "candidate_gate_status": "manifest runner implemented and executed for nine mandatory offline suites on candidate 3f67d0feb6908bb6792e39fba4cf04d128ff91c5; broader portfolio adoption pending",
+  "candidate_gate_status": "manifest runner implemented; nine mandatory offline suites are currently executed by the candidate gate; broader portfolio adoption pending",
   "rules": {
     "candidate_sha_binding": "Every executed suite must record the exact candidate commit SHA.",
     "mandatory_result_semantics": [
