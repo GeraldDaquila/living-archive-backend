@@ -854,12 +854,21 @@ async def capture(args) -> dict:
                     + "\nUSER_CONTENT_SHA256\n"
                     + str(control["user_content_sha256"] or "")
                 )
-                generation_config = _generation_config_for_lane(
-                    provider, model, control, args.inter_call_delay_seconds
-                )
-                generation_fingerprint = _sha256(
-                    json.dumps(generation_config, sort_keys=True, separators=(",", ":"))
-                )
+                # Store the same effective-settings fingerprint on each arm so the
+                # integrity gate can verify both arms independently. Sequencing is
+                # report metadata, not a generation setting, and is excluded here.
+                arm_generation_fingerprints = {}
+                for arm_name, arm_result in arms.items():
+                    generation_config = _generation_config_for_lane(
+                        provider, model, arm_result, args.inter_call_delay_seconds
+                    )
+                    arm_generation_fingerprints[arm_name] = _sha256(
+                        json.dumps(generation_config, sort_keys=True, separators=(",", ":"))
+                    )
+                    arm_result["generation_config_fingerprint"] = (
+                        arm_generation_fingerprints[arm_name]
+                    )
+                generation_fingerprint = arm_generation_fingerprints["control"]
 
                 record = {
                     "case_id": case["case_id"],
@@ -1052,6 +1061,7 @@ def _capture_integrity_passed(report: dict) -> bool:
             return False
         if not all(
             arm.get("http_status") == 200
+            and arm.get("ok") is True
             and arm.get("llm_invoked") is True
             and arm.get("provider") == report.get("provider")
             and arm.get("model") == report.get("model")
@@ -1067,8 +1077,6 @@ def _capture_integrity_passed(report: dict) -> bool:
         ):
             return False
         if control.get("user_content_sha256") != treatment.get("user_content_sha256"):
-            return False
-        if control.get("base_system_prompt_sha256") != item.get("control", {}).get("base_system_prompt_sha256"):
             return False
         if control.get("generation_config_fingerprint") != treatment.get("generation_config_fingerprint"):
             return False
