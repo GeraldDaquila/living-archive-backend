@@ -206,7 +206,7 @@ def test_provider_bank_dispatch_calls_each_lane_descriptor(monkeypatch):
         assert result == "descriptor-dispatched"
         assert len(calls) == 1, f"{provider} did not invoke its descriptor adapter exactly once"
         args, kwargs = calls[0]
-        assert kwargs == {"timeout": None}
+        assert kwargs == {"timeout": 12 if provider == "workers_ai" else None}  # Workers AI applies its bounded adapter default; other lanes preserve explicit no-deadline sentinel
         if provider == "groq":
             assert args == (True, "test-model", [{"role": "user", "content": "synthetic"}], 32, None)
         elif provider == "gemini":
