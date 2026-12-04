@@ -2,7 +2,7 @@ name: Provider Bank HTTP Transport Receipt Tests
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, eval/provider-bank-dispatch-owned-evidence]
     paths:
       - "provider_bank.py"
       - "scripts/capture_gold_star_matched_pairs.py"
