@@ -178,3 +178,45 @@ class TransportAttemptCollector:
             invocation_id for invocation_id, state in self._states.items()
             if state[0] != "terminal"
         )
+
+
+def execute_mockable_transport(
+    invocation: TransportInvocation,
+    collector: TransportAttemptCollector,
+    transport_call,
+):
+    """Run an injected transport boundary and record only bounded metadata.
+
+    This is a deterministic integration seam, not wired to provider_bank.py.
+    The callable returns ``(response_object, integer_http_status)``. It may
+    raise TimeoutError or another exception; the original exception is
+    re-raised unchanged and its text is never copied into the attestation.
+    """
+    if not callable(transport_call):
+        raise TypeError("transport_call must be callable")
+    collector.record(invocation.enter())
+    try:
+        response, status = transport_call()
+    except TimeoutError:
+        collector.record(invocation.finish(TransportDisposition.TIMEOUT))
+        raise
+    except Exception:
+        collector.record(invocation.finish(TransportDisposition.NETWORK_ERROR))
+        raise
+    if not isinstance(status, int) or isinstance(status, bool):
+        # A response object was returned, but the adapter cannot safely
+        # attest status; record a bounded post-response failure.
+        collector.record(invocation.finish(
+            TransportDisposition.PARSE_ERROR, response_received=True, http_status=200
+        ))
+        raise TypeError("transport returned invalid HTTP status metadata")
+    if 200 <= status <= 299:
+        disposition = TransportDisposition.RESPONSE_RECEIVED
+    elif 400 <= status <= 599:
+        disposition = TransportDisposition.HTTP_ERROR
+    else:
+        disposition = TransportDisposition.PARSE_ERROR
+    collector.record(invocation.finish(
+        disposition, response_received=True, http_status=status
+    ))
+    return response, status
