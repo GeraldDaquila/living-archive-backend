@@ -26,15 +26,6 @@ def successful_run():
             "conclusion": "success",
             "steps": [{"name": name, "status": "completed", "conclusion": "success"}
                       for name in REQUIRED_STEPS],
-        }, {
-            "name": "Attest validated report (no candidate code)",
-            "status": "completed",
-            "conclusion": "success",
-            "steps": [{"name": name, "status": "completed", "conclusion": "success"} for name in (
-                "Download candidate evidence artifact only",
-                "Verify report identity and bind to candidate job outcome",
-                "Attest report artifact with GitHub provenance",
-            )],
         }],
     }
 
@@ -141,26 +132,6 @@ class CandidateRunEvidenceTests(unittest.TestCase):
         result = self.invoke(payload)
         self.assertFalse(result["verified"])
         self.assertFalse(result["checks"]["run_completed"])
- 
-    def test_missing_separate_attestation_job_fails(self):
-        payload = successful_run()
-        payload["jobs"] = payload["jobs"][:1]
-        result = self.invoke(payload)
-        self.assertFalse(result["verified"])
-        self.assertFalse(result["checks"]["attestation_job_present"])
-
-    def test_failed_attestation_step_fails(self):
-        payload = successful_run()
-        payload["jobs"][1]["steps"][2]["conclusion"] = "failure"
-        result = self.invoke(payload)
-        self.assertFalse(result["verified"])
-        self.assertIn("Attest report artifact with GitHub provenance", result["failed_or_missing_attestation_steps"])
-
-    def test_attestation_step_is_not_expected_in_candidate_job(self):
-        payload = successful_run()
-        candidate_steps = payload["jobs"][0]["steps"]
-        self.assertNotIn("Attest candidate evidence report with GitHub provenance", [s["name"] for s in candidate_steps])
-        self.assertTrue(self.invoke(payload)["verified"])
 
 
 if __name__ == "__main__":

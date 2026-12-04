@@ -2,21 +2,25 @@
 
 **Workflow:** `.github/workflows/use-offline-candidate-gate.yml`  
 **Verifier:** `scripts/verify_use_offline_candidate_attestations.py`  
-**Scope:** GitHub-signed provenance for the offline candidate report only
+**Scope:** GitHub-signed provenance for the complete offline candidate evidence set
 
 ## Attestation flow
 
-The offline candidate job requests only the additional GitHub OIDC/attestation permissions needed by `actions/attest@v4`: `id-token: write` and `attestations: write`. It checks out the exact candidate SHA with persisted checkout credentials disabled, writes the Markdown/JSON report, attests both report files, then uploads them.
+The offline QA job checks out the exact candidate SHA with persisted checkout credentials disabled, executes the selected offline checks and manifest suites, and uploads three evidence files: `report.json`, `report.md`, and `full-suite-report.json`.
 
-The verifier calls `gh attestation verify` with the repository and exact signer workflow pinned. It rejects missing artifacts, command failures, malformed verifier output, and empty verification results.
+A distinct downstream attestation job downloads only that artifact. It validates the summary against the expected candidate SHA, workflow run ID and upstream job outcome. It validates the detailed report against the source-controlled manifest, exact candidate SHA, exact workflow run ID, mandatory full-offline suite inventory, suite and command PASS outcomes, and the explicit offline-only / `NOT_ESTABLISHED` release-readiness boundary. It then attests all three report files with GitHub provenance.
 
-## Meaning of a successful verification
+The downstream job does not check out or execute candidate code. Its permissions are limited to contents read and the GitHub OIDC/attestation permissions needed to attest the downloaded report.
 
-A successful result establishes the cryptographic digest and the repository/signer-workflow identity for the two report files. It is a limited artifact-provenance statement. It does not by itself prove that the workflow source is safe, that individual suite commands executed, that a PASS value is true, or that a deployment/live service is ready. Those assertions remain bounded by review of the workflow and its execution semantics.
+## Meaning of successful verification
 
-The verifier deliberately reports:
+A successful result establishes cryptographic artifact digest and repository/signer-workflow identity for all three report files, together with structural validation of candidate/run identity and mandatory suite outcomes.
+
+It does not independently prove the semantic correctness of test assertions, audit the complete workflow portfolio, or certify live release readiness.
+
+The verifier reports:
 - workflow execution semantics independently audited: false
-- suite command execution independently proven: false
+- test assertion correctness proven: false
 - candidate release readiness certified: false
 
-The candidate gate remains offline-only. No provider credentials, live URLs, visitor requests, Render operations, deploy permissions, or production secrets are introduced. The manifest envelope validator remains a separate structural check.
+The candidate gate remains offline-only. No provider credentials, live URLs, visitor requests, Render operations, deploy permissions, or production secrets are introduced.

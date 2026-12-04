@@ -58,7 +58,7 @@ jobs:
 
       - name: Compile candidate runtime and QA scripts
         run: |
-          python -m compileall -q main.py use_core.py general_guide_composition.py deterministic_answer_recovery.py guide_*.py gold_star_*.py scripts/guide_power_responsibility_api_smoke.py scripts/validate_candidate_blind_review_intake.py scripts/verify_use_offline_candidate_attestations.py scripts/verify_use_offline_candidate_run.py scripts/run_use_offline_manifest_suites.py
+          python -m compileall -q main.py use_core.py general_guide_composition.py deterministic_answer_recovery.py guide_*.py gold_star_*.py scripts/guide_power_responsibility_api_smoke.py scripts/validate_candidate_blind_review_intake.py scripts/verify_use_offline_candidate_attestations.py scripts/verify_use_offline_candidate_run.py scripts/run_use_offline_manifest_suites.py scripts/validate_use_offline_candidate_evidence.py
           python -m compileall -q safety_intelligence.py safety_utility.py safety_adapter.py safety_session.py safety_readiness.py guide_runtime.py
 
       - name: Validate Gold Star registry
@@ -122,7 +122,7 @@ jobs:
             tests/test_safety_readiness.py
 
       - name: Verify evidence-attestation verifier contract
-        run: python -m pytest -q tests/test_use_offline_candidate_attestations.py tests/test_use_offline_suite_manifest_validator.py tests/test_verify_use_offline_candidate_run.py tests/test_run_use_offline_manifest_suites.py
+        run: python -m pytest -q tests/test_use_offline_candidate_attestations.py tests/test_use_offline_suite_manifest_validator.py tests/test_verify_use_offline_candidate_run.py tests/test_run_use_offline_manifest_suites.py tests/test_validate_use_offline_candidate_evidence.py
 
       - name: Execute mandatory full-offline manifest suites
         timeout-minutes: 90
@@ -177,7 +177,7 @@ jobs:
           name: use-offline-candidate-evidence-${{ github.event.pull_request.head.sha || inputs.candidate_sha }}
           path: candidate-evidence
 
-      - name: Verify report identity and bind to candidate job outcome
+      - name: Verify summary and detailed report against manifest and job outcome
         shell: bash
         env:
           EXPECTED_SHA: ${{ github.event.pull_request.head.sha || inputs.candidate_sha }}
@@ -185,21 +185,17 @@ jobs:
           EXPECTED_JOB_OUTCOME: ${{ needs.offline-qa.result }}
         run: |
           set -euo pipefail
-          python - <<'PY'
-          import json, os
-          from pathlib import Path
-          report = json.loads(Path('candidate-evidence/report.json').read_text())
-          assert report.get('candidate_sha') == os.environ['EXPECTED_SHA'], 'candidate SHA mismatch'
-          assert str(report.get('run_id')) == os.environ['EXPECTED_RUN_ID'], 'workflow run ID mismatch'
-          assert report.get('job_outcome') == os.environ['EXPECTED_JOB_OUTCOME'], 'candidate job outcome mismatch'
-          assert report.get('live_services_touched') is False, 'live-service scope assertion missing'
-          assert report.get('release_readiness') == 'not established', 'release-readiness boundary missing'
-          print('Artifact report identity verified; attestation is provenance only, not semantic test proof.')
-          PY
+          python scripts/validate_use_offline_candidate_evidence.py \
+            --report-dir candidate-evidence \
+            --manifest docs/engineering/use-offline-candidate-suite-manifest.v1.json \
+            --expected-sha "$EXPECTED_SHA" \
+            --expected-run-id "$EXPECTED_RUN_ID" \
+            --expected-job-outcome "$EXPECTED_JOB_OUTCOME"
 
-      - name: Attest report artifact with GitHub provenance
+      - name: Attest candidate evidence reports with GitHub provenance
         uses: actions/attest@v4
         with:
           subject-path: |
             candidate-evidence/report.json
             candidate-evidence/report.md
+            candidate-evidence/full-suite-report.json
