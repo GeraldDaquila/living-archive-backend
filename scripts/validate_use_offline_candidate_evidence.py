@@ -7,9 +7,14 @@ import json
 from pathlib import Path
 from typing import Any
 
-from validate_use_offline_suite_manifest import (
-    mandatory_suite_ids, validate_evidence, validate_manifest,
-)
+try:
+    from validate_use_offline_suite_manifest import (
+        mandatory_suite_ids, validate_evidence, validate_manifest,
+    )
+except ImportError:
+    from scripts.validate_use_offline_suite_manifest import (
+        mandatory_suite_ids, validate_evidence, validate_manifest,
+    )
 
 
 def _read_json(path: Path, label: str) -> tuple[dict | None, list[str]]:
