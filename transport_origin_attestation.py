@@ -76,11 +76,19 @@ class TransportAttestation:
                 raise ValueError("unexpected status requires response and status")
             if 200 <= self.http_status <= 299 or 400 <= self.http_status <= 599:
                 raise ValueError("unexpected status disposition excludes 2xx and 4xx/5xx")
-        if self.disposition in (TransportDisposition.BODY_READ_ERROR, TransportDisposition.DECODE_ERROR, TransportDisposition.PARSE_ERROR):
+        post_response = {
+            TransportDisposition.BODY_COMPLETE,
+            TransportDisposition.BODY_READ_ERROR,
+            TransportDisposition.DECODE_COMPLETE,
+            TransportDisposition.DECODE_ERROR,
+            TransportDisposition.PARSE_COMPLETE,
+            TransportDisposition.PARSE_ERROR,
+        }
+        if self.disposition in post_response:
             if not self.response_received or self.http_status is None:
-                raise ValueError("post-response failure requires response and status")
+                raise ValueError("post-response event requires response and status")
             if not 200 <= self.http_status <= 299:
-                raise ValueError("post-response failure requires successful HTTP status")
+                raise ValueError("post-response event requires successful HTTP status")
         if self.http_status is not None and not 100 <= self.http_status <= 599:
             raise ValueError("HTTP status must be between 100 and 599")
         if self.disposition in {TransportDisposition.NETWORK_ERROR, TransportDisposition.TIMEOUT}:
