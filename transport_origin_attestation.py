@@ -298,14 +298,23 @@ def execute_mockable_transport(
         ))
         raise ValueError("transport returned out-of-range HTTP status metadata")
     if 200 <= status <= 299:
-        disposition = TransportDisposition.RESPONSE_RECEIVED
+        # A successful HTTP response is an intermediate milestone, not a
+        # terminal invocation: body read, decode, parse, and acceptance are
+        # downstream phases owned by the adapter/consumer.
+        record_best_effort(invocation.observe(
+            TransportDisposition.RESPONSE_RECEIVED,
+            response_received=True, http_status=status
+        ))
     elif 400 <= status <= 599:
-        disposition = TransportDisposition.HTTP_ERROR
+        record_best_effort(invocation.finish(
+            TransportDisposition.HTTP_ERROR,
+            response_received=True, http_status=status
+        ))
     else:
-        disposition = TransportDisposition.UNEXPECTED_HTTP_STATUS
-    record_best_effort(invocation.finish(
-        disposition, response_received=True, http_status=status
-    ))
+        record_best_effort(invocation.finish(
+            TransportDisposition.UNEXPECTED_HTTP_STATUS,
+            response_received=True, http_status=status
+        ))
     return response, status
 
 class TransportPhaseCollector:
