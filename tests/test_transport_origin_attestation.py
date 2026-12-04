@@ -90,6 +90,12 @@ class TransportOriginAttestationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             TransportAttestation("id", "gemini", "model-x", TransportDisposition.HTTP_ERROR, http_status=999)
 
+    def test_http_error_requires_response_received_flag(self):
+        with self.assertRaises(ValueError):
+            TransportAttestation("id", "gemini", "model-x", TransportDisposition.HTTP_ERROR, http_status=429)
+        valid = TransportAttestation("id", "gemini", "model-x", TransportDisposition.HTTP_ERROR, response_received=True, http_status=429)
+        self.assertTrue(valid.response_received)
+
     def test_transport_failure_cannot_claim_response(self):
         for disposition in (TransportDisposition.TIMEOUT, TransportDisposition.NETWORK_ERROR):
             with self.assertRaises(ValueError):
