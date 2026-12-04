@@ -121,6 +121,15 @@ class MockAttemptDiagnostic:
 class MockPipelineError(RuntimeError):
     """Exhausted mock run with bounded, content-free attempt diagnostics."""
     def __init__(self, attempts: tuple[MockAttemptDiagnostic, ...]):
+        if not isinstance(attempts, tuple) or not 1 <= len(attempts) <= 8:
+            raise ValueError("exhaustion diagnostics must be a tuple of 1 through 8 attempts")
+        if any(not isinstance(item, MockAttemptDiagnostic) for item in attempts):
+            raise TypeError("exhaustion diagnostics must contain only MockAttemptDiagnostic records")
+        ids = [item.invocation_id for item in attempts]
+        if len(ids) != len(set(ids)):
+            raise ValueError("exhaustion diagnostics require unique invocation identities")
+        if any(item.accepted for item in attempts):
+            raise ValueError("exhaustion diagnostics cannot contain an accepted attempt")
         super().__init__("no mock attempt reached exact-byte acceptance")
         self.attempts = attempts
 
