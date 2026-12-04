@@ -569,6 +569,21 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
     arm_keys = [(arm["case_index"], arm["arm"]) for arm in checkpoint["arms"]]
     if len(arm_keys) != len(set(arm_keys)):
         raise ValueError("Capture checkpoint cannot repeat a case/arm progress record.")
+    # The runner appends each case's arms in execution order, then advances
+    # to the next case. Enforce that progression so a valid-looking list
+    # cannot claim skipped cases, reversed case order, or >2 arms per case.
+    case_progress = []
+    for arm in checkpoint["arms"]:
+        case_index = arm["case_index"]
+        if not case_progress or case_progress[-1]["case_index"] != case_index:
+            if case_progress and case_progress[-1]["arm_count"] != 2:
+                raise ValueError("Capture checkpoint cannot advance past an incomplete case pair.")
+            if case_index != len(case_progress) + 1:
+                raise ValueError("Capture checkpoint case progress must be sequential from case 1.")
+            case_progress.append({"case_index": case_index, "arm_count": 0})
+        case_progress[-1]["arm_count"] += 1
+        if case_progress[-1]["arm_count"] > 2:
+            raise ValueError("Capture checkpoint cannot record more than two arms per case.")
     case_ids_by_index = {}
     for arm in checkpoint["arms"]:
         prior_case_id = case_ids_by_index.setdefault(arm["case_index"], arm["case_id"])
