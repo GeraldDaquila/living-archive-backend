@@ -199,7 +199,7 @@ class StageALifecycleTests(unittest.TestCase):
             count = 5 if setup else 0
             digest = "sha256:body" if setup else None
             c.record(ev("a", seq, terminal_kind, 200, count, digest))
-            self.assertEqual(c.successful_invocations(), ())
+            self.assertEqual(c.parse_completed_invocations(), ())
         c = StageALifecycleCollector()
         c.record(ev("a", 0, E.TRANSPORT_ENTERED))
         c.record(ev("a", 1, E.RESPONSE_HEADERS, 200))
@@ -207,6 +207,18 @@ class StageALifecycleTests(unittest.TestCase):
         c.record(ev("a", 3, E.DECODE_COMPLETE, 200, 5, "sha256:body"))
         c.record(ev("a", 4, E.PARSE_COMPLETE, 200, 5, "sha256:body"))
         self.assertEqual(c.successful_invocations(), ("a",))
+
+
+    def test_parse_completion_is_not_named_or_implied_as_provider_bank_acceptance(self):
+        c = StageALifecycleCollector()
+        c.record(ev("a", 0, E.TRANSPORT_ENTERED))
+        c.record(ev("a", 1, E.RESPONSE_HEADERS, 200))
+        c.record(ev("a", 2, E.BODY_COMPLETE, 200, 5, "sha256:body"))
+        c.record(ev("a", 3, E.DECODE_COMPLETE, 200, 5, "sha256:body"))
+        c.record(ev("a", 4, E.PARSE_COMPLETE, 200, 5, "sha256:body"))
+        self.assertEqual(c.parse_completed_invocations(), ("a",))
+        self.assertFalse(hasattr(c, "successful_invocations"))
+        self.assertFalse(hasattr(c, "accepted_invocations"))
 
 
 if __name__ == "__main__":
