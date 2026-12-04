@@ -39,7 +39,7 @@ class TransportOriginAttestationTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             call.finish(TransportDisposition.TIMEOUT)
         entered = call.enter()
-        terminal = call.finish(TransportDisposition.RESPONSE_RECEIVED, response_received=True, http_status=200)
+        terminal = call.finish(TransportDisposition.HTTP_ERROR, response_received=True, http_status=429)
         self.assertEqual(terminal.invocation_id, entered.invocation_id)
         self.assertTrue(terminal.response_received)
         self.assertTrue(terminal.terminal)
