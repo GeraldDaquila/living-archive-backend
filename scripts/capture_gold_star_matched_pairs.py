@@ -1353,6 +1353,14 @@ def _capture_integrity_passed(report: dict) -> bool:
             and arm.get("schema_mode") is not None
             and arm.get("schema_sha256") is not None
             and arm.get("provider_timeout_seconds") is not None
+            and isinstance(arm.get("provider_route_receipt"), dict)
+            and arm["provider_route_receipt"].get("verified") is True
+            and isinstance(arm["provider_route_receipt"].get("invocation_id"), str)
+            and bool(arm["provider_route_receipt"]["invocation_id"].strip())
+            and arm["provider_route_receipt"].get("provider") == arm.get("provider")
+            and arm["provider_route_receipt"].get("model") == arm.get("model")
+            and arm["provider_route_receipt"].get("route_response_sha256")
+            and arm["provider_route_receipt"].get("route_response_sha256") == arm.get("final_response_sha256")
             for arm in (control, treatment)
         ):
             return False
