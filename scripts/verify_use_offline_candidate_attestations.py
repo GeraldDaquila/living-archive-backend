@@ -14,9 +14,14 @@ import subprocess
 from pathlib import Path
 from typing import Sequence
 
-from validate_use_offline_suite_manifest import (
-    mandatory_suite_ids, validate_evidence, validate_manifest,
-)
+try:
+    from validate_use_offline_suite_manifest import (
+        mandatory_suite_ids, validate_evidence, validate_manifest,
+    )
+except ImportError:
+    from scripts.validate_use_offline_suite_manifest import (
+        mandatory_suite_ids, validate_evidence, validate_manifest,
+    )
 
 REPOSITORY = "GeraldDaquila/living-archive-backend"
 SIGNER_WORKFLOW = (
