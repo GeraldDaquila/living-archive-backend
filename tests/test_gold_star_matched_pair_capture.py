@@ -610,13 +610,18 @@ def test_capture_checkpoint_atomically_replaces_progress_without_review_key_mate
         "schema_version": "1.0",
         "status": "in_progress",
         "evaluation_id": "checkpoint-test",
+        "runtime_commit": "test-commit",
+        "case_count": 1,
         "completed_arm_count": 1,
-        "arms": [{"case_id": "case-1", "arm": "control", "result": {"response": "partial output"}}],
+        "arms": [{"case_index": 1, "case_id": "case-1", "arm": "control"}],
+        "last_completed_case_index": 1,
+        "last_completed_arm": "control",
         "note": "Partial capture evidence only; not attested or a completed evaluation.",
     }
     target = _write_capture_checkpoint(tmp_path, checkpoint)
     checkpoint["completed_arm_count"] = 2
-    checkpoint["arms"].append({"case_id": "case-1", "arm": "treatment", "result": {"response": "partial output"}})
+    checkpoint["arms"].append({"case_index": 1, "case_id": "case-1", "arm": "treatment"})
+    checkpoint["last_completed_arm"] = "treatment"
     _write_capture_checkpoint(tmp_path, checkpoint)
 
     persisted = json.loads(target.read_text(encoding="utf-8"))
@@ -675,7 +680,7 @@ def test_capture_checkpoint_rejects_final_evidence_and_review_key_fields(tmp_pat
             "arms": [],
             forbidden: {"secret": "must-not-be-checkpointed"},
         }
-        with pytest.raises(ValueError, match="forbidden"):
+        with pytest.raises(ValueError, match="outside the progress schema"):
             _write_capture_checkpoint(tmp_path, checkpoint)
 
 
