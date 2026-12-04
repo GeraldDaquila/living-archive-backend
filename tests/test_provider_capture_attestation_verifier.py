@@ -55,6 +55,24 @@ class ProviderCaptureAttestationVerifierTests(unittest.TestCase):
                 result = verify_artifact(artifact)
             self.assertTrue(result["verified"])
 
+
+    def test_artifact_read_error_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            artifact = Path(tmp) / "evidence.json"
+            artifact.write_text("{}", encoding="utf-8")
+            completed = subprocess.CompletedProcess(
+                args=["gh"], returncode=0, stdout=json.dumps([{
+                    "verificationResult": {
+                        "signature": {"certificate": {"identity": "signed"}},
+                        "statement": {"subject": [{"digest": {"sha256": hashlib.sha256(b"{}").hexdigest()}}]},
+                    }
+                }]), stderr=""
+            )
+            with patch("scripts.verify_provider_capture_attestations.subprocess.run", return_value=completed), patch.object(Path, "read_bytes", side_effect=OSError("read denied")):
+                result = verify_artifact(artifact)
+            self.assertFalse(result["verified"])
+            self.assertEqual(result["reason"], "artifact_read_failed")
+
     def test_verifier_failure_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             artifact = Path(tmp) / "evidence.json"
