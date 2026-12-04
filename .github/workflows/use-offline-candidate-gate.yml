@@ -4,7 +4,7 @@ name: USE Offline Candidate Gate
 # PRs are pinned to the PR head SHA; manual runs require an explicit candidate SHA.
 on:
   pull_request:
-    branches: [main]
+    branches: [main, engineering/github-use-release-control-foundation]
   workflow_dispatch:
     inputs:
       candidate_sha:
