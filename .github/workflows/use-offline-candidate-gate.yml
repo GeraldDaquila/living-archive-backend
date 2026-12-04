@@ -226,7 +226,7 @@ jobs:
               and isinstance(suite.get("status"), str) and suite["status"].strip()
               for suite in suites
           ), "manifest suite record schema invalid"
-          assert isinstance(manifest.get("rules"), dict) and manifest["rules"].get("fail_closed"), "manifest fail-closed rule missing"
+          assert isinstance(manifest.get("rules"), dict) and manifest["rules"].get("fail_closed") is True, "manifest fail-closed rule must be literal true"
           assert all(
               isinstance(suite.get("mandatory_for_full_offline_suite", False), bool)
               and isinstance(suite.get("mandatory_for_offline_pilot", False), bool)
