@@ -84,7 +84,7 @@ def test_checkpoint_rejects_unrecognized_fields_even_when_not_named_sensitive(tm
 def test_checkpoint_arm_records_only_progress_metadata(tmp_path):
     checkpoint = {
         "status": "in_progress", "evaluation_id": "evaluation-1",
-        "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 0,
+        "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 1,
         "arms": [{
             "case_index": 1,
             "case_id": "heldout-1",
@@ -104,6 +104,7 @@ def test_checkpoint_allows_in_flight_progress_metadata(tmp_path):
         "status": "in_progress", "evaluation_id": "evaluation-1",
         "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 1,
         "arms": [{"case_index": 1, "case_id": "heldout-1", "arm": "control"}],
+        "last_attempted_case_index": 1, "last_attempted_arm": "treatment",
         "in_flight_arm": {
             "case_index": 1,
             "case_id": "heldout-1",
@@ -314,6 +315,7 @@ def test_checkpoint_timestamp_only_rewrites_terminal_utc_marker(tmp_path):
         "status": "in_progress", "evaluation_id": "evaluation-1",
         "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 0,
         "arms": [],
+        "last_attempted_case_index": 1, "last_attempted_arm": "control",
         "in_flight_arm": {
             "case_index": 1, "case_id": "heldout-1", "arm": "control",
             "started_at": "2026-12-04T00:00:00Z",
@@ -349,6 +351,7 @@ def test_checkpoint_rejects_in_flight_arm_already_marked_completed(tmp_path):
         "status": "in_progress", "evaluation_id": "evaluation-1",
         "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 1,
         "arms": [{"case_index": 1, "case_id": "heldout-1", "arm": "control"}],
+        "last_attempted_case_index": 1, "last_attempted_arm": "control",
         "in_flight_arm": {
             "case_index": 1, "case_id": "heldout-1", "arm": "control",
             "started_at": "2026-12-04T00:00:00+00:00",
@@ -365,6 +368,7 @@ def test_checkpoint_rejects_in_flight_case_id_drift(tmp_path):
         "status": "in_progress", "evaluation_id": "evaluation-1",
         "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 1,
         "arms": [{"case_index": 1, "case_id": "heldout-1", "arm": "control"}],
+        "last_attempted_case_index": 1, "last_attempted_arm": "treatment",
         "in_flight_arm": {
             "case_index": 1, "case_id": "wrong-id", "arm": "treatment",
             "started_at": "2026-12-04T00:00:00+00:00",
@@ -383,7 +387,7 @@ def test_checkpoint_rejects_last_completed_summary_not_in_arm_records(tmp_path):
         "arms": [{"case_index": 1, "case_id": "heldout-1", "arm": "control"}],
         "last_completed_case_index": 2, "last_completed_arm": "treatment",
     }
-    with pytest.raises(ValueError, match="identify a completed arm"):
+    with pytest.raises(ValueError, match="most recent completed arm"):
         _write_capture_checkpoint(tmp_path, checkpoint)
 
 
@@ -563,7 +567,7 @@ def test_checkpoint_rejects_treatment_as_first_arm_of_new_case(tmp_path):
             "started_at": "2026-12-04T00:00:00+00:00",
         },
     }
-    with pytest.raises(ValueError, match="start a new case with its control arm"):
+    with pytest.raises(ValueError, match="counterbalanced order"):
         _write_capture_checkpoint(tmp_path, checkpoint)
 
 
@@ -580,7 +584,7 @@ def test_checkpoint_requires_treatment_after_completed_control(tmp_path):
             "started_at": "2026-12-04T00:00:00+00:00",
         },
     }
-    with pytest.raises(ValueError, match="control-then-treatment order"):
+    with pytest.raises(ValueError, match="counterbalanced order"):
         _write_capture_checkpoint(tmp_path, checkpoint)
 
 
