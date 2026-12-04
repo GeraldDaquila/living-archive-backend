@@ -23,7 +23,7 @@ jobs:
   offline-qa:
     name: Offline registry, Guide and safety QA
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 120
     permissions:
       contents: read
       id-token: write
@@ -125,6 +125,13 @@ jobs:
 
       - name: Verify evidence-attestation verifier contract
         run: python -m pytest -q tests/test_use_offline_candidate_attestations.py tests/test_use_offline_suite_manifest_validator.py tests/test_verify_use_offline_candidate_run.py
+
+      - name: Execute mandatory full-offline manifest suites
+        timeout-minutes: 90
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || inputs.candidate_sha }}
+        run: |
+          python scripts/run_use_offline_manifest_suites.py --candidate-sha "$CANDIDATE_SHA"
 
       - name: Write SHA-bound candidate evidence report
         if: always()
