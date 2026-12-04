@@ -42,6 +42,8 @@ class MockPipelineResult:
             raise ValueError("attempts must be a non-empty tuple")
         if not isinstance(self.accepted_bytes, bytes):
             raise TypeError("accepted_bytes must be bytes")
+        if any(not isinstance(attempt, MockAttempt) for attempt in self.attempts):
+            raise TypeError("attempt history must contain only MockAttempt records")
         ids = [attempt.invocation_id for attempt in self.attempts]
         if len(ids) != len(set(ids)):
             raise ValueError("attempt history must have unique invocation identities")
