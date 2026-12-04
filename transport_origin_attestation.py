@@ -134,6 +134,8 @@ class TransportAttemptCollector:
             raise TypeError("collector accepts TransportAttestation records only")
         invocation_id = attestation.invocation_id
         state = self._states.get(invocation_id)
+        if state is not None and state[0] == "terminal":
+            raise ValueError("invocation already has terminal disposition")
         if attestation.disposition is TransportDisposition.ENTERED:
             if state is not None:
                 raise ValueError("duplicate transport invocation entry")
