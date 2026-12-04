@@ -260,6 +260,16 @@ class TransportOriginAttestationTests(unittest.TestCase):
         self.assertEqual([event.disposition for event in events], [TransportDisposition.ENTERED, TransportDisposition.RESPONSE_RECEIVED])
         self.assertEqual(events[0].invocation_id, events[1].invocation_id)
 
+    def test_mockable_transport_out_of_range_status_closes_attempt_without_claiming_status(self):
+        collector = TransportAttemptCollector()
+        call = TransportInvocation("gemini", "model-x")
+        with self.assertRaises(ValueError):
+            execute_mockable_transport(call, collector, lambda: (object(), 600))
+        events = collector.snapshot()
+        self.assertEqual(events[-1].disposition, TransportDisposition.RESPONSE_METADATA_ERROR)
+        self.assertIsNone(events[-1].http_status)
+        self.assertEqual(collector.incomplete_invocations(), ())
+
     def test_mockable_transport_classifies_redirect_as_unexpected_status(self):
         collector = TransportAttemptCollector()
         call = TransportInvocation("gemini", "model-x")
