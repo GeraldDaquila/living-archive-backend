@@ -80,6 +80,33 @@ class MockPipelineTests(unittest.TestCase):
             MockPipelineResult((None,), result.selected_invocation_id,
                                result.accepted_bytes)
 
+    def test_attempt_record_rejects_malformed_digest_and_length(self):
+        result = run_injected_mock_pipeline(
+            "mock-provider", "mock-model", lambda: b"raw",
+            lambda raw: b"accepted", lambda payload: True, max_attempts=1)
+        attempt = result.attempts[0]
+        with self.assertRaisesRegex(ValueError, "SHA-256"):
+            type(attempt)(attempt.invocation_id, attempt.provider, attempt.model,
+                attempt.response_byte_length, "not-a-digest",
+                attempt.extracted_byte_length, attempt.extracted_sha256,
+                attempt.accepted, attempt.terminal)
+        with self.assertRaisesRegex(ValueError, "non-negative integer"):
+            type(attempt)(attempt.invocation_id, attempt.provider, attempt.model,
+                True, attempt.response_sha256,
+                attempt.extracted_byte_length, attempt.extracted_sha256,
+                attempt.accepted, attempt.terminal)
+
+    def test_attempt_record_rejects_acceptance_state_inconsistency(self):
+        result = run_injected_mock_pipeline(
+            "mock-provider", "mock-model", lambda: b"raw",
+            lambda raw: b"accepted", lambda payload: True, max_attempts=1)
+        attempt = result.attempts[0]
+        with self.assertRaisesRegex(ValueError, "rejected attempt"):
+            type(attempt)(attempt.invocation_id, attempt.provider, attempt.model,
+                attempt.response_byte_length, attempt.response_sha256,
+                attempt.extracted_byte_length, attempt.extracted_sha256,
+                False, "accepted")
+
     def test_result_rejects_selected_attempt_digest_mismatch(self):
         result = run_injected_mock_pipeline(
             "mock-provider", "mock-model", lambda: b"raw",
