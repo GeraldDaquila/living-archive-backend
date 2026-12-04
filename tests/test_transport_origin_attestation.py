@@ -173,8 +173,13 @@ class TransportOriginAttestationTests(unittest.TestCase):
         call = TransportInvocation("gemini", "model-x")
         entry = call.enter()
         c.record(entry)
-        bad = call.observe(TransportDisposition.PARSE_COMPLETE,
-            response_received=True, http_status=200)
+        # Terminal closure must be emitted through finish(), not observe().
+        bad = TransportAttestation(
+            call.invocation_id, "gemini", "model-x",
+            TransportDisposition.PARSE_COMPLETE,
+            response_received=True, http_status=200,
+            _provenance_token=call._provenance_token,
+        )
         before = c.snapshot()
         with self.assertRaises(ValueError):
             c.record(bad)
@@ -488,7 +493,7 @@ class TransportOriginAttestationTests(unittest.TestCase):
             collector = TransportPhaseCollector()
             call = TransportInvocation("gemini", "model-x")
             collector.record(call.enter())
-            event = call.observe(disposition, response_received=True, http_status=200)
+            event = call.finish(disposition, response_received=True, http_status=200)
             with self.assertRaises(ValueError):
                 collector.record(event)
             self.assertEqual(len(collector.snapshot()), 1)
