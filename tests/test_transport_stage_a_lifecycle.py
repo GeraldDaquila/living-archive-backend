@@ -106,5 +106,29 @@ class StageALifecycleTests(unittest.TestCase):
             self.assertEqual(c.snapshot(), before)
 
 
+    def test_decode_failure_rejects_changed_body_digest_or_length_atomically(self):
+        for digest, count in (("sha256:wrong", 30), ("sha256:full-body", 29)):
+            c = StageALifecycleCollector()
+            c.record(ev("a", 0, E.TRANSPORT_ENTERED))
+            c.record(ev("a", 1, E.RESPONSE_HEADERS, 200))
+            c.record(ev("a", 2, E.BODY_COMPLETE, 200, 30, "sha256:full-body"))
+            before = c.snapshot()
+            with self.assertRaises(ValueError):
+                c.record(ev("a", 3, E.DECODE_FAILED, 200, count, digest))
+            self.assertEqual(c.snapshot(), before)
+
+    def test_parse_failure_rejects_changed_decode_digest_or_length_atomically(self):
+        for digest, count in (("sha256:wrong", 30), ("sha256:full-body", 29)):
+            c = StageALifecycleCollector()
+            c.record(ev("a", 0, E.TRANSPORT_ENTERED))
+            c.record(ev("a", 1, E.RESPONSE_HEADERS, 200))
+            c.record(ev("a", 2, E.BODY_COMPLETE, 200, 30, "sha256:full-body"))
+            c.record(ev("a", 3, E.DECODE_COMPLETE, 200, 30, "sha256:full-body"))
+            before = c.snapshot()
+            with self.assertRaises(ValueError):
+                c.record(ev("a", 4, E.PARSE_FAILED, 200, count, digest))
+            self.assertEqual(c.snapshot(), before)
+
+
 if __name__ == "__main__":
     unittest.main()
