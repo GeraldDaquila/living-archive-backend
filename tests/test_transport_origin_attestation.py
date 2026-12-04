@@ -52,11 +52,27 @@ class TransportOriginAttestationTests(unittest.TestCase):
         self.assertFalse(terminal.response_received)
         self.assertTrue(terminal.has_invocation_identity)
 
-    def test_response_received_is_not_valid_generation_or_bank_acceptance(self):
+    def test_intermediate_transport_phases_cannot_close_invocation(self):
         call = TransportInvocation("groq", "model-x")
         call.enter()
-        terminal = call.finish(TransportDisposition.RESPONSE_RECEIVED, response_received=True, http_status=200)
-        self.assertTrue(terminal.response_received)
+        for phase in (
+            TransportDisposition.RESPONSE_RECEIVED,
+            TransportDisposition.BODY_COMPLETE,
+            TransportDisposition.DECODE_COMPLETE,
+        ):
+            with self.subTest(phase=phase):
+                with self.assertRaises(ValueError):
+                    call.finish(phase, response_received=True, http_status=200)
+                self.assertFalse(call._terminal)
+        call.observe(TransportDisposition.RESPONSE_RECEIVED,
+                     response_received=True, http_status=200)
+        call.observe(TransportDisposition.BODY_COMPLETE,
+                     response_received=True, http_status=200)
+        call.observe(TransportDisposition.DECODE_COMPLETE,
+                     response_received=True, http_status=200)
+        terminal = call.finish(TransportDisposition.PARSE_COMPLETE,
+                               response_received=True, http_status=200)
+        self.assertTrue(terminal.terminal)
 
     def test_terminal_record_has_identity_and_terminal_disposition(self):
         call = TransportInvocation("gemini", "model-x")
