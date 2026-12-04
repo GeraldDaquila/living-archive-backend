@@ -768,3 +768,22 @@ def test_load_cases_rejects_missing_or_empty_review_criteria(field, tmp_path):
         path.write_text(json.dumps(suite), encoding="utf-8")
         with pytest.raises(RuntimeError, match=field + " must be a non-empty list"):
             _load_cases(path)
+
+
+def test_load_cases_rejects_configured_subset_of_case_corpus(tmp_path):
+    import json
+    from scripts.capture_gold_star_matched_pairs import _load_cases, CASE_SET_PATH
+
+    suite = json.loads(CASE_SET_PATH.read_text(encoding="utf-8"))
+    suite["case_ids"] = [suite["cases"][0]["case_id"], suite["cases"][1]["case_id"], suite["cases"][2]["case_id"]]
+    suite["cases"].append({
+        "case_id": "unselected-fourth-case",
+        "case_family": "community_rule_unselected",
+        "query": "A fourth preregistered question",
+        "critical_dimensions": ["answer_directness"],
+        "rubric": ["Answer the question directly"],
+    })
+    path = tmp_path / "cases.json"
+    path.write_text(json.dumps(suite), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="entire case corpus"):
+        _load_cases(path)
