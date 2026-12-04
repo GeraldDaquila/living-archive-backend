@@ -216,3 +216,46 @@ def test_checkpoint_rejects_boolean_case_index(tmp_path):
 
     with pytest.raises(ValueError, match="progress metadata only"):
         _write_capture_checkpoint(tmp_path, checkpoint)
+
+def test_checkpoint_rejects_unbounded_or_whitespace_case_ids(tmp_path):
+    import pytest
+
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 1,
+        "arms": [{"case_index": 1, "case_id": "case id with spaces", "arm": "control"}],
+    }
+    with pytest.raises(ValueError, match="progress metadata only"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+def test_checkpoint_rejects_in_flight_timestamp_without_timezone(tmp_path):
+    import pytest
+
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 0,
+        "arms": [],
+        "in_flight_arm": {
+            "case_index": 1, "case_id": "heldout-1", "arm": "control",
+            "started_at": "2026-12-04T00:00:00",
+        },
+    }
+    with pytest.raises(ValueError, match="valid progress metadata"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+def test_checkpoint_rejects_malformed_in_flight_timestamp(tmp_path):
+    import pytest
+
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 0,
+        "arms": [],
+        "in_flight_arm": {
+            "case_index": 1, "case_id": "heldout-1", "arm": "control",
+            "started_at": "not-a-timestamp",
+        },
+    }
+    with pytest.raises(ValueError, match="valid progress metadata"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
