@@ -575,12 +575,13 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
     last_completed_arm = checkpoint.get("last_completed_arm")
     if (last_completed_index is None) != (last_completed_arm is None):
         raise ValueError("Capture checkpoint last-completed case and arm must be supplied together.")
-    if last_completed_index is not None and (
-        (last_completed_index, last_completed_arm) not in {
-            (arm["case_index"], arm["arm"]) for arm in checkpoint["arms"]
-        }
+    if last_completed_index is not None and checkpoint["arms"] and (
+        (last_completed_index, last_completed_arm)
+        != (checkpoint["arms"][-1]["case_index"], checkpoint["arms"][-1]["arm"])
     ):
-        raise ValueError("Capture checkpoint last-completed metadata must identify a completed arm.")
+        raise ValueError("Capture checkpoint last-completed metadata must identify the most recent completed arm.")
+    if last_completed_index is not None and not checkpoint["arms"]:
+        raise ValueError("Capture checkpoint cannot summarize a completed arm without completed records.")
     last_attempted_index = checkpoint.get("last_attempted_case_index")
     last_attempted_arm = checkpoint.get("last_attempted_arm")
     if (last_attempted_index is None) != (last_attempted_arm is None):
@@ -604,6 +605,11 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
         != (in_flight["case_index"], in_flight["arm"])
     ):
         raise ValueError("Capture checkpoint last-attempted metadata must match its in-flight arm.")
+    if in_flight is None and last_attempted_index is not None and (
+        (last_attempted_index, last_attempted_arm)
+        != (last_completed_index, last_completed_arm)
+    ):
+        raise ValueError("Capture checkpoint last-attempted metadata without an in-flight arm must match the most recent completed arm.")
     if in_flight is not None:
         in_flight_key = (in_flight["case_index"], in_flight["arm"])
         if in_flight_key in set(arm_keys):
