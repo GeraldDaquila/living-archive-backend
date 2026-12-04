@@ -257,6 +257,8 @@ jobs:
               assert all(
                   isinstance(command, dict)
                   and command.get("status") == "PASS"
+                  and isinstance(command.get("exit_code"), int)
+                  and not isinstance(command.get("exit_code"), bool)
                   and command.get("exit_code") == 0
                   for command in commands
               ), f"{suite_id}: command evidence contains non-PASS outcome"
