@@ -10,7 +10,7 @@ or Provider Bank acceptance.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 from typing import Optional
 import uuid
@@ -40,6 +40,7 @@ class TransportAttestation:
     disposition: TransportDisposition
     response_received: bool = False
     http_status: Optional[int] = None
+    _provenance_token: object = field(default=None, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         if not isinstance(self.invocation_id, str) or not self.invocation_id.strip():
@@ -117,6 +118,7 @@ class TransportInvocation:
         self.model = model.strip()
         self.invocation_id = ""
         self._terminal = False
+        self._provenance_token = object()
 
     def enter(self) -> TransportAttestation:
         if self.invocation_id:
@@ -125,6 +127,7 @@ class TransportInvocation:
         return TransportAttestation(
             self.invocation_id, self.provider, self.model,
             TransportDisposition.ENTERED,
+            _provenance_token=self._provenance_token,
         )
 
     def finish(
@@ -144,7 +147,7 @@ class TransportInvocation:
             raise ValueError("terminal disposition cannot be entered")
         result = TransportAttestation(
             self.invocation_id, self.provider, self.model, disposition,
-            response_received, http_status,
+            response_received, http_status, self._provenance_token,
         )
         self._terminal = True
         return result
@@ -282,6 +285,7 @@ class TransportPhaseCollector:
     def __init__(self):
         self._events = []
         self._state = {}
+        self._tokens = {}
 
     def record(self, event: TransportAttestation):
         if not isinstance(event, TransportAttestation):
@@ -291,9 +295,14 @@ class TransportPhaseCollector:
         if state is None:
             if event.disposition is not TransportDisposition.ENTERED:
                 raise ValueError("first phase must be transport entry")
+            if event._provenance_token is None:
+                raise ValueError("entry lacks invocation provenance token")
+            self._tokens[ident] = event._provenance_token
             self._state[ident] = (event.provider, event.model, "entered")
         else:
             provider, model, phase = state
+            if event._provenance_token is not self._tokens.get(ident):
+                raise ValueError("phase lacks matching invocation provenance")
             if (event.provider, event.model) != (provider, model):
                 raise ValueError("phase provider/model mismatch")
             if event.disposition is TransportDisposition.ENTERED:
