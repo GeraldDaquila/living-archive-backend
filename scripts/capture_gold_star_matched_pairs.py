@@ -630,7 +630,26 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
     ):
         raise ValueError("Capture checkpoint last-attempted metadata without an in-flight arm must match the most recent completed arm.")
     if in_flight is not None:
-        in_flight_key = (in_flight["case_index"], in_flight["arm"])
+        in_flight_index = in_flight["case_index"]
+        in_flight_arm = in_flight["arm"]
+        # The runner completes control then treatment for each case and only
+        # then starts the next case. The checkpoint must not imply a future
+        # case or reverse the next arm in the currently active pair.
+        if in_flight_index > len(case_progress) + 1:
+            raise ValueError("Capture checkpoint in-flight case must be the next sequential case.")
+        if case_progress and in_flight_index == case_progress[-1]["case_index"]:
+            completed_for_case = [
+                arm["arm"] for arm in checkpoint["arms"]
+                if arm["case_index"] == in_flight_index
+            ]
+            expected_next_arm = "treatment" if completed_for_case == ["control"] else "control"
+            if completed_for_case == ["control", "treatment"]:
+                raise ValueError("Capture checkpoint in-flight case cannot already have both arms completed.")
+            if in_flight_arm != expected_next_arm:
+                raise ValueError("Capture checkpoint in-flight arm must follow control-then-treatment order.")
+        elif in_flight_index == len(case_progress) + 1 and in_flight_arm != "control":
+            raise ValueError("Capture checkpoint must start a new case with its control arm.")
+        in_flight_key = (in_flight_index, in_flight_arm)
         if in_flight_key in set(arm_keys):
             raise ValueError("Capture checkpoint in-flight arm cannot already be marked completed.")
         prior_in_flight_case_id = case_ids_by_index.get(in_flight["case_index"])
