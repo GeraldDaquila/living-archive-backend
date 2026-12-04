@@ -117,26 +117,40 @@ def preflight_denial(provider: str, model: str) -> None:
 
 
 class TransportAttemptCollector:
-    """Caller-owned attempt collection; never shared as process-global state.
+    """Caller-owned ordered event collection with per-attempt lifecycle checks.
 
-    One adapter invocation may own multiple TransportInvocation instances (for
-    example, OpenRouter recovery). Each attempt is recorded independently.
-    The collector is intentionally not a capture verifier: response/output
-    digest association and Provider Bank acceptance remain later stages.
+    Each invocation contributes one ENTERED record followed by exactly one
+    terminal record. Multiple attempts (e.g. recovery retry) have different
+    IDs. This collector is not a capture verifier: response/output digest
+    association and Provider Bank acceptance remain later stages.
     """
 
     def __init__(self) -> None:
         self._attempts: list[TransportAttestation] = []
-        self._invocation_ids: set[str] = set()
+        self._states: dict[str, str] = {}
 
     def record(self, attestation: TransportAttestation) -> None:
         if not isinstance(attestation, TransportAttestation):
             raise TypeError("collector accepts TransportAttestation records only")
-        if attestation.invocation_id in self._invocation_ids:
-            raise ValueError("duplicate transport invocation identity")
-        self._invocation_ids.add(attestation.invocation_id)
+        invocation_id = attestation.invocation_id
+        state = self._states.get(invocation_id)
+        if attestation.disposition is TransportDisposition.ENTERED:
+            if state is not None:
+                raise ValueError("duplicate transport invocation entry")
+            self._states[invocation_id] = "entered"
+        else:
+            if state != "entered":
+                raise ValueError("terminal event requires one prior entry")
+            self._states[invocation_id] = "terminal"
         self._attempts.append(attestation)
 
     def snapshot(self) -> tuple[TransportAttestation, ...]:
         """Return an immutable point-in-time view in physical attempt order."""
         return tuple(self._attempts)
+
+    def incomplete_invocations(self) -> tuple[str, ...]:
+        """List IDs without terminal disposition; caller decides fail-closed use."""
+        return tuple(
+            invocation_id for invocation_id, state in self._states.items()
+            if state != "terminal"
+        )
