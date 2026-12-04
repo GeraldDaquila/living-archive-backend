@@ -70,6 +70,8 @@ class MockPipelineResult:
     def __post_init__(self) -> None:
         if not isinstance(self.attempts, tuple) or not self.attempts:
             raise ValueError("attempts must be a non-empty tuple")
+        if not isinstance(self.selected_invocation_id, str) or not self.selected_invocation_id.strip():
+            raise ValueError("selected_invocation_id must be non-empty text")
         if not isinstance(self.accepted_bytes, bytes):
             raise TypeError("accepted_bytes must be bytes")
         if any(not isinstance(attempt, MockAttempt) for attempt in self.attempts):
