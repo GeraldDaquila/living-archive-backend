@@ -841,3 +841,17 @@ def test_load_cases_rejects_noncanonical_case_and_target_identity(mutation, mess
     path.write_text(json.dumps(suite), encoding="utf-8")
     with pytest.raises(RuntimeError, match=message):
         _load_cases(path)
+
+
+
+def test_load_cases_rejects_null_preregistered_case_ids(tmp_path):
+    import json
+    import pytest
+    from scripts.capture_gold_star_matched_pairs import _load_cases, CASE_SET_PATH
+
+    suite = json.loads(CASE_SET_PATH.read_text(encoding="utf-8"))
+    suite["case_ids"] = None
+    path = tmp_path / "cases.json"
+    path.write_text(json.dumps(suite), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="case_ids must be a list"):
+        _load_cases(path)
