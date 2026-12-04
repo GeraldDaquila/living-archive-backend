@@ -582,6 +582,18 @@ def test_capture_integrity_rejects_missing_arm_level_fingerprints():
 
 
 
+def test_capture_integrity_rejects_treatment_prompt_that_did_not_adapt():
+    from copy import deepcopy
+    from scripts.capture_gold_star_matched_pairs import _capture_integrity_passed
+
+    report = deepcopy(_valid_integrity_report())
+    report["cases"][0]["treatment"]["route_input_system_prompt_sha256"] = (
+        report["cases"][0]["control"]["route_input_system_prompt_sha256"]
+    )
+
+    assert _capture_integrity_passed(report) is False
+
+
 def test_capture_integrity_rejects_control_treatment_base_prompt_drift():
     from copy import deepcopy
     from scripts.capture_gold_star_matched_pairs import _capture_integrity_passed
