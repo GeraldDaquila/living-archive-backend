@@ -271,17 +271,13 @@ def execute_mockable_transport(
     return response, status
 
 class TransportPhaseCollector:
-    """Strict multi-phase event validator; separate from legacy one-terminal collector.
+    """Strict multi-phase validator for one physical HTTP attempt.
 
-    Events must progress entry -> successful response headers -> body ->
-    decode -> parse. Any phase may fail, but failures are terminal. Records
-    are immutable and caller-owned; no globals or payload/secret fields.
+    Failure stages are terminal and must match the stage reached: pre-response
+    transport errors follow entry; body/decode/parse errors require 2xx headers.
+    A response status is retained on every downstream event. No payload or
+    exception text is recorded.
     """
-    _SUCCESS = {
-        TransportDisposition.BODY_COMPLETE,
-        TransportDisposition.DECODE_COMPLETE,
-        TransportDisposition.PARSE_COMPLETE,
-    }
     _FAILURE = {
         TransportDisposition.NETWORK_ERROR,
         TransportDisposition.TIMEOUT,
@@ -308,12 +304,10 @@ class TransportPhaseCollector:
                 raise ValueError("first phase must be transport entry")
             if event._provenance_token is None:
                 raise ValueError("entry lacks invocation provenance token")
-            # Validate first, then atomically commit collector state.
-            next_state = (event.provider, event.model, "entered")
             self._tokens[ident] = event._provenance_token
-            self._state[ident] = next_state
+            next_state = (event.provider, event.model, "entered", None)
         else:
-            provider, model, phase = state
+            provider, model, phase, status = state
             if event._provenance_token is not self._tokens.get(ident):
                 raise ValueError("phase lacks matching invocation provenance")
             if (event.provider, event.model) != (provider, model):
@@ -322,34 +316,53 @@ class TransportPhaseCollector:
                 raise ValueError("duplicate transport entry")
             if phase == "terminal":
                 raise ValueError("event after terminal phase")
-            if event.disposition in self._FAILURE:
-                if phase == "entered" and event.disposition in {
-                    TransportDisposition.BODY_READ_ERROR,
-                    TransportDisposition.DECODE_ERROR,
-                    TransportDisposition.PARSE_ERROR,
-                }:
-                    raise ValueError("body/decode/parse failure before response")
-                next_state = (provider, model, "terminal")
-            elif event.disposition is TransportDisposition.RESPONSE_RECEIVED:
-                if phase != "entered":
-                    raise ValueError("response headers must follow entry")
-                next_state = (provider, model, "headers")
-            elif event.disposition is TransportDisposition.BODY_COMPLETE:
-                if phase != "headers":
-                    raise ValueError("body complete must follow response headers")
-                next_state = (provider, model, "body")
-            elif event.disposition is TransportDisposition.DECODE_COMPLETE:
-                if phase != "body":
-                    raise ValueError("decode complete must follow body complete")
-                next_state = (provider, model, "decoded")
-            elif event.disposition is TransportDisposition.PARSE_COMPLETE:
-                if phase != "decoded":
-                    raise ValueError("parse complete must follow decode complete")
-                next_state = (provider, model, "terminal")
+
+            disposition = event.disposition
+            if disposition in {TransportDisposition.NETWORK_ERROR, TransportDisposition.TIMEOUT}:
+                if phase != "entered" or event.response_received or event.http_status is not None:
+                    raise ValueError("pre-response failure must follow entry and claim no response")
+                next_state = (provider, model, "terminal", None)
+            elif disposition in {TransportDisposition.HTTP_ERROR, TransportDisposition.UNEXPECTED_HTTP_STATUS}:
+                if phase != "entered" or not event.response_received or event.http_status is None:
+                    raise ValueError("HTTP terminal must follow entry and include response status")
+                next_state = (provider, model, "terminal", event.http_status)
+            elif disposition is TransportDisposition.RESPONSE_METADATA_ERROR:
+                if phase != "entered" or not event.response_received or event.http_status is not None:
+                    raise ValueError("response metadata failure requires response with unknown status")
+                next_state = (provider, model, "terminal", None)
+            elif disposition is TransportDisposition.RESPONSE_RECEIVED:
+                if phase != "entered" or not event.response_received or event.http_status is None or not 200 <= event.http_status <= 299:
+                    raise ValueError("response headers must follow entry with 2xx status")
+                next_state = (provider, model, "headers", event.http_status)
+            elif disposition is TransportDisposition.BODY_COMPLETE:
+                if phase != "headers" or not event.response_received or event.http_status != status:
+                    raise ValueError("body complete must follow headers with matching status")
+                next_state = (provider, model, "body", status)
+            elif disposition is TransportDisposition.BODY_READ_ERROR:
+                if phase != "headers" or not event.response_received or event.http_status != status:
+                    raise ValueError("body read failure requires prior headers and matching status")
+                next_state = (provider, model, "terminal", status)
+            elif disposition is TransportDisposition.DECODE_COMPLETE:
+                if phase != "body" or not event.response_received or event.http_status != status:
+                    raise ValueError("decode complete must follow body with matching status")
+                next_state = (provider, model, "decoded", status)
+            elif disposition is TransportDisposition.DECODE_ERROR:
+                if phase != "body" or not event.response_received or event.http_status != status:
+                    raise ValueError("decode failure requires complete body and matching status")
+                next_state = (provider, model, "terminal", status)
+            elif disposition is TransportDisposition.PARSE_COMPLETE:
+                if phase != "decoded" or not event.response_received or event.http_status != status:
+                    raise ValueError("parse complete must follow decode with matching status")
+                next_state = (provider, model, "terminal", status)
+            elif disposition is TransportDisposition.PARSE_ERROR:
+                if phase != "decoded" or not event.response_received or event.http_status != status:
+                    raise ValueError("parse failure requires decode and matching status")
+                next_state = (provider, model, "terminal", status)
             else:
                 raise ValueError("unsupported phase transition")
-            # Event list and state commit together only after validation.
-            self._state[ident] = next_state
+
+        # Commit state and event only after all transition checks pass.
+        self._state[ident] = next_state
         self._events.append(event)
 
     def snapshot(self):
