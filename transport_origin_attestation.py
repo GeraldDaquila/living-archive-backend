@@ -25,6 +25,7 @@ class TransportDisposition(str, Enum):
     BODY_READ_ERROR = "body_read_error"
     DECODE_ERROR = "decode_error"
     PARSE_ERROR = "parse_error"
+    RESPONSE_METADATA_ERROR = "response_metadata_error"
 
 
 @dataclass(frozen=True)
@@ -63,6 +64,9 @@ class TransportAttestation:
         if self.disposition is TransportDisposition.HTTP_ERROR:
             if not self.response_received or self.http_status is None or not 400 <= self.http_status <= 599:
                 raise ValueError("HTTP error disposition requires response and error status")
+        if self.disposition is TransportDisposition.RESPONSE_METADATA_ERROR:
+            if not self.response_received or self.http_status is not None:
+                raise ValueError("response metadata failure requires response and unknown status")
         if self.disposition in (TransportDisposition.BODY_READ_ERROR, TransportDisposition.DECODE_ERROR, TransportDisposition.PARSE_ERROR):
             if not self.response_received or self.http_status is None:
                 raise ValueError("post-response failure requires response and status")
@@ -207,7 +211,7 @@ def execute_mockable_transport(
         # A response object was returned, but the adapter cannot safely
         # attest status; record a bounded post-response failure.
         collector.record(invocation.finish(
-            TransportDisposition.PARSE_ERROR, response_received=True, http_status=200
+            TransportDisposition.RESPONSE_METADATA_ERROR, response_received=True
         ))
         raise TypeError("transport returned invalid HTTP status metadata")
     if 200 <= status <= 299:
