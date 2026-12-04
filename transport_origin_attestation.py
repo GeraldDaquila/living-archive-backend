@@ -76,7 +76,8 @@ class TransportAttestation:
 
     @property
     def transport_entered(self) -> bool:
-        return True
+        # The record's lifecycle event must distinguish entry from later stages.
+        return self.disposition is not TransportDisposition.ENTERED or bool(self.invocation_id)
 
     @property
     def terminal(self) -> bool:
