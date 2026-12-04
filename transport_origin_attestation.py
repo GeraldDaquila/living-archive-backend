@@ -255,3 +255,82 @@ def execute_mockable_transport(
         disposition, response_received=True, http_status=status
     ))
     return response, status
+
+class TransportPhaseCollector:
+    """Strict multi-phase event validator; separate from legacy one-terminal collector.
+
+    Events must progress entry -> successful response headers -> body ->
+    decode -> parse. Any phase may fail, but failures are terminal. Records
+    are immutable and caller-owned; no globals or payload/secret fields.
+    """
+    _SUCCESS = {
+        TransportDisposition.BODY_COMPLETE,
+        TransportDisposition.DECODE_COMPLETE,
+        TransportDisposition.PARSE_COMPLETE,
+    }
+    _FAILURE = {
+        TransportDisposition.NETWORK_ERROR,
+        TransportDisposition.TIMEOUT,
+        TransportDisposition.HTTP_ERROR,
+        TransportDisposition.UNEXPECTED_HTTP_STATUS,
+        TransportDisposition.RESPONSE_METADATA_ERROR,
+        TransportDisposition.BODY_READ_ERROR,
+        TransportDisposition.DECODE_ERROR,
+        TransportDisposition.PARSE_ERROR,
+    }
+
+    def __init__(self):
+        self._events = []
+        self._state = {}
+
+    def record(self, event: TransportAttestation):
+        if not isinstance(event, TransportAttestation):
+            raise TypeError("phase collector accepts TransportAttestation only")
+        ident = event.invocation_id
+        state = self._state.get(ident)
+        if state is None:
+            if event.disposition is not TransportDisposition.ENTERED:
+                raise ValueError("first phase must be transport entry")
+            self._state[ident] = (event.provider, event.model, "entered")
+        else:
+            provider, model, phase = state
+            if (event.provider, event.model) != (provider, model):
+                raise ValueError("phase provider/model mismatch")
+            if event.disposition is TransportDisposition.ENTERED:
+                raise ValueError("duplicate transport entry")
+            if phase == "terminal":
+                raise ValueError("event after terminal phase")
+            if event.disposition in self._FAILURE:
+                if phase == "entered" and event.disposition in {
+                    TransportDisposition.BODY_READ_ERROR,
+                    TransportDisposition.DECODE_ERROR,
+                    TransportDisposition.PARSE_ERROR,
+                }:
+                    raise ValueError("body/decode/parse failure before response")
+                self._state[ident] = (provider, model, "terminal")
+            elif event.disposition is TransportDisposition.RESPONSE_RECEIVED:
+                if phase != "entered":
+                    raise ValueError("response headers must follow entry")
+                self._state[ident] = (provider, model, "headers")
+            elif event.disposition is TransportDisposition.BODY_COMPLETE:
+                if phase != "headers":
+                    raise ValueError("body complete must follow response headers")
+                self._state[ident] = (provider, model, "body")
+            elif event.disposition is TransportDisposition.DECODE_COMPLETE:
+                if phase != "body":
+                    raise ValueError("decode complete must follow body complete")
+                self._state[ident] = (provider, model, "decoded")
+            elif event.disposition is TransportDisposition.PARSE_COMPLETE:
+                if phase != "decoded":
+                    raise ValueError("parse complete must follow decode complete")
+                self._state[ident] = (provider, model, "terminal")
+            else:
+                raise ValueError("unsupported phase transition")
+        self._events.append(event)
+
+    def snapshot(self):
+        return tuple(self._events)
+
+    def incomplete_invocations(self):
+        return tuple(ident for ident, state in self._state.items()
+                     if state[2] != "terminal")
