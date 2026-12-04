@@ -173,7 +173,9 @@ def evaluate_paired_case(record: Any) -> dict[str, Any]:
     if not isinstance(record.get("reviewer_verdict"), str) or record["reviewer_verdict"] not in VERDICTS:
         return {"valid": False, "status": "invalid", "reason": "invalid_reviewer_verdict"}
     try:
-        datetime.fromisoformat(str(record["reviewed_at"]).replace("Z", "+00:00"))
+        reviewed_at = datetime.fromisoformat(str(record["reviewed_at"]).replace("Z", "+00:00"))
+        if reviewed_at.tzinfo is None or reviewed_at.utcoffset() is None:
+            return {"valid": False, "status": "invalid", "reason": "reviewed_at_timezone_required"}
     except ValueError:
         return {"valid": False, "status": "invalid", "reason": "invalid_reviewed_at"}
 
