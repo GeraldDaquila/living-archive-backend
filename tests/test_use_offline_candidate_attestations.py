@@ -268,6 +268,21 @@ class UseOfflineCandidateAttestationTests(unittest.TestCase):
             )
             self.assertFalse(result["valid"])
 
+    def test_verifier_rejects_subject_without_digest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            artifact = Path(tmp) / "report.json"
+            artifact.write_text("{}", encoding="utf-8")
+            statement = valid_verified_statement()
+            statement[0]["verificationResult"]["statement"]["subject"] = [{"name": "report.json"}]
+            completed = subprocess.CompletedProcess(
+                args=["gh"], returncode=0, stdout=json.dumps(statement), stderr=""
+            )
+            with patch("scripts.verify_use_offline_candidate_attestations.subprocess.run",
+                       return_value=completed):
+                result = verify_artifact(artifact)
+            self.assertFalse(result["verified"])
+            self.assertEqual(result["reason"], "attestation_subject_mismatch")
+
     def test_verifier_rejects_attestation_for_wrong_subject(self):
         with tempfile.TemporaryDirectory() as tmp:
             artifact = Path(tmp) / "report.json"
