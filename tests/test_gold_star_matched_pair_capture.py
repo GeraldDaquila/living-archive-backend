@@ -504,7 +504,9 @@ def test_capture_integrity_rejects_provider_mismatch_or_failed_http_arm():
 
     report = {
         "provider": "groq", "model": "openai/gpt-oss-120b",
+        "pre_registered_case_ids": ["case-1", "case-2", "case-3"],
         "cases": [{
+            "case_id": "case-1", "case_family": "family-a",
             "base_prompt_fingerprint": "base-sha",
             "generation_config_fingerprint": "config-sha",
             "control": {
