@@ -58,7 +58,7 @@ def write_reports(directory, *, summary=None, detailed=None):
     (directory / "report.json").write_text(
         json.dumps(summary if summary is not None else valid_summary()), encoding="utf-8"
     )
-    (directory / "report.md").write_text("# summary\n", encoding="utf-8")
+    (directory / "report.md").write_text("# summary\n", encoding="utf-8")\n    (directory / "manifest.v1.json").write_text(json.dumps(manifest()), encoding="utf-8")
     if detailed is not None:
         (directory / "full-suite-report.json").write_text(
             json.dumps(detailed), encoding="utf-8"
@@ -69,7 +69,7 @@ def valid_verified_statement():
     return [{"verificationResult": {
         "signature": {"certificate": {"sourceRepository": "GeraldDaquila/living-archive-backend"}},
         "verifiedTimestamps": [{"timestamp": "2026-12-04T12:00:00Z"}],
-        "statement": {"subject": [{"name": "report.json", "digest": {"sha256": hashlib.sha256(b"{}").hexdigest()}}],
+        "statement": {"subject": [{"name": name, "digest": {"sha256": digest}}],
                       "predicateType": "https://slsa.dev/provenance/v1"},
     }}]
 
@@ -77,7 +77,7 @@ def valid_verified_statement():
 class UseOfflineCandidateAttestationTests(unittest.TestCase):
     def test_verifier_supports_package_import(self):
         completed = subprocess.CompletedProcess(
-            args=["gh"], returncode=0, stdout=json.dumps(valid_verified_statement()), stderr=""
+            args=["gh"], returncode=0, stdout=json.dumps(valid_verified_statement(artifact)), stderr=""
         )
         with tempfile.TemporaryDirectory() as tmp:
             artifact = Path(tmp) / "report.json"
