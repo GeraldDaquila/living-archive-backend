@@ -485,6 +485,15 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
         CAPTURE_CONTEXT.reset(token)
 
 
+def _valid_checkpoint_timestamp(value: str) -> bool:
+    """Accept ISO-8601 timestamps with an explicit timezone only."""
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return False
+    return parsed.tzinfo is not None and parsed.utcoffset() is not None
+
+
 def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
     """Atomically persist partial arm progress, never final/review/key artifacts."""
     if not isinstance(checkpoint, dict) or checkpoint.get("status") != "in_progress":
@@ -528,7 +537,9 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
         and set(arm) <= {"case_index", "case_id", "arm"}
         and type(arm.get("case_index")) is int
         and 1 <= arm["case_index"] <= checkpoint["case_count"]
-        and isinstance(arm.get("case_id"), str) and arm["case_id"]
+        and isinstance(arm.get("case_id"), str)
+        and 1 <= len(arm["case_id"]) <= 256
+        and not any(character.isspace() for character in arm["case_id"])
         and arm.get("arm") in {"control", "treatment"}
         for arm in checkpoint["arms"]
     ):
@@ -547,11 +558,14 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
         and set(in_flight) <= {"case_index", "case_id", "arm", "started_at"}
         and type(in_flight.get("case_index")) is int
         and 1 <= in_flight["case_index"] <= checkpoint["case_count"]
-        and isinstance(in_flight.get("case_id"), str) and in_flight["case_id"]
+        and isinstance(in_flight.get("case_id"), str)
+        and 1 <= len(in_flight["case_id"]) <= 256
+        and not any(character.isspace() for character in in_flight["case_id"])
         and in_flight.get("arm") in {"control", "treatment"}
         and isinstance(in_flight.get("started_at"), str)
+        and _valid_checkpoint_timestamp(in_flight["started_at"])
     ):
-        raise ValueError("Capture checkpoint in-flight arm must contain progress metadata only.")
+        raise ValueError("Capture checkpoint in-flight arm must contain valid progress metadata only.")
     output_dir.mkdir(parents=True, exist_ok=True)
     target = output_dir / "capture-progress.json"
     temporary = output_dir / "capture-progress.json.tmp"
