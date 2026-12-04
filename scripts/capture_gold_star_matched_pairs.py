@@ -499,6 +499,10 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
         raise ValueError("Capture checkpoint must identify its runtime commit.")
     if not isinstance(checkpoint.get("case_count"), int) or checkpoint["case_count"] < 1:
         raise ValueError("Capture checkpoint must declare a positive case count.")
+    if type(checkpoint.get("completed_arm_count")) is not int:
+        raise ValueError("Capture checkpoint completed-arm count must be an integer.")
+    if type(checkpoint.get("case_count")) is not int:
+        raise ValueError("Capture checkpoint case count must be an integer.")
     for field in ("evaluation_id", "runtime_commit", "provider", "model"):
         value = checkpoint.get(field)
         if value is not None and (
@@ -524,7 +528,7 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
     if not all(
         isinstance(arm, dict)
         and set(arm) <= {"case_index", "case_id", "arm"}
-        and isinstance(arm.get("case_index"), int)
+        and type(arm.get("case_index")) is int
         and 1 <= arm["case_index"] <= checkpoint["case_count"]
         and isinstance(arm.get("case_id"), str) and arm["case_id"]
         and arm.get("arm") in {"control", "treatment"}
@@ -543,7 +547,7 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
     if in_flight is not None and not (
         isinstance(in_flight, dict)
         and set(in_flight) <= {"case_index", "case_id", "arm", "started_at"}
-        and isinstance(in_flight.get("case_index"), int)
+        and type(in_flight.get("case_index")) is int
         and 1 <= in_flight["case_index"] <= checkpoint["case_count"]
         and isinstance(in_flight.get("case_id"), str) and in_flight["case_id"]
         and in_flight.get("arm") in {"control", "treatment"}
