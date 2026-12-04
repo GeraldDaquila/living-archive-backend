@@ -2,13 +2,16 @@ name: Provider Bank HTTP Transport Receipt Tests
 
 on:
   pull_request:
-    branches: [main, eval/provider-bank-dispatch-owned-evidence]
+    branches: [main, eval/provider-bank-dispatch-owned-evidence, qa/provider-bank-receipt-ci-integrated]
     paths:
       - "provider_bank.py"
       - "scripts/capture_gold_star_matched_pairs.py"
       - "tests/test_provider_bank_http_transport_receipts.py"
       - "tests/test_provider_bank_http_transport_receipt_failures.py"
       - "tests/test_capture_gold_star_transport_receipt_validation.py"
+      - "tests/test_candidate_capture_provider_state_isolation.py"
+      - "tests/test_stewardship_paternalism_candidate_workflow.py"
+      - ".github/workflows/stewardship-paternalism-candidate-provider-capture.yml"
       - ".github/workflows/provider-bank-http-transport-receipts.yml"
   push:
     branches: [main]
