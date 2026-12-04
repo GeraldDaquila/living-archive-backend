@@ -4,8 +4,10 @@ on:
   pull_request:
     paths:
       - "transport_origin_attestation.py"
+      - "transport_adapter_byte_binding.py"
       - "tests/test_transport_origin_attestation.py"
       - "tests/test_transport_phase_collector_interleaving.py"
+      - "tests/test_transport_adapter_byte_binding.py"
       - "transport_mock_adapter_acceptance.py"
       - "tests/test_transport_mock_adapter_acceptance.py"
       - ".github/workflows/transport-origin-attestation-tests.yml"
@@ -14,8 +16,10 @@ on:
       - "diagnostic/transport-origin-provider-attestation-20261204"
     paths:
       - "transport_origin_attestation.py"
+      - "transport_adapter_byte_binding.py"
       - "tests/test_transport_origin_attestation.py"
       - "tests/test_transport_phase_collector_interleaving.py"
+      - "tests/test_transport_adapter_byte_binding.py"
       - "transport_mock_adapter_acceptance.py"
       - "tests/test_transport_mock_adapter_acceptance.py"
       - ".github/workflows/transport-origin-attestation-tests.yml"
@@ -35,5 +39,7 @@ jobs:
         run: python -m unittest discover -s tests -p "test_transport_origin_attestation.py" -v
       - name: Run interleaved phase collector adversarial tests
         run: python -m unittest discover -s tests -p "test_transport_phase_collector_interleaving.py" -v
+      - name: Run adapter response/extraction byte-binding tests
+        run: python -m unittest discover -s tests -p "test_transport_adapter_byte_binding.py" -v
       - name: Run mock adapter acceptance seam tests
         run: python -m unittest discover -s tests -p "test_transport_mock_adapter_acceptance.py" -v
