@@ -104,13 +104,36 @@ class TransportOriginAttestationTests(unittest.TestCase):
         self.assertEqual(records[0].invocation_id, records[1].invocation_id)
         self.assertEqual(records[2].invocation_id, records[3].invocation_id)
 
-    def test_collector_rejects_duplicate_identity_records(self):
+    def test_collector_rejects_duplicate_entry_and_terminal_events(self):
         collector = TransportAttemptCollector()
         call = TransportInvocation("gemini", "model-x")
         entered = call.enter()
+        terminal = call.finish(TransportDisposition.TIMEOUT)
         collector.record(entered)
         with self.assertRaises(ValueError):
             collector.record(entered)
+        collector.record(terminal)
+        with self.assertRaises(ValueError):
+            collector.record(terminal)
+
+    def test_collector_rejects_terminal_before_entry(self):
+        collector = TransportAttemptCollector()
+        terminal = TransportInvocation("gemini", "model-x").finish
+        call = TransportInvocation("gemini", "model-x")
+        with self.assertRaises(RuntimeError):
+            terminal(TransportDisposition.TIMEOUT)
+        with self.assertRaises(ValueError):
+            collector.record(TransportAttestation(
+                "orphan-id", "gemini", "model-x", TransportDisposition.TIMEOUT
+            ))
+
+    def test_collector_reports_unfinished_attempts(self):
+        collector = TransportAttemptCollector()
+        call = TransportInvocation("gemini", "model-x")
+        collector.record(call.enter())
+        self.assertEqual(collector.incomplete_invocations(), (call.invocation_id,))
+        collector.record(call.finish(TransportDisposition.TIMEOUT))
+        self.assertEqual(collector.incomplete_invocations(), ())
 
     def test_callers_have_independent_collectors(self):
         first = TransportAttemptCollector()
