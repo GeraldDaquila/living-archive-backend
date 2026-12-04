@@ -260,6 +260,13 @@ def evaluate_batch(records: Any) -> dict[str, Any]:
     """
     if not isinstance(records, Sequence) or isinstance(records, (str, bytes)):
         return {"valid": False, "status": "invalid", "outcome_state": "not_evaluated", "reason": "records_not_sequence"}
+    # Bound aggregation and reject malformed collection shapes before scoring.
+    if not records:
+        return {"valid": False, "status": "invalid", "outcome_state": "not_evaluated", "reason": "empty_records"}
+    if len(records) > 100:
+        return {"valid": False, "status": "invalid", "outcome_state": "not_evaluated", "reason": "batch_size_exceeds_limit"}
+    if any(not isinstance(record, Mapping) for record in records):
+        return {"valid": False, "status": "invalid", "outcome_state": "not_evaluated", "reason": "record_not_mapping"}
     evaluated = [evaluate_paired_case(record) for record in records]
     invalid = [item for item in evaluated if not item.get("valid")]
     if invalid:
