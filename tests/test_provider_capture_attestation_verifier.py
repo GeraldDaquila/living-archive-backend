@@ -78,6 +78,29 @@ class ProviderCaptureAttestationVerifierTests(unittest.TestCase):
             self.assertFalse(result["verified"])
             self.assertEqual(result["reason"], "artifact_read_failed")
 
+    def test_cli_verifies_private_snapshot_of_original_artifact_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            artifact = Path(tmp) / "evidence.json"
+            artifact.write_text("{}", encoding="utf-8")
+            completed = subprocess.CompletedProcess(
+                args=["gh"], returncode=0, stdout=json.dumps([{
+                    "verificationResult": {
+                        "signature": {"certificate": {"identity": "signed"}},
+                        "statement": {"subject": [{"digest": {"sha256": hashlib.sha256(b"{}").hexdigest()}}]},
+                    }
+                }]), stderr=""
+            )
+
+            def inspect_snapshot(command, **kwargs):
+                snapshot = Path(command[2])
+                self.assertNotEqual(snapshot, artifact)
+                self.assertEqual(snapshot.read_bytes(), b"{}")
+                return completed
+
+            with patch("scripts.verify_provider_capture_attestations.subprocess.run", side_effect=inspect_snapshot):
+                result = verify_artifact(artifact)
+            self.assertTrue(result["verified"])
+
     def test_artifact_replacement_during_verification_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
             artifact = Path(tmp) / "evidence.json"
