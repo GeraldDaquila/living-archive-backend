@@ -150,6 +150,7 @@ jobs:
           - Interpretation: this evidence covers offline candidate validation only; it does not certify live release readiness
           EOF
           python -c "import json,os; json.dump({\"candidate_sha\":os.environ[\"CANDIDATE_SHA\"],\"run_id\":os.environ[\"GITHUB_RUN_ID\"],\"job_outcome\":os.environ[\"QA_OUTCOME\"],\"scope\":\"offline repository-local compile, registry, Guide/API and deterministic safety QA\",\"live_services_touched\":False,\"release_readiness\":\"not established\"},open(\"candidate-evidence/report.json\",\"w\"),indent=2); print()"
+          cp docs/engineering/use-offline-candidate-suite-manifest.v1.json candidate-evidence/manifest.v1.json
           cat candidate-evidence/report.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload SHA-bound candidate evidence report
@@ -177,7 +178,7 @@ jobs:
           name: use-offline-candidate-evidence-${{ github.event.pull_request.head.sha || inputs.candidate_sha }}
           path: candidate-evidence
 
-      - name: Verify summary and detailed report against manifest and job outcome
+      - name: Validate reports and manifest as data only
         shell: bash
         env:
           EXPECTED_SHA: ${{ github.event.pull_request.head.sha || inputs.candidate_sha }}
@@ -185,17 +186,70 @@ jobs:
           EXPECTED_JOB_OUTCOME: ${{ needs.offline-qa.result }}
         run: |
           set -euo pipefail
-          python scripts/validate_use_offline_candidate_evidence.py \
-            --report-dir candidate-evidence \
-            --manifest docs/engineering/use-offline-candidate-suite-manifest.v1.json \
-            --expected-sha "$EXPECTED_SHA" \
-            --expected-run-id "$EXPECTED_RUN_ID" \
-            --expected-job-outcome "$EXPECTED_JOB_OUTCOME"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
 
-      - name: Attest candidate evidence reports with GitHub provenance
+          root = Path("candidate-evidence")
+          summary = json.loads((root / "report.json").read_text(encoding="utf-8"))
+          detailed = json.loads((root / "full-suite-report.json").read_text(encoding="utf-8"))
+          manifest = json.loads((root / "manifest.v1.json").read_text(encoding="utf-8"))
+
+          expected_sha = os.environ["EXPECTED_SHA"]
+          expected_run_id = os.environ["EXPECTED_RUN_ID"]
+          expected_job_outcome = os.environ["EXPECTED_JOB_OUTCOME"]
+
+          assert len(expected_sha) == 40 and all(c in "0123456789abcdefABCDEF" for c in expected_sha)
+          assert summary.get("candidate_sha") == expected_sha, "summary candidate SHA mismatch"
+          assert str(summary.get("run_id")) == expected_run_id, "summary run ID mismatch"
+          assert summary.get("job_outcome") == expected_job_outcome, "summary job outcome mismatch"
+          assert summary.get("live_services_touched") is False, "summary live-service boundary mismatch"
+          assert summary.get("release_readiness") == "not established", "summary readiness boundary mismatch"
+
+          assert manifest.get("schema_version") == "1.0.0", "manifest schema mismatch"
+          suites = manifest.get("suites")
+          assert isinstance(suites, list) and suites, "manifest suite inventory missing"
+          suite_ids = [suite.get("id") for suite in suites if isinstance(suite, dict)]
+          assert len(suite_ids) == len(suites) and all(isinstance(sid, str) and sid for sid in suite_ids)
+          assert len(set(suite_ids)) == len(suite_ids), "manifest suite IDs must be unique"
+          mandatory_ids = {
+              suite["id"] for suite in suites
+              if suite.get("mandatory_for_full_offline_suite") is True
+          }
+          assert mandatory_ids, "manifest has no mandatory full-offline suites"
+          detailed_results = detailed.get("results")
+          assert detailed.get("candidate_sha") == expected_sha, "detailed candidate SHA mismatch"
+          assert detailed.get("overall_status") == "PASS", "detailed suite outcome is not PASS"
+          assert detailed.get("suite_count") == len(mandatory_ids), "mandatory suite count mismatch"
+          assert detailed.get("release_readiness") == "NOT_ESTABLISHED", "release readiness must remain NOT_ESTABLISHED"
+          assert detailed.get("live_services_touched") is False, "detailed report live-service boundary mismatch"
+          assert isinstance(detailed_results, dict), "detailed suite results missing"
+          assert set(detailed_results) == mandatory_ids, "detailed suite inventory does not exactly match mandatory manifest inventory"
+
+          for suite_id in sorted(mandatory_ids):
+              record = detailed_results[suite_id]
+              assert record.get("status") == "PASS", f"{suite_id}: mandatory suite did not PASS"
+              assert record.get("candidate_sha") == expected_sha, f"{suite_id}: candidate SHA mismatch"
+              assert str(record.get("run_id")) == expected_run_id, f"{suite_id}: run ID mismatch"
+              assert isinstance(record.get("completed_at"), str) and record["completed_at"], f"{suite_id}: completion time missing"
+              commands = record.get("commands")
+              assert isinstance(commands, list) and commands, f"{suite_id}: command evidence missing"
+              assert all(
+                  isinstance(command, dict)
+                  and command.get("status") == "PASS"
+                  and command.get("exit_code") == 0
+                  for command in commands
+              ), f"{suite_id}: command evidence contains non-PASS outcome"
+
+          print(f"Validated summary, source manifest and {len(mandatory_ids)} mandatory suite records for {expected_sha} / run {expected_run_id}.")
+          PY
+
+      - name: Attest candidate evidence and manifest with GitHub provenance
         uses: actions/attest@v4
         with:
           subject-path: |
             candidate-evidence/report.json
             candidate-evidence/report.md
             candidate-evidence/full-suite-report.json
+            candidate-evidence/manifest.v1.json
