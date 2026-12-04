@@ -522,6 +522,14 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
         for arm in checkpoint["arms"]
     ):
         raise ValueError("Capture checkpoint arms must contain progress metadata only.")
+    arm_keys = [(arm["case_index"], arm["arm"]) for arm in checkpoint["arms"]]
+    if len(arm_keys) != len(set(arm_keys)):
+        raise ValueError("Capture checkpoint cannot repeat a case/arm progress record.")
+    case_ids_by_index = {}
+    for arm in checkpoint["arms"]:
+        prior_case_id = case_ids_by_index.setdefault(arm["case_index"], arm["case_id"])
+        if prior_case_id != arm["case_id"]:
+            raise ValueError("Capture checkpoint case ID must remain stable across arms.")
     in_flight = checkpoint.get("in_flight_arm")
     if in_flight is not None and not (
         isinstance(in_flight, dict)
