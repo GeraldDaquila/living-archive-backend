@@ -75,7 +75,7 @@ class ProviderCaptureAttestationVerifierTests(unittest.TestCase):
                     }
                 }]), stderr=""
             )
-            with patch("scripts.verify_provider_capture_attestations.subprocess.run", return_value=completed):
+            with patch("scripts.verify_provider_capture_attestations.subprocess.run", side_effect=lambda command, **kwargs: GH_VERSION_OK if command == ["gh", "version"] else completed):
                 result = verify_artifact(artifact)
             self.assertFalse(result["verified"])
 
