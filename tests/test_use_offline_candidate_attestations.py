@@ -93,6 +93,51 @@ class UseOfflineCandidateAttestationTests(unittest.TestCase):
             self.assertFalse(result["all_artifacts_verified"])
             self.assertEqual(result["status"], "GITHUB_ARTIFACT_PROVENANCE_REJECTED")
 
+    def test_nonempty_json_without_verification_result_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            artifact = Path(tmp) / "report.json"
+            artifact.write_text("{}", encoding="utf-8")
+            completed = subprocess.CompletedProcess(
+                args=["gh"], returncode=0,
+                stdout=json.dumps([{"attestation": {}}]), stderr=""
+            )
+            with patch("scripts.verify_use_offline_candidate_attestations.subprocess.run",
+                       return_value=completed):
+                result = verify_artifact(artifact)
+            self.assertFalse(result["verified"])
+            self.assertEqual(result["reason"], "attestation_verifier_returned_no_verified_statement")
+
+    def test_verification_result_missing_statement_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            artifact = Path(tmp) / "report.json"
+            artifact.write_text("{}", encoding="utf-8")
+            completed = subprocess.CompletedProcess(
+                args=["gh"], returncode=0,
+                stdout=json.dumps([{"verificationResult": {"signature": {"certificate": {}}}}]), stderr=""
+            )
+            with patch("scripts.verify_use_offline_candidate_attestations.subprocess.run",
+                       return_value=completed):
+                result = verify_artifact(artifact)
+            self.assertFalse(result["verified"])
+            self.assertEqual(result["reason"], "attestation_verifier_returned_no_verified_statement")
+
+    def test_verification_result_requires_certificate_and_timestamp_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            artifact = Path(tmp) / "report.json"
+            artifact.write_text("{}", encoding="utf-8")
+            completed = subprocess.CompletedProcess(
+                args=["gh"], returncode=0,
+                stdout=json.dumps([{"verificationResult": {
+                    "signature": {"certificate": {"sourceRepository": "GeraldDaquila/living-archive-backend"}},
+                    "verifiedTimestamps": [{"timestamp": "2026-12-04T12:00:00Z"}],
+                    "statement": {"subject": [{"name": "report.json"}], "predicateType": "https://slsa.dev/provenance/v1"}
+                }}]), stderr=""
+            )
+            with patch("scripts.verify_use_offline_candidate_attestations.subprocess.run",
+                       return_value=completed):
+                result = verify_artifact(artifact)
+            self.assertTrue(result["verified"])
+
 
 if __name__ == "__main__":
     unittest.main()
