@@ -142,4 +142,42 @@ def run_injected_mock_pipeline(
 
     diagnostics = tuple(MockAttemptDiagnostic(item.invocation_id, item.provider,
         item.model, item.accepted, item.terminal) for item in attempts)
-    raise MockPipelineError(diagnostics)
+    raise MockPipelineError(diagnostics)@dataclass(frozen=True)
+class MockAttempt:
+    """Payload-free per-attempt result; retain digest/length, not response bytes."""
+    invocation_id: str
+    provider: str
+    model: str
+    response_byte_length: int | None
+    response_sha256: str | None
+    extracted_byte_length: int | None
+    extracted_sha256: str | None
+    accepted: bool
+    terminal: str
+
+    def __post_init__(self) -> None:
+        for name, value in (("invocation_id", self.invocation_id),
+                            ("provider", self.provider), ("model", self.model),
+                            ("terminal", self.terminal)):
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} must be non-empty text")
+        if not isinstance(self.accepted, bool):
+            raise TypeError("accepted must be boolean")
+        for name, value in (("response_byte_length", self.response_byte_length),
+                            ("extracted_byte_length", self.extracted_byte_length)):
+            if value is not None and (not isinstance(value, int) or isinstance(value, bool) or value < 0):
+                raise ValueError(f"{name} must be a non-negative integer or None")
+        for name, value in (("response_sha256", self.response_sha256),
+                            ("extracted_sha256", self.extracted_sha256)):
+            if value is not None and (not isinstance(value, str) or len(value) != 64
+                                      or any(char not in "0123456789abcdef" for char in value)):
+                raise ValueError(f"{name} must be a lowercase SHA-256 hex digest or None")
+        if (self.response_byte_length is None) != (self.response_sha256 is None):
+            raise ValueError("response length and digest evidence must be present together")
+        if (self.extracted_byte_length is None) != (self.extracted_sha256 is None):
+            raise ValueError("extracted length and digest evidence must be present together")
+        if self.accepted and (self.terminal != "accepted" or self.extracted_sha256 is None):
+            raise ValueError("accepted attempt requires accepted terminal and extracted-byte evidence")
+        if not self.accepted and self.terminal == "accepted":
+            raise ValueError("rejected attempt cannot have accepted terminal")
+
