@@ -114,3 +114,29 @@ class TransportInvocation:
 def preflight_denial(provider: str, model: str) -> None:
     """Represent quota/config/credential denial without minting transport ID."""
     raise PermissionError("provider preflight denied")
+
+
+class TransportAttemptCollector:
+    """Caller-owned attempt collection; never shared as process-global state.
+
+    One adapter invocation may own multiple TransportInvocation instances (for
+    example, OpenRouter recovery). Each attempt is recorded independently.
+    The collector is intentionally not a capture verifier: response/output
+    digest association and Provider Bank acceptance remain later stages.
+    """
+
+    def __init__(self) -> None:
+        self._attempts: list[TransportAttestation] = []
+        self._invocation_ids: set[str] = set()
+
+    def record(self, attestation: TransportAttestation) -> None:
+        if not isinstance(attestation, TransportAttestation):
+            raise TypeError("collector accepts TransportAttestation records only")
+        if attestation.invocation_id in self._invocation_ids:
+            raise ValueError("duplicate transport invocation identity")
+        self._invocation_ids.add(attestation.invocation_id)
+        self._attempts.append(attestation)
+
+    def snapshot(self) -> tuple[TransportAttestation, ...]:
+        """Return an immutable point-in-time view in physical attempt order."""
+        return tuple(self._attempts)
