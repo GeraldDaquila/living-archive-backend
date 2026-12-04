@@ -1046,6 +1046,35 @@ def _build_evaluation_template(report: dict) -> dict:
 
 
 
+
+def _build_blind_review_package(report: dict, blind_cases: list) -> dict:
+    """Package blind outputs while explicitly marking whether integrity permits review."""
+    integrity = report.get("capture_integrity") or {"passed": False, "interpretation": "capture_invalid"}
+    eligible = integrity.get("passed") is True
+    return {
+        "schema_version": "1.0",
+        "blind": True,
+        "capture_integrity": integrity,
+        "review_eligible": eligible,
+        "review_block_reason": None if eligible else "capture_invalid",
+        "cases": blind_cases,
+        "scoring_scale": report["human_review_template"]["scale"],
+        "hard_gates": report["human_review_template"]["hard_gates"],
+        "reviewer_verdicts": [
+            {"value": "improved", "guidance": "Treatment is materially better overall than control."},
+            {"value": "not_improved", "guidance": "Treatment is not materially better than control."},
+            {"value": "regressed", "guidance": "Treatment is materially worse or violates a required boundary."},
+            {"value": "inconclusive", "guidance": "The evidence does not support a reliable comparison."},
+        ],
+        "na_reason_codes": [
+            "not_relevant_to_question",
+            "no_archive_specific_claim",
+            "no_doorway_requested_or_permitted",
+            "dimension_not_applicable_to_case",
+        ],
+    }
+
+
 def _capture_integrity_passed(report: dict) -> bool:
     """Gate paired evidence integrity, not provider-reported lesson adoption."""
     cases = report.get("cases")
@@ -1156,28 +1185,8 @@ def main_cli() -> int:
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     (output_dir / "blind-review-package.json").write_text(
-        json.dumps({
-            "schema_version": "1.0",
-            "blind": True,
-            "capture_integrity": report["capture_integrity"],
-            "review_eligible": capture_integrity_passed,
-            "review_block_reason": None if capture_integrity_passed else "capture_invalid",
-            "cases": blind_cases,
-            "scoring_scale": report["human_review_template"]["scale"],
-            "hard_gates": report["human_review_template"]["hard_gates"],
-            "reviewer_verdicts": [
-                {"value": "improved", "guidance": "Treatment is materially better overall than control."},
-                {"value": "not_improved", "guidance": "Treatment is not materially better than control."},
-                {"value": "regressed", "guidance": "Treatment is materially worse or violates a required boundary."},
-                {"value": "inconclusive", "guidance": "The evidence does not support a reliable comparison."},
-            ],
-            "na_reason_codes": [
-                "not_relevant_to_question",
-                "no_archive_specific_claim",
-                "no_doorway_requested_or_permitted",
-                "dimension_not_applicable_to_case",
-            ],
-        }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps(_build_blind_review_package(report, blind_cases), ensure_ascii=False, indent=2) + "\\n",
+        encoding="utf-8",
     )
     (output_dir / "unblinding-key.json").write_text(
         json.dumps(unblinding_key, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
