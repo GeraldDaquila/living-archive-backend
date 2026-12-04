@@ -1,7 +1,7 @@
 # USE Offline Candidate Gate — Adoption Gap and Closure Plan
 
 **Audit date:** 2026-12-04  
-**Current candidate:** `409fc6482dc4184b18fcb04d2965c28352ea9b0c`  
+**Current candidate:** `3f67d0feb6908bb6792e39fba4cf04d128ff91c5`  
 **Related draft PR:** #2596  
 **Status:** Engineering finding; no release or governance approval implied
 
@@ -16,14 +16,14 @@
 
 ## Material design/implementation discrepancy
 
-The design documents describe a reviewed suite manifest and complete workflow-to-source coverage map as prerequisites for a durable unified candidate gate. The current workflow instead embeds a manually selected list of pytest files and QA commands directly in YAML.
+The design documents describe a reviewed suite manifest and complete workflow-to-source coverage map as prerequisites for a durable unified candidate gate. The current gate now uses a source-controlled manifest runner for nine mandatory full-offline suite records, alongside its curated pilot checks. This is a meaningful improvement, but the manifest and selected suite commands still require broader workflow-to-test coverage review.
 
 This is acceptable for an explicitly scoped first pilot, but not yet sufficient to claim a comprehensive USE gate:
 - selection is manually maintained and can silently lag new tests/workflows;
-- there is no machine-readable mandatory-suite manifest with explicit PASS/FAIL/PENDING/SKIPPED semantics;
+- the manifest has explicit fail-closed result semantics, but it is not yet a complete portfolio map and must be kept current with suite ownership and source coverage;
 - workflow coverage is only sampled, despite the repository having 117 workflow files;
-- the gate does not aggregate outcomes from all established offline checks;
-- a successful one-time run proves this exact selected suite passed on this SHA, not that the gate has durable portfolio coverage.
+- the gate aggregates its nine declared mandatory offline manifest suites, but not every established offline workflow/check in the 117-file portfolio;
+- a successful run proves the declared selected suites passed on this exact SHA, not that the gate has complete or durable portfolio coverage.
 
 Do not solve this by automatically chaining or copying live/provider/visitor workflows into CI.
 
