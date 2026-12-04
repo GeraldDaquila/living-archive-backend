@@ -44,6 +44,16 @@ class CandidateRunEvidenceTests(unittest.TestCase):
         self.assertTrue(result["verified"])
         self.assertEqual(result["status"], "GITHUB_ACTIONS_RUN_AND_JOB_EVIDENCE_VERIFIED")
 
+    def test_missing_mandatory_manifest_execution_step_fails(self):
+        payload = successful_run()
+        payload["jobs"][0]["steps"] = [
+            step for step in payload["jobs"][0]["steps"]
+            if step["name"] != "Execute mandatory full-offline manifest suites"
+        ]
+        result = self.invoke(payload)
+        self.assertFalse(result["verified"])
+        self.assertIn("Execute mandatory full-offline manifest suites", result["failed_or_missing_steps"])
+
     def test_wrong_run_id_fails(self):
         payload = successful_run()
         payload["databaseId"] = 999
