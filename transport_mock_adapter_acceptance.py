@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from transport_origin_attestation import (
     TransportDisposition, TransportInvocation, TransportPhaseCollector,
 )
-from transport_output_bytes_evidence import attest_output_bytes
+from transport_output_bytes_evidence import OutputBytesEvidence, attest_output_bytes
 from transport_adapter_byte_binding import (
     bind_adapter_bytes, validate_adapter_byte_binding,
 )
@@ -27,7 +27,7 @@ class MockAdapterResult:
     selection: SelectedAttempt
     acceptance: OutputAcceptance
     output: SelectedOutput
-    byte_evidence: object
+    byte_evidence: OutputBytesEvidence
     adapter_binding: object
     extracted_bytes: bytes
 
