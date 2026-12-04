@@ -190,3 +190,29 @@ def test_checkpoint_rejects_unbounded_or_whitespace_identifiers(tmp_path):
 
     with pytest.raises(ValueError, match="bounded identifier"):
         _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+def test_checkpoint_rejects_boolean_integer_fields(tmp_path):
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": True, "completed_arm_count": 0,
+        "arms": [],
+    }
+
+    import pytest
+
+    with pytest.raises(ValueError, match="positive case count"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+def test_checkpoint_rejects_boolean_case_index(tmp_path):
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 1,
+        "arms": [{"case_index": True, "case_id": "heldout-1", "arm": "control"}],
+    }
+
+    import pytest
+
+    with pytest.raises(ValueError, match="progress metadata only"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
