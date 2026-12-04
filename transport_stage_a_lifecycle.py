@@ -108,9 +108,11 @@ class StageALifecycleCollector:
             elif kind is StageAEventType.BODY_FAILED:
                 if phase not in {"headers", "reading"} or event.http_status != status:
                     raise ValueError("body failure requires headers and matching status")
-                if event.observed_body_bytes is not None and event.observed_body_bytes < bytes_seen:
+                if event.observed_body_bytes is None:
+                    raise ValueError("body failure requires observed partial byte count")
+                if event.observed_body_bytes < bytes_seen:
                     raise ValueError("body failure count cannot precede observed progress")
-                next_state = (provider, model, event.sequence, "terminal", status, bytes_seen)
+                next_state = (provider, model, event.sequence, "terminal", status, event.observed_body_bytes)
             elif kind is StageAEventType.DECODE_COMPLETE:
                 if phase != "body" or event.http_status != status:
                     raise ValueError("decode requires complete body and matching status")
