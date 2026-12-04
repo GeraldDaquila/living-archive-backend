@@ -79,8 +79,10 @@ class MockPipelineTests(unittest.TestCase):
         self.assertEqual(len(attempts), 3)
         self.assertEqual(len({a.invocation_id for a in attempts}), 3)
         self.assertTrue(all(a.terminal == "callback_error:TimeoutError" for a in attempts))
-        self.assertTrue(all(a.response_bytes is None and a.extracted_bytes is None for a in attempts))
+        self.assertTrue(all(not hasattr(a, "response_bytes") and not hasattr(a, "extracted_bytes") for a in attempts))
         self.assertNotIn("private detail", str(caught.exception))
+        self.assertNotIn("response", repr(attempts))
+        self.assertNotIn("private detail", repr(attempts))
 
     def test_attempt_bound_validated(self):
         for count in (0, 9, True, 1.5):
