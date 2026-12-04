@@ -154,7 +154,7 @@ class CandidateRunEvidenceTests(unittest.TestCase):
         payload["jobs"][1]["steps"][2]["conclusion"] = "failure"
         result = self.invoke(payload)
         self.assertFalse(result["verified"])
-        self.assertIn("Attest report artifact with GitHub provenance", result["failed_or_missing_attestation_steps"])
+        self.assertIn("Attest candidate evidence reports with GitHub provenance", result["failed_or_missing_attestation_steps"])
 
     def test_attestation_step_is_not_expected_in_candidate_job(self):
         payload = successful_run()
