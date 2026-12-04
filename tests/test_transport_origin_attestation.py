@@ -90,6 +90,31 @@ class TransportOriginAttestationTests(unittest.TestCase):
                 TransportAttestation("id", "gemini", "model-x", disposition, response_received=True)
 
 
+
+    def test_post_response_failure_requires_response_status(self):
+        for disposition in (
+            TransportDisposition.BODY_READ_ERROR,
+            TransportDisposition.DECODE_ERROR,
+            TransportDisposition.PARSE_ERROR,
+        ):
+            with self.assertRaises(ValueError):
+                TransportAttestation("id", "gemini", "model-x", disposition)
+            valid = TransportAttestation(
+                "id", "gemini", "model-x", disposition,
+                response_received=True, http_status=200,
+            )
+            self.assertTrue(valid.response_received)
+
+    def test_network_timeout_cannot_claim_http_status(self):
+        for disposition in (
+            TransportDisposition.NETWORK_ERROR,
+            TransportDisposition.TIMEOUT,
+        ):
+            with self.assertRaises(ValueError):
+                TransportAttestation(
+                    "id", "gemini", "model-x", disposition, http_status=504,
+                )
+
     def test_collector_keeps_retry_attempts_distinct_in_order(self):
         collector = TransportAttemptCollector()
         first = TransportInvocation("openrouter", "router/free")
