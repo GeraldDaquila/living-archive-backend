@@ -114,7 +114,7 @@ def test_review_timestamp_only_normalizes_terminal_utc_marker():
     pair["reviewed_at"] = "2026-11-21Z10:00:00"
     result = evaluation.evaluate_paired_case(pair)
     assert result["valid"] is False
-    assert result["reason"] == "invalid_reviewed_at"
+    assert result["reason"] == "reviewed_at_timezone_required"
 
 
 def test_candidate_delivery_without_blind_human_review_is_not_evaluation():
