@@ -144,5 +144,18 @@ class StageALifecycleTests(unittest.TestCase):
 
 
 
+    def test_body_failure_requires_and_preserves_observed_partial_byte_count(self):
+        c = StageALifecycleCollector()
+        c.record(ev("a", 0, E.TRANSPORT_ENTERED))
+        c.record(ev("a", 1, E.RESPONSE_HEADERS, 200))
+        c.record(ev("a", 2, E.BODY_PROGRESS, 200, 14))
+        before = c.snapshot()
+        with self.assertRaises(ValueError):
+            c.record(ev("a", 3, E.BODY_FAILED, 200))
+        self.assertEqual(c.snapshot(), before)
+        c.record(ev("a", 3, E.BODY_FAILED, 200, 17))
+        self.assertEqual(c.incomplete_invocations(), ())
+
+
 if __name__ == "__main__":
     unittest.main()
