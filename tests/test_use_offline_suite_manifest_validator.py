@@ -114,5 +114,15 @@ class ManifestValidatorTests(unittest.TestCase):
         self.assertTrue(validator.validate_evidence(valid_manifest(), evidence, sha))
 
 
+    def test_placeholder_commands_fail_manifest(self):
+        data = valid_manifest()
+        data["suites"][0]["commands"] = ["pytest -q [workflow-listed tests]"]
+        self.assertTrue(any("placeholder" in e for e in validator.validate_manifest(data)))
+
+    def test_duplicate_commands_fail_manifest(self):
+        data = valid_manifest()
+        data["suites"][0]["commands"] = ["pytest -q", "pytest -q"]
+        self.assertTrue(any("duplicate command" in e for e in validator.validate_manifest(data)))
+
 if __name__ == "__main__":
     unittest.main()
