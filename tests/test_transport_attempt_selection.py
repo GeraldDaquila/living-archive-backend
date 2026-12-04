@@ -12,15 +12,12 @@ def history(provider="gemini", model="model-x", ending=TransportDisposition.PARS
     phases = [TransportDisposition.RESPONSE_RECEIVED,
               TransportDisposition.BODY_COMPLETE,
               TransportDisposition.DECODE_COMPLETE]
-    if ending is TransportDisposition.PARSE_COMPLETE:
-        phases.append(ending)
-    else:
-        phases.append(ending)
     for phase in phases:
-        if phase in (TransportDisposition.TIMEOUT, TransportDisposition.NETWORK_ERROR):
-            collector.record(call.observe(phase, response_received=False, http_status=None))
-            break
         collector.record(call.observe(phase, response_received=True, http_status=200))
+    if ending in (TransportDisposition.TIMEOUT, TransportDisposition.NETWORK_ERROR):
+        collector.record(call.finish(ending, response_received=False, http_status=None))
+    else:
+        collector.record(call.finish(ending, response_received=True, http_status=200))
     return call, collector.snapshot()
 
 
