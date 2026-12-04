@@ -1123,6 +1123,19 @@ def _capture_integrity_passed(report: dict) -> bool:
             for arm in (control, treatment)
         ):
             return False
+        # Both arms must derive from the same non-adaptive base prompt. The
+        # actual route prompt may differ because treatment intentionally adds the
+        # governed Gold Star contribution.
+        if control.get("base_system_prompt_sha256") != treatment.get("base_system_prompt_sha256"):
+            return False
+        expected_base_fingerprint = _sha256(
+            "NON_ADAPTIVE_BASE_SYSTEM_PROMPT_SHA256\\n"
+            + str(control.get("base_system_prompt_sha256") or "")
+            + "\\nUSER_CONTENT_SHA256\\n"
+            + str(control.get("user_content_sha256") or "")
+        )
+        if item.get("base_prompt_fingerprint") != expected_base_fingerprint:
+            return False
         if control.get("user_content_sha256") != treatment.get("user_content_sha256"):
             return False
         if control.get("generation_config_fingerprint") != treatment.get("generation_config_fingerprint"):
