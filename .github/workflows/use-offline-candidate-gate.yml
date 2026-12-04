@@ -204,6 +204,7 @@ jobs:
           assert summary.get("candidate_sha") == expected_sha, "summary candidate SHA mismatch"
           assert str(summary.get("run_id")) == expected_run_id, "summary run ID mismatch"
           assert summary.get("job_outcome") == expected_job_outcome, "summary job outcome mismatch"
+          assert expected_job_outcome == "success", "attestation requires successful offline QA job"
           assert summary.get("live_services_touched") is False, "summary live-service boundary mismatch"
           assert summary.get("release_readiness") == "not established", "summary readiness boundary mismatch"
 
@@ -213,6 +214,24 @@ jobs:
           suite_ids = [suite.get("id") for suite in suites if isinstance(suite, dict)]
           assert len(suite_ids) == len(suites) and all(isinstance(sid, str) and sid for sid in suite_ids)
           assert len(set(suite_ids)) == len(suite_ids), "manifest suite IDs must be unique"
+          assert all(
+              isinstance(suite.get("domain"), str) and suite["domain"].strip()
+              and isinstance(suite.get("source_workflow"), str) and suite["source_workflow"].strip()
+              and isinstance(suite.get("scope"), str) and suite["scope"].strip()
+              and isinstance(suite.get("evidence"), str) and suite["evidence"].strip()
+              and isinstance(suite.get("commands"), list) and suite["commands"]
+              and all(isinstance(command, str) and command.strip() for command in suite["commands"])
+              and isinstance(suite.get("timeout_minutes"), int) and not isinstance(suite.get("timeout_minutes"), bool)
+              and suite["timeout_minutes"] > 0
+              and isinstance(suite.get("status"), str) and suite["status"].strip()
+              for suite in suites
+          ), "manifest suite record schema invalid"
+          assert isinstance(manifest.get("rules"), dict) and manifest["rules"].get("fail_closed"), "manifest fail-closed rule missing"
+          assert all(
+              isinstance(suite.get("mandatory_for_full_offline_suite", False), bool)
+              and isinstance(suite.get("mandatory_for_offline_pilot", False), bool)
+              for suite in suites
+          ), "manifest mandatory scope flags must be booleans"
           mandatory_ids = {
               suite["id"] for suite in suites
               if suite.get("mandatory_for_full_offline_suite") is True
