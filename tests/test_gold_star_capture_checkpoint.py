@@ -595,3 +595,43 @@ def test_checkpoint_rejects_treatment_before_control_in_completed_records(tmp_pa
     }
     with pytest.raises(ValueError, match="control-then-treatment order"):
         _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+
+def test_checkpoint_accepts_runner_counterbalanced_second_case_order(tmp_path):
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 2, "completed_arm_count": 3,
+        "arms": [
+            {"case_index": 1, "case_id": "heldout-1", "arm": "control"},
+            {"case_index": 1, "case_id": "heldout-1", "arm": "treatment"},
+            {"case_index": 2, "case_id": "heldout-2", "arm": "treatment"},
+        ],
+        "last_attempted_case_index": 2, "last_attempted_arm": "control",
+        "last_completed_case_index": 2, "last_completed_arm": "treatment",
+        "in_flight_arm": {
+            "case_index": 2, "case_id": "heldout-2", "arm": "control",
+            "started_at": "2026-12-04T00:00:00+00:00",
+        },
+    }
+    assert _write_capture_checkpoint(tmp_path, checkpoint).exists()
+
+
+def test_checkpoint_rejects_wrong_first_arm_for_even_case_index(tmp_path):
+    import pytest
+
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 2, "completed_arm_count": 2,
+        "arms": [
+            {"case_index": 1, "case_id": "heldout-1", "arm": "control"},
+            {"case_index": 1, "case_id": "heldout-1", "arm": "treatment"},
+        ],
+        "last_attempted_case_index": 2, "last_attempted_arm": "control",
+        "in_flight_arm": {
+            "case_index": 2, "case_id": "heldout-2", "arm": "control",
+            "started_at": "2026-12-04T00:00:00+00:00",
+        },
+    }
+    with pytest.raises(ValueError, match="counterbalanced order"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
