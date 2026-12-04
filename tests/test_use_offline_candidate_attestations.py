@@ -68,7 +68,7 @@ def valid_verified_statement():
     return [{"verificationResult": {
         "signature": {"certificate": {"sourceRepository": "GeraldDaquila/living-archive-backend"}},
         "verifiedTimestamps": [{"timestamp": "2026-12-04T12:00:00Z"}],
-        "statement": {"subject": [{"name": "report.json"}],
+        "statement": {"subject": [{"name": "report.json", "digest": {"sha256": "b" * 64}}],
                       "predicateType": "https://slsa.dev/provenance/v1"},
     }}]
 
