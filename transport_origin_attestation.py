@@ -52,6 +52,9 @@ class TransportAttestation:
         if self.disposition is TransportDisposition.ENTERED:
             if self.response_received or self.http_status is not None:
                 raise ValueError("entry event cannot contain response data")
+        if self.disposition is TransportDisposition.NETWORK_ERROR or self.disposition is TransportDisposition.TIMEOUT:
+            if self.response_received or self.http_status is not None:
+                raise ValueError("pre-response failure cannot claim response data")
         if self.disposition is TransportDisposition.RESPONSE_RECEIVED:
             if not self.response_received or self.http_status is None:
                 raise ValueError("response disposition requires response and status")
