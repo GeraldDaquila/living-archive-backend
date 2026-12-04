@@ -39,7 +39,7 @@ class ProviderCaptureAttestationVerifierTests(unittest.TestCase):
             self.assertIn("json", command)
 
 
-    def test_direct_certificate_without_signature_is_rejected(self):
+    def test_missing_certificate_at_documented_signature_path_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             artifact = Path(tmp) / "evidence.json"
             artifact.write_text("{}", encoding="utf-8")
