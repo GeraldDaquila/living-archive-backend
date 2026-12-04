@@ -13,6 +13,14 @@ from scripts.verify_use_offline_candidate_attestations import (
 )
 
 
+def valid_verified_statement():
+    return [{"verificationResult": {
+        "signature": {"certificate": {"sourceRepository": "GeraldDaquila/living-archive-backend"}},
+        "verifiedTimestamps": [{"timestamp": "2026-12-04T12:00:00Z"}],
+        "statement": {"subject": [{"name": "report.json"}], "predicateType": "https://slsa.dev/provenance/v1"}
+    }}]
+
+
 class UseOfflineCandidateAttestationTests(unittest.TestCase):
     def test_missing_artifact_fails_closed(self):
         result = verify_artifact(Path("/tmp/nonexistent-use-report.json"))
@@ -25,7 +33,7 @@ class UseOfflineCandidateAttestationTests(unittest.TestCase):
             artifact.write_text("{}", encoding="utf-8")
             completed = subprocess.CompletedProcess(
                 args=["gh"], returncode=0,
-                stdout=json.dumps([{"verificationResult": {}}]), stderr=""
+                stdout=json.dumps(valid_verified_statement()), stderr=""
             )
             with patch("scripts.verify_use_offline_candidate_attestations.subprocess.run",
                        return_value=completed) as run:
@@ -73,7 +81,7 @@ class UseOfflineCandidateAttestationTests(unittest.TestCase):
             for name in REPORT_NAMES:
                 (directory / name).write_text("{}", encoding="utf-8")
             completed = subprocess.CompletedProcess(
-                args=["gh"], returncode=0, stdout=json.dumps([{"verified": True}]), stderr=""
+                args=["gh"], returncode=0, stdout=json.dumps(valid_verified_statement()), stderr=""
             )
             with patch("scripts.verify_use_offline_candidate_attestations.subprocess.run",
                        return_value=completed):
