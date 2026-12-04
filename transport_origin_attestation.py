@@ -154,14 +154,16 @@ class TransportAttemptCollector:
         if attestation.disposition is TransportDisposition.ENTERED:
             if state is not None:
                 raise ValueError("duplicate transport invocation entry")
-            self._states[invocation_id] = ("entered", attestation.provider, attestation.model)
+            next_state = ("entered", attestation.provider, attestation.model)
         else:
             if state is None or state[0] != "entered":
                 raise ValueError("terminal event requires one prior entry")
             if (attestation.provider, attestation.model) != (state[1], state[2]):
                 raise ValueError("terminal provider/model must match entry")
-            self._states[invocation_id] = ("terminal", state[1], state[2])
+            next_state = ("terminal", state[1], state[2])
+        # Commit collector state only after all validation above succeeds.
         self._attempts.append(attestation)
+        self._states[invocation_id] = next_state
 
     def snapshot(self) -> tuple[TransportAttestation, ...]:
         """Return an immutable point-in-time view in physical attempt order."""
