@@ -946,6 +946,7 @@ async def capture(args) -> dict:
             "semantic_certification": False,
         },
         "case_count": len(records),
+        "pre_registered_case_ids": [str(item["case_id"]) for item in cases],
         "case_family_count": len({item["case_family"] for item in records}),
         "passed_case_count": sum(item["acceptance"]["passed"] for item in records),
         "failed_case_count": sum(not item["acceptance"]["passed"] for item in records),
@@ -1050,7 +1051,26 @@ def _build_evaluation_template(report: dict) -> dict:
 def _capture_integrity_passed(report: dict) -> bool:
     """Gate paired evidence integrity, not provider-reported lesson adoption."""
     cases = report.get("cases")
-    if not isinstance(cases, list) or not cases:
+    expected_case_ids = report.get("pre_registered_case_ids")
+    if (
+        not isinstance(cases, list) or not cases
+        or not isinstance(expected_case_ids, list)
+        or len(expected_case_ids) < 3
+        or len(set(expected_case_ids)) != len(expected_case_ids)
+    ):
+        return False
+    actual_case_ids = [
+        str(item.get("case_id") or "") for item in cases if isinstance(item, dict)
+    ]
+    actual_families = {
+        str(item.get("case_family") or "") for item in cases if isinstance(item, dict)
+    }
+    if (
+        len(actual_case_ids) != len(cases)
+        or actual_case_ids != expected_case_ids
+        or len(actual_families) < 2
+        or "" in actual_families
+    ):
         return False
     for item in cases:
         if not isinstance(item, dict):
