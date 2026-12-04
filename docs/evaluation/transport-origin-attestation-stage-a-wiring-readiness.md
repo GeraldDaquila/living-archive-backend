@@ -47,3 +47,28 @@ The event collector should validate ordered stages without mutating earlier term
 ## Gate decision
 
 Do not wire the current one-terminal prototype directly around `urlopen`: it cannot accurately represent header success followed by body failure. Refine the versioned event schema and tests first, then implement the explicit context/result propagation with mocked adapters. No production or live capture work is authorized by this candidate review.
+
+
+## Exact-head Stage A implementation checkpoint — 2026-12-04
+
+Reviewed implementation and test files at candidate head `342b90611fc1afbb4292c63f0c56291f2f39b935`:
+
+- `transport_stage_a_lifecycle.py` implements per-attempt sequence and identity validation; response status; body progress; body complete/failure; decode and parse complete/failure; atomic rejection; and digest/byte-length continuity from completed body to decode and decode to parse.
+- `tests/test_transport_stage_a_lifecycle.py` includes monotonic partial-body progress, body-failure terminality, no decode after body failure, interleaving, sequence gaps, non-2xx response evidence, and altered digest/length rejection for both successful and failed decode/parse milestones.
+- Parse-complete state is explicitly documented as neither adapter acceptance nor Provider Bank success.
+
+This closes the previously recorded Stage A schema refinement gap. It does not change the original trust limitation: the collector accepts caller-submitted events and cannot authenticate physical transport origin.
+
+## Remaining mock-only next gate
+
+The next isolated work item is to connect Stage A's parsed outcome to a distinct mock adapter-extraction and Provider Bank acceptance contract, without merging the event models or claiming actual transport provenance. Require:
+
+- a unique attempt ID and provider/model identity across lifecycle and extraction result;
+- extraction outcome bound to parse-complete evidence, with explicit transform identity;
+- exact extracted output bytes and independently recomputed digest/length at the mock consumer;
+- selection of one completed attempt only, with retries remaining distinct;
+- rejection of acceptance for body/decode/parse failure, incomplete lifecycle, unselected attempt, changed bytes, or identity mismatch;
+- observer/verifier failure does not rewrite or mask the provider callback's original result or exception;
+- all records payload-free except test fixtures deliberately holding bytes at the mock consumer boundary.
+
+No real adapter instrumentation, Provider Bank runtime wiring, live traffic, capture, routing/retry/quota/timeout change, production change, deployment, or activation is authorized by this refinement.
