@@ -1,0 +1,65 @@
+name: Transport-origin attestation prototype tests
+# Candidate-only workflow; runs each standalone contract suite plus integrated mock gates.
+
+on:
+  pull_request:
+    paths: &attestation_paths
+      - "transport_origin_attestation.py"
+      - "transport_adapter_byte_binding.py"
+      - "tests/test_transport_origin_attestation.py"
+      - "tests/test_transport_phase_collector_interleaving.py"
+      - "tests/test_transport_adapter_byte_binding.py"
+      - "tests/test_transport_mock_adapter_byte_binding.py"
+      - "transport_mock_adapter_acceptance.py"
+      - "transport_mock_pipeline.py"
+      - "tests/test_transport_mock_pipeline.py"
+      - "tests/test_transport_mock_adapter_acceptance.py"
+      - "tests/test_transport_selected_output_gate.py"
+      - "tests/test_transport_selected_output_bytes_gate.py"
+      - "tests/test_transport_output_bytes_evidence.py"
+      - "tests/test_transport_output_acceptance.py"
+      - "tests/test_transport_attempt_selection.py"
+      - "transport_attempt_selection.py"
+      - "transport_output_acceptance.py"
+      - "transport_selected_output_gate.py"
+      - "transport_output_bytes_evidence.py"
+      - "transport_selected_output_bytes_gate.py"
+      - ".github/workflows/transport-origin-attestation-tests.yml"
+  push:
+    branches:
+      - "diagnostic/transport-origin-provider-attestation-20261204"
+    paths: *attestation_paths
+
+permissions:
+  contents: read
+
+jobs:
+  deterministic-unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run isolated transport attestation tests
+        run: python -m unittest discover -s tests -p "test_transport_origin_attestation.py" -v
+      - name: Run interleaved phase collector adversarial tests
+        run: python -m unittest discover -s tests -p "test_transport_phase_collector_interleaving.py" -v
+      - name: Run adapter response/extraction byte-binding tests
+        run: python -m unittest discover -s tests -p "test_transport_adapter_byte_binding.py" -v
+      - name: Run integrated mock adapter byte-binding acceptance tests
+        run: python -m unittest discover -s tests -p "test_transport_mock_adapter_byte_binding.py" -v
+      - name: Run mock adapter acceptance seam tests
+        run: python -m unittest discover -s tests -p "test_transport_mock_adapter_acceptance.py" -v
+      - name: Run injected mock transport-to-acceptance pipeline tests
+        run: python -m unittest discover -s tests -p "test_transport_mock_pipeline.py" -v
+      - name: Run selected-attempt/output consistency gate tests
+        run: python -m unittest discover -s tests -p "test_transport_selected_output_gate.py" -v
+      - name: Run selected-output exact-byte gate tests
+        run: python -m unittest discover -s tests -p "test_transport_selected_output_bytes_gate.py" -v
+      - name: Run explicit selected-attempt contract tests
+        run: python -m unittest discover -s tests -p "test_transport_attempt_selection.py" -v
+      - name: Run transport output-acceptance contract tests
+        run: python -m unittest discover -s tests -p "test_transport_output_acceptance.py" -v
+      - name: Run computed output-byte evidence tests
+        run: python -m unittest discover -s tests -p "test_transport_output_bytes_evidence.py" -v

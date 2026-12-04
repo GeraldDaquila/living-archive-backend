@@ -9,8 +9,11 @@ bounded by the trusted workflow/source review and capture implementation.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import re
 import subprocess
+import tempfile
 from pathlib import Path
 from typing import Sequence
 
@@ -19,6 +22,27 @@ SIGNER_WORKFLOW = (
     "GeraldDaquila/living-archive-backend/"
     ".github/workflows/objective-integrity-matched-pair.yml"
 )
+MINIMUM_GH_VERSION = (2, 102, 0)
+
+
+def _gh_version_supported(gh: str) -> tuple[bool, str]:
+    try:
+        completed = subprocess.run(
+            [gh, "version"], check=False, capture_output=True, text=True, timeout=20
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return False, f"gh_version_unavailable: {exc}"
+    if completed.returncode != 0:
+        return False, "gh_version_command_failed"
+    match = re.search(r"^gh version (\d+)\.(\d+)\.(\d+)", completed.stdout.strip())
+    if not match:
+        return False, "gh_version_output_unrecognized"
+    version = tuple(int(part) for part in match.groups())
+    if version < MINIMUM_GH_VERSION:
+        return False, f"gh_version_unsupported: {'.'.join(map(str, version))}; require >=2.102.0"
+    return True, ".".join(map(str, version))
+
+
 REQUIRED_ARTIFACTS = (
     "matched-pair-evidence.json",
     "blind-review-package.json",
@@ -28,18 +52,33 @@ REQUIRED_ARTIFACTS = (
 
 
 def verify_artifact(path: Path, *, gh: str = "gh") -> dict:
+    supported, version_detail = _gh_version_supported(gh)
+    if not supported:
+        return {"artifact": str(path), "verified": False, "reason": version_detail}
     if not path.is_file():
         return {"artifact": str(path), "verified": False, "reason": "artifact_missing"}
-    command = [
-        gh, "attestation", "verify", str(path),
-        "--repo", REPOSITORY,
-        "--signer-workflow", SIGNER_WORKFLOW,
-        "--format", "json",
-    ]
+    # Verify a private byte-for-byte snapshot, not the mutable source path.
+    # This closes the replacement race between CLI file access and our digest check.
     try:
-        completed = subprocess.run(
-            command, check=False, capture_output=True, text=True, timeout=120
-        )
+        artifact_bytes_before = path.read_bytes()
+    except OSError as exc:
+        return {
+            "artifact": str(path), "verified": False,
+            "reason": "artifact_read_failed", "detail": str(exc),
+        }
+    try:
+        with tempfile.NamedTemporaryFile(prefix="capture-attestation-", suffix=path.suffix) as snapshot:
+            snapshot.write(artifact_bytes_before)
+            snapshot.flush()
+            command = [
+                gh, "attestation", "verify", snapshot.name,
+                "--repo", REPOSITORY,
+                "--signer-workflow", SIGNER_WORKFLOW,
+                "--format", "json",
+            ]
+            completed = subprocess.run(
+                command, check=False, capture_output=True, text=True, timeout=120
+            )
     except (OSError, subprocess.TimeoutExpired) as exc:
         return {
             "artifact": str(path), "verified": False,
@@ -64,9 +103,56 @@ def verify_artifact(path: Path, *, gh: str = "gh") -> dict:
             "artifact": str(path), "verified": False,
             "reason": "attestation_verifier_returned_no_verified_statement",
         }
+    # Bind the parsed verification result to the exact artifact and require
+    # evidence of the verified signing certificate; never trust array presence.
+    try:
+        artifact_bytes_after = path.read_bytes()
+    except OSError as exc:
+        return {
+            "artifact": str(path), "verified": False,
+            "reason": "artifact_read_failed", "detail": str(exc),
+        }
+    if artifact_bytes_after != artifact_bytes_before:
+        return {
+            "artifact": str(path), "verified": False,
+            "reason": "artifact_changed_during_verification",
+        }
+    expected_digest = hashlib.sha256(artifact_bytes_before).hexdigest()
+    matching_results = []
+    for entry in verified:
+        if not isinstance(entry, dict):
+            continue
+        result = entry.get("verificationResult")
+        if not isinstance(result, dict):
+            continue
+        # The official gh attestation verify --format json schema places
+        # certificate and statement directly under verificationResult.
+        verification = result
+        signature = verification.get("signature")
+        signature = signature if isinstance(signature, dict) else {}
+        certificate = signature.get("certificate")
+        statement = verification.get("statement")
+        statement = statement if isinstance(statement, dict) else {}
+        subjects = statement.get("subject")
+        if not isinstance(certificate, dict) or not certificate:
+            continue
+        if not isinstance(subjects, list):
+            continue
+        if any(
+            isinstance(subject, dict)
+            and isinstance(subject.get("digest"), dict)
+            and subject["digest"].get("sha256") == expected_digest
+            for subject in subjects
+        ):
+            matching_results.append(entry)
+    if not matching_results:
+        return {
+            "artifact": str(path), "verified": False,
+            "reason": "attestation_result_missing_certificate_or_matching_subject_digest",
+        }
     return {
         "artifact": str(path), "verified": True,
-        "verified_attestation_count": len(verified),
+        "verified_attestation_count": len(matching_results),
         "repository": REPOSITORY,
         "signer_workflow": SIGNER_WORKFLOW,
     }

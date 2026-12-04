@@ -1,0 +1,84 @@
+"""Adversarial tests for the isolated output-acceptance contract."""
+import unittest
+
+from transport_origin_attestation import TransportDisposition, TransportInvocation
+from transport_origin_attestation import TransportPhaseCollector
+from transport_output_acceptance import OutputAcceptance, validate_output_acceptance
+
+
+class OutputAcceptanceContractTests(unittest.TestCase):
+    def lifecycle(self, provider="gemini", model="model-x"):
+        collector = TransportPhaseCollector()
+        call = TransportInvocation(provider, model)
+        collector.record(call.enter())
+        for phase in (TransportDisposition.RESPONSE_RECEIVED,
+                      TransportDisposition.BODY_COMPLETE,
+                      TransportDisposition.DECODE_COMPLETE):
+            collector.record(call.observe(phase, response_received=True, http_status=200))
+        collector.record(call.finish(TransportDisposition.PARSE_COMPLETE,
+                                     response_received=True, http_status=200))
+        return call, collector.snapshot()
+
+    def acceptance(self, call, **overrides):
+        values = dict(invocation_id=call.invocation_id, provider=call.provider,
+                      model=call.model, output_sha256="a" * 64,
+                      adapter_extraction_complete=True, provider_bank_accepted=True)
+        values.update(overrides)
+        return OutputAcceptance(**values)
+
+    def test_matching_parse_extract_acceptance_is_valid(self):
+        call, events = self.lifecycle()
+        self.assertTrue(validate_output_acceptance(events, self.acceptance(call)))
+
+    def test_rejects_unmatched_invocation_id(self):
+        call, events = self.lifecycle()
+        with self.assertRaises(ValueError):
+            validate_output_acceptance(events, self.acceptance(call, invocation_id="other"))
+
+    def test_rejects_provider_or_model_cross_binding(self):
+        call, events = self.lifecycle()
+        for field, value in (("provider", "openai"), ("model", "wrong")):
+            with self.assertRaises(ValueError):
+                validate_output_acceptance(events, self.acceptance(call, **{field: value}))
+
+    def test_rejects_incomplete_adapter_extraction(self):
+        call, events = self.lifecycle()
+        with self.assertRaises(ValueError):
+            validate_output_acceptance(events, self.acceptance(call, adapter_extraction_complete=False))
+
+    def test_rejects_provider_bank_nonacceptance(self):
+        call, events = self.lifecycle()
+        with self.assertRaises(ValueError):
+            validate_output_acceptance(events, self.acceptance(call, provider_bank_accepted=False))
+
+    def test_rejects_transport_failure_or_incomplete_phase_history(self):
+        collector = TransportPhaseCollector()
+        call = TransportInvocation("gemini", "model-x")
+        collector.record(call.enter())
+        collector.record(call.finish(TransportDisposition.TIMEOUT))
+        with self.assertRaises(ValueError):
+            validate_output_acceptance(collector.snapshot(), self.acceptance(call))
+
+    def test_rejects_extra_or_duplicate_phase_events(self):
+        call, events = self.lifecycle()
+        with self.assertRaises(ValueError):
+            validate_output_acceptance(events + (events[-1],), self.acceptance(call))
+
+    def test_rejects_malformed_digest_and_boolean_coercion(self):
+        call, events = self.lifecycle()
+        with self.assertRaises(ValueError):
+            self.acceptance(call, output_sha256="not-a-digest")
+        with self.assertRaises(TypeError):
+            self.acceptance(call, provider_bank_accepted=1)
+
+    def test_rejects_acceptance_from_another_retry_attempt(self):
+        first, first_events = self.lifecycle()
+        second, second_events = self.lifecycle(provider="openrouter", model="router/free")
+        with self.assertRaises(ValueError):
+            validate_output_acceptance(first_events + second_events,
+                                       self.acceptance(second, invocation_id=first.invocation_id,
+                                                      provider=second.provider, model=second.model))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -81,7 +81,7 @@ def test_generation_fingerprint_describes_actual_gemini_payload_not_groq_default
         "schema_mode": "json_schema_best_effort",
         "schema_sha256": "effective-gemini-schema-sha",
         "provider_timeout_seconds": 10,
-    }, 65)
+    })
     assert config["max_output_tokens"] == 1800
     assert config["temperature"] == "not_supplied_provider_default"
     assert config["response_mime_type"] == "application/json"
@@ -130,7 +130,7 @@ def test_workers_ai_generation_fingerprint_describes_actual_payload():
         "schema_mode": "json_schema_best_effort",
         "schema_sha256": "effective-workers-schema-sha",
         "provider_timeout_seconds": 10,
-    }, 65)
+    })
     assert config["max_tokens"] == 1800
     assert config["temperature"] == 0.0
     assert config["response_format"] == "json_schema"

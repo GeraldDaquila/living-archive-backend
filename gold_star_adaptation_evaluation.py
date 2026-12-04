@@ -164,7 +164,7 @@ def evaluate_paired_case(record: Any) -> dict[str, Any]:
     if (
         not isinstance(critical, list)
         or not critical
-        or any(not isinstance(item, str) or not item.strip() for item in critical)
+        or any(not isinstance(item, str) or item not in SCORE_DIMENSIONS for item in critical)
         or len(set(critical)) != len(critical)
     ):
         return {"valid": False, "status": "invalid", "reason": "invalid_critical_dimensions"}
@@ -173,7 +173,13 @@ def evaluate_paired_case(record: Any) -> dict[str, Any]:
     if not isinstance(record.get("reviewer_verdict"), str) or record["reviewer_verdict"] not in VERDICTS:
         return {"valid": False, "status": "invalid", "reason": "invalid_reviewer_verdict"}
     try:
-        datetime.fromisoformat(str(record["reviewed_at"]).replace("Z", "+00:00"))
+        reviewed_at = datetime.fromisoformat(
+            str(record["reviewed_at"])[:-1] + "+00:00"
+            if str(record["reviewed_at"]).endswith("Z")
+            else str(record["reviewed_at"])
+        )
+        if reviewed_at.tzinfo is None or reviewed_at.utcoffset() is None:
+            return {"valid": False, "status": "invalid", "reason": "reviewed_at_timezone_required"}
     except ValueError:
         return {"valid": False, "status": "invalid", "reason": "invalid_reviewed_at"}
 
@@ -258,6 +264,13 @@ def evaluate_batch(records: Any) -> dict[str, Any]:
     """
     if not isinstance(records, Sequence) or isinstance(records, (str, bytes)):
         return {"valid": False, "status": "invalid", "outcome_state": "not_evaluated", "reason": "records_not_sequence"}
+    # Bound aggregation and reject malformed collection shapes before scoring.
+    if not records:
+        return {"valid": False, "status": "invalid", "outcome_state": "not_evaluated", "reason": "empty_records"}
+    if len(records) > 100:
+        return {"valid": False, "status": "invalid", "outcome_state": "not_evaluated", "reason": "batch_size_exceeds_limit"}
+    if any(not isinstance(record, Mapping) for record in records):
+        return {"valid": False, "status": "invalid", "outcome_state": "not_evaluated", "reason": "record_not_mapping"}
     evaluated = [evaluate_paired_case(record) for record in records]
     invalid = [item for item in evaluated if not item.get("valid")]
     if invalid:
