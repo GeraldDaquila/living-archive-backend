@@ -799,3 +799,24 @@ def test_load_cases_requires_explicit_case_id_preregistration(tmp_path):
     path.write_text(json.dumps(suite), encoding="utf-8")
     with pytest.raises(RuntimeError, match="explicitly preregister"):
         _load_cases(path)
+
+
+@pytest.mark.parametrize(
+    "mutation, message",
+    [
+        (lambda suite: suite["cases"][0].update(case_id=" padded-id "), "trimmed, non-empty string case_id"),
+        (lambda suite: suite["case_ids"].__setitem__(0, " padded-id "), "trimmed, non-empty strings"),
+        (lambda suite: suite.pop("target_benchmark_id"), "explicitly name"),
+        (lambda suite: suite.update(target_benchmark_id=" padded-target "), "trimmed, non-empty string target"),
+    ],
+)
+def test_load_cases_rejects_noncanonical_case_and_target_identity(mutation, message, tmp_path):
+    import json
+    from scripts.capture_gold_star_matched_pairs import _load_cases, CASE_SET_PATH
+
+    suite = json.loads(CASE_SET_PATH.read_text(encoding="utf-8"))
+    mutation(suite)
+    path = tmp_path / "cases.json"
+    path.write_text(json.dumps(suite), encoding="utf-8")
+    with pytest.raises(RuntimeError, match=message):
+        _load_cases(path)
