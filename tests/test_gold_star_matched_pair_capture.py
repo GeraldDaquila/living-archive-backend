@@ -450,7 +450,9 @@ def _valid_integrity_arm():
 def _valid_integrity_report():
     from copy import deepcopy
 
-    shared_arm = _valid_integrity_arm()
+    control_arm = _valid_integrity_arm()
+    treatment_arm = _valid_integrity_arm()
+    treatment_arm["route_input_system_prompt_sha256"] = "adapted-route-prompt"
     case_specs = (
         ("case-1", "family-a"),
         ("case-2", "family-b"),
@@ -466,8 +468,8 @@ def _valid_integrity_report():
                 "passed": False,
                 "failures": ["target_gold_star_not_selected_by_provider"],
             },
-            "control": deepcopy(shared_arm),
-            "treatment": deepcopy(shared_arm),
+            "control": deepcopy(control_arm),
+            "treatment": deepcopy(treatment_arm),
         }
         for case_id, family in case_specs
     ]
