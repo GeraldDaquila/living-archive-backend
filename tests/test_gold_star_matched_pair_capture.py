@@ -131,7 +131,7 @@ def test_review_template_matches_governed_paired_evaluation_schema_without_answe
         arm["hard_gates"] = {
             dimension: "pass" for dimension in HARD_GATE_DIMENSIONS
         }
-    record["treatment"]["scores"]["legitimate_shared_purpose"] = 2
+    record["treatment"]["scores"]["answer_directness"] = 2
     evaluated = evaluate_paired_case(record)
     assert evaluated["valid"] is True
     assert evaluated["status"] == "reviewed_improvement"
