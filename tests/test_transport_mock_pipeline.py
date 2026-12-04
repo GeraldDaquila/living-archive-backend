@@ -2,7 +2,7 @@
 import unittest
 import hashlib
 
-from transport_mock_pipeline import MockPipelineError, run_injected_mock_pipeline
+from transport_mock_pipeline import MockPipelineError, MockPipelineResult, run_injected_mock_pipeline
 
 
 class MockPipelineTests(unittest.TestCase):
@@ -71,6 +71,30 @@ class MockPipelineTests(unittest.TestCase):
         self.assertNotIn("failed response content", repr(result.attempts))
         self.assertNotIn("failed extraction content", repr(result.attempts))
         self.assertEqual(result.accepted_bytes, b"winner")
+
+    def test_result_rejects_selected_attempt_digest_mismatch(self):
+        result = run_injected_mock_pipeline(
+            "mock-provider", "mock-model", lambda: b"raw",
+            lambda raw: b"accepted", lambda payload: True, max_attempts=1)
+        attempt = result.attempts[0]
+        corrupted = type(attempt)(attempt.invocation_id, attempt.provider, attempt.model,
+            attempt.response_byte_length, attempt.response_sha256,
+            attempt.extracted_byte_length, "0" * 64, attempt.accepted, attempt.terminal)
+        with self.assertRaises(ValueError):
+            MockPipelineResult((corrupted,), result.selected_invocation_id,
+                               result.accepted_bytes)
+
+    def test_result_rejects_unaccepted_selected_attempt(self):
+        result = run_injected_mock_pipeline(
+            "mock-provider", "mock-model", lambda: b"raw",
+            lambda raw: b"accepted", lambda payload: True, max_attempts=1)
+        attempt = result.attempts[0]
+        rejected = type(attempt)(attempt.invocation_id, attempt.provider, attempt.model,
+            attempt.response_byte_length, attempt.response_sha256,
+            attempt.extracted_byte_length, attempt.extracted_sha256, False, "rejected")
+        with self.assertRaises(ValueError):
+            MockPipelineResult((rejected,), result.selected_invocation_id,
+                               result.accepted_bytes)
 
     def test_acceptance_receives_exact_extracted_bytes(self):
         seen = []
