@@ -53,11 +53,20 @@ class StageAEvent:
         if self.event_type is StageAEventType.RESPONSE_HEADERS:
             if self.http_status is None:
                 raise ValueError("response headers milestone requires HTTP status")
-        if self.event_type is StageAEventType.BODY_COMPLETE and self.body_digest is None:
-            raise ValueError("body complete requires digest of exact complete body bytes")
-        if self.event_type in {StageAEventType.DECODE_COMPLETE, StageAEventType.PARSE_COMPLETE}:
-            if self.body_digest is None or self.http_status is None:
-                raise ValueError("success downstream milestones require body digest and status")
+            if self.observed_body_bytes is not None or self.body_digest is not None:
+                raise ValueError("headers milestone cannot claim body evidence")
+        if self.event_type is StageAEventType.BODY_PROGRESS:
+            if self.http_status is None or self.observed_body_bytes is None or self.body_digest is not None:
+                raise ValueError("body progress requires status and byte count, but no digest")
+        if self.event_type is StageAEventType.BODY_FAILED:
+            if self.http_status is None or self.observed_body_bytes is None or self.body_digest is not None:
+                raise ValueError("body failure requires status and observed byte count, but no digest")
+        if self.event_type is StageAEventType.BODY_COMPLETE:
+            if self.http_status is None or self.observed_body_bytes is None or self.body_digest is None:
+                raise ValueError("body complete requires status, exact byte count, and complete-body digest")
+        if self.event_type in {StageAEventType.DECODE_COMPLETE, StageAEventType.DECODE_FAILED, StageAEventType.PARSE_COMPLETE, StageAEventType.PARSE_FAILED}:
+            if self.body_digest is None or self.http_status is None or self.observed_body_bytes is None:
+                raise ValueError("decode/parse milestones require status and input digest/length")
 
 
 class StageALifecycleCollector:
