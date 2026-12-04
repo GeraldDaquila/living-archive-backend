@@ -164,3 +164,29 @@ def test_checkpoint_rejects_case_id_drift_between_pair_arms(tmp_path):
 
     with pytest.raises(ValueError, match="must remain stable"):
         _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+def test_checkpoint_rejects_freeform_note_payload(tmp_path):
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 0,
+        "arms": [], "note": "unexpected private data could be embedded here",
+    }
+
+    import pytest
+
+    with pytest.raises(ValueError, match="fixed partial-evidence disclaimer"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+def test_checkpoint_rejects_unbounded_or_whitespace_identifiers(tmp_path):
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation with spaces",
+        "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 0,
+        "arms": [],
+    }
+
+    import pytest
+
+    with pytest.raises(ValueError, match="bounded identifier"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
