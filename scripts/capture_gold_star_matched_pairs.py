@@ -803,7 +803,6 @@ async def capture(args) -> dict:
                         "case_index": case_index + 1,
                         "case_id": str(case.get("case_id") or ""),
                         "arm": arm,
-                        "result": arms[arm],
                     })
                     checkpoint["completed_arm_count"] = len(checkpoint["arms"])
                     checkpoint["last_completed_case_index"] = case_index + 1
