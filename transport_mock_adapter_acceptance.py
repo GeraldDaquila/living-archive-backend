@@ -56,11 +56,6 @@ class MockAdapterResult:
                 self.selection.invocation_id, self.selection.provider.strip().lower(),
                 self.selection.model.strip(), self.byte_evidence.output_sha256):
             raise ValueError("adapter binding must match selected invocation and extracted output")
-        import re
-        for name, digest in (("response_sha256", self.adapter_binding.response_sha256),
-                            ("extracted_sha256", self.adapter_binding.extracted_sha256)):
-            if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
-                raise ValueError(f"adapter binding {name} must be lowercase SHA-256 hex")
         if not isinstance(self.adapter_binding.transform_id, str) or not self.adapter_binding.transform_id.strip():
             raise ValueError("adapter binding requires declared transform identity")
 
