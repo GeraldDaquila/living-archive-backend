@@ -580,10 +580,11 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
                 raise ValueError("Capture checkpoint cannot advance past an incomplete case pair.")
             if case_index != len(case_progress) + 1:
                 raise ValueError("Capture checkpoint case progress must be sequential from case 1.")
-            case_progress.append({"case_index": case_index, "arm_count": 0})
+            case_progress.append({"case_index": case_index, "arm_count": 0, "arms": []})
         case_progress[-1]["arm_count"] += 1
-        if case_progress[-1]["arm_count"] > 2:
-            raise ValueError("Capture checkpoint cannot record more than two arms per case.")
+        case_progress[-1]["arms"].append(arm["arm"])
+        if case_progress[-1]["arms"] not in (["control"], ["control", "treatment"]):
+            raise ValueError("Capture checkpoint completed arms must follow control-then-treatment order.")
     case_ids_by_index = {}
     for arm in checkpoint["arms"]:
         prior_case_id = case_ids_by_index.setdefault(arm["case_index"], arm["case_id"])
