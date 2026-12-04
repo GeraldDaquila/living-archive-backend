@@ -676,6 +676,8 @@ def test_capture_checkpoint_rejects_final_evidence_and_review_key_fields(tmp_pat
             "schema_version": "1.0",
             "status": "in_progress",
             "evaluation_id": "checkpoint-test",
+            "runtime_commit": "test-commit",
+            "case_count": 1,
             "completed_arm_count": 0,
             "arms": [],
             forbidden: {"secret": "must-not-be-checkpointed"},
@@ -701,7 +703,9 @@ def test_capture_checkpoint_writes_one_json_line_terminated_by_newline(tmp_path)
     from scripts.capture_gold_star_matched_pairs import _write_capture_checkpoint
 
     target = _write_capture_checkpoint(tmp_path, {
-        "schema_version": "1.0", "status": "in_progress", "arms": [],
+        "schema_version": "1.0", "status": "in_progress",
+        "evaluation_id": "newline-test", "runtime_commit": "test-commit",
+        "case_count": 1, "completed_arm_count": 0, "arms": [],
     })
     raw = target.read_bytes()
     assert raw.endswith(b"\\n")
@@ -712,9 +716,9 @@ def test_capture_checkpoint_writes_one_json_line_terminated_by_newline(tmp_path)
     "suite, message",
     [
         ([], "must be a JSON object"),
-        ({"cases": [{"case_id": "same"}, {"case_id": "same"}, {"case_id": "third"}]}, "IDs must be unique"),
-        ({"cases": [{"case_id": "one"}, {"case_id": []}, {"case_id": "three"}]}, "non-empty string case_id"),
-        ({"cases": [{"case_id": "one"}, {"case_id": "two"}, {"case_id": "three"}], "case_ids": ["one", [], "three"]}, "case_ids must be non-empty strings"),
+        ({"case_ids": ["same", "same", "third"], "cases": [{"case_id": "same"}, {"case_id": "third"}]}, "distinct case IDs"),
+        ({"case_ids": ["one", "two", "three"], "cases": [{"case_id": "one"}, {"case_id": []}, {"case_id": "three"}]}, "non-empty string case_id"),
+        ({"case_ids": ["one", "two", "three"], "cases": [{"case_id": "one"}, {"case_id": "two"}, {"case_id": "three"}]}, "case_ids must be a list of trimmed"),
     ],
 )
 def test_load_cases_rejects_malformed_or_duplicate_case_identity(suite, message, tmp_path):
@@ -733,7 +737,7 @@ def test_load_cases_rejects_malformed_or_duplicate_case_identity(suite, message,
         (lambda suite: suite.pop("evaluation_id"), "evaluation_id"),
         (lambda suite: suite["cases"][0].update(query=[]), "non-empty string query"),
         (lambda suite: suite["cases"][0].update(case_family=2), "non-empty string case_family"),
-        (lambda suite: suite["cases"][0].update(rubric="score"), "rubric must be a list"),
+        (lambda suite: suite["cases"][0].update(rubric="score"), "rubric must be a non-empty list"),
         (lambda suite: suite.update(target_benchmark_id=[]), "target_benchmark_id"),
     ],
 )
