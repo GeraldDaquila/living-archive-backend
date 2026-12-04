@@ -24,12 +24,17 @@ jobs:
     name: Offline registry, Guide and safety QA
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     steps:
       - name: Checkout exact candidate commit
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || inputs.candidate_sha }}
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Verify candidate SHA is pinned
         shell: bash
@@ -139,7 +144,15 @@ jobs:
           python -c "import json,os; json.dump({\"candidate_sha\":os.environ[\"CANDIDATE_SHA\"],\"run_id\":os.environ[\"GITHUB_RUN_ID\"],\"job_outcome\":os.environ[\"QA_OUTCOME\"],\"scope\":\"offline repository-local compile, registry, Guide/API and deterministic safety QA\",\"live_services_touched\":False,\"release_readiness\":\"not established\"},open(\"candidate-evidence/report.json\",\"w\"),indent=2); print()"
           cat candidate-evidence/report.md >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload SHA-bound evidence report
+      - name: Attest candidate evidence report with GitHub provenance
+        if: always()
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            candidate-evidence/report.json
+            candidate-evidence/report.md
+
+      - name: Upload SHA-bound candidate evidence report
         if: always()
         uses: actions/upload-artifact@v4
         with:
