@@ -8,6 +8,7 @@ from transport_origin_attestation import (
     preflight_denial,
     TransportAttemptCollector,
     execute_mockable_transport,
+    TransportPhaseCollector,
 )
 
 
@@ -165,6 +166,53 @@ class TransportOriginAttestationTests(unittest.TestCase):
                 TransportAttestation(
                     "id", "gemini", "model-x", disposition, http_status=504,
                 )
+
+
+    def test_phase_collector_accepts_complete_successful_lifecycle(self):
+        c = TransportPhaseCollector()
+        call = TransportInvocation("gemini", "model-x")
+        c.record(call.enter())
+        for phase in (
+            TransportDisposition.RESPONSE_RECEIVED,
+            TransportDisposition.BODY_COMPLETE,
+            TransportDisposition.DECODE_COMPLETE,
+            TransportDisposition.PARSE_COMPLETE,
+        ):
+            c.record(TransportAttestation(call.invocation_id, call.provider, call.model,
+                phase, response_received=True, http_status=200))
+        self.assertEqual(c.incomplete_invocations(), ())
+        self.assertEqual(len(c.snapshot()), 5)
+
+    def test_phase_collector_rejects_parse_before_decode_and_body(self):
+        c = TransportPhaseCollector()
+        call = TransportInvocation("gemini", "model-x")
+        c.record(call.enter())
+        c.record(TransportAttestation(call.invocation_id, call.provider, call.model,
+            TransportDisposition.RESPONSE_RECEIVED, response_received=True, http_status=200))
+        with self.assertRaises(ValueError):
+            c.record(TransportAttestation(call.invocation_id, call.provider, call.model,
+                TransportDisposition.PARSE_COMPLETE, response_received=True, http_status=200))
+
+    def test_phase_collector_rejects_duplicate_entry_and_post_terminal_event(self):
+        c = TransportPhaseCollector()
+        call = TransportInvocation("gemini", "model-x")
+        entry = call.enter()
+        c.record(entry)
+        with self.assertRaises(ValueError):
+            c.record(entry)
+        c.record(TransportAttestation(call.invocation_id, call.provider, call.model,
+            TransportDisposition.TIMEOUT))
+        with self.assertRaises(ValueError):
+            c.record(TransportAttestation(call.invocation_id, call.provider, call.model,
+                TransportDisposition.RESPONSE_RECEIVED, response_received=True, http_status=200))
+
+    def test_phase_collector_rejects_provider_model_cross_binding(self):
+        c = TransportPhaseCollector()
+        call = TransportInvocation("gemini", "model-x")
+        c.record(call.enter())
+        with self.assertRaises(ValueError):
+            c.record(TransportAttestation(call.invocation_id, "openai", "other-model",
+                TransportDisposition.RESPONSE_RECEIVED, response_received=True, http_status=200))
 
     def test_phase_events_distinguish_headers_body_decode_and_parse(self):
         common = dict(invocation_id="phase-id", provider="gemini", model="model-x",
