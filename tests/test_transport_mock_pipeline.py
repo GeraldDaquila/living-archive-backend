@@ -88,10 +88,11 @@ class MockPipelineTests(unittest.TestCase):
         accepted = result.attempts[0]
         rejected = MockAttemptDiagnostic("extra-id", "mock-provider", "mock-model",
                                          False, "callback_error")
-        extra = type(accepted)(rejected.invocation_id, rejected.provider, rejected.model,
-            None, None, None, None, False, "callback_error")
+        extras = tuple(type(accepted)(f"extra-{index}", rejected.provider,
+            rejected.model, None, None, None, None, False, "callback_error")
+            for index in range(8))
         with self.assertRaisesRegex(ValueError, "1 through 8"):
-            MockPipelineResult((extra,) * 8 + (accepted,),
+            MockPipelineResult(extras + (accepted,),
                                result.selected_invocation_id,
                                result.accepted_bytes)
 
