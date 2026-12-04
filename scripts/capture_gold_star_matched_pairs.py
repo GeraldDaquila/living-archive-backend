@@ -486,12 +486,32 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
 
 
 def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
-    """Atomically persist in-progress arm evidence without review/unblinding outputs."""
+    """Atomically persist partial arm progress, never final/review/key artifacts."""
+    if not isinstance(checkpoint, dict) or checkpoint.get("status") != "in_progress":
+        raise ValueError("Capture checkpoint must be an in-progress object.")
+    if not isinstance(checkpoint.get("arms"), list):
+        raise ValueError("Capture checkpoint must contain an arms list.")
+    forbidden_fields = {
+        "unblinding_key", "_unblinding_key", "blind_review_package",
+        "attestation", "attestations", "reviewer_verdicts",
+    }
+    def contains_forbidden_field(value):
+        if isinstance(value, dict):
+            return any(
+                str(key).casefold() in forbidden_fields
+                or contains_forbidden_field(item)
+                for key, item in value.items()
+            )
+        if isinstance(value, list):
+            return any(contains_forbidden_field(item) for item in value)
+        return False
+    if contains_forbidden_field(checkpoint):
+        raise ValueError("Capture checkpoint contains forbidden final/review/key fields.")
     output_dir.mkdir(parents=True, exist_ok=True)
     target = output_dir / "capture-progress.json"
     temporary = output_dir / "capture-progress.json.tmp"
     temporary.write_text(
-        json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\n",
+        json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\\n",
         encoding="utf-8",
     )
     temporary.replace(target)
