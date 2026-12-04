@@ -340,3 +340,35 @@ def test_checkpoint_timestamp_rejects_embedded_z_and_overlong_values(tmp_path):
         }
         with pytest.raises(ValueError, match="valid progress metadata"):
             _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+def test_checkpoint_rejects_in_flight_arm_already_marked_completed(tmp_path):
+    import pytest
+
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 1,
+        "arms": [{"case_index": 1, "case_id": "heldout-1", "arm": "control"}],
+        "in_flight_arm": {
+            "case_index": 1, "case_id": "heldout-1", "arm": "control",
+            "started_at": "2026-12-04T00:00:00+00:00",
+        },
+    }
+    with pytest.raises(ValueError, match="cannot already be marked completed"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+def test_checkpoint_rejects_in_flight_case_id_drift(tmp_path):
+    import pytest
+
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 1,
+        "arms": [{"case_index": 1, "case_id": "heldout-1", "arm": "control"}],
+        "in_flight_arm": {
+            "case_index": 1, "case_id": "wrong-id", "arm": "treatment",
+            "started_at": "2026-12-04T00:00:00+00:00",
+        },
+    }
+    with pytest.raises(ValueError, match="must match completed pair metadata"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
