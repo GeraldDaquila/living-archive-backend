@@ -166,6 +166,33 @@ class TransportOriginAttestationTests(unittest.TestCase):
                     "id", "gemini", "model-x", disposition, http_status=504,
                 )
 
+    def test_phase_events_distinguish_headers_body_decode_and_parse(self):
+        common = dict(invocation_id="phase-id", provider="gemini", model="model-x",
+                      response_received=True, http_status=200)
+        for phase in (
+            TransportDisposition.BODY_COMPLETE,
+            TransportDisposition.DECODE_COMPLETE,
+            TransportDisposition.PARSE_COMPLETE,
+        ):
+            event = TransportAttestation(disposition=phase, **common)
+            self.assertTrue(event.response_received)
+            self.assertEqual(event.http_status, 200)
+
+    def test_phase_events_reject_missing_response_or_non_2xx_status(self):
+        for phase in (
+            TransportDisposition.BODY_COMPLETE,
+            TransportDisposition.DECODE_COMPLETE,
+            TransportDisposition.PARSE_COMPLETE,
+            TransportDisposition.BODY_READ_ERROR,
+            TransportDisposition.DECODE_ERROR,
+            TransportDisposition.PARSE_ERROR,
+        ):
+            with self.assertRaises(ValueError):
+                TransportAttestation("phase-id", "gemini", "model-x", phase)
+            with self.assertRaises(ValueError):
+                TransportAttestation("phase-id", "gemini", "model-x", phase,
+                                    response_received=True, http_status=500)
+
     def test_collector_keeps_retry_attempts_distinct_in_order(self):
         collector = TransportAttemptCollector()
         first = TransportInvocation("openrouter", "router/free")
