@@ -67,7 +67,13 @@ def verify_artifact(path: Path, *, gh: str = "gh") -> dict:
         }
     # Bind the parsed verification result to the exact artifact and require
     # evidence of the verified signing certificate; never trust array presence.
-    expected_digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    try:
+        expected_digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    except OSError as exc:
+        return {
+            "artifact": str(path), "verified": False,
+            "reason": "artifact_read_failed", "detail": str(exc),
+        }
     matching_results = []
     for entry in verified:
         if not isinstance(entry, dict):
