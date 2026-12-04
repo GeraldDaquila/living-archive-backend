@@ -6,6 +6,7 @@ They establish collector ordering/isolation only, not physical transport provena
 import unittest
 
 from transport_origin_attestation import (
+    TransportAttestation,
     TransportDisposition as D,
     TransportInvocation,
     TransportPhaseCollector,
