@@ -153,6 +153,9 @@ def run_injected_mock_pipeline(
     lengths only; raw response/extraction payloads are not copied into history.
     The selected accepted bytes are returned separately for the mock consumer.
     """
+    for name, value in (("provider", provider), ("model", model)):
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{name} must be non-empty text")
     if not callable(transport) or not callable(extract) or not callable(accept):
         raise TypeError("transport, extract, and accept must be callable")
     if not isinstance(max_attempts, int) or isinstance(max_attempts, bool) or not 1 <= max_attempts <= 8:
