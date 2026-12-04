@@ -37,6 +37,25 @@ class MockPipelineResult:
     selected_invocation_id: str
     accepted_bytes: bytes
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.attempts, tuple) or not self.attempts:
+            raise ValueError("attempts must be a non-empty tuple")
+        if not isinstance(self.accepted_bytes, bytes):
+            raise TypeError("accepted_bytes must be bytes")
+        ids = [attempt.invocation_id for attempt in self.attempts]
+        if len(ids) != len(set(ids)):
+            raise ValueError("attempt history must have unique invocation identities")
+        selected = [attempt for attempt in self.attempts
+                    if attempt.invocation_id == self.selected_invocation_id]
+        if len(selected) != 1 or not selected[0].accepted:
+            raise ValueError("selected invocation must identify exactly one accepted attempt")
+        if any(attempt.accepted for attempt in self.attempts[:-1]):
+            raise ValueError("selected accepted attempt must be the first and only acceptance")
+        if selected[0].extracted_byte_length != len(self.accepted_bytes):
+            raise ValueError("accepted bytes length does not match selected attempt evidence")
+        if selected[0].extracted_sha256 != _digest(self.accepted_bytes):
+            raise ValueError("accepted bytes digest does not match selected attempt evidence")
+
 
 @dataclass(frozen=True)
 class MockAttemptDiagnostic:
