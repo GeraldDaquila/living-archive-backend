@@ -103,7 +103,23 @@ class TransportAttestation:
 
     @property
     def terminal(self) -> bool:
-        return self.disposition is not TransportDisposition.ENTERED
+        """Whether this event closes the invocation lifecycle.
+
+        Intermediate response/body/decode milestones are not terminal. The
+        successful terminal milestone is PARSE_COMPLETE; failure dispositions
+        close the attempt at whichever stage they occur.
+        """
+        return self.disposition in {
+            TransportDisposition.PARSE_COMPLETE,
+            TransportDisposition.HTTP_ERROR,
+            TransportDisposition.NETWORK_ERROR,
+            TransportDisposition.TIMEOUT,
+            TransportDisposition.BODY_READ_ERROR,
+            TransportDisposition.DECODE_ERROR,
+            TransportDisposition.PARSE_ERROR,
+            TransportDisposition.RESPONSE_METADATA_ERROR,
+            TransportDisposition.UNEXPECTED_HTTP_STATUS,
+        }
 
 
 class TransportInvocation:
