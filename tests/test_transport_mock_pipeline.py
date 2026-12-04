@@ -81,6 +81,20 @@ class MockPipelineTests(unittest.TestCase):
                 MockPipelineResult(result.attempts, selected_id,
                                    result.accepted_bytes)
 
+    def test_result_rejects_attempt_history_over_eight_records(self):
+        result = run_injected_mock_pipeline(
+            "mock-provider", "mock-model", lambda: b"raw",
+            lambda raw: b"accepted", lambda payload: True, max_attempts=1)
+        accepted = result.attempts[0]
+        rejected = MockAttemptDiagnostic("extra-id", "mock-provider", "mock-model",
+                                         False, "callback_error")
+        extra = type(accepted)(rejected.invocation_id, rejected.provider, rejected.model,
+            None, None, None, None, False, "callback_error")
+        with self.assertRaisesRegex(ValueError, "1 through 8"):
+            MockPipelineResult((extra,) * 8 + (accepted,),
+                               result.selected_invocation_id,
+                               result.accepted_bytes)
+
     def test_result_rejects_non_attempt_history_item(self):
         result = run_injected_mock_pipeline(
             "mock-provider", "mock-model", lambda: b"raw",
