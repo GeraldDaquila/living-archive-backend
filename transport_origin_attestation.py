@@ -4,7 +4,7 @@ This module is deliberately not imported by provider_bank.py yet. It is an
 isolated, deterministic implementation/test seam for review before wiring
 real provider adapters. It makes no network calls and emits no logs.
 
-The records prove only that a local adapter declared its transport boundary.
+Records prove only that a local adapter declared its transport boundary.
 They are not cryptographic provider receipts, nor proof of valid model output
 or Provider Bank acceptance.
 """
@@ -34,20 +34,34 @@ class TransportAttestation:
     http_status: Optional[int] = None
 
     def __post_init__(self) -> None:
-        if not self.invocation_id or not self.provider or not self.model:
-            raise ValueError("attestation requires invocation, provider, and model")
+        if not isinstance(self.invocation_id, str) or not self.invocation_id.strip():
+            raise ValueError("attestation requires invocation identity")
+        if not isinstance(self.provider, str) or not self.provider.strip():
+            raise ValueError("attestation requires provider")
+        if not isinstance(self.model, str) or not self.model.strip():
+            raise ValueError("attestation requires model")
+        if not isinstance(self.disposition, TransportDisposition):
+            raise TypeError("disposition must be a TransportDisposition")
         if self.disposition is TransportDisposition.ENTERED:
             if self.response_received or self.http_status is not None:
                 raise ValueError("entry event cannot contain response data")
         if self.disposition is TransportDisposition.RESPONSE_RECEIVED:
-            if not self.response_received:
-                raise ValueError("response disposition requires response_received")
+            if not self.response_received or self.http_status is None:
+                raise ValueError("response disposition requires response and status")
+            if not 200 <= self.http_status <= 299:
+                raise ValueError("response disposition requires successful HTTP status")
+        if self.disposition is TransportDisposition.HTTP_ERROR:
+            if self.http_status is None or not 400 <= self.http_status <= 599:
+                raise ValueError("HTTP error disposition requires error status")
         if self.http_status is not None and not 100 <= self.http_status <= 599:
             raise ValueError("HTTP status must be between 100 and 599")
+        if self.disposition in {TransportDisposition.NETWORK_ERROR, TransportDisposition.TIMEOUT}:
+            if self.response_received:
+                raise ValueError("transport failure cannot claim response received")
 
     @property
     def transport_entered(self) -> bool:
-        return bool(self.invocation_id)
+        return True
 
     @property
     def terminal(self) -> bool:
@@ -63,6 +77,7 @@ class TransportInvocation:
         if not self.provider or not self.model:
             raise ValueError("provider and model are required")
         self.invocation_id = ""
+        self._terminal = False
 
     def enter(self) -> TransportAttestation:
         if self.invocation_id:
@@ -82,16 +97,20 @@ class TransportInvocation:
     ) -> TransportAttestation:
         if not self.invocation_id:
             raise RuntimeError("terminal transport event before transport entry")
+        if self._terminal:
+            raise RuntimeError("transport invocation already has terminal disposition")
         if not isinstance(disposition, TransportDisposition):
             raise TypeError("disposition must be a TransportDisposition")
         if disposition is TransportDisposition.ENTERED:
             raise ValueError("terminal disposition cannot be entered")
-        return TransportAttestation(
+        result = TransportAttestation(
             self.invocation_id, self.provider, self.model, disposition,
             bool(response_received), http_status,
         )
+        self._terminal = True
+        return result
 
 
 def preflight_denial(provider: str, model: str) -> None:
     """Represent quota/config/credential denial without minting transport ID."""
-    raise PermissionError(f"provider preflight denied: {provider}/{model}")
+    raise PermissionError("provider preflight denied")
