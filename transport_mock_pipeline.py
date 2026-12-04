@@ -103,6 +103,20 @@ class MockAttemptDiagnostic:
     accepted: bool
     terminal: str
 
+    def __post_init__(self) -> None:
+        for name, value in (( "invocation_id", self.invocation_id),
+                            ("provider", self.provider), ("model", self.model)):
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} must be non-empty text")
+        if not isinstance(self.accepted, bool):
+            raise TypeError("accepted must be boolean")
+        if not isinstance(self.terminal, str) or self.terminal not in VALID_TERMINALS:
+            raise ValueError("terminal must be one of the closed mock dispositions")
+        if self.accepted and self.terminal != "accepted":
+            raise ValueError("accepted diagnostic requires accepted terminal")
+        if not self.accepted and self.terminal != "callback_error":
+            raise ValueError("rejected diagnostic requires callback_error terminal")
+
 
 class MockPipelineError(RuntimeError):
     """Exhausted mock run with bounded, content-free attempt diagnostics."""
