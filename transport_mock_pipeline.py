@@ -12,8 +12,9 @@ import hashlib
 from transport_origin_attestation import TransportInvocation
 
 
-def _digest(data: bytes | None) -> str | None:
-    return hashlib.sha256(data).hexdigest() if data is not None else None
+def _digest(data: object) -> str | None:
+    # Invalid callback output is diagnostic-only: never coerce or hash text.
+    return hashlib.sha256(data).hexdigest() if isinstance(data, bytes) else None
 
 
 @dataclass(frozen=True)
@@ -104,8 +105,8 @@ def run_injected_mock_pipeline(
 
         attempts.append(MockAttempt(
             invocation.invocation_id, invocation.provider, invocation.model,
-            len(response) if response is not None else None, _digest(response),
-            len(extracted) if extracted is not None else None, _digest(extracted),
+            len(response) if isinstance(response, bytes) else None, _digest(response),
+            len(extracted) if isinstance(extracted, bytes) else None, _digest(extracted),
             accepted, terminal,
         ))
         if accepted:
