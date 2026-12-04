@@ -305,3 +305,38 @@ def test_checkpoint_rejects_excessive_case_count(tmp_path):
     }
     with pytest.raises(ValueError, match="progress-artifact bound"):
         _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+def test_checkpoint_timestamp_only_rewrites_terminal_utc_marker(tmp_path):
+    import pytest
+
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 0,
+        "arms": [],
+        "in_flight_arm": {
+            "case_index": 1, "case_id": "heldout-1", "arm": "control",
+            "started_at": "2026-12-04T00:00:00Z",
+        },
+    }
+    assert _write_capture_checkpoint(tmp_path, checkpoint).exists()
+
+
+def test_checkpoint_timestamp_rejects_embedded_z_and_overlong_values(tmp_path):
+    import pytest
+
+    for timestamp in (
+        "2026-12-04T00:00:00Z+00:00",
+        "2026-12-04T00:00:00+00:00" + " " * 50,
+    ):
+        checkpoint = {
+            "status": "in_progress", "evaluation_id": "evaluation-1",
+            "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 0,
+            "arms": [],
+            "in_flight_arm": {
+                "case_index": 1, "case_id": "heldout-1", "arm": "control",
+                "started_at": timestamp,
+            },
+        }
+        with pytest.raises(ValueError, match="valid progress metadata"):
+            _write_capture_checkpoint(tmp_path, checkpoint)
