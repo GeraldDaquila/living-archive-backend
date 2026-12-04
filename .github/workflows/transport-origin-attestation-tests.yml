@@ -3,7 +3,7 @@ name: Transport-origin attestation prototype tests
 
 on:
   pull_request:
-    paths:
+    paths: &attestation_paths
       - "transport_origin_attestation.py"
       - "transport_adapter_byte_binding.py"
       - "tests/test_transport_origin_attestation.py"
@@ -17,9 +17,6 @@ on:
       - "tests/test_transport_output_bytes_evidence.py"
       - "tests/test_transport_output_acceptance.py"
       - "tests/test_transport_attempt_selection.py"
-      - "tests/test_transport_output_bytes_evidence.py"
-      - "tests/test_transport_output_acceptance.py"
-      - "tests/test_transport_attempt_selection.py"
       - "transport_attempt_selection.py"
       - "transport_output_acceptance.py"
       - "transport_selected_output_gate.py"
@@ -29,22 +26,7 @@ on:
   push:
     branches:
       - "diagnostic/transport-origin-provider-attestation-20261204"
-    paths:
-      - "transport_origin_attestation.py"
-      - "transport_adapter_byte_binding.py"
-      - "tests/test_transport_origin_attestation.py"
-      - "tests/test_transport_phase_collector_interleaving.py"
-      - "tests/test_transport_adapter_byte_binding.py"
-      - "transport_mock_adapter_acceptance.py"
-      - "tests/test_transport_mock_adapter_acceptance.py"
-      - "tests/test_transport_selected_output_gate.py"
-      - "tests/test_transport_selected_output_bytes_gate.py"
-      - "transport_attempt_selection.py"
-      - "transport_output_acceptance.py"
-      - "transport_selected_output_gate.py"
-      - "transport_output_bytes_evidence.py"
-      - "transport_selected_output_bytes_gate.py"
-      - ".github/workflows/transport-origin-attestation-tests.yml"
+    paths: *attestation_paths
 
 permissions:
   contents: read
