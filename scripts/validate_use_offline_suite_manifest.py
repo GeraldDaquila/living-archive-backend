@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Fail-closed structural validator for the USE offline suite manifest.
 
-This validates inventory integrity and the shape/identity of an evidence envelope.
-It does NOT authenticate GitHub Actions artifacts, prove commands ran, or certify
-release readiness. A PASS returned here is structural validation only.
+This validates inventory integrity and evidence-envelope shape/identity.
+It does NOT authenticate GitHub Actions artifacts, prove commands ran, or
+certify release readiness. PASS here means structural validation only.
 """
 from __future__ import annotations
 
@@ -34,6 +34,7 @@ def validate_manifest(data: object) -> list[str]:
         if not isinstance(suite, dict):
             errors.append(f"{prefix} must be an object")
             continue
+
         sid = suite.get("id")
         if not isinstance(sid, str) or not sid.strip():
             errors.append(f"{prefix}.id must be a non-empty string")
@@ -64,12 +65,16 @@ def validate_manifest(data: object) -> list[str]:
         if isinstance(timeout, bool) or not isinstance(timeout, int) or timeout <= 0:
             errors.append(f"{prefix}.timeout_minutes must be a positive integer")
 
-        pilot = suite.get("mandatory_for_offline_pilot")
-        full = suite.get("mandatory_for_full_offline_suite")
-        if not isinstance(pilot, bool) and not isinstance(full, bool):
+        scope_fields = ("mandatory_for_offline_pilot", "mandatory_for_full_offline_suite")
+        declared_scope = False
+        for field in scope_fields:
+            if field not in suite:
+                continue
+            declared_scope = True
+            if not isinstance(suite[field], bool):
+                errors.append(f"{prefix}.{field} must be a boolean")
+        if not declared_scope:
             errors.append(f"{prefix} must declare boolean mandatory scope")
-        elif (pilot is not None and not isinstance(pilot, bool)) or (full is not None and not isinstance(full, bool)):
-            errors.append(f"{prefix} mandatory scope values must be booleans")
 
         status = suite.get("status")
         if not isinstance(status, str) or not status.strip():
@@ -115,7 +120,7 @@ def validate_evidence(
     expected_sha: str,
     scope: str = "offline_pilot",
 ) -> list[str]:
-    """Validate envelope structure and candidate identity, not execution or origin."""
+    """Validate envelope shape and candidate identity, not execution or origin."""
     errors: list[str] = []
     if (
         not isinstance(expected_sha, str)
