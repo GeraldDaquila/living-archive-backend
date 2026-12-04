@@ -88,10 +88,12 @@ class TransportInvocation:
     """One opaque ID per actual adapter transport entry; never for preflight."""
 
     def __init__(self, provider: str, model: str) -> None:
-        self.provider = str(provider or "").strip().lower()
-        self.model = str(model or "").strip()
-        if not self.provider or not self.model:
-            raise ValueError("provider and model are required")
+        if not isinstance(provider, str) or not provider.strip():
+            raise TypeError("provider must be a non-empty string")
+        if not isinstance(model, str) or not model.strip():
+            raise TypeError("model must be a non-empty string")
+        self.provider = provider.strip().lower()
+        self.model = model.strip()
         self.invocation_id = ""
         self._terminal = False
 
