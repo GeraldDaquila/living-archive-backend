@@ -85,8 +85,8 @@ class TransportAttestation:
                 raise ValueError("pre-response transport failure cannot claim response")
 
     @property
-    def transport_entered(self) -> bool:
-        # Every valid record belongs to an invocation with transport entry.
+    def has_invocation_identity(self) -> bool:
+        """Report only that this record carries an ID; not proof of entry."""
         return bool(self.invocation_id)
 
     @property
