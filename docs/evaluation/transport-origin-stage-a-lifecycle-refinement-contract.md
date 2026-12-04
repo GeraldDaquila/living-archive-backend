@@ -13,10 +13,10 @@ The current phase collector distinguishes response headers, complete body, decod
 Each attempt has a stable invocation ID, provider/model identity, monotonic sequence number, and explicit event kind. Events should be created by the candidate lifecycle owner; public raw-record construction remains a documented trust limitation.
 
 1. **TRANSPORT_ENTERED** — recorded immediately before the actual transport call. No response metadata or body bytes.
-2. **RESPONSE_HEADERS_RECEIVED** — response object/status/headers available. A 2xx status is not body or parse success.
+2. **RESPONSE_HEADERS_RECEIVED** — response object/status/headers available. Record valid HTTP status across the 100–599 range; a 4xx/5xx response is still transport evidence, not transport absence or provider success. Status alone does not establish body or parse success.
 3. **BODY_READ_PROGRESS** — optional bounded byte-count milestone; never stores body contents. Progress is diagnostic only.
 4. **BODY_READ_COMPLETE** — full response body successfully acquired. Include byte length and a digest only if computed over the exact bytes that will be decoded.
-5. **BODY_READ_FAILED** — body acquisition stopped after headers; record a bounded failure category (timeout, read error, truncated stream), observed byte count if known, and response status. Must not claim BODY_READ_COMPLETE.
+5. **BODY_READ_FAILED** — body acquisition stopped after headers; record a bounded failure category (timeout, read error, truncated stream), explicit observed partial byte count (including zero when no bytes were read), and response status. Count must not be lower than prior progress. Must not claim BODY_READ_COMPLETE.
 6. **DECODE_COMPLETE / DECODE_FAILED** — decode outcome tied to the completed body digest/length and same attempt.
 7. **PARSE_COMPLETE / PARSE_FAILED** — parse outcome tied to decoded input and same attempt.
 8. **ADAPTER_EXTRACTION_COMPLETE / ADAPTER_EXTRACTION_FAILED** — provider-specific extraction/transformation outcome; record identity and exact canonical output digest/length, not payload.
@@ -42,7 +42,7 @@ All records should be payload-free. Do not persist exception strings, secrets, p
 
 | Scenario | Expected result |
 |---|---|
-| 2xx headers then body read timeout | BODY_READ_FAILED terminal; no body-complete/decode/parse/acceptance |
+| 2xx or non-2xx headers then body read timeout | BODY_READ_FAILED terminal with observed partial-byte count; no body-complete/decode/parse/acceptance |
 | Partial body progress then truncation | Progress retained; failed body outcome; no digest claiming complete bytes |
 | Body complete then decode error | Decode failure terminal; no parse/extraction/acceptance |
 | Decode complete then parse error | Parse failure terminal; no extraction/acceptance |
