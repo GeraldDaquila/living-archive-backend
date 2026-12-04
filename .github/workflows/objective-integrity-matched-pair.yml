@@ -89,8 +89,8 @@ jobs:
           --provider-timeout-seconds 10
           --inter-call-delay-seconds 65
           --output-dir artifacts/objective-integrity-matched-pairs-provider-bank
-      - name: Preserve partial arm checkpoint if capture fails
-        if: failure()
+      - name: Preserve partial arm checkpoint after failure or cancellation
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
           name: objective-integrity-partial-capture-${{ github.run_id }}
