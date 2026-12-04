@@ -486,9 +486,12 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
 
 
 def _valid_checkpoint_timestamp(value: str) -> bool:
-    """Accept ISO-8601 timestamps with an explicit timezone only."""
+    """Accept bounded ISO-8601 timestamps with a terminal UTC marker or offset."""
+    if not isinstance(value, str) or len(value) > 64:
+        return False
+    normalized = value[:-1] + "+00:00" if value.endswith("Z") else value
     try:
-        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(normalized)
     except (TypeError, ValueError):
         return False
     return parsed.tzinfo is not None and parsed.utcoffset() is not None
