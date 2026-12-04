@@ -1,5 +1,6 @@
 """Adversarial tests for injected mock transport → extraction → acceptance."""
 import unittest
+import hashlib
 
 from transport_mock_pipeline import MockPipelineError, run_injected_mock_pipeline
 
@@ -33,6 +34,44 @@ class MockPipelineTests(unittest.TestCase):
         self.assertEqual(result.accepted_bytes, b"canonical:ok")
         self.assertEqual(calls["accepted"], [b"canonical:ok"])
 
+    def test_attempt_history_retains_digest_and_length_not_payload(self):
+        result = run_injected_mock_pipeline(
+            "mock-provider", "mock-model", lambda: b"raw provider response",
+            lambda raw: b"private canonical extraction",
+            lambda payload: True, max_attempts=1)
+        attempt = result.attempts[0]
+        self.assertEqual(attempt.response_byte_length, len(b"raw provider response"))
+        self.assertEqual(attempt.response_sha256,
+                         hashlib.sha256(b"raw provider response").hexdigest())
+        self.assertEqual(attempt.extracted_byte_length,
+                         len(b"private canonical extraction"))
+        self.assertEqual(attempt.extracted_sha256,
+                         hashlib.sha256(b"private canonical extraction").hexdigest())
+        self.assertFalse(hasattr(attempt, "response_bytes"))
+        self.assertFalse(hasattr(attempt, "extracted_bytes"))
+        self.assertNotIn("private canonical extraction", repr(result.attempts))
+        self.assertNotIn("raw provider response", repr(result.attempts))
+
+    def test_failed_attempt_payload_is_not_retained_after_retry_success(self):
+        count = {"n": 0}
+        def transport():
+            count["n"] += 1
+            return b"failed response content" if count["n"] == 1 else b"winning response"
+        def extract(raw):
+            return b"failed extraction content" if raw.startswith(b"failed") else b"winner"
+        def accept(payload):
+            return payload == b"winner"
+        result = run_injected_mock_pipeline("mock-provider", "mock-model",
+                                           transport, extract, accept)
+        self.assertEqual(len(result.attempts), 2)
+        self.assertEqual(result.attempts[0].response_sha256,
+                         hashlib.sha256(b"failed response content").hexdigest())
+        self.assertEqual(result.attempts[0].extracted_sha256,
+                         hashlib.sha256(b"failed extraction content").hexdigest())
+        self.assertNotIn("failed response content", repr(result.attempts))
+        self.assertNotIn("failed extraction content", repr(result.attempts))
+        self.assertEqual(result.accepted_bytes, b"winner")
+
     def test_acceptance_receives_exact_extracted_bytes(self):
         seen = []
         result = run_injected_mock_pipeline(
@@ -52,7 +91,6 @@ class MockPipelineTests(unittest.TestCase):
                 lambda payload: True, max_attempts=1)
 
     def test_text_extraction_fails_closed_and_retry_is_separate(self):
-        ids = []
         def transport():
             return b"response"
         def extract(raw):
@@ -79,7 +117,6 @@ class MockPipelineTests(unittest.TestCase):
         self.assertEqual(len(attempts), 3)
         self.assertEqual(len({a.invocation_id for a in attempts}), 3)
         self.assertTrue(all(a.terminal == "callback_error:TimeoutError" for a in attempts))
-        self.assertTrue(all(not hasattr(a, "response_bytes") and not hasattr(a, "extracted_bytes") for a in attempts))
         self.assertNotIn("private detail", str(caught.exception))
         self.assertNotIn("response", repr(attempts))
         self.assertNotIn("private detail", repr(attempts))
