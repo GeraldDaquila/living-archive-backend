@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "purpose": "Source-controlled inventory of offline candidate suites extracted from inspected GitHub Actions workflow sources. This manifest is coverage documentation and is not yet consumed by the candidate-gate workflow.",
-  "candidate_gate_status": "curated-pilot; manifest adoption pending",
+  "purpose": "Source-controlled offline suite inventory and candidate-evidence schema. The structural validator now checks mandatory suite evidence records against a requested candidate SHA. The candidate gate still runs its curated offline pilot commands; full-suite command execution and automatic evidence generation remain pending.",
+  "candidate_gate_status": "manifest evidence-envelope validation implemented; full-suite execution adoption pending",
   "rules": {
     "candidate_sha_binding": "Every executed suite must record the exact candidate commit SHA.",
     "mandatory_result_semantics": [
