@@ -1360,6 +1360,7 @@ def _capture_integrity_passed(report: dict) -> bool:
             and arm["provider_route_receipt"].get("provider") == arm.get("provider")
             and arm["provider_route_receipt"].get("model") == arm.get("model")
             and arm["provider_route_receipt"].get("route_response_sha256")
+            and arm.get("final_response_sha256") == _sha256(arm.get("response"))
             and arm["provider_route_receipt"].get("route_response_sha256") == arm.get("final_response_sha256")
             for arm in (control, treatment)
         ):

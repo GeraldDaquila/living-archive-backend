@@ -438,13 +438,13 @@ def _valid_integrity_arm():
         "provider": "groq",
         "model": "openai/gpt-oss-120b",
         "response": "valid arm answer",
-        "final_response_sha256": "answer-sha",
+        "final_response_sha256": hashlib.sha256(b"valid arm answer").hexdigest(),
         "provider_route_receipt": {
             "verified": True,
             "invocation_id": "provider-invocation-123",
             "provider": "groq",
             "model": "openai/gpt-oss-120b",
-            "route_response_sha256": "answer-sha",
+            "route_response_sha256": hashlib.sha256(b"valid arm answer").hexdigest(),
         },
         "base_system_prompt_sha256": "base-prompt",
         "route_input_system_prompt_sha256": "route-prompt",
@@ -504,6 +504,7 @@ def test_capture_integrity_requires_verified_bound_provider_route_receipt():
         lambda arm: arm["provider_route_receipt"].update(provider="other-provider"),
         lambda arm: arm["provider_route_receipt"].update(model="other-model"),
         lambda arm: arm["provider_route_receipt"].update(route_response_sha256="wrong-answer-hash"),
+        lambda arm: arm.update(response="tampered response while stored hashes remain unchanged"),
     )
     for mutate in mutations:
         invalid = deepcopy(report)
