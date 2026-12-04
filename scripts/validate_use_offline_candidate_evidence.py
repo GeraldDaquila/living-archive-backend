@@ -105,6 +105,8 @@ def validate_report_directory(
                 elif any(
                     not isinstance(command, dict)
                     or command.get("status") != "PASS"
+                    or isinstance(command.get("exit_code"), bool)
+                    or not isinstance(command.get("exit_code"), int)
                     or command.get("exit_code") != 0
                     for command in commands
                 ):
