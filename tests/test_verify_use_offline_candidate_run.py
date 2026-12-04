@@ -105,6 +105,34 @@ class CandidateRunEvidenceTests(unittest.TestCase):
         self.assertFalse(result["verified"])
         self.assertEqual(result["reason"], "github_run_query_failed")
 
+    def test_skipped_required_step_fails_closed(self):
+        payload = successful_run()
+        payload["jobs"][0]["steps"][3]["conclusion"] = "skipped"
+        result = self.invoke(payload)
+        self.assertFalse(result["verified"])
+        self.assertIn(REQUIRED_STEPS[3], result["failed_or_missing_steps"])
+
+    def test_missing_required_job_fails_closed(self):
+        payload = successful_run()
+        payload["jobs"] = []
+        result = self.invoke(payload)
+        self.assertFalse(result["verified"])
+        self.assertFalse(result["checks"]["required_job_present"])
+
+    def test_wrong_named_job_fails_closed(self):
+        payload = successful_run()
+        payload["jobs"][0]["name"] = "another job"
+        result = self.invoke(payload)
+        self.assertFalse(result["verified"])
+        self.assertFalse(result["checks"]["required_job_present"])
+
+    def test_in_progress_run_fails_closed(self):
+        payload = successful_run()
+        payload["status"] = "in_progress"
+        result = self.invoke(payload)
+        self.assertFalse(result["verified"])
+        self.assertFalse(result["checks"]["run_completed"])
+
 
 if __name__ == "__main__":
     unittest.main()
