@@ -6,6 +6,7 @@ from transport_origin_attestation import (
     TransportDisposition,
     TransportInvocation,
     preflight_denial,
+    TransportAttemptCollector,
 )
 
 
@@ -87,6 +88,36 @@ class TransportOriginAttestationTests(unittest.TestCase):
         for disposition in (TransportDisposition.TIMEOUT, TransportDisposition.NETWORK_ERROR):
             with self.assertRaises(ValueError):
                 TransportAttestation("id", "gemini", "model-x", disposition, response_received=True)
+
+
+    def test_collector_keeps_retry_attempts_distinct_in_order(self):
+        collector = TransportAttemptCollector()
+        first = TransportInvocation("openrouter", "router/free")
+        second = TransportInvocation("openrouter", "router/free")
+        collector.record(first.enter())
+        collector.record(first.finish(TransportDisposition.RESPONSE_RECEIVED, response_received=True, http_status=200))
+        collector.record(second.enter())
+        collector.record(second.finish(TransportDisposition.NETWORK_ERROR))
+        records = collector.snapshot()
+        self.assertEqual(len(records), 4)
+        self.assertNotEqual(records[0].invocation_id, records[2].invocation_id)
+        self.assertEqual(records[0].invocation_id, records[1].invocation_id)
+        self.assertEqual(records[2].invocation_id, records[3].invocation_id)
+
+    def test_collector_rejects_duplicate_identity_records(self):
+        collector = TransportAttemptCollector()
+        call = TransportInvocation("gemini", "model-x")
+        entered = call.enter()
+        collector.record(entered)
+        with self.assertRaises(ValueError):
+            collector.record(entered)
+
+    def test_callers_have_independent_collectors(self):
+        first = TransportAttemptCollector()
+        second = TransportAttemptCollector()
+        first.record(TransportInvocation("gemini", "model-x").enter())
+        self.assertEqual(len(first.snapshot()), 1)
+        self.assertEqual(len(second.snapshot()), 0)
 
 
 if __name__ == "__main__":
