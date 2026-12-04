@@ -87,5 +87,22 @@ class InterleavedPhaseCollectorTests(unittest.TestCase):
         self.assertEqual(set(collector.incomplete_invocations()), {first.invocation_id, second.invocation_id})
 
 
+
+    def test_caller_forged_token_can_submit_complete_lifecycle(self):
+        """The collector checks consistency, not trusted transport origin."""
+        collector = TransportPhaseCollector()
+        token = object()
+        ident = "caller-invented-attempt"
+        phases = ((D.ENTERED, False, None), (D.RESPONSE_RECEIVED, True, 200),
+                  (D.BODY_COMPLETE, True, 200), (D.DECODE_COMPLETE, True, 200),
+                  (D.PARSE_COMPLETE, True, 200))
+        for disposition, received, status in phases:
+            collector.record(TransportAttestation(
+                ident, "gemini", "caller-selected-model", disposition,
+                received, status, token))
+        self.assertEqual(collector.incomplete_invocations(), ())
+        self.assertEqual(len(collector.snapshot()), 5)
+        # A pass is expected: caller-built records are internally consistent.
+
 if __name__ == "__main__":
     unittest.main()
