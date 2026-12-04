@@ -206,8 +206,8 @@ def _load_cases(case_set_path: Path = CASE_SET_PATH):
         if not isinstance(item, dict):
             raise RuntimeError("Held-out evaluation cases must be JSON objects.")
         case_id = item.get("case_id")
-        if not isinstance(case_id, str) or not case_id.strip():
-            raise RuntimeError("Each held-out evaluation case must have a non-empty string case_id.")
+        if not isinstance(case_id, str) or not case_id.strip() or case_id != case_id.strip():
+            raise RuntimeError("Each held-out evaluation case must have a trimmed, non-empty string case_id.")
         if case_id in by_id:
             raise RuntimeError(f"Held-out evaluation case IDs must be unique: {case_id}")
         by_id[case_id] = item
@@ -215,8 +215,8 @@ def _load_cases(case_set_path: Path = CASE_SET_PATH):
     if configured_ids is not None:
         if not isinstance(configured_ids, list):
             raise RuntimeError("Configured held-out case_ids must be a list of non-empty strings.")
-        if not all(isinstance(case_id, str) and case_id.strip() for case_id in configured_ids):
-            raise RuntimeError("Configured held-out case_ids must be a list of non-empty strings.")
+        if not all(isinstance(case_id, str) and case_id.strip() and case_id == case_id.strip() for case_id in configured_ids):
+            raise RuntimeError("Configured held-out case_ids must be a list of trimmed, non-empty strings.")
         case_ids = list(configured_ids)
     else:
         case_ids = list(CASE_IDS) if Path(case_set_path) == CASE_SET_PATH else list(by_id)
@@ -243,10 +243,10 @@ def _load_cases(case_set_path: Path = CASE_SET_PATH):
     families = {item["case_family"] for item in cases}
     if len(families) < 2:
         raise RuntimeError("Held-out evaluation requires at least two named case families.")
-    target_id = suite.get("target_benchmark_id") or suite.get("target_candidate_id") or TARGET_LESSON_ID
-    if not isinstance(target_id, str) or not target_id.strip():
-        raise RuntimeError("Held-out evaluation suite must name a non-empty string target_benchmark_id.")
-    return suite, cases, target_id.strip()
+    target_id = suite.get("target_benchmark_id")
+    if not isinstance(target_id, str) or not target_id.strip() or target_id != target_id.strip():
+        raise RuntimeError("Held-out evaluation suite must explicitly name a trimmed, non-empty string target_benchmark_id.")
+    return suite, cases, target_id
 
 
 def _safe_provider_identity(payload: dict) -> tuple[str, str, bool]:
