@@ -767,3 +767,13 @@ def test_gold_star_transfer_terminal_omission_synchronizes_nested_evidence_and_d
     assert nested["answer_envelope"]["evidence"]["validation_status"] == "not_applicable"
     assert nested["answer_envelope"]["doorway"]["state"] == "intentionally_omitted_with_reason"
     assert nested["answer_envelope"]["doorway"]["prohibited_by_question_contract"] is True
+
+
+def test_critical_dimensions_must_be_members_of_the_canonical_rubric():
+    pair = _pair()
+    pair["critical_dimensions"] = ["invented_bonus_dimension"]
+    for arm_name in ("control", "treatment"):
+        pair[arm_name]["scores"]["invented_bonus_dimension"] = 2
+    result = evaluation.evaluate_paired_case(pair)
+    assert result["valid"] is False
+    assert result["reason"] == "invalid_critical_dimensions"
