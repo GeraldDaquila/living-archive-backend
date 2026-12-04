@@ -26,6 +26,20 @@ def valid_manifest():
     }
 
 
+def valid_evidence(sha="a" * 40):
+    return {
+        "candidate_sha": sha,
+        "results": {
+            "suite-a": {
+                "status": "PASS",
+                "candidate_sha": sha,
+                "run_id": 123,
+                "completed_at": "2026-12-04T12:00:00Z",
+            }
+        },
+    }
+
+
 class ManifestValidatorTests(unittest.TestCase):
     def test_valid_manifest_passes_structure(self):
         self.assertEqual(validator.validate_manifest(valid_manifest()), [])
@@ -45,10 +59,20 @@ class ManifestValidatorTests(unittest.TestCase):
         data["suites"][0]["timeout_minutes"] = 0
         self.assertTrue(any("timeout_minutes" in e for e in validator.validate_manifest(data)))
 
+    def test_boolean_timeout_is_not_integer(self):
+        data = valid_manifest()
+        data["suites"][0]["timeout_minutes"] = True
+        self.assertTrue(any("timeout_minutes" in e for e in validator.validate_manifest(data)))
+
     def test_missing_fail_closed_rule_fails(self):
         data = valid_manifest()
         data["rules"] = {}
         self.assertTrue(any("fail_closed" in e for e in validator.validate_manifest(data)))
+
+    def test_non_boolean_mandatory_scope_fails(self):
+        data = valid_manifest()
+        data["suites"][0]["mandatory_for_offline_pilot"] = "yes"
+        self.assertTrue(any("must be booleans" in e for e in validator.validate_manifest(data)))
 
     def test_missing_mandatory_evidence_blocks(self):
         self.assertEqual(validator.aggregate({}, {"suite-a"}), "FAIL_CLOSED")
@@ -71,48 +95,66 @@ class ManifestValidatorTests(unittest.TestCase):
     def test_all_mandatory_pass_returns_pass(self):
         self.assertEqual(validator.aggregate({"suite-a": "PASS"}, {"suite-a"}), "PASS")
 
-
     def test_manifest_selects_mandatory_pilot_ids(self):
         self.assertEqual(validator.mandatory_suite_ids(valid_manifest()), {"suite-a"})
 
-    def test_complete_candidate_bound_evidence_passes(self):
+    def test_unknown_scope_rejected(self):
+        with self.assertRaises(ValueError):
+            validator.mandatory_suite_ids(valid_manifest(), "production")
+
+    def test_complete_candidate_bound_evidence_passes_structurally(self):
         sha = "a" * 40
-        evidence = {"candidate_sha": sha, "results": {"suite-a": {
-            "status": "PASS", "candidate_sha": sha, "run_id": 123,
-            "completed_at": "2026-12-04T12:00:00Z"}}}
-        self.assertEqual(validator.validate_evidence(valid_manifest(), evidence, sha), [])
+        self.assertEqual(validator.validate_evidence(valid_manifest(), valid_evidence(sha), sha), [])
+
+    def test_evidence_pass_is_not_provenance_attestation(self):
+        # The schema has no authenticated run/artifact attestation. A fabricated
+        # but well-formed envelope passes this structural validator by design.
+        sha = "a" * 40
+        fabricated = valid_evidence(sha)
+        self.assertEqual(validator.validate_evidence(valid_manifest(), fabricated, sha), [])
 
     def test_stale_candidate_sha_fails(self):
         sha = "a" * 40
-        evidence = {"candidate_sha": "b" * 40, "results": {"suite-a": {
-            "status": "PASS", "candidate_sha": sha, "run_id": 1,
-            "completed_at": "now"}}}
+        evidence = valid_evidence(sha)
+        evidence["candidate_sha"] = "b" * 40
         self.assertTrue(validator.validate_evidence(valid_manifest(), evidence, sha))
 
     def test_missing_mandatory_record_fails(self):
-        self.assertTrue(validator.validate_evidence(valid_manifest(),
-            {"candidate_sha": "a" * 40, "results": {}}, "a" * 40))
+        sha = "a" * 40
+        self.assertTrue(validator.validate_evidence(
+            valid_manifest(), {"candidate_sha": sha, "results": {}}, sha
+        ))
 
     def test_skipped_suite_fails(self):
         sha = "a" * 40
-        evidence = {"candidate_sha": sha, "results": {"suite-a": {
-            "status": "SKIPPED", "candidate_sha": sha, "run_id": 1,
-            "completed_at": "now"}}}
+        evidence = valid_evidence(sha)
+        evidence["results"]["suite-a"]["status"] = "SKIPPED"
         self.assertTrue(validator.validate_evidence(valid_manifest(), evidence, sha))
 
     def test_unknown_suite_record_fails(self):
         sha = "a" * 40
-        evidence = {"candidate_sha": sha, "results": {"suite-a": {
-            "status": "PASS", "candidate_sha": sha, "run_id": 1,
-            "completed_at": "now"}, "unlisted": {"status": "PASS"}}}
-        self.assertTrue(validator.validate_evidence(valid_manifest(), evidence, sha))
+        evidence = valid_evidence()
+        evidence["results"]["unlisted"] = {"status": "PASS"}
+        self.assertTrue(validator.validate_evidence(valid_manifest(), evidence, "a" * 40))
 
     def test_missing_run_id_fails(self):
         sha = "a" * 40
-        evidence = {"candidate_sha": sha, "results": {"suite-a": {
-            "status": "PASS", "candidate_sha": sha, "completed_at": "now"}}}
-        self.assertTrue(validator.validate_evidence(valid_manifest(), evidence, sha))
+        evidence = valid_evidence()
+        del evidence["results"]["suite-a"]["run_id"]
+        self.assertTrue(validator.validate_evidence(valid_manifest(), evidence, "a" * 40))
 
+    def test_boolean_run_id_is_rejected(self):
+        evidence = valid_evidence()
+        evidence["results"]["suite-a"]["run_id"] = True
+        self.assertTrue(validator.validate_evidence(valid_manifest(), evidence, "a" * 40))
+
+    def test_missing_completion_time_fails(self):
+        evidence = valid_evidence()
+        del evidence["results"]["suite-a"]["completed_at"]
+        self.assertTrue(validator.validate_evidence(valid_manifest(), evidence, "a" * 40))
+
+    def test_invalid_expected_sha_fails(self):
+        self.assertTrue(validator.validate_evidence(valid_manifest(), valid_evidence(), "not-a-sha"))
 
     def test_placeholder_commands_fail_manifest(self):
         data = valid_manifest()
@@ -123,6 +165,7 @@ class ManifestValidatorTests(unittest.TestCase):
         data = valid_manifest()
         data["suites"][0]["commands"] = ["pytest -q", "pytest -q"]
         self.assertTrue(any("duplicate command" in e for e in validator.validate_manifest(data)))
+
 
 if __name__ == "__main__":
     unittest.main()
