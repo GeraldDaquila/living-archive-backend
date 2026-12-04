@@ -221,5 +221,19 @@ class StageALifecycleTests(unittest.TestCase):
         self.assertFalse(hasattr(c, "accepted_invocations"))
 
 
+    def test_caller_constructed_complete_chain_is_consistency_only_not_origin_proof(self):
+        # StageAEvent is publicly constructible: this chain demonstrates the
+        # collector validates submitted records, not actual network origin.
+        c = StageALifecycleCollector()
+        c.record(ev("caller-made", 0, E.TRANSPORT_ENTERED))
+        c.record(ev("caller-made", 1, E.RESPONSE_HEADERS, 200))
+        c.record(ev("caller-made", 2, E.BODY_COMPLETE, 200, 5, "sha256:fixture"))
+        c.record(ev("caller-made", 3, E.DECODE_COMPLETE, 200, 5, "sha256:fixture"))
+        c.record(ev("caller-made", 4, E.PARSE_COMPLETE, 200, 5, "sha256:fixture"))
+        self.assertEqual(c.parse_completed_invocations(), ("caller-made",))
+        self.assertFalse(hasattr(c, "authenticate_transport_origin"))
+        self.assertFalse(hasattr(c, "verified_provider_receipts"))
+
+
 if __name__ == "__main__":
     unittest.main()
