@@ -44,10 +44,13 @@ def run_mock_adapter_acceptance(provider: str, model: str, response_bytes: bytes
     collector.record(invocation.enter())
     for phase in (TransportDisposition.RESPONSE_RECEIVED,
                   TransportDisposition.BODY_COMPLETE,
-                  TransportDisposition.DECODE_COMPLETE,
-                  TransportDisposition.PARSE_COMPLETE):
+                  TransportDisposition.DECODE_COMPLETE):
         collector.record(invocation.observe(
             phase, response_received=True, http_status=200))
+    # Parse completion closes the attempt; terminal events use finish().
+    collector.record(invocation.finish(
+        TransportDisposition.PARSE_COMPLETE,
+        response_received=True, http_status=200))
 
     # In this mock seam the adapter extraction boundary is explicit.
     evidence = attest_output_bytes(invocation.invocation_id, invocation.provider,
