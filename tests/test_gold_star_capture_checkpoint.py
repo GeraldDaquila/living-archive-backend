@@ -84,7 +84,7 @@ def test_checkpoint_rejects_unrecognized_fields_even_when_not_named_sensitive(tm
 def test_checkpoint_arm_records_only_progress_metadata(tmp_path):
     checkpoint = {
         "status": "in_progress", "evaluation_id": "evaluation-1",
-        "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 1,
+        "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 0,
         "arms": [{
             "case_index": 1,
             "case_id": "heldout-1",
