@@ -690,3 +690,14 @@ def test_capture_checkpoint_requires_in_progress_status_and_arm_list(tmp_path):
     ):
         with pytest.raises(ValueError, match="checkpoint"):
             _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+def test_capture_checkpoint_writes_one_json_line_terminated_by_newline(tmp_path):
+    from scripts.capture_gold_star_matched_pairs import _write_capture_checkpoint
+
+    target = _write_capture_checkpoint(tmp_path, {
+        "schema_version": "1.0", "status": "in_progress", "arms": [],
+    })
+    raw = target.read_bytes()
+    assert raw.endswith(b"\\n")
+    assert not raw.endswith(b"\\\\n")
