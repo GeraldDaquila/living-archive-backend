@@ -206,7 +206,7 @@ class StageALifecycleTests(unittest.TestCase):
         c.record(ev("a", 2, E.BODY_COMPLETE, 200, 5, "sha256:body"))
         c.record(ev("a", 3, E.DECODE_COMPLETE, 200, 5, "sha256:body"))
         c.record(ev("a", 4, E.PARSE_COMPLETE, 200, 5, "sha256:body"))
-        self.assertEqual(c.successful_invocations(), ("a",))
+        self.assertEqual(c.parse_completed_invocations(), ("a",))
 
 
     def test_parse_completion_is_not_named_or_implied_as_provider_bank_acceptance(self):
