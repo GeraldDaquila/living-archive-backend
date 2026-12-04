@@ -36,6 +36,9 @@ class MockAdapterAcceptanceTests(unittest.TestCase):
             replace(result, extracted_bytes=b"forged replacement")
         with self.assertRaisesRegex(ValueError, "no matching transport attempt"):
             replace(result, events=())
+        forged_binding = replace(result.adapter_binding, response_sha256="not-a-digest")
+        with self.assertRaisesRegex(ValueError, "response_sha256"):
+            replace(result, adapter_binding=forged_binding)
 
     def test_rejects_string_response_without_encoding_contract(self):
         with self.assertRaises(TypeError):
