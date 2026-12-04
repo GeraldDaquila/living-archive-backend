@@ -1,8 +1,12 @@
 """Transport-origin attestation primitives for the Provider Bank candidate.
 
-This module is intentionally not imported by provider_bank.py yet. It is an
-isolated, deterministic implementation/test seam for review before wiring into
+This module is deliberately not imported by provider_bank.py yet. It is an
+isolated, deterministic implementation/test seam for review before wiring
 real provider adapters. It makes no network calls and emits no logs.
+
+The records prove only that a local adapter declared its transport boundary.
+They are not cryptographic provider receipts, nor proof of valid model output
+or Provider Bank acceptance.
 """
 from __future__ import annotations
 
@@ -29,12 +33,25 @@ class TransportAttestation:
     response_received: bool = False
     http_status: Optional[int] = None
 
-    def provider_transport_entered(self) -> bool:
-        return self.disposition is not TransportDisposition.ENTERED or bool(self.invocation_id)
+    def __post_init__(self) -> None:
+        if not self.invocation_id or not self.provider or not self.model:
+            raise ValueError("attestation requires invocation, provider, and model")
+        if self.disposition is TransportDisposition.ENTERED:
+            if self.response_received or self.http_status is not None:
+                raise ValueError("entry event cannot contain response data")
+        if self.disposition is TransportDisposition.RESPONSE_RECEIVED:
+            if not self.response_received:
+                raise ValueError("response disposition requires response_received")
+        if self.http_status is not None and not 100 <= self.http_status <= 599:
+            raise ValueError("HTTP status must be between 100 and 599")
 
-    def generation_success(self) -> bool:
-        """Transport receipt is not proof of valid generation or bank acceptance."""
-        return False
+    @property
+    def transport_entered(self) -> bool:
+        return bool(self.invocation_id)
+
+    @property
+    def terminal(self) -> bool:
+        return self.disposition is not TransportDisposition.ENTERED
 
 
 class TransportInvocation:
@@ -43,6 +60,8 @@ class TransportInvocation:
     def __init__(self, provider: str, model: str) -> None:
         self.provider = str(provider or "").strip().lower()
         self.model = str(model or "").strip()
+        if not self.provider or not self.model:
+            raise ValueError("provider and model are required")
         self.invocation_id = ""
 
     def enter(self) -> TransportAttestation:
@@ -63,6 +82,8 @@ class TransportInvocation:
     ) -> TransportAttestation:
         if not self.invocation_id:
             raise RuntimeError("terminal transport event before transport entry")
+        if not isinstance(disposition, TransportDisposition):
+            raise TypeError("disposition must be a TransportDisposition")
         if disposition is TransportDisposition.ENTERED:
             raise ValueError("terminal disposition cannot be entered")
         return TransportAttestation(
