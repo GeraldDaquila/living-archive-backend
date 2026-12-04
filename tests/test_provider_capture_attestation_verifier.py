@@ -92,7 +92,7 @@ class ProviderCaptureAttestationVerifierTests(unittest.TestCase):
             )
 
             def inspect_snapshot(command, **kwargs):
-                snapshot = Path(command[2])
+                snapshot = Path(command[3])
                 self.assertNotEqual(snapshot, artifact)
                 self.assertEqual(snapshot.read_bytes(), b"{}")
                 return completed
