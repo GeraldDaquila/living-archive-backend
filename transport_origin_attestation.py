@@ -152,6 +152,18 @@ class TransportInvocation:
             raise RuntimeError("phase event before transport entry")
         if self._terminal:
             raise RuntimeError("phase event after invocation terminal")
+        if disposition in {
+            TransportDisposition.PARSE_COMPLETE,
+            TransportDisposition.HTTP_ERROR,
+            TransportDisposition.NETWORK_ERROR,
+            TransportDisposition.TIMEOUT,
+            TransportDisposition.BODY_READ_ERROR,
+            TransportDisposition.DECODE_ERROR,
+            TransportDisposition.PARSE_ERROR,
+            TransportDisposition.RESPONSE_METADATA_ERROR,
+            TransportDisposition.UNEXPECTED_HTTP_STATUS,
+        }:
+            raise ValueError("terminal dispositions must be emitted through finish()")
         return TransportAttestation(
             self.invocation_id, self.provider, self.model, disposition,
             response_received, http_status, self._provenance_token,
