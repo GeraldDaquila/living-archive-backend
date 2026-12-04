@@ -438,6 +438,14 @@ def _valid_integrity_arm():
         "provider": "groq",
         "model": "openai/gpt-oss-120b",
         "response": "valid arm answer",
+        "final_response_sha256": "answer-sha",
+        "provider_route_receipt": {
+            "verified": True,
+            "invocation_id": "provider-invocation-123",
+            "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "route_response_sha256": "answer-sha",
+        },
         "base_system_prompt_sha256": "base-prompt",
         "route_input_system_prompt_sha256": "route-prompt",
         "user_content_sha256": "same-user",
@@ -480,6 +488,27 @@ def _valid_integrity_report():
         "pre_registered_case_ids": [case_id for case_id, _ in case_specs],
         "cases": cases,
     }
+
+
+def test_capture_integrity_requires_verified_bound_provider_route_receipt():
+    from copy import deepcopy
+    from scripts.capture_gold_star_matched_pairs import _capture_integrity_passed
+
+    report = _valid_integrity_report()
+    assert _capture_integrity_passed(report) is True
+
+    mutations = (
+        lambda arm: arm.update(provider_route_receipt=None),
+        lambda arm: arm["provider_route_receipt"].update(verified=False),
+        lambda arm: arm["provider_route_receipt"].update(invocation_id=" "),
+        lambda arm: arm["provider_route_receipt"].update(provider="other-provider"),
+        lambda arm: arm["provider_route_receipt"].update(model="other-model"),
+        lambda arm: arm["provider_route_receipt"].update(route_response_sha256="wrong-answer-hash"),
+    )
+    for mutate in mutations:
+        invalid = deepcopy(report)
+        mutate(invalid["cases"][0]["treatment"])
+        assert _capture_integrity_passed(invalid) is False
 
 
 def test_capture_integrity_allows_blind_review_when_lesson_application_gate_fails():
