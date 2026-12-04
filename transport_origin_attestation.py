@@ -22,6 +22,9 @@ class TransportDisposition(str, Enum):
     HTTP_ERROR = "http_error"
     NETWORK_ERROR = "network_error"
     TIMEOUT = "timeout"
+    BODY_READ_ERROR = "body_read_error"
+    DECODE_ERROR = "decode_error"
+    PARSE_ERROR = "parse_error"
 
 
 @dataclass(frozen=True)
@@ -56,8 +59,8 @@ class TransportAttestation:
         if self.http_status is not None and not 100 <= self.http_status <= 599:
             raise ValueError("HTTP status must be between 100 and 599")
         if self.disposition in {TransportDisposition.NETWORK_ERROR, TransportDisposition.TIMEOUT}:
-            if self.response_received:
-                raise ValueError("transport failure cannot claim response received")
+            if self.response_received or self.http_status is not None:
+                raise ValueError("pre-response transport failure cannot claim response")
 
     @property
     def transport_entered(self) -> bool:
