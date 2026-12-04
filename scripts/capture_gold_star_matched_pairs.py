@@ -1129,9 +1129,9 @@ def _capture_integrity_passed(report: dict) -> bool:
         if control.get("base_system_prompt_sha256") != treatment.get("base_system_prompt_sha256"):
             return False
         expected_base_fingerprint = _sha256(
-            "NON_ADAPTIVE_BASE_SYSTEM_PROMPT_SHA256\\n"
+            "NON_ADAPTIVE_BASE_SYSTEM_PROMPT_SHA256\n"
             + str(control.get("base_system_prompt_sha256") or "")
-            + "\\nUSER_CONTENT_SHA256\\n"
+            + "\\nUSER_CONTENT_SHA256\n"
             + str(control.get("user_content_sha256") or "")
         )
         if item.get("base_prompt_fingerprint") != expected_base_fingerprint:
