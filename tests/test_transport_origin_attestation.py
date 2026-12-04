@@ -512,5 +512,25 @@ class TransportOriginAttestationTests(unittest.TestCase):
             response_received=True, http_status=200))
         self.assertEqual(collector.incomplete_invocations(), ())
 
+    def test_terminal_property_tracks_lifecycle_end_not_every_phase(self):
+        call = TransportInvocation("gemini", "model-x")
+        self.assertFalse(call.enter().terminal)
+        self.assertFalse(call.observe(
+            TransportDisposition.RESPONSE_RECEIVED,
+            response_received=True, http_status=200,
+        ).terminal)
+        self.assertFalse(call.observe(
+            TransportDisposition.BODY_COMPLETE,
+            response_received=True, http_status=200,
+        ).terminal)
+        self.assertFalse(call.observe(
+            TransportDisposition.DECODE_COMPLETE,
+            response_received=True, http_status=200,
+        ).terminal)
+        self.assertTrue(call.finish(
+            TransportDisposition.PARSE_COMPLETE,
+            response_received=True, http_status=200,
+        ).terminal)
+
 if __name__ == "__main__":
     unittest.main()
