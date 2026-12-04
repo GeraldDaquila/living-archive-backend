@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable
 
-from transport_origin_attestation import TransportDisposition, TransportInvocation
+from transport_origin_attestation import TransportInvocation
 
 
 @dataclass(frozen=True)
@@ -60,8 +60,10 @@ def run_injected_mock_pipeline(
     """Run distinct mock attempts, select first accepted output, fail closed.
 
     Invocation identity is minted immediately before each injected transport
-    callback. Every retry gets a new invocation. The exact extracted bytes are
-    passed to the acceptance callback; acceptance must return literal True.
+    callback. Every retry gets a new invocation. This seam does not synthesize
+    response/body/decode/parse phase receipts: its transport callback only
+    supplies mock bytes. The exact extracted bytes are passed to acceptance,
+    which must return literal True.
     """
     if not callable(transport) or not callable(extract) or not callable(accept):
         raise TypeError("transport, extract, and accept must be callable")
@@ -80,14 +82,6 @@ def run_injected_mock_pipeline(
             response = transport()
             if not isinstance(response, bytes):
                 raise TypeError("transport callback must return bytes")
-            invocation.observe(TransportDisposition.RESPONSE_RECEIVED,
-                               response_received=True, http_status=200)
-            invocation.observe(TransportDisposition.BODY_COMPLETE,
-                               response_received=True, http_status=200)
-            invocation.observe(TransportDisposition.DECODE_COMPLETE,
-                               response_received=True, http_status=200)
-            invocation.finish(TransportDisposition.PARSE_COMPLETE,
-                              response_received=True, http_status=200)
             extracted = extract(response)
             if not isinstance(extracted, bytes):
                 raise TypeError("extract callback must return explicit bytes")
