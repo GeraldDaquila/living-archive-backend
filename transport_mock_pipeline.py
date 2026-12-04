@@ -6,7 +6,7 @@ performs network I/O, or claims that callback receipts prove physical origin.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Callable, Iterable
+from typing import Callable
 
 from transport_origin_attestation import TransportDisposition, TransportInvocation
 
@@ -99,4 +99,6 @@ def run_injected_mock_pipeline(
             return MockPipelineResult(tuple(attempts), invocation.invocation_id,
                                       extracted)
 
-    raise MockPipelineError(tuple(attempts))
+    diagnostics = tuple(MockAttemptDiagnostic(item.invocation_id, item.provider,
+        item.model, item.accepted, item.terminal) for item in attempts)
+    raise MockPipelineError(diagnostics)
