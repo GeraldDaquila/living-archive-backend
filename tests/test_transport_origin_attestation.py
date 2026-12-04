@@ -192,6 +192,12 @@ class TransportOriginAttestationTests(unittest.TestCase):
         c.record(second.enter())
         c.record(second.observe(TransportDisposition.RESPONSE_RECEIVED,
             response_received=True, http_status=200))
+        c.record(second.observe(TransportDisposition.BODY_COMPLETE,
+            response_received=True, http_status=200))
+        c.record(second.observe(TransportDisposition.DECODE_COMPLETE,
+            response_received=True, http_status=200))
+        c.record(second.finish(TransportDisposition.PARSE_COMPLETE,
+            response_received=True, http_status=200))
         c.record(first.finish(TransportDisposition.TIMEOUT))
         self.assertEqual(c.incomplete_invocations(), ())
         events = c.snapshot()
