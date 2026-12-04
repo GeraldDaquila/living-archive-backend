@@ -201,7 +201,7 @@ def test_checkpoint_rejects_boolean_integer_fields(tmp_path):
 
     import pytest
 
-    with pytest.raises(ValueError, match="positive case count"):
+    with pytest.raises(ValueError, match="positive integer case count"):
         _write_capture_checkpoint(tmp_path, checkpoint)
 
 
