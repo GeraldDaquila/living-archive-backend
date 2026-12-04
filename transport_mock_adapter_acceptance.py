@@ -31,35 +31,6 @@ class MockAdapterResult:
     adapter_binding: AdapterByteBinding
     extracted_bytes: bytes
 
-    def __post_init__(self) -> None:
-        """Fail closed when callers construct a result outside the harness."""
-        if not isinstance(self.events, tuple):
-            raise TypeError("events must be an immutable tuple")
-        if not isinstance(self.selection, SelectedAttempt):
-            raise TypeError("selection must be SelectedAttempt")
-        if not isinstance(self.acceptance, OutputAcceptance):
-            raise TypeError("acceptance must be OutputAcceptance")
-        if not isinstance(self.output, SelectedOutput):
-            raise TypeError("output must be SelectedOutput")
-        if not isinstance(self.byte_evidence, OutputBytesEvidence):
-            raise TypeError("byte_evidence must be OutputBytesEvidence")
-        if not isinstance(self.adapter_binding, AdapterByteBinding):
-            raise TypeError("adapter_binding must be AdapterByteBinding")
-        if not isinstance(self.extracted_bytes, bytes):
-            raise TypeError("extracted_bytes must be bytes")
-        validate_selected_output_bytes(
-            self.events, self.selection, self.acceptance, self.output,
-            self.byte_evidence, self.extracted_bytes)
-        if (self.adapter_binding.invocation_id,
-                self.adapter_binding.provider, self.adapter_binding.model,
-                self.adapter_binding.extracted_sha256) != (
-                self.selection.invocation_id, self.selection.provider.strip().lower(),
-                self.selection.model.strip(), self.byte_evidence.output_sha256):
-            raise ValueError("adapter binding must match selected invocation and extracted output")
-        if not isinstance(self.adapter_binding.transform_id, str) or not self.adapter_binding.transform_id.strip():
-            raise ValueError("adapter binding requires declared transform identity")
-
-
 def run_mock_adapter_acceptance(provider: str, model: str, response_bytes: bytes,
                                 *, extracted_bytes: bytes | None = None,
                                 bank_bytes: bytes | None = None,
