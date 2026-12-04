@@ -9,7 +9,9 @@ assertions are semantically correct or establishes release readiness.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import re
 import subprocess
 from pathlib import Path
 from typing import Sequence
@@ -79,15 +81,28 @@ def verify_artifact(path: Path, *, gh: str = "gh") -> dict:
             return {"artifact": str(path), "verified": False,
                     "reason": "attestation_verified_statement_incomplete"}
         subjects = statement["subject"]
-        if not any(
-            isinstance(subject, dict)
+        matching_subjects = [
+            subject for subject in subjects
+            if isinstance(subject, dict)
             and subject.get("name") in {path.name, path.as_posix()}
-            and isinstance(subject.get("digest"), dict)
-            and subject["digest"]
-            for subject in subjects
-        ):
+        ]
+        if not matching_subjects:
             return {"artifact": str(path), "verified": False,
                     "reason": "attestation_subject_mismatch"}
+        try:
+            actual_sha256 = hashlib.sha256(path.read_bytes()).hexdigest()
+        except OSError as exc:
+            return {"artifact": str(path), "verified": False,
+                    "reason": "artifact_read_failed", "detail": str(exc)}
+        if not any(
+            isinstance(subject.get("digest"), dict)
+            and isinstance(subject["digest"].get("sha256"), str)
+            and re.fullmatch(r"[0-9a-fA-F]{64}", subject["digest"]["sha256"])
+            and subject["digest"]["sha256"].lower() == actual_sha256
+            for subject in matching_subjects
+        ):
+            return {"artifact": str(path), "verified": False,
+                    "reason": "attestation_subject_digest_mismatch"}
     return {"artifact": str(path), "verified": True,
             "verified_attestation_count": len(verified), "repository": REPOSITORY,
             "signer_workflow": SIGNER_WORKFLOW,
