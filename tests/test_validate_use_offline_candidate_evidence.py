@@ -115,6 +115,18 @@ class CandidateEvidenceValidationTests(unittest.TestCase):
         self.write_reports(detailed=detailed)
         self.assertFalse(self.validate()["valid"])
 
+
+    def test_failed_upstream_job_cannot_validate_even_with_matching_summary(self):
+        summary = self.summary()
+        summary["job_outcome"] = "failure"
+        self.write_reports(summary=summary)
+        result = validate_report_directory(
+            self.reports, manifest_path=self.manifest_path, expected_sha=SHA,
+            expected_run_id=RUN, expected_job_outcome="failure",
+        )
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("job outcome must be success" in e for e in result["errors"]))
+
     def test_summary_identity_and_job_outcome_are_bound(self):
         for key, value in (
             ("candidate_sha", "b" * 40), ("run_id", "999"), ("job_outcome", "failure"),
