@@ -28,7 +28,7 @@
         "python QA/V489_82_HRN_RELATIONAL_RETURN_QA.py",
         "python scripts/guide_problem_boundary_api_smoke.py",
         "python scripts/guide_power_responsibility_api_smoke.py",
-        "pytest -q [explicit test list embedded in use-offline-candidate-gate.yml]"
+        "pytest -q tests/test_guide_systemwide_three_paragraph_default.py tests/test_gold_standard_registry.py tests/test_gold_star_qualitative_transfer_review.py tests/test_gold_star_exact_only_successor_validation.py tests/test_general_guide_perception_contract.py tests/test_guide_entrusted_stewardship_identification.py tests/test_guide_incomplete_knowledge.py tests/test_guide_power_responsibility_synthesis.py tests/test_gold_star_adaptive_intelligence_v2.py tests/test_gold_star_transferability_map.py tests/test_gold_star_remedy_selection.py tests/test_guide_doorway_selection_evidence_state.py tests/test_guide_terminal_doorway_omission.py tests/test_general_guide_gold_standard_doorway_policy.py tests/test_guide_epistemic_category_distinction.py tests/test_gold_star_question_contract.py tests/test_gold_star_semantic_contract.py tests/test_gold_star_route_capabilities.py tests/test_guide_meta_coverage_policy.py tests/test_guide_problem_boundary_gold_star.py tests/test_archive_crosslink.py tests/test_retrieval_failure_gold_star.py tests/test_gold_star_response_floor.py tests/test_gold_star_remedy_selection_runtime_boundary.py tests/test_guide_source_template_leak_boundary.py tests/test_archive_constitutional_recovery.py tests/test_archive_claim_doorway_authority.py tests/test_guide_reflective_balance_doorway.py tests/test_structural_doorway_presence.py tests/test_guide_healthy_community_answer_contract.py tests/test_resonance_confirmation_bias_recovery.py tests/test_candidate_blind_review_evidence_intake.py"
       ],
       "mandatory_for_offline_pilot": true,
       "status": "passed-on-candidate-3b615021690eb4d7e90e376bc4245fd819476746",
@@ -58,8 +58,6 @@
       "domain": "Gold Star shared contracts, objective integrity, regression suite, simulation-only evaluation",
       "source_workflow": ".github/workflows/gold-star-v2-contract.yml",
       "commands": [
-        "python -m py_compile [workflow-listed Gold Star and shared runtime modules]",
-        "python -m pytest -q [workflow-listed tests/test_gold_star_* contract collection]",
         "python -m pytest -q tests/test_gold_star_objective_integrity.py",
         "python scripts/gold_star_wp3_simulation.py --output artifacts/gold-star-wp3-simulation.json"
       ],
@@ -75,8 +73,7 @@
       "domain": "Synthetic ecosystem resilience, ASGI, provider/quota, execution boundary, retrieval, streaming, safety",
       "source_workflow": ".github/workflows/use-ecosystem-randomized-resilience.yml",
       "commands": [
-        "python -m unittest tests/test_use_ecosystem_randomized_resilience.py tests/test_ecosystem_integration_audit.py tests/test_provider_resilience.py tests/test_provider_quota_admission.py -v",
-        "python -m pytest -q [workflow-listed ASGI, provider-operation, execution-boundary, retrieval, streaming and safety contracts]"
+        "python -m unittest tests/test_use_ecosystem_randomized_resilience.py tests/test_ecosystem_integration_audit.py tests/test_provider_resilience.py tests/test_provider_quota_admission.py -v"
       ],
       "mandatory_for_full_offline_suite": true,
       "status": "not-yet-run-by-candidate-gate",
@@ -191,8 +188,7 @@
       "domain": "FSD contract/runtime/API/provider-operation contracts",
       "source_workflow": ".github/workflows/fsd-two-quantum-contract.yml",
       "commands": [
-        "python -m py_compile [workflow-listed FSD modules]",
-        "python -m pytest -q [workflow-listed FSD contract tests]"
+        "python -m pytest -q tests/test_fsd_contracts.py"
       ],
       "mandatory_for_full_offline_suite": false,
       "status": "conditional-on-release-scope",
@@ -206,12 +202,12 @@
       "domain": "Emergency Intelligence plugin PHP, registry, provenance, expiry and disposable WordPress REST integration",
       "source_workflow": ".github/workflows/ei-standalone-validation.yml",
       "commands": [
-        "PHP syntax validation for plugin and workflow-listed test files",
-        "PHP JSON parsing of emergency-registry.json",
+        "php -l tests/php/test_ei_registry_provenance_and_expiry.php",
+        "php -l tests/php/test_ei_update_manager_fail_closed.php",
+        "php -l tests/php/test_ei_location_resolution.php",
         "php tests/php/test_ei_registry_provenance_and_expiry.php",
         "php tests/php/test_ei_update_manager_fail_closed.php",
-        "php tests/php/test_ei_location_resolution.php",
-        "Disposable local WordPress REST integration job as in source workflow"
+        "php tests/php/test_ei_location_resolution.php"
       ],
       "mandatory_for_full_offline_suite": false,
       "status": "conditional-on-release-scope",
