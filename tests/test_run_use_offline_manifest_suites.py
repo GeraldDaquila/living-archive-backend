@@ -1,6 +1,8 @@
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
+import subprocess
 from pathlib import Path
 
 from scripts.run_use_offline_manifest_suites import run_manifest
@@ -92,6 +94,31 @@ class ManifestRunnerTests(unittest.TestCase):
         report["results"]["mini-suite"].pop("completed_at")
         errors = validate_evidence(manifest("true"), report, SHA, scope="full_offline_suite")
         self.assertTrue(any("completed_at missing" in error for error in errors))
+
+    def test_timeout_is_fail_closed_and_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "manifest.json"
+            path.write_text(json.dumps(manifest("sleep 999")), encoding="utf-8")
+            with patch("scripts.run_use_offline_manifest_suites.subprocess.run", side_effect=subprocess.TimeoutExpired("bash", 60, output="partial")):
+                report = run_manifest(path, SHA, root / "report.json")
+            self.assertEqual(report["overall_status"], "FAIL_CLOSED")
+            record = report["results"]["mini-suite"]
+            self.assertEqual(record["status"], "TIMEOUT")
+            self.assertEqual(record["commands"][0]["status"], "TIMEOUT")
+
+    def test_runner_stops_suite_after_first_failed_command(self):
+        command = "false"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "manifest.json"
+            data = manifest(command)
+            data["suites"][0]["commands"] = ["false", "true"]
+            path.write_text(json.dumps(data), encoding="utf-8")
+            report = run_manifest(path, SHA, root / "report.json")
+            record = report["results"]["mini-suite"]
+            self.assertEqual(record["status"], "FAIL")
+            self.assertEqual(len(record["commands"]), 1)
 
 
 if __name__ == "__main__":
