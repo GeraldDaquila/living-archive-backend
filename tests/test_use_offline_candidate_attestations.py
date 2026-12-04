@@ -74,6 +74,18 @@ def valid_verified_statement():
 
 
 class UseOfflineCandidateAttestationTests(unittest.TestCase):
+    def test_verifier_supports_package_import(self):
+        completed = subprocess.CompletedProcess(
+            args=["gh"], returncode=0, stdout=json.dumps(valid_verified_statement()), stderr=""
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            artifact = Path(tmp) / "report.json"
+            artifact.write_text("{}", encoding="utf-8")
+            with patch("scripts.verify_use_offline_candidate_attestations.subprocess.run",
+                       return_value=completed):
+                result = verify_artifact(artifact)
+            self.assertTrue(result["verified"])
+
     def test_missing_artifact_fails_closed(self):
         result = verify_artifact(Path("/tmp/nonexistent-use-report.json"))
         self.assertFalse(result["verified"])
