@@ -81,7 +81,7 @@ def test_generation_fingerprint_describes_actual_gemini_payload_not_groq_default
         "schema_mode": "json_schema_best_effort",
         "schema_sha256": "effective-gemini-schema-sha",
         "provider_timeout_seconds": 10,
-    }, 65)
+    })
     assert config["max_output_tokens"] == 1800
     assert config["temperature"] == "not_supplied_provider_default"
     assert config["response_mime_type"] == "application/json"
