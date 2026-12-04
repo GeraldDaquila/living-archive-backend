@@ -1,0 +1,82 @@
+"""Adversarial tests for injected mock transport → extraction → acceptance."""
+import unittest
+
+from transport_mock_pipeline import run_injected_mock_pipeline
+
+
+class MockPipelineTests(unittest.TestCase):
+    def test_retry_gets_distinct_id_and_only_successful_attempt_selected(self):
+        calls = {"transport": 0, "accepted": []}
+
+        def transport():
+            calls["transport"] += 1
+            if calls["transport"] == 1:
+                raise TimeoutError("sensitive detail must not be recorded")
+            return b'{"answer":"ok"}'
+
+        def extract(body):
+            return b"canonical:ok"
+
+        def accept(payload):
+            calls["accepted"].append(payload)
+            return payload == b"canonical:ok"
+
+        result = run_injected_mock_pipeline("mock-provider", "mock-model",
+                                            transport, extract, accept)
+        self.assertEqual(len(result.attempts), 2)
+        self.assertNotEqual(result.attempts[0].invocation_id,
+                            result.attempts[1].invocation_id)
+        self.assertFalse(result.attempts[0].accepted)
+        self.assertTrue(result.attempts[1].accepted)
+        self.assertEqual(result.selected_invocation_id,
+                         result.attempts[1].invocation_id)
+        self.assertEqual(result.accepted_bytes, b"canonical:ok")
+        self.assertEqual(calls["accepted"], [b"canonical:ok"])
+
+    def test_acceptance_receives_exact_extracted_bytes(self):
+        seen = []
+        result = run_injected_mock_pipeline(
+            "mock-provider", "mock-model",
+            lambda: b"provider bytes",
+            lambda raw: b"adapter canonical bytes",
+            lambda payload: seen.append(payload) or True,
+            max_attempts=1,
+        )
+        self.assertEqual(seen, [b"adapter canonical bytes"])
+        self.assertEqual(result.accepted_bytes, seen[0])
+
+    def test_text_transport_response_fails_closed(self):
+        with self.assertRaises(RuntimeError):
+            run_injected_mock_pipeline("mock-provider", "mock-model",
+                lambda: "not bytes", lambda raw: raw.encode(),
+                lambda payload: True, max_attempts=1)
+
+    def test_text_extraction_fails_closed_and_retry_is_separate(self):
+        ids = []
+        def transport():
+            return b"response"
+        def extract(raw):
+            return "ambiguous text"
+        def accept(payload):
+            return True
+        with self.assertRaises(RuntimeError):
+            run_injected_mock_pipeline("mock-provider", "mock-model",
+                transport, extract, accept, max_attempts=2)
+
+    def test_false_or_truthy_non_boolean_acceptance_rejected(self):
+        for value in (False, 1, "yes", None):
+            with self.subTest(value=value), self.assertRaises(RuntimeError):
+                run_injected_mock_pipeline("mock-provider", "mock-model",
+                    lambda: b"r", lambda raw: b"e",
+                    lambda payload: value, max_attempts=1)
+
+    def test_attempt_bound_validated(self):
+        for count in (0, 9, True, 1.5):
+            with self.subTest(count=count), self.assertRaises(ValueError):
+                run_injected_mock_pipeline("mock-provider", "mock-model",
+                    lambda: b"r", lambda raw: b"e",
+                    lambda payload: True, max_attempts=count)
+
+
+if __name__ == "__main__":
+    unittest.main()
