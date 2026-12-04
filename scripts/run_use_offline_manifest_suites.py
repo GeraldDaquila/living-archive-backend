@@ -94,7 +94,7 @@ def run_manifest(manifest_path: Path, candidate_sha: str, output_path: Path) -> 
         "results": suite_records,
     }
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+    output_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
 
 
