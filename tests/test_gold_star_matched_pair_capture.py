@@ -579,3 +579,24 @@ def test_capture_integrity_rejects_missing_arm_level_fingerprints():
     invalid = deepcopy(report)
     invalid["cases"][0]["control"]["response"] = ""
     assert _capture_integrity_passed(invalid) is False
+
+
+
+def test_capture_integrity_rejects_control_treatment_base_prompt_drift():
+    from copy import deepcopy
+    from scripts.capture_gold_star_matched_pairs import _capture_integrity_passed
+
+    report = deepcopy(_valid_integrity_report())
+    report["cases"][1]["treatment"]["base_system_prompt_sha256"] = "drifted-base-prompt"
+
+    assert _capture_integrity_passed(report) is False
+
+
+def test_capture_integrity_rejects_unbound_case_base_prompt_fingerprint():
+    from copy import deepcopy
+    from scripts.capture_gold_star_matched_pairs import _capture_integrity_passed
+
+    report = deepcopy(_valid_integrity_report())
+    report["cases"][0]["base_prompt_fingerprint"] = "unbound-case-fingerprint"
+
+    assert _capture_integrity_passed(report) is False
