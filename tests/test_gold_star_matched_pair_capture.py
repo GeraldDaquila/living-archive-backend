@@ -606,7 +606,9 @@ def test_capture_integrity_rejects_missing_arm_level_fingerprints():
 
     report = {
         "provider": "groq", "model": "model-x",
+        "pre_registered_case_ids": ["case-1", "case-2", "case-3"],
         "cases": [{
+            "case_id": "case-1", "case_family": "family-a",
             "base_prompt_fingerprint": "base-sha",
             "generation_config_fingerprint": "config-sha",
             "control": {
@@ -631,7 +633,7 @@ def test_capture_integrity_rejects_missing_arm_level_fingerprints():
                 "schema_sha256": "schema-hash",
                 "provider_timeout_seconds": 10,
             },
-        }],
+        } for case_id, family in [("case-1", "family-a"), ("case-2", "family-b"), ("case-3", "family-b")]],
     }
 
     assert _capture_integrity_passed(report) is True
