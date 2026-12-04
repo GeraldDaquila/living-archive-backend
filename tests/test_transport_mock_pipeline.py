@@ -1,7 +1,7 @@
 """Adversarial tests for injected mock transport → extraction → acceptance."""
 import unittest
 
-from transport_mock_pipeline import run_injected_mock_pipeline
+from transport_mock_pipeline import MockPipelineError, run_injected_mock_pipeline
 
 
 class MockPipelineTests(unittest.TestCase):
@@ -69,6 +69,18 @@ class MockPipelineTests(unittest.TestCase):
                 run_injected_mock_pipeline("mock-provider", "mock-model",
                     lambda: b"r", lambda raw: b"e",
                     lambda payload: value, max_attempts=1)
+
+    def test_exhausted_run_exposes_unique_content_free_attempt_diagnostics(self):
+        with self.assertRaises(MockPipelineError) as caught:
+            run_injected_mock_pipeline("mock-provider", "mock-model",
+                lambda: (_ for _ in ()).throw(TimeoutError("private detail")),
+                lambda raw: raw, lambda payload: True, max_attempts=3)
+        attempts = caught.exception.attempts
+        self.assertEqual(len(attempts), 3)
+        self.assertEqual(len({a.invocation_id for a in attempts}), 3)
+        self.assertTrue(all(a.terminal == "callback_error:TimeoutError" for a in attempts))
+        self.assertTrue(all(a.response_bytes is None and a.extracted_bytes is None for a in attempts))
+        self.assertNotIn("private detail", str(caught.exception))
 
     def test_attempt_bound_validated(self):
         for count in (0, 9, True, 1.5):
