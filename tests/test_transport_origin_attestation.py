@@ -57,11 +57,11 @@ class TransportOriginAttestationTests(unittest.TestCase):
         terminal = call.finish(TransportDisposition.RESPONSE_RECEIVED, response_received=True, http_status=200)
         self.assertTrue(terminal.response_received)
 
-    def test_terminal_record_confirms_invocation_has_transport_entry(self):
+    def test_terminal_record_has_identity_and_terminal_disposition(self):
         call = TransportInvocation("gemini", "model-x")
         call.enter()
         terminal = call.finish(TransportDisposition.TIMEOUT)
-        self.assertTrue(terminal.transport_entered)
+        self.assertTrue(terminal.has_invocation_identity)
         self.assertTrue(terminal.terminal)
 
 
