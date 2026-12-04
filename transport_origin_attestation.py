@@ -1,0 +1,76 @@
+"""Transport-origin attestation primitives for the Provider Bank candidate.
+
+This module is intentionally not imported by provider_bank.py yet. It is an
+isolated, deterministic implementation/test seam for review before wiring into
+real provider adapters. It makes no network calls and emits no logs.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import Enum
+from typing import Optional
+import uuid
+
+
+class TransportDisposition(str, Enum):
+    ENTERED = "entered"
+    RESPONSE_RECEIVED = "response_received"
+    HTTP_ERROR = "http_error"
+    NETWORK_ERROR = "network_error"
+    TIMEOUT = "timeout"
+
+
+@dataclass(frozen=True)
+class TransportAttestation:
+    invocation_id: str
+    provider: str
+    model: str
+    disposition: TransportDisposition
+    response_received: bool = False
+    http_status: Optional[int] = None
+
+    def provider_transport_entered(self) -> bool:
+        return self.disposition is not TransportDisposition.ENTERED or bool(self.invocation_id)
+
+    def generation_success(self) -> bool:
+        """Transport receipt is not proof of valid generation or bank acceptance."""
+        return False
+
+
+class TransportInvocation:
+    """One opaque ID per actual adapter transport entry; never for preflight."""
+
+    def __init__(self, provider: str, model: str) -> None:
+        self.provider = str(provider or "").strip().lower()
+        self.model = str(model or "").strip()
+        self.invocation_id = ""
+
+    def enter(self) -> TransportAttestation:
+        if self.invocation_id:
+            raise RuntimeError("transport invocation identity already minted")
+        self.invocation_id = uuid.uuid4().hex
+        return TransportAttestation(
+            self.invocation_id, self.provider, self.model,
+            TransportDisposition.ENTERED,
+        )
+
+    def finish(
+        self,
+        disposition: TransportDisposition,
+        *,
+        response_received: bool = False,
+        http_status: Optional[int] = None,
+    ) -> TransportAttestation:
+        if not self.invocation_id:
+            raise RuntimeError("terminal transport event before transport entry")
+        if disposition is TransportDisposition.ENTERED:
+            raise ValueError("terminal disposition cannot be entered")
+        return TransportAttestation(
+            self.invocation_id, self.provider, self.model, disposition,
+            bool(response_received), http_status,
+        )
+
+
+def preflight_denial(provider: str, model: str) -> None:
+    """Represent quota/config/credential denial without minting transport ID."""
+    raise PermissionError(f"provider preflight denied: {provider}/{model}")
