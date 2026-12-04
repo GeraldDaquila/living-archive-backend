@@ -58,7 +58,8 @@ def write_reports(directory, *, summary=None, detailed=None):
     (directory / "report.json").write_text(
         json.dumps(summary if summary is not None else valid_summary()), encoding="utf-8"
     )
-    (directory / "report.md").write_text("# summary\n", encoding="utf-8")\n    (directory / "manifest.v1.json").write_text(json.dumps(manifest()), encoding="utf-8")
+    (directory / "report.md").write_text("# summary\n", encoding="utf-8")
+    (directory / "manifest.v1.json").write_text(json.dumps(manifest()), encoding="utf-8")
     if detailed is not None:
         (directory / "full-suite-report.json").write_text(
             json.dumps(detailed), encoding="utf-8"
