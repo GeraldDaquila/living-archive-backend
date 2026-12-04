@@ -18,9 +18,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 try:
-    from validate_use_offline_suite_manifest import mandatory_suite_ids, validate_manifest
+    from validate_use_offline_suite_manifest import mandatory_suite_ids, validate_manifest, validate_evidence
 except ImportError:
-    from scripts.validate_use_offline_suite_manifest import mandatory_suite_ids, validate_manifest
+    from scripts.validate_use_offline_suite_manifest import mandatory_suite_ids, validate_manifest, validate_evidence
 
 
 def run_manifest(manifest_path: Path, candidate_sha: str, output_path: Path) -> dict:
@@ -93,6 +93,10 @@ def run_manifest(manifest_path: Path, candidate_sha: str, output_path: Path) -> 
         "suite_count": len(suite_records),
         "results": suite_records,
     }
+    envelope_errors = validate_evidence(manifest, report, candidate_sha, scope="full_offline_suite")
+    if envelope_errors:
+        report["overall_status"] = "FAIL_CLOSED"
+        report["evidence_validation_errors"] = envelope_errors
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
