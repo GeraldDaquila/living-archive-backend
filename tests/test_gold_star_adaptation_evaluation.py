@@ -97,6 +97,18 @@ def test_pair_rejects_different_applicability_between_control_and_treatment():
     assert result["reason"] == "paired_applicability_mismatch"
 
 
+def test_review_timestamp_must_include_explicit_timezone():
+    pair = _pair()
+    pair["reviewed_at"] = "2026-11-21T10:00:00"
+    result = evaluation.evaluate_paired_case(pair)
+    assert result["valid"] is False
+    assert result["reason"] == "reviewed_at_timezone_required"
+
+    pair["reviewed_at"] = "2026-11-21T10:00:00+00:00"
+    result = evaluation.evaluate_paired_case(pair)
+    assert result["valid"] is True
+
+
 def test_candidate_delivery_without_blind_human_review_is_not_evaluation():
     pair = _pair()
     pair["blind_review"] = False
