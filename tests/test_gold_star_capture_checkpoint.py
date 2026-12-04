@@ -132,3 +132,35 @@ def test_capture_runner_checkpoint_stores_arm_metadata_not_raw_result():
     assert '"arm"' in record
     assert '"result"' not in record
     assert "arms[arm]" not in record
+
+
+def test_checkpoint_rejects_duplicate_case_arm_progress(tmp_path):
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 2,
+        "arms": [
+            {"case_index": 1, "case_id": "heldout-1", "arm": "control"},
+            {"case_index": 1, "case_id": "heldout-1", "arm": "control"},
+        ],
+    }
+
+    import pytest
+
+    with pytest.raises(ValueError, match="cannot repeat"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+def test_checkpoint_rejects_case_id_drift_between_pair_arms(tmp_path):
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 2,
+        "arms": [
+            {"case_index": 1, "case_id": "heldout-1", "arm": "control"},
+            {"case_index": 1, "case_id": "different-case", "arm": "treatment"},
+        ],
+    }
+
+    import pytest
+
+    with pytest.raises(ValueError, match="must remain stable"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
