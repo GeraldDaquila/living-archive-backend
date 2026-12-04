@@ -157,5 +157,28 @@ class StageALifecycleTests(unittest.TestCase):
         self.assertEqual(c.incomplete_invocations(), ())
 
 
+    def test_event_schema_rejects_body_claims_at_headers_and_ambiguous_digest_progress(self):
+        invalid = (
+            (E.RESPONSE_HEADERS, 200, 1, "sha256:premature"),
+            (E.RESPONSE_HEADERS, 200, 1, None),
+            (E.BODY_PROGRESS, 200, 3, "sha256:partial"),
+            (E.BODY_FAILED, 200, 3, "sha256:partial"),
+            (E.BODY_COMPLETE, 200, None, "sha256:missing-length"),
+            (E.DECODE_COMPLETE, 200, None, "sha256:missing-length"),
+        )
+        for kind, status, count, digest in invalid:
+            with self.subTest(kind=kind, count=count, digest=digest):
+                with self.assertRaises(ValueError):
+                    ev("a", 1, kind, status, count, digest)
+
+    def test_event_schema_requires_digest_and_length_for_decode_parse_failures_too(self):
+        for kind in (E.DECODE_FAILED, E.PARSE_FAILED):
+            with self.subTest(kind=kind):
+                with self.assertRaises(ValueError):
+                    ev("a", 1, kind, 200, None, "sha256:missing-length")
+                with self.assertRaises(ValueError):
+                    ev("a", 1, kind, 200, 8, None)
+
+
 if __name__ == "__main__":
     unittest.main()
