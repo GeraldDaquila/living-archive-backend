@@ -192,8 +192,7 @@ class TransportOriginAttestationTests(unittest.TestCase):
         c.record(second.enter())
         c.record(second.observe(TransportDisposition.RESPONSE_RECEIVED,
             response_received=True, http_status=200))
-        c.record(first.observe(TransportDisposition.TIMEOUT,
-            response_received=False, http_status=None))
+        c.record(first.finish(TransportDisposition.TIMEOUT))
         self.assertEqual(c.incomplete_invocations(), ())
         events = c.snapshot()
         self.assertEqual(events[0].invocation_id, events[3].invocation_id)
@@ -247,8 +246,11 @@ class TransportOriginAttestationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             c.record(entry)
         c.record(call.finish(TransportDisposition.TIMEOUT))
+        late = TransportAttestation(call.invocation_id, "gemini", "model-x",
+            TransportDisposition.RESPONSE_RECEIVED, response_received=True, http_status=200,
+            _provenance_token=call._provenance_token)
         with self.assertRaises(ValueError):
-            c.record(call.observe(TransportDisposition.RESPONSE_RECEIVED, response_received=True, http_status=200))
+            c.record(late)
 
     def test_phase_collector_rejects_provider_model_cross_binding(self):
         c = TransportPhaseCollector()
