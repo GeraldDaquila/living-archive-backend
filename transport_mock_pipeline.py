@@ -12,8 +12,10 @@ import hashlib
 from transport_origin_attestation import TransportInvocation
 
 
+VALID_TERMINALS = frozenset({"accepted", "callback_error"})
+
+
 def _digest(data: object) -> str | None:
-    # Invalid callback output is diagnostic-only: never coerce or hash text.
     return hashlib.sha256(data).hexdigest() if isinstance(data, bytes) else None
 
 
@@ -32,12 +34,13 @@ class MockAttempt:
 
     def __post_init__(self) -> None:
         for name, value in (("invocation_id", self.invocation_id),
-                            ("provider", self.provider), ("model", self.model),
-                            ("terminal", self.terminal)):
+                            ("provider", self.provider), ("model", self.model)):
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{name} must be non-empty text")
         if not isinstance(self.accepted, bool):
             raise TypeError("accepted must be boolean")
+        if not isinstance(self.terminal, str) or self.terminal not in VALID_TERMINALS:
+            raise ValueError("terminal must be one of the closed mock dispositions")
         for name, value in (("response_byte_length", self.response_byte_length),
                             ("extracted_byte_length", self.extracted_byte_length)):
             if value is not None and (not isinstance(value, int) or isinstance(value, bool) or value < 0):
@@ -51,10 +54,11 @@ class MockAttempt:
             raise ValueError("response length and digest evidence must be present together")
         if (self.extracted_byte_length is None) != (self.extracted_sha256 is None):
             raise ValueError("extracted length and digest evidence must be present together")
-        if self.accepted and (self.terminal != "accepted" or self.extracted_sha256 is None):
-            raise ValueError("accepted attempt requires accepted terminal and extracted-byte evidence")
-        if not self.accepted and self.terminal == "accepted":
-            raise ValueError("rejected attempt cannot have accepted terminal")
+        if self.accepted:
+            if self.terminal != "accepted" or self.extracted_sha256 is None:
+                raise ValueError("accepted attempt requires accepted terminal and extracted-byte evidence")
+        elif self.terminal != "callback_error":
+            raise ValueError("rejected attempt requires callback_error terminal")
 
 
 @dataclass(frozen=True)
@@ -132,11 +136,11 @@ def run_injected_mock_pipeline(
 
     for _ in range(max_attempts):
         invocation = TransportInvocation(provider, model)
-        invocation.enter()  # identity created before transport callback
+        invocation.enter()
         response = None
         extracted = None
         accepted = False
-        terminal = "transport_error"
+        terminal = "callback_error"
         try:
             response = transport()
             if not isinstance(response, bytes):
@@ -144,14 +148,13 @@ def run_injected_mock_pipeline(
             extracted = extract(response)
             if not isinstance(extracted, bytes):
                 raise TypeError("extract callback must return explicit bytes")
-            accepted_result = accept(extracted)
-            if accepted_result is not True:
+            if accept(extracted) is not True:
                 raise ValueError("accept callback must return literal True")
             accepted = True
             terminal = "accepted"
-        except Exception as exc:
-            # Do not retain exception text, request content, or secrets.
-            terminal = "callback_error:" + type(exc).__name__
+        except Exception:
+            # Do not retain exception type, text, request content, or secrets.
+            terminal = "callback_error"
 
         attempts.append(MockAttempt(
             invocation.invocation_id, invocation.provider, invocation.model,
