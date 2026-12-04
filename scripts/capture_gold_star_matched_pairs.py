@@ -312,7 +312,7 @@ def _effective_max_tokens(provider: str, model: str, operation: str, requested: 
     return min(effective, model_limit) if model_limit > 0 else effective
 
 
-def _generation_config_for_lane(provider: str, model: str, arm_state: dict, inter_call_delay_seconds: float) -> dict:
+def _generation_config_for_lane(provider: str, model: str, arm_state: dict) -> dict:
     """Fingerprint the effective provider payload settings, not another lane's defaults."""
     common = {
         "operation": arm_state.get("route_operation"),
@@ -323,7 +323,6 @@ def _generation_config_for_lane(provider: str, model: str, arm_state: dict, inte
         "requested_max_tokens": arm_state.get("requested_max_tokens"),
         "effective_max_tokens": arm_state.get("max_tokens"),
         "provider_timeout_seconds": arm_state.get("provider_timeout_seconds"),
-        "inter_call_delay_seconds": inter_call_delay_seconds,
         "evaluation_retry_policy": "one exact pinned provider/model; no alternate lane",
     }
     if provider == "gemini":
@@ -860,7 +859,7 @@ async def capture(args) -> dict:
                 arm_generation_fingerprints = {}
                 for arm_name, arm_result in arms.items():
                     generation_config = _generation_config_for_lane(
-                        provider, model, arm_result, args.inter_call_delay_seconds
+                        provider, model, arm_result
                     )
                     arm_generation_fingerprints[arm_name] = _sha256(
                         json.dumps(generation_config, sort_keys=True, separators=(",", ":"))
