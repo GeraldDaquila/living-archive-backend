@@ -2,6 +2,7 @@
 import unittest
 
 from transport_origin_attestation import (
+    TransportAttestation,
     TransportDisposition,
     TransportInvocation,
     preflight_denial,
@@ -16,6 +17,8 @@ class TransportOriginAttestationTests(unittest.TestCase):
         self.assertTrue(entered.invocation_id)
         self.assertEqual(entered.provider, "groq")
         self.assertEqual(entered.disposition, TransportDisposition.ENTERED)
+        self.assertTrue(entered.transport_entered)
+        self.assertFalse(entered.terminal)
 
     def test_preflight_denial_does_not_mint_transport_identity(self):
         call = TransportInvocation("gemini", "model-y")
@@ -35,14 +38,15 @@ class TransportOriginAttestationTests(unittest.TestCase):
         )
         self.assertEqual(terminal.invocation_id, entered.invocation_id)
         self.assertTrue(terminal.response_received)
+        self.assertTrue(terminal.terminal)
 
-    def test_timeout_has_identity_but_is_not_success(self):
+    def test_timeout_has_identity_but_is_not_response_or_generation_success(self):
         call = TransportInvocation("openrouter", "router/free")
         entered = call.enter()
         terminal = call.finish(TransportDisposition.TIMEOUT)
         self.assertEqual(terminal.invocation_id, entered.invocation_id)
         self.assertFalse(terminal.response_received)
-        self.assertFalse(terminal.generation_success())
+        self.assertTrue(terminal.transport_entered)
 
     def test_response_received_is_not_valid_generation_or_bank_acceptance(self):
         call = TransportInvocation("groq", "model-x")
@@ -52,13 +56,43 @@ class TransportOriginAttestationTests(unittest.TestCase):
             response_received=True,
             http_status=200,
         )
-        self.assertFalse(terminal.generation_success())
+        # This record intentionally has no generation-success/acceptance flag.
+        self.assertTrue(terminal.response_received)
 
     def test_invocation_id_is_single_use(self):
         call = TransportInvocation("gemini", "model-x")
         call.enter()
         with self.assertRaises(RuntimeError):
             call.enter()
+
+    def test_fabricated_empty_identity_is_rejected(self):
+        with self.assertRaises(ValueError):
+            TransportAttestation(
+                "", "gemini", "model-x", TransportDisposition.TIMEOUT
+            )
+
+    def test_entry_event_cannot_claim_response(self):
+        with self.assertRaises(ValueError):
+            TransportAttestation(
+                "id", "gemini", "model-x",
+                TransportDisposition.ENTERED,
+                response_received=True,
+            )
+
+    def test_response_disposition_requires_response_flag(self):
+        with self.assertRaises(ValueError):
+            TransportAttestation(
+                "id", "gemini", "model-x",
+                TransportDisposition.RESPONSE_RECEIVED,
+            )
+
+    def test_invalid_http_status_rejected(self):
+        with self.assertRaises(ValueError):
+            TransportAttestation(
+                "id", "gemini", "model-x",
+                TransportDisposition.HTTP_ERROR,
+                http_status=999,
+            )
 
 
 if __name__ == "__main__":
