@@ -491,6 +491,14 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
         raise ValueError("Capture checkpoint must be an in-progress object.")
     if not isinstance(checkpoint.get("arms"), list):
         raise ValueError("Capture checkpoint must contain an arms list.")
+    if checkpoint.get("completed_arm_count") != len(checkpoint["arms"]):
+        raise ValueError("Capture checkpoint completed-arm count must match progress records.")
+    if not isinstance(checkpoint.get("evaluation_id"), str) or not checkpoint["evaluation_id"]:
+        raise ValueError("Capture checkpoint must identify its evaluation.")
+    if not isinstance(checkpoint.get("runtime_commit"), str) or not checkpoint["runtime_commit"]:
+        raise ValueError("Capture checkpoint must identify its runtime commit.")
+    if not isinstance(checkpoint.get("case_count"), int) or checkpoint["case_count"] < 1:
+        raise ValueError("Capture checkpoint must declare a positive case count.")
     # Persist only a deliberately small, public progress schema. Arm outputs
     # contain response/provenance payloads and may acquire new sensitive fields
     # over time; copying arbitrary nested result dictionaries here would make a
@@ -507,7 +515,9 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
     if not all(
         isinstance(arm, dict)
         and set(arm) <= {"case_index", "case_id", "arm"}
-        and isinstance(arm.get("case_id"), str)
+        and isinstance(arm.get("case_index"), int)
+        and 1 <= arm["case_index"] <= checkpoint["case_count"]
+        and isinstance(arm.get("case_id"), str) and arm["case_id"]
         and arm.get("arm") in {"control", "treatment"}
         for arm in checkpoint["arms"]
     ):
@@ -516,8 +526,11 @@ def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
     if in_flight is not None and not (
         isinstance(in_flight, dict)
         and set(in_flight) <= {"case_index", "case_id", "arm", "started_at"}
-        and isinstance(in_flight.get("case_id"), str)
+        and isinstance(in_flight.get("case_index"), int)
+        and 1 <= in_flight["case_index"] <= checkpoint["case_count"]
+        and isinstance(in_flight.get("case_id"), str) and in_flight["case_id"]
         and in_flight.get("arm") in {"control", "treatment"}
+        and isinstance(in_flight.get("started_at"), str)
     ):
         raise ValueError("Capture checkpoint in-flight arm must contain progress metadata only.")
     output_dir.mkdir(parents=True, exist_ok=True)
