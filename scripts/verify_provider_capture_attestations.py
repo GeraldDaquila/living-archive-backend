@@ -9,6 +9,7 @@ bounded by the trusted workflow/source review and capture implementation.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import subprocess
 from pathlib import Path
@@ -64,9 +65,41 @@ def verify_artifact(path: Path, *, gh: str = "gh") -> dict:
             "artifact": str(path), "verified": False,
             "reason": "attestation_verifier_returned_no_verified_statement",
         }
+    # Bind the parsed verification result to the exact artifact and require
+    # evidence of the verified signing certificate; never trust array presence.
+    expected_digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    matching_results = []
+    for entry in verified:
+        if not isinstance(entry, dict):
+            continue
+        result = entry.get("verificationResult")
+        if not isinstance(result, dict):
+            continue
+        signature = result.get("signature")
+        signature = signature if isinstance(signature, dict) else {}
+        certificate = signature.get("certificate")
+        statement = result.get("statement")
+        statement = statement if isinstance(statement, dict) else {}
+        subjects = statement.get("subject")
+        if not isinstance(certificate, dict) or not certificate:
+            continue
+        if not isinstance(subjects, list):
+            continue
+        if any(
+            isinstance(subject, dict)
+            and isinstance(subject.get("digest"), dict)
+            and subject["digest"].get("sha256") == expected_digest
+            for subject in subjects
+        ):
+            matching_results.append(entry)
+    if not matching_results:
+        return {
+            "artifact": str(path), "verified": False,
+            "reason": "attestation_result_missing_certificate_or_matching_subject_digest",
+        }
     return {
         "artifact": str(path), "verified": True,
-        "verified_attestation_count": len(verified),
+        "verified_attestation_count": len(matching_results),
         "repository": REPOSITORY,
         "signer_workflow": SIGNER_WORKFLOW,
     }
