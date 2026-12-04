@@ -1,5 +1,6 @@
 """Mock adapter-to-acceptance integration contract tests."""
 import unittest
+from dataclasses import replace
 
 from transport_mock_adapter_acceptance import run_mock_adapter_acceptance
 
@@ -26,6 +27,15 @@ class MockAdapterAcceptanceTests(unittest.TestCase):
         self.assertEqual(result.byte_evidence.output_sha256,
                          __import__("hashlib").sha256(
                              b"parsed canonical payload").hexdigest())
+
+    def test_public_result_constructor_revalidates_exact_accepted_bytes(self):
+        result = run_mock_adapter_acceptance(
+            "openai", "model-x", b"response",
+            extracted_bytes=b"canonical bytes", bank_bytes=b"canonical bytes")
+        with self.assertRaisesRegex(ValueError, "output bytes evidence"):
+            replace(result, extracted_bytes=b"forged replacement")
+        with self.assertRaisesRegex(ValueError, "no matching transport attempt"):
+            replace(result, events=())
 
     def test_rejects_string_response_without_encoding_contract(self):
         with self.assertRaises(TypeError):
