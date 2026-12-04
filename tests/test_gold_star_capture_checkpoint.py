@@ -473,3 +473,60 @@ def test_checkpoint_rejects_unhashable_arm_metadata_without_type_error(tmp_path)
     for checkpoint in cases:
         with pytest.raises(ValueError):
             _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+
+def test_checkpoint_rejects_skipped_case_indices(tmp_path):
+    import pytest
+
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 3, "completed_arm_count": 1,
+        "arms": [{"case_index": 2, "case_id": "heldout-2", "arm": "control"}],
+    }
+    with pytest.raises(ValueError, match="sequential from case 1"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+def test_checkpoint_rejects_advancing_before_case_pair_is_complete(tmp_path):
+    import pytest
+
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 2, "completed_arm_count": 2,
+        "arms": [
+            {"case_index": 1, "case_id": "heldout-1", "arm": "control"},
+            {"case_index": 2, "case_id": "heldout-2", "arm": "control"},
+        ],
+    }
+    with pytest.raises(ValueError, match="incomplete case pair"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+def test_checkpoint_rejects_more_than_two_arms_for_case(tmp_path):
+    import pytest
+
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": 3,
+        "arms": [
+            {"case_index": 1, "case_id": "heldout-1", "arm": "control"},
+            {"case_index": 1, "case_id": "heldout-1", "arm": "treatment"},
+            {"case_index": 1, "case_id": "heldout-1", "arm": "control"},
+        ],
+    }
+    with pytest.raises(ValueError, match="cannot repeat"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
+
+
+def test_checkpoint_accepts_sequential_complete_pairs_and_final_partial_pair(tmp_path):
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 2, "completed_arm_count": 3,
+        "arms": [
+            {"case_index": 1, "case_id": "heldout-1", "arm": "control"},
+            {"case_index": 1, "case_id": "heldout-1", "arm": "treatment"},
+            {"case_index": 2, "case_id": "heldout-2", "arm": "treatment"},
+        ],
+    }
+    assert _write_capture_checkpoint(tmp_path, checkpoint).exists()
