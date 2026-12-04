@@ -79,6 +79,20 @@ class ManifestRunnerTests(unittest.TestCase):
         errors = validate_evidence(manifest("true"), report, "a" * 40, scope="full_offline_suite")
         self.assertTrue(any("candidate_sha" in error for error in errors))
 
+    def test_missing_run_id_is_rejected(self):
+        from scripts.validate_use_offline_suite_manifest import validate_evidence
+        report, _saved = self.run_case("true")
+        report["results"]["mini-suite"]["run_id"] = ""
+        errors = validate_evidence(manifest("true"), report, SHA, scope="full_offline_suite")
+        self.assertTrue(any("run_id missing or invalid" in error for error in errors))
+
+    def test_missing_completion_timestamp_is_rejected(self):
+        from scripts.validate_use_offline_suite_manifest import validate_evidence
+        report, _saved = self.run_case("true")
+        report["results"]["mini-suite"].pop("completed_at")
+        errors = validate_evidence(manifest("true"), report, SHA, scope="full_offline_suite")
+        self.assertTrue(any("completed_at missing" in error for error in errors))
+
 
 if __name__ == "__main__":
     unittest.main()
