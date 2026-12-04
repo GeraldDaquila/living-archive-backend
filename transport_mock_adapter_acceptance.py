@@ -28,7 +28,7 @@ class MockAdapterResult:
     acceptance: OutputAcceptance
     output: SelectedOutput
     byte_evidence: OutputBytesEvidence
-    adapter_binding: object
+    adapter_binding: AdapterByteBinding
     extracted_bytes: bytes
 
 
