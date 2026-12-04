@@ -29,10 +29,20 @@ class MockPipelineResult:
     accepted_bytes: bytes
 
 
+class MockAttemptDiagnostic:
+    """Payload-free attempt summary retained only on pipeline exhaustion."""
+
+    invocation_id: str
+    provider: str
+    model: str
+    accepted: bool
+    terminal: str
+
+
 class MockPipelineError(RuntimeError):
     """Exhausted mock run with bounded, content-free attempt diagnostics."""
 
-    def __init__(self, attempts: tuple[MockAttempt, ...]):
+    def __init__(self, attempts: tuple[MockAttemptDiagnostic, ...]):
         super().__init__("no mock attempt reached exact-byte acceptance")
         self.attempts = attempts
 
