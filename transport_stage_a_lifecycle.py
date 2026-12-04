@@ -51,8 +51,8 @@ class StageAEvent:
             if self.http_status is not None or self.observed_body_bytes is not None or self.body_digest is not None:
                 raise ValueError("entry event cannot claim response/body data")
         if self.event_type is StageAEventType.RESPONSE_HEADERS:
-            if self.http_status is None or not 200 <= self.http_status <= 299:
-                raise ValueError("response headers milestone requires 2xx status")
+            if self.http_status is None:
+                raise ValueError("response headers milestone requires HTTP status")
         if self.event_type is StageAEventType.BODY_COMPLETE and self.body_digest is None:
             raise ValueError("body complete requires digest of exact complete body bytes")
         if self.event_type in {StageAEventType.DECODE_COMPLETE, StageAEventType.PARSE_COMPLETE}:
