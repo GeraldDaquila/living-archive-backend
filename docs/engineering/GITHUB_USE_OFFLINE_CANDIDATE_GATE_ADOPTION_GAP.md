@@ -66,3 +66,37 @@ Only after the manifest, full inventory, failure-path tests, repeat runs, and re
 
 **Current status: pilot passed and exact-head revalidated on `14ea5bf1629ce16ac555b2b00d63797aeb261407`; gate adoption pending.**  
 Production, Render configuration, secrets, branch protection, main branch, and live visitor/provider systems remain untouched.
+
+
+## Follow-on audit checkpoint (2026-12-04)
+
+### Workflow portfolio source-level findings
+
+The 117-workflow inventory remains a first-pass inventory, not a completed file-by-file audit. Targeted source inspection confirms the portfolio contains materially different lanes:
+
+- Manual production visitor tests that wait for exact primary service commit/version and then submit real visitor requests (e.g. healthy-community live E2E, Gate 1 calibration, reversible-experiment acceptance, contemplative-accountability acceptance).
+- Provider-backed candidate capture workflows with explicit authorization inputs, provider credentials, and defined call budgets. These are research/live lanes, not general CI.
+- Event-sensitive mixed workflows such as source-attribution-correction: PR path can run a deterministic local candidate API, while push-to-main path waits for primary production identity and sends production visitor requests.
+- Mocked browser continuity workflows that look live by name but use intercepted APIs and local/mock rendering.
+- Scheduled production readiness monitoring and primary/mirror GET checks, which touch live services but are not visitor acceptance or candidate tests.
+
+Therefore workflow classification must be by trigger/job/step and external side effect, not filename alone. Live/provider/visitor, Render QA, deploy/mutation, and scheduled service probes remain excluded from automatic candidate-gate orchestration.
+
+### Database-backed test closure
+
+The PostgreSQL schema contract workflow is now candidate-ref dispatchable and runs a disposable PostgreSQL 18 service, sets `TEST_DATABASE_URL`, installs psycopg/pytest, and executes `tests/test_gold_star_ledger_schema.py`. It is isolated CI, not production DB access. However the 22 PostgreSQL skips in full pytest are not necessarily all covered by this single schema test. Before claiming closure, inventory the exact skipped test IDs and confirm whether a separate isolated disposable-DB suite can run them; do not conflate schema-contract success with broad ledger integration coverage.
+
+### Evidence boundary
+
+Exact-head green run set on `14ea5bf1629ce16ac555b2b00d63797aeb261407` establishes selected offline candidate gate and broad pytest outcomes for that revision. Documentation-only audit commits after it do not have fresh CI runs returned by the GitHub run lookup. Report the exact tested SHA in every claim; do not carry green status forward as an exact-head CI statement without new runs.
+
+### Remaining concrete blockers to adoption
+
+1. Full 117-workflow source classification with event-sensitive trigger and external-side-effect metadata.
+2. Manifest-to-workflow-to-test traceability and missing/conditional coverage identification.
+3. Reporter semantics/failure-path contract testing; successful-path evidence alone is insufficient.
+4. Deliberate negative candidate run to verify mandatory suite failure blocks the workflow and evidence report does not false-green.
+5. Exact skipped PostgreSQL test inventory and isolated test-database execution plan.
+6. Stable required-check event/name behavior and independent review before any branch rules proposal.
+
+No workflow dispatch was used for live services; no production, Render, secret, deployment, or branch-protection changes made.
