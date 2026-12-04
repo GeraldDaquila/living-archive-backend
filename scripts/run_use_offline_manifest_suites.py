@@ -14,6 +14,7 @@ import os
 import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 from validate_use_offline_suite_manifest import (
@@ -31,7 +32,7 @@ def run_manifest(manifest_path: Path, candidate_sha: str, output_path: Path) -> 
         raise ValueError("candidate_sha must be a full hexadecimal commit SHA")
 
     required = mandatory_suite_ids(manifest, "full_offline_suite")
-    suite_records = []
+    suite_records = {}
     overall = "PASS"
     for suite in manifest["suites"]:
         suite_id = suite["id"]
@@ -69,14 +70,15 @@ def run_manifest(manifest_path: Path, candidate_sha: str, output_path: Path) -> 
             if record["status"] != "PASS":
                 suite_status = record["status"]
                 break
-        suite_records.append({
-            "suite_id": suite_id,
+        suite_records[suite_id] = {
             "status": suite_status,
             "candidate_sha": candidate_sha,
+            "run_id": os.environ.get("GITHUB_RUN_ID", "local-unverified"),
+            "completed_at": datetime.now(timezone.utc).isoformat(),
             "started_at_epoch": started,
             "duration_seconds": round(time.time() - started, 2),
             "commands": commands,
-        })
+        }
         if suite_status != "PASS":
             overall = "FAIL_CLOSED"
             # Continue to collect evidence for later suites; do not short-circuit.
