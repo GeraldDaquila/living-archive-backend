@@ -259,3 +259,14 @@ def test_checkpoint_rejects_malformed_in_flight_timestamp(tmp_path):
     }
     with pytest.raises(ValueError, match="valid progress metadata"):
         _write_capture_checkpoint(tmp_path, checkpoint)
+
+def test_checkpoint_rejects_boolean_completed_arm_count_even_when_length_matches(tmp_path):
+    import pytest
+
+    checkpoint = {
+        "status": "in_progress", "evaluation_id": "evaluation-1",
+        "runtime_commit": "abc123", "case_count": 1, "completed_arm_count": True,
+        "arms": [{"case_index": 1, "case_id": "heldout-1", "arm": "control"}],
+    }
+    with pytest.raises(ValueError, match="completed-arm count must be an integer"):
+        _write_capture_checkpoint(tmp_path, checkpoint)
