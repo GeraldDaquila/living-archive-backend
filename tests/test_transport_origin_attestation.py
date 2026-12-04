@@ -221,6 +221,20 @@ class TransportOriginAttestationTests(unittest.TestCase):
             collector.record(late_terminal)
         self.assertEqual(len(collector.snapshot()), 2)
 
+    def test_collector_rejected_record_does_not_mutate_snapshot_or_state(self):
+        collector = TransportAttemptCollector()
+        call = TransportInvocation("gemini", "model-x")
+        entered = call.enter()
+        collector.record(entered)
+        bad = TransportAttestation(entered.invocation_id, "groq", "model-x", TransportDisposition.TIMEOUT)
+        with self.assertRaises(ValueError):
+            collector.record(bad)
+        self.assertEqual(collector.snapshot(), (entered,))
+        self.assertEqual(collector.incomplete_invocations(), (entered.invocation_id,))
+        terminal = call.finish(TransportDisposition.TIMEOUT)
+        collector.record(terminal)
+        self.assertEqual(collector.incomplete_invocations(), ())
+
     def test_collector_reports_unfinished_attempts(self):
         collector = TransportAttemptCollector()
         call = TransportInvocation("gemini", "model-x")
