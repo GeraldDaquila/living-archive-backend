@@ -62,7 +62,8 @@ class StageALifecycleTests(unittest.TestCase):
         c.record(ev("b", 1, E.RESPONSE_HEADERS, 201))
         c.record(ev("b", 2, E.BODY_COMPLETE, 201, 4, "sha256:b"))
         c.record(ev("a", 2, E.BODY_FAILED, 200, 0))
-        self.assertEqual(c.incomplete_invocations(), ())
+        self.assertEqual(c.incomplete_invocations(), ("b",))
+        # BODY_COMPLETE records byte receipt only; decode/parse still remain.
         before = c.snapshot()
         with self.assertRaises(ValueError):
             c.record(ev("b", 4, E.DECODE_COMPLETE, 201, 4, "sha256:b"))
