@@ -15762,11 +15762,11 @@
       "admission_boundary": "Immutable standalone response-quality exemplar only; no runtime authority, exact-answer authority, active quality contribution, deterministic fallback eligibility, or display serial.",
       "observed_doorway_title": "Institutional Stewardship",
       "question_family_review": {
-        "family_id": "qf-pending-local-2606-mental-models",
+        "family_id": "qf-058f95cd9531cfa4",
         "classification": "NEW_QUESTION_FAMILY",
         "reviewed_by": "user",
         "reviewed_at": "2026-12-06",
-        "rationale": "User reviewed and explicitly approved this exact visitor-facing response for Gold Star elevation. No independent normalized-query family audit or held-out transfer evaluation is claimed.",
+        "rationale": "The canonical normalized exact visitor question has no existing approved family match. It is admitted as a new exact-question family solely as a standalone response-quality exemplar, not as a formal USE reasoning taxonomy family or active learning contributor.",
         "related_benchmark_ids": []
       }
     }
