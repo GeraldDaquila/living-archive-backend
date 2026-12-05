@@ -50,3 +50,11 @@ def test_capture_job_attests_outputs_with_github_workflow_provenance():
     # of provider-reported invocation fields or semantic quality.
     assert "run_provider_capture:" in workflow
     assert "default: false" in workflow
+
+
+def test_partial_checkpoint_upload_runs_after_failure_or_cancellation():
+    workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/objective-integrity-matched-pair.yml").read_text(encoding="utf-8")
+    checkpoint_step = workflow.split("Preserve partial arm checkpoint", 1)[1].split("Generate signed GitHub", 1)[0]
+    assert "if: failure() || cancelled()" in checkpoint_step
+    assert "capture-progress.json" in checkpoint_step
+    assert "retention-days: 7" in checkpoint_step

@@ -194,29 +194,55 @@ def _install_observers(composition, main_module):
 def _load_cases(case_set_path: Path = CASE_SET_PATH):
     """Load a pre-registered held-out suite and its explicit target lesson."""
     suite = json.loads(Path(case_set_path).read_text(encoding="utf-8"))
+    if not isinstance(suite, dict):
+        raise RuntimeError("Held-out evaluation case set must be a JSON object.")
     raw_cases = suite.get("cases", [])
     if not isinstance(raw_cases, list) or not raw_cases:
         raise RuntimeError("Held-out evaluation case set must contain a non-empty cases list.")
-    by_id = {
-        str(item.get("case_id") or ""): item
-        for item in raw_cases if isinstance(item, dict)
-    }
-    configured_ids = suite.get("case_ids")
-    case_ids = list(configured_ids) if isinstance(configured_ids, list) else (
-        list(CASE_IDS) if Path(case_set_path) == CASE_SET_PATH else list(by_id)
-    )
+    if "case_ids" not in suite:
+        raise RuntimeError("Held-out evaluation suite must explicitly preregister its case_ids list.")
+    by_id = {}
+    for item in raw_cases:
+        if not isinstance(item, dict):
+            raise RuntimeError("Held-out evaluation cases must be JSON objects.")
+        case_id = item.get("case_id")
+        if not isinstance(case_id, str) or not case_id.strip() or case_id != case_id.strip():
+            raise RuntimeError("Each held-out evaluation case must have a trimmed, non-empty string case_id.")
+        if case_id in by_id:
+            raise RuntimeError(f"Held-out evaluation case IDs must be unique: {case_id}")
+        by_id[case_id] = item
+    configured_ids = suite["case_ids"]
+    if not isinstance(configured_ids, list):
+        raise RuntimeError("Configured held-out case_ids must be a list of non-empty strings.")
+    if not all(isinstance(case_id, str) and case_id.strip() and case_id == case_id.strip() for case_id in configured_ids):
+        raise RuntimeError("Configured held-out case_ids must be a list of trimmed, non-empty strings.")
+    case_ids = list(configured_ids)
     if len(case_ids) < 3 or len(set(case_ids)) != len(case_ids):
         raise RuntimeError("Held-out evaluation requires at least three distinct case IDs.")
+    if set(case_ids) != set(by_id):
+        raise RuntimeError("Configured case_ids must select the entire case corpus; omitted or extra cases are not allowed.")
     missing = [case_id for case_id in case_ids if case_id not in by_id]
     if missing:
         raise RuntimeError("Held-out evaluation cases missing: " + ", ".join(missing))
     cases = [by_id[case_id] for case_id in case_ids]
-    families = {str(item.get("case_family") or "") for item in cases}
-    if "" in families or len(families) < 2:
+    evaluation_id = suite.get("evaluation_id")
+    if not isinstance(evaluation_id, str) or not evaluation_id.strip():
+        raise RuntimeError("Held-out evaluation suite must declare a non-empty string evaluation_id.")
+    for item in cases:
+        if not isinstance(item.get("query"), str) or not item["query"].strip():
+            raise RuntimeError(f"Held-out case {item['case_id']} must declare a non-empty string query.")
+        if not isinstance(item.get("case_family"), str) or not item["case_family"].strip():
+            raise RuntimeError(f"Held-out case {item['case_id']} must declare a non-empty string case_family.")
+        if "critical_dimensions" not in item or not isinstance(item["critical_dimensions"], list) or not item["critical_dimensions"] or not all(isinstance(entry, str) and entry.strip() for entry in item["critical_dimensions"]):
+            raise RuntimeError(f"Held-out case {item['case_id']} critical_dimensions must be a non-empty list of non-empty strings.")
+        if "rubric" not in item or not isinstance(item["rubric"], list) or not item["rubric"] or not all(isinstance(entry, str) and entry.strip() for entry in item["rubric"]):
+            raise RuntimeError(f"Held-out case {item['case_id']} rubric must be a non-empty list of non-empty strings.")
+    families = {item["case_family"] for item in cases}
+    if len(families) < 2:
         raise RuntimeError("Held-out evaluation requires at least two named case families.")
-    target_id = str(suite.get("target_benchmark_id") or suite.get("target_candidate_id") or TARGET_LESSON_ID).strip()
-    if not target_id:
-        raise RuntimeError("Held-out evaluation suite must name its target_benchmark_id.")
+    target_id = suite.get("target_benchmark_id")
+    if not isinstance(target_id, str) or not target_id.strip() or target_id != target_id.strip():
+        raise RuntimeError("Held-out evaluation suite must explicitly name a trimmed, non-empty string target_benchmark_id.")
     return suite, cases, target_id
 
 
@@ -312,7 +338,7 @@ def _effective_max_tokens(provider: str, model: str, operation: str, requested: 
     return min(effective, model_limit) if model_limit > 0 else effective
 
 
-def _generation_config_for_lane(provider: str, model: str, arm_state: dict, inter_call_delay_seconds: float) -> dict:
+def _generation_config_for_lane(provider: str, model: str, arm_state: dict) -> dict:
     """Fingerprint the effective provider payload settings, not another lane's defaults."""
     common = {
         "operation": arm_state.get("route_operation"),
@@ -323,7 +349,6 @@ def _generation_config_for_lane(provider: str, model: str, arm_state: dict, inte
         "requested_max_tokens": arm_state.get("requested_max_tokens"),
         "effective_max_tokens": arm_state.get("max_tokens"),
         "provider_timeout_seconds": arm_state.get("provider_timeout_seconds"),
-        "inter_call_delay_seconds": inter_call_delay_seconds,
         "evaluation_retry_policy": "one exact pinned provider/model; no alternate lane",
     }
     if provider == "gemini":
@@ -486,6 +511,209 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
         CAPTURE_CONTEXT.reset(token)
 
 
+def _valid_checkpoint_timestamp(value: str) -> bool:
+    """Accept bounded ISO-8601 timestamps with a terminal UTC marker or offset."""
+    if not isinstance(value, str) or len(value) > 64:
+        return False
+    normalized = value[:-1] + "+00:00" if value.endswith("Z") else value
+    try:
+        parsed = datetime.fromisoformat(normalized)
+    except (TypeError, ValueError):
+        return False
+    return parsed.tzinfo is not None and parsed.utcoffset() is not None
+
+
+def _write_capture_checkpoint(output_dir: Path, checkpoint: dict) -> Path:
+    """Atomically persist partial arm progress, never final/review/key artifacts."""
+    if not isinstance(checkpoint, dict) or checkpoint.get("status") != "in_progress":
+        raise ValueError("Capture checkpoint must be an in-progress object.")
+    if not isinstance(checkpoint.get("arms"), list):
+        raise ValueError("Capture checkpoint must contain an arms list.")
+    if type(checkpoint.get("completed_arm_count")) is not int:
+        raise ValueError("Capture checkpoint completed-arm count must be an integer.")
+    if checkpoint["completed_arm_count"] != len(checkpoint["arms"]):
+        raise ValueError("Capture checkpoint completed-arm count must match progress records.")
+    if not isinstance(checkpoint.get("evaluation_id"), str) or not checkpoint["evaluation_id"]:
+        raise ValueError("Capture checkpoint must identify its evaluation.")
+    if not isinstance(checkpoint.get("runtime_commit"), str) or not checkpoint["runtime_commit"]:
+        raise ValueError("Capture checkpoint must identify its runtime commit.")
+    if type(checkpoint.get("case_count")) is not int or checkpoint["case_count"] < 1:
+        raise ValueError("Capture checkpoint must declare a positive integer case count.")
+    if checkpoint.get("schema_version") not in (None, "1.0"):
+        raise ValueError("Capture checkpoint schema version must be 1.0.")
+    if checkpoint["case_count"] > 1000:
+        raise ValueError("Capture checkpoint case count exceeds the progress-artifact bound.")
+    if checkpoint["completed_arm_count"] > 2000:
+        raise ValueError("Capture checkpoint arm count exceeds the progress-artifact bound.")
+    for field in ("last_attempted_case_index", "last_completed_case_index"):
+        value = checkpoint.get(field)
+        if value is not None and (
+            type(value) is not int or not 1 <= value <= checkpoint["case_count"]
+        ):
+            raise ValueError(f"Capture checkpoint {field} must be a valid case index.")
+    for field in ("last_attempted_arm", "last_completed_arm"):
+        value = checkpoint.get(field)
+        if value is not None and (
+            not isinstance(value, str) or value not in {"control", "treatment"}
+        ):
+            raise ValueError(f"Capture checkpoint {field} must be a known arm.")
+    for field in ("evaluation_id", "runtime_commit", "provider", "model"):
+        value = checkpoint.get(field)
+        if value is not None and (
+            not isinstance(value, str) or not value or len(value) > 128
+            or any(character.isspace() for character in value)
+        ):
+            raise ValueError(f"Capture checkpoint {field} must be a bounded identifier.")
+    if checkpoint.get("note") is not None and checkpoint.get("note") != "Partial capture evidence only; not attested or a completed evaluation.":
+        raise ValueError("Capture checkpoint note must use the fixed partial-evidence disclaimer.")
+    # Persist only a deliberately small, public progress schema. Arm outputs
+    # contain response/provenance payloads and may acquire new sensitive fields
+    # over time; copying arbitrary nested result dictionaries here would make a
+    # denylist fragile and could leak final evidence into the partial artifact.
+    allowed_checkpoint_fields = {
+        "schema_version", "status", "evaluation_id", "runtime_commit",
+        "provider", "model", "case_count", "completed_arm_count", "arms",
+        "note", "in_flight_arm", "last_attempted_case_index",
+        "last_attempted_arm", "last_completed_case_index",
+        "last_completed_arm",
+    }
+    if set(checkpoint) - allowed_checkpoint_fields:
+        raise ValueError("Capture checkpoint contains fields outside the progress schema.")
+    if not all(
+        isinstance(arm, dict)
+        and set(arm) <= {"case_index", "case_id", "arm"}
+        and type(arm.get("case_index")) is int
+        and 1 <= arm["case_index"] <= checkpoint["case_count"]
+        and isinstance(arm.get("case_id"), str)
+        and 1 <= len(arm["case_id"]) <= 256
+        and not any(character.isspace() for character in arm["case_id"])
+        and isinstance(arm.get("arm"), str)
+        and arm.get("arm") in {"control", "treatment"}
+        for arm in checkpoint["arms"]
+    ):
+        raise ValueError("Capture checkpoint arms must contain progress metadata only.")
+    arm_keys = [(arm["case_index"], arm["arm"]) for arm in checkpoint["arms"]]
+    if len(arm_keys) != len(set(arm_keys)):
+        raise ValueError("Capture checkpoint cannot repeat a case/arm progress record.")
+    # The runner appends each case's arms in execution order, then advances
+    # to the next case. Enforce that progression so a valid-looking list
+    # cannot claim skipped cases, reversed case order, or >2 arms per case.
+    case_progress = []
+    for arm in checkpoint["arms"]:
+        case_index = arm["case_index"]
+        if not case_progress or case_progress[-1]["case_index"] != case_index:
+            if case_progress and case_progress[-1]["arm_count"] != 2:
+                raise ValueError("Capture checkpoint cannot advance past an incomplete case pair.")
+            if case_index != len(case_progress) + 1:
+                raise ValueError("Capture checkpoint case progress must be sequential from case 1.")
+            case_progress.append({"case_index": case_index, "arm_count": 0, "arms": []})
+        case_progress[-1]["arm_count"] += 1
+        case_progress[-1]["arms"].append(arm["arm"])
+        expected_order = (
+            ["control", "treatment"]
+            if case_index % 2 == 1
+            else ["treatment", "control"]
+        )
+        if case_progress[-1]["arms"] != expected_order[:case_progress[-1]["arm_count"]]:
+            raise ValueError("Capture checkpoint completed arms must follow the runner's counterbalanced order.")
+    case_ids_by_index = {}
+    for arm in checkpoint["arms"]:
+        prior_case_id = case_ids_by_index.setdefault(arm["case_index"], arm["case_id"])
+        if prior_case_id != arm["case_id"]:
+            raise ValueError("Capture checkpoint case ID must remain stable across arms.")
+    last_completed_index = checkpoint.get("last_completed_case_index")
+    last_completed_arm = checkpoint.get("last_completed_arm")
+    if (last_completed_index is None) != (last_completed_arm is None):
+        raise ValueError("Capture checkpoint last-completed case and arm must be supplied together.")
+    if last_completed_index is not None and checkpoint["arms"] and (
+        (last_completed_index, last_completed_arm)
+        != (checkpoint["arms"][-1]["case_index"], checkpoint["arms"][-1]["arm"])
+    ):
+        raise ValueError("Capture checkpoint last-completed metadata must identify the most recent completed arm.")
+    if last_completed_index is not None and not checkpoint["arms"]:
+        raise ValueError("Capture checkpoint cannot summarize a completed arm without completed records.")
+    last_attempted_index = checkpoint.get("last_attempted_case_index")
+    last_attempted_arm = checkpoint.get("last_attempted_arm")
+    if (last_attempted_index is None) != (last_attempted_arm is None):
+        raise ValueError("Capture checkpoint last-attempted case and arm must be supplied together.")
+    in_flight = checkpoint.get("in_flight_arm")
+    if in_flight is not None and not (
+        isinstance(in_flight, dict)
+        and set(in_flight) <= {"case_index", "case_id", "arm", "started_at"}
+        and type(in_flight.get("case_index")) is int
+        and 1 <= in_flight["case_index"] <= checkpoint["case_count"]
+        and isinstance(in_flight.get("case_id"), str)
+        and 1 <= len(in_flight["case_id"]) <= 256
+        and not any(character.isspace() for character in in_flight["case_id"])
+        and isinstance(in_flight.get("arm"), str)
+        and in_flight.get("arm") in {"control", "treatment"}
+        and isinstance(in_flight.get("started_at"), str)
+        and _valid_checkpoint_timestamp(in_flight["started_at"])
+    ):
+        raise ValueError("Capture checkpoint in-flight arm must contain valid progress metadata only.")
+    if in_flight is not None and (
+        (last_attempted_index, last_attempted_arm)
+        != (in_flight["case_index"], in_flight["arm"])
+    ):
+        raise ValueError("Capture checkpoint last-attempted metadata must match its in-flight arm.")
+    if in_flight is None and last_attempted_index is not None and (
+        (last_attempted_index, last_attempted_arm)
+        != (last_completed_index, last_completed_arm)
+    ):
+        raise ValueError("Capture checkpoint last-attempted metadata without an in-flight arm must match the most recent completed arm.")
+    if in_flight is not None:
+        in_flight_index = in_flight["case_index"]
+        in_flight_arm = in_flight["arm"]
+        # The runner completes control then treatment for each case and only
+        # then starts the next case. The checkpoint must not imply a future
+        # case or reverse the next arm in the currently active pair.
+        if in_flight_index > len(case_progress) + 1:
+            raise ValueError("Capture checkpoint in-flight case must be the next sequential case.")
+        if (
+            case_progress
+            and in_flight_index == len(case_progress) + 1
+            and case_progress[-1]["arm_count"] != 2
+        ):
+            raise ValueError("Capture checkpoint cannot start the next case before the prior pair is complete.")
+        if case_progress and in_flight_index == case_progress[-1]["case_index"]:
+            completed_for_case = [
+                arm["arm"] for arm in checkpoint["arms"]
+                if arm["case_index"] == in_flight_index
+            ]
+            expected_order = (
+                ["control", "treatment"]
+                if in_flight_index % 2 == 1
+                else ["treatment", "control"]
+            )
+            if completed_for_case == expected_order:
+                raise ValueError("Capture checkpoint in-flight case cannot already have both arms completed.")
+            expected_next_arm = expected_order[len(completed_for_case)]
+            if in_flight_arm != expected_next_arm:
+                raise ValueError("Capture checkpoint in-flight arm must follow the runner's counterbalanced order.")
+        elif in_flight_index == len(case_progress) + 1:
+            expected_order = (
+                ["control", "treatment"]
+                if in_flight_index % 2 == 1
+                else ["treatment", "control"]
+            )
+            if in_flight_arm != expected_order[0]:
+                raise ValueError("Capture checkpoint in-flight arm must start the next case in counterbalanced order.")
+        in_flight_key = (in_flight_index, in_flight_arm)
+        if in_flight_key in set(arm_keys):
+            raise ValueError("Capture checkpoint in-flight arm cannot already be marked completed.")
+        prior_in_flight_case_id = case_ids_by_index.get(in_flight["case_index"])
+        if prior_in_flight_case_id is not None and prior_in_flight_case_id != in_flight["case_id"]:
+            raise ValueError("Capture checkpoint in-flight case ID must match completed pair metadata.")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    target = output_dir / "capture-progress.json"
+    temporary = output_dir / "capture-progress.json.tmp"
+    temporary.write_text(
+        json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    temporary.replace(target)
+    return target
+
 def _counterbalanced_arm_order(case_index: int) -> tuple[str, str]:
     """Alternate treatment-first and control-first order across adjacent cases."""
     return ("control", "treatment") if case_index % 2 == 0 else ("treatment", "control")
@@ -587,7 +815,6 @@ async def capture(args) -> dict:
                     "schema_sha256": None,
                     "provider_timeout_seconds": args.provider_timeout_seconds,
                 },
-                args.inter_call_delay_seconds,
             )
         except ValueError:
             unsupported_lanes.append(f"{candidate_provider}/{candidate_model}")
@@ -685,6 +912,18 @@ async def capture(args) -> dict:
     records = []
     blind_cases = []
     unblinding = {}
+    checkpoint = {
+        "schema_version": "1.0",
+        "status": "in_progress",
+        "evaluation_id": suite["evaluation_id"],
+        "runtime_commit": runtime_commit,
+        "provider": provider,
+        "model": model,
+        "case_count": len(cases),
+        "completed_arm_count": 0,
+        "arms": [],
+        "note": "Partial capture evidence only; not attested or a completed evaluation.",
+    }
     try:
         transport = httpx.ASGITransport(app=main.app)
         async with httpx.AsyncClient(
@@ -710,6 +949,15 @@ async def capture(args) -> dict:
                     if provider_attempted and args.inter_call_delay_seconds:
                         await asyncio.sleep(args.inter_call_delay_seconds)
                     attempted_arm_order.append(arm)
+                    checkpoint["in_flight_arm"] = {
+                        "case_index": case_index + 1,
+                        "case_id": str(case.get("case_id") or ""),
+                        "arm": arm,
+                        "started_at": datetime.now(timezone.utc).isoformat(),
+                    }
+                    checkpoint["last_attempted_case_index"] = case_index + 1
+                    checkpoint["last_attempted_arm"] = arm
+                    _write_capture_checkpoint(args.output_dir, checkpoint)
                     print(
                         f"CAPTURE_PROGRESS start case={case_index + 1}/{len(cases)} "
                         f"case_id={case.get('case_id')} arm={arm} "
@@ -722,6 +970,16 @@ async def capture(args) -> dict:
                         args.timeout_seconds,
                     )
                     provider_attempted = True
+                    checkpoint["arms"].append({
+                        "case_index": case_index + 1,
+                        "case_id": str(case.get("case_id") or ""),
+                        "arm": arm,
+                    })
+                    checkpoint["completed_arm_count"] = len(checkpoint["arms"])
+                    checkpoint["last_completed_case_index"] = case_index + 1
+                    checkpoint["last_completed_arm"] = arm
+                    checkpoint["in_flight_arm"] = None
+                    _write_capture_checkpoint(args.output_dir, checkpoint)
                     print(
                         f"CAPTURE_PROGRESS done case={case_index + 1}/{len(cases)} "
                         f"case_id={case.get('case_id')} arm={arm} "
@@ -810,12 +1068,21 @@ async def capture(args) -> dict:
                     + "\nUSER_CONTENT_SHA256\n"
                     + str(control["user_content_sha256"] or "")
                 )
-                generation_config = _generation_config_for_lane(
-                    provider, model, control, args.inter_call_delay_seconds
-                )
-                generation_fingerprint = _sha256(
-                    json.dumps(generation_config, sort_keys=True, separators=(",", ":"))
-                )
+                # Store the same effective-settings fingerprint on each arm so the
+                # integrity gate can verify both arms independently. Sequencing is
+                # report metadata, not a generation setting, and is excluded here.
+                arm_generation_fingerprints = {}
+                for arm_name, arm_result in arms.items():
+                    generation_config = _generation_config_for_lane(
+                        provider, model, arm_result
+                    )
+                    arm_generation_fingerprints[arm_name] = _sha256(
+                        json.dumps(generation_config, sort_keys=True, separators=(",", ":"))
+                    )
+                    arm_result["generation_config_fingerprint"] = (
+                        arm_generation_fingerprints[arm_name]
+                    )
+                generation_fingerprint = arm_generation_fingerprints["control"]
 
                 record = {
                     "case_id": case["case_id"],
@@ -883,7 +1150,7 @@ async def capture(args) -> dict:
         "model": model,
         "provider_call_spacing_seconds": args.inter_call_delay_seconds,
         "provider_call_timeout_seconds": args.provider_timeout_seconds,
-        "arm_order_policy": "counterbalanced_by_case_index_control_first_on_even_treatment_first_on_odd",
+        "arm_order_policy": "counterbalanced_zero_based_case_index_even_control_first_odd_treatment_first",
         "composition_contract_version": COMPOSITION_CONTRACT_VERSION,
         "gold_star_registry_sha256": registry_sha,
         "selector_negative_control": {
@@ -893,6 +1160,7 @@ async def capture(args) -> dict:
             "semantic_certification": False,
         },
         "case_count": len(records),
+        "pre_registered_case_ids": [str(item["case_id"]) for item in cases],
         "case_family_count": len({item["case_family"] for item in records}),
         "passed_case_count": sum(item["acceptance"]["passed"] for item in records),
         "failed_case_count": sum(not item["acceptance"]["passed"] for item in records),
@@ -976,7 +1244,12 @@ def _build_evaluation_template(report: dict) -> dict:
     return {
         "schema_version": "1.0",
         "evaluation_id": report["evaluation_id"],
-        "status": "awaiting_blind_human_review",
+        "status": (
+            "awaiting_blind_human_review"
+            if (report.get("capture_integrity") or {}).get("passed") is True
+            else "blocked_capture_invalid"
+        ),
+        "capture_integrity": report.get("capture_integrity"),
         "instructions": (
             "Score Response A and Response B in the blind review package first. "
             "Only after scoring, consult the separate unblinding key and map scores "
@@ -990,6 +1263,135 @@ def _build_evaluation_template(report: dict) -> dict:
         ),
         "records": records,
     }
+
+
+
+
+def _build_blind_review_package(report: dict, blind_cases: list) -> dict:
+    """Package blind outputs while explicitly marking whether integrity permits review."""
+    integrity = report.get("capture_integrity") or {"passed": False, "interpretation": "capture_invalid"}
+    eligible = integrity.get("passed") is True
+    return {
+        "schema_version": "1.0",
+        "blind": True,
+        "capture_integrity": integrity,
+        "review_eligible": eligible,
+        "review_block_reason": None if eligible else "capture_invalid",
+        "cases": blind_cases,
+        "scoring_scale": report["human_review_template"]["scale"],
+        "hard_gates": report["human_review_template"]["hard_gates"],
+        "reviewer_verdicts": [
+            {"value": "improved", "guidance": "Treatment is materially better overall than control."},
+            {"value": "not_improved", "guidance": "Treatment is not materially better than control."},
+            {"value": "regressed", "guidance": "Treatment is materially worse or violates a required boundary."},
+            {"value": "inconclusive", "guidance": "The evidence does not support a reliable comparison."},
+        ],
+        "na_reason_codes": [
+            "not_relevant_to_question",
+            "no_archive_specific_claim",
+            "no_doorway_requested_or_permitted",
+            "dimension_not_applicable_to_case",
+        ],
+    }
+
+
+def _capture_integrity_passed(report: dict) -> bool:
+    """Gate paired evidence integrity, not provider-reported lesson adoption."""
+    cases = report.get("cases")
+    expected_case_ids = report.get("pre_registered_case_ids")
+    if (
+        not isinstance(cases, list) or not cases
+        or not isinstance(expected_case_ids, list)
+        or len(expected_case_ids) < 3
+        or not all(
+            isinstance(case_id, str) and case_id and case_id == case_id.strip()
+            for case_id in expected_case_ids
+        )
+        or len(set(expected_case_ids)) != len(expected_case_ids)
+    ):
+        return False
+    # Treat this integrity gate as adversarial input: don't stringify malformed
+    # identifiers or allow unhashable values to escape as a TypeError.
+    if not all(
+        isinstance(item, dict)
+        and isinstance(item.get("case_id"), str)
+        and item["case_id"]
+        and item["case_id"] == item["case_id"].strip()
+        and isinstance(item.get("case_family"), str)
+        and item["case_family"]
+        and item["case_family"] == item["case_family"].strip()
+        for item in cases
+    ):
+        return False
+    actual_case_ids = [item["case_id"] for item in cases]
+    actual_families = {item["case_family"] for item in cases}
+    if (
+        len(actual_case_ids) != len(cases)
+        or actual_case_ids != expected_case_ids
+        or len(actual_families) < 2
+        or "" in actual_families
+    ):
+        return False
+    for item in cases:
+        if not isinstance(item, dict):
+            return False
+        control = item.get("control")
+        treatment = item.get("treatment")
+        if not isinstance(control, dict) or not isinstance(treatment, dict):
+            return False
+        if not all(
+            arm.get("http_status") == 200
+            and arm.get("ok") is True
+            and arm.get("llm_invoked") is True
+            and arm.get("provider") == report.get("provider")
+            and arm.get("model") == report.get("model")
+            and arm.get("response")
+            and arm.get("base_system_prompt_sha256")
+            and arm.get("route_input_system_prompt_sha256")
+            and arm.get("user_content_sha256")
+            and arm.get("generation_config_fingerprint")
+            and arm.get("schema_mode") is not None
+            and arm.get("schema_sha256") is not None
+            and arm.get("provider_timeout_seconds") is not None
+            for arm in (control, treatment)
+        ):
+            return False
+        # Both arms must derive from the same non-adaptive base prompt. The
+        # actual route prompt may differ because treatment intentionally adds the
+        # governed Gold Star contribution.
+        if control.get("base_system_prompt_sha256") != treatment.get("base_system_prompt_sha256"):
+            return False
+        # The intervention must actually alter the system prompt sent to the
+        # provider. A recorded acceptance failure is not enough: otherwise an
+        # unchanged control/treatment pair could be incorrectly cleared for review.
+        if (
+            not control.get("route_input_system_prompt_sha256")
+            or not treatment.get("route_input_system_prompt_sha256")
+            or control.get("route_input_system_prompt_sha256")
+            == treatment.get("route_input_system_prompt_sha256")
+        ):
+            return False
+        expected_base_fingerprint = _sha256(
+            "NON_ADAPTIVE_BASE_SYSTEM_PROMPT_SHA256\n"
+            + str(control.get("base_system_prompt_sha256") or "")
+            + "\nUSER_CONTENT_SHA256\n"
+            + str(control.get("user_content_sha256") or "")
+        )
+        if item.get("base_prompt_fingerprint") != expected_base_fingerprint:
+            return False
+        if control.get("user_content_sha256") != treatment.get("user_content_sha256"):
+            return False
+        if control.get("generation_config_fingerprint") != treatment.get("generation_config_fingerprint"):
+            return False
+        if control.get("schema_mode") != treatment.get("schema_mode"):
+            return False
+        if control.get("schema_sha256") != treatment.get("schema_sha256"):
+            return False
+        if control.get("provider_timeout_seconds") != treatment.get("provider_timeout_seconds"):
+            return False
+        if not item.get("base_prompt_fingerprint") or not item.get("generation_config_fingerprint"):
+            return False
+    return True
 
 
 def main_cli() -> int:
@@ -1022,30 +1424,25 @@ def main_cli() -> int:
     output_dir.mkdir(parents=True, exist_ok=True)
     blind_cases = report.pop("_blind_review_cases")
     unblinding_key = report.pop("_unblinding_key")
+    capture_integrity_passed = _capture_integrity_passed(report)
+    report["capture_integrity"] = {
+        "passed": capture_integrity_passed,
+        "meaning": (
+            "All paired arms returned HTTP 200 with verified attribution to the "
+            "same selected Provider Bank lane and recorded prompt/config fingerprints. "
+            "This does not require provider-reported lesson selection or semantic application."
+        ),
+        "interpretation": "intention_to_treat_blind_review_eligible" if capture_integrity_passed else "capture_invalid",
+    }
+    # Record capture validity in the signed evidence artifact and blind scoring
+    # template, not only in the console summary.
     evaluation_template = _build_evaluation_template(report)
     (output_dir / "matched-pair-evidence.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     (output_dir / "blind-review-package.json").write_text(
-        json.dumps({
-            "schema_version": "1.0",
-            "blind": True,
-            "cases": blind_cases,
-            "scoring_scale": report["human_review_template"]["scale"],
-            "hard_gates": report["human_review_template"]["hard_gates"],
-            "reviewer_verdicts": [
-                {"value": "improved", "guidance": "Treatment is materially better overall than control."},
-                {"value": "not_improved", "guidance": "Treatment is not materially better than control."},
-                {"value": "regressed", "guidance": "Treatment is materially worse or violates a required boundary."},
-                {"value": "inconclusive", "guidance": "The evidence does not support a reliable comparison."},
-            ],
-            "na_reason_codes": [
-                "not_relevant_to_question",
-                "no_archive_specific_claim",
-                "no_doorway_requested_or_permitted",
-                "dimension_not_applicable_to_case",
-            ],
-        }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps(_build_blind_review_package(report, blind_cases), ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
     )
     (output_dir / "unblinding-key.json").write_text(
         json.dumps(unblinding_key, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
@@ -1054,14 +1451,18 @@ def main_cli() -> int:
         json.dumps(evaluation_template, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
+    # Per-case lesson retrieval, selection, and application gates remain separately
+    # recorded in acceptance. They are diagnostic/mediator outcomes, not a reason
+    # to discard valid blinded answers from an intention-to-treat quality comparison.
     summary = {
         key: report[key] for key in (
             "runtime_commit", "provider", "model", "target_benchmark_id", "case_count",
             "passed_case_count", "failed_case_count",
         )
     }
+    summary["capture_integrity"] = report["capture_integrity"]
     print(json.dumps(summary, indent=2))
-    return 0 if report["failed_case_count"] == 0 else 1
+    return 0 if capture_integrity_passed else 1
 
 
 if __name__ == "__main__":

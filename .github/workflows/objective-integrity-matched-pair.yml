@@ -41,7 +41,7 @@ jobs:
       - name: Validate pre-registered objective-integrity cohort
         run: |
           test -f docs/qa/objective_integrity_matched_pair_cases_provider_bank.json
-          PYTHONPATH=. python -m pytest -q tests/test_gold_star_objective_integrity_matched_pair.py tests/test_gold_star_matched_pair_capture.py tests/test_gold_star_matched_pair_workflow.py tests/test_gold_star_objective_integrity_matched_pair_workflow.py tests/test_gold_star_adaptation_evaluation.py
+          PYTHONPATH=. python -m pytest -q tests/test_gold_star_objective_integrity_matched_pair.py tests/test_gold_star_matched_pair_capture.py tests/test_gold_star_matched_pair_workflow.py tests/test_gold_star_objective_integrity_matched_pair_workflow.py tests/test_gold_star_adaptation_evaluation.py tests/test_gold_star_capture_checkpoint.py
       - name: Verify candidate-local suite wiring
         run: python -m compileall -q scripts/capture_gold_star_matched_pairs.py
 
@@ -89,6 +89,14 @@ jobs:
           --provider-timeout-seconds 10
           --inter-call-delay-seconds 65
           --output-dir artifacts/objective-integrity-matched-pairs-provider-bank
+      - name: Preserve partial arm checkpoint after failure or cancellation
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: objective-integrity-partial-capture-${{ github.run_id }}
+          path: artifacts/objective-integrity-matched-pairs-provider-bank/capture-progress.json
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Generate signed GitHub provenance attestations for capture outputs
         uses: actions/attest@v4
         with:

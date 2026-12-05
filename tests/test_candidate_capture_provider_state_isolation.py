@@ -32,11 +32,11 @@ def test_each_arm_starts_from_same_state_and_suppresses_shared_hooks():
         assert bank._sync_shared_state() is None
         assert bank._persist_shared_state() is True
         bank._STATE["provider_cursor"] += 99
-        return {"arm": args[-1]}
+        return {"arm": args[-2]}
 
     wrapped = _make_isolated_request_arm(request_arm, bank)
-    assert asyncio.run(wrapped(None, None, "p", "m", "q", "control")) == {"arm": "control"}
-    assert asyncio.run(wrapped(None, None, "p", "m", "q", "treatment")) == {"arm": "treatment"}
+    assert asyncio.run(wrapped(None, None, "p", "m", "q", "control", 90)) == {"arm": "control"}
+    assert asyncio.run(wrapped(None, None, "p", "m", "q", "treatment", 90)) == {"arm": "treatment"}
 
     assert observed == [baseline, baseline]
     assert bank._STATE == baseline
@@ -58,7 +58,7 @@ def test_original_hooks_and_baseline_restore_after_arm_exception():
 
     wrapped = _make_isolated_request_arm(failing_request, bank)
     with pytest.raises(RuntimeError, match="simulated capture failure"):
-        asyncio.run(wrapped(None, None, "p", "m", "q", "control"))
+        asyncio.run(wrapped(None, None, "p", "m", "q", "control", 90))
 
     assert bank._STATE == {"models": {"lane": {"failures": 2}}, "quality": {}, "provider_cursor": 4}
     assert bank._sync_shared_state is original_sync

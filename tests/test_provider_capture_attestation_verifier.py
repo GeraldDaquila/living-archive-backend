@@ -1,3 +1,4 @@
+import hashlib
 import json
 import subprocess
 import tempfile
@@ -24,7 +25,12 @@ class ProviderCaptureAttestationVerifierTests(unittest.TestCase):
             artifact = Path(tmp) / "evidence.json"
             artifact.write_text("{}", encoding="utf-8")
             completed = subprocess.CompletedProcess(
-                args=["gh"], returncode=0, stdout=json.dumps([{"verificationResult": {}}]), stderr=""
+                args=["gh"], returncode=0, stdout=json.dumps([{
+                    "verificationResult": {
+                        "signature": {"certificate": {"identity": "signed"}},
+                        "statement": {"subject": [{"digest": {"sha256": hashlib.sha256(b"{}").hexdigest()}}]},
+                    }
+                }]), stderr=""
             )
             with patch("scripts.verify_provider_capture_attestations.subprocess.run", return_value=completed) as run:
                 result = verify_artifact(artifact)
@@ -36,6 +42,86 @@ class ProviderCaptureAttestationVerifierTests(unittest.TestCase):
             self.assertIn(SIGNER_WORKFLOW, command)
             self.assertIn("--format", command)
             self.assertIn("json", command)
+
+
+    def test_missing_certificate_at_documented_signature_path_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            artifact = Path(tmp) / "evidence.json"
+            artifact.write_text("{}", encoding="utf-8")
+            completed = subprocess.CompletedProcess(
+                args=["gh"], returncode=0, stdout=json.dumps([{
+                    "verificationResult": {
+                        "certificate": {"identity": "signed"},
+                        "statement": {"subject": [{"digest": {"sha256": hashlib.sha256(b"{}").hexdigest()}}]},
+                    }
+                }]), stderr=""
+            )
+            with patch("scripts.verify_provider_capture_attestations.subprocess.run", return_value=completed):
+                result = verify_artifact(artifact)
+            self.assertFalse(result["verified"])
+
+
+    def test_artifact_read_error_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            artifact = Path(tmp) / "evidence.json"
+            artifact.write_text("{}", encoding="utf-8")
+            completed = subprocess.CompletedProcess(
+                args=["gh"], returncode=0, stdout=json.dumps([{
+                    "verificationResult": {
+                        "signature": {"certificate": {"identity": "signed"}},
+                        "statement": {"subject": [{"digest": {"sha256": hashlib.sha256(b"{}").hexdigest()}}]},
+                    }
+                }]), stderr=""
+            )
+            with patch("scripts.verify_provider_capture_attestations.subprocess.run", return_value=completed), patch.object(Path, "read_bytes", side_effect=OSError("read denied")):
+                result = verify_artifact(artifact)
+            self.assertFalse(result["verified"])
+            self.assertEqual(result["reason"], "artifact_read_failed")
+
+    def test_cli_verifies_private_snapshot_of_original_artifact_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            artifact = Path(tmp) / "evidence.json"
+            artifact.write_text("{}", encoding="utf-8")
+            completed = subprocess.CompletedProcess(
+                args=["gh"], returncode=0, stdout=json.dumps([{
+                    "verificationResult": {
+                        "signature": {"certificate": {"identity": "signed"}},
+                        "statement": {"subject": [{"digest": {"sha256": hashlib.sha256(b"{}").hexdigest()}}]},
+                    }
+                }]), stderr=""
+            )
+
+            def inspect_snapshot(command, **kwargs):
+                snapshot = Path(command[3])
+                self.assertNotEqual(snapshot, artifact)
+                self.assertEqual(snapshot.read_bytes(), b"{}")
+                return completed
+
+            with patch("scripts.verify_provider_capture_attestations.subprocess.run", side_effect=inspect_snapshot):
+                result = verify_artifact(artifact)
+            self.assertTrue(result["verified"])
+
+    def test_artifact_replacement_during_verification_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            artifact = Path(tmp) / "evidence.json"
+            artifact.write_text("{}", encoding="utf-8")
+            completed = subprocess.CompletedProcess(
+                args=["gh"], returncode=0, stdout=json.dumps([{
+                    "verificationResult": {
+                        "signature": {"certificate": {"identity": "signed"}},
+                        "statement": {"subject": [{"digest": {"sha256": hashlib.sha256(b"{}").hexdigest()}}]},
+                    }
+                }]), stderr=""
+            )
+
+            def replace_artifact(*args, **kwargs):
+                artifact.write_text('{"replaced":true}', encoding="utf-8")
+                return completed
+
+            with patch("scripts.verify_provider_capture_attestations.subprocess.run", side_effect=replace_artifact):
+                result = verify_artifact(artifact)
+            self.assertFalse(result["verified"])
+            self.assertEqual(result["reason"], "artifact_changed_during_verification")
 
     def test_verifier_failure_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -55,7 +141,12 @@ class ProviderCaptureAttestationVerifierTests(unittest.TestCase):
             for name in REQUIRED_ARTIFACTS:
                 (directory / name).write_text("{}", encoding="utf-8")
             completed = subprocess.CompletedProcess(
-                args=["gh"], returncode=0, stdout=json.dumps([{"verified": True}]), stderr=""
+                args=["gh"], returncode=0, stdout=json.dumps([{
+                    "verificationResult": {
+                        "signature": {"certificate": {"identity": "signed"}},
+                        "statement": {"subject": [{"digest": {"sha256": hashlib.sha256(b"{}").hexdigest()}}]},
+                    }
+                }]), stderr=""
             )
             with patch("scripts.verify_provider_capture_attestations.subprocess.run", return_value=completed):
                 result = verify_capture_directory(directory)
@@ -66,6 +157,39 @@ class ProviderCaptureAttestationVerifierTests(unittest.TestCase):
             self.assertFalse(result["semantic_quality_or_efficacy_certified"])
             self.assertFalse(result["review_authorized"])
             self.assertEqual(result["artifact_count"], 4)
+
+
+    def test_nonempty_json_without_verification_result_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            artifact = Path(tmp) / "evidence.json"
+            artifact.write_text("{}", encoding="utf-8")
+            completed = subprocess.CompletedProcess(
+                args=["gh"], returncode=0, stdout=json.dumps([{"unverified": True}]), stderr=""
+            )
+            with patch("scripts.verify_provider_capture_attestations.subprocess.run", return_value=completed):
+                result = verify_artifact(artifact)
+            self.assertFalse(result["verified"])
+            self.assertEqual(
+                result["reason"],
+                "attestation_result_missing_certificate_or_matching_subject_digest",
+            )
+
+    def test_attestation_result_with_wrong_subject_digest_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            artifact = Path(tmp) / "evidence.json"
+            artifact.write_text("{}", encoding="utf-8")
+            completed = subprocess.CompletedProcess(
+                args=["gh"], returncode=0,
+                stdout=json.dumps([{
+                    "verificationResult": {
+                        "signature": {"certificate": {"identity": "signed"}},
+                        "statement": {"subject": [{"digest": {"sha256": "wrong-digest"}}]},
+                    }
+                }]), stderr=""
+            )
+            with patch("scripts.verify_provider_capture_attestations.subprocess.run", return_value=completed):
+                result = verify_artifact(artifact)
+            self.assertFalse(result["verified"])
 
     def test_missing_one_of_four_artifacts_fails_directory_verification(self):
         with tempfile.TemporaryDirectory() as tmp:

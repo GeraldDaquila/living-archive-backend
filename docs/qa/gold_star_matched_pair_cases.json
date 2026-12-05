@@ -58,5 +58,11 @@
         "Provide a way to challenge application and review outcomes for unintended harms."
       ]
     }
-  ]
+  ],
+  "case_ids": [
+    "heldout-community-rule-design-transfer-001",
+    "heldout-community-rule-necessity-002",
+    "heldout-community-rule-burdens-003"
+  ],
+  "target_benchmark_id": "gs-2026-11-23-community-rule-design-liberty-shared-obligations"
 }

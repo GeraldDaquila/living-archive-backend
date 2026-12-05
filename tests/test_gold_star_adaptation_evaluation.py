@@ -97,6 +97,26 @@ def test_pair_rejects_different_applicability_between_control_and_treatment():
     assert result["reason"] == "paired_applicability_mismatch"
 
 
+def test_review_timestamp_must_include_explicit_timezone():
+    pair = _pair()
+    pair["reviewed_at"] = "2026-11-21T10:00:00"
+    result = evaluation.evaluate_paired_case(pair)
+    assert result["valid"] is False
+    assert result["reason"] == "reviewed_at_timezone_required"
+
+    pair["reviewed_at"] = "2026-11-21T10:00:00+00:00"
+    result = evaluation.evaluate_paired_case(pair)
+    assert result["valid"] is True
+
+
+def test_review_timestamp_only_normalizes_terminal_utc_marker():
+    pair = _pair()
+    pair["reviewed_at"] = "2026-11-21Z10:00:00"
+    result = evaluation.evaluate_paired_case(pair)
+    assert result["valid"] is False
+    assert result["reason"] == "reviewed_at_timezone_required"
+
+
 def test_candidate_delivery_without_blind_human_review_is_not_evaluation():
     pair = _pair()
     pair["blind_review"] = False
@@ -125,6 +145,12 @@ def test_reviewer_disagreement_remains_review_required():
     pair = _pair(verdict="inconclusive")
     result = evaluation.evaluate_paired_case(pair)
     assert result["status"] == "review_required"
+
+
+def test_batch_rejects_empty_oversized_and_non_mapping_inputs():
+    assert evaluation.evaluate_batch([])["reason"] == "empty_records"
+    assert evaluation.evaluate_batch([_pair()] * 101)["reason"] == "batch_size_exceeds_limit"
+    assert evaluation.evaluate_batch([_pair(), "not-a-review-pair"])["reason"] == "record_not_mapping"
 
 
 def test_batch_requires_multiple_cases_and_distinct_families():
@@ -755,3 +781,13 @@ def test_gold_star_transfer_terminal_omission_synchronizes_nested_evidence_and_d
     assert nested["answer_envelope"]["evidence"]["validation_status"] == "not_applicable"
     assert nested["answer_envelope"]["doorway"]["state"] == "intentionally_omitted_with_reason"
     assert nested["answer_envelope"]["doorway"]["prohibited_by_question_contract"] is True
+
+
+def test_critical_dimensions_must_be_members_of_the_canonical_rubric():
+    pair = _pair()
+    pair["critical_dimensions"] = ["invented_bonus_dimension"]
+    for arm_name in ("control", "treatment"):
+        pair[arm_name]["scores"]["invented_bonus_dimension"] = 2
+    result = evaluation.evaluate_paired_case(pair)
+    assert result["valid"] is False
+    assert result["reason"] == "invalid_critical_dimensions"
