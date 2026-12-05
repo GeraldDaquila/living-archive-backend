@@ -49,6 +49,16 @@ def verify_run(
         or any(c not in "0123456789abcdefABCDEF" for c in expected_sha)
     ):
         return {"verified": False, "reason": "invalid_expected_sha"}
+    if (
+        isinstance(expected_pr_number, bool)
+        or not isinstance(expected_pr_number, int)
+        or expected_pr_number <= 0
+    ):
+        return {"verified": False, "reason": "invalid_expected_pr_number"}
+    if not isinstance(expected_base_branch, str) or not expected_base_branch.strip():
+        return {"verified": False, "reason": "invalid_expected_base_branch"}
+    if not isinstance(expected_head_branch, str) or not expected_head_branch.strip():
+        return {"verified": False, "reason": "invalid_expected_head_branch"}
     command = [
         gh, "run", "view", str(run_id), "--repo", REPOSITORY,
         "--json", "databaseId,name,workflowName,event,status,conclusion,headSha,headBranch,pullRequests,jobs",
