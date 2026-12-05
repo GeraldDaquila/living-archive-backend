@@ -155,6 +155,9 @@ def validate_evidence(
     except ValueError as exc:
         return errors + [str(exc)]
 
+    if set(results) != mandatory:
+        errors.append("evidence results inventory must exactly match mandatory suite inventory")
+
     for suite_id in sorted(mandatory):
         record: Any = results.get(suite_id)
         if not isinstance(record, dict):
