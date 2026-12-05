@@ -25,6 +25,36 @@ class MockConsumerReceiptTests(unittest.TestCase):
             actual_input=payload,
         ))
 
+    def test_consumer_rejects_receipt_not_issued_by_itself(self):
+        consumer, receipt, payload = self.fixture()
+        forged = replace(receipt, receipt_id="invented-receipt-id")
+        with self.assertRaisesRegex(ValueError, "not issued"):
+            consumer.validate_issued_receipt(
+                forged, invocation_id="attempt-7", provider="gemini",
+                model="model-x", transform_id="json-extract-v1",
+                actual_input=payload,
+            )
+        other_consumer = MockProviderBankConsumer()
+        with self.assertRaisesRegex(ValueError, "not issued"):
+            other_consumer.validate_issued_receipt(
+                receipt, invocation_id="attempt-7", provider="gemini",
+                model="model-x", transform_id="json-extract-v1",
+                actual_input=payload,
+            )
+
+    def test_receipt_cannot_be_validated_before_consumer_mints_it(self):
+        consumer = MockProviderBankConsumer()
+        receipt = MockProviderBankConsumer().accept(
+            invocation_id="attempt-7", provider="gemini", model="model-x",
+            transform_id="json-extract-v1", actual_input=b"selected canonical output",
+        )
+        with self.assertRaisesRegex(ValueError, "not issued"):
+            consumer.validate_issued_receipt(
+                receipt, invocation_id="attempt-7", provider="gemini",
+                model="model-x", transform_id="json-extract-v1",
+                actual_input=b"selected canonical output",
+            )
+
     def test_changed_consumer_input_rejected(self):
         _, receipt, payload = self.fixture()
         with self.assertRaisesRegex(ValueError, "exact selected input"):
