@@ -93,6 +93,8 @@ def validate_report_directory(
         if not isinstance(results, dict):
             errors.append("full-suite results must be an object")
         else:
+            if set(results) != mandatory_ids:
+                errors.append("full-suite results inventory must exactly match mandatory suite inventory")
             for suite_id in sorted(mandatory_ids):
                 record = results.get(suite_id)
                 if not isinstance(record, dict):
