@@ -81,3 +81,10 @@ Extended the mock consumer with validate_issued_receipt, which requires the exac
 This is deliberately only an in-process object-identity/issuance simulation. It is ephemeral, forgeable through Python/runtime control, and does not establish authenticated durable receipt storage, independent Provider Bank acceptance, or transport origin. The generic verifier remains useful for checking receipt fields; consumer membership must be checked when testing issuance lifecycle.
 
 Commits: b4df7213f9ac9fa8572c86f6bdf8ac279cac473d (issuer membership method), f7568b132d605366a5f63cbe5e5b3f9ad4c6b6e9 (adversarial tests). Exact-head CI status is pending; do not claim these tests passed until the workflow completes.
+
+
+## Receipt-suite CI and replay guard checkpoint — 2026-12-05
+
+The exact commit `562619d1bc2dc33c9bef8f9b034e1497321c34d9` ran [Transport-origin attestation prototype tests #260](https://github.com/GeraldDaquila/living-archive-backend/actions/runs/47455253471) successfully. The deterministic job passed all listed suites, including the newly added mock consumer receipt suite. That workflow validated the pre-replay-guard receipt version.
+
+Follow-on commits `dac772a86e4a3fe9af11d08b634e73539c0b7f53` and `c9ae6b0fd6264d488f2ffa2fa5ca0549a657a5a6` add a mock-only one-shot validation set and a replay rejection test. Exact-head CI for the replay-guard version is pending. The one-shot set is in-memory and per consumer instance; it does not provide distributed replay protection or durable/authenticated acceptance.
