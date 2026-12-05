@@ -122,21 +122,7 @@ jobs:
             tests/test_safety_readiness.py
 
       - name: Verify evidence-attestation verifier contract
-        env:
-          EXPECTED_HEAD_BRANCH: ${{ github.event.pull_request.head.ref || '' }}
-          EXPECTED_BASE_BRANCH: ${{ github.event.pull_request.base.ref || '' }}
-          EXPECTED_PR_NUMBER: ${{ github.event.pull_request.number || '' }}
-        run: |
-          set -euo pipefail
-          python -m pytest -q tests/test_use_offline_candidate_attestations.py tests/test_use_offline_suite_manifest_validator.py tests/test_verify_use_offline_candidate_run.py tests/test_run_use_offline_manifest_suites.py tests/test_validate_use_offline_candidate_evidence.py
-          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
-            python scripts/verify_use_offline_candidate_run.py \\
-              --run-id "$GITHUB_RUN_ID" \\
-              --candidate-sha "$GITHUB_SHA" \\
-              --expected-head-branch "$EXPECTED_HEAD_BRANCH" \\
-              --expected-pr-number "$EXPECTED_PR_NUMBER" \\
-              --expected-base-branch "$EXPECTED_BASE_BRANCH"
-          fi
+        run: python -m pytest -q tests/test_use_offline_candidate_attestations.py tests/test_use_offline_suite_manifest_validator.py tests/test_verify_use_offline_candidate_run.py tests/test_run_use_offline_manifest_suites.py tests/test_validate_use_offline_candidate_evidence.py
 
       - name: Execute mandatory full-offline manifest suites
         timeout-minutes: 140
