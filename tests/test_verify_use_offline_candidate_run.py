@@ -23,6 +23,12 @@ def successful_run():
         "conclusion": "success",
         "headSha": SHA,
         "headBranch": HEAD_BRANCH,
+        "pullRequests": [{
+            "number": 2601,
+            "baseRefName": BASE_BRANCH,
+            "headRefName": HEAD_BRANCH,
+            "headSha": SHA,
+        }],
         "jobs": [{
             "name": REQUIRED_JOB,
             "status": "completed",
@@ -49,7 +55,10 @@ class CandidateRunEvidenceTests(unittest.TestCase):
         )
         with patch("scripts.verify_use_offline_candidate_run.subprocess.run",
                    return_value=proc):
-            return verify_run(12345, SHA, expected_head_branch=HEAD_BRANCH)
+            return verify_run(
+                12345, SHA, expected_head_branch=HEAD_BRANCH,
+                expected_pr_number=2601, expected_base_branch=BASE_BRANCH,
+            )
 
     def test_exact_successful_run_and_required_steps_pass(self):
         result = self.invoke(successful_run())
@@ -179,6 +188,38 @@ class AdditionalCandidateRunEvidenceTests(CandidateRunEvidenceTests):
         result = self.invoke(payload)
         self.assertFalse(result["verified"])
         self.assertFalse(result["checks"]["required_job_unique"])
+
+
+    def test_wrong_pull_request_number_fails(self):
+        payload = successful_run()
+        payload["pullRequests"][0]["number"] = 2602
+        result = self.invoke(payload)
+        self.assertFalse(result["verified"])
+        self.assertFalse(result["checks"]["expected_pr_identity_valid"])
+
+    def test_wrong_base_branch_fails(self):
+        payload = successful_run()
+        payload["pullRequests"][0]["baseRefName"] = "main"
+        result = self.invoke(payload)
+        self.assertFalse(result["verified"])
+
+    def test_pull_request_head_sha_mismatch_fails_even_when_run_sha_matches(self):
+        payload = successful_run()
+        payload["pullRequests"][0]["headSha"] = "b" * 40
+        result = self.invoke(payload)
+        self.assertFalse(result["verified"])
+
+    def test_missing_pull_request_association_fails_closed(self):
+        payload = successful_run()
+        payload.pop("pullRequests")
+        self.assertFalse(self.invoke(payload)["verified"])
+
+    def test_duplicate_pull_request_association_fails_closed(self):
+        payload = successful_run()
+        payload["pullRequests"].append(dict(payload["pullRequests"][0]))
+        result = self.invoke(payload)
+        self.assertFalse(result["verified"])
+        self.assertFalse(result["checks"]["pull_request_identity_unique"])
 
     def test_duplicate_required_step_names_fail_closed(self):
         payload = successful_run()
