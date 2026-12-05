@@ -37,6 +37,11 @@ class MockAdapterAcceptanceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             replace(result, extracted_bytes=b"altered-after-acceptance")
 
+    def test_result_copy_cannot_swap_response_bytes_without_binding_update(self):
+        result = run_mock_adapter_acceptance("Gemini", "model-a", b"valid")
+        with self.assertRaises(ValueError):
+            replace(result, response_bytes=b"different-response")
+
     def test_result_copy_cannot_drop_immutable_event_container(self):
         result = run_mock_adapter_acceptance("Gemini", "model-a", b"valid")
         with self.assertRaises(TypeError):
