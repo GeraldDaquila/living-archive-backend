@@ -75,3 +75,51 @@ def valid_verified_statement(artifact=None):
         "statement": {"subject": [{"name": name, "digest": {"sha256": hashlib.sha256(payload).hexdigest()}}],
                       "predicateType": "https://slsa.dev/provenance/v1"},
     }}]
+
+
+
+class CandidateAttestationVerifierTests(unittest.TestCase):
+    def test_inventory_includes_bundled_manifest_subject(self):
+        self.assertEqual(
+            REPORT_NAMES,
+            ("report.json", "report.md", "full-suite-report.json", "manifest.v1.json"),
+        )
+
+    def test_directory_verification_checks_all_four_attested_subjects(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            write_reports(root, detailed=valid_detailed())
+            verified = {"verified": True, "artifact": "fixture"}
+            with patch(
+                "scripts.verify_use_offline_candidate_attestations.verify_artifact",
+                return_value=verified,
+            ) as verifier:
+                result = verify_report_directory(root)
+            self.assertTrue(result["all_artifacts_verified"])
+            self.assertEqual(verifier.call_count, 4)
+            self.assertEqual(
+                [call.args[0].name for call in verifier.call_args_list],
+                list(REPORT_NAMES),
+            )
+
+    def test_missing_manifest_attestation_subject_fails_closed(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            write_reports(root, detailed=valid_detailed())
+            outcomes = {
+                name: {"verified": True, "artifact": name}
+                for name in REPORT_NAMES
+            }
+            outcomes["manifest.v1.json"] = {
+                "verified": False, "artifact": "manifest.v1.json",
+                "reason": "artifact_missing",
+            }
+            with patch(
+                "scripts.verify_use_offline_candidate_attestations.verify_artifact",
+                side_effect=lambda path, gh="gh": outcomes[path.name],
+            ):
+                result = verify_report_directory(root)
+            self.assertFalse(result["all_artifacts_verified"])
+            self.assertFalse(result["status"].startswith(
+                "GITHUB_ARTIFACT_PROVENANCE_AND_EVIDENCE_VALIDATED"
+            ))
