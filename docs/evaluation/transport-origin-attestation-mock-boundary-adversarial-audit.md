@@ -72,3 +72,12 @@ Added `transport_mock_consumer_receipt.py` and `tests/test_transport_mock_consum
 This narrows the earlier mock gap by putting digest computation inside a distinct consumer object rather than relying only on producer-supplied evidence. It remains caller-controlled Python test infrastructure: public dataclasses can be forged, receipt IDs are local sequential labels, the consumer object is not Provider Bank, and there is no authenticated transport source. Do not describe this as independent runtime attestation.
 
 **Next gate:** run the new targeted tests and all exact-head PR workflows; inspect their artifact/test summary; then adversarially test duplicate/stale receipt selection and consumer failure before receipt minting. Keep real adapter instrumentation and live capture separately unauthorized.
+
+
+## Mock receipt issuer-membership adversarial gate — 2026-12-05
+
+Extended the mock consumer with validate_issued_receipt, which requires the exact receipt object to be present in that consumer instance's in-memory issuance list before checking identity and recomputed byte digest. Added negative tests for a changed receipt ID, a receipt from a different consumer instance, and validation before minting by the receiving consumer. This closes a narrow mock harness hole where the standalone verifier accepted any caller-constructed receipt with a non-empty ID.
+
+This is deliberately only an in-process object-identity/issuance simulation. It is ephemeral, forgeable through Python/runtime control, and does not establish authenticated durable receipt storage, independent Provider Bank acceptance, or transport origin. The generic verifier remains useful for checking receipt fields; consumer membership must be checked when testing issuance lifecycle.
+
+Commits: b4df7213f9ac9fa8572c86f6bdf8ac279cac473d (issuer membership method), f7568b132d605366a5f63cbe5e5b3f9ad4c6b6e9 (adversarial tests). Exact-head CI status is pending; do not claim these tests passed until the workflow completes.
