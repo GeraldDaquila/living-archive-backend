@@ -100,8 +100,17 @@ class ManifestRunnerTests(unittest.TestCase):
             root = Path(tmp)
             path = root / "manifest.json"
             path.write_text(json.dumps(manifest("sleep 999")), encoding="utf-8")
-            with patch("scripts.run_use_offline_manifest_suites.subprocess.run", side_effect=subprocess.TimeoutExpired("bash", 60, output="partial")):
+            process = unittest.mock.Mock()
+            process.pid = 123
+            process.returncode = -9
+            process.communicate.side_effect = [
+                subprocess.TimeoutExpired("bash", 60, output="partial"),
+                ("partial", ""),
+            ]
+            with patch("scripts.run_use_offline_manifest_suites.subprocess.Popen", return_value=process), \
+                 patch("scripts.run_use_offline_manifest_suites.os.killpg") as killpg:
                 report = run_manifest(path, SHA, root / "report.json")
+                killpg.assert_called_once_with(123, __import__("signal").SIGKILL)
             self.assertEqual(report["overall_status"], "FAIL_CLOSED")
             record = report["results"]["mini-suite"]
             self.assertEqual(record["status"], "TIMEOUT")
@@ -116,7 +125,10 @@ class ManifestRunnerTests(unittest.TestCase):
             path.write_text(json.dumps(data), encoding="utf-8")
             completed = subprocess.CompletedProcess(args="first", returncode=0, stdout="ok", stderr="")
             with patch("scripts.run_use_offline_manifest_suites.time.monotonic", side_effect=[0, 59, 61]), \
-                 patch("scripts.run_use_offline_manifest_suites.subprocess.run", return_value=completed) as run:
+                 patch("scripts.run_use_offline_manifest_suites.subprocess.Popen") as popen:
+                process = popen.return_value
+                process.communicate.return_value = ("ok", "")
+                process.returncode = 0
                 report = run_manifest(path, SHA, root / "report.json")
             record = report["results"]["mini-suite"]
             self.assertEqual(report["overall_status"], "FAIL_CLOSED")
@@ -124,7 +136,7 @@ class ManifestRunnerTests(unittest.TestCase):
             self.assertEqual(len(record["commands"]), 2)
             self.assertEqual(record["commands"][0]["status"], "PASS")
             self.assertEqual(record["commands"][1]["status"], "TIMEOUT")
-            run.assert_called_once()
+            popen.assert_called_once()
 
     def test_runner_stops_suite_after_first_failed_command(self):
         command = "false"
