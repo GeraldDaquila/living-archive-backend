@@ -70,9 +70,6 @@ class RetryHistoryIntegrityCharacterization(unittest.TestCase):
         ))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
     def test_winner_gate_accepts_fabricated_records_without_collector_token(self):
         # TransportAttestation is a public dataclass. Raw records can be
         # constructed with a chosen invocation ID and no private token, then
@@ -103,3 +100,8 @@ if __name__ == "__main__":
                 invocation_id, provider, model, "route_policy_selected",
             ),
         ))
+
+
+
+if __name__ == "__main__":
+    unittest.main()
