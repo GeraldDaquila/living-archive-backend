@@ -21,8 +21,8 @@ class CompositeMockAcceptanceTests(unittest.TestCase):
 
     def test_composes_adapter_output_with_consumer_owned_receipt(self):
         consumer, composite = self.fixture()
-        self.assertTrue(composite.validate(consumer))
-        # Validation is one-shot; a repeated use must be rejected.
+        self.assertEqual(len(consumer.receipts()), 1)
+        # The harness validates once on return; repeated validation is replay.
         with self.assertRaisesRegex(ValueError, "replay"):
             composite.validate(consumer)
 
