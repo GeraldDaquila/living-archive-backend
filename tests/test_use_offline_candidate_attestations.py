@@ -102,6 +102,10 @@ class CandidateAttestationVerifierTests(unittest.TestCase):
                 list(REPORT_NAMES),
             )
 
+    def test_workflow_inline_attestation_gate_rejects_boolean_suite_count(self):
+        workflow = Path(".github/workflows/use-offline-candidate-gate.yml").read_text(encoding="utf-8")
+        self.assertIn("isinstance(suite_count, int) and not isinstance(suite_count, bool)", workflow)
+
     def test_boolean_suite_count_is_rejected_even_when_true_equals_one(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
