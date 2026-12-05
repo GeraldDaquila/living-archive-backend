@@ -35,6 +35,11 @@ def valid_evidence(sha="a" * 40):
                 "candidate_sha": sha,
                 "run_id": 123,
                 "completed_at": "2026-12-04T12:00:00Z",
+                "commands": [{
+                    "command": "python -m unittest",
+                    "status": "PASS",
+                    "exit_code": 0,
+                }],
             }
         },
     }
