@@ -25,6 +25,7 @@ on:
       - "tests/test_transport_output_bytes_evidence.py"
       - "tests/test_transport_output_acceptance.py"
       - "tests/test_transport_attempt_selection.py"
+      - "tests/test_transport_retry_history_integrity_characterization.py"
       - "transport_attempt_selection.py"
       - "transport_output_acceptance.py"
       - "transport_selected_output_gate.py"
@@ -71,6 +72,8 @@ jobs:
         run: python -m unittest discover -s tests -p "test_transport_selected_output_bytes_gate.py" -v
       - name: Run explicit selected-attempt contract tests
         run: python -m unittest discover -s tests -p "test_transport_attempt_selection.py" -v
+      - name: Run retry-history and selected-record provenance characterizations
+        run: python -m unittest discover -s tests -p "test_transport_retry_history_integrity_characterization.py" -v
       - name: Run transport output-acceptance contract tests
         run: python -m unittest discover -s tests -p "test_transport_output_acceptance.py" -v
       - name: Run computed output-byte evidence tests
