@@ -83,6 +83,15 @@ def run_manifest(manifest_path: Path, candidate_sha: str, output_path: Path) -> 
                         "stderr": str(stderr or exc.stderr or "")[-12000:],
                         "status": "TIMEOUT",
                     }
+            except subprocess.TimeoutExpired as exc:
+                # Suite deadline expired before a command process could start.
+                record = {
+                    "command": command,
+                    "exit_code": None,
+                    "stdout": str(exc.stdout or "")[-12000:],
+                    "stderr": str(exc.stderr or "")[-12000:],
+                    "status": "TIMEOUT",
+                }
             commands.append(record)
             if record["status"] != "PASS":
                 suite_status = record["status"]
