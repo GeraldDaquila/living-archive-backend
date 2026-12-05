@@ -83,8 +83,9 @@ def validate_report_directory(
         )
         if detailed.get("overall_status") != "PASS":
             errors.append("full-suite overall_status must be PASS")
-        if detailed.get("suite_count") != len(mandatory_ids):
-            errors.append("full-suite suite_count does not match mandatory suite inventory")
+        suite_count = detailed.get("suite_count")
+        if isinstance(suite_count, bool) or not isinstance(suite_count, int) or suite_count != len(mandatory_ids):
+            errors.append("full-suite suite_count must be an integer matching mandatory suite inventory")
         if detailed.get("release_readiness") != "NOT_ESTABLISHED":
             errors.append("full-suite release_readiness must be NOT_ESTABLISHED")
         if detailed.get("live_services_touched") is not False:
