@@ -15688,7 +15688,16 @@
         "related_benchmark_ids": []
       },
       "admission_boundary": "Immutable standalone response-quality exemplar only; no runtime authority, exact-answer authority, active quality contribution, deterministic fallback eligibility, or display serial.",
-      "observed_doorway_title": "When Experience Can Change Us: The Two Capacities of a Living System"
+      "observed_doorway_title": "When Experience Can Change Us: The Two Capacities of a Living System",
+      "live_render_verification": {
+        "status": "USER_SUPPLIED_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+        "visitor_question": "Why do well-intended interventions produce unintended consequences?",
+        "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+        "doorway_title": "When Experience Can Change Us: The Two Capacities of a Living System",
+        "doorway_url": "",
+        "doorway_verified_permalink": "",
+        "evidence_boundary": "The user supplied the live Guide screenshot in this conversation and explicitly approved Gold Star elevation. It establishes the exact displayed question, answer, and continuation title. No screenshot filename or digest was independently available to record, and the continuation URL is not verified."
+      }
     }
   ],
   "last_reconciliation_note": "Admitted general-guide-stewardship-participation-not-domination-2026-12-05 as an immutable standalone response-quality Gold Star exemplar after pre-admission visitor screenshot review and explicit user approval. The visible Institutional Cornerstones title is preserved as an unverified doorway observation only. No runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial is granted.",
