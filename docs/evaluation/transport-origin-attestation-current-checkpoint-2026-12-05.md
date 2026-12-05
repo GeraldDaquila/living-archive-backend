@@ -45,3 +45,15 @@ No further mock consistency patch is justified by the reviewed code; existing te
 ## Safety
 
 No provider/runtime wiring, live traffic, capture execution, Render, production branch changes, credentials, registry/Gold Star mutation, deployment, or activation. No claim of release readiness.
+
+
+## Follow-on lifecycle characterizations (2026-12-05)
+
+Candidate head advanced through:
+- `923a897921e9c345057617ac4d22fe8ff0d3e45b`: a caller-created provenance token can be reused across two complete invocation histories; token correlation is not uniqueness or authenticity proof.
+- `053c070a8b4b90d923105f96b268dd6d131a364c`: terminal TIMEOUT and HTTP_ERROR close an attempt in the phase collector; closure is not parse success or Provider Bank acceptance.
+- `725e923e56564679f330ee6d2cb52812d7c8e4bb`: HTTP 429 closes directly as ENTERED→HTTP_ERROR, with no body/decode/parse phases. Consumers must inspect terminal disposition separately.
+
+At `725e923e56564679f330ee6d2cb52812d7c8e4bb`, prototype tests and both candidate-local/Provider Bank pilot contract workflows completed successfully. QA Consolidation, v487 validation, and historical failure inventory remained in progress. Exact-head completion is not established for those workflows.
+
+The latest source review did not establish a new phase-ordering defect. Existing gaps remain: records and provenance tokens are caller-constructible; the collector validates declared lifecycle consistency rather than authentic physical transport origin; phase events do not bind response/body bytes or prove canonical parse/extraction; closure and digest declarations do not establish actual Provider Bank acceptance. Continue candidate-only evidence work; no runtime wiring or production activation.
