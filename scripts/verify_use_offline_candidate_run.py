@@ -15,6 +15,7 @@ REPOSITORY = "GeraldDaquila/living-archive-backend"
 WORKFLOW_NAME = "USE Offline Candidate Gate"
 REQUIRED_JOB = "Offline registry, Guide and safety QA"
 ATTESTATION_JOB = "Attest validated report (no candidate code)"
+EXPECTED_JOBS = {REQUIRED_JOB, ATTESTATION_JOB}
 REQUIRED_STEPS = (
     "Checkout exact candidate commit",
     "Verify candidate SHA is pinned",
@@ -115,6 +116,13 @@ def verify_run(
         and len(matching_prs) == 1
     )
     jobs = run.get("jobs")
+    job_names = [item.get("name") for item in jobs if isinstance(item, dict)] if isinstance(jobs, list) else []
+    checks["expected_job_inventory_exact"] = (
+        isinstance(jobs, list)
+        and len(jobs) == len(EXPECTED_JOBS)
+        and len(job_names) == len(jobs)
+        and set(job_names) == EXPECTED_JOBS
+    )
     matching_jobs = [item for item in jobs if isinstance(item, dict) and item.get("name") == REQUIRED_JOB] if isinstance(jobs, list) else []
     job = matching_jobs[0] if len(matching_jobs) == 1 else None
     checks["required_job_unique"] = len(matching_jobs) == 1
