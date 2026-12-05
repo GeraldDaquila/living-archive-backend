@@ -72,3 +72,34 @@ class RetryHistoryIntegrityCharacterization(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_winner_gate_accepts_fabricated_records_without_collector_token(self):
+        # TransportAttestation is a public dataclass. Raw records can be
+        # constructed with a chosen invocation ID and no private token, then
+        # passed directly to the winner gate without using the strict collector.
+        from transport_origin_attestation import TransportAttestation
+
+        invocation_id = "caller-invented-invocation"
+        provider = "gemini"
+        model = "model-x"
+        events = tuple(
+            TransportAttestation(
+                invocation_id, provider, model, disposition,
+                response_received=received, http_status=status,
+                _provenance_token=None,
+            )
+            for disposition, received, status in (
+                (TransportDisposition.ENTERED, False, None),
+                (TransportDisposition.RESPONSE_RECEIVED, True, 200),
+                (TransportDisposition.BODY_COMPLETE, True, 200),
+                (TransportDisposition.DECODE_COMPLETE, True, 200),
+                (TransportDisposition.PARSE_COMPLETE, True, 200),
+            )
+        )
+        # This is a test seam limitation: selected-phase sequence is accepted,
+        # but no TransportPhaseCollector token provenance was verified.
+        self.assertTrue(validate_selected_attempt(
+            events, SelectedAttempt(
+                invocation_id, provider, model, "route_policy_selected",
+            ),
+        ))
