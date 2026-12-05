@@ -55,6 +55,13 @@ class MockConsumerReceiptTests(unittest.TestCase):
                 actual_input=b"selected canonical output",
             )
 
+    def test_duplicate_receipt_mint_for_same_invocation_transform_rejected(self):
+        consumer, _, payload = self.fixture()
+        with self.assertRaisesRegex(ValueError, "already minted"):
+            consumer.accept(invocation_id="attempt-7", provider="gemini",
+                           model="model-x", transform_id="json-extract-v1",
+                           actual_input=payload)
+
     def test_issued_receipt_is_one_shot_and_replay_rejected(self):
         consumer, receipt, payload = self.fixture()
         kwargs = dict(invocation_id="attempt-7", provider="gemini",
