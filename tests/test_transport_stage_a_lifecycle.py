@@ -131,6 +131,17 @@ class StageALifecycleTests(unittest.TestCase):
             self.assertEqual(c.snapshot(), before)
 
 
+    def test_non_2xx_cannot_enter_successful_body_decode_parse_chain(self):
+        for status in (301, 400, 503):
+            c = StageALifecycleCollector()
+            c.record(ev("a", 0, E.TRANSPORT_ENTERED))
+            c.record(ev("a", 1, E.RESPONSE_HEADERS, status))
+            before = c.snapshot()
+            with self.subTest(status=status), self.assertRaises(ValueError):
+                c.record(ev("a", 2, E.BODY_COMPLETE, status, 5, "sha256:error-body"))
+            self.assertEqual(c.snapshot(), before)
+            self.assertEqual(c.incomplete_invocations(), ("a",))
+
     def test_non_2xx_response_headers_are_transport_evidence_not_success(self):
         for status in (400, 503):
             c = StageALifecycleCollector()
