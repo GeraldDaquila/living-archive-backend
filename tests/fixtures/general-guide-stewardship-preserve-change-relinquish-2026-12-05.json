@@ -30,12 +30,22 @@
     "source_ref": "User-supplied screenshot in conversation; explicit user instruction: “elevate to gold star”.",
     "review_assessment": "Assistant assessment: 9.2/10; not a user-assigned numerical rating.",
     "observed_continuation_title": "Glyph of Soul Exchange: Overflow vs. Extraction",
-    "evidence_boundary": "The screenshot establishes the visitor-facing question, exact rendered answer, and visible continuation title. It does not establish provider invocation provenance, cross-question held-out transfer, active runtime/adaptive contribution, or measured visitor outcomes.",
+    "evidence_boundary": "The user-supplied screenshot with recorded filename and SHA-256 establishes the visitor-facing question, exact rendered answer, and visible continuation title. The continuation URL is not independently verified. It does not establish provider invocation provenance, cross-question held-out transfer, active runtime/adaptive contribution, or measured visitor outcomes.",
     "doorway_verification": {
       "status": "NOT_INDEPENDENTLY_VERIFIED",
       "title": "Glyph of Soul Exchange: Overflow vs. Extraction",
       "url": null,
       "rationale": "The screenshot shows this continuation title, but no canonical destination URL was independently verified at elevation. Preserve it as observed provenance only; do not grant doorway authority or invent a URL."
+    },
+    "live_render_verification": {
+      "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+      "visitor_question": "How should a steward decide what must be preserved, changed, or relinquished?",
+      "screenshot_sha256": "217bae2f91df88c1c61a2e386404278a1d3be1e9341f6694ba92ee58f08c8623",
+      "screenshot_filename": "image(20261205-080235).webp",
+      "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+      "doorway_title": "Glyph of Soul Exchange: Overflow vs. Extraction",
+      "doorway_url": "",
+      "doorway_verified_permalink": ""
     }
   }
 }
