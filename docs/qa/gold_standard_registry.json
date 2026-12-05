@@ -15476,12 +15476,8 @@
       "subsystem": "general-purpose-guide",
       "query": "In what ways is stewardship a practice of participation rather than domination?",
       "expected_response": "A community can practice stewardship by making its responsibilities visible and considering who is affected by each decision. For example, before changing a shared space or allocating a limited budget, invite the people who rely on it to explain what they need and what could be lost.\n\nAgree on clear criteria, use the same criteria for everyone, name who will maintain the result, and make the reasons for the decision accessible. Where people disagree, record the trade-offs and choose a time to review the outcome rather than treating the first decision as beyond question.\n\nThese are general practical suggestions, not a claim that a specific Archive text prescribes this process. I could not verify a sufficiently direct Archive resource to recommend for this question.",
-      "expected_doorway": {
-        "title": "Institutional Cornerstones",
-        "url": null,
-        "rationale": "The visitor-facing screenshot shows this continuation title, but the destination URL and specific page were not independently verified. Preserve the visible title as observation only; do not invent canonical doorway authority."
-      },
-      "doorway_status": "OBSERVED_TITLE_DESTINATION_UNVERIFIED",
+      "expected_doorway": null,
+      "doorway_status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
       "rating_out_of_10": null,
       "approval_state": "User reviewed the visitor-facing Guide response in the supplied screenshot and explicitly instructed “elevate to gold star” on 2026-12-05.",
       "user_reviewed_response": true,
@@ -15502,7 +15498,18 @@
         "live_surface": "Living Archive Guide visitor-facing Search response",
         "visitor_question": "In what ways is stewardship a practice of participation rather than domination?",
         "observed_continuation_title": "Institutional Cornerstones",
-        "evidence_boundary": "The screenshot establishes the exact visitor-facing question, response text, and visible continuation title. It does not establish the doorway's canonical destination URL, request-correlated provider invocation provenance, held-out transfer, active runtime contribution, or measured visitor outcomes."
+        "evidence_boundary": "The screenshot establishes the exact visitor-facing question, response text, and visible continuation title. It does not establish the doorway's canonical destination URL, request-correlated provider invocation provenance, held-out transfer, active runtime contribution, or measured visitor outcomes.",
+        "live_render_verification": {
+          "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+          "reviewed_at": "2026-12-05",
+          "screenshot_filename": "image.webp",
+          "screenshot_sha256": "872029b91d17ea323e8547602f2b404a844afc207b28b661040de2d32321d132",
+          "visitor_question": "In what ways is stewardship a practice of participation rather than domination?",
+          "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+          "doorway_title": "Institutional Cornerstones",
+          "doorway_url": null,
+          "evidence_boundary": "The screenshot establishes the visible card title only. The destination URL and target page are not independently verified, so the doorway is recorded as observed but unapproved."
+        }
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
       "known_theme": "stewardship, participation, domination, community governance, affected people, shared space, limited resources, criteria, accountability, disagreement, trade-offs, review",
@@ -15532,10 +15539,11 @@
         "reviewed_at": "2026-12-05",
         "rationale": "The screenshot's exact visitor question is admitted as a new response-quality exemplar. No exact-query or runtime authority is granted.",
         "related_benchmark_ids": []
-      }
+      },
+      "observed_doorway_title": "Institutional Cornerstones"
     }
   ],
-  "last_reconciliation_note": "Admitted general-guide-accountability-humility-reciprocal-reinforcement-candidate-2026-12-03 as an immutable standalone response-quality Gold Star exemplar after post-release live visitor screenshot review confirmed the exact frozen answer and verified The Difference Between Power and Responsibility doorway. No runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial is granted.",
+  "last_reconciliation_note": "Admitted general-guide-stewardship-participation-not-domination-2026-12-05 as an immutable standalone response-quality Gold Star exemplar after pre-admission visitor screenshot review and explicit user approval. The visible Institutional Cornerstones title is preserved as an unverified doorway observation only. No runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial is granted.",
   "learning_contract": {
     "contract_id": "living-archive-guide-continuous-learning-loop",
     "contract_version": "1.0.0",
