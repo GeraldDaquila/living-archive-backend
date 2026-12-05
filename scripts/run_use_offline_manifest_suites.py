@@ -44,6 +44,7 @@ def run_manifest(manifest_path: Path, candidate_sha: str, output_path: Path) -> 
         commands = []
         suite_status = "PASS"
         for command in suite["commands"]:
+            process = None
             try:
                 remaining_seconds = suite_deadline - time.monotonic()
                 if remaining_seconds <= 0:
@@ -68,11 +69,13 @@ def run_manifest(manifest_path: Path, candidate_sha: str, output_path: Path) -> 
                 except subprocess.TimeoutExpired as exc:
                     # Kill the whole session/process group, not only bash; command
                     # scripts can spawn children that otherwise outlive the gate.
-                    try:
-                        os.killpg(process.pid, signal.SIGKILL)
-                    except ProcessLookupError:
-                        pass
-                    stdout, stderr = process.communicate()
+                    stdout, stderr = "", ""
+                    if process is not None:
+                        try:
+                            os.killpg(process.pid, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                        stdout, stderr = process.communicate()
                     record = {
                         "command": command,
                         "exit_code": None,
