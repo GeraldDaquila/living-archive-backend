@@ -27,7 +27,6 @@ def successful_run():
             "number": 2601,
             "baseRefName": BASE_BRANCH,
             "headRefName": HEAD_BRANCH,
-            "headSha": SHA,
         }],
         "jobs": [{
             "name": REQUIRED_JOB,
@@ -203,11 +202,12 @@ class AdditionalCandidateRunEvidenceTests(CandidateRunEvidenceTests):
         result = self.invoke(payload)
         self.assertFalse(result["verified"])
 
-    def test_pull_request_head_sha_mismatch_fails_even_when_run_sha_matches(self):
+    def test_run_candidate_sha_is_checked_independently_of_pr_association(self):
         payload = successful_run()
-        payload["pullRequests"][0]["headSha"] = "b" * 40
+        payload["headSha"] = "b" * 40
         result = self.invoke(payload)
         self.assertFalse(result["verified"])
+        self.assertFalse(result["checks"]["candidate_sha_matches"])
 
     def test_missing_pull_request_association_fails_closed(self):
         payload = successful_run()
