@@ -84,7 +84,7 @@ def verify_run(
         return {"verified": False, "reason": "github_run_record_not_object"}
 
     checks = {
-        "run_id_matches": run.get("databaseId") == run_id,
+        "run_id_matches": (isinstance(run.get("databaseId"), int) and not isinstance(run.get("databaseId"), bool) and run.get("databaseId") == run_id),
         "workflow_name_matches": run.get("workflowName") == WORKFLOW_NAME,
         "event_is_pull_request": run.get("event") == "pull_request",
         "run_completed": run.get("status") == "completed",
@@ -104,6 +104,8 @@ def verify_run(
         [
             item for item in pull_requests
             if isinstance(item, dict)
+            and isinstance(item.get("number"), int)
+            and not isinstance(item.get("number"), bool)
             and item.get("number") == expected_pr_number
             and isinstance(item.get("baseRefName"), str)
             and item.get("baseRefName") == expected_base_branch
