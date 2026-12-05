@@ -118,6 +118,27 @@ class CandidateEvidenceValidationTests(unittest.TestCase):
         self.write_reports(detailed=detailed)
         self.assertFalse(self.validate()["valid"])
 
+    def test_known_nonmandatory_suite_cannot_be_added_to_attested_results(self):
+        manifest = dict(self.manifest)
+        manifest["suites"] = list(manifest["suites"]) + [{
+            "id": "optional-suite", "domain": "test", "source_workflow": "other.yml",
+            "commands": ["python -m pytest tests/optional.py"], "timeout_minutes": 5,
+            "mandatory_for_full_offline_suite": False, "status": "runtime",
+            "scope": "optional", "evidence": "optional evidence",
+        }]
+        self.manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+        (self.reports / "manifest.v1.json").write_text(json.dumps(manifest), encoding="utf-8")
+        detailed = self.detailed()
+        detailed["results"]["optional-suite"] = {
+            "status": "PASS", "candidate_sha": SHA, "run_id": RUN,
+            "completed_at": "2026-12-04T12:00:00Z",
+            "commands": [{"command": "python -m pytest tests/optional.py", "exit_code": 0, "status": "PASS"}],
+        }
+        self.write_reports(detailed=detailed)
+        result = self.validate()
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("inventory must exactly match mandatory" in error for error in result["errors"]))
+
     def test_missing_timestamp_and_scope_boundary_are_rejected(self):
         detailed = self.detailed()
         del detailed["results"]["suite-a"]["completed_at"]
