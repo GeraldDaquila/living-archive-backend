@@ -21,8 +21,6 @@ QA_JOB_STEPS = (
     "Verify candidate SHA is pinned",
     "Set up Python",
     "Install repository test dependencies",
-    "Checkout exact candidate commit",
-    "Verify candidate SHA is pinned",
     "Compile candidate runtime and QA scripts",
     "Validate Gold Star registry",
     "General Guide composition QA",
@@ -36,21 +34,7 @@ QA_JOB_STEPS = (
     "Write SHA-bound candidate evidence report",
     "Upload SHA-bound candidate evidence report",
 )
-    "Checkout exact candidate commit",
-    "Verify candidate SHA is pinned",
-    "Compile candidate runtime and QA scripts",
-    "Validate Gold Star registry",
-    "General Guide composition QA",
-    "HRN relational-return QA",
-    "Local API smoke contracts (offline)",
-    "Guide and registry regression suite",
-    "Deterministic safety boundary QA",
-    "Safety state-machine regressions",
-    "Verify evidence-attestation verifier contract",
-    "Execute mandatory full-offline manifest suites",
-    "Write SHA-bound candidate evidence report",
-    "Upload SHA-bound candidate evidence report",
-)
+REQUIRED_STEPS = QA_JOB_STEPS
 
 
 def verify_run(
