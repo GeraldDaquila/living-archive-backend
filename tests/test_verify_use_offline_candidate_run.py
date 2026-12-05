@@ -10,7 +10,7 @@ from scripts.verify_use_offline_candidate_run import (
 SHA = "6801ceda1eeba81b105c55864259998b1da2bb6a"
 
 
-def successful_run():
+HEAD_BRANCH = "fix/attest-full-suite-evidence"\nBASE_BRANCH = "engineering/github-use-release-control-foundation"\n\ndef successful_run():
     return {
         "databaseId": 12345,
         "name": WORKFLOW_NAME,
@@ -19,7 +19,7 @@ def successful_run():
         "status": "completed",
         "conclusion": "success",
         "headSha": SHA,
-        "headBranch": "engineering/github-use-release-control-foundation",
+        "headBranch": HEAD_BRANCH,
         "jobs": [{
             "name": REQUIRED_JOB,
             "status": "completed",
@@ -46,7 +46,7 @@ class CandidateRunEvidenceTests(unittest.TestCase):
         )
         with patch("scripts.verify_use_offline_candidate_run.subprocess.run",
                    return_value=proc):
-            return verify_run(12345, SHA)
+            return verify_run(12345, SHA, expected_head_branch=HEAD_BRANCH)
 
     def test_exact_successful_run_and_required_steps_pass(self):
         result = self.invoke(successful_run())
@@ -98,7 +98,7 @@ class CandidateRunEvidenceTests(unittest.TestCase):
 
     def test_wrong_branch_fails(self):
         payload = successful_run()
-        payload["headBranch"] = "main"
+        payload["headBranch"] = BASE_BRANCH
         self.assertFalse(self.invoke(payload)["verified"])
 
     def test_invalid_inputs_fail_before_query(self):
@@ -154,7 +154,7 @@ class CandidateRunEvidenceTests(unittest.TestCase):
         payload["jobs"][1]["steps"][2]["conclusion"] = "failure"
         result = self.invoke(payload)
         self.assertFalse(result["verified"])
-        self.assertIn("Attest candidate evidence reports with GitHub provenance", result["failed_or_missing_attestation_steps"])
+        self.assertIn("Attest candidate evidence and manifest with GitHub provenance", result["failed_or_missing_attestation_steps"])
 
     def test_attestation_step_is_not_expected_in_candidate_job(self):
         payload = successful_run()
@@ -165,3 +165,4 @@ class CandidateRunEvidenceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+\n\n    def test_distinct_pr_head_and_base_branches_are_validated_against_head(self):\n        payload = successful_run()\n        self.assertNotEqual(payload["headBranch"], BASE_BRANCH)\n        self.assertTrue(self.invoke(payload)["verified"])\n\n    def test_duplicate_required_jobs_fail_closed(self):\n        payload = successful_run()\n        payload["jobs"].append(dict(payload["jobs"][0]))\n        result = self.invoke(payload)\n        self.assertFalse(result["verified"])\n        self.assertFalse(result["checks"]["required_job_unique"])\n\n    def test_duplicate_required_step_names_fail_closed(self):\n        payload = successful_run()\n        payload["jobs"][0]["steps"].append(dict(payload["jobs"][0]["steps"][0]))\n        result = self.invoke(payload)\n        self.assertFalse(result["verified"])\n        self.assertFalse(result["checks"]["required_steps_unique"])\n
