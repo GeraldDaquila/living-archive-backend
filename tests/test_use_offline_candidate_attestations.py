@@ -113,7 +113,7 @@ class CandidateAttestationVerifierTests(unittest.TestCase):
                 result = verify_report_directory(root)
             self.assertTrue(result["all_artifacts_verified"])
             self.assertFalse(result["detailed_evidence_validated"])
-            self.assertFalse(result["valid"])
+            self.assertIsNone(result["evidence_validation"])
             self.assertEqual(
                 result["status"],
                 "GITHUB_ARTIFACT_PROVENANCE_VERIFIED_EVIDENCE_VALIDATION_REQUIRED",
