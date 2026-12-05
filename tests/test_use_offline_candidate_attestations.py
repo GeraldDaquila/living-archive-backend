@@ -102,6 +102,20 @@ class CandidateAttestationVerifierTests(unittest.TestCase):
                 list(REPORT_NAMES),
             )
 
+    def test_boolean_suite_count_is_rejected_even_when_true_equals_one(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            write_reports(root, detailed=valid_detailed())
+            detailed = valid_detailed()
+            detailed["suite_count"] = True
+            (root / "full-suite-report.json").write_text(json.dumps(detailed), encoding="utf-8")
+            result = validate_report_directory(
+                root, manifest_path=root / "manifest.v1.json", expected_sha=SHA,
+                expected_run_id=RUN_ID, expected_job_outcome="success",
+            )
+            self.assertFalse(result["valid"])
+            self.assertTrue(any("suite_count must be an integer" in error for error in result["errors"]))
+
     def test_known_nonmandatory_suite_cannot_be_added_to_attested_results(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
