@@ -61,6 +61,20 @@ class AttemptSelectionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_selected_attempt(events, self.selection(failed))
 
+    def test_characterizes_malformed_nonwinner_history_is_ignored(self):
+        # The selected-attempt validator filters by winner ID and does not
+        # validate the supplied history as a whole. This characterization
+        # records that limitation until a whole-ledger gate is implemented.
+        winner, winner_events = history()
+        malformed = TransportInvocation("groq", "other-model")
+        malformed_events = (
+            malformed.enter(),
+            malformed.observe(TransportDisposition.BODY_COMPLETE,
+                              response_received=True, http_status=200),
+        )
+        self.assertTrue(validate_selected_attempt(
+            winner_events + malformed_events, self.selection(winner)))
+
 
 if __name__ == "__main__":
     unittest.main()
