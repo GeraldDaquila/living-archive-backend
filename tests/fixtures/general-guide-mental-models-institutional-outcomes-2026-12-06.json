@@ -16,22 +16,23 @@
     "Admit as an immutable standalone response-quality exemplar only; do not grant exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or a display serial."
   ],
   "provenance": {
-    "source": "User-supplied screenshot of the live Guide visitor-facing Search response, reviewed and explicitly approved for Gold Star elevation.",
+    "source": "User-supplied screenshot of the live Guide visitor-facing Search response, reviewed before admission and explicitly approved for Gold Star elevation.",
     "source_date": "2026-12-06",
     "live_surface": "Living Archive Guide visitor-facing Search response",
-    "source_ref": "User-supplied screenshot in current conversation; explicit prior user instruction: “elevate to gold star”.",
+    "source_ref": "User-supplied screenshot in this conversation; explicit prior user instruction: “elevate to gold star”.",
     "review_assessment": "Assistant assessment: 9.3/10; not a user-assigned numerical rating.",
     "observed_continuation_title": "Institutional Stewardship",
-    "evidence_boundary": "The supplied screenshot establishes the visitor-facing question, rendered response, disclaimer, and visible continuation title. The destination URL is not independently verified. It does not establish provider invocation provenance, cross-question held-out transfer, active runtime contribution, or measured visitor outcomes.",
+    "evidence_boundary": "The supplied screenshot establishes the displayed question, rendered answer, disclaimer, and visible continuation title. The destination URL is not independently verified. It does not establish provider invocation provenance, cross-question held-out transfer, active runtime contribution, or measured visitor outcomes.",
     "live_render_verification": {
-      "status": "USER_SUPPLIED_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+      "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
       "screenshot_filename": "image.webp",
       "screenshot_sha256": "4c31a3817af3687dd865291802f15a537c2dc853ce46cf52aa846f0b5a189e6b",
       "visitor_question": "How do mental models influence institutional outcomes?",
       "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
       "doorway_title": "Institutional Stewardship",
       "doorway_url": null,
-      "evidence_boundary": "Screenshot evidence is recorded with its actual upload filename and SHA-256. The visible title is retained as observed only; canonical destination URL not verified."
+      "doorway_verified_permalink": "",
+      "evidence_boundary": "The user supplied the live visitor-facing screenshot before Gold Star admission and explicitly approved the response. Screenshot bytes are hashed; visible title is observed only and canonical destination URL is not verified."
     }
   },
   "freeze_policy": "immutable_user_approved_gold_standard",
@@ -53,8 +54,10 @@
   "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested.",
   "assistant_assessment_out_of_10": 9.3,
   "rating_out_of_10": null,
+  "user_reviewed_response": true,
+  "explicit_user_elevation_approval": true,
   "approval_state": "USER APPROVED GOLD STAR — EXACT SCREENSHOT RESPONSE; STANDALONE RESPONSE-QUALITY EXEMPLAR ONLY",
-  "elevation_approval_evidence": "User explicitly instructed “elevate to gold star” on 2026-12-06 after reviewing the live Guide screenshot.",
+  "elevation_approval_evidence": "User explicitly instructed “elevate to gold star” on 2026-12-06 after reviewing the screenshot supplied before admission.",
   "admission_boundary": "Immutable standalone response-quality exemplar only; no runtime authority, exact-answer authority, active quality contribution, deterministic fallback eligibility, or display serial.",
   "observed_doorway_title": "Institutional Stewardship",
   "question_family_review": {
@@ -62,7 +65,7 @@
     "classification": "NEW_QUESTION_FAMILY",
     "reviewed_by": "user",
     "reviewed_at": "2026-12-06",
-    "rationale": "The user reviewed and explicitly approved this exact visitor-facing response for Gold Star elevation. No claim of independent normalized-query family audit or held-out transfer evaluation is made.",
+    "rationale": "User reviewed and explicitly approved this exact visitor-facing response for Gold Star elevation. No independent normalized-query family audit or held-out transfer evaluation is claimed.",
     "related_benchmark_ids": []
   },
   "fixture_type": "immutable_gold_star_admission_fixture"
