@@ -165,10 +165,6 @@ class CandidateRunEvidenceTests(unittest.TestCase):
         self.assertNotIn("Attest candidate evidence reports with GitHub provenance", [s["name"] for s in candidate_steps])
         self.assertTrue(self.invoke(payload)["verified"])
 
-
-if __name__ == "__main__":
-    unittest.main()
-
  
 
 class AdditionalCandidateRunEvidenceTests(CandidateRunEvidenceTests):
@@ -190,3 +186,6 @@ class AdditionalCandidateRunEvidenceTests(CandidateRunEvidenceTests):
         result = self.invoke(payload)
         self.assertFalse(result["verified"])
         self.assertFalse(result["checks"]["required_steps_unique"])
+
+if __name__ == "__main__":
+    unittest.main()
