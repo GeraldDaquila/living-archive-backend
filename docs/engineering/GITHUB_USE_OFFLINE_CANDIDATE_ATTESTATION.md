@@ -31,3 +31,21 @@ The verifier deliberately preserves these limits:
 - candidate release readiness certified: false.
 
 The candidate gate remains offline-only. No provider credentials, live URLs, visitor requests, Render operations, deploy permissions, or production secrets are introduced.
+
+
+## Independent completed-run verification
+
+The run verifier is a post-completion check. Do not invoke it from inside the candidate-gate run that it is inspecting: it requires the candidate and attestation jobs to have reached terminal success, and the attestation job depends on completion of the candidate job.
+
+After the workflow has completed, invoke it with the exact run ID and PR identity:
+
+```bash
+python scripts/verify_use_offline_candidate_run.py \
+  --run-id <workflow-run-id> \
+  --candidate-sha <exact-pr-head-sha> \
+  --expected-head-branch <pr-source-branch> \
+  --expected-pr-number <pull-request-number> \
+  --expected-base-branch <pr-target-branch>
+```
+
+The candidate-gate job tests the verifier's contract using deterministic fixtures. The post-completion invocation independently checks GitHub's recorded run, PR association, jobs, and named steps.
