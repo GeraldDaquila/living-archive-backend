@@ -83,6 +83,11 @@ def verify_run(run_id: int, expected_sha: str, *, expected_head_branch: str | No
         item.get("name"): item for item in steps
         if isinstance(item, dict) and isinstance(item.get("name"), str)
     } if isinstance(steps, list) else {}
+    required_step_counts = {
+        name: sum(1 for item in steps if isinstance(item, dict) and item.get("name") == name)
+        for name in REQUIRED_STEPS
+    } if isinstance(steps, list) else {}
+    checks["required_steps_unique"] = all(count == 1 for count in required_step_counts.values())
     missing_or_failed = [
         name for name in REQUIRED_STEPS
         if name not in step_by_name
@@ -107,6 +112,13 @@ def verify_run(run_id: int, expected_sha: str, *, expected_head_branch: str | No
         "Download candidate evidence artifact only",
         "Validate reports and manifest as data only",
         "Attest candidate evidence and manifest with GitHub provenance",
+    )
+    required_attestation_step_counts = {
+        name: sum(1 for item in attest_steps if isinstance(item, dict) and item.get("name") == name)
+        for name in required_attestation_steps
+    } if isinstance(attest_steps, list) else {}
+    checks["required_attestation_steps_unique"] = all(
+        count == 1 for count in required_attestation_step_counts.values()
     )
     missing_or_failed_attestation_steps = [
         name for name in required_attestation_steps
