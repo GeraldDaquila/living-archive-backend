@@ -33,7 +33,15 @@ REQUIRED_STEPS = (
 )
 
 
-def verify_run(run_id: int, expected_sha: str, *, expected_head_branch: str | None = None, gh: str = "gh") -> dict:
+def verify_run(
+    run_id: int,
+    expected_sha: str,
+    *,
+    expected_head_branch: str | None = None,
+    expected_pr_number: int | None = None,
+    expected_base_branch: str | None = None,
+    gh: str = "gh",
+) -> dict:
     if isinstance(run_id, bool) or not isinstance(run_id, int) or run_id <= 0:
         return {"verified": False, "reason": "invalid_run_id"}
     if (
@@ -43,7 +51,7 @@ def verify_run(run_id: int, expected_sha: str, *, expected_head_branch: str | No
         return {"verified": False, "reason": "invalid_expected_sha"}
     command = [
         gh, "run", "view", str(run_id), "--repo", REPOSITORY,
-        "--json", "databaseId,name,workflowName,event,status,conclusion,headSha,headBranch,jobs",
+        "--json", "databaseId,name,workflowName,event,status,conclusion,headSha,headBranch,pullRequests,jobs",
     ]
     try:
         proc = subprocess.run(command, check=False, capture_output=True, text=True, timeout=120)
@@ -70,6 +78,34 @@ def verify_run(run_id: int, expected_sha: str, *, expected_head_branch: str | No
         "candidate_sha_matches": run.get("headSha") == expected_sha,
         "branch_matches": isinstance(expected_head_branch, str) and bool(expected_head_branch) and run.get("headBranch") == expected_head_branch,
     }
+    pull_requests = run.get("pullRequests")
+    valid_pr_expectation = (
+        isinstance(expected_pr_number, int)
+        and not isinstance(expected_pr_number, bool)
+        and expected_pr_number > 0
+        and isinstance(expected_base_branch, str)
+        and bool(expected_base_branch.strip())
+    )
+    matching_prs = (
+        [
+            item for item in pull_requests
+            if isinstance(item, dict)
+            and item.get("number") == expected_pr_number
+            and isinstance(item.get("baseRefName"), str)
+            and item.get("baseRefName") == expected_base_branch
+            and isinstance(item.get("headRefName"), str)
+            and item.get("headRefName") == expected_head_branch
+            and isinstance(item.get("headSha"), str)
+            and item.get("headSha") == expected_sha
+        ]
+        if isinstance(pull_requests, list) else []
+    )
+    checks["expected_pr_identity_valid"] = valid_pr_expectation and len(matching_prs) == 1
+    checks["pull_request_identity_unique"] = (
+        isinstance(pull_requests, list)
+        and len(pull_requests) == 1
+        and len(matching_prs) == 1
+    )
     jobs = run.get("jobs")
     matching_jobs = [item for item in jobs if isinstance(item, dict) and item.get("name") == REQUIRED_JOB] if isinstance(jobs, list) else []
     job = matching_jobs[0] if len(matching_jobs) == 1 else None
@@ -150,9 +186,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--run-id", type=int, required=True)
     parser.add_argument("--candidate-sha", required=True)
     parser.add_argument("--expected-head-branch", required=True, help="PR source/head branch (not the target/base branch)")
+    parser.add_argument("--expected-pr-number", type=int, required=True)
+    parser.add_argument("--expected-base-branch", required=True)
     parser.add_argument("--gh", default="gh")
     args = parser.parse_args(argv)
-    result = verify_run(args.run_id, args.candidate_sha, expected_head_branch=args.expected_head_branch, gh=args.gh)
+    result = verify_run(
+        args.run_id,
+        args.candidate_sha,
+        expected_head_branch=args.expected_head_branch,
+        expected_pr_number=args.expected_pr_number,
+        expected_base_branch=args.expected_base_branch,
+        gh=args.gh,
+    )
     print(json.dumps(result, indent=2))
     return 0 if result["verified"] else 1
 
