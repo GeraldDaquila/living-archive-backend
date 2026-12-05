@@ -186,6 +186,17 @@ class CandidateRunEvidenceTests(unittest.TestCase):
         self.assertFalse(result["verified"])
         self.assertFalse(result["checks"]["attestation_job_present"])
 
+    def test_unexpected_attestation_job_step_fails_exact_inventory(self):
+        payload = successful_run()
+        payload["jobs"][1]["steps"].append({
+            "name": "Unexpected artifact mutation",
+            "status": "completed",
+            "conclusion": "success",
+        })
+        result = self.invoke(payload)
+        self.assertFalse(result["verified"])
+        self.assertFalse(result["checks"]["attestation_step_inventory_exact"])
+
     def test_failed_attestation_step_fails(self):
         payload = successful_run()
         payload["jobs"][1]["steps"][2]["conclusion"] = "failure"
