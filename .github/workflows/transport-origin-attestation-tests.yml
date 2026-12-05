@@ -5,6 +5,8 @@ on:
   pull_request:
     paths: &attestation_paths
       - "transport_origin_attestation.py"
+      - "transport_stage_a_lifecycle.py"
+      - "tests/test_transport_stage_a_lifecycle.py"
       - "transport_adapter_byte_binding.py"
       - "tests/test_transport_origin_attestation.py"
       - "tests/test_transport_phase_collector_interleaving.py"
@@ -45,6 +47,8 @@ jobs:
           python-version: "3.11"
       - name: Run isolated transport attestation tests
         run: python -m unittest discover -s tests -p "test_transport_origin_attestation.py" -v
+      - name: Run Stage A response/body/decode/parse lifecycle tests
+        run: python -m unittest discover -s tests -p "test_transport_stage_a_lifecycle.py" -v
       - name: Run interleaved phase collector adversarial tests
         run: python -m unittest discover -s tests -p "test_transport_phase_collector_interleaving.py" -v
       - name: Run adapter response/extraction byte-binding tests
