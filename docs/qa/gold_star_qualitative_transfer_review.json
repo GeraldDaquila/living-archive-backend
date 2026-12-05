@@ -1322,15 +1322,6 @@
       "activation": "active_quality_contributor",
       "authorization": "The user first explicitly approved Gold Star elevation, then, after being told the record was standalone and not a runtime contributor, instructed “continue and merge to main” on 2026-12-02. This authorizes the separately governed, bounded structural transfer described in the qualitative review; it does not authorize exact-answer or deterministic fallback authority.",
       "transfer_scope": "Structural guidance only. Preserve epistemic limits, separate direct observation from interpretation, invite direct sensory checking, and distinguish unknowns. Never reuse the approved answer text, examples, factual claims, or doorway."
-    },
-    {
-      "benchmark_id": "general-guide-stewardship-preserve-change-relinquish-2026-12-05",
-      "question": "How should a steward decide what must be preserved, changed, or relinquished?",
-      "reasoning_family": "stewardship_decision_by_constitutional_purpose_and_consequence",
-      "transferable_discipline": "Help a steward evaluate a practice, relationship, institution, or commitment by identifying its governing purpose and whether it remains aligned; test whether it preserves life, dignity, trust, reciprocity, and long-term capacity; distinguish necessary repair or adaptation from harmful persistence; and assess whether relinquishment is a responsible transition or avoidable abandonment. Ground decisions in evidence, affected parties, consequences, and accountable follow-through rather than nostalgia, convenience, or rigid preservation.",
-      "qualifying_context": "Questions about stewardship choices among preserving, modifying, repairing, replacing, or relinquishing an existing practice, commitment, relationship, or institution.",
-      "abstention_boundary": "Apply only to stewardship decision-making about what to preserve, change, or relinquish. Do not transfer the exemplar's exact answer, phrasing, examples, or visible continuation title. Do not prescribe a decision without context, claim that a single value test settles every tradeoff, or treat relinquishment as inherently virtuous or harmful. Evidence in this admission is a reviewed visitor screenshot, not measured outcome or proof of adaptive/runtime transfer. Exact-answer authority, deterministic fallback, and runtime transfer remain disabled; doorway is observed but unverified and not approved.",
-      "activation": "response_quality_exemplar_only"
     }
   ]
 }
