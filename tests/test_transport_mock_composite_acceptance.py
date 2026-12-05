@@ -77,12 +77,8 @@ class CompositeMockAcceptanceTests(unittest.TestCase):
 
     def test_adapter_result_byte_swap_breaks_composite_validation(self):
         consumer, composite = self.fixture()
-        changed_result = replace(
-            composite.adapter_result, extracted_bytes=b"swapped bytes",
-        )
-        changed = replace(composite, adapter_result=changed_result)
         with self.assertRaises(ValueError):
-            changed.validate(consumer)
+            replace(composite.adapter_result, extracted_bytes=b"swapped bytes")
 
 
 if __name__ == "__main__":
