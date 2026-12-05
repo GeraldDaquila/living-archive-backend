@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from scripts.verify_use_offline_candidate_run import (
-    REQUIRED_JOB, REQUIRED_STEPS, WORKFLOW_NAME, verify_run,
+    QA_JOB_STEPS, REQUIRED_JOB, REQUIRED_STEPS, WORKFLOW_NAME, verify_run,
 )
 
 SHA = "6801ceda1eeba81b105c55864259998b1da2bb6a"
@@ -33,7 +33,7 @@ def successful_run():
             "status": "completed",
             "conclusion": "success",
             "steps": [{"name": name, "status": "completed", "conclusion": "success"}
-                      for name in REQUIRED_STEPS],
+                      for name in QA_JOB_STEPS],
         }, {
             "name": "Attest validated report (no candidate code)",
             "status": "completed",
@@ -156,6 +156,17 @@ class CandidateRunEvidenceTests(unittest.TestCase):
         self.assertFalse(result["verified"])
         self.assertFalse(result["checks"]["run_completed"])
  
+    def test_unexpected_candidate_job_step_fails_exact_inventory(self):
+        payload = successful_run()
+        payload["jobs"][0]["steps"].append({
+            "name": "Unexpected network upload",
+            "status": "completed",
+            "conclusion": "success",
+        })
+        result = self.invoke(payload)
+        self.assertFalse(result["verified"])
+        self.assertFalse(result["checks"]["qa_step_inventory_exact"])
+
     def test_unexpected_or_skipped_extra_job_fails_inventory_check(self):
         payload = successful_run()
         payload["jobs"].append({
