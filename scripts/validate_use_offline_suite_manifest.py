@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import sys
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -192,6 +193,15 @@ def validate_evidence(
         completed_at = record.get("completed_at")
         if not isinstance(completed_at, str) or not completed_at.strip():
             errors.append(f"{suite_id}: completed_at missing")
+        else:
+            try:
+                parsed_completed_at = datetime.fromisoformat(
+                    completed_at.replace("Z", "+00:00")
+                )
+                if parsed_completed_at.tzinfo is None:
+                    errors.append(f"{suite_id}: completed_at must include timezone")
+            except ValueError:
+                errors.append(f"{suite_id}: completed_at must be ISO 8601")
 
     return errors
 
