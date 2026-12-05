@@ -15768,7 +15768,8 @@
         "reviewed_at": "2026-12-06",
         "rationale": "The canonical normalized exact visitor question has no existing approved family match. It is admitted as a new exact-question family solely as a standalone response-quality exemplar, not as a formal USE reasoning taxonomy family or active learning contributor.",
         "related_benchmark_ids": []
-      }
+      },
+      "user_approved_at": "2026-12-06"
     }
   ],
   "last_reconciliation_note": "Admitted general-guide-stewardship-participation-not-domination-2026-12-05 as an immutable standalone response-quality Gold Star exemplar after pre-admission visitor screenshot review and explicit user approval. The visible Institutional Cornerstones title is preserved as an unverified doorway observation only. No runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial is granted.",
