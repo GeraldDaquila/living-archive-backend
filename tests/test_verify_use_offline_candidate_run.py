@@ -74,6 +74,13 @@ class CandidateRunEvidenceTests(unittest.TestCase):
         self.assertFalse(result["verified"])
         self.assertIn("Execute mandatory full-offline manifest suites", result["failed_or_missing_steps"])
 
+    def test_boolean_run_id_is_not_accepted_as_integer_identity(self):
+        payload = successful_run()
+        payload["databaseId"] = True
+        result = self.invoke(payload)
+        self.assertFalse(result["verified"])
+        self.assertFalse(result["checks"]["run_id_matches"])
+
     def test_wrong_run_id_fails(self):
         payload = successful_run()
         payload["databaseId"] = 999
@@ -225,6 +232,13 @@ class AdditionalCandidateRunEvidenceTests(CandidateRunEvidenceTests):
         self.assertFalse(result["verified"])
         self.assertFalse(result["checks"]["required_job_unique"])
 
+
+    def test_boolean_pull_request_number_is_not_accepted_as_integer_identity(self):
+        payload = successful_run()
+        payload["pullRequests"][0]["number"] = True
+        result = self.invoke(payload)
+        self.assertFalse(result["verified"])
+        self.assertFalse(result["checks"]["expected_pr_identity_valid"])
 
     def test_wrong_pull_request_number_fails(self):
         payload = successful_run()
