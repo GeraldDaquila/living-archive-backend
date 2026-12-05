@@ -10,7 +10,10 @@ from scripts.verify_use_offline_candidate_run import (
 SHA = "6801ceda1eeba81b105c55864259998b1da2bb6a"
 
 
-HEAD_BRANCH = "fix/attest-full-suite-evidence"\nBASE_BRANCH = "engineering/github-use-release-control-foundation"\n\ndef successful_run():
+HEAD_BRANCH = "fix/attest-full-suite-evidence"
+BASE_BRANCH = "engineering/github-use-release-control-foundation"
+
+def successful_run():
     return {
         "databaseId": 12345,
         "name": WORKFLOW_NAME,
