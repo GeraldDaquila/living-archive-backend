@@ -88,3 +88,10 @@ Commits: b4df7213f9ac9fa8572c86f6bdf8ac279cac473d (issuer membership method), f7
 The exact commit `562619d1bc2dc33c9bef8f9b034e1497321c34d9` ran [Transport-origin attestation prototype tests #260](https://github.com/GeraldDaquila/living-archive-backend/actions/runs/47455253471) successfully. The deterministic job passed all listed suites, including the newly added mock consumer receipt suite. That workflow validated the pre-replay-guard receipt version.
 
 Follow-on commits `dac772a86e4a3fe9af11d08b634e73539c0b7f53` and `c9ae6b0fd6264d488f2ffa2fa5ca0549a657a5a6` add a mock-only one-shot validation set and a replay rejection test. Exact-head CI for the replay-guard version is pending. The one-shot set is in-memory and per consumer instance; it does not provide distributed replay protection or durable/authenticated acceptance.
+
+
+## Replay-guard exact-head CI and duplicate mint gate — 2026-12-05
+
+The replay-guard test version at commit `c9ae6b0fd6264d488f2ffa2fa5ca0549a657a5a6` completed [prototype workflow #264](https://github.com/GeraldDaquila/living-archive-backend/actions/runs/47455340127) successfully. All 15 listed deterministic test steps passed, including receipt tests and computed output-byte evidence.
+
+Follow-up commits `5c341d8037a6602131d6d8ddaefc947763629ea7` and `fb4dcf69db9cf13dc1c5d672114709dc216dca98` prevent and test duplicate receipt minting for the same invocation/provider/model/transform tuple. This is a narrow mock lifecycle invariant; exact-head CI for this follow-up is pending. Different invocation IDs remain the intended representation for separate attempts.
