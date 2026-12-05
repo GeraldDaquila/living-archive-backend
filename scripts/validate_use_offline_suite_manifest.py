@@ -163,6 +163,29 @@ def validate_evidence(
             errors.append(f"{suite_id}: mandatory status is not PASS")
         if record.get("candidate_sha") != expected_sha:
             errors.append(f"{suite_id}: candidate SHA mismatch")
+        manifest_suite = next(
+            (suite for suite in data["suites"]
+             if isinstance(suite, dict) and suite.get("id") == suite_id),
+            None,
+        )
+        expected_commands = manifest_suite.get("commands") if isinstance(manifest_suite, dict) else None
+        command_records = record.get("commands")
+        if not isinstance(expected_commands, list) or not expected_commands:
+            errors.append(f"{suite_id}: manifest command inventory missing")
+        elif not isinstance(command_records, list) or len(command_records) != len(expected_commands):
+            errors.append(f"{suite_id}: command evidence count does not match manifest")
+        else:
+            for index, (expected_command, command_record) in enumerate(zip(expected_commands, command_records)):
+                if not isinstance(command_record, dict):
+                    errors.append(f"{suite_id}: command evidence[{index}] must be an object")
+                    continue
+                if command_record.get("command") != expected_command:
+                    errors.append(f"{suite_id}: command evidence[{index}] does not match manifest command")
+                if command_record.get("status") != "PASS":
+                    errors.append(f"{suite_id}: command evidence[{index}] status must be PASS")
+                exit_code = command_record.get("exit_code")
+                if isinstance(exit_code, bool) or not isinstance(exit_code, int) or exit_code != 0:
+                    errors.append(f"{suite_id}: command evidence[{index}] exit code must be integer zero")
         run_id = record.get("run_id")
         if isinstance(run_id, bool) or not isinstance(run_id, (str, int)) or not str(run_id).strip():
             errors.append(f"{suite_id}: run_id missing or invalid")
