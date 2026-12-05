@@ -240,7 +240,8 @@ jobs:
           detailed_results = detailed.get("results")
           assert detailed.get("candidate_sha") == expected_sha, "detailed candidate SHA mismatch"
           assert detailed.get("overall_status") == "PASS", "detailed suite outcome is not PASS"
-          assert detailed.get("suite_count") == len(mandatory_ids), "mandatory suite count mismatch"
+          suite_count = detailed.get("suite_count")
+          assert isinstance(suite_count, int) and not isinstance(suite_count, bool) and suite_count == len(mandatory_ids), "mandatory suite count must be an integer matching inventory"
           assert detailed.get("release_readiness") == "NOT_ESTABLISHED", "release readiness must remain NOT_ESTABLISHED"
           assert detailed.get("live_services_touched") is False, "detailed report live-service boundary mismatch"
           assert isinstance(detailed_results, dict), "detailed suite results missing"
