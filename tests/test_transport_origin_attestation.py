@@ -355,6 +355,31 @@ class TransportOriginAttestationTests(unittest.TestCase):
         self.assertEqual(records[0].invocation_id, records[1].invocation_id)
         self.assertEqual(records[2].invocation_id, records[3].invocation_id)
 
+    def test_characterizes_phase_ledger_as_claims_without_body_byte_binding(self):
+        # Phase events only assert that each milestone was declared. The
+        # TransportAttestation schema carries no response/body bytes or digest,
+        # so the strict phase collector cannot independently verify the bytes
+        # that were actually read, decoded, or parsed.
+        collector = TransportPhaseCollector()
+        token = object()
+        ident = "phase-only-byte-unbound"
+        for phase in (
+            TransportDisposition.ENTERED,
+            TransportDisposition.RESPONSE_RECEIVED,
+            TransportDisposition.BODY_COMPLETE,
+            TransportDisposition.DECODE_COMPLETE,
+            TransportDisposition.PARSE_COMPLETE,
+        ):
+            collector.record(TransportAttestation(
+                ident, "gemini", "model-x", phase,
+                response_received=phase is not TransportDisposition.ENTERED,
+                http_status=None if phase is TransportDisposition.ENTERED else 200,
+                _provenance_token=token,
+            ))
+        self.assertEqual(collector.incomplete_invocations(), ())
+        self.assertFalse(hasattr(collector.snapshot()[-1], "body_sha256"))
+        self.assertFalse(hasattr(collector.snapshot()[-1], "parsed_output_digest"))
+
     def test_characterizes_attempt_collector_accepting_parse_terminal_without_phases(self):
         # The lightweight attempt collector checks entry/terminal closure,
         # not response-body-decode-parse ordering. Strict phase validation is
