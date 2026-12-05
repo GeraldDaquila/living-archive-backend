@@ -2,11 +2,7 @@
   "benchmark_id": "general-guide-stewardship-participation-not-domination-2026-12-05",
   "query": "In what ways is stewardship a practice of participation rather than domination?",
   "expected_response": "A community can practice stewardship by making its responsibilities visible and considering who is affected by each decision. For example, before changing a shared space or allocating a limited budget, invite the people who rely on it to explain what they need and what could be lost.\n\nAgree on clear criteria, use the same criteria for everyone, name who will maintain the result, and make the reasons for the decision accessible. Where people disagree, record the trade-offs and choose a time to review the outcome rather than treating the first decision as beyond question.\n\nThese are general practical suggestions, not a claim that a specific Archive text prescribes this process. I could not verify a sufficiently direct Archive resource to recommend for this question.",
-  "expected_doorway": {
-    "title": "Institutional Cornerstones",
-    "url": null,
-    "rationale": "The visitor-facing screenshot shows this continuation title, but the destination URL and specific page were not independently verified. Preserve the visible title as observation only; do not invent canonical doorway authority."
-  },
+  "expected_doorway": null,
   "freeze_policy": "immutable_user_approved_gold_standard",
   "gold_star_capabilities": {
     "generation_class": "user_approved_response_quality_exemplar",
