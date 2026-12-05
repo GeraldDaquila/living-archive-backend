@@ -102,6 +102,23 @@ class CandidateAttestationVerifierTests(unittest.TestCase):
                 list(REPORT_NAMES),
             )
 
+    def test_provenance_only_verification_does_not_claim_evidence_validated(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            write_reports(root, detailed=valid_detailed())
+            with patch(
+                "scripts.verify_use_offline_candidate_attestations.verify_artifact",
+                return_value={"verified": True, "artifact": "fixture"},
+            ):
+                result = verify_report_directory(root)
+            self.assertTrue(result["all_artifacts_verified"])
+            self.assertFalse(result["detailed_evidence_validated"])
+            self.assertFalse(result["valid"])
+            self.assertEqual(
+                result["status"],
+                "GITHUB_ARTIFACT_PROVENANCE_VERIFIED_EVIDENCE_VALIDATION_REQUIRED",
+            )
+
     def test_workflow_inline_attestation_gate_rejects_boolean_suite_count(self):
         workflow = Path(".github/workflows/use-offline-candidate-gate.yml").read_text(encoding="utf-8")
         self.assertIn("isinstance(suite_count, int) and not isinstance(suite_count, bool)", workflow)
