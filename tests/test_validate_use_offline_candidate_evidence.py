@@ -154,6 +154,24 @@ class CandidateEvidenceValidationTests(unittest.TestCase):
             self.assertFalse(self.validate()["valid"])
 
 
+    def test_command_evidence_must_match_manifest_exactly(self):
+        detailed = self.detailed()
+        detailed["results"]["suite-a"]["commands"][0]["command"] = "python -c 'print(1)' "
+        self.write_reports(detailed=detailed)
+        result = self.validate()
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("does not match manifest command" in error for error in result["errors"]))
+
+    def test_extra_command_evidence_is_rejected(self):
+        detailed = self.detailed()
+        detailed["results"]["suite-a"]["commands"].append({
+            "command": "unlisted command", "exit_code": 0, "status": "PASS",
+        })
+        self.write_reports(detailed=detailed)
+        result = self.validate()
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("count does not match manifest" in error for error in result["errors"]))
+
     def test_boolean_exit_code_is_rejected_as_not_integer_zero(self):
         detailed = self.detailed()
         detailed["results"]["suite-a"]["commands"][0]["exit_code"] = False
