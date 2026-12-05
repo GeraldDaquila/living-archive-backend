@@ -30,7 +30,7 @@ SIGNER_WORKFLOW = (
     "GeraldDaquila/living-archive-backend/"
     ".github/workflows/use-offline-candidate-gate.yml"
 )
-REPORT_NAMES = ("report.json", "report.md", "full-suite-report.json")
+REPORT_NAMES = ("report.json", "report.md", "full-suite-report.json", "manifest.v1.json")
 
 
 def verify_artifact(path: Path, *, gh: str = "gh") -> dict:
