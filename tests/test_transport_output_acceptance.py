@@ -4,6 +4,7 @@ import unittest
 from transport_origin_attestation import TransportDisposition, TransportInvocation
 from transport_origin_attestation import TransportPhaseCollector
 from transport_output_acceptance import OutputAcceptance, validate_output_acceptance
+from transport_attempt_selection import SelectedAttempt, validate_selected_attempt
 
 
 class OutputAcceptanceContractTests(unittest.TestCase):
@@ -83,7 +84,6 @@ class OutputAcceptanceContractTests(unittest.TestCase):
         self.assertTrue(validate_output_acceptance(events, record))
         self.assertEqual(record.output_sha256, claimed_digest)
 
-
     def test_rejects_acceptance_from_another_retry_attempt(self):
         first, first_events = self.lifecycle()
         second, second_events = self.lifecycle(provider="openrouter", model="router/free")
@@ -91,6 +91,22 @@ class OutputAcceptanceContractTests(unittest.TestCase):
             validate_output_acceptance(first_events + second_events,
                                        self.acceptance(second, invocation_id=first.invocation_id,
                                                       provider=second.provider, model=second.model))
+
+    def test_characterizes_acceptance_gate_not_bound_to_declared_retry_winner(self):
+        # Selection and acceptance are separate APIs: the winner gate can select
+        # one attempt, while output acceptance independently validates another
+        # successful attempt from the same supplied event collection. A future
+        # integration must bind acceptance.invocation_id to SelectedAttempt.
+        selected, selected_events = self.lifecycle(provider="gemini", model="winner-model")
+        other, other_events = self.lifecycle(provider="openrouter", model="fallback-model")
+        all_events = selected_events + other_events
+        declared_winner = SelectedAttempt(
+            selected.invocation_id, selected.provider, selected.model,
+            "route_policy_selected")
+        self.assertTrue(validate_selected_attempt(all_events, declared_winner))
+        other_acceptance = self.acceptance(other)
+        self.assertTrue(validate_output_acceptance(all_events, other_acceptance))
+        self.assertNotEqual(other_acceptance.invocation_id, declared_winner.invocation_id)
 
 
 if __name__ == "__main__":
