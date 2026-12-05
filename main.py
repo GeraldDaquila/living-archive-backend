@@ -17988,6 +17988,29 @@ async def _use_send_json(send, payload, status_code=200):
             )
 
     payload = _enforce_final_doorway_identity(payload)
+    # Question-scoped noncoercive support is complete guidance, not an Archive
+    # navigation request. Suppress generic/retrieval doorways at the last shared
+    # JSON boundary, after every selector and response-floor enrichment.
+    if (
+        isinstance(payload, dict)
+        and _boundary_query
+        and _boundary_standard is None
+        and not _boundary_safety
+        and general_guide_composition.is_noncoercive_support_question(_boundary_query)
+    ):
+        payload = dict(payload)
+        for _doorway_key in (
+            "recommendation", "canonical_doorway", "authoritative_doorway",
+            "doorway_title", "doorway_url", "doorway_rationale",
+        ):
+            payload[_doorway_key] = None
+        payload["doorway_decision"] = "omit"
+        payload["doorway_selection_status"] = "AUTHORIZED_OMISSION"
+        payload["doorway_selection_evaluated"] = True
+        payload["doorway_selection_source"] = "noncoercive_support_contract"
+        payload["doorway_omission_reason"] = "complete_non_directive_support_answer_no_resource_handoff"
+        payload["doorway_omission_exception_reason"] = payload["doorway_omission_reason"]
+
     # The generic sender and response-floor transformations can remove a doorway
     # selected by the earlier society-resilience finalizer. Reassert this reviewed
     # answer/doorway pair after every generic policy, immediately before serialization.
