@@ -165,4 +165,25 @@ class CandidateRunEvidenceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-\n\n    def test_distinct_pr_head_and_base_branches_are_validated_against_head(self):\n        payload = successful_run()\n        self.assertNotEqual(payload["headBranch"], BASE_BRANCH)\n        self.assertTrue(self.invoke(payload)["verified"])\n\n    def test_duplicate_required_jobs_fail_closed(self):\n        payload = successful_run()\n        payload["jobs"].append(dict(payload["jobs"][0]))\n        result = self.invoke(payload)\n        self.assertFalse(result["verified"])\n        self.assertFalse(result["checks"]["required_job_unique"])\n\n    def test_duplicate_required_step_names_fail_closed(self):\n        payload = successful_run()\n        payload["jobs"][0]["steps"].append(dict(payload["jobs"][0]["steps"][0]))\n        result = self.invoke(payload)\n        self.assertFalse(result["verified"])\n        self.assertFalse(result["checks"]["required_steps_unique"])\n
+
+ 
+
+class AdditionalCandidateRunEvidenceTests(CandidateRunEvidenceTests):
+    def test_distinct_pr_head_and_base_branches_are_validated_against_head(self):
+        payload = successful_run()
+        self.assertNotEqual(payload["headBranch"], BASE_BRANCH)
+        self.assertTrue(self.invoke(payload)["verified"])
+
+    def test_duplicate_required_jobs_fail_closed(self):
+        payload = successful_run()
+        payload["jobs"].append(dict(payload["jobs"][0]))
+        result = self.invoke(payload)
+        self.assertFalse(result["verified"])
+        self.assertFalse(result["checks"]["required_job_unique"])
+
+    def test_duplicate_required_step_names_fail_closed(self):
+        payload = successful_run()
+        payload["jobs"][0]["steps"].append(dict(payload["jobs"][0]["steps"][0]))
+        result = self.invoke(payload)
+        self.assertFalse(result["verified"])
+        self.assertFalse(result["checks"]["required_steps_unique"])
