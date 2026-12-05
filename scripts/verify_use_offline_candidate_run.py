@@ -16,7 +16,26 @@ WORKFLOW_NAME = "USE Offline Candidate Gate"
 REQUIRED_JOB = "Offline registry, Guide and safety QA"
 ATTESTATION_JOB = "Attest validated report (no candidate code)"
 EXPECTED_JOBS = {REQUIRED_JOB, ATTESTATION_JOB}
-REQUIRED_STEPS = (
+QA_JOB_STEPS = (
+    "Checkout exact candidate commit",
+    "Verify candidate SHA is pinned",
+    "Set up Python",
+    "Install repository test dependencies",
+    "Checkout exact candidate commit",
+    "Verify candidate SHA is pinned",
+    "Compile candidate runtime and QA scripts",
+    "Validate Gold Star registry",
+    "General Guide composition QA",
+    "HRN relational-return QA",
+    "Local API smoke contracts (offline)",
+    "Guide and registry regression suite",
+    "Deterministic safety boundary QA",
+    "Safety state-machine regressions",
+    "Verify evidence-attestation verifier contract",
+    "Execute mandatory full-offline manifest suites",
+    "Write SHA-bound candidate evidence report",
+    "Upload SHA-bound candidate evidence report",
+)
     "Checkout exact candidate commit",
     "Verify candidate SHA is pinned",
     "Compile candidate runtime and QA scripts",
@@ -140,6 +159,12 @@ def verify_run(
         for name in REQUIRED_STEPS
     } if isinstance(steps, list) else {}
     checks["required_steps_unique"] = all(count == 1 for count in required_step_counts.values())
+    checks["qa_step_inventory_exact"] = (
+        isinstance(steps, list)
+        and len(steps) == len(QA_JOB_STEPS)
+        and all(isinstance(item, dict) and isinstance(item.get("name"), str) for item in steps)
+        and [item.get("name") for item in steps] == list(QA_JOB_STEPS)
+    )
     missing_or_failed = [
         name for name in REQUIRED_STEPS
         if name not in step_by_name
@@ -171,6 +196,12 @@ def verify_run(
     } if isinstance(attest_steps, list) else {}
     checks["required_attestation_steps_unique"] = all(
         count == 1 for count in required_attestation_step_counts.values()
+    )
+    checks["attestation_step_inventory_exact"] = (
+        isinstance(attest_steps, list)
+        and len(attest_steps) == len(required_attestation_steps)
+        and all(isinstance(item, dict) and isinstance(item.get("name"), str) for item in attest_steps)
+        and [item.get("name") for item in attest_steps] == list(required_attestation_steps)
     )
     missing_or_failed_attestation_steps = [
         name for name in required_attestation_steps
