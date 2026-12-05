@@ -41,6 +41,13 @@ class OutputBytesEvidenceTests(unittest.TestCase):
             with self.assertRaises(TypeError):
                 attest_output_bytes("invoke-5", "gemini", "model-x", value)
 
+    def test_rejects_forged_digest_and_negative_length_on_record_construction(self):
+        with self.assertRaises(ValueError):
+            OutputBytesEvidence("invoke", "gemini", "model", 1, "not-a-digest")
+        with self.assertRaises(ValueError):
+            OutputBytesEvidence("invoke", "gemini", "model", -1,
+                                hashlib.sha256(b"").hexdigest())
+
     def test_evidence_record_is_immutable_and_validated(self):
         evidence = attest_output_bytes("invoke-6", "gemini", "model-x", b"")
         self.assertIsInstance(evidence, OutputBytesEvidence)
