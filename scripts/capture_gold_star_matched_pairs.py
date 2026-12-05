@@ -312,6 +312,16 @@ def _effective_max_tokens(provider: str, model: str, operation: str, requested: 
     return min(effective, model_limit) if model_limit > 0 else effective
 
 
+def _http_receipt_capture_lane_supported(provider: str, model: str) -> bool:
+    """Ask Provider Bank's adapter evidence declaration; unknown modes fail closed."""
+    normalized_provider = str(provider or "").strip().casefold()
+    normalized_model = str(model or "").strip()
+    if not normalized_provider or not normalized_model:
+        return False
+    import provider_bank
+    return provider_bank.transport_evidence_mode(normalized_provider, normalized_model) == "shared_http_json_receipt"
+
+
 def _generation_config_for_lane(provider: str, model: str, arm_state: dict, inter_call_delay_seconds: float) -> dict:
     """Fingerprint the effective provider payload settings, not another lane's defaults."""
     common = {
@@ -388,6 +398,47 @@ def _generation_config_for_lane(provider: str, model: str, arm_state: dict, inte
     raise ValueError(f"Matched-pair generation fingerprint is not defined for provider: {provider}")
 
 
+def _validate_http_transport_receipts(receipts: list[dict], arm: str, provider: str, model: str, operation: str) -> bool:
+    """Require one arm/lane/operation-matched successful HTTP terminal and prepared receipt."""
+    if not isinstance(receipts, list) or not receipts or any(not isinstance(item, dict) for item in receipts):
+        return False
+    prepared = [item for item in receipts if item.get("outcome") == "request_prepared"]
+    terminal = [item for item in receipts if item.get("outcome") != "request_prepared"]
+    expected_identity = {
+        "capture_arm": arm,
+        "capture_provider": provider,
+        "capture_model": model,
+        "capture_operation": operation,
+        "provider": provider,
+        "model": model,
+    }
+    if any(any(item.get(key) != value for key, value in expected_identity.items()) for item in receipts):
+        return False
+    successful = [
+        item for item in terminal
+        if item.get("outcome") == "http_response_received"
+        and item.get("http_status") == 200
+        and item.get("capture_arm") == arm
+        and item.get("capture_provider") == provider
+        and item.get("capture_model") == model
+        and item.get("provider") == provider
+        and item.get("model") == model
+        and isinstance(item.get("response_sha256"), str)
+        and len(item.get("response_sha256")) == 64
+        and all(char in "0123456789abcdef" for char in item.get("response_sha256"))
+    ]
+    return (
+        bool(operation)
+        and len(receipts) == 2
+        and receipts[0].get("outcome") == "request_prepared"
+        and receipts[1].get("outcome") == "http_response_received"
+        and len(prepared) == 1
+        and len(terminal) == 1
+        and len(successful) == 1
+        and all(item.get("capture_operation") == operation for item in prepared + terminal)
+    )
+
+
 async def _request_arm(client, evaluation_context, provider, model, query, arm, request_deadline_seconds):
     import httpx
 
@@ -415,13 +466,26 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
         },
     }
     token = CAPTURE_CONTEXT.set(state)
+    transport_receipts: list[dict[str, Any]] = []
+    def scoped_transport_sink(record):
+        # Tag each local seam receipt with this isolated capture arm. Do not
+        # include request payload, visitor text, headers, credentials, or body.
+        transport_receipts.append({
+            **record,
+            "capture_arm": arm,
+            "capture_provider": provider,
+            "capture_model": model,
+            "capture_operation": str(state.get("route_operation") or ""),
+        })
     try:
         try:
-            with evaluation_context(arm=arm, provider=provider, model=model):
-                response = await asyncio.wait_for(
-                    client.post("/api/query", json={"query": query}),
-                    timeout=request_deadline_seconds,
-                )
+            import provider_bank
+            with provider_bank.http_transport_receipt_scope(scoped_transport_sink):
+                with evaluation_context(arm=arm, provider=provider, model=model):
+                    response = await asyncio.wait_for(
+                        client.post("/api/query", json={"query": query}),
+                        timeout=request_deadline_seconds,
+                    )
             status_code = response.status_code
             try:
                 payload = response.json()
@@ -439,6 +503,9 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
         if not isinstance(payload, dict):
             payload = {}
         actual_provider, actual_model, provenance_claims_llm = _safe_provider_identity(payload)
+        http_transport_receipt_valid = _validate_http_transport_receipts(
+            transport_receipts, arm, provider, model, str(state.get("route_operation") or "")
+        )
         boundary_attempts = list(state.get("provider_boundary_attempts") or [])
         expected_operation = str(state.get("route_operation") or "")
         actual_invocation = _matching_provider_receipt(boundary_attempts, expected_operation)
@@ -460,6 +527,12 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
             "response": str(payload.get("response") or ""),
             "final_response_sha256": _sha256(str(payload.get("response") or "")),
             "provider_route_receipt": state.get("provider_route_receipt"),
+            "http_transport_receipts": transport_receipts,
+            "http_transport_receipt_valid": http_transport_receipt_valid,
+            "http_transport_receipt_failure": (
+                None if http_transport_receipt_valid
+                else "missing_duplicate_failed_or_arm_lane_mismatched_terminal_transport_receipt"
+            ),
             "request_id": str(payload.get("request_id") or ""),
             "provider": actual_provider,
             "model": actual_model,
@@ -499,6 +572,9 @@ def _skipped_arm(reason: str) -> dict:
         "response": "",
         "final_response_sha256": "",
         "provider_route_receipt": None,
+        "http_transport_receipts": [],
+        "http_transport_receipt_valid": False,
+        "http_transport_receipt_failure": reason,
         "request_id": "",
         "provider": "",
         "model": "",
@@ -576,6 +652,11 @@ async def capture(args) -> dict:
     for candidate in eligible:
         candidate_provider = str(candidate.get("provider") or "").strip()
         candidate_model = str(candidate.get("model") or "").strip()
+        # This capture evidence currently requires the shared urllib HTTP JSON
+        # seam. Groq's SDK route cannot satisfy this receipt contract yet.
+        if not _http_receipt_capture_lane_supported(candidate_provider, candidate_model):
+            unsupported_lanes.append(f"{candidate_provider}/{candidate_model}:sdk_transport_receipt_unavailable")
+            continue
         try:
             _generation_config_for_lane(
                 candidate_provider, candidate_model,
@@ -740,6 +821,8 @@ async def capture(args) -> dict:
                         failures.append(f"{arm_name}_visitor_response_invalid")
                     if not result["llm_invoked"]:
                         failures.append(f"{arm_name}_not_attributable_llm")
+                    if result.get("http_transport_receipt_valid") is not True:
+                        failures.append(f"{arm_name}_http_transport_receipt_invalid")
                     if result["provider"] != provider or result["model"] != model:
                         failures.append(f"{arm_name}_provider_model_pin_mismatch")
                     receipt = result.get("provider_route_receipt")
