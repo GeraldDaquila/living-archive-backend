@@ -133,9 +133,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id", type=int, required=True)
     parser.add_argument("--candidate-sha", required=True)
+    parser.add_argument("--expected-head-branch", required=True, help="PR source/head branch (not the target/base branch)")
     parser.add_argument("--gh", default="gh")
     args = parser.parse_args(argv)
-    result = verify_run(args.run_id, args.candidate_sha, gh=args.gh)
+    result = verify_run(args.run_id, args.candidate_sha, expected_head_branch=args.expected_head_branch, gh=args.gh)
     print(json.dumps(result, indent=2))
     return 0 if result["verified"] else 1
 
