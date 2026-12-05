@@ -121,7 +121,10 @@ class CandidateRunEvidenceTests(unittest.TestCase):
                                           stdout="", stderr="run not found")
         with patch("scripts.verify_use_offline_candidate_run.subprocess.run",
                    return_value=proc):
-            result = verify_run(12345, SHA)
+            result = verify_run(
+                12345, SHA, expected_head_branch=HEAD_BRANCH,
+                expected_pr_number=2601, expected_base_branch=BASE_BRANCH,
+            )
         self.assertFalse(result["verified"])
         self.assertEqual(result["reason"], "github_run_query_failed")
 
