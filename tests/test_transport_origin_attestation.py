@@ -227,6 +227,30 @@ class TransportOriginAttestationTests(unittest.TestCase):
         self.assertEqual(events[1].invocation_id, events[5].invocation_id)
         self.assertNotEqual(events[0].invocation_id, events[1].invocation_id)
 
+    def test_characterizes_publicly_fabricated_phase_token_as_accepted(self):
+        # The token is an ordinary caller-created object passed through the
+        # public dataclass constructor. A coherent fabricated lifecycle can
+        # therefore satisfy the collector without TransportInvocation.enter().
+        collector = TransportPhaseCollector()
+        token = object()
+        ident = "synthetic-call-id"
+        phases = [
+            TransportDisposition.ENTERED,
+            TransportDisposition.RESPONSE_RECEIVED,
+            TransportDisposition.BODY_COMPLETE,
+            TransportDisposition.DECODE_COMPLETE,
+            TransportDisposition.PARSE_COMPLETE,
+        ]
+        for phase in phases:
+            collector.record(TransportAttestation(
+                ident, "gemini", "model-x", phase,
+                response_received=phase is not TransportDisposition.ENTERED,
+                http_status=None if phase is TransportDisposition.ENTERED else 200,
+                _provenance_token=token,
+            ))
+        self.assertEqual(collector.incomplete_invocations(), ())
+        self.assertEqual(len(collector.snapshot()), 5)
+
     def test_phase_collector_rejects_fabricated_entry_without_provenance(self):
         c = TransportPhaseCollector()
         fabricated = TransportAttestation("made-up", "gemini", "model-x",
