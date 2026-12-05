@@ -1,3 +1,13 @@
+## Preserve, change, or relinquish — approved 2026-12-05
+
+- **Gold Star:** `general-guide-stewardship-preserve-change-relinquish-2026-12-05` preserves the exact visitor-facing response to “How should a steward decide what must be preserved, changed, or relinquished?” as an immutable standalone response-quality exemplar. It applies a three-step filter: protect institutional identity and purpose; test whether an element can generate regenerative overflow without depletion; and relinquish extraction or misalignment with the Archive’s ethical commitments.
+- **Assessment:** 9.2/10 (assistant assessment; not a user-assigned rating).
+- **Visitor evidence:** User-supplied screenshot reviewed in this conversation on 2026-12-05; the exact response is frozen in `tests/fixtures/general-guide-stewardship-preserve-change-relinquish-2026-12-05.json`.
+- **Observed continuation:** “Glyph of Soul Exchange: Overflow vs. Extraction.” The screenshot title is retained as provenance only; no canonical destination URL was independently verified, so doorway authority is not granted.
+- **User approval:** The user explicitly instructed “elevate to gold star” on 2026-12-05 after reviewing the visitor-facing screenshot.
+- **Governance:** Immutable standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, and display serial remain disabled/unassigned.
+- **Evidence boundary:** The screenshot establishes the visitor-facing question, exact answer, and displayed continuation title. It does not establish provider invocation provenance, cross-question held-out transfer, active runtime/adaptive contribution, or measured visitor outcomes.
+
 ## Preserving human discernment — approved 2026-12-02
 
 - **Gold Star:** `general-guide-human-discernment-preservation-2026-12-02` preserves the exact visitor-facing response to “What does it mean for the Guide to preserve human discernment rather than substitute for it?” as an immutable standalone response-quality exemplar. It defines discernment as the human ability to organize perception, give meaning to experience, and decide what to act on; then explains how context, reflective questions, non-authoritative voice, and agency help the Guide strengthen rather than replace judgment.
