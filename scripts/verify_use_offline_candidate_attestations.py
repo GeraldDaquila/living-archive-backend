@@ -233,12 +233,15 @@ def verify_report_directory(
             expected_sha=expected_sha or "", expected_run_id=expected_run_id or "",
             expected_job_outcome=expected_job_outcome or "",
         )
-    valid = all_verified and (validation is None or validation["valid"])
+    valid = all_verified and validation is not None and validation["valid"]
+    if valid:
+        status = "GITHUB_ARTIFACT_PROVENANCE_AND_EVIDENCE_VALIDATED_LIMITED_SCOPE"
+    elif all_verified and validation is None:
+        status = "GITHUB_ARTIFACT_PROVENANCE_VERIFIED_EVIDENCE_VALIDATION_REQUIRED"
+    else:
+        status = "GITHUB_ARTIFACT_PROVENANCE_REJECTED"
     return {
-        "status": (
-            "GITHUB_ARTIFACT_PROVENANCE_AND_EVIDENCE_VALIDATED_LIMITED_SCOPE"
-            if valid else "GITHUB_ARTIFACT_PROVENANCE_REJECTED"
-        ),
+        "status": status,
         "artifact_count": len(results),
         "all_artifacts_verified": all_verified,
         "detailed_evidence_validated": validation is not None and validation["valid"],
@@ -272,9 +275,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         expected_job_outcome=args.expected_job_outcome,
     )
     print(json.dumps(result, indent=2))
-    return 0 if result["all_artifacts_verified"] and (
-        result["evidence_validation"] is None or result["evidence_validation"]["valid"]
-    ) else 1
+    return 0 if result["all_artifacts_verified"] and result["evidence_validation"] is not None and result["evidence_validation"]["valid"] else 1
 
 
 if __name__ == "__main__":
