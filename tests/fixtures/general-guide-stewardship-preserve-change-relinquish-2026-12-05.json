@@ -1,0 +1,51 @@
+{
+  "fixture_id": "general-guide-stewardship-preserve-change-relinquish-2026-12-05",
+  "status": "USER_APPROVED_GOLD_STANDARD",
+  "query": "How should a steward decide what must be preserved, changed, or relinquished?",
+  "expected_response": "A steward can decide what to preserve, change, or relinquish by applying a three-step reflective filter that aligns with the Living Archive’s foundational principles of continuity, responsibility, and abundance.\n\n**1. Identify the core identity and purpose.** Ask: What element directly supports the enduring mission and the philosophical centre of the institution? Anything that safeguards these principles, knowledge, values, or relational integrity belongs in the preserve category. For example, ethical standards, archival metadata, and community trust are core and should be maintained.\n\n**2. Test for regenerative overflow.** Evaluate whether the element creates surplus that can be shared without depleting the source. If it cultivates abundance—such as open-access resources, collaborative practices, or mentorship programs—it belongs in the change category only when it can be enhanced to increase the overflow. The steward’s discipline is to ask, “Am I overflowing or extracting?” and then adjust processes to amplify the overflow.\n\n**3. Detect extraction or mis-alignment.** Anything that drains resources, perpetuates scarcity, or conflicts with the Archive’s ethical commitments should be relinquished. This includes practices that lock knowledge behind paywalls, hierarchical decision-making that silences contributors, or personal motives that prioritize gain over communal benefit. Relinquishment can be a gradual phase-out or an immediate cessation if the harm is acute.\n\n**Putting it together:**\n- List each practice, policy, or resource.\n- Classify it using the three questions above.\n- Preserve what upholds identity and continuity.\n- Change what can be reshaped to generate overflow.\n- Relinquish what extracts value or undermines the Archive’s principles.\n\nThis filter provides a clear, repeatable method for stewardship decisions while staying grounded in the Archive’s foundational ethos of stewardship as cultivation of overflow rather than extraction.",
+  "expected_doorway": null,
+  "doorway_status": "NOT_EVALUATED",
+  "assistant_assessment_out_of_10": 9.2,
+  "rating_out_of_10": null,
+  "user_reviewed_response": true,
+  "explicit_user_elevation_approval": true,
+  "user_approved_at": "2026-12-05",
+  "runtime_transfer": false,
+  "gold_star_capabilities": {
+    "generation_class": "user_approved_response_quality_exemplar",
+    "standalone_response_quality_exemplar": true,
+    "exact_answer_authority": false,
+    "active_quality_contributor": false,
+    "deterministic_fallback_eligible": false,
+    "reasoning_family": "stewardship_preserve_change_relinquish_overflow_extraction",
+    "transferable_discipline": "Standalone response-quality exemplar only; no active runtime/adaptive transfer is authorized.",
+    "abstention_boundary": "Do not treat the three questions as a context-free rule or presume all paywalls, hierarchy, or private benefit are inherently extractive without examining purpose, effects, rights, and institutional commitments. Do not infer a canonical continuation URL from its screenshot title. No exact-answer authority, deterministic fallback, active quality contribution, or runtime/adaptive transfer is granted."
+  },
+  "numbering_status": "UNASSIGNED",
+  "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+  "provenance": {
+    "source": "User-supplied screenshot of the live Guide visitor-facing Search response, reviewed and explicitly approved for Gold Star elevation.",
+    "source_date": "2026-12-05",
+    "live_surface": "Guide visitor-facing Search response",
+    "source_ref": "User-supplied screenshot in conversation; explicit user instruction: “elevate to gold star”.",
+    "review_assessment": "Assistant assessment: 9.2/10; not a user-assigned numerical rating.",
+    "observed_continuation_title": "Glyph of Soul Exchange: Overflow vs. Extraction",
+    "evidence_boundary": "The user-supplied screenshot with recorded filename and SHA-256 establishes the visitor-facing question, exact rendered answer, and visible continuation title. The continuation URL is not independently verified. It does not establish provider invocation provenance, cross-question held-out transfer, active runtime/adaptive contribution, or measured visitor outcomes.",
+    "doorway_verification": {
+      "status": "NOT_INDEPENDENTLY_VERIFIED",
+      "title": "Glyph of Soul Exchange: Overflow vs. Extraction",
+      "url": null,
+      "rationale": "The screenshot shows this continuation title, but no canonical destination URL was independently verified at elevation. Preserve it as observed provenance only; do not grant doorway authority or invent a URL."
+    },
+    "live_render_verification": {
+      "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+      "visitor_question": "How should a steward decide what must be preserved, changed, or relinquished?",
+      "screenshot_sha256": "217bae2f91df88c1c61a2e386404278a1d3be1e9341f6694ba92ee58f08c8623",
+      "screenshot_filename": "image(20261205-080235).webp",
+      "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+      "doorway_title": "Glyph of Soul Exchange: Overflow vs. Extraction",
+      "doorway_url": "",
+      "doorway_verified_permalink": ""
+    }
+  }
+}
