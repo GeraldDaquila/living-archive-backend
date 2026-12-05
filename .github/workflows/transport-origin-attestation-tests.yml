@@ -16,7 +16,9 @@ on:
       - "transport_mock_pipeline.py"
       - "tests/test_transport_mock_pipeline.py"
       - "transport_mock_consumer_receipt.py"
+      - "transport_mock_composite_acceptance.py"
       - "tests/test_transport_mock_consumer_receipt.py"
+      - "tests/test_transport_mock_composite_acceptance.py"
       - "tests/test_transport_mock_adapter_acceptance.py"
       - "tests/test_transport_selected_output_gate.py"
       - "tests/test_transport_selected_output_bytes_gate.py"
@@ -61,6 +63,8 @@ jobs:
         run: python -m unittest discover -s tests -p "test_transport_mock_pipeline.py" -v
       - name: Run mock consumer-owned exact-byte receipt tests
         run: python -m unittest discover -s tests -p "test_transport_mock_consumer_receipt.py" -v
+      - name: Run composed mock adapter-to-consumer receipt acceptance tests
+        run: python -m unittest discover -s tests -p "test_transport_mock_composite_acceptance.py" -v
       - name: Run selected-attempt/output consistency gate tests
         run: python -m unittest discover -s tests -p "test_transport_selected_output_gate.py" -v
       - name: Run selected-output exact-byte gate tests
