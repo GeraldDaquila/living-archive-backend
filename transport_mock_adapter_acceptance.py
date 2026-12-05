@@ -29,6 +29,7 @@ class MockAdapterResult:
     output: SelectedOutput
     byte_evidence: OutputBytesEvidence
     adapter_binding: AdapterByteBinding
+    response_bytes: bytes
     extracted_bytes: bytes
 
     def __post_init__(self) -> None:
@@ -45,8 +46,15 @@ class MockAdapterResult:
             raise TypeError("byte_evidence must be OutputBytesEvidence")
         if not isinstance(self.adapter_binding, AdapterByteBinding):
             raise TypeError("adapter_binding must be AdapterByteBinding")
+        if not isinstance(self.response_bytes, bytes):
+            raise TypeError("response_bytes must be bytes")
         if not isinstance(self.extracted_bytes, bytes):
             raise TypeError("extracted_bytes must be bytes")
+        validate_adapter_byte_binding(
+            self.adapter_binding, invocation_id=self.selection.invocation_id,
+            provider=self.selection.provider, model=self.selection.model,
+            response_bytes=self.response_bytes, extracted_bytes=self.extracted_bytes,
+            transform_id=self.adapter_binding.transform_id)
         validate_selected_output_bytes(
             self.events, self.selection, self.acceptance, self.output,
             self.byte_evidence, self.extracted_bytes)
@@ -113,4 +121,4 @@ def run_mock_adapter_acceptance(provider: str, model: str, response_bytes: bytes
     validate_selected_output_bytes(
         collector.snapshot(), selection, acceptance, output, evidence, accepted)
     return MockAdapterResult(collector.snapshot(), selection, acceptance,
-                             output, evidence, binding, extracted)
+                             output, evidence, binding, response_bytes, extracted)
