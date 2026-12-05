@@ -71,6 +71,19 @@ class OutputAcceptanceContractTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             self.acceptance(call, provider_bank_accepted=1)
 
+    def test_characterizes_digest_and_acceptance_flags_as_caller_declarations(self):
+        # The validator has no parsed/output byte argument and no Provider Bank
+        # receipt input. These fields are accepted as caller declarations when
+        # they are syntactically valid and true; this is not byte verification.
+        call, events = self.lifecycle()
+        claimed_digest = "f" * 64
+        record = self.acceptance(
+            call, output_sha256=claimed_digest,
+            adapter_extraction_complete=True, provider_bank_accepted=True)
+        self.assertTrue(validate_output_acceptance(events, record))
+        self.assertEqual(record.output_sha256, claimed_digest)
+
+
     def test_rejects_acceptance_from_another_retry_attempt(self):
         first, first_events = self.lifecycle()
         second, second_events = self.lifecycle(provider="openrouter", model="router/free")
