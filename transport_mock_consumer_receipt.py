@@ -37,6 +37,12 @@ class MockProviderBankConsumer:
                 raise ValueError(f"{name} must be non-empty text")
         if not isinstance(actual_input, bytes):
             raise TypeError("consumer input must be exact bytes")
+        if any(existing.invocation_id == invocation_id
+               and existing.provider == provider.strip().lower()
+               and existing.model == model.strip()
+               and existing.transform_id == transform_id.strip()
+               for existing in self._receipts):
+            raise ValueError("receipt already minted for this mock invocation/transform")
         digest = hashlib.sha256(actual_input).hexdigest()
         self._counter += 1
         receipt = MockConsumerReceipt(
