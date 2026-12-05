@@ -89,6 +89,30 @@ class InterleavedPhaseCollectorTests(unittest.TestCase):
 
 
 
+    def test_same_caller_token_can_be_reused_for_distinct_invocation_ids(self):
+        """Token identity is per-ID correlation, not globally unique provenance."""
+        collector = TransportPhaseCollector()
+        shared_token = object()
+        for ident in ("caller-attempt-a", "caller-attempt-b"):
+            for disposition, received, status in (
+                (D.ENTERED, False, None),
+                (D.RESPONSE_RECEIVED, True, 200),
+                (D.BODY_COMPLETE, True, 200),
+                (D.DECODE_COMPLETE, True, 200),
+                (D.PARSE_COMPLETE, True, 200),
+            ):
+                collector.record(TransportAttestation(
+                    ident, "gemini", "model-x", disposition,
+                    received, status, shared_token,
+                ))
+        self.assertEqual(collector.incomplete_invocations(), ())
+        self.assertEqual(
+            {event._provenance_token for event in collector.snapshot()},
+            {shared_token},
+        )
+        # The collector accepts two internally consistent ledgers with one
+        # caller-reused token; it does not establish trusted token uniqueness.
+
     def test_caller_forged_token_can_submit_complete_lifecycle(self):
         """The collector checks consistency, not trusted transport origin."""
         collector = TransportPhaseCollector()
