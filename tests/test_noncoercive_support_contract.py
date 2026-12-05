@@ -105,3 +105,13 @@ def test_corrected_successor_is_approved_as_standalone_and_remains_separate():
     assert candidate["capabilities"]["standalone_response_quality_exemplar"] is True
     assert candidate["capabilities"]["exact_answer_authority"] is False
     assert candidate["capabilities"]["runtime_transfer"] is False
+
+
+def test_terminal_sender_contract_has_last_mile_no_doorway_enforcement():
+    # The runtime sender performs this after generic doorway identity and all
+    # enrichment so provider/recovery routes cannot reintroduce a resource.
+    source = (ROOT / "main.py").read_text(encoding="utf-8")
+    boundary = source[source.index("payload = _enforce_final_doorway_identity(payload)"):]
+    assert "is_noncoercive_support_question(_boundary_query)" in boundary
+    assert '"recommendation", "canonical_doorway", "authoritative_doorway"' in boundary
+    assert '"doorway_selection_source"] = "noncoercive_support_contract"' in boundary
