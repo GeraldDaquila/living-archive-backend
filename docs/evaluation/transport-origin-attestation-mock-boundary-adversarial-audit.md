@@ -63,3 +63,12 @@ The lifecycle collector validates equality of submitted digest and length fields
 The candidate is adequately bounded for mock/contract testing, but it has not crossed into independently owned transport or consumer evidence. No real adapter wiring is justified by these mock passes alone.
 
 Continue with a small, isolated mock consumer-owned receipt experiment and exact-byte Stage A event-source harness. Do not modify `provider_bank.py`, adapters, routing, retry/quota/timeout behavior, capture, production branches, Render, credentials, or live provider traffic. Keep PR #2597 draft and unmerged.
+
+
+## Mock consumer-owned receipt experiment — 2026-12-05
+
+Added `transport_mock_consumer_receipt.py` and `tests/test_transport_mock_consumer_receipt.py` on this PR branch. The mock consumer hashes the exact input bytes it receives and emits a payload-free receipt binding invocation, normalized provider/model, declared transform, byte length, and SHA-256. A separate validator recomputes the digest from the supplied consumer input and rejects changed bytes, identity/transform cross-binding, altered digest, or altered length. Tests also check non-byte input and receipt payload omission.
+
+This narrows the earlier mock gap by putting digest computation inside a distinct consumer object rather than relying only on producer-supplied evidence. It remains caller-controlled Python test infrastructure: public dataclasses can be forged, receipt IDs are local sequential labels, the consumer object is not Provider Bank, and there is no authenticated transport source. Do not describe this as independent runtime attestation.
+
+**Next gate:** run the new targeted tests and all exact-head PR workflows; inspect their artifact/test summary; then adversarially test duplicate/stale receipt selection and consumer failure before receipt minting. Keep real adapter instrumentation and live capture separately unauthorized.
