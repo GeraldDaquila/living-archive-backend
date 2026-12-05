@@ -8,6 +8,11 @@ on:
       - "tests/test_gold_star_ledger_schema.py"
       - ".github/workflows/gold-star-ledger-schema.yml"
   workflow_dispatch:
+    inputs:
+      candidate_ref:
+        description: 'Candidate branch or commit to test (checkout only; no deployment)'
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -35,6 +40,8 @@ jobs:
       PYTHONPATH: .
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.candidate_ref || github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"

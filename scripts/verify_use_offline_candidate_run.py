@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Verify GitHub Actions run metadata and named offline-gate job/step outcomes.
+
+This queries GitHub via gh CLI; it validates reported run/job status and identity,
+not the truth of test assertions or release readiness.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+from typing import Sequence
+
+REPOSITORY = "GeraldDaquila/living-archive-backend"
+WORKFLOW_NAME = "USE Offline Candidate Gate"
+REQUIRED_JOB = "Offline registry, Guide and safety QA"
+ATTESTATION_JOB = "Attest validated report (no candidate code)"
+REQUIRED_STEPS = (
+    "Checkout exact candidate commit",
+    "Verify candidate SHA is pinned",
+    "Compile candidate runtime and QA scripts",
+    "Validate Gold Star registry",
+    "General Guide composition QA",
+    "HRN relational-return QA",
+    "Local API smoke contracts (offline)",
+    "Guide and registry regression suite",
+    "Deterministic safety boundary QA",
+    "Safety state-machine regressions",
+    "Verify evidence-attestation verifier contract",
+    "Execute mandatory full-offline manifest suites",
+    "Write SHA-bound candidate evidence report",
+    "Upload SHA-bound candidate evidence report",
+)
+
+
+def verify_run(run_id: int, expected_sha: str, *, gh: str = "gh") -> dict:
+    if isinstance(run_id, bool) or not isinstance(run_id, int) or run_id <= 0:
+        return {"verified": False, "reason": "invalid_run_id"}
+    if (
+        not isinstance(expected_sha, str) or len(expected_sha) != 40
+        or any(c not in "0123456789abcdefABCDEF" for c in expected_sha)
+    ):
+        return {"verified": False, "reason": "invalid_expected_sha"}
+    command = [
+        gh, "run", "view", str(run_id), "--repo", REPOSITORY,
+        "--json", "databaseId,name,workflowName,event,status,conclusion,headSha,headBranch,jobs",
+    ]
+    try:
+        proc = subprocess.run(command, check=False, capture_output=True, text=True, timeout=120)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return {"verified": False, "reason": "github_run_query_unavailable", "detail": str(exc)}
+    if proc.returncode != 0:
+        return {
+            "verified": False, "reason": "github_run_query_failed",
+            "detail": proc.stderr.strip() or proc.stdout.strip(),
+        }
+    try:
+        run = json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return {"verified": False, "reason": "github_run_query_invalid_json"}
+    if not isinstance(run, dict):
+        return {"verified": False, "reason": "github_run_record_not_object"}
+
+    checks = {
+        "run_id_matches": run.get("databaseId") == run_id,
+        "workflow_name_matches": run.get("workflowName") == WORKFLOW_NAME,
+        "event_is_pull_request": run.get("event") == "pull_request",
+        "run_completed": run.get("status") == "completed",
+        "run_conclusion_success": run.get("conclusion") == "success",
+        "candidate_sha_matches": run.get("headSha") == expected_sha,
+        "branch_matches": run.get("headBranch") == "engineering/github-use-release-control-foundation",
+    }
+    jobs = run.get("jobs")
+    job = next((item for item in jobs if isinstance(item, dict) and item.get("name") == REQUIRED_JOB), None) if isinstance(jobs, list) else None
+    checks["required_job_present"] = job is not None
+    checks["required_job_completed_successfully"] = bool(
+        job and job.get("status") == "completed" and job.get("conclusion") == "success"
+    )
+    steps = job.get("steps") if isinstance(job, dict) else None
+    step_by_name = {
+        item.get("name"): item for item in steps
+        if isinstance(item, dict) and isinstance(item.get("name"), str)
+    } if isinstance(steps, list) else {}
+    missing_or_failed = [
+        name for name in REQUIRED_STEPS
+        if name not in step_by_name
+        or step_by_name[name].get("status") != "completed"
+        or step_by_name[name].get("conclusion") != "success"
+    ]
+    checks["required_steps_completed_successfully"] = not missing_or_failed
+
+    attest_job = next((item for item in jobs if isinstance(item, dict) and item.get("name") == ATTESTATION_JOB), None) if isinstance(jobs, list) else None
+    checks["attestation_job_present"] = attest_job is not None
+    checks["attestation_job_completed_successfully"] = bool(
+        attest_job and attest_job.get("status") == "completed" and attest_job.get("conclusion") == "success"
+    )
+    attest_steps = attest_job.get("steps") if isinstance(attest_job, dict) else None
+    attest_step_by_name = {
+        item.get("name"): item for item in attest_steps
+        if isinstance(item, dict) and isinstance(item.get("name"), str)
+    } if isinstance(attest_steps, list) else {}
+    required_attestation_steps = (
+        "Download candidate evidence artifact only",
+        "Verify report identity and bind to candidate job outcome",
+        "Attest report artifact with GitHub provenance",
+    )
+    missing_or_failed_attestation_steps = [
+        name for name in required_attestation_steps
+        if name not in attest_step_by_name
+        or attest_step_by_name[name].get("status") != "completed"
+        or attest_step_by_name[name].get("conclusion") != "success"
+    ]
+    checks["required_attestation_steps_completed_successfully"] = not missing_or_failed_attestation_steps
+    return {
+        "verified": all(checks.values()),
+        "status": "GITHUB_ACTIONS_RUN_AND_JOB_EVIDENCE_VERIFIED" if all(checks.values()) else "GITHUB_ACTIONS_RUN_EVIDENCE_REJECTED",
+        "repository": REPOSITORY,
+        "run_id": run_id,
+        "expected_candidate_sha": expected_sha,
+        "checks": checks,
+        "failed_or_missing_steps": missing_or_failed,
+        "failed_or_missing_attestation_steps": missing_or_failed_attestation_steps,
+        "scope_limitations": [
+            "GitHub API/CLI run metadata and reported job/step conclusions only",
+            "does not prove the semantic correctness of test assertions",
+            "does not authenticate report contents beyond separately verified artifact attestations",
+            "does not certify live release readiness",
+        ],
+    }
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run-id", type=int, required=True)
+    parser.add_argument("--candidate-sha", required=True)
+    parser.add_argument("--gh", default="gh")
+    args = parser.parse_args(argv)
+    result = verify_run(args.run_id, args.candidate_sha, gh=args.gh)
+    print(json.dumps(result, indent=2))
+    return 0 if result["verified"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

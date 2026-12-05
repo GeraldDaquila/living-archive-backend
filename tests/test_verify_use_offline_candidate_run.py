@@ -1,0 +1,167 @@
+import json
+import subprocess
+import unittest
+from unittest.mock import patch
+
+from scripts.verify_use_offline_candidate_run import (
+    REQUIRED_JOB, REQUIRED_STEPS, WORKFLOW_NAME, verify_run,
+)
+
+SHA = "6801ceda1eeba81b105c55864259998b1da2bb6a"
+
+
+def successful_run():
+    return {
+        "databaseId": 12345,
+        "name": WORKFLOW_NAME,
+        "workflowName": WORKFLOW_NAME,
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": SHA,
+        "headBranch": "engineering/github-use-release-control-foundation",
+        "jobs": [{
+            "name": REQUIRED_JOB,
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [{"name": name, "status": "completed", "conclusion": "success"}
+                      for name in REQUIRED_STEPS],
+        }, {
+            "name": "Attest validated report (no candidate code)",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [{"name": name, "status": "completed", "conclusion": "success"} for name in (
+                "Download candidate evidence artifact only",
+                "Verify report identity and bind to candidate job outcome",
+                "Attest report artifact with GitHub provenance",
+            )],
+        }],
+    }
+
+
+class CandidateRunEvidenceTests(unittest.TestCase):
+    def invoke(self, payload):
+        proc = subprocess.CompletedProcess(
+            args=["gh"], returncode=0, stdout=json.dumps(payload), stderr=""
+        )
+        with patch("scripts.verify_use_offline_candidate_run.subprocess.run",
+                   return_value=proc):
+            return verify_run(12345, SHA)
+
+    def test_exact_successful_run_and_required_steps_pass(self):
+        result = self.invoke(successful_run())
+        self.assertTrue(result["verified"])
+        self.assertEqual(result["status"], "GITHUB_ACTIONS_RUN_AND_JOB_EVIDENCE_VERIFIED")
+
+    def test_missing_mandatory_manifest_execution_step_fails(self):
+        payload = successful_run()
+        payload["jobs"][0]["steps"] = [
+            step for step in payload["jobs"][0]["steps"]
+            if step["name"] != "Execute mandatory full-offline manifest suites"
+        ]
+        result = self.invoke(payload)
+        self.assertFalse(result["verified"])
+        self.assertIn("Execute mandatory full-offline manifest suites", result["failed_or_missing_steps"])
+
+    def test_wrong_run_id_fails(self):
+        payload = successful_run()
+        payload["databaseId"] = 999
+        self.assertFalse(self.invoke(payload)["verified"])
+
+    def test_wrong_sha_fails(self):
+        payload = successful_run()
+        payload["headSha"] = "a" * 40
+        self.assertFalse(self.invoke(payload)["verified"])
+
+    def test_wrong_workflow_fails(self):
+        payload = successful_run()
+        payload["workflowName"] = "untrusted workflow"
+        self.assertFalse(self.invoke(payload)["verified"])
+
+    def test_wrong_event_fails(self):
+        payload = successful_run()
+        payload["event"] = "workflow_dispatch"
+        self.assertFalse(self.invoke(payload)["verified"])
+
+    def test_failed_job_fails(self):
+        payload = successful_run()
+        payload["jobs"][0]["conclusion"] = "failure"
+        self.assertFalse(self.invoke(payload)["verified"])
+
+    def test_missing_or_failed_required_step_fails(self):
+        payload = successful_run()
+        payload["jobs"][0]["steps"][0]["conclusion"] = "failure"
+        self.assertFalse(self.invoke(payload)["verified"])
+        payload = successful_run()
+        payload["jobs"][0]["steps"].pop()
+        self.assertFalse(self.invoke(payload)["verified"])
+
+    def test_wrong_branch_fails(self):
+        payload = successful_run()
+        payload["headBranch"] = "main"
+        self.assertFalse(self.invoke(payload)["verified"])
+
+    def test_invalid_inputs_fail_before_query(self):
+        self.assertFalse(verify_run(0, SHA)["verified"])
+        self.assertFalse(verify_run(123, "bad-sha")["verified"])
+
+    def test_query_failure_fails_closed(self):
+        proc = subprocess.CompletedProcess(args=["gh"], returncode=1,
+                                          stdout="", stderr="run not found")
+        with patch("scripts.verify_use_offline_candidate_run.subprocess.run",
+                   return_value=proc):
+            result = verify_run(12345, SHA)
+        self.assertFalse(result["verified"])
+        self.assertEqual(result["reason"], "github_run_query_failed")
+
+    def test_skipped_required_step_fails_closed(self):
+        payload = successful_run()
+        payload["jobs"][0]["steps"][3]["conclusion"] = "skipped"
+        result = self.invoke(payload)
+        self.assertFalse(result["verified"])
+        self.assertIn(REQUIRED_STEPS[3], result["failed_or_missing_steps"])
+
+    def test_missing_required_job_fails_closed(self):
+        payload = successful_run()
+        payload["jobs"] = []
+        result = self.invoke(payload)
+        self.assertFalse(result["verified"])
+        self.assertFalse(result["checks"]["required_job_present"])
+
+    def test_wrong_named_job_fails_closed(self):
+        payload = successful_run()
+        payload["jobs"][0]["name"] = "another job"
+        result = self.invoke(payload)
+        self.assertFalse(result["verified"])
+        self.assertFalse(result["checks"]["required_job_present"])
+
+    def test_in_progress_run_fails_closed(self):
+        payload = successful_run()
+        payload["status"] = "in_progress"
+        result = self.invoke(payload)
+        self.assertFalse(result["verified"])
+        self.assertFalse(result["checks"]["run_completed"])
+ 
+    def test_missing_separate_attestation_job_fails(self):
+        payload = successful_run()
+        payload["jobs"] = payload["jobs"][:1]
+        result = self.invoke(payload)
+        self.assertFalse(result["verified"])
+        self.assertFalse(result["checks"]["attestation_job_present"])
+
+    def test_failed_attestation_step_fails(self):
+        payload = successful_run()
+        payload["jobs"][1]["steps"][2]["conclusion"] = "failure"
+        result = self.invoke(payload)
+        self.assertFalse(result["verified"])
+        self.assertIn("Attest report artifact with GitHub provenance", result["failed_or_missing_attestation_steps"])
+
+    def test_attestation_step_is_not_expected_in_candidate_job(self):
+        payload = successful_run()
+        candidate_steps = payload["jobs"][0]["steps"]
+        self.assertNotIn("Attest candidate evidence report with GitHub provenance", [s["name"] for s in candidate_steps])
+        self.assertTrue(self.invoke(payload)["verified"])
+
+
+if __name__ == "__main__":
+    unittest.main()

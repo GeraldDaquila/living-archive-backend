@@ -1,0 +1,233 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Source-controlled offline suite inventory and candidate-evidence schema. The structural validator now checks mandatory suite evidence records against a requested candidate SHA. The candidate gate runs the manifest's nine mandatory full-offline suite records and writes per-suite exact-SHA evidence to full-suite-report.json. Coverage remains a selected offline suite set, not the full 117-workflow portfolio.",
+  "candidate_gate_status": "manifest runner implemented; nine mandatory offline suites are currently executed by the candidate gate; broader portfolio adoption pending",
+  "rules": {
+    "candidate_sha_binding": "Every executed suite must record the exact candidate commit SHA.",
+    "mandatory_result_semantics": [
+      "PASS",
+      "FAIL",
+      "PENDING",
+      "SKIPPED",
+      "TIMEOUT",
+      "MISSING_EVIDENCE"
+    ],
+    "fail_closed": "A mandatory suite that is pending, skipped, timed out, failed, or lacks valid candidate-bound evidence cannot be treated as green.",
+    "live_suite_separation": "Live provider, production visitor, deployment, mutation, and Render checks are not candidate-offline suites and must never be silently included here.",
+    "no_release_claim": "Passing this offline inventory alone does not certify live release readiness."
+  },
+  "suites": [
+    {
+      "id": "offline-guide-registry-pilot",
+      "domain": "Guide composition, Gold Star registry, local API contracts, selected Guide regressions",
+      "source_workflow": ".github/workflows/github-qa-consolidation.yml",
+      "commands": [
+        "python -m compileall -q main.py use_core.py general_guide_composition.py deterministic_answer_recovery.py guide_*.py gold_star_*.py scripts/guide_power_responsibility_api_smoke.py scripts/validate_candidate_blind_review_intake.py",
+        "python scripts/validate_gold_star_registry.py",
+        "python QA/V488_95_GENERAL_GUIDE_COMPOSITION_QA.py",
+        "python QA/V489_82_HRN_RELATIONAL_RETURN_QA.py",
+        "python scripts/guide_problem_boundary_api_smoke.py",
+        "python scripts/guide_power_responsibility_api_smoke.py",
+        "pytest -q tests/test_guide_systemwide_three_paragraph_default.py tests/test_gold_standard_registry.py tests/test_gold_star_qualitative_transfer_review.py tests/test_gold_star_exact_only_successor_validation.py tests/test_general_guide_perception_contract.py tests/test_guide_entrusted_stewardship_identification.py tests/test_guide_incomplete_knowledge.py tests/test_guide_power_responsibility_synthesis.py tests/test_gold_star_adaptive_intelligence_v2.py tests/test_gold_star_transferability_map.py tests/test_gold_star_remedy_selection.py tests/test_guide_doorway_selection_evidence_state.py tests/test_guide_terminal_doorway_omission.py tests/test_general_guide_gold_standard_doorway_policy.py tests/test_guide_epistemic_category_distinction.py tests/test_gold_star_question_contract.py tests/test_gold_star_semantic_contract.py tests/test_gold_star_route_capabilities.py tests/test_guide_meta_coverage_policy.py tests/test_guide_problem_boundary_gold_star.py tests/test_archive_crosslink.py tests/test_retrieval_failure_gold_star.py tests/test_gold_star_response_floor.py tests/test_gold_star_remedy_selection_runtime_boundary.py tests/test_guide_source_template_leak_boundary.py tests/test_archive_constitutional_recovery.py tests/test_archive_claim_doorway_authority.py tests/test_guide_reflective_balance_doorway.py tests/test_structural_doorway_presence.py tests/test_guide_healthy_community_answer_contract.py tests/test_resonance_confirmation_bias_recovery.py tests/test_candidate_blind_review_evidence_intake.py"
+      ],
+      "mandatory_for_offline_pilot": true,
+      "status": "Run outcome is authoritative in candidate-bound full-suite-report.json; manifest status is not a static pass/fail claim.",
+      "timeout_minutes": 35,
+      "evidence": "use-offline-candidate-evidence-<candidate_sha> artifact",
+      "scope": "repository-local only; no live provider or deployed endpoint",
+      "notes": "Test filenames copied from the offline candidate gate regression step; retain curated pilot scope."
+    },
+    {
+      "id": "deterministic-safety-contract",
+      "domain": "Safety boundary, session and readiness state-machine regressions",
+      "source_workflow": ".github/workflows/safety-standalone-validation.yml",
+      "commands": [
+        "python -m compileall -q safety_intelligence.py safety_utility.py safety_adapter.py safety_session.py safety_readiness.py use_core.py guide_runtime.py main.py",
+        "python QA/V488_SAFETY_BOUNDARY_QA.py",
+        "pytest -q tests/test_safety_first_turn_resource_handoff.py tests/test_safety_session.py tests/test_safety_readiness.py"
+      ],
+      "mandatory_for_offline_pilot": true,
+      "status": "Run outcome is authoritative in candidate-bound full-suite-report.json; manifest status is not a static pass/fail claim.",
+      "timeout_minutes": 10,
+      "evidence": "use-offline-candidate-evidence-<candidate_sha> artifact",
+      "scope": "deterministic local safety tests only",
+      "notes": "The exact gate run recorded 37 safety state-machine tests passed."
+    },
+    {
+      "id": "gold-star-v2-shared-contract",
+      "domain": "Gold Star shared contracts, objective integrity, regression suite, simulation-only evaluation",
+      "source_workflow": ".github/workflows/gold-star-v2-contract.yml",
+      "commands": [
+        "python -m pytest -q tests/test_gold_star_objective_integrity.py",
+        "python scripts/gold_star_wp3_simulation.py --output artifacts/gold-star-wp3-simulation.json"
+      ],
+      "mandatory_for_full_offline_suite": true,
+      "status": "Run outcome is authoritative in candidate-bound full-suite-report.json; manifest status is not a static pass/fail claim.",
+      "timeout_minutes": 10,
+      "evidence": "workflow simulation artifact plus candidate-bound suite report",
+      "scope": "offline tests and explicitly simulated evaluation only",
+      "notes": "PR path filters and push branches in source workflow are specialized; this manifest entry is intended for explicit exact-SHA candidate execution."
+    },
+    {
+      "id": "ecosystem-randomized-resilience",
+      "domain": "Synthetic ecosystem resilience, ASGI, provider/quota, execution boundary, retrieval, streaming, safety",
+      "source_workflow": ".github/workflows/use-ecosystem-randomized-resilience.yml",
+      "commands": [
+        "python -m unittest tests/test_use_ecosystem_randomized_resilience.py tests/test_ecosystem_integration_audit.py tests/test_provider_resilience.py tests/test_provider_quota_admission.py -v"
+      ],
+      "mandatory_for_full_offline_suite": true,
+      "status": "Run outcome is authoritative in candidate-bound full-suite-report.json; manifest status is not a static pass/fail claim.",
+      "timeout_minutes": 15,
+      "evidence": "candidate-bound suite report",
+      "scope": "synthetic and repository-local tests",
+      "notes": "No external provider calls are asserted by workflow source; inspect test internals before promoting any additional test to mandatory."
+    },
+    {
+      "id": "runtime-recovery-containment",
+      "domain": "Runtime identity/recovery, lazy embeddings, visitor failure containment",
+      "source_workflow": ".github/workflows/use-runtime-recovery.yml",
+      "commands": [
+        "python -m unittest discover -s tests -p 'test_runtime_recovery_invariants.py' -v",
+        "python -m pytest -q tests/test_lazy_embedding_model.py",
+        "python -m pytest -q tests/test_universal_visitor_failure_containment.py",
+        "python -m py_compile main.py visitor_failure_recovery.py"
+      ],
+      "mandatory_for_full_offline_suite": true,
+      "status": "Run outcome is authoritative in candidate-bound full-suite-report.json; manifest status is not a static pass/fail claim.",
+      "timeout_minutes": 15,
+      "evidence": "candidate-bound suite report",
+      "scope": "local regression tests",
+      "notes": "Existing source workflow has no job-level timeout; candidate implementation should bound commands."
+    },
+    {
+      "id": "retrieval-navigation-integrity",
+      "domain": "Guide retrieval and navigation integrity",
+      "source_workflow": ".github/workflows/use-retrieval-navigation-integrity.yml",
+      "commands": [
+        "python -m unittest tests/test_retrieval_navigation_integrity.py -v"
+      ],
+      "mandatory_for_full_offline_suite": true,
+      "status": "Run outcome is authoritative in candidate-bound full-suite-report.json; manifest status is not a static pass/fail claim.",
+      "timeout_minutes": 10,
+      "evidence": "candidate-bound suite report",
+      "scope": "repository-local unit tests"
+    },
+    {
+      "id": "boundary-resilience",
+      "domain": "Authority and boundary resilience",
+      "source_workflow": ".github/workflows/use-resilience-regression.yml",
+      "commands": [
+        "python -m unittest discover -s tests -p 'test_boundary_resilience.py' -v"
+      ],
+      "mandatory_for_full_offline_suite": true,
+      "status": "Run outcome is authoritative in candidate-bound full-suite-report.json; manifest status is not a static pass/fail claim.",
+      "timeout_minutes": 10,
+      "evidence": "candidate-bound suite report",
+      "scope": "repository-local unit tests"
+    },
+    {
+      "id": "guide-provider-exhaustion",
+      "domain": "Provider exhaustion fallback behavior",
+      "source_workflow": ".github/workflows/guide-provider-exhaustion.yml",
+      "commands": [
+        "python -m py_compile main.py",
+        "python -m pytest -q tests/test_gold_star_visitor_boundary.py -k provider_exhaustion"
+      ],
+      "mandatory_for_full_offline_suite": true,
+      "status": "Run outcome is authoritative in candidate-bound full-suite-report.json; manifest status is not a static pass/fail claim.",
+      "timeout_minutes": 10,
+      "evidence": "candidate-bound suite report",
+      "scope": "local provider-exhaustion regression; no real provider call"
+    },
+    {
+      "id": "guide-provider-budget",
+      "domain": "Bounded Guide provider budget",
+      "source_workflow": ".github/workflows/general-guide-provider-budget-qa.yml",
+      "commands": [
+        "pytest -q tests/test_general_guide_provider_budget.py tests/test_living_archive_navigator_provider_bank_contract.py"
+      ],
+      "mandatory_for_full_offline_suite": true,
+      "status": "Run outcome is authoritative in candidate-bound full-suite-report.json; manifest status is not a static pass/fail claim.",
+      "timeout_minutes": 10,
+      "evidence": "candidate-bound suite report",
+      "scope": "local provider budget contracts",
+      "notes": "Original workflow installs pytest only; candidate runner must install repository dependencies if required by imports."
+    },
+    {
+      "id": "provider-quota-admission-diagnostics",
+      "domain": "Provider quota admission reason diagnostics",
+      "source_workflow": ".github/workflows/provider-quota-admission-diagnostics-qa.yml",
+      "commands": [
+        "pytest -q tests/test_provider_quota_admission_diagnostics.py"
+      ],
+      "mandatory_for_full_offline_suite": true,
+      "status": "Run outcome is authoritative in candidate-bound full-suite-report.json; manifest status is not a static pass/fail claim.",
+      "timeout_minutes": 10,
+      "evidence": "candidate-bound suite report",
+      "scope": "local quota admission contracts"
+    },
+    {
+      "id": "guide-response-render",
+      "domain": "Guide response render, semantic chunking and mobile presentation",
+      "source_workflow": ".github/workflows/guide-response-render-contract.yml",
+      "commands": [
+        "node QA/test_guide_response_render_contract.mjs",
+        "node --check wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.333.js",
+        "node --check wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js",
+        "node QA/guide_inline_ordered_list_behavior.mjs",
+        "node QA/guide_semantic_presentation_contract.mjs"
+      ],
+      "mandatory_for_full_offline_suite": true,
+      "status": "Run outcome is authoritative in candidate-bound full-suite-report.json; manifest status is not a static pass/fail claim.",
+      "timeout_minutes": 10,
+      "evidence": "candidate-bound suite report",
+      "scope": "local Node contract tests; no WordPress deployment"
+    },
+    {
+      "id": "fsd-two-quantum-contract",
+      "domain": "FSD contract/runtime/API/provider-operation contracts",
+      "source_workflow": ".github/workflows/fsd-two-quantum-contract.yml",
+      "commands": [
+        "python -m pytest -q tests/test_fsd_contracts.py"
+      ],
+      "mandatory_for_full_offline_suite": false,
+      "status": "conditional-on-release-scope",
+      "timeout_minutes": 10,
+      "evidence": "candidate-bound suite report",
+      "scope": "local FSD tests",
+      "notes": "Conditional unless release scope includes FSD contract/runtime/API/provider operation."
+    },
+    {
+      "id": "ei-standalone-validation",
+      "domain": "Emergency Intelligence plugin PHP, registry, provenance, expiry and disposable WordPress REST integration",
+      "source_workflow": ".github/workflows/ei-standalone-validation.yml",
+      "commands": [
+        "php -l tests/php/test_ei_registry_provenance_and_expiry.php",
+        "php -l tests/php/test_ei_update_manager_fail_closed.php",
+        "php -l tests/php/test_ei_location_resolution.php",
+        "php tests/php/test_ei_registry_provenance_and_expiry.php",
+        "php tests/php/test_ei_update_manager_fail_closed.php",
+        "php tests/php/test_ei_location_resolution.php"
+      ],
+      "mandatory_for_full_offline_suite": false,
+      "status": "conditional-on-release-scope",
+      "timeout_minutes": 25,
+      "evidence": "candidate-bound suite report plus disposable integration evidence",
+      "scope": "disposable local WordPress and MariaDB only; no production WordPress",
+      "notes": "Downloads WP-CLI and WordPress; candidate implementation must pin/verify downloads and isolate service containers."
+    }
+  ],
+  "excluded_classes": [
+    "live provider-backed workflow",
+    "production visitor POST / browser acceptance",
+    "Render QA or deployment/mutation workflow",
+    "production WordPress or live service acceptance",
+    "secret rotation against deployed credentials"
+  ],
+  "next_adoption_requirements": [
+    "Review all 117 workflow files and classify triggers, path/branch filters, permissions, secrets, refs, commands, endpoints, artifacts, concurrency and side effects.",
+    "Build and test a fail-closed manifest-driven evidence aggregator.",
+    "Run exact-SHA candidate tests on multiple commits including an intentional failing candidate and a documentation-only change.",
+    "Keep required-check and branch-protection adoption separate and explicitly approved."
+  ]
+}
