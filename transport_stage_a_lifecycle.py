@@ -109,6 +109,8 @@ class StageALifecycleCollector:
                     raise ValueError("body byte progress cannot decrease")
                 next_state = (provider, model, event.sequence, "reading", status, event.observed_body_bytes)
             elif kind is StageAEventType.BODY_COMPLETE:
+                if status is None or not 200 <= status <= 299:
+                    raise ValueError("body complete requires successful 2xx response headers")
                 if phase not in {"headers", "reading"} or event.http_status != status:
                     raise ValueError("body complete requires headers and matching status")
                 if event.observed_body_bytes is None or event.observed_body_bytes < bytes_seen:
@@ -123,6 +125,8 @@ class StageALifecycleCollector:
                     raise ValueError("body failure count cannot precede observed progress")
                 next_state = (provider, model, event.sequence, "terminal", status, event.observed_body_bytes)
             elif kind is StageAEventType.DECODE_COMPLETE:
+                if status is None or not 200 <= status <= 299:
+                    raise ValueError("decode complete requires successful 2xx response headers")
                 if phase != "body" or event.http_status != status:
                     raise ValueError("decode requires complete body and matching status")
                 body_event = next(item for item in reversed(self._events) if item.invocation_id == ident and item.event_type is StageAEventType.BODY_COMPLETE)
@@ -137,6 +141,8 @@ class StageALifecycleCollector:
                     raise ValueError("decode failure must bind completed-body digest and length")
                 next_state = (provider, model, event.sequence, "terminal", status, bytes_seen)
             elif kind is StageAEventType.PARSE_COMPLETE:
+                if status is None or not 200 <= status <= 299:
+                    raise ValueError("parse complete requires successful 2xx response headers")
                 if phase != "decoded" or event.http_status != status:
                     raise ValueError("parse requires decode complete and matching status")
                 decode_event = next(item for item in reversed(self._events) if item.invocation_id == ident and item.event_type is StageAEventType.DECODE_COMPLETE)
