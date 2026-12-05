@@ -32,8 +32,8 @@ HEAD_BRANCH = "fix/attest-full-suite-evidence"\nBASE_BRANCH = "engineering/githu
             "conclusion": "success",
             "steps": [{"name": name, "status": "completed", "conclusion": "success"} for name in (
                 "Download candidate evidence artifact only",
-                "Verify summary and detailed report against manifest and job outcome",
-                "Attest candidate evidence reports with GitHub provenance",
+                "Validate reports and manifest as data only",
+                "Attest candidate evidence and manifest with GitHub provenance",
             )],
         }],
     }
