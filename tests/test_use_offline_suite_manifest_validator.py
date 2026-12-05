@@ -156,6 +156,24 @@ class ManifestValidatorTests(unittest.TestCase):
         evidence["results"]["suite-a"]["status"] = "SKIPPED"
         self.assertTrue(validator.validate_evidence(valid_manifest(), evidence, sha))
 
+    def test_known_nonmandatory_suite_record_is_rejected(self):
+        sha = "a" * 40
+        data = valid_manifest()
+        data["suites"].append({
+            "id": "optional-suite", "domain": "example",
+            "source_workflow": "other.yml", "commands": ["pytest tests/optional.py"],
+            "timeout_minutes": 5, "mandatory_for_offline_pilot": False,
+            "status": "conditional", "scope": "optional", "evidence": "optional report",
+        })
+        evidence = valid_evidence(sha)
+        evidence["results"]["optional-suite"] = {
+            "status": "PASS", "candidate_sha": sha, "run_id": 123,
+            "completed_at": "2026-12-04T12:00:00Z",
+            "commands": [{"command": "pytest tests/optional.py", "status": "PASS", "exit_code": 0}],
+        }
+        errors = validator.validate_evidence(data, evidence, sha)
+        self.assertTrue(any("inventory must exactly match mandatory" in error for error in errors))
+
     def test_unknown_suite_record_fails(self):
         sha = "a" * 40
         evidence = valid_evidence()
