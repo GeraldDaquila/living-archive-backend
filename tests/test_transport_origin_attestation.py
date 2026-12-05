@@ -355,6 +355,33 @@ class TransportOriginAttestationTests(unittest.TestCase):
         self.assertEqual(records[0].invocation_id, records[1].invocation_id)
         self.assertEqual(records[2].invocation_id, records[3].invocation_id)
 
+    def test_characterizes_provenance_token_reuse_across_invocations(self):
+        # The collector stores tokens per ID but does not require a token to
+        # be unique to one lifecycle. A caller can reuse one token for two
+        # fully declared invocation histories; token equality is correlation,
+        # not a unique minting/authenticity guarantee.
+        collector = TransportPhaseCollector()
+        shared_token = object()
+        for ident in ("synthetic-attempt-A", "synthetic-attempt-B"):
+            for phase in (
+                TransportDisposition.ENTERED,
+                TransportDisposition.RESPONSE_RECEIVED,
+                TransportDisposition.BODY_COMPLETE,
+                TransportDisposition.DECODE_COMPLETE,
+                TransportDisposition.PARSE_COMPLETE,
+            ):
+                collector.record(TransportAttestation(
+                    ident, "gemini", "model-x", phase,
+                    response_received=phase is not TransportDisposition.ENTERED,
+                    http_status=None if phase is TransportDisposition.ENTERED else 200,
+                    _provenance_token=shared_token,
+                ))
+        self.assertEqual(collector.incomplete_invocations(), ())
+        self.assertEqual(
+            {event._provenance_token for event in collector.snapshot()},
+            {shared_token},
+        )
+
     def test_characterizes_phase_ledger_as_claims_without_body_byte_binding(self):
         # Phase events only assert that each milestone was declared. The
         # TransportAttestation schema carries no response/body bytes or digest,
