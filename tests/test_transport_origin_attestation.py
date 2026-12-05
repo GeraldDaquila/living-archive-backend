@@ -355,6 +355,25 @@ class TransportOriginAttestationTests(unittest.TestCase):
         self.assertEqual(records[0].invocation_id, records[1].invocation_id)
         self.assertEqual(records[2].invocation_id, records[3].invocation_id)
 
+    def test_characterizes_closed_failure_as_not_incomplete_but_not_success(self):
+        collector = TransportPhaseCollector()
+        timed_out = TransportInvocation("gemini", "model-timeout")
+        collector.record(timed_out.enter())
+        collector.record(timed_out.finish(TransportDisposition.TIMEOUT))
+        http_failed = TransportInvocation("gemini", "model-http-error")
+        collector.record(http_failed.enter())
+        collector.record(http_failed.finish(
+            TransportDisposition.HTTP_ERROR,
+            response_received=True, http_status=503,
+        ))
+        self.assertEqual(collector.incomplete_invocations(), ())
+        self.assertEqual(
+            [event.disposition for event in collector.snapshot() if event.terminal],
+            [TransportDisposition.TIMEOUT, TransportDisposition.HTTP_ERROR],
+        )
+        # Empty incomplete set means all observed attempts closed, not that
+        # any attempt parsed successfully or was accepted downstream.
+
     def test_characterizes_provenance_token_reuse_across_invocations(self):
         # The collector stores tokens per ID but does not require a token to
         # be unique to one lifecycle. A caller can reuse one token for two
