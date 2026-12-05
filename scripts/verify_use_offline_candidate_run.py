@@ -33,7 +33,7 @@ REQUIRED_STEPS = (
 )
 
 
-def verify_run(run_id: int, expected_sha: str, *, gh: str = "gh") -> dict:
+def verify_run(run_id: int, expected_sha: str, *, expected_head_branch: str | None = None, gh: str = "gh") -> dict:
     if isinstance(run_id, bool) or not isinstance(run_id, int) or run_id <= 0:
         return {"verified": False, "reason": "invalid_run_id"}
     if (
@@ -68,10 +68,10 @@ def verify_run(run_id: int, expected_sha: str, *, gh: str = "gh") -> dict:
         "run_completed": run.get("status") == "completed",
         "run_conclusion_success": run.get("conclusion") == "success",
         "candidate_sha_matches": run.get("headSha") == expected_sha,
-        "branch_matches": run.get("headBranch") == "engineering/github-use-release-control-foundation",
+        "branch_matches": isinstance(expected_head_branch, str) and bool(expected_head_branch) and run.get("headBranch") == expected_head_branch,
     }
     jobs = run.get("jobs")
-    job = next((item for item in jobs if isinstance(item, dict) and item.get("name") == REQUIRED_JOB), None) if isinstance(jobs, list) else None
+    matching_jobs = [item for item in jobs if isinstance(item, dict) and item.get("name") == REQUIRED_JOB] if isinstance(jobs, list) else []\n    job = matching_jobs[0] if len(matching_jobs) == 1 else None\n    checks["required_job_unique"] = len(matching_jobs) == 1
     checks["required_job_present"] = job is not None
     checks["required_job_completed_successfully"] = bool(
         job and job.get("status") == "completed" and job.get("conclusion") == "success"
@@ -89,7 +89,7 @@ def verify_run(run_id: int, expected_sha: str, *, gh: str = "gh") -> dict:
     ]
     checks["required_steps_completed_successfully"] = not missing_or_failed
 
-    attest_job = next((item for item in jobs if isinstance(item, dict) and item.get("name") == ATTESTATION_JOB), None) if isinstance(jobs, list) else None
+    attest_jobs = [item for item in jobs if isinstance(item, dict) and item.get("name") == ATTESTATION_JOB] if isinstance(jobs, list) else []\n    attest_job = attest_jobs[0] if len(attest_jobs) == 1 else None\n    checks["attestation_job_unique"] = len(attest_jobs) == 1
     checks["attestation_job_present"] = attest_job is not None
     checks["attestation_job_completed_successfully"] = bool(
         attest_job and attest_job.get("status") == "completed" and attest_job.get("conclusion") == "success"
