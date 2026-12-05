@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -39,26 +40,51 @@ def run_manifest(manifest_path: Path, candidate_sha: str, output_path: Path) -> 
         if suite_id not in required:
             continue
         started = time.time()
+        suite_deadline = time.monotonic() + int(suite["timeout_minutes"]) * 60
         commands = []
         suite_status = "PASS"
         for command in suite["commands"]:
+            process = None
             try:
-                completed = subprocess.run(
+                remaining_seconds = suite_deadline - time.monotonic()
+                if remaining_seconds <= 0:
+                    raise subprocess.TimeoutExpired(command, int(suite["timeout_minutes"]) * 60)
+                process = subprocess.Popen(
                     ["bash", "-o", "pipefail", "-c", command],
-                    check=False,
-                    timeout=int(suite["timeout_minutes"]) * 60,
                     text=True,
-                    capture_output=True,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
                     env=os.environ.copy(),
+                    start_new_session=True,
                 )
-                record = {
-                    "command": command,
-                    "exit_code": completed.returncode,
-                    "stdout": completed.stdout[-12000:],
-                    "stderr": completed.stderr[-12000:],
-                    "status": "PASS" if completed.returncode == 0 else "FAIL",
-                }
+                try:
+                    stdout, stderr = process.communicate(timeout=remaining_seconds)
+                    record = {
+                        "command": command,
+                        "exit_code": process.returncode,
+                        "stdout": stdout[-12000:],
+                        "stderr": stderr[-12000:],
+                        "status": "PASS" if process.returncode == 0 else "FAIL",
+                    }
+                except subprocess.TimeoutExpired as exc:
+                    # Kill the whole session/process group, not only bash; command
+                    # scripts can spawn children that otherwise outlive the gate.
+                    stdout, stderr = "", ""
+                    if process is not None:
+                        try:
+                            os.killpg(process.pid, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                        stdout, stderr = process.communicate()
+                    record = {
+                        "command": command,
+                        "exit_code": None,
+                        "stdout": str(stdout or exc.stdout or "")[-12000:],
+                        "stderr": str(stderr or exc.stderr or "")[-12000:],
+                        "status": "TIMEOUT",
+                    }
             except subprocess.TimeoutExpired as exc:
+                # Suite deadline expired before a command process could start.
                 record = {
                     "command": command,
                     "exit_code": None,

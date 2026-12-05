@@ -11,7 +11,7 @@ SPEC.loader.exec_module(validator)
 def valid_manifest():
     return {
         "schema_version": "1.0.0",
-        "rules": {"fail_closed": "missing/skip/failure blocks green"},
+        "rules": {"fail_closed": True},
         "suites": [{
             "id": "suite-a",
             "domain": "example",
@@ -35,6 +35,11 @@ def valid_evidence(sha="a" * 40):
                 "candidate_sha": sha,
                 "run_id": 123,
                 "completed_at": "2026-12-04T12:00:00Z",
+                "commands": [{
+                    "command": "python -m unittest",
+                    "status": "PASS",
+                    "exit_code": 0,
+                }],
             }
         },
     }
@@ -68,6 +73,13 @@ class ManifestValidatorTests(unittest.TestCase):
         data = valid_manifest()
         data["rules"] = {}
         self.assertTrue(any("fail_closed" in e for e in validator.validate_manifest(data)))
+
+    def test_non_boolean_or_false_fail_closed_rule_fails(self):
+        for value in (False, "yes", 1, None):
+            data = valid_manifest()
+            data["rules"]["fail_closed"] = value
+            self.assertTrue(any("fail_closed must be literal true" in e
+                                for e in validator.validate_manifest(data)))
 
     def test_non_boolean_pilot_scope_fails_even_without_full_scope_field(self):
         data = valid_manifest()
@@ -144,6 +156,24 @@ class ManifestValidatorTests(unittest.TestCase):
         evidence["results"]["suite-a"]["status"] = "SKIPPED"
         self.assertTrue(validator.validate_evidence(valid_manifest(), evidence, sha))
 
+    def test_known_nonmandatory_suite_record_is_rejected(self):
+        sha = "a" * 40
+        data = valid_manifest()
+        data["suites"].append({
+            "id": "optional-suite", "domain": "example",
+            "source_workflow": "other.yml", "commands": ["pytest tests/optional.py"],
+            "timeout_minutes": 5, "mandatory_for_offline_pilot": False,
+            "status": "conditional", "scope": "optional", "evidence": "optional report",
+        })
+        evidence = valid_evidence(sha)
+        evidence["results"]["optional-suite"] = {
+            "status": "PASS", "candidate_sha": sha, "run_id": 123,
+            "completed_at": "2026-12-04T12:00:00Z",
+            "commands": [{"command": "pytest tests/optional.py", "status": "PASS", "exit_code": 0}],
+        }
+        errors = validator.validate_evidence(data, evidence, sha)
+        self.assertTrue(any("inventory must exactly match mandatory" in error for error in errors))
+
     def test_unknown_suite_record_fails(self):
         sha = "a" * 40
         evidence = valid_evidence()
@@ -165,6 +195,18 @@ class ManifestValidatorTests(unittest.TestCase):
         evidence = valid_evidence()
         del evidence["results"]["suite-a"]["completed_at"]
         self.assertTrue(validator.validate_evidence(valid_manifest(), evidence, "a" * 40))
+
+    def test_malformed_completion_timestamp_fails(self):
+        evidence = valid_evidence()
+        evidence["results"]["suite-a"]["completed_at"] = "yesterday"
+        errors = validator.validate_evidence(valid_manifest(), evidence, "a" * 40)
+        self.assertTrue(any("completed_at must be ISO 8601" in e for e in errors))
+
+    def test_timezone_naive_completion_timestamp_fails(self):
+        evidence = valid_evidence()
+        evidence["results"]["suite-a"]["completed_at"] = "2026-12-04T12:00:00"
+        errors = validator.validate_evidence(valid_manifest(), evidence, "a" * 40)
+        self.assertTrue(any("completed_at must include timezone" in e for e in errors))
 
     def test_invalid_expected_sha_fails(self):
         self.assertTrue(validator.validate_evidence(valid_manifest(), valid_evidence(), "not-a-sha"))

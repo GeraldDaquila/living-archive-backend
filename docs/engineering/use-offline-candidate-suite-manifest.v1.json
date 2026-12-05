@@ -12,7 +12,8 @@
       "TIMEOUT",
       "MISSING_EVIDENCE"
     ],
-    "fail_closed": "A mandatory suite that is pending, skipped, timed out, failed, or lacks valid candidate-bound evidence cannot be treated as green.",
+    "fail_closed": true,
+    "fail_closed_description": "A mandatory suite that is pending, skipped, timed out, failed, or lacks valid candidate-bound evidence cannot be treated as green.",
     "live_suite_separation": "Live provider, production visitor, deployment, mutation, and Render checks are not candidate-offline suites and must never be silently included here.",
     "no_release_claim": "Passing this offline inventory alone does not certify live release readiness."
   },
@@ -73,7 +74,8 @@
       "domain": "Synthetic ecosystem resilience, ASGI, provider/quota, execution boundary, retrieval, streaming, safety",
       "source_workflow": ".github/workflows/use-ecosystem-randomized-resilience.yml",
       "commands": [
-        "python -m unittest tests/test_use_ecosystem_randomized_resilience.py tests/test_ecosystem_integration_audit.py tests/test_provider_resilience.py tests/test_provider_quota_admission.py -v"
+        "python -m unittest tests/test_use_ecosystem_randomized_resilience.py tests/test_ecosystem_integration_audit.py tests/test_provider_resilience.py tests/test_provider_quota_admission.py -v",
+        "python -m pytest -q tests/test_use_query_asgi_acceptance.py tests/test_provider_operation_matrix.py tests/test_use_execution_boundary_acceptance.py tests/test_meta_crosslink_no_runtime_pinecone.py tests/test_safety_first_turn_resource_handoff.py tests/test_streaming_transport_contract.py tests/test_provider_gateway_secret_rotation.py tests/test_general_guide_provider_budget.py tests/test_archive_crosslink.py tests/test_guide_node_registry_content.py"
       ],
       "mandatory_for_full_offline_suite": true,
       "status": "Run outcome is authoritative in candidate-bound full-suite-report.json; manifest status is not a static pass/fail claim.",

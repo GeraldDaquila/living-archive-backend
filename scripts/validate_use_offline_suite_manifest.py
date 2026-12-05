@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import sys
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -81,8 +82,8 @@ def validate_manifest(data: object) -> list[str]:
             errors.append(f"{prefix}.status must be explicit")
 
     rules = data.get("rules")
-    if not isinstance(rules, dict) or not rules.get("fail_closed"):
-        errors.append("rules.fail_closed must be defined")
+    if not isinstance(rules, dict) or rules.get("fail_closed") is not True:
+        errors.append("rules.fail_closed must be literal true")
     return errors
 
 
@@ -154,6 +155,9 @@ def validate_evidence(
     except ValueError as exc:
         return errors + [str(exc)]
 
+    if set(results) != mandatory:
+        errors.append("evidence results inventory must exactly match mandatory suite inventory")
+
     for suite_id in sorted(mandatory):
         record: Any = results.get(suite_id)
         if not isinstance(record, dict):
@@ -163,12 +167,44 @@ def validate_evidence(
             errors.append(f"{suite_id}: mandatory status is not PASS")
         if record.get("candidate_sha") != expected_sha:
             errors.append(f"{suite_id}: candidate SHA mismatch")
+        manifest_suite = next(
+            (suite for suite in data["suites"]
+             if isinstance(suite, dict) and suite.get("id") == suite_id),
+            None,
+        )
+        expected_commands = manifest_suite.get("commands") if isinstance(manifest_suite, dict) else None
+        command_records = record.get("commands")
+        if not isinstance(expected_commands, list) or not expected_commands:
+            errors.append(f"{suite_id}: manifest command inventory missing")
+        elif not isinstance(command_records, list) or len(command_records) != len(expected_commands):
+            errors.append(f"{suite_id}: command evidence count does not match manifest")
+        else:
+            for index, (expected_command, command_record) in enumerate(zip(expected_commands, command_records)):
+                if not isinstance(command_record, dict):
+                    errors.append(f"{suite_id}: command evidence[{index}] must be an object")
+                    continue
+                if command_record.get("command") != expected_command:
+                    errors.append(f"{suite_id}: command evidence[{index}] does not match manifest command")
+                if command_record.get("status") != "PASS":
+                    errors.append(f"{suite_id}: command evidence[{index}] status must be PASS")
+                exit_code = command_record.get("exit_code")
+                if isinstance(exit_code, bool) or not isinstance(exit_code, int) or exit_code != 0:
+                    errors.append(f"{suite_id}: command evidence[{index}] exit code must be integer zero")
         run_id = record.get("run_id")
         if isinstance(run_id, bool) or not isinstance(run_id, (str, int)) or not str(run_id).strip():
             errors.append(f"{suite_id}: run_id missing or invalid")
         completed_at = record.get("completed_at")
         if not isinstance(completed_at, str) or not completed_at.strip():
             errors.append(f"{suite_id}: completed_at missing")
+        else:
+            try:
+                parsed_completed_at = datetime.fromisoformat(
+                    completed_at.replace("Z", "+00:00")
+                )
+                if parsed_completed_at.tzinfo is None:
+                    errors.append(f"{suite_id}: completed_at must include timezone")
+            except ValueError:
+                errors.append(f"{suite_id}: completed_at must be ISO 8601")
 
     return errors
 
