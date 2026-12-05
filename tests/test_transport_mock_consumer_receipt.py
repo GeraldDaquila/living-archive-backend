@@ -55,6 +55,15 @@ class MockConsumerReceiptTests(unittest.TestCase):
                 actual_input=b"selected canonical output",
             )
 
+    def test_issued_receipt_is_one_shot_and_replay_rejected(self):
+        consumer, receipt, payload = self.fixture()
+        kwargs = dict(invocation_id="attempt-7", provider="gemini",
+                      model="model-x", transform_id="json-extract-v1",
+                      actual_input=payload)
+        self.assertTrue(consumer.validate_issued_receipt(receipt, **kwargs))
+        with self.assertRaisesRegex(ValueError, "mock replay"):
+            consumer.validate_issued_receipt(receipt, **kwargs)
+
     def test_changed_consumer_input_rejected(self):
         _, receipt, payload = self.fixture()
         with self.assertRaisesRegex(ValueError, "exact selected input"):
