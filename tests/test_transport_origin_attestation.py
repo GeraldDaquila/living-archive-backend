@@ -355,6 +355,20 @@ class TransportOriginAttestationTests(unittest.TestCase):
         self.assertEqual(records[0].invocation_id, records[1].invocation_id)
         self.assertEqual(records[2].invocation_id, records[3].invocation_id)
 
+    def test_characterizes_attempt_collector_accepting_parse_terminal_without_phases(self):
+        # The lightweight attempt collector checks entry/terminal closure,
+        # not response-body-decode-parse ordering. Strict phase validation is
+        # a separate collector and consumers must select the right contract.
+        collector = TransportAttemptCollector()
+        ident = "minimal-fabricated-lifecycle"
+        collector.record(TransportAttestation(
+            ident, "gemini", "model-x", TransportDisposition.ENTERED))
+        collector.record(TransportAttestation(
+            ident, "gemini", "model-x", TransportDisposition.PARSE_COMPLETE,
+            response_received=True, http_status=200))
+        self.assertEqual(collector.incomplete_invocations(), ())
+        self.assertEqual(len(collector.snapshot()), 2)
+
     def test_collector_rejects_duplicate_entry_and_terminal_events(self):
         collector = TransportAttemptCollector()
         call = TransportInvocation("gemini", "model-x")
