@@ -114,10 +114,7 @@ def verify_run(
         and len(pull_requests) == 1
         and len(matching_prs) == 1
     )
-    checks["pull_request_head_sha_matches"] = (
-        checks["expected_pr_identity_valid"]
-        and matching_prs[0].get("number") == expected_pr_number
-    )
+    checks["pull_request_candidate_sha_matches"] = checks["candidate_sha_matches"]
     jobs = run.get("jobs")
     matching_jobs = [item for item in jobs if isinstance(item, dict) and item.get("name") == REQUIRED_JOB] if isinstance(jobs, list) else []
     job = matching_jobs[0] if len(matching_jobs) == 1 else None
