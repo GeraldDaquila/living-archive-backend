@@ -178,6 +178,18 @@ class ManifestValidatorTests(unittest.TestCase):
         del evidence["results"]["suite-a"]["completed_at"]
         self.assertTrue(validator.validate_evidence(valid_manifest(), evidence, "a" * 40))
 
+    def test_malformed_completion_timestamp_fails(self):
+        evidence = valid_evidence()
+        evidence["results"]["suite-a"]["completed_at"] = "yesterday"
+        errors = validator.validate_evidence(valid_manifest(), evidence, "a" * 40)
+        self.assertTrue(any("completed_at must be ISO 8601" in e for e in errors))
+
+    def test_timezone_naive_completion_timestamp_fails(self):
+        evidence = valid_evidence()
+        evidence["results"]["suite-a"]["completed_at"] = "2026-12-04T12:00:00"
+        errors = validator.validate_evidence(valid_manifest(), evidence, "a" * 40)
+        self.assertTrue(any("completed_at must include timezone" in e for e in errors))
+
     def test_invalid_expected_sha_fails(self):
         self.assertTrue(validator.validate_evidence(valid_manifest(), valid_evidence(), "not-a-sha"))
 
