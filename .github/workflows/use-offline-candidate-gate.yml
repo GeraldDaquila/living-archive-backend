@@ -248,20 +248,23 @@ jobs:
 
           for suite_id in sorted(mandatory_ids):
               record = detailed_results[suite_id]
+              manifest_suite = next(suite for suite in suites if suite["id"] == suite_id)
               assert record.get("status") == "PASS", f"{suite_id}: mandatory suite did not PASS"
               assert record.get("candidate_sha") == expected_sha, f"{suite_id}: candidate SHA mismatch"
               assert str(record.get("run_id")) == expected_run_id, f"{suite_id}: run ID mismatch"
               assert isinstance(record.get("completed_at"), str) and record["completed_at"], f"{suite_id}: completion time missing"
               commands = record.get("commands")
-              assert isinstance(commands, list) and commands, f"{suite_id}: command evidence missing"
+              expected_commands = manifest_suite["commands"]
+              assert isinstance(commands, list) and len(commands) == len(expected_commands), f"{suite_id}: command evidence count differs from manifest"
               assert all(
                   isinstance(command, dict)
+                  and command.get("command") == expected_commands[index]
                   and command.get("status") == "PASS"
                   and isinstance(command.get("exit_code"), int)
                   and not isinstance(command.get("exit_code"), bool)
                   and command.get("exit_code") == 0
-                  for command in commands
-              ), f"{suite_id}: command evidence contains non-PASS outcome"
+                  for index, command in enumerate(commands)
+              ), f"{suite_id}: command evidence does not exactly match manifest PASS/exit-zero inventory"
 
           print(f"Validated summary, source manifest and {len(mandatory_ids)} mandatory suite records for {expected_sha} / run {expected_run_id}.")
           PY
