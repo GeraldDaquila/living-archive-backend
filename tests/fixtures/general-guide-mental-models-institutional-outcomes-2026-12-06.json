@@ -1,0 +1,69 @@
+{
+  "benchmark_id": "general-guide-mental-models-institutional-outcomes-2026-12-06",
+  "status": "USER_APPROVED_GOLD_STANDARD",
+  "subsystem": "general-purpose-guide",
+  "query": "How do mental models influence institutional outcomes?",
+  "expected_response": "Mental models are the internal representations people use to interpret reality, predict outcomes, and decide how to act. When individuals within an institution share, revise, or otherwise frame models, their collective behavior can shape institutional rules, producing measurable outcomes.\n\n**How mental models shape decision-making** — A model that frames an institution’s goals and assumptions can influence which problems it prioritizes, how it interprets evidence, and what alternatives it considers plausible. Conversely, a model that excludes certain perspectives or long-term consequences can narrow the options considered and lead to decisions that reinforce existing conditions. Because decisions flow from the models that frame them, revising those models can change how institutions diagnose problems, allocate resources, and act.\n\n**Impact on structures and incentives** — When a model emphasizes efficiency or control while overlooking human development, it can unintentionally favor organizational layers, procedures, or incentives that reinforce the model’s assumptions. A model that values responsibility, distributed intelligence, and legitimate participation can instead support structures that make those qualities easier to practice. A shift in the underlying model can therefore change ownership, decision criteria, and mechanisms for corrective action, strengthening or weakening institutional resilience.\n\n**Feedback loops and cultural reinforcement** — Mental models are reinforced by institutional routines, rituals, and performance measures. If success is measured only by quantitative targets, the prevailing model narrows to what is measured, shaping behavior and potentially excluding outcomes that are equally important. Over time, this creates a self-reinforcing cycle: the model shapes expectations, expectations guide behavior, and behavior produces results that appear to confirm the model.\n\n**Change and transformation** — Shifting an institutional outcome often requires deliberately surfacing and revising dominant mental models. Techniques include:\n\n1. **Explicit articulation** — Write down what models and assumptions frame the institution’s guiding policies.\n2. **Scenario testing** — Simulate how decisions under different models may reveal hidden effects.\n3. **Cross-functional dialogue** — Bring different viewpoints together to challenge narrow or incomplete models.\n4. **Metric redesign** — Align incentives with the desired model (e.g., adding measures of collaboration or societal impact).\n\nBy making these models explicit, institutions can evaluate whether their patterns of behavior remain accountable, adaptive, and aligned with their purpose, rather than reproducing assumptions without review.\n\n**CONSTITUTIONAL DISCLAIMER**\nThe material Living Archive resources share a broader point of exploration for the subject raised in your question. It is a navigational reading pathway, not a claim that this page is the source of every statement in the answer.\n\n**Institutional Stewardship**",
+  "expected_doorway": null,
+  "doorway_status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+  "assertions": [
+    "Define mental models as internal representations shaping interpretation, prediction, and action, and connect shared or revised models to institutional behavior and outcomes.",
+    "Explain how mental models shape decision-making by affecting priorities, evidence interpretation, plausible alternatives, and reinforcement of existing conditions.",
+    "Describe how models influence institutional structures and incentives, including the risks of efficiency/control frames and the potential role of responsibility, distributed intelligence, and participation.",
+    "Explain how routines, rituals, and performance measures reinforce mental models and create feedback cycles that can narrow behavior toward measured targets.",
+    "Present the four visible change techniques: explicit articulation, scenario testing, cross-functional dialogue, and metric redesign.",
+    "Preserve the closing constitutional disclaimer and visible Institutional Stewardship continuation title as screenshot evidence, without claiming the doorway URL is verified.",
+    "Admit as an immutable standalone response-quality exemplar only; do not grant exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or a display serial."
+  ],
+  "provenance": {
+    "source": "User-supplied screenshot of the live Guide visitor-facing Search response, reviewed and explicitly approved for Gold Star elevation.",
+    "source_date": "2026-12-06",
+    "live_surface": "Living Archive Guide visitor-facing Search response",
+    "source_ref": "User-supplied screenshot in current conversation; explicit prior user instruction: “elevate to gold star”.",
+    "review_assessment": "Assistant assessment: 9.3/10; not a user-assigned numerical rating.",
+    "observed_continuation_title": "Institutional Stewardship",
+    "evidence_boundary": "The supplied screenshot establishes the visitor-facing question, rendered response, disclaimer, and visible continuation title. The destination URL is not independently verified. It does not establish provider invocation provenance, cross-question held-out transfer, active runtime contribution, or measured visitor outcomes.",
+    "live_render_verification": {
+      "status": "USER_SUPPLIED_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+      "screenshot_filename": "image.webp",
+      "screenshot_sha256": "4c31a3817af3687dd865291802f15a537c2dc853ce46cf52aa846f0b5a189e6b",
+      "visitor_question": "How do mental models influence institutional outcomes?",
+      "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+      "doorway_title": "Institutional Stewardship",
+      "doorway_url": null,
+      "evidence_boundary": "Screenshot evidence is recorded with its actual upload filename and SHA-256. The visible title is retained as observed only; canonical destination URL not verified."
+    }
+  },
+  "freeze_policy": "immutable_user_approved_gold_standard",
+  "known_theme": "mental models, institutional outcomes, decision-making, institutional structures, incentives, feedback loops, cultural reinforcement, institutional transformation, adaptive governance",
+  "runtime_transfer": false,
+  "gold_star_capabilities": {
+    "generation_class": "user_approved_response_quality_exemplar",
+    "standalone_response_quality_exemplar": true,
+    "exact_answer_authority": false,
+    "active_quality_contributor": false,
+    "deterministic_fallback_eligible": false,
+    "reasoning_family": "mental_models_institutional_outcomes",
+    "transferable_discipline": "Standalone response-quality exemplar only; no active runtime/adaptive transfer is authorized.",
+    "abstention_boundary": "Do not treat this response as a universal causal account or transfer its exact wording and techniques to unrelated questions. Do not claim the screenshot proves adaptive application, held-out transfer, or measured institutional outcomes. Do not infer a canonical doorway URL from its visible title. No exact-answer authority, deterministic fallback, active quality contribution, or runtime/adaptive transfer is granted."
+  },
+  "reasoning_family": "mental_models_institutional_outcomes",
+  "numbering_status": "UNASSIGNED",
+  "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+  "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested.",
+  "assistant_assessment_out_of_10": 9.3,
+  "rating_out_of_10": null,
+  "approval_state": "USER APPROVED GOLD STAR — EXACT SCREENSHOT RESPONSE; STANDALONE RESPONSE-QUALITY EXEMPLAR ONLY",
+  "elevation_approval_evidence": "User explicitly instructed “elevate to gold star” on 2026-12-06 after reviewing the live Guide screenshot.",
+  "admission_boundary": "Immutable standalone response-quality exemplar only; no runtime authority, exact-answer authority, active quality contribution, deterministic fallback eligibility, or display serial.",
+  "observed_doorway_title": "Institutional Stewardship",
+  "question_family_review": {
+    "family_id": "qf-pending-local-2606-mental-models",
+    "classification": "NEW_QUESTION_FAMILY",
+    "reviewed_by": "user",
+    "reviewed_at": "2026-12-06",
+    "rationale": "The user reviewed and explicitly approved this exact visitor-facing response for Gold Star elevation. No claim of independent normalized-query family audit or held-out transfer evaluation is made.",
+    "related_benchmark_ids": []
+  },
+  "fixture_type": "immutable_gold_star_admission_fixture"
+}
