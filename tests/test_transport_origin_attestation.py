@@ -355,6 +355,22 @@ class TransportOriginAttestationTests(unittest.TestCase):
         self.assertEqual(records[0].invocation_id, records[1].invocation_id)
         self.assertEqual(records[2].invocation_id, records[3].invocation_id)
 
+    def test_phase_collector_terminal_http_failure_closes_without_parse_phases(self):
+        collector = TransportPhaseCollector()
+        call = TransportInvocation("gemini", "model-x")
+        collector.record(call.enter())
+        collector.record(call.finish(
+            TransportDisposition.HTTP_ERROR,
+            response_received=True, http_status=429,
+        ))
+        self.assertEqual(collector.incomplete_invocations(), ())
+        self.assertEqual(
+            [event.disposition for event in collector.snapshot()],
+            [TransportDisposition.ENTERED, TransportDisposition.HTTP_ERROR],
+        )
+        # HTTP rejection closes the attempt at headers; body/decode/parse
+        # are neither claimed nor required for a closed failed attempt.
+
     def test_characterizes_closed_failure_as_not_incomplete_but_not_success(self):
         collector = TransportPhaseCollector()
         timed_out = TransportInvocation("gemini", "model-timeout")
