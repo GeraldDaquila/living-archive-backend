@@ -156,6 +156,18 @@ class CandidateRunEvidenceTests(unittest.TestCase):
         self.assertFalse(result["verified"])
         self.assertFalse(result["checks"]["run_completed"])
  
+    def test_unexpected_or_skipped_extra_job_fails_inventory_check(self):
+        payload = successful_run()
+        payload["jobs"].append({
+            "name": "Unexpected auxiliary job",
+            "status": "completed",
+            "conclusion": "skipped",
+            "steps": [],
+        })
+        result = self.invoke(payload)
+        self.assertFalse(result["verified"])
+        self.assertFalse(result["checks"]["expected_job_inventory_exact"])
+
     def test_missing_separate_attestation_job_fails(self):
         payload = successful_run()
         payload["jobs"] = payload["jobs"][:1]
