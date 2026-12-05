@@ -15621,6 +15621,77 @@
       },
       "admission_boundary": "Immutable standalone response-quality exemplar only; no runtime authority, exact-answer authority, active quality contribution, deterministic fallback eligibility, or display serial.",
       "observed_doorway_title": "Glyph of Soul Exchange: Overflow vs. Extraction"
+    },
+    {
+      "benchmark_id": "general-guide-well-intentioned-interventions-unintended-consequences-2026-12-06",
+      "status": "USER_APPROVED_GOLD_STANDARD",
+      "subsystem": "general-purpose-guide",
+      "query": "Why do well-intended interventions produce unintended consequences?",
+      "expected_response": "Well-intended interventions often produce unintended consequences because they interact with complex, self-referential systems that do not automatically adjust their internal models to new actions. When a policy or program is introduced, it changes the environment in which individuals and institutions operate. If the participants’ understanding of the system goes out of sync accordingly, their behavior continues to be guided by outdated assumptions. The result is a feedback loop: the intervention creates new outcomes, those outcomes are interpreted through the old understanding, and the original behavior is reinforced, leading to effects that were never anticipated.\n\nThree common mechanisms explain this pattern:\n\n**1. Incomplete learning.** As the Archive excerpt notes, a system that cannot sufficiently alter its understanding in response to experience “loses the capacity to learn from itself.” Interventions that do not provide mechanisms for reflection or feedback leave the system stuck in its prior mode, so the intended change never takes hold.\n\n**2. Misaligned incentives.** When an intervention changes the payoff structure for actors, they may adapt in ways that preserve their own goals, even if those adaptations undermine the original purpose. This is why, for example, a well-meaning subsidy can encourage over-production rather than the desired conservation.\n\n**3. Emergent dynamics.** Complex systems have many interacting parts; a change in one part can ripple through the network, producing outcomes that are not linearly predictable. Small adjustments can amplify through feedback loops, creating side-effects that outweigh the intended benefit.\n\nTo mitigate unintended consequences, designers should build continuous monitoring, create channels for participants to update their mental models, and anticipate how incentives and system dynamics might shift. By treating interventions as experiments rather than final solutions, they can adjust course before negative side-effects become entrenched.",
+      "expected_doorway": {
+        "title": "When Experience Can Change Us: The Two Capacities of a Living System",
+        "url": null
+      },
+      "doorway_status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+      "assertions": [
+        "Explain why intervention effects in complex, self-referential systems can diverge from intended outcomes through stale mental models and feedback.",
+        "Identify three mechanisms in the exact response: incomplete learning, misaligned incentives, and emergent dynamics.",
+        "Retain the response's concrete subsidy/conservation example and proposed mitigation through monitoring, feedback, model updating, and experimental adjustment.",
+        "Preserve the screenshot response verbatim as an immutable standalone response-quality exemplar; do not convert it into universal policy or a canned answer.",
+        "Do not grant runtime/adaptive transfer, exact-answer authority, deterministic fallback eligibility, active quality contribution, or display serial.",
+        "Keep the continuation title as observed; do not invent or authorize a canonical URL without independent verification."
+      ],
+      "provenance": {
+        "source": "User-supplied screenshot of the live Guide visitor-facing Search response, reviewed and explicitly approved for Gold Star elevation.",
+        "source_date": "2026-12-06",
+        "live_surface": "Guide visitor-facing Search response",
+        "source_ref": "User-supplied screenshot in conversation; explicit user instruction: “elevate to gold star”.",
+        "review_assessment": "Assistant assessment: 9.1/10; not a user-assigned numerical rating.",
+        "observed_continuation_title": "When Experience Can Change Us: The Two Capacities of a Living System",
+        "evidence_boundary": "The screenshot establishes the visitor-facing question, exact rendered answer, and visible continuation title. The continuation URL is not independently verified. It does not establish provider invocation provenance, cross-question held-out transfer, active runtime/adaptive contribution, or measured visitor outcomes.",
+        "doorway_verification": {
+          "status": "NOT_INDEPENDENTLY_VERIFIED",
+          "title": "When Experience Can Change Us: The Two Capacities of a Living System",
+          "url": null,
+          "rationale": "The screenshot shows this continuation title, but no canonical destination URL was independently verified at elevation. Preserve it as observed provenance only; do not grant doorway authority or invent a URL."
+        }
+      },
+      "assistant_assessment_out_of_10": 9.1,
+      "rating_out_of_10": null,
+      "freeze_policy": "immutable_user_approved_gold_standard",
+      "user_reviewed_response": true,
+      "explicit_user_elevation_approval": true,
+      "approval_state": "USER APPROVED GOLD STAR — EXACT SCREENSHOT RESPONSE; STANDALONE RESPONSE-QUALITY EXEMPLAR ONLY",
+      "elevation_approval_evidence": "User explicitly instructed “elevate to gold star” on 2026-12-06 after reviewing the exact visitor-facing screenshot.",
+      "user_approved_at": "2026-12-06",
+      "runtime_transfer": false,
+      "transferable_lesson": "When assessing interventions in complex systems, examine whether feedback enables learning and model updating, whether incentive changes redirect behavior away from the stated purpose, and whether emergent interactions create effects beyond linear prediction. Monitor outcomes and treat interventions as revisable experiments.",
+      "transfer_boundary": "Standalone response-quality exemplar only. Do not transfer the exact answer or its mechanisms as a universal policy. Assess the system, evidence, incentives, affected participants, and context. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is authorized.",
+      "known_theme": "well-intended interventions; unintended consequences; complex systems; feedback; incomplete learning; misaligned incentives; emergent dynamics; adaptive monitoring",
+      "gold_star_capabilities": {
+        "generation_class": "user_approved_response_quality_exemplar",
+        "standalone_response_quality_exemplar": true,
+        "exact_answer_authority": false,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
+        "reasoning_family": "complex_system_intervention_unintended_consequences",
+        "transferable_discipline": "Standalone response-quality exemplar only; no active runtime/adaptive transfer is authorized.",
+        "abstention_boundary": "Do not assume every unintended consequence arises from these three mechanisms, treat the answer as a universal causal diagnosis, or claim the screenshot establishes measured outcomes or canonical doorway URL. No exact-answer authority, deterministic fallback, active quality contribution, or runtime/adaptive transfer is granted."
+      },
+      "reasoning_family": "complex_system_intervention_unintended_consequences",
+      "numbering_status": "UNASSIGNED",
+      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+      "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested.",
+      "question_family_review": {
+        "family_id": "qf-pending-local-2606",
+        "classification": "NEW_QUESTION_FAMILY",
+        "reviewed_by": "user",
+        "reviewed_at": "2026-12-06",
+        "rationale": "The user reviewed and explicitly approved this exact visitor-facing response for Gold Star elevation. No claim of independent normalized-query family audit or held-out transfer evaluation is made.",
+        "related_benchmark_ids": []
+      },
+      "admission_boundary": "Immutable standalone response-quality exemplar only; no runtime authority, exact-answer authority, active quality contribution, deterministic fallback eligibility, or display serial.",
+      "observed_doorway_title": "When Experience Can Change Us: The Two Capacities of a Living System"
     }
   ],
   "last_reconciliation_note": "Admitted general-guide-stewardship-participation-not-domination-2026-12-05 as an immutable standalone response-quality Gold Star exemplar after pre-admission visitor screenshot review and explicit user approval. The visible Institutional Cornerstones title is preserved as an unverified doorway observation only. No runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial is granted.",
@@ -15752,24 +15823,24 @@
     "gold_star_contract": "Gold Star means one thing only: a fully validated, frozen exemplar that actively contributes to adaptive learning. The canonical registry may retain non-Gold-Star evidence and candidate records, but they are excluded from the Gold Star count and runtime Gold Star authority."
   },
   "integrity_audit": {
-    "last_audit_date": "2026-12-05",
-    "approved_gold_star_count": 228,
-    "registry_record_count": 269,
-    "review_reconciliation": "228 approved records: 140 active runtime-transfer contributors and 88 approved non-runtime records, including 87 response-quality exemplars (85 standalone).",
+    "last_audit_date": "2026-12-06",
+    "approved_gold_star_count": 229,
+    "registry_record_count": 270,
+    "review_reconciliation": "229 approved records: 140 active runtime-transfer contributors and 89 approved non-runtime records, including 88 response-quality exemplars (86 standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
-    "numbering_reconciliation": "228 approved records; 39 assigned display serials; 189 explicitly UNASSIGNED. No display serial allocated to the stewardship-preserve/change/relinquish exemplar.",
-    "unassigned_approved_gold_star_count": 189,
+    "numbering_reconciliation": "229 approved records; 39 assigned display serials; 190 explicitly UNASSIGNED. No display serial allocated for the well-intended-interventions/unintended-consequences exemplar.",
+    "unassigned_approved_gold_star_count": 190,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 140,
     "exact_query_only_successor_count": 1,
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 1,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "general-guide-stewardship-preserve-change-relinquish-2026-12-05 approved by user 2026-12-05 as immutable standalone response-quality Gold Star exemplar after visitor screenshot review; observed continuation title retained without verified URL; no runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial.",
+    "last_approval": "general-guide-well-intentioned-interventions-unintended-consequences-2026-12-06 approved by user 2026-12-06 as an immutable standalone response-quality exemplar after visitor screenshot review; observed continuation title retained without verified URL; no runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 87,
-    "standalone_response_quality_exemplar_count": 85
+    "approved_response_quality_exemplar_count": 88,
+    "standalone_response_quality_exemplar_count": 86
   },
   "numbering_policy": {
     "identity_key": "benchmark_id",
@@ -15867,26 +15938,26 @@
     }
   ],
   "audit": {
-    "last_audit_date": "2026-12-05",
-    "approved_gold_star_count": 228,
-    "registry_record_count": 269,
-    "review_reconciliation": "228 approved records: 140 active runtime-transfer contributors and 88 approved non-runtime records, including 87 response-quality exemplars (85 standalone).",
+    "last_audit_date": "2026-12-06",
+    "approved_gold_star_count": 229,
+    "registry_record_count": 270,
+    "review_reconciliation": "229 approved records: 140 active runtime-transfer contributors and 89 approved non-runtime records, including 88 response-quality exemplars (86 standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
-    "numbering_reconciliation": "228 approved records; 39 assigned display serials; 189 explicitly UNASSIGNED. No display serial allocated to the stewardship-preserve/change/relinquish exemplar.",
-    "unassigned_approved_gold_star_count": 189,
+    "numbering_reconciliation": "229 approved records; 39 assigned display serials; 190 explicitly UNASSIGNED. No display serial allocated for the well-intended-interventions/unintended-consequences exemplar.",
+    "unassigned_approved_gold_star_count": 190,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 140,
     "exact_query_only_successor_count": 1,
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 1,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "general-guide-stewardship-preserve-change-relinquish-2026-12-05 approved by user 2026-12-05 as immutable standalone response-quality Gold Star exemplar after visitor screenshot review; observed continuation title retained without verified URL; no runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial.",
+    "last_approval": "general-guide-well-intentioned-interventions-unintended-consequences-2026-12-06 approved by user 2026-12-06 as an immutable standalone response-quality exemplar after visitor screenshot review; observed continuation title retained without verified URL; no runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 87,
-    "standalone_response_quality_exemplar_count": 85
+    "approved_response_quality_exemplar_count": 88,
+    "standalone_response_quality_exemplar_count": 86
   },
-  "last_reconciled": "2026-12-05",
+  "last_reconciled": "2026-12-06",
   "elevation_workflow": {
     "effective_date": "2026-11-15",
     "authority": "LIVE REVIEW BEFORE GOLD STAR ELEVATION",
