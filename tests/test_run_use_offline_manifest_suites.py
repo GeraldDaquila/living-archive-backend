@@ -1,7 +1,7 @@
 import json
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import subprocess
 from pathlib import Path
 
@@ -100,7 +100,7 @@ class ManifestRunnerTests(unittest.TestCase):
             root = Path(tmp)
             path = root / "manifest.json"
             path.write_text(json.dumps(manifest("sleep 999")), encoding="utf-8")
-            process = unittest.mock.Mock()
+            process = Mock()
             process.pid = 123
             process.returncode = -9
             process.communicate.side_effect = [
@@ -123,7 +123,6 @@ class ManifestRunnerTests(unittest.TestCase):
             data = manifest("true")
             data["suites"][0]["commands"] = ["first", "second"]
             path.write_text(json.dumps(data), encoding="utf-8")
-            completed = subprocess.CompletedProcess(args="first", returncode=0, stdout="ok", stderr="")
             with patch("scripts.run_use_offline_manifest_suites.time.monotonic", side_effect=[0, 59, 61]), \
                  patch("scripts.run_use_offline_manifest_suites.subprocess.Popen") as popen:
                 process = popen.return_value
