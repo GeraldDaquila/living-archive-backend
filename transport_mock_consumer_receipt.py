@@ -27,6 +27,7 @@ class MockProviderBankConsumer:
     def __init__(self) -> None:
         self._counter = 0
         self._receipts: list[MockConsumerReceipt] = []
+        self._validated_receipt_ids: set[str] = set()
 
     def accept(self, *, invocation_id: str, provider: str, model: str,
                transform_id: str, actual_input: bytes) -> MockConsumerReceipt:
@@ -56,18 +57,22 @@ class MockProviderBankConsumer:
     def validate_issued_receipt(self, receipt: MockConsumerReceipt, *,
                                 invocation_id: str, provider: str, model: str,
                                 transform_id: str, actual_input: bytes) -> bool:
-        """Validate that this consumer issued this exact object and its byte binding.
+        """Validate and consume one receipt from this in-memory issuer.
 
-        Object-identity membership models an in-process issuance boundary only;
-        it is not tamper-proof, durable, or a substitute for authenticated
-        runtime Provider Bank evidence.
+        Object-identity membership and the replay set model a test-only
+        in-process lifecycle. They are not tamper-proof, durable, or a
+        substitute for authenticated runtime Provider Bank evidence.
         """
         if not any(issued is receipt for issued in self._receipts):
             raise ValueError("receipt was not issued by this consumer instance")
-        return validate_mock_consumer_receipt(
+        if receipt.receipt_id in self._validated_receipt_ids:
+            raise ValueError("receipt has already been validated (mock replay)")
+        validate_mock_consumer_receipt(
             receipt, invocation_id=invocation_id, provider=provider, model=model,
             transform_id=transform_id, actual_input=actual_input,
         )
+        self._validated_receipt_ids.add(receipt.receipt_id)
+        return True
 
 
 def validate_mock_consumer_receipt(receipt: MockConsumerReceipt, *,
