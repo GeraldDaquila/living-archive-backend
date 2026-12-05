@@ -61,6 +61,16 @@ class AttemptSelectionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_selected_attempt(events, self.selection(failed))
 
+    def test_characterizes_selection_reason_as_unverified_declaration(self):
+        # The selector validates only non-empty text; it has no route-policy
+        # evidence or callback proving why this attempt was chosen.
+        call, events = history()
+        declared_reason = "invented_route_policy_claim"
+        self.assertTrue(validate_selected_attempt(
+            events, self.selection(call, selection_reason_code=declared_reason)))
+        self.assertEqual(declared_reason,
+                         self.selection(call, selection_reason_code=declared_reason).selection_reason_code)
+
     def test_characterizes_malformed_nonwinner_history_is_ignored(self):
         # The selected-attempt validator filters by winner ID and does not
         # validate the supplied history as a whole. This characterization
