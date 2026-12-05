@@ -15469,6 +15469,70 @@
         "rationale": "The exact visitor question has no existing normalized-question match in the canonical registry. This record is approved as a standalone response-quality exemplar, not an exact-query successor or paired runtime authority.",
         "related_benchmark_ids": []
       }
+    },
+    {
+      "benchmark_id": "general-guide-stewardship-participation-not-domination-2026-12-05",
+      "status": "USER_APPROVED_GOLD_STANDARD",
+      "subsystem": "general-purpose-guide",
+      "query": "In what ways is stewardship a practice of participation rather than domination?",
+      "expected_response": "A community can practice stewardship by making its responsibilities visible and considering who is affected by each decision. For example, before changing a shared space or allocating a limited budget, invite the people who rely on it to explain what they need and what could be lost.\n\nAgree on clear criteria, use the same criteria for everyone, name who will maintain the result, and make the reasons for the decision accessible. Where people disagree, record the trade-offs and choose a time to review the outcome rather than treating the first decision as beyond question.\n\nThese are general practical suggestions, not a claim that a specific Archive text prescribes this process. I could not verify a sufficiently direct Archive resource to recommend for this question.",
+      "expected_doorway": {
+        "title": "Institutional Cornerstones",
+        "url": null,
+        "rationale": "The visitor-facing screenshot shows this continuation title, but the destination URL and specific page were not independently verified. Preserve the visible title as observation only; do not invent canonical doorway authority."
+      },
+      "doorway_status": "OBSERVED_TITLE_DESTINATION_UNVERIFIED",
+      "rating_out_of_10": null,
+      "approval_state": "User reviewed the visitor-facing Guide response in the supplied screenshot and explicitly instructed “elevate to gold star” on 2026-12-05.",
+      "user_reviewed_response": true,
+      "explicit_user_elevation_approval": true,
+      "elevation_approval_evidence": "User instruction immediately after reviewing the screenshot: “elevate to gold star”.",
+      "assertions": [
+        "Answer the participation-versus-domination question directly through practical community stewardship procedures.",
+        "Make responsibilities and affected people visible before decisions about shared space or limited resources.",
+        "Include affected people's needs and potential losses in deliberation.",
+        "Use clear, consistent criteria; identify maintenance responsibility; and make decision reasons accessible.",
+        "Treat disagreement and trade-offs as reviewable rather than declaring the initial decision unquestionable.",
+        "Explicitly distinguish general practical suggestions from claims prescribed by a specific Living Archive text.",
+        "Do not recommend a specific Archive resource as authoritative when a sufficiently direct source cannot be verified."
+      ],
+      "provenance": {
+        "source": "User-supplied visitor-facing screenshot reviewed on 2026-12-05, followed by explicit Gold Star elevation approval.",
+        "source_date": "2026-12-05",
+        "live_surface": "Living Archive Guide visitor-facing Search response",
+        "visitor_question": "In what ways is stewardship a practice of participation rather than domination?",
+        "observed_continuation_title": "Institutional Cornerstones",
+        "evidence_boundary": "The screenshot establishes the exact visitor-facing question, response text, and visible continuation title. It does not establish the doorway's canonical destination URL, request-correlated provider invocation provenance, held-out transfer, active runtime contribution, or measured visitor outcomes."
+      },
+      "freeze_policy": "immutable_user_approved_gold_standard",
+      "known_theme": "stewardship, participation, domination, community governance, affected people, shared space, limited resources, criteria, accountability, disagreement, trade-offs, review",
+      "runtime_transfer": false,
+      "gold_star_capabilities": {
+        "generation_class": "user_approved_response_quality_exemplar",
+        "standalone_response_quality_exemplar": true,
+        "exact_answer_authority": false,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
+        "reasoning_family": "stewardship_participation_without_domination",
+        "transferable_discipline": "For community stewardship and governance questions, make responsibilities and affected people visible; invite affected parties to describe needs and potential losses; use clear and consistently applied criteria; assign maintenance and accountability; make reasoning accessible; and keep disagreements and trade-offs open to review.",
+        "abstention_boundary": "Do not present participation as unanimity or as a guarantee against domination. Do not infer that a particular Archive text prescribes the suggested process without direct evidence. Do not grant this record exact-answer authority, deterministic fallback, active quality contribution, runtime/adaptive transfer, or doorway authority."
+      },
+      "reasoning_family": "stewardship_participation_without_domination",
+      "transferable_lesson": "Participation-oriented stewardship makes responsibilities, affected people, criteria, trade-offs, decision reasoning, and follow-up accountability visible while preserving review and disagreement.",
+      "transfer_boundary": "Standalone response-quality exemplar only. Transfer no exact wording, concrete examples, Archive-specific claims, or unverified doorway to unrelated questions.",
+      "user_approved_at": "2026-12-05",
+      "numbering_status": "UNASSIGNED",
+      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+      "numbering_unassigned_reason": "No human-facing display serial was requested.",
+      "assistant_assessment_out_of_10": 9.1,
+      "admission_boundary": "Immutable standalone response-quality exemplar only; no exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial.",
+      "question_family_review": {
+        "classification": "NEW_QUESTION_FAMILY",
+        "reviewed_by": "user",
+        "reviewed_at": "2026-12-05",
+        "rationale": "The screenshot's exact visitor question is admitted as a new response-quality exemplar. No exact-query or runtime authority is granted.",
+        "related_benchmark_ids": []
+      }
     }
   ],
   "last_reconciliation_note": "Admitted general-guide-accountability-humility-reciprocal-reinforcement-candidate-2026-12-03 as an immutable standalone response-quality Gold Star exemplar after post-release live visitor screenshot review confirmed the exact frozen answer and verified The Difference Between Power and Responsibility doorway. No runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial is granted.",
@@ -15715,26 +15779,26 @@
     }
   ],
   "audit": {
-    "last_audit_date": "2026-12-03",
-    "approved_gold_star_count": 226,
-    "registry_record_count": 267,
+    "last_audit_date": "2026-12-05",
+    "approved_gold_star_count": 227,
+    "registry_record_count": 268,
     "review_reconciliation": "226 approved records: 140 active runtime-transfer contributors and 86 approved non-runtime records, including 85 response-quality exemplars (83 standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
     "numbering_reconciliation": "226 approved records; 39 assigned display serials; 187 explicitly UNASSIGNED. No display serial allocated to the accountability-and-humility exemplar.",
-    "unassigned_approved_gold_star_count": 187,
+    "unassigned_approved_gold_star_count": 188,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 140,
     "exact_query_only_successor_count": 1,
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 1,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "general-guide-accountability-humility-reciprocal-reinforcement-candidate-2026-12-03 approved by user 2026-12-03 as an immutable standalone response-quality Gold Star exemplar after the post-release visitor screenshot confirmed the frozen answer and verified The Difference Between Power and Responsibility doorway; no runtime transfer, exact-answer authority, deterministic fallback, or display serial.",
+    "last_approval": "general-guide-stewardship-participation-not-domination-2026-12-05 approved by user 2026-12-05 as an immutable standalone response-quality Gold Star exemplar after review of the visitor-facing screenshot; observed Institutional Cornerstones doorway title retained without verified URL; no runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 85,
-    "standalone_response_quality_exemplar_count": 83
+    "approved_response_quality_exemplar_count": 86,
+    "standalone_response_quality_exemplar_count": 84
   },
-  "last_reconciled": "2026-12-03",
+  "last_reconciled": "2026-12-05",
   "elevation_workflow": {
     "effective_date": "2026-11-15",
     "authority": "LIVE REVIEW BEFORE GOLD STAR ELEVATION",
