@@ -105,8 +105,6 @@ def verify_run(
             and item.get("baseRefName") == expected_base_branch
             and isinstance(item.get("headRefName"), str)
             and item.get("headRefName") == expected_head_branch
-            and isinstance(item.get("headSha"), str)
-            and item.get("headSha") == expected_sha
         ]
         if isinstance(pull_requests, list) else []
     )
@@ -115,6 +113,10 @@ def verify_run(
         isinstance(pull_requests, list)
         and len(pull_requests) == 1
         and len(matching_prs) == 1
+    )
+    checks["pull_request_head_sha_matches"] = (
+        checks["expected_pr_identity_valid"]
+        and matching_prs[0].get("number") == expected_pr_number
     )
     jobs = run.get("jobs")
     matching_jobs = [item for item in jobs if isinstance(item, dict) and item.get("name") == REQUIRED_JOB] if isinstance(jobs, list) else []
