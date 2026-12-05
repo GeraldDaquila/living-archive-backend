@@ -102,6 +102,33 @@ class CandidateAttestationVerifierTests(unittest.TestCase):
                 list(REPORT_NAMES),
             )
 
+    def test_known_nonmandatory_suite_cannot_be_added_to_attested_results(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            extra = {"id": "optional-suite", "domain": "example", "source_workflow": "other.yml",
+                     "commands": ["python -m pytest tests/optional.py"], "timeout_minutes": 5,
+                     "mandatory_for_full_offline_suite": False, "status": "runtime result",
+                     "scope": "optional", "evidence": "optional report"}
+            source_manifest = manifest()
+            source_manifest["suites"].append(extra)
+            manifest_path = root / "manifest.json"
+            manifest_path.write_text(json.dumps(source_manifest), encoding="utf-8")
+            write_reports(root, detailed=valid_detailed())
+            (root / "manifest.v1.json").write_text(json.dumps(source_manifest), encoding="utf-8")
+            detailed = valid_detailed()
+            detailed["results"]["optional-suite"] = {
+                "status": "PASS", "candidate_sha": SHA, "run_id": RUN_ID,
+                "completed_at": "2026-12-04T12:00:00Z",
+                "commands": [{"command": "python -m pytest tests/optional.py", "exit_code": 0, "status": "PASS"}],
+            }
+            (root / "full-suite-report.json").write_text(json.dumps(detailed), encoding="utf-8")
+            result = validate_report_directory(
+                root, manifest_path=manifest_path, expected_sha=SHA,
+                expected_run_id=RUN_ID, expected_job_outcome="success",
+            )
+            self.assertFalse(result["valid"])
+            self.assertTrue(any("inventory must exactly match mandatory" in error for error in result["errors"]))
+
     def test_missing_manifest_attestation_subject_fails_closed(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
