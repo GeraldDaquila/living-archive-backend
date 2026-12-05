@@ -2826,3 +2826,15 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Evidence boundary:** The screenshot establishes the visitor-facing answer and doorway. WordPress independently verifies the destination. It does not establish request-correlated provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes.
 
 - **Reconciled canonical registry:** 267 records; 226 approved Gold Stars; 140 active runtime contributors; 85 response-quality exemplars (83 standalone); 39 numbered; 187 explicitly unassigned; zero duplicate benchmark IDs.
+
+
+## Stewardship as participation rather than domination — approved 2026-12-05
+
+- **Gold Star:** `general-guide-stewardship-participation-not-domination-2026-12-05` preserves the exact visitor-facing response to “In what ways is stewardship a practice of participation rather than domination?” as an immutable standalone response-quality exemplar. It translates participation into visible responsibilities, consideration of affected people, transparent criteria, maintenance accountability, accessible reasoning, and reviewable disagreement and trade-offs.
+- **Assessment:** 9.1/10 (assistant assessment; not a user-assigned rating).
+- **Visitor evidence:** User-supplied visitor-facing Guide screenshot reviewed on 2026-12-05; the user explicitly instructed “elevate to gold star”.
+- **Observed continuation:** “Institutional Cornerstones”. The screenshot shows the title, but its canonical destination URL and specific target were not independently verified; no doorway authority is granted.
+- **Governance:** Immutable standalone response-quality exemplar only. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is granted.
+- **Evidence boundary:** The screenshot establishes the exact question, answer, and visible continuation title. It does not establish request-correlated provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes.
+
+- **Reconciled canonical registry:** 268 records; 227 approved Gold Stars; 140 active runtime contributors; 86 response-quality exemplars (84 standalone); 39 numbered; 188 explicitly unassigned; zero duplicate benchmark IDs.

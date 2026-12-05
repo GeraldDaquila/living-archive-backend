@@ -1,0 +1,19 @@
+{
+  "benchmark_id": "general-guide-stewardship-participation-not-domination-2026-12-05",
+  "query": "In what ways is stewardship a practice of participation rather than domination?",
+  "expected_response": "A community can practice stewardship by making its responsibilities visible and considering who is affected by each decision. For example, before changing a shared space or allocating a limited budget, invite the people who rely on it to explain what they need and what could be lost.\n\nAgree on clear criteria, use the same criteria for everyone, name who will maintain the result, and make the reasons for the decision accessible. Where people disagree, record the trade-offs and choose a time to review the outcome rather than treating the first decision as beyond question.\n\nThese are general practical suggestions, not a claim that a specific Archive text prescribes this process. I could not verify a sufficiently direct Archive resource to recommend for this question.",
+  "expected_doorway": null,
+  "freeze_policy": "immutable_user_approved_gold_standard",
+  "gold_star_capabilities": {
+    "generation_class": "user_approved_response_quality_exemplar",
+    "standalone_response_quality_exemplar": true,
+    "exact_answer_authority": false,
+    "active_quality_contributor": false,
+    "deterministic_fallback_eligible": false,
+    "reasoning_family": "stewardship_participation_without_domination",
+    "transferable_discipline": "For community stewardship and governance questions, make responsibilities and affected people visible; invite affected parties to describe needs and potential losses; use clear and consistently applied criteria; assign maintenance and accountability; make reasoning accessible; and keep disagreements and trade-offs open to review.",
+    "abstention_boundary": "Do not present participation as unanimity or as a guarantee against domination. Do not infer that a particular Archive text prescribes the suggested process without direct evidence. Do not grant this record exact-answer authority, deterministic fallback, active quality contribution, runtime/adaptive transfer, or doorway authority."
+  },
+  "runtime_transfer": false,
+  "numbering_status": "UNASSIGNED"
+}
