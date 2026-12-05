@@ -1,5 +1,6 @@
 """Mock adapter-to-acceptance integration contract tests."""
 import unittest
+from dataclasses import replace
 
 from transport_mock_adapter_acceptance import run_mock_adapter_acceptance
 
@@ -30,6 +31,16 @@ class MockAdapterAcceptanceTests(unittest.TestCase):
     def test_rejects_string_response_without_encoding_contract(self):
         with self.assertRaises(TypeError):
             run_mock_adapter_acceptance("gemini", "model-c", "text response")
+
+    def test_result_copy_cannot_swap_extracted_bytes_after_acceptance(self):
+        result = run_mock_adapter_acceptance("Gemini", "model-a", b"valid")
+        with self.assertRaises(ValueError):
+            replace(result, extracted_bytes=b"altered-after-acceptance")
+
+    def test_result_copy_cannot_drop_immutable_event_container(self):
+        result = run_mock_adapter_acceptance("Gemini", "model-a", b"valid")
+        with self.assertRaises(TypeError):
+            replace(result, events=list(result.events))
 
 
 if __name__ == "__main__":
