@@ -193,6 +193,14 @@ class CandidateEvidenceValidationTests(unittest.TestCase):
         self.assertFalse(result["valid"])
         self.assertTrue(any("count does not match manifest" in error for error in result["errors"]))
 
+    def test_boolean_suite_count_is_rejected_as_not_integer(self):
+        detailed = self.detailed()
+        detailed["suite_count"] = True
+        self.write_reports(detailed=detailed)
+        result = self.validate()
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("suite_count must be an integer" in error for error in result["errors"]))
+
     def test_boolean_exit_code_is_rejected_as_not_integer_zero(self):
         detailed = self.detailed()
         detailed["results"]["suite-a"]["commands"][0]["exit_code"] = False
