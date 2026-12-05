@@ -31,6 +31,34 @@ class MockAdapterResult:
     adapter_binding: AdapterByteBinding
     extracted_bytes: bytes
 
+    def __post_init__(self) -> None:
+        """Fail closed when a result is constructed or copied outside the harness."""
+        if not isinstance(self.events, tuple):
+            raise TypeError("events must be an immutable tuple")
+        if not isinstance(self.selection, SelectedAttempt):
+            raise TypeError("selection must be SelectedAttempt")
+        if not isinstance(self.acceptance, OutputAcceptance):
+            raise TypeError("acceptance must be OutputAcceptance")
+        if not isinstance(self.output, SelectedOutput):
+            raise TypeError("output must be SelectedOutput")
+        if not isinstance(self.byte_evidence, OutputBytesEvidence):
+            raise TypeError("byte_evidence must be OutputBytesEvidence")
+        if not isinstance(self.adapter_binding, AdapterByteBinding):
+            raise TypeError("adapter_binding must be AdapterByteBinding")
+        if not isinstance(self.extracted_bytes, bytes):
+            raise TypeError("extracted_bytes must be bytes")
+        validate_selected_output_bytes(
+            self.events, self.selection, self.acceptance, self.output,
+            self.byte_evidence, self.extracted_bytes)
+        if (self.adapter_binding.invocation_id,
+                self.adapter_binding.provider, self.adapter_binding.model,
+                self.adapter_binding.extracted_sha256) != (
+                self.selection.invocation_id, self.selection.provider.strip().lower(),
+                self.selection.model.strip(), self.byte_evidence.output_sha256):
+            raise ValueError("adapter binding must match selected invocation and extracted output")
+        if not isinstance(self.adapter_binding.transform_id, str) or not self.adapter_binding.transform_id.strip():
+            raise ValueError("adapter binding requires declared transform identity")
+
 
 def run_mock_adapter_acceptance(provider: str, model: str, response_bytes: bytes,
                                 *, extracted_bytes: bytes | None = None,
@@ -76,8 +104,7 @@ def run_mock_adapter_acceptance(provider: str, model: str, response_bytes: bytes
                             invocation.model, evidence.output_sha256)
     validate_selected_output_bytes(
         collector.snapshot(), selection, acceptance, output, evidence, accepted)
-    # Revalidate the complete result object at its public return boundary. This
-    # guards accidental field swaps or mutation by a future harness extension.
+    # Revalidate at the harness boundary too; dataclass validation is independent.
     validate_adapter_byte_binding(
         binding, invocation_id=selection.invocation_id,
         provider=selection.provider, model=selection.model,
@@ -85,14 +112,5 @@ def run_mock_adapter_acceptance(provider: str, model: str, response_bytes: bytes
         transform_id=transform_id)
     validate_selected_output_bytes(
         collector.snapshot(), selection, acceptance, output, evidence, accepted)
-    result = MockAdapterResult(collector.snapshot(), selection, acceptance,
-                               output, evidence, binding, extracted)
-    if result.selection.invocation_id != result.acceptance.invocation_id:
-        raise ValueError("returned selection and acceptance invocation mismatch")
-    if result.byte_evidence.output_sha256 != result.adapter_binding.extracted_sha256:
-        raise ValueError("returned byte evidence and adapter extraction digest mismatch")
-    if result.byte_evidence.output_sha256 != result.output.output_sha256:
-        raise ValueError("returned byte evidence and selected output digest mismatch")
-    if result.extracted_bytes != accepted:
-        raise ValueError("Provider Bank accepted bytes differ from returned extraction")
-    return result
+    return MockAdapterResult(collector.snapshot(), selection, acceptance,
+                             output, evidence, binding, extracted)
