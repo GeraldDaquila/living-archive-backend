@@ -185,14 +185,6 @@ def test_blinded_review_packet_preserves_its_pinned_historical_inventory_snapsho
             if not str(item.get(field) or "").strip()
         ]
         assert item["source_field_gaps"] == expected_gaps
-    assert "must not infer" in packet["source_limitations"]
-    benchmark = _load(BENCHMARK)
-    assert packet["cases"] == [
-        {"case_id": item["case_id"], "query": item["query"]}
-        for item in benchmark["cases"]
-    ]
-    assert "expected_core" not in packet["cases"][0]
-    assert all("semantic_score" not in item for item in candidates)
 
     assert "must not infer" in packet["source_limitations"]
     benchmark = _load(BENCHMARK)
