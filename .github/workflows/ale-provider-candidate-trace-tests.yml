@@ -24,6 +24,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install trace test dependencies
-        run: python -m pip install pytest fastapi pinecone
+        run: python -m pip install pytest fastapi pinecone groq
       - name: Run request-ledger trace contract tests
         run: python -m pytest -q tests/test_gold_star_adjudication_trace.py
