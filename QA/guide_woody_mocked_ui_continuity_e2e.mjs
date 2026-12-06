@@ -8,7 +8,8 @@ const CANDIDATE_CONTROLLER_SOURCE = readFileSync("wordpress/living-archive-answe
 const CANDIDATE_ANSWER_CSS = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css", "utf8");
 const CANDIDATE_GUIDE_MARKUP = readFileSync("wordpress/guide/woody-snippet-76926-universal.html", "utf8");
 const CANDIDATE_WAITING_INTERLUDE_MARKUP = CANDIDATE_GUIDE_MARKUP.match(/<div id="archive-waiting-interlude"[^>]*><\/div>/)?.[0] || "";
-const CANDIDATE_WAITING_INTERLUDE_CSS = CANDIDATE_GUIDE_MARKUP.match(/\/\* Quiet waiting interlude:[\s\S]*?@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\n\}/)?.[0] || "";
+const CANDIDATE_WAITING_INTERLUDE_CSS = CANDIDATE_GUIDE_MARKUP.match(/\/\* Quiet waiting interlude:[\s\S]*?@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?
+\}/)?.[0] || "";
 if (!CANDIDATE_WAITING_INTERLUDE_MARKUP || !CANDIDATE_WAITING_INTERLUDE_CSS) {
   throw new Error("Candidate waiting-interlude markup/CSS could not be extracted from the Guide snippet.");
 }
@@ -28,8 +29,36 @@ const ASSISTANT_ANSWERS = [
   "People make better decisions together when they can speak honestly while still considering the needs of the group. Shared responsibility works best when disagreement is safe and practical.",
   "A healthy community is one where people can participate, raise concerns, work through differences, and have a meaningful say in decisions that affect them. Look at whose voices are heard, how responsibility is shared, whether people can disagree safely, and what happens when someone is excluded or harmed. You do not need the Archive's vocabulary to start. A useful place to continue is the article below.",
   "A neighborhood can practice stewardship by maintaining a shared garden or common space together. That makes care visible, distributes responsibility, and gives neighbors a reason to cooperate. What shared place in your neighborhood could benefit from that kind of care?",
-  "Stewardship applied to knowledge means treating knowledge as something held in trust rather than owned outright. A knowledge steward is accountable for how knowledge is preserved, interpreted, shared, and used—and for the effects those choices have on the people and systems that rely on it.\n\n## Three connected responsibilities\n\n**Preserve integrity.** Protect knowledge from loss, corruption, and distortion; correct errors when they are discovered; and retain provenance so people can understand where information came from and how it has changed.\n\n**Enable responsible access.** Make knowledge understandable and available to those who need it, while respecting legitimate limits such as privacy, safety, confidentiality, and intellectual-property rights. Access should be designed rather than assumed.\n\n**Interpret and transmit honestly.** Distinguish established evidence from inference, assumption, and unresolved questions. Communicate uncertainty clearly, credit original contributors, preserve context, and guard against uses that mislead, exploit, or harm.\n\n## What stewardship asks in practice\n\nA knowledge steward asks: Who is entrusted with this knowledge? Who may be affected by it? What context must travel with it? Who can access it, under what conditions, and who is answerable when it is misrepresented or misused?\n\n## A concrete example\n\nConsider a community archive preserving oral histories. Stewardship means recording each speaker’s consent and the context of the testimony, preserving the original account, making appropriate versions accessible, protecting sensitive details when necessary, and distinguishing the speaker’s words from later interpretation. The aim is neither unrestricted disclosure nor control for its own sake, but faithful preservation with responsible access.\n\nThe precise duties depend on the knowledge, its provenance, the people affected, and the risks of disclosure or use. A public scientific dataset, a community oral history, and a confidential institutional record should not automatically follow the same access rules.\n\nKnowledge stewardship therefore treats knowledge as a shared trust: something to preserve with care, make usable with discernment, and transmit with honesty. It supports learning and collective decision-making while protecting the integrity of the record and the dignity of the people connected to it.",
-  "Because acknowledging a failure and changing the conditions that produced it are two different things. Public acknowledgment shows that a problem has been named; it does not, by itself, show that the organization has learned or become able to correct it.\n\nSeveral mechanisms can keep the same failure recurring: unchanged procedures and routines; incentives that still reward the old behavior; responsibility without sufficient authority or resources; information that cannot challenge the organization's assumptions; and lessons that never become institutional memory.\n\nLearning requires consequences to revise what the organization understands and that understanding to change what it does.\n\nA practical test is to ask who owns the correction, what authority and resources they have, which incentive or procedure changed, and what outcome will be measured and reviewed.\n\nThese are common mechanisms, not a diagnosis of every organization; identifying the dominant cause in a particular case requires evidence. If you have a particular organization in mind, which part of this sequence seems most likely to be breaking down?"
+  "Stewardship applied to knowledge means treating knowledge as something held in trust rather than owned outright. A knowledge steward is accountable for how knowledge is preserved, interpreted, shared, and used—and for the effects those choices have on the people and systems that rely on it.
+
+## Three connected responsibilities
+
+**Preserve integrity.** Protect knowledge from loss, corruption, and distortion; correct errors when they are discovered; and retain provenance so people can understand where information came from and how it has changed.
+
+**Enable responsible access.** Make knowledge understandable and available to those who need it, while respecting legitimate limits such as privacy, safety, confidentiality, and intellectual-property rights. Access should be designed rather than assumed.
+
+**Interpret and transmit honestly.** Distinguish established evidence from inference, assumption, and unresolved questions. Communicate uncertainty clearly, credit original contributors, preserve context, and guard against uses that mislead, exploit, or harm.
+
+## What stewardship asks in practice
+
+A knowledge steward asks: Who is entrusted with this knowledge? Who may be affected by it? What context must travel with it? Who can access it, under what conditions, and who is answerable when it is misrepresented or misused?
+
+## A concrete example
+
+Consider a community archive preserving oral histories. Stewardship means recording each speaker’s consent and the context of the testimony, preserving the original account, making appropriate versions accessible, protecting sensitive details when necessary, and distinguishing the speaker’s words from later interpretation. The aim is neither unrestricted disclosure nor control for its own sake, but faithful preservation with responsible access.
+
+The precise duties depend on the knowledge, its provenance, the people affected, and the risks of disclosure or use. A public scientific dataset, a community oral history, and a confidential institutional record should not automatically follow the same access rules.
+
+Knowledge stewardship therefore treats knowledge as a shared trust: something to preserve with care, make usable with discernment, and transmit with honesty. It supports learning and collective decision-making while protecting the integrity of the record and the dignity of the people connected to it.",
+  "Because acknowledging a failure and changing the conditions that produced it are two different things. Public acknowledgment shows that a problem has been named; it does not, by itself, show that the organization has learned or become able to correct it.
+
+Several mechanisms can keep the same failure recurring: unchanged procedures and routines; incentives that still reward the old behavior; responsibility without sufficient authority or resources; information that cannot challenge the organization's assumptions; and lessons that never become institutional memory.
+
+Learning requires consequences to revise what the organization understands and that understanding to change what it does.
+
+A practical test is to ask who owns the correction, what authority and resources they have, which incentive or procedure changed, and what outcome will be measured and reviewed.
+
+These are common mechanisms, not a diagnosis of every organization; identifying the dominant cause in a particular case requires evidence. If you have a particular organization in mind, which part of this sequence seems most likely to be breaking down?"
 ];
 const FOLLOWUP = "Can you explain your previous answer in simpler terms?";
 const mark = (stage, details = {}) => console.log(JSON.stringify({ stage, ...details }));
@@ -238,7 +267,14 @@ await page.route("**/*", async route => {
 try {
   mark("test_start", { url: GUIDE_URL, mode: "intercepted_mock_api_only" });
   await page.setExtraHTTPHeaders({ "Cache-Control": "no-cache, no-store, max-age=0", "Pragma": "no-cache" });
-  await page.goto(GUIDE_URL, { waitUntil: "domcontentloaded" }).catch(async error => {\n    // Live WordPress may rate-limit repeated QA browser visits (HTTP 429).\n    // Fall back to checked-in fixture DOM; controller and API remain mocked.\n    const response = await page.request.get(GUIDE_URL);\n    if (response.status() !== 429) throw error;\n    mark("live_host_rate_limit_fallback", { status: response.status(), mode: "isolated_local_candidate_dom" });\n    await page.setContent("<!doctype html><html><head><meta charset=\\\"utf-8\\\"></head><body>" + CANDIDATE_GUIDE_MARKUP + "</body></html>", { waitUntil: "domcontentloaded" });\n  });
+  await page.goto(GUIDE_URL, { waitUntil: "domcontentloaded" }).catch(async error => {
+    // Live WordPress may rate-limit repeated QA browser visits (HTTP 429).
+    // Fall back to checked-in fixture DOM; controller and API remain mocked.
+    const response = await page.request.get(GUIDE_URL);
+    if (response.status() !== 429) throw error;
+    mark("live_host_rate_limit_fallback", { status: response.status(), mode: "isolated_local_candidate_dom" });
+    await page.setContent("<!doctype html><html><head><meta charset=\\\"utf-8\\\"></head><body>" + CANDIDATE_GUIDE_MARKUP + "</body></html>", { waitUntil: "domcontentloaded" });
+  });
   await page.addStyleTag({ content: CANDIDATE_ANSWER_CSS });
   // The public WordPress page may still carry the previous snippet. Inject
   // only the candidate's exact interlude node and CSS into this isolated QA
@@ -326,8 +362,36 @@ try {
   "People make better decisions together when they can speak honestly while still considering the needs of the group. Shared responsibility works best when disagreement is safe and practical.",
   "A healthy community is one where people can participate, raise concerns, work through differences, and have a meaningful say in decisions that affect them. Look at whose voices are heard, how responsibility is shared, whether people can disagree safely, and what happens when someone is excluded or harmed. You do not need the Archive's vocabulary to start. A useful place to continue is the article below.",
   "A neighborhood can practice stewardship by maintaining a shared garden or common space together. That makes care visible, distributes responsibility, and gives neighbors a reason to cooperate. What shared place in your neighborhood could benefit from that kind of care?",
-"Stewardship applied to knowledge means treating knowledge as something held in trust rather than owned outright. A knowledge steward is accountable for how knowledge is preserved, interpreted, shared, and used—and for the effects those choices have on the people and systems that rely on it.\n\n## Three connected responsibilities\n\n**Preserve integrity.** Protect knowledge from loss, corruption, and distortion; correct errors when they are discovered; and retain provenance so people can understand where information came from and how it has changed.\n\n**Enable responsible access.** Make knowledge understandable and available to those who need it, while respecting legitimate limits such as privacy, safety, confidentiality, and intellectual-property rights. Access should be designed rather than assumed.\n\n**Interpret and transmit honestly.** Distinguish established evidence from inference, assumption, and unresolved questions. Communicate uncertainty clearly, credit original contributors, preserve context, and guard against uses that mislead, exploit, or harm.\n\n## What stewardship asks in practice\n\nA knowledge steward asks: Who is entrusted with this knowledge? Who may be affected by it? What context must travel with it? Who can access it, under what conditions, and who is answerable when it is misrepresented or misused?\n\n## A concrete example\n\nConsider a community archive preserving oral histories. Stewardship means recording each speaker’s consent and the context of the testimony, preserving the original account, making appropriate versions accessible, protecting sensitive details when necessary, and distinguishing the speaker’s words from later interpretation. The aim is neither unrestricted disclosure nor control for its own sake, but faithful preservation with responsible access.\n\nThe precise duties depend on the knowledge, its provenance, the people affected, and the risks of disclosure or use. A public scientific dataset, a community oral history, and a confidential institutional record should not automatically follow the same access rules.\n\nKnowledge stewardship therefore treats knowledge as a shared trust: something to preserve with care, make usable with discernment, and transmit with honesty. It supports learning and collective decision-making while protecting the integrity of the record and the dignity of the people connected to it.",
-  "Because acknowledging a failure and changing the conditions that produced it are two different things. Public acknowledgment shows that a problem has been named; it does not, by itself, show that the organization has learned or become able to correct it.\n\nSeveral mechanisms can keep the same failure recurring: unchanged procedures and routines; incentives that still reward the old behavior; responsibility without sufficient authority or resources; information that cannot challenge the organization's assumptions; and lessons that never become institutional memory.\n\nLearning requires consequences to revise what the organization understands and that understanding to change what it does.\n\nA practical test is to ask who owns the correction, what authority and resources they have, which incentive or procedure changed, and what outcome will be measured and reviewed.\n\nThese are common mechanisms, not a diagnosis of every organization; identifying the dominant cause in a particular case requires evidence. If you have a particular organization in mind, which part of this sequence seems most likely to be breaking down?"
+"Stewardship applied to knowledge means treating knowledge as something held in trust rather than owned outright. A knowledge steward is accountable for how knowledge is preserved, interpreted, shared, and used—and for the effects those choices have on the people and systems that rely on it.
+
+## Three connected responsibilities
+
+**Preserve integrity.** Protect knowledge from loss, corruption, and distortion; correct errors when they are discovered; and retain provenance so people can understand where information came from and how it has changed.
+
+**Enable responsible access.** Make knowledge understandable and available to those who need it, while respecting legitimate limits such as privacy, safety, confidentiality, and intellectual-property rights. Access should be designed rather than assumed.
+
+**Interpret and transmit honestly.** Distinguish established evidence from inference, assumption, and unresolved questions. Communicate uncertainty clearly, credit original contributors, preserve context, and guard against uses that mislead, exploit, or harm.
+
+## What stewardship asks in practice
+
+A knowledge steward asks: Who is entrusted with this knowledge? Who may be affected by it? What context must travel with it? Who can access it, under what conditions, and who is answerable when it is misrepresented or misused?
+
+## A concrete example
+
+Consider a community archive preserving oral histories. Stewardship means recording each speaker’s consent and the context of the testimony, preserving the original account, making appropriate versions accessible, protecting sensitive details when necessary, and distinguishing the speaker’s words from later interpretation. The aim is neither unrestricted disclosure nor control for its own sake, but faithful preservation with responsible access.
+
+The precise duties depend on the knowledge, its provenance, the people affected, and the risks of disclosure or use. A public scientific dataset, a community oral history, and a confidential institutional record should not automatically follow the same access rules.
+
+Knowledge stewardship therefore treats knowledge as a shared trust: something to preserve with care, make usable with discernment, and transmit with honesty. It supports learning and collective decision-making while protecting the integrity of the record and the dignity of the people connected to it.",
+  "Because acknowledging a failure and changing the conditions that produced it are two different things. Public acknowledgment shows that a problem has been named; it does not, by itself, show that the organization has learned or become able to correct it.
+
+Several mechanisms can keep the same failure recurring: unchanged procedures and routines; incentives that still reward the old behavior; responsibility without sufficient authority or resources; information that cannot challenge the organization's assumptions; and lessons that never become institutional memory.
+
+Learning requires consequences to revise what the organization understands and that understanding to change what it does.
+
+A practical test is to ask who owns the correction, what authority and resources they have, which incentive or procedure changed, and what outcome will be measured and reviewed.
+
+These are common mechanisms, not a diagnosis of every organization; identifying the dominant cause in a particular case requires evidence. If you have a particular organization in mind, which part of this sequence seems most likely to be breaking down?"
 ];
     const recommendation = { title: "What Healthy Communities Actually Look Like", url: "https://geralddaquila.com/2025/10/07/t4-codex-overflow-communities-governance-by-resonance/", rationale: "This article explores how community health depends on shared participation, meaningful voice, and the conditions that let people work through differences." };
     const institutionalDoorway = { title: "When Experience Can Change Us: The Two Capacities of a Living System", url: "https://geralddaquila.com/when-experience-can-change-us-the-two-capacities-of-a-living-system/", rationale: "This Living Archive essay examines how consequential experience can change an institution's understanding, and how that understanding can or cannot change the way it operates. It is a deeper continuation, not the evidence source for this general explanation." };
