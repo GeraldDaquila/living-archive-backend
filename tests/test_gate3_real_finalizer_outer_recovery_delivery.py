@@ -482,3 +482,101 @@ def test_non_substantive_social_recovery_is_rejected_at_real_outer_delivery_floo
     telemetry = json.dumps(events).casefold()
     assert query.casefold() not in telemetry
     assert weak.casefold() not in telemetry
+
+
+def test_actual_basic_inquiry_handler_exception_reaches_independent_visitor_recovery(monkeypatch):
+    """Drive the real request handler catch and visitor recovery—not a synthetic payload."""
+    import visitor_failure_recovery
+
+    query = "Explain how shared stories and symbols can coordinate collective action."
+    recovery_calls = []
+    events = []
+    sent = []
+
+    def fail_basic_inquiry(*args, **kwargs):
+        raise RuntimeError("controlled provider/composition seam failure")
+
+    def independent_recovery(actual_query):
+        recovery_calls.append(actual_query)
+        return {
+            "response": (
+                "I couldn't complete the full answer or verify a relevant Living Archive "
+                "source on this attempt. I don't want to invent an Archive-backed answer. "
+                "This is a service-limited recovery message, not a substantive answer."
+            ),
+            "basis_explanation": (
+                "Service-limited recovery. No substantive answer or Living Archive "
+                "attribution is claimed."
+            ),
+        }
+
+    monkeypatch.setattr(main, "_basic_inquiry_response", fail_basic_inquiry)
+    monkeypatch.setattr(main, "_fetch_terminal_recovery_context", lambda query: {})
+    monkeypatch.setattr(
+        main, "_basic_inquiry_provider_exhaustion_response",
+        lambda *args, **kwargs: {},
+    )
+    monkeypatch.setattr(
+        visitor_failure_recovery, "compose_visitor_failure_recovery",
+        independent_recovery,
+    )
+    monkeypatch.setattr(
+        main, "_emit_guide_outcome",
+        lambda event, **fields: events.append((event, fields)),
+    )
+
+    async def receive():
+        return {
+            "type": "http.request",
+            "body": json.dumps({"query": query}).encode("utf-8"),
+            "more_body": False,
+        }
+
+    async def send(message):
+        sent.append(message)
+
+    asyncio.run(main._guide_outer_visitor_response_boundary(
+        {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/query",
+            "headers": [(b"content-type", b"application/json")],
+        },
+        receive,
+        send,
+    ))
+
+    start = next(item for item in sent if item.get("type") == "http.response.start")
+    body = b"".join(
+        item.get("body", b"") for item in sent
+        if item.get("type") == "http.response.body"
+    )
+    delivered = json.loads(body)
+
+    assert recovery_calls == [query]
+    assert start["status"] == 200
+    assert delivered["ok"] is True
+    assert delivered["response"]
+    assert "service-limited recovery message" in delivered["response"]
+    assert delivered["answer_basis"]["kind"] == "general_knowledge"
+    assert "No substantive answer or Living Archive attribution is claimed" in (
+        delivered["answer_basis"]["explanation"]
+    )
+    provenance = delivered["response_provenance"]
+    assert provenance["class"] == "visitor_failure_recovery"
+    assert provenance["provider"] == "provider_independent_visitor_recovery"
+    assert provenance["model"] is None
+    assert provenance["quality_adjusted_llm_eligible"] is False
+    assert provenance["llm_invoked"] is False
+    correlation_id = delivered["request_correlation_id"]
+    assert re.fullmatch(r"[0-9a-f]{32}", correlation_id or "")
+    terminal = [
+        fields for event, fields in events
+        if event == "gold_star_request_terminal"
+    ]
+    assert len(terminal) == 1
+    assert terminal[0]["request_id"] == correlation_id
+    assert terminal[0]["eligibility_disposition"] == "visitor_failure_recovery"
+    telemetry = json.dumps(events).casefold()
+    assert query.casefold() not in telemetry
+    assert delivered["response"].casefold() not in telemetry
