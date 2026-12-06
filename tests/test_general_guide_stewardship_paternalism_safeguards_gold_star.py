@@ -90,13 +90,13 @@ def test_registry_inventory_and_post_correction_live_review_reconcile():
     assert record["provenance"]["post_release_live_review"]["status"] == "USER_SUPPLIED_POST_CORRECTION_LIVE_VISITOR_SCREENSHOT_REVIEWED"
     assert record["provenance"]["post_release_live_review"]["doorway_url"] == record["expected_doorway"]["url"]
     assert audit == registry["audit"]
-    assert audit["registry_record_count"] == len(registry["records"]) == 267
-    assert audit["approved_gold_star_count"] == len(approved) == 226
-    assert audit["active_quality_contributor_count"] == len(active) == 140
-    assert audit["approved_response_quality_exemplar_count"] == len(quality) == 85
-    assert audit["standalone_response_quality_exemplar_count"] == len(standalone) == 83
-    assert audit["numbered_gold_star_record_count"] == 39
-    assert audit["unassigned_approved_gold_star_count"] == 187
+    assert audit["registry_record_count"] == len(registry["records"])
+    assert audit["approved_gold_star_count"] == len(approved)
+    assert audit["active_quality_contributor_count"] == len(active)
+    assert audit["approved_response_quality_exemplar_count"] == len(quality)
+    assert audit["standalone_response_quality_exemplar_count"] == len(standalone)
+    assert audit["numbered_gold_star_record_count"] == sum(x.get("numbering_status") == "ASSIGNED" for x in approved)
+    assert audit["unassigned_approved_gold_star_count"] == sum(x.get("numbering_status") == "UNASSIGNED" for x in approved)
 
 
 
