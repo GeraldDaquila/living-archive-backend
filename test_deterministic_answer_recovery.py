@@ -11,7 +11,7 @@ class DeterministicAnswerRecoveryTests(unittest.TestCase):
         ):
             with self.subTest(question=question):
                 answer = compose_recovery(question)
-                paragraphs = [p.strip() for p in answer.split("\\n\\n") if p.strip()]
+                paragraphs = [p.strip() for p in answer.split("\n\n") if p.strip()]
                 self.assertEqual(len(paragraphs), 3)
                 self.assertIn("incentives", answer.casefold())
                 self.assertIn("feedback", answer.casefold())
