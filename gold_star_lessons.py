@@ -762,10 +762,23 @@ def select_lesson_candidates(
         shared_subject = normalized_query_terms & item.get("subject_terms", set())
         shared_variant = normalized_query_terms & item.get("variant_terms", set())
         shared_family = normalized_query_terms & item.get("reasoning_terms", set())
+        # Generic systems/uncertainty vocabulary is not a substantive subject
+        # anchor. It occurs across unrelated queries and can let a semantically
+        # nearby broad lesson through on one token (e.g. "complex" -> complexity).
+        generic_subject_anchors = {
+            "complex", "complexity", "interconnect", "system", "systems",
+            "predict", "prediction", "effect", "effects", "outcome", "outcomes",
+            "uncertain", "uncertainty", "consequential", "consequence",
+            "consequences", "decision", "decisions", "responsibility",
+            "responsibilities", "responsible", "action", "actions", "act",
+            "acting", "change", "changes", "changing", "impact", "impacts",
+            "model", "models", "future", "within",
+        }
+        substantive_subject = shared_subject - generic_subject_anchors
         # Semantic similarity supplies the paraphrase bridge, but the anchor
-        # must still come from reviewed subject metadata, never only from a
-        # broad reasoning-family label.
-        if semantic_score < 0.65 or not shared_subject:
+        # must still be substantive reviewed subject metadata, never only
+        # generic systems vocabulary or a broad reasoning-family label.
+        if semantic_score < 0.65 or not substantive_subject:
             continue
         lexical_support = min(
             1.0,
