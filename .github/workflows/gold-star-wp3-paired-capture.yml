@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 # A commit message containing [wp3-paired-capture] deliberately opts into this
-# bounded mirror-only evidence run; primary production is never queried.
+# bounded dual-residence capture: primary authority first, secondary mirror second.
 
 jobs:
   paired-capture:
@@ -48,6 +48,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: gold-star-wp3-paired-capture-${{ github.run_id }}
-          path: artifacts/gold-star-wp3-paired-capture.json
+          path: artifacts/gold-star-wp3-primary-capture.json\n            artifacts/gold-star-wp3-mirror-capture.json
           if-no-files-found: warn
           retention-days: 90
