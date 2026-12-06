@@ -1,4 +1,5 @@
 name: ALE provider candidate trace unit tests
+# Triggered by trace, visitor-boundary, and WP3 capture-contract changes.
 
 on:
   workflow_dispatch:
