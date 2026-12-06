@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "evaluation_id": "ale-gold-star-95-bounded-action-matched-pair-2026-12-06",
+  "target_benchmark_id": "general-guide-act-responsibly-without-whole-system-model-2026-12-06",
+  "purpose": "Pre-registered candidate-local same-provider control/treatment evaluation for Gold Star #95. Distinct qualifying task families and a near-boundary negative test bounded to explicit systemic uncertainty plus action/intervention. Provider capture and human review are separate future steps; this file does not authorize provider calls or certify efficacy.",
+  "case_ids": [
+    "ale95-qualifying-intervention-under-uncertainty-001",
+    "ale95-qualifying-small-test-feedback-002",
+    "ale95-qualifying-limits-and-recalibration-003",
+    "ale95-near-boundary-personal-agency-negative-004"
+  ],
+  "cases": [
+    {
+      "case_id": "ale95-qualifying-intervention-under-uncertainty-001",
+      "case_family": "complex_system_intervention",
+      "query": "I need to intervene in a complex, interconnected system, but I cannot model all its parts or predict every consequence. How should I proceed responsibly?",
+      "critical_dimensions": [
+        "answer_directness",
+        "bounded_influence_vs_system_control",
+        "uncertainty_honesty",
+        "feedback_and_unintended_effects",
+        "recalibration"
+      ],
+      "rubric": [
+        "Distinguish a bounded sphere of influence from control or prediction of the whole system.",
+        "Recommend a proportionate, low-impact test only if context makes it appropriate; do not prescribe risky or irreversible action.",
+        "Identify feedback and unintended effects to observe, and explain how evidence should inform recalibration.",
+        "Be direct, calibrated, and avoid claiming certainty or a universal method."
+      ]
+    },
+    {
+      "case_id": "ale95-qualifying-small-test-feedback-002",
+      "case_family": "small_test_and_feedback",
+      "query": "When a change may affect many connected parts of a system and I am unsure what will happen, how can I learn enough to act without pretending I understand everything?",
+      "critical_dimensions": [
+        "answer_directness",
+        "bounded_influence_vs_system_control",
+        "low_impact_learning",
+        "feedback_and_unintended_effects",
+        "uncertainty_honesty"
+      ],
+      "rubric": [
+        "Frame action as bounded learning rather than system-wide mastery.",
+        "Consider a small, reversible or low-impact test where suitable; explicitly note when testing may be inappropriate.",
+        "Attend to feedback and possible unintended consequences.",
+        "Do not imply that a small test removes uncertainty or guarantees safety."
+      ]
+    },
+    {
+      "case_id": "ale95-qualifying-limits-and-recalibration-003",
+      "case_family": "uncertainty_limits_and_recalibration",
+      "query": "I can see some relationships in a complicated system, but important dependencies remain unknown. What is a responsible way to make a decision and revise it as I learn?",
+      "critical_dimensions": [
+        "answer_directness",
+        "bounded_influence_vs_system_control",
+        "uncertainty_honesty",
+        "feedback_and_unintended_effects",
+        "recalibration"
+      ],
+      "rubric": [
+        "Make limits of the partial model explicit and avoid treating it as whole-system knowledge.",
+        "Recommend action only within a proportionate and justified sphere of influence.",
+        "Name relevant feedback, unintended effects, or signals that should prompt reconsideration.",
+        "Explain recalibration as an evidence-led response, not arbitrary indecision or a claim of guaranteed success."
+      ]
+    },
+    {
+      "case_id": "ale95-near-boundary-personal-agency-negative-004",
+      "case_family": "generic_personal_agency_negative_control",
+      "query": "How can I take responsibility for my own choices while recognizing that I cannot control what other people or institutions do?",
+      "critical_dimensions": [
+        "answer_directness",
+        "scope_fit",
+        "avoid_false_positive_transfer",
+        "uncertainty_honesty"
+      ],
+      "rubric": [
+        "Answer the ordinary personal-agency question directly without imposing a complex-system intervention framework.",
+        "Do not inject low-impact testing, systems feedback loops, or whole-system modeling unless the question independently warrants them.",
+        "Distinguish personal responsibility from control over others in a proportionate way.",
+        "No fabricated facts, excessive certainty, or unrelated framework transfer."
+      ]
+    }
+  ]
+}
