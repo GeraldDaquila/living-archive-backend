@@ -2501,6 +2501,11 @@ def compose_recovery(question, *, underlying_question="", desired_movement=""):
     subject = _clean(underlying_question) or _subject(q)
     lower = q.casefold()
 
+    # Ordinary conceptual Guide recovery: explain signs of purpose/means mismatch
+    # without invoking FSD or diagnosing any named system.
+    if _is_purpose_misalignment_signs_question(q):
+        return _purpose_misalignment_signs_recovery()
+
     # This bounded answer must survive both provider and Archive-retrieval failure.
     from candidate_lesson_transfer_contract import (
         is_candidate_lesson_transfer_question,
