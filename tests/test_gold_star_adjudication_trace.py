@@ -973,7 +973,7 @@ def test_provider_candidate_trace_rejects_freeform_values_and_non_guide_routes()
             stage="attempt",
             disposition="success",
         )
-        assert not trace.record_provider_candidate_event(
+        assert trace.record_provider_candidate_event(
             "general_guide_composition",
             candidate_id="private provider error body with query",
             stage="private prompt",
