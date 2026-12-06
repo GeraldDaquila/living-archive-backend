@@ -6,6 +6,9 @@ on:
     branches: [docs/ale-core-certification-separation]
     paths:
       - "gold_star_adjudication_trace.py"
+      - "provider_bank.py"
+      - "main.py"
+      - "scripts/capture_gold_star_wp3_pairs.py"
       - "tests/test_gold_star_adjudication_trace.py"
       - ".github/workflows/ale-provider-candidate-trace-tests.yml"
 
