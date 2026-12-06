@@ -161,7 +161,7 @@ def test_runtime_identity_does_not_retry_valid_but_mismatched_commit(monkeypatch
     try:
         verify_runtime_identity("https://mirror.example", "candidate-sha")
     except RuntimeError as exc:
-        assert "Source mismatch" in str(exc)
+        assert "source mismatch" in str(exc)
     else:
         raise AssertionError("Mismatched runtime source must not be paired.")
 
@@ -288,7 +288,7 @@ def test_wait_for_runtime_identity_fails_closed_when_qa_never_reaches_candidate(
             timeout_seconds=30,
         )
     except RuntimeError as exc:
-        assert "Source mismatch" in str(exc) or "Timed out waiting" in str(exc)
+        assert "source mismatch" in str(exc) or "Timed out waiting" in str(exc)
     else:
         raise AssertionError("Capture must not proceed while QA serves an older commit.")
 
