@@ -915,7 +915,7 @@ async def capture(args) -> dict:
         "evaluation_id": suite["evaluation_id"],
         "target_benchmark_id": target_lesson_id,
         "case_set_sha256": _sha256(CASE_SET_PATH.read_bytes() if getattr(args, "case_set", CASE_SET_PATH) == CASE_SET_PATH else Path(args.case_set).read_bytes()),
-        "evaluation_mode": "local_candidate_same_provider_model_paired_generation",
+        "evaluation_mode": "gold_star_95_candidate_local_same_provider_model_paired_generation" if candidate_local else "local_candidate_same_provider_model_paired_generation",\n        "candidate_local": candidate_local,\n        "candidate_id": candidate_contract["candidate_id"] if candidate_local else None,\n        "candidate_sha256": candidate_contract["candidate_sha256"] if candidate_local else None,
         "semantic_certification": False,
         "runtime_commit": runtime_commit,
         "provider": provider,
