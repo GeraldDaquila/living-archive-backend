@@ -79,6 +79,7 @@ from provider_bank import (
 )
 from guide_direct_attribute_evidence import direct_attribute_phrase as _direct_attribute_phrase, direct_attribute_supported as _direct_attribute_supported, direct_attribute_evidence_missing as _direct_attribute_evidence_missing, select_authoritative_doorway as _select_direct_attribute_doorway, archive_limitation_response as _archive_limitation_response
 import general_guide_composition
+from visitor_trace_privacy import sanitize_visitor_payload as _sanitize_visitor_trace_payload
 from contextual_retrieval_subject import build_contextual_retrieval_query
 from reversible_experiment_contract import (
     apply_reversible_experiment_boundary,
@@ -21082,12 +21083,7 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 # into the visitor-accessible /api/query response, even when the
                 # final answer itself is accepted. Request correlation, answer
                 # provenance, build identity, and visitor-safe outcome fields remain.
-                for _internal_trace_field in (
-                    "_gold_star_adjudication_trace",
-                    "_gold_star_provider_candidate_matches_payload",
-                    "provider_route_trace",
-                ):
-                    safe_payload.pop(_internal_trace_field, None)
+                safe_payload = _sanitize_visitor_trace_payload(safe_payload)
 
                 # Preserve the terminal visitor payload/status after the privacy
                 # boundary, so the request ledger classifies the actual delivered
