@@ -889,9 +889,12 @@ async def capture(args) -> dict:
                     "acceptance": {
                         "passed": not failures,
                         "failures": failures,
-                        "target_gold_star_candidate_retrieved": target_in_treatment,
-                        "target_gold_star_candidate_selected": target_selected,
-                        "target_gold_star_application_span_observed": target_span,
+                        "target_gold_star_candidate_retrieved": None if candidate_local else target_in_treatment,
+                        "target_gold_star_candidate_selected": None if candidate_local else target_selected,
+                        "target_gold_star_application_span_observed": None if candidate_local else target_span,
+                        "candidate_local_injection_verified": bool(candidate_local and treatment.get("candidate_injected") is True and control.get("candidate_injected") is not True),
+                        "candidate_identity_and_hash_verified": bool(candidate_local and control.get("candidate_id") == candidate_contract["candidate_id"] and treatment.get("candidate_id") == candidate_contract["candidate_id"] and control.get("candidate_sha256") == candidate_contract["candidate_sha256"] and treatment.get("candidate_sha256") == candidate_contract["candidate_sha256"]),
+                        "registry_retrieval_selection_application": "not_applicable_candidate_local_prompt_injection" if candidate_local else "measured",
                         "semantic_application_certified": False,
                     },
                 }
@@ -953,10 +956,15 @@ async def capture(args) -> dict:
         "failed_case_count": sum(not item["acceptance"]["passed"] for item in records),
         "cases": records,
         "interpretation": (
-            "This artifact proves only candidate-local matched generation, exact provider "
-            "attribution, bounded lesson retrieval, provider-reported selection, and exact "
-            "answer-span presence. It does not certify semantic application or improvement. "
-            "Blind human review and gold_star_adaptation_evaluation.py remain mandatory."
+            "This artifact proves only candidate-local matched generation, exact provider attribution, "
+            "shared prompt baseline, treatment-only candidate injection, candidate identity/hash integrity, "
+            "and answer capture. Registry lesson retrieval, provider selection, and registry application "
+            "are not applicable to this prompt-injection mode; semantic application and improvement are "
+            "not certified. Blind human review and gold_star_adaptation_evaluation.py remain mandatory."
+            if candidate_local else
+            "This artifact proves only matched generation, exact provider attribution, bounded lesson retrieval, "
+            "provider-reported selection, and exact answer-span presence. It does not certify semantic "
+            "application or improvement. Blind human review and gold_star_adaptation_evaluation.py remain mandatory."
         ),
         "human_review_template": {
             "policy": "Complete blind scoring before consulting the separate unblinding key.",
