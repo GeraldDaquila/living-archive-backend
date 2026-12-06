@@ -70,17 +70,20 @@ async def _deliver_recovery(query):
         main._use_request_boundary = original_inner
         main._emit_guide_outcome = original_emit
 
+    start = next(item for item in sent if item.get("type") == "http.response.start")
     body = b"".join(
         item.get("body", b"") for item in sent
         if item.get("type") == "http.response.body"
     )
-    return json.loads(body), events
+    return start["status"], json.loads(body), events
 
 
 def test_provider_free_recovery_basis_provenance_and_terminal_event_survive_real_delivery():
     query = "When does transformation become mere rebranding?"
-    delivered, events = asyncio.run(_deliver_recovery(query))
+    status, delivered, events = asyncio.run(_deliver_recovery(query))
 
+    assert status == 200
+    assert delivered["ok"] is True
     assert delivered["query"] == query
     correlation_id = delivered["request_correlation_id"]
     assert re.fullmatch(r"[0-9a-f]{32}", correlation_id or "")
