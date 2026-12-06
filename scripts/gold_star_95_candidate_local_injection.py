@@ -22,9 +22,9 @@ def load_candidate(path: Path = DEFAULT_CANDIDATE_PATH) -> dict[str, Any]:
     candidate = json.loads(Path(path).read_text(encoding="utf-8"))
     if not isinstance(candidate, dict):
         raise ValueError("Candidate contract must be a JSON object.")
-    if candidate.get("runtime_injection") is not False:
+    governance = candidate.get("governance") or {}\n    if governance.get("runtime_injection") is not False:
         raise ValueError("Candidate must remain explicitly runtime-disabled.")
-    if candidate.get("runtime_transfer") is not False:
+    if governance.get("runtime_transfer") is not False:
         raise ValueError("Candidate must remain explicitly transfer-disabled.")
     contract = candidate.get("structural_reasoning_contract")
     if not isinstance(contract, list) or not contract:
@@ -33,7 +33,7 @@ def load_candidate(path: Path = DEFAULT_CANDIDATE_PATH) -> dict[str, Any]:
     if not lines:
         raise ValueError("Candidate contract contains no usable reasoning statements.")
     return {
-        "candidate_id": str(candidate.get("candidate_id") or candidate.get("benchmark_id") or Path(path).stem),
+        "candidate_id": str(candidate_record.get("candidate_id") or Path(path).stem),
         "candidate_sha256": sha256_text(Path(path).read_text(encoding="utf-8")),
         "instruction": "CANDIDATE-LOCAL STRUCTURAL REASONING GUIDANCE (evaluation only; not an exact answer):\n"
         + "\n".join(f"- {line}" for line in lines),
