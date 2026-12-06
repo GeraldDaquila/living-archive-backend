@@ -59,3 +59,51 @@ def test_outer_asgi_json_boundary_redacts_internal_trace_fields():
     assert body["response_provenance"] == {"class": "synthetic_recovery"}
     assert body["build_provenance"] == {"version": "fixture"}
     assert len(body["request_correlation_id"]) == 32
+
+
+def test_outer_asgi_sse_completion_payload_redacts_internal_trace_fields():
+    async def synthetic_inner(scope, receive, send):
+        payload = {
+            "ok": False,
+            "query": "synthetic failure",
+            "response": "Bounded synthetic recovery.",
+            "error_type": "synthetic_test_failure",
+            "request_correlation_id": "inner-correlation",
+            "response_provenance": {"class": "synthetic_recovery"},
+            "build_provenance": {"version": "fixture"},
+            "_gold_star_adjudication_trace": {"candidate_ids": ["private-candidate"]},
+            "_gold_star_provider_candidate_matches_payload": {"match": "internal"},
+            "provider_route_trace": {"events": [{"provider": "private-route"}]},
+        }
+        body = json.dumps(payload).encode("utf-8")
+        await send({
+            "type": "http.response.start",
+            "status": 200,
+            "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())],
+        })
+        await send({"type": "http.response.body", "body": body, "more_body": False})
+
+    original_inner = main._use_request_boundary
+    original_finalizer = main._guide_finalize_visitor_payload
+    main._use_request_boundary = synthetic_inner
+    main._guide_finalize_visitor_payload = lambda payload, query: payload
+    try:
+        client = TestClient(main.app)
+        response = client.post("/api/query-stream", json={"query": "synthetic failure"})
+    finally:
+        main._use_request_boundary = original_inner
+        main._guide_finalize_visitor_payload = original_finalizer
+
+    assert response.status_code == 200
+    raw = response.content
+    assert b"event: response_complete" in raw
+    for field in (
+        "_gold_star_adjudication_trace",
+        "_gold_star_provider_candidate_matches_payload",
+        "provider_route_trace",
+    ):
+        assert field.encode("utf-8") not in raw
+    assert b"Bounded synthetic recovery." in raw
+    assert b"synthetic_test_failure" in raw
+    assert b"synthetic_recovery" in raw
+    assert b'"version":"fixture"' in raw
