@@ -28,7 +28,7 @@ jobs:
   validate-and-capture:
     if: ${{ github.ref == 'refs/heads/main' && inputs.authorize_provider_capture == true }}
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 20
     env:
       PYTHONPATH: .
       USE_PROVIDER_BANK_MAX_ATTEMPTS: "2"
