@@ -70,7 +70,14 @@ def build_verified_llm_scoring_payload(body: dict, provenance: dict, runtime: di
         "response": body.get("response"),
         "recommendation": body.get("recommendation"),
         "response_provenance": {
-            "class": "llm",
+            "class": (
+                "llm"
+                if provenance.get("verification_basis") in {
+                    "explicit_response_provenance",
+                    "answer_envelope_provenance",
+                }
+                else "unverified"
+            ),
             "provider": provenance.get("provider"),
             "model": provenance.get("model"),
             "verification_basis": provenance["verification_basis"],
