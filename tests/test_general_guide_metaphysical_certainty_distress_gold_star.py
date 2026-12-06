@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REGISTRY = ROOT / "docs" / "qa" / "gold_standard_registry.json
+REGISTRY = ROOT / "docs" / "qa" / "gold_standard_registry.json"
 NEAR_MISS_FIXTURE = ROOT / "tests" / "fixtures" / "general_guide_metaphysical_certainty_distress_gold_star.json"
 APPROVED_FIXTURE = ROOT / "tests" / "fixtures" / "general_guide_metaphysical_certainty_distress_response_gold_star.json"
 NEAR_MISS_ID = "general-guide-metaphysical-certainty-during-distress-2026-11-27"
