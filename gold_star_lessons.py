@@ -491,7 +491,7 @@ def select_lesson_candidates(
         explicit_model_limit = bool(re.search(
             r"\b(?:cannot|can't|unable|incomplete|uncertain|uncertainty|"
             r"unpredictable|unpredictability|cannot model|cannot predict|can't model|can't predict|"
-            r"cannot understand|cannot foresee|cannot know|beyond my ability to model)\b",
+            r"cannot understand|do not understand|don't understand|not understand|cannot foresee|cannot know|beyond my ability to model)\b",
             text, re.IGNORECASE,
         ))
         explicit_action = bool(re.search(
@@ -528,8 +528,8 @@ def select_lesson_candidates(
     # qualifies_bounded_action returned True immediately for every legacy
     # lesson, leaving the intended abstention guard dead code.
     if re.search(
-        r"\\b(?:local choices?|local action|wider institutional|wider social|"
-        r"institutional and social circumstances|relate to wider)\\b",
+        r"\b(?:local choices?|local action|wider institutional|wider social|"
+        r"institutional and social circumstances|relate to wider)\b",
         str(query or ""), re.IGNORECASE,
     ):
         candidates = [
