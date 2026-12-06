@@ -816,14 +816,24 @@ async def capture(args) -> dict:
                 target_span = target_lesson_id in (
                     treatment["provider_adjudication"]["application_evidence_candidate_ids"]
                 )
-                if not target_in_treatment:
-                    failures.append("target_gold_star_not_retrieved")
-                if not target_selected:
-                    failures.append("target_gold_star_not_selected_by_provider")
-                if not target_span:
-                    failures.append("target_gold_star_application_span_not_observed")
-                if not negative_control_passed:
-                    failures.append("target_gold_star_cross_domain_selector_leak")
+                if candidate_local:
+                    if treatment.get("candidate_injected") is not True:
+                        failures.append("candidate_contract_not_injected_into_treatment")
+                    if control.get("candidate_injected") is True:
+                        failures.append("candidate_contract_leaked_into_control")
+                    if treatment.get("candidate_id") != candidate_contract["candidate_id"]:
+                        failures.append("candidate_identity_mismatch")
+                    if treatment.get("candidate_sha256") != candidate_contract["candidate_sha256"]:
+                        failures.append("candidate_hash_mismatch")
+                else:
+                    if not target_in_treatment:
+                        failures.append("target_gold_star_not_retrieved")
+                    if not target_selected:
+                        failures.append("target_gold_star_not_selected_by_provider")
+                    if not target_span:
+                        failures.append("target_gold_star_application_span_not_observed")
+                    if not negative_control_passed:
+                        failures.append("target_gold_star_cross_domain_selector_leak")
 
                 case_family = str(
                     case.get("case_family") or case.get("question_type") or case["case_id"]
@@ -1025,6 +1035,14 @@ def main_cli() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts/gold-star-matched-pairs"))
     parser.add_argument("--case-set", type=Path, default=CASE_SET_PATH, help="Pre-registered held-out evaluation case-set JSON.")
+    parser.add_argument(
+        "--candidate-local", action="store_true",
+        help="Evaluation-only inject the disabled Gold Star #95 structural contract into treatment prompt; control receives none.",
+    )
+    parser.add_argument(
+        "--candidate-path", type=Path, default=None,
+        help="Optional candidate structural contract JSON path (only with --candidate-local).",
+    )
     parser.add_argument("--timeout-seconds", type=float, default=90.0)
     parser.add_argument(
         "--provider-timeout-seconds", type=float, default=8.0,
