@@ -367,7 +367,10 @@ def main() -> int:
         default=0,
         help="Fail after saving the report if fewer attributable LLM outputs are captured.",
     )
+    parser.add_argument('--min-heldout-llm-captures', type=int, default=0, help='Minimum attributable LLM captures from held-out cases; excludes provider probe.')
     args = parser.parse_args()
+    if args.min_heldout_llm_captures < 0:
+        parser.error('--min-heldout-llm-captures must be zero or greater.')
     if args.min_llm_captures < 0:
         parser.error("--min-llm-captures must be zero or greater.")
     if args.identity_wait_seconds < 0:
@@ -606,12 +609,12 @@ def main() -> int:
     print(json.dumps(report, ensure_ascii=False, separators=(",", ":")))
     print("WP3_PAIRED_CAPTURE_JSON_END")
     print(json.dumps(report["paired_summary"], indent=2))
-    if report["paired_summary"]["llm_captured_total"] < args.min_llm_captures:
-        print(
-            "Insufficient attributable LLM captures across held-out cases and provider probe: "
-            f"{report['paired_summary']['llm_captured_total']} < {args.min_llm_captures}",
-            file=sys.stderr,
-        )
+    heldout_llm_captures = report['paired_summary']['llm_captured']
+    if heldout_llm_captures < args.min_heldout_llm_captures:
+        print(f'Insufficient attributable held-out LLM captures (probe excluded): {heldout_llm_captures} < {args.min_heldout_llm_captures}', file=sys.stderr)
+        return 2
+    if report['paired_summary']['llm_captured_total'] < args.min_llm_captures:
+        print(f'Insufficient attributable LLM captures overall: {report["paired_summary"]["llm_captured_total"]} < {args.min_llm_captures}', file=sys.stderr)
         return 2
     return 0
 
