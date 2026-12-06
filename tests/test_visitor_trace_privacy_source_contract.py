@@ -20,9 +20,7 @@ class VisitorTracePrivacySourceContract(unittest.TestCase):
         cls.boundary_source = ast.get_source_segment(cls.source, cls.boundary)
 
     def test_internal_trace_fields_are_removed_at_outer_visitor_boundary(self):
-        redaction_block = self.boundary_source.index(
-            "for _internal_trace_field in ("
-        )
+        redaction_block = self.boundary_source.index("_sanitize_visitor_trace_payload(safe_payload)")
         serialization = self.boundary_source.index("encoded = json.dumps(")
         self.assertLess(redaction_block, serialization)
         for field in (
@@ -30,12 +28,12 @@ class VisitorTracePrivacySourceContract(unittest.TestCase):
             "_gold_star_provider_candidate_matches_payload",
             "provider_route_trace",
         ):
-            self.assertIn(f'"{field}"', self.boundary_source[redaction_block:serialization])
-        self.assertIn("safe_payload.pop(_internal_trace_field, None)", self.boundary_source)
+            self.assertIn(f'"{field}"', (MAIN_PATH.parent / "visitor_trace_privacy.py").read_text(encoding="utf-8"))
+        self.assertIn("_sanitize_visitor_trace_payload", self.boundary_source)
 
     def test_trace_is_emitted_to_internal_lifecycle_telemetry_before_redaction(self):
         emission = self.boundary_source.index('"gold_star_final_delivery_trace"')
-        redaction = self.boundary_source.index("for _internal_trace_field in (")
+        redaction = self.boundary_source.index("_sanitize_visitor_trace_payload(safe_payload)")
         self.assertLess(emission, redaction)
         for field in (
             "candidate_ids",
