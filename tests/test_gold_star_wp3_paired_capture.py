@@ -248,7 +248,7 @@ def test_wait_for_runtime_identity_retries_stale_qa_commit_then_accepts_exact_sh
 
     calls = []
     responses = [
-        {"status": 200, "body": {"deployment_commit_sha": "previous-sha"}},
+        {"status": 200, "body": {"deployment_commit_sha": "previous-sha", "source_sha256": "previous-sha"}},
         {"status": 200, "body": {
             "deployment_commit_sha": "candidate-sha",
             "source_sha256": "candidate-sha",
@@ -276,7 +276,7 @@ def test_wait_for_runtime_identity_fails_closed_when_qa_never_reaches_candidate(
     import scripts.capture_gold_star_wp3_pairs as capture
 
     monkeypatch.setattr(capture, "_http_json", lambda url, **kwargs: {
-        "status": 200, "body": {"deployment_commit_sha": "previous-sha"}
+        "status": 200, "body": {"deployment_commit_sha": "previous-sha", "source_sha256": "previous-sha"}
     })
     monkeypatch.setattr(capture.time, "monotonic", iter([0.0, 0.0, 31.0]).__next__)
     monkeypatch.setattr(capture.time, "sleep", lambda seconds: None)
