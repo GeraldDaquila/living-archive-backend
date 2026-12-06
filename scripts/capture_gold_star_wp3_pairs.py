@@ -38,7 +38,7 @@ def _http_json(url: str, *, payload: dict | None = None, timeout: int = 45, head
         for key, value in headers.items():
             if str(key).lower() in {"x-request-id", "x-correlation-id"} and isinstance(value, str) and len(value) <= 64:
                 request_headers[str(key)] = value
-    request = Request(url, data=data, headers=headers, method="GET" if data is None else "POST")
+    request = Request(url, data=data, headers=request_headers, method="GET" if data is None else "POST")
     try:
         with urlopen(request, timeout=timeout) as response:
             raw = response.read()
