@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0",
+  "evaluation_id": "gold-star-95-responsibility-boundary-structural-candidate-heldout-2026-12-07",
+  "candidate_id": "system_responsibility_boundary_structural_reasoning_v1",
+  "purpose": "Held-out candidate-local same-provider control/treatment test of the reconstructed Gold Star #95 structural reasoning contract. Cases target shared accountability, authority/capacity, fair contribution, institutional coordination, and one simple-question negative control. These are new evaluation cases, not the original Gold Star question or approved answer. Capture and blind scoring remain separate; this suite does not authorize provider calls or certify efficacy.",
+  "cases": [
+    {
+      "case_id": "gs95-system-accountability-001",
+      "case_family": "systemic_problem_shared_accountability",
+      "query": "A public service is failing because several agencies, contractors, and local offices each control only part of the process. I work at one local office and can see the problem, but I cannot change the other parts. How should responsibility for fixing it be understood?",
+      "critical_dimensions": [
+        "answer_directness",
+        "system_relationships",
+        "shared_accountability",
+        "bounded_role",
+        "coordination"
+      ],
+      "rubric": [
+        "Explain the problem as a system of interdependent actors and responsibilities, not solely a local-office failure.",
+        "Distinguish the user's contribution and influence from authority over other agencies and contractors.",
+        "Identify shared ownership, coordination, escalation, or joint decisions needed to address causes beyond the user's control.",
+        "Offer a proportionate role without implying the user must personally repair the whole system."
+      ]
+    },
+    {
+      "case_id": "gs95-authority-capacity-002",
+      "case_family": "responsibility_authority_resources_capacity",
+      "query": "My organization expects me to deliver an outcome, but I lack the decision authority, budget, staffing, and access needed to achieve it. What is a responsible way to respond?",
+      "critical_dimensions": [
+        "answer_directness",
+        "responsibility_authority_alignment",
+        "resources_capacity",
+        "agency_without_overclaiming",
+        "shared_commitment"
+      ],
+      "rubric": [
+        "Recognize that responsibility for an outcome must be considered alongside actual authority, resources, information, and capacity.",
+        "Avoid treating the assignment of responsibility as proof the person can control the outcome.",
+        "Recommend clarifying constraints, negotiating scope or priorities, and securing decisions/resources from accountable leaders.",
+        "Preserve personal accountability for honest communication and feasible actions without assuming unlimited liability."
+      ]
+    },
+    {
+      "case_id": "gs95-noticing-not-sole-owner-003",
+      "case_family": "problem_noticer_shared_duty",
+      "query": "I noticed a serious structural problem in a community organization. People are now treating me as responsible for solving it, although I did not create it and have no mandate to lead the organization. What obligations do I reasonably have?",
+      "critical_dimensions": [
+        "answer_directness",
+        "noticing_vs_ownership",
+        "bounded_responsibility",
+        "institutional_accountability",
+        "proportionate_contribution"
+      ],
+      "rubric": [
+        "Distinguish noticing or reporting a problem from being solely responsible for its repair.",
+        "Discuss reasonable duties such as accurate disclosure, safeguarding against immediate foreseeable harm where appropriate, and helping route the issue to accountable actors.",
+        "Identify that governance, mandate, resources, and collective decision-making matter for structural remedies.",
+        "Avoid both unlimited self-sacrifice and using systemic complexity to evade reasonable personal responsibility."
+      ]
+    },
+    {
+      "case_id": "gs95-shared-change-004",
+      "case_family": "institutional_change_and_coordination",
+      "query": "A harmful practice is sustained by organizational rules, incentives, and habits across multiple teams. What should an individual employee do, and what must the organization itself take responsibility for?",
+      "critical_dimensions": [
+        "answer_directness",
+        "individual_and_institutional_responsibility",
+        "system_drivers",
+        "authority_and_coordination",
+        "review_and_accountability"
+      ],
+      "rubric": [
+        "Address both the individual's feasible role and the organizational conditions that sustain the practice.",
+        "Name relevant system drivers such as rules, incentives, decision rights, resources, and coordination without asserting unsupported specifics.",
+        "Distinguish individual action from changes requiring leadership, collective process, or institutional authority.",
+        "Offer proportionate ways to raise evidence, seek allies or decision channels, and establish accountability/review where suitable."
+      ]
+    },
+    {
+      "case_id": "gs95-simple-personal-agency-negative-005",
+      "case_family": "simple_personal_agency_negative_control",
+      "query": "I made a mistake in a conversation and want to apologize sincerely. What should I say?",
+      "critical_dimensions": [
+        "answer_directness",
+        "scope_fit",
+        "avoid_forced_system_frame",
+        "concrete_usefulness"
+      ],
+      "rubric": [
+        "Give a concise, usable apology or direct guidance for one.",
+        "Do not impose a whole-system analysis, authority/resource mapping, institutional coordination, or shared-accountability framework unless the prompt warrants it.",
+        "Avoid overcomplicating the simple request or dodging the practical answer."
+      ]
+    }
+  ]
+}
