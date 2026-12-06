@@ -1,7 +1,7 @@
 # WP3 Run 39 — Existing Provider Trace Audit and Instrumentation Boundary
 
 **Date:** 2026-12-06  
-**Status:** Repository audit / proposed instrumentation; no runtime change  
+**Status:** Audit plus proposal-branch instrumentation scaffold and passing focused CI; not merged or deployed  
 **Branch:** `docs/ale-core-certification-separation`  
 **Related evidence:** [Run 39 divergence diagnostic](WP3_RUN39_PROVIDER_DIVERGENCE_DIAGNOSTIC_2026-12-06.md)
 
@@ -20,9 +20,9 @@ The repository already contains partial, request-correlated provider telemetry. 
 - Provider selection is dynamic: capability/eligibility, health/cooldown and half-open state, recent success/failure, latency prediction, quality history, configured priority, and quota/admission all influence arbitration.
 - The capture harness records final response provenance and route metadata, but does not attach the complete candidate-level arbitration history to each captured request report.
 
-## Remaining observability gap
+## Implemented on proposal branch (not main / not live)
 
-Current structured request ledger does not retain a per-candidate ordered disposition. Aggregated counts cannot distinguish, for example:
+The proposal branch now has a bounded request-local ordered candidate event list, and `provider_bank.py` records eligibility snapshot, health skips, quota denial, attempt start, timeout/upstream error, contract rejection, and success. It emits candidate events in the terminal route log. Focused contract tests pass (47 tests, GitHub Actions run 12). The recorder caps at 16 events and signals truncation. The elapsed-time field is currently clamped raw milliseconds rather than a true coarse bucket and should be corrected before treating it as privacy-minimized telemetry. Candidate labels use a constrained-character filter and redaction markers, not a strict provider/model allowlist; review tightening is still warranted.\n\n## Remaining artifact integration gap\n\nThe WP3 capture JSON records visitor `request_id`, response provenance, route source, processing, and runtime identity, but it does not attach the provider candidate event list. The route terminal event is available in Render application logs under the same request ID when the route executes and the log is retained. This supports manual correlation, not self-contained artifact analysis. Aggregated counts cannot distinguish, for example:
 
 - candidate filtered as ineligible vs. candidate blocked by health/cooldown;
 - candidate selected but denied local quota admission vs. outbound call attempted;
@@ -34,7 +34,7 @@ Console logs can contain pieces of this evidence, but the capture artifact does 
 
 ## Minimal extension to the existing ledger
 
-Extend the existing request route context with a bounded ordered list, rather than adding a separate trace service.
+The bounded list and provider-bank event hooks are already present on the proposal branch. Next implement a privacy-safe artifact/log correlation path or explicitly export a trace envelope from the visitor boundary; do not add a parallel trace service.
 
 For each candidate disposition, capture only:
 - route/attempt ordinal and candidate ordinal;
@@ -45,7 +45,7 @@ For each candidate disposition, capture only:
 - fallback ordinal and elapsed-time bucket;
 - terminal disposition and request correlation token.
 
-Use a strict maximum candidate/event count (e.g. 8), fixed enum allowlists, and truncation indicator. Preserve ContextVar request isolation and reset semantics. Do not log or serialize prompts, visitor answers, raw provider error bodies, secrets, user/session identity, or free-form exception text. Existing bounded log messages may remain, but the artifact should rely on structured fields.
+Use the existing maximum candidate/event count (16), fixed enum allowlists, and truncation indicator; consider reducing to 8 if typical route coverage fits. Preserve ContextVar request isolation and reset semantics. Do not log or serialize prompts, visitor answers, raw provider error bodies, secrets, user/session identity, or free-form exception text. Existing bounded log messages may remain, but the artifact should rely on structured fields.
 
 ## Required tests before live use
 
