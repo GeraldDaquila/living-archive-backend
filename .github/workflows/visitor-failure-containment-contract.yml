@@ -6,7 +6,8 @@ on:
     paths:
       - "main.py"
       - "visitor_failure_recovery.py"
-      - "test_visitor_failure_containment_source_contract.py"
+      - "tests/test_visitor_failure_containment_source_contract.py"
+      - "tests/test_visitor_trace_privacy_source_contract.py"
       - ".github/workflows/visitor-failure-containment-contract.yml"
   pull_request:
     paths:
@@ -28,4 +29,6 @@ jobs:
         with:
           python-version: "3.11"
       - name: Run focused visitor failure-containment source contract
-        run: python -m unittest -v test_visitor_failure_containment_source_contract
+        run: python -m unittest discover -s tests -p "test_visitor_failure_containment_source_contract.py" -v
+      - name: Run visitor trace privacy source contract
+        run: python -m unittest discover -s tests -p "test_visitor_trace_privacy_source_contract.py" -v
