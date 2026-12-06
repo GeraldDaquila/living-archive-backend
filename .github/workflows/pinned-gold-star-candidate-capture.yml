@@ -89,7 +89,7 @@ jobs:
           Path("artifacts/gold-star-matched-pairs/capture-run-status.json").write_text(
               json.dumps({"capture_exit_code": int(sys.argv[1]), "case_set": sys.argv[2],
                           "candidate_commit": sys.argv[3], "completed": int(sys.argv[1]) == 0,
-                          "status_written_after_capture": True}, indent=2) + "\\n",
+                          "status_written_after_capture": True}, indent=2),
               encoding="utf-8")
           PY
           exit "$capture_exit"
