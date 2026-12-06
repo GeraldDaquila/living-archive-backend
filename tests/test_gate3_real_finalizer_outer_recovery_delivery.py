@@ -1,0 +1,105 @@
+"""Real finalizer + outer ASGI delivery regression for provider-free visitor recovery.
+
+Synthetic recovery is injected at the inner request seam. The shared visitor
+finalizer and outer serialization/terminal telemetry boundary remain real.
+No provider, retrieval, Render, or production requests are made.
+"""
+import asyncio
+import json
+
+import main
+from visitor_failure_recovery import compose_visitor_failure_recovery
+
+
+async def _deliver_recovery(query):
+    sent = []
+    events = []
+    recovery = compose_visitor_failure_recovery(query)
+    candidate = {
+        "ok": True,
+        "query": query,
+        "intent": "TOPICAL_INQUIRY",
+        "response": recovery["response"],
+        "recommendation": None,
+        "canonical_doorway": None,
+        "answer_basis": {
+            "kind": "general_knowledge",
+            "label": "Bounded recovery orientation",
+            "explanation": recovery["basis_explanation"],
+        },
+        "response_provenance": {
+            "class": "visitor_failure_recovery",
+            "provider": "provider_independent_visitor_recovery",
+            "model": None,
+            "quality_adjusted_llm_eligible": False,
+            "llm_invoked": False,
+        },
+        "processing": "visitor_failure_containment",
+        "route_source": "guide_basic_inquiry_recovery",
+    }
+
+    async def inner(scope, receive, send):
+        body = json.dumps(candidate).encode("utf-8")
+        await send({
+            "type": "http.response.start",
+            "status": 200,
+            "headers": [(b"content-type", b"application/json"),
+                        (b"content-length", str(len(body)).encode())],
+        })
+        await send({"type": "http.response.body", "body": body, "more_body": False})
+
+    async def receive():
+        body = json.dumps({"query": query}).encode("utf-8")
+        return {"type": "http.request", "body": body, "more_body": False}
+
+    async def send(message):
+        sent.append(message)
+
+    original_inner = main._use_request_boundary
+    original_emit = main._emit_guide_outcome
+    main._use_request_boundary = inner
+    main._emit_guide_outcome = lambda event, **fields: events.append((event, fields))
+    try:
+        await main._guide_outer_visitor_response_boundary(
+            {"type": "http", "method": "POST", "path": "/api/query",
+             "headers": [(b"content-type", b"application/json")]},
+            receive, send,
+        )
+    finally:
+        main._use_request_boundary = original_inner
+        main._emit_guide_outcome = original_emit
+
+    body = b"".join(
+        item.get("body", b"") for item in sent
+        if item.get("type") == "http.response.body"
+    )
+    return json.loads(body), events
+
+
+def test_provider_free_recovery_basis_provenance_and_terminal_event_survive_real_delivery():
+    query = "When does transformation become mere rebranding?"
+    delivered, events = asyncio.run(_deliver_recovery(query))
+
+    assert delivered["query"] == query
+    assert delivered["response"]
+    assert delivered["answer_basis"]["kind"] == "general_knowledge"
+    assert delivered["answer_basis"]["explanation"]
+    assert delivered["response_provenance"]["class"] == "visitor_failure_recovery"
+    assert delivered["response_provenance"]["provider"] == "provider_independent_visitor_recovery"
+    assert delivered["response_provenance"]["llm_invoked"] is False
+    assert "does not substantiate this general-knowledge answer" in delivered["answer_basis"]["explanation"]
+    assert "Living Archive source" not in delivered["answer_basis"]["explanation"]
+
+    terminal = [
+        fields for event, fields in events
+        if event == "gold_star_request_terminal"
+    ]
+    assert len(terminal) == 1
+    assert terminal[0]["request_id"] == delivered["request_correlation_id"]
+    assert terminal[0]["eligibility_disposition"] == "visitor_failure_recovery"
+    assert terminal[0]["terminal_state"] == "no_composition_attempt"
+
+    serialized_telemetry = json.dumps(events).casefold()
+    assert query.casefold() not in serialized_telemetry
+    assert delivered["response"].casefold() not in serialized_telemetry
+    assert "response_excerpt" not in serialized_telemetry
