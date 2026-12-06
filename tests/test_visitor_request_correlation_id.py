@@ -137,3 +137,16 @@ def test_live_smoke_artifact_keeps_exact_correlation_id_for_future_log_join():
     ).read_text(encoding="utf-8")
     assert '"request_correlation_id": request_correlation_id' in workflow
     assert "not a live app-log telemetry join" in workflow
+
+
+def test_live_smoke_failure_diagnostics_never_print_http_response_bodies():
+    workflow = (
+        Path(__file__).resolve().parents[1]
+        / ".github"
+        / "workflows"
+        / "live-gold-star-visitor-smoke.yml"
+    ).read_text(encoding="utf-8")
+    assert "exc.read()" not in workflow
+    assert "HTTP {status}: {body}" not in workflow
+    assert "application did not report ok=true: {body}" not in workflow
+    assert "response body intentionally omitted" in workflow
