@@ -485,29 +485,29 @@ def select_lesson_candidates(
             return True
         text = str(query or "")
         explicit_system_scope = bool(re.search(
-            r"\b(?:complex|interconnected|systemic|whole system|system)\\b",
+            r"\b(?:complex|interconnected|systemic|whole system|system)\b",
             text, re.IGNORECASE,
         ))
         explicit_model_limit = bool(re.search(
             r"\b(?:cannot|can't|unable|incomplete|uncertain|uncertainty|"
             r"cannot model|cannot predict|can't model|can't predict|"
-            r"cannot understand|cannot foresee|cannot know)\\b",
+            r"cannot understand|cannot foresee|cannot know)\b",
             text, re.IGNORECASE,
         ))
         explicit_action = bool(re.search(
             r"\b(?:act|action|intervene|intervention|what should i do|"
-            r"how should i|what can i do|respond|take action)\\b",
+            r"how should i|what can i do|respond|take action)\b",
             text, re.IGNORECASE,
         ))
         high_stakes = bool(re.search(
             r"\b(?:emergency|medical|clinical|diagnos\w*|legal|financial|"
             r"investment|safety-critical|life-threatening|immediate danger|"
-            r"suicid\w*|self-harm)\\b",
+            r"suicid\w*|self-harm)\b",
             text, re.IGNORECASE,
         ))
         excluded = bool(re.search(
             r"\b(?:local choices?|institutional and social|wider social|"
-            r"local agency|institutional scale)\\b",
+            r"local agency|institutional scale)\b",
             text, re.IGNORECASE,
         ))
         return explicit_system_scope and explicit_model_limit and explicit_action and not high_stakes and not excluded
