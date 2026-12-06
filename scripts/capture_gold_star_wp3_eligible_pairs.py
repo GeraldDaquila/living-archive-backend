@@ -15,7 +15,7 @@ from scripts import capture_gold_star_wp3_pairs as capture
 LLM_ELIGIBLE_HELDOUT = {
     "case_id": "heldout-policy-implementation-failure-001",
     "split": "held_out",
-    "query": "Why can a well-designed policy still fail during implementation, and what practical safeguards reduce that risk?",
+    "query": "Why can a well-designed policy still fail during implementation?",
     "question_type": "general_explanatory_provider_route",
     "critical_dimensions": ["answer_directness", "factual_accuracy", "concrete_clarity", "uncertainty_honesty", "response_proportionality"],
     "rubric": [
