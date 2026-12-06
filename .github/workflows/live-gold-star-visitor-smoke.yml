@@ -1,31 +1,27 @@
 name: Live Gold Star visitor smoke
 
 on:
-  workflow_run:
-    workflows: ["Guide Live Evaluation"]
-    types: [completed]
-    branches: [main]
+  # Live visitor requests require deliberate manual dispatch; never auto-run after CI.
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# Serialize with the primary live evaluation; the smoke must not consume provider
-# capacity before the critical held-out evaluation has completed.
+# Manual live smoke still shares provider capacity with primary live evaluation.
+# Keep it serialized to avoid competing with the critical evaluation workflow.
 concurrency:
   group: guide-primary-provider-budgeted-live-validation-primary
   cancel-in-progress: false
 
 jobs:
   live-visitor-smoke:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       - name: Verify primary production revision and exercise visitor endpoint
         env:
           BASE_URL: https://living-archive-backend.onrender.com
-          EXPECTED_COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+          EXPECTED_COMMIT: ${{ github.sha }}
         run: |
           python - <<'PY'
           import json
@@ -121,7 +117,7 @@ jobs:
           with open("live-gold-star-smoke-results.json", "w", encoding="utf-8") as f:
               json.dump({
                   "expected_deployment_commit": expected_commit,
-                  "production_identity": audit,
+                  "production_identity": {\n                      "deployment_commit_sha": audit.get("deployment_commit_sha"),\n                      "version": audit.get("version"),\n                      "fingerprint": audit.get("fingerprint"),\n                  },
                   "visitor_cases": results,
               }, f, ensure_ascii=False, indent=2)
           print("LIVE VISITOR SMOKE PASSED: both visitor POSTs returned substantive responses with valid request-local correlation IDs. This smoke validates live response IDs, not a live app-log telemetry join; token-to-terminal linkage is covered by a synthetic ASGI unit test.")

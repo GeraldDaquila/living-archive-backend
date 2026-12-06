@@ -220,3 +220,32 @@ async def test_terminal_telemetry_emitter_failure_does_not_block_visitor_respons
     assert "DO_NOT_LOG_QUERY_OR_ANSWER_SECRET" not in diagnostic
     assert "PRIVATE_QUERY_SECRET" not in diagnostic
     assert "Visitor answer must remain deliverable." not in diagnostic
+
+
+def test_live_smoke_artifact_allowlists_production_identity_fields():
+    workflow = (
+        Path(__file__).resolve().parents[1]
+        / ".github"
+        / "workflows"
+        / "live-gold-star-visitor-smoke.yml"
+    ).read_text(encoding="utf-8")
+    assert '\"production_identity\": {' in workflow
+    assert '\"deployment_commit_sha\": audit.get(\"deployment_commit_sha\")' in workflow
+    assert '\"version\": audit.get(\"version\")' in workflow
+    assert '\"fingerprint\": audit.get(\"fingerprint\")' in workflow
+    assert '\"production_identity\": audit' not in workflow
+
+
+def test_live_smoke_requires_manual_dispatch_and_remains_provider_serialized():
+    workflow = (
+        Path(__file__).resolve().parents[1]
+        / ".github"
+        / "workflows"
+        / "live-gold-star-visitor-smoke.yml"
+    ).read_text(encoding="utf-8")
+    trigger_section = workflow.split("permissions:", 1)[0]
+    assert "workflow_dispatch" in trigger_section
+    assert "workflow_run" not in trigger_section
+    assert "EXPECTED_COMMIT: ${{ github.sha }}" in workflow
+    assert "guide-primary-provider-budgeted-live-validation-primary" in workflow
+    assert "cancel-in-progress: false" in workflow
