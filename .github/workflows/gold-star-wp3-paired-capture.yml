@@ -20,7 +20,7 @@ jobs:
   paired-capture:
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[wp3-paired-capture]') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - name: Check out the exact source commit
         uses: actions/checkout@v4
