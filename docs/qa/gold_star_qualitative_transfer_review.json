@@ -1322,6 +1322,16 @@
       "activation": "active_quality_contributor",
       "authorization": "The user first explicitly approved Gold Star elevation, then, after being told the record was standalone and not a runtime contributor, instructed “continue and merge to main” on 2026-12-02. This authorizes the separately governed, bounded structural transfer described in the qualitative review; it does not authorize exact-answer or deterministic fallback authority.",
       "transfer_scope": "Structural guidance only. Preserve epistemic limits, separate direct observation from interpretation, invite direct sensory checking, and distinguish unknowns. Never reuse the approved answer text, examples, factual claims, or doorway."
+    },
+    {
+      "benchmark_id": "general-guide-act-responsibly-without-whole-system-model-2026-12-06",
+      "question": "How should a person act when they cannot model the whole system?",
+      "reasoning_family": "bounded_action_under_incomplete_system_model",
+      "transferable_discipline": "When a person must act under an incomplete model of a complex system, help them separate a plausible sphere of influence from the wider system they cannot reliably predict or control. Frame low-impact and reversible interventions as hypotheses to test, make feedback and unintended effects visible, and encourage recalibration. Treat reversibility as a preference rather than a guarantee of safety; account for affected people, stakes, foreseeable harm, power differences, and system-level effects before acting.",
+      "qualifying_context": "Use only when the question is about responsible action or decision-making under an explicitly incomplete understanding of a complex, interconnected, or system-level situation, and the visitor is asking how to act despite that uncertainty. Require cues about the limits of a model or understanding together with systems, interdependence, complexity, or wider effects. Do not activate from generic uncertainty, ordinary personal decisions, routine planning, or the mere presence of the word system.",
+      "abstention_boundary": "Do not treat local influence as proof of control, and do not assume a reversible experiment is harmless or appropriate. Abstain from this lesson as a decision directive in emergencies, clinical or other high-stakes situations, legal or financial determinations, safety-critical operations, or contexts where an intervention could foreseeably harm others or create irreversible effects. Do not use it to minimize structural power, obligations, or systemic constraints. Do not transfer the approved answer text, its team/organization/social examples, facts, claims, response shape, or doorway. Exact-answer authority remains a separate capability; deterministic fallback and doorway authority are not granted.",
+      "activation": "active_quality_contributor",
+      "authorization": "The user explicitly approved this response as a Gold Star on 2026-12-06, then supplied the specific governed activation scope in the handoff for PR #2635: bounded structural guidance in ALE with qualitative review and strict abstention limits, without exact-answer authority, deterministic fallback, or cross-question answer copying."
     }
   ]
 }
