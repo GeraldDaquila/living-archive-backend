@@ -340,7 +340,7 @@ def test_archive_passage_contrast_topic_clarification_survives_real_finalizer_ou
         "canonical_doorway": {
             "title": recovery["doorway_title"],
             "url": recovery["doorway_url"],
-            "rationale": recovery["doorway_rationale"],
+            "rationale": recovery.get("doorway_rationale", ""),
         },
         "answer_basis": {
             "kind": "general_knowledge",
