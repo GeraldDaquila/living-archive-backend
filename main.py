@@ -21024,6 +21024,26 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                                     "after bounded recovery failed semantic validation."
                                 )
 
+                # Attach a fixed-schema provider trace only to the matching Guide
+                # request. This is diagnostic telemetry, not a quality verdict.
+                _final_request_context = _gold_star_ledger.current_request_context()
+                _final_request_id = (
+                    str(_final_request_context.get("request_id") or "").strip().casefold()
+                    if isinstance(_final_request_context, dict) else ""
+                )
+                _provider_trace = _gold_star_ledger.current_provider_candidate_events()
+                if (
+                    isinstance(_provider_trace, dict)
+                    and _provider_trace.get("candidate_event_count")
+                    and re.fullmatch(r"[0-9a-f]{32}", _final_request_id)
+                ):
+                    safe_payload["provider_route_trace"] = {
+                        "request_correlation_id": _final_request_id,
+                        "event_count": int(_provider_trace.get("candidate_event_count") or 0),
+                        "truncated": _provider_trace.get("candidate_events_truncated") is True,
+                        "events": _provider_trace.get("candidate_events") or [],
+                    }
+
                 # Preserve the terminal payload/status exactly as serialized;
                 # downstream audit hooks must not observe a pre-gate candidate.
                 _gold_star_terminal_payload = dict(safe_payload)
