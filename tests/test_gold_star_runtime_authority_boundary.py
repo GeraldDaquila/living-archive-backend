@@ -109,3 +109,17 @@ def test_basic_inquiry_deterministic_recovery_uses_only_closed_eligible_gold_sta
     assert "if plan is None:" in renderer
     assert 'if not all(term in discipline for term in plan["discipline_terms"]):' in renderer
     assert 'if not all(term in boundary for term in plan["boundary_terms"]):' in renderer
+
+
+def test_newly_activated_bounded_action_gold_star_has_exact_query_live_authority_only():
+    record = next(
+        r for r in _records()
+        if r.get("benchmark_id") == "general-guide-act-responsibly-without-whole-system-model-2026-12-06"
+    )
+    capabilities = record["gold_star_capabilities"]
+    assert capabilities["exact_answer_authority"] is True
+    assert capabilities["active_quality_contributor"] is False
+    assert capabilities["deterministic_fallback_eligible"] is False
+    assert record["runtime_transfer"] is False
+    assert resolve_exact_gold_standard(record["query"])["expected_response"] == record["expected_response"]
+    assert resolve_exact_gold_standard("How should someone act when they cannot model an entire system?") is None
