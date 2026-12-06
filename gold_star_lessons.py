@@ -490,13 +490,13 @@ def select_lesson_candidates(
         ))
         explicit_model_limit = bool(re.search(
             r"\b(?:cannot|can't|unable|incomplete|uncertain|uncertainty|"
-            r"cannot model|cannot predict|can't model|can't predict|"
-            r"cannot understand|cannot foresee|cannot know)\b",
+            r"unpredictable|unpredictability|cannot model|cannot predict|can't model|can't predict|"
+            r"cannot understand|cannot foresee|cannot know|beyond my ability to model)\b",
             text, re.IGNORECASE,
         ))
         explicit_action = bool(re.search(
             r"\b(?:act|action|intervene|intervention|what should i do|"
-            r"how should i|what can i do|respond|take action)\b",
+            r"how should i|what can i do|respond|take action|decisions?|decide)\b",
             text, re.IGNORECASE,
         ))
         high_stakes = bool(re.search(
@@ -510,6 +510,15 @@ def select_lesson_candidates(
             r"local agency|institutional scale)\b",
             text, re.IGNORECASE,
         ))
+        # The older cross-scale orientation exemplar is not a substitute for
+        # the narrowly reviewed bounded-action lesson. Prevent generic local /
+        # institutional relationship questions from routing to it.
+        if item.get("id") == "general-guide-cross-scale-orientation-refined-gold-standard-2026-11-15":
+            excluded = excluded or bool(re.search(
+                r"\b(?:local choices?|local action|wider institutional|wider social|"
+                r"institutional and social circumstances|relate to wider)\b",
+                text, re.IGNORECASE,
+            ))
         return explicit_system_scope and explicit_model_limit and explicit_action and not high_stakes and not excluded
 
     candidates = [candidate for candidate in candidates if qualifies_bounded_action(candidate)]
