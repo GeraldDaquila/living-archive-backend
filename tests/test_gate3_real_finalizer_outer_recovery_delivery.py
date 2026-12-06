@@ -127,7 +127,7 @@ def test_generic_service_limited_recovery_survives_real_delivery_without_claimin
     assert "couldn't complete the full answer" in delivered["response"]
     assert delivered["answer_basis"]["kind"] == "general_knowledge"
     assert "no substantive answer" in delivered["answer_basis"]["explanation"]
-    assert "no Living Archive attribution" in delivered["answer_basis"]["explanation"]
+    assert "no substantive answer or Living Archive attribution is claimed" in delivered["answer_basis"]["explanation"]
     assert delivered["response_provenance"]["class"] == "visitor_failure_recovery"
     assert delivered["response_provenance"]["llm_invoked"] is False
 
