@@ -477,6 +477,16 @@ def select_lesson_candidates(
 
     candidates = [x for x in _LESSONS if x["runtime_transfer"] and eligible(x)]
 
+    # Broad local-to-institutional/social relationship prompts are a distinct
+    # cross-scale inquiry. Do not let a nearby stewardship or intergenerational
+    # lesson win by lexical overlap; require a reviewed exact exemplar or abstain.
+    if re.search(
+        r"\\b(?:local choices?|local actions?|wider institutional|wider social|"
+        r"institutional and social circumstances|relate to wider)\\b",
+        str(query or ""), re.IGNORECASE,
+    ):
+        return []
+
     # Enforce review-defined qualifying context before family matching or
     # lexical ranking. The declared boundary is executable governance, not
     # merely guidance to a downstream provider.
