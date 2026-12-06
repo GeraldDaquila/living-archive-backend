@@ -15,10 +15,11 @@ on:
       case_set:
         description: "Pre-registered candidate evaluation case set"
         required: true
-        default: docs/qa/ale_gold_star_95_matched_pair_cases.json
+        default: docs/qa/gold_star_95_structural_candidate_cases.json
         type: choice
         options:
           - docs/qa/ale_gold_star_95_matched_pair_cases.json
+          - docs/qa/gold_star_95_structural_candidate_cases.json
 
 permissions:
   contents: read
