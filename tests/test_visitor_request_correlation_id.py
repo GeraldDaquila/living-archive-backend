@@ -150,3 +150,17 @@ def test_live_smoke_failure_diagnostics_never_print_http_response_bodies():
     assert "HTTP {status}: {body}" not in workflow
     assert "application did not report ok=true: {body}" not in workflow
     assert "response body intentionally omitted" in workflow
+
+
+def test_live_smoke_artifact_allowlists_production_identity_fields():
+    workflow = (
+        Path(__file__).resolve().parents[1]
+        / ".github"
+        / "workflows"
+        / "live-gold-star-visitor-smoke.yml"
+    ).read_text(encoding="utf-8")
+    assert '"production_identity": {' in workflow
+    assert '"deployment_commit_sha": audit.get("deployment_commit_sha")' in workflow
+    assert '"version": audit.get("version")' in workflow
+    assert '"fingerprint": audit.get("fingerprint")' in workflow
+    assert '"production_identity": audit' not in workflow
