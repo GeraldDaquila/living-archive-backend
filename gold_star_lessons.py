@@ -523,6 +523,21 @@ def select_lesson_candidates(
 
     candidates = [candidate for candidate in candidates if qualifies_bounded_action(candidate)]
 
+    # This exclusion applies to the legacy cross-scale lesson independently
+    # of the bounded-action lesson's qualification check. Keeping it inside
+    # qualifies_bounded_action returned True immediately for every legacy
+    # lesson, leaving the intended abstention guard dead code.
+    if re.search(
+        r"\\b(?:local choices?|local action|wider institutional|wider social|"
+        r"institutional and social circumstances|relate to wider)\\b",
+        str(query or ""), re.IGNORECASE,
+    ):
+        candidates = [
+            candidate for candidate in candidates
+            if candidate.get("id") !=
+            "general-guide-cross-scale-orientation-refined-gold-standard-2026-11-15"
+        ]
+
     # A cross-question lesson must first belong to the visitor's inquiry family.
     # This is a hard retrieval boundary, not a prompt suggestion for later
     # provider adjudication. Exact-query authority above remains unchanged.
