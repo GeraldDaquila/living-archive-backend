@@ -4995,11 +4995,11 @@ def _is_fsd_request(query):
     # symptom-led inquiries and explicit FSD naming remain eligible below.
     abstract_pattern_question = bool(
         re.search(
-            r"\\b(?:what\\s+are|what\\s+is|what\\s+might\\s+be|what\\s+would\\s+be)\\b.{0,80}"
-            r"\\b(?:common|typical|possible|recognizable|usual)?\\s*"
-            r"(?:signs|indicators|symptoms|features|characteristics|patterns)\\b.{0,100}"
-            r"\\b(?:of|for|in)\\b.{0,80}"
-            r"\\b(?:system|systems|organization|organizational|institution|institutional|community|team|governance)\\b",
+            r"\b(?:what\s+are|what\s+is|what\s+might\s+be|what\s+would\s+be)\b.{0,80}"
+            r"\b(?:common|typical|possible|recognizable|usual)?\s*"
+            r"(?:signs|indicators|symptoms|features|characteristics|patterns)\b.{0,100}"
+            r"\b(?:of|for|in)\b.{0,80}"
+            r"\b(?:system|systems|organization|organizational|institution|institutional|community|team|governance)\b",
             q,
             re.I,
         )
