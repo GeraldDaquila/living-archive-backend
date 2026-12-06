@@ -88,7 +88,7 @@ def test_provider_free_recovery_basis_provenance_and_terminal_event_survive_real
     correlation_id = delivered["request_correlation_id"]
     assert re.fullmatch(r"[0-9a-f]{32}", correlation_id or "")
     assert delivered["response"]
-    assert delivered.get("canonical_doorway") is None
+    assert delivered.get("canonical_doorway") == delivered.get("recommendation")
     assert delivered["answer_basis"]["kind"] == "general_knowledge"
     assert delivered["answer_basis"]["explanation"]
     assert delivered["response_provenance"]["class"] == "visitor_failure_recovery"
