@@ -74,6 +74,7 @@ def test_runtime_identity_mismatch_fails_closed(monkeypatch):
         "body": {
             "ok": True,
             "deployment_commit_sha": "deployed-sha",
+            "source_sha256": "different-sha",
             "version": "test",
             "fingerprint": "fingerprint",
         },
@@ -109,6 +110,7 @@ def test_runtime_identity_retries_transient_server_failure(monkeypatch):
         {"status": 503, "body": None, "error": None},
         {"status": 200, "body": {
             "deployment_commit_sha": "candidate-sha",
+            "source_sha256": "candidate-sha",
             "version": "test",
             "fingerprint": "fingerprint",
         }},
@@ -131,6 +133,7 @@ def test_runtime_identity_retries_transport_timeout_but_still_requires_matching_
         {"status": None, "body": None, "error": "TimeoutError"},
         {"status": 200, "body": {
             "deployment_commit_sha": "candidate-sha",
+            "source_sha256": "candidate-sha",
             "version": "test",
             "fingerprint": "fingerprint",
         }},
@@ -151,7 +154,7 @@ def test_runtime_identity_does_not_retry_valid_but_mismatched_commit(monkeypatch
     monkeypatch.setattr(capture, "_http_json", lambda url, **kwargs: (
         calls.append(kwargs) or {
             "status": 200,
-            "body": {"deployment_commit_sha": "other-sha"},
+            "body": {"deployment_commit_sha": "other-sha", "source_sha256": "other-sha"},
         }
     ))
 
@@ -248,6 +251,7 @@ def test_wait_for_runtime_identity_retries_stale_qa_commit_then_accepts_exact_sh
         {"status": 200, "body": {"deployment_commit_sha": "previous-sha"}},
         {"status": 200, "body": {
             "deployment_commit_sha": "candidate-sha",
+            "source_sha256": "candidate-sha",
             "version": "test",
             "fingerprint": "fingerprint",
         }},
