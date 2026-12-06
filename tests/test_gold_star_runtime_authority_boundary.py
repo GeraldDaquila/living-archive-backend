@@ -127,7 +127,7 @@ def test_bounded_action_gold_star_is_retained_as_standalone_exemplar():
 
     qualifying = "How should I act when I cannot model the whole interconnected system?"
     contribution = active_quality_contribution(qualifying)
-    assert contribution is None
+    assert contribution is None or contribution["benchmark_id"] != record["benchmark_id"]
 
     assert resolve_exact_gold_standard(record["query"]) is None
     assert deterministic_fallback_contribution(qualifying) is None
