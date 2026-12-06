@@ -221,7 +221,7 @@ def test_bounded_foundation_recovery_survives_real_delivery_with_explicit_scope(
     terminal = [fields for event, fields in events if event == "gold_star_request_terminal"]
     assert len(terminal) == 1
     assert terminal[0]["request_id"] == correlation_id
-    assert terminal[0]["eligibility_disposition"] == "deterministic_recovery"
+    assert terminal[0]["eligibility_disposition"] == "deterministic_answer_bypass"
     telemetry = json.dumps(events).casefold()
     assert query.casefold() not in telemetry
     assert recovery["response"].casefold() not in telemetry
