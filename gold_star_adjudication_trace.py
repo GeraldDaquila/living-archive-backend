@@ -31,6 +31,7 @@ REQUEST_ELIGIBILITY_DISPOSITIONS = {
     "gold_star_seam_reached",
     "safety_bypass",
     "deterministic_answer_bypass",
+    "visitor_failure_recovery",
     "native_handoff",
     "specialist_delegation",
     "invalid_or_empty_request",
@@ -86,6 +87,8 @@ def classify_request_disposition(
     )
     if provenance_class in {"deterministic_recovery", "deterministic_by_design"}:
         return "deterministic_answer_bypass"
+    if provenance_class == "visitor_failure_recovery":
+        return "visitor_failure_recovery"
 
     try:
         status = int(status_code)
