@@ -191,10 +191,10 @@ def main():
         selected = provider_bank.select(None, operation="hrn_relational")
         selected_providers = [item["provider"] for item in selected]
         assert selected_providers[0] == "groq", "Explicit operator provider order must be honored"
-        assert selected_providers[1] == "openrouter", "HRN's second bounded attempt must be an independent provider"
+        assert selected_providers[1] == "gemini", "HRN's second bounded attempt must be an independent provider"
         # Stable lane priority must persist across semantic stages.
         selected_again = provider_bank.select(None, operation="hrn_perception")
-        assert [item["provider"] for item in selected_again[:2]] == ["groq", "openrouter"]
+        assert [item["provider"] for item in selected_again[:2]] == ["groq", "gemini"]
 
     # For relational composition, operation-specific contract history outranks
     # general transport health from another specialist stage.
