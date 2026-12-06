@@ -695,7 +695,7 @@ async def capture(args) -> dict:
     provider_bank._provider_call_timeout = evaluation_provider_call_timeout
     provider_bank._quota_guarded_call = evaluation_quota_guarded_call
     provider_bank.select = evaluation_select
-    restore_observers = _install_observers(composition, main)
+    restore_observers = _install_observers(\n        composition, main, candidate_local=candidate_local, candidate_contract=candidate_contract\n    )
     def restore():
         restore_observers()
         provider_bank._provider_call_timeout = original_provider_call_timeout
