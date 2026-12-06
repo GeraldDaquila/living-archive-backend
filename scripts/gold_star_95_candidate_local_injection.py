@@ -1,7 +1,7 @@
 """Candidate-local Gold Star #95 prompt injection helpers for offline QA.
 
-This module loads the reviewed structural reasoning JSON as evaluation-only
-material. It never mutates the registry or enables runtime transfer.
+Loads the reviewed structural reasoning JSON as evaluation-only material.
+Never mutates the registry or enables runtime transfer.
 """
 from __future__ import annotations
 
@@ -19,24 +19,35 @@ def sha256_text(value: str) -> str:
 
 
 def load_candidate(path: Path = DEFAULT_CANDIDATE_PATH) -> dict[str, Any]:
-    candidate = json.loads(Path(path).read_text(encoding="utf-8"))
+    raw = Path(path).read_text(encoding="utf-8")
+    candidate = json.loads(raw)
     if not isinstance(candidate, dict):
         raise ValueError("Candidate contract must be a JSON object.")
-    governance = candidate.get("governance") or {}\n    if governance.get("runtime_injection") is not False:
+    governance = candidate.get("governance") or {}
+    if governance.get("runtime_injection") is not False:
         raise ValueError("Candidate must remain explicitly runtime-disabled.")
     if governance.get("runtime_transfer") is not False:
         raise ValueError("Candidate must remain explicitly transfer-disabled.")
-    contract = candidate.get("structural_reasoning_contract")
-    if not isinstance(contract, list) or not contract:
-        raise ValueError("Candidate requires a non-empty structural_reasoning_contract list.")
-    lines = [str(item).strip() for item in contract if str(item).strip()]
+    record = candidate.get("candidate") or {}
+    sequence = record.get("structural_sequence")
+    discipline = str(record.get("transferable_discipline") or "").strip()
+    abstention = str(record.get("abstention_boundary") or "").strip()
+    if not isinstance(sequence, list) or not sequence:
+        raise ValueError("Candidate requires a non-empty candidate.structural_sequence list.")
+    lines = ([discipline] if discipline else [])
+    lines.extend(str(item).strip() for item in sequence if str(item).strip())
+    if abstention:
+        lines.append("Scope and abstention boundary: " + abstention)
     if not lines:
         raise ValueError("Candidate contract contains no usable reasoning statements.")
+    instruction = (
+        "CANDIDATE-LOCAL STRUCTURAL REASONING GUIDANCE (evaluation only; not an exact answer):\\n"
+        + "\\n".join(f"- {line}" for line in lines)
+    )
     return {
-        "candidate_id": str(candidate_record.get("candidate_id") or Path(path).stem),
-        "candidate_sha256": sha256_text(Path(path).read_text(encoding="utf-8")),
-        "instruction": "CANDIDATE-LOCAL STRUCTURAL REASONING GUIDANCE (evaluation only; not an exact answer):\n"
-        + "\n".join(f"- {line}" for line in lines),
+        "candidate_id": str(record.get("candidate_id") or Path(path).stem),
+        "candidate_sha256": sha256_text(raw),
+        "instruction": instruction,
         "source": candidate,
     }
 
@@ -55,7 +66,7 @@ def candidate_arm_kwargs(base_kwargs: dict[str, Any], *, arm: str, candidate: di
 
 
 def verify_candidate_pair(builder, question: str, base_kwargs: dict[str, Any], candidate: dict[str, Any]) -> dict[str, str]:
-    """Build both system prompts and prove shared baseline plus treatment-only exposure."""
+    """Build both prompts and prove shared baseline plus treatment-only exposure."""
     control_kwargs = candidate_arm_kwargs(base_kwargs, arm="control", candidate=candidate)
     treatment_kwargs = candidate_arm_kwargs(base_kwargs, arm="treatment", candidate=candidate)
     control = builder(question, **control_kwargs)
