@@ -4,6 +4,30 @@ from deterministic_answer_recovery import compose_recovery, contract_snapshot
 
 
 class DeterministicAnswerRecoveryTests(unittest.TestCase):
+    def test_purpose_misalignment_signs_question_gets_substantive_recovery(self):
+        for question in (
+            "What are common signs of a system organized around the wrong purpose?",
+            "What are indicators of an institution with a purpose mismatch?",
+        ):
+            with self.subTest(question=question):
+                answer = compose_recovery(question)
+                paragraphs = [p.strip() for p in answer.split("\n\n") if p.strip()]
+                self.assertEqual(len(paragraphs), 3)
+                self.assertIn("incentives", answer.casefold())
+                self.assertIn("feedback", answer.casefold())
+                self.assertIn("not proof", answer.casefold())
+                self.assertNotIn("diagnose", answer.casefold())
+                self.assertNotIn("clarify", answer.casefold())
+
+    def test_purpose_misalignment_recovery_does_not_match_unrelated_system_signs(self):
+        self.assertFalse(
+            __import__("deterministic_answer_recovery")._is_purpose_misalignment_signs_question(
+                "What are common signs of system software instability?"
+            )
+        )
+
+
+
     def test_each_question_shape_returns_substantive_text(self):
         cases = {
             "Why do public institutions lose trust?": "evidence",
