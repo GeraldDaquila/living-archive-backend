@@ -221,7 +221,7 @@ def test_guide_arbitration_prefers_groq_120b_within_healthy_lane(monkeypatch):
     assert [(x["provider"], x["model"]) for x in selected[:3]] == [
         ("gemini", "gemini-3.8-flash"),
         ("mistral", "mistral-small-latest"),
-        ("openrouter", "openrouter/free"),
+        ("groq", "openai/gpt-oss-120b"),
     ]
 
 
@@ -272,5 +272,5 @@ def test_guide_arbitration_prefers_healthy_openrouter_over_half_open_groq(monkey
 
     assert [(x["provider"], x["model"]) for x in selected[:2]] == [
         ("gemini", "gemini-3.8-flash"),
-        ("groq", "openai/gpt-oss-120b"),
+        ("openrouter", "openrouter/free"),
     ]
