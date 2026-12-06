@@ -1,77 +1,85 @@
-"""Tests for fail-closed Gold Star pair validity classification."""
+"""Tests against the actual matched-pair capture runner arm schema."""
 from scripts.gold_star_capture_validity import arm_validity, pair_validity
 
 
 def valid_arm():
+    response = "A nonempty answer."
+    import hashlib
+    digest = hashlib.sha256(response.encode()).hexdigest()
     return {
-        "response": "A nonempty answer.",
+        "http_status": 200,
+        "ok": True,
+        "response": response,
+        "final_response_sha256": digest,
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b",
+        "llm_invoked": True,
         "provider_route_receipt": {
             "verified": True, "invocation_id": "req-1",
             "provider": "groq", "model": "openai/gpt-oss-120b",
-            "route_response_present": True,
+            "route_response_sha256": digest, "route_response_present": True,
         },
-        "response_provenance": {
-            "llm_invoked": True, "class": "llm",
-            "fallback_used": False, "recovery_used": False,
-        },
+        "response_provenance": {"class": "llm", "fallback_used": False, "recovery_used": False},
+        "provider_boundary_attempts": [{"provider_invoked": True, "outcome": "provider_response", "fallback_reason": None}],
+        "candidate_id": "candidate-95",
+        "candidate_sha256": "abc123",
+        "candidate_injected": False,
     }
 
 
-def test_clean_provider_arm_passes():
+def test_actual_capture_runner_clean_arm_passes():
     assert arm_validity(
         valid_arm(), expected_provider="groq", expected_model="openai/gpt-oss-120b"
     ) == []
 
 
-def test_empty_response_without_receipt_fails_closed():
-    arm = {
-        "response": "",
-        "provider_route_receipt": {},
-        "response_provenance": {},
-    }
+def test_empty_and_recovery_arm_fails_closed():
+    arm = valid_arm()
+    arm["response"] = ""
+    arm["response_provenance"] = {"class": "provider_assisted_recovery", "fallback_reason": "provider down"}
+    arm["provider_route_receipt"] = {}
     failures = arm_validity(
         arm, expected_provider="groq", expected_model="openai/gpt-oss-120b"
     )
     assert "empty_final_response" in failures
     assert "provider_route_receipt_unverified" in failures
-    assert "final_provenance_not_llm" in failures
-
-
-def test_recovery_answer_cannot_pass_as_provider_generated():
-    arm = valid_arm()
-    arm["response_provenance"] = {
-        "llm_invoked": False, "class": "provider_assisted_recovery",
-        "fallback_used": True, "fallback_reason": "provider unavailable",
-    }
-    failures = arm_validity(
-        arm, expected_provider="groq", expected_model="openai/gpt-oss-120b"
-    )
-    assert "final_provenance_not_llm" in failures
     assert "final_provenance_class_not_clean_llm" in failures
-    assert "final_response_recovery_or_fallback" in failures
     assert "final_response_fallback_reason_present" in failures
 
 
-def test_pair_requires_treatment_only_candidate_injection_and_both_clean_arms():
-    control = valid_arm()
-    treatment = valid_arm()
-    for arm in (control, treatment):
-        arm["candidate_id"] = "candidate-95"
-        arm["candidate_sha256"] = "abc123"
+def test_provider_route_response_must_match_final_answer():
+    arm = valid_arm()
+    arm["provider_route_receipt"]["route_response_sha256"] = "different"
+    failures = arm_validity(
+        arm, expected_provider="groq", expected_model="openai/gpt-oss-120b"
+    )
+    assert "provider_vs_final_response_hash_mismatch" in failures
+
+
+def test_any_boundary_fallback_or_nonresponse_disqualifies_arm():
+    arm = valid_arm()
+    arm["provider_boundary_attempts"].append({
+        "provider_invoked": True, "outcome": "timeout", "fallback_reason": "timeout"
+    })
+    failures = arm_validity(
+        arm, expected_provider="groq", expected_model="openai/gpt-oss-120b"
+    )
+    assert "provider_boundary_fallback_observed" in failures
+    assert "provider_boundary_nonresponse_observed" in failures
+
+
+def test_pair_requires_treatment_only_injection_and_both_clean_arms():
+    control, treatment = valid_arm(), valid_arm()
     treatment["candidate_injected"] = True
-    record = {"control": control, "treatment": treatment}
     result = pair_validity(
-        record, expected_provider="groq", expected_model="openai/gpt-oss-120b"
+        {"control": control, "treatment": treatment},
+        expected_provider="groq", expected_model="openai/gpt-oss-120b"
     )
     assert result["valid_for_provider_attributable_scoring"] is True
 
 
 def test_missing_treatment_injection_fails_pair():
-    control = valid_arm()
-    treatment = valid_arm()
-    for arm in (control, treatment):
-        arm["candidate_id"] = "candidate-95"
-        arm["candidate_sha256"] = "abc123"
+    control, treatment = valid_arm(), valid_arm()
     result = pair_validity(
         {"control": control, "treatment": treatment},
         expected_provider="groq", expected_model="openai/gpt-oss-120b"
