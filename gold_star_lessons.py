@@ -481,8 +481,8 @@ def select_lesson_candidates(
     # cross-scale inquiry. Do not let a nearby stewardship or intergenerational
     # lesson win by lexical overlap; require a reviewed exact exemplar or abstain.
     if re.search(
-        r"\\b(?:local choices?|local actions?|wider institutional|wider social|"
-        r"institutional and social circumstances|relate to wider)\\b",
+        r"\b(?:local choices?|local actions?|wider institutional|wider social|"
+        r"institutional and social circumstances|relate to wider)\b",
         str(query or ""), re.IGNORECASE,
     ):
         return []
