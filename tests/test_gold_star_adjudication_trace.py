@@ -1053,3 +1053,24 @@ def test_wp3_capture_harness_accepts_only_bounded_correlation_headers():
     assert capture.APPROVED_TARGETS == {
         capture.PRIMARY, capture.MIRROR, capture.STANDALONE_QA
     }
+
+
+def test_wp3_path_capture_metadata_preserves_trace_and_correlation():
+    from scripts import capture_gold_star_wp3_pairs as capture
+    body = {
+        "request_id": "visitor-req-1",
+        "request_correlation_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "provider_route_trace": {
+            "request_correlation_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "event_count": 1, "truncated": False,
+            "events": [{"candidate_ordinal": 1, "disposition": "success"}],
+        },
+        "processing": "guide_basic_inquiry",
+    }
+    metadata = capture._path_capture_metadata(
+        {"source_sha256": "abc"}, path="primary",
+        transport={"body": body, "status": 200}, provenance={"class": "llm"},
+    )
+    assert metadata["request_correlation_id"] == body["request_correlation_id"]
+    assert metadata["provider_route_trace"] == body["provider_route_trace"]
+    assert metadata["request_id"] == "visitor-req-1"
