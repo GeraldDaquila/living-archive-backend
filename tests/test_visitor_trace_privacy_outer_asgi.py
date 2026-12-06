@@ -31,13 +31,18 @@ def test_outer_asgi_json_boundary_redacts_internal_trace_fields():
         })
         await send({"type": "http.response.body", "body": body, "more_body": False})
 
-    original = main._use_request_boundary
+    original_inner = main._use_request_boundary
+    original_finalizer = main._guide_finalize_visitor_payload
     main._use_request_boundary = synthetic_inner
+    # Keep the fixture focused on the outer response serialization boundary;
+    # the inner Gold Star adjudication finalizer requires a request-local trace.
+    main._guide_finalize_visitor_payload = lambda payload, query: payload
     try:
         client = TestClient(main.app)
         response = client.post("/api/query", json={"query": "synthetic failure"})
     finally:
-        main._use_request_boundary = original
+        main._use_request_boundary = original_inner
+        main._guide_finalize_visitor_payload = original_finalizer
 
     assert response.status_code == 200
     raw = response.content
