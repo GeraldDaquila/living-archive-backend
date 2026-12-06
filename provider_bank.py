@@ -1591,16 +1591,9 @@ def _configured(use_core):
     live_set = {str(x).strip() for x in (live_groq or []) if str(x).strip()}
     if live_set:
         out["groq"] = [model for model in PRODUCTION_GROQ_MODELS if model in live_set]
-    elif str(os.getenv("GROQ_API_KEY") or "").strip():
-        # Inventory discovery can fail independently of inference availability.
-        # Keep the documented production catalog eligible during an empty/failed
-        # listing response; actual calls still pass through normal health/cooldown
-        # controls, so a retired model is quarantined rather than retried forever.
-        out["groq"] = list(PRODUCTION_GROQ_MODELS)
-        print(
-            "USE provider bank: Groq live inventory unavailable; "
-            f"using {len(out['groq'])} configured production models as fallback"
-        )
+    # Provider inventory failure is not permission to assume a static model
+    # catalog remains available. Keep only live-discovered candidates; the
+    # Provider Bank will arbitrate among other configured provider lanes.
     # Optional zero-cost fallback lane. It is dormant unless a key is configured;
     # OpenRouter routes openrouter/free across currently available free models.
     if os.getenv("OPENROUTER_API_KEY"):
@@ -1800,25 +1793,11 @@ def select(use_core, operation="generic", schema=None):
     if not items: return []
     grouped = OrderedDict()
     for item in items: grouped.setdefault(item["provider"], []).append(item)
+    # The Provider Bank owns provider/model arbitration. Explicit operator
+    # order is an optional policy override; absent that, no provider or model
+    # receives a hard-coded default preference. Dynamic health, capability,
+    # quality, quota, and fallback evidence determine the eligible route.
     configured = _csv("USE_LLM_PROVIDER_ORDER")
-    # OpenRouter remains the preferred free lane. For Guide composition only,
-    # place a healthy Groq GPT-OSS 120B lane immediately behind it: the real
-    # community-rule prompt is now bounded to Groq's configured TPM budget, and
-    # this independent model must get a chance before slower/limited lanes can
-    # consume the entire 18-second provider window.
-    if operation == "general_guide_composition":
-        preferred = ["openrouter"] if "openrouter" in grouped else []
-        groq_direct_answer_available = any(
-            str(item.get("provider") or "") == "groq"
-            and str(item.get("model") or "") == "openai/gpt-oss-120b"
-            and str(item.get("health_state") or "") == "healthy"
-            for item in grouped.get("groq", [])
-        )
-        if groq_direct_answer_available:
-            preferred.append("groq")
-        configured = preferred + [name for name in configured if name not in preferred]
-    elif "openrouter" in grouped:
-        configured = ["openrouter"] + [name for name in configured if name != "openrouter"]
     providers = [x for x in configured if x in grouped] + [x for x in grouped if x not in configured]
     # HRN invokes several semantic operations within one visitor turn. Rotating
     # the provider lane on every stage makes a healthy primary disappear behind
