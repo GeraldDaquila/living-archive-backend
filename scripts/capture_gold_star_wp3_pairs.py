@@ -583,6 +583,11 @@ def main() -> int:
     provider_probe = {
         "capture_request_id": provider_probe_request_id,
         "visitor_request_id": provider_probe_body.get("request_id"),
+        "provider_route_trace": (
+            provider_probe_body.get("provider_route_trace")
+            if isinstance(provider_probe_body.get("provider_route_trace"), dict)
+            else None
+        ),
         "transport_status": provider_probe_transport.get("status"),
         "transport_error": provider_probe_transport.get("error"),
         "request_id": provider_probe_body.get("request_id"),
