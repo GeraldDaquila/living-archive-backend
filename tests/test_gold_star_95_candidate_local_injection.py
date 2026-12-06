@@ -57,3 +57,19 @@ def test_candidate_local_report_does_not_claim_registry_retrieval_or_application
     assert '"registry_retrieval_selection_application": "not_applicable_candidate_local_prompt_injection" if candidate_local else "measured"' in source
     assert '"candidate_local_injection_verified": bool(candidate_local and treatment.get("candidate_injected") is True' in source
     assert 'Registry lesson retrieval, provider selection, and registry application ' in source
+
+
+def test_structural_candidate_case_set_covers_core_contract_and_scope_negative_control():
+    import json
+    from pathlib import Path
+    suite_path = Path("docs/qa/gold_star_95_structural_candidate_cases.json")
+    suite = json.loads(suite_path.read_text(encoding="utf-8"))
+    cases = suite["cases"]
+    assert len(cases) == 5
+    assert len({case["case_family"] for case in cases}) == 5
+    assert all(case.get("critical_dimensions") and case.get("rubric") for case in cases)
+    queries = {case["case_id"]: case["query"] for case in cases}
+    assert "authority, budget, staffing" in queries["gs95-authority-capacity-002"]
+    assert "did not create it" in queries["gs95-noticing-not-sole-owner-003"]
+    assert "want to apologize sincerely" in queries["gs95-simple-personal-agency-negative-005"]
+    assert "not the original Gold Star question" in suite["purpose"]
