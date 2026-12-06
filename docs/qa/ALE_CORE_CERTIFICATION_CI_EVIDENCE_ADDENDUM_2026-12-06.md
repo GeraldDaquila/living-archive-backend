@@ -37,3 +37,19 @@
 ## Next bounded action
 
 Construct a privacy-safe route matrix from existing supported test fixtures and route contracts; then capture or verify representative output evidence only through authorized existing primary/secondary pathways. Keep answer text out of diagnostic logs. Do not call provider APIs merely to turn a workflow green, change quotas, or deploy this documentation proposal.
+
+
+## Latest proposal-branch CI refresh (commit `a22efbc2449c9a6972adb8429c5cc4c1f7194705`)
+
+Observed on 2026-12-06 after the documentation addendum was committed:
+
+| Workflow | Run | Result | Bound interpretation |
+|---|---:|---|---|
+| v487 production validation | 47604249258 | PASS | Job completed successfully; live Provider Bank smoke step skipped |
+| Objective-integrity Gold Star matched-pair Provider Bank pilot | 47604249227 | PASS | Workflow success; not proof of fresh live provider capture or quota-consuming batch |
+| Gold Star candidate-local matched-pair evaluation | 47604249226 | PASS | Candidate-local workflow; not blinded human quality review |
+| USE Offline Candidate Validation | 47604249303 | PASS | Offline candidate validation only |
+| Provider health regression | 47604249275 | PASS | Regression suite only |
+| Guide Woody Mocked UI Continuity Contract | 47604249256 | PASS | Mocked continuity; not live browser acceptance on primary/secondary |
+
+All six listed workflows completed successfully for the latest proposal revision. This refresh strengthens candidate CI evidence but does not close integrated route/outage coverage, representative blind quality sampling, live primary/secondary trace verification, optional LLM causal validation, or prospective durable-improvement gates. No production code, secrets, quotas, or Render services were changed by this CI refresh.
