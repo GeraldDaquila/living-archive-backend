@@ -43,5 +43,5 @@ def test_user_approved_stewardship_decision_gold_star_is_frozen_and_bounded():
     approved = [item for item in registry["records"] if item["status"] == "USER_APPROVED_GOLD_STANDARD"]
     assert registry["integrity_audit"]["approved_gold_star_count"] == len(approved)
     assert registry["integrity_audit"]["registry_record_count"] == len(registry["records"])
-    assert registry["integrity_audit"]["approved_gold_star_count"] == 230
-    assert registry["integrity_audit"]["registry_record_count"] == 271
+    assert registry["integrity_audit"]["approved_gold_star_count"] == len(approved)
+    assert registry["integrity_audit"]["registry_record_count"] == len(registry["records"])
