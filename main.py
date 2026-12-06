@@ -21044,8 +21044,21 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                         "events": _provider_trace.get("candidate_events") or [],
                     }
 
-                # Preserve the terminal payload/status exactly as serialized;
-                # downstream audit hooks must not observe a pre-gate candidate.
+                # Internal adjudication/provider traces are restricted to the
+                # governed event/evaluation pipeline. They must not be serialized
+                # into the visitor-accessible /api/query response, even when the
+                # final answer itself is accepted. Request correlation, answer
+                # provenance, build identity, and visitor-safe outcome fields remain.
+                for _internal_trace_field in (
+                    "_gold_star_adjudication_trace",
+                    "_gold_star_provider_candidate_matches_payload",
+                    "provider_route_trace",
+                ):
+                    safe_payload.pop(_internal_trace_field, None)
+
+                # Preserve the terminal visitor payload/status after the privacy
+                # boundary, so the request ledger classifies the actual delivered
+                # envelope rather than an internal pre-redaction candidate.
                 _gold_star_terminal_payload = dict(safe_payload)
                 _gold_star_terminal_status = _outer_status
                 encoded = json.dumps(
