@@ -470,6 +470,8 @@ def main() -> int:
                     "provider": llm_provenance.get("provider"),
                     "model": llm_provenance.get("model"),
                     "verification_basis": llm_provenance["verification_basis"],
+                    "llm_invoked": True,
+                    "provider_invocation_id": (live_body.get("response_provenance") or {}).get("provider_invocation_id"),
                 },
                 "capture": _path_capture_metadata(
                     runtime, path=f"{target_kind}_POST_api_query", transport=transport,
@@ -578,6 +580,8 @@ def main() -> int:
                 "provider": provider_probe_provenance.get("provider"),
                 "model": provider_probe_provenance.get("model"),
                 "verification_basis": provider_probe_provenance["verification_basis"],
+                "llm_invoked": True,
+                "provider_invocation_id": (provider_probe_body.get("response_provenance") or {}).get("provider_invocation_id"),
             },
             "capture": _path_capture_metadata(
                 runtime,
