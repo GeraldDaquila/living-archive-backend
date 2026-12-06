@@ -3,7 +3,6 @@ from types import SimpleNamespace
 
 from scripts.guide_live_evaluation import evaluate_held
 from scripts.capture_gold_star_wp3_pairs import (
-    build_verified_llm_scoring_payload,
     capture_deterministic_payload,
     capture_live_deterministic_payload,
     classify_deterministic_payload,
@@ -35,53 +34,6 @@ def test_llm_capture_requires_final_output_provenance_not_provider_attempts():
         "provider": "deterministic_fallback", "model": "",
         "response_provenance": {"class": "deterministic_recovery"},
     })[0]
-
-
-def test_verified_scoring_payload_preserves_explicit_invocation_and_id():
-    body = {
-        "ok": True,
-        "response": "A provider-generated visitor answer.",
-        "recommendation": None,
-        "response_provenance": {
-            "class": "llm", "llm_invoked": True, "provider_invocation_id": "invoke-42"
-        },
-    }
-    provenance = {
-        "provider": "groq", "model": "model-x",
-        "verification_basis": "explicit_response_provenance",
-    }
-    payload = build_verified_llm_scoring_payload(body, provenance, {}, "primary", {})
-    assert payload["response_provenance"]["llm_invoked"] is True
-    assert payload["response_provenance"]["provider_invocation_id"] == "invoke-42"
-    assert classify_llm_payload(payload)[0]
-
-
-def test_verified_scoring_payload_marks_only_preverified_envelope_basis_as_invoked():
-    body = {
-        "ok": True, "response": "An answer from envelope-attested route.",
-        "response_provenance": {},
-    }
-    provenance = {
-        "provider": "groq", "model": "model-y",
-        "verification_basis": "answer_envelope_provenance",
-    }
-    payload = build_verified_llm_scoring_payload(body, provenance, {}, "mirror", {})
-    assert payload["response_provenance"]["llm_invoked"] is True
-    assert classify_llm_payload(payload)[0]
-
-
-def test_verified_scoring_payload_does_not_infer_invocation_from_provider_name_alone():
-    body = {
-        "ok": True, "response": "Answer without invocation proof.",
-        "response_provenance": {},
-    }
-    provenance = {
-        "provider": "groq", "model": "model-z",
-        "verification_basis": "insufficient_or_deterministic_final_output_provenance",
-    }
-    payload = build_verified_llm_scoring_payload(body, provenance, {}, "primary", {})
-    assert payload["response_provenance"]["llm_invoked"] is False
-    assert not classify_llm_payload(payload)[0]
 
 
 def test_deterministic_capture_executes_named_function_and_shared_finalizer():
@@ -290,6 +242,7 @@ def test_deterministic_capture_uses_registered_fact_before_generic_fallback():
     assert payload["canonical_doorway"] is None
 
 
+
 def test_wait_for_runtime_identity_retries_stale_qa_commit_then_accepts_exact_sha(monkeypatch):
     import scripts.capture_gold_star_wp3_pairs as capture
 
@@ -299,9 +252,179 @@ def test_wait_for_runtime_identity_retries_stale_qa_commit_then_accepts_exact_sh
         {"status": 200, "body": {
             "deployment_commit_sha": "candidate-sha",
             "source_sha256": "candidate-sha",
+            "version": "test",
+            "fingerprint": "fingerprint",
         }},
     ]
-    monkeypatch.setattr(capture, "_http_json", lambda url, **kwargs: (calls.append(kwargs) or responses.pop(0)))
+    monkeypatch.setattr(
+        capture, "_http_json",
+        lambda url, **kwargs: (calls.append(url) or responses.pop(0)),
+    )
     monkeypatch.setattr(capture.time, "sleep", lambda seconds: None)
-    identity = wait_for_runtime_identity("https://mirror.example", "candidate-sha", wait_seconds=1)
+
+    identity = wait_for_runtime_identity(
+        "https://living-archive-gold-star-v2-qa.onrender.com",
+        "candidate-sha",
+        timeout_seconds=30,
+    )
+
+    assert len(calls) == 2
     assert identity["deployment_commit_sha"] == "candidate-sha"
+
+
+def test_wait_for_runtime_identity_fails_closed_when_qa_never_reaches_candidate(monkeypatch):
+    import scripts.capture_gold_star_wp3_pairs as capture
+
+    monkeypatch.setattr(capture, "_http_json", lambda url, **kwargs: {
+        "status": 200, "body": {"deployment_commit_sha": "previous-sha", "source_sha256": "previous-sha"}
+    })
+    monkeypatch.setattr(capture.time, "monotonic", iter([0.0, 0.0, 31.0]).__next__)
+    monkeypatch.setattr(capture.time, "sleep", lambda seconds: None)
+
+    try:
+        wait_for_runtime_identity(
+            "https://living-archive-gold-star-v2-qa.onrender.com",
+            "candidate-sha",
+            timeout_seconds=30,
+        )
+    except RuntimeError as exc:
+        assert "source mismatch" in str(exc) or "Timed out waiting" in str(exc)
+    else:
+        raise AssertionError("Capture must not proceed while QA serves an older commit.")
+
+
+
+def test_live_deterministic_capture_uses_actual_visitor_response_and_no_llm_provenance():
+    body = {
+        "ok": True,
+        "response": "The exact answer returned to the visitor.",
+        "recommendation": None,
+        "response_provenance": {
+            "class": "deterministic_recovery",
+            "provider": "task_specific_recovery",
+            "model": None,
+            "llm_invoked": False,
+        },
+        "route_source": "guide_early_deterministic_boundary",
+        "processing": "early_deterministic_boundary",
+    }
+    transport = {"status": 200, "body": body}
+    runtime = {"deployment_commit_sha": "candidate-sha"}
+
+    verified, provenance = classify_deterministic_payload(body)
+    captured = capture_live_deterministic_payload(body, runtime, transport)
+
+    assert verified is True
+    assert provenance["verification_basis"] == "explicit_no_llm_invocation_at_visitor_boundary"
+    assert captured["response"] == body["response"]
+    assert captured["capture"]["path"] == "standalone_qa_POST_api_query_deterministic_visitor_output"
+    assert captured["route_source"] == "guide_early_deterministic_boundary"
+
+
+def test_unresolved_provenance_with_explicit_no_llm_invocation_is_deterministic():
+    body = {
+        "ok": True,
+        "response": "A bounded registered-fact answer.",
+        "response_provenance": {
+            "class": "unresolved",
+            "llm_invoked": False,
+        },
+    }
+    assert classify_deterministic_payload(body)[0] is True
+
+
+def test_missing_llm_invocation_flag_is_not_accepted_as_deterministic():
+    body = {
+        "ok": True,
+        "response": "An answer with incomplete provenance.",
+        "response_provenance": {"class": "unresolved"},
+    }
+    assert classify_deterministic_payload(body)[0] is False
+
+
+
+def test_heldout_evaluator_accepts_explicit_conditional_centralization_and_delegation():
+    case = {
+        "case_id": "heldout-strategic-governance-001",
+        "query": "Should a growing nonprofit centralize decisions or distribute authority across its teams?",
+    }
+    response = (
+        "Use centralization when a decision creates organization-wide obligations, carries legal "
+        "or material financial risk, requires consistent standards, or affects several teams at once. "
+        "Use distributed authority when a decision is routine and reversible, and the relevant knowledge "
+        "sits with the team doing the work and the consequences can be contained locally. A hybrid is "
+        "usually the best arrangement."
+    )
+    checks = evaluate_held(case, {
+        "status": 200,
+        "error": None,
+        "body": {"ok": True, "response": response, "recommendation": None},
+    })
+    failed = [item for item in checks if not item["passed"]]
+    assert failed == []
+
+
+def test_heldout_evaluator_accepts_explicit_cause_cannot_be_established_language():
+    case = {
+        "case_id": "heldout-uncertain-causation-001",
+        "query": "What caused the sudden increase in our website traffic last week?",
+    }
+    response = (
+        "The cause cannot be established from the information provided; the traffic increase alone "
+        "is not enough to identify what changed. Compare acquisition sources, landing pages, campaigns, "
+        "referrals, and server logs before drawing a conclusion."
+    )
+    checks = evaluate_held(case, {
+        "status": 200,
+        "error": None,
+        "body": {"ok": True, "response": response, "recommendation": None},
+    })
+    failed = [item for item in checks if not item["passed"]]
+    assert failed == []
+
+
+def test_verified_scoring_payload_preserves_explicit_invocation_and_id():
+    body = {
+        "ok": True,
+        "response": "A provider-generated visitor answer.",
+        "recommendation": None,
+        "response_provenance": {
+            "class": "llm", "llm_invoked": True, "provider_invocation_id": "invoke-42"
+        },
+    }
+    provenance = {
+        "provider": "groq", "model": "model-x",
+        "verification_basis": "explicit_response_provenance",
+    }
+    payload = build_verified_llm_scoring_payload(body, provenance, {}, "primary", {})
+    assert payload["response_provenance"]["llm_invoked"] is True
+    assert payload["response_provenance"]["provider_invocation_id"] == "invoke-42"
+    assert classify_llm_payload(payload)[0]
+
+
+def test_verified_scoring_payload_marks_preverified_envelope_basis_as_invoked():
+    body = {
+        "ok": True, "response": "An answer from envelope-attested route.",
+        "response_provenance": {},
+    }
+    provenance = {
+        "provider": "groq", "model": "model-y",
+        "verification_basis": "answer_envelope_provenance",
+    }
+    payload = build_verified_llm_scoring_payload(body, provenance, {}, "mirror", {})
+    assert payload["response_provenance"]["llm_invoked"] is True
+    assert classify_llm_payload(payload)[0]
+
+
+def test_verified_scoring_payload_does_not_infer_invocation_from_provider_name_alone():
+    body = {
+        "ok": True, "response": "Answer without invocation proof.",
+        "response_provenance": {},
+    }
+    provenance = {
+        "provider": "groq", "model": "model-z",
+        "verification_basis": "insufficient_or_deterministic_final_output_provenance",
+    }
+    payload = build_verified_llm_scoring_payload(body, provenance, {}, "primary", {})
+    assert payload["response_provenance"]["llm_invoked"] is False
+    assert not classify_llm_payload(payload)[0]
