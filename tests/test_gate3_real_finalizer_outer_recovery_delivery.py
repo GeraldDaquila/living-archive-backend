@@ -87,8 +87,10 @@ def test_provider_free_recovery_basis_provenance_and_terminal_event_survive_real
     assert delivered["response_provenance"]["class"] == "visitor_failure_recovery"
     assert delivered["response_provenance"]["provider"] == "provider_independent_visitor_recovery"
     assert delivered["response_provenance"]["llm_invoked"] is False
-    assert "does not substantiate this general-knowledge answer" in delivered["answer_basis"]["explanation"]
-    assert "Living Archive source" not in delivered["answer_basis"]["explanation"]
+    explanation = delivered["answer_basis"]["explanation"]
+    assert "does not substantiate this general-knowledge answer" in explanation
+    assert "no Living Archive source attribution is claimed" in explanation
+    assert "destination does not substantiate" in explanation
 
     terminal = [
         fields for event, fields in events
