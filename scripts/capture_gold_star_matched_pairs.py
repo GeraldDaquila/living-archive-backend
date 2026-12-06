@@ -405,6 +405,7 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
     import httpx
 
     state: dict[str, Any] = {
+        "arm": arm,
         "retrieved_candidates": [],
         "provider_route_receipt": None,
         "auxiliary_claim_adjudication": None,
@@ -848,12 +849,9 @@ async def capture(args) -> dict:
                 # through the same route. Pairing also includes the exact shared user
                 # message hash; treatment's adaptive system prompt hash is retained per arm.
                 base_prompt_fingerprint = _sha256(
-                    "NON_ADAPTIVE_BASE_SYSTEM_PROMPT_SHA256
-"
+                    "NON_ADAPTIVE_BASE_SYSTEM_PROMPT_SHA256\n"
                     + str(control["base_system_prompt_sha256"] or "")
-                    + "
-USER_CONTENT_SHA256
-"
+                    + "\nUSER_CONTENT_SHA256\n"
                     + str(control["user_content_sha256"] or "")
                 )
                 generation_config = _generation_config_for_lane(
@@ -1083,8 +1081,7 @@ def main_cli() -> int:
     unblinding_key = report.pop("_unblinding_key")
     evaluation_template = _build_evaluation_template(report)
     (output_dir / "matched-pair-evidence.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "
-", encoding="utf-8"
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     (output_dir / "blind-review-package.json").write_text(
         json.dumps({
@@ -1105,16 +1102,13 @@ def main_cli() -> int:
                 "no_doorway_requested_or_permitted",
                 "dimension_not_applicable_to_case",
             ],
-        }, ensure_ascii=False, indent=2) + "
-", encoding="utf-8"
+        }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     (output_dir / "unblinding-key.json").write_text(
-        json.dumps(unblinding_key, ensure_ascii=False, indent=2) + "
-", encoding="utf-8"
+        json.dumps(unblinding_key, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     (output_dir / "paired-evaluation-template.json").write_text(
-        json.dumps(evaluation_template, ensure_ascii=False, indent=2) + "
-",
+        json.dumps(evaluation_template, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     summary = {
