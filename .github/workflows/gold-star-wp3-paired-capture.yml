@@ -55,6 +55,7 @@ jobs:
             --base-url "$WP3_CAPTURE_BASE_URL" \
             --identity-wait-seconds 900 \
             --min-llm-captures 1 \
+            --min-heldout-llm-captures 1 \
             --output artifacts/gold-star-wp3-mirror-capture.json
       - name: Upload attributable capture report
         if: always()
