@@ -260,7 +260,7 @@ def capture_deterministic_payload(main_module, query: str) -> dict:
     return finalized
 
 
-def verify_runtime_identity(base_url: str, expected_commit: str) -> dict:
+def verify_runtime_identity(base_url: str, expected_source_sha256: str) -> dict:
     # Standalone QA may be cold-starting on its free Render instance. Retry only
     # transport failures and transient 5xx responses; never retry or bypass a
     # valid identity response that reports a different deployment commit.
@@ -291,10 +291,13 @@ def verify_runtime_identity(base_url: str, expected_commit: str) -> dict:
     deployed_commit = str(body.get("deployment_commit_sha") or "").strip()
     if not deployed_commit:
         raise RuntimeError("Target did not expose deployment_commit_sha; refusing unaligned capture.")
-    if deployed_commit != expected_commit:
+    runtime_source_sha256 = str(body.get("source_sha256") or "").strip()
+    if not runtime_source_sha256:
+        raise RuntimeError("Target did not expose source_sha256; refusing unaligned capture.")
+    if runtime_source_sha256 != expected_source_sha256:
         raise RuntimeError(
-            f"Source mismatch: target runs {deployed_commit}, local baseline is {expected_commit}; "
-            "refusing to create a misleading pair."
+            f"Runtime source mismatch: target source_sha256={runtime_source_sha256}, "
+            f"local runtime source_sha256={expected_source_sha256}; refusing to create a misleading pair."
         )
     return {
         "deployment_commit_sha": deployed_commit,
@@ -311,7 +314,7 @@ def verify_runtime_identity(base_url: str, expected_commit: str) -> dict:
     }
 
 
-def wait_for_runtime_identity(base_url: str, expected_commit: str, timeout_seconds: int = 0) -> dict:
+def wait_for_runtime_identity(base_url: str, expected_source_sha256: str, timeout_seconds: int = 0) -> dict:
     """Wait for an explicitly expected QA deployment; never capture against a stale SHA."""
     if timeout_seconds < 0:
         raise ValueError("timeout_seconds must be zero or greater.")
@@ -319,7 +322,7 @@ def wait_for_runtime_identity(base_url: str, expected_commit: str, timeout_secon
     last_error = None
     while True:
         try:
-            return verify_runtime_identity(base_url, expected_commit)
+            return verify_runtime_identity(base_url, expected_source_sha256)
         except RuntimeError as exc:
             last_error = exc
             if timeout_seconds == 0:
@@ -327,7 +330,7 @@ def wait_for_runtime_identity(base_url: str, expected_commit: str, timeout_secon
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 raise RuntimeError(
-                    f"Timed out waiting for Standalone QA commit {expected_commit}: {last_error}"
+                    f"Timed out waiting for runtime source {expected_source_sha256}: {last_error}"
                 ) from last_error
             # A valid but old SHA means Render has not finished the explicitly
             # triggered QA deployment. Keep waiting only within this bounded
@@ -393,14 +396,34 @@ def main() -> int:
         # to the runtime source commit so capture harness edits don't wait for
         # an impossible app redeploy of the harness commit itself.
         baseline_commit = subprocess.check_output(
-            ["git", "log", "-1", "--format=%H", "--", "main.py"],
-            cwd=baseline_root,
-            text=True,
+            ["git", "rev-parse", "HEAD"], cwd=baseline_root, text=True
         ).strip()
+        # Hash the same application-owned Python manifest as main.py at runtime.
+        # Harness-only commits may alter deployment SHA without changing app
+        # code; source-content identity is the correct pair-alignment contract.
+        excluded_parts = {
+            ".git", ".venv", "venv", "__pycache__", ".pytest_cache",
+            "tests", "QA", "scripts", "node_modules",
+        }
+        source_files = []
+        for path in baseline_root.rglob("*.py"):
+            if path.is_symlink():
+                continue
+            relative = path.relative_to(baseline_root)
+            if any(part in excluded_parts for part in relative.parts):
+                continue
+            source_files.append(path)
+        digest = hashlib.sha256()
+        for path in sorted(source_files, key=lambda item: item.relative_to(baseline_root).as_posix()):
+            digest.update(path.relative_to(baseline_root).as_posix().encode("utf-8"))
+            digest.update(b"\\0")
+            digest.update(path.read_bytes())
+            digest.update(b"\\0")
+        baseline_source_sha256 = digest.hexdigest()
     except (OSError, subprocess.CalledProcessError) as exc:
         raise RuntimeError("Could not identify the checked-out baseline commit.") from exc
 
-    runtime = wait_for_runtime_identity(base_url, baseline_commit, args.identity_wait_seconds)
+    runtime = wait_for_runtime_identity(base_url, baseline_source_sha256, args.identity_wait_seconds)
 
     # Import the exact source revision reported by the live mirror.
     import main as baseline_main
