@@ -824,10 +824,16 @@ async def capture(args) -> dict:
                     treatment["provider_adjudication"]["application_evidence_candidate_ids"]
                 )
                 if candidate_local:
+                    if control["retrieved_candidates"] or treatment["retrieved_candidates"]:
+                        failures.append("candidate_local_pair_contaminated_by_registry_gold_star")
                     if treatment.get("candidate_injected") is not True:
                         failures.append("candidate_contract_not_injected_into_treatment")
                     if control.get("candidate_injected") is True:
                         failures.append("candidate_contract_leaked_into_control")
+                    if control.get("candidate_id") != candidate_contract["candidate_id"]:
+                        failures.append("control_candidate_identity_mismatch")
+                    if control.get("candidate_sha256") != candidate_contract["candidate_sha256"]:
+                        failures.append("control_candidate_hash_mismatch")
                     if treatment.get("candidate_id") != candidate_contract["candidate_id"]:
                         failures.append("candidate_identity_mismatch")
                     if treatment.get("candidate_sha256") != candidate_contract["candidate_sha256"]:
