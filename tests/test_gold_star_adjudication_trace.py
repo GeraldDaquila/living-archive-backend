@@ -1,4 +1,4 @@
-import asyncio
+import json\nimport asyncio
 import ast
 from pathlib import Path
 
@@ -1013,3 +1013,32 @@ def test_provider_candidate_trace_is_request_local_and_route_bound():
         assert trace.current_provider_candidate_events()["candidate_event_count"] == 1
     finally:
         trace.end_request_context(token_a)
+
+
+def test_provider_candidate_trace_serialization_is_fixed_schema_and_correlated():
+    token = trace.begin_request_context("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+    try:
+        trace.begin_composition_attempt()
+        trace.build_adjudication_trace(_contribution())
+        trace.begin_provider_route("general_guide_composition")
+        trace.record_provider_candidate_event(
+            "general_guide_composition", candidate_id="provider-a.model-x",
+            stage="attempt", disposition="attempt_timeout",
+            health_tier="degraded", fallback_ordinal=2, elapsed_ms_bucket=4100,
+        )
+        current = trace.current_request_context()
+        events = trace.current_provider_candidate_events()
+        envelope = {
+            "request_correlation_id": current["request_id"],
+            "event_count": events["candidate_event_count"],
+            "truncated": events["candidate_events_truncated"],
+            "events": events["candidate_events"],
+        }
+        assert envelope["request_correlation_id"] == "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        assert envelope["event_count"] == 1
+        assert envelope["events"][0]["elapsed_ms_bucket"] == 8000
+        assert set(envelope) == {"request_correlation_id", "event_count", "truncated", "events"}
+        assert "query" not in json.dumps(envelope)
+        assert "answer" not in json.dumps(envelope)
+    finally:
+        trace.end_request_context(token)
