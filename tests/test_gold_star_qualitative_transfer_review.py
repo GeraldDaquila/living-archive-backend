@@ -556,6 +556,9 @@ def test_inventory_counts_grow_from_records_without_editing_stored_totals():
     assert after["legacy_audit_metadata_drift"]["integrity_audit.approved_gold_star_count"]["derived"] == (
         before["approved_gold_star_count"] + 1
     )
+    assert after["legacy_audit_metadata_drift"]["integrity_audit.active_quality_contributor_count"]["derived"] == (
+        before["active_runtime_gold_star_count"] + 1
+    )
 
 
 def test_diagnostic_record_does_not_increase_approved_or_active_inventory():
