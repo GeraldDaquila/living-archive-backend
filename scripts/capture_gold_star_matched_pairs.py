@@ -482,7 +482,10 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
             "provider_boundary_attempts": boundary_attempts,
             "response_provenance": payload.get("response_provenance") or {},
             "answer_envelope": payload.get("answer_envelope"),
-            "candidate_id": state.get("candidate_id"),\n            "candidate_sha256": state.get("candidate_sha256"),\n            "candidate_injected": state.get("candidate_injected", False),\n            "retrieved_candidates": state["retrieved_candidates"],
+            "candidate_id": state.get("candidate_id"),
+            "candidate_sha256": state.get("candidate_sha256"),
+            "candidate_injected": state.get("candidate_injected", False),
+            "retrieved_candidates": state["retrieved_candidates"],
             "provider_adjudication": state["provider_adjudication"],
             "auxiliary_claim_adjudication": state["auxiliary_claim_adjudication"],
             "base_system_prompt_sha256": state["base_system_prompt_sha256"],
@@ -557,7 +560,8 @@ async def capture(args) -> dict:
     candidate_contract = None
     if candidate_local:
         from gold_star_95_candidate_local_injection import load_candidate
-        candidate_path = getattr(args, "candidate_path", None)\n        candidate_contract = load_candidate(candidate_path) if candidate_path else load_candidate()
+        candidate_path = getattr(args, "candidate_path", None)
+        candidate_contract = load_candidate(candidate_path) if candidate_path else load_candidate()
     suite, cases, target_lesson_id = _load_cases(getattr(args, "case_set", CASE_SET_PATH))
     runtime_commit = _git_sha()
     registry_bytes = (
@@ -695,7 +699,9 @@ async def capture(args) -> dict:
     provider_bank._provider_call_timeout = evaluation_provider_call_timeout
     provider_bank._quota_guarded_call = evaluation_quota_guarded_call
     provider_bank.select = evaluation_select
-    restore_observers = _install_observers(\n        composition, main, candidate_local=candidate_local, candidate_contract=candidate_contract\n    )
+    restore_observers = _install_observers(
+        composition, main, candidate_local=candidate_local, candidate_contract=candidate_contract
+    )
     def restore():
         restore_observers()
         provider_bank._provider_call_timeout = original_provider_call_timeout
@@ -842,9 +848,12 @@ async def capture(args) -> dict:
                 # through the same route. Pairing also includes the exact shared user
                 # message hash; treatment's adaptive system prompt hash is retained per arm.
                 base_prompt_fingerprint = _sha256(
-                    "NON_ADAPTIVE_BASE_SYSTEM_PROMPT_SHA256\n"
+                    "NON_ADAPTIVE_BASE_SYSTEM_PROMPT_SHA256
+"
                     + str(control["base_system_prompt_sha256"] or "")
-                    + "\nUSER_CONTENT_SHA256\n"
+                    + "
+USER_CONTENT_SHA256
+"
                     + str(control["user_content_sha256"] or "")
                 )
                 generation_config = _generation_config_for_lane(
@@ -915,7 +924,10 @@ async def capture(args) -> dict:
         "evaluation_id": suite["evaluation_id"],
         "target_benchmark_id": target_lesson_id,
         "case_set_sha256": _sha256(CASE_SET_PATH.read_bytes() if getattr(args, "case_set", CASE_SET_PATH) == CASE_SET_PATH else Path(args.case_set).read_bytes()),
-        "evaluation_mode": "gold_star_95_candidate_local_same_provider_model_paired_generation" if candidate_local else "local_candidate_same_provider_model_paired_generation",\n        "candidate_local": candidate_local,\n        "candidate_id": candidate_contract["candidate_id"] if candidate_local else None,\n        "candidate_sha256": candidate_contract["candidate_sha256"] if candidate_local else None,
+        "evaluation_mode": "gold_star_95_candidate_local_same_provider_model_paired_generation" if candidate_local else "local_candidate_same_provider_model_paired_generation",
+        "candidate_local": candidate_local,
+        "candidate_id": candidate_contract["candidate_id"] if candidate_local else None,
+        "candidate_sha256": candidate_contract["candidate_sha256"] if candidate_local else None,
         "semantic_certification": False,
         "runtime_commit": runtime_commit,
         "provider": provider,
@@ -1071,7 +1083,8 @@ def main_cli() -> int:
     unblinding_key = report.pop("_unblinding_key")
     evaluation_template = _build_evaluation_template(report)
     (output_dir / "matched-pair-evidence.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps(report, ensure_ascii=False, indent=2) + "
+", encoding="utf-8"
     )
     (output_dir / "blind-review-package.json").write_text(
         json.dumps({
@@ -1092,13 +1105,16 @@ def main_cli() -> int:
                 "no_doorway_requested_or_permitted",
                 "dimension_not_applicable_to_case",
             ],
-        }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        }, ensure_ascii=False, indent=2) + "
+", encoding="utf-8"
     )
     (output_dir / "unblinding-key.json").write_text(
-        json.dumps(unblinding_key, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps(unblinding_key, ensure_ascii=False, indent=2) + "
+", encoding="utf-8"
     )
     (output_dir / "paired-evaluation-template.json").write_text(
-        json.dumps(evaluation_template, ensure_ascii=False, indent=2) + "\n",
+        json.dumps(evaluation_template, ensure_ascii=False, indent=2) + "
+",
         encoding="utf-8",
     )
     summary = {
