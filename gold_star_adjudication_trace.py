@@ -773,7 +773,7 @@ from __future__ import annotations
 
 from typing import Any, Mapping
 
-MAX_PROVIDER_EVENTS = 8
+MAX_PROVIDER_EVENTS = 16
 _PROVIDER_STAGES = {
     "eligibility", "health", "admission", "attempt", "validation", "terminal"
 }
