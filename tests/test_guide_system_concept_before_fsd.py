@@ -124,3 +124,26 @@ def test_shared_json_sender_preserves_safety_priority():
     safety = json.loads(body.decode("utf-8"))
     assert safety["response"] == "Safety response takes priority."
     assert "event_pattern_structure_contract" not in safety
+
+
+
+def test_abstract_signs_and_pattern_questions_stay_guide_owned_before_fsd():
+    from main import _is_fsd_request
+
+    questions = (
+        "What are common signs of a system organized around the wrong purpose?",
+        "What are typical indicators that an institution is misaligned with its purpose?",
+        "What might be recognizable symptoms of an organization serving the wrong ends?",
+        "What are common patterns in systems where the stated purpose and actual means diverge?",
+    )
+    for question in questions:
+        assert not _is_fsd_request(question), question
+
+
+def test_concrete_symptom_led_and_explicit_fsd_requests_still_route_to_fsd():
+    from main import _is_fsd_request
+
+    assert _is_fsd_request(
+        "Our organization repeatedly misses its stated service goal, staff report conflicting priorities, and outcomes keep worsening. Help diagnose what is happening."
+    )
+    assert _is_fsd_request("Please take me through the Fractal Systems Diagnostic.")
