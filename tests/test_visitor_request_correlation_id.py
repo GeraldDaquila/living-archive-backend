@@ -114,3 +114,26 @@ def test_live_smoke_does_not_claim_a_production_log_join_without_asserting_one()
     ).read_text(encoding="utf-8")
     assert "not a live app-log telemetry join" in workflow
     assert "matching final-delivery telemetry" not in workflow
+
+
+def test_live_smoke_artifact_is_content_free_and_records_response_length_only():
+    workflow = (
+        Path(__file__).resolve().parents[1]
+        / ".github"
+        / "workflows"
+        / "live-gold-star-visitor-smoke.yml"
+    ).read_text(encoding="utf-8")
+    assert '"response_chars": len(answer)' in workflow
+    assert '"response_excerpt"' not in workflow
+    assert 'answer[:600]' not in workflow
+
+
+def test_live_smoke_artifact_keeps_exact_correlation_id_for_future_log_join():
+    workflow = (
+        Path(__file__).resolve().parents[1]
+        / ".github"
+        / "workflows"
+        / "live-gold-star-visitor-smoke.yml"
+    ).read_text(encoding="utf-8")
+    assert '"request_correlation_id": request_correlation_id' in workflow
+    assert "not a live app-log telemetry join" in workflow
