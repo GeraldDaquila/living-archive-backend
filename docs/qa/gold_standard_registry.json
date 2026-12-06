@@ -15959,7 +15959,7 @@
       "query": "How should a person act when they cannot model the whole system?",
       "expected_response": "When a person cannot model the whole system, the most reliable approach is to work with the parts that are within their influence, test those interventions, and remain attentive to feedback without claiming to understand the totality. This is a useful, practical posture for acting responsibly in complex situations.\n\nFirst, identify the smallest set of variables you can plausibly affect. In any large system—whether a team, an organization, or a social arrangement—there are always levers that an individual can move: a decision you make, a conversation you initiate, a process you adjust. Focus your attention there rather than trying to predict or control distant outcomes.\n\nSecond, treat your actions as experiments: Make a change, observe what happens, and adjust accordingly. This reversibility keeps you from committing to a course you cannot back out of, and it creates a loop of learning that is itself a form of modeling—just a small, local one.\n\nThird, distinguish between what you can influence and what you cannot. Systems thinking can increase the illusion that everything is connected and therefore everything is controllable. That is rarely the case. Acknowledge the limits of your view; do not fill the gap with assumptions about how the whole works.\n\nFinally, stay attentive to the system’s response. If your small interventions produce unintended consequences, that is information, not failure. It signals that the system is larger than your model, and it invites you to recalibrate rather than double down.\n\nIn short: act on what you can affect, test your actions, acknowledge the system’s scale, and let feedback guide the next step.",
       "expected_doorway": null,
-      "doorway_status": "NOT_EVALUATED",
+      "doorway_status": "INTENTIONALLY_NONE_APPROVED",
       "rating_out_of_10": 9.6,
       "approval_state": "User reviewed the live visitor-facing response screenshot and explicitly instructed elevation as Gold Star on 2026-12-06.",
       "user_reviewed_response": true,
@@ -15982,10 +15982,10 @@
           "visitor_question": "How should a person act when they cannot model the whole system?",
           "screenshot_filename": "image(20261206-113054).webp",
           "screenshot_sha256": "3d74ff9d27c228d33ac25cee3f0f354c48d5b48cf584bb9e737827a61d916e3b",
-          "doorway_decision": "NOT_EVALUATED",
+          "doorway_decision": "INTENTIONALLY_NONE_APPROVED",
           "doorway_title": "",
           "doorway_url": "",
-          "evidence_boundary": "The screenshot establishes the visitor question and rendered answer reviewed by the user. It does not establish destination URL, request-level provider provenance, deployment identity bound to the screenshot, runtime retrieval, cross-question transfer, or adaptive contribution."
+          "evidence_boundary": "The screenshot establishes the visitor question and rendered answer reviewed by the user. It does not establish destination URL, request-level provider provenance, deployment identity bound to the screenshot, runtime retrieval, cross-question transfer, or adaptive contribution. No continuation card is visible in the screenshot; the doorway is explicitly withheld, not inferred."
         }
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
