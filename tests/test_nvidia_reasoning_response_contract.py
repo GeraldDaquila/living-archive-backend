@@ -151,7 +151,7 @@ def test_guide_arbitration_prefers_nvidia_super_vl_direct_answer_lane(monkeypatc
     assert selected[0]["model"] == NVIDIA_SUPER_VL
 
 
-def test_guide_arbitration_places_healthy_groq_120b_after_openrouter(monkeypatch):
+def test_guide_arbitration_prefers_groq_120b_within_healthy_lane(monkeypatch):
     candidates = [
         {
             "provider": "openrouter",
@@ -221,11 +221,11 @@ def test_guide_arbitration_places_healthy_groq_120b_after_openrouter(monkeypatch
     assert [(x["provider"], x["model"]) for x in selected[:3]] == [
         ("gemini", "gemini-3.8-flash"),
         ("mistral", "mistral-small-latest"),
-        ("groq", "openai/gpt-oss-20b"),
+        ("openrouter", "openrouter/free"),
     ]
 
 
-def test_guide_arbitration_does_not_promote_rate_limited_groq_120b(monkeypatch):
+def test_guide_arbitration_prefers_healthy_openrouter_over_half_open_groq(monkeypatch):
     candidates = [
         {
             "provider": "openrouter",
