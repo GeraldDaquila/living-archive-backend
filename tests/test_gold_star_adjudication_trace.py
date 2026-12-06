@@ -940,6 +940,7 @@ def test_provider_candidate_trace_is_bounded_and_content_free():
         result = trace.current_provider_candidate_events()
         assert result["candidate_event_count"] == trace.MAX_PROVIDER_EVENTS
         assert result["candidate_events_truncated"] is True
+        assert all(event["elapsed_ms_bucket"] == 2000 for event in result["candidate_events"])
         assert all(set(event) == {
             "candidate_ordinal", "candidate_id", "stage", "disposition",
             "health_tier", "half_open", "fallback_ordinal", "elapsed_ms_bucket"
