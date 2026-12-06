@@ -2,7 +2,6 @@ name: Gate 3 Recovery Delivery Test
 
 on:
   pull_request:
-    branches: [main]
     paths:
       - "tests/test_gate3_real_finalizer_outer_recovery_delivery.py"
       - "visitor_failure_recovery.py"
