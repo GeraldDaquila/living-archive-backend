@@ -48,3 +48,12 @@ def test_capture_acceptance_rejects_registry_lesson_contamination():
     assert 'if control["retrieved_candidates"] or treatment["retrieved_candidates"]' in source
     assert 'control_candidate_identity_mismatch' in source
     assert 'control_candidate_hash_mismatch' in source
+
+
+def test_candidate_local_report_does_not_claim_registry_retrieval_or_application():
+    source = open("scripts/capture_gold_star_matched_pairs.py", encoding="utf-8").read()
+    assert '"target_benchmark_id": None if candidate_local else target_lesson_id' in source
+    assert '"target_candidate_id": candidate_contract["candidate_id"] if candidate_local else None' in source
+    assert '"registry_retrieval_selection_application": "not_applicable_candidate_local_prompt_injection" if candidate_local else "measured"' in source
+    assert '"candidate_local_injection_verified": bool(candidate_local and treatment.get("candidate_injected") is True' in source
+    assert 'Registry lesson retrieval, provider selection, and registry application ' in source
