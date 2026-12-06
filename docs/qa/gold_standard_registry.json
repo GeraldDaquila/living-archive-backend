@@ -15982,7 +15982,7 @@
           "visitor_question": "How should a person act when they cannot model the whole system?",
           "screenshot_filename": "image(20261206-113054).webp",
           "screenshot_sha256": "3d74ff9d27c228d33ac25cee3f0f354c48d5b48cf584bb9e737827a61d916e3b",
-          "doorway_decision": "INTENTIONALLY_NONE_APPROVED",
+          "doorway_decision": "INTENTIONALLY_NONE",
           "doorway_title": "",
           "doorway_url": "",
           "evidence_boundary": "The screenshot establishes the visitor question and rendered answer reviewed by the user. It does not establish destination URL, request-level provider provenance, deployment identity bound to the screenshot, runtime retrieval, cross-question transfer, or adaptive contribution. No continuation card is visible in the screenshot; the doorway is explicitly withheld, not inferred."
@@ -16024,7 +16024,7 @@
       }
     }
   ],
-  "last_reconciliation_note": "Admitted general-guide-measurement-improve-damage-system-2026-12-06 as an immutable standalone response-quality Gold Star exemplar after pre-admission visitor screenshot review and explicit user approval. The visible continuation title was independently verified against published WordPress post 44296 and its canonical permalink. No runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial is granted.",
+  "last_reconciliation_note": "Admitted general-guide-measurement-improve-damage-system-2026-12-06 and general-guide-act-responsibly-without-whole-system-model-2026-12-06 as immutable standalone response-quality Gold Star exemplars after pre-admission visitor screenshot review and explicit user approval. The first record has independently verified continuation permalink; the second explicitly records no doorway in the supplied screenshot. Neither grants runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial.",
   "learning_contract": {
     "contract_id": "living-archive-guide-continuous-learning-loop",
     "contract_version": "1.0.0",
@@ -16155,7 +16155,7 @@
   "integrity_audit": {
     "last_audit_date": "2026-12-06",
     "approved_gold_star_count": 232,
-    "registry_record_count": 273,
+    "registry_record_count": 274,
     "review_reconciliation": "232 approved records: 140 active runtime-transfer contributors and 92 approved non-runtime records, including 91 response-quality exemplars (89 standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
