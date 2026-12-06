@@ -16,9 +16,16 @@ def test_explicit_transfer_matches_active_structure_agency_lesson():
     result = lessons.select_lesson(
         "How do local choices relate to wider institutional and social circumstances?"
     )
-    assert result
-    assert result["benchmark_id"] == "general-guide-cross-scale-orientation-refined-gold-standard-2026-11-15"
-    assert result["exact"] is False
+    assert result is None
+
+    bounded = lessons.select_lesson(
+        "How should I act within a complex interconnected system when I cannot predict its effects?"
+    )
+    assert bounded is not None
+    assert bounded["benchmark_id"] == (
+        "general-guide-act-responsibly-without-whole-system-model-2026-12-06"
+    )
+    assert bounded["exact"] is False
 
 
 def test_active_approved_gold_star_is_loaded_for_runtime_transfer():
