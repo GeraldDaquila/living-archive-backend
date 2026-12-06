@@ -121,7 +121,7 @@ jobs:
           with open("live-gold-star-smoke-results.json", "w", encoding="utf-8") as f:
               json.dump({
                   "expected_deployment_commit": expected_commit,
-                  "production_identity": audit,
+                  "production_identity": {\n                      "deployment_commit_sha": audit.get("deployment_commit_sha"),\n                      "version": audit.get("version"),\n                      "fingerprint": audit.get("fingerprint"),\n                  },
                   "visitor_cases": results,
               }, f, ensure_ascii=False, indent=2)
           print("LIVE VISITOR SMOKE PASSED: both visitor POSTs returned substantive responses with valid request-local correlation IDs. This smoke validates live response IDs, not a live app-log telemetry join; token-to-terminal linkage is covered by a synthetic ASGI unit test.")
