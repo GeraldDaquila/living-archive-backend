@@ -16,9 +16,16 @@ def test_explicit_transfer_matches_active_structure_agency_lesson():
     result = lessons.select_lesson(
         "How do local choices relate to wider institutional and social circumstances?"
     )
-    assert result
-    assert result["benchmark_id"] == "general-guide-cross-scale-orientation-refined-gold-standard-2026-11-15"
-    assert result["exact"] is False
+    assert result is None
+
+    bounded = lessons.select_lesson(
+        "How should I act within a complex interconnected system when I cannot predict its effects?"
+    )
+    assert bounded is not None
+    assert bounded["benchmark_id"] == (
+        "general-guide-act-responsibly-without-whole-system-model-2026-12-06"
+    )
+    assert bounded["exact"] is False
 
 
 def test_active_approved_gold_star_is_loaded_for_runtime_transfer():
@@ -185,15 +192,13 @@ def test_deterministic_fallback_eligibility_is_explicit_not_inferred_from_adapti
     assert item["deterministic_fallback_eligible"] is False
 
 
-def test_cross_question_gold_star_contribution_cannot_claim_deterministic_answer_authority():
+def test_cross_question_gold_star_contribution_abstains_on_unreviewed_scale_relationship():
     result = lessons.active_quality_contribution(
         "How do local choices relate to wider institutional and social circumstances?"
     )
-    assert result
-    assert result["exact"] is False
-    assert result["authority_mode"] == "structural_guidance_only"
-    assert "expected_response" not in result
-    assert "deterministic_fallback_eligible" not in result
+    # This prompt has no reviewed cross-scale exemplar. Lexical overlap with
+    # intergenerational stewardship must not create an unrelated contribution.
+    assert result is None
 
 
 def test_deterministic_fallback_contribution_requires_explicit_capability():
@@ -398,3 +403,16 @@ def test_relational_synthesis_gold_star_transfers_to_held_out_concept_pair():
         "general-guide-relational-synthesis-concept-pairs-2026-11-24"
     )
     assert result["exact"] is False
+
+
+def test_bounded_action_gold_star_requires_reviewed_incomplete_system_context():
+    unrelated = "How do local choices relate to wider institutional and social circumstances?"
+    assert lessons.select_lesson(unrelated) is None
+    qualifying = "How should I act when I cannot model the whole interconnected system?"
+    selected = lessons.select_lesson(qualifying)
+    assert selected is not None
+    assert selected["benchmark_id"] == "general-guide-act-responsibly-without-whole-system-model-2026-12-06"
+    assert selected["runtime_transfer"] is True
+    assert selected["deterministic_fallback_eligible"] is False
+    high_stakes = "How should I act in this medical emergency when I cannot model the whole system?"
+    assert lessons.select_lesson(high_stakes) is None

@@ -52,15 +52,19 @@ def test_historical_batch_audit_distinguishes_snapshot_from_current_registry():
     assert batch["totals"]["canonical_registry_records"] <= len(registry["records"])
     assert batch["totals"]["canonical_approved_gold_standards"] <= len(approved)
     assert batch["totals"]["canonical_runtime_transfer_approved"] <= len(runtime_transfer)
+    post_snapshot_activation = "general-guide-act-responsibly-without-whole-system-model-2026-12-06"
     general_purpose_runtime_transfer = [
         record for record in approved
         if record.get("subsystem") == "general-purpose-guide"
         and record.get("runtime_transfer") is True
+        and record.get("benchmark_id") != post_snapshot_activation
     ]
     assert batch["totals"]["general_purpose_runtime_transfer_records"] == len(
         general_purpose_runtime_transfer
     )
-    assert batch["totals"]["general_purpose_transfer_map_entries"] == len(
+    # The batch audit is a frozen historical snapshot; the current transfer
+    # map may grow as later lessons are approved and activated.
+    assert batch["totals"]["general_purpose_transfer_map_entries"] <= len(
         transfer_map["entries"]
     )
     assert batch["totals"]["historical_batch_classifications"] == len(

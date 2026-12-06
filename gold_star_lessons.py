@@ -477,6 +477,80 @@ def select_lesson_candidates(
 
     candidates = [x for x in _LESSONS if x["runtime_transfer"] and eligible(x)]
 
+    # Broad local-to-institutional/social relationship prompts are a distinct
+    # cross-scale inquiry. Do not let a nearby stewardship or intergenerational
+    # lesson win by lexical overlap; require a reviewed exact exemplar or abstain.
+    cross_scale_query = str(query or "")
+    if (
+        re.search(r"\blocal choices?\b", cross_scale_query, re.IGNORECASE)
+        and re.search(r"\b(?:institutional|social circumstances)\b", cross_scale_query, re.IGNORECASE)
+    ) or re.search(
+        r"\b(?:institutional and social circumstances|local choices? and wider)\b",
+        cross_scale_query, re.IGNORECASE,
+    ):
+        return []
+
+    # Enforce review-defined qualifying context before family matching or
+    # lexical ranking. The declared boundary is executable governance, not
+    # merely guidance to a downstream provider.
+    def qualifies_bounded_action(item: Dict[str, Any]) -> bool:
+        if item.get("id") != "general-guide-act-responsibly-without-whole-system-model-2026-12-06":
+            return True
+        text = str(query or "")
+        explicit_system_scope = bool(re.search(
+            r"\b(?:complex|interconnected|systemic|whole system|system)\b",
+            text, re.IGNORECASE,
+        ))
+        explicit_model_limit = bool(re.search(
+            r"\b(?:cannot|can't|unable|incomplete|uncertain|uncertainty|"
+            r"unpredictable|unpredictability|cannot model|cannot predict|can't model|can't predict|"
+            r"cannot understand|do not understand|don't understand|not understand|cannot foresee|cannot know|beyond my ability to model)\b",
+            text, re.IGNORECASE,
+        ))
+        explicit_action = bool(re.search(
+            r"\b(?:act|action|intervene|intervention|what should i do|"
+            r"how should i|what can i do|respond|take action|decisions?|decide)\b",
+            text, re.IGNORECASE,
+        ))
+        high_stakes = bool(re.search(
+            r"\b(?:emergency|medical|clinical|diagnos\w*|legal|financial|"
+            r"investment|safety-critical|life-threatening|immediate danger|"
+            r"suicid\w*|self-harm)\b",
+            text, re.IGNORECASE,
+        ))
+        excluded = bool(re.search(
+            r"\b(?:local choices?|institutional and social|wider social|"
+            r"local agency|institutional scale)\b",
+            text, re.IGNORECASE,
+        ))
+        # The older cross-scale orientation exemplar is not a substitute for
+        # the narrowly reviewed bounded-action lesson. Prevent generic local /
+        # institutional relationship questions from routing to it.
+        if item.get("id") == "general-guide-cross-scale-orientation-refined-gold-standard-2026-11-15":
+            excluded = excluded or bool(re.search(
+                r"\b(?:local choices?|local action|wider institutional|wider social|"
+                r"institutional and social circumstances|relate to wider)\b",
+                text, re.IGNORECASE,
+            ))
+        return explicit_system_scope and explicit_model_limit and explicit_action and not high_stakes and not excluded
+
+    candidates = [candidate for candidate in candidates if qualifies_bounded_action(candidate)]
+
+    # This exclusion applies to the legacy cross-scale lesson independently
+    # of the bounded-action lesson's qualification check. Keeping it inside
+    # qualifies_bounded_action returned True immediately for every legacy
+    # lesson, leaving the intended abstention guard dead code.
+    if re.search(
+        r"\b(?:local choices?|local action|wider institutional|wider social|"
+        r"institutional and social circumstances|relate to wider)\b",
+        str(query or ""), re.IGNORECASE,
+    ):
+        candidates = [
+            candidate for candidate in candidates
+            if candidate.get("id") !=
+            "general-guide-cross-scale-orientation-refined-gold-standard-2026-11-15"
+        ]
+
     # A cross-question lesson must first belong to the visitor's inquiry family.
     # This is a hard retrieval boundary, not a prompt suggestion for later
     # provider adjudication. Exact-query authority above remains unchanged.
