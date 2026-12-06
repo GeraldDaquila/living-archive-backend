@@ -548,6 +548,11 @@ async def capture(args) -> dict:
     from gold_star_evaluation_context import evaluation_context
     from general_guide_composition import CONTRACT_VERSION as COMPOSITION_CONTRACT_VERSION
 
+    candidate_local = bool(getattr(args, "candidate_local", False))
+    candidate_contract = None
+    if candidate_local:
+        from gold_star_95_candidate_local_injection import load_candidate
+        candidate_contract = load_candidate(getattr(args, "candidate_path", None) or None)
     suite, cases, target_lesson_id = _load_cases(getattr(args, "case_set", CASE_SET_PATH))
     runtime_commit = _git_sha()
     registry_bytes = (
