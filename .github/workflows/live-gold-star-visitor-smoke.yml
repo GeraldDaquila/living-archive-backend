@@ -2,7 +2,7 @@ name: Live Gold Star visitor smoke
 
 on:
   # Live visitor requests require deliberate manual dispatch; never auto-run after CI.
-  workflow_dispatch
+  workflow_dispatch:
 
 permissions:
   contents: read
