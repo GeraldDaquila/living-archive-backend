@@ -1322,16 +1322,6 @@
       "activation": "active_quality_contributor",
       "authorization": "The user first explicitly approved Gold Star elevation, then, after being told the record was standalone and not a runtime contributor, instructed “continue and merge to main” on 2026-12-02. This authorizes the separately governed, bounded structural transfer described in the qualitative review; it does not authorize exact-answer or deterministic fallback authority.",
       "transfer_scope": "Structural guidance only. Preserve epistemic limits, separate direct observation from interpretation, invite direct sensory checking, and distinguish unknowns. Never reuse the approved answer text, examples, factual claims, or doorway."
-    },
-    {
-      "benchmark_id": "general-guide-act-responsibly-without-whole-system-model-2026-12-06",
-      "question": "How should a person act when they cannot model the whole system?",
-      "reasoning_family": "bounded_action_under_incomplete_system_model",
-      "transferable_discipline": "When acting in a complex system that cannot be fully modeled, bound the action to a plausible sphere of influence, assess stakes and affected people, prefer reversible interventions where safe, monitor feedback, and revise or stop when consequences challenge the model. Never confuse influence with control or local experimentation with proof of whole-system understanding.",
-      "qualifying_context": "Complex systems questions about responsible action under incomplete models, bounded influence, reversible intervention, feedback, uncertainty, and adaptation, where stakes permit local experimentation and the visitor is not seeking an exact fact or a high-stakes directive.",
-      "abstention_boundary": "Do not recommend local experiments when stakes are high, harm may be irreversible, legal/safety duties apply, or affected people have not been considered. Do not universalize this discipline, claim full-system understanding, or treat feedback as sufficient without evidence and responsibility.",
-      "activation": "active_quality_contributor",
-      "activation_authority": "Explicit user request to make this Gold Star live on 2026-12-06; governed runtime structural lesson only, not exact-answer authority or deterministic fallback."
     }
   ]
 }
