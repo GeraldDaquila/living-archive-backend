@@ -1,6 +1,6 @@
 {
   "purpose": "Connector-triggerable WP3 paired capture dispatch token. Change this file and commit with [wp3-paired-capture] to start the existing guarded capture workflow.",
-  "dispatch_token": "initial",
+  "dispatch_token": "2026-12-06T00:20:00Z-run-001",
   "target_policy": "allowlisted mirror or standalone QA only; never primary production",
   "evidence_policy": "exact runtime SHA and attributable final LLM provenance required"
 }
