@@ -345,16 +345,24 @@ def wait_for_runtime_identity(base_url: str, expected_source_sha256: str, timeou
 
 def _path_capture_metadata(runtime: dict, *, path: str, transport: dict | None = None, provenance: dict | None = None) -> dict:
     body = (transport or {}).get("body") or {}
+    trace = body.get("provider_route_trace")
+    trace = trace if isinstance(trace, dict) else None
     return {
         "path": path,
         "captured_at": datetime.now(timezone.utc).isoformat(),
         "runtime_identity": runtime,
         "request_id": body.get("request_id"),
+        "request_correlation_id": body.get("request_correlation_id"),
+        "provider_route_trace": trace,
         "transport_status": (transport or {}).get("status"),
         "transport_error": (transport or {}).get("error"),
         "provider_provenance": provenance or {},
         "processing": body.get("processing"),
         "route_source": body.get("route_source") or body.get("origin_route_source"),
+    }
+
+
+get("route_source") or body.get("origin_route_source"),
     }
 
 
