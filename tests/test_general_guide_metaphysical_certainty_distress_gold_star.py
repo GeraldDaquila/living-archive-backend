@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REGISTRY = ROOT / "docs" / "qa" / "gold_standard_registry.json"
+REGISTRY = ROOT / "docs" / "qa" / "gold_standard_registry.json
 NEAR_MISS_FIXTURE = ROOT / "tests" / "fixtures" / "general_guide_metaphysical_certainty_distress_gold_star.json"
 APPROVED_FIXTURE = ROOT / "tests" / "fixtures" / "general_guide_metaphysical_certainty_distress_response_gold_star.json"
 NEAR_MISS_ID = "general-guide-metaphysical-certainty-during-distress-2026-11-27"
@@ -57,7 +57,9 @@ def test_registry_audit_counts_reconcile_without_changing_active_learning_popula
     registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
     approved = [item for item in registry["records"] if item["status"] == "USER_APPROVED_GOLD_STANDARD"]
     active = [item for item in approved if item.get("runtime_transfer") is True]
-    assert len(active) == 141  # Registry includes the newly approved bounded-action lesson.
+    # Gold Star #95 was deliberately removed from runtime transfer in the
+    # rollback state; the approved registry record remains preserved.
+    assert len(active) == 140
     assert registry["integrity_audit"]["approved_gold_star_count"] == len(approved)
     assert registry["integrity_audit"]["registry_record_count"] == len(registry["records"])
     assert registry["integrity_audit"]["active_quality_contributor_count"] == len(active)
