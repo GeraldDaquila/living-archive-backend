@@ -6,6 +6,7 @@ No provider, retrieval, Render, or production requests are made.
 """
 import asyncio
 import json
+import re
 
 import main
 from visitor_failure_recovery import compose_visitor_failure_recovery
@@ -81,6 +82,8 @@ def test_provider_free_recovery_basis_provenance_and_terminal_event_survive_real
     delivered, events = asyncio.run(_deliver_recovery(query))
 
     assert delivered["query"] == query
+    correlation_id = delivered["request_correlation_id"]
+    assert re.fullmatch(r"[0-9a-f]{32}", correlation_id or "")
     assert delivered["response"]
     assert delivered["answer_basis"]["kind"] == "general_knowledge"
     assert delivered["answer_basis"]["explanation"]
@@ -97,7 +100,7 @@ def test_provider_free_recovery_basis_provenance_and_terminal_event_survive_real
         if event == "gold_star_request_terminal"
     ]
     assert len(terminal) == 1
-    assert terminal[0]["request_id"] == delivered["request_correlation_id"]
+    assert terminal[0]["request_id"] == correlation_id
     assert terminal[0]["eligibility_disposition"] == "visitor_failure_recovery"
     assert terminal[0]["terminal_state"] == "no_composition_attempt"
 
