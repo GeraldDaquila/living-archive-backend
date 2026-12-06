@@ -794,9 +794,9 @@ def _safe_enum(value: Any, allowed: set[str], fallback: str) -> str:
 def _safe_identifier(value: Any) -> str:
     """Allow only short provider/model lane labels; never arbitrary error text."""
     text = str(value or "").strip()
-    if not text or len(text) > 48:
+    if not text or len(text) > 72:
         return "redacted_lane"
-    if not all(ch.isalnum() or ch in "._-" for ch in text):
+    if not all(ch.isalnum() or ch in "._-@/" for ch in text):
         return "redacted_lane"
     return text
 
