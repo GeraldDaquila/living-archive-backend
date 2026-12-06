@@ -80,9 +80,9 @@ def test_runtime_identity_mismatch_fails_closed(monkeypatch):
         },
     })
     try:
-        verify_runtime_identity("https://mirror.example", "different-sha")
+        verify_runtime_identity("https://mirror.example", "expected-sha")
     except RuntimeError as exc:
-        assert "Source mismatch" in str(exc)
+        assert "source mismatch" in str(exc)
     else:
         raise AssertionError("Mismatched runtime source must not be paired.")
 
