@@ -4003,14 +4003,14 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
                   ", state=" + str(state.get("state") or "healthy")
                   + _gold_star_provider_route_log_fields(operation))
             _operation_token = _PROVIDER_OPERATION_CONTEXT.set(operation)
-            try:
-                _gold_star_trace.record_provider_candidate_event(
+            _gold_star_trace.record_provider_candidate_event(
                 operation, candidate_id=provider + "." + model,
                 stage="attempt", disposition="attempt_started",
                 health_tier=str(state.get("state") or "unknown"),
                 fallback_ordinal=attempt_index - 1,
             )
-            raw_output = _quota_guarded_call(
+            try:
+                raw_output = _quota_guarded_call(
                     use_core, item, effective_messages, effective_max_tokens, effective_schema,
                     timeout_override=attempt_timeout,
                 )
