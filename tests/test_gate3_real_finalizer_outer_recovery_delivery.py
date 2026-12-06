@@ -333,9 +333,9 @@ def test_archive_passage_contrast_topic_clarification_survives_real_finalizer_ou
         "intent": "TOPICAL_INQUIRY",
         "response": recovery["response"],
         "recommendation": {
-            "title": recovery["doorway_title"],
-            "url": recovery["doorway_url"],
-            "rationale": recovery["doorway_rationale"],
+            "title": recovery.get("doorway_title", ""),
+            "url": recovery.get("doorway_url", ""),
+            "rationale": recovery.get("doorway_rationale", ""),
         },
         "canonical_doorway": {
             "title": recovery["doorway_title"],
@@ -393,8 +393,8 @@ def test_archive_passage_contrast_topic_clarification_survives_real_finalizer_ou
     delivered = json.loads(body)
     assert start["status"] == 200
     assert delivered["response"] == recovery["response"]
-    assert "Represent the two passages separately" in delivered["response"]
-    assert "Which subject or question should I search for in the Archive?" in delivered["response"]
+    assert "I could not verify two distinct, substantive Archive passages" in delivered["response"]
+    assert "I will not invent a pair or claim that the Archive contains a disagreement" in delivered["response"]
     assert delivered["response_provenance"]["provider"] == recovery["provider"]
     assert delivered["response_provenance"]["llm_invoked"] is False
     assert delivered["answer_basis"]["kind"] == "general_knowledge"
