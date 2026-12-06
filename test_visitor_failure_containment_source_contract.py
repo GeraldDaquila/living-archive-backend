@@ -42,7 +42,8 @@ class VisitorFailureContainmentSourceContractTests(unittest.TestCase):
                            and isinstance(n.value, ast.Call)
                            and isinstance(n.value.func, ast.Name)
                            and n.value.func.id == "compose_visitor_failure_recovery")
-        self.assertIn("basis_explanation", source_segment(call_parent))
+        self.assertEqual(source_segment(call_parent), "_visitor_recovery = compose_visitor_failure_recovery(query)")
+        self.assertIn('_visitor_recovery.get("basis_explanation")', MAIN)
         self.assertIn('"class": "visitor_failure_recovery"', MAIN)
         self.assertIn('"provider": "provider_independent_visitor_recovery"', MAIN)
         self.assertIn('"llm_invoked": False', MAIN)
@@ -60,8 +61,8 @@ class VisitorFailureContainmentSourceContractTests(unittest.TestCase):
         self.assertIn('}, 503)', MAIN)
 
     def test_recovery_does_not_claim_archive_grounding_when_unavailable(self):
-        self.assertIn("no Living Archive source attribution is claimed", RECOVERY)
-        self.assertIn("does not claim successful Archive search", RECOVERY)
+        self.assertIn("no Living Archive source", RECOVERY)
+        self.assertIn("does not claim that the Living Archive has been searched successfully", RECOVERY)
 
 
 if __name__ == "__main__":
