@@ -110,7 +110,7 @@ def test_basic_inquiry_deterministic_recovery_uses_only_closed_eligible_gold_sta
     assert 'if not all(term in discipline for term in plan["discipline_terms"]):' in renderer
     assert 'if not all(term in boundary for term in plan["boundary_terms"]):' in renderer
 
-def test_bounded_action_gold_star_is_active_structural_only():
+def test_bounded_action_gold_star_is_retained_as_standalone_exemplar():
     from gold_star_lessons import active_quality_contribution, deterministic_fallback_contribution
 
     record = next(
@@ -118,21 +118,16 @@ def test_bounded_action_gold_star_is_active_structural_only():
         if r.get("benchmark_id") == "general-guide-act-responsibly-without-whole-system-model-2026-12-06"
     )
     capabilities = record["gold_star_capabilities"]
-    assert record["runtime_transfer"] is True
-    assert capabilities["active_quality_contributor"] is True
+    assert record["runtime_transfer"] is False
+    assert capabilities["active_quality_contributor"] is False
+    assert capabilities["standalone_response_quality_exemplar"] is True
     assert capabilities["exact_answer_authority"] is False
     assert capabilities["deterministic_fallback_eligible"] is False
     assert capabilities["exact_question_only_serving"] is False
 
     qualifying = "How should I act when I cannot model the whole interconnected system?"
     contribution = active_quality_contribution(qualifying)
-    assert contribution is not None
-    assert contribution["benchmark_id"] == record["benchmark_id"]
-    assert contribution["authority_mode"] == "structural_guidance_only"
-    assert "discipline" in contribution
-    assert "response" not in contribution
-    assert "expected_response" not in contribution
-    assert "doorway" not in contribution
+    assert contribution is None or contribution["benchmark_id"] != record["benchmark_id"]
 
     assert resolve_exact_gold_standard(record["query"]) is None
     assert deterministic_fallback_contribution(qualifying) is None

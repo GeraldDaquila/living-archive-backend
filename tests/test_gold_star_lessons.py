@@ -12,7 +12,7 @@ def test_exact_question_preserves_its_canonical_runtime_transfer_setting():
     assert result["runtime_transfer"] is True
 
 
-def test_explicit_transfer_matches_active_structure_agency_lesson():
+def test_unapproved_runtime_transfer_is_withheld_and_related_questions_abstain():
     result = lessons.select_lesson(
         "How do local choices relate to wider institutional and social circumstances?"
     )
@@ -21,11 +21,7 @@ def test_explicit_transfer_matches_active_structure_agency_lesson():
     bounded = lessons.select_lesson(
         "How should I act within a complex interconnected system when I cannot predict its effects?"
     )
-    assert bounded is not None
-    assert bounded["benchmark_id"] == (
-        "general-guide-act-responsibly-without-whole-system-model-2026-12-06"
-    )
-    assert bounded["exact"] is False
+    assert bounded is None
 
 
 def test_active_approved_gold_star_is_loaded_for_runtime_transfer():
@@ -405,14 +401,3 @@ def test_relational_synthesis_gold_star_transfers_to_held_out_concept_pair():
     assert result["exact"] is False
 
 
-def test_bounded_action_gold_star_requires_reviewed_incomplete_system_context():
-    unrelated = "How do local choices relate to wider institutional and social circumstances?"
-    assert lessons.select_lesson(unrelated) is None
-    qualifying = "How should I act when I cannot model the whole interconnected system?"
-    selected = lessons.select_lesson(qualifying)
-    assert selected is not None
-    assert selected["benchmark_id"] == "general-guide-act-responsibly-without-whole-system-model-2026-12-06"
-    assert selected["runtime_transfer"] is True
-    assert selected["deterministic_fallback_eligible"] is False
-    high_stakes = "How should I act in this medical emergency when I cannot model the whole system?"
-    assert lessons.select_lesson(high_stakes) is None
