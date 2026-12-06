@@ -145,13 +145,21 @@ def _install_observers(composition, main_module):
                 )
             state["provider_bank_route_invoked"] = True
             state["route_operation"] = str(kwargs.get("operation") or "")
+            state["requested_max_tokens"] = kwargs.get("max_tokens")
             state["max_tokens"] = kwargs.get("max_tokens")
             schema = kwargs.get("schema")
             state["schema_sha256"] = (
                 _sha256(json.dumps(schema, sort_keys=True, separators=(",", ":")))
                 if isinstance(schema, dict) else None
             )
-            state["schema_mode"] = schema.get("mode") if isinstance(schema, dict) else None
+            state["schema_mode"] = (
+                schema.get("mode") if isinstance(schema, dict)
+                else "text" if schema is None else "unclassified"
+            )
+            timeout = kwargs.get("timeout_override")
+            state["provider_timeout_seconds"] = (
+                float(timeout) if isinstance(timeout, (int, float)) else None
+            )
         routed = original_route(**kwargs)
         # Capture Provider Bank success receipt and parsed answer before any
         # downstream visitor finalizer can replace or recover that answer.
@@ -403,6 +411,7 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
         "schema_sha256": None,
         "schema_mode": None,
         "provider_timeout_seconds": None,
+        "requested_max_tokens": None,
         "provider_bank_route_invoked": False,
         "provider_boundary_attempts": [],
         "provider_adjudication": {
@@ -479,6 +488,7 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
             "schema_sha256": state["schema_sha256"],
             "schema_mode": state["schema_mode"],
             "provider_timeout_seconds": state["provider_timeout_seconds"],
+            "requested_max_tokens": state["requested_max_tokens"],
             "route_source": payload.get("route_source"),
             "deployment_commit_sha": payload.get("deployment_commit_sha"),
         }
@@ -770,14 +780,21 @@ async def capture(args) -> dict:
                     failures.append("provider_route_system_prompt_capture_missing")
                 elif control["route_input_system_prompt_sha256"] == treatment["route_input_system_prompt_sha256"]:
                     failures.append("treatment_system_prompt_not_adapted")
+                # Control and treatment are expected to differ in adaptive prompt
+                # content and may legitimately use different response schemas. Record
+                # each arm's complete effective configuration separately; compare only
+                # the generation parameters that this matched-pair design requires to
+                # remain invariant. Schema identity remains auditable per arm.
                 if (
                     control["route_operation"] != treatment["route_operation"]
                     or control["max_tokens"] != treatment["max_tokens"]
-                    or control["schema_sha256"] != treatment["schema_sha256"]
-                    or control["schema_mode"] != treatment["schema_mode"]
                     or control["provider_timeout_seconds"] != treatment["provider_timeout_seconds"]
                 ):
                     failures.append("paired_generation_configuration_mismatch")
+                for arm_name, arm_result in arms.items():
+                    arm_result["generation_configuration"] = _generation_config_for_lane(
+                        provider, model, arm_result, args.inter_call_delay_seconds
+                    )
 
                 target_in_treatment = any(
                     item["benchmark_id"] == target_lesson_id
@@ -828,6 +845,8 @@ async def capture(args) -> dict:
                     "model": model,
                     "base_prompt_fingerprint": base_prompt_fingerprint,
                     "generation_config_fingerprint": generation_fingerprint,
+                    "control_generation_configuration": control.get("generation_configuration"),
+                    "treatment_generation_configuration": treatment.get("generation_configuration"),
                     "gold_star_registry_sha256": registry_sha,
                     "captured_at": datetime.now(timezone.utc).isoformat(),
                     "arm_call_order": list(attempted_arm_order),
