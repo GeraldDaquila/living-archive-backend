@@ -43,7 +43,7 @@ def _git_sha() -> str:
     ).strip()
 
 
-def _install_observers(composition, main_module):
+def _install_observers(composition, main_module, *, candidate_local=False, candidate_contract=None):
     """Observe Gold Star application and Provider Bank adapter receipts in isolated QA."""
     import provider_bank as provider_bank_module
     original_provider_boundary_sink = provider_bank_module.get_provider_boundary_diagnostic_sink()
@@ -54,15 +54,20 @@ def _install_observers(composition, main_module):
     original_claim_adjudication = main_module._adjudicate_final_visitor_claims
 
     def observe_system_builder(question, **kwargs):
-        system_message = original_system_builder(question, **kwargs)
         state = CAPTURE_CONTEXT.get()
+        effective_kwargs = dict(kwargs)
+        if state is not None and candidate_local:
+            effective_kwargs["has_gold_star_guidance"] = True
+            effective_kwargs["gold_star_quality_instruction"] = (
+                candidate_contract["instruction"] if state.get("arm") == "treatment" else ""
+            )
+            state["candidate_id"] = candidate_contract["candidate_id"]
+            state["candidate_sha256"] = candidate_contract["candidate_sha256"]
+            state["candidate_injected"] = state.get("arm") == "treatment"
+        system_message = original_system_builder(question, **effective_kwargs)
         if state is not None:
-            # Rebuild the same request's non-adaptive base contract by removing
-            # only the two explicit treatment switches. This verifies that the
-            # arms differ by the governed Gold Star contribution, not by an
-            # unrelated question/context/system-contract change.
-            base_kwargs = dict(kwargs)
-            base_kwargs["has_gold_star_guidance"] = False
+            base_kwargs = dict(effective_kwargs)
+            base_kwargs["has_gold_star_guidance"] = True if candidate_local else False
             base_kwargs["gold_star_quality_instruction"] = ""
             base_system_message = original_system_builder(question, **base_kwargs)
             state["base_system_prompt_sha256"] = _sha256(base_system_message)
