@@ -751,6 +751,7 @@ try {
     replyRequestBodyKeys: Object.keys(replyRequest?.body || {}),
     historyFieldPresent,
     historyRoles,
+    historyEntries,
     expectedHistoryItemCount: expectedHistoryItems.length,
     foundHistoryItemCount: foundHistoryItems.length,
     foundHistoryItems,
