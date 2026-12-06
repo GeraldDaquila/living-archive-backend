@@ -477,6 +477,41 @@ def select_lesson_candidates(
 
     candidates = [x for x in _LESSONS if x["runtime_transfer"] and eligible(x)]
 
+    # Enforce review-defined qualifying context before family matching or
+    # lexical ranking. The declared boundary is executable governance, not
+    # merely guidance to a downstream provider.
+    for candidate in candidates:
+        context = str(candidate.get("qualifying_context") or "").casefold()
+        if "general-guide-act-responsibly-without-whole-system-model-2026-12-06" not in candidate["id"]:
+            continue
+        explicit_system_scope = bool(re.search(
+            r"\b(?:complex|interconnected|systemic|whole system|system)\b",
+            str(query or ""),
+            re.IGNORECASE,
+        ))
+        explicit_model_limit = bool(re.search(
+            r"\b(?:cannot|can't|unable|incomplete|uncertain|uncertainty|"
+            r"cannot model|cannot predict|can't model|can't predict|"
+            r"cannot understand|cannot foresee|cannot know)\b",
+            str(query or ""),
+            re.IGNORECASE,
+        ))
+        explicit_action = bool(re.search(
+            r"\b(?:act|action|intervene|intervention|what should i do|"
+            r"how should i|what can i do|respond|take action)\b",
+            str(query or ""),
+            re.IGNORECASE,
+        ))
+        excluded = bool(re.search(
+            r"\b(?:local choices?|institutional and social|wider social|"
+            r"local agency|institutional scale)\b",
+            str(query or ""),
+            re.IGNORECASE,
+        ))
+        if not (explicit_system_scope and explicit_model_limit and explicit_action) or excluded:
+            continue
+
+
     # A cross-question lesson must first belong to the visitor's inquiry family.
     # This is a hard retrieval boundary, not a prompt suggestion for later
     # provider adjudication. Exact-query authority above remains unchanged.
