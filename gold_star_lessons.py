@@ -480,37 +480,39 @@ def select_lesson_candidates(
     # Enforce review-defined qualifying context before family matching or
     # lexical ranking. The declared boundary is executable governance, not
     # merely guidance to a downstream provider.
-    for candidate in candidates:
-        context = str(candidate.get("qualifying_context") or "").casefold()
-        if "general-guide-act-responsibly-without-whole-system-model-2026-12-06" not in candidate["id"]:
-            continue
+    def qualifies_bounded_action(item: Dict[str, Any]) -> bool:
+        if item.get("id") != "general-guide-act-responsibly-without-whole-system-model-2026-12-06":
+            return True
+        text = str(query or "")
         explicit_system_scope = bool(re.search(
-            r"\b(?:complex|interconnected|systemic|whole system|system)\b",
-            str(query or ""),
-            re.IGNORECASE,
+            r"\\b(?:complex|interconnected|systemic|whole system|system)\\b",
+            text, re.IGNORECASE,
         ))
         explicit_model_limit = bool(re.search(
-            r"\b(?:cannot|can't|unable|incomplete|uncertain|uncertainty|"
+            r"\\b(?:cannot|can't|unable|incomplete|uncertain|uncertainty|"
             r"cannot model|cannot predict|can't model|can't predict|"
-            r"cannot understand|cannot foresee|cannot know)\b",
-            str(query or ""),
-            re.IGNORECASE,
+            r"cannot understand|cannot foresee|cannot know)\\b",
+            text, re.IGNORECASE,
         ))
         explicit_action = bool(re.search(
-            r"\b(?:act|action|intervene|intervention|what should i do|"
-            r"how should i|what can i do|respond|take action)\b",
-            str(query or ""),
-            re.IGNORECASE,
+            r"\\b(?:act|action|intervene|intervention|what should i do|"
+            r"how should i|what can i do|respond|take action)\\b",
+            text, re.IGNORECASE,
+        ))
+        high_stakes = bool(re.search(
+            r"\\b(?:emergency|medical|clinical|diagnos\\w*|legal|financial|"
+            r"investment|safety-critical|life-threatening|immediate danger|"
+            r"suicid\\w*|self-harm)\\b",
+            text, re.IGNORECASE,
         ))
         excluded = bool(re.search(
-            r"\b(?:local choices?|institutional and social|wider social|"
-            r"local agency|institutional scale)\b",
-            str(query or ""),
-            re.IGNORECASE,
+            r"\\b(?:local choices?|institutional and social|wider social|"
+            r"local agency|institutional scale)\\b",
+            text, re.IGNORECASE,
         ))
-        if not (explicit_system_scope and explicit_model_limit and explicit_action) or excluded:
-            continue
+        return explicit_system_scope and explicit_model_limit and explicit_action and not high_stakes and not excluded
 
+    candidates = [candidate for candidate in candidates if qualifies_bounded_action(candidate)]
 
     # A cross-question lesson must first belong to the visitor's inquiry family.
     # This is a hard retrieval boundary, not a prompt suggestion for later
