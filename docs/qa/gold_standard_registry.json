@@ -16003,7 +16003,8 @@
         "reasoning_family": "bounded_action_under_incomplete_system_model",
         "transferable_discipline": "Exact-question answer authority only. No cross-question structural transfer is authorized.",
         "abstention_boundary": "Use the immutable approved response only for the exact normalized question. Do not generalize it, copy answer text or examples into other questions, or use it as a high-stakes directive.",
-        "runtime_adaptive_transfer": false
+        "runtime_adaptive_transfer": false,
+        "exact_question_only_serving": true
       },
       "reasoning_family": "bounded_action_under_incomplete_system_model",
       "transferable_lesson": "Exact normalized question only: use the approved response; do not transfer its wording, examples, facts, or citations across questions.",
