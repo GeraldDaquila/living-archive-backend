@@ -44,7 +44,7 @@ class VisitorTracePrivacySourceContract(unittest.TestCase):
             self.assertIn(f"{field}=", self.boundary_source)
 
     def test_trace_redaction_precedes_final_visitor_json_serialization(self):
-        redaction = self.boundary_source.index("for _internal_trace_field in (")
+        redaction = self.boundary_source.index("_sanitize_visitor_trace_payload(safe_payload)")
         serialization = self.boundary_source.index("encoded = json.dumps(")
         self.assertLess(redaction, serialization)
 
