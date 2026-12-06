@@ -323,7 +323,7 @@ def test_archive_passage_contrast_topic_clarification_survives_real_finalizer_ou
     )
     assert recovery is not None
     assert recovery["provider"] == "bounded_archive_passage_contrast_recovery"
-    assert recovery["model"] == "deterministic-topic-clarification"
+    assert recovery["model"] == "deterministic-evidence-boundary"
     assert "Represent the two passages separately and symmetrically" in recovery["response"]
     assert "Which subject or question should I search for in the Archive?" in recovery["response"]
 
