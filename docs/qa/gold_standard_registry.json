@@ -15950,6 +15950,57 @@
         "rationale": "The canonical normalized exact visitor question has no existing approved family match. It is admitted as a new exact-question family solely as a standalone response-quality exemplar, not as an active learning contributor.",
         "related_benchmark_ids": []
       }
+    },
+    {
+      "benchmark_id": "general-guide-act-responsibly-without-whole-system-model-2026-12-06",
+      "status": "USER_APPROVED_GOLD_STANDARD",
+      "subsystem": "general-purpose-guide",
+      "gold_star_number": 95,
+      "query": "How should a person act when they cannot model the whole system?",
+      "expected_response": "When a person cannot model the whole system, the most reliable approach is to work with the parts that are within their influence, test those interventions, and remain attentive to feedback without claiming to understand the totality. This is a useful, practical posture for acting responsibly in complex situations.\n\nFirst, identify the smallest set of variables you can plausibly affect. In any large system—whether a team, an organization, or a social arrangement—there are always levers that an individual can move: a decision you make, a conversation you initiate, a process you adjust. Focus your attention there rather than trying to predict or control distant outcomes.\n\nSecond, treat your actions as experiments: Make a change, observe what happens, and adjust accordingly. This reversibility keeps you from committing to a course you cannot back out of, and it creates a loop of learning that is itself a form of modeling—just a small, local one.\n\nThird, distinguish between what you can influence and what you cannot. Systems thinking can increase the illusion that everything is connected and therefore everything is controllable. That is rarely the case. Acknowledge the limits of your view; do not fill the gap with assumptions about how the whole works.\n\nFinally, stay attentive to the system’s response. If your small interventions produce unintended consequences, that is information, not failure. It signals that the system is larger than your model, and it invites you to recalibrate rather than double down.\n\nIn short: act on what you can affect, test your actions, acknowledge the system’s scale, and let feedback guide the next step.",
+      "expected_doorway": null,
+      "doorway_status": "NOT_EVALUATED",
+      "rating_out_of_10": 9.6,
+      "approval_state": "User reviewed the live visitor-facing response screenshot and explicitly instructed elevation as Gold Star on 2026-12-06.",
+      "user_reviewed_response": true,
+      "explicit_user_elevation_approval": true,
+      "elevation_approval_evidence": "User provided the live Living Archive response screenshot and instructed: “firstly, elevate as gold star. then proceed with ALE forensics: you are the technical director/steward of this project and you have full control of the entire system, including Cowboy MCP. Github Actions, Gerald's Workspace-primary, USE2-Mirror-secondary. proceed accordingly.”",
+      "assertions": [
+        "Under conditions of incomplete system modeling, act within a bounded sphere of influence rather than claiming whole-system comprehension or control.",
+        "Identify a small, plausible, locally controllable variable or intervention.",
+        "Use reversible action as an experiment: change, observe feedback, and adjust.",
+        "Distinguish influence from control and explicitly acknowledge model limits rather than filling uncertainty with unsupported assumptions.",
+        "Treat unintended consequences as feedback for recalibration, not as grounds to double down.",
+        "Preserve a practical responsibility posture under complexity without implying that local experiments are always safe or that they replace attention to affected people and system-level risks."
+      ],
+      "provenance": {
+        "source": "User-provided screenshot of live Living Archive visitor response, reviewed and explicitly approved for Gold Star elevation on 2026-12-06.",
+        "source_ref": "live visitor-facing production response; screenshot in conversation.",
+        "evidence_boundary": "Screenshot establishes the displayed question and answer and the user's explicit elevation instruction. It does not independently establish runtime retrieval, provider/model identity, request correlation, Gold Star contribution, or doorway URL."
+      },
+      "freeze_policy": "immutable_user_approved_gold_standard",
+      "known_theme": "complex systems, incomplete models, bounded agency, influence versus control, reversible experimentation, feedback, uncertainty, responsibility, unintended consequences",
+      "runtime_transfer": true,
+      "gold_star_capabilities": {
+        "generation_class": "user_approved_live_exemplar",
+        "exact_answer_authority": true,
+        "active_quality_contributor": true,
+        "deterministic_fallback_eligible": false,
+        "reasoning_family": "bounded_action_under_incomplete_system_model",
+        "transferable_discipline": "When the whole system cannot be modeled, act within a bounded and plausible sphere of influence, prefer reversible interventions, observe consequences, distinguish influence from control, acknowledge uncertainty, and recalibrate through feedback rather than overclaiming systemic understanding.",
+        "abstention_boundary": "Transfer only the structural discipline to questions about acting responsibly under complexity or incomplete system models. Do not transfer this exact answer, its examples, factual claims, or doorway. Do not encourage experiments where foreseeable harm, safety-critical stakes, legal duties, or affected-party consent require prior safeguards; acknowledge that local action can have wider consequences and that feedback is not a substitute for risk assessment."
+      },
+      "reasoning_family": "bounded_action_under_incomplete_system_model",
+      "transferable_lesson": "Responsible action under complexity begins with bounded influence, reversible experiments, feedback, explicit model limits, and recalibration; local agency does not imply whole-system control.",
+      "transfer_boundary": "Transfer the reasoning discipline to complex-system decision-making, organizational action, stewardship, and uncertainty-aware intervention when the visitor's question clearly concerns acting without comprehensive system knowledge.",
+      "related_question_variants": [
+        "How can I act responsibly when I do not understand the whole system?",
+        "What should I do when a complex system is beyond my ability to model?",
+        "How do I make decisions under systemic uncertainty?",
+        "How can local action help when the wider system is unpredictable?"
+      ],
+      "user_approved_at": "2026-12-06",
+      "numbering_status": "ASSIGNED"
     }
   ],
   "last_reconciliation_note": "Admitted general-guide-measurement-improve-damage-system-2026-12-06 as an immutable standalone response-quality Gold Star exemplar after pre-admission visitor screenshot review and explicit user approval. The visible continuation title was independently verified against published WordPress post 44296 and its canonical permalink. No runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial is granted.",
