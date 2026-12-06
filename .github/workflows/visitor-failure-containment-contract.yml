@@ -8,6 +8,8 @@ on:
       - "visitor_failure_recovery.py"
       - "tests/test_visitor_failure_containment_source_contract.py"
       - "tests/test_visitor_trace_privacy_source_contract.py"
+      - "tests/test_visitor_trace_privacy_behavior.py"
+      - "visitor_trace_privacy.py"
       - ".github/workflows/visitor-failure-containment-contract.yml"
   pull_request:
     paths:
@@ -31,3 +33,5 @@ jobs:
         run: python -m unittest discover -s tests -p "test_visitor_failure_containment_source_contract.py" -v
       - name: Run visitor trace privacy source contract
         run: python -m unittest discover -s tests -p "test_visitor_trace_privacy_source_contract.py" -v
+      - name: Run visitor trace privacy serialized-byte behavior tests
+        run: python -m unittest discover -s tests -p "test_visitor_trace_privacy_behavior.py" -v
