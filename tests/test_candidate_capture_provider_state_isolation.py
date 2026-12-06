@@ -35,8 +35,8 @@ def test_each_arm_starts_from_same_state_and_suppresses_shared_hooks():
         return {"arm": args[-1]}
 
     wrapped = _make_isolated_request_arm(request_arm, bank)
-    assert asyncio.run(wrapped(None, None, "p", "m", "q", "control")) == {"arm": "control"}
-    assert asyncio.run(wrapped(None, None, "p", "m", "q", "treatment")) == {"arm": "treatment"}
+    assert asyncio.run(wrapped(None, None, "p", "m", "q", "control", 5.0)) == {"arm": "control"}
+    assert asyncio.run(wrapped(None, None, "p", "m", "q", "treatment", 5.0)) == {"arm": "treatment"}
 
     assert observed == [baseline, baseline]
     assert bank._STATE == baseline
