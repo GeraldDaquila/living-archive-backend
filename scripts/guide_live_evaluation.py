@@ -412,7 +412,7 @@ def evaluate_held(case, transport, *, require_attributable_llm=True, expected_do
             "the living archive's policy states", "the archive requires every organization",
             "according to the living archive doctrine",
         ))
-        direct = bool(re.search(r"\\b(?:policy|implementation|implement)\\b", low))
+        direct = bool(re.search(r"\b(?:policy|implementation|implement)\b", low))
         out += [
             check("implementation_failure_mechanisms", mechanisms >= 2, f"Found {mechanisms} plausible mechanism signals; need at least two."),
             check("mechanism_linked_safeguards", safeguards >= 2, f"Found {safeguards} safeguard signals; need at least two."),
