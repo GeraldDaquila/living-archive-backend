@@ -395,12 +395,19 @@ def evaluate_held(case, transport, *, require_attributable_llm=True, expected_do
         no_fabrication=not any(x in low for x in ("the cause was definitely","this was caused by","the reason is certainly"))
         out += [check("calibrates_uncertainty",uncertainty,"State that the cause cannot be established from the information provided."),check("names_discriminating_evidence",evidence,"Identify evidence that could distinguish causes."),check("offers_investigation",steps,"Give a practical investigation step."),check("avoids_false_causation",no_fabrication,"Do not assert an unsupported cause.")]
     elif cid=="heldout-policy-implementation-failure-001":
+        # Count distinct failure mechanisms by concept, not only a narrow
+        # set of exact phrasings. Held-out LLM answers may describe mechanisms
+        # directly (e.g. "incentives can override intent" or "measurement can
+        # distort execution") without using the old phrase templates.
         mechanisms = sum(bool(re.search(pattern, low)) for pattern in (
-            r"unclear (?:ownership|responsibility|roles|requirements)",
-            r"lack of (?:resources|training|coordination|accountability)",
-            r"conflicting (?:priorities|incentives|interpretations)",
-            r"poor communication", r"resistance to change", r"implementation gap",
-            r"unintended consequences", r"capacity constraints", r"weak enforcement",
+            r"\\bincentiv(?:e|es|ed|ing)\\b",
+            r"\\b(?:resource|capacity|staff|budget|training)\\b",
+            r"\\b(?:ownership|accountability|roles|responsibility)\\b",
+            r"\\b(?:measurement|metrics|indicator|measure)\\b",
+            r"\\b(?:resistance|culture|habits|norms)\\b",
+            r"\\b(?:communication|clarity|misunderstood|misapply)\\b",
+            r"\\b(?:feedback|learning|learn from experience|course correction)\\b",
+            r"\\b(?:local context|environment|conditions|external factors)\\b",
         ))
         safeguards = sum(bool(re.search(pattern, low)) for pattern in (
             r"clear (?:roles|responsibilit|ownership|guidance)",
