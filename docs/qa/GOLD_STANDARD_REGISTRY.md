@@ -2848,3 +2848,16 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Evidence boundary:** The screenshot establishes the exact question, answer, and visible continuation title. It does not establish request-correlated provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes.
 
 - **Reconciled canonical registry:** 268 records; 227 approved Gold Stars; 140 active runtime contributors; 86 response-quality exemplars (84 standalone); 39 numbered; 188 explicitly unassigned; zero duplicate benchmark IDs.
+
+
+## Measurement as feedback rather than target — approved 2026-12-06
+
+- **Gold Star:** `general-guide-measurement-improve-damage-system-2026-12-06` preserves the exact visitor-facing response to “How can measurement improve a system, and how can it damage one?” as an immutable standalone response-quality exemplar. It explains how measurement improves systems by clarifying purpose, aligning effort, exposing performance, and enabling adjustment, then shows how metric fixation, incentive distortion, test-score narrowing, short-term governance indicators, reporting burden, and fear can undermine actual learning and resilience. It closes with context, reflection, and indicator revision as safeguards.
+- **Assessment:** 9.3/10 (assistant assessment; not a user-assigned rating).
+- **Visitor evidence:** User-supplied live Guide screenshot `image(4).webp`; SHA-256 `486218d214344136c28aee6f2d93bdfde4b773bd5d2d5c49ea123ddc144db620`. User explicitly instructed elevation and commit to `main` on 2026-12-06.
+- **Verified continuation:** “Why Being 'Good' Isn't Enough: The Invisible Incentives Sabotaging Your Success”; published WordPress post ID 44296; canonical permalink [https://geralddaquila.com/2026/04/04/incentives-drive-behavior-why-good-intentions-fail-in-systems/](https://geralddaquila.com/2026/04/04/incentives-drive-behavior-why-good-intentions-fail-in-systems/). The WordPress title includes a leading decorative 🏛️ emoji, while the live continuation card shows the title without it.
+- **Question-family review:** `NEW_QUESTION_FAMILY`; family ID `qf-17e04d7e7db91ce0`.
+- **Governance:** Immutable standalone response-quality exemplar only. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is granted.
+- **Evidence boundary:** The screenshot establishes the exact visitor question, answer, and visible continuation card. WordPress independently verifies the linked destination. It does not establish provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes.
+
+- **Reconciled canonical registry:** 273 records; 232 approved Gold Stars; 140 active runtime contributors; 91 response-quality exemplars (89 standalone); 39 numbered; 193 explicitly unassigned; zero duplicate benchmark IDs.
