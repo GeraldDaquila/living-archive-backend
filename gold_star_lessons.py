@@ -460,35 +460,6 @@ def select_lesson_candidates(
         return []
 
     def eligible(item: Dict[str, Any]) -> bool:
-        # This lesson has an explicit qualitative scope that must be enforced
-        # before lexical/semantic ranking, not left solely to provider prompting.
-        if item.get("reasoning_family") == "bounded_action_under_incomplete_system_model":
-            lowered = str(query or "").casefold()
-            has_model_limit = bool(re.search(
-                r"\\b(?:cannot|can't|unable to|do not|don't)\\b.{0,70}\\b(?:model|understand|see|know|predict)\\b|\\b(?:incomplete|partial|limited)\\b.{0,35}\\b(?:model|understanding|picture)\\b",
-                lowered,
-            ))
-            has_system_scope = bool(re.search(
-                r"\\b(?:system|systems|complex|interconnected|interdependen|wider effects|whole)\\b",
-                lowered,
-            ))
-            seeks_action = bool(re.search(
-                r"\\b(?:how|what)\\b.{0,100}\\b(?:act|action|decide|decision|interven|respond|proceed)\\w*\\b|\\bwhat should i do\\b",
-                lowered,
-            ))
-            high_stakes = bool(re.search(
-                r"\\b(?:emergency|emergencies|medical|clinical|diagnos\\w*|legal|financial|investment|safety-critical|life-threatening|immediate danger|suicid\\w*|self-harm)\\b",
-                lowered,
-            ))
-            if not (has_model_limit and has_system_scope and seeks_action) or high_stakes:
-                return False
-        # Approved response-quality exemplars are frozen evaluation references,
-        # not runtime lessons. Exact-query successors remain eligible only
-        # through their separately declared exact-answer authority.
-        has_runtime_authority = bool(item.get("runtime_transfer")) or bool(item.get("exact_answer_authority"))
-        return has_runtime_authority and (
-            not required_capability or bool(item.get(required_capability))
-        )
         # Approved response-quality exemplars are frozen evaluation references,
         # not runtime lessons. Exact-query successors remain eligible only
         # through their separately declared exact-answer authority.
