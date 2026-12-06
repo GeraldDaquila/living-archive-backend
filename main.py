@@ -9237,6 +9237,24 @@ def _guide_finalize_visitor_payload(payload, query):
         final_response = _sanitize_basic_inquiry_response(
             str(result.get("response") or result.get("answer") or "")
         )
+        import hashlib as _delivery_hashlib
+        _pre_boundary_sha256 = _delivery_hashlib.sha256(
+            pre_boundary_response.encode("utf-8")
+        ).hexdigest() if pre_boundary_response else ""
+        _final_delivery_sha256 = _delivery_hashlib.sha256(
+            final_response.encode("utf-8")
+        ).hexdigest() if final_response else ""
+        _emit_guide_outcome(
+            "gold_star_final_delivery_content_integrity",
+            request_id=(adjudication_trace.get("request_id") if isinstance(adjudication_trace, dict) else None),
+            pre_boundary_chars=len(pre_boundary_response),
+            final_chars=len(final_response),
+            pre_boundary_sha256=_pre_boundary_sha256,
+            final_sha256=_final_delivery_sha256,
+            finalizer_changed_response=bool(final_response != pre_boundary_response),
+            provider_candidate_matches_payload=provider_candidate_matches_payload,
+            provenance_before_finalizer=(str((safe_input.get("response_provenance") or {}).get("class") or "") if isinstance(safe_input, dict) and isinstance(safe_input.get("response_provenance"), dict) else "unavailable"),
+        )
         delivered = bool(
             allow_provider_delivery
             and provider_candidate_matches_payload
@@ -17417,6 +17435,13 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
             provenance_payload["llm_invoked"] = _llm_invoked
             provenance_payload["quality_adjusted_llm_eligible"] = _quality_adjusted_llm_eligible
             provenance_payload["provider_invocation_id"] = _provider_invocation_id or None
+        import hashlib as _provenance_hashlib
+        _candidate_sha256 = _provenance_hashlib.sha256(
+            _llm_candidate_text.encode("utf-8")
+        ).hexdigest() if _llm_candidate_text else ""
+        _post_repair_sha256 = _provenance_hashlib.sha256(
+            _post_repair_response_text.encode("utf-8")
+        ).hexdigest() if _post_repair_response_text else ""
         print(
             "USE RESPONSE METRIC: "
             f"stage=post_repair, request_id={request_id}, "
@@ -17425,7 +17450,12 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
             f"llm_eligible={str(_quality_adjusted_llm_eligible).lower()}, "
             f"llm_invoked={str(_llm_invoked).lower()}, "
             f"provider_invocation_id={_provider_invocation_id or 'unavailable'}, "
-            f"provider={_provider_name or 'none'}, model={_model_name or 'none'}"
+            f"provider={_provider_name or 'none'}, model={_model_name or 'none'}, "
+            f"candidate_chars={len(_llm_candidate_text)}, candidate_sha256={_candidate_sha256}, "
+            f"post_repair_chars={len(_post_repair_response_text)}, post_repair_sha256={_post_repair_sha256}, "
+            f"candidate_matches_post_repair={str(_post_repair_response_text == _llm_candidate_text).lower()}, "
+            f"provider_execution_modified={str(bool(composition_result and composition_result.get('_provider_execution_modified') is True)).lower()}, "
+            f"provider_origin_modified={str(bool(composition_result and composition_result.get('_provider_execution_origin_modified') is True)).lower()}"
         )
     if _repair_outcome.get("status") == "failed":
         print(
