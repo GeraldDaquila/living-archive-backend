@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install minimal test runner
-        run: python -m pip install pytest
+      - name: Install trace test dependencies
+        run: python -m pip install pytest fastapi
       - name: Run request-ledger trace contract tests
         run: python -m pytest -q tests/test_gold_star_adjudication_trace.py
