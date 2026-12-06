@@ -36,4 +36,4 @@ def test_registry_inventory_and_approval_provenance_reconcile():
     record = next(x for x in approved if x["benchmark_id"] == "general-guide-stewardship-participation-not-domination-2026-12-05")
     assert record["explicit_user_elevation_approval"] is True
     assert record["provenance"]["source_date"] == "2026-12-05"
-    assert record["doorway_status"] == "OBSERVED_TITLE_DESTINATION_UNVERIFIED"
+    assert record["doorway_status"] == "OBSERVED_UNVERIFIED_NOT_APPROVED"
