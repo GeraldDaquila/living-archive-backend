@@ -428,4 +428,5 @@ def test_verified_scoring_payload_does_not_infer_invocation_from_provider_name_a
     }
     payload = build_verified_llm_scoring_payload(body, provenance, {}, "primary", {})
     assert payload["response_provenance"]["llm_invoked"] is False
+    assert payload["response_provenance"]["class"] == "unverified"
     assert not classify_llm_payload(payload)[0]
