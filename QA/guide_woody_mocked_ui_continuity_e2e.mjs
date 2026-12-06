@@ -238,7 +238,7 @@ await page.route("**/*", async route => {
 try {
   mark("test_start", { url: GUIDE_URL, mode: "intercepted_mock_api_only" });
   await page.setExtraHTTPHeaders({ "Cache-Control": "no-cache, no-store, max-age=0", "Pragma": "no-cache" });
-  await page.goto(GUIDE_URL, { waitUntil: "domcontentloaded" });
+  await page.goto(GUIDE_URL, { waitUntil: "domcontentloaded" }).catch(async error => {\n    // Live WordPress may rate-limit repeated QA browser visits (HTTP 429).\n    // Fall back to checked-in fixture DOM; controller and API remain mocked.\n    const response = await page.request.get(GUIDE_URL);\n    if (response.status() !== 429) throw error;\n    mark("live_host_rate_limit_fallback", { status: response.status(), mode: "isolated_local_candidate_dom" });\n    await page.setContent("<!doctype html><html><head><meta charset=\\\"utf-8\\\"></head><body>" + CANDIDATE_GUIDE_MARKUP + "</body></html>", { waitUntil: "domcontentloaded" });\n  });
   await page.addStyleTag({ content: CANDIDATE_ANSWER_CSS });
   // The public WordPress page may still carry the previous snippet. Inject
   // only the candidate's exact interlude node and CSS into this isolated QA
