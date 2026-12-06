@@ -63,3 +63,12 @@ Use the existing maximum candidate/event count (16), fixed enum allowlists, and 
 ## Decision
 
 This audit confirms a **structured trace extension is the smallest missing observability layer**. It does not identify Run 39's actual cause, and it does not justify changing provider priority, credentials, quotas, or health state. Implement on this proposal branch, run focused tests and CI, then request a separate authorization before any live capture or production merge.
+
+
+## Visitor-boundary and WP3 correlation integration — 2026-12-06 follow-up
+
+Proposal-branch commits added a fixed-schema, request-local provider candidate trace envelope at the final Guide visitor JSON seam. It contains an opaque 32-hex request correlation token, event count, truncation flag, and bounded event list; it excludes prompts, answer text, and provider error bodies. The WP3 capture harness accepts only X-Request-ID/X-Correlation-ID headers (length-bounded) and records its opaque capture token, visitor response request ID, and any trace envelope in the probe report. These fields are diagnostic telemetry, not a provider quality or semantic certification verdict.
+
+Relevant commits: visitor seam `62e0b82`; capture correlation/report `15a2046`, `08f3610`, `1895483`; trace tests `d3dc25b`, `fedaf7a`; capture header forwarding fix `a275cbf`; expanded workflow triggers `e45faab`.
+
+Verification status at this update: prior trace-contract CI Run 14 passed 47 tests. Expanded CI Run 17 (`47606539072`) was queued when checked and has not completed. The capture harness header-forwarding defect was corrected in `a275cbf`, but that correction did not produce a new workflow run in the available GitHub action lookup. Therefore the visitor-boundary/artifact integration remains **unverified**, and no live capture has yet established whether candidate events appear in the WP3 artifact. Do not infer Run 39 root cause from this instrumentation alone.
