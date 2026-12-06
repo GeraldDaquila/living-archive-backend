@@ -39,16 +39,15 @@ def main():
     assert '["gemini-3.8-flash"]' in provider
     assert 'CONTRACT_VERSION = "v2"' in provider
 
-    # If Groq inference credentials exist but model inventory discovery is
-    # temporarily empty, retain the documented catalog for normal health-gated
-    # attempts instead of silently removing the entire provider lane.
+    # If live Groq inventory is empty/unavailable, do not assume any fixed
+    # model is still callable. Provider Bank must use other live-configured lanes.
     fake_groq_core = type("FakeGroqCore", (), {"get_live_groq_models": lambda self: []})()
     with (
         patch.dict(os.environ, {"GROQ_API_KEY": "test-key"}, clear=False),
         patch.object(provider_bank, "PRODUCTION_GROQ_MODELS", ["openai/gpt-oss-120b"]),
     ):
         configured = provider_bank._configured(fake_groq_core)
-        assert configured.get("groq") == ["openai/gpt-oss-120b"]
+        assert "groq" not in configured, "No static Groq model fallback when inventory is unavailable"
 
     # A hung inventory endpoint must not block the provider-bank request path.
     slow_groq_core = type(
@@ -67,7 +66,7 @@ def main():
         configured = provider_bank._configured(slow_groq_core)
         elapsed = provider_bank.time.monotonic() - started
         assert elapsed < 0.4, f"Groq inventory discovery blocked the request path for {elapsed:.2f}s"
-        assert configured.get("groq") == ["openai/gpt-oss-120b"]
+        assert "groq" not in configured, "A timed-out inventory must not promote hard-coded models"
 
     # HRN stages are bounded separately so they leave room for the WordPress
     # bridge's one mirror replay. General Guide continues after slow provider
@@ -175,8 +174,8 @@ def main():
             f"format is unavailable and provider-neutral fallback is supported: {missing}"
         )
 
-    # A configured OpenRouter lane must be selected before the other providers.
-    # This protects it from being starved by the bank's bounded attempt window.
+    # Explicit operator provider order is honored; the bank must not override
+    # it with a hard-coded OpenRouter or Groq preference.
     with (
         patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key", "USE_LLM_PROVIDER_ORDER": "groq,gemini,mistral,workers_ai,openrouter"}, clear=False),
         patch.object(provider_bank, "_STATE", {"models": {}, "provider_cursor": 0, "model_cursors": {}}),

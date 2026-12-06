@@ -31,7 +31,8 @@ def test_user_approved_stewardship_decision_gold_star_is_frozen_and_bounded():
     assert record["gold_star_capabilities"]["active_quality_contributor"] is False
     assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
     assert record["expected_doorway"] is None
-    assert record["doorway_status"] == "OBSERVED_UNVERIFIED_NOT_APPROVED"\n    assert record["observed_doorway_title"] == "Glyph of Soul Exchange: Overflow vs. Extraction"
+    assert record["doorway_status"] == "OBSERVED_UNVERIFIED_NOT_APPROVED"
+    assert record["observed_doorway_title"] == "Glyph of Soul Exchange: Overflow vs. Extraction"
     assert record["provenance"]["doorway_verification"]["url"] is None
     assert record["numbering_status"] == "UNASSIGNED"
     assert record["numbering_unassigned_reason_code"] == "NO_SERIAL_ALLOCATION_REQUESTED"
