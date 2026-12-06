@@ -388,8 +388,14 @@ def main() -> int:
     sys.path.insert(0, str(REPO_ROOT))
     sys.path.insert(0, str(baseline_root))
     try:
+        # The live Render app is deployed from the last commit that changed
+        # main.py, not from later harness/workflow-only commits. Pin identity
+        # to the runtime source commit so capture harness edits don't wait for
+        # an impossible app redeploy of the harness commit itself.
         baseline_commit = subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], cwd=baseline_root, text=True
+            ["git", "log", "-1", "--format=%H", "--", "main.py"],
+            cwd=baseline_root,
+            text=True,
         ).strip()
     except (OSError, subprocess.CalledProcessError) as exc:
         raise RuntimeError("Could not identify the checked-out baseline commit.") from exc
