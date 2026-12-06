@@ -769,9 +769,6 @@ def validate_trace(trace: Any) -> dict[str, Any]:
 This is diagnostic metadata only. It never stores visitor content, provider
 payloads, credentials, raw exceptions, or user/session identity.
 """
-from __future__ import annotations
-
-from typing import Any, Mapping
 
 MAX_PROVIDER_EVENTS = 16
 _PROVIDER_STAGES = {
