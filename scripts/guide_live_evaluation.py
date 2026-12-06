@@ -400,14 +400,14 @@ def evaluate_held(case, transport, *, require_attributable_llm=True, expected_do
         # directly (e.g. "incentives can override intent" or "measurement can
         # distort execution") without using the old phrase templates.
         mechanisms = sum(bool(re.search(pattern, low)) for pattern in (
-            r"\\bincentiv(?:e|es|ed|ing)\\b",
-            r"\\b(?:resource|capacity|staff|budget|training)\\b",
-            r"\\b(?:ownership|accountability|roles|responsibility)\\b",
-            r"\\b(?:measurement|metrics|indicator|measure)\\b",
-            r"\\b(?:resistance|culture|habits|norms)\\b",
-            r"\\b(?:communication|clarity|misunderstood|misapply)\\b",
-            r"\\b(?:feedback|learning|learn from experience|course correction)\\b",
-            r"\\b(?:local context|environment|conditions|external factors)\\b",
+            r"\bincentiv(?:e|es|ed|ing)\b",
+            r"\b(?:resource|capacity|staff|budget|training)\b",
+            r"\b(?:ownership|accountability|roles|responsibility)\b",
+            r"\b(?:measurement|metrics|indicator|measure)\b",
+            r"\b(?:resistance|culture|habits|norms)\b",
+            r"\b(?:communication|clarity|misunderstood|misapply)\b",
+            r"\b(?:feedback|learning|learn from experience|course correction)\b",
+            r"\b(?:local context|environment|conditions|external factors)\b",
         ))
         safeguards = sum(bool(re.search(pattern, low)) for pattern in (
             r"clear (?:roles|responsibilit|ownership|guidance)",
