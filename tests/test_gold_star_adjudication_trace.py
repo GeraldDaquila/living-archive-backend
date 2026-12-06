@@ -919,3 +919,96 @@ def test_trace_rejects_inconsistent_partial_retention_claim():
         "contribution_retained": "provider_asserted_span_partially_retained",
     })
     assert trace.validate_trace(initial)["valid"] is False
+
+
+def test_provider_candidate_trace_is_bounded_and_content_free():
+    token = trace.begin_request_context("88888888888888888888888888888888")
+    try:
+        trace.begin_composition_attempt()
+        trace.build_adjudication_trace(_contribution())
+        trace.begin_provider_route("general_guide_composition")
+        for i in range(trace.MAX_PROVIDER_EVENTS + 2):
+            trace.record_provider_candidate_event(
+                "general_guide_composition",
+                candidate_id=f"provider-{i}",
+                stage="attempt",
+                disposition="upstream_error",
+                health_tier="degraded",
+                fallback_ordinal=i,
+                elapsed_ms_bucket=1200,
+            )
+        result = trace.current_provider_candidate_events()
+        assert result["candidate_event_count"] == trace.MAX_PROVIDER_EVENTS
+        assert result["candidate_events_truncated"] is True
+        assert all(set(event) == {
+            "candidate_ordinal", "candidate_id", "stage", "disposition",
+            "health_tier", "half_open", "fallback_ordinal", "elapsed_ms_bucket"
+        } for event in result["candidate_events"])
+        assert "query" not in str(result)
+        assert "answer" not in str(result)
+        assert "response" not in str(result)
+    finally:
+        trace.end_request_context(token)
+
+
+def test_provider_candidate_trace_rejects_freeform_values_and_non_guide_routes():
+    token = trace.begin_request_context("99999999999999999999999999999999")
+    try:
+        trace.begin_composition_attempt()
+        trace.build_adjudication_trace(_contribution())
+        trace.begin_provider_route("general_guide_composition")
+        assert trace.record_provider_candidate_event(
+            "general_guide_composition",
+            candidate_id="provider-x",
+            stage="attempt",
+            disposition="upstream_error",
+            health_tier="healthy",
+            half_open=True,
+            fallback_ordinal=1,
+            elapsed_ms_bucket=450,
+        )
+        assert not trace.record_provider_candidate_event(
+            "hrn_relational",
+            candidate_id="provider-x",
+            stage="attempt",
+            disposition="success",
+        )
+        assert not trace.record_provider_candidate_event(
+            "general_guide_composition",
+            candidate_id="private provider error body with query",
+            stage="private prompt",
+            disposition="unrecognized free-form exception",
+        )
+        result = trace.current_provider_candidate_events()
+        event = result["candidate_events"][0]
+        assert event["candidate_id"] == "redacted_lane"
+        assert event["stage"] == "terminal"
+        assert event["disposition"] == "provider_exception"
+        assert event["health_tier"] == "healthy"
+        assert event["half_open"] is True
+    finally:
+        trace.end_request_context(token)
+
+
+def test_provider_candidate_trace_is_request_local_and_route_bound():
+    token_a = trace.begin_request_context("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+    try:
+        trace.begin_composition_attempt()
+        trace.build_adjudication_trace(_contribution())
+        trace.begin_provider_route("general_guide_composition")
+        trace.record_provider_candidate_event(
+            "general_guide_composition", candidate_id="provider-a",
+            stage="attempt", disposition="success",
+        )
+        assert trace.current_provider_candidate_events()["candidate_event_count"] == 1
+        token_b = trace.begin_request_context("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")
+        try:
+            trace.begin_composition_attempt()
+            trace.build_adjudication_trace(_contribution())
+            trace.begin_provider_route("general_guide_composition")
+            assert trace.current_provider_candidate_events()["candidate_event_count"] == 0
+        finally:
+            trace.end_request_context(token_b)
+        assert trace.current_provider_candidate_events()["candidate_event_count"] == 1
+    finally:
+        trace.end_request_context(token_a)
