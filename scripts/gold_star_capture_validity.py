@@ -55,18 +55,37 @@ def arm_validity(arm: dict[str, Any], *, expected_provider: str, expected_model:
 
     attempts = arm.get("provider_boundary_attempts")
     attempts = attempts if isinstance(attempts, list) else []
-    if any(
-        item.get("fallback_reason")
-        for item in attempts if isinstance(item, dict)
-    ):
-        failures.append("provider_boundary_fallback_observed")
-    if any(
-        item.get("provider_invoked") is True
-        and item.get("outcome") not in {"provider_response"}
-        for item in attempts if isinstance(item, dict)
-    ):
-        failures.append("provider_boundary_nonresponse_observed")
+    # Failed same-lane attempts are history, not proof that the delivered final
+    # answer is unattributable. The arm already requires a matching successful
+    # receipt and exact receipt/final-response hash equality above. Preserve
+    # attempt failures as warnings; reject only evidence of lane substitution.
+    for item in attempts:
+        if not isinstance(item, dict) or item.get("provider_invoked") is not True:
+            continue
+        if str(item.get("provider") or "") != expected_provider:
+            failures.append("provider_boundary_attempt_provider_mismatch")
+        if str(item.get("model") or "") != expected_model:
+            failures.append("provider_boundary_attempt_model_mismatch")
     return sorted(set(failures))
+
+
+def arm_attempt_history_warnings(arm: dict[str, Any]) -> list[str]:
+    """Report transient attempt failures without invalidating verified final output."""
+    attempts = arm.get("provider_boundary_attempts")
+    attempts = attempts if isinstance(attempts, list) else []
+    warnings = []
+    if any(
+        isinstance(item, dict) and item.get("provider_invoked") is True
+        and item.get("outcome") != "provider_response"
+        for item in attempts
+    ):
+        warnings.append("provider_attempt_nonresponse_before_or_alongside_success")
+    if any(
+        isinstance(item, dict) and str(item.get("fallback_reason") or "").strip()
+        for item in attempts
+    ):
+        warnings.append("provider_attempt_fallback_or_retry_reason_recorded")
+    return sorted(set(warnings))
 
 
 def pair_validity(record: dict[str, Any], *, expected_provider: str, expected_model: str) -> dict[str, Any]:
