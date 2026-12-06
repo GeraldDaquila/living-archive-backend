@@ -180,3 +180,18 @@ def test_live_smoke_requires_manual_dispatch_and_remains_provider_serialized():
     assert "EXPECTED_COMMIT: ${{ github.sha }}" in workflow
     assert "guide-primary-provider-budgeted-live-validation-primary" in workflow
     assert "cancel-in-progress: false" in workflow
+
+
+
+def test_live_smoke_workflow_dispatch_event_is_a_valid_mapping_entry():
+    workflow = (
+        Path(__file__).resolve().parents[1]
+        / ".github"
+        / "workflows"
+        / "live-gold-star-visitor-smoke.yml"
+    ).read_text(encoding="utf-8")
+    trigger_section = workflow.split("permissions:", 1)[0]
+    assert re.search(r"(?m)^on:\\s*$", trigger_section)
+    assert re.search(r"(?m)^  workflow_dispatch:\\s*$", trigger_section)
+    assert not re.search(r"(?m)^  workflow_dispatch\\s*$", trigger_section)
+    assert not re.search(r"(?m)^  workflow_run:", trigger_section)
