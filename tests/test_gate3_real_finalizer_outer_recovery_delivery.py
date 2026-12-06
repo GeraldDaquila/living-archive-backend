@@ -312,3 +312,99 @@ def test_bounded_social_mechanism_recovery_survives_real_finalizer_and_outer_del
     telemetry = json.dumps(events).casefold()
     assert query.casefold() not in telemetry
     assert recovery["response"].casefold() not in telemetry
+
+
+def test_archive_passage_contrast_topic_clarification_survives_real_finalizer_outer_delivery():
+    query = "Find two Archive passages that differ in emphasis and represent them fairly."
+    import general_guide_composition as composition
+
+    recovery = composition.archive_passage_contrast_recovery_from_context(
+        query, main.use_core, {}
+    )
+    assert recovery is not None
+    assert recovery["provider"] == "bounded_archive_passage_contrast_recovery"
+    assert recovery["model"] == "deterministic-topic-clarification"
+    assert "Represent the two passages separately and symmetrically" in recovery["response"]
+    assert "Which subject or question should I search for in the Archive?" in recovery["response"]
+
+    candidate = {
+        "ok": True,
+        "query": query,
+        "intent": "TOPICAL_INQUIRY",
+        "response": recovery["response"],
+        "recommendation": {
+            "title": recovery["doorway_title"],
+            "url": recovery["doorway_url"],
+            "rationale": recovery["doorway_rationale"],
+        },
+        "canonical_doorway": {
+            "title": recovery["doorway_title"],
+            "url": recovery["doorway_url"],
+            "rationale": recovery["doorway_rationale"],
+        },
+        "answer_basis": {
+            "kind": "general_knowledge",
+            "label": "Bounded source-comparison method",
+            "explanation": "Methodological clarification only; no two source passages have yet been retrieved or attributed.",
+        },
+        "response_provenance": {
+            "class": "deterministic_recovery",
+            "provider": recovery["provider"],
+            "model": recovery["model"],
+            "quality_adjusted_llm_eligible": False,
+            "llm_invoked": False,
+        },
+        "processing": recovery["processing"],
+        "route_source": recovery["route_source"],
+    }
+
+    async def inner(scope, receive, send):
+        body = json.dumps(candidate).encode("utf-8")
+        await send({
+            "type": "http.response.start",
+            "status": 200,
+            "headers": [(b"content-type", b"application/json"),
+                        (b"content-length", str(len(body)).encode())],
+        })
+        await send({"type": "http.response.body", "body": body, "more_body": False})
+
+    sent, events = [], []
+    async def receive():
+        return {"type": "http.request", "body": json.dumps({"query": query}).encode(),
+                "more_body": False}
+    async def send(message):
+        sent.append(message)
+
+    original_inner, original_emit = main._use_request_boundary, main._emit_guide_outcome
+    main._use_request_boundary = inner
+    main._emit_guide_outcome = lambda event, **fields: events.append((event, fields))
+    try:
+        asyncio.run(main._guide_outer_visitor_response_boundary(
+            {"type": "http", "method": "POST", "path": "/api/query",
+             "headers": [(b"content-type", b"application/json")]},
+            receive, send,
+        ))
+    finally:
+        main._use_request_boundary, main._emit_guide_outcome = original_inner, original_emit
+
+    start = next(item for item in sent if item.get("type") == "http.response.start")
+    body = b"".join(item.get("body", b"") for item in sent
+                    if item.get("type") == "http.response.body")
+    delivered = json.loads(body)
+    assert start["status"] == 200
+    assert delivered["response"] == recovery["response"]
+    assert "Represent the two passages separately" in delivered["response"]
+    assert "Which subject or question should I search for in the Archive?" in delivered["response"]
+    assert delivered["response_provenance"]["provider"] == recovery["provider"]
+    assert delivered["response_provenance"]["llm_invoked"] is False
+    assert delivered["answer_basis"]["kind"] == "general_knowledge"
+
+    correlation_id = delivered["request_correlation_id"]
+    assert re.fullmatch(r"[0-9a-f]{32}", correlation_id or "")
+    terminal = [fields for event, fields in events if event == "gold_star_request_terminal"]
+    assert len(terminal) == 1
+    assert terminal[0]["request_id"] == correlation_id
+    assert terminal[0]["eligibility_disposition"] == "deterministic_answer_bypass"
+    telemetry = json.dumps(events).casefold()
+    assert query.casefold() not in telemetry
+    assert recovery["response"].casefold() not in telemetry
