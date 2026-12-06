@@ -27,6 +27,22 @@ class VisitorTracePrivacySourceContract(unittest.TestCase):
         ):
             self.assertIn(f'safe_payload.pop("{field}", None)', self.boundary_source)
 
+    def test_trace_is_emitted_to_internal_lifecycle_telemetry_before_redaction(self):
+        emission = self.boundary_source.index(
+            '"gold_star_final_delivery_trace"'
+        )
+        redaction = self.boundary_source.index(
+            'safe_payload.pop("provider_route_trace", None)'
+        )
+        self.assertLess(emission, redaction)
+        for field in (
+            "candidate_ids",
+            "selected_candidate_ids",
+            "reasoning_discipline_ids",
+            "final_delivery_status",
+        ):
+            self.assertIn(f"{field}=", self.boundary_source)
+
     def test_trace_redaction_precedes_final_visitor_json_serialization(self):
         redaction = self.boundary_source.index(
             'safe_payload.pop("provider_route_trace", None)'
@@ -51,6 +67,7 @@ class VisitorTracePrivacySourceContract(unittest.TestCase):
         serialization = self.boundary_source.index("encoded = json.dumps(")
         self.assertLess(redaction, terminal_payload)
         self.assertLess(terminal_payload, serialization)
+        self.assertIn('"gold_star_final_delivery_trace"', self.boundary_source)
 
 
 if __name__ == "__main__":
