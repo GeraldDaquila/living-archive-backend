@@ -74,14 +74,15 @@ def test_runtime_identity_mismatch_fails_closed(monkeypatch):
         "body": {
             "ok": True,
             "deployment_commit_sha": "deployed-sha",
+            "source_sha256": "different-sha",
             "version": "test",
             "fingerprint": "fingerprint",
         },
     })
     try:
-        verify_runtime_identity("https://mirror.example", "different-sha")
+        verify_runtime_identity("https://mirror.example", "expected-sha")
     except RuntimeError as exc:
-        assert "Source mismatch" in str(exc)
+        assert "source mismatch" in str(exc)
     else:
         raise AssertionError("Mismatched runtime source must not be paired.")
 
@@ -109,6 +110,7 @@ def test_runtime_identity_retries_transient_server_failure(monkeypatch):
         {"status": 503, "body": None, "error": None},
         {"status": 200, "body": {
             "deployment_commit_sha": "candidate-sha",
+            "source_sha256": "candidate-sha",
             "version": "test",
             "fingerprint": "fingerprint",
         }},
@@ -131,6 +133,7 @@ def test_runtime_identity_retries_transport_timeout_but_still_requires_matching_
         {"status": None, "body": None, "error": "TimeoutError"},
         {"status": 200, "body": {
             "deployment_commit_sha": "candidate-sha",
+            "source_sha256": "candidate-sha",
             "version": "test",
             "fingerprint": "fingerprint",
         }},
@@ -151,14 +154,14 @@ def test_runtime_identity_does_not_retry_valid_but_mismatched_commit(monkeypatch
     monkeypatch.setattr(capture, "_http_json", lambda url, **kwargs: (
         calls.append(kwargs) or {
             "status": 200,
-            "body": {"deployment_commit_sha": "other-sha"},
+            "body": {"deployment_commit_sha": "other-sha", "source_sha256": "other-sha"},
         }
     ))
 
     try:
         verify_runtime_identity("https://mirror.example", "candidate-sha")
     except RuntimeError as exc:
-        assert "Source mismatch" in str(exc)
+        assert "source mismatch" in str(exc)
     else:
         raise AssertionError("Mismatched runtime source must not be paired.")
 
@@ -245,9 +248,10 @@ def test_wait_for_runtime_identity_retries_stale_qa_commit_then_accepts_exact_sh
 
     calls = []
     responses = [
-        {"status": 200, "body": {"deployment_commit_sha": "previous-sha"}},
+        {"status": 200, "body": {"deployment_commit_sha": "previous-sha", "source_sha256": "previous-sha"}},
         {"status": 200, "body": {
             "deployment_commit_sha": "candidate-sha",
+            "source_sha256": "candidate-sha",
             "version": "test",
             "fingerprint": "fingerprint",
         }},
@@ -272,7 +276,7 @@ def test_wait_for_runtime_identity_fails_closed_when_qa_never_reaches_candidate(
     import scripts.capture_gold_star_wp3_pairs as capture
 
     monkeypatch.setattr(capture, "_http_json", lambda url, **kwargs: {
-        "status": 200, "body": {"deployment_commit_sha": "previous-sha"}
+        "status": 200, "body": {"deployment_commit_sha": "previous-sha", "source_sha256": "previous-sha"}
     })
     monkeypatch.setattr(capture.time, "monotonic", iter([0.0, 0.0, 31.0]).__next__)
     monkeypatch.setattr(capture.time, "sleep", lambda seconds: None)
@@ -284,7 +288,7 @@ def test_wait_for_runtime_identity_fails_closed_when_qa_never_reaches_candidate(
             timeout_seconds=30,
         )
     except RuntimeError as exc:
-        assert "Source mismatch" in str(exc) or "Timed out waiting" in str(exc)
+        assert "source mismatch" in str(exc) or "Timed out waiting" in str(exc)
     else:
         raise AssertionError("Capture must not proceed while QA serves an older commit.")
 

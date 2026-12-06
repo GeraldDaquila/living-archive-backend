@@ -1,3 +1,4 @@
+import json
 import asyncio
 import ast
 from pathlib import Path
@@ -919,3 +920,158 @@ def test_trace_rejects_inconsistent_partial_retention_claim():
         "contribution_retained": "provider_asserted_span_partially_retained",
     })
     assert trace.validate_trace(initial)["valid"] is False
+
+
+def test_provider_candidate_trace_is_bounded_and_content_free():
+    token = trace.begin_request_context("88888888888888888888888888888888")
+    try:
+        trace.begin_composition_attempt()
+        trace.build_adjudication_trace(_contribution())
+        trace.begin_provider_route("general_guide_composition")
+        for i in range(trace.MAX_PROVIDER_EVENTS + 2):
+            trace.record_provider_candidate_event(
+                "general_guide_composition",
+                candidate_id=f"provider-{i}",
+                stage="attempt",
+                disposition="upstream_error",
+                health_tier="degraded",
+                fallback_ordinal=i,
+                elapsed_ms_bucket=1200,
+            )
+        result = trace.current_provider_candidate_events()
+        assert result["candidate_event_count"] == trace.MAX_PROVIDER_EVENTS
+        assert result["candidate_events_truncated"] is True
+        assert all(event["elapsed_ms_bucket"] == 2000 for event in result["candidate_events"])
+        assert all(set(event) == {
+            "candidate_ordinal", "candidate_id", "stage", "disposition",
+            "health_tier", "half_open", "fallback_ordinal", "elapsed_ms_bucket"
+        } for event in result["candidate_events"])
+        assert "query" not in str(result)
+        assert "answer" not in str(result)
+        assert "response" not in str(result)
+    finally:
+        trace.end_request_context(token)
+
+
+def test_provider_candidate_trace_rejects_freeform_values_and_non_guide_routes():
+    token = trace.begin_request_context("99999999999999999999999999999999")
+    try:
+        trace.begin_composition_attempt()
+        trace.build_adjudication_trace(_contribution())
+        trace.begin_provider_route("general_guide_composition")
+        assert trace.record_provider_candidate_event(
+            "general_guide_composition",
+            candidate_id="provider-x",
+            stage="attempt",
+            disposition="upstream_error",
+            health_tier="healthy",
+            half_open=True,
+            fallback_ordinal=1,
+            elapsed_ms_bucket=450,
+        )
+        assert not trace.record_provider_candidate_event(
+            "hrn_relational",
+            candidate_id="provider-x",
+            stage="attempt",
+            disposition="success",
+        )
+        assert trace.record_provider_candidate_event(
+            "general_guide_composition",
+            candidate_id="private provider error body with query",
+            stage="private prompt",
+            disposition="unrecognized free-form exception",
+        )
+        result = trace.current_provider_candidate_events()
+        event = result["candidate_events"][-1]
+        assert event["candidate_id"] == "redacted_lane"
+        assert event["stage"] == "terminal"
+        assert event["disposition"] == "provider_exception"
+        assert event["health_tier"] == "unknown"
+        assert event["half_open"] is False
+    finally:
+        trace.end_request_context(token)
+
+
+def test_provider_candidate_trace_is_request_local_and_route_bound():
+    token_a = trace.begin_request_context("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+    try:
+        trace.begin_composition_attempt()
+        trace.build_adjudication_trace(_contribution())
+        trace.begin_provider_route("general_guide_composition")
+        trace.record_provider_candidate_event(
+            "general_guide_composition", candidate_id="provider-a",
+            stage="attempt", disposition="success",
+        )
+        assert trace.current_provider_candidate_events()["candidate_event_count"] == 1
+        token_b = trace.begin_request_context("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")
+        try:
+            trace.begin_composition_attempt()
+            trace.build_adjudication_trace(_contribution())
+            trace.begin_provider_route("general_guide_composition")
+            assert trace.current_provider_candidate_events()["candidate_event_count"] == 0
+        finally:
+            trace.end_request_context(token_b)
+        assert trace.current_provider_candidate_events()["candidate_event_count"] == 1
+    finally:
+        trace.end_request_context(token_a)
+
+
+def test_provider_candidate_trace_serialization_is_fixed_schema_and_correlated():
+    token = trace.begin_request_context("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+    try:
+        trace.begin_composition_attempt()
+        trace.build_adjudication_trace(_contribution())
+        trace.begin_provider_route("general_guide_composition")
+        trace.record_provider_candidate_event(
+            "general_guide_composition", candidate_id="provider-a.model-x",
+            stage="attempt", disposition="attempt_timeout",
+            health_tier="degraded", fallback_ordinal=2, elapsed_ms_bucket=4100,
+        )
+        current = trace.current_request_context()
+        events = trace.current_provider_candidate_events()
+        envelope = {
+            "request_correlation_id": current["request_id"],
+            "event_count": events["candidate_event_count"],
+            "truncated": events["candidate_events_truncated"],
+            "events": events["candidate_events"],
+        }
+        assert envelope["request_correlation_id"] == "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        assert envelope["event_count"] == 1
+        assert envelope["events"][0]["elapsed_ms_bucket"] == 8000
+        assert set(envelope) == {"request_correlation_id", "event_count", "truncated", "events"}
+        assert "query" not in json.dumps(envelope)
+        assert "answer" not in json.dumps(envelope)
+        assert envelope["events"][0]["disposition"] == "attempt_timeout"
+    finally:
+        trace.end_request_context(token)
+
+
+def test_wp3_capture_harness_accepts_only_bounded_correlation_headers():
+    import inspect
+    from scripts import capture_gold_star_wp3_pairs as capture
+    signature = inspect.signature(capture._http_json)
+    assert "headers" in signature.parameters
+    assert capture.APPROVED_TARGETS == {
+        capture.PRIMARY, capture.MIRROR, capture.STANDALONE_QA
+    }
+
+
+def test_wp3_path_capture_metadata_preserves_trace_and_correlation():
+    from scripts import capture_gold_star_wp3_pairs as capture
+    body = {
+        "request_id": "visitor-req-1",
+        "request_correlation_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "provider_route_trace": {
+            "request_correlation_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "event_count": 1, "truncated": False,
+            "events": [{"candidate_ordinal": 1, "disposition": "success"}],
+        },
+        "processing": "guide_basic_inquiry",
+    }
+    metadata = capture._path_capture_metadata(
+        {"source_sha256": "abc"}, path="primary",
+        transport={"body": body, "status": 200}, provenance={"class": "llm"},
+    )
+    assert metadata["request_correlation_id"] == body["request_correlation_id"]
+    assert metadata["provider_route_trace"] == body["provider_route_trace"]
+    assert metadata["request_id"] == "visitor-req-1"

@@ -29,12 +29,16 @@ EVALUATION_SET = REPO_ROOT / "docs/qa/guide_learning_evaluation_set.json"
 PROVIDER_PROBE_QUERY = "Why can a well-designed policy still fail during implementation?"
 
 
-def _http_json(url: str, *, payload: dict | None = None, timeout: int = 45) -> dict:
+def _http_json(url: str, *, payload: dict | None = None, timeout: int = 45, headers: dict | None = None) -> dict:
     data = None if payload is None else json.dumps(payload, ensure_ascii=False).encode("utf-8")
-    headers = {"Accept": "application/json"}
+    request_headers = {"Accept": "application/json"}
     if data is not None:
-        headers["Content-Type"] = "application/json"
-    request = Request(url, data=data, headers=headers, method="GET" if data is None else "POST")
+        request_headers["Content-Type"] = "application/json"
+    if isinstance(headers, dict):
+        for key, value in headers.items():
+            if str(key).lower() in {"x-request-id", "x-correlation-id"} and isinstance(value, str) and len(value) <= 64:
+                request_headers[str(key)] = value
+    request = Request(url, data=data, headers=request_headers, method="GET" if data is None else "POST")
     try:
         with urlopen(request, timeout=timeout) as response:
             raw = response.read()
@@ -341,17 +345,22 @@ def wait_for_runtime_identity(base_url: str, expected_source_sha256: str, timeou
 
 def _path_capture_metadata(runtime: dict, *, path: str, transport: dict | None = None, provenance: dict | None = None) -> dict:
     body = (transport or {}).get("body") or {}
+    trace = body.get("provider_route_trace")
+    trace = trace if isinstance(trace, dict) else None
     return {
         "path": path,
         "captured_at": datetime.now(timezone.utc).isoformat(),
         "runtime_identity": runtime,
         "request_id": body.get("request_id"),
+        "request_correlation_id": body.get("request_correlation_id"),
+        "provider_route_trace": trace,
         "transport_status": (transport or {}).get("status"),
         "transport_error": (transport or {}).get("error"),
         "provider_provenance": provenance or {},
         "processing": body.get("processing"),
         "route_source": body.get("route_source") or body.get("origin_route_source"),
     }
+
 
 
 def main() -> int:
@@ -543,9 +552,11 @@ def main() -> int:
     # The seven held-out cases intentionally cover deterministic task routes.
     # Exercise one separate ordinary question so provider attribution is tested
     # rather than inferred from cases that correctly bypass the LLM.
+    provider_probe_request_id = "wp3-" + uuid.uuid4().hex[:24]
     provider_probe_transport = _http_json(
         base_url + "/api/query",
         payload={"query": PROVIDER_PROBE_QUERY},
+        headers={"X-Request-ID": provider_probe_request_id},
     )
     provider_probe_body = provider_probe_transport.get("body") or {}
     provider_probe_llm_verified, provider_probe_provenance = classify_llm_payload(provider_probe_body)
@@ -575,7 +586,13 @@ def main() -> int:
             ),
         }
     provider_probe = {
-        "query": PROVIDER_PROBE_QUERY,
+        "capture_request_id": provider_probe_request_id,
+        "visitor_request_id": provider_probe_body.get("request_id"),
+        "provider_route_trace": (
+            provider_probe_body.get("provider_route_trace")
+            if isinstance(provider_probe_body.get("provider_route_trace"), dict)
+            else None
+        ),
         "transport_status": provider_probe_transport.get("status"),
         "transport_error": provider_probe_transport.get("error"),
         "request_id": provider_probe_body.get("request_id"),

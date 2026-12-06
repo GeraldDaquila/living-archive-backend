@@ -3429,6 +3429,8 @@ def _emit_gold_star_provider_route_terminal(summary):
         + " success_count=" + str(int(summary.get("success_count") or 0))
         + " failure_count=" + str(int(summary.get("failure_count") or 0))
         + " admission_denied_count=" + str(int(summary.get("admission_denied_count") or 0))
+        + " candidate_events=" + json.dumps(summary.get("candidate_events") or [], separators=(",", ":"))
+        + " candidate_events_truncated=" + str(bool(summary.get("candidate_events_truncated")))
     )
 
 
@@ -3587,6 +3589,17 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
             f"candidate_order={_provider_route_candidate_snapshot(pool)}"
         )
     _gold_star_trace.set_provider_route_candidate_count(operation, len(pool))
+    if operation == "general_guide_composition":
+        for _candidate_ordinal, _candidate in enumerate(pool[:4], start=1):
+            _gold_star_trace.record_provider_candidate_event(
+                operation,
+                candidate_id=str(_candidate.get("provider") or "") + "." + str(_candidate.get("model") or ""),
+                stage="eligibility",
+                disposition="eligible",
+                health_tier=str(_candidate.get("health_state") or "unknown"),
+                half_open=str(_candidate.get("health_state") or "") == "half_open",
+                fallback_ordinal=_candidate_ordinal - 1,
+            )
     if not pool:
         # Local capacity may be empty while the independent counterpart still has
         # viable providers. One bounded remote attempt precedes deterministic recovery.
@@ -3924,6 +3937,12 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
         # immediately before every call so stale sibling candidates are not sent
         # to an account that has just been quarantined.
         if _blocked_for_operation(state, operation, effective_schema):
+            _gold_star_trace.record_provider_candidate_event(
+                operation, candidate_id=provider + "." + model,
+                stage="health", disposition="health_open",
+                health_tier=str(state.get("state") or "unknown"),
+                fallback_ordinal=attempt_index - 1,
+            )
             print(
                 "USE model bank skip newly blocked candidate: "
                 f"provider={provider}, model={model}, "
@@ -3931,6 +3950,13 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
             )
             continue
         if not acquire_probe(state):
+            _gold_star_trace.record_provider_candidate_event(
+                operation, candidate_id=provider + "." + model,
+                stage="admission", disposition="quota_denied",
+                health_tier=str(state.get("state") or "unknown"),
+                fallback_ordinal=attempt_index - 1,
+            )
+            continue
             continue
         attempt_started = time.monotonic() if operation in {"hrn_perception", "general_guide_composition", "fsd_report_composition"} else None
         try:
@@ -3977,6 +4003,12 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
                   ", state=" + str(state.get("state") or "healthy")
                   + _gold_star_provider_route_log_fields(operation))
             _operation_token = _PROVIDER_OPERATION_CONTEXT.set(operation)
+            _gold_star_trace.record_provider_candidate_event(
+                operation, candidate_id=provider + "." + model,
+                stage="attempt", disposition="attempt_started",
+                health_tier=str(state.get("state") or "unknown"),
+                fallback_ordinal=attempt_index - 1,
+            )
             try:
                 raw_output = _quota_guarded_call(
                     use_core, item, effective_messages, effective_max_tokens, effective_schema,
@@ -4420,12 +4452,24 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
                 shadow = _predictive_shadow_metrics(state, _provider_call_timeout(operation, item))
                 print("USE provider bank candidate outcome: operation=" + operation + ", provider=" + provider + ", model=" + model + ", outcome=success, elapsed_seconds=" + str(round(candidate_elapsed, 3)) + ", ewma_latency_seconds=" + str(shadow["ewma_latency_seconds"]) + ", timeout_risk=" + str(shadow["timeout_risk"]) + ", deadline_fit=" + str(shadow["deadline_fit"]) + _gold_star_provider_route_log_fields(operation))
             _gold_star_trace.record_provider_candidate_outcome(operation, "success")
+            _gold_star_trace.record_provider_candidate_event(
+                operation, candidate_id=provider + "." + model,
+                stage="validation", disposition="success",
+                health_tier=str(state.get("state") or "unknown"),
+                fallback_ordinal=attempt_index - 1,
+            )
             _success(provider, model, operation)
             _capacity_end_request(success=True)
             capacity_finished = True
             return _route_result({"parsed": parsed, "provider": provider, "model": model, "preference_order": order, "_provider_execution_verified": True, "_provider_invocation_id": uuid.uuid4().hex})
         except QuotaAdmissionDenied as exc:
             _gold_star_trace.record_provider_candidate_outcome(operation, "admission_denied")
+            _gold_star_trace.record_provider_candidate_event(
+                operation, candidate_id=provider + "." + model,
+                stage="admission", disposition="quota_denied",
+                health_tier=str(state.get("state") or "unknown"),
+                fallback_ordinal=attempt_index - 1,
+            )
             # Local admission pressure is not evidence that the upstream provider
             # is unhealthy. Release any half-open probe claim and allow independent
             # candidates to run; otherwise a local cap could strand recovery forever.
@@ -4447,6 +4491,12 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
             continue
         except ValueError as exc:
             _gold_star_trace.record_provider_candidate_outcome(operation, "failure")
+            _gold_star_trace.record_provider_candidate_event(
+                operation, candidate_id=provider + "." + model,
+                stage="validation", disposition="contract_rejected",
+                health_tier=str(state.get("state") or "unknown"),
+                fallback_ordinal=attempt_index - 1,
+            )
             # Preserve transport health, but learn from repeated visitor-contract
             # failures so poor outputs lose priority and can be cooled down.
             contract_reason = str(exc)
@@ -4497,6 +4547,14 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
             continue
         except Exception as exc:
             _gold_star_trace.record_provider_candidate_outcome(operation, "failure")
+            _failure_category_for_trace = str(_failure(exc, provider, model, operation=operation) or "").casefold()
+            _gold_star_trace.record_provider_candidate_event(
+                operation, candidate_id=provider + "." + model,
+                stage="attempt",
+                disposition="attempt_timeout" if "timeout" in _failure_category_for_trace else "upstream_error",
+                health_tier=str(state.get("state") or "unknown"),
+                fallback_ordinal=attempt_index - 1,
+            )
             failure_category = _failure(exc, provider, model, operation=operation)
             last_error = _safe_provider_error_summary(exc, category=failure_category)
             if attempt_started is not None:
