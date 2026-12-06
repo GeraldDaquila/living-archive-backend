@@ -68,30 +68,46 @@ jobs:
           test -f "$CASE_SET"
           python scripts/capture_gold_star_matched_pairs.py --help | grep -q -- '--candidate-local'
       - name: Run bounded Provider Bank candidate-local matched capture
+        timeout-minutes: 16
         env:
           CASE_SET: ${{ inputs.case_set }}
         run: |
-          python scripts/capture_gold_star_matched_pairs.py \
+          mkdir -p artifacts/gold-star-matched-pairs
+          set +e
+          timeout --signal=TERM --kill-after=30s 14m python scripts/capture_gold_star_matched_pairs.py \
             --candidate-local \
             --provider-bank \
             --case-set "$CASE_SET" \
             --provider-timeout-seconds 10 \
             --inter-call-delay-seconds 65 \
             --output-dir artifacts/gold-star-matched-pairs
-      - name: Upload blinded review package
-        if: always()
+          capture_exit=$?
+          set -e
+          python - "$capture_exit" "$CASE_SET" "${{ inputs.candidate_commit }}" <<'PY'
+          import json, sys
+          from pathlib import Path
+          Path("artifacts/gold-star-matched-pairs/capture-run-status.json").write_text(
+              json.dumps({"capture_exit_code": int(sys.argv[1]), "case_set": sys.argv[2],
+                          "candidate_commit": sys.argv[3], "completed": int(sys.argv[1]) == 0,
+                          "status_written_after_capture": True}, indent=2) + "\\n",
+              encoding="utf-8")
+          PY
+          exit "$capture_exit"
+      - name: Upload complete blind review package
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: gold-star-95-pinned-candidate-blind-review-${{ github.run_id }}
           path: artifacts/gold-star-matched-pairs/blind-review-package.json
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 90
-      - name: Upload integrity evidence and unblinding key separately
+      - name: Upload capture status and any integrity evidence separately
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: gold-star-95-pinned-candidate-evidence-${{ github.run_id }}
           path: |
+            artifacts/gold-star-matched-pairs/capture-run-status.json
             artifacts/gold-star-matched-pairs/matched-pair-evidence.json
             artifacts/gold-star-matched-pairs/unblinding-key.json
             artifacts/gold-star-matched-pairs/paired-evaluation-template.json
