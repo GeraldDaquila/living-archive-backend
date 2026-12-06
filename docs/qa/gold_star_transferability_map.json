@@ -1535,15 +1535,6 @@
       "role": "cross_question_candidate",
       "transferability_status": "cross_question_candidate",
       "abstention_boundary": "Transfer only to questions genuinely asking for present-moment orientation to the visitor's own body and immediate surroundings. Do not transfer to diagnosis, symptom interpretation, emergency assessment, environmental hazard detection, remote sensing, or claims about medical status, air quality, or safety. Do not transfer the exemplar's exact wording, examples, claims, response shape, or doorway. Never grant deterministic fallback or exact-answer authority. Doorway status remains NOT_EVALUATED; no canonical destination URL is approved."
-    },
-    {
-      "benchmark_id": "general-guide-act-responsibly-without-whole-system-model-2026-12-06",
-      "question": "How should a person act when they cannot model the whole system?",
-      "family": "bounded_action_under_incomplete_system_model",
-      "structural_lesson": "Only for questions explicitly about acting or intervening in a complex interconnected system when the person cannot model or predict the whole system: distinguish bounded influence from system-wide control, consider a low-impact test if appropriate, watch feedback and unintended effects, and recalibrate.",
-      "role": "cross_question_candidate",
-      "transferability_status": "cross_question_candidate",
-      "abstention_boundary": "Do not match generic questions about local agency, institutions, or wider social circumstances. Do not use as directive in emergencies, clinical/high-stakes, legal/financial, safety-critical, harmful or irreversible situations. Reversibility is not a safety guarantee. Do not minimize structural power, obligations, or systemic constraints. No answer/example/fact/response-shape/doorway transfer; exact-answer authority and deterministic fallback disabled."
     }
   ],
   "coverage": {
