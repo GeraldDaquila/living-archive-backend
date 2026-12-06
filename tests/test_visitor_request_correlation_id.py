@@ -103,3 +103,14 @@ def test_live_smoke_requires_the_unique_correlation_id_not_only_the_stable_query
     assert 'request_correlation_id = str(body.get("request_correlation_id") or "")' in workflow
     assert 're.fullmatch(r"[0-9a-f]{32}", request_correlation_id)' in workflow
     assert '"request_correlation_id": request_correlation_id' in workflow
+
+
+def test_live_smoke_does_not_claim_a_production_log_join_without_asserting_one():
+    workflow = (
+        Path(__file__).resolve().parents[1]
+        / ".github"
+        / "workflows"
+        / "live-gold-star-visitor-smoke.yml"
+    ).read_text(encoding="utf-8")
+    assert "not a live app-log telemetry join" in workflow
+    assert "matching final-delivery telemetry" not in workflow
