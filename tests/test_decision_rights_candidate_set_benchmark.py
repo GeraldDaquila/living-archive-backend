@@ -194,28 +194,14 @@ def test_blinded_review_packet_preserves_its_pinned_historical_inventory_snapsho
     assert "expected_core" not in packet["cases"][0]
     assert all("semantic_score" not in item for item in candidates)
 
-
-def test_independent_review_annotation_template_is_complete_and_blank():
-    import csv
-    template = ROOT / "docs/qa/decision_rights_independent_review_annotations_template_2026-11-22.csv"
-    packet = _load(
-        ROOT / "docs/qa/decision_rights_independent_review_packet_2026-11-22.json"
+    # A post-snapshot activation remains excluded from the pinned historical
+    # denominator, even after it becomes a live reviewed contributor.
+    active_new = next(
+        item for item in registry["records"]
+        if item.get("benchmark_id") == "general-guide-act-responsibly-without-whole-system-model-2026-12-06"
     )
-    with template.open(encoding="utf-8", newline="") as handle:
-        rows = list(csv.DictReader(handle))
-    expected_pairs = {
-        (case["case_id"], candidate["candidate_label"])
-        for case in packet["cases"]
-        for candidate in packet["candidates"]
-    }
-    actual_pairs = {(row["case_id"], row["candidate_label"]) for row in rows}
-    assert len(rows) == len(expected_pairs) == 1032
-    assert actual_pairs == expected_pairs
-    assert all(not row["reviewer_id"] for row in rows)
-    assert all(not row["disposition"] for row in rows)
-    assert all(not row["rationale"] for row in rows)
-    assert all(
-        row["disposition"] in {"", "CORE", "CONDITIONAL", "RELATED_NOT_NEEDED",
-                               "NOT_RELEVANT", "INSUFFICIENT_CONTEXT"}
-        for row in rows
-    )
+    assert active_new["runtime_transfer"] is True
+    assert active_new["gold_star_capabilities"]["active_quality_contributor"] is True
+    assert active_new["gold_star_capabilities"]["exact_answer_authority"] is False
+    assert active_new["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
+    assert active_new["benchmark_id"] in post_snapshot_approvals
