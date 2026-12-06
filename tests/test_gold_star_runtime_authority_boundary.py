@@ -111,15 +111,63 @@ def test_basic_inquiry_deterministic_recovery_uses_only_closed_eligible_gold_sta
     assert 'if not all(term in boundary for term in plan["boundary_terms"]):' in renderer
 
 
-def test_newly_activated_bounded_action_gold_star_has_exact_query_live_authority_only():
+def test_bounded_action_gold_star_is_a_reviewed_structural_contributor_only():
+    import json
+    from pathlib import Path
+
+    benchmark_id = "general-guide-act-responsibly-without-whole-system-model-2026-12-06"
+    record = next(r for r in _records() if r.get("benchmark_id") == benchmark_id)
+    review = json.loads(
+        Path("docs/qa/gold_star_qualitative_transfer_review.json").read_text(encoding="utf-8")
+    )
+    entry = next(item for item in review["entries"] if item["benchmark_id"] == benchmark_id)
+    capabilities = record["gold_star_capabilities"]
+
+    assert record["runtime_transfer"] is True
+    assert capabilities["active_quality_contributor"] is True
+    assert capabilities["runtime_adaptive_transfer"] is True
+    assert capabilities["exact_answer_authority"] is False
+    assert capabilities["deterministic_fallback_eligible"] is False
+    assert capabilities["exact_question_only_serving"] is False
+    assert entry["activation"] == "active_quality_contributor"
+    assert entry["qualifying_context"]
+    assert entry["abstention_boundary"]
+    assert entry["transfer_scope"] == "Structural guidance only."
+    assert entry["authorization"]
+
+    contribution = active_quality_contribution(
+        "How can I act responsibly when I cannot understand the wider complex system?"
+    )
+    assert contribution is not None
+    assert contribution["benchmark_id"] == benchmark_id
+    assert contribution["authority_mode"] == "structural_guidance_only"
+    assert contribution["discipline"] == entry["transferable_discipline"]
+    assert "expected_response" not in contribution
+    assert "response" not in contribution
+    assert "doorway" not in contribution
+
+
+def test_bounded_action_gold_star_abstains_outside_qualifying_system_context():
+    from gold_star_lessons import select_lesson, deterministic_fallback_contribution
+
+    assert select_lesson("What should I do about an uncertain personal choice?") is None
+    assert deterministic_fallback_contribution(
+        "How should a person act when they cannot model the whole system?"
+    ) is None
+
+
+def test_bounded_action_gold_star_never_copies_approved_answer_or_doorway():
+    from gold_star_lessons import active_quality_contribution
+
+    contribution = active_quality_contribution(
+        "How can I act responsibly when I cannot understand the wider complex system?"
+    )
     record = next(
         r for r in _records()
         if r.get("benchmark_id") == "general-guide-act-responsibly-without-whole-system-model-2026-12-06"
     )
-    capabilities = record["gold_star_capabilities"]
-    assert capabilities["exact_answer_authority"] is True
-    assert capabilities["active_quality_contributor"] is False
-    assert capabilities["deterministic_fallback_eligible"] is False
-    assert record["runtime_transfer"] is False
-    assert resolve_exact_gold_standard(record["query"])["expected_response"] == record["expected_response"]
-    assert resolve_exact_gold_standard("How should someone act when they cannot model an entire system?") is None
+    assert contribution is not None
+    assert record["expected_response"] not in str(contribution)
+    assert record["expected_doorway"] is None
+    assert "doorway" not in contribution
+    assert "expected_response" not in contribution
