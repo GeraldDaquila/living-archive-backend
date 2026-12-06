@@ -55,7 +55,7 @@ PR #2617 triggered workflow run **47603759586**. Its **matched-pair-contract** j
 
 This CI pass validates harness structure and safety gates. It is not a captured matched-pair evaluation and does not establish an LLM effect.
 
-Recent primary/mirror paired capture (run 47598782053, artifact 15966088463, as summarized in the project evidence) showed runtime/provenance distinctions and deterministic fallbacks; it was not a multi-case blind treatment/control batch. The capture's parity fields are operational diagnostics, not blind answer-quality scores.
+The exact main commit `17e60704ba8bc26ece1a119c88ec25f62babd204` has three completed successful Actions runs: paired capture `47598782053`, provider health regression `47598782012`, and v487 production validation `47598781997`. These are green workflow outcomes for those named checks, not a full ALE core certification test matrix.\n\nThe paired capture (run 47598782053, artifact 15966088463, as summarized in the project evidence) showed runtime/provenance distinctions and deterministic fallbacks; it was not a multi-case blind treatment/control batch. The capture's parity fields are operational diagnostics, not blind answer-quality scores.
 
 ## Certification decision
 
