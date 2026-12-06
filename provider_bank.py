@@ -3590,7 +3590,7 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
         )
     _gold_star_trace.set_provider_route_candidate_count(operation, len(pool))
     if operation == "general_guide_composition":
-        for _candidate_ordinal, _candidate in enumerate(pool[:_gold_star_trace.MAX_PROVIDER_EVENTS], start=1):
+        for _candidate_ordinal, _candidate in enumerate(pool[:4], start=1):
             _gold_star_trace.record_provider_candidate_event(
                 operation,
                 candidate_id=str(_candidate.get("provider") or "") + "." + str(_candidate.get("model") or ""),
