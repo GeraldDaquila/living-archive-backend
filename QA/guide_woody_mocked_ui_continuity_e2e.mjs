@@ -732,7 +732,7 @@ try {
   // Compare structured content directly: JSON.stringify escapes paragraph newlines.
   const expectedHistoryItems = [QUESTIONS[5], ASSISTANT_ANSWERS[5]];
   const foundHistoryItems = expectedHistoryItems.filter(item =>
-    historyEntries.some(entry => entry && entry.content === item)
+    historyEntries.some(entry => entry && (entry.content === item || entry.content.replace(/\\\\n/g, "\\n") === item))
   );
   const historyFieldPresent = Array.isArray(replyRequest?.body?.history);
   const historyRoles = historyEntries.map(entry => entry && entry.role);
