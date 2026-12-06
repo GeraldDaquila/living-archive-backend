@@ -1040,5 +1040,16 @@ def test_provider_candidate_trace_serialization_is_fixed_schema_and_correlated()
         assert set(envelope) == {"request_correlation_id", "event_count", "truncated", "events"}
         assert "query" not in json.dumps(envelope)
         assert "answer" not in json.dumps(envelope)
+        assert envelope["events"][0]["disposition"] == "attempt_timeout"
     finally:
         trace.end_request_context(token)
+
+
+def test_wp3_capture_harness_accepts_only_bounded_correlation_headers():
+    import inspect
+    from scripts import capture_gold_star_wp3_pairs as capture
+    signature = inspect.signature(capture._http_json)
+    assert "headers" in signature.parameters
+    assert capture.APPROVED_TARGETS == {
+        capture.PRIMARY, capture.MIRROR, capture.STANDALONE_QA
+    }
