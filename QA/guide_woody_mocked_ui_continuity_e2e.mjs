@@ -487,7 +487,7 @@ try {
       return current.length > 35 && current !== before.trim();
     }, { selector: ROOT + " #archive-response-text", before, timeout: 20_000 });
     mark("main_query_rendered", { index: i + 1, query: QUESTIONS[i], answerLength: (await answer.innerText()).length });
-    if (i === 4) {
+    if (i === 5) {
       const mobileMetrics = await page.evaluate(() => {
         const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
         const text = root && root.querySelector("#archive-response-text");
