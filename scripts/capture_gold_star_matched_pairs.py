@@ -552,7 +552,7 @@ async def capture(args) -> dict:
     candidate_contract = None
     if candidate_local:
         from gold_star_95_candidate_local_injection import load_candidate
-        candidate_contract = load_candidate(getattr(args, "candidate_path", None) or None)
+        candidate_path = getattr(args, "candidate_path", None)\n        candidate_contract = load_candidate(candidate_path) if candidate_path else load_candidate()
     suite, cases, target_lesson_id = _load_cases(getattr(args, "case_set", CASE_SET_PATH))
     runtime_commit = _git_sha()
     registry_bytes = (
