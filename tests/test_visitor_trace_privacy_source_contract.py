@@ -61,7 +61,7 @@ class VisitorTracePrivacySourceContract(unittest.TestCase):
         self.assertNotIn('safe_payload.pop("build_provenance"', visitor_seam)
 
     def test_terminal_ledger_uses_post_redaction_delivered_payload(self):
-        redaction = self.boundary_source.index("for _internal_trace_field in (")
+        redaction = self.boundary_source.index("_sanitize_visitor_trace_payload(safe_payload)")
         # There are pre-redaction snapshots for intermediate ledger state and
         # a final snapshot after trace stripping. The last assignment is the
         # delivered-envelope snapshot consumed by the request-terminal ledger.
