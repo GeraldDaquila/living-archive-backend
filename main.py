@@ -21044,6 +21044,37 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                         "events": _provider_trace.get("candidate_events") or [],
                     }
 
+                # Preserve privacy-minimized adjudication state in internal
+                # lifecycle telemetry before removing diagnostic objects from the
+                # visitor response. The trace schema forbids question/answer text,
+                # visitor identity, session identity, and content hashes.
+                _internal_adjudication_trace = safe_payload.get(
+                    "_gold_star_adjudication_trace"
+                )
+                if isinstance(_internal_adjudication_trace, dict):
+                    _emit_guide_outcome(
+                        "gold_star_final_delivery_trace",
+                        request_id=_final_request_id,
+                        trace_version=_internal_adjudication_trace.get("version"),
+                        trace_state=_internal_adjudication_trace.get("state"),
+                        candidate_count=_internal_adjudication_trace.get("candidate_count"),
+                        candidate_ids=_internal_adjudication_trace.get("candidate_ids"),
+                        guidance_exposure=_internal_adjudication_trace.get("guidance_exposure"),
+                        selection_state=_internal_adjudication_trace.get("selection"),
+                        selected_candidate_ids=_internal_adjudication_trace.get("selected_candidate_ids"),
+                        rejection_reason_codes=_internal_adjudication_trace.get("rejection_reason_codes"),
+                        reasoning_discipline_ids=_internal_adjudication_trace.get("reasoning_discipline_ids"),
+                        application_state=_internal_adjudication_trace.get("application"),
+                        contribution_retained=_internal_adjudication_trace.get("contribution_retained"),
+                        outcome_state=_internal_adjudication_trace.get("outcome"),
+                        final_delivery_status=_outer_status,
+                        response_provenance_class=(
+                            (safe_payload.get("response_provenance") or {}).get("class")
+                            if isinstance(safe_payload.get("response_provenance"), dict)
+                            else "unavailable"
+                        ),
+                    )
+
                 # Internal adjudication/provider traces are restricted to the
                 # governed event/evaluation pipeline. They must not be serialized
                 # into the visitor-accessible /api/query response, even when the
