@@ -1,11 +1,8 @@
 name: Live Gold Star visitor smoke
 
 on:
-  workflow_run:
-    workflows: ["Guide Live Evaluation"]
-    types: [completed]
-    branches: [main]
-  workflow_dispatch:
+  # Live visitor requests require deliberate manual dispatch; never auto-run after CI.
+  workflow_dispatch
 
 permissions:
   contents: read
