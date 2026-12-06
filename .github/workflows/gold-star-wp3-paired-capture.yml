@@ -19,6 +19,7 @@ permissions:
 # bounded dual-residence capture: primary authority first, secondary mirror second.
 # [wp3-paired-capture]
 # Diagnostic-only commit opt-in: [wp3-provenance-diagnostic]
+# [wp3-paired-capture] Run the held-out primary/mirror capture to collect the new hash diagnostics.
 
 jobs:
   paired-capture:
