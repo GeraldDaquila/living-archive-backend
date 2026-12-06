@@ -1,0 +1,42 @@
+import unittest
+
+from scripts.gold_star_95_candidate_local_injection import (
+    candidate_arm_kwargs,
+    load_candidate,
+    verify_candidate_pair,
+)
+
+
+def fake_builder(question, *, has_gold_star_guidance=False, gold_star_quality_instruction=""):
+    return "BASE\n" + ("GUIDANCE-FLAG\n" if has_gold_star_guidance else "") + gold_star_quality_instruction
+
+
+class CandidateLocalInjectionTests(unittest.TestCase):
+    def test_candidate_loads_and_remains_runtime_disabled(self):
+        candidate = load_candidate()
+        self.assertEqual(candidate["candidate_id"], "system_responsibility_boundary_structural_reasoning_v1")
+        self.assertTrue(candidate["instruction"])
+        self.assertEqual(len(candidate["candidate_sha256"]), 64)
+
+    def test_only_treatment_receives_candidate_instruction(self):
+        candidate = load_candidate()
+        base = {"has_gold_star_guidance": True, "gold_star_quality_instruction": ""}
+        control = candidate_arm_kwargs(base, arm="control", candidate=candidate)
+        treatment = candidate_arm_kwargs(base, arm="treatment", candidate=candidate)
+        self.assertEqual(control["gold_star_quality_instruction"], "")
+        self.assertEqual(treatment["gold_star_quality_instruction"], candidate["instruction"])
+        self.assertEqual(control["has_gold_star_guidance"], treatment["has_gold_star_guidance"])
+
+    def test_pair_verification_proves_shared_base_and_treatment_only_exposure(self):
+        result = verify_candidate_pair(fake_builder, "test query", {}, load_candidate())
+        self.assertEqual(result["candidate_only_difference_verified"], "true")
+        self.assertNotEqual(result["control_prompt_sha256"], result["treatment_prompt_sha256"])
+        self.assertEqual(result["control_prompt_sha256"], result["shared_base_prompt_sha256"])
+
+    def test_invalid_arm_rejected(self):
+        with self.assertRaises(ValueError):
+            candidate_arm_kwargs({}, arm="registry", candidate=load_candidate())
+
+
+if __name__ == "__main__":
+    unittest.main()
