@@ -107,3 +107,11 @@ def test_request_ledger_exposes_only_content_free_seam_state():
         assert "response" not in state
     finally:
         ledger.end_request_context(tokens)
+
+
+def test_visitor_failure_recovery_has_its_own_explicit_disposition():
+    assert _classify({
+        "ok": True,
+        "response_provenance": {"class": "visitor_failure_recovery"},
+        "processing": "visitor_failure_containment",
+    }) == "visitor_failure_recovery"
