@@ -1073,7 +1073,7 @@ def test_practice_community_feedback_gold_star_is_assigned_next_canonical_number
         item for item in registry["records"]
         if item.get("benchmark_id") == "gs-2026-11-14-practice-community-feedback-development"
     )
-    assert record["gold_star_number"] == 90
+    assert record["gold_star_number"] == 89
     assert record["explicit_user_elevation_approval"] is True
     assert record["expected_doorway"]["title"] == "Becoming Fully Human"
 
@@ -1145,7 +1145,7 @@ def test_spiritual_bypassing_gold_star_is_explicitly_migrated_to_91_without_revi
     record = next(r for r in registry["records"] if r["benchmark_id"] == "gs-2026-11-14-bounded-conceptual-orientation-spiritual-bypassing")
     assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
     assert record["runtime_transfer"] is True
-    assert record["gold_star_number"] == 92
+    assert record["gold_star_number"] == 91
     assert record["numbering_status"] == "ASSIGNED"
     assert "numbering_unassigned_reason" not in record
     migration = record["numbering_migration"]
