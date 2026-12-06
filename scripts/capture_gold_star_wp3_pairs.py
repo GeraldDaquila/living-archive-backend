@@ -61,6 +61,36 @@ def _http_json(url: str, *, payload: dict | None = None, timeout: int = 45, head
     }
 
 
+def build_verified_llm_scoring_payload(body: dict, provenance: dict, runtime: dict, path: str, transport: dict) -> dict:
+    """Preserve final-response provenance fields after initial capture verification."""
+    response_provenance = body.get("response_provenance")
+    response_provenance = response_provenance if isinstance(response_provenance, dict) else {}
+    return {
+        "ok": body.get("ok") is True,
+        "response": body.get("response"),
+        "recommendation": body.get("recommendation"),
+        "response_provenance": {
+            "class": (
+                "llm"
+                if provenance.get("verification_basis") in {
+                    "explicit_response_provenance",
+                    "answer_envelope_provenance",
+                }
+                else "unverified"
+            ),
+            "provider": provenance.get("provider"),
+            "model": provenance.get("model"),
+            "verification_basis": provenance["verification_basis"],
+            "llm_invoked": (
+                response_provenance.get("llm_invoked") is True
+                or provenance.get("verification_basis") == "answer_envelope_provenance"
+            ),
+            "provider_invocation_id": response_provenance.get("provider_invocation_id"),
+        },
+        "capture": _path_capture_metadata(runtime, path=path, transport=transport, provenance=provenance),
+    }
+
+
 def classify_llm_payload(body: dict | None) -> tuple[bool, dict]:
     """Require explicit final-answer LLM provenance; provider attempts alone are insufficient."""
     body = body if isinstance(body, dict) else {}
@@ -461,21 +491,10 @@ def main() -> int:
             and isinstance(live_body.get("response"), str)
             and live_body.get("response").strip()
         ):
-            llm_payload = {
-                "ok": live_body.get("ok") is True,
-                "response": live_body["response"],
-                "recommendation": live_body.get("recommendation"),
-                "response_provenance": {
-                    "class": "llm",
-                    "provider": llm_provenance.get("provider"),
-                    "model": llm_provenance.get("model"),
-                    "verification_basis": llm_provenance["verification_basis"],
-                },
-                "capture": _path_capture_metadata(
-                    runtime, path=f"{target_kind}_POST_api_query", transport=transport,
-                    provenance=llm_provenance,
-                ),
-            }
+            llm_payload = build_verified_llm_scoring_payload(
+                live_body, llm_provenance, runtime,
+                path=f"{target_kind}_POST_api_query", transport=transport,
+            )
             llm_checks = evaluate_held(case, {
                 "status": transport.get("status"), "error": transport.get("error"),
                 "body": llm_payload,
@@ -569,23 +588,10 @@ def main() -> int:
         and isinstance(provider_probe_body.get("response"), str)
         and provider_probe_body.get("response").strip()
     ):
-        provider_probe_llm = {
-            "ok": True,
-            "response": provider_probe_body["response"],
-            "recommendation": provider_probe_body.get("recommendation"),
-            "response_provenance": {
-                "class": "llm",
-                "provider": provider_probe_provenance.get("provider"),
-                "model": provider_probe_provenance.get("model"),
-                "verification_basis": provider_probe_provenance["verification_basis"],
-            },
-            "capture": _path_capture_metadata(
-                runtime,
-                path=f"{target_kind}_POST_api_query_provider_probe",
-                transport=provider_probe_transport,
-                provenance=provider_probe_provenance,
-            ),
-        }
+        provider_probe_llm = build_verified_llm_scoring_payload(
+            provider_probe_body, provider_probe_provenance, runtime,
+            path=f"{target_kind}_POST_api_query_provider_probe", transport=provider_probe_transport,
+        )
     provider_probe = {
         "capture_request_id": provider_probe_request_id,
         "visitor_request_id": provider_probe_body.get("request_id"),

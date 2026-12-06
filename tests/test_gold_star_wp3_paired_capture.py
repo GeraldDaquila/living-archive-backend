@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 from scripts.guide_live_evaluation import evaluate_held
 from scripts.capture_gold_star_wp3_pairs import (
+    build_verified_llm_scoring_payload,
     capture_deterministic_payload,
     capture_live_deterministic_payload,
     classify_deterministic_payload,
@@ -381,3 +382,51 @@ def test_heldout_evaluator_accepts_explicit_cause_cannot_be_established_language
     })
     failed = [item for item in checks if not item["passed"]]
     assert failed == []
+
+
+def test_verified_scoring_payload_preserves_explicit_invocation_and_id():
+    body = {
+        "ok": True,
+        "response": "A provider-generated visitor answer.",
+        "recommendation": None,
+        "response_provenance": {
+            "class": "llm", "llm_invoked": True, "provider_invocation_id": "invoke-42"
+        },
+    }
+    provenance = {
+        "provider": "groq", "model": "model-x",
+        "verification_basis": "explicit_response_provenance",
+    }
+    payload = build_verified_llm_scoring_payload(body, provenance, {}, "primary", {})
+    assert payload["response_provenance"]["llm_invoked"] is True
+    assert payload["response_provenance"]["provider_invocation_id"] == "invoke-42"
+    assert classify_llm_payload(payload)[0]
+
+
+def test_verified_scoring_payload_marks_preverified_envelope_basis_as_invoked():
+    body = {
+        "ok": True, "response": "An answer from envelope-attested route.",
+        "response_provenance": {},
+    }
+    provenance = {
+        "provider": "groq", "model": "model-y",
+        "verification_basis": "answer_envelope_provenance",
+    }
+    payload = build_verified_llm_scoring_payload(body, provenance, {}, "mirror", {})
+    assert payload["response_provenance"]["llm_invoked"] is True
+    assert classify_llm_payload(payload)[0]
+
+
+def test_verified_scoring_payload_does_not_infer_invocation_from_provider_name_alone():
+    body = {
+        "ok": True, "response": "Answer without invocation proof.",
+        "response_provenance": {},
+    }
+    provenance = {
+        "provider": "groq", "model": "model-z",
+        "verification_basis": "insufficient_or_deterministic_final_output_provenance",
+    }
+    payload = build_verified_llm_scoring_payload(body, provenance, {}, "primary", {})
+    assert payload["response_provenance"]["llm_invoked"] is False
+    assert payload["response_provenance"]["class"] == "unverified"
+    assert not classify_llm_payload(payload)[0]
