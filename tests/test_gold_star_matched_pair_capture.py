@@ -437,3 +437,48 @@ def test_candidate_suite_target_candidate_id_is_resolved_before_legacy_lesson_fa
 
     assert target_id == "stewardship_without_paternalism_accountable_agency_v1"
     assert target_id != TARGET_LESSON_ID
+
+
+def test_paired_generation_configuration_allows_arm_specific_schema_but_requires_shared_limits():
+    # The control is text-mode while an adaptive treatment may request a schema.
+    # That difference is captured per arm, not misclassified as a generation mismatch.
+    from scripts.capture_gold_star_matched_pairs import _generation_config_for_lane
+
+    control = {
+        "route_operation": "general_guide_composition",
+        "max_tokens": 900,
+        "requested_max_tokens": 900,
+        "schema_mode": "text",
+        "schema_sha256": None,
+        "provider_timeout_seconds": 10.0,
+    }
+    treatment = {
+        **control,
+        "schema_mode": "json_schema_best_effort",
+        "schema_sha256": "treatment-schema-fingerprint",
+    }
+    control_config = _generation_config_for_lane(
+        "groq", "openai/gpt-oss-120b", control, 65
+    )
+    treatment_config = _generation_config_for_lane(
+        "groq", "openai/gpt-oss-120b", treatment, 65
+    )
+    assert control_config["schema_mode"] == "text"
+    assert control_config["schema_sha256"] is None
+    assert treatment_config["schema_mode"] == "json_schema_best_effort"
+    assert treatment_config["schema_sha256"] == "treatment-schema-fingerprint"
+    assert control_config["effective_max_tokens"] == treatment_config["effective_max_tokens"] == 900
+    assert control_config["provider_timeout_seconds"] == treatment_config["provider_timeout_seconds"] == 10.0
+
+
+def test_matched_pair_acceptance_does_not_require_control_and_treatment_schema_identity():
+    source = (
+        __import__("pathlib").Path(__file__).resolve().parents[1]
+        / "scripts/capture_gold_star_matched_pairs.py"
+    ).read_text(encoding="utf-8")
+    acceptance = source[source.index("                if (", source.index("paired_generation_configuration_mismatch") - 900):
+                   source.index("                target_in_treatment")]
+    assert 'control["schema_sha256"] != treatment["schema_sha256"]' not in acceptance
+    assert 'control["schema_mode"] != treatment["schema_mode"]' not in acceptance
+    assert '"control_generation_configuration": control.get("generation_configuration")' in source
+    assert '"treatment_generation_configuration": treatment.get("generation_configuration")' in source
