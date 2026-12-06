@@ -1,5 +1,5 @@
 """Tests against the actual matched-pair capture runner arm schema."""
-from scripts.gold_star_capture_validity import arm_validity, pair_validity
+from scripts.gold_star_capture_validity import arm_validity, arm_attempt_history_warnings, pair_validity
 
 
 def valid_arm():
@@ -86,3 +86,40 @@ def test_missing_treatment_injection_fails_pair():
     )
     assert result["valid_for_provider_attributable_scoring"] is False
     assert "candidate_treatment_only_injection_not_verified" in result["pair_failures"]
+
+
+
+def test_transient_same_lane_failure_is_warning_not_final_answer_invalidity():
+    arm = valid_arm()
+    arm["provider_boundary_attempts"].insert(0, {
+        "provider_invoked": True,
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b",
+        "outcome": "timeout",
+        "fallback_reason": "retry_after_timeout",
+        "operation": "general_guide_composition",
+    })
+    assert arm_validity(
+        arm, expected_provider="groq", expected_model="openai/gpt-oss-120b"
+    ) == []
+    assert arm_attempt_history_warnings(arm) == [
+        "provider_attempt_fallback_or_retry_reason_recorded",
+        "provider_attempt_nonresponse_before_or_alongside_success",
+    ]
+
+
+def test_attempt_lane_substitution_invalidates_arm():
+    arm = valid_arm()
+    arm["provider_boundary_attempts"].insert(0, {
+        "provider_invoked": True,
+        "provider": "other-provider",
+        "model": "other-model",
+        "outcome": "provider_response",
+        "fallback_reason": None,
+        "operation": "general_guide_composition",
+    })
+    failures = arm_validity(
+        arm, expected_provider="groq", expected_model="openai/gpt-oss-120b"
+    )
+    assert "provider_boundary_attempt_provider_mismatch" in failures
+    assert "provider_boundary_attempt_model_mismatch" in failures
