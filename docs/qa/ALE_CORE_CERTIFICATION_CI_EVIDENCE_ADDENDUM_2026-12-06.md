@@ -69,3 +69,22 @@ Observed on 2026-12-06 by querying GitHub Actions for the exact proposal-branch 
 | Provider health regression | 47604446796 | PASS | Regression suite only |
 
 All six named workflows have completed successfully for this exact commit. This is a candidate-branch CI status, not a merge, production deployment, live visitor acceptance, or formal ALE Core Certification. The mocked UI test used an intercepted mock API. The live Provider Bank smoke step was skipped. Integrated route/outage matrix, representative blind first-response quality review, current live primary/secondary trace coverage, optional LLM causal validation, and prospective durable-improvement evidence remain open gates.
+
+
+## Main-branch WP3 paired capture — run 39 artifact review (2026-12-06)
+
+Workflow [47598782053](https://github.com/GeraldDaquila/living-archive-backend/actions/runs/47598782053) completed successfully for main dispatch commit `17e60704ba8bc26ece1a119c88ec25f62babd204`. Its artifact was inspected directly; workflow completion is not a quality pass.
+
+| Measure | Gerald's Workspace primary | USE2-Mirror secondary |
+|---|---|---|
+| Report runtime version/fingerprint | v489.315 / USE-v489.315-source-derived | v489.315 / USE-v489.315-source-derived |
+| Runtime source SHA-256 | `6204e0919fcb87820c6fb82ea0e970d285cee28187ced2e4b35f7f1b5f2b9e88` | Same |
+| Runtime identity deployment commit field | `c14e5ea476ea9597d414f70e9c0eb2db10ee7b49` (Gold Star release commit) | `17e60704ba8bc26ece1a119c88ec25f62babd204` (capture dispatch commit) |
+| Deterministic case captures | 9/9 | 9/9 |
+| Held-out policy-implementation case LLM capture | 1 | 1 |
+| LLM-attributed provider probe | Yes, NVIDIA Nemotron 3.5 Lightning 30B A3B; HTTP 200; explicit LLM provenance and invocation ID | No; HTTP 200 final response classified as deterministic recovery; llm_invoked=false |
+| Paired status contract | 1 paired fixture; offline evaluator reports review required, not semantic certification | Same |
+
+**Interpretation / gate consequence:** the workflow establishes successful capture/report production and same runtime source SHA/version/fingerprint on the two residences, but it does **not** establish a matched primary-vs-mirror LLM output pair for the held-out query. The provider probe itself is discordant: primary returns attributable LLM output, mirror returns deterministic recovery. Only one held-out case is LLM captured on each report, and the contract evaluator marks the LLM case `review_required`; all nine deterministic cases require human review. The report sets `semantic_certification=false` and explicitly states the harness does not verify factual truth or replace blind human review.
+
+**Action:** classify WP3 run 39 as useful route/provenance/identity evidence, not Gate 3 pass. Preserve the deterministic-vs-LLM divergence as a diagnostic finding. Before another capture, inspect the dispatch/capture eligibility and residence-specific provider path for why the mirror did not return attributable LLM output; do not change provider quotas or call this a quality win. Exact artifact: `gold-star-wp3-paired-capture-47598782053` (SHA-256 ZIP digest `2052829f092a0ba96ace405b176d18f808bd072371f2705516362df49a0109be`).
