@@ -50,12 +50,8 @@ jobs:
                       raw = response.read().decode("utf-8")
                       return response.status, json.loads(raw)
               except urllib.error.HTTPError as exc:
-                  raw = exc.read().decode("utf-8", errors="replace")
-                  try:
-                      body = json.loads(raw)
-                  except Exception:
-                      body = {"raw": raw[:2000]}
-                  return exc.code, body
+                  # Do not retain or print an error response body: it may contain visitor content.
+                  return exc.code, {}
 
           deadline = time.time() + 540
           audit = {}
@@ -98,9 +94,9 @@ jobs:
               request_id = str(body.get("request_id") or "")
               request_correlation_id = str(body.get("request_correlation_id") or "")
               if status != 200:
-                  raise SystemExit(f"{case['id']}: HTTP {status}: {body}")
+                  raise SystemExit(f"{case['id']}: HTTP {status}; response body intentionally omitted")
               if body.get("ok") is not True:
-                  raise SystemExit(f"{case['id']}: application did not report ok=true: {body}")
+                  raise SystemExit(f"{case['id']}: application did not report ok=true; response body intentionally omitted")
               if not re.fullmatch(r"basic-[0-9a-f]{16}", request_id):
                   raise SystemExit(f"{case['id']}: missing/invalid stable visitor request_id: {request_id!r}")
               if not re.fullmatch(r"[0-9a-f]{32}", request_correlation_id):
@@ -117,7 +113,6 @@ jobs:
                   "version": body.get("version"),
                   "fingerprint": body.get("fingerprint"),
                   "source_sha256": body.get("source_sha256"),
-                  "response_excerpt": answer[:600],
               }
               results.append(item)
               print(json.dumps(item, ensure_ascii=False, sort_keys=True))
