@@ -984,8 +984,8 @@ def test_provider_candidate_trace_rejects_freeform_values_and_non_guide_routes()
         assert event["candidate_id"] == "redacted_lane"
         assert event["stage"] == "terminal"
         assert event["disposition"] == "provider_exception"
-        assert event["health_tier"] == "healthy"
-        assert event["half_open"] is True
+        assert event["health_tier"] == "unknown"
+        assert event["half_open"] is False
     finally:
         trace.end_request_context(token)
 
