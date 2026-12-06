@@ -18,6 +18,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from scripts.gold_star_capture_validity import pair_validity
+
 
 ROOT = Path(__file__).resolve().parents[1]
 CASE_SET_PATH = ROOT / "docs" / "qa" / "gold_star_matched_pair_cases.json"
@@ -848,6 +850,20 @@ async def capture(args) -> dict:
                     if not negative_control_passed:
                         failures.append("target_gold_star_cross_domain_selector_leak")
 
+                candidate_pair_validity = None
+                if candidate_local:
+                    candidate_pair_validity = pair_validity(
+                        {"control": control, "treatment": treatment},
+                        expected_provider=provider,
+                        expected_model=model,
+                    )
+                    for arm_name, arm_failures in (
+                        ("control", candidate_pair_validity["control_failures"]),
+                        ("treatment", candidate_pair_validity["treatment_failures"]),
+                    ):
+                        failures.extend(f"{arm_name}_capture_validity_{code}" for code in arm_failures)
+                    failures.extend(candidate_pair_validity["pair_failures"])
+
                 case_family = str(
                     case.get("case_family") or case.get("question_type") or case["case_id"]
                 )
@@ -896,6 +912,7 @@ async def capture(args) -> dict:
                         "candidate_identity_and_hash_verified": bool(candidate_local and control.get("candidate_id") == candidate_contract["candidate_id"] and treatment.get("candidate_id") == candidate_contract["candidate_id"] and control.get("candidate_sha256") == candidate_contract["candidate_sha256"] and treatment.get("candidate_sha256") == candidate_contract["candidate_sha256"]),
                         "registry_retrieval_selection_application": "not_applicable_candidate_local_prompt_injection" if candidate_local else "measured",
                         "semantic_application_certified": False,
+                        "provider_attributable_capture_validity": candidate_pair_validity,
                     },
                 }
                 records.append(record)
