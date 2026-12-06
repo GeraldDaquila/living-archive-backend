@@ -114,4 +114,6 @@ def pair_validity(record: dict[str, Any], *, expected_provider: str, expected_mo
         "control_failures": control_failures,
         "treatment_failures": treatment_failures,
         "pair_failures": pair_failures,
+        "control_attempt_history_warnings": arm_attempt_history_warnings(control),
+        "treatment_attempt_history_warnings": arm_attempt_history_warnings(treatment),
     }
