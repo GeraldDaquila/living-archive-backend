@@ -3259,6 +3259,7 @@ def _active_active_primary_assignment(messages, operation):
 
 
 def _active_active_delegate(messages, max_tokens, parse, operation, schema, deadline_monotonic):
+    delegation_started = time.monotonic()
     url = _active_active_counterpart_url()
     secret = _active_active_secret()
     if not url or not secret:
@@ -3295,6 +3296,7 @@ def _active_active_delegate(messages, max_tokens, parse, operation, schema, dead
             },
             method="GET",
         )
+        readiness_started = time.monotonic()
         try:
             with urlopen(readiness_request, timeout=max(0.5, float(readiness_timeout))) as response:
                 readiness = json.loads(response.read().decode("utf-8"))
@@ -3302,9 +3304,17 @@ def _active_active_delegate(messages, max_tokens, parse, operation, schema, dead
             print(
                 "USE active-active delegation: outcome=skipped"
                 + ", reason=counterpart_readiness_unavailable"
+                + ", readiness_elapsed_seconds=" + str(round(time.monotonic() - readiness_started, 3))
+                + ", delegation_elapsed_seconds=" + str(round(time.monotonic() - delegation_started, 3))
                 + ", exception=" + type(exc).__name__
             )
             return None
+        print(
+            "USE active-active delegation: phase=readiness"
+            + ", outcome=received"
+            + ", readiness_elapsed_seconds=" + str(round(time.monotonic() - readiness_started, 3))
+            + ", remaining_request_seconds=" + (str(round(_request_remaining_seconds(deadline_monotonic, now=time.monotonic()), 3)) if deadline_monotonic is not None else "unbounded")
+        )
         observed_commit = (
             str(readiness.get("deployment_commit_sha") or "").strip()
             if isinstance(readiness, dict) else ""
@@ -3345,6 +3355,7 @@ def _active_active_delegate(messages, max_tokens, parse, operation, schema, dead
         + ", role=" + _active_active_role()
         + ", timeout_seconds=" + str(round(float(timeout), 3))
     )
+    transport_started = time.monotonic()
     try:
         with urlopen(request, timeout=max(0.5, float(timeout))) as response:
             body = json.loads(response.read().decode("utf-8"))
@@ -3352,6 +3363,8 @@ def _active_active_delegate(messages, max_tokens, parse, operation, schema, dead
         print(
             "USE active-active delegation: outcome=failed"
             + ", role=" + _active_active_role()
+            + ", transport_elapsed_seconds=" + str(round(time.monotonic() - transport_started, 3))
+            + ", delegation_elapsed_seconds=" + str(round(time.monotonic() - delegation_started, 3))
             + ", exception=" + type(exc).__name__
         )
         return None
@@ -3379,7 +3392,12 @@ def _active_active_delegate(messages, max_tokens, parse, operation, schema, dead
     if not isinstance(parsed, dict):
         print("USE active-active delegation: outcome=invalid_result, reason=caller_contract_not_object")
         return None
-    print("USE active-active delegation: outcome=success, role=" + _active_active_role())
+    print(
+        "USE active-active delegation: outcome=success, role=" + _active_active_role()
+        + ", transport_elapsed_seconds=" + str(round(time.monotonic() - transport_started, 3))
+        + ", delegation_elapsed_seconds=" + str(round(time.monotonic() - delegation_started, 3))
+        + ", remaining_request_seconds=" + (str(round(_request_remaining_seconds(deadline_monotonic, now=time.monotonic()), 3)) if deadline_monotonic is not None else "unbounded")
+    )
     return {
         "parsed": parsed,
         "provider": "counterpart:" + str(body.get("provider") or "unknown"),
