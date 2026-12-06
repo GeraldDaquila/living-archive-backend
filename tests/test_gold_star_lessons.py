@@ -398,3 +398,16 @@ def test_relational_synthesis_gold_star_transfers_to_held_out_concept_pair():
         "general-guide-relational-synthesis-concept-pairs-2026-11-24"
     )
     assert result["exact"] is False
+
+
+def test_bounded_action_gold_star_requires_reviewed_incomplete_system_context():
+    unrelated = "How do local choices relate to wider institutional and social circumstances?"
+    assert lessons.select_lesson(unrelated) is None
+    qualifying = "How should I act when I cannot model the whole interconnected system?"
+    selected = lessons.select_lesson(qualifying)
+    assert selected is not None
+    assert selected["benchmark_id"] == "general-guide-act-responsibly-without-whole-system-model-2026-12-06"
+    assert selected["runtime_transfer"] is True
+    assert selected["deterministic_fallback_eligible"] is False
+    high_stakes = "How should I act in this medical emergency when I cannot model the whole system?"
+    assert lessons.select_lesson(high_stakes) is None
