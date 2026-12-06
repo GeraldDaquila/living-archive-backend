@@ -1,0 +1,36 @@
+name: Gate 3 Recovery Delivery Test
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "tests/test_gate3_real_finalizer_outer_recovery_delivery.py"
+      - "visitor_failure_recovery.py"
+      - "main.py"
+  push:
+    branches:
+      - "gate3/recovery-final-delivery-provenance"
+    paths:
+      - "tests/test_gate3_real_finalizer_outer_recovery_delivery.py"
+      - "visitor_failure_recovery.py"
+      - "main.py"
+
+permissions:
+  contents: read
+
+jobs:
+  focused-delivery-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install project and test dependencies
+        run: python -m pip install -r requirements.txt pytest
+      - name: Compile focused recovery test
+        run: python -m py_compile tests/test_gate3_real_finalizer_outer_recovery_delivery.py
+      - name: Run real finalizer outer recovery delivery regression
+        env:
+          PYTHONPATH: .
+        run: python -m pytest -q tests/test_gate3_real_finalizer_outer_recovery_delivery.py
