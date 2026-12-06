@@ -2,9 +2,9 @@
 """Capture attributable LLM and deterministic Guide outputs against one deployed source commit.
 
 This is a bounded, manually reviewed calibration capture. It queries one explicitly
-allowlisted isolated target (the secondary mirror or Standalone QA) once per held-out
+allowlisted runtime target (primary, secondary mirror, or Standalone QA) once per held-out
 question and executes the exact deployed deterministic fallback locally from the
-same source commit. It never deploys or changes services or targets the primary.
+same source commit. It never deploys or changes services; primary capture is bounded visitor traffic.
 """
 from __future__ import annotations
 
