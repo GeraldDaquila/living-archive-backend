@@ -81,7 +81,7 @@ def test_active_active_skips_counterpart_running_a_different_commit(monkeypatch)
     assert calls[0][1] == bank.ACTIVE_ACTIVE_READINESS_TIMEOUT_SECONDS
 
 
-def test_active_active_delegates_only_after_counterpart_commit_matches(monkeypatch):
+def test_active_active_delegates_only_after_counterpart_commit_matches(monkeypatch, capsys):
     import json
 
     monkeypatch.setenv("USE_PROVIDER_BANK_SHARED_SECRET", "secret")
@@ -123,3 +123,8 @@ def test_active_active_delegates_only_after_counterpart_commit_matches(monkeypat
 
     assert result["parsed"]["answer"] == "ok"
     assert [request.get_method() for request in calls] == ["GET", "POST"]
+    output = capsys.readouterr().out
+    assert "phase=readiness" in output
+    assert "readiness_elapsed_seconds=" in output
+    assert "transport_elapsed_seconds=" in output
+    assert "delegation_elapsed_seconds=" in output
