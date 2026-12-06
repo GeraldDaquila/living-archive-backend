@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 from scripts.guide_live_evaluation import evaluate_held
 from scripts.capture_gold_star_wp3_pairs import (
+    build_verified_llm_scoring_payload,
     capture_deterministic_payload,
     capture_live_deterministic_payload,
     classify_deterministic_payload,
