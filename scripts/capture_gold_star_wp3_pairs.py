@@ -29,11 +29,15 @@ EVALUATION_SET = REPO_ROOT / "docs/qa/guide_learning_evaluation_set.json"
 PROVIDER_PROBE_QUERY = "Why can a well-designed policy still fail during implementation?"
 
 
-def _http_json(url: str, *, payload: dict | None = None, timeout: int = 45) -> dict:
+def _http_json(url: str, *, payload: dict | None = None, timeout: int = 45, headers: dict | None = None) -> dict:
     data = None if payload is None else json.dumps(payload, ensure_ascii=False).encode("utf-8")
-    headers = {"Accept": "application/json"}
+    request_headers = {"Accept": "application/json"}
     if data is not None:
-        headers["Content-Type"] = "application/json"
+        request_headers["Content-Type"] = "application/json"
+    if isinstance(headers, dict):
+        for key, value in headers.items():
+            if str(key).lower() in {"x-request-id", "x-correlation-id"} and isinstance(value, str) and len(value) <= 64:
+                request_headers[str(key)] = value
     request = Request(url, data=data, headers=headers, method="GET" if data is None else "POST")
     try:
         with urlopen(request, timeout=timeout) as response:
