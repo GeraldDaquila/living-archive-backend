@@ -150,3 +150,73 @@ def test_live_smoke_failure_diagnostics_never_print_http_response_bodies():
     assert "HTTP {status}: {body}" not in workflow
     assert "application did not report ok=true: {body}" not in workflow
     assert "response body intentionally omitted" in workflow
+
+@pytest.mark.asyncio
+async def test_terminal_telemetry_emitter_failure_does_not_block_visitor_response(monkeypatch, capsys):
+    async def fake_request_boundary(scope, receive, send):
+        await send({
+            "type": "http.response.start",
+            "status": 200,
+            "headers": [(b"content-type", b"application/json")],
+        })
+        await send({
+            "type": "http.response.body",
+            "body": json.dumps({
+                "ok": True,
+                "request_id": "basic-0123456789abcdef",
+                "response": "Visitor answer must remain deliverable.",
+            }).encode("utf-8"),
+            "more_body": False,
+        })
+
+    monkeypatch.setattr(main, "_use_request_boundary", fake_request_boundary)
+    monkeypatch.setattr(main, "_guide_finalize_visitor_payload", lambda payload, _query: payload)
+    monkeypatch.setattr(main, "_gold_star_attach_route_context", lambda payload, *_args: payload)
+    monkeypatch.setattr(main, "_guide_enforce_terminal_doorway_policy", lambda payload, _query: payload)
+    monkeypatch.setattr(main, "_guide_sync_power_responsibility_final_metadata", lambda payload: payload)
+    monkeypatch.setattr(main, "_guide_reconcile_verified_doorway_recovery", lambda payload: payload)
+    monkeypatch.setattr(main, "_final_exact_gold_standard_authority", lambda _query: None)
+    monkeypatch.setattr(main.general_guide_composition, "_requires_substantive_answer_contract", lambda _query: False)
+    monkeypatch.setattr(
+        gold_star_response_floor,
+        "apply_response_floor_boundary",
+        lambda _query, payload, status, **_kwargs: (payload, status),
+    )
+
+    def fail_telemetry(_event, **_fields):
+        raise RuntimeError("DO_NOT_LOG_QUERY_OR_ANSWER_SECRET")
+
+    monkeypatch.setattr(main, "_emit_guide_outcome", fail_telemetry)
+    sent = []
+
+    async def receive():
+        return {"type": "http.request", "body": b'{"query":"PRIVATE_QUERY_SECRET"}', "more_body": False}
+
+    async def send(message):
+        sent.append(message)
+
+    await main._guide_outer_visitor_response_boundary(
+        {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/query",
+            "headers": [(b"content-type", b"application/json")],
+        },
+        receive,
+        send,
+    )
+
+    body = b"".join(
+        message.get("body", b"")
+        for message in sent
+        if message.get("type") == "http.response.body"
+    )
+    payload = json.loads(body)
+    assert payload["ok"] is True
+    assert payload["response"] == "Visitor answer must remain deliverable."
+    assert any(message.get("type") == "http.response.start" for message in sent)
+    diagnostic = capsys.readouterr().out
+    assert "Gold Star request-terminal telemetry failed safely." in diagnostic
+    assert "DO_NOT_LOG_QUERY_OR_ANSWER_SECRET" not in diagnostic
+    assert "PRIVATE_QUERY_SECRET" not in diagnostic
+    assert "Visitor answer must remain deliverable." not in diagnostic
