@@ -40,3 +40,11 @@ class CandidateLocalInjectionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_capture_acceptance_rejects_registry_lesson_contamination():
+    source = open("scripts/capture_gold_star_matched_pairs.py", encoding="utf-8").read()
+    assert 'candidate_local_pair_contaminated_by_registry_gold_star' in source
+    assert 'if control["retrieved_candidates"] or treatment["retrieved_candidates"]' in source
+    assert 'control_candidate_identity_mismatch' in source
+    assert 'control_candidate_hash_mismatch' in source
