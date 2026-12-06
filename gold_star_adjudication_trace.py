@@ -830,7 +830,12 @@ def record_provider_candidate_event(
     except (TypeError, ValueError):
         fallback = 0
     try:
-        elapsed = max(0, min(60000, int(elapsed_ms_bucket))) if elapsed_ms_bucket is not None else None
+        elapsed_raw = max(0, min(60000, int(elapsed_ms_bucket))) if elapsed_ms_bucket is not None else None
+        elapsed = (
+            next((bound for bound in (250, 500, 1000, 2000, 4000, 8000, 16000, 32000, 60000)
+                  if elapsed_raw <= bound), 60000)
+            if elapsed_raw is not None else None
+        )
     except (TypeError, ValueError):
         elapsed = None
     events.append({
