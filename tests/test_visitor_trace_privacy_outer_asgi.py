@@ -1,0 +1,56 @@
+"""Outer main.app ASGI visitor response privacy integration test.
+
+Synthetic inner JSON response is passed through the real outer request boundary;
+no provider or retrieval calls are made.
+"""
+import json
+
+from fastapi.testclient import TestClient
+import main
+
+
+def test_outer_asgi_json_boundary_redacts_internal_trace_fields():
+    async def synthetic_inner(scope, receive, send):
+        payload = {
+            "ok": False,
+            "query": "synthetic failure",
+            "response": "Bounded synthetic recovery.",
+            "error_type": "synthetic_test_failure",
+            "request_correlation_id": "inner-correlation",
+            "response_provenance": {"class": "synthetic_recovery"},
+            "build_provenance": {"version": "fixture"},
+            "_gold_star_adjudication_trace": {"candidate_ids": ["private-candidate"]},
+            "_gold_star_provider_candidate_matches_payload": {"match": "internal"},
+            "provider_route_trace": {"events": [{"provider": "private-route"}]},
+        }
+        body = json.dumps(payload).encode("utf-8")
+        await send({
+            "type": "http.response.start",
+            "status": 200,
+            "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())],
+        })
+        await send({"type": "http.response.body", "body": body, "more_body": False})
+
+    original = main._use_request_boundary
+    main._use_request_boundary = synthetic_inner
+    try:
+        client = TestClient(main.app)
+        response = client.post("/api/query", json={"query": "synthetic failure"})
+    finally:
+        main._use_request_boundary = original
+
+    assert response.status_code == 200
+    raw = response.content
+    body = response.json()
+    for field in (
+        "_gold_star_adjudication_trace",
+        "_gold_star_provider_candidate_matches_payload",
+        "provider_route_trace",
+    ):
+        assert field.encode("utf-8") not in raw
+        assert field not in body
+    assert body["response"] == "Bounded synthetic recovery."
+    assert body["error_type"] == "synthetic_test_failure"
+    assert body["response_provenance"] == {"class": "synthetic_recovery"}
+    assert body["build_provenance"] == {"version": "fixture"}
+    assert len(body["request_correlation_id"]) == 32
