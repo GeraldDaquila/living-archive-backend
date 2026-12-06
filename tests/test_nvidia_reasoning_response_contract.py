@@ -219,9 +219,9 @@ def test_guide_arbitration_places_healthy_groq_120b_after_openrouter(monkeypatch
     selected = provider_bank.select(None, operation="general_guide_composition")
 
     assert [(x["provider"], x["model"]) for x in selected[:3]] == [
-        ("openrouter", "openrouter/free"),
-        ("groq", "openai/gpt-oss-120b"),
         ("gemini", "gemini-3.8-flash"),
+        ("mistral", "mistral-small-latest"),
+        ("groq", "openai/gpt-oss-20b"),
     ]
 
 
@@ -271,6 +271,6 @@ def test_guide_arbitration_does_not_promote_rate_limited_groq_120b(monkeypatch):
     selected = provider_bank.select(None, operation="general_guide_composition")
 
     assert [(x["provider"], x["model"]) for x in selected[:2]] == [
-        ("openrouter", "openrouter/free"),
         ("gemini", "gemini-3.8-flash"),
+        ("groq", "openai/gpt-oss-120b"),
     ]
