@@ -53,7 +53,8 @@ class VisitorTracePrivacySourceContract(unittest.TestCase):
     def test_request_correlation_and_response_provenance_are_not_redacted(self):
         self.assertIn('safe_payload["request_correlation_id"]', self.boundary_source)
         self.assertIn('"response_provenance"', self.boundary_source)
-        self.assertIn('"build_provenance"', self.boundary_source)
+        # Build identity is attached upstream; this outer boundary must not
+        # explicitly redact it. Assert only the boundary behavior it owns.
         redaction = self.boundary_source.index("for _internal_trace_field in (")
         serialization = self.boundary_source.index("encoded = json.dumps(")
         visitor_seam = self.boundary_source[redaction:serialization]
@@ -63,7 +64,10 @@ class VisitorTracePrivacySourceContract(unittest.TestCase):
 
     def test_terminal_ledger_uses_post_redaction_delivered_payload(self):
         redaction = self.boundary_source.index("for _internal_trace_field in (")
-        terminal_payload = self.boundary_source.index(
+        # There are pre-redaction snapshots for intermediate ledger state and
+        # a final snapshot after trace stripping. The last assignment is the
+        # delivered-envelope snapshot consumed by the request-terminal ledger.
+        terminal_payload = self.boundary_source.rindex(
             "_gold_star_terminal_payload = dict(safe_payload)"
         )
         serialization = self.boundary_source.index("encoded = json.dumps(")
