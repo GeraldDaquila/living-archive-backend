@@ -145,7 +145,9 @@ async def validated_query_stream(
             {
                 "contract": STREAM_CONTRACT_VERSION,
                 "error_type": "target_application_failure",
-                "message": str(exc),
+                # Exception text may contain provider payloads, credentials,
+                # internal traces, or request details. Keep visitor telemetry
+                # bounded to a stable failure class.
                 "state_commit": "none",
             },
         )
