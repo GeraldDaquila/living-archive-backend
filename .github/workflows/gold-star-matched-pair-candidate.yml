@@ -7,10 +7,18 @@ on:
   workflow_dispatch:
     inputs:
       run_provider_capture:
-        description: "Explicitly authorize six Provider Bank matched-pair calls"
+        description: "Explicitly authorize bounded Provider Bank control/treatment capture"
         required: true
         default: false
         type: boolean
+      case_set:
+        description: "Pre-registered evaluation case set for capture"
+        required: true
+        default: docs/qa/gold_star_matched_pair_cases.json
+        type: choice
+        options:
+          - docs/qa/gold_star_matched_pair_cases.json
+          - docs/qa/ale_gold_star_95_matched_pair_cases.json
 
 permissions:
   contents: read
@@ -78,12 +86,15 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt httpx
-      - name: Verify pinned held-out case set
-        run: test -f docs/qa/gold_star_matched_pair_cases.json
+      - name: Verify selected pre-registered case set
+        env:
+          CASE_SET: ${{ inputs.case_set }}
+        run: test -f "$CASE_SET"
       - name: Run Provider Bank-selected matched control/treatment captures
         run: >-
           python scripts/capture_gold_star_matched_pairs.py
           --provider-bank
+          --case-set "${{ inputs.case_set }}"
           --provider-timeout-seconds 10
           --inter-call-delay-seconds 65
           --output-dir artifacts/gold-star-matched-pairs
