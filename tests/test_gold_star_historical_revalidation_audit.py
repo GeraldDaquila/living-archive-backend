@@ -62,7 +62,9 @@ def test_historical_batch_audit_distinguishes_snapshot_from_current_registry():
     assert batch["totals"]["general_purpose_runtime_transfer_records"] == len(
         general_purpose_runtime_transfer
     )
-    assert batch["totals"]["general_purpose_transfer_map_entries"] == len(
+    # The batch audit is a frozen historical snapshot; the current transfer
+    # map may grow as later lessons are approved and activated.
+    assert batch["totals"]["general_purpose_transfer_map_entries"] <= len(
         transfer_map["entries"]
     )
     assert batch["totals"]["historical_batch_classifications"] == len(
