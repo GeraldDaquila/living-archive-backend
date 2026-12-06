@@ -225,3 +225,90 @@ def test_bounded_foundation_recovery_survives_real_delivery_with_explicit_scope(
     telemetry = json.dumps(events).casefold()
     assert query.casefold() not in telemetry
     assert recovery["response"].casefold() not in telemetry
+
+
+
+def test_bounded_social_mechanism_recovery_survives_real_finalizer_and_outer_delivery():
+    query = "How do myths, symbols, and stories organize collective life?"
+    recovery = main._basic_inquiry_provider_exhaustion_response(
+        query, {}, {}, recommendation_available=True
+    )
+    assert recovery["provider"] == "bounded_social_mechanism_provider_exhaustion_recovery"
+    assert "coastal village" in recovery["response"]
+    assert "shared watch rota" in recovery["response"]
+
+    candidate = {
+        "ok": True,
+        "query": query,
+        "intent": "TOPICAL_INQUIRY",
+        "response": recovery["response"],
+        "recommendation": recovery.get("recommendation"),
+        "canonical_doorway": recovery.get("canonical_doorway"),
+        "answer_basis": {
+            "kind": "general_knowledge",
+            "label": "Bounded social mechanism recovery",
+            "explanation": "A deterministic mechanism-first recovery; no Archive source retrieval is claimed.",
+        },
+        "response_provenance": {
+            "class": "deterministic_recovery",
+            "provider": recovery["provider"],
+            "model": None,
+            "quality_adjusted_llm_eligible": False,
+            "llm_invoked": False,
+        },
+        "processing": "provider_exhaustion_recovery",
+        "route_source": "guide_basic_inquiry_recovery",
+    }
+
+    async def inner(scope, receive, send):
+        body = json.dumps(candidate).encode("utf-8")
+        await send({
+            "type": "http.response.start",
+            "status": 200,
+            "headers": [(b"content-type", b"application/json"),
+                        (b"content-length", str(len(body)).encode())],
+        })
+        await send({"type": "http.response.body", "body": body, "more_body": False})
+
+    sent, events = [], []
+    async def receive():
+        return {"type": "http.request", "body": json.dumps({"query": query}).encode(),
+                "more_body": False}
+    async def send(message):
+        sent.append(message)
+
+    original_inner, original_emit = main._use_request_boundary, main._emit_guide_outcome
+    main._use_request_boundary = inner
+    main._emit_guide_outcome = lambda event, **fields: events.append((event, fields))
+    try:
+        awaitable = main._guide_outer_visitor_response_boundary(
+            {"type": "http", "method": "POST", "path": "/api/query",
+             "headers": [(b"content-type", b"application/json")]},
+            receive, send,
+        )
+        asyncio.run(awaitable)
+    finally:
+        main._use_request_boundary, main._emit_guide_outcome = original_inner, original_emit
+
+    start = next(item for item in sent if item.get("type") == "http.response.start")
+    body = b"".join(item.get("body", b"") for item in sent
+                    if item.get("type") == "http.response.body")
+    delivered = json.loads(body)
+    assert start["status"] == 200
+    assert delivered["response"] == recovery["response"]
+    assert "coastal village" in delivered["response"]
+    assert "shared watch rota" in delivered["response"]
+    assert delivered["response_provenance"]["provider"] == recovery["provider"]
+    assert delivered["response_provenance"]["llm_invoked"] is False
+    assert delivered["answer_basis"]["kind"] == "general_knowledge"
+    assert delivered["answer_basis"]["explanation"]
+
+    correlation_id = delivered["request_correlation_id"]
+    assert re.fullmatch(r"[0-9a-f]{32}", correlation_id or "")
+    terminal = [fields for event, fields in events if event == "gold_star_request_terminal"]
+    assert len(terminal) == 1
+    assert terminal[0]["request_id"] == correlation_id
+    assert terminal[0]["eligibility_disposition"] == "deterministic_answer_bypass"
+    telemetry = json.dumps(events).casefold()
+    assert query.casefold() not in telemetry
+    assert recovery["response"].casefold() not in telemetry
