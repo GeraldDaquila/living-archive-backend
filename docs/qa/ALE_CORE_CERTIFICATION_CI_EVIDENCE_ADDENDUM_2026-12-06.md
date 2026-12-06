@@ -53,3 +53,19 @@ Observed on 2026-12-06 after the documentation addendum was committed:
 | Guide Woody Mocked UI Continuity Contract | 47604249256 | PASS | Mocked continuity; not live browser acceptance on primary/secondary |
 
 All six listed workflows completed successfully for the latest proposal revision. This refresh strengthens candidate CI evidence but does not close integrated route/outage coverage, representative blind quality sampling, live primary/secondary trace verification, optional LLM causal validation, or prospective durable-improvement gates. No production code, secrets, quotas, or Render services were changed by this CI refresh.
+
+
+## CI refresh for addendum commit `4377b40bc3eea810af7d05bf263c370cbb6e31a6`
+
+Observed on 2026-12-06 by querying GitHub Actions for the exact proposal-branch head commit:
+
+| Workflow | Run | Result | Bound interpretation |
+|---|---:|---|---|
+| v487 production validation | 47604446829 | PASS | All listed compile/regression checks completed successfully; explicitly authorized live Provider Bank smoke test SKIPPED |
+| Guide Woody Mocked UI Continuity Contract | 47604446875 | PASS | Controller contract and Playwright test against intercepted mock API passed; not live WordPress or primary/secondary browser acceptance |
+| Objective-integrity Gold Star matched-pair Provider Bank pilot | 47604446801 | PASS | Workflow/contract success; not evidence of fresh live provider capture |
+| Gold Star candidate-local matched-pair evaluation | 47604446803 | PASS | Candidate-local evaluation only; not blind human quality study |
+| USE Offline Candidate Validation | 47604446815 | PASS | Offline validation only |
+| Provider health regression | 47604446796 | PASS | Regression suite only |
+
+All six named workflows have completed successfully for this exact commit. This is a candidate-branch CI status, not a merge, production deployment, live visitor acceptance, or formal ALE Core Certification. The mocked UI test used an intercepted mock API. The live Provider Bank smoke step was skipped. Integrated route/outage matrix, representative blind first-response quality review, current live primary/secondary trace coverage, optional LLM causal validation, and prospective durable-improvement evidence remain open gates.
