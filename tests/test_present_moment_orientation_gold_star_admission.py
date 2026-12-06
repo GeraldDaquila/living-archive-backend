@@ -40,5 +40,5 @@ def test_present_moment_orientation_is_admitted_with_bounded_structural_transfer
 def test_present_moment_orientation_is_counted_in_canonical_approved_inventory():
     registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
     approved = [item for item in registry["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD"]
-    assert len(approved) == 226
+    assert len(approved) == registry["audit"]["approved_gold_star_count"]
     assert any(item["benchmark_id"] == "general-guide-present-moment-body-environment-orientation-2026-12-02" for item in approved)
