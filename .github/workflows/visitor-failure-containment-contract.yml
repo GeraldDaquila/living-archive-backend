@@ -1,4 +1,4 @@
-name: Visitor Failure Containment Source Contract
+name: Visitor Failure Containment and Trace Privacy Source Contracts
 
 on:
   push:
@@ -13,7 +13,6 @@ on:
     paths:
       - "main.py"
       - "visitor_failure_recovery.py"
-      - "test_visitor_failure_containment_source_contract.py"
       - ".github/workflows/visitor-failure-containment-contract.yml"
   workflow_dispatch:
 
