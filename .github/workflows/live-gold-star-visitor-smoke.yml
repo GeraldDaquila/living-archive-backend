@@ -7,6 +7,12 @@ on:
 permissions:
   contents: read
 
+# Manual live smoke still shares provider capacity with primary live evaluation.
+# Keep it serialized to avoid competing with the critical evaluation workflow.
+concurrency:
+  group: guide-primary-provider-budgeted-live-validation-primary
+  cancel-in-progress: false
+
 jobs:
   live-visitor-smoke:
     runs-on: ubuntu-latest
