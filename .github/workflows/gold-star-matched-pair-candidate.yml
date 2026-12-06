@@ -91,13 +91,20 @@ jobs:
           CASE_SET: ${{ inputs.case_set }}
         run: test -f "$CASE_SET"
       - name: Run Provider Bank-selected matched control/treatment captures
-        run: >-
+        env:
+          CASE_SET: ${{ inputs.case_set }}
+        run: |
+          CAPTURE_ARGS=()
+          if [ "$CASE_SET" = "docs/qa/ale_gold_star_95_matched_pair_cases.json" ]; then
+            CAPTURE_ARGS+=(--candidate-local)
+          fi
           python scripts/capture_gold_star_matched_pairs.py
-          --provider-bank
-          --case-set "${{ inputs.case_set }}"
-          --provider-timeout-seconds 10
-          --inter-call-delay-seconds 65
-          --output-dir artifacts/gold-star-matched-pairs
+            --provider-bank
+            --case-set "$CASE_SET"
+            --provider-timeout-seconds 10
+            --inter-call-delay-seconds 65
+            --output-dir artifacts/gold-star-matched-pairs
+            "${CAPTURE_ARGS[@]}"
       - name: Upload blind review package
         if: always()
         uses: actions/upload-artifact@v4
