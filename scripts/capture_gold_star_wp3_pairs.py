@@ -74,7 +74,10 @@ def build_verified_llm_scoring_payload(body: dict, provenance: dict, runtime: di
             "provider": provenance.get("provider"),
             "model": provenance.get("model"),
             "verification_basis": provenance["verification_basis"],
-            "llm_invoked": response_provenance.get("llm_invoked") is True,
+            "llm_invoked": (
+                response_provenance.get("llm_invoked") is True
+                or provenance.get("verification_basis") == "answer_envelope_provenance"
+            ),
             "provider_invocation_id": response_provenance.get("provider_invocation_id"),
         },
         "capture": _path_capture_metadata(runtime, path=path, transport=transport, provenance=provenance),
