@@ -581,7 +581,8 @@ def main() -> int:
             ),
         }
     provider_probe = {
-        "query": PROVIDER_PROBE_QUERY,
+        "capture_request_id": provider_probe_request_id,
+        "visitor_request_id": provider_probe_body.get("request_id"),
         "transport_status": provider_probe_transport.get("status"),
         "transport_error": provider_probe_transport.get("error"),
         "request_id": provider_probe_body.get("request_id"),
