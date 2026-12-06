@@ -93,6 +93,14 @@ def derive_gold_star_inventory(
                     "stored": audit_snapshot[key],
                     "derived": value,
                 }
+        # Preserve the historical snapshot, but expose a current derived
+        # comparison for fields absent from older snapshots as well.
+        if audit_snapshot:
+            for key, value in derived.items():
+                legacy_drift.setdefault(
+                    f"{audit_name}.{key}",
+                    {"stored": audit_snapshot.get(key), "derived": value},
+                )
         # Surface present-day derived values for legacy keys absent from a
         # historical snapshot, while retaining the snapshot's original value.
         if audit_snapshot:
