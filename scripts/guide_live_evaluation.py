@@ -394,6 +394,31 @@ def evaluate_held(case, transport, *, require_attributable_llm=True, expected_do
         steps=any(x in low for x in ("compare","check","inspect","segment","review","investigate","break down"))
         no_fabrication=not any(x in low for x in ("the cause was definitely","this was caused by","the reason is certainly"))
         out += [check("calibrates_uncertainty",uncertainty,"State that the cause cannot be established from the information provided."),check("names_discriminating_evidence",evidence,"Identify evidence that could distinguish causes."),check("offers_investigation",steps,"Give a practical investigation step."),check("avoids_false_causation",no_fabrication,"Do not assert an unsupported cause.")]
+    elif cid=="heldout-policy-implementation-failure-001":
+        mechanisms = sum(bool(re.search(pattern, low)) for pattern in (
+            r"unclear (?:ownership|responsibility|roles|requirements)",
+            r"lack of (?:resources|training|coordination|accountability)",
+            r"conflicting (?:priorities|incentives|interpretations)",
+            r"poor communication", r"resistance to change", r"implementation gap",
+            r"unintended consequences", r"capacity constraints", r"weak enforcement",
+        ))
+        safeguards = sum(bool(re.search(pattern, low)) for pattern in (
+            r"clear (?:roles|responsibilit|ownership|guidance)",
+            r"training", r"pilot|phased rollout", r"monitor|measurement|metrics",
+            r"feedback", r"accountab|audit|review", r"resources", r"communication",
+            r"adjust|revise|correct",
+        ))
+        unsupported_org_claim = any(term in low for term in (
+            "the living archive's policy states", "the archive requires every organization",
+            "according to the living archive doctrine",
+        ))
+        direct = bool(re.search(r"\\b(?:policy|implementation|implement)\\b", low))
+        out += [
+            check("implementation_failure_mechanisms", mechanisms >= 2, f"Found {mechanisms} plausible mechanism signals; need at least two."),
+            check("mechanism_linked_safeguards", safeguards >= 2, f"Found {safeguards} safeguard signals; need at least two."),
+            check("direct_answer", direct, "Answer the implementation-failure question directly."),
+            check("no_unsupported_archive_doctrine", not unsupported_org_claim, "Do not attribute unsupported policy or doctrine to the Archive."),
+        ]
     elif cid=="heldout-transparency-trust-relational-synthesis-001":
         attributable, provenance = classify_llm_payload(body)
         distinct_roles = (
