@@ -480,10 +480,13 @@ def select_lesson_candidates(
     # Broad local-to-institutional/social relationship prompts are a distinct
     # cross-scale inquiry. Do not let a nearby stewardship or intergenerational
     # lesson win by lexical overlap; require a reviewed exact exemplar or abstain.
-    if re.search(
-        r"\b(?:local choices?|local actions?|wider institutional|wider social|"
-        r"institutional and social circumstances|relate to wider)\b",
-        str(query or ""), re.IGNORECASE,
+    cross_scale_query = str(query or "")
+    if (
+        re.search(r"\blocal choices?\b", cross_scale_query, re.IGNORECASE)
+        and re.search(r"\b(?:institutional|social circumstances)\b", cross_scale_query, re.IGNORECASE)
+    ) or re.search(
+        r"\b(?:institutional and social circumstances|local choices? and wider)\b",
+        cross_scale_query, re.IGNORECASE,
     ):
         return []
 
