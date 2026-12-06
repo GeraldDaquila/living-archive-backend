@@ -4988,6 +4988,25 @@ def _is_fsd_request(query):
     if re.search(r"\bfsd\b", q, re.I):
         return True
 
+    # General signs/indicators questions ask for conceptual orientation, not
+    # diagnosis of a concrete system. Do not promote an abstract list-seeking
+    # prompt into FSD merely because it contains system/organization plus a
+    # problem premise such as "wrong purpose" or "misaligned". Genuine
+    # symptom-led inquiries and explicit FSD naming remain eligible below.
+    abstract_pattern_question = bool(
+        re.search(
+            r"\\b(?:what\\s+are|what\\s+is|what\\s+might\\s+be|what\\s+would\\s+be)\\b.{0,80}"
+            r"\\b(?:common|typical|possible|recognizable|usual)?\\s*"
+            r"(?:signs|indicators|symptoms|features|characteristics|patterns)\\b.{0,100}"
+            r"\\b(?:of|for|in)\\b.{0,80}"
+            r"\\b(?:system|systems|organization|organizational|institution|institutional|community|team|governance)\\b",
+            q,
+            re.I,
+        )
+    )
+    if abstract_pattern_question:
+        return False
+
     # A recognized bounded problem-framing task is Guide-owned even when it
     # mentions a "system problem". Do not let the generic natural-language
     # FSD heuristic steal a conceptual question that has a complete Guide
