@@ -129,7 +129,7 @@ jobs:
                   "production_identity": audit,
                   "visitor_cases": results,
               }, f, ensure_ascii=False, indent=2)
-          print("LIVE VISITOR SMOKE PASSED: both visitor POSTs returned substantive responses with request-local correlation IDs matching final-delivery telemetry.")
+          print("LIVE VISITOR SMOKE PASSED: both visitor POSTs returned substantive responses with valid request-local correlation IDs. This smoke validates live response IDs, not a live app-log telemetry join; token-to-terminal linkage is covered by a synthetic ASGI unit test.")
           PY
       - name: Upload request and response evidence
         if: always()
