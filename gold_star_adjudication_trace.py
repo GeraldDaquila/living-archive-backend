@@ -795,6 +795,8 @@ def _safe_identifier(value: Any) -> str:
         return "redacted_lane"
     if not all(ch.isalnum() or ch in "._-@/" for ch in text):
         return "redacted_lane"
+    if any(token in text.casefold() for token in ("query", "prompt", "answer", "response", "error", "private", "body")):
+        return "redacted_lane"
     return text
 
 
