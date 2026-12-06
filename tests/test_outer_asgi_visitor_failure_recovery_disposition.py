@@ -5,10 +5,13 @@ or retrieval calls are made. This validates telemetry classification at delivery
 """
 import json
 
+import pytest
+
 import gold_star_response_floor
 import main
 
 
+@pytest.mark.asyncio
 async def test_outer_asgi_delivered_failure_recovery_gets_terminal_recovery_disposition(monkeypatch):
     events = []
 
