@@ -1322,6 +1322,17 @@
       "activation": "active_quality_contributor",
       "authorization": "The user first explicitly approved Gold Star elevation, then, after being told the record was standalone and not a runtime contributor, instructed “continue and merge to main” on 2026-12-02. This authorizes the separately governed, bounded structural transfer described in the qualitative review; it does not authorize exact-answer or deterministic fallback authority.",
       "transfer_scope": "Structural guidance only. Preserve epistemic limits, separate direct observation from interpretation, invite direct sensory checking, and distinguish unknowns. Never reuse the approved answer text, examples, factual claims, or doorway."
+    },
+    {
+      "benchmark_id": "general-guide-act-responsibly-without-whole-system-model-2026-12-06",
+      "question": "How should a person act when they cannot model the whole system?",
+      "reasoning_family": "bounded_action_under_incomplete_system_model",
+      "transferable_discipline": "When whole-system understanding is unavailable, help the visitor identify a bounded and plausible sphere of influence, choose a reversible intervention where appropriate, observe consequences, distinguish influence from control, state the limits of the model, and recalibrate from feedback. Keep responsibility and affected-party risks in view; do not imply local experiments are automatically safe or that feedback replaces prior risk assessment.",
+      "qualifying_context": "Questions explicitly about acting, deciding, or intervening responsibly when a complex system cannot be fully understood, modeled, predicted, or controlled. Require clear relevance to incomplete system modeling or systemic uncertainty; do not activate from generic decision-making, uncertainty, or systems vocabulary alone.",
+      "abstention_boundary": "Do not transfer the exact answer, wording, examples, claims, or doorway. Do not recommend experimentation in safety-critical, legally constrained, high-harm, or consent-sensitive contexts without appropriate prior safeguards. Do not treat a local intervention as proof of whole-system understanding, imply that all connected outcomes are controllable, or use feedback as a substitute for risk assessment and accountability.",
+      "activation": "active_quality_contributor",
+      "authorization": "The user supplied the live response screenshot, reviewed the answer, and explicitly instructed Gold Star elevation on 2026-12-06. This authorizes the governed structural-transfer record; it does not establish that runtime retrieval or contribution has occurred.",
+      "transfer_scope": "Structural guidance only: bounded agency, reversible intervention, feedback, epistemic limits, influence/control distinction, and recalibration. No exact-answer reuse or doorway transfer."
     }
   ]
 }
