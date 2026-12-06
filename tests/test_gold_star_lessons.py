@@ -192,15 +192,13 @@ def test_deterministic_fallback_eligibility_is_explicit_not_inferred_from_adapti
     assert item["deterministic_fallback_eligible"] is False
 
 
-def test_cross_question_gold_star_contribution_cannot_claim_deterministic_answer_authority():
+def test_cross_question_gold_star_contribution_abstains_on_unreviewed_scale_relationship():
     result = lessons.active_quality_contribution(
         "How do local choices relate to wider institutional and social circumstances?"
     )
-    assert result
-    assert result["exact"] is False
-    assert result["authority_mode"] == "structural_guidance_only"
-    assert "expected_response" not in result
-    assert "deterministic_fallback_eligible" not in result
+    # This prompt has no reviewed cross-scale exemplar. Lexical overlap with
+    # intergenerational stewardship must not create an unrelated contribution.
+    assert result is None
 
 
 def test_deterministic_fallback_contribution_requires_explicit_capability():
