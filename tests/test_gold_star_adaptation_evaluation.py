@@ -582,7 +582,7 @@ def test_gold_star_transfer_evidence_validator_requires_blind_review_and_all_mat
 def test_main_serialization_seam_reasserts_gold_star_no_doorway_after_reversible_experiment_boundary():
     root = Path(__file__).resolve().parents[1]
     main_source = (root / "main.py").read_text(encoding="utf-8")
-    serialization_marker = "# Preserve the terminal payload/status exactly as serialized;"
+    serialization_marker = "# Question-fit is a delivery invariant, not merely a composition hint."
     serialization_index = main_source.index(serialization_marker)
     terminal_start = main_source.rfind(
         "# Final semantic/integrity gate:", 0, serialization_index
