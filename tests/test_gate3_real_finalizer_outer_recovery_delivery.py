@@ -408,3 +408,77 @@ def test_archive_passage_contrast_topic_clarification_survives_real_finalizer_ou
     telemetry = json.dumps(events).casefold()
     assert query.casefold() not in telemetry
     assert recovery["response"].casefold() not in telemetry
+
+
+
+def test_non_substantive_social_recovery_is_rejected_at_real_outer_delivery_floor():
+    query = "How do myths, symbols, and stories organize collective life?"
+    weak = "Stories influence communities. Symbols shape behavior. Shared myths matter."
+    candidate = {
+        "ok": True,
+        "query": query,
+        "intent": "TOPICAL_INQUIRY",
+        "response": weak,
+        "recommendation": None,
+        "canonical_doorway": None,
+        "answer_basis": {
+            "kind": "general_knowledge",
+            "label": "Unsubstantiated candidate",
+            "explanation": "Synthetic weak candidate used to verify terminal quality rejection.",
+        },
+        "response_provenance": {
+            "class": "deterministic_recovery",
+            "provider": "synthetic_quality_floor_rejection",
+            "model": None,
+            "quality_adjusted_llm_eligible": False,
+            "llm_invoked": False,
+        },
+        "processing": "provider_exhaustion_recovery",
+        "route_source": "guide_basic_inquiry_recovery",
+    }
+
+    async def inner(scope, receive, send):
+        body = json.dumps(candidate).encode("utf-8")
+        await send({
+            "type": "http.response.start",
+            "status": 200,
+            "headers": [(b"content-type", b"application/json"),
+                        (b"content-length", str(len(body)).encode())],
+        })
+        await send({"type": "http.response.body", "body": body, "more_body": False})
+
+    sent, events = [], []
+    async def receive():
+        return {"type": "http.request", "body": json.dumps({"query": query}).encode(),
+                "more_body": False}
+    async def send(message):
+        sent.append(message)
+
+    original_inner, original_emit = main._use_request_boundary, main._emit_guide_outcome
+    main._use_request_boundary = inner
+    main._emit_guide_outcome = lambda event, **fields: events.append((event, fields))
+    try:
+        asyncio.run(main._guide_outer_visitor_response_boundary(
+            {"type": "http", "method": "POST", "path": "/api/query",
+             "headers": [(b"content-type", b"application/json")]},
+            receive, send,
+        ))
+    finally:
+        main._use_request_boundary, main._emit_guide_outcome = original_inner, original_emit
+
+    start = next(item for item in sent if item.get("type") == "http.response.start")
+    body = b"".join(item.get("body", b"") for item in sent
+                    if item.get("type") == "http.response.body")
+    delivered = json.loads(body)
+    assert start["status"] == 503
+    assert delivered["ok"] is False
+    assert delivered["error_type"] == "gold_star_v2_quality_floor_rejected"
+    assert delivered["gold_star_v2_quality_floor"]["reason"] == "social_mechanism_example_not_demonstrated"
+    correlation_id = delivered["request_correlation_id"]
+    assert re.fullmatch(r"[0-9a-f]{32}", correlation_id or "")
+    terminal = [fields for event, fields in events if event == "gold_star_request_terminal"]
+    assert len(terminal) == 1
+    assert terminal[0]["request_id"] == correlation_id
+    telemetry = json.dumps(events).casefold()
+    assert query.casefold() not in telemetry
+    assert weak.casefold() not in telemetry
