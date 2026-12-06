@@ -547,9 +547,11 @@ def main() -> int:
     # The seven held-out cases intentionally cover deterministic task routes.
     # Exercise one separate ordinary question so provider attribution is tested
     # rather than inferred from cases that correctly bypass the LLM.
+    provider_probe_request_id = "wp3-" + uuid.uuid4().hex[:24]
     provider_probe_transport = _http_json(
         base_url + "/api/query",
         payload={"query": PROVIDER_PROBE_QUERY},
+        headers={"X-Request-ID": provider_probe_request_id},
     )
     provider_probe_body = provider_probe_transport.get("body") or {}
     provider_probe_llm_verified, provider_probe_provenance = classify_llm_payload(provider_probe_body)
