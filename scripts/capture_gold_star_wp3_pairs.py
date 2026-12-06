@@ -362,9 +362,6 @@ def _path_capture_metadata(runtime: dict, *, path: str, transport: dict | None =
     }
 
 
-get("route_source") or body.get("origin_route_source"),
-    }
-
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
