@@ -16016,11 +16016,12 @@
       "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested.",
       "admission_boundary": "Immutable standalone response-quality exemplar only; no runtime authority, exact-answer authority, active quality contribution, deterministic fallback eligibility, or display serial.",
       "question_family_review": {
-        "family_id": "qf-20261206-bounded-action-incomplete-model",
+        "family_id": "qf-a5665118935bc779",
         "classification": "NEW_QUESTION_FAMILY",
         "reviewed_by": "user",
         "reviewed_at": "2026-12-06",
-        "rationale": "The canonical visitor question is admitted as a standalone response-quality exemplar, not an active runtime lesson. User explicitly reviewed the screenshot and approved Gold Star elevation."
+        "rationale": "The canonical visitor question is admitted as a standalone response-quality exemplar, not an active runtime lesson. User explicitly reviewed the screenshot and approved Gold Star elevation.",
+        "related_benchmark_ids": []
       }
     }
   ],
