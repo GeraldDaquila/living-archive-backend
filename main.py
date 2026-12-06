@@ -21044,6 +21044,8 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                         "events": _provider_trace.get("candidate_events") or [],
                     }
 
+                # Visitor Trace Privacy Contract v1: this internal event is the
+                # audit record; the JSON envelope below is strictly visitor-safe.
                 # Preserve privacy-minimized adjudication state in internal
                 # lifecycle telemetry before removing diagnostic objects from the
                 # visitor response. The trace schema forbids question/answer text,
