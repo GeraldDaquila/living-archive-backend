@@ -8,6 +8,7 @@ on:
       - ".github/workflows/gold-star-wp3-paired-capture.yml"
       - "scripts/capture_gold_star_wp3_pairs.py"
       - "scripts/capture_gold_star_wp3_eligible_pairs.py"
+      - "scripts/guide_live_evaluation.py"
       - "docs/qa/guide_learning_evaluation_set.json"
       - "docs/qa/wp3-capture-dispatch.json"
 
@@ -43,6 +44,7 @@ jobs:
             --base-url "$WP3_CAPTURE_BASE_URL" \
             --identity-wait-seconds 900 \
             --min-llm-captures 1 \
+            --min-heldout-llm-captures 1 \
             --output artifacts/gold-star-wp3-primary-capture.json
       - name: Capture LLM-eligible held-out cases on USE2-Mirror (secondary redundancy)
         env:
