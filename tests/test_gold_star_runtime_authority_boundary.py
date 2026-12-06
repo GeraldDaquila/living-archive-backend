@@ -151,9 +151,26 @@ def test_bounded_action_gold_star_abstains_outside_qualifying_system_context():
     from gold_star_lessons import select_lesson, deterministic_fallback_contribution
 
     assert select_lesson("What should I do about an uncertain personal choice?") is None
+    assert select_lesson(
+        "What should I do in this medical emergency when I cannot model the whole system?"
+    ) is None
     assert deterministic_fallback_contribution(
         "How should a person act when they cannot model the whole system?"
     ) is None
+
+
+def test_bounded_action_gold_star_qualifying_scope_is_enforced_by_selector():
+    from gold_star_lessons import select_lesson
+
+    selected = select_lesson(
+        "How should I act when I cannot model the whole interconnected system?"
+    )
+    assert selected is not None
+    assert selected["benchmark_id"] == (
+        "general-guide-act-responsibly-without-whole-system-model-2026-12-06"
+    )
+    assert selected["runtime_transfer"] is True
+    assert selected["deterministic_fallback_eligible"] is False
 
 
 def test_bounded_action_gold_star_never_copies_approved_answer_or_doorway():
