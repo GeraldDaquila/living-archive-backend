@@ -245,6 +245,8 @@ def begin_provider_route(operation: str):
         "admission_denied_count": 0,
         "terminal_state": "in_progress",
         "active": True,
+        "candidate_events": [],
+        "candidate_events_truncated": False,
     }
     state["provider_route_count"] = route_ordinal
     state["current_provider_route"] = route
@@ -760,3 +762,119 @@ def validate_trace(trace: Any) -> dict[str, Any]:
     if trace.get("state") not in {"no_candidates", "candidates_supplied"}:
         return {"valid": False, "reason": "invalid_trace_state"}
     return {"valid": True, "reason": "valid_not_quality_certified"}
+
+
+"""Bounded, privacy-minimized provider candidate arbitration trace.
+
+This is diagnostic metadata only. It never stores visitor content, provider
+payloads, credentials, raw exceptions, or user/session identity.
+"""
+from __future__ import annotations
+
+from typing import Any, Mapping
+
+MAX_PROVIDER_EVENTS = 8
+_PROVIDER_STAGES = {
+    "eligibility", "health", "admission", "attempt", "validation", "terminal"
+}
+_PROVIDER_DISPOSITIONS = {
+    "eligible", "capability_mismatch", "health_open", "cooldown",
+    "quota_denied", "attempt_started", "attempt_timeout", "upstream_error",
+    "empty_output", "parse_rejected", "contract_rejected", "success",
+    "budget_expired", "no_candidate", "route_exhausted", "provider_exception",
+}
+_HEALTH_TIERS = {"healthy", "degraded", "open", "half_open", "unknown"}
+
+
+def _safe_enum(value: Any, allowed: set[str], fallback: str) -> str:
+    text = str(value or "").strip().casefold()
+    return text if text in allowed else fallback
+
+
+def _safe_identifier(value: Any) -> str:
+    """Allow only short provider/model lane labels; never arbitrary error text."""
+    text = str(value or "").strip()
+    if not text or len(text) > 48:
+        return "redacted_lane"
+    if not all(ch.isalnum() or ch in "._-" for ch in text):
+        return "redacted_lane"
+    return text
+
+
+def record_provider_candidate_event(
+    operation: str,
+    *,
+    candidate_id: Any,
+    stage: Any,
+    disposition: Any,
+    health_tier: Any = "unknown",
+    half_open: bool = False,
+    fallback_ordinal: int = 0,
+    elapsed_ms_bucket: Any = None,
+) -> bool:
+    """Append one fixed-schema candidate disposition to the active Guide route."""
+    if str(operation or "") != "general_guide_composition":
+        return False
+    state = _REQUEST_CONTEXT.get()
+    route = state.get("current_provider_route") if isinstance(state, dict) else None
+    if not isinstance(route, dict) or route.get("active") is not True:
+        return False
+    events = route.get("candidate_events")
+    if not isinstance(events, list):
+        events = []
+        route["candidate_events"] = events
+    if len(events) >= MAX_PROVIDER_EVENTS:
+        route["candidate_events_truncated"] = True
+        return False
+    try:
+        fallback = max(0, min(8, int(fallback_ordinal)))
+    except (TypeError, ValueError):
+        fallback = 0
+    try:
+        elapsed = max(0, min(60000, int(elapsed_ms_bucket))) if elapsed_ms_bucket is not None else None
+    except (TypeError, ValueError):
+        elapsed = None
+    events.append({
+        "candidate_ordinal": len(events) + 1,
+        "candidate_id": _safe_identifier(candidate_id),
+        "stage": _safe_enum(stage, _PROVIDER_STAGES, "terminal"),
+        "disposition": _safe_enum(disposition, _PROVIDER_DISPOSITIONS, "provider_exception"),
+        "health_tier": _safe_enum(health_tier, _HEALTH_TIERS, "unknown"),
+        "half_open": half_open is True,
+        "fallback_ordinal": fallback,
+        "elapsed_ms_bucket": elapsed,
+    })
+    return True
+
+
+def current_provider_candidate_events(operation: str = "general_guide_composition") -> dict:
+    """Return only fixed-schema bounded route events and truncation metadata."""
+    if str(operation or "") != "general_guide_composition":
+        return {}
+    state = _REQUEST_CONTEXT.get()
+    route = state.get("current_provider_route") if isinstance(state, dict) else None
+    if not isinstance(route, Mapping):
+        return {}
+    events = route.get("candidate_events")
+    safe_events = []
+    if isinstance(events, list):
+        for event in events[:MAX_PROVIDER_EVENTS]:
+            if not isinstance(event, Mapping):
+                continue
+            safe_events.append({
+                "candidate_ordinal": int(event.get("candidate_ordinal") or 0),
+                "candidate_id": _safe_identifier(event.get("candidate_id")),
+                "stage": _safe_enum(event.get("stage"), _PROVIDER_STAGES, "terminal"),
+                "disposition": _safe_enum(event.get("disposition"), _PROVIDER_DISPOSITIONS, "provider_exception"),
+                "health_tier": _safe_enum(event.get("health_tier"), _HEALTH_TIERS, "unknown"),
+                "half_open": event.get("half_open") is True,
+                "fallback_ordinal": max(0, min(8, int(event.get("fallback_ordinal") or 0))),
+                "elapsed_ms_bucket": event.get("elapsed_ms_bucket"),
+            })
+    return {
+        "candidate_events": safe_events,
+        "candidate_events_truncated": route.get("candidate_events_truncated") is True,
+        "candidate_event_count": len(safe_events),
+    }
+
+
