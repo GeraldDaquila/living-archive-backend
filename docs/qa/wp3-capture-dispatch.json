@@ -1,6 +1,6 @@
 {
   "purpose": "Connector-triggerable WP3 paired capture dispatch token. Change this file and commit with [wp3-paired-capture] to start the guarded primary-first dual-residence capture workflow.",
-  "dispatch_token": "2026-12-06T12:00:00+08:00-run-007-uuid-import-fix",
+  "dispatch_token": "2026-12-06T13:24:00+08:00-run-008-post-merge-provenance-fix",
   "target_policy": "Gerald's Workspace primary authority first, USE2-Mirror secondary second; exact source identity required on each; standalone QA remains an explicitly allowlisted optional target; never arbitrary hosts",
   "evidence_policy": "exact runtime SHA and attributable final LLM provenance required independently on both primary and mirror; capture now includes a rubric-bearing LLM-eligible held-out question"
 }
