@@ -2453,6 +2453,46 @@ def provider_outage_cache_quality_recovery():
     )
 
 
+def _is_purpose_misalignment_signs_question(question):
+    """Match conceptual signs of purpose/means mismatch, not generic systems diagnosis."""
+    q = _clean(question).casefold()
+    asks_for_signs = any(term in q for term in (
+        "common signs", "signs of", "indicators of", "symptoms of", "how can you tell",
+    ))
+    names_system = any(term in q for term in (
+        "system", "organization", "organisation", "institution",
+    ))
+    names_mismatch = any(term in q for term in (
+        "wrong purpose", "misaligned purpose", "purpose mismatch",
+        "organized around the wrong", "organised around the wrong",
+        "stated purpose", "actual purpose",
+    ))
+    return asks_for_signs and names_system and names_mismatch
+
+
+def _purpose_misalignment_signs_recovery():
+    """Bounded general explanation; indicators are clues, not a diagnosis."""
+    return (
+        "Common signs that a system is organized around the wrong purpose include a gap "
+        "between its stated mission and what its incentives, budgets, rules, or measures "
+        "actually reward. It may celebrate activity, compliance, growth, or output while "
+        "the intended outcome stays weak or deteriorates. People can become skilled at "
+        "meeting the scorecard without solving the problem the system claims to exist for.\n\n"
+        "A second sign is persistent friction between the official process and the work "
+        "needed to achieve the stated aim: staff or participants rely on workarounds, "
+        "important costs are pushed onto others, and those closest to the consequences "
+        "have little influence over decisions. Feedback may be filtered, dissent treated "
+        "as disloyalty, or recurring harms explained away as exceptions rather than used "
+        "to revise the design.\n\n"
+        "These are warning indicators, not proof by themselves. Compare the declared "
+        "purpose with incentives, resource allocation, decision rights, lived outcomes, "
+        "and who bears the costs; then check whether the mismatch persists across time "
+        "and despite credible feedback. A system may also face real constraints or "
+        "competing legitimate purposes, so the question is whether its choices reliably "
+        "serve the purpose it claims to prioritize."
+    )
+
+
 def compose_recovery(question, *, underlying_question="", desired_movement=""):
     """Offer a useful bounded response without inventing facts or sources."""
     q = _clean(question)
