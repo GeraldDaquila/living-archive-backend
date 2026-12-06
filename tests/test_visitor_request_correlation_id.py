@@ -164,3 +164,19 @@ def test_live_smoke_artifact_allowlists_production_identity_fields():
     assert '"version": audit.get("version")' in workflow
     assert '"fingerprint": audit.get("fingerprint")' in workflow
     assert '"production_identity": audit' not in workflow
+
+
+
+def test_live_smoke_requires_manual_dispatch_and_remains_provider_serialized():
+    workflow = (
+        Path(__file__).resolve().parents[1]
+        / ".github"
+        / "workflows"
+        / "live-gold-star-visitor-smoke.yml"
+    ).read_text(encoding="utf-8")
+    trigger_section = workflow.split("permissions:", 1)[0]
+    assert "workflow_dispatch" in trigger_section
+    assert "workflow_run" not in trigger_section
+    assert "EXPECTED_COMMIT: ${{ github.sha }}" in workflow
+    assert "guide-primary-provider-budgeted-live-validation-primary" in workflow
+    assert "cancel-in-progress: false" in workflow
