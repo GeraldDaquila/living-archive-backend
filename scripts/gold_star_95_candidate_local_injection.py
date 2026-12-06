@@ -41,8 +41,8 @@ def load_candidate(path: Path = DEFAULT_CANDIDATE_PATH) -> dict[str, Any]:
     if not lines:
         raise ValueError("Candidate contract contains no usable reasoning statements.")
     instruction = (
-        "CANDIDATE-LOCAL STRUCTURAL REASONING GUIDANCE (evaluation only; not an exact answer):\\n"
-        + "\\n".join(f"- {line}" for line in lines)
+        "CANDIDATE-LOCAL STRUCTURAL REASONING GUIDANCE (evaluation only; not an exact answer):\n"
+        + "\n".join(f"- {line}" for line in lines)
     )
     return {
         "candidate_id": str(record.get("candidate_id") or Path(path).stem),
