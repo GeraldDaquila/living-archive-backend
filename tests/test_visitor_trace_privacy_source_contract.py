@@ -20,20 +20,22 @@ class VisitorTracePrivacySourceContract(unittest.TestCase):
         cls.boundary_source = ast.get_source_segment(cls.source, cls.boundary)
 
     def test_internal_trace_fields_are_removed_at_outer_visitor_boundary(self):
+        redaction_block = self.boundary_source.index(
+            "for _internal_trace_field in ("
+        )
+        serialization = self.boundary_source.index("encoded = json.dumps(")
+        self.assertLess(redaction_block, serialization)
         for field in (
             "_gold_star_adjudication_trace",
             "_gold_star_provider_candidate_matches_payload",
             "provider_route_trace",
         ):
-            self.assertIn(f'safe_payload.pop("{field}", None)', self.boundary_source)
+            self.assertIn(f'"{field}"', self.boundary_source[redaction_block:serialization])
+        self.assertIn("safe_payload.pop(_internal_trace_field, None)", self.boundary_source)
 
     def test_trace_is_emitted_to_internal_lifecycle_telemetry_before_redaction(self):
-        emission = self.boundary_source.index(
-            '"gold_star_final_delivery_trace"'
-        )
-        redaction = self.boundary_source.index(
-            'safe_payload.pop("provider_route_trace", None)'
-        )
+        emission = self.boundary_source.index('"gold_star_final_delivery_trace"')
+        redaction = self.boundary_source.index("for _internal_trace_field in (")
         self.assertLess(emission, redaction)
         for field in (
             "candidate_ids",
@@ -44,23 +46,23 @@ class VisitorTracePrivacySourceContract(unittest.TestCase):
             self.assertIn(f"{field}=", self.boundary_source)
 
     def test_trace_redaction_precedes_final_visitor_json_serialization(self):
-        redaction = self.boundary_source.index(
-            'safe_payload.pop("provider_route_trace", None)'
-        )
-        serialization = self.boundary_source.index(
-            "encoded = json.dumps("
-        )
+        redaction = self.boundary_source.index("for _internal_trace_field in (")
+        serialization = self.boundary_source.index("encoded = json.dumps(")
         self.assertLess(redaction, serialization)
 
     def test_request_correlation_and_response_provenance_are_not_redacted(self):
         self.assertIn('safe_payload["request_correlation_id"]', self.boundary_source)
         self.assertIn('"response_provenance"', self.boundary_source)
         self.assertIn('"build_provenance"', self.boundary_source)
+        redaction = self.boundary_source.index("for _internal_trace_field in (")
+        serialization = self.boundary_source.index("encoded = json.dumps(")
+        visitor_seam = self.boundary_source[redaction:serialization]
+        self.assertNotIn('safe_payload.pop("request_correlation_id"', visitor_seam)
+        self.assertNotIn('safe_payload.pop("response_provenance"', visitor_seam)
+        self.assertNotIn('safe_payload.pop("build_provenance"', visitor_seam)
 
     def test_terminal_ledger_uses_post_redaction_delivered_payload(self):
-        redaction = self.boundary_source.index(
-            'safe_payload.pop("provider_route_trace", None)'
-        )
+        redaction = self.boundary_source.index("for _internal_trace_field in (")
         terminal_payload = self.boundary_source.index(
             "_gold_star_terminal_payload = dict(safe_payload)"
         )
