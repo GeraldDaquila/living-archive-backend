@@ -107,3 +107,72 @@ def test_outer_asgi_sse_completion_payload_redacts_internal_trace_fields():
     assert b"synthetic_test_failure" in raw
     assert b"synthetic_recovery" in raw
     assert b'"version":"fixture"' in raw
+
+
+def test_outer_asgi_sse_target_exception_does_not_expose_exception_detail():
+    secret_detail = "private-route-trace credential=synthetic-secret"
+
+    async def synthetic_inner(scope, receive, send):
+        raise RuntimeError(secret_detail)
+
+    original_inner = main._use_request_boundary
+    original_finalizer = main._guide_finalize_visitor_payload
+    main._use_request_boundary = synthetic_inner
+    main._guide_finalize_visitor_payload = lambda payload, query: payload
+    try:
+        client = TestClient(main.app)
+        response = client.post("/api/query-stream", json={"query": "synthetic exception"})
+    finally:
+        main._use_request_boundary = original_inner
+        main._guide_finalize_visitor_payload = original_finalizer
+
+    raw = response.content
+    assert response.status_code == 200
+    assert b"event: stream_failed" in raw
+    assert b'"error_type":"target_application_failure"' in raw
+    assert b'"state_commit":"none"' in raw
+    assert secret_detail.encode("utf-8") not in raw
+    assert b"synthetic-secret" not in raw
+
+
+def test_outer_asgi_sse_http_error_emits_bounded_failure_event():
+    async def synthetic_inner(scope, receive, send):
+        payload = {
+            "error_type": "synthetic_target_error",
+            "_gold_star_adjudication_trace": {"secret": "private-adjudication"},
+            "_gold_star_provider_candidate_matches_payload": {"secret": "private-match"},
+            "provider_route_trace": {"secret": "private-route"},
+        }
+        body = json.dumps(payload).encode("utf-8")
+        await send({
+            "type": "http.response.start",
+            "status": 503,
+            "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())],
+        })
+        await send({"type": "http.response.body", "body": body, "more_body": False})
+
+    original_inner = main._use_request_boundary
+    original_finalizer = main._guide_finalize_visitor_payload
+    main._use_request_boundary = synthetic_inner
+    main._guide_finalize_visitor_payload = lambda payload, query: payload
+    try:
+        client = TestClient(main.app)
+        response = client.post("/api/query-stream", json={"query": "synthetic http error"})
+    finally:
+        main._use_request_boundary = original_inner
+        main._guide_finalize_visitor_payload = original_finalizer
+
+    raw = response.content
+    assert response.status_code == 200
+    assert b"event: stream_failed" in raw
+    assert b'"status":503' in raw
+    assert b'"error_type":"synthetic_target_error"' in raw
+    assert b'"state_commit":"none"' in raw
+    for secret in (b"private-adjudication", b"private-match", b"private-route"):
+        assert secret not in raw
+    for field in (
+        b"_gold_star_adjudication_trace",
+        b"_gold_star_provider_candidate_matches_payload",
+        b"provider_route_trace",
+    ):
+        assert field not in raw
