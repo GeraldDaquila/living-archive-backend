@@ -1,9 +1,7 @@
 """Fail-closed validity checks for Gold Star matched-pair capture artifacts.
 
-Evaluation-only helper. It does not alter visitor response behavior or production.
-A pair is eligible for provider-attributable quality scoring only when both arms
-have non-empty final answers and independently verified, matching provider/model
-receipts with clean LLM provenance and no recovery/fallback contamination.
+Evaluation-only helper. Uses the actual per-arm schema emitted by
+scripts/capture_gold_star_matched_pairs.py. It does not alter visitor behavior.
 """
 from __future__ import annotations
 
@@ -11,11 +9,20 @@ from typing import Any
 
 
 def arm_validity(arm: dict[str, Any], *, expected_provider: str, expected_model: str) -> list[str]:
-    """Return stable reason codes; an empty list means this arm is attributable."""
+    """Classify actual capture-runner arm records using stable failure codes."""
     failures: list[str] = []
     response = str(arm.get("response") or "").strip()
     if not response:
         failures.append("empty_final_response")
+
+    if arm.get("http_status") != 200 or arm.get("ok") is not True:
+        failures.append("visitor_boundary_response_not_successful")
+    if arm.get("llm_invoked") is not True:
+        failures.append("capture_runner_not_attributable_llm")
+    if str(arm.get("provider") or "") != expected_provider:
+        failures.append("arm_provider_mismatch")
+    if str(arm.get("model") or "") != expected_model:
+        failures.append("arm_model_mismatch")
 
     receipt = arm.get("provider_route_receipt")
     receipt = receipt if isinstance(receipt, dict) else {}
@@ -29,24 +36,41 @@ def arm_validity(arm: dict[str, Any], *, expected_provider: str, expected_model:
         failures.append("provider_receipt_mismatch")
     if str(receipt.get("model") or "") != expected_model:
         failures.append("model_receipt_mismatch")
+    receipt_hash = str(receipt.get("route_response_sha256") or "")
+    final_hash = str(arm.get("final_response_sha256") or "")
+    if not receipt_hash or not final_hash:
+        failures.append("provider_vs_final_response_hash_missing")
+    elif receipt_hash != final_hash:
+        failures.append("provider_vs_final_response_hash_mismatch")
 
     provenance = arm.get("response_provenance")
     provenance = provenance if isinstance(provenance, dict) else {}
-    if provenance.get("llm_invoked") is not True:
-        failures.append("final_provenance_not_llm")
-    if str(provenance.get("class") or "").casefold() not in {
-        "llm", "language_model", "model_generation"
-    }:
+    provenance_class = str(provenance.get("class") or "").casefold()
+    if provenance_class not in {"llm", "language_model", "model_generation"}:
         failures.append("final_provenance_class_not_clean_llm")
     if provenance.get("fallback_used") is True or provenance.get("recovery_used") is True:
         failures.append("final_response_recovery_or_fallback")
     if str(provenance.get("fallback_reason") or "").strip():
         failures.append("final_response_fallback_reason_present")
+
+    attempts = arm.get("provider_boundary_attempts")
+    attempts = attempts if isinstance(attempts, list) else []
+    if any(
+        item.get("fallback_reason")
+        for item in attempts if isinstance(item, dict)
+    ):
+        failures.append("provider_boundary_fallback_observed")
+    if any(
+        item.get("provider_invoked") is True
+        and item.get("outcome") not in {"provider_response"}
+        for item in attempts if isinstance(item, dict)
+    ):
+        failures.append("provider_boundary_nonresponse_observed")
     return sorted(set(failures))
 
 
 def pair_validity(record: dict[str, Any], *, expected_provider: str, expected_model: str) -> dict[str, Any]:
-    """Validate both arms and shared treatment-only injection integrity."""
+    """Validate both real arm records and candidate treatment-only integrity."""
     control = record.get("control")
     treatment = record.get("treatment")
     control = control if isinstance(control, dict) else {}
