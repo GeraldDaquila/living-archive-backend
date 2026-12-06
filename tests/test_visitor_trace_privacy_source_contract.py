@@ -53,7 +53,7 @@ class VisitorTracePrivacySourceContract(unittest.TestCase):
         self.assertIn('"response_provenance"', self.boundary_source)
         # Build identity is attached upstream; this outer boundary must not
         # explicitly redact it. Assert only the boundary behavior it owns.
-        redaction = self.boundary_source.index("for _internal_trace_field in (")
+        redaction = self.boundary_source.index("_sanitize_visitor_trace_payload(safe_payload)")
         serialization = self.boundary_source.index("encoded = json.dumps(")
         visitor_seam = self.boundary_source[redaction:serialization]
         self.assertNotIn('safe_payload.pop("request_correlation_id"', visitor_seam)
