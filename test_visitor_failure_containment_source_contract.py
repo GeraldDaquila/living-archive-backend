@@ -62,7 +62,7 @@ class VisitorFailureContainmentSourceContractTests(unittest.TestCase):
 
     def test_recovery_does_not_claim_archive_grounding_when_unavailable(self):
         self.assertIn("no Living Archive source", RECOVERY)
-        self.assertIn("does not claim that the Living Archive has been searched successfully", RECOVERY)
+        self.assertIn("or a claim that the Living Archive has been searched successfully", RECOVERY)
 
 
 if __name__ == "__main__":
