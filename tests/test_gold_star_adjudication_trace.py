@@ -980,7 +980,7 @@ def test_provider_candidate_trace_rejects_freeform_values_and_non_guide_routes()
             disposition="unrecognized free-form exception",
         )
         result = trace.current_provider_candidate_events()
-        event = result["candidate_events"][0]
+        event = result["candidate_events"][-1]
         assert event["candidate_id"] == "redacted_lane"
         assert event["stage"] == "terminal"
         assert event["disposition"] == "provider_exception"
