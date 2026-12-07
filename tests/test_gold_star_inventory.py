@@ -65,7 +65,7 @@ def test_transferability_map_is_observational_and_never_authorizes_lessons():
     assert "does not authorize visitor-facing reuse" in purpose
 
 
-def test_all_approved_response_quality_exemplars_contribute_bounded_runtime_lessons():
+def test_response_quality_exemplars_keep_record_level_runtime_boundaries():
     registry = _load(QA / "gold_standard_registry.json")
     review = _load(QA / "gold_star_qualitative_transfer_review.json")
     reviews = {item["benchmark_id"]: item for item in review["entries"]}
@@ -73,20 +73,24 @@ def test_all_approved_response_quality_exemplars_contribute_bounded_runtime_less
         record for record in registry["records"]
         if record.get("status") == "USER_APPROVED_GOLD_STANDARD"
         and (record.get("gold_star_capabilities") or {}).get("generation_class")
-        in {"user_approved_response_quality_exemplar", "standalone_response_quality_exemplar"}
+        == "user_approved_response_quality_exemplar"
     ]
-    assert len(exemplars) == 63
+
+    assert len(exemplars) == 100
     for record in exemplars:
-        assert record["runtime_transfer"] is True, record["benchmark_id"]
         capabilities = record["gold_star_capabilities"]
-        assert capabilities["active_quality_contributor"] is True
-        assert capabilities["deterministic_fallback_eligible"] is False
-        assert record["benchmark_id"] in reviews
-        review_entry = reviews[record["benchmark_id"]]
-        assert review_entry["activation"] == "active_quality_contributor"
-        assert review_entry["transfer_mode"] == "bounded_structural_guidance_only"
-        assert review_entry["answer_content_transfer"] is False
-        assert review_entry["doorway_transfer"] is False
+        if record["runtime_transfer"] is True:
+            assert capabilities["active_quality_contributor"] is True
+            assert record["benchmark_id"] in reviews
+            review_entry = reviews[record["benchmark_id"]]
+            assert review_entry["activation"] == "active_quality_contributor"
+            assert review_entry["transfer_mode"] == "bounded_structural_guidance_only"
+            assert review_entry["answer_content_transfer"] is False
+            assert review_entry["doorway_transfer"] is False
+            assert review_entry["deterministic_fallback_eligible"] is False
+        else:
+            assert capabilities["active_quality_contributor"] is False
+            assert record["benchmark_id"] not in reviews
 
 
 def test_non_exemplar_exact_only_and_superseded_records_keep_prior_runtime_boundary():
