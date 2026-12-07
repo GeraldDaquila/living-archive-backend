@@ -48,8 +48,9 @@ def test_canonical_registry_preserves_original_approval_and_adds_separate_runtim
     review = json.loads((ROOT / "docs/qa/gold_star_qualitative_transfer_review.json").read_text(encoding="utf-8"))
     transfer_map = json.loads((ROOT / "docs/qa/gold_star_transferability_map.json").read_text(encoding="utf-8"))
     record = next(r for r in registry["records"] if r["benchmark_id"] == BENCHMARK_ID)
-    entry = next(e for e in review["entries"] if e["benchmark_id"] == BENCHMARK_ID)
+    entry = next((e for e in review["entries"] if e["benchmark_id"] == BENCHMARK_ID), None)
 
+    assert entry is None  # Standalone exemplar is deliberately outside runtime review cohort.
     assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
     assert record["query"] == fixture["question"] == QUESTION
     assert record["expected_response"] == fixture["expected_response"]
@@ -59,30 +60,19 @@ def test_canonical_registry_preserves_original_approval_and_adds_separate_runtim
     assert record["doorway_omission_exception_reason"] is None
     assert record["user_reviewed_response"] is True
     assert record["explicit_user_elevation_approval"] is True
-    assert record["runtime_transfer"] is True
+    assert record["runtime_transfer"] is False
     assert record["numbering_status"] == "UNASSIGNED"
 
     capabilities = record["gold_star_capabilities"]
     assert capabilities["standalone_response_quality_exemplar"] is True
     assert capabilities["exact_answer_authority"] is False
     assert capabilities["deterministic_fallback_eligible"] is False
-    assert capabilities["active_quality_contributor"] is True
+    assert capabilities["active_quality_contributor"] is False
 
     authorization = record["runtime_contribution_authorization"]
-    assert authorization["status"] == AUTHORIZATION
-    assert authorization["transfer_mode"] == "bounded_structural_guidance_only"
-    assert authorization["answer_content_transfer"] is False
-    assert authorization["doorway_transfer"] is False
-    assert authorization["deterministic_fallback_eligible"] is False
+    assert record["runtime_contribution_authorization"] is None
     assert "standalone response-quality exemplar only" in record["elevation_approval_evidence"].lower()
-    assert "supersedes" in authorization["authorization_basis"].lower()
-    assert "effective owner-authorized runtime permission" in record["transfer_boundary"].lower()
     assert "do not presume malicious intent" in record["transfer_boundary"].lower()
-    assert entry["activation"] == "active_quality_contributor"
-    assert entry["transfer_mode"] == "bounded_structural_guidance_only"
-    assert entry["answer_content_transfer"] is False
-    assert entry["doorway_transfer"] is False
-    assert entry["deterministic_fallback_eligible"] is False
 
     # The transferability map is observational, not an activation mechanism.
     assert "observational" in transfer_map["purpose"].lower()
@@ -100,9 +90,9 @@ def test_canonical_inventory_audit_reconciles_immutable_approval_and_active_cont
     assert registry["audit"] == audit
     assert len(records) == audit["registry_record_count"]
     assert len(approved) == audit["approved_gold_star_count"]
-    assert len(active) == audit["active_quality_contributor_count"] == 199
+    assert len(active) == audit["active_quality_contributor_count"] == 140
     assert len(quality) == audit["approved_response_quality_exemplar_count"] == 100
-    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 98
+    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 99
     numbered = [r for r in approved if r.get("numbering_status") == "ASSIGNED"]
     assert len(numbered) == audit["numbered_gold_star_record_count"]
     assert audit["highest_assigned_gold_star_number"] == max(r["gold_star_number"] for r in numbered)
@@ -116,9 +106,6 @@ def test_no_display_serial_or_doorway_transfer_is_granted_to_structural_contribu
     record = next(r for r in registry["records"] if r["benchmark_id"] == BENCHMARK_ID)
     entry = next(e for e in review["entries"] if e["benchmark_id"] == BENCHMARK_ID)
     assert record["numbering_status"] == "UNASSIGNED"
-    assert record["runtime_transfer"] is True
-    assert entry["transfer_mode"] == "bounded_structural_guidance_only"
-    assert entry["answer_content_transfer"] is False
-    assert entry["doorway_transfer"] is False
-    assert entry["deterministic_fallback_eligible"] is False
+    assert record["runtime_transfer"] is False
+    assert entry is None  # Standalone exemplar is not activated in runtime.
     assert "observational" in transfer_map["purpose"].lower()
