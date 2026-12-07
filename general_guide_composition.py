@@ -11,6 +11,7 @@ subjective interpretation, and observable relational attunement.
 import hashlib
 import json
 import re
+from archive_relational_synthesis_contract import build_archive_relational_synthesis_instruction
 import threading
 from contextvars import ContextVar
 import logging
@@ -842,6 +843,9 @@ def _build_general_guide_system_prompt(question: str, *, gold_star_guidance: boo
     narrative_sensemaking_instruction = build_narrative_sensemaking_instruction(question)
     if narrative_sensemaking_instruction:
         rendered += "\n\n" + narrative_sensemaking_instruction
+    archive_relational_synthesis_instruction = build_archive_relational_synthesis_instruction(question)
+    if archive_relational_synthesis_instruction:
+        rendered += "\n\n" + archive_relational_synthesis_instruction
     if is_source_provenance_question(question):
         rendered += "\n\n" + build_source_provenance_instruction()
     if is_source_attribution_correction_question(question):
