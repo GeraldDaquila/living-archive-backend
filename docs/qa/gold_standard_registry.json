@@ -16251,14 +16251,15 @@
       "known_theme": "narrative; sensemaking; provisional causal account; narrative framing; individual interpretation; collective coordination; evidence testing; alternative explanations; epistemic humility",
       "runtime_transfer": false,
       "gold_star_capabilities": {
-        "generation_class": "standalone_response_quality_exemplar",
+        "generation_class": "user_approved_response_quality_exemplar",
         "exact_answer_authority": false,
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
         "reasoning_family": "conceptual_narrative_sensemaking",
         "transferable_discipline": "Explain narrative as a provisional mechanism that connects observations into context, sequence, stakes, and possible causal accounts; distinguish its individual and shared coordination functions; make framing risks and evidence-based revision explicit.",
         "abstention_boundary": "Do not assert a narrative's causal account as fact without evidence, present unnamed cognitive-science research as proof, impose this subject-specific contract on unrelated questions, or transfer this candidate's answer, example, doorway, or exact-answer authority to other queries.",
-        "standalone_response_quality_exemplar": true
+        "standalone_response_quality_exemplar": true,
+        "runtime_adaptive_transfer": false
       },
       "reasoning_family": "conceptual_narrative_sensemaking",
       "transferable_lesson": "Narrative is a provisional working map for organizing observations and coordinating action; its usefulness depends on evidence checking, missing perspectives, plausible alternatives, and readiness to revise.",

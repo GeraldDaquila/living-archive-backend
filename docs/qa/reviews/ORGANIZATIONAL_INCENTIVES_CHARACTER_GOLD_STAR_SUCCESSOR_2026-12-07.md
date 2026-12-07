@@ -40,7 +40,7 @@ Reviewed against the canonical docs/qa/gold_standard_registry.json on main (278 
 - Proposed family ID: qf-1ff370ee0cf83d45
 - Related exact-question benchmark IDs: []
 
-This is a review result and candidate-family classification, not Gold Star admission or serial-number assignment. The full successor is now recorded in the canonical registry file on this PR as status `CANDIDATE`, with the required family review metadata. It is not yet `USER_APPROVED_GOLD_STANDARD`; approval fields and immutable Gold Star admission remain gated on successor live-render evidence and validator checks.
+This is a review result, not a registry admission or serial-number assignment. Required review metadata will be placed on a canonical record only after the remaining evidence and validator checks pass.
 
 ## Near-miss screenshot provenance
 
@@ -71,9 +71,7 @@ The destination identity, published status, and substantive relevance are verifi
 - [x] Record source near-miss screenshot filename, SHA-256, and review date.
 - [ ] Capture the exact successor response in its visitor-facing live render and record its screenshot filename and SHA-256.
 - [ ] Confirm exact successor question and answer capture.
-- [x] Add exact-question family-review metadata to the registry candidate record.
-- [x] Add full proposed response and bounded response-quality-exemplar metadata to the registry candidate record.
-- [ ] Promote candidate to `USER_APPROVED_GOLD_STANDARD` only after required successor live-render evidence and integrity validation.
+- [ ] Add required family-review metadata and immutable response-quality-exemplar metadata to the canonical registry record.
 - [ ] Run registry integrity validator, question-family audit, and focused response tests.
 - [ ] Verify runtime authority remains limited to the explicitly approved class.
 - [ ] Merge only after required evidence and CI gates pass; then verify deployment/live status separately.
