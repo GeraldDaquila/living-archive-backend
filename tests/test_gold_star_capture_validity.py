@@ -166,3 +166,28 @@ def test_rewritten_final_answer_after_provider_route_is_invalid():
     assert "provider_vs_final_response_hash_mismatch" in failures
     assert "final_provenance_class_not_clean_llm" in failures
     assert "final_response_recovery_or_fallback" in failures
+
+
+
+def test_verified_receipt_without_successful_boundary_event_fails_closed():
+    arm = valid_arm()
+    arm["provider_boundary_attempts"] = [{
+        "provider_invoked": True,
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b",
+        "outcome": "timeout",
+        "fallback_reason": "timeout",
+    }]
+    failures = arm_validity(
+        arm, expected_provider="groq", expected_model="openai/gpt-oss-120b"
+    )
+    assert "provider_boundary_success_not_observed" in failures
+
+
+def test_missing_boundary_history_fails_closed():
+    arm = valid_arm()
+    arm.pop("provider_boundary_attempts")
+    failures = arm_validity(
+        arm, expected_provider="groq", expected_model="openai/gpt-oss-120b"
+    )
+    assert "provider_boundary_success_not_observed" in failures
