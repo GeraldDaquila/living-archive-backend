@@ -17026,7 +17026,7 @@
         "live_surface": "Living Archive Guide visitor-facing Search response",
         "source_ref": "current conversation image attachment",
         "approval_evidence": "Explicit user instruction: “elevate to gold star.”",
-        "evidence_boundary": "Screenshot establishes the visitor-facing question and response reviewed by the user. This registry entry freezes the response-quality exemplar only; it does not establish provider invocation provenance, held-out cross-question transfer, runtime authority, active quality contribution, measured visitor outcomes, or a verified canonical doorway URL.",
+        "evidence_boundary": "Exact-query runtime answer authority is granted for the normalized query only. Cross-question transfer, adaptive quality contribution, deterministic fallback, and doorway authority remain withheld.",
         "review_assessment": "Assistant assessment: 9.2/10; not a user-assigned numerical rating.",
         "doorway_verification": {
           "status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
@@ -17037,13 +17037,13 @@
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
       "known_theme": "political neutrality, false neutrality, partisan capture, evidence weighting, framing, uncertainty, rights, impartial method",
-      "runtime_transfer": true,
+      "runtime_transfer": false,
       "gold_star_capabilities": {
         "generation_class": "user_approved_response_quality_exemplar",
         "standalone_response_quality_exemplar": true,
         "exact_answer_authority": true,
-        "active_quality_contributor": true,
-        "deterministic_fallback_eligible": true,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
         "reasoning_family": "political_impartiality_without_false_balance_or_partisan_capture",
         "transferable_discipline": "Apply consistent evidentiary and analytical standards across political identities; distinguish claim types, weight evidence proportionately, expose framing and uncertainty, scrutinize counterarguments, and use a reversal test to detect partisan capture.",
         "abstention_boundary": "Serve this frozen answer for this exact normalized query only. Do not transfer exact wording to unrelated prompts; preserve topic-specific safeguards and doorway status."
@@ -17053,7 +17053,9 @@
       "transfer_boundary": "Transfer only the analytical discipline, not exact answer wording, claims, or doorway to unrelated questions.",
       "user_approved_at": "2026-12-07",
       "numbering_status": "UNASSIGNED",
-      "runtime_exact_query_authority": true
+      "runtime_exact_query_authority": true,
+      "numbering_unassigned_reason_code": "EXACT_QUERY_AUTHORITY_ONLY_NO_DISPLAY_SERIAL",
+      "numbering_unassigned_reason": "Explicit approval grants frozen exact-normalized-query answer authority only; no display serial or cross-question learning/transfer authority was granted."
     }
   ],
   "last_reconciliation_note": "Released decentralization-and-accountability response as a user-approved immutable standalone response-quality Gold Star exemplar on 2026-12-07. No runtime transfer, active quality contribution, deterministic fallback, exact-answer authority, or serial allocation. Screenshot shows continuation title but no independently verified destination URL.",
