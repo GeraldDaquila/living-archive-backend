@@ -16258,8 +16258,7 @@
         "reasoning_family": "conceptual_narrative_sensemaking",
         "transferable_discipline": "Explain narrative as a provisional mechanism that connects observations into context, sequence, stakes, and possible causal accounts; distinguish its individual and shared coordination functions; make framing risks and evidence-based revision explicit.",
         "abstention_boundary": "Do not assert a narrative's causal account as fact without evidence, present unnamed cognitive-science research as proof, impose this subject-specific contract on unrelated questions, or transfer this candidate's answer, example, doorway, or exact-answer authority to other queries.",
-        "standalone_response_quality_exemplar": true,
-        "runtime_adaptive_transfer": false
+        "standalone_response_quality_exemplar": true
       },
       "reasoning_family": "conceptual_narrative_sensemaking",
       "transferable_lesson": "Narrative is a provisional working map for organizing observations and coordinating action; its usefulness depends on evidence checking, missing perspectives, plausible alternatives, and readiness to revise.",
@@ -16287,13 +16286,13 @@
         "User reviewed the actual visitor-facing production response and explicitly approved Gold Star elevation on 2026-12-07.",
         "Preserve the original near-miss as separate immutable historical evidence."
       ],
-      "freeze_policy": "Immutable user-approved standalone response-quality Gold Star exemplar. No runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or ALE reactivation. Preserve answer and doorway as reviewed; changes require separate review.",
+      "freeze_policy": "immutable_user_approved_gold_standard",
       "assistant_assessment_out_of_10": 9.2,
       "elevation_approval_evidence": "User instruction in conversation on 2026-12-07: “elevate to gold star”, following assessment of the live visitor-facing screenshot.",
       "numbering_status": "UNASSIGNED",
       "user_approved_at": "2026-12-07",
-      "numbering_unassigned_reason_code": "HISTORICAL_APPROVED_EXEMPLAR_NOT_SERIALIZED",
-      "numbering_unassigned_reason": "This frozen, standalone response-quality exemplar is approved for archival quality reference only and has not been assigned a Gold Star serial; its approval grants no runtime or learning authority."
+      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+      "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested. The record remains an immutable standalone response-quality exemplar without serial authority."
     },
     {
       "benchmark_id": "general-guide-organizational-incentives-character-successor-2026-12-07",
