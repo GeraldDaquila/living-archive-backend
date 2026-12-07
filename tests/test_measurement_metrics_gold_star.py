@@ -67,6 +67,8 @@ def test_question_family_identity_matches_normalized_exact_question():
     assert review["related_benchmark_ids"] == []
 
 
+# Registry counts are intentionally derived from the canonical records to prevent drift.
+
 def test_registry_inventory_and_audit_reconcile_after_admission():
     registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
     approved = [item for item in registry["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD"]
