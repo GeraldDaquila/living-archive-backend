@@ -16387,7 +16387,22 @@
         "linked_near_miss_id": "general-guide-archive-fragmentation-coherence-near-miss-2026-12-07",
         "observed_continuation_title": "When Knowledge Is Everywhere",
         "observed_continuation_body": "This resource offers a related perspective on the question you have raised, and a useful next step if you would like to explore the topic further in the Living Archive.",
-        "evidence_boundary": "Screenshot establishes exact question, rendered answer, and continuation-card title/body. WordPress independently verifies the published destination URL and page ID. It does not establish provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes."
+        "evidence_boundary": "Screenshot establishes exact question, rendered answer, and continuation-card title/body. WordPress independently verifies the published destination URL and page ID. It does not establish provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes.",
+        "live_render_verification": {
+          "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+          "visitor_question": "How does the Archive turn fragmentation into coherent understanding without erasing complexity?",
+          "screenshot_filename": "image(2).webp",
+          "screenshot_sha256": "f2d0243b55a8ba51695cbf7fade765c5d2c9bfe34e12c7692f1f8c761f5f879b",
+          "reviewed_at": "2026-12-07",
+          "doorway_title": "When Knowledge Is Everywhere",
+          "doorway_url": "https://geralddaquila.com/when-knowledge-is-everywhere/",
+          "doorway_verified_permalink": "https://geralddaquila.com/when-knowledge-is-everywhere/",
+          "wordpress_page_id": 76017,
+          "wordpress_status": "publish",
+          "visible_card_body": "This resource offers a related perspective on the question you have raised, and a useful next step if you would like to explore the topic further in the Living Archive.",
+          "reviewer": "user",
+          "approval_instruction": "elevate to gold star"
+        }
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
       "known_theme": "Living Archive; fragmented sources; relational synthesis; traceable relationships; context preservation; source scope; voice; overlap; complementarity; contradiction; coherence without homogenization; reader navigation",
