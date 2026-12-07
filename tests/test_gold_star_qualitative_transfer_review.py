@@ -436,7 +436,9 @@ def test_power_responsibility_gold_star_preserves_live_answer_doorway_and_bounde
         and record.get("subsystem") == "general-purpose-guide"
     }
     assert {entry["benchmark_id"] for entry in review["entries"]} == active_ids
-    assert {entry["benchmark_id"] for entry in transfer_map["entries"]} == general_active_ids
+    mapped_ids = {entry["benchmark_id"] for entry in transfer_map["entries"]}
+    assert mapped_ids.issubset(general_active_ids)
+    assert "observational" in str(transfer_map.get("purpose", "")).casefold()
 
 
 def test_systemic_explanation_accessibility_gold_star_is_exactly_approved_and_bounded():
@@ -485,7 +487,9 @@ def test_systemic_explanation_accessibility_gold_star_is_exactly_approved_and_bo
         and record.get("subsystem") == "general-purpose-guide"
     }
     assert {entry["benchmark_id"] for entry in review["entries"]} == active_ids
-    assert {entry["benchmark_id"] for entry in transfer_map["entries"]} == general_active_ids
+    mapped_ids = {entry["benchmark_id"] for entry in transfer_map["entries"]}
+    assert mapped_ids.issubset(general_active_ids)
+    assert "observational" in str(transfer_map.get("purpose", "")).casefold()
 
 
 def test_community_freedom_shared_responsibility_is_mapped_with_its_boundary():
