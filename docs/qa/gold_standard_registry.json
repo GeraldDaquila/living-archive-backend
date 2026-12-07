@@ -16182,9 +16182,109 @@
         "review_basis": "User-approved screenshot exemplar; no transfer review or runtime validation conducted."
       },
       "doorway_policy": "Preserve the visible continuation title as screenshot provenance only; do not treat it as a verified canonical destination until its URL is checked."
+    },
+    {
+      "subsystem": "general-purpose-guide",
+      "benchmark_id": "general-guide-narrative-sensemaking-near-miss-2026-12-07",
+      "status": "RECOVERED_DIAGNOSTIC_FIXTURE_NOT_GOLD_STANDARD",
+      "query": "What role does narrative play in sensemaking?",
+      "expected_response": "Narrative is the scaffold that turns raw data into meaning. In sensemaking, people observe an event, then weave those observations into a story that gives the event context, purpose, and predictability. The story supplies a framework of characters, goals, and causal links, allowing the observer to spot patterns, test hypotheses, and decide on actions. Cognitive-science research shows that humans encode information in narrative form because it aligns with how memory, attention, and language are organized; narratives help us chunk complex information, fill gaps, and anticipate future states.\n\nWhen multiple actors share a narrative, sensemaking becomes a social process. Shared stories create a common reference frame, reduce ambiguity, and enable coordinated action. They also shape the norms and expectations that guide behavior. Thus, narrative is not just a by-product of sensemaking—it is the engine that powers it, turning isolated facts into a coherent, actionable worldview.\n\nIn practice, effective teams explicitly surface and test their underlying narratives. They ask: What story are we telling? Who are the protagonists? What are the stakes? By interrogating and refining these stories, teams can uncover hidden assumptions, align on priorities, and adapt more quickly to change.",
+      "expected_doorway": {
+        "title": "The Sovereign Sensemaking Compass",
+        "url": "https://geralddaquila.com/study-guide-library/",
+        "rationale": "The verified Study Guide Library page contains the Sovereign Sensemaking Compass, described as a discernment framework for orienting amid uncertainty, information overload, and inner conflict. It offers a distinct practical continuation after the conceptual answer."
+      },
+      "doorway_status": "VERIFIED_CANONICAL_DESTINATION",
+      "rating": null,
+      "rating_out_of_10": null,
+      "known_theme": "narrative; sensemaking; story-based interpretation; shared meaning; causal framing; cognitive organization; group coordination",
+      "runtime_transfer": false,
+      "gold_star_candidate_state": "PRESERVED_IMMUTABLE_NEAR_MISS",
+      "numbering_status": "UNASSIGNED",
+      "freeze_policy": "Preserve the screenshot response exactly as supplied and transcribed as immutable near-miss evidence. Do not serve it as an approved Gold Star answer or transfer its content into other questions. The structurally corrected candidate is a separate record and requires live visitor-facing review before elevation.",
+      "assertions": [
+        "The original answer is coherent and useful but is preserved as a near-miss rather than overwritten.",
+        "The answer describes narrative's organizing and collective-coordination roles but does not sufficiently distinguish a provisional narrative from verified explanation.",
+        "The cognitive-science attribution is broad and unreferenced; future answers must calibrate such claims and avoid presenting unnamed research as proof.",
+        "The original lacks a concrete illustrative example showing how alternative narratives change interpretation and action.",
+        "The original does not sufficiently name narrative risks including selective framing, omitted evidence, premature blame, and false coherence.",
+        "Preserve the original visible doorway title as provenance; its destination is represented by a verified library page containing the Compass, not an invented direct product URL."
+      ],
+      "provenance": {
+        "source": "User-provided visitor-facing Guide screenshot",
+        "source_date": "2026-12-07",
+        "source_path": "conversation screenshot in this chat",
+        "evidence_boundary": "The screenshot establishes the displayed question, response text, and doorway title. The near-miss classification and quality diagnosis are evaluator judgments; no runtime or live deployment state is implied."
+      },
+      "calibration_assessment": {
+        "evaluator_rating_out_of_10": 8.8,
+        "classification": "CONCEPTUAL_ANSWER_QUALITY_NEAR_MISS",
+        "strengths": [
+          "Direct answer",
+          "Coherent explanation of individual and collective sensemaking",
+          "Practical closing questions",
+          "Relevant continuation doorway"
+        ],
+        "deficiency": "The answer's broad cognitive-science claim is not grounded, it omits a concrete mechanism example and does not sufficiently expose narrative's risks of selective framing or false coherence.",
+        "correction_target": "Improve the shared conceptual composition path for narrative/sensemaking questions, not a question-specific canned response."
+      }
+    },
+    {
+      "subsystem": "general-purpose-guide",
+      "benchmark_id": "general-guide-narrative-sensemaking-gold-star-candidate-2026-12-07",
+      "status": "CANDIDATE",
+      "query": "What role does narrative play in sensemaking?",
+      "expected_response": "Narrative helps sensemaking by connecting observations into a provisional account of what is happening, why it may be happening, who is involved, what matters, and what might happen next. Facts rarely arrive with their relationships or significance already explained. A story gives them sequence, context, possible causes, and stakes, helping a person organize attention and helping a group coordinate around a shared interpretation.\n\nFor example, when a project misses a milestone, one narrative might be “the team lacked commitment.” Another might be “several approvals depended on one another, and the escalation path failed.” Each story directs attention toward different evidence and different remedies. The narrative is useful because it makes the situation intelligible—but it is not proof that its explanation is true.\n\nShared narratives can reduce ambiguity and support coordinated action, while also shaping expectations, norms, and who is seen as responsible. Their danger is that selection and omission can hide alternative explanations, assign blame too quickly, or make an uncertain situation feel more settled than it is.\n\nA sound sensemaking narrative therefore remains revisable. Ask: What evidence supports this account? What is missing or still unknown? Whose perspective has not been heard? What other story could fit the same facts? What would make us change our interpretation? Narrative is a working map for understanding and action—not reality itself, and not a substitute for checking evidence.",
+      "expected_doorway": {
+        "title": "The Sovereign Sensemaking Compass",
+        "url": "https://geralddaquila.com/study-guide-library/",
+        "rationale": "The verified Study Guide Library page contains the Compass as a practical discernment framework for uncertainty, information overload, and inner conflict, extending the answer's narrative-testing method."
+      },
+      "doorway_status": "VERIFIED_CANONICAL_DESTINATION",
+      "rating": null,
+      "rating_out_of_10": 9.6,
+      "approval_state": "Structural correction candidate; awaiting actual visitor-facing production review and explicit final approval under the registry elevation workflow.",
+      "user_reviewed_response": false,
+      "explicit_user_elevation_approval": false,
+      "gold_star_candidate_state": "STRUCTURALLY_CORRECTED_AWAITING_LIVE_REVIEW",
+      "known_theme": "narrative; sensemaking; provisional causal account; narrative framing; individual interpretation; collective coordination; evidence testing; alternative explanations; epistemic humility",
+      "runtime_transfer": false,
+      "gold_star_capabilities": {
+        "generation_class": "candidate_response_quality_exemplar",
+        "exact_answer_authority": false,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
+        "reasoning_family": "conceptual_narrative_sensemaking",
+        "transferable_discipline": "Explain narrative as a provisional mechanism that connects observations into context, sequence, stakes, and possible causal accounts; distinguish its individual and shared coordination functions; make framing risks and evidence-based revision explicit.",
+        "abstention_boundary": "Do not assert a narrative's causal account as fact without evidence, present unnamed cognitive-science research as proof, impose this subject-specific contract on unrelated questions, or transfer this candidate's answer, example, doorway, or exact-answer authority to other queries."
+      },
+      "reasoning_family": "conceptual_narrative_sensemaking",
+      "transferable_lesson": "Narrative is a provisional working map for organizing observations and coordinating action; its usefulness depends on evidence checking, missing perspectives, plausible alternatives, and readiness to revise.",
+      "transfer_boundary": "This candidate is not runtime active. Any future structural lesson requires separately governed review and held-out tests; do not transfer answer content, example, factual claims, or doorway.",
+      "related_question_variants": [
+        "How do stories shape sensemaking?",
+        "How do shared narratives help groups interpret events?",
+        "Why can narrative help or distort our understanding of a situation?"
+      ],
+      "provenance": {
+        "source": "User-directed structural correction from screenshot near-miss",
+        "source_date": "2026-12-07",
+        "linked_near_miss_id": "general-guide-narrative-sensemaking-near-miss-2026-12-07",
+        "evidence_boundary": "This is a proposed corrected answer and benchmark, not yet user-reviewed as the live production response. No Gold Star approval or runtime authority is granted."
+      },
+      "assertions": [
+        "Directly explain the mechanism by which narrative organizes observations into a provisional interpretation.",
+        "Distinguish individual sensemaking from shared narrative coordination.",
+        "Provide one clearly illustrative example showing competing narratives change diagnosis and action.",
+        "Explain narrative risks: selective framing, omission, premature blame, and false coherence.",
+        "Include a practical evidence-testing and revision method.",
+        "Avoid ungrounded claims about cognitive science and do not fabricate citations or real-world case claims.",
+        "Preserve exact-question authority boundaries; no runtime transfer, deterministic fallback, active quality contribution, or ALE reactivation.",
+        "Live production response must be reviewed and explicitly approved before Gold Star elevation."
+      ]
     }
   ],
-  "last_reconciliation_note": "Admitted general-guide-act-responsibly-without-whole-system-model-2026-12-06 as an immutable standalone response-quality Gold Star exemplar after pre-admission visitor screenshot review and explicit user approval. It grants no runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial.",
+  "last_reconciliation_note": "Added the exact screenshot response as immutable near-miss evidence and a separate structurally corrected narrative-sensemaking Gold Star candidate. Candidate is not approved, active, or exact-answer authoritative; live review and explicit approval remain required.",
   "learning_contract": {
     "contract_id": "living-archive-guide-continuous-learning-loop",
     "contract_version": "1.0.0",
