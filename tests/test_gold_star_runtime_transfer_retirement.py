@@ -1,5 +1,8 @@
 """Regression contract for ALE retirement and exact Gold Star baseline serving."""
 
+import ast
+from pathlib import Path
+
 from general_guide_gold_standards import resolve_exact_gold_standard
 from gold_star_lessons import select_lesson_candidates
 
@@ -30,3 +33,38 @@ def test_retired_ale_does_not_retrieve_cross_question_guidance():
 def test_exact_baseline_does_not_reactivate_cross_question_transfer():
     candidates = select_lesson_candidates(QUESTION)
     assert candidates == []
+
+
+def test_deterministic_composition_prioritizes_exact_gold_star_before_broad_recovery():
+    source = Path("main.py").read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    function = next(
+        node for node in tree.body
+        if isinstance(node, ast.FunctionDef)
+        and node.name == "_basic_inquiry_round1_deterministic_response"
+    )
+    exact_lookup = next(
+        node for node in ast.walk(function)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "resolve_exact_gold_standard"
+    )
+    broad_recovery = next(
+        node for node in ast.walk(function)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "_broad_existential_recovery"
+    )
+    assert exact_lookup.lineno < broad_recovery.lineno
+    exact_return = next(
+        node for node in ast.walk(function)
+        if isinstance(node, ast.Return)
+        and isinstance(node.value, ast.Dict)
+        and any(
+            isinstance(key, ast.Constant) and key.value == "provider"
+            and isinstance(value, ast.Constant)
+            and value.value == "gold_standard_registry_deterministic_fallback"
+            for key, value in zip(node.value.keys, node.value.values)
+        )
+    )
+    assert exact_return.lineno < broad_recovery.lineno
