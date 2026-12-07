@@ -21,6 +21,7 @@ from inquiry_family_transfer_contract import (
 )
 
 CONTRACT_VERSION = "v1"
+RUNTIME_GOLD_STAR_TRANSFER_ENABLED = False
 _TELEMETRY_LOG = logging.getLogger("use.gold_star.shadow")
 _REGISTRY_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_standard_registry.json"
 _TRANSFER_REVIEW_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_star_qualitative_transfer_review.json"
@@ -455,6 +456,12 @@ def select_lesson_candidates(
     the baseline cannot see. Semantic candidates remain guidance-only and are
     subject to model adjudication.
     """
+    # ALE runtime transfer is retired by policy. Keep approved lessons as frozen
+    # evaluation references and exact-query standards, but do not retrieve or
+    # inject cross-question reasoning into live visitor answers.
+    if not RUNTIME_GOLD_STAR_TRANSFER_ENABLED:
+        return []
+
     normalized = _normalized_phrase(query)
     if not normalized or limit < 1:
         return []
