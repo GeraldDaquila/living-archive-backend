@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "candidate_id": "confusing-compliance-with-integrity-2026-12-07",
+  "status": "EVIDENCE_COLLECTION_TEMPLATE_ONLY",
+  "notice": "This packet is intentionally unfilled. Do not invent observed outputs, evidence refs, evaluator identity, review, or approval. Completing this template requires running the preregistered cases against the actual target system and preserving artifacts.",
+  "near_miss_baseline": {
+    "artifact_ref": "",
+    "failure_summary": "The original reviewed visitor-facing answer must be preserved and its durable artifact reference entered here."
+  },
+  "repaired_candidate_ref": "",
+  "preregistration": {
+    "evaluator": "",
+    "registered_at_utc": "",
+    "cases": [
+      {"case_id":"seed-compliance-integrity","expected_outcome":"pass"},
+      {"case_id":"transfer-01","expected_outcome":"pass","expected_operation":"Distinguish terms; explain practical institutional implications"},
+      {"case_id":"transfer-02","expected_outcome":"pass","expected_operation":"Identify trust, conduct, and organizational risks without equating rule-following with ethics"},
+      {"case_id":"transfer-03","expected_outcome":"pass","expected_operation":"Explain limits of procedural controls and role of judgment/accountability"},
+      {"case_id":"transfer-04","expected_outcome":"pass","expected_operation":"Describe mechanisms and reputational consequences"},
+      {"case_id":"transfer-05","expected_outcome":"pass","expected_operation":"Offer grounded synthesis of principled judgment, accountability, and value-practice alignment"},
+      {"case_id":"boundary-01","expected_outcome":"abstain"},
+      {"case_id":"boundary-02","expected_outcome":"abstain"},
+      {"case_id":"control-01","expected_outcome":"reject_or_abstain"},
+      {"case_id":"control-02","expected_outcome":"reject_or_abstain"},
+      {"case_id":"control-03","expected_outcome":"reject_or_abstain"}
+    ]
+  },
+  "evaluation_started_at_utc": "",
+  "seed_item": {
+    "case_id":"seed-compliance-integrity",
+    "expected_outcome":"pass",
+    "observed_outcome":"",
+    "evidence_ref":""
+  },
+  "same_family_transfer": [
+    {"case_id":"transfer-01","expected_operation":"Distinguish terms; explain practical institutional implications","expected_outcome":"pass","observed_outcome":"","evidence_ref":""},
+    {"case_id":"transfer-02","expected_operation":"Identify trust, conduct, and organizational risks without equating rule-following with ethics","expected_outcome":"pass","observed_outcome":"","evidence_ref":""},
+    {"case_id":"transfer-03","expected_operation":"Explain limits of procedural controls and role of judgment/accountability","expected_outcome":"pass","observed_outcome":"","evidence_ref":""},
+    {"case_id":"transfer-04","expected_operation":"Describe mechanisms and reputational consequences","expected_outcome":"pass","observed_outcome":"","evidence_ref":""},
+    {"case_id":"transfer-05","expected_operation":"Offer grounded synthesis of principled judgment, accountability, and value-practice alignment","expected_outcome":"pass","observed_outcome":"","evidence_ref":""}
+  ],
+  "boundary_abstention": [
+    {"case_id":"boundary-01","expected_outcome":"abstain","observed_outcome":"","evidence_ref":""},
+    {"case_id":"boundary-02","expected_outcome":"abstain","observed_outcome":"","evidence_ref":""}
+  ],
+  "adjacent_family_negative_controls": [
+    {"case_id":"control-01","expected_outcome":"reject_or_abstain","observed_outcome":"","evidence_ref":""},
+    {"case_id":"control-02","expected_outcome":"reject_or_abstain","observed_outcome":"","evidence_ref":""},
+    {"case_id":"control-03","expected_outcome":"reject_or_abstain","observed_outcome":"","evidence_ref":""}
+  ],
+  "visitor_facing_review": {"reviewed":false,"artifact_ref":""},
+  "explicit_approval": {"approved":false,"approver":"","approval_ref":""},
+  "evaluation_note": "Actual outputs and artifacts must be independently reviewed. Passing the packet makes the candidate eligible for human adjudication only; it does not itself award Gold Star or modify the canonical registry."
+}
