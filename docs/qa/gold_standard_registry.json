@@ -16648,7 +16648,8 @@
       "transfer_boundary": "Immutable standalone response-quality exemplar only. No runtime/adaptive transfer, exact-answer authority, deterministic fallback, active quality contribution, or ALE activation.",
       "user_approved_at": "2026-12-07",
       "numbering_status": "UNASSIGNED",
-      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED"
+      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+      "numbering_unassigned_reason": "Gold Star elevation was approved as a standalone response-quality exemplar; no display serial allocation was authorized."
     },
     {
       "benchmark_id": "general-guide-organizational-systems-reward-truth-telling-2026-12-07",
