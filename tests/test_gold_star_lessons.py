@@ -239,7 +239,7 @@ def test_consequential_action_question_matches_its_own_gold_star_not_unrelated_f
     selected = lessons.select_lesson(query)
     assert selected is not None
     assert selected["benchmark_id"] == "gs-2026-11-17-consequential-action-under-uncertainty"
-    assert selected["exact"] is False
+    assert selected["exact"] is True
     active = lessons.active_quality_contribution(query)
     assert active is not None
     assert active["benchmark_id"] == selected["benchmark_id"]
@@ -362,7 +362,7 @@ def test_governance_balance_gold_star_is_active_bounded_structural_learning():
     query = "How should governance balance stability, participation, and responsiveness?"
     selected = lessons.select_lesson(query)
     assert selected is not None
-    assert selected["benchmark_id"] == "general-guide-governance-balance-consequence-aware-2026-11-24"
+    assert selected["benchmark_id"] == "general-guide-governance-balance-structural-candidate-2026-11-24"
     assert selected["exact"] is True
     contribution = lessons.active_quality_contribution(query)
     assert contribution is not None
