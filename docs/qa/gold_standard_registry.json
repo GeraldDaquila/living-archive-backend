@@ -17473,10 +17473,10 @@
       "observed_doorway_title": "Community Accountability Systems",
       "question_family_review": {
         "family_id": "qf-3445d9e92c440989",
-        "classification": "NEW_QUESTION_FAMILY",
+        "classification": "EXACT_QUERY_SUCCESSOR_OF_APPROVED_GOLD_STAR",
         "reviewed_by": "user",
         "reviewed_at": "2026-12-07",
-        "rationale": "The user reviewed the exact visitor-facing response and explicitly approved its elevation. The normalized visitor question is distinct from existing registered questions; this admission is a standalone response-quality exemplar, not runtime transfer.",
+        "rationale": "This release candidate preserves exact-query serving for the already approved Gold Star record; it is not a new question-family admission or a new Gold Star approval.",
         "related_benchmark_ids": []
       },
       "known_theme": "decentralization; local authority; stewardship; accountability; responsibility allocation; oversight; transparency; institutional governance; coordination; answerability; contextual decision-making",
