@@ -212,7 +212,21 @@ def validate_learning_integrity(
         doorway = record.get("expected_doorway")
         if doorway is None:
             doorway_status = str(record.get("doorway_status") or "").strip()
-            if doorway_status not in {
+            capabilities = record.get("gold_star_capabilities") or {}
+            standalone_exemplar = (
+                record.get("runtime_transfer") is False
+                and capabilities.get("generation_class") == "user_approved_response_quality_exemplar"
+                and capabilities.get("standalone_response_quality_exemplar") is True
+                and capabilities.get("exact_answer_authority") is False
+                and capabilities.get("active_quality_contributor") is False
+                and capabilities.get("deterministic_fallback_eligible") is False
+            )
+            if standalone_exemplar:
+                if doorway_status != "INTENTIONALLY_NONE_APPROVED":
+                    raise GoldStarRegistryIntegrityError(
+                        f"Standalone response-quality exemplar {benchmark_id} must explicitly declare INTENTIONALLY_NONE_APPROVED doorway state."
+                    )
+            elif doorway_status not in {
                 "INTENTIONALLY_NONE_APPROVED",
                 "LEGACY_INCOMPLETE_NOT_APPROVED",
                 "NOT_APPROVED_CONCEPTUAL_MISMATCH",
