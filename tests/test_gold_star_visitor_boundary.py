@@ -237,7 +237,7 @@ def test_actual_outer_visitor_boundary_rejects_question_and_archive_prefaces(mon
 
     assert status == 503
     assert result["ok"] is False
-    assert result["error_type"] == "answer_first_integrity_failure"
+    assert result["error_type"] == "gold_star_v2_quality_floor_rejected"  # Shared answer floor rejects this preface first.
     assert result["answer_basis"]["kind"] == "answer_integrity_failure"
     assert result["recommendation"] is None
     assert result["canonical_doorway"] is None
