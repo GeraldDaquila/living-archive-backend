@@ -1313,17 +1313,6 @@
       "activation": "active_quality_contributor"
     },
     {
-      "benchmark_id": "general-guide-present-moment-body-environment-orientation-2026-12-02",
-      "question": "What is true in my body and immediate environment right now?",
-      "reasoning_family": "present_moment_observation_without_remote_claims",
-      "transferable_discipline": "For present-moment questions about the visitor's own body and immediate surroundings, help them distinguish general human knowledge from what they can directly notice, reasonable inference, and what remains unknown. State that the assistant has no direct sensory access or measurements; offer concrete, non-diagnostic sensory checks; and never claim to observe or verify the visitor's actual bodily or environmental state.",
-      "qualifying_context": "Questions that ask the visitor to orient to what they can know or notice about their own body and immediate surroundings at the present moment. Use only when the question itself clearly invokes present bodily awareness plus immediate environmental observation; do not infer this context from generic self-reflection, wellness, anxiety, safety, or medical vocabulary alone.",
-      "abstention_boundary": "Transfer only to questions genuinely asking for present-moment orientation to the visitor's own body and immediate surroundings. Do not transfer to diagnosis, symptom interpretation, emergency assessment, environmental hazard detection, remote sensing, or claims about medical status, air quality, or safety. Do not transfer the exemplar's exact wording, examples, claims, response shape, or doorway. Never grant deterministic fallback or exact-answer authority.",
-      "activation": "active_quality_contributor",
-      "authorization": "The user first explicitly approved Gold Star elevation, then, after being told the record was standalone and not a runtime contributor, instructed “continue and merge to main” on 2026-12-02. This authorizes the separately governed, bounded structural transfer described in the qualitative review; it does not authorize exact-answer or deterministic fallback authority.",
-      "transfer_scope": "Structural guidance only. Preserve epistemic limits, separate direct observation from interpretation, invite direct sensory checking, and distinguish unknowns. Never reuse the approved answer text, examples, factual claims, or doorway."
-    },
-    {
       "benchmark_id": "general-guide-archive-asset-selection-method-2026-11-29",
       "reasoning_family": "archive_asset_selection_method_and_epistemic_layering",
       "transferable_discipline": "For a broad visitor question that could map to several Archive assets, select from the visitor's task and scope rather than retrieval rank. Assess a bounded candidate set for direct answerability, canonical authority, specificity, source fit, and evidence; justify one primary asset; include secondary references only for distinct material value; and keep direct source claims, cross-source synthesis, and orientation visibly separate. If no defensible primary is established, disclose the limit and clarify rather than forcing a doorway.",
