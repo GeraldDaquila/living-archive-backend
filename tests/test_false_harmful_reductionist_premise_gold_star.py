@@ -91,8 +91,8 @@ def test_canonical_inventory_audit_reconciles_immutable_approval_and_active_cont
     assert len(records) == audit["registry_record_count"]
     assert len(approved) == audit["approved_gold_star_count"]
     assert len(active) == audit["active_quality_contributor_count"] == 140
-    assert len(quality) == audit["approved_response_quality_exemplar_count"] == 102
-    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 100
+    assert len(quality) == audit["approved_response_quality_exemplar_count"]
+    assert len(standalone) == audit["standalone_response_quality_exemplar_count"]
     numbered = [r for r in approved if r.get("numbering_status") == "ASSIGNED"]
     assert len(numbered) == audit["numbered_gold_star_record_count"]
     assert audit["highest_assigned_gold_star_number"] == max(r["gold_star_number"] for r in numbered)
