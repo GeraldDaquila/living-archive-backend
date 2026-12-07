@@ -3692,11 +3692,11 @@
       "known_theme": "retrospective accountability, hindsight bias, decision quality, uncertainty, evidence available at the time, reasonable decisions, negligence, foreseeable risk, dissent, organizational learning, corrective action",
       "question_family_review": {
         "family_id": "qf-e1b6e25c11ffb255",
-        "classification": "STANDALONE_RESPONSE_QUALITY_EXEMPLAR",
-        "reviewed_by": "assistant",
+        "classification": "NEW_QUESTION_FAMILY",
+        "reviewed_by": "user",
         "reviewed_at": "2026-12-07",
         "related_benchmark_ids": [],
-        "rationale": "Assistant exact-question audit: this normalized question has no related approved benchmark and is classified as a standalone response-quality exemplar only. Owner approval of the exemplar is recorded separately; this classification grants no runtime or learning authority."
+        "rationale": "Owner approved this exact recovered response as a standalone response-quality exemplar. Exact-question audit finds no other approved record with this normalized question; this family classification does not authorize runtime or learning transfer."
       },
       "doorway_status": "INTENTIONALLY_NONE_APPROVED"
     },
