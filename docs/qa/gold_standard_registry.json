@@ -16822,9 +16822,67 @@
         "related_benchmark_ids": []
       },
       "admission_boundary": "Immutable standalone response-quality exemplar only; no runtime authority, exact-answer authority, active quality contribution, deterministic fallback eligibility, or display serial."
+    },
+    {
+      "benchmark_id": "general-guide-institutions-long-term-responsibility-short-term-politics-2026-12-07",
+      "status": "USER_APPROVED_GOLD_STANDARD",
+      "subsystem": "general-purpose-guide",
+      "query": "How can institutions hold long-term responsibilities in short-term political environments?",
+      "expected_response": "Institutions can preserve long-term responsibilities even when political cycles demand quick wins by embedding durable accountability structures, aligning authority with constitutional or charter mandates, and adopting a stewardship mindset.\n\n**Build transparent, participatory accountability** — Research shows that transparent, distributed accountability stabilizes organisations (Ostrom, 1990). When oversight bodies, citizen panels, or independent auditors are institutionalized, they survive changes in leadership and keep the institution focused on its core mission.\n\n**Tie authority to enduring legal or charter foundations** — As the law article notes, “Leadership serves coherence rather than ownership” and “Governance has become separated from the law that gave it legitimacy.” Embedding decision-making powers in statutes, constitutions, or long-term strategic plans makes it harder for short-term political actors to rewrite the institution’s purpose.\n\n**Adopt stewardship principles** — Stewardship means leaders view the institution as a caretaker of future well-being, not a vehicle for immediate gains. This perspective encourages policies that weigh long-term impacts, even when short-term pressures arise (see the stewardship article on caring for system health).\n\n**Create insulated, multi-term bodies** — Boards, councils, or committees with staggered terms or protected tenure can outlast any single political cycle, providing continuity and a venue for long-range planning.\n\n**Use adaptive learning and psychological safety** — Psychologically safe environments foster trust and adaptive learning (Edmondson, 1999). When staff feel safe to raise concerns, they can flag short-term decisions that threaten long-term goals, allowing the institution to course-correct before damage accumulates.\n\nBy combining these mechanisms—transparent accountability, legally anchored authority, stewardship culture, insulated governance bodies, and a learning-oriented climate—institutions can remain true to their long-term responsibilities despite the turbulence of short-term political environments.",
+      "expected_doorway": null,
+      "doorway_status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+      "assertions": [
+        "Directly answers how institutions can preserve long-term responsibilities amid short-term political cycles.",
+        "Identifies transparent and participatory accountability as a durable mechanism across leadership change.",
+        "Anchors institutional authority in legal, constitutional, charter, or long-term strategic foundations rather than transient political discretion.",
+        "Frames stewardship as caretaking for future well-being and long-term system health, not immediate political gain.",
+        "Explains how staggered terms or protected tenure can provide continuity for planning and oversight.",
+        "Connects psychological safety and adaptive learning to early warning, correction, and protection of long-term goals.",
+        "Synthesizes the five mechanisms into an integrated institutional resilience approach without claiming any one safeguard guarantees continuity."
+      ],
+      "provenance": {
+        "source": "User-provided screenshot of the live visitor-facing Guide Search response, reviewed and explicitly approved for Gold Star elevation.",
+        "source_path": "current conversation image attachment image(2).webp",
+        "source_date": "2026-12-07",
+        "live_surface": "Guide visitor-facing Search response",
+        "evidence_boundary": "The screenshot establishes the displayed question, response text, section headings, cited author-year references, and visible continuation title. It does not establish provider invocation provenance, held-out cross-question transfer, active runtime contribution, measured visitor outcomes, or the canonical destination URL/publication status of the continuation.",
+        "review_assessment": "Assistant assessment: 9.2/10. This is an assistant assessment, not a user-assigned numerical rating.",
+        "visible_continuation_title": "Community Accountability Systems",
+        "doorway_verification": {
+          "status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+          "title": "Community Accountability Systems",
+          "url": null,
+          "rationale": "The screenshot displays the continuation title but not its canonical destination URL. Preserve the visible title as provenance only; do not invent or promote a URL."
+        }
+      },
+      "assistant_assessment_out_of_10": 9.2,
+      "rating_out_of_10": null,
+      "freeze_policy": "immutable_user_approved_gold_standard",
+      "user_reviewed_response": true,
+      "explicit_user_elevation_approval": true,
+      "approval_state": "USER APPROVED GOLD STAR — EXACT LIVE SCREENSHOT RESPONSE; STANDALONE RESPONSE-QUALITY EXEMPLAR ONLY",
+      "user_approved_at": "2026-12-07",
+      "elevation_approval_evidence": "The user reviewed the exact live visitor-facing screenshot and explicitly instructed “elevate to gold star” on 2026-12-07.",
+      "runtime_transfer": false,
+      "gold_star_capabilities": {
+        "generation_class": "user_approved_response_quality_exemplar",
+        "standalone_response_quality_exemplar": true,
+        "exact_answer_authority": false,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
+        "reasoning_family": "institutional_long_horizon_responsibility_under_short_term_political_pressure",
+        "transferable_discipline": "Preserve institutional long-term purpose through durable, transparent accountability; legally or charter-anchored authority; stewardship of future well-being; continuity structures insulated from single political cycles; and psychologically safe adaptive learning that enables early correction.",
+        "abstention_boundary": "Treat these as governance mechanisms whose suitability depends on legal, institutional, and political context, not guarantees of continuity. Do not transfer the exact answer, cited claims, article references, or continuation title to unrelated questions. No exact-answer authority, deterministic fallback, active quality contribution, runtime/adaptive transfer, or ALE activation is granted."
+      },
+      "reasoning_family": "institutional_long_horizon_responsibility_under_short_term_political_pressure",
+      "transferable_lesson": "Institutional continuity under short-term political pressure depends on aligning enduring purpose, accountable authority, stewardship culture, governance continuity, and safe learning mechanisms so that the institution can detect and correct departures from its long-term responsibilities.",
+      "transfer_boundary": "Transfer the structural discipline, not the exemplar-specific wording, examples, quotations, citations, or unverified continuation destination.",
+      "numbering_status": "UNASSIGNED",
+      "numbering_unassigned_reason_code": "NO_SERIAL_AUTHORIZED",
+      "numbering_unassigned_reason": "Gold Star elevation is approved as a standalone response-quality exemplar; no human-facing display serial allocation was requested."
     }
   ],
-  "last_reconciliation_note": "Added general-guide-organizational-systems-reward-truth-telling-2026-12-07 after user review of exact visitor-facing screenshot and explicit Gold Star elevation instruction on 2026-12-07. Immutable standalone response-quality exemplar only. No runtime transfer, ALE activation, exact-answer authority, deterministic fallback, active quality contribution, or serial allocation. Screenshot shows continuation title but not independently verified destination URL or publication status. Registry inventory reconciled from canonical records.",
+  "last_reconciliation_note": "Added general-guide-institutions-long-term-responsibility-short-term-politics-2026-12-07 after user review of exact visitor-facing screenshot and explicit Gold Star elevation instruction on 2026-12-07. Immutable standalone response-quality exemplar only. No runtime transfer, ALE activation, exact-answer authority, deterministic fallback, active quality contribution, or serial allocation. Screenshot shows continuation title but not verified destination URL or publication status. Registry inventory reconciled from canonical records.",
   "learning_contract": {
     "contract_id": "living-archive-guide-continuous-learning-loop",
     "contract_version": "1.0.0",
@@ -17070,23 +17128,23 @@
   ],
   "audit": {
     "last_audit_date": "2026-12-07",
-    "approved_gold_star_count": 242,
-    "registry_record_count": 284,
-    "review_reconciliation": "242 approved records: 140 active runtime-transfer contributors and 102 approved non-runtime records; qualitative review reconciles exactly to the canonical runtime-active cohort.",
+    "approved_gold_star_count": 243,
+    "registry_record_count": 285,
+    "review_reconciliation": "243 approved records: 140 active runtime-transfer contributors and 103 approved non-runtime records; qualitative review reconciles exactly to the canonical runtime-active cohort.",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
     "numbering_reconciliation": "242 approved records; 39 assigned display serials; 203 explicitly UNASSIGNED.",
-    "unassigned_approved_gold_star_count": 203,
+    "unassigned_approved_gold_star_count": 204,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 140,
     "exact_query_only_successor_count": 1,
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 0,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "Hindsight accountability response approved on 2026-12-07 as an immutable standalone response-quality exemplar only; no runtime contribution or serial allocation.",
+    "last_approval": "Institutional long-term responsibility under short-term political pressure response approved on 2026-12-07 as an immutable standalone response-quality exemplar only; no runtime contribution or serial allocation.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 101,
-    "standalone_response_quality_exemplar_count": 99,
+    "approved_response_quality_exemplar_count": 102,
+    "standalone_response_quality_exemplar_count": 100,
     "active_runtime_contributor_count": 140
   },
   "last_reconciled": "2026-12-07",
@@ -17160,6 +17218,14 @@
   "approval_history": [
     {
       "benchmark_id": "general-guide-organizational-systems-reward-truth-telling-2026-12-07",
+      "user_approval_date": "2026-12-07",
+      "approval_evidence": "Explicit user instruction: elevate to gold star, after screenshot review.",
+      "state": "IMMUTABLE_STANDALONE_RESPONSE_QUALITY_EXEMPLAR",
+      "runtime_transfer": false,
+      "display_serial": "UNASSIGNED"
+    },
+    {
+      "benchmark_id": "general-guide-institutions-long-term-responsibility-short-term-politics-2026-12-07",
       "user_approval_date": "2026-12-07",
       "approval_evidence": "Explicit user instruction: elevate to gold star, after screenshot review.",
       "state": "IMMUTABLE_STANDALONE_RESPONSE_QUALITY_EXEMPLAR",
