@@ -317,7 +317,10 @@ def test_approved_gold_stars_have_complete_provenance_and_quality_contract():
             )
             assert transferable_lesson.strip(), record["benchmark_id"]
             assert transfer_boundary.strip(), record["benchmark_id"]
-            assert provenance.get("source", "").strip(), record["benchmark_id"]
+            assert (
+                provenance.get("source", "").strip()
+                or provenance.get("source_url", "").strip()
+            ), record["benchmark_id"]
             assert (
                 provenance.get("source_date", "").strip()
                 or provenance.get("approved_at", "").strip()
