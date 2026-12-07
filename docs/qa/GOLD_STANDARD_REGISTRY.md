@@ -2914,3 +2914,13 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Evidence boundary:** Screenshot establishes the visitor question, rendered response, and visible continuation title. It does not establish provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured organizational outcomes.
 
 - **Reconciled canonical registry:** 284 records; 241 approved Gold Stars; 140 active runtime contributors; 100 response-quality exemplars (98 standalone); 39 numbered; 202 explicitly unassigned; zero duplicate benchmark IDs.
+
+
+## Leader responds to dissent exposing a systemic blind spot — approved 2026-12-07
+
+- **Gold Star:** `general-guide-leader-dissent-systemic-blindspot-2026-12-07` preserves the exact screenshot response to “How should a leader respond to dissent that exposes a systemic blind spot?” as an immutable standalone response-quality exemplar.
+- **Assessment:** 9.1/10 (assistant assessment; not a user-assigned score).
+- **Visitor evidence:** User-supplied screenshot `image(20261207-054807).webp`; SHA-256 `4af1562cae6143cdacb382a4d5d40924aa2ffb53aee6070de3545ce738af25b6`. User explicitly instructed “elevate to gold star” on 2026-12-07.
+- **Observed continuation:** “Case Study 01 – The Founder’s Blindspot.” Screenshot title retained as provenance only; destination URL not independently verified.
+- **Governance:** Standalone response-quality exemplar only. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial.
+- **Evidence boundary:** Screenshot verifies the question, answer, and displayed continuation title; it does not prove provider invocation, held-out transfer, or measured organizational outcomes.

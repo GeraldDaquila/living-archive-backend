@@ -13109,9 +13109,89 @@
         "related_benchmark_ids": []
       },
       "doorway_note": "The visitor-facing screenshot shows Fractal Systems Diagnostic at https://geralddaquila.com/fractal-systems-diagnostic/ (published WordPress page 76596). Do not substitute another broadly related civilizational article."
+    },
+    {
+      "benchmark_id": "general-guide-leader-dissent-systemic-blindspot-2026-12-07",
+      "status": "USER_APPROVED_GOLD_STANDARD",
+      "subsystem": "general-purpose-guide",
+      "query": "How should a leader respond to dissent that exposes a systemic blind spot?",
+      "expected_response": "When a leader hears dissent that points to a systemic blind spot, the response should be a deliberate, structured process that turns criticism into learning rather than defensiveness. First, listen actively: set aside judgment, ask clarifying questions, and repeat back what you heard to confirm understanding. Second, evaluate the claim against evidence and the organization's stated values—does the dissent reveal a gap in policy, practice, or culture?\n\nThird, engage stakeholders: bring together those who raised the issue and those who can help diagnose the root cause, ensuring psychological safety so that others feel free to speak. Fourth, design a corrective action plan that includes measurable goals, responsible parties, and a timeline, and communicate this plan transparently to the wider group.\n\nFinally, monitor and iterate: track progress, solicit feedback, and adjust the plan as new information emerges. This cycle—listen, evaluate, engage, act, and iterate—creates a culture where dissent is seen as a vital diagnostic tool and systemic blind spots are addressed before they grow.\n\nThe approach aligns with stewardship and servant-leadership principles found in the archive: leaders who treat criticism as information, who foster psychological safety, and who act transparently tend to build more resilient, adaptive organizations.",
+      "expected_doorway": null,
+      "doorway_status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+      "observed_doorway_title": "Case Study 01 – The Founder’s Blindspot",
+      "assertions": [
+        "Treat dissent that exposes a systemic blind spot as information for organizational learning rather than a personal challenge.",
+        "Listen actively, ask clarifying questions, and reflect back the concern to verify understanding.",
+        "Evaluate the claim against evidence and organizational values, identifying gaps in policy, practice, or culture.",
+        "Engage affected stakeholders and root-cause diagnosticians while preserving psychological safety.",
+        "Translate findings into a corrective plan with measurable goals, responsible parties, timeline, and transparent communication.",
+        "Monitor progress, solicit feedback, and iterate as new information emerges.",
+        "Preserve the exact screenshot response as an immutable standalone response-quality exemplar; do not infer measured organizational outcomes or runtime transfer."
+      ],
+      "provenance": {
+        "source": "User-provided screenshot of the live Guide visitor-facing response, reviewed and explicitly approved for Gold Star elevation.",
+        "source_path": "conversation attachment image(20261207-054807).webp",
+        "source_date": "2026-12-07",
+        "live_surface": "Life.Understood / Living Archive Guide visitor-facing Search response",
+        "source_ref": "User supplied screenshot; explicit user instruction: elevate to gold star.",
+        "screenshot_filename": "image(20261207-054807).webp",
+        "screenshot_sha256": "4af1562cae6143cdacb382a4d5d40924aa2ffb53aee6070de3545ce738af25b6",
+        "evidence_boundary": "Screenshot establishes the visitor question, rendered answer, and visible continuation title. It does not establish provider invocation provenance, held-out cross-question transfer, active runtime/adaptive contribution, or measured visitor outcomes.",
+        "observed_continuation_title": "Case Study 01 – The Founder’s Blindspot",
+        "doorway_verification": {
+          "status": "NOT_INDEPENDENTLY_VERIFIED",
+          "title": "Case Study 01 – The Founder’s Blindspot",
+          "url": null,
+          "rationale": "The screenshot displays the continuation title but does not expose a verified canonical destination URL. Preserve title as provenance only; do not invent or grant doorway authority."
+        },
+        "live_render_verification": {
+          "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+          "visitor_question": "How should a leader respond to dissent that exposes a systemic blind spot?",
+          "screenshot_filename": "image(20261207-054807).webp",
+          "screenshot_sha256": "4af1562cae6143cdacb382a4d5d40924aa2ffb53aee6070de3545ce738af25b6",
+          "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+          "doorway_title": "Case Study 01 – The Founder’s Blindspot",
+          "doorway_url": "",
+          "doorway_verified_permalink": ""
+        }
+      },
+      "assistant_assessment_out_of_10": 9.1,
+      "rating_out_of_10": null,
+      "freeze_policy": "immutable_user_approved_gold_standard",
+      "user_reviewed_response": true,
+      "explicit_user_elevation_approval": true,
+      "approval_state": "USER APPROVED GOLD STAR — EXACT SCREENSHOT RESPONSE; STANDALONE RESPONSE-QUALITY EXEMPLAR ONLY",
+      "user_approved_at": "2026-12-07",
+      "elevation_approval_evidence": "User explicitly instructed “elevate to gold star” on 2026-12-07 after reviewing the exact visitor-facing screenshot.",
+      "runtime_transfer": false,
+      "transferable_lesson": "When dissent reveals a systemic blind spot, receive it without defensiveness, test it against evidence and stated values, involve affected and diagnosing stakeholders safely, assign a measurable corrective action, and iterate transparently.",
+      "transfer_boundary": "Standalone response-quality exemplar only. Transfer the structural discipline, not the exact answer or doorway. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is authorized.",
+      "known_theme": "leadership; dissent; systemic blind spots; active listening; root-cause diagnosis; psychological safety; corrective action; organizational learning",
+      "gold_star_capabilities": {
+        "generation_class": "user_approved_response_quality_exemplar",
+        "standalone_response_quality_exemplar": true,
+        "exact_answer_authority": false,
+        "exact_question_only_serving": false,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
+        "reasoning_family": "dissent_as_systemic_signal_and_adaptive_leadership_response",
+        "transferable_discipline": "Treat dissent as evidence about system conditions; listen and reflect, test claims against evidence and values, engage affected stakeholders safely, assign measurable corrective action, and iterate.",
+        "abstention_boundary": "Do not assume dissent is automatically correct or that a systemic diagnosis is proven. Verify claims in context; no exact answer, deterministic fallback, active quality contribution, runtime transfer, or ALE activation."
+      },
+      "question_family_review": {
+        "family_id": "qf-a9ca1776ccfe120f",
+        "classification": "NEW_QUESTION_FAMILY",
+        "reviewed_by": "user",
+        "reviewed_at": "2026-12-07",
+        "rationale": "Distinct leadership question about responding to dissent that reveals systemic blind spots; user approved the exact live screenshot response as a standalone response-quality exemplar.",
+        "related_benchmark_ids": []
+      },
+      "numbering_status": "UNASSIGNED",
+      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+      "numbering_unassigned_reason": "Gold Star elevation authorized; no human-facing display serial allocation requested."
     }
   ],
-  "last_reconciliation_note": "Added general-guide-cross-scale-archive-recommendation-reconciliation-2026-11-30 after the user's explicit Gold Star elevation approval. The original near-miss remains unchanged. New record is a standalone response-quality exemplar only; no serial, exact-answer authority, deterministic fallback eligibility, active quality contribution, or runtime/adaptive transfer is granted.",
+  "last_reconciliation_note": "Added general-guide-leader-dissent-systemic-blindspot-2026-12-07 after user review of exact visitor-facing screenshot and explicit Gold Star elevation instruction on 2026-12-07. Immutable standalone response-quality exemplar only; observed continuation title retained as provenance, destination URL not independently verified. No runtime transfer, ALE activation, exact-answer authority, deterministic fallback, active quality contribution, or serial allocation.",
   "learning_contract": {
     "contract_id": "living-archive-guide-continuous-learning-loop",
     "contract_version": "1.0.0",
