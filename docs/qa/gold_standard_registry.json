@@ -16291,7 +16291,9 @@
       "assistant_assessment_out_of_10": 9.2,
       "elevation_approval_evidence": "User instruction in conversation on 2026-12-07: “elevate to gold star”, following assessment of the live visitor-facing screenshot.",
       "numbering_status": "UNASSIGNED",
-      "user_approved_at": "2026-12-07"
+      "user_approved_at": "2026-12-07",
+      "numbering_unassigned_reason_code": "HISTORICAL_APPROVED_EXEMPLAR_NOT_SERIALIZED",
+      "numbering_unassigned_reason": "This frozen, standalone response-quality exemplar is approved for archival quality reference only and has not been assigned a Gold Star serial; its approval grants no runtime or learning authority."
     },
     {
       "benchmark_id": "general-guide-organizational-incentives-character-successor-2026-12-07",
