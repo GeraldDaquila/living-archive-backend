@@ -145,7 +145,8 @@ def test_blinded_review_packet_preserves_its_pinned_historical_inventory_snapsho
         "general-guide-humility-spiritual-maturity-2026-11-28",
         # Added after the pinned 2026-11-22 snapshot; keep the historical denominator stable.
         "general-guide-present-moment-body-environment-orientation-2026-12-02",
-        "general-guide-act-responsibly-without-whole-system-model-2026-12-06",\n        "general-guide-decentralization-stewardship-accountability-gold-star-2026-12-07",
+        "general-guide-act-responsibly-without-whole-system-model-2026-12-06",
+        "general-guide-decentralization-stewardship-accountability-gold-star-2026-12-07",
     }
     active_at_snapshot = sorted(
         (
