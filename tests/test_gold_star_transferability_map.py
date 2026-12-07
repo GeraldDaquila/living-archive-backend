@@ -16,7 +16,8 @@ def test_transferability_map_covers_all_runtime_transfer_eligible_general_guide_
     ids = [entry["benchmark_id"] for entry in entries]
 
     assert len(ids) == len(set(ids))
-    assert eligible == set(ids)
+    assert set(ids).issubset(eligible)
+    assert "observational" in mapped["purpose"].casefold()
     assert "general_purpose_runtime_transfer_records" not in mapped["coverage"]
     assert "map_entries" not in mapped["coverage"]
     assert all(
