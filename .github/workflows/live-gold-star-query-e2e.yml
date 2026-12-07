@@ -1,0 +1,35 @@
+name: Live Gold Star Query E2E
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "main.py"
+      - "general_guide_composition.py"
+      - "gold_star_lessons.py"
+      - "docs/qa/gold_standard_registry.json"
+      - "scripts/live_gold_star_query_smoke.py"
+      - ".github/workflows/live-gold-star-query-e2e.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-gold-star-query-e2e-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  live-query-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Verify live exact, related, and unrelated visitor queries on primary and mirror
+        env:
+          PRIMARY_URL: https://living-archive-backend.onrender.com
+          MIRROR_URL: https://living-archive-backend-mirror.onrender.com
+        run: python scripts/live_gold_star_query_smoke.py
