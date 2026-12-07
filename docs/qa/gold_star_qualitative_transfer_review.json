@@ -1322,17 +1322,6 @@
       "activation": "active_quality_contributor",
       "authorization": "The user first explicitly approved Gold Star elevation, then, after being told the record was standalone and not a runtime contributor, instructed “continue and merge to main” on 2026-12-02. This authorizes the separately governed, bounded structural transfer described in the qualitative review; it does not authorize exact-answer or deterministic fallback authority.",
       "transfer_scope": "Structural guidance only. Preserve epistemic limits, separate direct observation from interpretation, invite direct sensory checking, and distinguish unknowns. Never reuse the approved answer text, examples, factual claims, or doorway."
-    },
-    {
-      "benchmark_id": "general-guide-coordination-versus-coercion-2026-12-07",
-      "question": "What is the difference between coordination and coercion?",
-      "reasoning_family": "coordination_vs_coercion_agency_legitimacy_and_accountability",
-      "transferable_discipline": "Standalone response-quality exemplar only. Distinguish collective alignment through communication, mutual adjustment, and meaningful agency from compelled compliance through pressure or constrained choice; consider legitimacy, proportionality, due process, consent, accountability, and contextual effects without universalizing the comparison.",
-      "qualifying_context": "Questions explicitly comparing coordination and coercion, collective alignment and compelled compliance, agency, legitimacy, or the institutional implications of these forms of influence.",
-      "abstention_boundary": "Do not treat coordination as invariably voluntary, fair, or sustainable, or coercion as invariably illegitimate; assess context, authority, proportionality, rights, consent, and consequences. Do not transfer exact answer wording, table, examples, or doorway title to unrelated questions. No exact-answer authority, deterministic fallback, active quality contribution, runtime transfer, or ALE activation is granted.",
-      "activation": "response_quality_exemplar_only",
-      "authorization": "User explicitly approved Gold Star elevation on 2026-12-07 after reviewing the visitor-facing screenshot. Approval is limited to the exact response as a standalone response-quality exemplar.",
-      "transfer_scope": "No active runtime/adaptive transfer authorized. Do not reuse the exact response, comparison table, or doorway."
     }
   ]
 }
