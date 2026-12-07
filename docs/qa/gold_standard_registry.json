@@ -16340,6 +16340,91 @@
       },
       "numbering_unassigned_reason_code": "NOT_APPROVED_NON_GOLD_STAR_NEAR_MISS",
       "numbering_unassigned_reason": "This immutable screenshot near-miss is diagnostic evidence only, not a USER_APPROVED_GOLD_STANDARD record; it has no Gold Star serial and is excluded from the approved inventory."
+    },
+    {
+      "subsystem": "general-purpose-guide",
+      "benchmark_id": "general-guide-archive-fragmentation-relational-synthesis-gold-star-2026-12-07",
+      "status": "USER_APPROVED_GOLD_STANDARD",
+      "gold_star_number": null,
+      "query": "How does the Archive turn fragmentation into coherent understanding without erasing complexity?",
+      "expected_response": "The Living Archive turns fragmentation into coherent understanding by mapping relationships between pieces rather than flattening them. Each fragment—an essay, a quote, a data point—is kept in its original context, with tags that note its source, scope, and the question it addresses. When a new theme or question is posed, the Archive pulls together all fragments that touch that theme, showing how they overlap, complement, or contradict one another. This network of links lets readers see patterns: recurring questions, shared assumptions, or divergent conclusions.\n\nThe Archive preserves complexity by keeping each fragment’s voice and limits visible; it does not rewrite or homogenize content. Instead, it offers a navigable map where readers can follow threads, compare perspectives, and decide which connections matter to them. In short, coherence emerges from a structured web of relationships, not from erasing differences.",
+      "expected_doorway": {
+        "title": "When Knowledge Is Everywhere",
+        "url": "https://geralddaquila.com/when-knowledge-is-everywhere/",
+        "rationale": "This published Archive resource explores knowledge abundance, connection, and how readers orient among many sources—an apt next step after an answer about relational synthesis without flattening differences.",
+        "destination_id": 76017,
+        "observed_card_body": "This resource offers a related perspective on the question you have raised, and a useful next step if you would like to explore the topic further in the Living Archive.",
+        "wordpress_title": "✨ When Knowledge Is Everywhere",
+        "wordpress_status": "publish"
+      },
+      "doorway_status": "VERIFIED_CANONICAL_DESTINATION",
+      "rating": 9.2,
+      "rating_out_of_10": 9.2,
+      "assistant_assessment_out_of_10": 9.2,
+      "approval_state": "USER APPROVED GOLD STAR — EXACT LIVE SCREENSHOT RESPONSE; STANDALONE RESPONSE-QUALITY EXEMPLAR ONLY",
+      "user_reviewed_response": true,
+      "explicit_user_elevation_approval": true,
+      "elevation_approval_evidence": "User reviewed the corrected live Guide screenshot and explicitly instructed: “elevate to gold star” (2026-12-07).",
+      "assertions": [
+        "Explain coherent understanding as mapping traceable relationships among fragments rather than flattening them into a single narrative.",
+        "Keep each fragment in its original context and preserve source, scope, and the question it addresses.",
+        "Show relationships such as overlap, complementarity, and contradiction, without asserting that all links imply agreement.",
+        "Make recurring questions, shared assumptions, and divergent conclusions visible as different kinds of pattern.",
+        "Preserve each fragment's voice and limits; do not rewrite or homogenize source material.",
+        "Offer a navigable relational map that supports readers following threads, comparing perspectives, and judging which connections matter.",
+        "Coherence emerges through structured relationships, not erasure of differences.",
+        "Preserve the exact live screenshot answer as an immutable standalone response-quality exemplar; do not turn it into a universal canned answer.",
+        "Doorway title and destination must match the live render and verified published WordPress resource."
+      ],
+      "provenance": {
+        "source": "User-supplied screenshot of corrected live Guide visitor-facing Search response, reviewed and explicitly approved for Gold Star elevation.",
+        "source_date": "2026-12-07",
+        "live_surface": "Living Archive Guide visitor-facing Search response",
+        "source_ref": "User-supplied screenshot file image(2).webp",
+        "screenshot_filename": "image(2).webp",
+        "screenshot_sha256": "f2d0243b55a8ba51695cbf7fade765c5d2c9bfe34e12c7692f1f8c761f5f879b",
+        "approval_evidence": "Explicit user instruction in this conversation: elevate to gold star.",
+        "linked_near_miss_id": "general-guide-archive-fragmentation-coherence-near-miss-2026-12-07",
+        "observed_continuation_title": "When Knowledge Is Everywhere",
+        "observed_continuation_body": "This resource offers a related perspective on the question you have raised, and a useful next step if you would like to explore the topic further in the Living Archive.",
+        "evidence_boundary": "Screenshot establishes exact question, rendered answer, and continuation-card title/body. WordPress independently verifies the published destination URL and page ID. It does not establish provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes."
+      },
+      "freeze_policy": "immutable_user_approved_gold_standard",
+      "known_theme": "Living Archive; fragmented sources; relational synthesis; traceable relationships; context preservation; source scope; voice; overlap; complementarity; contradiction; coherence without homogenization; reader navigation",
+      "runtime_transfer": false,
+      "gold_star_candidate_state": "USER_APPROVED_GOLD_STAR",
+      "gold_star_capabilities": {
+        "generation_class": "user_approved_response_quality_exemplar",
+        "standalone_response_quality_exemplar": true,
+        "exact_answer_authority": false,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
+        "reasoning_family": "archive_fragmentation_relational_synthesis",
+        "transferable_discipline": "Standalone response-quality exemplar only. Describe relational coherence through traceable links that preserve each fragment's source, scope, context, and voice; distinguish overlap, complementarity, and contradiction; allow readers to assess the connections.",
+        "abstention_boundary": "Do not imply that thematic proximity proves a relationship, that mapped connections establish truth, or that synthesis requires consensus. Preserve source context, limits, disagreement, and uncertainty. No exact-answer authority, deterministic fallback, active quality contribution, or runtime/adaptive transfer is granted."
+      },
+      "reasoning_family": "archive_fragmentation_relational_synthesis",
+      "transferable_lesson": "A fragmented knowledge corpus becomes more coherent when its parts are connected through traceable relationships while preserving source, context, scope, voice, and disagreement; readers navigate and assess the connections rather than receiving an imposed master narrative.",
+      "transfer_boundary": "Standalone response-quality exemplar only. Do not transfer exact answer wording or doorway to other questions. No exact-answer authority, deterministic fallback, active quality contribution, runtime/adaptive transfer, or ALE reactivation.",
+      "user_approved_at": "2026-12-07",
+      "numbering_status": "UNASSIGNED",
+      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+      "numbering_unassigned_reason": "Gold Star elevation is authorized; no human-facing display serial allocation was requested.",
+      "admission_boundary": "Immutable standalone response-quality exemplar only; no runtime authority, exact-answer authority, active quality contribution, deterministic fallback eligibility, or display serial.",
+      "question_family_review": {
+        "family_id": "qf-197d9ba1736368ed",
+        "classification": "NEW_QUESTION_FAMILY",
+        "reviewed_by": "user",
+        "reviewed_at": "2026-12-07",
+        "rationale": "The exact normalized question has no other approved registry record. The earlier same-question screenshot answer is preserved separately as an unapproved near-miss; this approved successor is a distinct immutable response-quality exemplar, not an exact-query runtime replacement or active learner.",
+        "related_benchmark_ids": []
+      },
+      "doorway_policy": {
+        "default": "OFFER_RELEVANT_ARCHIVE_DOORWAY",
+        "exception": "Omit only when the doorway is irrelevant or would diminish the overall visitor experience.",
+        "decision_basis": "User's explicit editorial policy, confirmed 2026-12-07.",
+        "selection_method": "Exact-question relevance review; preserve approved response and select existing constitutional/archive content."
+      }
     }
   ],
   "last_reconciliation_note": "Approved narrative-sensemaking corrected response as an immutable standalone response-quality Gold Star after user review of live visitor screenshot and explicit elevation approval on 2026-12-07. Original near-miss remains preserved; no runtime transfer or exact-answer authority.",
@@ -16472,8 +16557,8 @@
   },
   "integrity_audit": {
     "last_audit_date": "2026-12-07",
-    "approved_gold_star_count": 236,
-    "registry_record_count": 279,
+    "approved_gold_star_count": 237,
+    "registry_record_count": 280,
     "review_reconciliation": "236 approved records: 140 active runtime-transfer contributors and 96 approved non-runtime records, including 95 response-quality exemplars (93 explicitly designated standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
@@ -16487,8 +16572,9 @@
     "structural_candidates_pending_live_review": 0,
     "last_approval": "general-guide-narrative-sensemaking-gold-star-candidate-2026-12-07 explicitly elevated by user 2026-12-07 after live visitor screenshot review as an immutable standalone response-quality exemplar; no runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 95,
-    "standalone_response_quality_exemplar_count": 93
+    "approved_response_quality_exemplar_count": 96,
+    "standalone_response_quality_exemplar_count": 94,
+    "active_runtime_contributor_count": 140
   },
   "numbering_policy": {
     "identity_key": "benchmark_id",
@@ -16588,7 +16674,7 @@
   "audit": {
     "last_audit_date": "2026-12-07",
     "approved_gold_star_count": 236,
-    "registry_record_count": 279,
+    "registry_record_count": 280,
     "review_reconciliation": "236 approved records: 140 active runtime-transfer contributors and 96 approved non-runtime records, including 95 response-quality exemplars (93 explicitly designated standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
