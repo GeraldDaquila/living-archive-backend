@@ -56,6 +56,9 @@ def test_exact_query_release_candidate_serves_frozen_answer_verbatim():
     assert capabilities["active_quality_contributor"] is False
     assert capabilities["deterministic_fallback_eligible"] is False
     assert candidate["runtime_exact_query_authority"] is True
+    assert candidate["query"] == record["query"] == QUESTION
+    assert candidate["expected_doorway"] == record["expected_doorway"] is None
+    assert candidate["doorway_status"] == "OBSERVED_UNVERIFIED_NOT_APPROVED"
     resolved = resolve_exact_gold_standard(QUESTION)
     assert resolved is not None, "Exact-question release authority must reach runtime resolver."
     assert resolved["benchmark_id"] == RELEASE_ID
