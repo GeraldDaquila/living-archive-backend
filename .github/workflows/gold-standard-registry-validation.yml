@@ -195,6 +195,29 @@ jobs:
           python scripts/qa/report_gold_standard_registry.py --output qa-artifacts/gold-standard-registry-report.json
           python scripts/qa/lookup_gold_star_evidence.py --list-approved --json --registry-revision "$GITHUB_SHA" > qa-artifacts/gold-star-visitor-evidence-index.json
           python scripts/qa/audit_gold_star_question_families.py --enforce-new-approvals --output qa-artifacts/gold-star-question-family-audit.json
+      - name: Publish canonical inventory in job summary
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          report = json.loads(Path('qa-artifacts/gold-standard-registry-report.json').read_text())
+          inventory = report['inventory']
+          lines = [
+              '## Canonical Gold Star inventory', '',
+              '- Registry revision: `' + str(report['registry_revision']) + '`',
+              '- Registry SHA-256: `' + str(report['registry_sha256']) + '`',
+              '- Records: **' + str(inventory['registry_record_count']) + '**',
+              '- Approved Gold Stars: **' + str(inventory['approved_gold_star_count']) + '**',
+              '- Runtime-active contributors: **' + str(inventory['active_runtime_gold_star_count']) + '**',
+              '- Response-quality exemplars: **' + str(inventory['approved_response_quality_exemplar_count']) + '**',
+              '- Pending approval evidence: **' + str(inventory['pending_approval_evidence_count']) + '**',
+              '- Qualitative review entries: **' + str(inventory['qualitative_review_entry_count']) + '**', '',
+              'Counts are derived from the canonical registry; categories may overlap and must not be summed as disjoint totals.', ''
+          ]
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+              summary.write('\\n'.join(lines))
+          PY
       - name: Publish registry identity report
         uses: actions/upload-artifact@v4
         with:
