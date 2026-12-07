@@ -1,0 +1,22 @@
+{
+  "benchmark_id": "general-guide-stewardship-centered-operating-model-2026-12-07",
+  "status": "USER_APPROVED_GOLD_STANDARD",
+  "subsystem": "general-purpose-guide",
+  "question": "What would a stewardship-centered operating model prioritize?",
+  "response": "A stewardship-centered operating model places the long-term well-being of the system—whether ecological, social, or organizational—above short-term gains. It prioritizes:\n\n1. Responsibility for the whole – decisions are evaluated against their impact on the entire ecosystem, not just a single stakeholder or metric.\n2. Transparency and accountability – information flows openly so that all participants can see how resources are used and how outcomes are measured.\n3. Equity and inclusion – structures are designed to give voice to marginalized groups and distribute benefits fairly.\n4. Adaptive learning – continuous monitoring, sense-making, and feedback loops allow the model to evolve as conditions change.\n5. Ethical stewardship – values such as trust, respect, and care for future generations guide policy and practice.\n\nIn practice, this means setting up governance bodies that include diverse stakeholders, adopting metrics that capture ecological and social health, and embedding mechanisms for regular review and adjustment. The result is a resilient, trustworthy system that balances present needs with the long-term integrity of the whole.",
+  "screenshot_filename": "image(20261207-060407).webp",
+  "screenshot_sha256": "f5e60f96ba2140677bcd465f43397b7e13880bc6cf4d58e4f73ac426e75ccf36",
+  "rating_out_of_10": 9.2,
+  "doorway": {
+    "decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+    "title": "Every Governance System Encodes a Model of Human Consciousness",
+    "url": "",
+    "note": "Screenshot shows the continuation title; canonical destination URL was not independently verified. Preserve as provenance only."
+  },
+  "user_reviewed_response": true,
+  "explicit_user_elevation_approval": true,
+  "approval_state": "User reviewed the visitor-facing screenshot and explicitly instructed “elevate to gold star” on 2026-12-07.",
+  "approval_evidence": "GitHub issue #2691 records exact screenshot transcription, assessment, and explicit user elevation approval.",
+  "evidence_boundary": "Screenshot establishes exact visible question, response, and continuation-card title. It does not establish provider invocation, deployment identity, held-out transfer, active runtime contribution, or measured visitor outcomes.",
+  "admission_boundary": "Standalone response-quality exemplar only; no exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial."
+}
