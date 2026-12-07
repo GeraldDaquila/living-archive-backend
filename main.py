@@ -20963,6 +20963,15 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                             if "answer" in safe_payload:
                                 safe_payload["answer"] = _terminal_exact_response
 
+                    # Exact Gold Star records also govern the continuation/doorway state.
+                    # Reassert an approved no-doorway decision after response-floor and
+                    # continuation enrichment; exact answer text alone is not enough.
+                    if isinstance(safe_payload, dict) and _terminal_exact_standard is not None:
+                        from gold_star_exact_answer_delivery import enforce_exact_gold_star_delivery
+                        safe_payload = enforce_exact_gold_star_delivery(
+                            safe_payload, _terminal_exact_standard
+                        )
+
                     # Reassert exact inquiry-family contracts after the final response
                     # floor and continuation policy. Those later transformations can
                     # repopulate generic doorway aliases after the inner JSON sender
