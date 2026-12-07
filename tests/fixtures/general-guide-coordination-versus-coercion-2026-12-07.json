@@ -1,0 +1,27 @@
+{
+  "fixture_id": "general-guide-coordination-versus-coercion-2026-12-07",
+  "status": "USER_APPROVED_GOLD_STANDARD",
+  "query": "What is the difference between coordination and coercion?",
+  "expected_response": "Coordination and coercion are two ways of getting people to act together, but they differ in method, intent, and institutional implications.\n\nCoordination is a collective process through which individuals or groups align their actions toward a shared goal. It relies on communication, mutual adjustment, agreement, and sometimes negotiated trade-offs. People retain meaningful agency: they understand the purpose, contribute to decisions, and can question or revise the arrangement. Coordination can be formal or informal—through protocols, shared plans, or trust-based relationships.\n\nCoercion is a form of influence or enforcement that compels people to comply through pressure, threats, penalties, or constrained choices. It may produce immediate compliance, but often reduces meaningful agency and can weaken trust, legitimacy, and long-term cooperation. Coercion can sometimes be used to enforce obligations or protect people from harm, but its justification depends on authority, proportionality, due process, and accountability.\n\n| Feature | Coordination | Coercion |\n|---|---|---|\n| Intent | Mutual benefit, shared purpose | Compliance, control |\n| Method | Dialogue, negotiation, shared norms | Threats, sanctions, force |\n| Agency | Higher for participants | Lower if dissent is suppressed |\n| Legitimacy | Depends on fairness and participation | Depends on authority, proportionality, and accountability |\n| Sustainability | Builds trust and long-term relationships | Can erode trust, but effects depend on context |\n\nCoordination aligns actions through shared understanding and mutual adjustment, while coercion secures compliance through pressure or constrained choice. Institutions may use both, but their legitimacy and sustainability depend on how power, consent, and accountability are handled.",
+  "expected_doorway": null,
+  "doorway_status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+  "observed_doorway_title": "Leadership Beyond Control: The Rise of Coherence-Based Governance",
+  "assistant_assessment_out_of_10": 9,
+  "rating_out_of_10": null,
+  "user_reviewed_response": true,
+  "explicit_user_elevation_approval": true,
+  "user_approved_at": "2026-12-07",
+  "runtime_transfer": false,
+  "gold_star_capabilities": {
+    "generation_class": "user_approved_response_quality_exemplar",
+    "standalone_response_quality_exemplar": true,
+    "exact_answer_authority": false,
+    "active_quality_contributor": false,
+    "deterministic_fallback_eligible": false,
+    "reasoning_family": "coordination_vs_coercion_agency_legitimacy_and_accountability",
+    "transferable_discipline": "Standalone response-quality exemplar only. Distinguish collective alignment through communication, mutual adjustment, and meaningful agency from compelled compliance through pressure or constrained choice; consider legitimacy, proportionality, due process, consent, accountability, and contextual effects without universalizing the comparison.",
+    "abstention_boundary": "Do not treat coordination as invariably voluntary, fair, or sustainable, or coercion as invariably illegitimate; assess context, authority, proportionality, rights, consent, and consequences. Do not transfer exact answer wording, table, examples, or doorway title to unrelated questions. No exact-answer authority, deterministic fallback, active quality contribution, runtime transfer, or ALE activation is granted."
+  },
+  "numbering_status": "UNASSIGNED",
+  "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED"
+}
