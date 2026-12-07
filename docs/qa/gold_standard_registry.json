@@ -16901,7 +16901,15 @@
         "doorway_verified_permalink": "",
         "evidence_boundary": "The user supplied the live Guide screenshot in this conversation and explicitly approved Gold Star elevation. It establishes the exact displayed question, answer, section headings, bullet criteria, and continuation title. No screenshot filename or digest was independently available to record, and the continuation URL is not verified. It does not establish provider invocation provenance, cross-question held-out transfer, active runtime/adaptive contribution, or measured visitor outcomes."
       },
-      "observed_doorway_title": "Community Accountability Systems"
+      "observed_doorway_title": "Community Accountability Systems",
+      "question_family_review": {
+        "family_id": "qf-3445d9e92c440989",
+        "classification": "NEW_QUESTION_FAMILY",
+        "reviewed_by": "user",
+        "reviewed_at": "2026-12-07",
+        "rationale": "The user reviewed the exact visitor-facing response and explicitly approved its elevation. The normalized visitor question is distinct from existing registered questions; this admission is a standalone response-quality exemplar, not runtime transfer.",
+        "related_benchmark_ids": []
+      }
     }
   ],
   "last_reconciliation_note": "Added general-guide-organizational-systems-reward-truth-telling-2026-12-07 after user review of exact visitor-facing screenshot and explicit Gold Star elevation instruction on 2026-12-07. Immutable standalone response-quality exemplar only. No runtime transfer, ALE activation, exact-answer authority, deterministic fallback, active quality contribution, or serial allocation. Screenshot shows continuation title but not independently verified destination URL or publication status. Registry inventory reconciled from canonical records.",
