@@ -76,7 +76,7 @@ def arm_attempt_history_warnings(arm: dict[str, Any]) -> list[str]:
     warnings = []
     if any(
         isinstance(item, dict) and item.get("provider_invoked") is True
-        and item.get("outcome") != "provider_response"
+        and item.get("outcome") not in {"attempt_started", "provider_response"}
         for item in attempts
     ):
         warnings.append("provider_attempt_nonresponse_before_or_alongside_success")
