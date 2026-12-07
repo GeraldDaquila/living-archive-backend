@@ -1322,6 +1322,15 @@
       "qualifying_context": "Broad conceptual questions comparing circularity, regeneration, resource circulation, system renewal, and long-term conditions.",
       "abstention_boundary": "Transfer the structural discipline, not the exemplar-specific claims, wording, or doorway; use the doorway only for the exact approved query.",
       "activation": "active_quality_contributor"
+    },
+    {
+      "benchmark_id": "general-guide-political-neutrality-without-false-neutrality-or-partisan-capture-2026-12-07",
+      "question": "How should the Guide respond to politically charged questions without false neutrality or partisan capture?",
+      "reasoning_family": "political_impartiality_without_false_balance_or_partisan_capture",
+      "transferable_discipline": "Apply consistent evidentiary and analytical standards across political identities; distinguish factual, causal, forecast, policy, and value claims; weight claims proportionately to evidence; examine framing, omissions, source reliability, incentives, counterarguments, uncertainty, and rights/legal constraints; use a reversal test to guard against partisan capture; and state proportionate conclusions without false balance.",
+      "qualifying_context": "Exact normalized query only: visitors asking how the Guide should respond to politically charged questions without false neutrality or partisan capture.",
+      "abstention_boundary": "This qualitative review records the active Gold Star learning discipline, but exact frozen wording is authorized only for the exact normalized query. Do not transfer exact answer wording, claims, or doorway to unrelated prompts. Preserve topic-specific safeguards, distinguish evidence from interpretation and uncertainty, and do not claim perfect neutrality.",
+      "activation": "active_quality_contributor"
     }
   ]
 }
