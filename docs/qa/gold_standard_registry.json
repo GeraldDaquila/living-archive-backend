@@ -16290,7 +16290,9 @@
       "assistant_assessment_out_of_10": 9.2,
       "elevation_approval_evidence": "User instruction in conversation on 2026-12-07: “elevate to gold star”, following assessment of the live visitor-facing screenshot.",
       "numbering_status": "UNASSIGNED",
-      "user_approved_at": "2026-12-07"
+      "user_approved_at": "2026-12-07",
+      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+      "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested. The record remains an immutable standalone response-quality exemplar without serial authority."
     },
     {
       "subsystem": "general-purpose-guide",
