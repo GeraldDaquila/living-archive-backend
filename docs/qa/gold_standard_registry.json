@@ -16251,7 +16251,7 @@
       "known_theme": "narrative; sensemaking; provisional causal account; narrative framing; individual interpretation; collective coordination; evidence testing; alternative explanations; epistemic humility",
       "runtime_transfer": false,
       "gold_star_capabilities": {
-        "generation_class": "standalone_response_quality_exemplar",
+        "generation_class": "user_approved_response_quality_exemplar",
         "exact_answer_authority": false,
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
