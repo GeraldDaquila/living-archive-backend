@@ -111,7 +111,9 @@ def test_cultural_symbol_interpretation_is_approved_after_post_release_user_revi
     assert audit["active_quality_contributor_count"] == sum(1 for item in approved if item.get("runtime_transfer") is True)
     assert audit["numbered_gold_star_record_count"] == sum(1 for item in approved if item.get("numbering_status") == "ASSIGNED")
     assert audit["unassigned_approved_gold_star_count"] == sum(1 for item in approved if item.get("numbering_status") == "UNASSIGNED")
-    assert audit["structural_candidates_pending_live_review"] == 1  # narrative-sensemaking candidate awaits live review
+    assert audit["structural_candidates_pending_live_review"] == 0  # narrative-sensemaking candidate was explicitly elevated after live screenshot review
+    narrative = next(item for item in registry["records"] if item["benchmark_id"] == "general-guide-narrative-sensemaking-gold-star-candidate-2026-12-07")
+    assert narrative["status"] == "USER_APPROVED_GOLD_STANDARD"
     assert registry["audit"] == audit
 
 def test_large_registry_git_database_runbook_is_present_and_complete():
