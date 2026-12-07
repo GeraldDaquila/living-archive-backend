@@ -12,6 +12,7 @@ import hashlib
 import json
 import re
 from archive_relational_synthesis_contract import build_archive_relational_synthesis_instruction
+from political_neutrality_anti_capture_contract import build_political_neutrality_contract
 import threading
 from contextvars import ContextVar
 import logging
@@ -1012,6 +1013,7 @@ def _build_general_guide_system_message(
         # lesson candidate is retrieved; candidate-specific instructions stay conditional.
         _build_question_scoped_adaptive_intelligence_contract(question),
         _LAYERED_ANSWERABILITY_ARCHITECTURAL_CONTRACT,
+        build_political_neutrality_contract(question),
     ]
     cultural_symbol_instruction = build_cultural_symbol_interpretation_instruction(question)
     inner_mission_pattern_instruction = build_inner_mission_pattern_instruction(question)
