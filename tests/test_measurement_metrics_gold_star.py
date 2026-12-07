@@ -78,8 +78,8 @@ def test_registry_inventory_and_audit_reconcile_after_admission():
     assert audit["registry_record_count"] == len(registry["records"]) == 282
     assert audit["approved_gold_star_count"] == len(approved) == 239
     assert audit["active_quality_contributor_count"] == len(active) == 140
-    assert audit["approved_response_quality_exemplar_count"] == len(quality) == 96
-    assert audit["standalone_response_quality_exemplar_count"] == len(standalone) == 94
+    assert audit["approved_response_quality_exemplar_count"] == len(quality) == 98
+    assert audit["standalone_response_quality_exemplar_count"] == len(standalone) == 96
     assert audit["numbered_gold_star_record_count"] == 39
     assert audit["unassigned_approved_gold_star_count"] == 200
 
