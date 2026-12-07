@@ -70,7 +70,7 @@ def test_canonical_registry_preserves_original_approval_and_adds_separate_runtim
     assert capabilities["active_quality_contributor"] is False
 
     authorization = record.get("runtime_contribution_authorization")
-    assert record["runtime_contribution_authorization"] is None
+    assert authorization is None
     assert "standalone response-quality exemplar only" in record["elevation_approval_evidence"].lower()
     assert "do not presume malicious intent" in record["transfer_boundary"].lower()
 
@@ -104,7 +104,7 @@ def test_no_display_serial_or_doorway_transfer_is_granted_to_structural_contribu
     review = json.loads((ROOT / "docs/qa/gold_star_qualitative_transfer_review.json").read_text(encoding="utf-8"))
     transfer_map = json.loads((ROOT / "docs/qa/gold_star_transferability_map.json").read_text(encoding="utf-8"))
     record = next(r for r in registry["records"] if r["benchmark_id"] == BENCHMARK_ID)
-    entry = next(e for e in review["entries"] if e["benchmark_id"] == BENCHMARK_ID)
+    entry = next((e for e in review["entries"] if e["benchmark_id"] == BENCHMARK_ID), None)
     assert record["numbering_status"] == "UNASSIGNED"
     assert record["runtime_transfer"] is False
     assert entry is None  # Standalone exemplar is not activated in runtime.
