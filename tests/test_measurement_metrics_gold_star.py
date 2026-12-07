@@ -73,6 +73,7 @@ def test_registry_inventory_and_audit_reconcile_after_admission():
     active = [item for item in approved if item.get("runtime_transfer") is True]
     quality = [item for item in approved if item.get("gold_star_capabilities", {}).get("generation_class") == "user_approved_response_quality_exemplar"]
     standalone = [item for item in approved if item.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True]
+    numbered = [item for item in approved if item.get("numbering_status") == "ASSIGNED"]
     audit = registry["integrity_audit"]
     assert audit == registry["audit"]
     assert audit["registry_record_count"] == len(registry["records"])
