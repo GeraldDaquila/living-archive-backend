@@ -16853,6 +16853,22 @@
           "title": "Community Accountability Systems",
           "url": null,
           "rationale": "The screenshot displays the continuation title but not its canonical destination URL. Preserve the visible title as provenance only; do not invent or promote a URL."
+        },
+        "source_ref": "User-supplied screenshot attachment image(2).webp",
+        "screenshot_filename": "image(2).webp",
+        "screenshot_sha256": "7e10f1ead37731c7e6a07dc59537ccde4f3143ad00fac9d5692a3f9c256d30de",
+        "approval_evidence": "Explicit user instruction in this conversation: elevate to gold star.",
+        "live_render_verification": {
+          "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+          "visitor_question": "How can institutions hold long-term responsibilities in short-term political environments?",
+          "screenshot_filename": "image(2).webp",
+          "screenshot_sha256": "7e10f1ead37731c7e6a07dc59537ccde4f3143ad00fac9d5692a3f9c256d30de",
+          "reviewed_at": "2026-12-07",
+          "doorway_title": "Community Accountability Systems",
+          "doorway_url": null,
+          "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+          "reviewer": "user",
+          "approval_instruction": "elevate to gold star"
         }
       },
       "assistant_assessment_out_of_10": 9.2,
@@ -16879,7 +16895,17 @@
       "transfer_boundary": "Transfer the structural discipline, not the exemplar-specific wording, examples, quotations, citations, or unverified continuation destination.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_AUTHORIZED",
-      "numbering_unassigned_reason": "Gold Star elevation is approved as a standalone response-quality exemplar; no human-facing display serial allocation was requested."
+      "numbering_unassigned_reason": "Gold Star elevation is approved as a standalone response-quality exemplar; no human-facing display serial allocation was requested.",
+      "known_theme": "Institutional continuity; long-term responsibilities; short-term political cycles; durable accountability; constitutional and charter authority; stewardship; insulated governance bodies; staggered terms; psychological safety; adaptive learning; mission preservation",
+      "observed_doorway_title": "Community Accountability Systems",
+      "question_family_review": {
+        "family_id": "qf-institutional-long-horizon-responsibility-2026-12-07",
+        "classification": "NEW_QUESTION_FAMILY",
+        "reviewed_by": "assistant",
+        "reviewed_at": "2026-12-07",
+        "rationale": "The exact normalized question was not present in the current canonical registry snapshot. Admission is as a standalone immutable response-quality exemplar, not an exact-query runtime replacement or active learner.",
+        "related_benchmark_ids": []
+      }
     }
   ],
   "last_reconciliation_note": "Added general-guide-institutions-long-term-responsibility-short-term-politics-2026-12-07 after user review of exact visitor-facing screenshot and explicit Gold Star elevation instruction on 2026-12-07. Immutable standalone response-quality exemplar only. No runtime transfer, ALE activation, exact-answer authority, deterministic fallback, active quality contribution, or serial allocation. Screenshot shows continuation title but not verified destination URL or publication status. Registry inventory reconciled from canonical records.",
