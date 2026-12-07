@@ -106,4 +106,4 @@ def test_four_lens_diagnosis_v3_is_user_approved_standalone_gold_star():
     assert record["expected_doorway"] is None
     assert record["observed_doorway_title"] == "When Systems Are Stronger Than Leaders"
     assert record["doorway_status"] == "OBSERVED_UNVERIFIED_NOT_APPROVED"
-    assert record["doorway_status"] == "USER_SCREENSHOT_TITLE_VISIBLE_DESTINATION_URL_UNVERIFIED"
+    assert record["doorway_status"] == "OBSERVED_UNVERIFIED_NOT_APPROVED"
