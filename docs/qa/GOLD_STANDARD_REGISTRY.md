@@ -1,3 +1,13 @@
+## Coordination versus coercion — approved 2026-12-07
+
+- **Gold Star:** `general-guide-coordination-versus-coercion-2026-12-07` preserves the reviewed visitor-facing response to “What is the difference between coordination and coercion?” as an immutable standalone response-quality exemplar.
+- **Assessment:** 9.0/10 (assistant assessment; not a user-assigned rating).
+- **Visitor evidence:** User-provided live Guide screenshot reviewed on 2026-12-07; the admitted response is frozen in `tests/fixtures/general-guide-coordination-versus-coercion-2026-12-07.json`.
+- **Observed continuation:** “Leadership Beyond Control: The Rise of Coherence-Based Governance.” Screenshot title is retained as provenance only; canonical destination URL is not independently verified and doorway authority is not granted.
+- **User approval:** Explicit instruction “elevate to gold star” on 2026-12-07.
+- **Governance:** Standalone response-quality exemplar only. Exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, ALE activation, and display serial remain disabled/unassigned.
+- **Evidence boundary:** Screenshot review does not establish provider invocation provenance, held-out transfer, runtime contribution, or measured visitor outcomes.
+
 ## Preserve, change, or relinquish — approved 2026-12-05
 
 - **Gold Star:** `general-guide-stewardship-preserve-change-relinquish-2026-12-05` preserves the exact visitor-facing response to “How should a steward decide what must be preserved, changed, or relinquished?” as an immutable standalone response-quality exemplar. It applies a three-step filter: protect institutional identity and purpose; test whether an element can generate regenerative overflow without depletion; and relinquish extraction or misalignment with the Archive’s ethical commitments.
