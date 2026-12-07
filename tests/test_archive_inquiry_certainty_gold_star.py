@@ -102,7 +102,7 @@ def test_canonical_registry_audit_counts_reconcile_after_addition():
         r for r in approved
         if r.get("runtime_transfer") is False
         and not r.get("superseded_by_benchmark_id")
-        and (r.get("gold_star_capabilities", {}).get("generation_class") != "user_approved_response_quality_exemplar" or r.get("runtime_exact_answer_authority_delegated") is True)
+        and r.get("gold_star_capabilities", {}).get("generation_class") != "user_approved_response_quality_exemplar"
     ]
     superseded = [r for r in approved if r.get("superseded_by_benchmark_id")]
     pending = [r for r in records if r.get("status") == "RECOVERED_HISTORICAL_RESPONSE_PENDING_APPROVAL_EVIDENCE"]
