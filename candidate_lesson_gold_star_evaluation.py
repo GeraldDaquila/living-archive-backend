@@ -28,7 +28,7 @@ def _parse_utc(value):
 
 
 def _has_evidence(item):
-    return isinstance(item, dict) and bool(str(item.get("evidence_ref") or "").strip())
+    return isinstance(item, dict) and bool(str(item.get("evidence_ref") or "").strip()) and not str(item.get("evidence_ref") or "").strip().startswith(("qa://", "test://", "mock://", "fixture://"))
 
 
 def evaluate_candidate_lesson(record):
