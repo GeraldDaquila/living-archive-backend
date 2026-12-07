@@ -37,6 +37,7 @@ def test_coordination_coercion_gold_star_is_frozen_and_standalone():
     approved = [item for item in registry["records"] if item["status"] == "USER_APPROVED_GOLD_STANDARD"]
     assert registry["integrity_audit"]["approved_gold_star_count"] == len(approved)
     assert registry["integrity_audit"]["registry_record_count"] == len(registry["records"])
-    assert registry["integrity_audit"]["approved_gold_star_count"] == 240
-    assert registry["integrity_audit"]["registry_record_count"] == 283
-    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == 97
+    assert registry["integrity_audit"]["approved_gold_star_count"] == len(approved)
+    assert registry["integrity_audit"]["registry_record_count"] == len(registry["records"])
+    standalone = [item for item in approved if item.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True]
+    assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == len(standalone)

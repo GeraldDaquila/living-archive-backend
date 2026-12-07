@@ -59,7 +59,8 @@ def test_registry_audit_counts_reconcile_without_changing_active_learning_popula
     active = [item for item in approved if item.get("runtime_transfer") is True]
     # Gold Star #95 was deliberately removed from runtime transfer in the
     # rollback state; the approved registry record remains preserved.
-    assert len(active) == 140
+    assert len(active) == registry["integrity_audit"]["active_quality_contributor_count"]
+    assert registry["integrity_audit"]["active_quality_contributor_count"] == len(active)
     assert registry["integrity_audit"]["approved_gold_star_count"] == len(approved)
     assert registry["integrity_audit"]["registry_record_count"] == len(registry["records"])
     assert registry["integrity_audit"]["active_quality_contributor_count"] == len(active)

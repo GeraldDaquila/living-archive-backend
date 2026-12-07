@@ -24,8 +24,9 @@ def test_constitutional_reference_purpose_gold_star_is_frozen_and_bounded():
     assert record["freeze_policy"] == "immutable_user_approved_gold_standard"
     assert record["runtime_transfer"] is False
     caps = record["gold_star_capabilities"]
-    assert caps["exact_answer_authority"] is False
+    assert caps["exact_answer_authority"] is True
     assert caps["active_quality_contributor"] is False
+    assert record["runtime_transfer"] is False
     assert caps["deterministic_fallback_eligible"] is False
     assert record["numbering_status"] == "UNASSIGNED"
     assert record["expected_doorway"] is None

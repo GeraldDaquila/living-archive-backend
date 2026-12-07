@@ -20,7 +20,8 @@ def test_approved_whole_system_gold_star_is_served_as_exact_query_baseline():
         "When a person cannot model the whole system, the most reliable approach"
     )
     assert "In short: act on what you can affect" in standard["expected_response"]
-    assert standard["forbids_doorway"] is True
+    assert standard["forbids_doorway"] is False
+    assert standard["expected_doorway"]["title"] == "ARC XII — Complexity & Systems Thinking"
 
 
 def test_non_runtime_exact_gold_star_is_not_transferred_to_paraphrases():
@@ -34,11 +35,10 @@ def test_non_runtime_exact_gold_star_is_not_transferred_to_paraphrases():
 
 def test_exact_baseline_remains_exact_answer_authority_without_global_ale_shutdown():
     candidates = select_lesson_candidates(QUESTION)
-    assert candidates
-    assert candidates[0]["benchmark_id"] == (
-        "general-guide-act-responsibly-without-whole-system-model-2026-12-06"
-    )
-    assert candidates[0].get("exact") is True
+    assert not candidates, "Exact answer authority is isolated from structural lesson selection."
+    resolved = resolve_exact_gold_standard(QUESTION)
+    assert resolved is not None
+    assert resolved["benchmark_id"] == "general-guide-act-responsibly-without-whole-system-model-2026-12-06"
 
 
 def test_deterministic_composition_prioritizes_exact_gold_star_before_broad_recovery():
