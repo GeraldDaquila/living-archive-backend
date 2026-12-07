@@ -213,11 +213,9 @@ def validate_new_approval_reviews(registry: dict, baseline_registry: dict) -> li
             errors.append(f"{benchmark_id}: unrecognized question-family classification")
         elif review.get("classification") != expected:
             errors.append(f"{benchmark_id}: classification does not match registry evidence ({expected})")
-        expected_reviewer = (
-            "assistant"
-            if expected == "STANDALONE_RESPONSE_QUALITY_EXEMPLAR"
-            else "user"
-        )
+        # Family classification is an audit output; approval of the response
+        # remains an owner action, separate from assistant-derived analysis.
+        expected_reviewer = "user"
         if review.get("reviewed_by") != expected_reviewer:
             errors.append(
                 f"{benchmark_id}: question-family disposition requires "
