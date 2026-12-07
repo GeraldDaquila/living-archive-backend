@@ -17071,7 +17071,7 @@
       "numbering_unassigned_reason": "Gold Star elevation approved; no human-facing display serial allocation was requested."
     }
   ],
-  "last_reconciliation_note": "Current registry inventory reconciled on 2026-12-07 from record-level fields: 245 approved; 141 runtime-transfer contributors; 103 response-quality exemplars; 102 standalone exemplars. Historical audit snapshots remain preserved and are not overwritten with current counts.",
+  "last_reconciliation_note": "Current registry inventory reconciled on 2026-12-07 from record-level fields: 245 approved; 141 runtime-transfer contributors; 103 response-quality exemplars; 102 standalone exemplars. Historical audit snapshots remain preserved and are not overwritten with current counts. Exact-query-only successor inventory: 1 active record matches the contract's exact-query-only filter; the former audit value of 2 was stale.",
   "learning_contract": {
     "contract_id": "living-archive-guide-continuous-learning-loop",
     "contract_version": "1.0.0",
@@ -17210,7 +17210,7 @@
     "unassigned_approved_gold_star_count": 206,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 141,
-    "exact_query_only_successor_count": 2,
+    "exact_query_only_successor_count": 1,
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 0,
     "structural_candidates_pending_live_review": 0,
@@ -17326,7 +17326,7 @@
     "unassigned_approved_gold_star_count": 206,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 141,
-    "exact_query_only_successor_count": 2,
+    "exact_query_only_successor_count": 1,
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 0,
     "structural_candidates_pending_live_review": 0,
