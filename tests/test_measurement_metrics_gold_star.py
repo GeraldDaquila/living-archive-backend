@@ -76,12 +76,12 @@ def test_registry_inventory_and_audit_reconcile_after_admission():
     audit = registry["integrity_audit"]
     assert audit == registry["audit"]
     assert audit["registry_record_count"] == len(registry["records"]) == 284
-    assert audit["approved_gold_star_count"] == len(approved) == 241
+    assert audit["approved_gold_star_count"] == len(approved) == 242
     assert audit["active_quality_contributor_count"] == len(active) == 140
-    assert audit["approved_response_quality_exemplar_count"] == len(quality) == 100
-    assert audit["standalone_response_quality_exemplar_count"] == len(standalone) == 98
+    assert audit["approved_response_quality_exemplar_count"] == len(quality) == 101
+    assert audit["standalone_response_quality_exemplar_count"] == len(standalone) == 99
     assert audit["numbered_gold_star_record_count"] == 39
-    assert audit["unassigned_approved_gold_star_count"] == 202
+    assert audit["unassigned_approved_gold_star_count"] == 203
 
 
 def test_four_lens_diagnosis_v3_is_user_approved_standalone_gold_star():

@@ -213,8 +213,14 @@ def validate_new_approval_reviews(registry: dict, baseline_registry: dict) -> li
             errors.append(f"{benchmark_id}: unrecognized question-family classification")
         elif review.get("classification") != expected:
             errors.append(f"{benchmark_id}: classification does not match registry evidence ({expected})")
-        if review.get("reviewed_by") != "user":
-            errors.append(f"{benchmark_id}: question-family disposition requires explicit user review")
+        # Family classification is an audit output; approval of the response
+        # remains an owner action, separate from assistant-derived analysis.
+        expected_reviewer = "user"
+        if review.get("reviewed_by") != expected_reviewer:
+            errors.append(
+                f"{benchmark_id}: question-family disposition requires "
+                f"{expected_reviewer} review for {expected}"
+            )
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(review.get("reviewed_at") or "")):
             errors.append(f"{benchmark_id}: reviewed_at must use YYYY-MM-DD")
         if len(str(review.get("rationale") or "").strip()) < 20:

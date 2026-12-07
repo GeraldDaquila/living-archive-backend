@@ -10,13 +10,13 @@
   "summary": {
     "candidate_or_incomplete": 3,
     "control_or_fixture": 10,
-    "current_gold_standard": 27,
+    "current_gold_standard": 28,
     "historical_candidate": 15,
     "historical_reference": 3,
     "other": 1,
     "provenance_gap": 1,
     "superseded": 1,
-    "approved_gold_standards_in_audited_subset": 27,
+    "approved_gold_standards_in_audited_subset": 28,
     "superseded_gold_standards_in_audited_subset": 1,
     "canonical_approved_gold_standards": 141,
     "canonical_runtime_transfer_approved": 138,
@@ -69,9 +69,9 @@
     {
       "benchmark_id": "general-guide-hindsight-accountability-2026-10",
       "query": "If the group made the best decision it could with the information available at the time, how should it distinguish genuine accountability from unfairly blaming people in hindsight?",
-      "current_status": "RECOVERED_HISTORICAL_RESPONSE_PENDING_APPROVAL_EVIDENCE",
-      "audit_lane": "candidate_or_incomplete",
-      "revalidation_action": "recover_provenance_and_revalidate_before_harvesting"
+      "current_status": "USER_APPROVED_GOLD_STANDARD",
+      "audit_lane": "approved_standalone_response_quality_exemplar",
+      "revalidation_action": "approved_for_immutable_standalone_response_quality_preservation; excluded_from_runtime_learning_and_serial_allocation"
     },
     {
       "benchmark_id": "general-guide-ethical-tradeoff-2026-10",

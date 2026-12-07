@@ -6,6 +6,56 @@ def test_only_explicitly_approved_records_are_loaded():
     assert lessons._ALLOWED_STATUSES == frozenset({"USER_APPROVED_GOLD_STANDARD"})
 
 
+
+def test_standalone_exemplar_may_have_explicitly_no_doorway_but_other_classes_may_not(tmp_path, monkeypatch):
+    import json
+    from pathlib import Path
+    import pytest
+
+    registry_path = Path(lessons.__file__).resolve().parent / "docs" / "qa" / "gold_standard_registry.json"
+    review_path = Path(lessons.__file__).resolve().parent / "docs" / "qa" / "gold_star_qualitative_transfer_review.json"
+    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    review = json.loads(review_path.read_text(encoding="utf-8"))
+    target = next(r for r in registry["records"] if r["benchmark_id"] == "general-guide-hindsight-accountability-2026-10")
+    target["expected_doorway"] = None
+    target["doorway_status"] = "INTENTIONALLY_NONE_APPROVED"
+    bad_registry = json.loads(json.dumps(registry))
+    bad_target = next(r for r in bad_registry["records"] if r["benchmark_id"] == target["benchmark_id"])
+    bad_target["gold_star_capabilities"]["exact_answer_authority"] = True
+    bad_path = tmp_path / "gold_standard_registry_bad.json"
+    good_path = tmp_path / "gold_standard_registry_good.json"
+    review_path_copy = tmp_path / "gold_star_qualitative_transfer_review.json"
+    bad_path.write_text(json.dumps(bad_registry), encoding="utf-8")
+    good_path.write_text(json.dumps(registry), encoding="utf-8")
+    review_path_copy.write_text(json.dumps(review), encoding="utf-8")
+    monkeypatch.setattr(lessons, "_TRANSFER_REVIEW_PATH", review_path_copy)
+    monkeypatch.setattr(lessons, "_REGISTRY_PATH", good_path)
+    lessons.validate_learning_integrity(registry["records"], review["entries"])
+    monkeypatch.setattr(lessons, "_REGISTRY_PATH", bad_path)
+    with pytest.raises(lessons.GoldStarRegistryIntegrityError):
+        lessons.validate_learning_integrity(bad_registry["records"], review["entries"])
+
+
+def test_standalone_approved_response_quality_exemplar_is_not_materialized_as_runtime_lesson():
+    target_id = "general-guide-hindsight-accountability-2026-10"
+    query = (
+        "If the group made the best decision it could with the information available at the time, "
+        "how should it distinguish genuine accountability from unfairly blaming people in hindsight?"
+    )
+    assert target_id not in {item["id"] for item in lessons._LESSONS}
+    selected = lessons.select_lesson(query)
+    assert selected is None or selected.get("exact") is False
+    # Cross-question retrieval is a separate policy; this archival record must
+    # never be selected directly or materialized into a runtime candidate.
+    assert all(
+        item.get("benchmark_id") != target_id
+        for item in lessons.select_lesson_candidates(query)
+    )
+    active = lessons.active_quality_contribution(query)
+    assert active is None or active.get("benchmark_id") != target_id
+    fallback = lessons.deterministic_fallback_contribution(query)
+    assert fallback is None or fallback.get("benchmark_id") != target_id
+
 def test_exact_question_preserves_its_canonical_runtime_transfer_setting():
     result = lessons.select_lesson("What is institutional memory, and why does it matter?")
     assert result and result["exact"] is True
@@ -111,6 +161,11 @@ def test_numbering_corruption_does_not_disable_adaptive_learning(tmp_path, monke
     loaded = lessons._load_lessons()
     assert len(loaded) == sum(
         record.get("status") == "USER_APPROVED_GOLD_STANDARD"
+        and not (
+            isinstance(record.get("gold_star_capabilities"), dict)
+            and record["gold_star_capabilities"].get("generation_class") == "user_approved_response_quality_exemplar"
+            and record["gold_star_capabilities"].get("standalone_response_quality_exemplar") is True
+        )
         for record in registry["records"]
     )
     assert any(item["id"] == damaged["benchmark_id"] for item in loaded)

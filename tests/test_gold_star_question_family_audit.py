@@ -162,6 +162,35 @@ def test_new_standalone_exemplar_must_disclose_every_same_question_record():
     assert any("related_benchmark_ids" in error for error in module.validate_new_approval_reviews(candidate, baseline))
 
 
+def test_new_standalone_exemplar_uses_assistant_derived_family_classification():
+    module = _module()
+    baseline = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    candidate = json.loads(json.dumps(baseline))
+    source = next(item for item in candidate["records"] if item["benchmark_id"] == "general-guide-archive-cosmology-epistemic-discernment-2026-11-28")
+    record = json.loads(json.dumps(source))
+    record["benchmark_id"] = "test-new-standalone-exemplar"
+    record["gold_star_capabilities"]["generation_class"] = "user_approved_response_quality_exemplar"
+    record["gold_star_capabilities"]["standalone_response_quality_exemplar"] = True
+    record["gold_star_capabilities"]["exact_answer_authority"] = False
+    record["gold_star_capabilities"]["active_quality_contributor"] = False
+    record["gold_star_capabilities"]["deterministic_fallback_eligible"] = False
+    record["runtime_transfer"] = False
+    normalized = module.normalize_question(record["query"])
+    family_id = "qf-" + __import__("hashlib").sha256(normalized.encode("utf-8")).hexdigest()[:16]
+    record["question_family_review"] = {
+        "family_id": family_id,
+        "classification": "STANDALONE_RESPONSE_QUALITY_EXEMPLAR",
+        "reviewed_by": "user",
+        "reviewed_at": "2026-12-07",
+        "rationale": "Owner approves this exact response as a standalone exemplar; the audit separately records the repeated question-family classification.",
+        "related_benchmark_ids": ["general-guide-archive-cosmology-epistemic-discernment-2026-11-28"],
+    }
+    candidate["records"].append(record)
+    assert module.validate_new_approval_reviews(candidate, baseline) == []
+    record["question_family_review"]["reviewed_by"] = "assistant"
+    assert any("requires user review" in error for error in module.validate_new_approval_reviews(candidate, baseline))
+
+
 def test_vulnerable_group_refusal_has_explicit_new_question_family_review():
     module = _module()
     current = json.loads(REGISTRY.read_text(encoding="utf-8"))

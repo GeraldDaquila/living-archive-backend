@@ -212,7 +212,41 @@ def validate_learning_integrity(
         doorway = record.get("expected_doorway")
         if doorway is None:
             doorway_status = str(record.get("doorway_status") or "").strip()
-            if doorway_status not in {
+            capabilities = record.get("gold_star_capabilities") or {}
+            standalone_exemplar = (
+                record.get("runtime_transfer") is False
+                and capabilities.get("generation_class") == "user_approved_response_quality_exemplar"
+                and capabilities.get("standalone_response_quality_exemplar") is True
+                and capabilities.get("exact_answer_authority") is False
+                and capabilities.get("active_quality_contributor") is False
+                and capabilities.get("deterministic_fallback_eligible") is False
+            )
+            standalone_claim = (
+                capabilities.get("generation_class") == "user_approved_response_quality_exemplar"
+                and capabilities.get("standalone_response_quality_exemplar") is True
+            )
+            if standalone_claim and not standalone_exemplar:
+                raise GoldStarRegistryIntegrityError(
+                    f"Standalone response-quality exemplar {benchmark_id} has an incomplete disabled-authority profile."
+                )
+            if standalone_exemplar:
+                # Archival exemplars can carry an approved absence, an explicitly
+                # unevaluated destination, or a screenshot-observed but unverified
+                # title. None of those states creates a canonical URL or authority.
+                allowed_doorway_states = {
+                    "INTENTIONALLY_NONE_APPROVED",
+                    "NOT_EVALUATED",
+                    "OBSERVED_UNVERIFIED_NOT_APPROVED",
+                }
+                if doorway_status not in allowed_doorway_states:
+                    raise GoldStarRegistryIntegrityError(
+                        f"Standalone response-quality exemplar {benchmark_id} has no recognized archival doorway state."
+                    )
+                if doorway_status == "OBSERVED_UNVERIFIED_NOT_APPROVED" and record.get("expected_doorway") is not None:
+                    raise GoldStarRegistryIntegrityError(
+                        f"Standalone response-quality exemplar {benchmark_id} cannot approve an unverified observed doorway."
+                    )
+            elif doorway_status not in {
                 "INTENTIONALLY_NONE_APPROVED",
                 "LEGACY_INCOMPLETE_NOT_APPROVED",
                 "NOT_APPROVED_CONCEPTUAL_MISMATCH",
@@ -365,9 +399,19 @@ def _load_lessons() -> List[Dict[str, Any]]:
         raise GoldStarRegistryIntegrityError(
             "Canonical Gold Star registry or qualitative review has an invalid top-level schema."
         )
-    # Runtime learning is keyed by benchmark_id and must remain available even
-    # when display-serial bookkeeping is being repaired or independently audited.
-    validate_learning_integrity(records, review_entries)
+    # Runtime learning integrity applies only to records eligible to enter the
+    # lesson pool. Standalone response-quality exemplars remain governed by the
+    # canonical registry validator and their own approval/provenance contract.
+    runtime_records = [
+        record for record in records
+        if not (
+            isinstance(record, dict)
+            and isinstance(record.get("gold_star_capabilities"), dict)
+            and record["gold_star_capabilities"].get("generation_class") == "user_approved_response_quality_exemplar"
+            and record["gold_star_capabilities"].get("standalone_response_quality_exemplar") is True
+        )
+    ]
+    validate_learning_integrity(runtime_records, review_entries)
     transfer_review = {
         str(entry.get("benchmark_id") or "").strip(): entry
         for entry in review_entries
@@ -385,6 +429,13 @@ def _load_lessons() -> List[Dict[str, Any]]:
         benchmark_id = str(record.get("benchmark_id") or "").strip()
         query = str(record.get("query") or "").strip()
         if not benchmark_id or not query or benchmark_id in seen:
+            continue
+        # Standalone response-quality exemplars are archival, not runtime lessons.
+        capabilities = record.get("gold_star_capabilities") or {}
+        if (
+            capabilities.get("generation_class") == "user_approved_response_quality_exemplar"
+            and capabilities.get("standalone_response_quality_exemplar") is True
+        ):
             continue
         variants = record.get("related_question_variants") or []
         if not isinstance(variants, list):
