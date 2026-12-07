@@ -2892,3 +2892,15 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Evidence boundary:** Screenshot establishes the exact visitor question, rendered response, and visible continuation-card heading/body. WordPress independently verifies the destination. No provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes are claimed.
 
 - **Reconciled canonical registry:** 280 records; 237 approved-status records; 140 active runtime contributors; 96 response-quality exemplars (94 standalone); 39 numbered; 198 explicitly unassigned; zero duplicate benchmark IDs. Registry remains in recovery; approved-status totals do not imply active runtime authority.
+
+
+## Organizational systems reward truth-telling — approved 2026-12-07
+
+- **Gold Star:** `general-guide-organizational-systems-reward-truth-telling-2026-12-07` preserves the exact visitor-facing response to “How can organizational systems reward truth-telling?” as an immutable standalone response-quality exemplar. It frames honesty as a system-design problem and gives concrete interventions across accuracy-centered metrics, safe reporting, normalized error acknowledgment, verified outcome rewards, audit trails, collective problem-solving, ethics training, early disclosure, and discrepancy dashboards.
+- **Assessment:** 9.0/10 (assistant assessment; not a user-assigned rating).
+- **Visitor evidence:** User-supplied live Guide screenshot `image(20261207-053748).webp`; SHA-256 `0f34180f168df3295749c65b80d18902b9194fe92e6e2ec4935351bbc8681ba4`. User explicitly instructed “elevate to gold star” on 2026-12-07.
+- **Observed continuation:** “The Sovereign Leader: How to Practice Stewardship When Systems Fail.”. Screenshot title is retained as provenance only; its canonical destination URL was not independently verified and no doorway authority is granted.
+- **Governance:** Immutable standalone response-quality exemplar only. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is granted.
+- **Evidence boundary:** Screenshot establishes the visitor question, rendered response, and visible continuation title. It does not establish provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured organizational outcomes.
+
+- **Reconciled canonical registry:** 283 records; 240 approved Gold Stars; 140 active runtime contributors; 97 response-quality exemplars (97 standalone); 39 numbered; 201 explicitly unassigned; zero duplicate benchmark IDs.
