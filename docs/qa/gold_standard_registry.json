@@ -16291,6 +16291,53 @@
       "elevation_approval_evidence": "User instruction in conversation on 2026-12-07: “elevate to gold star”, following assessment of the live visitor-facing screenshot.",
       "numbering_status": "UNASSIGNED",
       "user_approved_at": "2026-12-07"
+    },
+    {
+      "subsystem": "general-purpose-guide",
+      "benchmark_id": "general-guide-archive-fragmentation-coherence-near-miss-2026-12-07",
+      "status": "RECOVERED_DIAGNOSTIC_FIXTURE_NOT_GOLD_STANDARD",
+      "query": "How does the Archive turn fragmentation into coherent understanding without erasing complexity?",
+      "expected_response": "The Living Archive tackles fragmentation by weaving together diverse essays, perspectives, and evidence into a single, evolving conversation. Rather than forcing a single narrative, it lets each piece retain its own nuance while highlighting common threads—questions, tensions, or themes that link them. This process preserves complexity because it keeps the original voices and contexts intact; it only adds a layer of meta-reflection that asks how the fragments relate to one another. The result is a richer, more flexible understanding that acknowledges uncertainty and invites continual re-examination, rather than erasing the differences that make the material meaningful!",
+      "expected_doorway": {
+        "title": "When Knowledge Is Everywhere",
+        "url": null,
+        "rationale": "The screenshot shows this continuation title. Its destination URL was not captured or independently verified; retain title-only screenshot evidence and do not infer the target."
+      },
+      "doorway_status": "VISIBLE_TITLE_ONLY_URL_UNVERIFIED",
+      "rating": 8,
+      "rating_out_of_10": 8,
+      "known_theme": "Living Archive; fragmented sources; relational synthesis; coherence without uniformity; context preservation; complexity; uncertainty; traceable connections",
+      "runtime_transfer": false,
+      "gold_star_candidate_state": "PRESERVED_IMMUTABLE_NEAR_MISS",
+      "numbering_status": "UNASSIGNED",
+      "freeze_policy": "Preserve the exact screenshot response and visible continuation title as immutable near-miss evidence. Do not serve it as a Gold Star answer or transfer its content into other questions. A structurally corrected successor is a separate record and requires actual visitor-facing review and explicit elevation approval.",
+      "assertions": [
+        "The response is coherent, articulate, and aligned with the Archive's stated aspiration to preserve nuance while making relationships visible.",
+        "The answer describes desired outcomes through metaphors but does not explain an auditable relational method.",
+        "It does not distinguish convergence, complementarity, tension, and contradiction as separate relationship types.",
+        "It asserts that original voices and contexts remain intact without showing source traceability or context/scope checks.",
+        "The successor should explain coherence as traceable relationships, not one master narrative; preserve source, context, claim, evidence, scope, and voice; and keep contradiction and uncertainty visible.",
+        "Preserve the original visible doorway title as screenshot evidence only; its target URL is not verified."
+      ],
+      "provenance": {
+        "source": "User-provided visitor-facing Guide screenshot",
+        "source_date": "2026-12-07",
+        "source_path": "conversation screenshot in this chat",
+        "evidence_boundary": "The screenshot establishes the exact question, answer text, and visible continuation title. The near-miss classification and structural deficiency are evaluator judgments; no provider provenance, runtime transfer, or live deployment state is implied."
+      },
+      "calibration_assessment": {
+        "evaluator_rating_out_of_10": 8,
+        "classification": "ARCHIVE_RELATIONAL_SYNTHESIS_QUALITY_NEAR_MISS",
+        "strengths": [
+          "Direct and coherent answer",
+          "Clear alignment with preservation of complexity",
+          "Explains relational rather than single-narrative intent",
+          "Acknowledges uncertainty and continual re-examination",
+          "Visible continuation doorway"
+        ],
+        "deficiency": "Abstractly describes the goal of synthesis but omits a traceable method, relationship-type distinctions, and explicit safeguards against false coherence or context loss.",
+        "correction_target": "Improve the shared conceptual-answer path for Archive-fragment relational synthesis, not a question-specific canned answer."
+      }
     }
   ],
   "last_reconciliation_note": "Approved narrative-sensemaking corrected response as an immutable standalone response-quality Gold Star after user review of live visitor screenshot and explicit elevation approval on 2026-12-07. Original near-miss remains preserved; no runtime transfer or exact-answer authority.",
@@ -16424,7 +16471,7 @@
   "integrity_audit": {
     "last_audit_date": "2026-12-07",
     "approved_gold_star_count": 236,
-    "registry_record_count": 278,
+    "registry_record_count": 279,
     "review_reconciliation": "236 approved records: 140 active runtime-transfer contributors and 96 approved non-runtime records, including 95 response-quality exemplars (93 explicitly designated standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
@@ -16539,7 +16586,7 @@
   "audit": {
     "last_audit_date": "2026-12-07",
     "approved_gold_star_count": 236,
-    "registry_record_count": 278,
+    "registry_record_count": 279,
     "review_reconciliation": "236 approved records: 140 active runtime-transfer contributors and 96 approved non-runtime records, including 95 response-quality exemplars (93 explicitly designated standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
