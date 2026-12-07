@@ -6,6 +6,17 @@ def test_only_explicitly_approved_records_are_loaded():
     assert lessons._ALLOWED_STATUSES == frozenset({"USER_APPROVED_GOLD_STANDARD"})
 
 
+def test_standalone_approved_response_quality_exemplar_is_not_materialized_as_runtime_lesson():
+    target_id = "general-guide-hindsight-accountability-2026-10"
+    query = (
+        "If the group made the best decision it could with the information available at the time, "
+        "how should it distinguish genuine accountability from unfairly blaming people in hindsight?"
+    )
+    assert target_id not in {item["id"] for item in lessons._LESSONS}
+    assert lessons.select_lesson(query) is None
+    assert lessons.active_quality_contribution(query) is None
+    assert lessons.deterministic_fallback_contribution(query) is None
+
 def test_exact_question_preserves_its_canonical_runtime_transfer_setting():
     result = lessons.select_lesson("What is institutional memory, and why does it matter?")
     assert result and result["exact"] is True
