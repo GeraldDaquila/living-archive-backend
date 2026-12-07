@@ -221,6 +221,14 @@ def validate_learning_integrity(
                 and capabilities.get("active_quality_contributor") is False
                 and capabilities.get("deterministic_fallback_eligible") is False
             )
+            standalone_claim = (
+                capabilities.get("generation_class") == "user_approved_response_quality_exemplar"
+                and capabilities.get("standalone_response_quality_exemplar") is True
+            )
+            if standalone_claim and not standalone_exemplar:
+                raise GoldStarRegistryIntegrityError(
+                    f"Standalone response-quality exemplar {benchmark_id} has an incomplete disabled-authority profile."
+                )
             if standalone_exemplar:
                 # Archival exemplars can carry an approved absence, an explicitly
                 # unevaluated destination, or a screenshot-observed but unverified
