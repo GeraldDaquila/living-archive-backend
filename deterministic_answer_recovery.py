@@ -12,7 +12,7 @@ from source_attribution_correction_contract import (
     is_source_attribution_correction_question,
     build_source_attribution_correction_recovery_response,
 )
-from reasoning_family_classification_contract import (
+from political_neutrality_design_recovery import compose_political_neutrality_design_recovery\nfrom reasoning_family_classification_contract import (
     is_reasoning_family_classification_question,
     build_reasoning_family_classification_recovery,
 )
@@ -2501,7 +2501,7 @@ def compose_recovery(question, *, underlying_question="", desired_movement=""):
     subject = _clean(underlying_question) or _subject(q)
     lower = q.casefold()
 
-    # Ordinary conceptual Guide recovery: explain signs of purpose/means mismatch
+    # Specialized recovery before generic procedural templates.\n    _political_neutrality_recovery = compose_political_neutrality_design_recovery(q)\n    if _political_neutrality_recovery:\n        return _political_neutrality_recovery\n\n    # Ordinary conceptual Guide recovery: explain signs of purpose/means mismatch
     # without invoking FSD or diagnosing any named system.
     if _is_purpose_misalignment_signs_question(q):
         return _purpose_misalignment_signs_recovery()
