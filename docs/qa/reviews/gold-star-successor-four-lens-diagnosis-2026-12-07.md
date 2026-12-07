@@ -3,21 +3,21 @@
 **Date:** 2026-12-07  
 **Question:** How should leaders diagnose whether a problem is technical, relational, structural, or developmental?  
 **Disposition:** Preserve the submitted visitor response as an immutable near-miss. A distinct structural successor has been drafted and stored in a review fixture, outside the canonical approved registry pending live-render review and formal admission. The user has authorized fixing and Gold Star elevation intent; the actual visitor-facing successor still requires live-render review and explicit final approval under the current elevation workflow.  
-**Status:** Candidate only; no canonical Gold Star admission, serial, exact-answer authority, runtime transfer, active quality contribution, deterministic fallback, or ALE activation.
+**Status:** Version 2 structural revision; candidate only; no canonical Gold Star admission, serial, exact-answer authority, runtime transfer, active quality contribution, deterministic fallback, or ALE activation.
 
 ## Lineage and preservation
 
 - Near-miss benchmark: `general-guide-diagnosis-four-problem-types-near-miss-2026-12-07`
-- Successor candidate: `general-guide-diagnosis-four-problem-types-successor-2026-12-07`
+- Successor candidate: `general-guide-diagnosis-four-problem-types-successor-v2-2026-12-07`
 - Preserve the original screenshot, answer text, and visible continuation title unchanged.
 - Do not overwrite the near-miss or represent the drafted successor as already rendered live.
 
 ## Candidate response source of truth
 
-The full proposed answer and preserved near-miss text are stored in `tests/fixtures/general-guide-four-lens-diagnosis-successor-review-2026-12-07.json`. This fixture is review evidence, not a canonical Gold Star admission.
+The preserved near-miss and revised v2 successor are stored in `tests/fixtures/general-guide-four-lens-diagnosis-successor-review-2026-12-07.json`. This fixture is review evidence, not a canonical Gold Star admission.
 
 - **Benchmark ID:** `general-guide-diagnosis-four-problem-types-successor-2026-12-07`
-- **Candidate assessment:** 9.5/10 (editorial estimate; not live visitor validation)
+- **Candidate assessment:** 9.7/10 (editorial estimate; not live visitor validation; v2 diagnostic-instrument revision)
 - **Screenshot:** `image(3).webp`
 - **SHA-256:** `0d1b7e12e7aeb29453034b0f35a1491c07539e30a3aac4c615af7288cd0848de`
 
@@ -25,13 +25,7 @@ The full proposed answer and preserved near-miss text are stored in `tests/fixtu
 
 The original response gives sound advice about observing whether a revised approach reduces harm, but it does not diagnose the four causes named in the question.
 
-The successor distinguishes:
-1. **Technical:** method, tool, information, or process failure; reproduce and inspect the workflow.
-2. **Relational:** trust, communication, conflict, or coordination breakdown; hear perspectives and test clearer agreements or safer dialogue.
-3. **Structural:** roles, authority, incentives, workload, rules, or decision paths repeatedly generating the problem; map responsibilities and system conditions.
-4. **Developmental:** missing knowledge, skill, judgment, confidence, or experience; test supported performance and durable improvement through practice or coaching.
-
-It then gives a common diagnostic sequence: define the recurring problem and affected people, trace conditions, compare hypotheses with evidence, test one small reversible change, match remedy to cause, and verify lived improvement. The categories are explicitly treated as overlapping hypotheses rather than labels or blame.
+The v2 successor moves beyond category descriptions into a diagnostic instrument. Each lens has observable clues, a causal test, and an intervention hypothesis. It distinguishes technical failure of method/tool, relational failure of coordination/trust, structural failure where system arrangement reproduces the problem, and developmental capability not yet reliably formed. It adds a trace-the-chain sequence, four counterfactual questions to discriminate overlapping hypotheses, small reversible tests, outcome and harm observation, cause-matched intervention, and reassessment. It explicitly cautions against diagnosing a developmental gap when capable people are blocked by structure, and against blaming character.
 
 ## Doorway evidence
 
@@ -43,6 +37,7 @@ The screenshot visibly shows **“When Systems Are Stronger Than Leaders.”** T
 - [x] Add distinct successor candidate and immutable near-miss text to a review fixture outside the canonical approved registry.
 - [x] Keep candidate authority disabled and avoid serial allocation.
 - [ ] Run fixture-specific integrity checks and question-family audit before any canonical registry admission.
+- [ ] Run focused QA against v2 causal tests, counterfactual discrimination, symptom/root-condition separation, capability-versus-system-block distinction, and no-blame framing.
 - [ ] Run focused and adjacent QA for four-lens diagnosis, category overlap, evidence testing, cause-matched remedies, and no-blame framing.
 - [ ] Capture the exact successor from the visitor-facing Guide; record question, answer, runtime/deployment identity, screenshot filename, and SHA-256.
 - [ ] Verify answer parity and continuation card title/body/URL against the reviewed live render; independently verify destination page and publication status.
