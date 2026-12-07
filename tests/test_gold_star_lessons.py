@@ -43,9 +43,18 @@ def test_standalone_approved_response_quality_exemplar_is_not_materialized_as_ru
         "how should it distinguish genuine accountability from unfairly blaming people in hindsight?"
     )
     assert target_id not in {item["id"] for item in lessons._LESSONS}
-    assert lessons.select_lesson(query) is None
-    assert lessons.active_quality_contribution(query) is None
-    assert lessons.deterministic_fallback_contribution(query) is None
+    selected = lessons.select_lesson(query)
+    assert selected is None or selected.get("exact") is False
+    # Cross-question retrieval is a separate policy; this archival record must
+    # never be selected directly or materialized into a runtime candidate.
+    assert all(
+        item.get("benchmark_id") != target_id
+        for item in lessons.select_lesson_candidates(query)
+    )
+    active = lessons.active_quality_contribution(query)
+    assert active is None or active.get("benchmark_id") != target_id
+    fallback = lessons.deterministic_fallback_contribution(query)
+    assert fallback is None or fallback.get("benchmark_id") != target_id
 
 def test_exact_question_preserves_its_canonical_runtime_transfer_setting():
     result = lessons.select_lesson("What is institutional memory, and why does it matter?")
@@ -152,6 +161,11 @@ def test_numbering_corruption_does_not_disable_adaptive_learning(tmp_path, monke
     loaded = lessons._load_lessons()
     assert len(loaded) == sum(
         record.get("status") == "USER_APPROVED_GOLD_STANDARD"
+        and not (
+            isinstance(record.get("gold_star_capabilities"), dict)
+            and record["gold_star_capabilities"].get("generation_class") == "user_approved_response_quality_exemplar"
+            and record["gold_star_capabilities"].get("standalone_response_quality_exemplar") is True
+        )
         for record in registry["records"]
     )
     assert any(item["id"] == damaged["benchmark_id"] for item in loaded)
