@@ -16055,7 +16055,6 @@
         "destination_id": 62622
       },
       "doorway_status": "VERIFIED_CANONICAL_DESTINATION",
-      "rating_out_of_10": 9.3,
       "assistant_assessment_out_of_10": 9.3,
       "approval_state": "USER APPROVED GOLD STAR — EXACT LIVE SCREENSHOT RESPONSE; STANDALONE RESPONSE-QUALITY EXEMPLAR ONLY",
       "user_reviewed_response": true,
@@ -16136,7 +16135,6 @@
       },
       "doorway_status": "VERIFIED_CANONICAL_DESTINATION",
       "observed_doorway_title": "The Hidden Dance of Polarity: Navigating Service-to-Self and Service-to-Others in Building High-Performing Societies",
-      "rating_out_of_10": 9,
       "assistant_assessment_out_of_10": 9,
       "approval_state": "User reviewed the live visitor-facing screenshot and explicitly instructed 'elevate to gold star' on 2026-12-07.",
       "user_reviewed_response": true,
@@ -16157,7 +16155,7 @@
         "source_date": "2026-12-07",
         "evidence_boundary": "Screenshot establishes the exact reviewed response, visible continuation title, and explicit user elevation approval. The continuation destination URL is not independently verified and is not granted canonical doorway authority."
       },
-      "freeze_policy": "immutable_user_approved_response_quality_exemplar",
+      "freeze_policy": "immutable_user_approved_gold_standard",
       "known_theme": "responsible leadership, pressure, purpose, ethical integrity, transparency, delegation, empowerment, listening, empathy, resilience, accountability, organizational learning",
       "runtime_transfer": false,
       "gold_star_capabilities": {
@@ -16176,7 +16174,7 @@
       "transfer_boundary": "Transfer the discipline, not the exact wording or five-point checklist, to leadership and organizational questions where pressure tests purpose, ethics, decision distribution, stakeholder attention, and accountability.",
       "user_approved_at": "2026-12-07",
       "numbering_status": "UNASSIGNED",
-      "numbering_unassigned_reason_code": "NO_DISPLAY_SERIAL_AUTHORIZED",
+      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
       "numbering_unassigned_reason": "User authorized Gold Star elevation but did not request or authorize allocation of a display serial. The record identity is benchmark_id; no serial is assigned.",
       "admission_boundary": "Serve the immutable approved answer only for the exact normalized visitor question. Do not transfer answer wording, doorway, or reasoning to related questions. Runtime/adaptive learning contribution remains disabled.",
       "question_family_review": {
@@ -16288,7 +16286,7 @@
       "freeze_policy": "Immutable candidate benchmark pending live visitor-facing review and explicit user approval. Not a Gold Star yet; no exact-answer authority, runtime transfer, deterministic fallback, or active quality contribution. After production review, any approved elevation must be a separate governed registry state change and test freeze."
     }
   ],
-  "last_reconciliation_note": "Reconciled canonical registry derived counts against 235 existing approved Gold Stars (approved count unchanged by this candidate), and added one immutable narrative-sensemaking near-miss plus a separate corrected candidate awaiting live review. Candidate has no runtime or exact-answer authority.",
+  "last_reconciliation_note": "Reconciled latest main registry data with the preserved narrative-sensemaking near-miss and separate corrected candidate. Derived counts updated; approved Gold Star count reflects only existing approved records and excludes this candidate.",
   "learning_contract": {
     "contract_id": "living-archive-guide-continuous-learning-loop",
     "contract_version": "1.0.0",
@@ -16423,7 +16421,7 @@
     "review_reconciliation": "235 approved records: 140 active runtime-transfer contributors and 95 approved non-runtime records, including 94 response-quality exemplars (93 standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
-    "numbering_reconciliation": "235 approved records; 39 assigned display serials; 196 explicitly UNASSIGNED. No display serial allocated for the measurement-improve/damage-system exemplar.",
+    "numbering_reconciliation": "235 approved records; 39 assigned display serials; 196 explicitly UNASSIGNED.",
     "unassigned_approved_gold_star_count": 196,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 140,
@@ -16538,7 +16536,7 @@
     "review_reconciliation": "235 approved records: 140 active runtime-transfer contributors and 95 approved non-runtime records, including 94 response-quality exemplars (93 standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
-    "numbering_reconciliation": "235 approved records; 39 assigned display serials; 196 explicitly UNASSIGNED. No display serial allocated for the measurement-improve/damage-system exemplar.",
+    "numbering_reconciliation": "235 approved records; 39 assigned display serials; 196 explicitly UNASSIGNED.",
     "unassigned_approved_gold_star_count": 196,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 140,
