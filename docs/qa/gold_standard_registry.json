@@ -16122,6 +16122,66 @@
         "decision_basis": "User's explicit editorial policy, confirmed 2026-12-07.",
         "selection_method": "Exact-question relevance review; preserve approved response and select existing constitutional/archive content."
       }
+    },
+    {
+      "benchmark_id": "general-guide-responsible-leadership-under-pressure-2026-12-07",
+      "status": "USER_APPROVED_GOLD_STANDARD",
+      "subsystem": "general-purpose-guide",
+      "query": "What does responsible leadership look like under pressure?",
+      "expected_response": "Responsible leadership under pressure is a blend of clear purpose, ethical grounding, and adaptive action. First, a leader must keep sight of the organization’s core mission and values; this provides a compass when rapid decisions are required. Second, ethical integrity—honesty, fairness, and transparency—must guide choices, even if shortcuts seem tempting.\n\nThird, effective leaders delegate authority and empower teams, so that decision-making is distributed and not bottlenecked at a single point. Fourth, active listening and empathy help leaders gauge stakeholder concerns and adjust tactics in real time. Finally, leaders model resilience: they acknowledge uncertainty, admit mistakes, and use setbacks as learning moments, thereby sustaining trust and morale.\n\nIn practice, this means:\n\n1. **Clarify the mission** before the crisis hits, so that every action can be checked against it.\n2. **Maintain transparency**—share what is known, what is uncertain, and why decisions are made.\n3. **Delegate decisively**—give teams the authority to act within agreed boundaries, freeing the leader to focus on higher-level coordination.\n4. **Listen actively**—seek input from diverse voices, especially those directly affected by the pressure.\n5. **Own mistakes**—when errors occur, admit them openly and outline corrective steps, reinforcing a culture of accountability.\n\nThese practices create a feedback loop: purpose guides action, action informs learning, and learning refines purpose. Over time, such a loop strengthens the organization’s capacity to withstand future pressures.",
+      "expected_doorway": {
+        "title": "The Hidden Dance of Polarity: Navigating Service-to-Self and Service-to-Others in Building High-Performing Societies",
+        "url": null
+      },
+      "doorway_status": "OBSERVED_CONTINUATION_TITLE_URL_UNVERIFIED",
+      "observed_doorway_title": "The Hidden Dance of Polarity: Navigating Service-to-Self and Service-to-Others in Building High-Performing Societies",
+      "rating_out_of_10": 9,
+      "assistant_assessment_out_of_10": 9,
+      "approval_state": "User reviewed the live visitor-facing screenshot and explicitly instructed 'elevate to gold star' on 2026-12-07.",
+      "user_reviewed_response": true,
+      "explicit_user_elevation_approval": true,
+      "elevation_approval_evidence": "User instruction following review of the actual live visitor-facing screenshot: 'elevate to gold star' (2026-12-07).",
+      "assertions": [
+        "Integrates purpose, ethical grounding, and adaptive action into a coherent account of leadership under pressure.",
+        "Moves from leadership principles to concrete institutional practices without losing the governing frame.",
+        "Preserves mission and values as orientation amid rapid decisions and temptation toward shortcuts.",
+        "Emphasizes distributed authority, empowered teams, listening, empathy, resilience, and accountability.",
+        "Provides five actionable practices: clarify mission, maintain transparency, delegate decisively, listen actively, and own mistakes.",
+        "Closes with a feedback loop connecting purpose, action, learning, and refined purpose.",
+        "The related-resource continuation is recorded as observed, but its canonical URL is not asserted without verification."
+      ],
+      "provenance": {
+        "source": "User-provided screenshot of the live Guide response reviewed and explicitly approved for Gold Star elevation on 2026-12-07.",
+        "source_ref": "visitor-facing production response screenshot supplied in conversation",
+        "source_date": "2026-12-07",
+        "evidence_boundary": "Screenshot establishes the exact reviewed response, visible continuation title, and explicit user elevation approval. The continuation destination URL is not independently verified and is not granted canonical doorway authority."
+      },
+      "freeze_policy": "immutable_user_approved_response_quality_exemplar",
+      "known_theme": "responsible leadership, pressure, purpose, ethical integrity, transparency, delegation, empowerment, listening, empathy, resilience, accountability, organizational learning",
+      "runtime_transfer": false,
+      "gold_star_capabilities": {
+        "generation_class": "user_approved_response_quality_exemplar",
+        "standalone_response_quality_exemplar": true,
+        "exact_answer_authority": false,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
+        "reasoning_family": "responsible_leadership_under_pressure",
+        "transferable_discipline": "Standalone response-quality exemplar only; no active runtime/adaptive transfer is authorized.",
+        "abstention_boundary": "Do not treat this response as a universal leadership prescription or as authority to ignore context, safety, rights, or the consequences borne by affected people. Assess the actual stakes, mission, constraints, evidence, and decision authority. No exact-answer authority, deterministic fallback, active quality contribution, or runtime/adaptive transfer is granted."
+      },
+      "transferable_lesson": "Responsible leadership under pressure keeps mission and ethical integrity visible while distributing authority, listening to affected people, adapting in real time, acknowledging mistakes, and learning through an accountable feedback loop.",
+      "transfer_boundary": "Transfer the discipline, not the exact wording or five-point checklist, to leadership and organizational questions where pressure tests purpose, ethics, decision distribution, stakeholder attention, and accountability.",
+      "user_approved_at": "2026-12-07",
+      "numbering_status": "UNASSIGNED",
+      "numbering_unassigned_reason_code": "NO_DISPLAY_SERIAL_AUTHORIZED",
+      "numbering_unassigned_reason": "User authorized Gold Star elevation but did not request or authorize allocation of a display serial. The record identity is benchmark_id; no serial is assigned.",
+      "admission_boundary": "Immutable standalone response-quality exemplar. It is not enabled as runtime exact-answer authority, deterministic fallback, or adaptive-learning contributor.",
+      "question_family_review": {
+        "review_status": "STANDALONE_ONLY",
+        "runtime_transfer_authorized": false,
+        "review_basis": "User-approved screenshot exemplar; no transfer review or runtime validation conducted."
+      },
+      "doorway_policy": "Preserve the visible continuation title as screenshot provenance only; do not treat it as a verified canonical destination until its URL is checked."
     }
   ],
   "last_reconciliation_note": "Admitted general-guide-act-responsibly-without-whole-system-model-2026-12-06 as an immutable standalone response-quality Gold Star exemplar after pre-admission visitor screenshot review and explicit user approval. It grants no runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial.",
@@ -16253,24 +16313,24 @@
     "gold_star_contract": "Gold Star means one thing only: a fully validated, frozen exemplar that actively contributes to adaptive learning. The canonical registry may retain non-Gold-Star evidence and candidate records, but they are excluded from the Gold Star count and runtime Gold Star authority."
   },
   "integrity_audit": {
-    "last_audit_date": "2026-12-06",
-    "approved_gold_star_count": 233,
-    "registry_record_count": 274,
-    "review_reconciliation": "233 approved records: 140 active runtime-transfer contributors and 93 approved non-runtime records, including 92 response-quality exemplars (90 standalone).",
+    "last_audit_date": "2026-12-07",
+    "approved_gold_star_count": 234,
+    "registry_record_count": 275,
+    "review_reconciliation": "234 approved records: 140 active runtime-transfer contributors and 94 approved non-runtime records, including 93 response-quality exemplars (91 standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
     "numbering_reconciliation": "233 approved records; 39 assigned display serials; 194 explicitly UNASSIGNED. No display serial allocated for the measurement-improve/damage-system exemplar.",
-    "unassigned_approved_gold_star_count": 194,
+    "unassigned_approved_gold_star_count": 195,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 140,
     "exact_query_only_successor_count": 1,
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 1,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "general-guide-act-responsibly-without-whole-system-model-2026-12-06 approved by user 2026-12-06 as an immutable standalone response-quality exemplar after pre-admission visitor screenshot review; no runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial.",
+    "last_approval": "general-guide-responsible-leadership-under-pressure-2026-12-07 approved by user 2026-12-07 after live visitor screenshot review as an immutable standalone response-quality exemplar; no runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 92,
-    "standalone_response_quality_exemplar_count": 90
+    "approved_response_quality_exemplar_count": 93,
+    "standalone_response_quality_exemplar_count": 91
   },
   "numbering_policy": {
     "identity_key": "benchmark_id",
@@ -16368,26 +16428,26 @@
     }
   ],
   "audit": {
-    "last_audit_date": "2026-12-06",
-    "approved_gold_star_count": 233,
-    "registry_record_count": 274,
-    "review_reconciliation": "233 approved records: 140 active runtime-transfer contributors and 93 approved non-runtime records, including 92 response-quality exemplars (90 standalone).",
+    "last_audit_date": "2026-12-07",
+    "approved_gold_star_count": 234,
+    "registry_record_count": 275,
+    "review_reconciliation": "234 approved records: 140 active runtime-transfer contributors and 94 approved non-runtime records, including 93 response-quality exemplars (91 standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
     "numbering_reconciliation": "233 approved records; 39 assigned display serials; 194 explicitly UNASSIGNED. No display serial allocated for the measurement-improve/damage-system exemplar.",
-    "unassigned_approved_gold_star_count": 194,
+    "unassigned_approved_gold_star_count": 195,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 140,
     "exact_query_only_successor_count": 1,
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 1,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "general-guide-act-responsibly-without-whole-system-model-2026-12-06 approved by user 2026-12-06 as an immutable standalone response-quality exemplar after pre-admission visitor screenshot review; no runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial.",
+    "last_approval": "general-guide-responsible-leadership-under-pressure-2026-12-07 approved by user 2026-12-07 after live visitor screenshot review as an immutable standalone response-quality exemplar; no runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 92,
-    "standalone_response_quality_exemplar_count": 90
+    "approved_response_quality_exemplar_count": 93,
+    "standalone_response_quality_exemplar_count": 91
   },
-  "last_reconciled": "2026-12-06",
+  "last_reconciled": "2026-12-07",
   "elevation_workflow": {
     "effective_date": "2026-11-15",
     "authority": "LIVE REVIEW BEFORE GOLD STAR ELEVATION",
