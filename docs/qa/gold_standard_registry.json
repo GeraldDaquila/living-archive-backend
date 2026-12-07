@@ -15958,8 +15958,13 @@
       "gold_star_number": null,
       "query": "How should a person act when they cannot model the whole system?",
       "expected_response": "When a person cannot model the whole system, the most reliable approach is to work with the parts that are within their influence, test those interventions, and remain attentive to feedback without claiming to understand the totality. This is a useful, practical posture for acting responsibly in complex situations.\n\nFirst, identify the smallest set of variables you can plausibly affect. In any large system—whether a team, an organization, or a social arrangement—there are always levers that an individual can move: a decision you make, a conversation you initiate, a process you adjust. Focus your attention there rather than trying to predict or control distant outcomes.\n\nSecond, treat your actions as experiments: Make a change, observe what happens, and adjust accordingly. This reversibility keeps you from committing to a course you cannot back out of, and it creates a loop of learning that is itself a form of modeling—just a small, local one.\n\nThird, distinguish between what you can influence and what you cannot. Systems thinking can increase the illusion that everything is connected and therefore everything is controllable. That is rarely the case. Acknowledge the limits of your view; do not fill the gap with assumptions about how the whole works.\n\nFinally, stay attentive to the system’s response. If your small interventions produce unintended consequences, that is information, not failure. It signals that the system is larger than your model, and it invites you to recalibrate rather than double down.\n\nIn short: act on what you can affect, test your actions, acknowledge the system’s scale, and let feedback guide the next step.",
-      "expected_doorway": null,
-      "doorway_status": "INTENTIONALLY_NONE_APPROVED",
+      "expected_doorway": {
+        "title": "ARC XII — Complexity & Systems Thinking",
+        "url": "https://geralddaquila.com/arc-xii-complexity-systems-thinking/",
+        "rationale": "Explore the Archive's pathway from partial visibility and local decisions to unseen interactions, unintended consequences, and system awareness.",
+        "destination_post_id": 40819
+      },
+      "doorway_status": "RELEVANT_DOORWAY_APPROVED",
       "rating_out_of_10": 9.6,
       "approval_state": "User reviewed the live visitor-facing response screenshot and explicitly instructed elevation as Gold Star on 2026-12-06.",
       "user_reviewed_response": true,
@@ -15976,16 +15981,17 @@
       "provenance": {
         "source": "User-provided screenshot of live Living Archive visitor response, reviewed and explicitly approved for Gold Star elevation on 2026-12-06.",
         "source_ref": "live visitor-facing production response; screenshot in conversation.",
-        "evidence_boundary": "Screenshot establishes the displayed question and answer and the user's explicit elevation instruction. It does not independently establish runtime retrieval, provider/model identity, request correlation, Gold Star contribution, or doorway URL.",
+        "evidence_boundary": "Screenshot establishes the displayed question and answer and the user's explicit elevation instruction. It does not independently establish runtime retrieval, provider/model identity, request correlation, Gold Star contribution, or doorway URL. Doorway is now editorially approved under the user's default policy that a relevant Archive doorway should be offered unless it diminishes the visitor experience.",
         "live_render_verification": {
           "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
           "visitor_question": "How should a person act when they cannot model the whole system?",
           "screenshot_filename": "image(20261206-113054).webp",
           "screenshot_sha256": "3d74ff9d27c228d33ac25cee3f0f354c48d5b48cf584bb9e737827a61d916e3b",
-          "doorway_decision": "INTENTIONALLY_NONE",
-          "doorway_title": "",
-          "doorway_url": "",
-          "evidence_boundary": "The screenshot establishes the visitor question and rendered answer reviewed by the user. It does not establish destination URL, request-level provider provenance, deployment identity bound to the screenshot, runtime retrieval, cross-question transfer, or adaptive contribution. No continuation card is visible in the screenshot; the doorway is explicitly withheld, not inferred."
+          "doorway_decision": "SELECTED_RELEVANT_ARCHIVE_DOORWAY",
+          "doorway_title": "ARC XII — Complexity & Systems Thinking",
+          "doorway_url": "https://geralddaquila.com/arc-xii-complexity-systems-thinking/",
+          "evidence_boundary": "The screenshot establishes the visitor question and rendered answer reviewed by the user. It does not establish destination URL, request-level provider provenance, deployment identity bound to the screenshot, runtime retrieval, cross-question transfer, or adaptive contribution. No continuation card is visible in the screenshot; the doorway is explicitly withheld, not inferred.",
+          "doorway_rationale": "Explore the Archive's pathway from partial visibility and local decisions to unseen interactions, unintended consequences, and system awareness."
         },
         "source_date": "2026-12-06",
         "approved_at": "2026-12-06",
@@ -16027,6 +16033,12 @@
         "reviewed_at": "2026-12-06",
         "rationale": "User explicitly reviewed the screenshot and approved Gold Star elevation as a standalone response-quality exemplar. The frozen answer may be served only for this exact normalized question. Cross-question transfer, deterministic fallback, active quality contribution, and display serial remain unauthorized.",
         "related_benchmark_ids": []
+      },
+      "doorway_policy": {
+        "default": "OFFER_RELEVANT_ARCHIVE_DOORWAY",
+        "exception": "Omit only when the doorway is irrelevant or would diminish the overall visitor experience.",
+        "decision_basis": "User's explicit editorial policy, confirmed 2026-12-07.",
+        "selection_method": "Exact-question relevance review; preserve approved response and select existing constitutional/archive content."
       }
     }
   ],
