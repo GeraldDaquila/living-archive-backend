@@ -116,3 +116,12 @@ def test_gold_star_95_case_set_enables_candidate_local_treatment_only():
     assert 'docs/qa/ale_gold_star_95_matched_pair_cases.json' in workflow
     assert 'CAPTURE_ARGS+=(--candidate-local)' in workflow
     assert 'python scripts/capture_gold_star_matched_pairs.py' in workflow
+
+
+def test_pr_contract_job_runs_candidate_local_capture_validity_tests():
+    workflow = _workflow_text()
+    assert "tests/test_gold_star_capture_validity.py" in workflow
+    assert "tests/test_gold_star_95_candidate_local_injection.py" in workflow
+    assert "matched-pair-contract:" in workflow
+    assert "matched-pair-local:" in workflow
+    assert "inputs.run_provider_capture == true" in workflow
