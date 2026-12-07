@@ -12,9 +12,13 @@
 - Preserve the original screenshot, answer text, and visible continuation title unchanged.
 - Do not overwrite the near-miss or represent the drafted successor as already rendered live.
 
-## V2 failure and V3 correction\n\nV2 is not approved as a Gold Star. The user explicitly failed it while preserving the original response as a near-miss. V3 tightens the answer into a direct, scan-friendly four-lens diagnosis: each category states what fails, observable cues, and a discriminating causal test; structural-vs-developmental counterfactual; then a short trace/test/remedy/reassess sequence. It retains harm monitoring, category overlap, and no-blame safeguards.\n\n## Candidate response source of truth
+## V2 failure and V3 correction
 
-The preserved near-miss and revised v2 successor are stored in `tests/fixtures/general-guide-four-lens-diagnosis-successor-review-2026-12-07.json`. This fixture is review evidence, not a canonical Gold Star admission.
+V2 is not approved as a Gold Star. The user explicitly failed it while preserving the original response as a near-miss. V3 tightens the answer into a direct, scan-friendly four-lens diagnosis: each category states what fails, observable cues, and a discriminating causal test; structural-vs-developmental counterfactual; then a short trace/test/remedy/reassess sequence. It retains harm monitoring, category overlap, and no-blame safeguards.
+
+## Candidate response source of truth
+
+The preserved near-miss and revised v3 successor are stored in `tests/fixtures/general-guide-four-lens-diagnosis-successor-review-2026-12-07.json`. This fixture is review evidence, not a canonical Gold Star admission.
 
 - **Benchmark ID:** `general-guide-diagnosis-four-problem-types-successor-v2-2026-12-07`
 - **Candidate assessment:** 9.7/10 (editorial estimate; not live visitor validation; v2 diagnostic-instrument revision)
@@ -41,11 +45,15 @@ The screenshot visibly shows **“When Systems Are Stronger Than Leaders.”** T
 - [ ] Run focused and adjacent QA for four-lens diagnosis, category overlap, evidence testing, cause-matched remedies, and no-blame framing.
 - [ ] Capture the exact successor from the visitor-facing Guide; record question, answer, runtime/deployment identity, screenshot filename, and SHA-256.
 - [ ] Verify answer parity and continuation card title/body/URL against the reviewed live render; independently verify destination page and publication status.
-- [x] User explicitly authorizes continued structural correction and Gold Star elevation intent; this does not waive QA or live-render evidence.\n- [ ] User reviews the actual visitor-facing successor render and confirms final Gold Star elevation.
+- [x] User explicitly authorizes continued structural correction and Gold Star elevation intent; this does not waive QA or live-render evidence.
+- [ ] User reviews the actual visitor-facing successor render and confirms final Gold Star elevation.
 - [ ] Only after review/approval, add required approval, question-family, exemplar, and numbering metadata and rerun validation.
 - [ ] Merge only after gates pass; verify main and deployment status separately.
 
 ## Authority boundary
 
 This PR preserves evidence and adds a reviewable structural candidate. It does not certify live rendering, approve unreviewed text as a Gold Star, authorize serial allocation, or enable exact-answer authority, deterministic fallback, active quality contribution, runtime/adaptive transfer, or ALE reactivation.
-\n## V3 candidate status\n\nV3 is stored in the review fixture with Gold Star capability flags disabled. It is not yet an approved registry exemplar. The next bounded step is focused fixture/question-family QA, then capture the actual visitor-facing answer from the deployed Guide and verify answer parity plus continuation destination. If those checks pass, complete registry admission metadata and tests, then merge and confirm deployment.\n
+
+## V3 candidate status
+
+V3 is stored in the review fixture with Gold Star capability flags disabled. It is not yet an approved registry exemplar. The next bounded step is focused fixture/question-family QA, then capture the actual visitor-facing answer from the deployed Guide and verify answer parity plus continuation destination. If those checks pass, complete registry admission metadata and tests, then merge and confirm deployment.
