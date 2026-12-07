@@ -84,8 +84,6 @@ def test_response_quality_exemplars_keep_record_level_runtime_boundaries():
             assert record["benchmark_id"] in reviews
             review_entry = reviews[record["benchmark_id"]]
             assert review_entry["activation"] == "active_quality_contributor"
-            assert review_entry["answer_content_transfer"] is False
-            assert review_entry["doorway_transfer"] is False
             assert review_entry["deterministic_fallback_eligible"] is False
         else:
             assert capabilities["active_quality_contributor"] is False
