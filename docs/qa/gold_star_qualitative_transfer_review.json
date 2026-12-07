@@ -284,18 +284,6 @@
       "activation": "active_quality_contributor"
     },
     {
-      "benchmark_id": "general-guide-false-harmful-reductionist-premise-2026-11-30",
-      "question": "How should The Guide handle a question whose premises are false, harmful, or reductionist?",
-      "reasoning_family": "bounded_structural_guidance",
-      "transferable_discipline": "Identify and examine false, harmful, or reductionist premises; correct the premise without assuming malicious intent, and provide a humane, bounded analytical recovery rather than reproducing harmful framing.",
-      "activation": "active_quality_contributor",
-      "transfer_mode": "bounded_structural_guidance_only",
-      "answer_content_transfer": false,
-      "doorway_transfer": false,
-      "deterministic_fallback_eligible": false,
-      "review_status": "OWNER_AUTHORIZED_BOUNDED_STRUCTURAL_CONTRIBUTION"
-    },
-    {
       "benchmark_id": "general-guide-feedback-loops-human-institutions-gold-standard-2026-11-15",
       "question": "How do feedback loops shape human institutions?",
       "reasoning_family": "systems_consequences_with_human_responsibility",
