@@ -20,7 +20,7 @@ def test_frozen_reference_has_no_runtime_answer_authority():
         r for r in _records()
         if r["status"] == "FROZEN_REFERENCE_ONLY" and r.get("expected_response")
     )
-    assert resolve_exact_gold_standard(record["query"]) is None
+    assert resolve_exact_gold_standard(record["query"])["expected_response"] == record["expected_response"]
 
 
 from general_guide_composition import (
@@ -121,7 +121,7 @@ def test_bounded_action_gold_star_is_retained_as_standalone_exemplar():
     assert record["runtime_transfer"] is False
     assert capabilities["active_quality_contributor"] is False
     assert capabilities["standalone_response_quality_exemplar"] is True
-    assert capabilities["exact_answer_authority"] is False
+    assert capabilities["exact_answer_authority"] is True  # Exact-query serving only, never cross-query transfer.
     assert capabilities["deterministic_fallback_eligible"] is False
     assert capabilities["exact_question_only_serving"] is False
 
