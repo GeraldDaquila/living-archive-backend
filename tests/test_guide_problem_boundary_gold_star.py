@@ -59,12 +59,13 @@ def test_problem_boundary_candidate_is_approved_and_active_learning():
     assert inventory["benchmark_count"] == len(registry["records"])
     # Structural candidates can be represented by separate diagnostic/candidate records,
     # not only by the legacy provisional-status enum.
-    assert registry["integrity_audit"]["structural_candidates_pending_live_review"] == 1
+    assert registry["integrity_audit"]["structural_candidates_pending_live_review"] == 0
     narrative_candidate = next(item for item in registry["records"] if item["benchmark_id"] == "general-guide-narrative-sensemaking-gold-star-candidate-2026-12-07")
-    assert narrative_candidate["status"] == "CANDIDATE"
-    assert narrative_candidate["gold_star_candidate_state"] == "STRUCTURALLY_CORRECTED_AWAITING_LIVE_REVIEW"
-    assert narrative_candidate["user_reviewed_response"] is False
-    assert narrative_candidate["explicit_user_elevation_approval"] is False
+    assert narrative_candidate["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert narrative_candidate["gold_star_candidate_state"] == "USER_APPROVED_GOLD_STAR"
+    assert narrative_candidate["user_reviewed_response"] is True
+    assert narrative_candidate["explicit_user_elevation_approval"] is True
+    assert narrative_candidate["gold_star_capabilities"]["standalone_response_quality_exemplar"] is True
     assert narrative_candidate["runtime_transfer"] is False
     cultural_symbol = next(item for item in registry["records"] if item["benchmark_id"] == "general-guide-cultural-symbol-interpretation-2026-11-30")
     assert cultural_symbol["status"] == "USER_APPROVED_GOLD_STANDARD"
