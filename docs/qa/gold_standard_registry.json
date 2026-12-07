@@ -16822,6 +16822,64 @@
         "related_benchmark_ids": []
       },
       "admission_boundary": "Immutable standalone response-quality exemplar only; no runtime authority, exact-answer authority, active quality contribution, deterministic fallback eligibility, or display serial."
+    },
+    {
+      "benchmark_id": "general-guide-decentralization-stewardship-accountability-gold-star-2026-12-07",
+      "status": "USER_APPROVED_GOLD_STANDARD",
+      "subsystem": "general-purpose-guide",
+      "query": "When can decentralization improve stewardship, and when can it weaken accountability?",
+      "expected_response": "Decentralization can improve stewardship when it distributes decision-making authority to those who are closest to the resource, knowledge, or community involved. Local actors often have better contextual awareness, stronger incentives to maintain the asset, and more flexibility to adapt practices. In such settings, spreading responsibility can increase resilience, encourage innovation, and reduce bottlenecks that arise from a single, distant authority.\n\nHowever, the same diffusion of power can weaken accountability when clear lines of responsibility are lost. If many actors share control without agreed-upon reporting, monitoring, or sanction mechanisms, it becomes difficult to identify who is answerable for failures or mis-management. Decentralization may also create gaps in oversight if local entities lack the capacity, resources, or transparency standards needed to track outcomes. In these cases, the diffusion of authority can lead to fragmented decision-making, duplicated effort, or even a race to the bottom where each unit pursues its own short-term interests at the expense of the broader goal.\n\nA practical way to evaluate a proposed decentralization move is to ask: Do the actors gaining authority also gain the tools, transparency obligations, and capacity to be held answerable? If the answer is yes, stewardship is likely to improve; if not, accountability may be compromised.\n\n## When decentralization helps stewardship\n\n- The resource or problem is highly context-specific (e.g., community forests, local water systems).\n- Local stakeholders have legitimate, vested interests and sufficient expertise.\n- Robust mechanisms exist for sharing information, coordinating actions, and collectively revising policies.\n\n## When decentralization harms accountability\n\n- There is no clear framework for assigning and tracking responsibility.\n- Oversight institutions are weak, under-funded, or lack authority over the dispersed units.\n- Incentives are misaligned, encouraging short-term gains over long-term sustainability.\n\nThis related Living Archive resource offers a further point of exploration for the subject raised in your question. It is a separate reading pathway, not a claim that the page is the source of every statement in the answer.\n\nCommunity Accountability Systems",
+      "expected_doorway": null,
+      "doorway_status": "NOT_VERIFIED_OR_CAPTURED",
+      "assertions": [
+        "Explains that decentralization can strengthen stewardship through local context, incentives, adaptive flexibility, resilience, and innovation.",
+        "Explains how dispersed authority can weaken accountability when responsibility, reporting, monitoring, sanctions, or oversight capacity are unclear.",
+        "Preserves the practical diagnostic asking whether new authority is accompanied by tools, transparency obligations, and answerability.",
+        "Distinguishes conditions under which decentralization helps stewardship from conditions under which it harms accountability.",
+        "Does not treat decentralization as inherently good or bad; evaluates it through context, capacity, governance mechanisms, and consequences.",
+        "Preserves the displayed continuation label as screenshot evidence only; does not invent or promote a canonical doorway URL."
+      ],
+      "provenance": {
+        "source": "User-supplied screenshot of the live visitor-facing Guide Search response, reviewed and explicitly approved for Gold Star elevation.",
+        "source_path": "conversation attachment image(1).webp",
+        "source_date": "2026-12-07",
+        "live_surface": "Guide visitor-facing Search response",
+        "evidence_boundary": "The screenshot establishes the displayed question, answer text, section headings, bullets, and continuation label. No destination URL or provider invocation provenance is visible; do not claim either. No runtime/adaptive transfer, held-out transfer, or measured visitor outcomes are established.",
+        "review_assessment": "Assistant assessment: 9.1/10. This is an assistant assessment, not a user-assigned numerical rating.",
+        "visible_continuation_title": "Community Accountability Systems",
+        "visible_continuation_copy": "This related Living Archive resource offers a further point of exploration for the subject raised in your question. It is a separate reading pathway, not a claim that the page is the source of every statement in the answer.",
+        "doorway_verification": {
+          "status": "NOT_VERIFIED_OR_CAPTURED",
+          "title": "Community Accountability Systems",
+          "url": null,
+          "rationale": "The screenshot shows a continuation label and framing copy but no canonical destination URL. Preserve as displayed provenance; do not assert a verified link."
+        }
+      },
+      "assistant_assessment_out_of_10": 9.1,
+      "rating_out_of_10": null,
+      "freeze_policy": "immutable_user_approved_gold_standard",
+      "user_reviewed_response": true,
+      "explicit_user_elevation_approval": true,
+      "approval_state": "USER APPROVED GOLD STAR — EXACT LIVE RESPONSE REVIEWED; STANDALONE RESPONSE-QUALITY EXEMPLAR ONLY",
+      "user_approved_at": "2026-12-07",
+      "elevation_approval_evidence": "The user reviewed the screenshot of the live visitor-facing response, received the quality assessment, and explicitly instructed: 'elevate to gold star'.",
+      "runtime_transfer": false,
+      "gold_star_capabilities": {
+        "generation_class": "user_approved_live_exemplar",
+        "standalone_response_quality_exemplar": true,
+        "exact_answer_authority": false,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
+        "reasoning_family": "decentralized_authority_with_accountable_stewardship",
+        "transferable_discipline": "Evaluate decentralization by whether locally situated authority improves contextual stewardship while retaining clear responsibility, reporting, monitoring, sanctions, oversight capacity, and answerability. Authority should be accompanied by the means and obligations needed to remain accountable.",
+        "abstention_boundary": "Do not treat decentralization as inherently beneficial or harmful. Assess local context, legitimacy, expertise, coordination, oversight, capacity, incentives, and accountability. Do not transfer the exemplar's exact answer or continuation label to unrelated questions."
+      },
+      "reasoning_family": "decentralized_authority_with_accountable_stewardship",
+      "transferable_lesson": "Decentralization supports stewardship when authority moves closer to context and capacity, while accountability remains explicit, resourced, transparent, and enforceable.",
+      "transfer_boundary": "Transfer the evaluation discipline, not the exemplar-specific wording, examples, or unverified continuation destination.",
+      "numbering_status": "UNASSIGNED",
+      "numbering_unassigned_reason_code": "NO_SERIAL_AUTHORIZED",
+      "numbering_unassigned_reason": "User authorized Gold Star elevation but did not authorize a display serial allocation; preserve numbering as unassigned under canonical policy."
     }
   ],
   "last_reconciliation_note": "Added general-guide-organizational-systems-reward-truth-telling-2026-12-07 after user review of exact visitor-facing screenshot and explicit Gold Star elevation instruction on 2026-12-07. Immutable standalone response-quality exemplar only. No runtime transfer, ALE activation, exact-answer authority, deterministic fallback, active quality contribution, or serial allocation. Screenshot shows continuation title but not independently verified destination URL or publication status. Registry inventory reconciled from canonical records.",
@@ -17070,7 +17128,7 @@
   ],
   "audit": {
     "last_audit_date": "2026-12-07",
-    "approved_gold_star_count": 242,
+    "approved_gold_star_count": 243,
     "registry_record_count": 284,
     "review_reconciliation": "242 approved records: 140 active runtime-transfer contributors and 102 approved non-runtime records; qualitative review reconciles exactly to the canonical runtime-active cohort.",
     "numbered_gold_star_record_count": 39,
@@ -17083,10 +17141,10 @@
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 0,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "Hindsight accountability response approved on 2026-12-07 as an immutable standalone response-quality exemplar only; no runtime contribution or serial allocation.",
+    "last_approval": "Decentralization-and-accountability response approved on 2026-12-07 as an immutable standalone response-quality exemplar only; no runtime contribution or serial allocation.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 101,
-    "standalone_response_quality_exemplar_count": 99,
+    "approved_response_quality_exemplar_count": 102,
+    "standalone_response_quality_exemplar_count": 100,
     "active_runtime_contributor_count": 140
   },
   "last_reconciled": "2026-12-07",
@@ -17160,6 +17218,14 @@
   "approval_history": [
     {
       "benchmark_id": "general-guide-organizational-systems-reward-truth-telling-2026-12-07",
+      "user_approval_date": "2026-12-07",
+      "approval_evidence": "Explicit user instruction: elevate to gold star, after screenshot review.",
+      "state": "IMMUTABLE_STANDALONE_RESPONSE_QUALITY_EXEMPLAR",
+      "runtime_transfer": false,
+      "display_serial": "UNASSIGNED"
+    },
+    {
+      "benchmark_id": "general-guide-decentralization-stewardship-accountability-gold-star-2026-12-07",
       "user_approval_date": "2026-12-07",
       "approval_evidence": "Explicit user instruction: elevate to gold star, after screenshot review.",
       "state": "IMMUTABLE_STANDALONE_RESPONSE_QUALITY_EXEMPLAR",
