@@ -396,7 +396,6 @@ def test_exact_gold_standard_preserves_answer_and_enriches_only_matching_doorway
     assert result["recommendation"] == {
         "title": exact_standard["doorway_title"],
         "url": exact_standard["doorway_url"],
-        "rationale": expected_rationale,
     }
     assert result["canonical_doorway"] == result["recommendation"]
     assert result["doorway_rationale"] == expected_rationale
