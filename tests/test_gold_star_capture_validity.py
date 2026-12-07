@@ -56,16 +56,18 @@ def test_provider_route_response_must_match_final_answer():
     assert "provider_vs_final_response_hash_mismatch" in failures
 
 
-def test_any_boundary_fallback_or_nonresponse_disqualifies_arm():
+def test_same_lane_failed_attempt_is_reported_but_does_not_disqualify_verified_final():
     arm = valid_arm()
     arm["provider_boundary_attempts"].append({
-        "provider_invoked": True, "outcome": "timeout", "fallback_reason": "timeout"
+        "provider_invoked": True, "provider": "groq",
+        "model": "openai/gpt-oss-120b", "outcome": "timeout",
+        "fallback_reason": "retry_after_timeout",
     })
     failures = arm_validity(
         arm, expected_provider="groq", expected_model="openai/gpt-oss-120b"
     )
-    assert "provider_boundary_fallback_observed" in failures
-    assert "provider_boundary_nonresponse_observed" in failures
+    assert failures == []
+    assert "provider_attempt_nonresponse_before_or_alongside_success" in arm_attempt_history_warnings(arm)
 
 
 def test_pair_requires_treatment_only_injection_and_both_clean_arms():
