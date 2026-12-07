@@ -21,19 +21,19 @@
   },
   "successor": {
     "benchmark_id": "general-guide-diagnosis-four-problem-types-successor-v3-2026-12-07",
-    "status": "GOLD_STAR_ELEVATION_CANDIDATE_USER_AUTHORIZED_PENDING_LIVE_RENDER_AND_QA",
-    "rating_out_of_10": 9.8,
+    "status": "USER_APPROVED_GOLD_STANDARD",
+    "rating_out_of_10": 9.6,
     "expected_response": "Leaders diagnose whether a problem is technical, relational, structural, or developmental by asking **where the failure is produced, what keeps reproducing it, and what evidence would distinguish the causes.** Treat these as overlapping hypotheses—not labels for people.\n\n- **Technical — the method, tool, information, or process fails.** Look for repeatable breakdowns at a particular step, faulty inputs, unreliable outputs, or errors that persist despite clear roles and good coordination. Trace and reproduce the failure; test whether repairing the process or tool changes the result.\n- **Relational — trust, communication, or coordination fails.** Look for withheld concerns, recurring conflict, broken commitments, or unsafe feedback. Compare participants’ accounts and locate where understanding, agreement, or follow-through breaks; test a targeted repair to communication, trust, or coordination.\n- **Structural — the arrangement keeps generating the problem.** Look for recurring failure across people or teams, conflicting authority, overload, workflow bottlenecks, or incentives that reward one outcome while damaging another. Ask: could a capable person following the current rules and setup still produce this failure? If yes, redesign the arrangement rather than relying on individual workarounds.\n- **Developmental — a needed capability is not yet reliably formed or available.** Look for a specific skill, knowledge, judgment, or experience gap, with performance improving under appropriate support. Clarify expectations, offer practice or coaching, then check whether capability develops and becomes sustainable. Do not call it a developmental problem when a capable person is blocked by the system.\n\n**A practical diagnosis:** describe the observable failure and who is affected; trace the chain from conditions to outcome; compare the four explanations with evidence and counterfactuals; make a small, reversible test of the leading cause; monitor results and unintended harm; then match the remedy to the cause and reassess. If the prediction fails, revise the diagnosis. Several causes may be operating together.\n\n**In short:** technical = the method breaks; relational = coordination or trust breaks; structural = the system reproduces the failure; developmental = capability needs to form. Diagnose conditions, not character, and verify the remedy in real outcomes.",
     "gold_star_capabilities": {
-      "generation_class": "provisional_response_quality_candidate",
-      "standalone_response_quality_exemplar": false,
+      "generation_class": "user_approved_response_quality_exemplar",
+      "standalone_response_quality_exemplar": true,
       "exact_answer_authority": false,
-      "active_quality_contribution": false,
+      "active_quality_contributor": false,
       "deterministic_fallback_eligible": false,
       "runtime_transfer": false,
       "ALE_activation": false
     },
-    "transfer_boundary": "V3 user-authorized Gold Star elevation candidate; admission and serial allocation blocked pending fixture/focused QA and exact live visitor render verification. No runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or ALE activation.",
+    "transfer_boundary": "Immutable standalone response-quality exemplar only. No runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or ALE activation.",
     "diagnostic_structure": [
       "directly answers and distinguishes all four lenses",
       "observable cues plus causal test per lens",
@@ -42,7 +42,24 @@
       "reversible cause test and outcome/harm checks",
       "cause-matched remedy and reassessment",
       "overlap and no-blame boundary"
-    ]
+    ],
+    "gold_star_candidate_state": "USER_APPROVED_GOLD_STAR",
+    "approval_state": "USER APPROVED GOLD STAR — EXACT LIVE SCREENSHOT RESPONSE; STANDALONE RESPONSE-QUALITY EXEMPLAR ONLY",
+    "user_reviewed_response": true,
+    "explicit_user_elevation_approval": true,
+    "provenance": {
+      "source": "User-provided screenshot of exact live visitor-facing Guide response, reviewed and explicitly approved for Gold Star elevation.",
+      "source_date": "2026-12-07",
+      "source_ref": "current conversation image attachment image(9).webp",
+      "screenshot_filename": "image(9).webp",
+      "screenshot_sha256": "8a8b5648d7ee2c9fa3836b7fc6307656e5535e26b649f84550326ef9a8b4d2ed",
+      "approval_evidence": "Explicit user instruction in conversation: elevate to gold star, following review of live visitor-facing screenshot.",
+      "live_surface": "Living Archive Guide visitor-facing Search response",
+      "evidence_boundary": "Screenshot establishes exact question, answer text, and visible continuation title. Destination URL and published page status are not established by this screenshot. It does not establish provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes."
+    },
+    "numbering_status": "UNASSIGNED",
+    "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+    "numbering_unassigned_reason": "Gold Star elevation authorized; no human-facing display serial allocation requested."
   },
-  "review_disposition": "User explicitly rejected v2 as Gold Star (Gold-Star fail), directed preservation as near-miss, and authorized continued structural correction toward Gold Star. V3 candidate is shorter, direct, lens-by-lens, evidence-tested, and cause-matched. Final Gold Star registry admission remains gated on QA and live visitor render parity."
+  "review_disposition": "User reviewed the live visitor screenshot and explicitly instructed elevation to Gold Star. Candidate admitted as immutable standalone response-quality exemplar; no runtime/ALE transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial allocated."
 }
