@@ -16442,6 +16442,108 @@
         "decision_basis": "User's explicit editorial policy, confirmed 2026-12-07.",
         "selection_method": "Exact-question relevance review; preserve approved response and select existing constitutional/archive content."
       }
+    },
+    {
+      "subsystem": "general-purpose-guide",
+      "benchmark_id": "general-guide-diagnosis-four-problem-types-near-miss-2026-12-07",
+      "status": "RECOVERED_DIAGNOSTIC_FIXTURE_NOT_GOLD_STANDARD",
+      "query": "How should leaders diagnose whether a problem is technical, relational, structural, or developmental?",
+      "expected_response": "To tell whether the revised approach is reducing harm, first describe what the harm looked like before the change and choose a few observable signs to track. These might include how often the problem occurs, who is affected after each report, or whether people feel safer in the specific situation. Compare those observations with the starting point over time rather than relying on the group's confidence or a single encouraging example.\n\nAsk the people most affected whether their experience has changed, and check for unintended consequences or people who may still be harmed. If the evidence is mixed, treat that as a reason to adjust and keep observing—not as proof of success or failure. The key test is whether the change improves real experiences and whether that improvement holds up when the group looks for evidence that could challenge its own belief.",
+      "expected_doorway": {
+        "title": "When Systems Are Stronger Than Leaders",
+        "url": null,
+        "rationale": "The screenshot shows this related-resource title. Its destination URL was not captured or independently verified; preserve the visible title without inferring a target."
+      },
+      "doorway_status": "VISIBLE_TITLE_ONLY_URL_UNVERIFIED",
+      "rating": 7.8,
+      "rating_out_of_10": 7.8,
+      "known_theme": "leadership diagnosis; technical; relational; structural; developmental; harm reduction; observation; evidence-based adjustment",
+      "runtime_transfer": false,
+      "gold_star_candidate_state": "PRESERVED_IMMUTABLE_NEAR_MISS",
+      "numbering_status": "UNASSIGNED",
+      "freeze_policy": "Preserve the exact screenshot response and visible continuation title as immutable near-miss evidence. Do not serve it as a Gold Star answer or transfer its content into other questions. A structurally corrected successor is a separate record and requires actual visitor-facing review and explicit elevation approval.",
+      "assertions": [
+        "The original answer gives useful harm-monitoring advice but does not answer the requested distinction among technical, relational, structural, and developmental problem types.",
+        "Preserve the original visitor-facing answer and doorway title exactly as screenshot evidence.",
+        "Do not overwrite, silently revise, or elevate this near-miss record.",
+        "A successor must define and distinguish all four diagnostic lenses and connect each to evidence and a proportionate remedy."
+      ],
+      "provenance": {
+        "source": "User-provided visitor-facing Guide screenshot",
+        "source_date": "2026-12-07",
+        "source_path": "conversation screenshot in this chat",
+        "screenshot_filename": "image(3).webp",
+        "screenshot_sha256": "0d1b7e12e7aeb29453034b0f35a1491c07539e30a3aac4c615af7288cd0848de",
+        "evidence_boundary": "The screenshot establishes the exact question, answer text, and visible continuation title. The near-miss classification and structural deficiency are evaluator judgments; no provider provenance, runtime transfer, or live deployment state is implied."
+      },
+      "calibration_assessment": {
+        "evaluator_rating_out_of_10": 7.8,
+        "classification": "FOUR_LENS_LEADERSHIP_DIAGNOSIS_QUESTION_ALIGNMENT_NEAR_MISS",
+        "strengths": [
+          "Evidence-based harm monitoring",
+          "Acknowledges mixed evidence and unintended consequences",
+          "Encourages affected-person feedback and iterative adjustment",
+          "Relevant visible continuation resource"
+        ],
+        "deficiency": "The response primarily evaluates whether a revised approach is reducing harm. It does not provide a framework to distinguish technical, relational, structural, and developmental causes, nor pair each cause with a diagnostic test and fitting remedy.",
+        "correction_target": "Answer the exact four-type diagnosis question with distinct lenses, observable signals, and cause-matched remedies; preserve the evidence-and-harm validation discipline."
+      },
+      "numbering_unassigned_reason_code": "NOT_APPROVED_NON_GOLD_STAR_NEAR_MISS",
+      "numbering_unassigned_reason": "This immutable screenshot near-miss is diagnostic evidence only, not a USER_APPROVED_GOLD_STANDARD record; it has no Gold Star serial and is excluded from the approved inventory."
+    },
+    {
+      "subsystem": "general-purpose-guide",
+      "benchmark_id": "general-guide-diagnosis-four-problem-types-successor-2026-12-07",
+      "status": "CANDIDATE",
+      "query": "How should leaders diagnose whether a problem is technical, relational, structural, or developmental?",
+      "expected_response": "Leaders can diagnose whether a problem is technical, relational, structural, or developmental by asking **where the breakdown occurs—and what evidence would distinguish one cause from another.** These categories can overlap, so treat them as working hypotheses rather than labels to settle on too quickly.\n\n**Technical — the method or tool is not working.** The process, information, equipment, or procedure may be unreliable, unavailable, or poorly designed. Look for repeatable errors, failed handoffs, inconsistent outputs, or breakdowns that persist even when people understand the task and roles are clear. Test the process directly: reproduce the failure, inspect the workflow, and check whether a specific tool or step is responsible.\n\n**Relational — people cannot work together effectively.** The issue may involve mistrust, unresolved conflict, poor communication, fear of speaking up, or damaged commitments. Look for withheld information, recurring interpersonal friction, assumptions that go untested, or people avoiding necessary conversations. Listen separately to those involved, compare their accounts, and observe whether clearer agreements or safer dialogue change the pattern.\n\n**Structural — the system keeps producing the problem.** Roles, authority, incentives, workload, rules, or decision paths may conflict or leave critical work unsupported. Look for repeated problems across different people, local workarounds, decisions trapped between roles, or behavior that makes sense under the current incentives but harms the wider system. Map responsibility and decision rights, follow where costs and benefits land, and test whether changing a system condition alters the outcome.\n\n**Developmental — the capacity needed has not yet formed.** People may lack the knowledge, skill, judgment, confidence, or experience the situation requires. Look for difficulty that persists despite workable tools, clear roles, and supportive relationships; performance may improve with coaching, practice, feedback, or scaffolding. Check what the person can do with support, then see whether targeted learning produces durable improvement.\n\nA practical diagnosis starts with a specific recurring problem, not a broad judgment about a person or team. Describe what happens, when it happens, who is affected, and what a better outcome would look like. Ask those closest to the work what they experience; trace the sequence and conditions around the failure; and compare the four hypotheses against observable evidence. Where possible, make one small, reversible change that tests the leading explanation.\n\nChoose the remedy to match the cause: repair a process or tool, rebuild trust and agreements, redesign roles or incentives, or strengthen capability through learning and practice. If the problem persists, revisit the diagnosis—several causes may be interacting. The aim is not to assign a category or blame, but to find the conditions that reproduce the problem, reduce harm, and verify that people's real experience improves.",
+      "expected_doorway": {
+        "title": "When Systems Are Stronger Than Leaders",
+        "url": null,
+        "rationale": "The visitor screenshot shows this relevant continuation title. Destination URL and page identity are not yet independently verified; do not infer or invent them."
+      },
+      "doorway_status": "VISIBLE_TITLE_ONLY_URL_UNVERIFIED",
+      "known_theme": "leadership diagnosis; technical failure; relational breakdown; structural causes; developmental capacity; cause-matched remedy; evidence; harm reduction",
+      "runtime_transfer": false,
+      "gold_star_candidate_state": "STRUCTURALLY_UPGRADED_SUCCESSOR_PENDING_LIVE_RENDER_AND_USER_REVIEW",
+      "gold_star_capabilities": {
+        "generation_class": "provisional_response_quality_candidate",
+        "standalone_response_quality_exemplar": false,
+        "exact_answer_authority": false,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
+        "reasoning_family": "four_lens_leadership_problem_diagnosis",
+        "transferable_discipline": "Distinguish technical process/tool failure, relational trust/coordination breakdown, structural system-generated conditions, and developmental capability gaps; use observable evidence and proportionate tests to identify causes and choose cause-matched remedies.",
+        "abstention_boundary": "Do not treat the four categories as mutually exclusive or as fixed labels for people. Do not infer cause from a single symptom, prescribe a remedy without testing, or transfer this exact answer, doorway, exact-answer authority, deterministic fallback, active quality contribution, or ALE activation."
+      },
+      "transferable_lesson": "Diagnose by locating the breakdown and testing competing hypotheses across technical, relational, structural, and developmental lenses; choose remedies that address the reproducing cause and verify improvement in affected people's experience.",
+      "transfer_boundary": "Candidate response-quality exemplar only. No runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or ALE reactivation.",
+      "provenance": {
+        "source": "User-provided screenshot of original visitor-facing response; structurally corrected successor drafted following user's explicit instruction to preserve near-miss and turn the corrected response into a Gold Star.",
+        "source_date": "2026-12-07",
+        "source_ref": "conversation screenshot and review thread",
+        "screenshot_filename": "image(3).webp",
+        "screenshot_sha256": "0d1b7e12e7aeb29453034b0f35a1491c07539e30a3aac4c615af7288cd0848de",
+        "evidence_boundary": "The screenshot is immutable near-miss evidence. The successor answer is a proposed candidate, not yet captured as the visitor-facing live render or user-reviewed in production. No Gold Star admission or runtime authority is established."
+      },
+      "freeze_policy": "provisional_candidate_pending_live_review",
+      "assertions": [
+        "Directly answer the exact question and distinguish technical, relational, structural, and developmental diagnoses.",
+        "For each lens, identify the likely locus of breakdown, observable signals, and a practical diagnostic test.",
+        "Treat the categories as working hypotheses that can overlap, not mutually exclusive labels or blame assignments.",
+        "Start from a specific recurring problem, define affected people and desired outcome, and test hypotheses against observable evidence.",
+        "Choose a cause-matched remedy: process/tool repair, relational repair, structural redesign, or capability development.",
+        "Validate whether the intervention improves real experience and reduces harm; revise diagnosis if evidence does not fit.",
+        "Preserve the original screenshot response as an immutable near-miss; successor is a distinct candidate.",
+        "No runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or ALE activation."
+      ],
+      "rating": 9.5,
+      "rating_out_of_10": 9.5,
+      "assistant_assessment_out_of_10": 9.5,
+      "review_state": "STRUCTURAL_FIX_COMPLETE; CANDIDATE_PENDING_EXACT_LIVE_RENDER, DOORWAY_PARITY, REGISTRY_VALIDATION, QUESTION_FAMILY_AUDIT, AND USER_REVIEW",
+      "numbering_status": "UNASSIGNED",
+      "numbering_unassigned_reason_code": "NOT_APPROVED_CANDIDATE_PENDING_LIVE_REVIEW",
+      "numbering_unassigned_reason": "The successor is a candidate only until the actual visitor-facing render is reviewed and explicitly approved; no Gold Star serial is allocated."
     }
   ],
   "last_reconciliation_note": "Approved narrative-sensemaking corrected response as an immutable standalone response-quality Gold Star after user review of live visitor screenshot and explicit elevation approval on 2026-12-07. Original near-miss remains preserved; no runtime transfer or exact-answer authority.",
@@ -16691,7 +16793,7 @@
   "audit": {
     "last_audit_date": "2026-12-07",
     "approved_gold_star_count": 237,
-    "registry_record_count": 280,
+    "registry_record_count": 282,
     "review_reconciliation": "237 approved records: 140 active runtime-transfer contributors and 97 approved non-runtime records, including 96 response-quality exemplars (94 explicitly designated standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
@@ -16701,13 +16803,14 @@
     "active_quality_contributor_count": 140,
     "exact_query_only_successor_count": 1,
     "superseded_historical_reference_count": 1,
-    "pending_approval_evidence_count": 1,
-    "structural_candidates_pending_live_review": 0,
+    "pending_approval_evidence_count": 2,
+    "structural_candidates_pending_live_review": 1,
     "last_approval": "general-guide-archive-fragmentation-relational-synthesis-gold-star-2026-12-07 explicitly elevated by user 2026-12-07 after live visitor screenshot review as an immutable standalone response-quality exemplar; no runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial.",
     "calibration_candidates_pending_user_review": 0,
     "approved_response_quality_exemplar_count": 96,
     "standalone_response_quality_exemplar_count": 94,
-    "active_runtime_contributor_count": 140
+    "active_runtime_contributor_count": 140,
+    "last_reconciliation_note": "Preserved the 2026-12-07 four-lens leadership diagnosis visitor response as immutable near-miss and added a distinct structurally corrected successor candidate; candidate awaits exact live render, doorway verification, registry/family QA, and user review. No Gold Star admission or runtime transfer."
   },
   "last_reconciled": "2026-12-07",
   "elevation_workflow": {
