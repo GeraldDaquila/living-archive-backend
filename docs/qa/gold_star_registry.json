@@ -13179,7 +13179,7 @@
         "abstention_boundary": "Do not assume dissent is automatically correct or that a systemic diagnosis is proven. Verify claims in context; no exact answer, deterministic fallback, active quality contribution, runtime transfer, or ALE activation."
       },
       "question_family_review": {
-        "family_id": "qf-a9ca1776ccfe120f",
+        "family_id": "qf-127567176ec8c645",
         "classification": "NEW_QUESTION_FAMILY",
         "reviewed_by": "user",
         "reviewed_at": "2026-12-07",
