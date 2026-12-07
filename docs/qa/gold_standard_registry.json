@@ -16242,7 +16242,7 @@
       },
       "doorway_status": "VERIFIED_CANONICAL_DESTINATION",
       "rating": null,
-      "rating_out_of_10": 9.6,
+      "rating_out_of_10": null,
       "approval_state": "Structural correction candidate; awaiting actual visitor-facing production review and explicit final approval under the registry elevation workflow.",
       "user_reviewed_response": false,
       "explicit_user_elevation_approval": false,
@@ -16281,10 +16281,11 @@
         "Avoid ungrounded claims about cognitive science and do not fabricate citations or real-world case claims.",
         "Preserve exact-question authority boundaries; no runtime transfer, deterministic fallback, active quality contribution, or ALE reactivation.",
         "Live production response must be reviewed and explicitly approved before Gold Star elevation."
-      ]
+      ],
+      "freeze_policy": "Immutable candidate benchmark pending live visitor-facing review and explicit user approval. Not a Gold Star yet; no exact-answer authority, runtime transfer, deterministic fallback, or active quality contribution. After production review, any approved elevation must be a separate governed registry state change and test freeze."
     }
   ],
-  "last_reconciliation_note": "Added the exact screenshot response as immutable near-miss evidence and a separate structurally corrected narrative-sensemaking Gold Star candidate. Candidate is not approved, active, or exact-answer authoritative; live review and explicit approval remain required.",
+  "last_reconciliation_note": "Registry count reconciled after preserving one immutable narrative-sensemaking near-miss and adding one separate corrected candidate awaiting live review. Approved Gold Star count remains unchanged; the candidate has no runtime or exact-answer authority.",
   "learning_contract": {
     "contract_id": "living-archive-guide-continuous-learning-loop",
     "contract_version": "1.0.0",
@@ -16415,7 +16416,7 @@
   "integrity_audit": {
     "last_audit_date": "2026-12-07",
     "approved_gold_star_count": 234,
-    "registry_record_count": 276,
+    "registry_record_count": 278,
     "review_reconciliation": "234 approved records: 140 active runtime-transfer contributors and 94 approved non-runtime records, including 93 response-quality exemplars (91 standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
@@ -16426,9 +16427,9 @@
     "exact_query_only_successor_count": 1,
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 1,
-    "structural_candidates_pending_live_review": 0,
+    "structural_candidates_pending_live_review": 1,
     "last_approval": "general-guide-responsible-leadership-under-pressure-2026-12-07 approved by user 2026-12-07 after live visitor screenshot review as an immutable standalone response-quality exemplar; no runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial.",
-    "calibration_candidates_pending_user_review": 0,
+    "calibration_candidates_pending_user_review": 1,
     "approved_response_quality_exemplar_count": 93,
     "standalone_response_quality_exemplar_count": 91
   },
@@ -16530,7 +16531,7 @@
   "audit": {
     "last_audit_date": "2026-12-07",
     "approved_gold_star_count": 234,
-    "registry_record_count": 276,
+    "registry_record_count": 278,
     "review_reconciliation": "234 approved records: 140 active runtime-transfer contributors and 94 approved non-runtime records, including 93 response-quality exemplars (91 standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
@@ -16541,9 +16542,9 @@
     "exact_query_only_successor_count": 1,
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 1,
-    "structural_candidates_pending_live_review": 0,
+    "structural_candidates_pending_live_review": 1,
     "last_approval": "general-guide-responsible-leadership-under-pressure-2026-12-07 approved by user 2026-12-07 after live visitor screenshot review as an immutable standalone response-quality exemplar; no runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial.",
-    "calibration_candidates_pending_user_review": 0,
+    "calibration_candidates_pending_user_review": 1,
     "approved_response_quality_exemplar_count": 93,
     "standalone_response_quality_exemplar_count": 91
   },
