@@ -16131,9 +16131,10 @@
       "expected_response": "Responsible leadership under pressure is a blend of clear purpose, ethical grounding, and adaptive action. First, a leader must keep sight of the organization’s core mission and values; this provides a compass when rapid decisions are required. Second, ethical integrity—honesty, fairness, and transparency—must guide choices, even if shortcuts seem tempting.\n\nThird, effective leaders delegate authority and empower teams, so that decision-making is distributed and not bottlenecked at a single point. Fourth, active listening and empathy help leaders gauge stakeholder concerns and adjust tactics in real time. Finally, leaders model resilience: they acknowledge uncertainty, admit mistakes, and use setbacks as learning moments, thereby sustaining trust and morale.\n\nIn practice, this means:\n\n1. **Clarify the mission** before the crisis hits, so that every action can be checked against it.\n2. **Maintain transparency**—share what is known, what is uncertain, and why decisions are made.\n3. **Delegate decisively**—give teams the authority to act within agreed boundaries, freeing the leader to focus on higher-level coordination.\n4. **Listen actively**—seek input from diverse voices, especially those directly affected by the pressure.\n5. **Own mistakes**—when errors occur, admit them openly and outline corrective steps, reinforcing a culture of accountability.\n\nThese practices create a feedback loop: purpose guides action, action informs learning, and learning refines purpose. Over time, such a loop strengthens the organization’s capacity to withstand future pressures.",
       "expected_doorway": {
         "title": "The Hidden Dance of Polarity: Navigating Service-to-Self and Service-to-Others in Building High-Performing Societies",
-        "url": null
+        "url": "https://geralddaquila.com/2025/05/03/the-hidden-dance-of-polarity-navigating-service-to-self-and-service-to-others-in-building-high-performing-societies/",
+        "rationale": "This related Archive essay extends the inquiry into leadership, ethical service, and the balance between individual aims and collective well-being."
       },
-      "doorway_status": "OBSERVED_CONTINUATION_TITLE_URL_UNVERIFIED",
+      "doorway_status": "VERIFIED_CANONICAL_DESTINATION",
       "observed_doorway_title": "The Hidden Dance of Polarity: Navigating Service-to-Self and Service-to-Others in Building High-Performing Societies",
       "rating_out_of_10": 9,
       "assistant_assessment_out_of_10": 9,
@@ -16162,12 +16163,14 @@
       "gold_star_capabilities": {
         "generation_class": "user_approved_response_quality_exemplar",
         "standalone_response_quality_exemplar": true,
-        "exact_answer_authority": false,
+        "exact_answer_authority": true,
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
         "reasoning_family": "responsible_leadership_under_pressure",
         "transferable_discipline": "Standalone response-quality exemplar only; no active runtime/adaptive transfer is authorized.",
-        "abstention_boundary": "Do not treat this response as a universal leadership prescription or as authority to ignore context, safety, rights, or the consequences borne by affected people. Assess the actual stakes, mission, constraints, evidence, and decision authority. No exact-answer authority, deterministic fallback, active quality contribution, or runtime/adaptive transfer is granted."
+        "abstention_boundary": "Do not treat this response as a universal leadership prescription or as authority to ignore context, safety, rights, or the consequences borne by affected people. Assess the actual stakes, mission, constraints, evidence, and decision authority. No exact-answer authority, deterministic fallback, active quality contribution, or runtime/adaptive transfer is granted.",
+        "exact_question_only_serving": true,
+        "runtime_adaptive_transfer": false
       },
       "transferable_lesson": "Responsible leadership under pressure keeps mission and ethical integrity visible while distributing authority, listening to affected people, adapting in real time, acknowledging mistakes, and learning through an accountable feedback loop.",
       "transfer_boundary": "Transfer the discipline, not the exact wording or five-point checklist, to leadership and organizational questions where pressure tests purpose, ethics, decision distribution, stakeholder attention, and accountability.",
@@ -16175,13 +16178,13 @@
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_DISPLAY_SERIAL_AUTHORIZED",
       "numbering_unassigned_reason": "User authorized Gold Star elevation but did not request or authorize allocation of a display serial. The record identity is benchmark_id; no serial is assigned.",
-      "admission_boundary": "Immutable standalone response-quality exemplar. It is not enabled as runtime exact-answer authority, deterministic fallback, or adaptive-learning contributor.",
+      "admission_boundary": "Serve the immutable approved answer only for the exact normalized visitor question. Do not transfer answer wording, doorway, or reasoning to related questions. Runtime/adaptive learning contribution remains disabled.",
       "question_family_review": {
         "review_status": "STANDALONE_ONLY",
         "runtime_transfer_authorized": false,
         "review_basis": "User-approved screenshot exemplar; no transfer review or runtime validation conducted."
       },
-      "doorway_policy": "Preserve the visible continuation title as screenshot provenance only; do not treat it as a verified canonical destination until its URL is checked."
+      "doorway_policy": "Canonical URL verified against the published Living Archive page on 2026-12-07. Exact-question answer authority only; no broad runtime transfer."
     }
   ],
   "last_reconciliation_note": "Admitted general-guide-act-responsibly-without-whole-system-model-2026-12-06 as an immutable standalone response-quality Gold Star exemplar after pre-admission visitor screenshot review and explicit user approval. It grants no runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial.",
