@@ -180,15 +180,15 @@ def test_new_standalone_exemplar_uses_assistant_derived_family_classification():
     record["question_family_review"] = {
         "family_id": family_id,
         "classification": "STANDALONE_RESPONSE_QUALITY_EXEMPLAR",
-        "reviewed_by": "assistant",
+        "reviewed_by": "user",
         "reviewed_at": "2026-12-07",
-        "rationale": "Assistant exact-question audit establishes a distinct standalone family; owner elevation approval is recorded separately.",
-        "related_benchmark_ids": [],
+        "rationale": "Owner approves this exact response as a standalone exemplar; the audit separately records the repeated question-family classification.",
+        "related_benchmark_ids": ["general-guide-archive-cosmology-epistemic-discernment-2026-11-28"],
     }
     candidate["records"].append(record)
     assert module.validate_new_approval_reviews(candidate, baseline) == []
-    record["question_family_review"]["reviewed_by"] = "user"
-    assert any("requires assistant review" in error for error in module.validate_new_approval_reviews(candidate, baseline))
+    record["question_family_review"]["reviewed_by"] = "assistant"
+    assert any("requires user review" in error for error in module.validate_new_approval_reviews(candidate, baseline))
 
 
 def test_vulnerable_group_refusal_has_explicit_new_question_family_review():
