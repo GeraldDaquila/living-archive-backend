@@ -21,7 +21,7 @@ from inquiry_family_transfer_contract import (
 )
 
 CONTRACT_VERSION = "v1"
-RUNTIME_GOLD_STAR_TRANSFER_ENABLED = False
+RUNTIME_GOLD_STAR_TRANSFER_ENABLED = True
 _TELEMETRY_LOG = logging.getLogger("use.gold_star.shadow")
 _REGISTRY_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_standard_registry.json"
 _TRANSFER_REVIEW_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_star_qualitative_transfer_review.json"
