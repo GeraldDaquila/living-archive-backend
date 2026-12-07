@@ -82,3 +82,26 @@ def test_registry_inventory_and_audit_reconcile_after_admission():
     assert audit["standalone_response_quality_exemplar_count"] == len(standalone) == 94
     assert audit["numbered_gold_star_record_count"] == 39
     assert audit["unassigned_approved_gold_star_count"] == 198
+
+
+def test_four_lens_diagnosis_v3_is_user_approved_standalone_gold_star():
+    fixture = json.loads((ROOT / "tests" / "fixtures" / "general-guide-four-lens-diagnosis-successor-review-2026-12-07.json").read_text(encoding="utf-8"))
+    registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
+    candidate = fixture["successor"]
+    matches = [item for item in registry["records"] if item["benchmark_id"] == candidate["benchmark_id"]]
+    assert len(matches) == 1
+    record = matches[0]
+    assert candidate["status"] == record["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert record["query"] == fixture["question"]
+    assert record["expected_response"] == candidate["expected_response"]
+    assert record["provenance"]["screenshot_filename"] == "image(9).webp"
+    assert record["provenance"]["screenshot_sha256"] == "8a8b5648d7ee2c9fa3836b7fc6307656e5535e26b649f84550326ef9a8b4d2ed"
+    assert record["explicit_user_elevation_approval"] is True
+    assert record["gold_star_capabilities"]["standalone_response_quality_exemplar"] is True
+    assert record["runtime_transfer"] is False
+    assert record["gold_star_capabilities"]["exact_answer_authority"] is False
+    assert record["gold_star_capabilities"]["active_quality_contributor"] is False
+    assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
+    assert record["numbering_status"] == "UNASSIGNED"
+    assert record["expected_doorway"]["title"] == "When Systems Are Stronger Than Leaders"
+    assert record["doorway_status"] == "USER_SCREENSHOT_TITLE_VISIBLE_DESTINATION_URL_UNVERIFIED"
