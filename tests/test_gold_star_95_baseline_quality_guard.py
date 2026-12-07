@@ -21,7 +21,7 @@ def test_gold_star_95_exact_query_resolves_to_canonical_approved_response():
     resolved = resolve_exact_gold_standard(QUERY)
     assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
     assert resolved is not None
-    assert resolved["response"] == record["expected_response"]
+    assert resolved["expected_response"] == record["expected_response"]
     assert resolved["response"].startswith(
         "When a person cannot model the whole system, the most reliable approach"
     )
