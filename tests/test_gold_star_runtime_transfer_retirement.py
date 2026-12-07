@@ -38,7 +38,7 @@ def test_exact_baseline_remains_exact_answer_authority_without_global_ale_shutdo
     assert candidates[0]["benchmark_id"] == (
         "general-guide-act-responsibly-without-whole-system-model-2026-12-06"
     )
-    assert candidates[0].get("exact_query_match") is True
+    assert candidates[0].get("exact") is True
 
 
 def test_deterministic_composition_prioritizes_exact_gold_star_before_broad_recovery():
