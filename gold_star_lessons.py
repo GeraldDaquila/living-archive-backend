@@ -391,9 +391,19 @@ def _load_lessons() -> List[Dict[str, Any]]:
         raise GoldStarRegistryIntegrityError(
             "Canonical Gold Star registry or qualitative review has an invalid top-level schema."
         )
-    # Runtime learning is keyed by benchmark_id and must remain available even
-    # when display-serial bookkeeping is being repaired or independently audited.
-    validate_learning_integrity(records, review_entries)
+    # Runtime learning integrity applies only to records eligible to enter the
+    # lesson pool. Standalone response-quality exemplars remain governed by the
+    # canonical registry validator and their own approval/provenance contract.
+    runtime_records = [
+        record for record in records
+        if not (
+            isinstance(record, dict)
+            and isinstance(record.get("gold_star_capabilities"), dict)
+            and record["gold_star_capabilities"].get("generation_class") == "user_approved_response_quality_exemplar"
+            and record["gold_star_capabilities"].get("standalone_response_quality_exemplar") is True
+        )
+    ]
+    validate_learning_integrity(runtime_records, review_entries)
     transfer_review = {
         str(entry.get("benchmark_id") or "").strip(): entry
         for entry in review_entries
