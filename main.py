@@ -7682,8 +7682,11 @@ def _guide_finalize_visitor_payload(payload, query):
                 ),
             }
         if not _gold_star_doorway_omission_is_justified(exact_standard):
-            exact_title = str(exact_standard.get("doorway_title") or "").strip()
-            exact_url = str(exact_standard.get("doorway_url") or "").strip()
+            # Registry entries may use canonical expected_doorway rather than
+            # legacy flat fields. Normalize both forms at final delivery.
+            exact_doorway_fields = _gold_star_expected_doorway_fields(exact_standard)
+            exact_title = exact_doorway_fields["title"]
+            exact_url = exact_doorway_fields["url"]
             if exact_title and re.match(r"^https://\S+$", exact_url, re.I):
                 # Exact Gold Standards are a complete visitor contract. Publish
                 # every supported doorway representation so no presentation
