@@ -139,7 +139,13 @@ def _run_outer_visitor_boundary(monkeypatch, payload, *, exact_standard=None):
     monkeypatch.setattr(main, "_gold_star_doorway_omission_is_justified", lambda standard: False)
 
     async def fake_request_boundary(scope, receive, send):
-        await main._use_send_json(send, payload)
+        # Simulate an already-serialized inner route response. Calling
+        # _use_send_json here re-enters exact-answer authority before the
+        # outer safety boundary and makes this test assert the wrong layer.
+        raw = json.dumps(payload).encode("utf-8")
+        await send({"type": "http.response.start", "status": 200,
+                    "headers": [(b"content-type", b"application/json")]})
+        await send({"type": "http.response.body", "body": raw, "more_body": False})
 
     monkeypatch.setattr(main, "_use_request_boundary", fake_request_boundary)
     request_body = json.dumps({"query": payload["query"]}).encode("utf-8")
