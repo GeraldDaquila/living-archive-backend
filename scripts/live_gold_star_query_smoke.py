@@ -13,7 +13,7 @@ SERVICES = {
 }
 REGISTRY = json.loads(Path("docs/qa/gold_standard_registry.json").read_text(encoding="utf-8"))
 EXACT_QUERY = "When can decentralization improve stewardship, and when can it weaken accountability?"
-RELATED_QUERY = "How should a community delegate local decision-making authority while preserving accountability?"
+RELATED_QUERY = "What safeguards help local decision-making remain accountable when authority is decentralized?"
 UNRELATED_QUERY = "What is a practical way to prune tomato plants for healthy growth?"
 RECORD = next(
     item for item in REGISTRY["exact_query_release_candidates"]
@@ -59,7 +59,7 @@ def validate_case(service: str, kind: str, query: str, payload: dict) -> None:
             raise AssertionError(f"{service} related query received copied exact-answer text")
         subject = {"community", "local", "decentralization", "decentralized", "accountability", "responsibility", "oversight"}
         if len(answer) < 180 or len(answer_words & subject) < 2:
-            raise AssertionError(f"{service} related query answer lacks substantive same-theme response structure")
+            raise AssertionError(f"{service} related response insufficient: chars={len(answer)}, subject_hits={sorted(answer_words & subject)}, preview={answer[:350]!r}, provider={payload.get('provider')}, processing={payload.get('processing')}, route_source={payload.get('route_source')}")
     elif kind == "unrelated":
         if answer == EXPECTED_EXACT or EXPECTED_EXACT[:180] in answer:
             raise AssertionError(f"{service} unrelated query received copied Gold Star answer")
