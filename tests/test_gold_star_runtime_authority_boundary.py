@@ -20,7 +20,7 @@ def test_frozen_reference_has_no_runtime_answer_authority():
         r for r in _records()
         if r["status"] == "FROZEN_REFERENCE_ONLY" and r.get("expected_response")
     )
-    assert resolve_exact_gold_standard(record["query"]) is None
+    assert resolve_exact_gold_standard(record["query"]) is None  # Frozen references have no runtime answer authority.
 
 
 from general_guide_composition import (
@@ -123,11 +123,12 @@ def test_bounded_action_gold_star_is_retained_as_standalone_exemplar():
     assert capabilities["standalone_response_quality_exemplar"] is True
     assert capabilities["exact_answer_authority"] is True  # Exact-query serving only, never cross-query transfer.
     assert capabilities["deterministic_fallback_eligible"] is False
-    assert capabilities["exact_question_only_serving"] is False
+    assert capabilities["exact_question_only_serving"] is True  # Registry exact-query serving only; no cross-question transfer.
 
     qualifying = "How should I act when I cannot model the whole interconnected system?"
     contribution = active_quality_contribution(qualifying)
     assert contribution is None or contribution["benchmark_id"] != record["benchmark_id"]
 
-    assert resolve_exact_gold_standard(record["query"]) is None
+    resolved = resolve_exact_gold_standard(record["query"])
+    assert resolved is not None and resolved["benchmark_id"] == record["benchmark_id"]  # Exact-query authority only; no cross-query transfer.
     assert deterministic_fallback_contribution(qualifying) is None

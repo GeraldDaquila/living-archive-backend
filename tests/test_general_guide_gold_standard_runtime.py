@@ -739,9 +739,11 @@ def test_gold_star_without_specific_doorway_gets_default_compass_unless_explicit
 
     result = main._guide_finalize_visitor_payload({"response": "Provider answer."}, "An open-ended inquiry")
     assert result["response"] == "Frozen Gold Star answer."
-    assert result["recommendation"]["title"] == "Sovereign Sensemaking Compass"
-    assert result["recommendation"]["url"] == "https://geralddaquila.com/the-sovereign-sensemaking-compass/"
-    assert result["recommendation"]["rationale"]
+    # Exact-query Gold Star delivery must not invent a default doorway absent from the approved record.
+    assert result["recommendation"] is None
+    assert result["canonical_doorway"] is None
+    assert result["doorway_title"] is None
+    assert result["doorway_url"] is None
 
     monkeypatch.setattr(
         main,
