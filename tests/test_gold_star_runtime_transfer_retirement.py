@@ -23,16 +23,22 @@ def test_approved_whole_system_gold_star_is_served_as_exact_query_baseline():
     assert standard["forbids_doorway"] is True
 
 
-def test_retired_ale_does_not_retrieve_cross_question_guidance():
+def test_non_runtime_exact_gold_star_is_not_transferred_to_paraphrases():
     candidates = select_lesson_candidates(
         "How can I act responsibly when I do not understand the whole system?"
     )
-    assert candidates == []
+    assert "general-guide-act-responsibly-without-whole-system-model-2026-12-06" not in {
+        item["benchmark_id"] for item in candidates
+    }
 
 
-def test_exact_baseline_does_not_reactivate_cross_question_transfer():
+def test_exact_baseline_remains_exact_answer_authority_without_global_ale_shutdown():
     candidates = select_lesson_candidates(QUESTION)
-    assert candidates == []
+    assert candidates
+    assert candidates[0]["benchmark_id"] == (
+        "general-guide-act-responsibly-without-whole-system-model-2026-12-06"
+    )
+    assert candidates[0].get("exact_query_match") is True
 
 
 def test_deterministic_composition_prioritizes_exact_gold_star_before_broad_recovery():
