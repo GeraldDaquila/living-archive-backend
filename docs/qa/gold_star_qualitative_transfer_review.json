@@ -1716,20 +1716,6 @@
       "doorway_transfer": false
     },
     {
-      "benchmark_id": "general-guide-public-predictive-systems-constitutional-human-stewardship-gold-star-successor-2026-11-17",
-      "reasoning_family": "public_predictive_systems_constitutional_human_stewardship",
-      "transferable_discipline": "Make consequential public technology answerable to legitimate public authority, rights, a human decision-maker empowered to review and correct decisions, historical awareness, reversibility, and independent scrutiny before treating efficiency as decisive.",
-      "abstention_boundary": "Transfer this reasoning discipline to consequential public predictive or automated decision systems. Do not presume every predictive tool exercises public power, invent jurisdiction-specific legal requirements, reject technology merely because it is automated, or transfer this exact answer and doorway to unrelated questions.",
-      "qualifying_context": "Only questions materially about the approved exemplar's subject, as evidenced by its approved query, known_theme, and related_question_variants. Subject relevance is a hard retrieval condition; do not generalize the lesson to unrelated topics.",
-      "activation": "active_quality_contributor",
-      "activation_basis": "Owner-approved policy-wide activation of approved response-quality exemplars as bounded structural learning sources on 2026-12-07.",
-      "transfer_mode": "bounded_structural_guidance_only",
-      "source_authority": "Canonical approved Gold Star record; exact approved answer remains separate and is never transferred across questions.",
-      "deterministic_fallback_eligible": false,
-      "answer_content_transfer": false,
-      "doorway_transfer": false
-    },
-    {
       "benchmark_id": "general-guide-reasoning-discipline-transfer-2026-11-29",
       "reasoning_family": "reasoning_discipline_transfer_without_answer_contamination",
       "transferable_discipline": "Transfer a Gold Star's governing reasoning distinction or evaluation rule, not its answer. Reapply the rule to the new question's evidence, concepts, and stakes; exclude context-bound examples, claims, quotations, recommendations, and conclusions; revalidate abstention boundaries; and derive an independent conclusion. If relevance is weak, abstain from applying the lesson.",
@@ -1846,20 +1832,6 @@
       "reasoning_family": "wise_transition_societal_capacities",
       "transferable_discipline": "Explain wise transition as a collective capacity-building challenge: cultivate collective sense-making, the ability to remain with and navigate deep uncertainty without prematurely collapsing into certainty, intergenerational stewardship, and cultural imagination capable of envisioning alternatives to inherited systems. Emphasize collective agency and authorship rather than treating transition as mere optimization of existing arrangements.",
       "abstention_boundary": "Standalone response-quality exemplar only. Do not copy the exact answer to unrelated questions or treat it as an active runtime/adaptive lesson. No exact-answer authority, deterministic fallback, or runtime/adaptive transfer is authorized.",
-      "qualifying_context": "Only questions materially about the approved exemplar's subject, as evidenced by its approved query, known_theme, and related_question_variants. Subject relevance is a hard retrieval condition; do not generalize the lesson to unrelated topics.",
-      "activation": "active_quality_contributor",
-      "activation_basis": "Owner-approved policy-wide activation of approved response-quality exemplars as bounded structural learning sources on 2026-12-07.",
-      "transfer_mode": "bounded_structural_guidance_only",
-      "source_authority": "Canonical approved Gold Star record; exact approved answer remains separate and is never transferred across questions.",
-      "deterministic_fallback_eligible": false,
-      "answer_content_transfer": false,
-      "doorway_transfer": false
-    },
-    {
-      "benchmark_id": "gs-2026-11-13-04-migrated-canonical-ledger",
-      "reasoning_family": "normalized_migrated_gold_star",
-      "transferable_discipline": "**A systems map is a provisional representation for making relationships examinable—not a proof that the represented relationships are complete, causal, or settled.**",
-      "abstention_boundary": "Transfer the epistemic discipline, not the exact answer or doorway. Apply it to questions about models, maps, frameworks, diagrams, and system representations when the visitor asks about their usefulness or limits. Do not attach this systems-thinking doorway to unrelated questions merely because they mention complexity, confidence, or change.",
       "qualifying_context": "Only questions materially about the approved exemplar's subject, as evidenced by its approved query, known_theme, and related_question_variants. Subject relevance is a hard retrieval condition; do not generalize the lesson to unrelated topics.",
       "activation": "active_quality_contributor",
       "activation_basis": "Owner-approved policy-wide activation of approved response-quality exemplars as bounded structural learning sources on 2026-12-07.",
