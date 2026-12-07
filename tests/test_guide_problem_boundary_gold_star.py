@@ -60,7 +60,7 @@ def test_problem_boundary_candidate_is_approved_and_active_learning():
     # Structural candidates can be represented by separate diagnostic/candidate records,
     # not only by the legacy provisional-status enum.
     assert registry["integrity_audit"]["structural_candidates_pending_live_review"] == 1
-    narrative_candidate = next(item for item in registry["records"] if item["benchmark_id"] == "general-guide-narrative-sensemaking-candidate-2026-12-07")
+    narrative_candidate = next(item for item in registry["records"] if item["benchmark_id"] == "general-guide-narrative-sensemaking-gold-star-candidate-2026-12-07")
     assert narrative_candidate["status"] == "PROVISIONAL_CANDIDATE_PENDING_USER_REVIEW"
     assert narrative_candidate["runtime_transfer"] is False
     cultural_symbol = next(item for item in registry["records"] if item["benchmark_id"] == "general-guide-cultural-symbol-interpretation-2026-11-30")
