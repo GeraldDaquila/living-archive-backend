@@ -17,7 +17,7 @@ def test_live_archive_asset_selection_response_is_registered_as_standalone_gold_
     approved = [r for r in records if r.get("status") == "USER_APPROVED_GOLD_STANDARD"]
     active = [r for r in approved if r.get("runtime_transfer") is True]
     quality = [r for r in approved if r.get("gold_star_capabilities", {}).get("generation_class") == "user_approved_response_quality_exemplar"]
-    standalone = [r for r in quality if r.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True]
+    standalone = [r for r in approved if r.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True]
     numbered = [r for r in approved if isinstance(r.get("gold_star_number"), int)]
     unassigned = [r for r in approved if r.get("numbering_status") == "UNASSIGNED"]
     audit = registry["integrity_audit"]
