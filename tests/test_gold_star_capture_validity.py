@@ -26,7 +26,7 @@ def valid_arm():
             "outcome": "provider_response", "fallback_reason": None,
         }],
         "candidate_id": "candidate-95",
-        "candidate_sha256": "abc123",
+        "candidate_sha256": "a" * 64,
         "candidate_injected": False,
     }
 
@@ -226,3 +226,41 @@ def test_pair_rejects_invalid_control_arm_even_when_treatment_is_clean():
     )
     assert result["valid_for_provider_attributable_scoring"] is False
     assert "capture_runner_not_attributable_llm" in result["control_failures"]
+
+
+def test_pair_rejects_candidate_id_not_matching_loaded_contract():
+    control, treatment = valid_arm(), valid_arm()
+    treatment["candidate_injected"] = True
+    result = pair_validity(
+        {"control": control, "treatment": treatment},
+        expected_provider="groq", expected_model="openai/gpt-oss-120b",
+        expected_candidate_id="registered-candidate",
+        expected_candidate_sha256="a" * 64,
+    )
+    assert result["valid_for_provider_attributable_scoring"] is False
+    assert "candidate_identity_does_not_match_registered_contract" in result["pair_failures"]
+
+
+def test_pair_rejects_candidate_hash_not_matching_loaded_contract():
+    control, treatment = valid_arm(), valid_arm()
+    treatment["candidate_injected"] = True
+    result = pair_validity(
+        {"control": control, "treatment": treatment},
+        expected_provider="groq", expected_model="openai/gpt-oss-120b",
+        expected_candidate_id="candidate-95",
+        expected_candidate_sha256="b" * 64,
+    )
+    assert result["valid_for_provider_attributable_scoring"] is False
+    assert "candidate_hash_does_not_match_registered_contract" in result["pair_failures"]
+
+
+def test_pair_rejects_malformed_candidate_sha256():
+    control, treatment = valid_arm(), valid_arm()
+    treatment["candidate_injected"] = True
+    treatment["candidate_sha256"] = "abc123"
+    result = pair_validity(
+        {"control": control, "treatment": treatment},
+        expected_provider="groq", expected_model="openai/gpt-oss-120b",
+    )
+    assert result["valid_for_provider_attributable_scoring"] is False
+    assert "candidate_sha256_not_valid_digest" in result["pair_failures"]
