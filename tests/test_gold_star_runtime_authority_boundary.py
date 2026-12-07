@@ -20,7 +20,7 @@ def test_frozen_reference_has_no_runtime_answer_authority():
         r for r in _records()
         if r["status"] == "FROZEN_REFERENCE_ONLY" and r.get("expected_response")
     )
-    assert resolve_exact_gold_standard(record["query"])["benchmark_id"] == record["benchmark_id"]  # Exact-query serving is permitted; cross-query fallback remains forbidden.
+    assert resolve_exact_gold_standard(record["query"]) is None  # Frozen references have no runtime answer authority.
 
 
 from general_guide_composition import (
