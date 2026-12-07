@@ -1,5 +1,7 @@
 import unittest
 
+from general_guide_gold_standards import resolve_exact_gold_standard
+
 from political_neutrality_design_recovery import (
     is_political_neutrality_design_question,
     compose_political_neutrality_design_recovery,
@@ -19,6 +21,15 @@ class PoliticalNeutralityDesignRecoveryTests(unittest.TestCase):
         self.assertIn("reversal test", answer)
         self.assertIn("same burden of proof", answer)
         self.assertNotIn("Start by defining the outcome the change must achieve", answer)
+
+    def test_exact_approved_gold_star_is_runtime_authority_and_frozen_answer(self):
+        standard = resolve_exact_gold_standard(self.QUESTION)
+        self.assertIsNotNone(standard)
+        self.assertEqual(standard["benchmark_id"], "general-guide-political-neutrality-without-false-neutrality-or-partisan-capture-2026-12-07")
+        self.assertIn("Use a reversal test", standard["expected_response"])
+        self.assertNotIn("Identify claim type", standard["expected_response"])
+        self.assertNotIn("Apply evidence weighting", standard["expected_response"])
+        self.assertNotIn("Start by defining the outcome the change must achieve", standard["expected_response"])
 
     def test_unrelated_question_does_not_get_specialized_recovery(self):
         self.assertFalse(is_political_neutrality_design_question("How should a community organize a garden?"))
