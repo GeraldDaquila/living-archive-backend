@@ -1,0 +1,55 @@
+# Gold Star Successor Review — Four-Lens Leadership Problem Diagnosis
+
+**Date:** 2026-12-07  
+**Question:** How should leaders diagnose whether a problem is technical, relational, structural, or developmental?  
+**Disposition:** Preserve the submitted visitor response as an immutable near-miss. A distinct structural successor has been drafted and added as a candidate. The user has authorized fixing and Gold Star elevation intent; the actual visitor-facing successor still requires live-render review and explicit final approval under the current elevation workflow.  
+**Status:** Candidate only; no canonical Gold Star admission, serial, exact-answer authority, runtime transfer, active quality contribution, deterministic fallback, or ALE activation.
+
+## Lineage and preservation
+
+- Near-miss benchmark: `general-guide-diagnosis-four-problem-types-near-miss-2026-12-07`
+- Successor candidate: `general-guide-diagnosis-four-problem-types-successor-2026-12-07`
+- Preserve the original screenshot, answer text, and visible continuation title unchanged.
+- Do not overwrite the near-miss or represent the drafted successor as already rendered live.
+
+## Candidate response source of truth
+
+The full proposed answer is stored in the candidate record in `docs/qa/gold_standard_registry.json`.
+
+- **Benchmark ID:** `general-guide-diagnosis-four-problem-types-successor-2026-12-07`
+- **Candidate assessment:** 9.5/10 (editorial estimate; not live visitor validation)
+- **Screenshot:** `image(3).webp`
+- **SHA-256:** `0d1b7e12e7aeb29453034b0f35a1491c07539e30a3aac4c615af7288cd0848de`
+
+## Structural correction
+
+The original response gives sound advice about observing whether a revised approach reduces harm, but it does not diagnose the four causes named in the question.
+
+The successor distinguishes:
+1. **Technical:** method, tool, information, or process failure; reproduce and inspect the workflow.
+2. **Relational:** trust, communication, conflict, or coordination breakdown; hear perspectives and test clearer agreements or safer dialogue.
+3. **Structural:** roles, authority, incentives, workload, rules, or decision paths repeatedly generating the problem; map responsibilities and system conditions.
+4. **Developmental:** missing knowledge, skill, judgment, confidence, or experience; test supported performance and durable improvement through practice or coaching.
+
+It then gives a common diagnostic sequence: define the recurring problem and affected people, trace conditions, compare hypotheses with evidence, test one small reversible change, match remedy to cause, and verify lived improvement. The categories are explicitly treated as overlapping hypotheses rather than labels or blame.
+
+## Doorway evidence
+
+The screenshot visibly shows **“When Systems Are Stronger Than Leaders.”** The exact destination URL, WordPress page ID, and successor card parity are not independently verified in this package. Do not infer a URL from the title. The actual successor render must confirm whether the doorway remains relevant and capture its visible title/body and destination.
+
+## Required gates
+
+- [x] Preserve original near-miss record and screenshot SHA-256.
+- [x] Add distinct successor candidate with full answer and structural assertions.
+- [x] Keep candidate authority disabled and avoid serial allocation.
+- [ ] Run registry integrity validation and question-family audit.
+- [ ] Run focused and adjacent QA for four-lens diagnosis, category overlap, evidence testing, cause-matched remedies, and no-blame framing.
+- [ ] Capture the exact successor from the visitor-facing Guide; record question, answer, runtime/deployment identity, screenshot filename, and SHA-256.
+- [ ] Verify answer parity and continuation card title/body/URL against the reviewed live render; independently verify destination page and publication status.
+- [ ] User reviews the actual visitor-facing successor and explicitly approves Gold Star elevation.
+- [ ] Only after review/approval, add required approval, question-family, exemplar, and numbering metadata and rerun validation.
+- [ ] Merge only after gates pass; verify main and deployment status separately.
+
+## Authority boundary
+
+This PR preserves evidence and adds a reviewable structural candidate. It does not certify live rendering, approve unreviewed text as a Gold Star, authorize serial allocation, or enable exact-answer authority, deterministic fallback, active quality contribution, runtime/adaptive transfer, or ALE reactivation.
