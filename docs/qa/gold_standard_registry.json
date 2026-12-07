@@ -15998,6 +15998,7 @@
         "generation_class": "user_approved_response_quality_exemplar",
         "standalone_response_quality_exemplar": true,
         "exact_answer_authority": true,
+        "exact_question_only_serving": true,
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
         "reasoning_family": "bounded_action_under_incomplete_system_model",
