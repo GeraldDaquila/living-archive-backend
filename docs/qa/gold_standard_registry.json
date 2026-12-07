@@ -16865,14 +16865,15 @@
       "elevation_approval_evidence": "The user reviewed the screenshot of the live visitor-facing response, received the quality assessment, and explicitly instructed: 'elevate to gold star'.",
       "runtime_transfer": false,
       "gold_star_capabilities": {
-        "generation_class": "user_approved_live_exemplar",
+        "generation_class": "user_approved_response_quality_exemplar",
         "standalone_response_quality_exemplar": true,
         "exact_answer_authority": false,
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
         "reasoning_family": "decentralized_authority_with_accountable_stewardship",
         "transferable_discipline": "Evaluate decentralization by whether locally situated authority improves contextual stewardship while retaining clear responsibility, reporting, monitoring, sanctions, oversight capacity, and answerability. Authority should be accompanied by the means and obligations needed to remain accountable.",
-        "abstention_boundary": "Do not treat decentralization as inherently beneficial or harmful. Assess local context, legitimacy, expertise, coordination, oversight, capacity, incentives, and accountability. Do not transfer the exemplar's exact answer or continuation label to unrelated questions."
+        "abstention_boundary": "Do not treat decentralization as inherently beneficial or harmful. Assess local context, legitimacy, expertise, coordination, oversight, capacity, incentives, and accountability. Do not transfer the exemplar's exact answer or continuation label to unrelated questions.",
+        "exact_question_only_serving": false
       },
       "reasoning_family": "decentralized_authority_with_accountable_stewardship",
       "transferable_lesson": "Decentralization supports stewardship when authority moves closer to context and capacity, while accountability remains explicit, resourced, transparent, and enforceable.",
