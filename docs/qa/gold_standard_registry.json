@@ -16055,7 +16055,6 @@
         "destination_id": 62622
       },
       "doorway_status": "VERIFIED_CANONICAL_DESTINATION",
-      "rating_out_of_10": 9.3,
       "assistant_assessment_out_of_10": 9.3,
       "approval_state": "USER APPROVED GOLD STAR — EXACT LIVE SCREENSHOT RESPONSE; STANDALONE RESPONSE-QUALITY EXEMPLAR ONLY",
       "user_reviewed_response": true,
@@ -16136,7 +16135,6 @@
       },
       "doorway_status": "VERIFIED_CANONICAL_DESTINATION",
       "observed_doorway_title": "The Hidden Dance of Polarity: Navigating Service-to-Self and Service-to-Others in Building High-Performing Societies",
-      "rating_out_of_10": 9,
       "assistant_assessment_out_of_10": 9,
       "approval_state": "User reviewed the live visitor-facing screenshot and explicitly instructed 'elevate to gold star' on 2026-12-07.",
       "user_reviewed_response": true,
@@ -16157,7 +16155,7 @@
         "source_date": "2026-12-07",
         "evidence_boundary": "Screenshot establishes the exact reviewed response, visible continuation title, and explicit user elevation approval. The continuation destination URL is not independently verified and is not granted canonical doorway authority."
       },
-      "freeze_policy": "immutable_user_approved_response_quality_exemplar",
+      "freeze_policy": "immutable_user_approved_gold_standard",
       "known_theme": "responsible leadership, pressure, purpose, ethical integrity, transparency, delegation, empowerment, listening, empathy, resilience, accountability, organizational learning",
       "runtime_transfer": false,
       "gold_star_capabilities": {
@@ -16176,7 +16174,7 @@
       "transfer_boundary": "Transfer the discipline, not the exact wording or five-point checklist, to leadership and organizational questions where pressure tests purpose, ethics, decision distribution, stakeholder attention, and accountability.",
       "user_approved_at": "2026-12-07",
       "numbering_status": "UNASSIGNED",
-      "numbering_unassigned_reason_code": "NO_DISPLAY_SERIAL_AUTHORIZED",
+      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
       "numbering_unassigned_reason": "User authorized Gold Star elevation but did not request or authorize allocation of a display serial. The record identity is benchmark_id; no serial is assigned.",
       "admission_boundary": "Serve the immutable approved answer only for the exact normalized visitor question. Do not transfer answer wording, doorway, or reasoning to related questions. Runtime/adaptive learning contribution remains disabled.",
       "question_family_review": {
@@ -16317,13 +16315,13 @@
   },
   "integrity_audit": {
     "last_audit_date": "2026-12-07",
-    "approved_gold_star_count": 234,
+    "approved_gold_star_count": 235,
     "registry_record_count": 276,
-    "review_reconciliation": "234 approved records: 140 active runtime-transfer contributors and 94 approved non-runtime records, including 93 response-quality exemplars (91 standalone).",
+    "review_reconciliation": "235 approved records: 140 active runtime-transfer contributors and 95 approved non-runtime records, including 94 response-quality exemplars (92 standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
-    "numbering_reconciliation": "233 approved records; 39 assigned display serials; 194 explicitly UNASSIGNED. No display serial allocated for the measurement-improve/damage-system exemplar.",
-    "unassigned_approved_gold_star_count": 195,
+    "numbering_reconciliation": "235 approved records; 39 assigned display serials; 196 explicitly UNASSIGNED. No display serial allocated for the measurement-improve/damage-system exemplar.",
+    "unassigned_approved_gold_star_count": 196,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 140,
     "exact_query_only_successor_count": 1,
@@ -16332,8 +16330,8 @@
     "structural_candidates_pending_live_review": 0,
     "last_approval": "general-guide-responsible-leadership-under-pressure-2026-12-07 approved by user 2026-12-07 after live visitor screenshot review as an immutable standalone response-quality exemplar; no runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 93,
-    "standalone_response_quality_exemplar_count": 91
+    "approved_response_quality_exemplar_count": 94,
+    "standalone_response_quality_exemplar_count": 92
   },
   "numbering_policy": {
     "identity_key": "benchmark_id",
@@ -16432,13 +16430,13 @@
   ],
   "audit": {
     "last_audit_date": "2026-12-07",
-    "approved_gold_star_count": 234,
+    "approved_gold_star_count": 235,
     "registry_record_count": 276,
-    "review_reconciliation": "234 approved records: 140 active runtime-transfer contributors and 94 approved non-runtime records, including 93 response-quality exemplars (91 standalone).",
+    "review_reconciliation": "235 approved records: 140 active runtime-transfer contributors and 95 approved non-runtime records, including 94 response-quality exemplars (92 standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
-    "numbering_reconciliation": "233 approved records; 39 assigned display serials; 194 explicitly UNASSIGNED. No display serial allocated for the measurement-improve/damage-system exemplar.",
-    "unassigned_approved_gold_star_count": 195,
+    "numbering_reconciliation": "235 approved records; 39 assigned display serials; 196 explicitly UNASSIGNED. No display serial allocated for the measurement-improve/damage-system exemplar.",
+    "unassigned_approved_gold_star_count": 196,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 140,
     "exact_query_only_successor_count": 1,
@@ -16447,8 +16445,8 @@
     "structural_candidates_pending_live_review": 0,
     "last_approval": "general-guide-responsible-leadership-under-pressure-2026-12-07 approved by user 2026-12-07 after live visitor screenshot review as an immutable standalone response-quality exemplar; no runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 93,
-    "standalone_response_quality_exemplar_count": 91
+    "approved_response_quality_exemplar_count": 94,
+    "standalone_response_quality_exemplar_count": 92
   },
   "last_reconciled": "2026-12-07",
   "elevation_workflow": {
