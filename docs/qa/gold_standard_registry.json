@@ -16899,11 +16899,11 @@
       "known_theme": "Institutional continuity; long-term responsibilities; short-term political cycles; durable accountability; constitutional and charter authority; stewardship; insulated governance bodies; staggered terms; psychological safety; adaptive learning; mission preservation",
       "observed_doorway_title": "Community Accountability Systems",
       "question_family_review": {
-        "family_id": "qf-institutional-long-horizon-responsibility-2026-12-07",
+        "family_id": "qf-5d3690b7e44667d8",
         "classification": "NEW_QUESTION_FAMILY",
-        "reviewed_by": "assistant",
+        "reviewed_by": "user",
         "reviewed_at": "2026-12-07",
-        "rationale": "The exact normalized question was not present in the current canonical registry snapshot. Admission is as a standalone immutable response-quality exemplar, not an exact-query runtime replacement or active learner.",
+        "rationale": "The owner reviewed the exact live visitor response and explicitly approved its Gold Star elevation. The normalized question is distinct from all prior approved registry questions in the canonical baseline; this is a new question family and a standalone response-quality exemplar, not a runtime authority or active learner.",
         "related_benchmark_ids": []
       }
     }
