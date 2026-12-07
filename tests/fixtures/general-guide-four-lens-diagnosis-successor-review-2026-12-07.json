@@ -62,7 +62,7 @@
         "screenshot_filename": "image(9).webp",
         "screenshot_sha256": "8a8b5648d7ee2c9fa3836b7fc6307656e5535e26b649f84550326ef9a8b4d2ed",
         "visitor_question": "How should leaders diagnose whether a problem is technical, relational, structural, or developmental?",
-        "doorway_decision": "TITLE_OBSERVED_URL_NOT_CAPTURED",
+        "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
         "doorway_title": "When Systems Are Stronger Than Leaders",
         "doorway_url": null,
         "doorway_card_text": null,
@@ -80,7 +80,8 @@
     "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
     "numbering_unassigned_reason": "Gold Star elevation authorized; no human-facing display serial allocation requested.",
     "expected_doorway": null,
-    "doorway_status": "TITLE_OBSERVED_URL_NOT_CAPTURED"
+    "doorway_status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+    "observed_doorway_title": "When Systems Are Stronger Than Leaders"
   },
   "review_disposition": "User reviewed the live visitor screenshot and explicitly instructed elevation to Gold Star. Candidate admitted as immutable standalone response-quality exemplar; no runtime/ALE transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial allocated."
 }
