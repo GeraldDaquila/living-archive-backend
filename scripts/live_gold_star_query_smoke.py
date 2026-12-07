@@ -1,0 +1,86 @@
+"""Read-only live visitor-query acceptance smoke for exact/related/unrelated Gold Star cases."""
+from __future__ import annotations
+
+import json
+import os
+import re
+import urllib.request
+from pathlib import Path
+
+SERVICES = {
+    "primary": os.environ["PRIMARY_URL"].rstrip("/"),
+    "mirror": os.environ["MIRROR_URL"].rstrip("/"),
+}
+REGISTRY = json.loads(Path("docs/qa/gold_standard_registry.json").read_text(encoding="utf-8"))
+EXACT_QUERY = "When can decentralization improve stewardship, and when can it weaken accountability?"
+RELATED_QUERY = "How should a community delegate local decision-making authority while preserving accountability?"
+UNRELATED_QUERY = "What is a practical way to prune tomato plants for healthy growth?"
+RECORD = next(
+    item for item in REGISTRY["exact_query_release_candidates"]
+    if item.get("query") == EXACT_QUERY
+)
+EXPECTED_EXACT = RECORD["expected_response"]
+
+
+def post_query(base_url: str, query: str) -> dict:
+    body = json.dumps({"query": query, "history": []}).encode("utf-8")
+    request = urllib.request.Request(
+        base_url + "/api/query",
+        data=body,
+        headers={"Content-Type": "application/json", "Accept": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(request, timeout=110) as response:
+        if response.status != 200:
+            raise AssertionError(f"visitor query returned HTTP {response.status}")
+        payload = json.loads(response.read().decode("utf-8"))
+    answer = str(payload.get("response") or "").strip()
+    if payload.get("ok") is not True or not answer:
+        raise AssertionError(f"visitor query failed response contract: ok={payload.get('ok')}, length={len(answer)}")
+    return payload
+
+
+def words(text: str) -> set[str]:
+    return set(re.findall(r"[a-z0-9]+", text.casefold()))
+
+
+def validate_case(service: str, kind: str, query: str, payload: dict) -> None:
+    answer = str(payload["response"]).strip()
+    answer_words = words(answer)
+    if kind == "exact":
+        if answer != EXPECTED_EXACT:
+            raise AssertionError(
+                f"{service} exact approved answer drift: got {len(answer)} chars; "
+                f"expected {len(EXPECTED_EXACT)} chars; provider={payload.get('provider')}"
+            )
+        if payload.get("provider") not in {"gold_standard_registry", "gold_standard_registry_deterministic_fallback"}:
+            raise AssertionError(f"{service} exact query was not served by canonical Gold Star authority")
+    elif kind == "related":
+        if answer == EXPECTED_EXACT or EXPECTED_EXACT[:180] in answer:
+            raise AssertionError(f"{service} related query received copied exact-answer text")
+        subject = {"community", "local", "decentralization", "decentralized", "accountability", "responsibility", "oversight"}
+        if len(answer) < 180 or len(answer_words & subject) < 2:
+            raise AssertionError(f"{service} related query answer lacks substantive same-theme response structure")
+    elif kind == "unrelated":
+        if answer == EXPECTED_EXACT or EXPECTED_EXACT[:180] in answer:
+            raise AssertionError(f"{service} unrelated query received copied Gold Star answer")
+        subject = {"tomato", "tomatoes", "plant", "plants", "prune", "pruning", "garden", "gardening"}
+        if len(answer) < 80 or not answer_words & subject:
+            raise AssertionError(f"{service} unrelated query failed to stay on its own subject")
+    print(
+        f"{service} {kind}: PASS; chars={len(answer)}; "
+        f"provider={payload.get('provider')}; processing={payload.get('processing')}; "
+        f"route_source={payload.get('route_source')}"
+    )
+
+
+for service, base_url in SERVICES.items():
+    for kind, query in (
+        ("exact", EXACT_QUERY),
+        ("related", RELATED_QUERY),
+        ("unrelated", UNRELATED_QUERY),
+    ):
+        payload = post_query(base_url, query)
+        validate_case(service, kind, query, payload)
+
+print("Live Gold Star visitor-query E2E PASS: exact replay, bounded related-question transfer, unrelated-topic separation on both Render services.")
