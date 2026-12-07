@@ -1,0 +1,22 @@
+{
+  "benchmark_id": "general-guide-constitutional-reference-purpose-2026-12-07",
+  "status": "USER_APPROVED_GOLD_STANDARD",
+  "subsystem": "general-purpose-guide",
+  "question": "What is a constitutional reference, and what purpose does it serve?",
+  "response": "A constitutional reference is a specific element—such as a clause, provision, or principle—identified within a body of constitutional documents that the Living Archive treats as part of its enduring constitutional architecture. In the Living Archive, each reference is catalogued in the Constitutional Register, which records its scholarly context, methodological basis, evidentiary support, and how it relates to other references. The purpose of a constitutional reference is to provide a stable, publicly examinable anchor that can be consistently cited, translated, and applied across the Living Archive and the Stewardship Institute.\n\nIt serves as a building block for legal reasoning, institutional policy, and scholarly dialogue, while deliberately excluding broader symbolic or experiential dimensions that belong to the wider constitutional source corpus.",
+  "screenshot_filename": "image(20261207-064515).webp",
+  "screenshot_sha256": "78e5db6564a2431cdfe99ecd7d81a4d4d9d9cbc78950d4e65a382b1734b62335",
+  "rating_out_of_10": 9.1,
+  "doorway": {
+    "decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+    "title": "Constitution",
+    "url": "",
+    "note": "Screenshot shows the continuation title; canonical destination URL was not independently verified. Preserve as provenance only."
+  },
+  "user_reviewed_response": true,
+  "explicit_user_elevation_approval": true,
+  "approval_state": "User reviewed the visitor-facing screenshot and explicitly instructed “elevate to gold star” on 2026-12-07.",
+  "approval_evidence": "GitHub issue #2696 records the exact response, screenshot SHA-256, assessment, and user approval.",
+  "evidence_boundary": "Screenshot establishes the exact visible question, response, and continuation title. It does not establish provider invocation, deployment identity, held-out transfer, active runtime contribution, or measured downstream outcomes.",
+  "admission_boundary": "Standalone response-quality exemplar only; no exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial."
+}

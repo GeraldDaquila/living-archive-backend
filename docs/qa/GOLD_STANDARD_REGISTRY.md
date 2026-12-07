@@ -2924,3 +2924,15 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Observed continuation:** “Case Study 01 – The Founder’s Blindspot.” Screenshot title retained as provenance only; destination URL not independently verified.
 - **Governance:** Standalone response-quality exemplar only. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial.
 - **Evidence boundary:** Screenshot verifies the question, answer, and displayed continuation title; it does not prove provider invocation, held-out transfer, or measured organizational outcomes.
+
+
+## Constitutional reference and purpose — approved 2026-12-07
+
+- **Gold Star:** `general-guide-constitutional-reference-purpose-2026-12-07` preserves the exact visitor-facing response to “What is a constitutional reference, and what purpose does it serve?” as an immutable standalone response-quality exemplar. It defines the reference as an identifiable constitutional element, locates its cataloguing within the Constitutional Register, explains its stable citation/translation/application role across the Living Archive and Stewardship Institute, and distinguishes this operational reference layer from broader symbolic or experiential source-corpus dimensions.
+- **Assessment:** 9.1/10 (assistant assessment; not a user-assigned rating).
+- **Visitor evidence:** User-provided screenshot `image(20261207-064515).webp`; SHA-256 `78e5db6564a2431cdfe99ecd7d81a4d4d9d9cbc78950d4e65a382b1734b62335`. User explicitly instructed “elevate to gold star” on 2026-12-07.
+- **Observed continuation:** “Constitution”. Screenshot title retained as provenance only; destination URL not independently verified.
+- **Governance:** Standalone response-quality exemplar only. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is granted.
+- **Evidence boundary:** Screenshot establishes the visitor question, response, and visible continuation title. It does not establish provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured downstream outcomes.
+
+- **Reconciled canonical registry:** 245 records; 204 approved Gold Stars; 139 active runtime contributors; 63 response-quality exemplars (3 standalone); 39 numbered; 165 explicitly unassigned; zero duplicate benchmark IDs. Registry remains in recovery; approved-status totals do not imply active runtime authority.
