@@ -20,7 +20,7 @@ def test_frozen_reference_has_no_runtime_answer_authority():
         r for r in _records()
         if r["status"] == "FROZEN_REFERENCE_ONLY" and r.get("expected_response")
     )
-    assert resolve_exact_gold_standard(record["query"])["expected_response"] == record["expected_response"]
+    assert resolve_exact_gold_standard(record["query"]) is None
 
 
 from general_guide_composition import (
