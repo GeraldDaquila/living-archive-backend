@@ -191,3 +191,38 @@ def test_missing_boundary_history_fails_closed():
         arm, expected_provider="groq", expected_model="openai/gpt-oss-120b"
     )
     assert "provider_boundary_success_not_observed" in failures
+
+def test_pair_rejects_candidate_injection_leaking_into_control():
+    control, treatment = valid_arm(), valid_arm()
+    control["candidate_injected"] = True
+    treatment["candidate_injected"] = True
+    result = pair_validity(
+        {"control": control, "treatment": treatment},
+        expected_provider="groq", expected_model="openai/gpt-oss-120b"
+    )
+    assert result["valid_for_provider_attributable_scoring"] is False
+    assert "candidate_treatment_only_injection_not_verified" in result["pair_failures"]
+
+
+def test_pair_rejects_candidate_hash_mismatch_between_arms():
+    control, treatment = valid_arm(), valid_arm()
+    treatment["candidate_injected"] = True
+    treatment["candidate_sha256"] = "different-candidate-hash"
+    result = pair_validity(
+        {"control": control, "treatment": treatment},
+        expected_provider="groq", expected_model="openai/gpt-oss-120b"
+    )
+    assert result["valid_for_provider_attributable_scoring"] is False
+    assert "candidate_treatment_only_injection_not_verified" in result["pair_failures"]
+
+
+def test_pair_rejects_invalid_control_arm_even_when_treatment_is_clean():
+    control, treatment = valid_arm(), valid_arm()
+    treatment["candidate_injected"] = True
+    control["llm_invoked"] = False
+    result = pair_validity(
+        {"control": control, "treatment": treatment},
+        expected_provider="groq", expected_model="openai/gpt-oss-120b"
+    )
+    assert result["valid_for_provider_attributable_scoring"] is False
+    assert "capture_runner_not_attributable_llm" in result["control_failures"]
