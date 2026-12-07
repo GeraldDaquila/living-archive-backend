@@ -13236,6 +13236,54 @@
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "STANDALONE_RESPONSE_QUALITY_ONLY",
       "numbering_unassigned_reason": "No display serial authorized; approval is bounded to standalone response quality."
+    },
+    {
+      "benchmark_id": "general-guide-institutional-purpose-drift-structural-recovery-2026-12-07",
+      "status": "USER_APPROVED_GOLD_STANDARD",
+      "subsystem": "general-purpose-guide",
+      "query": "Why do institutions drift from their stated purpose?",
+      "expected_response": "Institutions drift when the means created to serve their purpose gradually become the ends they protect. The founding purpose remains in mission statements, while budgets, procedures, incentives, measures of success, and authority begin rewarding something else.\n\nThe drift usually follows a reinforcing sequence:\n\n1. **Purpose becomes abstract.** The founding commitment is no longer used as a live test for ordinary decisions; it survives mainly as language and ceremony.\n2. **Operational proxies take over.** What can be counted, funded, audited, or controlled becomes the practical definition of success. The proxy is easier to manage than the purpose, so it quietly replaces it.\n3. **The institution protects its machinery.** Roles, rules, budgets, and reputations become dependent on the proxy. People who question the mismatch are treated as disruptive, while departures from purpose are rationalized as necessary for stability or growth.\n4. **Feedback is filtered.** Reports emphasize compliance and measurable output rather than whether the institution is fulfilling its original responsibility. Harm and failure become harder to name, and correction arrives late.\n5. **Drift becomes self-reinforcing.** The institution invests more effort in preserving the machinery that has displaced its purpose, making return increasingly costly.\n\nThe constitutional test is simple: **Does this decision, incentive, procedure, or measure remain answerable to the institution’s founding purpose—or has the purpose been made answerable to the machinery?**\n\nRecovery requires more than restating the mission. Make purpose an active governing constraint: review incentives and measures against it, give affected people safe standing to expose contradictions, trace failures to structural causes, and revise or retire practices that reward the wrong outcome. Preserve necessary operations, but never confuse institutional continuity with fidelity to purpose.\n\nAn institution is faithful not because it repeats its mission, but because its actual decisions and correction mechanisms remain governed by it.",
+      "expected_doorway": null,
+      "doorway_status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+      "observed_doorway_title": "Leadership Challenge Navigator",
+      "doorway_note": "Screenshot title retained as provenance only; canonical destination URL was not independently verified.",
+      "rating_out_of_10": 9.5,
+      "assistant_assessment_out_of_10": 9.5,
+      "approval_state": "User explicitly instructed on 2026-12-07: preserve original as near-miss, structurally fix, and turn corrected successor into a Gold Star.",
+      "user_reviewed_response": true,
+      "explicit_user_elevation_approval": true,
+      "elevation_approval_evidence": "GitHub issue #2693 records user's explicit approval request, original near-miss disposition, and corrected successor.",
+      "assertions": [
+        "Explains institutional drift as means becoming ends, with stated purpose displaced by operational incentives and machinery.",
+        "Provides a reinforcing causal sequence: purpose abstraction, proxy substitution, machinery self-protection, feedback distortion, and lock-in.",
+        "States a constitutional diagnostic: whether decisions remain answerable to founding purpose or purpose becomes answerable to machinery.",
+        "Provides actionable recovery: purpose as active constraint, review incentives/measures, safe standing to expose contradictions, structural diagnosis, and retirement or revision of misaligned practices.",
+        "Distinguishes institutional continuity from fidelity to purpose."
+      ],
+      "provenance": {
+        "source": "User-provided visitor-facing screenshot reviewed on 2026-12-07; corrected successor drafted and explicitly requested for Gold Star elevation in conversation.",
+        "source_ref": "GitHub issue #2693; original screenshot retained in conversation attachment.",
+        "source_date": "2026-12-07",
+        "evidence_boundary": "Screenshot establishes original rendered answer and visible doorway. Corrected successor is separately authored and user-approved; no provider invocation, production deployment, or measured downstream improvement is inferred."
+      },
+      "freeze_policy": "immutable_user_approved_gold_standard",
+      "runtime_transfer": false,
+      "transferable_lesson": "Diagnose institutional drift as the displacement of founding purpose by operational proxies and self-protecting machinery; test whether decisions remain answerable to purpose, then restore purpose as a live constraint on incentives, feedback, and corrective action.",
+      "transfer_boundary": "Standalone response-quality exemplar only. Transfer structural diagnostic, not exact wording, claims, or doorway. No runtime/adaptive transfer is approved.",
+      "known_theme": "institutional drift, founding purpose, mission displacement, operational proxies, incentives, accountability, feedback, institutional continuity, constitutional governance, structural recovery",
+      "gold_star_capabilities": {
+        "generation_class": "standalone_response_quality_exemplar",
+        "exact_answer_authority": false,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
+        "reasoning_family": "institutional_purpose_drift_and_constitutional_recovery",
+        "transferable_discipline": "Identify when operational means and measurable proxies displace founding purpose; test whether institutional decisions remain answerable to that purpose; restore purpose as a governing constraint through aligned incentives, truthful feedback, safe challenge, and structural correction.",
+        "abstention_boundary": "Do not assume all institutional change is drift, treat founding purpose as self-interpreting, or imply this exemplar grants exact-answer, deterministic-fallback, active runtime, or adaptive-transfer authority."
+      },
+      "user_approved_at": "2026-12-07",
+      "numbering_status": "UNASSIGNED",
+      "numbering_unassigned_reason_code": "STANDALONE_RESPONSE_QUALITY_ONLY",
+      "numbering_unassigned_reason": "No display serial authorized; approval is bounded to standalone response quality."
     }
   ],
   "last_reconciliation_note": "Added general-guide-leader-dissent-systemic-blindspot-2026-12-07 after user review of exact visitor-facing screenshot and explicit Gold Star elevation instruction on 2026-12-07. Immutable standalone response-quality exemplar only; observed continuation title retained as provenance, destination URL not independently verified. No runtime transfer, ALE activation, exact-answer authority, deterministic fallback, active quality contribution, or serial allocation.",
