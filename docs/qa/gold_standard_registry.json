@@ -16998,7 +16998,9 @@
       "exact_question_only_serving": true,
       "runtime_exact_query_authority": false,
       "runtime_authority_scope": "The immutable Gold Star remains a standalone response-quality exemplar. Exact-query delivery is governed by its linked release candidate; no fuzzy transfer, adaptive learning contribution, or deterministic fallback is authorized.",
-      "runtime_exact_query_successor": "general-guide-decentralization-stewardship-accountability-exact-query-release-2026-12-07"
+      "runtime_exact_query_successor": "general-guide-decentralization-stewardship-accountability-exact-query-release-2026-12-07",
+      "runtime_exact_answer_authority_delegated": true,
+      "runtime_successor_reason": "The original approved Gold Star remains preserved as an immutable standalone response-quality exemplar. Exact normalized-query delivery is delegated to a bounded release candidate containing the same immutable approved response. This prevents a weaker provider-generated answer from replacing the approved response while keeping cross-question transfer, deterministic fallback, and active quality contribution disabled."
     },
     {
       "benchmark_id": "general-guide-political-neutrality-without-false-neutrality-or-partisan-capture-2026-12-07",
@@ -17188,23 +17190,23 @@
   },
   "integrity_audit": {
     "last_audit_date": "2026-12-07",
-    "approved_gold_star_count": 244,
-    "registry_record_count": 286,
-    "review_reconciliation": "244 approved records: 140 active runtime-transfer contributors and 104 approved non-runtime records; qualitative review reconciles exactly to the canonical runtime-active cohort.",
+    "approved_gold_star_count": 245,
+    "registry_record_count": 287,
+    "review_reconciliation": "245 approved records: 140 active runtime-transfer contributors and 105 approved non-runtime records; qualitative review reconciles exactly to the canonical runtime-active cohort.",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
-    "numbering_reconciliation": "244 approved records; 39 assigned display serials; 205 explicitly UNASSIGNED.",
-    "unassigned_approved_gold_star_count": 205,
+    "numbering_reconciliation": "245 approved records; 39 assigned display serials; 206 explicitly UNASSIGNED.",
+    "unassigned_approved_gold_star_count": 206,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 140,
-    "exact_query_only_successor_count": 1,
+    "exact_query_only_successor_count": 2,
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 0,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "Institutional long-term responsibility under short-term political pressure response approved on 2026-12-07 as an immutable standalone response-quality exemplar only; no runtime contribution or serial allocation.",
+    "last_approval": "Political neutrality without false neutrality or partisan capture response approved on 2026-12-07 as an immutable standalone response-quality exemplar only; no runtime contribution or serial allocation.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 103,
-    "standalone_response_quality_exemplar_count": 101,
+    "approved_response_quality_exemplar_count": 104,
+    "standalone_response_quality_exemplar_count": 102,
     "active_runtime_contributor_count": 140
   },
   "numbering_policy": {
@@ -17526,5 +17528,26 @@
       "runtime_transfer": false,
       "display_serial": "UNASSIGNED"
     }
-  ]
+  ],
+  "integrity": {
+    "last_audit_date": "2026-12-07",
+    "approved_gold_star_count": 245,
+    "registry_record_count": 287,
+    "review_reconciliation": "245 approved records: 140 active runtime-transfer contributors and 105 approved non-runtime records; qualitative review reconciles exactly to the canonical runtime-active cohort.",
+    "numbered_gold_star_record_count": 39,
+    "highest_assigned_gold_star_number": 94,
+    "numbering_reconciliation": "245 approved records; 39 assigned display serials; 206 explicitly UNASSIGNED.",
+    "unassigned_approved_gold_star_count": 206,
+    "documented_numbering_gap_count": 0,
+    "active_quality_contributor_count": 140,
+    "exact_query_only_successor_count": 2,
+    "superseded_historical_reference_count": 1,
+    "pending_approval_evidence_count": 0,
+    "structural_candidates_pending_live_review": 0,
+    "last_approval": "Political neutrality without false neutrality or partisan capture response approved on 2026-12-07 as an immutable standalone response-quality exemplar only; no runtime contribution or serial allocation.",
+    "calibration_candidates_pending_user_review": 0,
+    "approved_response_quality_exemplar_count": 104,
+    "standalone_response_quality_exemplar_count": 102,
+    "active_runtime_contributor_count": 140
+  }
 }
