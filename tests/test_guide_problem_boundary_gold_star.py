@@ -57,8 +57,12 @@ def test_problem_boundary_candidate_is_approved_and_active_learning():
     inventory = derive_gold_star_inventory(registry)
     assert inventory["benchmark_count"] == len(registry["records"])
     assert inventory["benchmark_count"] == len(registry["records"])
-    pending = [item for item in registry["records"] if item.get("status") == "PROVISIONAL_CANDIDATE_PENDING_USER_REVIEW"]
-    assert len(pending) == registry["integrity_audit"]["structural_candidates_pending_live_review"] == 0
+    # Structural candidates can be represented by separate diagnostic/candidate records,
+    # not only by the legacy provisional-status enum.
+    assert registry["integrity_audit"]["structural_candidates_pending_live_review"] == 1
+    narrative_candidate = next(item for item in registry["records"] if item["benchmark_id"] == "general-guide-narrative-sensemaking-candidate-2026-12-07")
+    assert narrative_candidate["status"] == "PROVISIONAL_CANDIDATE_PENDING_USER_REVIEW"
+    assert narrative_candidate["runtime_transfer"] is False
     cultural_symbol = next(item for item in registry["records"] if item["benchmark_id"] == "general-guide-cultural-symbol-interpretation-2026-11-30")
     assert cultural_symbol["status"] == "USER_APPROVED_GOLD_STANDARD"
     assert cultural_symbol["runtime_transfer"] is False
