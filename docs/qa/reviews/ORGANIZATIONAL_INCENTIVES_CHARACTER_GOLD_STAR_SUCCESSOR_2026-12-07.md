@@ -28,6 +28,20 @@ The mechanism is broader than financial rewards. What leaders praise, what promo
 
 The diagnostic question is whether the organization's actual operating system reinforces the character it claims to cultivate. Compare stated values with promotion criteria, resource allocation, responses to failure, treatment of dissent, and consequences for decisions that harm others. Look especially at what happens under pressure, when professed principles become costly to uphold. Where recurring behavior contradicts stated purpose, the remedy is not simply another values statement or motivational campaign. The organization must examine and revise the conditions that reproduce that behavior, while holding leaders and decision-makers accountable for the transition. Organizational character changes when its daily practices and governing incentives begin consistently reinforcing the character it intends to become.
 
+## Registry question-family comparison
+
+Reviewed against the canonical docs/qa/gold_standard_registry.json on main (278 records; registry status RECOVERY_IN_PROGRESS).
+
+- Normalized exact question: how do incentives shape organizational character
+- Exact-question approved matches: none found.
+- Closest conceptual neighbor: gs-2026-11-20-institutional-extraction-incentive-governance — “How should a leader respond when institutional incentives reward short-term extraction?”
+- The neighboring record is related by theme but is not an exact-question family member. Semantic similarity alone does not merge questions under the mandatory Gold Star review standard.
+- Proposed family classification if admitted: NEW_QUESTION_FAMILY
+- Proposed family ID: qf-1ff370ee0cf83d45
+- Related exact-question benchmark IDs: []
+
+This is a review result, not a registry admission or serial-number assignment. Required review metadata will be placed on a canonical record only after the remaining evidence and validator checks pass.
+
 ## Doorway verification
 
 The live screenshot's continuation card reads **Workshops & Advisory**. WordPress was queried directly and returned the published canonical page:
@@ -43,11 +57,12 @@ The destination identity, published status, and substantive relevance are verifi
 ## Admission and release checklist
 
 - [x] Verify visible continuation card title and canonical destination URL/WordPress published ID.
+- [x] Compare normalized exact question against canonical registry and document family classification.
+- [x] Preserve original response as a near-miss without overwriting it.
 - [ ] Preserve and identify the original near-miss record and source screenshot.
 - [ ] Confirm exact successor question and answer capture.
 - [ ] Record screenshot filename, SHA-256, and review date per the Gold Star Elevation Review Standard.
-- [ ] Run exact-question family comparison against canonical registry; classify as paired or successor only if its required evidence exists.
-- [ ] Add required family-review metadata and immutable response-quality-exemplar metadata to the registry.
+- [ ] Add required family-review metadata and immutable response-quality-exemplar metadata to the canonical registry record.
 - [ ] Run registry integrity validator, question-family audit, and focused response tests.
 - [ ] Verify runtime authority remains limited to the explicitly approved class.
 - [ ] Merge only after required evidence and CI gates pass; then verify deployment/live status separately.
