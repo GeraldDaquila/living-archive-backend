@@ -63,3 +63,22 @@ def test_transferability_map_is_observational_and_never_authorizes_lessons():
 
     assert "observational" in purpose
     assert "does not authorize visitor-facing reuse" in purpose
+
+
+def test_canonical_runtime_authority_and_qualitative_review_reconcile_exactly():
+    registry = _load(QA / "gold_standard_registry.json")
+    review = _load(QA / "gold_star_qualitative_transfer_review.json")
+    approved_active = {
+        record["benchmark_id"] for record in registry["records"]
+        if record.get("status") == "USER_APPROVED_GOLD_STANDARD"
+        and record.get("runtime_transfer") is True
+    }
+    review_ids = [entry["benchmark_id"] for entry in review["entries"]]
+    assert len(review_ids) == 140
+    assert len(set(review_ids)) == 140
+    assert set(review_ids) == approved_active
+    for entry in review["entries"]:
+        record = next(item for item in registry["records"] if item["benchmark_id"] == entry["benchmark_id"])
+        assert record["runtime_transfer"] is True
+        assert record["gold_star_capabilities"]["active_quality_contributor"] is True
+        assert record["status"] == "USER_APPROVED_GOLD_STANDARD"

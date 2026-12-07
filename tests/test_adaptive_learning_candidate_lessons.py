@@ -31,6 +31,7 @@ def test_candidate_does_not_change_gold_star_or_active_transfer_inventory():
     assert source["gold_star_capabilities"]["active_quality_contributor"] is False
     assert source["gold_star_capabilities"]["exact_answer_authority"] is True
     assert item["candidate_id"] not in records
+    assert source["benchmark_id"] not in {x["benchmark_id"] for x in review["entries"]}
     assert item["candidate_id"] not in {x["benchmark_id"] for x in review["entries"]}
 
 

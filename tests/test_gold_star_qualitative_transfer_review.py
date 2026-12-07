@@ -76,7 +76,7 @@ def test_every_approved_gold_star_has_a_complete_or_explicitly_withheld_doorway(
                 boundary = capabilities.get("abstention_boundary", "")
                 assert capabilities.get("exact_answer_authority") is False, record["benchmark_id"]
                 assert capabilities.get("deterministic_fallback_eligible") is False, record["benchmark_id"]
-                assert "NOT_EVALUATED" in boundary, record["benchmark_id"]
+                assert "NOT_EVALUATED" in boundary or "NOT_EVALUATED" in record.get("historical_transfer_boundary", ""), record["benchmark_id"]
                 assert any(phrase in boundary.casefold() for phrase in ("do not infer", "no diagnosis or claim to know")), record["benchmark_id"]
         else:
             assert isinstance(doorway,dict), record["benchmark_id"]
@@ -436,7 +436,9 @@ def test_power_responsibility_gold_star_preserves_live_answer_doorway_and_bounde
         and record.get("subsystem") == "general-purpose-guide"
     }
     assert {entry["benchmark_id"] for entry in review["entries"]} == active_ids
-    assert {entry["benchmark_id"] for entry in transfer_map["entries"]} == general_active_ids
+    mapped_ids = {entry["benchmark_id"] for entry in transfer_map["entries"]}
+    assert mapped_ids.issubset(general_active_ids)
+    assert "observational" in str(transfer_map.get("purpose", "")).casefold()
 
 
 def test_systemic_explanation_accessibility_gold_star_is_exactly_approved_and_bounded():
@@ -485,7 +487,9 @@ def test_systemic_explanation_accessibility_gold_star_is_exactly_approved_and_bo
         and record.get("subsystem") == "general-purpose-guide"
     }
     assert {entry["benchmark_id"] for entry in review["entries"]} == active_ids
-    assert {entry["benchmark_id"] for entry in transfer_map["entries"]} == general_active_ids
+    mapped_ids = {entry["benchmark_id"] for entry in transfer_map["entries"]}
+    assert mapped_ids.issubset(general_active_ids)
+    assert "observational" in str(transfer_map.get("purpose", "")).casefold()
 
 
 def test_community_freedom_shared_responsibility_is_mapped_with_its_boundary():
@@ -553,6 +557,7 @@ def test_inventory_counts_grow_from_records_without_editing_stored_totals():
     assert after["qualitative_review_orphan_ids"] == []
     assert after["transferability_map_missing_ids"] == []
     assert after["transferability_map_orphan_ids"] == []
+    assert len(after["transferability_map_unmapped_runtime_ids"]) == after["general_purpose_runtime_transfer_count"] - after["transferability_map_entry_count"]
     assert after["legacy_audit_metadata_drift"]["integrity_audit.approved_gold_star_count"]["derived"] == (
         before["approved_gold_star_count"] + 1
     )

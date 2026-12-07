@@ -6,6 +6,7 @@ const API_PATTERN = /\/api\/query(?:\/|\?|$)/;
 const EXPECTED_CONTROLLER_ARTIFACT = "guide-controller-v489.335.js";
 const CANDIDATE_CONTROLLER_SOURCE = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js", "utf8");
 const CANDIDATE_ANSWER_CSS = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css", "utf8");
+const CANDIDATE_DOORWAY_HELPER_SOURCE = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.js", "utf8");
 const CANDIDATE_GUIDE_MARKUP = readFileSync("wordpress/guide/woody-snippet-76926-universal.html", "utf8");
 const CANDIDATE_WAITING_INTERLUDE_MARKUP = CANDIDATE_GUIDE_MARKUP.match(/<div id="archive-waiting-interlude"[^>]*><\/div>/)?.[0] || "";
 const CANDIDATE_WAITING_INTERLUDE_CSS = CANDIDATE_GUIDE_MARKUP.split("/* Quiet waiting interlude:")[1]?.split("#archive-response-text a {")[0] || "";
@@ -244,6 +245,9 @@ try {
   if (navigationResponse && navigationResponse.status() === 429) {
     mark("live_host_rate_limit_fallback", { status: navigationResponse.status(), mode: "isolated_local_candidate_dom" });
     await page.setContent("<!doctype html><html><head><meta charset=\\\"utf-8\\\"></head><body>" + CANDIDATE_GUIDE_MARKUP + "</body></html>", { waitUntil: "domcontentloaded" });
+    // The normal WordPress document enqueues the shared doorway helper. A 429 fallback is only the snippet HTML, so load the matching repository helper before user interactions.
+    await page.addScriptTag({ content: CANDIDATE_DOORWAY_HELPER_SOURCE });
+    mark("candidate_doorway_helper_injected", { bytes: CANDIDATE_DOORWAY_HELPER_SOURCE.length, source: "repository_candidate_asset" });
   }
   await page.addStyleTag({ content: CANDIDATE_ANSWER_CSS });
   // The public WordPress page may still carry the previous snippet. Inject
