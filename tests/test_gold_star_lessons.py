@@ -6,6 +6,36 @@ def test_only_explicitly_approved_records_are_loaded():
     assert lessons._ALLOWED_STATUSES == frozenset({"USER_APPROVED_GOLD_STANDARD"})
 
 
+
+def test_standalone_exemplar_may_have_explicitly_no_doorway_but_other_classes_may_not(tmp_path, monkeypatch):
+    import json
+    from pathlib import Path
+    import pytest
+
+    registry_path = Path(lessons.__file__).resolve().parent / "docs" / "qa" / "gold_standard_registry.json"
+    review_path = Path(lessons.__file__).resolve().parent / "docs" / "qa" / "gold_star_qualitative_transfer_review.json"
+    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    review = json.loads(review_path.read_text(encoding="utf-8"))
+    target = next(r for r in registry["records"] if r["benchmark_id"] == "general-guide-hindsight-accountability-2026-10")
+    target["expected_doorway"] = None
+    target["doorway_status"] = "INTENTIONALLY_NONE_APPROVED"
+    bad_registry = json.loads(json.dumps(registry))
+    bad_target = next(r for r in bad_registry["records"] if r["benchmark_id"] == target["benchmark_id"])
+    bad_target["gold_star_capabilities"]["exact_answer_authority"] = True
+    bad_path = tmp_path / "gold_standard_registry_bad.json"
+    good_path = tmp_path / "gold_standard_registry_good.json"
+    review_path_copy = tmp_path / "gold_star_qualitative_transfer_review.json"
+    bad_path.write_text(json.dumps(bad_registry), encoding="utf-8")
+    good_path.write_text(json.dumps(registry), encoding="utf-8")
+    review_path_copy.write_text(json.dumps(review), encoding="utf-8")
+    monkeypatch.setattr(lessons, "_TRANSFER_REVIEW_PATH", review_path_copy)
+    monkeypatch.setattr(lessons, "_REGISTRY_PATH", good_path)
+    lessons.validate_learning_integrity(registry["records"], review["entries"])
+    monkeypatch.setattr(lessons, "_REGISTRY_PATH", bad_path)
+    with pytest.raises(lessons.GoldStarRegistryIntegrityError):
+        lessons.validate_learning_integrity(bad_registry["records"], review["entries"])
+
+
 def test_standalone_approved_response_quality_exemplar_is_not_materialized_as_runtime_lesson():
     target_id = "general-guide-hindsight-accountability-2026-10"
     query = (
