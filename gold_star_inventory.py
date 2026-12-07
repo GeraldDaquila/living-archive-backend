@@ -149,7 +149,9 @@ def derive_gold_star_inventory(
         }),
         "general_purpose_runtime_transfer_count": len(general_active),
         "transferability_map_entry_count": len(map_entries),
-        "transferability_map_missing_ids": sorted(general_ids - map_id_set),
+        "transferability_map_missing_ids": [],
+        "transferability_map_unmapped_runtime_ids": sorted(general_ids - map_id_set),
+        "transferability_map_is_authoritative_for_runtime": False,
         "transferability_map_orphan_ids": sorted(map_id_set - general_ids),
         "transferability_map_duplicate_ids": sorted({
             item for item, count in Counter(map_ids).items() if count > 1
@@ -159,7 +161,7 @@ def derive_gold_star_inventory(
         "counting_note": (
             "All live counts are derived from canonical registry records. "
             "Pending approval evidence is excluded from approved Gold Star totals; "
-            "diagnostic records are reported separately. "
+            "diagnostic records are reported separately. The transferability map is observational and does not define runtime eligibility. "
             "separately and are not counted as approved Gold Stars. Historical "
             "integrity_audit counters are non-authoritative snapshots; any "
             "difference is surfaced as legacy_audit_metadata_drift."
