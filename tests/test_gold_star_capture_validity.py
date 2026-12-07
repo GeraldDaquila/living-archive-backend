@@ -125,3 +125,40 @@ def test_attempt_lane_substitution_invalidates_arm():
     )
     assert "provider_boundary_attempt_provider_mismatch" in failures
     assert "provider_boundary_attempt_model_mismatch" in failures
+
+
+
+def test_normal_attempt_started_then_provider_response_has_no_failure_warning():
+    arm = valid_arm()
+    arm["provider_boundary_attempts"].insert(0, {
+        "provider_invoked": True,
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b",
+        "outcome": "attempt_started",
+        "fallback_reason": None,
+        "operation": "general_guide_composition",
+    })
+    assert arm_validity(
+        arm, expected_provider="groq", expected_model="openai/gpt-oss-120b"
+    ) == []
+    assert arm_attempt_history_warnings(arm) == []
+
+
+def test_rewritten_final_answer_after_provider_route_is_invalid():
+    arm = valid_arm()
+    arm["response"] = "Recovered or rewritten final answer."
+    arm["final_response_sha256"] = "final-hash-does-not-match-provider-route"
+    arm["response_provenance"] = {
+        "class": "provider_assisted_recovery",
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b",
+        "llm_invoked": False,
+        "fallback_used": True,
+        "recovery_used": True,
+    }
+    failures = arm_validity(
+        arm, expected_provider="groq", expected_model="openai/gpt-oss-120b"
+    )
+    assert "provider_vs_final_response_hash_mismatch" in failures
+    assert "final_provenance_class_not_clean_llm" in failures
+    assert "final_response_recovery_or_fallback" in failures
