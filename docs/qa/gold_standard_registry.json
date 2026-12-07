@@ -16830,7 +16830,7 @@
       "query": "When can decentralization improve stewardship, and when can it weaken accountability?",
       "expected_response": "Decentralization can improve stewardship when it distributes decision-making authority to those who are closest to the resource, knowledge, or community involved. Local actors often have better contextual awareness, stronger incentives to maintain the asset, and more flexibility to adapt practices. In such settings, spreading responsibility can increase resilience, encourage innovation, and reduce bottlenecks that arise from a single, distant authority.\n\nHowever, the same diffusion of power can weaken accountability when clear lines of responsibility are lost. If many actors share control without agreed-upon reporting, monitoring, or sanction mechanisms, it becomes difficult to identify who is answerable for failures or mis-management. Decentralization may also create gaps in oversight if local entities lack the capacity, resources, or transparency standards needed to track outcomes. In these cases, the diffusion of authority can lead to fragmented decision-making, duplicated effort, or even a race to the bottom where each unit pursues its own short-term interests at the expense of the broader goal.\n\nA practical way to evaluate a proposed decentralization move is to ask: Do the actors gaining authority also gain the tools, transparency obligations, and capacity to be held answerable? If the answer is yes, stewardship is likely to improve; if not, accountability may be compromised.\n\n## When decentralization helps stewardship\n\n- The resource or problem is highly context-specific (e.g., community forests, local water systems).\n- Local stakeholders have legitimate, vested interests and sufficient expertise.\n- Robust mechanisms exist for sharing information, coordinating actions, and collectively revising policies.\n\n## When decentralization harms accountability\n\n- There is no clear framework for assigning and tracking responsibility.\n- Oversight institutions are weak, under-funded, or lack authority over the dispersed units.\n- Incentives are misaligned, encouraging short-term gains over long-term sustainability.\n\nThis related Living Archive resource offers a further point of exploration for the subject raised in your question. It is a separate reading pathway, not a claim that the page is the source of every statement in the answer.\n\nCommunity Accountability Systems",
       "expected_doorway": null,
-      "doorway_status": "NOT_VERIFIED_OR_CAPTURED",
+      "doorway_status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
       "assertions": [
         "Explains that decentralization can strengthen stewardship through local context, incentives, adaptive flexibility, resilience, and innovation.",
         "Explains how dispersed authority can weaken accountability when responsibility, reporting, monitoring, sanctions, or oversight capacity are unclear.",
@@ -16853,6 +16853,17 @@
           "title": "Community Accountability Systems",
           "url": null,
           "rationale": "The screenshot shows a continuation label and framing copy but no canonical destination URL. Preserve as displayed provenance; do not assert a verified link."
+        },
+        "live_render_verification": {
+          "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+          "visitor_question": "When can decentralization improve stewardship, and when can it weaken accountability?",
+          "screenshot_filename": "image(1).webp",
+          "screenshot_sha256": "d958b700e52bb4f47cae52d54fd7e30a899b6f8d4425b3391de045b26eb2d3dc",
+          "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+          "doorway_title": "Community Accountability Systems",
+          "doorway_url": "",
+          "doorway_verified_permalink": "",
+          "evidence_boundary": "Screenshot supplied by user before Gold Star admission; establishes exact visitor question, displayed answer, section headings, bullets, and visible continuation title. No canonical destination URL is visible or independently verified."
         }
       },
       "assistant_assessment_out_of_10": 9.1,
@@ -16889,7 +16900,8 @@
         "doorway_url": "",
         "doorway_verified_permalink": "",
         "evidence_boundary": "The user supplied the live Guide screenshot in this conversation and explicitly approved Gold Star elevation. It establishes the exact displayed question, answer, section headings, bullet criteria, and continuation title. No screenshot filename or digest was independently available to record, and the continuation URL is not verified. It does not establish provider invocation provenance, cross-question held-out transfer, active runtime/adaptive contribution, or measured visitor outcomes."
-      }
+      },
+      "observed_doorway_title": "Community Accountability Systems"
     }
   ],
   "last_reconciliation_note": "Added general-guide-organizational-systems-reward-truth-telling-2026-12-07 after user review of exact visitor-facing screenshot and explicit Gold Star elevation instruction on 2026-12-07. Immutable standalone response-quality exemplar only. No runtime transfer, ALE activation, exact-answer authority, deterministic fallback, active quality contribution, or serial allocation. Screenshot shows continuation title but not independently verified destination URL or publication status. Registry inventory reconciled from canonical records.",
