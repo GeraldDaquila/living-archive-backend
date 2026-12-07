@@ -37,11 +37,16 @@ def test_original_gold_star_remains_immutable_and_separate_from_runtime_authorit
     assert "## When decentralization helps stewardship" in record["expected_response"]
     assert "## When decentralization harms accountability" in record["expected_response"]
     assert "Community Accountability Systems" in record["expected_response"]
-    assert capabilities["standalone_response_quality_exemplar"] is True
+    assert capabilities["standalone_response_quality_exemplar"] is False
     assert capabilities["exact_answer_authority"] is False
-    assert capabilities["active_quality_contributor"] is False
+    assert capabilities["active_quality_contributor"] is True
+    assert capabilities["structural_learning_authority"] is True
+    assert capabilities["quality_floor_authority"] is True
+    assert capabilities["bounded_same_theme_family_transfer"] is True
+    assert capabilities["verbatim_cross_question_transfer"] is False
     assert capabilities["deterministic_fallback_eligible"] is False
     assert record["runtime_exact_query_authority"] is False
+    assert record["runtime_transfer"] is True
     assert record["runtime_exact_query_successor"] == RELEASE_ID
     assert candidate["expected_response"] == record["expected_response"]
 
