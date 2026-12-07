@@ -193,6 +193,7 @@ from developmental_stage_hierarchy_contract import (
     build_developmental_stage_hierarchy_instruction,
     evaluate_developmental_stage_hierarchy_response,
 )
+from narrative_sensemaking_contract import build_narrative_sensemaking_instruction
 from general_guide_gold_standards import resolve_exact_gold_standard as _registered_exact_gold_standard
 import comparative_traditions_contract as _comparative_traditions_contract
 from gold_star_lessons import (shadow_observation as _gold_star_shadow_observation, active_quality_contribution as _gold_star_active_quality_contribution)
@@ -838,6 +839,9 @@ def _build_general_guide_system_prompt(question: str, *, gold_star_guidance: boo
         rendered += (
             "\\n\\nEMBODIED RESONANCE: Distinguish physical resonance as a defined physical phenomenon from the phenomenological use of resonance to describe felt fit, responsiveness, or attunement. Do not present sympathetic vibration as a general whole-body physiological mechanism. Describe bodily sensations as possible subjective reports, not universal signs or diagnoses. Distinguish sensation, interpretation, and metaphor; do not imply an invisible force carries the breath. Explain attention as a possible experience of engagement, not proof of external alignment. Describe relational attunement through observable reciprocal listening, response, adjustment, and the ability to disagree safely—not mind-reading, destiny, or perfect agreement. Acknowledge variation and advise treating new, persistent, painful, or concerning bodily sensations on their own terms.\\n"
         )
+    narrative_sensemaking_instruction = build_narrative_sensemaking_instruction(question)
+    if narrative_sensemaking_instruction:
+        rendered += "\n\n" + narrative_sensemaking_instruction
     if is_source_provenance_question(question):
         rendered += "\n\n" + build_source_provenance_instruction()
     if is_source_attribution_correction_question(question):
