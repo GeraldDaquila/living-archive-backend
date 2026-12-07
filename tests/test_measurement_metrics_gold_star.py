@@ -75,13 +75,13 @@ def test_registry_inventory_and_audit_reconcile_after_admission():
     standalone = [item for item in approved if item.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True]
     audit = registry["integrity_audit"]
     assert audit == registry["audit"]
-    assert audit["registry_record_count"] == len(registry["records"]) == 282
-    assert audit["approved_gold_star_count"] == len(approved) == 239
+    assert audit["registry_record_count"] == len(registry["records"]) == 284
+    assert audit["approved_gold_star_count"] == len(approved) == 241
     assert audit["active_quality_contributor_count"] == len(active) == 140
-    assert audit["approved_response_quality_exemplar_count"] == len(quality) == 98
-    assert audit["standalone_response_quality_exemplar_count"] == len(standalone) == 96
+    assert audit["approved_response_quality_exemplar_count"] == len(quality) == 100
+    assert audit["standalone_response_quality_exemplar_count"] == len(standalone) == 98
     assert audit["numbered_gold_star_record_count"] == 39
-    assert audit["unassigned_approved_gold_star_count"] == 200
+    assert audit["unassigned_approved_gold_star_count"] == 202
 
 
 def test_four_lens_diagnosis_v3_is_user_approved_standalone_gold_star():
@@ -103,5 +103,6 @@ def test_four_lens_diagnosis_v3_is_user_approved_standalone_gold_star():
     assert record["gold_star_capabilities"]["active_quality_contributor"] is False
     assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
     assert record["numbering_status"] == "UNASSIGNED"
-    assert record["expected_doorway"]["title"] == "When Systems Are Stronger Than Leaders"
-    assert record["doorway_status"] == "USER_SCREENSHOT_TITLE_VISIBLE_DESTINATION_URL_UNVERIFIED"
+    assert record["expected_doorway"] is None
+    assert record["observed_doorway_title"] == "When Systems Are Stronger Than Leaders"
+    assert record["doorway_status"] == "OBSERVED_UNVERIFIED_NOT_APPROVED"
