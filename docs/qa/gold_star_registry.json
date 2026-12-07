@@ -13326,7 +13326,7 @@
         "deterministic_fallback_eligible": false,
         "reasoning_family": "constitutional_reference_as_stable_examinable_anchor",
         "transferable_discipline": "Define the constitutional reference at the appropriate level, situate it in the Register's cataloguing and relational architecture, explain its practical citation and institutional role, and distinguish that bounded operational layer from wider source-corpus dimensions.",
-        "abstention_boundary": "Do not claim a canonical destination URL, runtime authority, or that the reference exhausts the wider constitutional corpus; do not imply exact-answer, deterministic-fallback, active runtime, or adaptive-transfer authority."
+        "abstention_boundary": "Only the exact normalized approved question may receive this immutable response. Do not fuzzy-match related questions, reuse the wording for unrelated questions, claim a canonical destination URL, or make specific legal determinations without context."
       },
       "user_approved_at": "2026-12-07",
       "numbering_status": "UNASSIGNED",
