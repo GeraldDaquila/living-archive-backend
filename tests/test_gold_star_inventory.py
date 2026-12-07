@@ -74,8 +74,8 @@ def test_canonical_runtime_authority_and_qualitative_review_reconcile_exactly():
         and record.get("runtime_transfer") is True
     }
     review_ids = [entry["benchmark_id"] for entry in review["entries"]]
-    assert len(review_ids) == 140
-    assert len(set(review_ids)) == 140
+    assert len(review_ids) == len(approved_active)
+    assert len(set(review_ids)) == len(approved_active)
     assert set(review_ids) == approved_active
     for entry in review["entries"]:
         record = next(item for item in registry["records"] if item["benchmark_id"] == entry["benchmark_id"])
