@@ -386,6 +386,13 @@ def _load_lessons() -> List[Dict[str, Any]]:
         query = str(record.get("query") or "").strip()
         if not benchmark_id or not query or benchmark_id in seen:
             continue
+        # Standalone response-quality exemplars are archival, not runtime lessons.
+        capabilities = record.get("gold_star_capabilities") or {}
+        if (
+            capabilities.get("generation_class") == "user_approved_response_quality_exemplar"
+            and capabilities.get("standalone_response_quality_exemplar") is True
+        ):
+            continue
         variants = record.get("related_question_variants") or []
         if not isinstance(variants, list):
             variants = []
