@@ -10,17 +10,17 @@ Static counts in older specifications and audit prose are historical snapshots o
 
 ## Latest registry-recorded reconciliation
 
-The latest reconciliation statement recorded at the end of `docs/qa/GOLD_STANDARD_REGISTRY.md` reports:
+The 245/204/139/63/165 figures in the historical WP1 evidence below are snapshots from the 2026-12-01 reconciliation and PR #2392; they are not current totals. The canonical registry was updated on 2026-12-07. Current record-level counts, independently derived from `docs/qa/gold_standard_registry.json` at main revision `00a00610428d0f0e6ad5c22b4d5f67c27d3d73a4`, are:
 
-- 245 registry records
-- 204 approved Gold Stars
-- 139 active runtime contributors
-- 63 approved response-quality exemplars (62 standalone)
-- 39 numbered approved records
-- 165 explicitly unassigned approved records
+- 284 registry records
+- 241 approved Gold Stars
+- 140 active runtime contributors
+- 100 approved response-quality exemplars (98 standalone)
+- 39 numbered approved records; highest assigned serial #94
+- 202 explicitly unassigned approved records
 - Zero duplicate benchmark IDs
 
-These figures are the latest recorded snapshot in the registry's human-readable audit document. They are not hard-coded into runtime, tests, or the machine report. The WP1 GitHub Actions workflow regenerates the machine-readable inventory directly from the canonical JSON, qualitative review, and transferability map on each relevant pull request and main-branch change.
+The registry's `integrity_audit` and `audit` sections match these record-level counts. These figures are a current verified source snapshot, not fixed runtime invariants. The WP1 GitHub Actions workflow regenerates the machine-readable inventory directly from the canonical JSON, qualitative review, and transferability map on each relevant pull request and main-branch change.
 
 ## Authority distinctions
 
