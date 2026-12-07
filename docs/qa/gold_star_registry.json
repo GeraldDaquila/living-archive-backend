@@ -13189,6 +13189,53 @@
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
       "numbering_unassigned_reason": "Gold Star elevation authorized; no human-facing display serial allocation requested."
+    },
+    {
+      "benchmark_id": "general-guide-stewardship-centered-operating-model-2026-12-07",
+      "status": "USER_APPROVED_GOLD_STANDARD",
+      "subsystem": "general-purpose-guide",
+      "query": "What would a stewardship-centered operating model prioritize?",
+      "expected_response": "A stewardship-centered operating model places the long-term well-being of the system—whether ecological, social, or organizational—above short-term gains. It prioritizes:\n\n1. Responsibility for the whole – decisions are evaluated against their impact on the entire ecosystem, not just a single stakeholder or metric.\n2. Transparency and accountability – information flows openly so that all participants can see how resources are used and how outcomes are measured.\n3. Equity and inclusion – structures are designed to give voice to marginalized groups and distribute benefits fairly.\n4. Adaptive learning – continuous monitoring, sense-making, and feedback loops allow the model to evolve as conditions change.\n5. Ethical stewardship – values such as trust, respect, and care for future generations guide policy and practice.\n\nIn practice, this means setting up governance bodies that include diverse stakeholders, adopting metrics that capture ecological and social health, and embedding mechanisms for regular review and adjustment. The result is a resilient, trustworthy system that balances present needs with the long-term integrity of the whole.",
+      "expected_doorway": null,
+      "doorway_status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+      "observed_doorway_title": "Every Governance System Encodes a Model of Human Consciousness",
+      "doorway_note": "Screenshot title retained as provenance only; canonical destination URL was not independently verified.",
+      "rating_out_of_10": 9.2,
+      "assistant_assessment_out_of_10": 9.2,
+      "approval_state": "User reviewed the visitor-facing screenshot and explicitly instructed “elevate to gold star” on 2026-12-07.",
+      "user_reviewed_response": true,
+      "explicit_user_elevation_approval": true,
+      "elevation_approval_evidence": "GitHub issue #2691 records exact screenshot transcription, assessment, and explicit user elevation approval.",
+      "assertions": [
+        "Defines stewardship-centered operating model as prioritizing long-term system well-being over short-term gains.",
+        "Includes responsibility for the whole, transparency/accountability, equity/inclusion, adaptive learning, and ethical stewardship.",
+        "Translates principles into diverse governance, ecological/social metrics, and recurring review/adjustment.",
+        "Concludes with resilience, trustworthiness, and long-term integrity of the whole."
+      ],
+      "provenance": {
+        "source": "User-provided visitor-facing screenshot reviewed on 2026-12-07.",
+        "source_ref": "GitHub issue #2691; screenshot SHA-256 f5e60f96ba2140677bcd465f43397b7e13880bc6cf4d58e4f73ac426e75ccf36",
+        "source_date": "2026-12-07",
+        "evidence_boundary": "Screenshot establishes exact rendered response and visible continuation title; no provider invocation, deployment identity, or measured downstream improvement is inferred."
+      },
+      "freeze_policy": "immutable_user_approved_gold_standard",
+      "runtime_transfer": false,
+      "transferable_lesson": "Frame stewardship-oriented operating models around long-term whole-system integrity, then operationalize responsibility, transparent accountability, equitable participation, adaptive feedback, and future-facing ethical care.",
+      "transfer_boundary": "This approval is a standalone response-quality exemplar only. Do not transfer the answer, factual content, examples, or doorway as response authority; no runtime/adaptive transfer is approved.",
+      "known_theme": "stewardship, operating model, whole-system responsibility, transparency, accountability, equity, inclusion, adaptive learning, ethical stewardship, governance, ecological and social health",
+      "gold_star_capabilities": {
+        "generation_class": "standalone_response_quality_exemplar",
+        "exact_answer_authority": false,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
+        "reasoning_family": "whole_system_stewardship_operating_model",
+        "transferable_discipline": "Treat long-term system integrity as the organizing aim and make responsibility, transparent accountability, equitable voice, adaptive feedback, and ethical care operational in governance.",
+        "abstention_boundary": "Do not imply these principles resolve every trade-off automatically or grant the exemplar exact-answer, deterministic-fallback, active runtime, or adaptive-transfer authority."
+      },
+      "user_approved_at": "2026-12-07",
+      "numbering_status": "UNASSIGNED",
+      "numbering_unassigned_reason_code": "STANDALONE_RESPONSE_QUALITY_ONLY",
+      "numbering_unassigned_reason": "No display serial authorized; approval is bounded to standalone response quality."
     }
   ],
   "last_reconciliation_note": "Added general-guide-leader-dissent-systemic-blindspot-2026-12-07 after user review of exact visitor-facing screenshot and explicit Gold Star elevation instruction on 2026-12-07. Immutable standalone response-quality exemplar only; observed continuation title retained as provenance, destination URL not independently verified. No runtime transfer, ALE activation, exact-answer authority, deterministic fallback, active quality contribution, or serial allocation.",
