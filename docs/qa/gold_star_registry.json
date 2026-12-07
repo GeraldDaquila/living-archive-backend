@@ -13321,7 +13321,7 @@
       "known_theme": "constitutional reference, Constitutional Register, constitutional architecture, scholarly context, methodology, evidence, cross-reference, institutional policy, Stewardship Institute, source-corpus boundaries",
       "gold_star_capabilities": {
         "generation_class": "standalone_response_quality_exemplar",
-        "exact_answer_authority": false,
+        "exact_answer_authority": true,
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
         "reasoning_family": "constitutional_reference_as_stable_examinable_anchor",
@@ -13331,7 +13331,10 @@
       "user_approved_at": "2026-12-07",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "STANDALONE_RESPONSE_QUALITY_ONLY",
-      "numbering_unassigned_reason": "No display serial authorized; approval is bounded to standalone response-quality recognition."
+      "numbering_unassigned_reason": "No display serial authorized; approval is bounded to standalone response-quality recognition.",
+      "runtime_exact_query_authority": true,
+      "runtime_authority_granted_at": "2026-12-07",
+      "runtime_authority_basis": "User explicitly directed to resolve the blockage and make this approved Gold Star real in runtime; authority is exact-normalized-question delivery only."
     }
   ],
   "last_reconciliation_note": "Added general-guide-constitutional-reference-purpose-2026-12-07 after user review of exact visitor-facing screenshot and explicit Gold Star elevation instruction on 2026-12-07. Immutable standalone response-quality exemplar only; observed continuation title “Constitution” retained as provenance, destination URL not independently verified. No runtime transfer, ALE activation, exact-answer authority, deterministic fallback, active quality contribution, or serial allocation.",
