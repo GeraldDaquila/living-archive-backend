@@ -2,8 +2,8 @@
 
 **Date:** 2026-12-07  
 **Question:** How should leaders diagnose whether a problem is technical, relational, structural, or developmental?  
-**Disposition:** Gold-Star fail on v2. Preserve the submitted visitor response as an immutable near-miss. User explicitly authorized continued structural correction and Gold Star elevation. V3 is the new candidate; not yet canonical until focused QA and exact visitor-render parity are verified.  
-**Status:** V3 user-authorized elevation candidate; no canonical admission, serial, exact-answer authority, runtime transfer, active quality contribution, deterministic fallback, or ALE activation.
+**Disposition:** V2 failed Gold Star review and is retained as near-miss. V3 was reviewed from the user's live visitor-facing screenshot and explicitly elevated to Gold Star; admitted as immutable standalone response-quality exemplar.  
+**Status:** V3 USER APPROVED GOLD STAR in canonical registry; no serial allocation, exact-answer authority, runtime transfer, active quality contribution, deterministic fallback, or ALE activation.
 
 ## Lineage and preservation
 
@@ -46,8 +46,8 @@ The screenshot visibly shows **“When Systems Are Stronger Than Leaders.”** T
 - [ ] Capture the exact successor from the visitor-facing Guide; record question, answer, runtime/deployment identity, screenshot filename, and SHA-256.
 - [ ] Verify answer parity and continuation card title/body/URL against the reviewed live render; independently verify destination page and publication status.
 - [x] User explicitly authorizes continued structural correction and Gold Star elevation intent; this does not waive QA or live-render evidence.
-- [ ] User reviews the actual visitor-facing successor render and confirms final Gold Star elevation.
-- [ ] Only after review/approval, add required approval, question-family, exemplar, and numbering metadata and rerun validation.
+- [x] User reviewed the actual visitor-facing successor screenshot and explicitly instructed Gold Star elevation.
+- [x] Canonical registry record, approval evidence, question-family metadata, standalone exemplar flags, and unassigned numbering metadata added; audit counts reconciled.\n- [ ] Run focused registry/fixture QA and merge validation.
 - [ ] Merge only after gates pass; verify main and deployment status separately.
 
 ## Authority boundary
