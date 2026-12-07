@@ -16291,6 +16291,60 @@
       "elevation_approval_evidence": "User instruction in conversation on 2026-12-07: “elevate to gold star”, following assessment of the live visitor-facing screenshot.",
       "numbering_status": "UNASSIGNED",
       "user_approved_at": "2026-12-07"
+    },
+    {
+      "benchmark_id": "general-guide-organizational-incentives-character-successor-2026-12-07",
+      "status": "CANDIDATE",
+      "subsystem": "general-purpose-guide",
+      "query": "How do incentives shape organizational character?",
+      "expected_response": "Organizational character is formed through the repeated decisions a system rewards, permits, and reproduces. An organization may declare integrity, care, and stewardship as its values, but its actual character becomes visible in what happens when those values compete with performance targets, financial pressures, authority, or convenience. Incentives shape behavior; repeated behavior establishes norms; norms influence what people learn to expect, tolerate, and eventually regard as normal. Over time, the organization can become something quite different from what its founding purpose or stated values intended.\n\nThe mechanism is broader than financial rewards. What leaders praise, what promotion systems recognize, which failures are forgiven, whose concerns receive attention, and what consequences follow misconduct all communicate the organization's real priorities. If short-term results are rewarded while long-term damage is ignored, people learn to optimize for the results and externalize the costs. If candor is punished, silence becomes an organizational habit. If responsible judgment, learning, and care for affected people are consistently supported, those qualities have a better chance of becoming embedded in everyday practice. Incentives therefore interact with leadership example, institutional norms, accountability, and the distribution of authority; no single reward system determines character on its own.\n\nThe diagnostic question is whether the organization's actual operating system reinforces the character it claims to cultivate. Compare stated values with promotion criteria, resource allocation, responses to failure, treatment of dissent, and consequences for decisions that harm others. Look especially at what happens under pressure, when professed principles become costly to uphold. Where recurring behavior contradicts stated purpose, the remedy is not simply another values statement or motivational campaign. The organization must examine and revise the conditions that reproduce that behavior, while holding leaders and decision-makers accountable for the transition. Organizational character changes when its daily practices and governing incentives begin consistently reinforcing the character it intends to become.",
+      "expected_doorway": {
+        "title": "Workshops & Advisory",
+        "url": "https://geralddaquila.com/workshops-advisory/",
+        "rationale": "The verified published Workshops & Advisory page offers relevant continuation on leadership, governance, stewardship practice, organizational culture, values, incentives, and structures."
+      },
+      "doorway_status": "VERIFIED_CANONICAL_DESTINATION",
+      "rating_out_of_10": 9.2,
+      "gold_star_candidate_state": "STRUCTURALLY_CORRECTED_SUCCESSOR_PENDING_LIVE_RENDER_AND_VALIDATION",
+      "known_theme": "organizational character; incentives; repeated behavior; norms; leadership example; institutional accountability; behavior under pressure; stated values versus operating practices",
+      "runtime_transfer": false,
+      "gold_star_capabilities": {
+        "generation_class": "user_approved_response_quality_exemplar",
+        "standalone_response_quality_exemplar": true,
+        "exact_answer_authority": false,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
+        "reasoning_family": "organizational_character_formation_through_incentives",
+        "transferable_discipline": "Trace how institutional signals and incentives shape repeated behavior, norms, and character; integrate leadership example, accountability, authority, and pressure; compare professed values with operating practices and recommend structural correction.",
+        "abstention_boundary": "Do not claim incentives alone determine character, generalize this reasoning discipline to unrelated questions, or transfer this answer, examples, doorway, exact-answer authority, deterministic fallback, active quality contribution, or ALE activation.",
+        "runtime_adaptive_transfer": false
+      },
+      "transferable_lesson": "Organizational character is formed not by stated values alone but by the repeated behaviors an institution rewards, permits, and reproduces; examine the full signal-and-accountability system against professed purpose.",
+      "transfer_boundary": "Candidate response-quality exemplar only. No runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or ALE reactivation.",
+      "provenance": {
+        "source": "User-provided screenshot of original live response; structurally corrected successor drafted and explicitly approved for elevation in conversation on 2026-12-07.",
+        "source_date": "2026-12-07",
+        "source_ref": "conversation screenshot and review thread",
+        "evidence_boundary": "Original screenshot is preserved as near-miss evidence. Successor wording is user-authorized candidate content but has not yet been captured in a visitor-facing live render; no canonical Gold Star admission or live status is implied."
+      },
+      "freeze_policy": "Candidate only. Do not serve as approved Gold Star or grant runtime authority until live-render evidence, required review metadata, integrity validator, question-family audit, and focused QA pass.",
+      "assertions": [
+        "Explain the formation chain from institutional incentives and signals to repeated behavior, norms, and organizational character.",
+        "Distinguish financial rewards from informal signals, leadership example, promotion, forgiveness, attention, and accountability.",
+        "Avoid reducing organizational character to incentives alone; integrate norms, authority, and leadership conduct.",
+        "Diagnose gaps by comparing stated values with promotion criteria, resource allocation, responses to failure, dissent, and consequences under pressure.",
+        "Offer structural correction of conditions reproducing behavior, coupled with leader accountability.",
+        "Preserve the original visitor response as an immutable near-miss; do not overwrite or elevate it.",
+        "No runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or ALE reactivation."
+      ],
+      "question_family_review": {
+        "family_id": "qf-1ff370ee0cf83d45",
+        "classification": "NEW_QUESTION_FAMILY",
+        "reviewed_by": "user",
+        "reviewed_at": "2026-12-07",
+        "rationale": "Canonical registry exact-question comparison returned no approved record for this normalized question. The closest incentive-governance record is semantically related but has a different exact question; under the mandatory review standard, topic similarity alone does not create an exact-question family.",
+        "related_benchmark_ids": []
+      }
     }
   ],
   "last_reconciliation_note": "Approved narrative-sensemaking corrected response as an immutable standalone response-quality Gold Star after user review of live visitor screenshot and explicit elevation approval on 2026-12-07. Original near-miss remains preserved; no runtime transfer or exact-answer authority.",
