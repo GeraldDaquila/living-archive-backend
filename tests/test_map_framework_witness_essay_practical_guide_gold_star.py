@@ -32,7 +32,7 @@ def test_canonical_inventory_reconciles():
     assert a==r["integrity_audit"]
     assert a["registry_record_count"]==len(r["records"])
     assert a["approved_gold_star_count"]==len(approved)
-    assert a["active_quality_contributor_count"]==140
+    assert a["active_quality_contributor_count"]==sum(x.get("runtime_transfer") is True for x in approved)
     quality=[x for x in approved if x.get("gold_star_capabilities",{}).get("generation_class")=="user_approved_response_quality_exemplar"]
     standalone=[x for x in approved if x.get("gold_star_capabilities",{}).get("standalone_response_quality_exemplar") is True]
     assert a["approved_response_quality_exemplar_count"]==len(quality)
