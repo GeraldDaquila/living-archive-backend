@@ -9379,7 +9379,36 @@ def _guide_finalize_visitor_payload(payload, query):
         "SAFETY_INTERRUPT", "SAFETY_CONVERSATION"
     }:
         return _finish_gold_star_delivery_trace(finalized, allow_provider_delivery=False)
-    if _final_exact_gold_standard_authority(query) is not None:
+    _exact_gold_standard = _final_exact_gold_standard_authority(query)
+    if _exact_gold_standard is not None:
+        # Exact approved visitor answers are answer authority, not merely a
+        # finalizer exemption. Provider composition and specialist layers may
+        # propose content, but cannot replace this immutable exact-query answer.
+        finalized = dict(finalized)
+        _approved_response = str(_exact_gold_standard.get("expected_response") or "").strip()
+        if _approved_response:
+            finalized["response"] = _approved_response
+            if "answer" in finalized:
+                finalized["answer"] = _approved_response
+        _approved_title = str(_exact_gold_standard.get("doorway_title") or "").strip()
+        _approved_url = str(_exact_gold_standard.get("doorway_url") or "").strip()
+        _approved_rationale = str(_exact_gold_standard.get("doorway_rationale") or "").strip()
+        _approved_doorway = None
+        if _approved_title and re.match(r"^https://\\S+$", _approved_url, re.I):
+            _approved_doorway = {"title": _approved_title, "url": _approved_url}
+            if _approved_rationale:
+                _approved_doorway["rationale"] = _approved_rationale
+        finalized["recommendation"] = _approved_doorway
+        finalized["canonical_doorway"] = _approved_doorway
+        finalized["doorway_title"] = _approved_title or None
+        finalized["doorway_url"] = _approved_url or None
+        finalized["doorway_rationale"] = _approved_rationale or None
+        finalized["doorway_decision"] = "selected" if _approved_doorway else "omit"
+        finalized["doorway_selection_status"] = (
+            "APPROVED_EXACT_GOLD_STANDARD" if _approved_doorway else "APPROVED_EXACT_GOLD_STANDARD_NO_DOORWAY"
+        )
+        finalized["doorway_selection_evaluated"] = True
+        finalized["doorway_selection_source"] = "exact_gold_standard_registry"
         return _finish_gold_star_delivery_trace(finalized, allow_provider_delivery=False)
     from event_pattern_structure_contract import apply_event_pattern_structure_boundary
     from complicated_complex_distinction_contract import (
