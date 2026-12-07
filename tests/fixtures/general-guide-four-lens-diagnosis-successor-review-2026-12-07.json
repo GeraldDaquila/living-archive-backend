@@ -1,0 +1,38 @@
+{
+  "schema": "living-archive-gold-star-successor-review-fixture-v1",
+  "date": "2026-12-07",
+  "question": "How should leaders diagnose whether a problem is technical, relational, structural, or developmental?",
+  "source_evidence": {
+    "kind": "user-provided-visitor-screenshot",
+    "filename": "image(3).webp",
+    "sha256": "0d1b7e12e7aeb29453034b0f35a1491c07539e30a3aac4c615af7288cd0848de",
+    "visible_question": "How should leaders diagnose whether a problem is technical, relational, structural, or developmental?",
+    "visible_answer": "To tell whether the revised approach is reducing harm, first describe what the harm looked like before the change and choose a few observable signs to track. These might include how often the problem occurs, who is affected after each report, or whether people feel safer in the specific situation. Compare those observations with the starting point over time rather than relying on the group's confidence or a single encouraging example.\n\nAsk the people most affected whether their experience has changed, and check for unintended consequences or people who may still be harmed. If the evidence is mixed, treat that as a reason to adjust and keep observing—not as proof of success or failure. The key test is whether the change improves real experiences and whether that improvement holds up when the group looks for evidence that could challenge its own belief.",
+    "visible_continuation_title": "When Systems Are Stronger Than Leaders",
+    "visible_continuation_url": null,
+    "evidence_boundary": "Screenshot evidence does not establish the destination URL or whether the successor's card will match live."
+  },
+  "near_miss": {
+    "benchmark_id": "general-guide-diagnosis-four-problem-types-near-miss-2026-12-07",
+    "status": "PRESERVED_IMMUTABLE_NEAR_MISS",
+    "rating_out_of_10": 7.8,
+    "classification": "question-alignment-gap",
+    "structural_deficiency": "The original gives useful harm-monitoring advice but does not distinguish the four problem types named in the question."
+  },
+  "successor": {
+    "benchmark_id": "general-guide-diagnosis-four-problem-types-successor-2026-12-07",
+    "status": "PROVISIONAL_CANDIDATE_PENDING_LIVE_RENDER_AND_USER_REVIEW",
+    "rating_out_of_10": 9.5,
+    "expected_response": "Leaders can diagnose whether a problem is technical, relational, structural, or developmental by asking **where the breakdown occurs—and what evidence would distinguish one cause from another.** These categories can overlap, so treat them as working hypotheses rather than labels to settle on too quickly.\n\n**Technical — the method or tool is not working.** The process, information, equipment, or procedure may be unreliable, unavailable, or poorly designed. Look for repeatable errors, failed handoffs, inconsistent outputs, or breakdowns that persist even when people understand the task and roles are clear. Test the process directly: reproduce the failure, inspect the workflow, and check whether a specific tool or step is responsible.\n\n**Relational — people cannot work together effectively.** The issue may involve mistrust, unresolved conflict, poor communication, fear of speaking up, or damaged commitments. Look for withheld information, recurring interpersonal friction, assumptions that go untested, or people avoiding necessary conversations. Listen separately to those involved, compare their accounts, and observe whether clearer agreements or safer dialogue change the pattern.\n\n**Structural — the system keeps producing the problem.** Roles, authority, incentives, workload, rules, or decision paths may conflict or leave critical work unsupported. Look for repeated problems across different people, local workarounds, decisions trapped between roles, or behavior that makes sense under the current incentives but harms the wider system. Map responsibility and decision rights, follow where costs and benefits land, and test whether changing a system condition alters the outcome.\n\n**Developmental — the capacity needed has not yet formed.** People may lack the knowledge, skill, judgment, confidence, or experience the situation requires. Look for difficulty that persists despite workable tools, clear roles, and supportive relationships; performance may improve with coaching, practice, feedback, or scaffolding. Check what the person can do with support, then see whether targeted learning produces durable improvement.\n\nA practical diagnosis starts with a specific recurring problem, not a broad judgment about a person or team. Describe what happens, when it happens, who is affected, and what a better outcome would look like. Ask those closest to the work what they experience; trace the sequence and conditions around the failure; and compare the four hypotheses against observable evidence. Where possible, make one small, reversible change that tests the leading explanation.\n\nChoose the remedy to match the cause: repair a process or tool, rebuild trust and agreements, redesign roles or incentives, or strengthen capability through learning and practice. If the problem persists, revisit the diagnosis—several causes may be interacting. The aim is not to assign a category or blame, but to find the conditions that reproduce the problem, reduce harm, and verify that people's real experience improves.",
+    "gold_star_capabilities": {
+      "generation_class": "provisional_response_quality_candidate",
+      "standalone_response_quality_exemplar": false,
+      "exact_answer_authority": false,
+      "active_quality_contributor": false,
+      "deterministic_fallback_eligible": false,
+      "runtime_transfer": false,
+      "ALE_activation": false
+    },
+    "transfer_boundary": "Candidate fixture only. Not in canonical approved Gold Star registry; no serial, live render validation, approval, runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or ALE activation."
+  }
+}
