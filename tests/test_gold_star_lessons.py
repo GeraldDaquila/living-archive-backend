@@ -400,4 +400,8 @@ def test_relational_synthesis_gold_star_transfers_to_held_out_concept_pair():
     )
     assert result["exact"] is False
 
+def test_generic_complexity_and_system_vocabulary_cannot_anchor_unrelated_transfer():
+    query = "How should I act within a complex interconnected system when I cannot predict its effects?"
+    selected = lessons.select_lesson_candidates(query)
+    assert selected == []
 

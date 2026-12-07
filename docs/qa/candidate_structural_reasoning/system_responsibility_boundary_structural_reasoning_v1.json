@@ -1,0 +1,48 @@
+{
+  "version": "1.0",
+  "purpose": "Recover the full transferable structural reasoning discipline associated with the responsibility-boundary Gold Star contract. Candidate only; not runtime activated.",
+  "governance": {
+    "state": "CANDIDATE_STRUCTURAL_RECOVERY_PENDING_VALIDATION",
+    "runtime_injection": false,
+    "runtime_transfer": false,
+    "active_quality_contributor": false,
+    "exact_answer_authority": false,
+    "deterministic_fallback_eligible": false,
+    "promotion_requires": [
+      "Recover and compare the original approved Gold Star answer and rating where possible",
+      "Evaluate across a held-out cohort of materially different systems, responsibility, and action questions",
+      "Compare candidate-on and candidate-off outputs under matched provider conditions",
+      "Blind score directness, structural understanding, agency/authority boundaries, shared responsibility, concrete usefulness, and answer-specificity",
+      "Reject if it produces generic local-action boilerplate, overclaiming, or responsibility displacement"
+    ]
+  },
+  "candidate": {
+    "candidate_id": "system_responsibility_boundary_structural_reasoning_v1",
+    "source_benchmark_id": "general-guide-responsibility-boundary-2026-10",
+    "source_pr": 794,
+    "reasoning_family": "system_understanding_with_proportionate_responsibility_and_shared_accountability",
+    "transferable_discipline": "For substantive questions about acting within a system that cannot be fully modeled, first answer the question directly and establish the relevant system-level relationships, dependencies, constraints, and consequences at the level needed for judgment—not a claim to a complete model. Distinguish the whole condition from the person's own role and contribution. Examine how influence, knowledge, authority, resources, capacity, and obligations are distributed; recognize that noticing a problem does not make one solely accountable for fixing it. Identify what the person or actor can responsibly influence, what requires a decision or commitment from other actors, and what needs shared ownership or institutional change. Offer a proportionate, concrete contribution only when it follows from the question and context, alongside the necessary coordination, accountability, feedback, or review. Preserve agency without implying unlimited control or self-sacrifice, and preserve system-level responsibility without dissolving individual accountability.",
+    "qualifying_context": "Broad conceptual or practical questions about systems, complex conditions, acting amid incomplete understanding, responsibility, agency, institutional or collective change, and the relationship between personal contribution and shared accountability. Apply only when system-level context and responsibility boundaries materially matter.",
+    "abstention_boundary": "Do not reduce a systems question to the slogan that everything is connected or to a generic observe-act-adjust checklist. Do not force a systems frame onto simple factual or unrelated questions. Do not assume the visitor has authority, resources, capacity, or sole responsibility for a whole-system outcome. Do not use complexity to excuse avoidable individual or institutional responsibility, or impose unlimited obligation on a person who merely notices a problem. Do not transfer exact answer text, examples, claims, or doorways from the source benchmark. Candidate lesson does not authorize runtime use.",
+    "structural_sequence": [
+      "Answer the actual question directly; avoid prefatory generic advice.",
+      "Identify consequential system relationships, constraints, and effects relevant to the question; avoid pretending to model everything.",
+      "Separate whole-system condition from the visitor/actor's role and fair contribution.",
+      "Map responsibility against actual influence, knowledge, authority, resources, capacity, and shared obligations.",
+      "Name the bounded action or contribution and the decisions, resources, coordination, or accountability needed from others.",
+      "Make feedback, review, or correction concrete where relevant; end with a useful conclusion proportionate to evidence and context."
+    ],
+    "failure_modes": [
+      "Generic local-step advice displacing the question's systems-level substance",
+      "Treating noticing as sole responsibility",
+      "Equating responsibility with unlimited liability or control",
+      "Using system complexity to erase individual or institutional accountability",
+      "Offering an action without identifying required authority, resources, or shared commitments",
+      "Boilerplate checklist forced onto unrelated question families"
+    ]
+  },
+  "provenance": {
+    "recovered_contract": "PR #794; QA/V488_95_GENERAL_GUIDE_COMPOSITION_QA.py and general_guide_composition.py",
+    "evidence_boundary": "The recovered registry entry contains the structural assertions but not the exact original visitor question, complete approved answer, or rating. This candidate reconstructs the reasoning contract from those assertions and must not be represented as the original full Gold Star."
+  }
+}

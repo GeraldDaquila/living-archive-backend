@@ -18,6 +18,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from scripts.gold_star_capture_validity import pair_validity
+
 
 ROOT = Path(__file__).resolve().parents[1]
 CASE_SET_PATH = ROOT / "docs" / "qa" / "gold_star_matched_pair_cases.json"
@@ -43,7 +45,7 @@ def _git_sha() -> str:
     ).strip()
 
 
-def _install_observers(composition, main_module):
+def _install_observers(composition, main_module, *, candidate_local=False, candidate_contract=None):
     """Observe Gold Star application and Provider Bank adapter receipts in isolated QA."""
     import provider_bank as provider_bank_module
     original_provider_boundary_sink = provider_bank_module.get_provider_boundary_diagnostic_sink()
@@ -54,15 +56,20 @@ def _install_observers(composition, main_module):
     original_claim_adjudication = main_module._adjudicate_final_visitor_claims
 
     def observe_system_builder(question, **kwargs):
-        system_message = original_system_builder(question, **kwargs)
         state = CAPTURE_CONTEXT.get()
+        effective_kwargs = dict(kwargs)
+        if state is not None and candidate_local:
+            effective_kwargs["has_gold_star_guidance"] = True
+            effective_kwargs["gold_star_quality_instruction"] = (
+                candidate_contract["instruction"] if state.get("arm") == "treatment" else ""
+            )
+            state["candidate_id"] = candidate_contract["candidate_id"]
+            state["candidate_sha256"] = candidate_contract["candidate_sha256"]
+            state["candidate_injected"] = state.get("arm") == "treatment"
+        system_message = original_system_builder(question, **effective_kwargs)
         if state is not None:
-            # Rebuild the same request's non-adaptive base contract by removing
-            # only the two explicit treatment switches. This verifies that the
-            # arms differ by the governed Gold Star contribution, not by an
-            # unrelated question/context/system-contract change.
-            base_kwargs = dict(kwargs)
-            base_kwargs["has_gold_star_guidance"] = False
+            base_kwargs = dict(effective_kwargs)
+            base_kwargs["has_gold_star_guidance"] = True if candidate_local else False
             base_kwargs["gold_star_quality_instruction"] = ""
             base_system_message = original_system_builder(question, **base_kwargs)
             state["base_system_prompt_sha256"] = _sha256(base_system_message)
@@ -400,6 +407,7 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
     import httpx
 
     state: dict[str, Any] = {
+        "arm": arm,
         "retrieved_candidates": [],
         "provider_route_receipt": None,
         "auxiliary_claim_adjudication": None,
@@ -477,6 +485,9 @@ async def _request_arm(client, evaluation_context, provider, model, query, arm, 
             "provider_boundary_attempts": boundary_attempts,
             "response_provenance": payload.get("response_provenance") or {},
             "answer_envelope": payload.get("answer_envelope"),
+            "candidate_id": state.get("candidate_id"),
+            "candidate_sha256": state.get("candidate_sha256"),
+            "candidate_injected": state.get("candidate_injected", False),
             "retrieved_candidates": state["retrieved_candidates"],
             "provider_adjudication": state["provider_adjudication"],
             "auxiliary_claim_adjudication": state["auxiliary_claim_adjudication"],
@@ -548,6 +559,12 @@ async def capture(args) -> dict:
     from gold_star_evaluation_context import evaluation_context
     from general_guide_composition import CONTRACT_VERSION as COMPOSITION_CONTRACT_VERSION
 
+    candidate_local = bool(getattr(args, "candidate_local", False))
+    candidate_contract = None
+    if candidate_local:
+        from gold_star_95_candidate_local_injection import load_candidate
+        candidate_path = getattr(args, "candidate_path", None)
+        candidate_contract = load_candidate(candidate_path) if candidate_path else load_candidate()
     suite, cases, target_lesson_id = _load_cases(getattr(args, "case_set", CASE_SET_PATH))
     runtime_commit = _git_sha()
     registry_bytes = (
@@ -685,7 +702,9 @@ async def capture(args) -> dict:
     provider_bank._provider_call_timeout = evaluation_provider_call_timeout
     provider_bank._quota_guarded_call = evaluation_quota_guarded_call
     provider_bank.select = evaluation_select
-    restore_observers = _install_observers(composition, main)
+    restore_observers = _install_observers(
+        composition, main, candidate_local=candidate_local, candidate_contract=candidate_contract
+    )
     def restore():
         restore_observers()
         provider_bank._provider_call_timeout = original_provider_call_timeout
@@ -806,14 +825,46 @@ async def capture(args) -> dict:
                 target_span = target_lesson_id in (
                     treatment["provider_adjudication"]["application_evidence_candidate_ids"]
                 )
-                if not target_in_treatment:
-                    failures.append("target_gold_star_not_retrieved")
-                if not target_selected:
-                    failures.append("target_gold_star_not_selected_by_provider")
-                if not target_span:
-                    failures.append("target_gold_star_application_span_not_observed")
-                if not negative_control_passed:
-                    failures.append("target_gold_star_cross_domain_selector_leak")
+                if candidate_local:
+                    if control["retrieved_candidates"] or treatment["retrieved_candidates"]:
+                        failures.append("candidate_local_pair_contaminated_by_registry_gold_star")
+                    if treatment.get("candidate_injected") is not True:
+                        failures.append("candidate_contract_not_injected_into_treatment")
+                    if control.get("candidate_injected") is True:
+                        failures.append("candidate_contract_leaked_into_control")
+                    if control.get("candidate_id") != candidate_contract["candidate_id"]:
+                        failures.append("control_candidate_identity_mismatch")
+                    if control.get("candidate_sha256") != candidate_contract["candidate_sha256"]:
+                        failures.append("control_candidate_hash_mismatch")
+                    if treatment.get("candidate_id") != candidate_contract["candidate_id"]:
+                        failures.append("candidate_identity_mismatch")
+                    if treatment.get("candidate_sha256") != candidate_contract["candidate_sha256"]:
+                        failures.append("candidate_hash_mismatch")
+                else:
+                    if not target_in_treatment:
+                        failures.append("target_gold_star_not_retrieved")
+                    if not target_selected:
+                        failures.append("target_gold_star_not_selected_by_provider")
+                    if not target_span:
+                        failures.append("target_gold_star_application_span_not_observed")
+                    if not negative_control_passed:
+                        failures.append("target_gold_star_cross_domain_selector_leak")
+
+                candidate_pair_validity = None
+                if candidate_local:
+                    candidate_pair_validity = pair_validity(
+                        {"control": control, "treatment": treatment},
+                        expected_provider=provider,
+                        expected_model=model,
+                        expected_candidate_id=candidate_contract["candidate_id"],
+                        expected_candidate_sha256=candidate_contract["candidate_sha256"],
+                    )
+                    for arm_name, arm_failures in (
+                        ("control", candidate_pair_validity["control_failures"]),
+                        ("treatment", candidate_pair_validity["treatment_failures"]),
+                    ):
+                        failures.extend(f"{arm_name}_capture_validity_{code}" for code in arm_failures)
+                    failures.extend(candidate_pair_validity["pair_failures"])
 
                 case_family = str(
                     case.get("case_family") or case.get("question_type") or case["case_id"]
@@ -856,10 +907,14 @@ async def capture(args) -> dict:
                     "acceptance": {
                         "passed": not failures,
                         "failures": failures,
-                        "target_gold_star_candidate_retrieved": target_in_treatment,
-                        "target_gold_star_candidate_selected": target_selected,
-                        "target_gold_star_application_span_observed": target_span,
+                        "target_gold_star_candidate_retrieved": None if candidate_local else target_in_treatment,
+                        "target_gold_star_candidate_selected": None if candidate_local else target_selected,
+                        "target_gold_star_application_span_observed": None if candidate_local else target_span,
+                        "candidate_local_injection_verified": bool(candidate_local and treatment.get("candidate_injected") is True and control.get("candidate_injected") is not True),
+                        "candidate_identity_and_hash_verified": bool(candidate_local and control.get("candidate_id") == candidate_contract["candidate_id"] and treatment.get("candidate_id") == candidate_contract["candidate_id"] and control.get("candidate_sha256") == candidate_contract["candidate_sha256"] and treatment.get("candidate_sha256") == candidate_contract["candidate_sha256"]),
+                        "registry_retrieval_selection_application": "not_applicable_candidate_local_prompt_injection" if candidate_local else "measured",
                         "semantic_application_certified": False,
+                        "provider_attributable_capture_validity": candidate_pair_validity,
                     },
                 }
                 records.append(record)
@@ -893,9 +948,13 @@ async def capture(args) -> dict:
     return {
         "schema_version": "1.0",
         "evaluation_id": suite["evaluation_id"],
-        "target_benchmark_id": target_lesson_id,
+        "target_benchmark_id": None if candidate_local else target_lesson_id,
+        "target_candidate_id": candidate_contract["candidate_id"] if candidate_local else None,
         "case_set_sha256": _sha256(CASE_SET_PATH.read_bytes() if getattr(args, "case_set", CASE_SET_PATH) == CASE_SET_PATH else Path(args.case_set).read_bytes()),
-        "evaluation_mode": "local_candidate_same_provider_model_paired_generation",
+        "evaluation_mode": "gold_star_95_candidate_local_same_provider_model_paired_generation" if candidate_local else "local_candidate_same_provider_model_paired_generation",
+        "candidate_local": candidate_local,
+        "candidate_id": candidate_contract["candidate_id"] if candidate_local else None,
+        "candidate_sha256": candidate_contract["candidate_sha256"] if candidate_local else None,
         "semantic_certification": False,
         "runtime_commit": runtime_commit,
         "provider": provider,
@@ -917,10 +976,15 @@ async def capture(args) -> dict:
         "failed_case_count": sum(not item["acceptance"]["passed"] for item in records),
         "cases": records,
         "interpretation": (
-            "This artifact proves only candidate-local matched generation, exact provider "
-            "attribution, bounded lesson retrieval, provider-reported selection, and exact "
-            "answer-span presence. It does not certify semantic application or improvement. "
-            "Blind human review and gold_star_adaptation_evaluation.py remain mandatory."
+            "This artifact proves only candidate-local matched generation, exact provider attribution, "
+            "shared prompt baseline, treatment-only candidate injection, candidate identity/hash integrity, "
+            "and answer capture. Registry lesson retrieval, provider selection, and registry application "
+            "are not applicable to this prompt-injection mode; semantic application and improvement are "
+            "not certified. Blind human review and gold_star_adaptation_evaluation.py remain mandatory."
+            if candidate_local else
+            "This artifact proves only matched generation, exact provider attribution, bounded lesson retrieval, "
+            "provider-reported selection, and exact answer-span presence. It does not certify semantic "
+            "application or improvement. Blind human review and gold_star_adaptation_evaluation.py remain mandatory."
         ),
         "human_review_template": {
             "policy": "Complete blind scoring before consulting the separate unblinding key.",
@@ -1015,6 +1079,14 @@ def main_cli() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts/gold-star-matched-pairs"))
     parser.add_argument("--case-set", type=Path, default=CASE_SET_PATH, help="Pre-registered held-out evaluation case-set JSON.")
+    parser.add_argument(
+        "--candidate-local", action="store_true",
+        help="Evaluation-only inject the disabled Gold Star #95 structural contract into treatment prompt; control receives none.",
+    )
+    parser.add_argument(
+        "--candidate-path", type=Path, default=None,
+        help="Optional candidate structural contract JSON path (only with --candidate-local).",
+    )
     parser.add_argument("--timeout-seconds", type=float, default=90.0)
     parser.add_argument(
         "--provider-timeout-seconds", type=float, default=8.0,
