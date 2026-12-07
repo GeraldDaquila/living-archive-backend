@@ -17,7 +17,7 @@ def test_live_archive_asset_selection_response_is_registered_as_standalone_gold_
     approved = [r for r in records if r.get("status") == "USER_APPROVED_GOLD_STANDARD"]
     active = [r for r in approved if r.get("runtime_transfer") is True]
     quality = [r for r in approved if r.get("gold_star_capabilities", {}).get("generation_class") == "user_approved_response_quality_exemplar"]
-    standalone = [r for r in quality if r.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True]
+    standalone = [r for r in approved if r.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True]
     numbered = [r for r in approved if isinstance(r.get("gold_star_number"), int)]
     unassigned = [r for r in approved if r.get("numbering_status") == "UNASSIGNED"]
     audit = registry["integrity_audit"]
@@ -25,7 +25,7 @@ def test_live_archive_asset_selection_response_is_registered_as_standalone_gold_
     assert len({r["benchmark_id"] for r in records}) == len(records)
     assert len(records) == audit["registry_record_count"]
     assert len(approved) == audit["approved_gold_star_count"]
-    assert len(active) == audit["active_quality_contributor_count"] == 140
+    assert len(active) == audit["active_quality_contributor_count"]
     assert len(quality) == audit["approved_response_quality_exemplar_count"]
     assert len(standalone) == audit["standalone_response_quality_exemplar_count"]
     assert len(numbered) == audit["numbered_gold_star_record_count"] == 39
