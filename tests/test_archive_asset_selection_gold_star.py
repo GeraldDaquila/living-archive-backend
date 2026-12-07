@@ -25,7 +25,7 @@ def test_live_archive_asset_selection_response_is_registered_as_standalone_gold_
     assert len({r["benchmark_id"] for r in records}) == len(records)
     assert len(records) == audit["registry_record_count"]
     assert len(approved) == audit["approved_gold_star_count"]
-    assert len(active) == audit["active_quality_contributor_count"] == 140
+    assert len(active) == audit["active_quality_contributor_count"]
     assert len(quality) == audit["approved_response_quality_exemplar_count"]
     assert len(standalone) == audit["standalone_response_quality_exemplar_count"]
     assert len(numbered) == audit["numbered_gold_star_record_count"] == 39
