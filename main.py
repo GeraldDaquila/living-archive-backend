@@ -9393,9 +9393,10 @@ def _guide_finalize_visitor_payload(payload, query):
             finalized["response"] = _approved_response
             if "answer" in finalized:
                 finalized["answer"] = _approved_response
-        _approved_title = str(_exact_gold_standard.get("doorway_title") or "").strip()
-        _approved_url = str(_exact_gold_standard.get("doorway_url") or "").strip()
-        _approved_rationale = str(_exact_gold_standard.get("doorway_rationale") or "").strip()
+        _approved_doorway_fields = _gold_star_expected_doorway_fields(_exact_gold_standard)
+        _approved_title = _approved_doorway_fields["title"]
+        _approved_url = _approved_doorway_fields["url"]
+        _approved_rationale = _approved_doorway_fields["rationale"]
         _approved_doorway = None
         if _approved_title and re.match(r"^https://\\S+$", _approved_url, re.I):
             _approved_doorway = {"title": _approved_title, "url": _approved_url}
