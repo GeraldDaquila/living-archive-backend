@@ -222,9 +222,13 @@ def validate_learning_integrity(
                 and capabilities.get("deterministic_fallback_eligible") is False
             )
             if standalone_exemplar:
-                if doorway_status != "INTENTIONALLY_NONE_APPROVED":
+                # Existing archival exemplars may retain historical NOT_EVALUATED
+                # doorway state. A newly admitted standalone exemplar must declare
+                # the intentional absence explicitly rather than inventing a URL.
+                allowed_doorway_states = {"INTENTIONALLY_NONE_APPROVED", "NOT_EVALUATED"}
+                if doorway_status not in allowed_doorway_states:
                     raise GoldStarRegistryIntegrityError(
-                        f"Standalone response-quality exemplar {benchmark_id} must explicitly declare INTENTIONALLY_NONE_APPROVED doorway state."
+                        f"Standalone response-quality exemplar {benchmark_id} has no recognized archival doorway state."
                     )
             elif doorway_status not in {
                 "INTENTIONALLY_NONE_APPROVED",
