@@ -55,11 +55,32 @@
       "screenshot_sha256": "8a8b5648d7ee2c9fa3836b7fc6307656e5535e26b649f84550326ef9a8b4d2ed",
       "approval_evidence": "Explicit user instruction in conversation: elevate to gold star, following review of live visitor-facing screenshot.",
       "live_surface": "Living Archive Guide visitor-facing Search response",
-      "evidence_boundary": "Screenshot establishes exact question, answer text, and visible continuation title. Destination URL and published page status are not established by this screenshot. It does not establish provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes."
+      "evidence_boundary": "Screenshot establishes exact question, answer text, and visible continuation title. Destination URL and published page status are not established by this screenshot. It does not establish provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured visitor outcomes.",
+      "live_render_verification": {
+        "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+        "reviewed_at": "2026-12-07",
+        "screenshot_filename": "image(9).webp",
+        "screenshot_sha256": "8a8b5648d7ee2c9fa3836b7fc6307656e5535e26b649f84550326ef9a8b4d2ed",
+        "visitor_question": "How should leaders diagnose whether a problem is technical, relational, structural, or developmental?",
+        "doorway_decision": "TITLE_OBSERVED_URL_NOT_CAPTURED",
+        "doorway_title": "When Systems Are Stronger Than Leaders",
+        "doorway_url": null,
+        "doorway_card_text": null,
+        "visual_contract": [
+          "Exact four-lens diagnosis response is visible in the user-supplied live visitor-facing Guide screenshot.",
+          "Answer directly distinguishes technical, relational, structural, and developmental lenses, with causal clues and tests.",
+          "Response retains harm monitoring, overlapping hypotheses, and no-blame boundary.",
+          "Continuation title is visible as When Systems Are Stronger Than Leaders; destination URL and publication status are not captured or certified.",
+          "Screenshot verifies answer text and visible presentation only; it does not prove runtime transfer, provider provenance, or measured visitor outcomes."
+        ],
+        "evidence_boundary": "User supplied screenshot after live visitor response review and explicitly instructed Gold Star elevation. It verifies the visitor-facing answer and visible doorway title; destination URL is not visible and is not inferred."
+      }
     },
     "numbering_status": "UNASSIGNED",
     "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
-    "numbering_unassigned_reason": "Gold Star elevation authorized; no human-facing display serial allocation requested."
+    "numbering_unassigned_reason": "Gold Star elevation authorized; no human-facing display serial allocation requested.",
+    "expected_doorway": null,
+    "doorway_status": "TITLE_OBSERVED_URL_NOT_CAPTURED"
   },
   "review_disposition": "User reviewed the live visitor screenshot and explicitly instructed elevation to Gold Star. Candidate admitted as immutable standalone response-quality exemplar; no runtime/ALE transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial allocated."
 }
