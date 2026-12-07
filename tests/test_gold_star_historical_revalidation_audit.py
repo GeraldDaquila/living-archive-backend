@@ -52,7 +52,10 @@ def test_historical_batch_audit_distinguishes_snapshot_from_current_registry():
     assert batch["totals"]["canonical_registry_records"] <= len(registry["records"])
     assert batch["totals"]["canonical_approved_gold_standards"] <= len(approved)
     assert batch["totals"]["canonical_runtime_transfer_approved"] <= len(runtime_transfer)
-    post_snapshot_activations = {\n        "general-guide-act-responsibly-without-whole-system-model-2026-12-06",\n        "general-guide-decentralization-stewardship-accountability-gold-star-2026-12-07",\n    }
+    post_snapshot_activations = {
+        "general-guide-act-responsibly-without-whole-system-model-2026-12-06",
+        "general-guide-decentralization-stewardship-accountability-gold-star-2026-12-07",
+    }
     general_purpose_runtime_transfer = [
         record for record in approved
         if record.get("subsystem") == "general-purpose-guide"
