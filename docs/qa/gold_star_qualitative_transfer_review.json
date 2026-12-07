@@ -1322,6 +1322,19 @@
       "qualifying_context": "Broad conceptual questions comparing circularity, regeneration, resource circulation, system renewal, and long-term conditions.",
       "abstention_boundary": "Transfer the structural discipline, not the exemplar-specific claims, wording, or doorway; use the doorway only for the exact approved query.",
       "activation": "active_quality_contributor"
+    },
+    {
+      "benchmark_id": "general-guide-decentralization-stewardship-accountability-gold-star-2026-12-07",
+      "question": "When can decentralization improve stewardship, and when can it weaken accountability?",
+      "reasoning_family": "decentralized_authority_with_accountable_stewardship",
+      "transferable_discipline": "Evaluate decentralization conditionally: local authority may improve contextual awareness, legitimacy, incentives, flexibility, resilience, and innovation, but only when responsibility remains clear and the actors receiving authority have adequate capacity, transparency, reporting, monitoring, coordination, oversight, sanctions, and answerability. Give a balanced account of benefits and failure modes, then offer a practical diagnostic that tests whether authority is accompanied by the means and obligations to remain accountable.",
+      "qualifying_context": "Novel questions about decentralization, distributed/local authority, community or institutional stewardship, governance design, delegated decision rights, and accountability tradeoffs where the same reasoning discipline applies.",
+      "abstention_boundary": "Do not treat decentralization as inherently good or bad; do not assume every local actor has expertise, legitimacy, resources, or aligned incentives. Do not transplant the exemplar's exact paragraphs, examples, wording, or Community Accountability Systems continuation label. Adapt to the new question's actual scale, actors, stakes, evidence, and context; do not activate for unrelated themes.",
+      "activation": "active_quality_contributor",
+      "transfer_mode": "STRUCTURAL_DISCIPLINE_AND_QUALITY_FLOOR_ONLY",
+      "quality_floor": "Future same-family responses should preserve conditional balance, context-sensitive benefits, explicit accountability failure mechanisms, and a practical authority-capacity-answerability diagnostic; meet or exceed this standard without templated wording.",
+      "review_basis": "User-approved Gold Star elevation; registry root correction in PR #2725.",
+      "exact_answer_authority": "Separate exact-query candidate only; this review grants no cross-question verbatim authority."
     }
   ]
 }
