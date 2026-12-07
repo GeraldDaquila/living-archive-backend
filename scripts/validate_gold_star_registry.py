@@ -682,7 +682,12 @@ def validate_numbering_against_base(current_records, current_registry=None):
 
 
 def validate_new_approval_live_render_evidence(current_records, base_records):
-    """Require exact pre-admission visitor-render evidence for every new approval."""
+    """Require visitor-render evidence for runtime-facing approvals.
+
+    A standalone response-quality exemplar is an archival/evaluative record,
+    not a visitor-facing release. Omit screenshots only when every runtime
+    authority is false and non-collection is explicitly recorded.
+    """
     base_approved = {
         record.get("benchmark_id")
         for record in base_records
@@ -696,6 +701,26 @@ def validate_new_approval_live_render_evidence(current_records, base_records):
     for record in new_approvals:
         benchmark_id = record.get("benchmark_id")
         provenance = record.get("provenance")
+        capabilities = record.get("gold_star_capabilities")
+        standalone_exemplar = (
+            record.get("runtime_transfer") is False
+            and isinstance(capabilities, dict)
+            and capabilities.get("generation_class") == "user_approved_response_quality_exemplar"
+            and capabilities.get("standalone_response_quality_exemplar") is True
+            and capabilities.get("exact_answer_authority") is False
+            and capabilities.get("active_quality_contributor") is False
+            and capabilities.get("deterministic_fallback_eligible") is False
+            and record.get("user_reviewed_response") is True
+            and record.get("explicit_user_elevation_approval") is True
+            and bool(str(record.get("elevation_approval_evidence") or "").strip())
+            and isinstance(provenance, dict)
+            and bool(str(provenance.get("evidence_boundary") or "").strip())
+            and provenance.get("live_render_evidence_status") == "NOT_COLLECTED_NOT_CLAIMED"
+            and "live_render_verification" not in provenance
+        )
+        if standalone_exemplar:
+            continue
+
         verification = provenance.get("live_render_verification") if isinstance(provenance, dict) else None
         if not isinstance(verification, dict):
             fail(f"{benchmark_id} is a new approval without live_render_verification evidence")
@@ -710,10 +735,7 @@ def validate_new_approval_live_render_evidence(current_records, base_records):
             fail(f"{benchmark_id} live screenshot evidence lacks its source filename")
         doorway = record.get("expected_doorway")
         if isinstance(doorway, dict):
-            if (
-                verification.get("doorway_title") != doorway.get("title")
-                or verification.get("doorway_url") != doorway.get("url")
-            ):
+            if verification.get("doorway_title") != doorway.get("title") or verification.get("doorway_url") != doorway.get("url"):
                 fail(f"{benchmark_id} live screenshot doorway does not match expected_doorway")
             if not str(verification.get("doorway_verified_permalink") or "").strip():
                 fail(f"{benchmark_id} live screenshot doorway lacks an independently verified canonical permalink")
@@ -735,9 +757,6 @@ def validate_new_approval_live_render_evidence(current_records, base_records):
         else:
             fail(f"{benchmark_id} has an invalid expected_doorway state")
     return new_approvals
-
-
-
 def validate_exact_query_release_candidates(registry, records):
     """Validate bounded exact-query candidates without counting them as Gold Stars."""
     candidates = registry.get("exact_query_release_candidates") or []
