@@ -94,6 +94,7 @@ on:
       - "tests/test_gold_star_coherence_environments_media_practices.py"
       - "tests/test_gold_star_historical_revalidation_audit.py"
       - "tests/test_gold_star_transfer_evidence_evaluation.py"
+      - "tests/test_measurement_metrics_gold_star.py"
       - "gold_star_lessons.py"
       - "scripts/validate_gold_star_registry.py"
       - "scripts/qa/audit_gold_star_question_families.py"
