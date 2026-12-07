@@ -1,26 +1,31 @@
 # Gold Star response-quality exemplar runtime contribution
 
-**Status:** Owner-authorized policy; merge and runtime deployment require passing CI.
+**Status:** Governance boundary and registry reconciliation; runtime authority changes require explicit record-level approval.
 **Effective policy date:** 2026-12-07
 
 ## Rule
-Every approved response-quality exemplar is an active runtime-learning contributor by default. Its frozen response is a quality reference and source for a bounded, subject-specific structural lesson—not an inert archive item.
+Gold Star response-quality approval preserves a frozen response as an immutable quality reference. It does not, by itself, authorize active quality contribution, adaptive/runtime transfer, exact-answer delivery, deterministic fallback, or doorway reuse.
+
+A response-quality exemplar becomes an active runtime-learning contributor only when its canonical record in `docs/qa/gold_standard_registry.json` explicitly sets `runtime_transfer: true` and `gold_star_capabilities.active_quality_contributor: true`, and a matching complete qualitative review exists. This is an individual, record-level authorization, not a generation-class default.
 
 ## Transfer boundary
-Runtime contribution means reviewed structural guidance such as reasoning discipline, answer organization, epistemic calibration, or humane/practical response qualities. Retrieval must be anchored to the approved query, known theme, and related question variants; it must honor qualifying context and abstention boundaries.
+For an individually activated exemplar, runtime contribution is limited to its reviewed, subject-specific structural guidance. Retrieval must honor the approved query, known theme, related question variants, qualifying context, and abstention boundary.
 
-Never transfer an exemplar's exact answer, unsupported facts, examples, citations, or doorway to an unrelated question. Exact-answer authority remains separate and applies only to the exact approved query. Deterministic fallback remains false unless an individual record explicitly authorizes it. Exemplar approval does not make its factual content universal Archive doctrine.
+Never transfer exact answer text, unsupported facts, examples, citations, or doorways across questions. Exact-answer authority remains separately governed and exact-match only. Deterministic fallback remains false unless an individual canonical record explicitly authorizes it. Exemplar approval does not make its factual content universal Archive doctrine.
 
 ## Authority and scope
-The owner explicitly authorized this correction after identifying the mismatch between Gold Star exemplar status and permanently inactive runtime classification. This activates all 63 approved response-quality exemplars, including 3 standalone exemplars. Non-exemplar exact-only records, superseded historical records, pending candidates, near-misses, and diagnostics retain their existing boundaries.
+The canonical registry currently contains **284 records, 241 approved records, 140 active runtime contributors, and 100 approved response-quality exemplars (98 standalone)**. These are distinct measures. The historical figure of 63 exemplars is a prior inventory snapshot and is not the current activation denominator.
+
+Only individually authorized records are active contributors. Standalone response-quality records, exact-only records, superseded historical records, pending candidates, near-misses, and diagnostics retain their record-specific boundaries. A broad class label or qualitative-review entry cannot override a canonical record's explicit non-runtime boundary.
 
 ## Governance
-Each activated exemplar has a canonical qualitative-transfer review keyed by benchmark ID, with transferable discipline, reasoning family, qualifying context, abstention boundary, and activation basis. Registry and review remain the sole authority; inventory and review reconciliation derive from canonical records. Display serials are not runtime eligibility criteria.
+The canonical registry and qualitative-transfer review are one governed dataset. Every active runtime contributor has exactly one complete qualitative review, and every review entry must resolve to an approved, runtime-active canonical record. Display serials are not runtime eligibility criteria.
 
 ## Validation
-- Every approved response-quality exemplar is runtime active and has exactly one complete qualitative review.
+- Runtime-active IDs in the canonical registry equal qualitative-review IDs exactly.
+- Each active contributor has exactly one complete subject-specific structural review.
 - Exact-query answer authority remains separate and exact-match only.
-- Structural retrieval is subject-scoped and abstains outside qualifying contexts.
+- Structural retrieval abstains outside qualifying contexts.
 - Deterministic fallback, cross-question answer-text transfer, and doorway transfer remain disabled by default.
-- Non-exemplar exact-only and superseded records retain prior boundaries.
+- Record-specific non-runtime and superseded boundaries remain intact.
 - Registry integrity, lesson retrieval, negative controls, and Guide regressions pass before merge/deployment.
