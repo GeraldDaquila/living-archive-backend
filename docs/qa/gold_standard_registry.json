@@ -16040,6 +16040,88 @@
         "decision_basis": "User's explicit editorial policy, confirmed 2026-12-07.",
         "selection_method": "Exact-question relevance review; preserve approved response and select existing constitutional/archive content."
       }
+    },
+    {
+      "benchmark_id": "general-guide-common-signs-system-wrong-purpose-2026-12-07",
+      "status": "USER_APPROVED_GOLD_STANDARD",
+      "subsystem": "general-purpose-guide",
+      "gold_star_number": null,
+      "query": "What are common signs of a system organized around the wrong purpose?",
+      "expected_response": "A system organized around the wrong purpose often shows a pattern of misaligned incentives, wasted resources, and persistent dissatisfaction, volume of transactions instead of customer well-being.\n\n- **Frequent mission drift** – The organization keeps redefining its goals or adding new initiatives that feel urgent but do not connect to the original intent.\n- **High turnover or burnout** – People leave or become exhausted because their daily work feels disconnected from a meaningful purpose.\n- **Inefficient resource allocation** – Funds, time, and talent are spent on activities that generate short-term gains but erode long-term value.\n- **Stakeholder frustration** – Clients, partners, or employees repeatedly complain that the system does not solve the real problem they face.\n- **Lack of clarity in roles** – Team members are unsure how their tasks contribute to the overarching goal, leading to duplicated effort or gaps.\n- **Reactive rather than proactive culture** – The system spends most of its energy fixing symptoms instead of addressing root causes.\n- **Low engagement with core values** – The organization’s stated values are rarely reflected in day-to-day decisions or behaviors.\n- **Inconsistent communication** – Messages about purpose are vague, contradictory, or ignored, so people default to their own interpretations.\n- **Resistance to change** – When a new direction that better aligns with the true purpose is proposed, it is met with skepticism or obstruction, indicating that the current structure is entrenched around the wrong goal.",
+      "expected_doorway": {
+        "title": "Institutional Consciousness",
+        "url": "https://geralddaquila.com/institutional-consciousness/",
+        "rationale": "Explore how institutions become aware of their assumptions, habits, blind spots, and recurring patterns—and how they learn and adapt when their procedures continue while their purpose becomes unclear.",
+        "destination_id": 62622
+      },
+      "doorway_status": "VERIFIED_CANONICAL_DESTINATION",
+      "rating_out_of_10": 9.3,
+      "assistant_assessment_out_of_10": 9.3,
+      "approval_state": "USER APPROVED GOLD STAR — EXACT LIVE SCREENSHOT RESPONSE; STANDALONE RESPONSE-QUALITY EXEMPLAR ONLY",
+      "user_reviewed_response": true,
+      "explicit_user_elevation_approval": true,
+      "elevation_approval_evidence": "User reviewed the live Guide screenshot showing this exact question, answer, and Institutional Consciousness continuation card, then explicitly instructed: “elevate to gold star”.",
+      "assertions": [
+        "Identify observable symptoms of an organizational system operating around a purpose different from its stated or intended purpose.",
+        "Preserve the listed symptoms: frequent mission drift; high turnover or burnout; inefficient resource allocation; stakeholder frustration; lack of clarity in roles; reactive rather than proactive culture; low engagement with core values; inconsistent communication; and resistance to change.",
+        "Explain each symptom in practical organizational terms, without asserting that any one symptom alone conclusively proves purpose misalignment.",
+        "Preserve the response's opening framing about misaligned incentives, wasted resources, persistent dissatisfaction, and transaction volume being prioritized over customer well-being.",
+        "Preserve the live screenshot response verbatim as an immutable standalone response-quality exemplar; do not convert it into universal policy or a canned answer.",
+        "Record the visible Institutional Consciousness continuation as the approved relevant Archive doorway and verified canonical destination.",
+        "Admit as an immutable standalone response-quality exemplar only; do not grant active learning contribution, deterministic fallback eligibility, or cross-question/runtime adaptive transfer."
+      ],
+      "provenance": {
+        "source": "User-supplied screenshot of the live Guide visitor-facing Search response, reviewed and explicitly approved for Gold Star elevation.",
+        "source_date": "2026-12-07",
+        "live_surface": "Living Archive Guide visitor-facing Search response",
+        "source_ref": "User-supplied live visitor screenshot in conversation; explicit user instruction: “elevate to gold star”.",
+        "review_assessment": "Assistant assessment: 9.3/10; not a user-assigned numerical rating.",
+        "observed_continuation_title": "Institutional Consciousness",
+        "evidence_boundary": "Screenshot establishes the displayed visitor question, answer, and continuation-card title/body. The destination is recorded from the structurally registered, independently verified published Archive page. Screenshot alone does not establish provider invocation provenance, cross-question held-out transfer, active runtime/adaptive contribution, or measured visitor outcomes.",
+        "doorway_verification": {
+          "status": "VERIFIED_CANONICAL_DESTINATION",
+          "title": "Institutional Consciousness",
+          "url": "https://geralddaquila.com/institutional-consciousness/",
+          "wordpress_post_id": 62622,
+          "wordpress_status": "publish",
+          "rationale": "Previously retrieved WordPress canonical record verified published page ID 62622 and permalink; the page directly discusses institutional assumptions/blind spots, recurring patterns, learning, and purpose becoming unclear."
+        }
+      },
+      "freeze_policy": "immutable_user_approved_gold_standard",
+      "known_theme": "organizational purpose misalignment, mission drift, incentives, resource allocation, stakeholder dissatisfaction, role clarity, organizational culture, core values, communication, resistance to change, institutional consciousness",
+      "runtime_transfer": false,
+      "gold_star_capabilities": {
+        "generation_class": "user_approved_response_quality_exemplar",
+        "standalone_response_quality_exemplar": true,
+        "exact_answer_authority": false,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
+        "reasoning_family": "organizational_purpose_misalignment_diagnostic",
+        "transferable_discipline": "Standalone response-quality exemplar only; no active runtime/adaptive transfer is authorized.",
+        "abstention_boundary": "Do not treat any single listed symptom as conclusive proof of purpose misalignment or apply this exact answer universally. Assess the organization's stated purpose, context, affected stakeholders, evidence, incentives, and actual outcomes. No exact-answer authority, deterministic fallback, active quality contribution, or runtime/adaptive transfer is granted."
+      },
+      "reasoning_family": "organizational_purpose_misalignment_diagnostic",
+      "transferable_lesson": "Diagnose possible purpose misalignment by examining recurring mission drift, burnout, resource allocation, stakeholder dissatisfaction, role ambiguity, symptom-focused reactivity, value-behavior gaps, unclear communication, and resistance to purpose-aligned change. Treat these as signals for contextual investigation, not individually conclusive proof.",
+      "transfer_boundary": "Standalone response-quality exemplar only. Do not transfer the exact answer or its symptom list as a universal diagnosis. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is authorized.",
+      "user_approved_at": "2026-12-07",
+      "numbering_status": "UNASSIGNED",
+      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+      "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested.",
+      "admission_boundary": "Immutable standalone response-quality exemplar only; no runtime authority, exact-answer authority, active quality contribution, deterministic fallback eligibility, or display serial.",
+      "question_family_review": {
+        "family_id": "qf-purpose-misalignment-signals-20261207",
+        "classification": "NEW_QUESTION_FAMILY",
+        "reviewed_by": "user",
+        "reviewed_at": "2026-12-07",
+        "rationale": "User explicitly reviewed the exact live screenshot and approved elevation. No independent held-out transfer or runtime contribution audit is claimed.",
+        "related_benchmark_ids": []
+      },
+      "doorway_policy": {
+        "default": "OFFER_RELEVANT_ARCHIVE_DOORWAY",
+        "exception": "Omit only when the doorway is irrelevant or would diminish the overall visitor experience.",
+        "decision_basis": "User's explicit editorial policy, confirmed 2026-12-07.",
+        "selection_method": "Exact-question relevance review; preserve approved response and select existing constitutional/archive content."
+      }
     }
   ],
   "last_reconciliation_note": "Admitted general-guide-act-responsibly-without-whole-system-model-2026-12-06 as an immutable standalone response-quality Gold Star exemplar after pre-admission visitor screenshot review and explicit user approval. It grants no runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial.",
