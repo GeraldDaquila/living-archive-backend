@@ -16928,7 +16928,7 @@
         "source_path": "conversation attachment image(1).webp",
         "source_date": "2026-12-07",
         "live_surface": "Guide visitor-facing Search response",
-        "evidence_boundary": "The screenshot establishes the displayed question, answer text, section headings, bullets, and continuation label. No destination URL or provider invocation provenance is visible; do not claim either. No runtime/adaptive transfer, held-out transfer, or measured visitor outcomes are established.",
+        "evidence_boundary": "The screenshot establishes the displayed question, answer text, section headings, bullets, and continuation label. No destination URL or provider invocation provenance is visible; do not claim either. No runtime/adaptive transfer, held-out transfer, or measured visitor outcomes are established. Runtime authority is now narrowly enabled only for this exact normalized query and its frozen expected_response; no broader transfer is authorized.",
         "review_assessment": "Assistant assessment: 9.1/10. This is an assistant assessment, not a user-assigned numerical rating.",
         "visible_continuation_title": "Community Accountability Systems",
         "visible_continuation_copy": "This related Living Archive resource offers a further point of exploration for the subject raised in your question. It is a separate reading pathway, not a claim that the page is the source of every statement in the answer.",
@@ -16955,20 +16955,20 @@
       "freeze_policy": "immutable_user_approved_gold_standard",
       "user_reviewed_response": true,
       "explicit_user_elevation_approval": true,
-      "approval_state": "USER APPROVED GOLD STAR — EXACT LIVE RESPONSE REVIEWED; STANDALONE RESPONSE-QUALITY EXEMPLAR ONLY",
+      "approval_state": "USER APPROVED GOLD STAR — EXACT LIVE RESPONSE REVIEWED; EXACT-QUESTION CANONICAL RESPONSE AUTHORITY ONLY",
       "user_approved_at": "2026-12-07",
       "elevation_approval_evidence": "The user reviewed the screenshot of the live visitor-facing response, received the quality assessment, and explicitly instructed: 'elevate to gold star'.",
       "runtime_transfer": false,
       "gold_star_capabilities": {
         "generation_class": "user_approved_response_quality_exemplar",
         "standalone_response_quality_exemplar": true,
-        "exact_answer_authority": false,
+        "exact_answer_authority": true,
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
         "reasoning_family": "decentralized_authority_with_accountable_stewardship",
         "transferable_discipline": "Evaluate decentralization by whether locally situated authority improves contextual stewardship while retaining clear responsibility, reporting, monitoring, sanctions, oversight capacity, and answerability. Authority should be accompanied by the means and obligations needed to remain accountable.",
         "abstention_boundary": "Do not treat decentralization as inherently beneficial or harmful. Assess local context, legitimacy, expertise, coordination, oversight, capacity, incentives, and accountability. Do not transfer the exemplar's exact answer or continuation label to unrelated questions.",
-        "exact_question_only_serving": false
+        "exact_question_only_serving": true
       },
       "reasoning_family": "decentralized_authority_with_accountable_stewardship",
       "transferable_lesson": "Decentralization supports stewardship when authority moves closer to context and capacity, while accountability remains explicit, resourced, transparent, and enforceable.",
@@ -16994,7 +16994,10 @@
         "rationale": "The user reviewed the exact visitor-facing response and explicitly approved its elevation. The normalized visitor question is distinct from existing registered questions; this admission is a standalone response-quality exemplar, not runtime transfer.",
         "related_benchmark_ids": []
       },
-      "known_theme": "decentralization; local authority; stewardship; accountability; responsibility allocation; oversight; transparency; institutional governance; coordination; answerability; contextual decision-making"
+      "known_theme": "decentralization; local authority; stewardship; accountability; responsibility allocation; oversight; transparency; institutional governance; coordination; answerability; contextual decision-making",
+      "exact_question_only_serving": true,
+      "runtime_exact_query_authority": true,
+      "runtime_authority_scope": "Exact normalized approved question only. Serve expected_response verbatim; no fuzzy/cross-question transfer. Continuation label remains unverified and must not be treated as a canonical URL."
     }
   ],
   "last_reconciliation_note": "Released decentralization-and-accountability response as a user-approved immutable standalone response-quality Gold Star exemplar on 2026-12-07. No runtime transfer, active quality contribution, deterministic fallback, exact-answer authority, or serial allocation. Screenshot shows continuation title but no independently verified destination URL.",
