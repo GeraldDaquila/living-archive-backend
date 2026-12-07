@@ -16337,7 +16337,9 @@
         ],
         "deficiency": "Abstractly describes the goal of synthesis but omits a traceable method, relationship-type distinctions, and explicit safeguards against false coherence or context loss.",
         "correction_target": "Improve the shared conceptual-answer path for Archive-fragment relational synthesis, not a question-specific canned answer."
-      }
+      },
+      "numbering_unassigned_reason_code": "NOT_APPROVED_NON_GOLD_STAR_NEAR_MISS",
+      "numbering_unassigned_reason": "This immutable screenshot near-miss is diagnostic evidence only, not a USER_APPROVED_GOLD_STANDARD record; it has no Gold Star serial and is excluded from the approved inventory."
     }
   ],
   "last_reconciliation_note": "Approved narrative-sensemaking corrected response as an immutable standalone response-quality Gold Star after user review of live visitor screenshot and explicit elevation approval on 2026-12-07. Original near-miss remains preserved; no runtime transfer or exact-answer authority.",
