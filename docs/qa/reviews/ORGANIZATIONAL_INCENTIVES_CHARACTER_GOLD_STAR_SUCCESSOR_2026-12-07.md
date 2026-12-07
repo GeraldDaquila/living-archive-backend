@@ -44,12 +44,12 @@ This is a review result, not a registry admission or serial-number assignment. R
 
 ## Near-miss screenshot provenance
 
-The original user-supplied live screenshot is preserved in this session as image.webp.
+The user-supplied live screenshot is preserved as the immutable near-miss source `image.webp`.
 
-- SHA-256: 6b238074dda304ce9baf0a1e0ac4a7fe9bc1f705bc56320c2d5e573872b9a73c
+- SHA-256: `c77a65d84aad82437e731c92f1c157f8046ede341f0dc29f8fc0b2e88ff60bec`
 - Reviewed: 2026-12-07
-- Evidence scope: screenshot of the original live near-miss answer and its visible Workshops & Advisory continuation card.
-- This digest proves the near-miss source image identity. It is not a live-render capture or digest of the proposed successor response; successor render evidence remains outstanding.
+- Evidence scope: screenshot of the visitor-facing answer to the exact question and its visible Workshops & Advisory continuation card.
+- This source image is preserved as near-miss evidence and must not be overwritten. It is not a screenshot of the structurally corrected successor response; successor live-render evidence remains outstanding.
 
 ## Doorway verification
 
@@ -63,12 +63,17 @@ The live screenshot's continuation card reads **Workshops & Advisory**. WordPres
 
 The destination identity, published status, and substantive relevance are verified.
 
+## Further structural upgrade — successor v2
+
+The next response version sharpens the institutional feedback loop and separates three levels often conflated: **incentive signals**, **repeated individual and collective behavior**, and **institutional selection/reinforcement of norms**. It explicitly tests for unintended consequences and does not imply that changing rewards alone can fix culture. The answer should include one concrete mechanism (e.g. target pressure plus ignored downstream harm) and a diagnostic that identifies who sets incentives, who bears costs, and what feedback changes the system. The remedy should combine incentive redesign, leadership conduct, accountability, and feedback from affected people.
+
 ## Admission and release checklist
 
 - [x] Verify visible continuation card title and canonical destination URL/WordPress published ID.
 - [x] Compare normalized exact question against canonical registry and document family classification.
 - [x] Preserve original response as a near-miss without overwriting it.
 - [x] Record source near-miss screenshot filename, SHA-256, and review date.
+- [x] Preserve the screenshot submitted in this review as the near-miss source; do not overwrite it.
 - [ ] Capture the exact successor response in its visitor-facing live render and record its screenshot filename and SHA-256.
 - [ ] Confirm exact successor question and answer capture.
 - [ ] Add required family-review metadata and immutable response-quality-exemplar metadata to the canonical registry record.
