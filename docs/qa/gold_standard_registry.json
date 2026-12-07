@@ -16306,13 +16306,12 @@
         "rationale": "The verified published Workshops & Advisory page offers relevant continuation on leadership, governance, stewardship practice, organizational culture, values, incentives, and structures."
       },
       "doorway_status": "VERIFIED_CANONICAL_DESTINATION",
-      "rating_out_of_10": 9.5,
-      "gold_star_candidate_state": "STRUCTURALLY_UPGRADED_SUCCESSOR_V2_PENDING_VISITOR_FACING_LIVE_RENDER_AND_RELEASE_VALIDATION",
+      "gold_star_candidate_state": "STRUCTURALLY_UPGRADED_SUCCESSOR_V2_PENDING_LIVE_RENDER_AND_USER_REVIEW",
       "known_theme": "organizational character; incentives; repeated behavior; norms; leadership example; institutional accountability; behavior under pressure; stated values versus operating practices",
       "runtime_transfer": false,
       "gold_star_capabilities": {
-        "generation_class": "user_approved_response_quality_exemplar",
-        "standalone_response_quality_exemplar": true,
+        "generation_class": "provisional_response_quality_candidate",
+        "standalone_response_quality_exemplar": false,
         "exact_answer_authority": false,
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
@@ -16327,9 +16326,9 @@
         "source": "User-provided screenshot of original live response; structurally corrected successor drafted and explicitly approved for elevation in conversation on 2026-12-07.",
         "source_date": "2026-12-07",
         "source_ref": "conversation screenshot and review thread",
-        "evidence_boundary": "User-provided visitor-facing screenshot is preserved as immutable near-miss evidence (SHA-256 c77a65d84aad82437e731c92f1c157f8046ede341f0dc29f8fc0b2e88ff60bec). Successor v2 is a further structural correction, not yet captured in a visitor-facing live render; no canonical Gold Star admission or live status is implied."
+        "evidence_boundary": "The submitted visitor-facing screenshot is immutable near-miss evidence only. The candidate response below has not been captured as a visitor-facing live render or reviewed by the user. It is not an approved Gold Star and has no response-quality exemplar or runtime authority."
       },
-      "freeze_policy": "Candidate only. Do not serve as approved Gold Star or grant runtime authority until live-render evidence, required review metadata, integrity validator, question-family audit, and focused QA pass.",
+      "freeze_policy": "provisional_candidate_pending_user_review",
       "assertions": [
         "Explain the formation chain from incentive signals to repeated behavior, norms, institutional reinforcement, and organizational character.",
         "Distinguish formal financial/target incentives from informal signals, leadership example, promotion, attention, punishment, forgiveness, and accountability.",
@@ -16341,15 +16340,7 @@
         "Recommend structural correction across targets, incentives, decision rights, feedback, and accountability, with leadership modeling and responsibility.",
         "Preserve the submitted live response screenshot as immutable near-miss evidence; do not overwrite or elevate it.",
         "No runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or ALE activation until separately approved and governed."
-      ],
-      "question_family_review": {
-        "family_id": "qf-1ff370ee0cf83d45",
-        "classification": "NEW_QUESTION_FAMILY",
-        "reviewed_by": "user",
-        "reviewed_at": "2026-12-07",
-        "rationale": "Canonical registry exact-question comparison returned no approved record for this normalized question. The closest incentive-governance record is semantically related but has a different exact question; under the mandatory review standard, topic similarity alone does not create an exact-question family.",
-        "related_benchmark_ids": []
-      }
+      ]
     }
   ],
   "last_reconciliation_note": "Approved narrative-sensemaking corrected response as an immutable standalone response-quality Gold Star after user review of live visitor screenshot and explicit elevation approval on 2026-12-07. Original near-miss remains preserved; no runtime transfer or exact-answer authority.",
