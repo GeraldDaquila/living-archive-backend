@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 _REGISTRY_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_standard_registry.json"
+_CANONICAL_GOLD_STAR_REGISTRY_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_star_registry.json"
 _ELIGIBLE_STATUSES = {
     "USER_APPROVED_GOLD_STANDARD",
     # Explicit release candidates may be served only for exact-query live review.
@@ -52,6 +53,30 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
     payload = json.loads(_REGISTRY_PATH.read_text(encoding="utf-8"))
     records = payload.get("records")
     release_candidates = payload.get("exact_query_release_candidates") or []
+    # Import only canonical Gold Star records explicitly granted exact-answer authority.
+    # Standalone exemplars are never promoted implicitly; matching remains exact only.
+    canonical_payload = json.loads(
+        _CANONICAL_GOLD_STAR_REGISTRY_PATH.read_text(encoding="utf-8")
+    )
+    canonical_records = canonical_payload.get("records")
+    if not isinstance(canonical_records, list):
+        raise ValueError("Canonical Gold Star registry records must be a list.")
+    canonical_runtime_records = []
+    for canonical_record in canonical_records:
+        if not isinstance(canonical_record, dict):
+            continue
+        capabilities = canonical_record.get("gold_star_capabilities") or {}
+        if (
+            canonical_record.get("status") == "USER_APPROVED_GOLD_STANDARD"
+            and capabilities.get("exact_answer_authority") is True
+            and str(canonical_record.get("query") or "").strip()
+            and str(canonical_record.get("expected_response") or "").strip()
+        ):
+            canonical_runtime_records.append({
+                **canonical_record,
+                "expected_response": canonical_record["expected_response"],
+            })
+    records = records + canonical_runtime_records
     if not isinstance(records, list):
         raise ValueError("Gold-standard registry records must be a list.")
     if not isinstance(release_candidates, list):
