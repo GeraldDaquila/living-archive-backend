@@ -123,7 +123,7 @@ def test_bounded_action_gold_star_is_retained_as_standalone_exemplar():
     assert capabilities["standalone_response_quality_exemplar"] is True
     assert capabilities["exact_answer_authority"] is True  # Exact-query serving only, never cross-query transfer.
     assert capabilities["deterministic_fallback_eligible"] is False
-    assert capabilities["exact_question_only_serving"] is False
+    assert capabilities["exact_question_only_serving"] is True  # Registry exact-query serving only; no cross-question transfer.
 
     qualifying = "How should I act when I cannot model the whole interconnected system?"
     contribution = active_quality_contribution(qualifying)
