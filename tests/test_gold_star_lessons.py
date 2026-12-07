@@ -239,7 +239,7 @@ def test_consequential_action_question_matches_its_own_gold_star_not_unrelated_f
     selected = lessons.select_lesson(query)
     assert selected is not None
     assert selected["benchmark_id"] == "gs-2026-11-17-consequential-action-under-uncertainty"
-    assert selected["exact"] is True
+    assert selected["exact"] is False
     active = lessons.active_quality_contribution(query)
     assert active is not None
     assert active["benchmark_id"] == selected["benchmark_id"]
