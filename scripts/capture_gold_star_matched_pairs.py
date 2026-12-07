@@ -856,6 +856,8 @@ async def capture(args) -> dict:
                         {"control": control, "treatment": treatment},
                         expected_provider=provider,
                         expected_model=model,
+                        expected_candidate_id=candidate_contract["candidate_id"],
+                        expected_candidate_sha256=candidate_contract["candidate_sha256"],
                     )
                     for arm_name, arm_failures in (
                         ("control", candidate_pair_validity["control_failures"]),
