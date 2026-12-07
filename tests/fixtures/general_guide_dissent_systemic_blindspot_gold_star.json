@@ -1,0 +1,48 @@
+{
+  "benchmark_id": "general-guide-leader-dissent-systemic-blindspot-2026-12-07",
+  "query": "How should a leader respond to dissent that exposes a systemic blind spot?",
+  "expected_response": "When a leader hears dissent that points to a systemic blind spot, the response should be a deliberate, structured process that turns criticism into learning rather than defensiveness. First, listen actively: set aside judgment, ask clarifying questions, and repeat back what you heard to confirm understanding. Second, evaluate the claim against evidence and the organization's stated values—does the dissent reveal a gap in policy, practice, or culture?\n\nThird, engage stakeholders: bring together those who raised the issue and those who can help diagnose the root cause, ensuring psychological safety so that others feel free to speak. Fourth, design a corrective action plan that includes measurable goals, responsible parties, and a timeline, and communicate this plan transparently to the wider group.\n\nFinally, monitor and iterate: track progress, solicit feedback, and adjust the plan as new information emerges. This cycle—listen, evaluate, engage, act, and iterate—creates a culture where dissent is seen as a vital diagnostic tool and systemic blind spots are addressed before they grow.\n\nThe approach aligns with stewardship and servant-leadership principles found in the archive: leaders who treat criticism as information, who foster psychological safety, and who act transparently tend to build more resilient, adaptive organizations.",
+  "expected_doorway": null,
+  "doorway_status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+  "observed_doorway_title": "Case Study 01 – The Founder’s Blindspot",
+  "status": "USER_APPROVED_GOLD_STANDARD",
+  "runtime_transfer": false,
+  "gold_star_capabilities": {
+    "generation_class": "user_approved_response_quality_exemplar",
+    "standalone_response_quality_exemplar": true,
+    "exact_answer_authority": false,
+    "exact_question_only_serving": false,
+    "active_quality_contributor": false,
+    "deterministic_fallback_eligible": false,
+    "reasoning_family": "dissent_as_systemic_signal_and_adaptive_leadership_response",
+    "transferable_discipline": "Treat dissent as evidence about system conditions; listen and reflect, test claims against evidence and values, engage affected stakeholders safely, assign measurable corrective action, and iterate.",
+    "abstention_boundary": "Do not assume dissent is automatically correct or that a systemic diagnosis is proven. Verify claims in context; no exact answer, deterministic fallback, active quality contribution, runtime transfer, or ALE activation."
+  },
+  "provenance": {
+    "source": "User-provided screenshot of the live Guide visitor-facing response, reviewed and explicitly approved for Gold Star elevation.",
+    "source_path": "conversation attachment image(20261207-054807).webp",
+    "source_date": "2026-12-07",
+    "live_surface": "Life.Understood / Living Archive Guide visitor-facing Search response",
+    "source_ref": "User supplied screenshot; explicit user instruction: elevate to gold star.",
+    "screenshot_filename": "image(20261207-054807).webp",
+    "screenshot_sha256": "4af1562cae6143cdacb382a4d5d40924aa2ffb53aee6070de3545ce738af25b6",
+    "evidence_boundary": "Screenshot establishes the visitor question, rendered answer, and visible continuation title. It does not establish provider invocation provenance, held-out cross-question transfer, active runtime/adaptive contribution, or measured visitor outcomes.",
+    "observed_continuation_title": "Case Study 01 – The Founder’s Blindspot",
+    "doorway_verification": {
+      "status": "NOT_INDEPENDENTLY_VERIFIED",
+      "title": "Case Study 01 – The Founder’s Blindspot",
+      "url": null,
+      "rationale": "The screenshot displays the continuation title but does not expose a verified canonical destination URL. Preserve title as provenance only; do not invent or grant doorway authority."
+    },
+    "live_render_verification": {
+      "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+      "visitor_question": "How should a leader respond to dissent that exposes a systemic blind spot?",
+      "screenshot_filename": "image(20261207-054807).webp",
+      "screenshot_sha256": "4af1562cae6143cdacb382a4d5d40924aa2ffb53aee6070de3545ce738af25b6",
+      "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+      "doorway_title": "Case Study 01 – The Founder’s Blindspot",
+      "doorway_url": "",
+      "doorway_verified_permalink": ""
+    }
+  }
+}
