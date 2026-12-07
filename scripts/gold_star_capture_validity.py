@@ -55,10 +55,18 @@ def arm_validity(arm: dict[str, Any], *, expected_provider: str, expected_model:
 
     attempts = arm.get("provider_boundary_attempts")
     attempts = attempts if isinstance(attempts, list) else []
+    # Require boundary telemetry to corroborate the adapter receipt. A receipt
+    # alone must not let an arm with absent/failed route history pass attribution.
+    if not any(
+        isinstance(item, dict) and item.get("provider_invoked") is True
+        and item.get("outcome") == "provider_response"
+        and str(item.get("provider") or "") == expected_provider
+        and str(item.get("model") or "") == expected_model
+        for item in attempts
+    ):
+        failures.append("provider_boundary_success_not_observed")
     # Failed same-lane attempts are history, not proof that the delivered final
-    # answer is unattributable. The arm already requires a matching successful
-    # receipt and exact receipt/final-response hash equality above. Preserve
-    # attempt failures as warnings; reject only evidence of lane substitution.
+    # answer is unattributable. Preserve them as warnings; reject lane substitution.
     for item in attempts:
         if not isinstance(item, dict) or item.get("provider_invoked") is not True:
             continue
