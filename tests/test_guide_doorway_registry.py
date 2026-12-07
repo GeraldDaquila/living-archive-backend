@@ -1,0 +1,48 @@
+from guide_doorway_registry import apply_registered_query_doorway
+
+
+QUERY = "What are common signs of a system organized around the wrong purpose?"
+
+
+def test_registered_relevant_doorway_added_without_rewriting_answer():
+    payload = {
+        "ok": True,
+        "response": "Six observed signs, with diagnostic explanation.",
+        "recommendation": None,
+        "doorway_decision": "omit",
+        "doorway_selection_status": "NO_RELEVANT_DESTINATION_AFTER_BOUNDED_SEARCH",
+    }
+
+    result = apply_registered_query_doorway(payload, QUERY)
+
+    assert result["response"] == payload["response"]
+    assert result["recommendation"]["title"] == "Institutional Consciousness"
+    assert result["recommendation"]["url"] == "https://geralddaquila.com/institutional-consciousness/"
+    assert result["canonical_doorway"] == result["recommendation"]
+    assert result["doorway_decision"] == "selected"
+    assert result["doorway_selection_status"] == "REGISTERED_EXACT_QUERY_RELEVANT_DESTINATION"
+    assert result["doorway_selection_source"] == "canonical_query_doorway_registry"
+    assert payload["recommendation"] is None  # copy-on-write, no mutation
+
+
+def test_registry_is_exact_query_only_no_cross_question_transfer():
+    payload = {"ok": True, "response": "Answer", "recommendation": None}
+    result = apply_registered_query_doorway(
+        payload, "What are some common signs of a system organized around the wrong purpose?"
+    )
+    assert result == payload
+
+
+def test_explicit_user_no_handoff_is_preserved():
+    payload = {
+        "ok": True,
+        "response": "Answer",
+        "doorway_selection_source": "explicit_no_handoff",
+        "doorway_decision": "omit",
+    }
+    assert apply_registered_query_doorway(payload, QUERY) == payload
+
+
+def test_safety_payload_is_not_given_a_doorway():
+    payload = {"ok": True, "intent": "SAFETY_CONVERSATION", "response": "Supportive response"}
+    assert apply_registered_query_doorway(payload, QUERY) == payload

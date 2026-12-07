@@ -21086,6 +21086,13 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                                     "after bounded recovery failed semantic validation."
                                 )
 
+                # Query-registered relevant Archive doorway is a separate delivery
+                # layer: preserve the answer, but offer the canonical resource for
+                # exact inquiries whose relevance has been editorially verified.
+                if isinstance(safe_payload, dict) and safe_payload.get("ok", True) is True:
+                    from guide_doorway_registry import apply_registered_query_doorway
+                    safe_payload = apply_registered_query_doorway(safe_payload, query)
+
                 # Attach a fixed-schema provider trace only to the matching Guide
                 # request. This is diagnostic telemetry, not a quality verdict.
                 _final_request_context = _gold_star_ledger.current_request_context()
