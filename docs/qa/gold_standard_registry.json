@@ -16579,7 +16579,7 @@
       "numbering_unassigned_reason": "Gold Star elevation authorized; no human-facing display serial allocation requested."
     }
   ],
-  "last_reconciliation_note": "Approved narrative-sensemaking corrected response as an immutable standalone response-quality Gold Star after user review of live visitor screenshot and explicit elevation approval on 2026-12-07. Original near-miss remains preserved; no runtime transfer or exact-answer authority. PR #2671 conflict resolution: preserve all current-main registry records and append provisional incentives candidate from PR branch. Candidate remains CANDIDATE pending live visitor render, QA, user review and explicit approval; no runtime authority.",
+  "last_reconciliation_note": "Added general-guide-diagnosis-four-problem-types-successor-v3-2026-12-07 after user review of live visitor screenshot and explicit Gold Star elevation instruction on 2026-12-07. Immutable standalone response-quality exemplar only; original v1 visitor answer remains preserved as near-miss. No runtime transfer, ALE activation, exact-answer authority, deterministic fallback, active quality contribution, or serial allocation. Screenshot shows continuation title but not destination URL/publication status.",
   "learning_contract": {
     "contract_id": "living-archive-guide-continuous-learning-loop",
     "contract_version": "1.0.0",
@@ -16722,7 +16722,7 @@
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 0,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "general-guide-organizational-incentives-character-successor-2026-12-07 explicitly elevated by user 2026-12-07 after live visitor screenshot review as an immutable standalone response-quality exemplar; no runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial.",
+    "last_approval": "general-guide-diagnosis-four-problem-types-successor-v3-2026-12-07 explicitly elevated by user 2026-12-07 after live visitor screenshot review as immutable standalone response-quality exemplar; no runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, ALE activation, or display serial.",
     "calibration_candidates_pending_user_review": 0,
     "approved_response_quality_exemplar_count": 98,
     "standalone_response_quality_exemplar_count": 96,
@@ -16838,7 +16838,7 @@
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 0,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "general-guide-organizational-incentives-character-successor-2026-12-07 explicitly elevated by user 2026-12-07 after live visitor screenshot review as an immutable standalone response-quality exemplar; no runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial.",
+    "last_approval": "general-guide-diagnosis-four-problem-types-successor-v3-2026-12-07 explicitly elevated by user 2026-12-07 after live visitor screenshot review as immutable standalone response-quality exemplar; no runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, ALE activation, or display serial.",
     "calibration_candidates_pending_user_review": 0,
     "approved_response_quality_exemplar_count": 98,
     "standalone_response_quality_exemplar_count": 96,
