@@ -206,7 +206,7 @@ def test_actual_outer_visitor_boundary_keeps_safety_ahead_of_exact_answer_and_do
     assert result["response"] == safety_response
     assert result["intent"] == "SAFETY_INTERRUPT"
     assert result["safety"]["interrupt"] is True
-    assert result["recommendation"]["title"] == "Must not appear"  # Safety route retains inner payload; exact authority remains bypassed.
+    assert result.get("recommendation") is None  # Safety finalization strips unrelated optional doorway.
     assert result["doorway_decision"] == "omit"
     assert result["gold_star_v2_quality_floor"]["status"] == "not_applicable"
     envelope = result["gold_star_v2_quality_floor"]["answer_envelope"]
@@ -241,7 +241,7 @@ def test_actual_outer_visitor_boundary_rejects_question_and_archive_prefaces(mon
     assert "answer_basis" not in result  # Quality-floor rejection occurs before answer-integrity metadata is attached.
     assert "recommendation" not in result  # Quality-floor rejection occurs before optional doorway metadata.
     assert "canonical_doorway" not in result
-    assert result["doorway_decision"] == "omit"
+    assert "doorway_decision" not in result  # Floor rejection is returned before terminal doorway disposition.
     assert "reliable, direct answer" in result["response"]
 
 
