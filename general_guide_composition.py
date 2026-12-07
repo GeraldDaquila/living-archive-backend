@@ -193,6 +193,7 @@ from developmental_stage_hierarchy_contract import (
     build_developmental_stage_hierarchy_instruction,
     evaluate_developmental_stage_hierarchy_response,
 )
+from narrative_sensemaking_contract import build_narrative_sensemaking_instruction
 from general_guide_gold_standards import resolve_exact_gold_standard as _registered_exact_gold_standard
 import comparative_traditions_contract as _comparative_traditions_contract
 from gold_star_lessons import (shadow_observation as _gold_star_shadow_observation, active_quality_contribution as _gold_star_active_quality_contribution)
@@ -838,6 +839,9 @@ def _build_general_guide_system_prompt(question: str, *, gold_star_guidance: boo
         rendered += (
             "\\n\\nEMBODIED RESONANCE: Distinguish physical resonance as a defined physical phenomenon from the phenomenological use of resonance to describe felt fit, responsiveness, or attunement. Do not present sympathetic vibration as a general whole-body physiological mechanism. Describe bodily sensations as possible subjective reports, not universal signs or diagnoses. Distinguish sensation, interpretation, and metaphor; do not imply an invisible force carries the breath. Explain attention as a possible experience of engagement, not proof of external alignment. Describe relational attunement through observable reciprocal listening, response, adjustment, and the ability to disagree safely—not mind-reading, destiny, or perfect agreement. Acknowledge variation and advise treating new, persistent, painful, or concerning bodily sensations on their own terms.\\n"
         )
+    narrative_sensemaking_instruction = build_narrative_sensemaking_instruction(question)
+    if narrative_sensemaking_instruction:
+        rendered += "\n\n" + narrative_sensemaking_instruction
     if is_source_provenance_question(question):
         rendered += "\n\n" + build_source_provenance_instruction()
     if is_source_attribution_correction_question(question):
@@ -997,8 +1001,7 @@ def _build_general_guide_system_message(
 ) -> str:
     """Assemble only the system contracts required by this request."""
     parts = [
-        _build_general_guide_system_prompt(
-            question, gold_star_guidance=has_gold_star_guidance
+        _build_general_guide_system_prompt(            question, gold_star_guidance=has_gold_star_guidance
         ),
         # Gold Star v2.0 remains the global answer-quality floor even when no
         # lesson candidate is retrieved; candidate-specific instructions stay conditional.
@@ -1997,8 +2000,7 @@ def _has_response_style_preference(query: str) -> bool:
     """Recognize explicit requests about the language or manner of an answer."""
     q = _normalize_space(query).casefold()
     patterns = (
-        r"\b(?:without|avoid|don't use|do not use|please don't use|please do not use)\s+(?:using\s+)?(?:technical|academic|jargon|specialist|complicated|complex)\s+(?:or\s+)?(?:technical|academic|jargon|specialist)?\s*(?:language|terms|words|jargon)?\b",
-        r"\b(?:plain|simple|everyday|ordinary|clear)\s+(?:language|words|terms)\b",
+        r"\b(?:without|avoid|don't use|do not use|please don't use|please do not use)\s+(?:using\s+)?(?:technical|academic|jargon|specialist|complicated|complex)\s+(?:or\s+)?(?:technical|academic|jargon|specialist)?\s*(?:language|terms|words|jargon)?\b",        r"\b(?:plain|simple|everyday|ordinary|clear)\s+(?:language|words|terms)\b",
         r"\b(?:explain|say|put|write)\s+(?:it|this|that|the answer)\s+(?:in|using)\s+(?:plain|simple|everyday|ordinary|clear)\s+(?:language|words|terms)\b",
         r"\b(?:not|rather than|instead of)\s+(?:receive|get|be given)\s+(?:advice|recommendations)\b",
         r"\b(?:i want|i'd like|i would like)\s+to understand\s+(?:(?:the|this|that)\s+(?:subject|topic|matter)|it|this|that)\b.{0,100}\b(?:not receive advice|rather than advice|instead of advice)\b",
@@ -2998,7 +3000,6 @@ def _intergenerational_stewardship_recovery() -> str:
         "This responsibility has limits. It does not require predicting every future need, keeping every institution unchanged, or making one generation answer for everything. It asks us to take reasonable care for consequences we can influence, listen to people affected, and avoid passing preventable burdens to those who come after us. Stewardship is accountable care across time—not control over the future and not unlimited self-sacrifice."
     )
 
-
 def _requires_cosmology_generalization_standards(query: str) -> bool:
     """Recognize requests for standards governing inference from one Archive text to a whole cosmology."""
     q = _normalize_space(query).casefold()
@@ -3997,8 +3998,7 @@ def _parse_factory(documents: List[Dict[str, str]], query: str = "", gold_star_c
                     _normalize_space(query),
                 )
                 subject = _normalize_space(subject_match.group(1)) if subject_match else ""
-                subject_terms = [
-                    token for token in re.findall(r"[a-zA-Z]{4,}", subject.casefold())
+                subject_terms = [                    token for token in re.findall(r"[a-zA-Z]{4,}", subject.casefold())
                     if token not in {"what", "does", "mean", "archive", "living"}
                 ]
                 if not re.search(r"\b(?:is|means|refers to|describes|involves)\b", opening, re.I):
@@ -4997,8 +4997,7 @@ def _conceptual_relationship_recovery(question: str) -> Optional[str]:
     names_delegation = bool(re.search(r"\b(?:delegat(?:e|ing|ion)|hand(?:ing)?\s+over|transfer(?:ring)?\s+judgment)\b", normalized))
     names_judgment = bool(re.search(r"\b(?:judgment|decision(?:-?making)?|discretion)\b", normalized))
     names_collective_actor = bool(re.search(r"\b(?:systems?|institutions?|organizations?|structures?)\b", normalized))
-    asks_moral_limit = bool(re.search(r"\b(?:moral|ethical|normative)\s+(?:limits?|boundar(?:y|ies))\b", normalized))
-    if names_delegation and names_judgment and names_collective_actor and asks_moral_limit:
+    asks_moral_limit = bool(re.search(r"\b(?:moral|ethical|normative)\s+(?:limits?|boundar(?:y|ies))\b", normalized))    if names_delegation and names_judgment and names_collective_actor and asks_moral_limit:
         return (
             "Delegating judgment to a system or institution is not morally neutral simply because the delegation is useful. "
             "A system can carry out rules, coordinate information, or make recurring decisions more consistently, but delegation becomes morally limited when it obscures a judgment that still requires someone to answer for what is being valued, who may be harmed, and whether the rule itself remains justified.\n\n"
@@ -5997,8 +5996,7 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     bypass validation of the substantive visitor answer.
     """
     if not isinstance(payload, dict):
-        return payload
-    intent = str(payload.get("intent") or "").strip().upper()
+        return payload    intent = str(payload.get("intent") or "").strip().upper()
     if intent in {"SAFETY_INTERRUPT", "SAFETY_CONVERSATION"}:
         return payload
 
@@ -6997,8 +6995,7 @@ def compose(
     if not question:
         return None
 
-    # The same conservative, versioned contract is consumed by the composer
-    # and the shared response floor. Unknown fields stay explicitly unresolved;
+    # The same conservative, versioned contract is consumed by the composer    # and the shared response floor. Unknown fields stay explicitly unresolved;
     # the model must interpret them rather than treating phrase hints as facts.
     question_contract = build_question_contract(question)
     if not validate_question_contract(question_contract).get("valid"):
@@ -7997,8 +7994,7 @@ def compose(
                 "response_shape": "explanatory",
                 "provider": "bounded_growth_within_limits_recovery",
                 "model": "deterministic-contract-recovery",
-            }
-        if _requires_conflicting_information_discernment(question):
+            }        if _requires_conflicting_information_discernment(question):
             _emit_guide_outcome("provider_exhaustion_fallback", recovery="conflicting_information_discernment")
             return {
                 "response": _conflicting_information_discernment_recovery(),
