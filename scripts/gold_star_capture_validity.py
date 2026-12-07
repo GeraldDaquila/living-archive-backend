@@ -6,6 +6,7 @@ scripts/capture_gold_star_matched_pairs.py. It does not alter visitor behavior.
 from __future__ import annotations
 
 from typing import Any
+import re
 
 
 def arm_validity(arm: dict[str, Any], *, expected_provider: str, expected_model: str) -> list[str]:
@@ -96,7 +97,11 @@ def arm_attempt_history_warnings(arm: dict[str, Any]) -> list[str]:
     return sorted(set(warnings))
 
 
-def pair_validity(record: dict[str, Any], *, expected_provider: str, expected_model: str) -> dict[str, Any]:
+def pair_validity(
+    record: dict[str, Any], *, expected_provider: str, expected_model: str,
+    expected_candidate_id: str | None = None,
+    expected_candidate_sha256: str | None = None,
+) -> dict[str, Any]:
     """Validate both real arm records and candidate treatment-only integrity."""
     control = record.get("control")
     treatment = record.get("treatment")
@@ -117,6 +122,16 @@ def pair_validity(record: dict[str, Any], *, expected_provider: str, expected_mo
         and treatment.get("candidate_sha256") == control.get("candidate_sha256")
     )
     pair_failures = [] if injection_ok else ["candidate_treatment_only_injection_not_verified"]
+    candidate_id = str(treatment.get("candidate_id") or "")
+    candidate_sha256 = str(treatment.get("candidate_sha256") or "")
+    if not candidate_id.strip():
+        pair_failures.append("candidate_identity_blank")
+    if not re.fullmatch(r"[0-9a-fA-F]{64}", candidate_sha256):
+        pair_failures.append("candidate_sha256_not_valid_digest")
+    if expected_candidate_id is not None and candidate_id != expected_candidate_id:
+        pair_failures.append("candidate_identity_does_not_match_registered_contract")
+    if expected_candidate_sha256 is not None and candidate_sha256 != expected_candidate_sha256:
+        pair_failures.append("candidate_hash_does_not_match_registered_contract")
     return {
         "valid_for_provider_attributable_scoring": not control_failures and not treatment_failures and not pair_failures,
         "control_failures": control_failures,
