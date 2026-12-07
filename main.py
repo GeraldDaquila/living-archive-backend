@@ -9398,7 +9398,7 @@ def _guide_finalize_visitor_payload(payload, query):
         _approved_url = _approved_doorway_fields["url"]
         _approved_rationale = _approved_doorway_fields["rationale"]
         _approved_doorway = None
-        if _approved_title and re.match(r"^https://\\S+$", _approved_url, re.I):
+        if _approved_title and re.match(r"^https://\S+$", _approved_url, re.I):
             _approved_doorway = {"title": _approved_title, "url": _approved_url}
             if _approved_rationale:
                 _approved_doorway["rationale"] = _approved_rationale
