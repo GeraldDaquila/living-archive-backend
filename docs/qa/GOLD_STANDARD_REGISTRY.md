@@ -2903,4 +2903,4 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Governance:** Immutable standalone response-quality exemplar only. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is granted.
 - **Evidence boundary:** Screenshot establishes the visitor question, rendered response, and visible continuation title. It does not establish provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured organizational outcomes.
 
-- **Reconciled canonical registry:** 283 records; 240 approved Gold Stars; 140 active runtime contributors; 97 response-quality exemplars (97 standalone); 39 numbered; 201 explicitly unassigned; zero duplicate benchmark IDs.
+- **Reconciled canonical registry:** 283 records; 240 approved Gold Stars; 140 active runtime contributors; 99 response-quality exemplars (97 standalone); 39 numbered; 201 explicitly unassigned; zero duplicate benchmark IDs.
