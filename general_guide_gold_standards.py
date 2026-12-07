@@ -69,6 +69,7 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
         if (
             canonical_record.get("status") == "USER_APPROVED_GOLD_STANDARD"
             and capabilities.get("exact_answer_authority") is True
+            and canonical_record.get("runtime_exact_query_authority") is True
             and str(canonical_record.get("query") or "").strip()
             and str(canonical_record.get("expected_response") or "").strip()
         ):
