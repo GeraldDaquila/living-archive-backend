@@ -2,19 +2,23 @@
 
 **Date:** 2026-12-07  
 **Question:** How should leaders diagnose whether a problem is technical, relational, structural, or developmental?  
-**Disposition:** Preserve the submitted visitor response as an immutable near-miss. A distinct structural successor has been drafted and stored in a review fixture, outside the canonical approved registry pending live-render review and formal admission. The user has authorized fixing and Gold Star elevation intent; the actual visitor-facing successor still requires live-render review and explicit final approval under the current elevation workflow.  
-**Status:** Version 2 structural revision; candidate only; no canonical Gold Star admission, serial, exact-answer authority, runtime transfer, active quality contribution, deterministic fallback, or ALE activation.
+**Disposition:** Gold-Star fail on v2. Preserve the submitted visitor response as an immutable near-miss. User explicitly authorized continued structural correction and Gold Star elevation. V3 is the new candidate; not yet canonical until focused QA and exact visitor-render parity are verified.  
+**Status:** V3 user-authorized elevation candidate; no canonical admission, serial, exact-answer authority, runtime transfer, active quality contribution, deterministic fallback, or ALE activation.
 
 ## Lineage and preservation
 
 - Near-miss benchmark: `general-guide-diagnosis-four-problem-types-near-miss-2026-12-07`
-- Successor candidate: `general-guide-diagnosis-four-problem-types-successor-v2-2026-12-07`
+- Successor candidate: `general-guide-diagnosis-four-problem-types-successor-v3-2026-12-07`
 - Preserve the original screenshot, answer text, and visible continuation title unchanged.
 - Do not overwrite the near-miss or represent the drafted successor as already rendered live.
 
+## V2 failure and V3 correction
+
+V2 is not approved as a Gold Star. The user explicitly failed it while preserving the original response as a near-miss. V3 tightens the answer into a direct, scan-friendly four-lens diagnosis: each category states what fails, observable cues, and a discriminating causal test; structural-vs-developmental counterfactual; then a short trace/test/remedy/reassess sequence. It retains harm monitoring, category overlap, and no-blame safeguards.
+
 ## Candidate response source of truth
 
-The preserved near-miss and revised v2 successor are stored in `tests/fixtures/general-guide-four-lens-diagnosis-successor-review-2026-12-07.json`. This fixture is review evidence, not a canonical Gold Star admission.
+The preserved near-miss and revised v3 successor are stored in `tests/fixtures/general-guide-four-lens-diagnosis-successor-review-2026-12-07.json`. This fixture is review evidence, not a canonical Gold Star admission.
 
 - **Benchmark ID:** `general-guide-diagnosis-four-problem-types-successor-v2-2026-12-07`
 - **Candidate assessment:** 9.7/10 (editorial estimate; not live visitor validation; v2 diagnostic-instrument revision)
@@ -25,7 +29,7 @@ The preserved near-miss and revised v2 successor are stored in `tests/fixtures/g
 
 The original response gives sound advice about observing whether a revised approach reduces harm, but it does not diagnose the four causes named in the question.
 
-The v2 successor moves beyond category descriptions into a diagnostic instrument. Each lens has observable clues, a causal test, and an intervention hypothesis. It distinguishes technical failure of method/tool, relational failure of coordination/trust, structural failure where system arrangement reproduces the problem, and developmental capability not yet reliably formed. It adds a trace-the-chain sequence, four counterfactual questions to discriminate overlapping hypotheses, small reversible tests, outcome and harm observation, cause-matched intervention, and reassessment. It explicitly cautions against diagnosing a developmental gap when capable people are blocked by structure, and against blaming character.
+The v3 successor moves beyond category descriptions into a compact diagnostic instrument. Each lens has observable clues, a causal test, and an intervention hypothesis. It distinguishes technical failure of method/tool, relational failure of coordination/trust, structural failure where system arrangement reproduces the problem, and developmental capability not yet reliably formed. It adds a trace-the-chain sequence, four counterfactual questions to discriminate overlapping hypotheses, small reversible tests, outcome and harm observation, cause-matched intervention, and reassessment. It explicitly cautions against diagnosing a developmental gap when capable people are blocked by structure, and against blaming character.
 
 ## Doorway evidence
 
@@ -37,14 +41,19 @@ The screenshot visibly shows **“When Systems Are Stronger Than Leaders.”** T
 - [x] Add distinct successor candidate and immutable near-miss text to a review fixture outside the canonical approved registry.
 - [x] Keep candidate authority disabled and avoid serial allocation.
 - [ ] Run fixture-specific integrity checks and question-family audit before any canonical registry admission.
-- [ ] Run focused QA against v2 causal tests, counterfactual discrimination, symptom/root-condition separation, capability-versus-system-block distinction, and no-blame framing.
+- [ ] Run focused QA against v3 causal tests, counterfactual discrimination, symptom/root-condition separation, capability-versus-system-block distinction, and no-blame framing.
 - [ ] Run focused and adjacent QA for four-lens diagnosis, category overlap, evidence testing, cause-matched remedies, and no-blame framing.
 - [ ] Capture the exact successor from the visitor-facing Guide; record question, answer, runtime/deployment identity, screenshot filename, and SHA-256.
 - [ ] Verify answer parity and continuation card title/body/URL against the reviewed live render; independently verify destination page and publication status.
-- [ ] User reviews the actual visitor-facing successor and explicitly approves Gold Star elevation.
+- [x] User explicitly authorizes continued structural correction and Gold Star elevation intent; this does not waive QA or live-render evidence.
+- [ ] User reviews the actual visitor-facing successor render and confirms final Gold Star elevation.
 - [ ] Only after review/approval, add required approval, question-family, exemplar, and numbering metadata and rerun validation.
 - [ ] Merge only after gates pass; verify main and deployment status separately.
 
 ## Authority boundary
 
 This PR preserves evidence and adds a reviewable structural candidate. It does not certify live rendering, approve unreviewed text as a Gold Star, authorize serial allocation, or enable exact-answer authority, deterministic fallback, active quality contribution, runtime/adaptive transfer, or ALE reactivation.
+
+## V3 candidate status
+
+V3 is stored in the review fixture with Gold Star capability flags disabled. It is not yet an approved registry exemplar. The next bounded step is focused fixture/question-family QA, then capture the actual visitor-facing answer from the deployed Guide and verify answer parity plus continuation destination. If those checks pass, complete registry admission metadata and tests, then merge and confirm deployment.
