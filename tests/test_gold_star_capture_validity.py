@@ -20,7 +20,11 @@ def valid_arm():
             "route_response_sha256": digest, "route_response_present": True,
         },
         "response_provenance": {"class": "llm", "fallback_used": False, "recovery_used": False},
-        "provider_boundary_attempts": [{"provider_invoked": True, "outcome": "provider_response", "fallback_reason": None}],
+        "provider_boundary_attempts": [{
+            "provider_invoked": True, "provider": "groq",
+            "model": "openai/gpt-oss-120b",
+            "outcome": "provider_response", "fallback_reason": None,
+        }],
         "candidate_id": "candidate-95",
         "candidate_sha256": "abc123",
         "candidate_injected": False,
