@@ -62,3 +62,8 @@ Set reconciliation:
 - No legacy audit metadata drift detected by the derived inventory
 
 The report is a reproducible snapshot, not a fixed-count invariant. The workflow will regenerate it for each relevant change. The registry's `RECOVERY_IN_PROGRESS` status remains visible and is not reinterpreted as a completed recovery state.
+
+
+## Recovery status boundary — 2026-12-07
+
+The inventory/count discrepancy is reconciled in this document, but this does **not** close the registry's broader `RECOVERY_IN_PROGRESS` state. No documented completion criterion or authorization to transition that state was found in the canonical registry, validator, or recovery evidence inspected for this change. The status remains fail-closed and unchanged pending an explicit recovery gate with auditable criteria. This documentation-only correction grants no new runtime authority and does not change any Gold Star record.
