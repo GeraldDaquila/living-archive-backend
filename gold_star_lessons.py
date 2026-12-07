@@ -21,6 +21,7 @@ from inquiry_family_transfer_contract import (
 )
 
 CONTRACT_VERSION = "v1"
+RUNTIME_GOLD_STAR_TRANSFER_ENABLED = True
 _TELEMETRY_LOG = logging.getLogger("use.gold_star.shadow")
 _REGISTRY_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_standard_registry.json"
 _TRANSFER_REVIEW_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_star_qualitative_transfer_review.json"
@@ -455,14 +456,14 @@ def select_lesson_candidates(
     the baseline cannot see. Semantic candidates remain guidance-only and are
     subject to model adjudication.
     """
+    # Exact approved-question authority is independent of ALE transfer.
+    # Resolve exact eligible records first; only then fail closed on cross-question
+    # retrieval when adaptive contribution is retired.
     normalized = _normalized_phrase(query)
     if not normalized or limit < 1:
         return []
 
     def eligible(item: Dict[str, Any]) -> bool:
-        # Approved response-quality exemplars are frozen evaluation references,
-        # not runtime lessons. Exact-query successors remain eligible only
-        # through their separately declared exact-answer authority.
         has_runtime_authority = bool(item.get("runtime_transfer")) or bool(item.get("exact_answer_authority"))
         return has_runtime_authority and (
             not required_capability or bool(item.get(required_capability))
@@ -474,6 +475,11 @@ def select_lesson_candidates(
     ]
     if len(exact) == 1:
         return [_lesson_candidate_payload(exact[0], 1.0, exact=True)]
+
+    # No fuzzy, semantic, family, or cross-question lesson may enter live
+    # composition while ALE transfer is retired.
+    if not RUNTIME_GOLD_STAR_TRANSFER_ENABLED:
+        return []
 
     candidates = [x for x in _LESSONS if x["runtime_transfer"] and eligible(x)]
 

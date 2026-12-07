@@ -521,3 +521,28 @@ def test_final_visitor_boundary_reasserts_frozen_exact_answers_after_terminal_co
         assert result["response"] == standard["expected_response"]
         if "answer" in result:
             assert result["answer"] == standard["expected_response"]
+
+
+def test_outer_visitor_boundary_restores_immutable_exact_gold_star_after_provider_composition(monkeypatch):
+    import main
+    from general_guide_gold_standards import resolve_exact_gold_standard
+
+    query = "How should a person act when they cannot model the whole system?"
+    approved = resolve_exact_gold_standard(query)
+    assert approved is not None
+    expected = approved["expected_response"]
+    provider_composed = "A provider-generated shorter answer that must not replace the approved Gold Star."
+    payload = {
+        "ok": True, "query": query, "intent": "TOPICAL_INQUIRY",
+        "response": provider_composed, "answer": provider_composed,
+        "route_source": "general_guide_composition",
+        "response_provenance": {"class": "llm"},
+    }
+
+    result, status = _run_outer_visitor_boundary(monkeypatch, payload, exact_standard=approved)
+
+    assert status == 200
+    assert result["response"] == expected
+    assert result["answer"] == expected
+    assert result["response"] != provider_composed
+    assert result["gold_star_v2_quality_floor"]["status"] == "pass"
