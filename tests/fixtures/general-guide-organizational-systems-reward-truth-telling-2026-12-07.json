@@ -1,0 +1,52 @@
+{
+  "fixture_id": "general-guide-organizational-systems-reward-truth-telling-2026-12-07",
+  "status": "USER_APPROVED_GOLD_STANDARD",
+  "query": "How can organizational systems reward truth-telling?",
+  "expected_response": "Organizational systems can reward truth-telling by aligning incentives, structures, and culture so that honest disclosure is the path of least resistance and the most profitable.\n\n- **Design performance metrics that value accuracy over speed** — If bonuses or promotions depend on the quality of information rather than the quantity of output, employees are motivated to double-check facts and admit mistakes.\n- **Create safe reporting channels** — Anonymous or protected whistle-blower mechanisms signal that truth-telling will not lead to retaliation, encouraging employees to surface issues early.\n- **Normalize error acknowledgment** — Leaders who publicly admit their own mistakes set a tone that honesty is a strength, not a weakness, and that corrective action is valued.\n- **Tie rewards to outcomes that depend on reliable data** — For example, a sales team that receives a share of profit only after verified customer satisfaction scores is incentivized to report accurate results.\n- **Implement transparent audit trails** — When records are visible and traceable, the cost of falsification rises, making truth-telling the safer choice.\n- **Encourage collaborative problem-solving** — When teams are evaluated collectively, individual incentives to hide errors diminish because the group's success depends on shared, accurate information.\n- **Provide training on ethical decision-making** — Educating staff about the long-term benefits of integrity helps internalize truth-telling as professional norm.\n- **Reward early disclosure** — Offer bonuses or recognition for employees who flag potential issues before they become crises, reinforcing the idea that honesty leads to proactive solutions.\n- **Use data-driven dashboards that highlight discrepancies** — When systems automatically flag inconsistencies, employees are prompted to investigate and report the truth rather than ignore or conceal it, building an environment where transparency is expected.",
+  "expected_doorway": null,
+  "doorway_status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+  "assistant_assessment_out_of_10": 9,
+  "rating_out_of_10": null,
+  "user_reviewed_response": true,
+  "explicit_user_elevation_approval": true,
+  "user_approved_at": "2026-12-07",
+  "runtime_transfer": false,
+  "gold_star_capabilities": {
+    "generation_class": "user_approved_response_quality_exemplar",
+    "standalone_response_quality_exemplar": true,
+    "exact_answer_authority": false,
+    "active_quality_contributor": false,
+    "deterministic_fallback_eligible": false,
+    "reasoning_family": "organizational_incentives_for_truth_telling",
+    "transferable_discipline": "Align organizational incentives, protected disclosure, accountability, and transparent information systems so accurate reporting and early correction are rewarded rather than penalized.",
+    "abstention_boundary": "Standalone response-quality exemplar only. Do not treat these interventions as universal guarantees or transfer the exact answer, examples, or doorway. Evaluate context, incentives, safeguards, rights, and consequences. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is authorized."
+  },
+  "numbering_status": "UNASSIGNED",
+  "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+  "provenance": {
+    "source": "User-supplied screenshot of the live Guide visitor-facing Search response, reviewed and explicitly approved for Gold Star elevation.",
+    "source_path": "conversation attachment image(20261207-053748).webp",
+    "source_date": "2026-12-07",
+    "live_surface": "Guide visitor-facing Search response",
+    "source_ref": "User-supplied screenshot in conversation; explicit user instruction: “elevate to gold star”.",
+    "evidence_boundary": "The screenshot establishes the visitor-facing question, rendered answer, and visible continuation title. It does not establish provider invocation provenance, held-out cross-question transfer, active runtime/adaptive contribution, or measured visitor outcomes.",
+    "review_assessment": "Assistant assessment: 9.0/10; not a user-assigned numerical rating.",
+    "observed_continuation_title": "The Sovereign Leader: How to Practice Stewardship When Systems Fail.",
+    "doorway_verification": {
+      "status": "NOT_INDEPENDENTLY_VERIFIED",
+      "title": "The Sovereign Leader: How to Practice Stewardship When Systems Fail.",
+      "url": null,
+      "rationale": "The screenshot shows this continuation title, but no canonical destination URL was independently verified at elevation. Preserve it as observed provenance only; do not grant doorway authority or invent a URL."
+    },
+    "live_render_verification": {
+      "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+      "visitor_question": "How can organizational systems reward truth-telling?",
+      "screenshot_sha256": "0f34180f168df3295749c65b80d18902b9194fe92e6e2ec4935351bbc8681ba4",
+      "screenshot_filename": "image(20261207-053748).webp",
+      "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+      "doorway_title": "The Sovereign Leader: How to Practice Stewardship When Systems Fail.",
+      "doorway_url": "",
+      "doorway_verified_permalink": ""
+    }
+  }
+}
