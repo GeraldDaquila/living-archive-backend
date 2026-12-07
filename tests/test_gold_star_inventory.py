@@ -1,4 +1,4 @@
-"""Derived inventory contract tests for the canonical Gold Star corpus."""
+"""Contract tests for canonical Gold Star runtime contribution authority."""
 import json
 from pathlib import Path
 
@@ -6,6 +6,7 @@ from gold_star_inventory import derive_gold_star_inventory
 
 ROOT = Path(__file__).resolve().parents[1]
 QA = ROOT / "docs" / "qa"
+ACTIVE_AUTHORIZATION = "OWNER_AUTHORIZED_BOUNDED_STRUCTURAL_CONTRIBUTION"
 
 
 def _load(path):
@@ -65,7 +66,7 @@ def test_transferability_map_is_observational_and_never_authorizes_lessons():
     assert "does not authorize visitor-facing reuse" in purpose
 
 
-def test_response_quality_exemplars_keep_record_level_runtime_boundaries():
+def test_response_quality_exemplars_use_record_level_bounded_runtime_authority():
     registry = _load(QA / "gold_standard_registry.json")
     review = _load(QA / "gold_star_qualitative_transfer_review.json")
     reviews = {item["benchmark_id"]: item for item in review["entries"]}
@@ -77,25 +78,68 @@ def test_response_quality_exemplars_keep_record_level_runtime_boundaries():
     ]
 
     assert len(exemplars) == 100
+    activated = [
+        record for record in exemplars
+        if record.get("runtime_contribution_authorization", {}).get("status")
+        == ACTIVE_AUTHORIZATION
+    ]
+    assert len(activated) == 59
+    assert sum(record["runtime_transfer"] is True for record in exemplars) == 60
+
     for record in exemplars:
-        capabilities = record["gold_star_capabilities"]
-        if record["runtime_transfer"] is True:
-            assert capabilities["active_quality_contributor"] is True
-            assert record["benchmark_id"] in reviews
-            review_entry = reviews[record["benchmark_id"]]
+        authorization = record.get("runtime_contribution_authorization")
+        review_entry = reviews.get(record["benchmark_id"])
+        if authorization:
+            assert authorization["status"] == ACTIVE_AUTHORIZATION
+            assert record["runtime_transfer"] is True
+            assert record["gold_star_capabilities"]["active_quality_contributor"] is True
             assert review_entry["activation"] == "active_quality_contributor"
-            assert capabilities["deterministic_fallback_eligible"] is False
+            assert review_entry["transfer_mode"] == "bounded_structural_guidance_only"
+            assert review_entry["answer_content_transfer"] is False
+            assert review_entry["doorway_transfer"] is False
+            assert review_entry["deterministic_fallback_eligible"] is False
+            assert authorization["answer_content_transfer"] is False
+            assert authorization["doorway_transfer"] is False
+            assert authorization["deterministic_fallback_eligible"] is False
+            assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
+        elif record["runtime_transfer"] is True:
+            assert review_entry is not None
+            assert record["gold_star_capabilities"]["active_quality_contributor"] is True
         else:
-            assert capabilities["active_quality_contributor"] is False
-            assert record["benchmark_id"] not in reviews
+            assert record["gold_star_capabilities"]["active_quality_contributor"] is False
+            assert review_entry is None
 
 
-def test_non_exemplar_exact_only_and_superseded_records_keep_prior_runtime_boundary():
+def test_newly_activated_cohort_has_source_backed_user_approval_and_complete_review():
+    registry = _load(QA / "gold_standard_registry.json")
+    review = _load(QA / "gold_star_qualitative_transfer_review.json")
+    reviews = {item["benchmark_id"]: item for item in review["entries"]}
+    activated = [
+        record for record in registry["records"]
+        if record.get("runtime_contribution_authorization", {}).get("status")
+        == ACTIVE_AUTHORIZATION
+    ]
+
+    assert len(activated) == 59
+    for record in activated:
+        assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
+        assert record["explicit_user_elevation_approval"] is True
+        assert record["runtime_contribution_authorization"]["authorized_at"] == "2026-12-07"
+        entry = reviews[record["benchmark_id"]]
+        assert entry["reasoning_family"]
+        assert entry["transferable_discipline"]
+        assert entry["qualifying_context"]
+        assert entry["abstention_boundary"]
+
+
+def test_non_cohort_exact_only_and_superseded_records_keep_prior_runtime_boundary():
     registry = _load(QA / "gold_standard_registry.json")
     records = {record["benchmark_id"]: record for record in registry["records"]}
     exact_only = records["general-guide-public-predictive-systems-constitutional-human-stewardship-gold-star-successor-2026-11-17"]
     superseded = records["gs-2026-11-13-04-migrated-canonical-ledger"]
     assert exact_only["runtime_transfer"] is False
     assert exact_only["gold_star_capabilities"]["active_quality_contributor"] is False
+    assert "runtime_contribution_authorization" not in exact_only
     assert superseded["runtime_transfer"] is False
     assert superseded["gold_star_capabilities"]["active_quality_contributor"] is False
+    assert "runtime_contribution_authorization" not in superseded
