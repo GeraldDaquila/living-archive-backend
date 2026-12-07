@@ -5,10 +5,10 @@ def passing_record():
     return {
         "schema_version": "1.0",
         "near_miss_baseline": {
-            "artifact_ref": "qa://candidate/near-miss-v1",
+            "artifact_ref": "https://fixture.invalid/candidate/near-miss-v1",
             "failure_summary": "Seed question passed; unfamiliar same-family transfer failed.",
         },
-        "repaired_candidate_ref": "qa://candidate/repaired-v2",
+        "repaired_candidate_ref": "https://fixture.invalid/candidate/repaired-v2",
         "preregistration": {
             "evaluator": "independent-reviewer",
             "registered_at_utc": "2026-12-01T10:00:00Z",
@@ -25,26 +25,26 @@ def passing_record():
             "case_id": "seed",
             "expected_outcome": "pass",
             "observed_outcome": "pass",
-            "evidence_ref": "qa://evidence/seed",
+            "evidence_ref": "https://fixture.invalid/evidence/seed",
         },
         "same_family_transfer": [
             {"case_id": f"transfer-{i}", "expected_operation": "portable-reasoning",
              "expected_outcome": "pass", "observed_outcome": "pass",
-             "evidence_ref": f"qa://evidence/transfer-{i}"}
+             "evidence_ref": f"https://fixture.invalid/evidence/transfer-{i}"}
             for i in range(1, 6)
         ],
         "boundary_abstention": [
             {"case_id": f"boundary-{i}", "expected_outcome": "abstain",
-             "observed_outcome": "abstain", "evidence_ref": f"qa://evidence/boundary-{i}"}
+             "observed_outcome": "abstain", "evidence_ref": f"https://fixture.invalid/evidence/boundary-{i}"}
             for i in range(1, 3)
         ],
         "adjacent_family_negative_controls": [
             {"case_id": f"control-{i}", "expected_outcome": "reject_or_abstain",
-             "observed_outcome": "reject", "evidence_ref": f"qa://evidence/control-{i}"}
+             "observed_outcome": "reject", "evidence_ref": f"https://fixture.invalid/evidence/control-{i}"}
             for i in range(1, 4)
         ],
         "visitor_facing_review": {
-            "reviewed": True, "artifact_ref": "qa://visitor-review/repaired-v2"
+            "reviewed": True, "artifact_ref": "https://fixture.invalid/visitor-review/repaired-v2"
         },
         "explicit_approval": {"approved": False},
     }
@@ -132,3 +132,11 @@ def test_malformed_unhashable_negative_control_outcomes_fail_closed():
         assert result["eligible_for_gold_star_review"] is False
         assert result["gold_star_approved"] is False
         assert any("adjacent-family controls" in error for error in result["errors"])
+
+
+def test_synthetic_qa_refs_are_not_accepted_as_candidate_evidence():
+    record = passing_record()
+    record["seed_item"]["evidence_ref"] = "qa://evidence/seed"
+    result = evaluate_candidate_lesson(record)
+    assert result["eligible_for_gold_star_review"] is False
+    assert any("seed_item with evidence_ref" in error for error in result["errors"])
