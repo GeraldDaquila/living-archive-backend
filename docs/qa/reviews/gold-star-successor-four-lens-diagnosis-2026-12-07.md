@@ -16,7 +16,7 @@
 
 The preserved near-miss and revised v2 successor are stored in `tests/fixtures/general-guide-four-lens-diagnosis-successor-review-2026-12-07.json`. This fixture is review evidence, not a canonical Gold Star admission.
 
-- **Benchmark ID:** `general-guide-diagnosis-four-problem-types-successor-2026-12-07`
+- **Benchmark ID:** `general-guide-diagnosis-four-problem-types-successor-v2-2026-12-07`
 - **Candidate assessment:** 9.7/10 (editorial estimate; not live visitor validation; v2 diagnostic-instrument revision)
 - **Screenshot:** `image(3).webp`
 - **SHA-256:** `0d1b7e12e7aeb29453034b0f35a1491c07539e30a3aac4c615af7288cd0848de`
