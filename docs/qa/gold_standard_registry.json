@@ -16286,7 +16286,7 @@
       "freeze_policy": "Immutable candidate benchmark pending live visitor-facing review and explicit user approval. Not a Gold Star yet; no exact-answer authority, runtime transfer, deterministic fallback, or active quality contribution. After production review, any approved elevation must be a separate governed registry state change and test freeze."
     }
   ],
-  "last_reconciliation_note": "Reconciled latest main registry data with the preserved narrative-sensemaking near-miss and separate corrected candidate. Derived counts updated; approved Gold Star count reflects only existing approved records and excludes this candidate.",
+  "last_reconciliation_note": "Reconciled canonical counts to registry authority flags, including 235 approved records and 94 response-quality exemplars of which 92 carry explicit standalone designation. Added the narrative-sensemaking near-miss and separate candidate; candidate remains excluded from approved/runtime counts.",
   "learning_contract": {
     "contract_id": "living-archive-guide-continuous-learning-loop",
     "contract_version": "1.0.0",
@@ -16418,7 +16418,7 @@
     "last_audit_date": "2026-12-07",
     "approved_gold_star_count": 235,
     "registry_record_count": 278,
-    "review_reconciliation": "235 approved records: 140 active runtime-transfer contributors and 95 approved non-runtime records, including 94 response-quality exemplars (93 standalone).",
+    "review_reconciliation": "235 approved records: 140 active runtime-transfer contributors and 95 approved non-runtime records, including 94 response-quality exemplars (92 explicitly designated standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
     "numbering_reconciliation": "235 approved records; 39 assigned display serials; 196 explicitly UNASSIGNED.",
@@ -16432,7 +16432,7 @@
     "last_approval": "general-guide-responsible-leadership-under-pressure-2026-12-07 approved by user 2026-12-07 after live visitor screenshot review as an immutable standalone response-quality exemplar; no runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial.",
     "calibration_candidates_pending_user_review": 1,
     "approved_response_quality_exemplar_count": 94,
-    "standalone_response_quality_exemplar_count": 93
+    "standalone_response_quality_exemplar_count": 92
   },
   "numbering_policy": {
     "identity_key": "benchmark_id",
@@ -16533,7 +16533,7 @@
     "last_audit_date": "2026-12-07",
     "approved_gold_star_count": 235,
     "registry_record_count": 278,
-    "review_reconciliation": "235 approved records: 140 active runtime-transfer contributors and 95 approved non-runtime records, including 94 response-quality exemplars (93 standalone).",
+    "review_reconciliation": "235 approved records: 140 active runtime-transfer contributors and 95 approved non-runtime records, including 94 response-quality exemplars (92 explicitly designated standalone).",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
     "numbering_reconciliation": "235 approved records; 39 assigned display serials; 196 explicitly UNASSIGNED.",
@@ -16547,7 +16547,7 @@
     "last_approval": "general-guide-responsible-leadership-under-pressure-2026-12-07 approved by user 2026-12-07 after live visitor screenshot review as an immutable standalone response-quality exemplar; no runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, or display serial.",
     "calibration_candidates_pending_user_review": 1,
     "approved_response_quality_exemplar_count": 94,
-    "standalone_response_quality_exemplar_count": 93
+    "standalone_response_quality_exemplar_count": 92
   },
   "last_reconciled": "2026-12-07",
   "elevation_workflow": {
