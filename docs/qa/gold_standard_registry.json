@@ -16921,14 +16921,17 @@
         "Preserves the practical diagnostic asking whether new authority is accompanied by tools, transparency obligations, and answerability.",
         "Distinguishes conditions under which decentralization helps stewardship from conditions under which it harms accountability.",
         "Does not treat decentralization as inherently good or bad; evaluates it through context, capacity, governance mechanisms, and consequences.",
-        "Preserves the displayed continuation label as screenshot evidence only; does not invent or promote a canonical doorway URL."
+        "Preserves the displayed continuation label as screenshot evidence only; does not invent or promote a canonical doorway URL.",
+        "Gold Star elevation establishes an immutable quality floor and bounded structural-learning authority for novel questions in the same theme or reviewed reasoning family.",
+        "Transfer structural reasoning, answer discipline, balance, distinctions, completeness, practical diagnostics, and quality criteria—not the exemplar's verbatim wording, specific examples, claims, or doorway.",
+        "Exact-question verbatim delivery remains separately governed by the linked release candidate; structural learning is not limited to exact-query replay."
       ],
       "provenance": {
         "source": "User-supplied screenshot of the live visitor-facing Guide Search response, reviewed and explicitly approved for Gold Star elevation.",
         "source_path": "conversation attachment image(1).webp",
         "source_date": "2026-12-07",
         "live_surface": "Guide visitor-facing Search response",
-        "evidence_boundary": "The screenshot establishes the displayed question, answer text, section headings, bullets, and continuation label. No destination URL or provider invocation provenance is visible; do not claim either. No runtime/adaptive transfer, held-out transfer, or measured visitor outcomes are established. Runtime authority is now narrowly enabled only for this exact normalized query and its frozen expected_response; no broader transfer is authorized.",
+        "evidence_boundary": "The screenshot establishes the approved exemplar content and its assessed quality. The exemplar is immutable. Gold Star elevation authorizes bounded structural learning and quality-floor evaluation for novel same-theme/reasoning-family questions, but does not establish measured transfer efficacy until held-out evaluation passes. Exact-query delivery is separately governed by its linked release candidate.",
         "review_assessment": "Assistant assessment: 9.1/10. This is an assistant assessment, not a user-assigned numerical rating.",
         "visible_continuation_title": "Community Accountability Systems",
         "visible_continuation_copy": "This related Living Archive resource offers a further point of exploration for the subject raised in your question. It is a separate reading pathway, not a claim that the page is the source of every statement in the answer.",
@@ -16948,7 +16951,9 @@
           "doorway_url": "",
           "doorway_verified_permalink": "",
           "evidence_boundary": "Screenshot supplied by user before Gold Star admission; establishes exact visitor question, displayed answer, section headings, bullets, and visible continuation title. No canonical destination URL is visible or independently verified."
-        }
+        },
+        "learning_authority": "USER_APPROVED_GOLD_STAR_STRUCTURAL_LEARNING_AND_QUALITY_FLOOR",
+        "learning_transfer_boundary": "Transfer structure, reasoning discipline, balance, completeness, practical diagnostics, and quality criteria only. Do not transfer verbatim answer wording, particular examples, factual claims, or doorway destinations to different questions."
       },
       "assistant_assessment_out_of_10": 9.1,
       "rating_out_of_10": null,
@@ -16958,21 +16963,27 @@
       "approval_state": "USER APPROVED GOLD STAR — EXACT LIVE RESPONSE REVIEWED; EXACT-QUESTION CANONICAL RESPONSE AUTHORITY ONLY",
       "user_approved_at": "2026-12-07",
       "elevation_approval_evidence": "The user reviewed the screenshot of the live visitor-facing response, received the quality assessment, and explicitly instructed: 'elevate to gold star'.",
-      "runtime_transfer": false,
+      "runtime_transfer": true,
       "gold_star_capabilities": {
-        "generation_class": "user_approved_response_quality_exemplar",
+        "generation_class": "user_approved_immutable_quality_floor_and_structural_learning_exemplar",
         "standalone_response_quality_exemplar": true,
         "exact_answer_authority": false,
-        "active_quality_contributor": false,
+        "active_quality_contributor": true,
         "deterministic_fallback_eligible": false,
         "reasoning_family": "decentralized_authority_with_accountable_stewardship",
         "transferable_discipline": "Evaluate decentralization by whether locally situated authority improves contextual stewardship while retaining clear responsibility, reporting, monitoring, sanctions, oversight capacity, and answerability. Authority should be accompanied by the means and obligations needed to remain accountable.",
         "abstention_boundary": "Do not treat decentralization as inherently beneficial or harmful. Assess local context, legitimacy, expertise, coordination, oversight, capacity, incentives, and accountability. Do not transfer the exemplar's exact answer or continuation label to unrelated questions.",
-        "exact_question_only_serving": false
+        "exact_question_only_serving": false,
+        "structural_learning_authority": true,
+        "quality_floor_authority": true,
+        "bounded_same_theme_family_transfer": true,
+        "verbatim_cross_question_transfer": false,
+        "learning_mode": "STRUCTURAL_DISCIPLINE_ONLY",
+        "learning_scope": "same_theme_or_reviewed_reasoning_family"
       },
       "reasoning_family": "decentralized_authority_with_accountable_stewardship",
-      "transferable_lesson": "Decentralization supports stewardship when authority moves closer to context and capacity, while accountability remains explicit, resourced, transparent, and enforceable.",
-      "transfer_boundary": "Transfer the evaluation discipline, not the exemplar-specific wording, examples, or unverified continuation destination.",
+      "transferable_lesson": "Use locally situated authority to improve contextual stewardship only when responsibility, reporting, monitoring, sanctions, oversight capacity, transparency, coordination, and answerability remain explicit and adequately resourced. Evaluate both benefits and failure modes; avoid treating decentralization as inherently good or bad.",
+      "transfer_boundary": "Transfer the structural discipline and quality floor to novel questions in the same theme or reviewed reasoning family. Compose a question-specific answer. Never copy this answer verbatim, reuse its particular examples or doorway, or generalize its claims outside their evidence and scope.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
       "numbering_unassigned_reason": "The user approved Gold Star elevation but did not request display serial allocation; retain an explicit unassigned state under canonical numbering policy.",
@@ -16997,10 +17008,10 @@
       "known_theme": "decentralization; local authority; stewardship; accountability; responsibility allocation; oversight; transparency; institutional governance; coordination; answerability; contextual decision-making",
       "exact_question_only_serving": true,
       "runtime_exact_query_authority": false,
-      "runtime_authority_scope": "The immutable Gold Star remains a standalone response-quality exemplar. Exact-query delivery is governed by its linked release candidate; no fuzzy transfer, adaptive learning contribution, or deterministic fallback is authorized.",
+      "runtime_authority_scope": "Immutable exemplar establishes quality-floor and bounded structural-learning authority for same-theme/reasoning-family novel questions. Exact-query answer delivery remains separately governed by the linked release candidate.",
       "runtime_exact_query_successor": "general-guide-decentralization-stewardship-accountability-exact-query-release-2026-12-07",
       "runtime_exact_answer_authority_delegated": true,
-      "runtime_successor_reason": "The original approved Gold Star remains preserved as an immutable standalone response-quality exemplar. Exact normalized-query delivery is delegated to a bounded release candidate containing the same immutable approved response. This prevents a weaker provider-generated answer from replacing the approved response while keeping cross-question transfer, deterministic fallback, and active quality contribution disabled."
+      "runtime_successor_reason": "The immutable Gold Star is both a quality floor and a bounded structural-learning authority. The linked release candidate governs exact-question verbatim delivery only; it does not replace or disable structural transfer."
     },
     {
       "benchmark_id": "general-guide-political-neutrality-without-false-neutrality-or-partisan-capture-2026-12-07",
@@ -17408,14 +17419,16 @@
         "Does not treat decentralization as inherently good or bad; evaluates it through context, capacity, governance mechanisms, and consequences.",
         "Preserves the displayed continuation label as screenshot evidence only; does not invent or promote a canonical doorway URL.",
         "Serves only the exact normalized approved question and returns the immutable Gold Star expected_response verbatim.",
-        "Does not activate fuzzy matching, cross-question transfer, adaptive learning, deterministic fallback, or display serial allocation."
+        "Does not activate fuzzy matching, cross-question transfer, adaptive learning, deterministic fallback, or display serial allocation.",
+        "This candidate authorizes exact-query verbatim delivery only; same-theme/family structural learning and quality-floor authority are defined by the linked immutable Gold Star record.",
+        "The exact-query candidate does not disable or supersede the predecessor Gold Star's structural-learning authority."
       ],
       "provenance": {
         "source": "User-supplied screenshot of the live visitor-facing Guide Search response, reviewed and explicitly approved for Gold Star elevation.",
         "source_path": "conversation attachment image(1).webp",
         "source_date": "2026-12-07",
         "live_surface": "Guide visitor-facing Search response",
-        "evidence_boundary": "The candidate copies the approved Gold Star expected_response verbatim. It grants only exact normalized question delivery; it does not activate learning, fallback, serial allocation, or unverified doorway authority.",
+        "evidence_boundary": "This release candidate governs exact normalized-question delivery and returns the immutable approved Gold Star expected_response verbatim for that exact question. Structural-learning and quality-floor authority belong to the linked original Gold Star record, not this replay candidate.",
         "review_assessment": "Assistant assessment: 9.1/10. This is an assistant assessment, not a user-assigned numerical rating.",
         "visible_continuation_title": "Community Accountability Systems",
         "visible_continuation_copy": "This related Living Archive resource offers a further point of exploration for the subject raised in your question. It is a separate reading pathway, not a claim that the page is the source of every statement in the answer.",
@@ -17437,7 +17450,8 @@
           "evidence_boundary": "Screenshot supplied by user before Gold Star admission; establishes exact visitor question, displayed answer, section headings, bullets, and visible continuation title. No canonical destination URL is visible or independently verified."
         },
         "source_type": "exact_query_release_candidate_linked_to_immutable_gold_star",
-        "predecessor_benchmark_id": "general-guide-decentralization-stewardship-accountability-gold-star-2026-12-07"
+        "predecessor_benchmark_id": "general-guide-decentralization-stewardship-accountability-gold-star-2026-12-07",
+        "learning_authority_source": "general-guide-decentralization-stewardship-accountability-gold-star-2026-12-07"
       },
       "assistant_assessment_out_of_10": 9.1,
       "rating_out_of_10": null,
@@ -17457,7 +17471,11 @@
         "reasoning_family": "decentralized_authority_with_accountable_stewardship",
         "transferable_discipline": "Evaluate decentralization by whether locally situated authority improves contextual stewardship while retaining clear responsibility, reporting, monitoring, sanctions, oversight capacity, and answerability. Authority should be accompanied by the means and obligations needed to remain accountable.",
         "abstention_boundary": "Do not treat decentralization as inherently beneficial or harmful. Assess local context, legitimacy, expertise, coordination, oversight, capacity, incentives, and accountability. Do not transfer the exemplar's exact answer or continuation label to unrelated questions.",
-        "exact_question_only_serving": true
+        "exact_question_only_serving": true,
+        "structural_learning_authority": false,
+        "quality_floor_authority": false,
+        "bounded_same_theme_family_transfer": false,
+        "learning_mode": "EXACT_QUERY_DELIVERY_ONLY"
       },
       "reasoning_family": "decentralized_authority_with_accountable_stewardship",
       "transferable_lesson": "Decentralization supports stewardship when authority moves closer to context and capacity, while accountability remains explicit, resourced, transparent, and enforceable.",
@@ -17488,7 +17506,8 @@
       "runtime_exact_query_authority": true,
       "runtime_authority_scope": "The immutable Gold Star remains a standalone response-quality exemplar. Exact-query delivery is governed by its linked release candidate; no fuzzy transfer, adaptive learning contribution, or deterministic fallback is authorized.",
       "runtime_exact_query_authority_scope": "Exact normalized approved question only; serve expected_response verbatim; no fuzzy or cross-question transfer.",
-      "replaces_exact_query_runtime_authority_of": "general-guide-decentralization-stewardship-accountability-gold-star-2026-12-07"
+      "replaces_exact_query_runtime_authority_of": "general-guide-decentralization-stewardship-accountability-gold-star-2026-12-07",
+      "structural_learning_authority_source": "general-guide-decentralization-stewardship-accountability-gold-star-2026-12-07"
     }
   ],
   "approval_history": [
@@ -17548,5 +17567,29 @@
     "approved_response_quality_exemplar_count": 104,
     "standalone_response_quality_exemplar_count": 102,
     "active_runtime_contributor_count": 140
+  },
+  "gold_star_learning_authority": {
+    "contract_id": "gold-star-quality-floor-and-structural-transfer",
+    "contract_version": "1.0.0",
+    "authority": "USER_APPROVED_GOLD_STAR_REGISTRY",
+    "purpose": "Gold Star elevation establishes a durable quality floor and grants bounded structural-learning authority to improve future answers in the same theme or reasoning family.",
+    "canonical_exemplar_policy": "Preserve the approved expected_response verbatim as immutable evidence of the accepted quality standard; do not use it as a verbatim template for different questions.",
+    "transfer_policy": "Transfer the exemplar's demonstrated reasoning discipline, answer architecture, distinctions, balance, practical diagnostic, completeness, tone, and quality criteria to novel same-theme or same-reasoning-family questions. Compose a fresh answer grounded in the new question's particulars.",
+    "quality_floor_policy": "Future eligible responses must meet or exceed the approved exemplar's structural and quality standard, while remaining relevant, factually grounded, appropriately scoped, and question-specific. Do not force irrelevant sections or examples into a new answer.",
+    "boundaries": [
+      "Exact approved question may use its frozen canonical answer through separate exact-query authority.",
+      "Novel questions receive newly composed responses; verbatim answer copying is prohibited.",
+      "Theme/family matching authorizes bounded structural guidance only, never factual claims, examples, doorway destinations, or exact answer text from the exemplar.",
+      "Do not overfit, flatten distinct questions into one answer, or generalize beyond the reviewed reasoning family and documented lesson scope.",
+      "Structural transfer is a quality-governance capability, not a claim that registry data alone trains model weights.",
+      "Measure transfer using held-out same-family questions, negative controls, exact-answer regressions, relevance and grounding checks; do not claim efficacy before evidence."
+    ],
+    "evaluation_requirements": [
+      "Exact canonical exemplar remains byte-for-byte immutable.",
+      "Held-out same-family answers demonstrate structural transfer without phrase/template copying.",
+      "Novel-question relevance, completeness, grounding, uncertainty calibration, and question-specific detail pass.",
+      "Unrelated-family negative controls show no unintended transfer.",
+      "Below-floor regressions fail promotion and trigger correction or rollback."
+    ]
   }
 }
