@@ -242,7 +242,7 @@ def test_actual_outer_visitor_boundary_rejects_question_and_archive_prefaces(mon
     assert "recommendation" not in result  # Quality-floor rejection occurs before optional doorway metadata.
     assert "canonical_doorway" not in result
     assert "doorway_decision" not in result  # Floor rejection is returned before terminal doorway disposition.
-    assert "reliable, direct answer" in result["response"]
+    assert result["response"] == ""  # Shared floor rejection returns its error payload without prose.
 
 
 def test_actual_outer_visitor_boundary_preserves_substantive_comparative_opening(monkeypatch):
