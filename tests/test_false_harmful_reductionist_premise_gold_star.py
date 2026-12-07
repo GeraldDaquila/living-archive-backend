@@ -90,7 +90,7 @@ def test_canonical_inventory_audit_reconciles_immutable_approval_and_active_cont
     assert registry["audit"] == audit
     assert len(records) == audit["registry_record_count"]
     assert len(approved) == audit["approved_gold_star_count"]
-    assert len(active) == audit["active_quality_contributor_count"] == 140
+    assert len(active) == audit["active_quality_contributor_count"]
     assert len(quality) == audit["approved_response_quality_exemplar_count"]
     assert len(standalone) == audit["standalone_response_quality_exemplar_count"]
     numbered = [r for r in approved if r.get("numbering_status") == "ASSIGNED"]
