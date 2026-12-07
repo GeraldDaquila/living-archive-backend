@@ -42,6 +42,15 @@ Reviewed against the canonical docs/qa/gold_standard_registry.json on main (278 
 
 This is a review result, not a registry admission or serial-number assignment. Required review metadata will be placed on a canonical record only after the remaining evidence and validator checks pass.
 
+## Near-miss screenshot provenance
+
+The original user-supplied live screenshot is preserved in this session as image.webp.
+
+- SHA-256: 6b238074dda304ce9baf0a1e0ac4a7fe9bc1f705bc56320c2d5e573872b9a73c
+- Reviewed: 2026-12-07
+- Evidence scope: screenshot of the original live near-miss answer and its visible Workshops & Advisory continuation card.
+- This digest proves the near-miss source image identity. It is not a live-render capture or digest of the proposed successor response; successor render evidence remains outstanding.
+
 ## Doorway verification
 
 The live screenshot's continuation card reads **Workshops & Advisory**. WordPress was queried directly and returned the published canonical page:
@@ -52,16 +61,16 @@ The live screenshot's continuation card reads **Workshops & Advisory**. WordPres
 - **Status:** publish
 - **Relevant page content:** Leadership, governance, stewardship in practice; organizational culture; values, incentives, relationships, and structures shaping collective behavior and long-term outcomes.
 
-The destination identity, published status, and substantive relevance are verified. The screenshot filename and SHA-256 digest have not yet been captured; this remains an admission-evidence item required by the Gold Star Elevation Review Standard.
+The destination identity, published status, and substantive relevance are verified.
 
 ## Admission and release checklist
 
 - [x] Verify visible continuation card title and canonical destination URL/WordPress published ID.
 - [x] Compare normalized exact question against canonical registry and document family classification.
 - [x] Preserve original response as a near-miss without overwriting it.
-- [ ] Preserve and identify the original near-miss record and source screenshot.
+- [x] Record source near-miss screenshot filename, SHA-256, and review date.
+- [ ] Capture the exact successor response in its visitor-facing live render and record its screenshot filename and SHA-256.
 - [ ] Confirm exact successor question and answer capture.
-- [ ] Record screenshot filename, SHA-256, and review date per the Gold Star Elevation Review Standard.
 - [ ] Add required family-review metadata and immutable response-quality-exemplar metadata to the canonical registry record.
 - [ ] Run registry integrity validator, question-family audit, and focused response tests.
 - [ ] Verify runtime authority remains limited to the explicitly approved class.
