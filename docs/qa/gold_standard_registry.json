@@ -3660,7 +3660,8 @@
         "evidence_boundary": "The recovered deterministic response and source regression tests establish the exact response and behavior. User approval authorizes standalone response-quality exemplar preservation only. No visitor screenshot, visitor rating, provider invocation trace, held-out transfer, active runtime contribution, or measured visitor outcome is asserted.",
         "approval_evidence": "Explicit user approval in conversation: “approved” on 2026-12-07, following review of the exact response and 9.2/10 assessment.",
         "review_assessment": "Assistant fresh quality assessment: 9.2/10. User approval is explicit; the numeric rating is assistant-assigned, not a user rating.",
-        "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED"
+        "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED",
+        "source_date": "2026-12-07"
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
       "gold_star_candidate_state": "USER_APPROVED_GOLD_STAR",
