@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-07  
 **Question:** How should leaders diagnose whether a problem is technical, relational, structural, or developmental?  
-**Disposition:** Preserve the submitted visitor response as an immutable near-miss. A distinct structural successor has been drafted and added as a candidate. The user has authorized fixing and Gold Star elevation intent; the actual visitor-facing successor still requires live-render review and explicit final approval under the current elevation workflow.  
+**Disposition:** Preserve the submitted visitor response as an immutable near-miss. A distinct structural successor has been drafted and stored in a review fixture, outside the canonical approved registry pending live-render review and formal admission. The user has authorized fixing and Gold Star elevation intent; the actual visitor-facing successor still requires live-render review and explicit final approval under the current elevation workflow.  
 **Status:** Candidate only; no canonical Gold Star admission, serial, exact-answer authority, runtime transfer, active quality contribution, deterministic fallback, or ALE activation.
 
 ## Lineage and preservation
@@ -14,7 +14,7 @@
 
 ## Candidate response source of truth
 
-The full proposed answer is stored in the candidate record in `docs/qa/gold_standard_registry.json`.
+The full proposed answer and preserved near-miss text are stored in `tests/fixtures/general-guide-four-lens-diagnosis-successor-review-2026-12-07.json`. This fixture is review evidence, not a canonical Gold Star admission.
 
 - **Benchmark ID:** `general-guide-diagnosis-four-problem-types-successor-2026-12-07`
 - **Candidate assessment:** 9.5/10 (editorial estimate; not live visitor validation)
@@ -40,9 +40,9 @@ The screenshot visibly shows **“When Systems Are Stronger Than Leaders.”** T
 ## Required gates
 
 - [x] Preserve original near-miss record and screenshot SHA-256.
-- [x] Add distinct successor candidate with full answer and structural assertions.
+- [x] Add distinct successor candidate and immutable near-miss text to a review fixture outside the canonical approved registry.
 - [x] Keep candidate authority disabled and avoid serial allocation.
-- [ ] Run registry integrity validation and question-family audit.
+- [ ] Run fixture-specific integrity checks and question-family audit before any canonical registry admission.
 - [ ] Run focused and adjacent QA for four-lens diagnosis, category overlap, evidence testing, cause-matched remedies, and no-blame framing.
 - [ ] Capture the exact successor from the visitor-facing Guide; record question, answer, runtime/deployment identity, screenshot filename, and SHA-256.
 - [ ] Verify answer parity and continuation card title/body/URL against the reviewed live render; independently verify destination page and publication status.
