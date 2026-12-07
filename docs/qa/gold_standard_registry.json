@@ -17487,7 +17487,6 @@
       "exact_question_only_serving": true,
       "runtime_exact_query_authority": true,
       "runtime_authority_scope": "The immutable Gold Star remains a standalone response-quality exemplar. Exact-query delivery is governed by its linked release candidate; no fuzzy transfer, adaptive learning contribution, or deterministic fallback is authorized.",
-      "runtime_exact_query_successor": "general-guide-decentralization-stewardship-accountability-exact-query-release-2026-12-07",
       "runtime_exact_query_authority_scope": "Exact normalized approved question only; serve expected_response verbatim; no fuzzy or cross-question transfer.",
       "replaces_exact_query_runtime_authority_of": "general-guide-decentralization-stewardship-accountability-gold-star-2026-12-07"
     }
