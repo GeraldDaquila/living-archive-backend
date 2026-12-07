@@ -9951,13 +9951,6 @@ def _basic_inquiry_round1_deterministic_response(query, interpretation, context_
             "model": "",
         }
 
-    # Keep the answer-first existential contract active when the ordinary
-    # provider bank is exhausted or the isolated deterministic path is used.
-    # Import locally so isolated recovery harnesses retain the same behavior.
-    import general_guide_composition as _guide_composition
-    if _guide_composition._is_broad_existential_question(query):
-        return _guide_composition._broad_existential_recovery()
-
     # Exact approved Gold Star recovery must remain available even when the
     # provider bank is exhausted and this deterministic path is called directly.
     # The canonical registry is the authority; this local mirror preserves the
@@ -9986,6 +9979,13 @@ def _basic_inquiry_round1_deterministic_response(query, interpretation, context_
             "provider": "gold_standard_registry_deterministic_fallback",
             "model": "",
         }
+
+    # Keep the answer-first existential contract active when the ordinary
+    # provider bank is exhausted or the isolated deterministic path is used.
+    # Import locally so isolated recovery harnesses retain the same behavior.
+    import general_guide_composition as _guide_composition
+    if _guide_composition._is_broad_existential_question(query):
+        return _guide_composition._broad_existential_recovery()
 
     # Keep this predicate locally imported: this deterministic boundary is
     # also extracted and contract-tested as an isolated function in CI.
