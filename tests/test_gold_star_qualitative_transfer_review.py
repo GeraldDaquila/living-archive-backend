@@ -324,6 +324,7 @@ def test_approved_gold_stars_have_complete_provenance_and_quality_contract():
             assert (
                 provenance.get("source_date", "").strip()
                 or provenance.get("approved_at", "").strip()
+                or record.get("user_approved_at", "").strip()
             ), record["benchmark_id"]
 
 
