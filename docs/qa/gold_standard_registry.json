@@ -3662,7 +3662,8 @@
         "source_blob_sha": "d51817ea1c2aa940f724b61cc586faffda3bbef2",
         "evidence_boundary": "The recovered deterministic response and source regression tests establish the exact response and behavior. User approval authorizes standalone response-quality exemplar preservation only. No visitor screenshot, visitor rating, provider invocation trace, held-out transfer, active runtime contribution, or measured visitor outcome is asserted.",
         "approval_evidence": "Explicit user approval in conversation: “approved” on 2026-12-07, following review of the exact response and 9.2/10 assessment.",
-        "review_assessment": "Assistant fresh quality assessment: 9.2/10. User approval is explicit; the numeric rating is assistant-assigned, not a user rating."
+        "review_assessment": "Assistant fresh quality assessment: 9.2/10. User approval is explicit; the numeric rating is assistant-assigned, not a user rating.",
+        "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED"
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
       "gold_star_candidate_state": "USER_APPROVED_GOLD_STAR",
@@ -3693,12 +3694,12 @@
       "numbering_unassigned_reason": "Approved as standalone response-quality exemplar; no display serial allocation requested.",
       "known_theme": "retrospective accountability, hindsight bias, decision quality, uncertainty, evidence available at the time, reasonable decisions, negligence, foreseeable risk, dissent, organizational learning, corrective action",
       "question_family_review": {
-        "family_id": "qf-cc7c8162577b9d94",
+        "family_id": "qf-e1b6e25c11ffb255",
         "classification": "STANDALONE_RESPONSE_QUALITY_EXEMPLAR",
-        "reviewed_by": "user",
+        "reviewed_by": "assistant",
         "reviewed_at": "2026-12-07",
         "related_benchmark_ids": [],
-        "rationale": "This exact retrospective-accountability question is preserved as a standalone response-quality exemplar. It has no related approved benchmark and receives no runtime or learning authority."
+        "rationale": "Assistant exact-question audit: this normalized question has no related approved benchmark and is classified as a standalone response-quality exemplar only. Owner approval of the exemplar is recorded separately; this classification grants no runtime or learning authority."
       }
     },
     {
