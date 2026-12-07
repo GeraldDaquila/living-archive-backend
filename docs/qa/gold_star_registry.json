@@ -6616,18 +6616,16 @@
       ],
       "gold_star_capabilities": {
         "exact_answer_authority": true,
-        "active_quality_contributor": true,
+        "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
         "generation_class": "deterministic_curated_recovery_exemplar",
         "reasoning_family": "public_predictive_systems_constitutional_human_stewardship",
         "transferable_discipline": "Make consequential public technology answerable to legitimate public authority, rights, a human decision-maker empowered to review and correct decisions, historical awareness, reversibility, and independent scrutiny before treating efficiency as decisive.",
         "abstention_boundary": "Transfer this reasoning discipline to consequential public predictive or automated decision systems. Do not presume every predictive tool exercises public power, invent jurisdiction-specific legal requirements, reject technology merely because it is automated, or transfer this exact answer and doorway to unrelated questions.",
         "primary_response_source": "deterministic fallback via _public_predictive_system_recovery()",
-        "llm_origin": false,
-        "runtime_transfer_authority": "USER_APPROVED_POLICY_WIDE_STRUCTURAL_LESSON_ACTIVATION_2026-12-07",
-        "runtime_transfer_approval_evidence": "Owner authorized autonomous correction after reviewing the mismatch between Gold Star exemplar status and inert runtime classification: proceed autonomously, 2026-12-07. Activate bounded structural lesson only; exact answer, facts, examples, citations, doorway and deterministic fallback remain separately governed."
+        "llm_origin": false
       },
-      "runtime_transfer": true,
+      "runtime_transfer": false,
       "provenance": {
         "source_ref": "User-reviewed live visitor screenshot dated 2026-11-17, followed by explicit approval to elevate the two targeted refinements.",
         "verification_context": "The live visitor answer and canonical doorway were reviewed; the successor sharpens the human appeal safeguard and supplies the doorway's grounded rationale without altering the predecessor record.",
@@ -8858,18 +8856,16 @@
       "gold_star_capabilities": {
         "generation_class": "superseded_historical_reference_only",
         "exact_answer_authority": false,
-        "active_quality_contributor": true,
+        "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
         "reasoning_family": "normalized_migrated_gold_star",
         "transferable_discipline": "**A systems map is a provisional representation for making relationships examinable—not a proof that the represented relationships are complete, causal, or settled.**",
         "abstention_boundary": "Transfer the epistemic discipline, not the exact answer or doorway. Apply it to questions about models, maps, frameworks, diagrams, and system representations when the visitor asks about their usefulness or limits. Do not attach this systems-thinking doorway to unrelated questions merely because they mention complexity, confidence, or change.",
         "intake_note": "Migrated from a temporary parallel registry into the canonical ledger; normalized without creating a competing authority.",
-        "superseded_by_benchmark_id": "general-guide-systems-map-useful-false-confidence-gold-standard-2026-11-15",
-        "runtime_transfer_authority": "USER_APPROVED_POLICY_WIDE_STRUCTURAL_LESSON_ACTIVATION_2026-12-07",
-        "runtime_transfer_approval_evidence": "Owner authorized autonomous correction after reviewing the mismatch between Gold Star exemplar status and inert runtime classification: proceed autonomously, 2026-12-07. Activate bounded structural lesson only; exact answer, facts, examples, citations, doorway and deterministic fallback remain separately governed."
+        "superseded_by_benchmark_id": "general-guide-systems-map-useful-false-confidence-gold-standard-2026-11-15"
       },
       "known_theme": "migrated gold star",
-      "runtime_transfer": true,
+      "runtime_transfer": false,
       "legacy_approval_grandfathered": true,
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "superseded_exact_authority_by": "general-guide-systems-map-useful-false-confidence-gold-standard-2026-11-15",
@@ -13464,7 +13460,7 @@
       "numbering_unassigned_reason": "No display serial authorized; approval is bounded to standalone response-quality recognition."
     }
   ],
-  "last_reconciliation_note": "2026-12-07: All previously standalone approved response-quality exemplars were activated as bounded structural runtime-learning contributors under explicit owner authorization. Exact answers remain exact-query-only; exemplar wording, claims, examples, citations and doorways are not cross-question transferred. Deterministic fallback remains disabled unless separately authorized.",
+  "last_reconciliation_note": "2026-12-07: All 63 approved response-quality exemplars (including 3 standalone exemplars) were activated as bounded structural runtime-learning contributors under explicit owner authorization. Exact answers remain exact-query-only; exemplar wording, claims, examples, citations and doorways are not cross-question transferred. Deterministic fallback remains disabled unless separately authorized. Non-exemplar exact-only and superseded records retain their prior authority state.",
   "learning_contract": {
     "contract_id": "living-archive-guide-continuous-learning-loop",
     "contract_version": "1.0.0",
@@ -13596,13 +13592,13 @@
     "last_audit_date": "2026-12-07",
     "approved_gold_star_count": 204,
     "registry_record_count": 245,
-    "review_reconciliation": "204 approved records: 204 active runtime-transfer contributors; 0 approved non-runtime records. 63 response-quality exemplars now contribute bounded structural lessons.",
+    "review_reconciliation": "204 approved records: 202 active runtime-transfer contributors; 2 approved non-runtime records. 63 response-quality exemplars contribute bounded structural lessons; other records retain their existing authority state.",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
     "numbering_reconciliation": "204 approved records; 39 assigned display serials; 165 explicitly UNASSIGNED. No serial or runtime authority was allocated to general-guide-constitutional-reference-purpose-2026-12-07.",
     "unassigned_approved_gold_star_count": 165,
     "documented_numbering_gap_count": 0,
-    "active_quality_contributor_count": 204,
+    "active_quality_contributor_count": 202,
     "exact_query_only_successor_count": 1,
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 1,
@@ -13612,7 +13608,7 @@
     "approved_response_quality_exemplar_count": 63,
     "standalone_response_quality_exemplar_count": 3,
     "exemplar_runtime_activation_date": "2026-12-07",
-    "exemplar_runtime_activation_count": 65
+    "exemplar_runtime_activation_count": 63
   },
   "numbering_policy": {
     "identity_key": "benchmark_id",
@@ -13713,13 +13709,13 @@
     "last_audit_date": "2026-12-07",
     "approved_gold_star_count": 204,
     "registry_record_count": 245,
-    "review_reconciliation": "204 approved records: 204 active runtime-transfer contributors; 0 approved non-runtime records. 63 response-quality exemplars now contribute bounded structural lessons.",
+    "review_reconciliation": "204 approved records: 202 active runtime-transfer contributors; 2 approved non-runtime records. 63 response-quality exemplars contribute bounded structural lessons; other records retain their existing authority state.",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
     "numbering_reconciliation": "204 approved records; 39 assigned display serials; 165 explicitly UNASSIGNED. No serial or runtime authority was allocated to general-guide-constitutional-reference-purpose-2026-12-07.",
     "unassigned_approved_gold_star_count": 165,
     "documented_numbering_gap_count": 0,
-    "active_quality_contributor_count": 204,
+    "active_quality_contributor_count": 202,
     "exact_query_only_successor_count": 1,
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 1,
@@ -13729,7 +13725,7 @@
     "approved_response_quality_exemplar_count": 63,
     "standalone_response_quality_exemplar_count": 3,
     "exemplar_runtime_activation_date": "2026-12-07",
-    "exemplar_runtime_activation_count": 65
+    "exemplar_runtime_activation_count": 63
   },
   "last_reconciled": "2026-12-07",
   "approval_history": [
