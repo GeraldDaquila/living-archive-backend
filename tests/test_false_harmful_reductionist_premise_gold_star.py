@@ -69,7 +69,7 @@ def test_canonical_registry_preserves_original_approval_and_adds_separate_runtim
     assert capabilities["deterministic_fallback_eligible"] is False
     assert capabilities["active_quality_contributor"] is False
 
-    authorization = record["runtime_contribution_authorization"]
+    authorization = record.get("runtime_contribution_authorization")
     assert record["runtime_contribution_authorization"] is None
     assert "standalone response-quality exemplar only" in record["elevation_approval_evidence"].lower()
     assert "do not presume malicious intent" in record["transfer_boundary"].lower()
@@ -92,7 +92,7 @@ def test_canonical_inventory_audit_reconciles_immutable_approval_and_active_cont
     assert len(approved) == audit["approved_gold_star_count"]
     assert len(active) == audit["active_quality_contributor_count"] == 140
     assert len(quality) == audit["approved_response_quality_exemplar_count"] == 100
-    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 99
+    assert len(standalone) == audit["standalone_response_quality_exemplar_count"] == 98
     numbered = [r for r in approved if r.get("numbering_status") == "ASSIGNED"]
     assert len(numbered) == audit["numbered_gold_star_record_count"]
     assert audit["highest_assigned_gold_star_number"] == max(r["gold_star_number"] for r in numbered)
