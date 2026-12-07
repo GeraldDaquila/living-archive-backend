@@ -16003,13 +16003,12 @@
         "deterministic_fallback_eligible": false,
         "reasoning_family": "bounded_action_under_incomplete_system_model",
         "transferable_discipline": "Standalone response-quality exemplar only; no active runtime/adaptive transfer is authorized.",
-        "abstention_boundary": "Do not treat this response as a universal prescription for acting in complex systems. Assess stakes, context, affected people, foreseeable harm, reversibility, and actual evidence before intervening. No exact-answer authority, deterministic fallback eligibility, active quality contribution, or runtime/adaptive transfer is granted.",
-        "runtime_adaptive_transfer": false,
-        "exact_question_only_serving": false
+        "abstention_boundary": "Exact normalized question only. Do not apply this answer or its reasoning to another question. Do not treat it as a universal prescription for acting in complex systems. Assess stakes, context, affected people, foreseeable harm, reversibility, and actual evidence before intervening. No active quality contribution, deterministic fallback eligibility, or runtime/adaptive transfer is authorized.",
+        "runtime_adaptive_transfer": false
       },
       "reasoning_family": "bounded_action_under_incomplete_system_model",
       "transferable_lesson": "A strong response-quality exemplar for bounded action under incomplete system modeling: identify influence, prefer reversible experiments, observe feedback, acknowledge limits, and recalibrate without claiming whole-system control.",
-      "transfer_boundary": "Standalone response-quality exemplar only. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is authorized.",
+      "transfer_boundary": "Exact-question-only serving of the immutable approved answer. No cross-question transfer, no active quality contribution, no deterministic fallback eligibility, and no runtime/adaptive transfer. No display serial is authorized.",
       "related_question_variants": [
         "How can I act responsibly when I do not understand the whole system?",
         "What should I do when a complex system is beyond my ability to model?",
@@ -16020,13 +16019,13 @@
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
       "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested.",
-      "admission_boundary": "Immutable standalone response-quality exemplar only; no runtime authority, exact-answer authority, active quality contribution, deterministic fallback eligibility, or display serial.",
+      "admission_boundary": "Immutable standalone response-quality exemplar; exact normalized question only. No cross-question transfer, active quality contribution, deterministic fallback eligibility, or display serial.",
       "question_family_review": {
         "family_id": "qf-a5665118935bc779",
         "classification": "NEW_QUESTION_FAMILY",
         "reviewed_by": "user",
         "reviewed_at": "2026-12-06",
-        "rationale": "User explicitly reviewed the screenshot and approved Gold Star elevation as a standalone response-quality exemplar. Runtime transfer, exact-answer authority, deterministic fallback, active quality contribution, and display serial remain unauthorized.",
+        "rationale": "User explicitly reviewed the screenshot and approved Gold Star elevation as a standalone response-quality exemplar. The frozen answer may be served only for this exact normalized question. Cross-question transfer, deterministic fallback, active quality contribution, and display serial remain unauthorized.",
         "related_benchmark_ids": []
       }
     }
