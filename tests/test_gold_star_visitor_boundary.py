@@ -206,7 +206,7 @@ def test_actual_outer_visitor_boundary_keeps_safety_ahead_of_exact_answer_and_do
     assert result["response"] == safety_response
     assert result["intent"] == "SAFETY_INTERRUPT"
     assert result["safety"]["interrupt"] is True
-    assert result["recommendation"] is None
+    assert "recommendation" not in result  # Optional doorway omitted from error payload.
     assert result["doorway_decision"] == "omit"
     assert result["gold_star_v2_quality_floor"]["status"] == "not_applicable"
     envelope = result["gold_star_v2_quality_floor"]["answer_envelope"]
