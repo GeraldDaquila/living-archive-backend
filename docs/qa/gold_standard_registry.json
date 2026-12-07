@@ -3690,7 +3690,16 @@
       "runtime_transfer": false,
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
-      "numbering_unassigned_reason": "Approved as standalone response-quality exemplar; no display serial allocation requested."
+      "numbering_unassigned_reason": "Approved as standalone response-quality exemplar; no display serial allocation requested.",
+      "known_theme": "retrospective accountability, hindsight bias, decision quality, uncertainty, evidence available at the time, reasonable decisions, negligence, foreseeable risk, dissent, organizational learning, corrective action",
+      "question_family_review": {
+        "family_id": "qf-cc7c8162577b9d94",
+        "classification": "STANDALONE_RESPONSE_QUALITY_EXEMPLAR",
+        "reviewed_by": "user",
+        "reviewed_at": "2026-12-07",
+        "related_benchmark_ids": [],
+        "rationale": "This exact retrospective-accountability question is preserved as a standalone response-quality exemplar. It has no related approved benchmark and receives no runtime or learning authority."
+      }
     },
     {
       "benchmark_id": "general-guide-human-development-archive-framework-gold-standard-2026-11-15",
