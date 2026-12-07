@@ -3,7 +3,7 @@
 **Date:** 2026-12-07  
 **Question:** How do incentives shape organizational character?  
 **Disposition:** User authorized preservation of the existing response as a near-miss and elevation of a structurally corrected successor.  
-**Release status:** Candidate package; registry admission and production activation remain gated on evidence and validation.
+**Release status:** Candidate package; canonical registry admission and production activation remain gated on evidence and validation.
 
 ## Lineage and preservation
 
@@ -28,11 +28,23 @@ The mechanism is broader than financial rewards. What leaders praise, what promo
 
 The diagnostic question is whether the organization's actual operating system reinforces the character it claims to cultivate. Compare stated values with promotion criteria, resource allocation, responses to failure, treatment of dissent, and consequences for decisions that harm others. Look especially at what happens under pressure, when professed principles become costly to uphold. Where recurring behavior contradicts stated purpose, the remedy is not simply another values statement or motivational campaign. The organization must examine and revise the conditions that reproduce that behavior, while holding leaders and decision-makers accountable for the transition. Organizational character changes when its daily practices and governing incentives begin consistently reinforcing the character it intends to become.
 
+## Doorway verification
+
+The live screenshot's continuation card reads **Workshops & Advisory**. WordPress was queried directly and returned the published canonical page:
+
+- **Page ID:** 61171
+- **Published title:** 🏛️Workshops & Advisory
+- **Permalink:** https://geralddaquila.com/workshops-advisory/
+- **Status:** publish
+- **Relevant page content:** Leadership, governance, stewardship in practice; organizational culture; values, incentives, relationships, and structures shaping collective behavior and long-term outcomes.
+
+The destination identity, published status, and substantive relevance are verified. The screenshot filename and SHA-256 digest have not yet been captured; this remains an admission-evidence item required by the Gold Star Elevation Review Standard.
+
 ## Admission and release checklist
 
+- [x] Verify visible continuation card title and canonical destination URL/WordPress published ID.
 - [ ] Preserve and identify the original near-miss record and source screenshot.
 - [ ] Confirm exact successor question and answer capture.
-- [ ] Verify the visible continuation card title and canonical destination URL/WordPress published ID against the live screenshot.
 - [ ] Record screenshot filename, SHA-256, and review date per the Gold Star Elevation Review Standard.
 - [ ] Run exact-question family comparison against canonical registry; classify as paired or successor only if its required evidence exists.
 - [ ] Add required family-review metadata and immutable response-quality-exemplar metadata to the registry.
