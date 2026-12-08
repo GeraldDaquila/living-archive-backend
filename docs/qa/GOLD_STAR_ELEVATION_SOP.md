@@ -7,6 +7,9 @@
 ## Governing architecture
 Gold Star databank + deterministic fallback = reliable floor; LLM providers = optional ceiling. Gold Star elevation is the primary durable capability-growth path. Provider discovery or drafting does not itself confer Gold Star authority.
 
+## Default verbatim-answer policy (implemented)
+Every user-approved canonical Gold Star is a frozen answer asset by default. The runtime serves its exact canonical response verbatim when the visitor's normalized question is identical or when a conservative, deterministic thematic matcher finds a strong, unique match with compatible requested intent. This does not require a separate per-record exact-answer opt-in or the visitor to explicitly ask for verbatim reuse. Thematic matching must fail closed when topic anchors are weak, competing records are similarly relevant, or the visitor asks a materially different task. Once matched, the canonical response is replayed exactly; providers may not paraphrase or replace it. The canonical doorway is replayed only when the record has a verified approved doorway. See `docs/qa/GOLD_STAR_VERBATIM_MATCH_POLICY.md`.
+
 ## Operating principle
 **One answer, one approval decision, one canonical record, automated validation, durable checkpoint.** Review new candidate content for substance and approval. Automate schema, uniqueness, numbering, authority, provenance completeness, exact-answer integrity, and regression checks. Do not manually re-audit the whole databank per batch unless an automated integrity check detects a specific registry-wide defect.
 
@@ -37,7 +40,7 @@ Use bounded batches, recommended 10–25 candidates. Draft/review can proceed co
 After each merge, update a machine-readable checkpoint with SOP version, merged SHA, registry path/revision/hash if available, approved count and delta, added IDs/serials, deferred/rejected IDs and brief reasons, next identifier rule, validator/E2E run links and conclusions, known defects, and next bounded task. Next session resumes from this checkpoint without re-counting or re-deciding approved candidates.
 
 ### 8. Acceptance requirements
-A batch is accepted only when canonical answer text is preserved; registry/metadata validate; new records are unique and correctly assigned; existing approved records remain unchanged except documented corrections; exact-match serving, related-query transfer, and unrelated-query separation behave as specified; deterministic floor remains usable with provider outage/rejection; primary/mirror agree where deployed; and required CI/E2E pass with links in checkpoint. Registry validation alone does not prove live runtime behavior.
+A batch is accepted only when canonical answer text is preserved; registry/metadata validate; new records are unique and correctly assigned; existing approved records remain unchanged except documented corrections; exact verbatim replay for exact and strong thematic matches, ambiguous/unrelated-query separation, and task-intent boundaries behave as specified; deterministic floor remains usable with provider outage/rejection; primary/mirror agree where deployed; and required CI/E2E pass with links in checkpoint. Registry validation alone does not prove live runtime behavior.
 
 ## Roles and boundaries
 Candidate generator proposes but cannot confer authority. Reviewer/steward approves exact answer. Registry validator enforces schema, uniqueness, authority, numbering, provenance, and integrity. Runtime/E2E proves serving, fallback, transfer, isolation, and parity. Release owner merges only with approval and green evidence. One operator may perform multiple roles, but decision boundaries and evidence remain explicit.

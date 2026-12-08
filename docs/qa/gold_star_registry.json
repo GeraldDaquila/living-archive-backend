@@ -14235,5 +14235,19 @@
       "runtime_transfer": false,
       "display_serial": "UNASSIGNED"
     }
-  ]
+  ],
+  "verbatim_answer_policy": {
+    "status": "IMPLEMENTED_DEFAULT",
+    "policy_id": "gold-star-exact-or-thematic-verbatim-answer-replay",
+    "effective_date": "2026-12-08",
+    "exact_query": "REPLAY_CANONICAL_RESPONSE_VERBATIM",
+    "strong_thematic_match": "REPLAY_CANONICAL_RESPONSE_VERBATIM",
+    "per_record_opt_in_required": false,
+    "visitor_explicit_instruction_required": false,
+    "ambiguity_behavior": "FAIL_CLOSED_TO_NORMAL_COMPOSITION",
+    "task_intent_mismatch_behavior": "DO_NOT_FORCE_CANONICAL_ANSWER",
+    "provider_rewrite_allowed_after_match": false,
+    "matcher": "CONSERVATIVE_DETERMINISTIC_TOPIC_ANCHOR_AND_INTENT_MATCH",
+    "source_of_truth": "docs/qa/GOLD_STAR_VERBATIM_MATCH_POLICY.md"
+  }
 }

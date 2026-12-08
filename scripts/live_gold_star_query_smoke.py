@@ -115,3 +115,51 @@ if live_answers["exact"]["primary"] != live_answers["exact"]["mirror"]:
     )
 print(f"primary/mirror exact approved-answer parity PASS; chars={len(live_answers['exact']['primary'])}")
 print("Live Gold Star visitor-query E2E PASS: exact canonical replay, related-question relevance, unrelated-topic separation, and exact-answer primary/mirror parity.")
+
+# Candidate-specific acceptance is essential: the generic smoke query alone
+# cannot prove a newly admitted Gold Star is serving its frozen response.
+CANONICAL_GOLD_STAR_REGISTRY = json.loads(
+    Path("docs/qa/gold_star_registry.json").read_text(encoding="utf-8")
+)
+VERBATIM_CANDIDATE_ID = "general-guide-discernment-under-overload-2026-12-08"
+VERBATIM_RECORD = next(
+    item for item in CANONICAL_GOLD_STAR_REGISTRY["records"]
+    if item.get("benchmark_id") == VERBATIM_CANDIDATE_ID
+    and item.get("status") == "USER_APPROVED_GOLD_STANDARD"
+)
+VERBATIM_EXACT_QUERY = VERBATIM_RECORD["query"]
+VERBATIM_EXPECTED = VERBATIM_RECORD["expected_response"]
+VERBATIM_THEMATIC_QUERY = (
+    "How can I sharpen judgment and stay focused when overwhelmed by information and competing demands?"
+)
+
+verbatim_answers = {"exact": {}, "thematic": {}}
+for service, base_url in SERVICES.items():
+    for kind, query in (
+        ("exact", VERBATIM_EXACT_QUERY),
+        ("thematic", VERBATIM_THEMATIC_QUERY),
+    ):
+        payload = post_query(base_url, query)
+        answer = str(payload.get("response") or "").strip()
+        if payload.get("ok") is not True or answer != VERBATIM_EXPECTED:
+            raise AssertionError(
+                f"{service} {kind} Gold Star verbatim replay FAIL: "
+                f"candidate={VERBATIM_CANDIDATE_ID}; got_chars={len(answer)}; "
+                f"expected_chars={len(VERBATIM_EXPECTED)}; provider={payload.get('provider')}; "
+                f"processing={payload.get('processing')}; route_source={payload.get('route_source')}"
+            )
+        verbatim_answers[kind][service] = answer
+        print(
+            f"{service} Gold Star verbatim {kind} replay PASS; "
+            f"candidate={VERBATIM_CANDIDATE_ID}; chars={len(answer)}; "
+            f"provider={payload.get('provider')}; processing={payload.get('processing')}; "
+            f"route_source={payload.get('route_source')}"
+        )
+if verbatim_answers["exact"]["primary"] != verbatim_answers["exact"]["mirror"]:
+    raise AssertionError("Primary/mirror exact candidate answer parity FAIL.")
+if verbatim_answers["thematic"]["primary"] != verbatim_answers["thematic"]["mirror"]:
+    raise AssertionError("Primary/mirror thematic candidate answer parity FAIL.")
+print(
+    "Candidate-specific live Gold Star acceptance PASS: frozen exact and thematic "
+    "answer replay on primary and USE2-Mirror."
+)

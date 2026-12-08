@@ -113,7 +113,7 @@ from guide_request_budget import (
     bounded_retrieval_timeout as _guide_bounded_retrieval_timeout,
 )
 from general_guide_gold_standards import (
-    resolve_exact_gold_standard as _resolve_exact_guide_gold_standard,
+    resolve_verbatim_gold_standard as _resolve_verbatim_guide_gold_standard,
     find_cross_question_standard_response as _find_cross_question_standard_response,
 )
 from guide_fuzzy_relevance import score_resource_fit as _score_guide_fuzzy_relevance_shadow
@@ -2693,7 +2693,7 @@ def _mirror_registry_context(query_str):
 
 def _final_exact_gold_standard_authority(query):
     """The sole gateway through which frozen Gold Star answer text may enter."""
-    return _resolve_exact_guide_gold_standard(query)
+    return _resolve_verbatim_guide_gold_standard(query)
 
 
 
