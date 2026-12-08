@@ -1,0 +1,45 @@
+{
+  "benchmark_id": "general-guide-philippines-parenting-risk-hope-family-choice-gold-star-2026-12-08",
+  "status": "USER_APPROVED_GOLD_STANDARD",
+  "query": "Why would someone choose to raise children in the Philippines when there are many societal problems (poverty, low-trust, high-power distance), as well as natural disasters (typhoons, earthquakes, volcanic eruptions)?",
+  "expected_response": "People choose to raise children in the Philippines for reasons that are fundamentally human and not unique to this country: the desire to build a family, to pass on cultural values, to experience love and purpose, and to belong to a community. Like parents everywhere, Filipino parents weigh these aspirations against the realities of their environment, finding both support and challenge in the social and natural landscape.\n\nThe Philippines does face well-documented structural issues—poverty, low social trust, high power distance in institutions, and frequent natural disasters such as typhoons, earthquakes, and volcanic activity. These factors shape the lived experience of childhood and parenting in concrete ways. Families navigate limited resources, uneven access to services, and the disruption that disasters bring to homes, schools, and livelihoods. At the same time, many communities have developed resilient coping strategies, strong extended-family networks, and a deep cultural commitment to caring for children even in difficult circumstances.\n\nFamilies may also choose the Philippines because of the country’s rich cultural heritage, close social ties, and the ability to raise children within a context of extended kinship and communal support that, while imperfect, provides a sense of belonging and shared responsibility. The decision to parent anywhere involves balancing hope and risk, and Filipino families are no exception: they love, plan, and protect their children while negotiating the conditions of their environment.\n\nThe Living Archive does not provide a diagnostic or evaluative framework for why parents make reproductive choices, nor does it maintain data on family-planning motivations. The question touches on personal, economic, and cultural factors that vary widely across individuals and regions.",
+  "expected_doorway": null,
+  "observed_doorway_title": "Is the Philippines Matriarchal or Patriarchal? Understanding Gender Dynamics and Hidden Female Power",
+  "doorway_status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+  "rating_out_of_10": 9.4,
+  "gold_star_capabilities": {
+    "generation_class": "user_approved_response_quality_exemplar",
+    "standalone_response_quality_exemplar": true,
+    "exact_answer_authority": false,
+    "active_quality_contributor": false,
+    "deterministic_fallback_eligible": false,
+    "reasoning_family": "parenting_choice_hope_and_risk_within_social_cultural_and_environmental_conditions",
+    "transferable_discipline": "For sensitive questions about why people choose family or parenthood within difficult social conditions, acknowledge broadly human motivations and concrete constraints together; avoid moralizing or reducing a population to structural hardship; include locally grounded support systems and cultural context with appropriate qualification; and preserve the epistemic boundary between general explanation and claims about individual motivations or population-level data.",
+    "abstention_boundary": "Do not infer individual reproductive motivations, generalize one family’s choices to all Filipino families, romanticize resilience or kinship, minimize poverty or disaster risk, or claim the Living Archive maintains family-planning data or a diagnostic framework. Standalone response-quality exemplar only: no exact-answer authority, deterministic fallback, active quality contribution, runtime/adaptive transfer, or doorway authority."
+  },
+  "approval_evidence": "User explicitly instructed “elevate to gold star” after supplying the complete exact Guide response text and its visible Continue Exploring link in this conversation on 2026-12-08.",
+  "question_family_review": {
+    "family_id": "qf-8e4174df8a32bda2",
+    "classification": "NEW_QUESTION_FAMILY",
+    "reviewed_by": "user",
+    "reviewed_at": "2026-12-08",
+    "rationale": "No approved registry record has the same normalized exact question. This is a new standalone response-quality exemplar and does not claim exact-query serving or runtime-learning authority.",
+    "related_benchmark_ids": []
+  },
+  "provenance": {
+    "source": "User-provided exact text of the live Guide visitor-facing Search response and continuation link, reviewed and explicitly approved for Gold Star elevation.",
+    "source_ref": "Conversation message pasted by user on 2026-12-08 after initial live-response screenshot review.",
+    "source_date": "2026-12-08",
+    "live_surface": "Living Archive Guide visitor-facing Search response",
+    "approval_evidence": "Explicit user instruction in conversation: elevate to gold star.",
+    "review_assessment": "Assistant assessment: 9.4/10; not a user-assigned numerical score.",
+    "evidence_boundary": "User-pasted text establishes the exact query, complete answer, and visible continuation title/link. The linked published Archive page was independently opened and its title and canonical permalink verified. No screenshot filename or digest is claimed; provider invocation provenance, held-out cross-question transfer, active runtime contribution, and measured visitor outcomes are not established.",
+    "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED",
+    "canonical_destination_verification": {
+      "status": "publish",
+      "title": "Is the Philippines Matriarchal or Patriarchal? Understanding Gender Dynamics and Hidden Female Power",
+      "permalink": "https://geralddaquila.com/2025/06/05/matriarchy-in-the-shadows-unraveling-gender-dynamics-in-the-philippines/",
+      "verification_source": "Published page opened; title and canonical permalink confirmed."
+    }
+  }
+}
