@@ -105,7 +105,7 @@ def test_gold_star_adjudication_question_has_provider_independent_three_paragrap
     monkeypatch.setattr(composition, "_registered_exact_gold_standard", lambda question: None)
     # Isolate the bounded-recovery route from the canonical semantic authority
     # now active in composition; this test verifies fallback behavior only.
-    monkeypatch.setattr(composition, "_resolve_canonical_gold_star_answer", lambda question: None)
+    monkeypatch.setattr(composition, "_resolve_canonical_gold_star_answer", lambda question, standards, **kwargs: None)
 
     def provider_must_not_run(**kwargs):
         raise AssertionError("The bounded adjudication answer must not depend on a provider.")
