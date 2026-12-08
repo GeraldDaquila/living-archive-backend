@@ -13,6 +13,7 @@ def test_standalone_authority_boundary():
  r=json.loads(REG.read_text()); x=next(z for z in r["records"] if z["benchmark_id"]==ID); c=x["gold_star_capabilities"]
  assert x["runtime_transfer"] is False and c["exact_answer_authority"] is False and c["active_quality_contributor"] is False and c["deterministic_fallback_eligible"] is False
  assert x["numbering_status"]=="UNASSIGNED"
+ assert x["question_family_review"]["family_id"]=="qf-0e3cd3082dcd47de"
 
 def test_five_mechanisms_and_behavioral_change_synthesis():
  f=json.loads(FIX.read_text()); a=f["response"]
