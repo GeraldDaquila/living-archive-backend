@@ -27,7 +27,7 @@ def test_unverified_provider_answer_is_replaced_by_deterministic_floor():
     block = source[start:end]
     assert "_compose_quality_floor(query)" in block
     assert "improvement_evidence=None" in block
-    assert "safe_payload[\"response\"] = _deterministic_floor" in block
+    assert 'safe_payload["response"] = _deterministic_floor' in block
     assert "visitor_quality_floor_unavailable" in block
     assert "_outer_status = 503" in block
 
@@ -52,12 +52,14 @@ def test_canonical_and_deterministic_responses_are_not_misclassified_as_llm_cand
 def test_semantic_gold_star_match_is_immutable_through_terminal_floor_and_continuation():
     source = (Path(__file__).resolve().parents[1] / "main.py").read_text(encoding="utf-8")
     start = source.index("_terminal_semantic_gold_match = safe_payload.get")
-    end = source.index("from gold_star_response_floor import apply_response_floor_boundary", start)
-    block = source[start:end]
-    assert "_terminal_semantic_gold_valid" in block
-    assert "USER_APPROVED_GOLD_STAR_EXACT_ANSWER_AUTHORITY" in block
-    assert "verbatim_required" in block
-    assert "semantic_similarity_is_not_authority" in block
-    assert "exact_standard=(" in block
-    assert "_terminal_semantic_gold_valid" in block
+    floor_import = source.index("from gold_star_response_floor import apply_response_floor_boundary", start)
+    authority_block = source[start:floor_import]
+    floor_call_end = source.index("safe_payload, _outer_status = apply_response_floor_boundary(", floor_import)
+    floor_call = source[floor_call_end:source.index(")", floor_call_end) + 1]
+    assert "_terminal_semantic_gold_valid" in authority_block
+    assert "USER_APPROVED_GOLD_STAR_EXACT_ANSWER_AUTHORITY" in authority_block
+    assert "verbatim_required" in authority_block
+    assert "semantic_similarity_is_not_authority" in authority_block
+    assert "exact_standard=(" in floor_call
+    assert "_terminal_semantic_gold_valid" in floor_call
     assert "_terminal_semantic_gold_response" in source
