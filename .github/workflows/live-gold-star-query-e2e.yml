@@ -9,6 +9,7 @@ on:
       - "general_guide_composition.py"
       - "gold_star_lessons.py"
       - "docs/qa/gold_standard_registry.json"
+      - "docs/qa/gold_star_registry.json"
       - "scripts/live_gold_star_query_smoke.py"
       - ".github/workflows/live-gold-star-query-e2e.yml"
 
