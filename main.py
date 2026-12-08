@@ -20917,6 +20917,94 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 # remain useful for bounded recovery, but cannot certify a payload
                 # that is subsequently rewritten by metadata or doorway reconciliation.
                 if safe_payload.get("ok", True) is True:
+                    # Visitor-quality arbitration is the final authority after all
+                    # provider/cache/recovery and payload transformations. Exact
+                    # approved Gold Stars remain immutable. Provider output is only
+                    # a candidate: absent a trusted server-side paired-evaluation
+                    # receipt, deterministic recovery remains the response floor.
+                    _terminal_exact_standard = (
+                        None if str(safe_payload.get("intent") or "").upper()
+                        in {"SAFETY_INTERRUPT", "SAFETY_CONVERSATION"}
+                        else _final_exact_gold_standard_authority(query)
+                    )
+                    # Semantic Gold Star matches arrive from the canonical resolver
+                    # with an explicit authority envelope. Treat them as immutable
+                    # canonical answers too; exact-query lookup alone would miss
+                    # these and let later response-floor/continuation transforms
+                    # alter the frozen response.
+                    _terminal_semantic_gold_match = safe_payload.get("gold_star_answer_match")
+                    _terminal_semantic_gold_valid = bool(
+                        isinstance(_terminal_semantic_gold_match, dict)
+                        and _terminal_semantic_gold_match.get("matched") is True
+                        and _terminal_semantic_gold_match.get("answer_authority")
+                        == "USER_APPROVED_GOLD_STAR_EXACT_ANSWER_AUTHORITY"
+                        and _terminal_semantic_gold_match.get("verbatim_required") is True
+                        and _terminal_semantic_gold_match.get("semantic_similarity_is_not_authority") is True
+                        and str(_terminal_semantic_gold_match.get("canonical_response") or "").strip()
+                        and str(safe_payload.get("response") or safe_payload.get("answer") or "").strip()
+                        == str(_terminal_semantic_gold_match.get("canonical_response") or "").strip()
+                        and str(safe_payload.get("provider") or "").casefold() == "gold_star_registry"
+                        and str(safe_payload.get("model") or "").casefold() == "approved-semantic-reference"
+                    )
+                    _provider_candidate_present = bool(
+                        isinstance(safe_payload.get("response_provenance"), dict)
+                        and str(safe_payload["response_provenance"].get("class") or "").casefold()
+                        in {"llm", "provider", "provider_composition", "llm_composition"}
+                    ) or bool(
+                        str(safe_payload.get("provider") or "").strip()
+                        and str(safe_payload.get("model") or "").strip()
+                        and str(safe_payload.get("provider") or "").casefold()
+                        not in {"", "none", "deterministic_recovery", "gold_star_registry", "gold_standard_registry"}
+                        and str(safe_payload.get("model") or "").casefold()
+                        not in {"deterministic-contract-recovery", "approved-reference", "approved-semantic-reference"}
+                    )
+                    if _provider_candidate_present and _terminal_exact_standard is None:
+                        from deterministic_answer_recovery import compose_recovery as _compose_quality_floor
+                        from visitor_quality_floor_arbitration import choose_visitor_response as _choose_quality_floor
+                        _deterministic_floor = str(_compose_quality_floor(query) or "").strip()
+                        _provider_candidate = str(safe_payload.get("response") or safe_payload.get("answer") or "").strip()
+                        _arbitration = _choose_quality_floor(
+                            floor_response=_deterministic_floor,
+                            llm_response=_provider_candidate,
+                            # Only a future trusted server-side evaluation registry
+                            # may supply this receipt; visitor/provider payloads
+                            # cannot self-certify an improvement.
+                            improvement_evidence=None,
+                        )
+                        if _arbitration.get("floor_preserved") is True and _deterministic_floor:
+                            safe_payload["response"] = _deterministic_floor
+                            if "answer" in safe_payload:
+                                safe_payload["answer"] = _deterministic_floor
+                            safe_payload["response_provenance"] = {
+                                "class": "deterministic_recovery",
+                                "provider": "visitor_quality_floor_arbitration",
+                                "model": "deterministic-contract-recovery",
+                                "llm_invoked": True,
+                                "llm_candidate_admitted": False,
+                                "quality_floor_policy": _arbitration.get("policy_version"),
+                                "floor_preserved": True,
+                            }
+                            safe_payload["processing"] = "visitor_quality_floor_arbitration"
+                            print("The Guide final delivery boundary: deterministic quality floor retained; LLM candidate lacked trusted improvement evidence.")
+                        elif not _deterministic_floor:
+                            safe_payload = dict(safe_payload)
+                            safe_payload.update({
+                                "ok": False,
+                                "response": "",
+                                "error_type": "visitor_quality_floor_unavailable",
+                                "failure_kind": "application_contract",
+                                "retryable": True,
+                                "response_provenance": {
+                                    "class": "deterministic_recovery",
+                                    "provider": "honest_quality_floor_failure",
+                                    "model": "deterministic-contract-recovery",
+                                    "llm_candidate_admitted": False,
+                                    "quality_floor_policy": "visitor-quality-floor-v1",
+                                },
+                                "message": "No deterministic answer floor was available, so an unverified generated answer was withheld.",
+                            })
+                            _outer_status = 503
+                            print("The Guide final delivery boundary: withheld provider answer because no deterministic floor was available.")
                     from gold_star_response_floor import apply_response_floor_boundary
                     _terminal_exact_standard = (
                         None if str(safe_payload.get("intent") or "").upper()
@@ -20927,7 +21015,10 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                         query,
                         safe_payload,
                         _outer_status,
-                        exact_standard=_terminal_exact_standard is not None,
+                        exact_standard=(
+                            _terminal_exact_standard is not None
+                            or _terminal_semantic_gold_valid
+                        ),
                     )
                     # The terminal response floor may rebuild or replace visitor
                     # prose after every earlier composition/finalizer. Re-apply the
@@ -20944,6 +21035,21 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                             safe_payload["response"] = _terminal_continuation_text
                             if "answer" in safe_payload:
                                 safe_payload["answer"] = _terminal_continuation_text
+
+                    # Semantic Gold Star answers are also immutable: reassert the
+                    # canonical response after every downstream transformation.
+                    if (
+                        isinstance(safe_payload, dict)
+                        and _terminal_semantic_gold_valid
+                        and safe_payload.get("ok", True) is True
+                        and 200 <= int(_outer_status) < 300
+                    ):
+                        _terminal_semantic_gold_response = str(
+                            _terminal_semantic_gold_match.get("canonical_response") or ""
+                        ).strip()
+                        safe_payload["response"] = _terminal_semantic_gold_response
+                        if "answer" in safe_payload:
+                            safe_payload["answer"] = _terminal_semantic_gold_response
 
                     # Exact approved answers are immutable at the visitor boundary.
                     # The terminal response contract may perform useful task-specific
