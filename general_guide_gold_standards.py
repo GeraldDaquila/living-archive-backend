@@ -66,12 +66,14 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
         if not isinstance(canonical_record, dict):
             continue
         capabilities = canonical_record.get("gold_star_capabilities") or {}
-        # User-approved Gold Stars are canonical answer assets by default.
-        # The previous per-record exact/runtime-authority flags were needed for
-        # the old exact-only serving model; the governing policy now authorizes
-        # verbatim replay for exact and confidently thematic matches alike.
+        # Exact lookup keeps its existing governed-authority set. All approved
+        # Gold Stars are additionally exposed through the separate verbatim
+        # asset loader, which can serve exact or strong thematic matches while
+        # resolving conflicting exact-query versions conservatively.
         if (
             canonical_record.get("status") == "USER_APPROVED_GOLD_STANDARD"
+            and capabilities.get("exact_answer_authority") is True
+            and canonical_record.get("runtime_exact_query_authority") is True
             and str(canonical_record.get("query") or "").strip()
             and str(canonical_record.get("expected_response") or "").strip()
         ):
@@ -123,11 +125,8 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
                 )
             continue
         capabilities = record.get("gold_star_capabilities") or {}
-        # Canonical USER_APPROVED_GOLD_STANDARD status now confers default
-        # verbatim answer authority for exact and strong thematic matching.
-        # Legacy false exact/runtime flags describe the retired exact-only
-        # opt-in model; only an explicit new policy opt-out may suppress reuse.
-        if str(record.get("verbatim_answer_policy") or "").strip().upper() == "DISABLED":
+        capabilities = record.get("gold_star_capabilities") or {}
+        if capabilities and not bool(capabilities.get("exact_answer_authority")):
             continue
         question = _normalize_question(record.get("query"))
         answer = str(record.get("expected_response") or "").strip()
@@ -352,6 +351,72 @@ def _thematic_match_score(question: str, record: Dict[str, Any]) -> Dict[str, An
     }
 
 
+def load_approved_gold_star_assets() -> list[Dict[str, Any]]:
+    """Load all approved canonical Gold Stars as frozen verbatim answer assets.
+
+    This separate list intentionally does not collapse records by normalized
+    query: multiple reviewed versions can exist. Exact lookup prefers the
+    governed exact resolver; unresolved conflicting Gold Star versions fail
+    closed rather than arbitrarily selecting one. Thematic ranking likewise
+    requires a clear unique winner.
+    """
+    payload = json.loads(_CANONICAL_GOLD_STAR_REGISTRY_PATH.read_text(encoding="utf-8"))
+    records = payload.get("records")
+    if not isinstance(records, list):
+        raise ValueError("Canonical Gold Star registry records must be a list.")
+    by_id = {
+        str(record.get("benchmark_id") or ""): record
+        for record in records if isinstance(record, dict)
+    }
+    assets = []
+    for record in records:
+        if not isinstance(record, dict):
+            continue
+        if record.get("status") != "USER_APPROVED_GOLD_STANDARD":
+            continue
+        query = str(record.get("query") or "").strip()
+        answer = str(record.get("expected_response") or "").strip()
+        if not query or not answer:
+            continue
+        successor_id = str(record.get("runtime_exact_query_successor") or "").strip()
+        if successor_id:
+            successor = by_id.get(successor_id)
+            if (
+                isinstance(successor, dict)
+                and successor.get("replaces_exact_query_runtime_authority_of") == record.get("benchmark_id")
+                and _normalize_question(successor.get("query")) == _normalize_question(query)
+                and successor.get("status") == "USER_APPROVED_GOLD_STANDARD"
+                and str(successor.get("expected_response") or "").strip()
+            ):
+                continue
+            raise ValueError("Gold Star verbatim asset successor linkage is invalid: " + str(record.get("benchmark_id") or ""))
+        doorway = record.get("expected_doorway") or {}
+        verified_doorway = (
+            str(record.get("doorway_status") or "").strip() == "VERIFIED_CANONICAL_DESTINATION"
+            and isinstance(doorway, dict)
+            and str(doorway.get("title") or "").strip()
+            and re.fullmatch(r"https://geralddaquila\\.com/[^\\s]+", str(doorway.get("url") or ""), re.I)
+        )
+        capabilities = record.get("gold_star_capabilities") or {}
+        assets.append({
+            "benchmark_id": str(record.get("benchmark_id") or ""),
+            "status": str(record.get("status") or ""),
+            "canonical_query": query,
+            "expected_response": answer,
+            "reasoning_family": str(record.get("reasoning_family") or capabilities.get("reasoning_family") or ""),
+            "known_theme": str(record.get("known_theme") or ""),
+            "transferable_lesson": str(record.get("transferable_lesson") or ""),
+            "query_intent": str(record.get("query_intent") or ""),
+            "doorway_title": str(doorway.get("title") or "") if verified_doorway else "",
+            "doorway_url": str(doorway.get("url") or "") if verified_doorway else "",
+            "expected_doorway": dict(doorway) if verified_doorway else None,
+            "forbids_doorway": not bool(verified_doorway),
+            "verbatim_asset_authority": "USER_APPROVED_GOLD_STAR_DEFAULT",
+            "gold_star_capabilities": dict(capabilities),
+        })
+    return assets
+
+
 def resolve_verbatim_gold_standard(question: str) -> Optional[Dict[str, Any]]:
     """Serve an approved Gold Star verbatim for exact or strong thematic matches.
 
@@ -366,11 +431,30 @@ def resolve_verbatim_gold_standard(question: str) -> Optional[Dict[str, Any]]:
     normalized = _normalize_question(question)
     if not normalized:
         return None
+    assets = load_approved_gold_star_assets()
+    exact_assets = [record for record in assets if _normalize_question(record.get("canonical_query")) == normalized]
+    if exact_assets:
+        answer_versions = {str(record.get("expected_response") or "") for record in exact_assets}
+        if len(answer_versions) == 1:
+            selected = exact_assets[0]
+            return {**selected, "match_type": "exact", "match_score": 1.0}
+        # If the exact query has multiple Gold Star answer versions, do not
+        # guess. A governed exact resolver above may already have selected the
+        # approved successor; otherwise this remains a genuine ambiguity.
+        return None
     standards = load_approved_standards()
     ranked = []
-    for standard_question, record in standards.items():
+    candidates = list(standards.values()) + assets
+    seen_ids = set()
+    for record in candidates:
+        standard_question = _normalize_question(record.get("canonical_query") or record.get("query"))
+        benchmark_id = str(record.get("benchmark_id") or "")
         if standard_question == normalized or record.get("status") != "USER_APPROVED_GOLD_STANDARD":
             continue
+        if benchmark_id and benchmark_id in seen_ids:
+            continue
+        if benchmark_id:
+            seen_ids.add(benchmark_id)
         match = _thematic_match_score(question, record)
         if match.get("eligible"):
             ranked.append((float(match["score"]), standard_question, record, match))
