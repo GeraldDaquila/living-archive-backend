@@ -1,0 +1,31 @@
+{
+  "checkpoint_version": "1.0",
+  "sop_version": "1.0",
+  "checkpoint_date": "2026-12-08",
+  "purpose": "Durable Gold Star elevation continuity checkpoint; resume from repository state, not chat memory.",
+  "governing_architecture": "Gold Star canonical databank + deterministic fallback is the reliable answer floor; LLM providers are optional intelligence ceiling.",
+  "main_commit": "64415b3dafa22b97ca84514fde7e099926a69c78",
+  "registry_path": "docs/qa/gold_star_registry.json",
+  "registry_blob_sha": "8ad1e62fff4ed6a4d73de9c6748545f158aba02a",
+  "registry_schema_version": "1.1.0",
+  "registry_status": "RECOVERY_IN_PROGRESS",
+  "record_count": 246,
+  "approved_status_record_count": 205,
+  "counts_note": "Counts are structural counts from current main registry JSON; approval status requires record-level authority review and this checkpoint does not certify all records production-ready.",
+  "latest_known_live_e2e": {
+    "gold_star_query_e2e_run": 47959654744,
+    "guide_dual_service_runtime_smoke_run": 47959655236,
+    "historical_test_failure_inventory_run": 47959654833,
+    "prior_result": "PASS as reported in verified preceding checkpoint; re-run against post-PR-2734 main before claiming current release E2E."
+  },
+  "governing_docs": {
+    "architecture": "docs/architecture/GOLD_STAR_FLOOR_LLM_CEILING_GOVERNING_PRINCIPLE.md",
+    "elevation_sop": "docs/qa/GOLD_STAR_ELEVATION_SOP.md",
+    "sop_pr": 2735,
+    "sop_pr_head": "227a60a00ca0e68fa2aa4f4ba4ee4895513e93de",
+    "sop_ci_state": "Merged after all 8 PR checks passed; main push v487 validation and provider-health workflows triggered, awaiting post-merge completion.",
+    "sop_merge_commit": "64415b3dafa22b97ca84514fde7e099926a69c78"
+  },
+  "next_task": "After post-merge CI is green, update this checkpoint PR with current main SHA and validation evidence; then implement registry validator/checkpoint automation and record-specific authority-integrity reporting, followed by current-main live E2E exact answer, related transfer, unrelated separation, provider-failure deterministic-floor, and primary/mirror parity.",
+  "release_boundary": "SOP is merged. Post-merge main validation is in progress; checkpoint and runtime E2E are not yet current-main verified."
+}
