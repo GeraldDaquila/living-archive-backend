@@ -94,29 +94,68 @@ jobs:
 
   production-e2e:
     name: Post-merge primary/mirror live acceptance
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.event.inputs.run_live_e2e == 'true')
+    # PRs never hit production. After merge, the push run performs live primary/mirror acceptance.
+    # Manual dispatch is an explicit recovery path for an already-merged candidate.
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.run_live_e2e)
     needs: preflight
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Verify live exact, related, unrelated visitor queries on primary and mirror
+      - name: Verify production primary and mirror readiness
+        env:
+          PRIMARY_URL: https://living-archive-backend.onrender.com
+          MIRROR_URL: https://living-archive-backend-mirror.onrender.com
+        run: |
+          python - <<'PY'
+          import os
+          import time
+          import urllib.error
+          import urllib.request
+
+          for name, base in (("primary", os.environ["PRIMARY_URL"]), ("mirror", os.environ["MIRROR_URL"])):
+              last = None
+              for attempt in range(1, 6):
+                  try:
+                      with urllib.request.urlopen(base.rstrip("/") + "/health", timeout=25) as response:
+                          if response.status == 200:
+                              print(f"{name} readiness PASS: HTTP 200")
+                              break
+                          raise RuntimeError(f"{name} readiness returned HTTP {response.status}")
+                  except (urllib.error.URLError, TimeoutError, RuntimeError) as exc:
+                      last = exc
+                      if attempt == 5:
+                          raise RuntimeError(f"{name} readiness failed after {attempt} attempts: {exc}") from exc
+                      delay = min(5 * (2 ** (attempt - 1)), 30)
+                      print(f"{name} readiness attempt {attempt}/5 failed: {exc}; retry in {delay}s")
+                      time.sleep(delay)
+          PY
+      - name: Verify live approved exact answers, related relevance, and unrelated separation
         env:
           PRIMARY_URL: https://living-archive-backend.onrender.com
           MIRROR_URL: https://living-archive-backend-mirror.onrender.com
         run: python scripts/live_gold_star_query_smoke.py
-      - name: Record production acceptance
+      - name: Record production acceptance decision
         if: always()
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          CANDIDATE_ID: ${{ inputs.candidate_id || github.sha }}
+          COMMIT_SHA: ${{ github.sha }}
+          ACCEPTANCE_OUTCOME: ${{ job.status }}
         run: |
           mkdir -p gold-star-elevation-report
-          cat > gold-star-elevation-report/production-e2e.txt <<'EOF'
-          Candidate: ${{ inputs.candidate_id || github.event.pull_request.head.sha || github.sha }}
-          Commit: ${{ github.sha }}
-          Primary and mirror acceptance is determined by the live smoke-test step above.
-          EOF
+          {
+            echo "Event: $EVENT_NAME"
+            echo "Candidate: $CANDIDATE_ID"
+            echo "Commit: $COMMIT_SHA"
+            echo "Production acceptance job outcome: $ACCEPTANCE_OUTCOME"
+            echo "A successful decision requires readiness and the complete live smoke step to pass."
+          } > gold-star-elevation-report/production-e2e.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
