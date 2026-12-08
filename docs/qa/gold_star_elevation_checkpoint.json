@@ -4,7 +4,7 @@
   "checkpoint_date": "2026-12-08",
   "purpose": "Durable Gold Star elevation continuity checkpoint; resume from repository state, not chat memory.",
   "governing_architecture": "Gold Star canonical databank + deterministic fallback is the reliable answer floor; LLM providers are optional intelligence ceiling.",
-  "main_commit": "97ab2897d01cd4383d1480a6023de40a06417ccd",
+  "main_commit": "301ff7ba8915f20427b151904973df51cd610aed",
   "registry_path": "docs/qa/gold_star_registry.json",
   "registry_blob_sha": "45648df1853ce09c9d9fd8e78d5605f457ae2ac0",
   "registry_schema_version": "1.1.0",
@@ -13,13 +13,11 @@
   "approved_status_record_count": 205,
   "counts_note": "Counts are structural counts from current main registry JSON; approval status requires record-level authority review and this checkpoint does not certify all records production-ready.",
   "latest_known_live_e2e": {
-    "gold_star_query_e2e_run": 47971618739,
-    "production_validation_run": 47971618539,
-    "provider_health_regression_run": 47971618588,
-    "guide_dual_service_runtime_smoke_run": 47959655236,
-    "historical_test_failure_inventory_run": 47959654833,
-    "run_status": "PASS on merged main commit c3b5c898a3cee7c59760b5c2a0a2185f0697871e; live visitor E2E hit both Render endpoints and verified exact canonical registry equality, primary/mirror exact answer equality, related-query relevance, and unrelated-topic isolation.",
-    "parity_assertion": "PR #2738 merged at c3b5c898a3cee7c59760b5c2a0a2185f0697871e. Exact approved answer: 2,301 chars on both services, registry-equal. Related and unrelated answers independently passed relevance/isolation checks; noncanonical general-inquiry wording may differ. Live E2E run #8: 47971618739."
+    "gold_star_query_e2e_run": 47976125979,
+    "production_validation_run": 47976126019,
+    "provider_health_regression_run": 47976126024,
+    "run_status": "PASS on merged main commit 301ff7ba8915f20427b151904973df51cd610aed. Live visitor E2E #47976125979 completed successfully against primary and mirror Render endpoints. Exact query on both: canonical registry equality, 2,301 characters, final visitor-boundary exact Gold Star route. Related query and unrelated query both passed relevance/isolation checks on both services. Primary/mirror exact-answer parity passed. Mirror returned a transient HTTP 502 once; smoke script retried and passed.",
+    "parity_assertion": "Live Gold Star visitor-query E2E run #47976125979 PASS: primary and mirror exact answer each 2,301 chars and registry-equal; byte-for-byte primary/mirror parity; related and unrelated query checks pass independently. Workflow log inspected. PR #2740 merged SHA 301ff7ba8915f20427b151904973df51cd610aed."
   },
   "governing_docs": {
     "architecture": "docs/architecture/GOLD_STAR_FLOOR_LLM_CEILING_GOVERNING_PRINCIPLE.md",
@@ -32,8 +30,8 @@
     "live_e2e_merge_commit": "c3b5c898a3cee7c59760b5c2a0a2185f0697871e",
     "live_e2e_ci_state": "Merged; PR checks passed; post-merge Live Gold Star Query E2E run 47971618739 PASS; v487 production validation run 47971618539 PASS; provider-health regression run 47971618588 PASS."
   },
-  "next_task": "Perform record-level authority/provenance and source approval audit across 246 records, then run authorized live Provider Bank smoke; after registry changes rerun live exact/related/unrelated query E2E on primary and mirror. Current authority validator + metadata corrections merged in PR #2739 at 97ab2897d01cd4383d1480a6023de40a06417ccd; all required PR checks pass, including runtime-authority-integrity; post-merge provider health, WP1 retrieval/applicability, shared contract, v487 validation, registry/static QA, deterministic safety passed. Historical full-suite diagnostic run 47974143286 succeeded and uploaded failure inventory artifact; that inventory is non-blocking and not a statement of zero pre-existing failures.",
-  "release_boundary": "PR #2738 merged at c3b5c898a3cee7c59760b5c2a0a2185f0697871e. Six PR checks passed. Both Render primary and mirror deployed merge SHA and live E2E run #8 (47971618739) PASS: exact canonical answer matches registry and is byte-identical primary/mirror (2,301 chars); related and unrelated visitor queries independently pass relevance/isolation. v487 validation run 47971618539 PASS, including provider-exhaustion recovery regression; provider-health run 47971618588 PASS. Authorized live Provider Bank smoke was skipped. Registry remains RECOVERY_IN_PROGRESS: 246 records, 205 approved-status labels, no record-level production readiness claim. Full elevation/release acceptance remains open until record-level authority audit and authorized live Provider Bank smoke (where possible) are evidenced. Automated registry query-collision triage report added at 82cabb17f13c18394fc60dc5bf6e6093b0b2d6b3: 0 duplicate benchmark IDs, 8 records with missing query fields, 12 literal query collision groups, with several authority flag inconsistencies flagged for remediation. Audit is preliminary and registry remains RECOVERY_IN_PROGRESS. PR #2739 merged at 97ab2897d01cd4383d1480a6023de40a06417ccd; authority validator and regression tests passed CI, plus post-merge provider health, WP1, shared contract, v487, registry/static QA, deterministic safety. Full pytest historical diagnostic completed successfully with artifact inventory, but is non-blocking. Primary and mirror Render services deployed this merge SHA; live visitor-query E2E needs to be rerun on latest main. Remaining open gates are complete record-level authority/provenance audit and authorized live Provider Bank smoke.",
+  "next_task": "Complete record-level authority/provenance and historical approval evidence reconciliation across 246 registry records; refresh the 2026-12-08 query-collision inventory against current authority flags and classify unresolved legacy evidence gaps without fabricating metadata or demoting approved records. Identify and run a live Provider Bank smoke only if existing approved credentials/environment and safe runbook authorize it; current CI provider-exhaustion recovery is not a live provider test and must remain distinguished. After any registry authority/provenance change, rerun registry validators, full relevant CI, and live primary/mirror exact/related/unrelated visitor E2E. PR #2740 merged at 301ff7ba8915f20427b151904973df51cd610aed; latest live E2E, v487 production validation, and provider-health regression are PASS.",
+  "release_boundary": "PR #2740 merged at 301ff7ba8915f20427b151904973df51cd610aed. Live visitor E2E run 47976125979 PASS on both Render primary/mirror: exact canonical answer registry equality, exact answer byte parity (2,301 chars), related query relevance, unrelated topic isolation. Mirror transient HTTP 502 recovered by built-in retry. v487 production validation run 47976126019 PASS; provider-health regression run 47976126024 PASS. Registry remains RECOVERY_IN_PROGRESS with 246 records and 205 approved-status labels; these labels do not certify each record's complete authority/provenance evidence. Earlier structural audit found 53 approved records missing one or more explicit provenance/approval metadata fields; those gaps require record-level historical evidence reconciliation and are not automatically invalid approvals. Explicit live Provider Bank smoke remains skipped/unverified; offline provider-exhaustion recovery and provider-health regression do not replace it. Full registry/elevation certification remains open until authority/provenance audit is reconciled and any safely authorized live-provider gate is completed or formally documented as unavailable/waived by steward.",
   "registry_audit": {
     "duplicate_query_inventory": "docs/qa/GOLD_STAR_REGISTRY_DUPLICATE_QUERY_AUDIT_2026-12-08.md",
     "audit_class": "Automated literal-query collision triage only; not record-level authority certification",
@@ -46,6 +44,11 @@
       "public predictive systems has duplicate exact-authority flags across active/inactive records",
       "retrieval-outage superseded record still exact-authority/active"
     ],
-    "audit_commit": "82cabb17f13c18394fc60dc5bf6e6093b0b2d6b3"
+    "audit_commit": "82cabb17f13c18394fc60dc5bf6e6093b0b2d6b3",
+    "record_level_provenance_gap_count": 53,
+    "provenance_audit_status": "Initial structural audit only; 53 approved-status records missing at least one explicit provenance/approval metadata field. Historical evidence not yet reconciled; no fabricated evidence or auto-demotion.",
+    "current_e2e_run": 47976125979,
+    "current_e2e_result": "PASS",
+    "current_main_sha": "301ff7ba8915f20427b151904973df51cd610aed"
   }
 }
