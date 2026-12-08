@@ -7249,9 +7249,9 @@
       "transfer_boundary": "Apply only when retrieval or a supporting source service is unavailable. Do not claim cached references exist unless actually accessible and validated; do not invent citations, Archive doctrine, freshness, or source provenance; do not bypass safety or access controls; and do not force a doorway when no verified direct continuation exists.",
       "gold_star_capabilities": {
         "generation_class": "user_approved_live_exemplar",
-        "exact_answer_authority": true,
-        "active_quality_contributor": true,
-        "deterministic_fallback_eligible": true,
+        "exact_answer_authority": false,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
         "reasoning_family": "retrieval_outage_recovery_and_evidence_disclosure",
         "transferable_discipline": "Separate retrieval-service availability from answerability; validate any retained source references; otherwise use approved deterministic recovery; label provenance and disclose limitations.",
         "abstention_boundary": "Do not imply fresh retrieval, claim inaccessible cached references, fabricate sources, or bypass safety/access boundaries."
@@ -7283,7 +7283,12 @@
       "known_theme": "retrieval outage, deterministic fallback, cached verified references, answer provenance, uncertainty disclosure, graceful degradation, service resilience",
       "doorway_omission_reason": "No verified direct public Archive continuation is established for this internal reliability question; avoid unrelated navigation.",
       "superseded_by": "general-guide-retrieval-outage-deterministic-recovery-disclosure-gold-star-refined-2026-11-18",
-      "superseded_reason": "Replaced by a tighter question-specific answer that makes the recovery sequence explicit and removes repeated disclosure language; the original remains immutable for audit."
+      "superseded_reason": "Replaced by a tighter question-specific answer that makes the recovery sequence explicit and removes repeated disclosure language; the original remains immutable for audit.",
+      "authority_metadata_correction": {
+        "class": "SUPERSEDED_RECORD_NON_SERVING_CAPABILITY_CORRECTION",
+        "reason": "Superseded by the explicitly identified approved successor; retained as immutable historical exemplar and excluded from exact serving, active learning contribution, and deterministic fallback.",
+        "corrected_at": "2026-12-08"
+      }
     },
     {
       "benchmark_id": "general-guide-retrieval-outage-deterministic-recovery-disclosure-gold-star-refined-2026-11-18",
@@ -8742,9 +8747,9 @@
       ],
       "gold_star_capabilities": {
         "generation_class": "user_approved_curated_exemplar",
-        "exact_answer_authority": true,
-        "active_quality_contributor": true,
-        "deterministic_fallback_eligible": true,
+        "exact_answer_authority": false,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
         "reasoning_family": "cross_scale_structure_agency",
         "transferable_discipline": "For cross-scale inquiries, make the relationship between scales visible, preserve both structure and agency, and avoid treating either local action or wider patterns as a complete explanation on its own.",
         "abstention_boundary": "Transfer the discipline, not the exact prose or doorway. Apply only to questions genuinely involving relationships across scales. Do not authorize a systems doorway merely because a question mentions society, institutions, or change."
@@ -8753,7 +8758,12 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "superseded_by": "general-guide-cross-scale-orientation-refined-gold-standard-2026-11-15",
       "active_quality_contributor": false,
-      "exact_answer_authority": false
+      "exact_answer_authority": false,
+      "authority_metadata_correction": {
+        "class": "SUPERSEDED_RECORD_NON_SERVING_CAPABILITY_CORRECTION",
+        "reason": "Superseded by the explicitly identified approved successor; retained as immutable historical exemplar and excluded from exact serving, active learning contribution, and deterministic fallback.",
+        "corrected_at": "2026-12-08"
+      }
     },
     {
       "benchmark_id": "gs-2026-11-13-04-migrated-canonical-ledger",
