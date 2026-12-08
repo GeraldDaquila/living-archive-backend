@@ -21,6 +21,12 @@ RECORD = next(
     if item.get("query") == EXACT_QUERY
 )
 EXPECTED_EXACT = RECORD["expected_response"]
+PHILIPPINES_RECORD = next(
+    item for item in REGISTRY["records"]
+    if item.get("benchmark_id") == "general-guide-philippines-parenting-risk-hope-family-choice-gold-star-2026-12-08"
+)
+PHILIPPINES_QUERY = PHILIPPINES_RECORD["query"]
+PHILIPPINES_EXPECTED = PHILIPPINES_RECORD["expected_response"]
 
 
 def post_query(base_url: str, query: str) -> dict:
@@ -114,4 +120,22 @@ if live_answers["exact"]["primary"] != live_answers["exact"]["mirror"]:
         f"mirror_chars={len(live_answers['exact']['mirror'])}"
     )
 print(f"primary/mirror exact approved-answer parity PASS; chars={len(live_answers['exact']['primary'])}")
+
+# Newly approved Gold Stars are visitor-facing exact-query floor assets, not
+# passive exemplars. Verify canonical replay at both live service boundaries.
+philippines_answers = {}
+for service, base_url in SERVICES.items():
+    payload = post_query(base_url, PHILIPPINES_QUERY)
+    answer = str(payload["response"]).strip()
+    if answer != PHILIPPINES_EXPECTED:
+        raise AssertionError(
+            f"{service} Philippines parenting Gold Star exact replay FAIL: "
+            f"got {len(answer)} chars; expected {len(PHILIPPINES_EXPECTED)}; "
+            f"provider={payload.get('provider')}; route_source={payload.get('route_source')}"
+        )
+    philippines_answers[service] = answer
+    print(f"{service} Philippines parenting exact Gold Star replay PASS; provider={payload.get('provider')}; route_source={payload.get('route_source')}")
+if philippines_answers["primary"] != philippines_answers["mirror"]:
+    raise AssertionError("Philippines parenting Gold Star primary/mirror exact-answer parity FAIL")
+print("Philippines parenting Gold Star exact-query visitor acceptance PASS on primary and mirror.")
 print("Live Gold Star visitor-query E2E PASS: exact canonical replay, related-question relevance, unrelated-topic separation, and exact-answer primary/mirror parity.")
