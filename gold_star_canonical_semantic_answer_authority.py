@@ -78,6 +78,22 @@ def resolve_canonical_gold_star_answer(
     return _delivery(ranked[0][1], "semantic")
 
 
+@lru_cache(maxsize=4)
+def _canonical_question_vectors(candidate_signature: Tuple[Tuple[str, str], ...]):
+    """Cache approved canonical question vectors per registry signature."""
+    from gold_star_semantic_retrieval import _model, _unit
+    model = _model()
+    texts = [
+        "Represent this sentence for searching relevant passages: " + question
+        for _benchmark_id, question in candidate_signature
+    ]
+    vectors = list(model.embed(texts, batch_size=32))
+    return {
+        benchmark_id: _unit(vector)
+        for (benchmark_id, _question), vector in zip(candidate_signature, vectors)
+    }
+
+
 def rank_canonical_gold_star_questions(query: str, candidates: List[Dict[str, Any]]) -> Dict[str, float]:
     """Rank approved exact-answer-authority canonical questions with shared BGE."""
     if not candidates:
@@ -87,16 +103,20 @@ def rank_canonical_gold_star_questions(query: str, candidates: List[Dict[str, An
     query_vector = _unit(next(iter(model.embed([
         "Represent this sentence for searching relevant passages: " + str(query)
     ], batch_size=1))))
-    texts = [
-        "Represent this sentence for searching relevant passages: " + str(item.get("query") or "")
+    signature = tuple(sorted(
+        (
+            str(item.get("benchmark_id") or ""),
+            str(item.get("query") or ""),
+        )
         for item in candidates
-    ]
-    vectors = list(model.embed(texts, batch_size=32))
+    ))
+    vectors = _canonical_question_vectors(signature)
     return {
         str(item.get("benchmark_id") or ""): sum(
-            left * right for left, right in zip(query_vector, _unit(vector))
+            left * right for left, right in zip(query_vector, vectors[str(item.get("benchmark_id") or "")])
         )
-        for item, vector in zip(candidates, vectors)
+        for item in candidates
+        if str(item.get("benchmark_id") or "") in vectors
     }
 
 
