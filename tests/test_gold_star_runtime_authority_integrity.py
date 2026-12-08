@@ -28,7 +28,7 @@ def test_rejects_two_exact_authorities_for_same_normalized_query():
 
 def test_rejects_superseded_record_with_serving_authority():
     data = json.loads(REGISTRY.read_text(encoding="utf-8"))
-    record = next(r for r in data["records"] if r.get("status") == "SUPERSEDED_GOLD_STANDARD")
+    record = next(r for r in data["records"] if r.get("status") == "SUPERSEDED_GOLD_STANDARD" and isinstance(r.get("gold_star_capabilities"), dict))
     record["gold_star_capabilities"]["exact_answer_authority"] = True
     with pytest.raises(ValueError, match="superseded record must set exact_answer_authority=false"):
         validate_registry(data)
