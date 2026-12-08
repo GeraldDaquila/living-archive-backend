@@ -4,7 +4,7 @@
   "checkpoint_date": "2026-12-08",
   "purpose": "Durable Gold Star elevation continuity checkpoint; resume from repository state, not chat memory.",
   "governing_architecture": "Gold Star canonical databank + deterministic fallback is the reliable answer floor; LLM providers are optional intelligence ceiling.",
-  "main_commit": "0d876ebfae0cc0b685c60e304a5211d0e830a8f6",
+  "main_commit": "85bca86edb37df712816f0669152978329d1b36c",
   "registry_path": "docs/qa/gold_star_registry.json",
   "registry_blob_sha": "8ad1e62fff4ed6a4d73de9c6748545f158aba02a",
   "registry_schema_version": "1.1.0",
@@ -13,11 +13,12 @@
   "approved_status_record_count": 205,
   "counts_note": "Counts are structural counts from current main registry JSON; approval status requires record-level authority review and this checkpoint does not certify all records production-ready.",
   "latest_known_live_e2e": {
-    "gold_star_query_e2e_run": 47959654744,
+    "gold_star_query_e2e_run": 47969832566,
+    "production_validation_run": 47969832588,
     "guide_dual_service_runtime_smoke_run": 47959655236,
     "historical_test_failure_inventory_run": 47959654833,
-    "prior_result": "PASS as reported in verified preceding checkpoint; re-run against post-PR-2734 main before claiming current release E2E.",
-    "parity_assertion": "Added in PR branch qa/gold-star-live-parity-gate-20261208; pending CI and fresh live run"
+    "run_status": "in_progress at checkpoint refresh; no PASS claim yet",
+    "parity_assertion": "Merged in PR #2737 at 85bca86edb37df712816f0669152978329d1b36c; current-head live workflow 47969832566 now running against primary and mirror"
   },
   "governing_docs": {
     "architecture": "docs/architecture/GOLD_STAR_FLOOR_LLM_CEILING_GOVERNING_PRINCIPLE.md",
@@ -27,6 +28,6 @@
     "sop_ci_state": "Merged; post-merge main v487 validation run 47967098225 PASS and provider-health run 47967098280 PASS on checkpoint merge commit.",
     "sop_merge_commit": "64415b3dafa22b97ca84514fde7e099926a69c78"
   },
-  "next_task": "Run the updated live_gold_star_query_smoke.py against both deployed Render services after this QA change merges; it now asserts exact primary/mirror answer equality for exact, related, and unrelated probes. Separately implement and run an explicit runtime-level provider outage/rejection test proving deterministic canonical floor response without provider success. Then refresh checkpoint with exact current main SHA, both deploy IDs, and live run IDs.",
-  "release_boundary": "Current checkpoint main CI is green and historical live query smoke passed exact/related/unrelated on both services. This QA PR adds an explicit cross-service response-parity assertion, but it has not run live yet. Provider-failure deterministic-floor acceptance remains open; do not call release fully accepted until current-main live parity and runtime outage-floor evidence pass."
+  "next_task": "Await current-head v487 production validation run 47969832588 and Live Gold Star Query E2E run 47969832566. Reconcile Render deploy identity for both primary and mirror against 85bca86edb37df712816f0669152978329d1b36c. Then add/run a runtime-integrated deterministic-floor test that forces provider failure/rejection through visitor request composition and proves canonical Gold Star answer returned without provider success; update checkpoint with evidence and preserve open gates until passing.",
+  "release_boundary": "PR #2737 merged at 85bca86edb37df712816f0669152978329d1b36c. Six PR checks passed. Current-head production validation and live E2E including primary/mirror exact answer parity are running (run IDs 47969832588 and 47969832566); neither is yet certified PASS. Provider-failure deterministic-floor runtime test remains open. No full release acceptance claim until all required live, outage-floor, registry integrity, and CI gates are evidenced."
 }
