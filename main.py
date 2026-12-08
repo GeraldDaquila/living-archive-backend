@@ -20958,53 +20958,68 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                         and str(safe_payload.get("model") or "").casefold()
                         not in {"deterministic-contract-recovery", "approved-reference", "approved-semantic-reference"}
                     )
-                    if _provider_candidate_present and _terminal_exact_standard is None:
-                        from deterministic_answer_recovery import compose_recovery as _compose_quality_floor
-                        from visitor_quality_floor_arbitration import choose_visitor_response as _choose_quality_floor
-                        _deterministic_floor = str(_compose_quality_floor(query) or "").strip()
-                        _provider_candidate = str(safe_payload.get("response") or safe_payload.get("answer") or "").strip()
-                        _arbitration = _choose_quality_floor(
-                            floor_response=_deterministic_floor,
-                            llm_response=_provider_candidate,
-                            # Only a future trusted server-side evaluation registry
-                            # may supply this receipt; visitor/provider payloads
-                            # cannot self-certify an improvement.
-                            improvement_evidence=None,
+                    _archive_passage_recovery_authoritative = (
+                        general_guide_composition.is_preserved_archive_passage_contrast_recovery(
+                            safe_payload
                         )
-                        if _arbitration.get("floor_preserved") is True and _deterministic_floor:
-                            safe_payload["response"] = _deterministic_floor
-                            if "answer" in safe_payload:
-                                safe_payload["answer"] = _deterministic_floor
-                            safe_payload["response_provenance"] = {
-                                "class": "deterministic_recovery",
-                                "provider": "visitor_quality_floor_arbitration",
-                                "model": "deterministic-contract-recovery",
-                                "llm_invoked": True,
-                                "llm_candidate_admitted": False,
-                                "quality_floor_policy": _arbitration.get("policy_version"),
-                                "floor_preserved": True,
-                            }
-                            safe_payload["processing"] = "visitor_quality_floor_arbitration"
-                            print("The Guide final delivery boundary: deterministic quality floor retained; LLM candidate lacked trusted improvement evidence.")
-                        elif not _deterministic_floor:
-                            safe_payload = dict(safe_payload)
-                            safe_payload.update({
-                                "ok": False,
-                                "response": "",
-                                "error_type": "visitor_quality_floor_unavailable",
-                                "failure_kind": "application_contract",
-                                "retryable": True,
-                                "response_provenance": {
+                    )
+                    if (
+                        _provider_candidate_present
+                        and _terminal_exact_standard is None
+                        and not _archive_passage_recovery_authoritative
+                    ):
+                            from deterministic_answer_recovery import compose_recovery as _compose_quality_floor
+                            from visitor_quality_floor_arbitration import choose_visitor_response as _choose_quality_floor
+                            _deterministic_floor = str(_compose_quality_floor(query) or "").strip()
+                            _provider_candidate = str(safe_payload.get("response") or safe_payload.get("answer") or "").strip()
+                            _arbitration = _choose_quality_floor(
+                                floor_response=_deterministic_floor,
+                                llm_response=_provider_candidate,
+                                # Only a future trusted server-side evaluation registry
+                                # may supply this receipt; visitor/provider payloads
+                                # cannot self-certify an improvement.
+                                improvement_evidence=None,
+                            )
+                            if _arbitration.get("floor_preserved") is True and _deterministic_floor:
+                                safe_payload["response"] = _deterministic_floor
+                                if "answer" in safe_payload:
+                                    safe_payload["answer"] = _deterministic_floor
+                                safe_payload["response_provenance"] = {
                                     "class": "deterministic_recovery",
-                                    "provider": "honest_quality_floor_failure",
+                                    "provider": "visitor_quality_floor_arbitration",
                                     "model": "deterministic-contract-recovery",
+                                    "llm_invoked": True,
                                     "llm_candidate_admitted": False,
-                                    "quality_floor_policy": "visitor-quality-floor-v1",
-                                },
-                                "message": "No deterministic answer floor was available, so an unverified generated answer was withheld.",
-                            })
-                            _outer_status = 503
-                            print("The Guide final delivery boundary: withheld provider answer because no deterministic floor was available.")
+                                    "quality_floor_policy": _arbitration.get("policy_version"),
+                                    "floor_preserved": True,
+                                }
+                                safe_payload["processing"] = "visitor_quality_floor_arbitration"
+                                print("The Guide final delivery boundary: deterministic quality floor retained; LLM candidate lacked trusted improvement evidence.")
+                            elif not _deterministic_floor:
+                                safe_payload = dict(safe_payload)
+                                safe_payload.update({
+                                    "ok": False,
+                                    "response": "",
+                                    "error_type": "visitor_quality_floor_unavailable",
+                                    "failure_kind": "application_contract",
+                                    "retryable": True,
+                                    "response_provenance": {
+                                        "class": "deterministic_recovery",
+                                        "provider": "honest_quality_floor_failure",
+                                        "model": "deterministic-contract-recovery",
+                                        "llm_candidate_admitted": False,
+                                        "quality_floor_policy": "visitor-quality-floor-v1",
+                                    },
+                                    "message": "No deterministic answer floor was available, so an unverified generated answer was withheld.",
+                                })
+                                _outer_status = 503
+                                print("The Guide final delivery boundary: withheld provider answer because no deterministic floor was available.")
+    
+                    elif _archive_passage_recovery_authoritative:
+                        print(
+                            "The Guide final delivery boundary: preserved validated "
+                            "Archive passage evidence-boundary recovery."
+                        )
                     from gold_star_response_floor import apply_response_floor_boundary
                     _terminal_exact_standard = (
                         None if str(safe_payload.get("intent") or "").upper()

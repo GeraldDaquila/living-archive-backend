@@ -3347,6 +3347,16 @@ def is_preserved_archive_passage_contrast_recovery(payload: Any) -> bool:
         )
 
     if model == "deterministic-evidence-boundary":
+        def _is_empty_doorway(value: Any) -> bool:
+            if value is None or value == "":
+                return True
+            if isinstance(value, dict):
+                return not any(
+                    str(value.get(key) or "").strip()
+                    for key in ("title", "url", "rationale")
+                )
+            return False
+
         return (
             response == (
                 "I could not verify two distinct, substantive Archive passages on that subject. "
@@ -3355,9 +3365,9 @@ def is_preserved_archive_passage_contrast_recovery(payload: Any) -> bool:
                 "I can continue searching once the subject is clear; if the Archive does not contain "
                 "two qualifying passages, I will say so rather than manufacture a comparison."
             )
-            and not payload.get("recommendation")
-            and not payload.get("canonical_doorway")
-            and not payload.get("doorway_url")
+            and _is_empty_doorway(payload.get("recommendation"))
+            and _is_empty_doorway(payload.get("canonical_doorway"))
+            and not str(payload.get("doorway_url") or "").strip()
         )
 
     if model != "extractive-deterministic":
