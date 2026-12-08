@@ -1,0 +1,60 @@
+import json
+from pathlib import Path
+
+from general_guide_gold_standards import resolve_exact_gold_standard
+from gold_star_exact_answer_delivery import enforce_exact_gold_star_delivery
+from gold_star_lessons import active_quality_contribution, deterministic_fallback_contribution
+
+
+FIXTURE_PATH = Path(
+    "tests/fixtures/general-guide-philippines-parenting-risk-hope-family-choice-gold-star-2026-12-08.json"
+)
+
+
+def test_approved_philippines_parenting_gold_star_is_runtime_exact_authority():
+    fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
+    record = resolve_exact_gold_standard(fixture["query"])
+
+    assert record is not None
+    assert record["benchmark_id"] == fixture["benchmark_id"]
+    assert record["expected_response"] == fixture["expected_response"]
+    assert record["gold_star_capabilities"]["exact_answer_authority"] is True
+    assert record["gold_star_capabilities"]["exact_question_only_serving"] is True
+    assert record["gold_star_capabilities"]["active_quality_contributor"] is False
+    assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
+    assert record["expected_doorway"] is None
+
+
+def test_exact_gold_star_terminal_delivery_overwrites_generic_composition_verbatim():
+    fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
+    record = resolve_exact_gold_standard(fixture["query"])
+    assert record is not None
+
+    # Simulate the failure shown in the visitor UI: a schema-valid but
+    # materially weaker provider/composer answer and an unapproved doorway.
+    payload = {
+        "ok": True,
+        "response": (
+            "People choose to raise children in the Philippines despite poverty "
+            "because family ties are strong and communities are resilient."
+        ),
+        "recommendation": {
+            "title": fixture["observed_doorway_title"],
+            "url": "https://example.invalid/unapproved",
+        },
+    }
+    result = enforce_exact_gold_star_delivery(payload, record)
+    assert result["response"] == fixture["expected_response"]
+    assert result["response"] != payload["response"]
+    assert "recommendation" not in result
+    assert result["doorway_decision"] == "INTENTIONALLY_NONE_APPROVED"
+
+
+def test_standalone_exemplar_never_enters_cross_question_learning_or_fallback():
+    fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
+    other_question = (
+        "How do families weigh parenting hopes against social and environmental risk?"
+    )
+    contribution = active_quality_contribution(other_question)
+    assert contribution is None or contribution["benchmark_id"] != fixture["benchmark_id"]
+    assert deterministic_fallback_contribution(other_question) is None
