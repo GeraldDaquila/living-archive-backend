@@ -13820,11 +13820,11 @@
       "numbering_unassigned_reason_code": "STANDALONE_RESPONSE_QUALITY_ONLY",
       "numbering_unassigned_reason": "No display serial allocated; approval is bounded to standalone response quality.",
       "question_family_review": {
-        "family_id": "qf-personal-insight-behavioral-change-20261208",
+        "family_id": "qf-0e3cd3082dcd47de",
         "classification": "NEW_QUESTION_FAMILY",
         "reviewed_by": "user",
         "reviewed_at": "2026-12-08",
-        "rationale": "New exact question submitted for user-approved response-quality admission; registry CI will validate uniqueness and consistency.",
+        "rationale": "Question-family ID is derived from the canonical normalized exact query using the registry audit hash convention; no related exact-query record was identified.",
         "related_benchmark_ids": []
       },
       "reasoning_family": "personal_insight_behavioral_change_gap"
