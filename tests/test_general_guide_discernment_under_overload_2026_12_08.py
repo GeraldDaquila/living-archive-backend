@@ -17,7 +17,7 @@ def normalize(value):
         "‐": "-", "‑": "-", "‒": "-", "–": "-", "—": "-", "−": "-",
         "‘": "'", "’": "'", "ʼ": "'", "＇": "'",
     }))
-    return re.sub(r"[?.!]+$", "", re.sub(r"\\s+", " ", text).strip().casefold()).strip()
+    return re.sub(r"[?.!]+$", "", re.sub(r"\s+", " ", text).strip().casefold()).strip()
 
 
 def test_discernment_overload_registry_fixture_parity_and_approval():
