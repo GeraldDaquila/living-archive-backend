@@ -4,7 +4,7 @@
   "checkpoint_date": "2026-12-08",
   "purpose": "Durable Gold Star elevation continuity checkpoint; resume from repository state, not chat memory.",
   "governing_architecture": "Gold Star canonical databank + deterministic fallback is the reliable answer floor; LLM providers are optional intelligence ceiling.",
-  "main_commit": "4f6b98709f9c8b591d21179b0f928313fb7f9f4f",
+  "main_commit": "6ca6e4a92410ad268622838b0924a9ebbfb38a89",
   "registry_path": "docs/qa/gold_star_registry.json",
   "registry_blob_sha": "0813ed9eda80d2ffcf8eddb3b50539b7a28447d5",
   "registry_schema_version": "1.1.0",
@@ -13,12 +13,13 @@
   "approved_status_record_count": 207,
   "counts_note": "Counts are structural counts from current main registry JSON; approval status requires record-level authority review and this checkpoint does not certify all records production-ready.",
   "latest_known_live_e2e": {
-    "gold_star_query_e2e_run": 47977431155,
+    "gold_star_query_e2e_run": 48000902740,
     "production_validation_run": 47977431013,
     "provider_health_regression_run": 47977431046,
     "runtime_authority_integrity_run": 47977431040,
-    "run_status": "PASS on merged main commit 4f6b98709f9c8b591d21179b0f928313fb7f9f4f after 53-record metadata normalization. Primary and mirror live exact-query answer equals canonical registry response at 2,301 chars; related and unrelated visitor queries passed relevance/isolation on both; exact-answer parity passed. Mirror transient HTTP 502 recovered by smoke script retry. v487 production validation, provider-health regression, and Gold Star Runtime Authority Integrity all PASS on this commit.",
-    "parity_assertion": "Live Gold Star visitor-query E2E #47977431155 PASS on merge SHA 4f6b98709f9c8b591d21179b0f928313fb7f9f4f: exact answer registry equality, 2,301 chars on primary and mirror, byte-identical parity; related and unrelated query checks pass on both. Mirror HTTP 502 transient recovered by retry."
+    "run_status": "PASS on Gold Star admission merge commit 6ca6e4a92410ad268622838b0924a9ebbfb38a89. Live Gold Star Query E2E verified exact approved-answer replay, related-question relevance, unrelated-topic separation, and primary/mirror exact-answer parity.",
+    "parity_assertion": "Live Gold Star visitor-query E2E #48000902740 PASS on merge SHA 6ca6e4a92410ad268622838b0924a9ebbfb38a89.",
+    "current_main_sha": "6ca6e4a92410ad268622838b0924a9ebbfb38a89"
   },
   "governing_docs": {
     "architecture": "docs/architecture/GOLD_STAR_FLOOR_LLM_CEILING_GOVERNING_PRINCIPLE.md",
@@ -31,7 +32,7 @@
     "live_e2e_merge_commit": "c3b5c898a3cee7c59760b5c2a0a2185f0697871e",
     "live_e2e_ci_state": "Merged; PR checks passed; post-merge Live Gold Star Query E2E run 47971618739 PASS; v487 production validation run 47971618539 PASS; provider-health regression run 47971618588 PASS."
   },
-  "next_task": "Post-merge main CI and live Guide E2E are running on merge commit 6ca6e4a92410ad268622838b0924a9ebbfb38a89. Verify Gold Standard Registry Validation, Runtime Authority Integrity, Gold Star Authority WP1, Live Gold Star Query E2E, provider health, v487, and GitHub QA consolidation results. Preserve this record as standalone response-quality exemplar; no exact-answer/runtime authority.",
+  "next_task": "Gold Star admission and preflight are complete. Preserve the record as a standalone response-quality exemplar, with exact-answer authority/runtime transfer false and display serial UNASSIGNED. Optional historical full-suite diagnostic run 48000902663 may finish later; do not block the completed admission on that non-blocking inventory.",
   "release_boundary": "PR #2743 merged at 4f6b98709f9c8b591d21179b0f928313fb7f9f4f. Structural normalized provenance/approval metadata gaps: 53 -> 0. Gold Star Runtime Authority Integrity run 47977431040 PASS; v487 production validation 47977431013 PASS; provider-health regression 47977431046 PASS; live visitor E2E 47977431155 PASS against primary/mirror, exact canonical 2,301-char registry equality, related relevance, unrelated isolation, exact parity. Both Render primary and mirror are live on this commit. Mirror transient HTTP 502 recovered by test retry. Explicit live Provider Bank smoke remains skipped/unverified because it is a separate workflow_dispatch input and current connector cannot dispatch it. Registry status remains RECOVERY_IN_PROGRESS until that gate and any steward-approved closure are resolved; 53-record metadata normalization does not imply all external historic artifacts have been independently revalidated.",
   "registry_audit": {
     "duplicate_query_inventory": "docs/qa/GOLD_STAR_REGISTRY_DUPLICATE_QUERY_AUDIT_2026-12-08.md",
@@ -56,7 +57,7 @@
   "pending_candidate": {
     "benchmark_id": "general-guide-constitutional-reasoning-institutional-resilience-2026-12-08",
     "approval": "USER_APPROVED_GOLD_STANDARD",
-    "preflight": "COMPLETE; static gates and PR CI passed; PR #2748 merged",
+    "preflight": "COMPLETE; merged PR #2748; pre-merge required gates PASS; post-merge main registry/runtime/authority/QA/live E2E PASS",
     "branch": "gold-star-constitutional-resilience-preflight",
     "candidate_commit": "4f44ccec1789d72783a87c0c1eaae51b01d7f898",
     "merge_commit": "6ca6e4a92410ad268622838b0924a9ebbfb38a89",
@@ -81,6 +82,17 @@
       "objective_integrity_provider_bank_pilot": "PASS",
       "github_qa_consolidation": "PASS",
       "historical_full_suite_diagnostic": "NONBLOCKING_PENDING"
+    },
+    "postmerge_ci": {
+      "gold_standard_registry_validation": "PASS run 48000902716 on merge commit 6ca6e4a92410ad268622838b0924a9ebbfb38a89",
+      "gold_star_runtime_authority_integrity": "PASS run 48000902689 on merge commit 6ca6e4a92410ad268622838b0924a9ebbfb38a89",
+      "gold_star_authority_wp1_validation": "PASS run 48000902848 on merge commit 6ca6e4a92410ad268622838b0924a9ebbfb38a89",
+      "live_gold_star_query_e2e": "PASS run 48000902740 on merge commit 6ca6e4a92410ad268622838b0924a9ebbfb38a89; primary/mirror exact-answer parity, related-question relevance, unrelated-topic separation",
+      "provider_health_regression": "PASS run 48000902640 on merge commit 6ca6e4a92410ad268622838b0924a9ebbfb38a89",
+      "v487_production_validation": "PASS run 48000902758 on merge commit 6ca6e4a92410ad268622838b0924a9ebbfb38a89",
+      "github_qa_consolidation": "PASS run 48000902742 on merge commit 6ca6e4a92410ad268622838b0924a9ebbfb38a89",
+      "gold_star_v2_shared_contract_regressions": "PASS run 48000902797 on merge commit 6ca6e4a92410ad268622838b0924a9ebbfb38a89",
+      "historical_full_suite_diagnostic": "NONBLOCKING; still running run 48000902663; not a required preflight gate"
     }
   }
 }
