@@ -485,30 +485,21 @@ def test_non_substantive_social_recovery_is_rejected_at_real_outer_delivery_floo
 
 
 def test_actual_basic_inquiry_handler_exception_reaches_independent_visitor_recovery(monkeypatch):
-    """Drive the real request handler catch and visitor recovery—not a synthetic payload."""
+    """Drive the real handler catch, real recovery composer, and real outer finalizer."""
     import visitor_failure_recovery
 
     query = "Explain how shared stories and symbols can coordinate collective action."
     recovery_calls = []
     events = []
     sent = []
+    real_recovery = visitor_failure_recovery.compose_visitor_failure_recovery
 
     def fail_basic_inquiry(*args, **kwargs):
-        raise RuntimeError("controlled provider/composition seam failure")
+        raise TimeoutError("controlled provider/retrieval exhaustion")
 
-    def independent_recovery(actual_query):
+    def observe_real_recovery(actual_query):
         recovery_calls.append(actual_query)
-        return {
-            "response": (
-                "I couldn't complete the full answer or verify a relevant Living Archive "
-                "source on this attempt. I don't want to invent an Archive-backed answer. "
-                "This is a service-limited recovery message, not a substantive answer."
-            ),
-            "basis_explanation": (
-                "Service-limited recovery. No substantive answer or Living Archive "
-                "attribution is claimed."
-            ),
-        }
+        return real_recovery(actual_query)
 
     monkeypatch.setattr(main, "_basic_inquiry_response", fail_basic_inquiry)
     monkeypatch.setattr(main, "_fetch_terminal_recovery_context", lambda query: {})
@@ -516,9 +507,12 @@ def test_actual_basic_inquiry_handler_exception_reaches_independent_visitor_reco
         main, "_basic_inquiry_provider_exhaustion_response",
         lambda *args, **kwargs: {},
     )
+    # Wrap, rather than replace, the real provider-independent composer. This
+    # proves its actual response and basis survive the real request handler and
+    # visitor finalizer instead of merely proving a fixture can be serialized.
     monkeypatch.setattr(
         visitor_failure_recovery, "compose_visitor_failure_recovery",
-        independent_recovery,
+        observe_real_recovery,
     )
     monkeypatch.setattr(
         main, "_emit_guide_outcome",
@@ -552,14 +546,18 @@ def test_actual_basic_inquiry_handler_exception_reaches_independent_visitor_reco
         if item.get("type") == "http.response.body"
     )
     delivered = json.loads(body)
+    expected = real_recovery(query)
 
     assert recovery_calls == [query]
     assert start["status"] == 200
     assert delivered["ok"] is True
+    assert delivered["query"] == query
     assert delivered["response"]
-    assert "service-limited recovery message" in delivered["response"]
+    assert delivered["response"] == expected["response"]
+    assert "not a substantive answer" in delivered["response"]
     assert delivered["answer_basis"]["kind"] == "general_knowledge"
-    assert "No substantive answer or Living Archive attribution is claimed" in (
+    assert delivered["answer_basis"]["explanation"] == expected["basis_explanation"]
+    assert "no substantive answer or Living Archive attribution is claimed" in (
         delivered["answer_basis"]["explanation"]
     )
     provenance = delivered["response_provenance"]
@@ -580,3 +578,4 @@ def test_actual_basic_inquiry_handler_exception_reaches_independent_visitor_reco
     telemetry = json.dumps(events).casefold()
     assert query.casefold() not in telemetry
     assert delivered["response"].casefold() not in telemetry
+    assert "response_excerpt" not in telemetry
