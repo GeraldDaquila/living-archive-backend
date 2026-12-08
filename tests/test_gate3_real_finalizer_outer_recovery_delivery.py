@@ -659,7 +659,8 @@ def test_empty_real_recovery_helper_fails_closed_at_outer_asgi_delivery(monkeypa
     ]
     assert len(terminal) == 1
     assert terminal[0]["request_id"] == correlation_id
-    assert terminal[0]["terminal_status"] == 503
+    # HTTP status is asserted from the ASGI response above; terminal telemetry
+    # intentionally records correlation/disposition, not the response status.
     telemetry = json.dumps(events).casefold()
     assert query.casefold() not in telemetry
     assert delivered["response"].casefold() not in telemetry
