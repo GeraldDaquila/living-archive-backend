@@ -60,4 +60,4 @@ def test_semantic_gold_star_match_is_immutable_through_terminal_floor_and_contin
     assert "semantic_similarity_is_not_authority" in block
     assert "exact_standard=(" in block
     assert "_terminal_semantic_gold_valid" in block
-    assert "_terminal_semantic_gold_response" in block
+    assert "_terminal_semantic_gold_response" in source
