@@ -47,3 +47,17 @@ def test_canonical_and_deterministic_responses_are_not_misclassified_as_llm_cand
     assert "approved-reference" in block
     assert "approved-semantic-reference" in block
     assert "gold_standard_registry" in block
+
+
+def test_semantic_gold_star_match_is_immutable_through_terminal_floor_and_continuation():
+    source = (Path(__file__).resolve().parents[1] / "main.py").read_text(encoding="utf-8")
+    start = source.index("_terminal_semantic_gold_match = safe_payload.get")
+    end = source.index("from gold_star_response_floor import apply_response_floor_boundary", start)
+    block = source[start:end]
+    assert "_terminal_semantic_gold_valid" in block
+    assert "USER_APPROVED_GOLD_STAR_EXACT_ANSWER_AUTHORITY" in block
+    assert "verbatim_required" in block
+    assert "semantic_similarity_is_not_authority" in block
+    assert "exact_standard=(" in block
+    assert "_terminal_semantic_gold_valid" in block
+    assert "_terminal_semantic_gold_response" in block
