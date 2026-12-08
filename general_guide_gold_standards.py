@@ -304,19 +304,40 @@ def _thematic_match_score(question: str, record: Dict[str, Any]) -> Dict[str, An
     )
     if incoming_intent != record_intent and "other" not in {incoming_intent, record_intent}:
         return {"eligible": False, "reason": "requested_task_mismatch", "score": 0.0, "shared_anchors": []}
-    incoming = _topic_anchors(question)
-    record_profile = _topic_anchors(" ".join((
+    incoming_concepts = {
+        name for name, pattern in _THEME_CONCEPTS.items()
+        if pattern.search(str(question or "").casefold())
+    }
+    record_text = " ".join((
         str(record.get("canonical_query") or ""),
         str(record.get("known_theme") or ""),
         str(record.get("reasoning_family") or ""),
         str(record.get("transferable_lesson") or ""),
-    )))
-    shared = incoming & record_profile
-    if len(shared) < _VERBATIM_THEME_MIN_SHARED_ANCHORS or not incoming or not record_profile:
-        return {"eligible": False, "reason": "insufficient_topic_anchors", "score": 0.0, "shared_anchors": sorted(shared)}
-    incoming_coverage = len(shared) / len(incoming)
-    record_coverage = len(shared) / len(record_profile)
-    score = (0.72 * incoming_coverage) + (0.28 * record_coverage)
+    ))
+    record_concepts = {
+        name for name, pattern in _THEME_CONCEPTS.items()
+        if pattern.search(record_text.casefold())
+    }
+    shared_concepts = incoming_concepts & record_concepts
+    # Semantic concept aliases carry more weight than raw word overlap: a
+    # visitor may say "judgment" while the approved query says "discernment",
+    # or "overwhelmed by information" while the record says "cognitive load".
+    if len(shared_concepts) >= _VERBATIM_THEME_MIN_SHARED_ANCHORS:
+        incoming_coverage = len(shared_concepts) / max(1, len(incoming_concepts))
+        record_coverage = len(shared_concepts) / max(1, len(record_concepts))
+        score = (0.72 * incoming_coverage) + (0.28 * record_coverage)
+        shared = shared_concepts
+    else:
+        # Lexical fallback is stricter and cannot promote a single shared
+        # generic word into thematic authority.
+        incoming = _topic_anchors(question)
+        record_profile = _topic_anchors(record_text)
+        shared = incoming & record_profile
+        incoming_coverage = len(shared) / max(1, len(incoming))
+        record_coverage = len(shared) / max(1, len(record_profile))
+        score = (0.72 * incoming_coverage) + (0.28 * record_coverage)
+        if len(shared) < 3 or incoming_coverage < 0.60:
+            return {"eligible": False, "reason": "insufficient_topic_anchors", "score": round(score, 4), "shared_anchors": sorted(shared)}
     return {
         "eligible": score >= _VERBATIM_THEME_MIN_SCORE,
         "reason": "strong_thematic_match" if score >= _VERBATIM_THEME_MIN_SCORE else "below_similarity_threshold",
