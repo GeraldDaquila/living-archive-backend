@@ -579,3 +579,82 @@ def test_actual_basic_inquiry_handler_exception_reaches_independent_visitor_reco
     assert query.casefold() not in telemetry
     assert delivered["response"].casefold() not in telemetry
     assert "response_excerpt" not in telemetry
+
+
+def test_empty_real_recovery_helper_fails_closed_at_outer_asgi_delivery(monkeypatch):
+    """An empty recovery result must not become a success-shaped visitor answer."""
+    import visitor_failure_recovery
+
+    query = "Explain how shared stories and symbols can coordinate collective action."
+    events, sent = [], []
+
+    def fail_basic_inquiry(*args, **kwargs):
+        raise TimeoutError("controlled provider/retrieval exhaustion")
+
+    def empty_recovery(actual_query):
+        assert actual_query == query
+        return {"response": "", "basis_explanation": ""}
+
+    monkeypatch.setattr(main, "_basic_inquiry_response", fail_basic_inquiry)
+    monkeypatch.setattr(main, "_fetch_terminal_recovery_context", lambda query: {})
+    monkeypatch.setattr(
+        main, "_basic_inquiry_provider_exhaustion_response",
+        lambda *args, **kwargs: {},
+    )
+    monkeypatch.setattr(
+        visitor_failure_recovery, "compose_visitor_failure_recovery",
+        empty_recovery,
+    )
+    monkeypatch.setattr(
+        main, "_emit_guide_outcome",
+        lambda event, **fields: events.append((event, fields)),
+    )
+
+    async def receive():
+        return {
+            "type": "http.request",
+            "body": json.dumps({"query": query}).encode("utf-8"),
+            "more_body": False,
+        }
+
+    async def send(message):
+        sent.append(message)
+
+    asyncio.run(main._guide_outer_visitor_response_boundary(
+        {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/query",
+            "headers": [(b"content-type", b"application/json")],
+        },
+        receive,
+        send,
+    ))
+
+    start = next(item for item in sent if item.get("type") == "http.response.start")
+    body = b"".join(
+        item.get("body", b"") for item in sent
+        if item.get("type") == "http.response.body"
+    )
+    delivered = json.loads(body)
+
+    assert start["status"] == 503
+    assert delivered["ok"] is False
+    assert delivered["response"]
+    assert delivered["error_type"] in {
+        "answer_first_integrity_failure",
+        "gold_star_v2_quality_floor_rejected",
+    }
+    assert delivered["answer_basis"]["kind"] != "general_knowledge"
+    correlation_id = delivered["request_correlation_id"]
+    assert re.fullmatch(r"[0-9a-f]{32}", correlation_id or "")
+    terminal = [
+        fields for event, fields in events
+        if event == "gold_star_request_terminal"
+    ]
+    assert len(terminal) == 1
+    assert terminal[0]["request_id"] == correlation_id
+    assert terminal[0]["terminal_status"] == 503
+    telemetry = json.dumps(events).casefold()
+    assert query.casefold() not in telemetry
+    assert delivered["response"].casefold() not in telemetry
