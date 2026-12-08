@@ -123,7 +123,11 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
                 )
             continue
         capabilities = record.get("gold_star_capabilities") or {}
-        if capabilities and not bool(capabilities.get("exact_answer_authority")):
+        # Canonical USER_APPROVED_GOLD_STANDARD status now confers default
+        # verbatim answer authority for exact and strong thematic matching.
+        # Legacy false exact/runtime flags describe the retired exact-only
+        # opt-in model; only an explicit new policy opt-out may suppress reuse.
+        if str(record.get("verbatim_answer_policy") or "").strip().upper() == "DISABLED":
             continue
         question = _normalize_question(record.get("query"))
         answer = str(record.get("expected_response") or "").strip()
