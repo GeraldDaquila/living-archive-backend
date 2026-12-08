@@ -8,11 +8,11 @@
   "doorway_status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
   "rating_out_of_10": 9.4,
   "gold_star_capabilities": {
-    "generation_class": "user_approved_live_exemplar",
+    "generation_class": "user_approved_response_quality_exemplar",
     "standalone_response_quality_exemplar": true,
     "exact_answer_authority": true,
     "active_quality_contributor": false,
-    "deterministic_fallback_eligible": true,
+    "deterministic_fallback_eligible": false,
     "reasoning_family": "parenting_choice_hope_and_risk_within_social_cultural_and_environmental_conditions",
     "transferable_discipline": "For sensitive questions about why people choose family or parenthood within difficult social conditions, acknowledge broadly human motivations and concrete constraints together; avoid moralizing or reducing a population to structural hardship; include locally grounded support systems and cultural context with appropriate qualification; and preserve the epistemic boundary between general explanation and claims about individual motivations or population-level data.",
     "abstention_boundary": "Serve the immutable approved answer for this exact normalized question as part of the dependable visitor response floor. Do not generalize the answer or its factual claims to other questions; do not infer individual reproductive motivations, generalize one family’s choices to all Filipino families, romanticize resilience or kinship, minimize poverty or disaster risk, or claim the Living Archive maintains family-planning data or a diagnostic framework. Cross-question structural transfer, doorway authority, and provider provenance are not granted by exact-query approval.",
