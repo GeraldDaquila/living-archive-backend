@@ -3321,18 +3321,23 @@ def _archive_passage_contrast_recovery(question: str, documents: List[Dict[str, 
 
 
 def is_preserved_archive_passage_contrast_recovery(payload: Any) -> bool:
-    """Recognize the already-validated deterministic two-source recovery at the final boundary.
+    """Recognize only exact, source-bounded Archive passage recoveries at the final boundary.
 
-    This is deliberately narrower than general answer validation: only the exact
-    deterministic recovery producer may carry its validated evidence contract
-    across the final boundary. Provider prose cannot self-certify its citations.
+    Deterministic producer metadata may arrive at top level or in the
+    response_provenance envelope. Provider-authored prose cannot self-certify:
+    each accepted model has a distinct response signature and, for extractive
+    mode, two verified canonical URLs.
     """
     if not isinstance(payload, dict):
         return False
-    if payload.get("provider") != "bounded_archive_passage_contrast_recovery":
+    provenance = payload.get("response_provenance")
+    provenance = provenance if isinstance(provenance, dict) else {}
+    provider = str(payload.get("provider") or provenance.get("provider") or "")
+    model = str(payload.get("model") or provenance.get("model") or "")
+    if provider != "bounded_archive_passage_contrast_recovery":
         return False
-    model = payload.get("model")
-    response = str(payload.get("response") or "")
+    response = str(payload.get("response") or payload.get("answer") or "")
+
     if model == "deterministic-topic-clarification":
         return (
             response.startswith("Represent the two passages separately and symmetrically")
@@ -3340,6 +3345,31 @@ def is_preserved_archive_passage_contrast_recovery(payload: Any) -> bool:
             and payload.get("doorway_title") == "Sovereign Sensemaking Compass"
             and payload.get("doorway_url") == "https://geralddaquila.com/the-sovereign-sensemaking-compass/"
         )
+
+    if model == "deterministic-evidence-boundary":
+        def _is_empty_doorway(value: Any) -> bool:
+            if value is None or value == "":
+                return True
+            if isinstance(value, dict):
+                return not any(
+                    str(value.get(key) or "").strip()
+                    for key in ("title", "url", "rationale")
+                )
+            return False
+
+        return (
+            response == (
+                "I could not verify two distinct, substantive Archive passages on that subject. "
+                "I will not invent a pair or claim that the Archive contains a disagreement. "
+                "The comparison needs two source texts with enough context to represent each fairly. "
+                "I can continue searching once the subject is clear; if the Archive does not contain "
+                "two qualifying passages, I will say so rather than manufacture a comparison."
+            )
+            and _is_empty_doorway(payload.get("recommendation"))
+            and _is_empty_doorway(payload.get("canonical_doorway"))
+            and not str(payload.get("doorway_url") or "").strip()
+        )
+
     if model != "extractive-deterministic":
         return False
     matches = re.findall(
@@ -3356,6 +3386,7 @@ def is_preserved_archive_passage_contrast_recovery(payload: Any) -> bool:
     if "not yet a synthesis" not in response.casefold():
         return False
     return True
+
 
 
 def archive_passage_contrast_recovery_from_context(
@@ -6028,6 +6059,12 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
         return payload
     intent = str(payload.get("intent") or "").strip().upper()
     if intent in {"SAFETY_INTERRUPT", "SAFETY_CONVERSATION"}:
+        return payload
+
+    # Task-specific source-boundary recovery is already a complete answer.
+    # Preserve its exact producer/model/text contract before generic language
+    # contracts can flatten it into broad clarification prose.
+    if is_preserved_archive_passage_contrast_recovery(payload):
         return payload
 
     payload = _normalize_visitor_response_payload(payload)

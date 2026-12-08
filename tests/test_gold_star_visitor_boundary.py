@@ -245,7 +245,7 @@ def test_actual_outer_visitor_boundary_rejects_question_and_archive_prefaces(mon
     assert result["response"] == ""  # Shared floor rejection returns its error payload without prose.
 
 
-def test_actual_outer_visitor_boundary_preserves_substantive_comparative_opening(monkeypatch):
+def test_actual_outer_visitor_boundary_preserves_authoritative_deterministic_comparative_floor(monkeypatch):
     query = "What is the difference between growth, adaptation, maturity, and integration?"
     payload = {
         "ok": True,
@@ -264,8 +264,14 @@ def test_actual_outer_visitor_boundary_preserves_substantive_comparative_opening
 
     assert status == 200
     assert result["ok"] is True
-    assert result["response"] == payload["response"]
     assert result["gold_star_v2_quality_floor"]["status"] == "pass"
+    # The reviewed deterministic answer is the valid floor for this exact query.
+    # Its Gold Star record is structural-learning authority, not exact-answer
+    # authority; the unvalidated provider candidate cannot displace the floor.
+    response = result["response"].casefold()
+    for term in ("growth", "adaptation", "maturity", "integration"):
+        assert term in response
+    assert "not as a fixed four-step ladder" in response
 
 
 

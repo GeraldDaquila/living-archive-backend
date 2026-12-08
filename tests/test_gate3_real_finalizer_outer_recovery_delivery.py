@@ -411,6 +411,66 @@ def test_archive_passage_contrast_topic_clarification_survives_real_finalizer_ou
 
 
 
+
+def test_archive_passage_contrast_recovery_bypasses_generic_terminal_rewrite():
+    import general_guide_composition as composition
+
+    query = "Find two Archive passages that differ in emphasis and represent them fairly."
+    recovery = composition.archive_passage_contrast_recovery_from_context(
+        query, main.use_core, {}
+    )
+    assert recovery is not None
+    payload = {
+        "ok": True,
+        "query": query,
+        "intent": "TOPICAL_INQUIRY",
+        "response": recovery["response"],
+        "response_provenance": {
+            "class": "deterministic_recovery",
+            "provider": recovery["provider"],
+            "model": recovery["model"],
+        },
+        "recommendation": None,
+        "canonical_doorway": None,
+    }
+    delivered = composition.apply_terminal_response_contract(query, payload)
+    assert delivered["response"] == recovery["response"]
+
+
+def test_archive_passage_contrast_preserver_accepts_only_exact_provider_free_envelope():
+    import general_guide_composition as composition
+
+    query = "Find two Archive passages that differ in emphasis and represent them fairly."
+    recovery = composition.archive_passage_contrast_recovery_from_context(
+        query, main.use_core, {}
+    )
+    assert recovery is not None
+    nested = {
+        "response": recovery["response"],
+        "response_provenance": {
+            "class": "deterministic_recovery",
+            "provider": recovery["provider"],
+            "model": recovery["model"],
+        },
+        "recommendation": None,
+        "canonical_doorway": None,
+    }
+    assert composition.is_preserved_archive_passage_contrast_recovery(nested) is True
+
+    altered_text = dict(nested)
+    altered_text["response"] += " Unsupported claim."
+    assert composition.is_preserved_archive_passage_contrast_recovery(altered_text) is False
+
+    altered_producer = dict(nested)
+    altered_producer["response_provenance"] = dict(nested["response_provenance"])
+    altered_producer["response_provenance"]["provider"] = "untrusted-provider"
+    assert composition.is_preserved_archive_passage_contrast_recovery(altered_producer) is False
+
+    altered_model = dict(nested)
+    altered_model["response_provenance"] = dict(nested["response_provenance"])
+    altered_model["response_provenance"]["model"] = "llm-generated"
+    assert composition.is_preserved_archive_passage_contrast_recovery(altered_model) is False
+
 def test_non_substantive_social_recovery_is_rejected_at_real_outer_delivery_floor():
     query = "How do myths, symbols, and stories organize collective life?"
     weak = "Stories influence communities. Symbols shape behavior. Shared myths matter."
