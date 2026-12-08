@@ -20,7 +20,7 @@ def test_user_approved_gold_star_exact_answer_is_part_of_visitor_floor():
     assert record["runtime_exact_query_authority"] is True
     assert capabilities["exact_answer_authority"] is True
     assert capabilities["exact_question_only_serving"] is True
-    assert capabilities["deterministic_fallback_eligible"] is True
+    assert capabilities["deterministic_fallback_eligible"] is False  # Recovery eligibility remains separately governed.
     assert capabilities["active_quality_contributor"] is False
     assert record["runtime_transfer"] is False
 
@@ -40,6 +40,7 @@ def test_exact_query_authority_does_not_imply_cross_question_learning():
     record = _record()
     capabilities = record["gold_star_capabilities"]
     assert capabilities["exact_answer_authority"] is True
+    assert capabilities["deterministic_fallback_eligible"] is False
     assert capabilities["active_quality_contributor"] is False
     assert record["runtime_transfer"] is False
     assert "Cross-question structural transfer" in capabilities["abstention_boundary"]
