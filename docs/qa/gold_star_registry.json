@@ -86,6 +86,9 @@
       "freeze_policy": "immutable_user_approved_gold_standard",
       "known_theme": "agency, circumstance, structure and action, constraints, choice, responsibility, blame, individual and collective change",
       "runtime_transfer": true,
+      "runtime_exact_query_authority": true,
+      "runtime_authority_granted_at": "2026-11-15",
+      "runtime_authority_basis": "User explicitly approved this exact response as Gold Star #56. Runtime authority is limited to exact-normalized-query delivery; no fuzzy semantic answer matching is granted by this field."
       "gold_star_capabilities": {
         "generation_class": "user_approved_live_exemplar",
         "exact_answer_authority": true,
