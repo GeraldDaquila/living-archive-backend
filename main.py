@@ -20935,7 +20935,9 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                         str(safe_payload.get("provider") or "").strip()
                         and str(safe_payload.get("model") or "").strip()
                         and str(safe_payload.get("provider") or "").casefold()
-                        not in {"", "none", "deterministic_recovery", "gold_star_registry"}
+                        not in {"", "none", "deterministic_recovery", "gold_star_registry", "gold_standard_registry"}
+                        and str(safe_payload.get("model") or "").casefold()
+                        not in {"deterministic-contract-recovery", "approved-reference", "approved-semantic-reference"}
                     )
                     if _provider_candidate_present and _terminal_exact_standard is None:
                         from deterministic_answer_recovery import compose_recovery as _compose_quality_floor
