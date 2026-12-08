@@ -37,7 +37,7 @@
 | Post-merge QA consolidation | PASS | Run #48011474830 |
 | Live Gold Star visitor-query E2E | PASS | Run #48011474832 attempt 3; exact approved-answer replay, related relevance, unrelated separation, and primary/mirror parity |
 | Gold Star Elevation Orchestrator | PASS | Run #48011474851 attempt 2; preflight and post-merge primary/mirror acceptance completed |
-| Historical full-suite diagnostic | NON-BLOCKING PENDING | Run #48011222784 remains an inventory diagnostic; not a required acceptance gate |
+| Historical full-suite diagnostic | COMPLETED SUCCESS (diagnostic inventory) | Run #48011222784 completed; workflow success confirms diagnostic inventory execution, not blanket certification that every historical test is green |
 
 ## Frozen response-quality role
 

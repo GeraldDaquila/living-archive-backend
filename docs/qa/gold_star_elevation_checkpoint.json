@@ -25,7 +25,9 @@
     "current_main_sha": "f5a980c428861f36c14e005e176825cb54124d7c",
     "primary_deployment": "dep-dcbr4vou01pc738bdasg",
     "mirror_deployment": "dep-dcbr4vou01pc738bdag0",
-    "primary_mirror_status": "Both Render services live on merge commit f5a980c428861f36c14e005e176825cb54124d7c."
+    "primary_mirror_status": "Both Render services live on merge commit f5a980c428861f36c14e005e176825cb54124d7c.",
+    "historical_full_suite_diagnostic_run": 48011222784,
+    "historical_full_suite_diagnostic": "COMPLETED SUCCESS (diagnostic inventory workflow; not a claim that every historical test in the full pytest inventory is green)."
   },
   "governing_docs": {
     "architecture": "docs/architecture/GOLD_STAR_FLOOR_LLM_CEILING_GOVERNING_PRINCIPLE.md",
@@ -39,7 +41,7 @@
     "live_e2e_ci_state": "Merged; PR checks passed; post-merge Live Gold Star Query E2E run 47971618739 PASS; v487 production validation run 47971618539 PASS; provider-health regression run 47971618588 PASS."
   },
   "next_task": "No outstanding task for the discernment-under-overload Gold Star admission. Resume from current main and the next bounded candidate. Registry remains RECOVERY_IN_PROGRESS for separate historical/Provider Bank governance items; this admission does not close that broader recovery.",
-  "release_boundary": "Gold Star admission PR #2751 merged at f5a980c428861f36c14e005e176825cb54124d7c. Candidate preflight required gates PASS: registry validation, runtime authority integrity, offline candidate validation, focused candidate regressions, provider-health regression, v487 production validation, mocked UI continuity, matched-pair contract, stewardship/consent contract, and QA consolidation. Post-merge registry validation #48011474850 PASS; runtime authority integrity #48011474926 PASS; provider-health #48011474897 PASS; v487 validation #48011474891 PASS; QA consolidation #48011474830 PASS; Live Gold Star Query E2E #48011474832 attempt 3 PASS; Gold Star Elevation Orchestrator #48011474851 attempt 2 PASS. Both Render primary and USE2-Mirror are live on merge SHA f5a980c428861f36c14e005e176825cb54124d7c. The historical full-suite diagnostic #48011222784 remains non-blocking/pending and is not a required acceptance gate. Provider Bank smoke remains separately unverified because it is a distinct workflow_dispatch gate. Registry remains RECOVERY_IN_PROGRESS; this individual admission is complete and does not claim closure of unrelated historic governance items.",
+  "release_boundary": "Gold Star admission PR #2751 merged at f5a980c428861f36c14e005e176825cb54124d7c. Candidate preflight required gates PASS: registry validation, runtime authority integrity, offline candidate validation, focused candidate regressions, provider-health regression, v487 production validation, mocked UI continuity, matched-pair contract, stewardship/consent contract, and QA consolidation. Post-merge registry validation #48011474850 PASS; runtime authority integrity #48011474926 PASS; provider-health #48011474897 PASS; v487 validation #48011474891 PASS; QA consolidation #48011474830 PASS; Live Gold Star Query E2E #48011474832 attempt 3 PASS; Gold Star Elevation Orchestrator #48011474851 attempt 2 PASS. Both Render primary and USE2-Mirror are live on merge SHA f5a980c428861f36c14e005e176825cb54124d7c. The historical full-suite diagnostic/inventory run #48011222784 completed successfully; its workflow success means the diagnostic inventory ran, not that every historical test was independently certified green. Provider Bank smoke remains separately unverified because it is a distinct workflow_dispatch gate. Registry remains RECOVERY_IN_PROGRESS; this individual admission is complete and does not claim closure of unrelated historic governance items.",
   "registry_audit": {
     "duplicate_query_inventory": "docs/qa/GOLD_STAR_REGISTRY_DUPLICATE_QUERY_AUDIT_2026-12-08.md",
     "audit_class": "Automated literal-query collision triage only; not record-level authority certification",
@@ -100,7 +102,7 @@
       "github_qa_consolidation": "PASS run 48011474830",
       "live_gold_star_query_e2e": "PASS run 48011474832 attempt 3",
       "gold_star_elevation_orchestrator": "PASS run 48011474851 attempt 2",
-      "historical_full_suite_diagnostic": "NONBLOCKING_PENDING run 48011222784"
+      "historical_full_suite_diagnostic": "COMPLETED SUCCESS — diagnostic inventory run 48011222784; this is not a blanket all-tests-green certification."
     },
     "postmerge_deployments": {
       "primary": {
