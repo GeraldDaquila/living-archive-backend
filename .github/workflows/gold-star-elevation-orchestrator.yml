@@ -1,0 +1,126 @@
+name: Gold Star Elevation Orchestrator
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/qa/gold_star_registry.json"
+      - "docs/qa/gold_standard_registry.json"
+      - "tests/fixtures/general-guide-*-gold-star-*.json"
+      - "tests/test_*gold_star*.py"
+      - "scripts/validate_gold_star_registry.py"
+      - "scripts/validate_gold_star_runtime_authority.py"
+      - "scripts/live_gold_star_query_smoke.py"
+      - "docs/qa/GOLD_STAR_ELEVATION_SOP.md"
+      - ".github/workflows/gold-star-elevation-orchestrator.yml"
+  push:
+    branches: [main]
+    paths:
+      - "docs/qa/gold_star_registry.json"
+      - "docs/qa/gold_standard_registry.json"
+      - "tests/fixtures/general-guide-*-gold-star-*.json"
+      - "tests/test_*gold_star*.py"
+      - "scripts/validate_gold_star_registry.py"
+      - "scripts/validate_gold_star_runtime_authority.py"
+      - "scripts/live_gold_star_query_smoke.py"
+      - "docs/qa/GOLD_STAR_ELEVATION_SOP.md"
+      - ".github/workflows/gold-star-elevation-orchestrator.yml"
+  workflow_dispatch:
+    inputs:
+      candidate_id:
+        description: "Gold Star candidate benchmark ID (for traceability)"
+        required: false
+        type: string
+      run_live_e2e:
+        description: "Run production primary/mirror visitor-query E2E"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gold-star-elevation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Gold Star admission preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install validation dependencies
+        run: python -m pip install --upgrade pytest
+      - name: Validate canonical registry structure and authority
+        run: python scripts/validate_gold_star_registry.py
+      - name: Validate runtime authority boundaries
+        run: python scripts/validate_gold_star_runtime_authority.py
+      - name: Run focused Gold Star regression tests
+        run: |
+          python -m pytest -q \
+            tests/test_gold_star_runtime_authority_integrity.py \
+            tests/test_gold_standard_registry.py \
+            tests/test_gold_star_question_family_audit.py \
+            tests/test_gold_star_lessons.py \
+            tests/test_gold_star_cross_question_pattern_learning.py \
+            tests/test_gold_star_remedy_selection.py \
+            tests/test_gold_star_adaptive_intelligence_v2.py \
+            tests/test_gold_star_qualitative_transfer_review.py \
+            tests/test_gold_star_transferability_map.py \
+            tests/test_gold_star_registry_large_blob_protocol.py
+      - name: Publish preflight decision
+        if: always()
+        run: |
+          mkdir -p gold-star-elevation-report
+          cat > gold-star-elevation-report/preflight.txt <<'EOF'
+          Candidate: ${{ github.event.inputs.candidate_id || github.event.pull_request.head.sha || github.sha }}
+          Ref: ${{ github.ref }}
+          Commit: ${{ github.sha }}
+          Preflight result is the aggregate status of the preceding required validation steps.
+          A failed required check blocks merge; do not bypass it.
+          EOF
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gold-star-elevation-preflight-${{ github.run_id }}
+          path: gold-star-elevation-report/
+          if-no-files-found: error
+          retention-days: 30
+
+  production-e2e:
+    name: Post-merge primary/mirror live acceptance
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.event.inputs.run_live_e2e == 'true')
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Verify live exact, related, unrelated visitor queries on primary and mirror
+        env:
+          PRIMARY_URL: https://living-archive-backend.onrender.com
+          MIRROR_URL: https://living-archive-backend-mirror.onrender.com
+        run: python scripts/live_gold_star_query_smoke.py
+      - name: Record production acceptance
+        if: always()
+        run: |
+          mkdir -p gold-star-elevation-report
+          cat > gold-star-elevation-report/production-e2e.txt <<'EOF'
+          Candidate: ${{ inputs.candidate_id || github.event.pull_request.head.sha || github.sha }}
+          Commit: ${{ github.sha }}
+          Primary and mirror acceptance is determined by the live smoke-test step above.
+          EOF
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gold-star-elevation-production-e2e-${{ github.run_id }}
+          path: gold-star-elevation-report/
+          if-no-files-found: error
+          retention-days: 30

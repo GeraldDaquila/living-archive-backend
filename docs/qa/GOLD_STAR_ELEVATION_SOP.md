@@ -1,6 +1,6 @@
 # Gold Star Elevation Standard Operating Process (SOP)
 
-**Status:** Proposed governing workflow  
+**Status:** Governing workflow; orchestrator v1 added in `.github/workflows/gold-star-elevation-orchestrator.yml`  
 **Version:** 1.0  
 **Purpose:** Scale the canonical Gold Star databank toward 600 approved responses without recurring session resets, bulky audits, registry drift, or avoidable production pauses.
 
@@ -52,3 +52,20 @@ Grow from 200+ to 600 through incremental batches. Main must remain deployable a
 This SOP is a durable anchor across chats and sessions. Resume from repository checkpoint and current main state. Chat summaries are not authority for counts, approvals, serials, or latest test status.
 
 **Short form:** Capture → Review once → Explicit approval → Freeze → Insert → Automated integrity/QA → E2E → Merge → Checkpoint → Continue.
+
+
+## One-command execution contract (Orchestrator v1)
+
+The Gold Star Elevation Orchestrator consolidates the routine preflight and post-merge live acceptance into a single GitHub Actions workflow. It runs on relevant Gold Star pull requests, relevant pushes to main, or manual `workflow_dispatch`. Manual dispatch accepts a candidate benchmark ID for traceability and can opt into production live E2E.
+
+Required preflight steps:
+1. Canonical registry validator.
+2. Runtime authority validator.
+3. Focused Gold Star registry, authority, question-family, lessons, transfer, adaptive intelligence, and large-registry regression tests.
+4. A downloadable run artifact recording candidate/ref/commit and gate outcome.
+
+On main push, the workflow then runs live primary/mirror visitor-query acceptance using the existing smoke test, covering exact, related, and unrelated queries/parity. A failed preflight blocks the production E2E job; a failed required PR check blocks merge under the repository's normal branch protection/merge policy.
+
+**Operator contract:** A user instruction such as “Elevate the Gold Star” authorizes the operator to carry out candidate capture, review against the approved exact answer, repair actionable defects, create/update the PR, monitor required checks, merge only when green, and verify deployment and live E2E. Do not stop after one subtask or ask the user to repeat the workflow. Ask only for a missing substantive answer approval or a permission/safety decision that cannot be inferred. Never bypass a failed gate or claim LIVE before post-merge deployment and visitor-query evidence pass.
+
+**Automation boundary:** v1 automates consolidated validation and post-merge live acceptance; it does not autonomously invent/approve answer content, perform code repair from CI logs, or merge a PR without the operator verifying all required checks. The operator owns those steps and continues them without user babysitting.
