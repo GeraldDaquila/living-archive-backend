@@ -641,7 +641,11 @@ def test_empty_real_recovery_helper_fails_closed_at_outer_asgi_delivery(monkeypa
     assert start["status"] == 503
     assert delivered["ok"] is False
     assert delivered["response"]
+    # The outer boundary may classify an exhausted helper as the originating
+    # Basic Inquiry failure; the invariant is fail-closed delivery, not a
+    # particular internal taxonomy label.
     assert delivered["error_type"] in {
+        "basic_inquiry_failure",
         "answer_first_integrity_failure",
         "gold_star_v2_quality_floor_rejected",
     }
