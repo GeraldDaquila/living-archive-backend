@@ -14,7 +14,7 @@ def test_final_visitor_boundary_enforces_floor_after_all_answer_mutations():
 def test_exact_gold_star_answer_is_exempt_from_provider_arbitration():
     source = (Path(__file__).resolve().parents[1] / "main.py").read_text(encoding="utf-8")
     arbitration = source.index("_provider_candidate_present = bool(")
-    exact_authority = source.index("_terminal_exact_standard = (", arbitration)
+    exact_authority = source.rindex("_terminal_exact_standard = (", 0, arbitration)
     block = source[arbitration:source.index("from gold_star_response_floor import apply_response_floor_boundary", arbitration)]
     assert "_terminal_exact_standard is None" in block
     assert "_final_exact_gold_standard_authority(query)" in source[exact_authority:arbitration]
