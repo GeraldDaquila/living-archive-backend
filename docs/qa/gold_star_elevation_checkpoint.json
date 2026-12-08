@@ -4,7 +4,7 @@
   "checkpoint_date": "2026-12-08",
   "purpose": "Durable Gold Star elevation continuity checkpoint; resume from repository state, not chat memory.",
   "governing_architecture": "Gold Star canonical databank + deterministic fallback is the reliable answer floor; LLM providers are optional intelligence ceiling.",
-  "main_commit": "6b3ca39fa0872bb5937c12d9a9ecaa49b1befb89",
+  "main_commit": "82cabb17f13c18394fc60dc5bf6e6093b0b2d6b3",
   "registry_path": "docs/qa/gold_star_registry.json",
   "registry_blob_sha": "8ad1e62fff4ed6a4d73de9c6748545f158aba02a",
   "registry_schema_version": "1.1.0",
@@ -32,6 +32,20 @@
     "live_e2e_merge_commit": "c3b5c898a3cee7c59760b5c2a0a2185f0697871e",
     "live_e2e_ci_state": "Merged; PR checks passed; post-merge Live Gold Star Query E2E run 47971618739 PASS; v487 production validation run 47971618539 PASS; provider-health regression run 47971618588 PASS."
   },
-  "next_task": "Next checkpoint refresh should capture current main SHA 6b3ca39fa0872bb5937c12d9a9ecaa49b1befb89 and deployment status for both Render services after this checkpoint-only commit; then continue record-level authority review and authorized live Provider Bank smoke gate.",
-  "release_boundary": "PR #2738 merged at c3b5c898a3cee7c59760b5c2a0a2185f0697871e. Six PR checks passed. Both Render primary and mirror deployed merge SHA and live E2E run #8 (47971618739) PASS: exact canonical answer matches registry and is byte-identical primary/mirror (2,301 chars); related and unrelated visitor queries independently pass relevance/isolation. v487 validation run 47971618539 PASS, including provider-exhaustion recovery regression; provider-health run 47971618588 PASS. Authorized live Provider Bank smoke was skipped. Registry remains RECOVERY_IN_PROGRESS: 246 records, 205 approved-status labels, no record-level production readiness claim. Full elevation/release acceptance remains open until record-level authority audit and authorized live Provider Bank smoke (where possible) are evidenced."
+  "next_task": "Resolve authority-flag contradictions and introduce/run deterministic registry validator enforcing one active exact-query authority per canonical query while retaining explicitly non-serving diagnostic/near-miss/history records. Then record-level approval/provenance audit and authorized live Provider Bank smoke. Current main includes duplicate-query audit report commit 82cabb17f13c18394fc60dc5bf6e6093b0b2d6b3; check both Render services after this commit and the checkpoint update.",
+  "release_boundary": "PR #2738 merged at c3b5c898a3cee7c59760b5c2a0a2185f0697871e. Six PR checks passed. Both Render primary and mirror deployed merge SHA and live E2E run #8 (47971618739) PASS: exact canonical answer matches registry and is byte-identical primary/mirror (2,301 chars); related and unrelated visitor queries independently pass relevance/isolation. v487 validation run 47971618539 PASS, including provider-exhaustion recovery regression; provider-health run 47971618588 PASS. Authorized live Provider Bank smoke was skipped. Registry remains RECOVERY_IN_PROGRESS: 246 records, 205 approved-status labels, no record-level production readiness claim. Full elevation/release acceptance remains open until record-level authority audit and authorized live Provider Bank smoke (where possible) are evidenced. Automated registry query-collision triage report added at 82cabb17f13c18394fc60dc5bf6e6093b0b2d6b3: 0 duplicate benchmark IDs, 8 records with missing query fields, 12 literal query collision groups, with several authority flag inconsistencies flagged for remediation. Audit is preliminary and registry remains RECOVERY_IN_PROGRESS.",
+  "registry_audit": {
+    "duplicate_query_inventory": "docs/qa/GOLD_STAR_REGISTRY_DUPLICATE_QUERY_AUDIT_2026-12-08.md",
+    "audit_class": "Automated literal-query collision triage only; not record-level authority certification",
+    "benchmark_id_duplicates": 0,
+    "missing_query_records": 8,
+    "literal_query_collision_groups": 12,
+    "flagged_authority_metadata_cases": [
+      "cross-scale superseded record still exact-authority/active",
+      "AI staffing query has two approved records and possible dual-active authority",
+      "public predictive systems has duplicate exact-authority flags across active/inactive records",
+      "retrieval-outage superseded record still exact-authority/active"
+    ],
+    "audit_commit": "82cabb17f13c18394fc60dc5bf6e6093b0b2d6b3"
+  }
 }
