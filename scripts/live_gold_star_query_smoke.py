@@ -5,6 +5,7 @@ import json
 import os
 import re
 import urllib.request
+import time
 from pathlib import Path
 
 SERVICES = {
@@ -30,10 +31,28 @@ def post_query(base_url: str, query: str) -> dict:
         headers={"Content-Type": "application/json", "Accept": "application/json"},
         method="POST",
     )
-    with urllib.request.urlopen(request, timeout=110) as response:
-        if response.status != 200:
-            raise AssertionError(f"visitor query returned HTTP {response.status}")
-        payload = json.loads(response.read().decode("utf-8"))
+    last_error = None
+    for attempt in range(1, 4):
+        try:
+            with urllib.request.urlopen(request, timeout=110) as response:
+                if response.status != 200:
+                    raise AssertionError(f"visitor query returned HTTP {response.status}")
+                payload = json.loads(response.read().decode("utf-8"))
+            break
+        except urllib.error.HTTPError as exc:
+            last_error = exc
+            if exc.code not in {429, 502, 503, 504} or attempt == 3:
+                raise RuntimeError(f"visitor query gateway error after {attempt} attempt(s): HTTP {exc.code}") from exc
+            print(f"{base_url} transient visitor-query HTTP {exc.code}; retry {attempt}/3 after 12s")
+            time.sleep(12)
+        except (urllib.error.URLError, TimeoutError) as exc:
+            last_error = exc
+            if attempt == 3:
+                raise RuntimeError(f"visitor query transport failure after {attempt} attempt(s): {type(exc).__name__}") from exc
+            print(f"{base_url} transient visitor-query transport error; retry {attempt}/3 after 12s")
+            time.sleep(12)
+    else:
+        raise RuntimeError(f"visitor query failed after retries: {type(last_error).__name__}")
     answer = str(payload.get("response") or "").strip()
     if payload.get("ok") is not True or not answer:
         raise AssertionError(f"visitor query failed response contract: ok={payload.get('ok')}, length={len(answer)}")
