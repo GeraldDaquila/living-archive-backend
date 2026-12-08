@@ -2936,3 +2936,16 @@ The current canonical registry is the record-level union of `main` and PR #2198.
 - **Evidence boundary:** Screenshot establishes the visitor question, response, and visible continuation title. It does not establish provider invocation provenance, held-out cross-question transfer, active runtime contribution, or measured downstream outcomes.
 
 - **Reconciled canonical registry:** 245 records; 204 approved Gold Stars; 139 active runtime contributors; 63 response-quality exemplars (3 standalone); 39 numbered; 165 explicitly unassigned; zero duplicate benchmark IDs. Registry remains in recovery; approved-status totals do not imply active runtime authority.
+
+
+## Discernment under overload — approved 2026-12-08
+
+- **Gold Star:** `general-guide-discernment-under-overload-2026-12-08` preserves the reviewed visitor-facing response to “How can a person develop discernment under conditions of overload?” as an immutable standalone response-quality exemplar.
+- **Assessment:** 9.4/10 (assistant assessment; not a user-assigned rating).
+- **Visitor evidence:** User-supplied live Guide screenshots `image(8).webp`, `image(9).webp`, and `image(20261208-072557).webp`; SHA-256 digests recorded in the canonical registry and fixture. User explicitly instructed “elevate to gold star” on 2026-12-08.
+- **Observed continuation:** “Truth in the Age of AI: Why Discernment Is Becoming a Survival Skill”; canonical published WordPress post 57464 verified at https://geralddaquila.com/2026/10/19/truth-in-the-age-of-ai-why-discernment-is-becoming-a-survival-skill/.
+- **Response scope:** Eight practical cognitive-discipline steps for overload, followed by synthesis and an explicit note that no specific Living Archive source directly addresses this exact question.
+- **Governance:** Standalone response-quality exemplar only. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is granted.
+- **Evidence boundary:** Screenshots establish the visible question, answer, note, and continuation card. WordPress verifies the published doorway. They do not establish provider invocation provenance, runtime ingestion, held-out transfer, or measured visitor outcomes.
+
+- **Current reconciled registry after this admission:** 250 records; 209 approved; 139 active runtime contributors; 65 response-quality exemplars (64 standalone); 39 assigned display serials; 170 explicitly UNASSIGNED. Registry remains in recovery; approved-status totals do not imply active runtime authority.
