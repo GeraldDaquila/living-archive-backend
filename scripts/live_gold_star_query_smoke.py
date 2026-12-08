@@ -105,9 +105,8 @@ for service, base_url in SERVICES.items():
         live_answers[kind][service] = validate_case(service, kind, query, payload)
 
 # The canonical exact-query answer is immutable authority and must be identical
-# across replicas. Related and unrelated questions route through general inquiry:
-# require each replica to satisfy relevance/isolation checks, not byte-level
-# wording parity for non-canonical responses.
+# across replicas. General-inquiry answers can vary in wording/length; validate
+# each replica's relevance and separation instead of imposing textual identity.
 if live_answers["exact"]["primary"] != live_answers["exact"]["mirror"]:
     raise AssertionError(
         "primary/mirror exact approved-answer parity FAIL: "
