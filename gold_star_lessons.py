@@ -489,6 +489,7 @@ def _lesson_candidate_payload(x: Dict[str, Any], score: Optional[float], *, exac
         "benchmark_id": x["id"], "score": round(float(score), 3) if score is not None else None, "exact": exact,
         "runtime_transfer": bool(x.get("runtime_transfer")),
         "deterministic_fallback_eligible": bool(x.get("deterministic_fallback_eligible")),
+        "exact_answer_authority": bool(x.get("exact_answer_authority")),
         "query": x["query"], "known_theme": x["known_theme"],
         "assertions": x["assertions"],
         "reasoning_family": x.get("reasoning_family", ""),
