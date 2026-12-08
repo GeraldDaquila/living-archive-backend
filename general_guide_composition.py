@@ -7173,7 +7173,7 @@ def compose(
             )
             return {
                 "response": semantic_gold_answer["canonical_response"],
-                "response_shape": "direct" if len(semantic_gold_answer["canonical_response"].split("\\n\\n")) <= 2 else "explanatory",
+                "response_shape": "direct" if len(semantic_gold_answer["canonical_response"].split("\n\n")) <= 2 else "explanatory",
                 "provider": "gold_star_registry",
                 "model": "approved-semantic-reference",
                 "gold_star_answer_match": semantic_gold_answer,
