@@ -1,0 +1,33 @@
+{
+  "benchmark_id": "general-guide-constitutional-reasoning-institutional-resilience-2026-12-08",
+  "status": "USER_APPROVED_GOLD_STANDARD",
+  "subsystem": "general-purpose-guide",
+  "question": "What does constitutional reasoning contribute to institutional resilience?",
+  "response": "Constitutional reasoning—the systematic process of articulating, interpreting, and applying foundational rules—serves institutional resilience in several concrete ways:\n\n1. **Stability through shared expectations** — By codifying rights, duties, and decision-making procedures, a constitution creates a common reference point that all actors can rely on. When crises arise, this shared framework reduces uncertainty and prevents ad-hoc, potentially conflicting responses.\n\n2. **Conflict-resolution mechanisms** — Constitutional provisions such as judicial review, separation of powers, or checks-and-balances provide built-in pathways to resolve disputes without resorting to force or arbitrary authority. These mechanisms keep institutions from breaking down when internal disagreements surface.\n\n3. **Adaptability with safeguards** — Constitutional amendment processes balance change with continuity. They allow institutions to evolve in response to new information or shifting values while preserving core principles that maintain legitimacy and trust.\n\n4. **Legitimacy and trust infrastructure** — A well-articulated constitution signals that an institution is governed by transparent, predictable rules rather than personal whims. This perception of fairness strengthens social capital, which research shows correlates with higher civic participation and lower transaction costs—key ingredients of resilience.\n\n5. **Governance architecture** — Constitutional reasoning embeds norms about accountability, stewardship, and responsibility into the very structure of an organization. By making these norms explicit, institutions can monitor compliance, learn from failures, and institutionalize best practices.\n\nIn short, constitutional reasoning provides the structural scaffolding that turns abstract values into enforceable, adaptable, and trustworthy practices—exactly what keeps institutions robust when faced with shocks, change, or internal conflict.",
+  "screenshot_filename": "image.webp",
+  "screenshot_sha256": "a854cffc0ecbc88cde383261acaa88ac38e70d8792ac31c811e64faf88bd6f3a",
+  "rating_out_of_10": 9.6,
+  "assistant_assessment_out_of_10": 9.6,
+  "doorway": {
+    "decision": "VERIFIED_CANONICAL_DESTINATION",
+    "title": "Institutional Cornerstones",
+    "url": "https://geralddaquila.com/institutional-cornerstones-2/",
+    "wordpress_page_id": 75221,
+    "status": "publish",
+    "note": "Canonical current page verified; similarly titled /institutional-cornerstones/ page is superseded."
+  },
+  "user_reviewed_response": true,
+  "explicit_user_elevation_approval": true,
+  "approval_state": "User reviewed live screenshot and explicitly instructed “elevate to gold star” on 2026-12-08.",
+  "approval_evidence": "Explicit user elevation instruction in this conversation; admission record captures screenshot digest, exact question/response, visible doorway, and source verification.",
+  "evidence_boundary": "Screenshot establishes the exact visible question, answer, Continue Exploring card title/copy, and rendered UI. Canonical destination was verified through published WordPress page metadata and HTML. No provider invocation, production deployment identity, held-out transfer, runtime ingestion, or measured downstream outcome is inferred.",
+  "admission_boundary": "Standalone response-quality exemplar only; no exact-answer authority, deterministic fallback, active quality contribution, runtime/adaptive transfer, or display serial.",
+  "question_family_review": {
+    "family_id": "qf-6a69c68f8778a57e",
+    "classification": "NEW_QUESTION_FAMILY",
+    "reviewed_by": "user",
+    "reviewed_at": "2026-12-08",
+    "rationale": "Exact normalized question is unique in approved registry; conceptually adjacent constitutional and resilience records use different questions.",
+    "related_benchmark_ids": []
+  }
+}
