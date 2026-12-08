@@ -81,7 +81,9 @@ jobs:
             tests/test_gold_star_qualitative_transfer_review.py \
             tests/test_gold_star_transferability_map.py \
             tests/test_gold_star_registry_large_blob_protocol.py
-      - name: Run exact and thematic verbatim replay regression\n        run: python -m pytest -q tests/test_gold_star_verbatim_similarity.py\n      - name: Publish preflight decision
+      - name: Run exact and thematic verbatim replay regression
+        run: python -m pytest -q tests/test_gold_star_verbatim_similarity.py
+      - name: Publish preflight decision
         if: always()
         run: |
           mkdir -p gold-star-elevation-report
