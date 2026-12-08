@@ -78,6 +78,28 @@ def resolve_canonical_gold_star_answer(
     return _delivery(ranked[0][1], "semantic")
 
 
+def rank_canonical_gold_star_questions(query: str, candidates: List[Dict[str, Any]]) -> Dict[str, float]:
+    """Rank approved exact-answer-authority canonical questions with shared BGE."""
+    if not candidates:
+        return {}
+    from gold_star_semantic_retrieval import _model, _unit
+    model = _model()
+    query_vector = _unit(next(iter(model.embed([
+        "Represent this sentence for searching relevant passages: " + str(query)
+    ], batch_size=1))))
+    texts = [
+        "Represent this sentence for searching relevant passages: " + str(item.get("query") or "")
+        for item in candidates
+    ]
+    vectors = list(model.embed(texts, batch_size=32))
+    return {
+        str(item.get("benchmark_id") or ""): sum(
+            left * right for left, right in zip(query_vector, _unit(vector))
+        )
+        for item, vector in zip(candidates, vectors)
+    }
+
+
 def _delivery(record: Dict[str, Any], match_type: str) -> Dict[str, Any]:
     """Build an explicit immutable-answer delivery envelope."""
     return {
