@@ -23,7 +23,7 @@ LLM generation is an optional candidate path. Successful generation, provider co
 
 ## Implementation status and release boundary
 
-`visitor_quality_floor_arbitration.py` defines a fail-closed selector contract and focused regression tests. This branch does **not yet claim full runtime integration** into the main visitor composition path, nor a production-live release. Before merge, the contract must be wired at the final response-selection seam so no provider-only route can bypass it; end-to-end tests must cover the complete request path; CI must pass; and both Gerald's Workspace (primary) and USE2-Mirror (secondary) must be smoke-tested after deployment.
+`visitor_quality_floor_arbitration.py` defines the fail-closed selector contract and focused tests. The current PR branch wires arbitration at the final visitor JSON response boundary in `main.py`, after payload transformations and before serialization. Exact Gold Star answers are exempt and semantic Gold Star envelopes are separately validated and reasserted verbatim. The branch is not production-live. Before merge, full CI and request-path acceptance tests must pass; after merge, both Gerald's Workspace (primary) and USE2-Mirror (secondary) must be verified and smoke-tested.
 
 ## Visitor quality measurement
 
