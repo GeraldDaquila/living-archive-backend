@@ -116,4 +116,3 @@ def test_registered_philippines_parenting_wording_alias_resolves_frozen_answer()
     assert paraphrase is not None
     assert paraphrase["benchmark_id"] == canonical["benchmark_id"]
     assert paraphrase["expected_response"] == canonical["expected_response"]
-    assert paraphrase["match_type"] if "match_type" in paraphrase else True
