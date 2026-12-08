@@ -1,0 +1,30 @@
+{
+  "checkpoint_version": "1.0",
+  "sop_version": "1.0",
+  "checkpoint_date": "2026-12-08",
+  "purpose": "Durable Gold Star elevation continuity checkpoint; resume from repository state, not chat memory.",
+  "governing_architecture": "Gold Star canonical databank + deterministic fallback is the reliable answer floor; LLM providers are optional intelligence ceiling.",
+  "main_commit": "ef59fc5f44a48ce42361ee4724f2eae879bd269a",
+  "registry_path": "docs/qa/gold_star_registry.json",
+  "registry_blob_sha": "8ad1e62fff4ed6a4d73de9c6748545f158aba02a",
+  "registry_schema_version": "1.1.0",
+  "registry_status": "RECOVERY_IN_PROGRESS",
+  "record_count": 246,
+  "approved_status_record_count": 205,
+  "counts_note": "Counts are structural counts from current main registry JSON; approval status requires record-level authority review and this checkpoint does not certify all records production-ready.",
+  "latest_known_live_e2e": {
+    "gold_star_query_e2e_run": 47959654744,
+    "guide_dual_service_runtime_smoke_run": 47959655236,
+    "historical_test_failure_inventory_run": 47959654833,
+    "prior_result": "PASS as reported in verified preceding checkpoint; re-run against post-PR-2734 main before claiming current release E2E."
+  },
+  "governing_docs": {
+    "architecture": "docs/architecture/GOLD_STAR_FLOOR_LLM_CEILING_GOVERNING_PRINCIPLE.md",
+    "elevation_sop": "docs/qa/GOLD_STAR_ELEVATION_SOP.md",
+    "sop_pr": 2735,
+    "sop_pr_head": "227a60a00ca0e68fa2aa4f4ba4ee4895513e93de",
+    "sop_ci_state": "Final v487-validation was in progress at checkpoint creation; do not merge until complete and all required checks are green."
+  },
+  "next_task": "Implement registry validator/checkpoint automation and record-specific authority-integrity reporting; isolate candidate defects, then run exact answer, related transfer, unrelated separation, provider-failure deterministic-floor, and primary/mirror parity E2E against current main.",
+  "release_boundary": "This checkpoint records a verified baseline and prior E2E evidence. It does not assert current-main post-documentation live E2E or a fully automated elevation pipeline."
+}
