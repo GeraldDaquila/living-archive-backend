@@ -6051,6 +6051,12 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     if intent in {"SAFETY_INTERRUPT", "SAFETY_CONVERSATION"}:
         return payload
 
+    # Task-specific source-boundary recovery is already a complete answer.
+    # Preserve its exact producer/model/text contract before generic language
+    # contracts can flatten it into broad clarification prose.
+    if is_preserved_archive_passage_contrast_recovery(payload):
+        return payload
+
     payload = _normalize_visitor_response_payload(payload)
 
     # Run this independent integrity check even when navigation is suppressed.
