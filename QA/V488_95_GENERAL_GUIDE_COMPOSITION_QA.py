@@ -201,6 +201,29 @@ def main():
         == "First paragraph.\n\nSecond paragraph.",
         "composition sanitizer collapsed meaningful paragraph structure",
     )
+
+    # The mirror exposed a task-adaptive dict as a visitor answer because the
+    # sanitizer stringified non-text values. Both parser lanes must reject it.
+    for field in ("response", "answer"):
+        envelope = (
+            '{"' + field + '":{"completion_criteria":'
+            '["answer_the_actual_request","respect_explicit_constraints",'
+            '"state_material_limits"],"shape":"task_adaptive"}}'
+        )
+        try:
+            composition._parse_factory(
+                [],
+                "What safeguards help local decision-making remain accountable?",
+            )(envelope)
+            raise AssertionError(
+                f"structured {field} payload was rendered as visitor prose"
+            )
+        except ValueError as exc:
+            assert_true(
+                "must be visitor-facing text" in str(exc),
+                f"structured {field} payload failed for the wrong reason: {exc}",
+            )
+
     compressed_result = composition._parse_factory([], "What is the relationship between personal agency and responsibility to others?")(
         '{"response":"Agency means making choices. Responsibility means caring about others.","doorway_title":"","response_shape":"conceptual"}'
     )
