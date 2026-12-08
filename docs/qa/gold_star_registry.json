@@ -13973,7 +13973,10 @@
         }
       },
       "runtime_exact_query_authority": true,
-      "runtime_authority_note": "User-approved exact-question immutable serving only. Not active quality contributor, deterministic fallback eligible, structural transfer, adaptive transfer, or doorway authority."
+      "runtime_authority_note": "User-approved exact-question immutable serving only. Not active quality contributor, deterministic fallback eligible, structural transfer, adaptive transfer, or doorway authority.",
+      "exact_query_aliases": [
+        "Why would anyone choose to raise children in the Philippines when there are many societal problems (poverty, low-trust, high-power distance), as well as natural disasters (typhoons, earthquakes, volcanic eruptions)?"
+      ]
     }
   ],
   "last_reconciliation_note": "Added one user-approved standalone response-quality exemplar for the exact question “How can a person develop discernment under conditions of overload?” after source screenshots were recovered, frozen, and reconciled to the live visitor response. Published doorway post 57464 verified. No runtime authority or display serial allocated.",

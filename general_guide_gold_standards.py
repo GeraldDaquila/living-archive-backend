@@ -196,6 +196,11 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
         standards[question] = {
             # Preserve the canonical question for semantic answer-authority retrieval.
             "query": str(record.get("query") or question),
+            "exact_query_aliases": [
+                str(alias).strip()
+                for alias in (record.get("exact_query_aliases") or [])
+                if str(alias).strip()
+            ],
             "expected_response": answer,
             "benchmark_id": str(record.get("benchmark_id") or ""),
             "status": str(record.get("status") or ""),
@@ -218,7 +223,17 @@ def resolve_exact_gold_standard(question: str) -> Optional[Dict[str, Any]]:
     normalized = _normalize_question(question)
     if not normalized:
         return None
-    return load_approved_standards().get(normalized)
+    standards = load_approved_standards()
+    exact = standards.get(normalized)
+    if exact is not None:
+        return exact
+    # Explicitly registered exact aliases are approved query variants, not fuzzy
+    # semantic transfer. They inherit the frozen answer and same authority scope.
+    for record in standards.values():
+        aliases = record.get("exact_query_aliases") or []
+        if any(_normalize_question(alias) == normalized for alias in aliases):
+            return record
+    return None
 
 
 def find_cross_question_standard_response(question: str, response: str) -> Optional[Dict[str, Any]]:

@@ -19,6 +19,7 @@ PHILIPPINES_FIXTURE = json.loads(
     Path("tests/fixtures/general-guide-philippines-parenting-risk-hope-family-choice-gold-star-2026-12-08.json").read_text(encoding="utf-8")
 )
 PHILIPPINES_QUERY = PHILIPPINES_FIXTURE["query"]
+PHILIPPINES_PARAPHRASE_QUERY = "Why would anyone choose to raise children in the Philippines when there are many societal problems (poverty, low-trust, high-power distance), as well as natural disasters (typhoons, earthquakes, volcanic eruptions)?"
 PHILIPPINES_EXPECTED = PHILIPPINES_FIXTURE["expected_response"]
 RELATED_QUERY = "What safeguards help local decision-making remain accountable when authority is decentralized?"
 UNRELATED_QUERY = "What is a practical way to prune tomato plants for healthy growth?"
@@ -98,13 +99,13 @@ def words(text: str) -> set[str]:
 def validate_case(service: str, kind: str, payload: dict) -> str:
     answer = str(payload["response"]).strip()
     answer_words = words(answer)
-    if kind == "philippines":
+    if kind in {"philippines", "philippines_paraphrase"}:
         if answer != PHILIPPINES_EXPECTED:
             raise AssertionError(
                 f"{service} Philippines Gold Star answer drift: "
                 f"got {len(answer)} chars; expected {len(PHILIPPINES_EXPECTED)} chars"
             )
-        print(f"{service} Philippines exact fixture equality PASS")
+        print(f"{service} Philippines {kind} exact fixture equality PASS")
     elif kind == "exact":
         if answer != EXPECTED_EXACT:
             raise AssertionError(
@@ -144,12 +145,13 @@ def validate_case(service: str, kind: str, payload: dict) -> str:
     return answer
 
 
-live_answers = {kind: {} for kind in ("exact", "philippines", "related", "unrelated")}
+live_answers = {kind: {} for kind in ("exact", "philippines", "philippines_paraphrase", "related", "unrelated")}
 
 for service, base_url in SERVICES.items():
     for kind, query in (
         ("exact", EXACT_QUERY),
         ("philippines", PHILIPPINES_QUERY),
+        ("philippines_paraphrase", PHILIPPINES_PARAPHRASE_QUERY),
         ("related", RELATED_QUERY),
         ("unrelated", UNRELATED_QUERY),
     ):
@@ -157,7 +159,7 @@ for service, base_url in SERVICES.items():
         live_answers[kind][service] = validate_case(service, kind, payload)
 
 # Immutable approved answers require byte-for-byte primary/mirror parity.
-for kind in ("exact", "philippines"):
+for kind in ("exact", "philippines", "philippines_paraphrase"):
     if live_answers[kind]["primary"] != live_answers[kind]["mirror"]:
         raise AssertionError(f"primary/mirror {kind} approved-answer parity FAIL")
     print(
@@ -166,6 +168,6 @@ for kind in ("exact", "philippines"):
     )
 
 print(
-    "Live Gold Star visitor-query E2E PASS: both exact approved answers, "
+    "Live Gold Star visitor-query E2E PASS: exact approved answers, registered paraphrase, "
     "related relevance, unrelated separation, and exact primary/mirror parity."
 )

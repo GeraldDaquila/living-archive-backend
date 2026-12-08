@@ -44,3 +44,26 @@ def test_unreviewed_doorway_record_does_not_override_payload():
     payload = {"response": "answer", "recommendation": {"title": "existing"}}
     standard = {"expected_doorway": None, "doorway_status": "NOT_EVALUATED"}
     assert enforce_exact_gold_star_delivery(payload, standard) == payload
+
+
+def test_observed_unverified_doorway_is_suppressed_at_exact_delivery():
+    payload = {
+        "response": "Frozen canonical answer",
+        "recommendation": {"title": "Observed link", "url": "https://example.invalid/"},
+        "canonical_doorway": {"title": "Observed link", "url": "https://example.invalid/"},
+        "doorway_title": "Observed link",
+        "doorway_url": "https://example.invalid/",
+        "continue_exploring": {"title": "Observed link"},
+    }
+    standard = {
+        "expected_response": "Frozen canonical answer",
+        "expected_doorway": None,
+        "doorway_status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+    }
+    result = enforce_exact_gold_star_delivery(payload, standard)
+    assert result["response"] == "Frozen canonical answer"
+    assert "recommendation" not in result
+    assert "canonical_doorway" not in result
+    assert "doorway_url" not in result
+    assert "continue_exploring" not in result
+    assert result["doorway_selection_status"] == "exact_gold_star_unverified_doorway_suppressed"

@@ -43,10 +43,21 @@ def enforce_exact_gold_star_delivery(
         result["doorway_selection_evaluated"] = True
         result["doorway_selection_source"] = "canonical_gold_star_registry"
         return result
-    if standard.get("doorway_status") != "INTENTIONALLY_NONE_APPROVED":
+    # Observed but unverified doorway metadata is provenance, not visitor
+    # authority. An exact approved answer must not resurrect it through generic
+    # enrichment or a compatibility alias.
+    if standard.get("doorway_status") not in {
+        "INTENTIONALLY_NONE_APPROVED",
+        "OBSERVED_UNVERIFIED_NOT_APPROVED",
+        "LEGACY_INCOMPLETE_NOT_APPROVED",
+    }:
         return result
     for field in _DOORWAY_FIELDS:
         result.pop(field, None)
     result["doorway_decision"] = "INTENTIONALLY_NONE_APPROVED"
-    result["doorway_selection_status"] = "exact_gold_star_approved_no_doorway"
+    result["doorway_selection_status"] = (
+        "exact_gold_star_approved_no_doorway"
+        if standard.get("doorway_status") == "INTENTIONALLY_NONE_APPROVED"
+        else "exact_gold_star_unverified_doorway_suppressed"
+    )
     return result
