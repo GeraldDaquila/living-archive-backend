@@ -430,12 +430,16 @@ def _load_lessons() -> List[Dict[str, Any]]:
         query = str(record.get("query") or "").strip()
         if not benchmark_id or not query or benchmark_id in seen:
             continue
-        # Standalone response-quality exemplars are archival, not runtime lessons.
+        # Standalone response-quality exemplars may carry exact-question
+        # authority when explicitly approved for that capability. They remain
+        # excluded from cross-question runtime transfer and semantic indexing;
+        # only their normalized exact query may be served.
         capabilities = record.get("gold_star_capabilities") or {}
-        if (
+        standalone_exemplar = (
             capabilities.get("generation_class") == "user_approved_response_quality_exemplar"
             and capabilities.get("standalone_response_quality_exemplar") is True
-        ):
+        )
+        if standalone_exemplar and not capabilities.get("exact_answer_authority"):
             continue
         variants = record.get("related_question_variants") or []
         if not isinstance(variants, list):
@@ -485,6 +489,7 @@ def _lesson_candidate_payload(x: Dict[str, Any], score: Optional[float], *, exac
         "benchmark_id": x["id"], "score": round(float(score), 3) if score is not None else None, "exact": exact,
         "runtime_transfer": bool(x.get("runtime_transfer")),
         "deterministic_fallback_eligible": bool(x.get("deterministic_fallback_eligible")),
+        "exact_answer_authority": bool(x.get("exact_answer_authority")),
         "query": x["query"], "known_theme": x["known_theme"],
         "assertions": x["assertions"],
         "reasoning_family": x.get("reasoning_family", ""),
