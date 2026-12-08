@@ -4,7 +4,7 @@
   "checkpoint_date": "2026-12-08",
   "purpose": "Durable Gold Star elevation continuity checkpoint; resume from repository state, not chat memory.",
   "governing_architecture": "Gold Star canonical databank + deterministic fallback is the reliable answer floor; LLM providers are optional intelligence ceiling.",
-  "main_commit": "64415b3dafa22b97ca84514fde7e099926a69c78",
+  "main_commit": "0d876ebfae0cc0b685c60e304a5211d0e830a8f6",
   "registry_path": "docs/qa/gold_star_registry.json",
   "registry_blob_sha": "8ad1e62fff4ed6a4d73de9c6748545f158aba02a",
   "registry_schema_version": "1.1.0",
@@ -23,9 +23,9 @@
     "elevation_sop": "docs/qa/GOLD_STAR_ELEVATION_SOP.md",
     "sop_pr": 2735,
     "sop_pr_head": "227a60a00ca0e68fa2aa4f4ba4ee4895513e93de",
-    "sop_ci_state": "Merged after all 8 PR checks passed; main push v487 validation and provider-health workflows triggered, awaiting post-merge completion.",
+    "sop_ci_state": "Merged; post-merge main v487 validation run 47967098225 PASS and provider-health run 47967098280 PASS on checkpoint merge commit.",
     "sop_merge_commit": "64415b3dafa22b97ca84514fde7e099926a69c78"
   },
-  "next_task": "After post-merge CI is green, update this checkpoint PR with current main SHA and validation evidence; then implement registry validator/checkpoint automation and record-specific authority-integrity reporting, followed by current-main live E2E exact answer, related transfer, unrelated separation, provider-failure deterministic-floor, and primary/mirror parity.",
-  "release_boundary": "SOP is merged. Post-merge main validation is in progress; checkpoint and runtime E2E are not yet current-main verified."
+  "next_task": "Run current-main live Gold Star query E2E exact answer, related transfer, unrelated separation, provider-failure deterministic-floor, and primary/mirror parity. Existing registry validator and registry-validation workflow are already implemented; do not duplicate. Record live run IDs and production deploy identities after evidence is obtained.",
+  "release_boundary": "SOP and durable checkpoint merged. Main v487 and provider-health CI pass on 0d876ebfae0cc0b685c60e304a5211d0e830a8f6. Current-main live E2E and deterministic provider-failure/parity acceptance remain pending fresh evidence; historical live runs do not certify this commit."
 }
