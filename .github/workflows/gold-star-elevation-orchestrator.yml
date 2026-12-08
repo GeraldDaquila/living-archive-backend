@@ -78,7 +78,7 @@ jobs:
         run: |
           mkdir -p gold-star-elevation-report
           cat > gold-star-elevation-report/preflight.txt <<'EOF'
-          Candidate: ${{ inputs.candidate_id || github.event.pull_request.head.sha || github.sha }}
+          Candidate: ${{ github.event.inputs.candidate_id || github.event.pull_request.head.sha || github.sha }}
           Ref: ${{ github.ref }}
           Commit: ${{ github.sha }}
           Preflight result is the aggregate status of the preceding required validation steps.
@@ -94,7 +94,7 @@ jobs:
 
   production-e2e:
     name: Post-merge primary/mirror live acceptance
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.run_live_e2e)
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.event.inputs.run_live_e2e == 'true')
     needs: preflight
     runs-on: ubuntu-latest
     timeout-minutes: 20
