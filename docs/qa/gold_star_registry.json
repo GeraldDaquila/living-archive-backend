@@ -13383,7 +13383,8 @@
         "deterministic_fallback_eligible": false,
         "reasoning_family": "political_impartiality_without_false_balance_or_partisan_capture",
         "transferable_discipline": "Apply consistent evidentiary and analytical standards across political identities; distinguish claim types, weight evidence proportionately, expose framing and uncertainty, scrutinize counterarguments, and use a reversal test to detect partisan capture.",
-        "abstention_boundary": "Serve this frozen answer for this exact normalized query only. Do not transfer exact wording to unrelated prompts; preserve topic-specific safeguards and doorway status."
+        "abstention_boundary": "Serve this frozen answer for this exact normalized query only. Do not transfer exact wording to unrelated prompts; preserve topic-specific safeguards and doorway status.",
+        "exact_question_only_serving": true
       },
       "reasoning_family": "political_impartiality_without_false_balance_or_partisan_capture",
       "transferable_lesson": "Impartiality is consistency of method and evidence-weighting, not false balance; political capture is resisted by transparent claim classification, source/framing scrutiny, uncertainty, and standards that survive an identity reversal.",
