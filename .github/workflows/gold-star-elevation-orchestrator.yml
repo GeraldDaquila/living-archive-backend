@@ -6,6 +6,10 @@ on:
     paths:
       - "docs/qa/gold_star_registry.json"
       - "docs/qa/gold_standard_registry.json"
+      - "general_guide_gold_standards.py"
+      - "general_guide_composition.py"
+      - "main.py"
+      - "docs/qa/GOLD_STAR_VERBATIM_MATCH_POLICY.md"
       - "tests/fixtures/general-guide-*-gold-star-*.json"
       - "tests/test_*gold_star*.py"
       - "scripts/validate_gold_star_registry.py"
@@ -18,6 +22,10 @@ on:
     paths:
       - "docs/qa/gold_star_registry.json"
       - "docs/qa/gold_standard_registry.json"
+      - "general_guide_gold_standards.py"
+      - "general_guide_composition.py"
+      - "main.py"
+      - "docs/qa/GOLD_STAR_VERBATIM_MATCH_POLICY.md"
       - "tests/fixtures/general-guide-*-gold-star-*.json"
       - "tests/test_*gold_star*.py"
       - "scripts/validate_gold_star_registry.py"
