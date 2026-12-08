@@ -194,6 +194,9 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
                 )
             continue
         standards[question] = {
+            # Preserve the canonical question in the runtime record so the
+            # semantic answer-authority resolver can rank approved questions.
+            "query": str(record.get("query") or question),
             "expected_response": answer,
             "benchmark_id": str(record.get("benchmark_id") or ""),
             "status": str(record.get("status") or ""),
