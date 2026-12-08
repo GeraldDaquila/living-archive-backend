@@ -125,6 +125,7 @@ def test_default_composition_evidence_recovery_keeps_three_paragraph_contract_wh
     }]
 
     monkeypatch.setattr(composition, "route_with_model_bank", lambda **kwargs: None)
+    monkeypatch.setattr(composition, "_resolve_canonical_gold_star_answer", lambda *args, **kwargs: None)
     result = composition.compose(
         use_core=object(),
         query=query,
@@ -146,6 +147,7 @@ def test_default_composition_evidence_recovery_does_not_invent_when_retrieval_is
     import general_guide_composition as composition
 
     monkeypatch.setattr(composition, "route_with_model_bank", lambda **kwargs: None)
+    monkeypatch.setattr(composition, "_resolve_canonical_gold_star_answer", lambda *args, **kwargs: None)
     result = composition.compose(
         use_core=object(),
         query="How does governance differ from administration in practice?",
