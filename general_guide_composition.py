@@ -3700,14 +3700,27 @@ def _composition_response_shape_diagnostic(parsed: Dict[str, Any], raw: str) -> 
 def _normalize_composition_envelope(parsed: Dict[str, Any]) -> Dict[str, Any]:
     """Normalize the observed answer/doorway envelope into the visitor contract.
 
+    Visitor prose must arrive as a string. Never coerce structured task plans,
+    completion criteria, tool payloads, or other mappings into display text.
     Only a string-valued legacy/alternate answer field is accepted. All existing
     strict visitor, grounding, and quality checks still run after normalization.
     Provider-supplied doorway metadata is deliberately ignored; canonical
     navigation is selected independently by the Guide.
     """
     normalized = dict(parsed)
-    if not normalized.get("response") and isinstance(normalized.get("answer"), str):
-        normalized["response"] = normalized["answer"]
+    response = normalized.get("response")
+    answer = normalized.get("answer")
+
+    if response is not None and not isinstance(response, str):
+        raise ValueError(
+            "general composition response must be visitor-facing text, not structured data"
+        )
+    if answer is not None and not isinstance(answer, str):
+        raise ValueError(
+            "general composition alternate answer must be visitor-facing text, not structured data"
+        )
+    if not response and isinstance(answer, str):
+        normalized["response"] = answer
     if not normalized.get("response_shape"):
         normalized["response_shape"] = "general"
     return normalized
