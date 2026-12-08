@@ -196,6 +196,11 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
         standards[question] = {
             # Preserve the canonical question for semantic answer-authority retrieval.
             "query": str(record.get("query") or question),
+            "exact_query_aliases": [
+                str(alias).strip()
+                for alias in (record.get("exact_query_aliases") or [])
+                if str(alias).strip()
+            ],
             "expected_response": answer,
             "benchmark_id": str(record.get("benchmark_id") or ""),
             "status": str(record.get("status") or ""),
