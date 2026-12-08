@@ -197,6 +197,11 @@ from developmental_stage_hierarchy_contract import (
 )
 from narrative_sensemaking_contract import build_narrative_sensemaking_instruction
 from general_guide_gold_standards import resolve_exact_gold_standard as _registered_exact_gold_standard
+from gold_star_canonical_semantic_answer_authority import (
+    resolve_canonical_gold_star_answer as _resolve_canonical_gold_star_answer,
+    rank_canonical_gold_star_questions as _rank_canonical_gold_star_questions,
+)
+
 import comparative_traditions_contract as _comparative_traditions_contract
 from gold_star_lessons import (shadow_observation as _gold_star_shadow_observation, active_quality_contribution as _gold_star_active_quality_contribution)
 from gold_star_evaluation_context import current_evaluation_context as _current_gold_star_evaluation_context
@@ -7147,6 +7152,32 @@ def compose(
             "provider": "gold_standard_registry",
             "model": "approved-reference",
         }
+
+    # Strong semantic equivalents of approved exact-answer Gold Stars are
+    # delivered verbatim from their canonical record. Only exact-answer-authority
+    # records enter this resolver; structural lesson retrieval is not answer
+    # authority. Uncertain similarity abstains to ordinary provider composition.
+    if not integrity_recovery:
+        from general_guide_gold_standards import load_approved_standards as _load_approved_gold_standards
+        semantic_gold_answer = _resolve_canonical_gold_star_answer(
+            question,
+            _load_approved_gold_standards(),
+            semantic_ranker=_rank_canonical_gold_star_questions,
+        )
+        if semantic_gold_answer is not None:
+            _emit_guide_outcome(
+                "deterministic_boundary",
+                source="registered_gold_star_semantic_answer",
+                benchmark_id=semantic_gold_answer.get("benchmark_id"),
+                match_type=semantic_gold_answer.get("match_type"),
+            )
+            return {
+                "response": semantic_gold_answer["canonical_response"],
+                "response_shape": "direct" if len(semantic_gold_answer["canonical_response"].split("\n\n")) <= 2 else "explanatory",
+                "provider": "gold_star_registry",
+                "model": "approved-semantic-reference",
+                "gold_star_answer_match": semantic_gold_answer,
+            }
 
     # This narrow meta-question has a substantive provider-independent answer.
     # Candidate selection rules must remain explainable even when all generation
