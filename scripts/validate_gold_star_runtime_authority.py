@@ -29,7 +29,7 @@ def validate_registry(registry):
         if not isinstance(caps, dict):
             continue
         query = normalize_query(record.get("query"))
-        if caps.get("exact_answer_authority") is True and query:
+        if caps.get("exact_answer_authority") is True and caps.get("active_quality_contributor") is True and query:
             exact_by_query.setdefault(query, []).append(record)
         if record.get("status") == "SUPERSEDED_GOLD_STANDARD":
             for flag in ("exact_answer_authority", "active_quality_contributor", "deterministic_fallback_eligible"):
