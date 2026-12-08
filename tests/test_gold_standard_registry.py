@@ -1127,15 +1127,18 @@ def test_every_approved_gold_star_has_explicit_numbering_state_and_reason():
             assert record.get("numbering_unassigned_reason_code") is None
         else:
             assert record.get("numbering_status") == "UNASSIGNED"
-            assert record.get("numbering_unassigned_reason_code") in {
-                "NO_SERIAL_ALLOCATION_REQUESTED",
-                "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-            }
+            reason_code = record.get("numbering_unassigned_reason_code")
             assert record.get("numbering_unassigned_reason")
-            if record.get("legacy_approval_grandfathered") is True:
-                assert record["numbering_unassigned_reason_code"] == "LEGACY_APPROVED_NO_SERIAL_ALLOCATION"
+            if reason_code == "EXACT_QUERY_AUTHORITY_ONLY_NO_DISPLAY_SERIAL":
+                assert record.get("runtime_exact_query_authority") is True
+                assert record.get("runtime_transfer") is False
+                assert record.get("gold_star_capabilities", {}).get("exact_question_only_serving") is True
+                assert record.get("gold_star_capabilities", {}).get("active_quality_contributor") is False
+                assert record.get("gold_star_capabilities", {}).get("deterministic_fallback_eligible") is False
+            elif record.get("legacy_approval_grandfathered") is True:
+                assert reason_code == "LEGACY_APPROVED_NO_SERIAL_ALLOCATION"
             else:
-                assert record["numbering_unassigned_reason_code"] == "NO_SERIAL_ALLOCATION_REQUESTED"
+                assert reason_code == "NO_SERIAL_ALLOCATION_REQUESTED"
 
 
 
