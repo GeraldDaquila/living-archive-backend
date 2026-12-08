@@ -14,6 +14,9 @@ SERVICES = {
 }
 REGISTRY = json.loads(Path("docs/qa/gold_standard_registry.json").read_text(encoding="utf-8"))
 EXACT_QUERY = "When can decentralization improve stewardship, and when can it weaken accountability?"
+PHILIPPINES_FIXTURE = json.loads(Path("tests/fixtures/general-guide-philippines-parenting-risk-hope-family-choice-gold-star-2026-12-08.json").read_text(encoding="utf-8"))
+PHILIPPINES_QUERY = PHILIPPINES_FIXTURE["query"]
+PHILIPPINES_EXPECTED = PHILIPPINES_FIXTURE["expected_response"]
 RELATED_QUERY = "What safeguards help local decision-making remain accountable when authority is decentralized?"
 UNRELATED_QUERY = "What is a practical way to prune tomato plants for healthy growth?"
 RECORD = next(
@@ -32,7 +35,7 @@ def post_query(base_url: str, query: str) -> dict:
         method="POST",
     )
     last_error = None
-    for attempt in range(1, 4):
+    for attempt in range(1, 6):
         try:
             with urllib.request.urlopen(request, timeout=110) as response:
                 if response.status != 200:
@@ -41,13 +44,13 @@ def post_query(base_url: str, query: str) -> dict:
             break
         except urllib.error.HTTPError as exc:
             last_error = exc
-            if exc.code not in {429, 502, 503, 504} or attempt == 3:
+            if exc.code not in {429, 502, 503, 504} or attempt == 5:
                 raise RuntimeError(f"visitor query gateway error after {attempt} attempt(s): HTTP {exc.code}") from exc
-            print(f"{base_url} transient visitor-query HTTP {exc.code}; retry {attempt}/3 after 12s")
-            time.sleep(12)
+            print(f"{base_url} transient visitor-query HTTP {exc.code}; retry {attempt}/5 with bounded exponential backoff")
+            time.sleep(min(5 * (2 ** (attempt - 1)), 30))
         except (urllib.error.URLError, TimeoutError) as exc:
             last_error = exc
-            if attempt == 3:
+            if attempt == 5:
                 raise RuntimeError(f"visitor query transport failure after {attempt} attempt(s): {type(exc).__name__}") from exc
             print(f"{base_url} transient visitor-query transport error; retry {attempt}/3 after 12s")
             time.sleep(12)
@@ -66,7 +69,11 @@ def words(text: str) -> set[str]:
 def validate_case(service: str, kind: str, query: str, payload: dict) -> str:
     answer = str(payload["response"]).strip()
     answer_words = words(answer)
-    if kind == "exact":
+    if kind == "philippines":
+        if answer != PHILIPPINES_EXPECTED:
+            raise AssertionError(f"{service} Philippines Gold Star answer drift: got {len(answer)} chars; expected {len(PHILIPPINES_EXPECTED)} chars")
+        print(f"{service} Philippines Gold Star fixture equality PASS")
+    elif kind == "exact":
         if answer != EXPECTED_EXACT:
             raise AssertionError(
                 f"{service} exact approved answer drift: got {len(answer)} chars; "
@@ -93,11 +100,12 @@ def validate_case(service: str, kind: str, query: str, payload: dict) -> str:
     return answer
 
 
-live_answers = {kind: {} for kind in ("exact", "related", "unrelated")}
+live_answers = {kind: {} for kind in ("exact", "philippines", "related", "unrelated")}
 
 for service, base_url in SERVICES.items():
     for kind, query in (
         ("exact", EXACT_QUERY),
+        ("philippines", PHILIPPINES_QUERY),
         ("related", RELATED_QUERY),
         ("unrelated", UNRELATED_QUERY),
     ):
@@ -114,4 +122,7 @@ if live_answers["exact"]["primary"] != live_answers["exact"]["mirror"]:
         f"mirror_chars={len(live_answers['exact']['mirror'])}"
     )
 print(f"primary/mirror exact approved-answer parity PASS; chars={len(live_answers['exact']['primary'])}")
-print("Live Gold Star visitor-query E2E PASS: exact canonical replay, related-question relevance, unrelated-topic separation, and exact-answer primary/mirror parity.")
+if live_answers["philippines"]["primary"] != live_answers["philippines"]["mirror"]:
+    raise AssertionError("primary/mirror Philippines Gold Star parity FAIL")
+print("primary/mirror Philippines Gold Star parity PASS")
+print("Live Gold Star visitor-query E2E PASS: both exact approved answers, related relevance, unrelated separation, and replica parity.")
