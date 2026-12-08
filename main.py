@@ -20964,10 +20964,10 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                         )
                     )
                     if (
-                    _provider_candidate_present
-                    and _terminal_exact_standard is None
-                    and not _archive_passage_recovery_authoritative
-                ):
+                        _provider_candidate_present
+                        and _terminal_exact_standard is None
+                        and not _archive_passage_recovery_authoritative
+                    ):
                         from deterministic_answer_recovery import compose_recovery as _compose_quality_floor
                         from visitor_quality_floor_arbitration import choose_visitor_response as _choose_quality_floor
                         _deterministic_floor = str(_compose_quality_floor(query) or "").strip()
@@ -21014,12 +21014,11 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                             })
                             _outer_status = 503
                             print("The Guide final delivery boundary: withheld provider answer because no deterministic floor was available.")
-
-                elif _archive_passage_recovery_authoritative:
-                    print(
-                        "The Guide final delivery boundary: preserved validated "
-                        "Archive passage evidence-boundary recovery."
-                    )
+                    elif _archive_passage_recovery_authoritative:
+                        print(
+                            "The Guide final delivery boundary: preserved validated "
+                            "Archive passage evidence-boundary recovery."
+                        )
                     from gold_star_response_floor import apply_response_floor_boundary
                     _terminal_exact_standard = (
                         None if str(safe_payload.get("intent") or "").upper()
