@@ -36,3 +36,14 @@ def test_policy_docs_distinguish_gold_star_count_from_visitor_quality():
     policy = (Path(__file__).resolve().parents[1] / "docs" / "visitor-quality-floor-arbitration.md").read_text(encoding="utf-8")
     assert "Gold Star counts are inventory metadata, not a satisfaction metric" in policy
     assert "paired responses" in policy
+
+
+def test_canonical_and_deterministic_responses_are_not_misclassified_as_llm_candidates():
+    source = (Path(__file__).resolve().parents[1] / "main.py").read_text(encoding="utf-8")
+    start = source.index("_provider_candidate_present = bool(")
+    end = source.index("from gold_star_response_floor import apply_response_floor_boundary", start)
+    block = source[start:end]
+    assert "deterministic-contract-recovery" in block
+    assert "approved-reference" in block
+    assert "approved-semantic-reference" in block
+    assert "gold_standard_registry" in block
