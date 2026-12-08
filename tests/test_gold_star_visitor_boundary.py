@@ -271,7 +271,7 @@ def test_actual_outer_visitor_boundary_preserves_authoritative_deterministic_com
     response = result["response"].casefold()
     for term in ("growth", "adaptation", "maturity", "integration"):
         assert term in response
-    assert "not a fixed four-step ladder" in response
+    assert "not as a fixed four-step ladder" in response
 
 
 
