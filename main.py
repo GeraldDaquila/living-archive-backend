@@ -20927,6 +20927,25 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                         in {"SAFETY_INTERRUPT", "SAFETY_CONVERSATION"}
                         else _final_exact_gold_standard_authority(query)
                     )
+                    # Semantic Gold Star matches arrive from the canonical resolver
+                    # with an explicit authority envelope. Treat them as immutable
+                    # canonical answers too; exact-query lookup alone would miss
+                    # these and let later response-floor/continuation transforms
+                    # alter the frozen response.
+                    _terminal_semantic_gold_match = safe_payload.get("gold_star_answer_match")
+                    _terminal_semantic_gold_valid = bool(
+                        isinstance(_terminal_semantic_gold_match, dict)
+                        and _terminal_semantic_gold_match.get("matched") is True
+                        and _terminal_semantic_gold_match.get("answer_authority")
+                        == "USER_APPROVED_GOLD_STAR_EXACT_ANSWER_AUTHORITY"
+                        and _terminal_semantic_gold_match.get("verbatim_required") is True
+                        and _terminal_semantic_gold_match.get("semantic_similarity_is_not_authority") is True
+                        and str(_terminal_semantic_gold_match.get("canonical_response") or "").strip()
+                        and str(safe_payload.get("response") or safe_payload.get("answer") or "").strip()
+                        == str(_terminal_semantic_gold_match.get("canonical_response") or "").strip()
+                        and str(safe_payload.get("provider") or "").casefold() == "gold_star_registry"
+                        and str(safe_payload.get("model") or "").casefold() == "approved-semantic-reference"
+                    )
                     _provider_candidate_present = bool(
                         isinstance(safe_payload.get("response_provenance"), dict)
                         and str(safe_payload["response_provenance"].get("class") or "").casefold()
@@ -20996,7 +21015,10 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                         query,
                         safe_payload,
                         _outer_status,
-                        exact_standard=_terminal_exact_standard is not None,
+                        exact_standard=(
+                            _terminal_exact_standard is not None
+                            or _terminal_semantic_gold_valid
+                        ),
                     )
                     # The terminal response floor may rebuild or replace visitor
                     # prose after every earlier composition/finalizer. Re-apply the
@@ -21013,6 +21035,21 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                             safe_payload["response"] = _terminal_continuation_text
                             if "answer" in safe_payload:
                                 safe_payload["answer"] = _terminal_continuation_text
+
+                    # Semantic Gold Star answers are also immutable: reassert the
+                    # canonical response after every downstream transformation.
+                    if (
+                        isinstance(safe_payload, dict)
+                        and _terminal_semantic_gold_valid
+                        and safe_payload.get("ok", True) is True
+                        and 200 <= int(_outer_status) < 300
+                    ):
+                        _terminal_semantic_gold_response = str(
+                            _terminal_semantic_gold_match.get("canonical_response") or ""
+                        ).strip()
+                        safe_payload["response"] = _terminal_semantic_gold_response
+                        if "answer" in safe_payload:
+                            safe_payload["answer"] = _terminal_semantic_gold_response
 
                     # Exact approved answers are immutable at the visitor boundary.
                     # The terminal response contract may perform useful task-specific
