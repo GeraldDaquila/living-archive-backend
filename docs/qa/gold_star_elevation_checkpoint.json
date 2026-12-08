@@ -4,7 +4,7 @@
   "checkpoint_date": "2026-12-08",
   "purpose": "Durable Gold Star elevation continuity checkpoint; resume from repository state, not chat memory.",
   "governing_architecture": "Gold Star canonical databank + deterministic fallback is the reliable answer floor; LLM providers are optional intelligence ceiling.",
-  "main_commit": "85bca86edb37df712816f0669152978329d1b36c",
+  "main_commit": "c3b5c898a3cee7c59760b5c2a0a2185f0697871e",
   "registry_path": "docs/qa/gold_star_registry.json",
   "registry_blob_sha": "8ad1e62fff4ed6a4d73de9c6748545f158aba02a",
   "registry_schema_version": "1.1.0",
@@ -13,12 +13,13 @@
   "approved_status_record_count": 205,
   "counts_note": "Counts are structural counts from current main registry JSON; approval status requires record-level authority review and this checkpoint does not certify all records production-ready.",
   "latest_known_live_e2e": {
-    "gold_star_query_e2e_run": 47969832566,
-    "production_validation_run": 47969832588,
+    "gold_star_query_e2e_run": 47971618739,
+    "production_validation_run": 47971618539,
+    "provider_health_regression_run": 47971618588,
     "guide_dual_service_runtime_smoke_run": 47959655236,
     "historical_test_failure_inventory_run": 47959654833,
-    "run_status": "in_progress at checkpoint refresh; no PASS claim yet",
-    "parity_assertion": "Merged in PR #2737 at 85bca86edb37df712816f0669152978329d1b36c; current-head live workflow 47969832566 now running against primary and mirror"
+    "run_status": "PASS on merged main commit c3b5c898a3cee7c59760b5c2a0a2185f0697871e; live visitor E2E hit both Render endpoints and verified exact canonical registry equality, primary/mirror exact answer equality, related-query relevance, and unrelated-topic isolation.",
+    "parity_assertion": "PR #2738 merged at c3b5c898a3cee7c59760b5c2a0a2185f0697871e. Exact approved answer: 2,301 chars on both services, registry-equal. Related and unrelated answers independently passed relevance/isolation checks; noncanonical general-inquiry wording may differ. Live E2E run #8: 47971618739."
   },
   "governing_docs": {
     "architecture": "docs/architecture/GOLD_STAR_FLOOR_LLM_CEILING_GOVERNING_PRINCIPLE.md",
@@ -26,8 +27,11 @@
     "sop_pr": 2735,
     "sop_pr_head": "227a60a00ca0e68fa2aa4f4ba4ee4895513e93de",
     "sop_ci_state": "Merged; post-merge main v487 validation run 47967098225 PASS and provider-health run 47967098280 PASS on checkpoint merge commit.",
-    "sop_merge_commit": "64415b3dafa22b97ca84514fde7e099926a69c78"
+    "sop_merge_commit": "64415b3dafa22b97ca84514fde7e099926a69c78",
+    "live_e2e_pr": 2738,
+    "live_e2e_merge_commit": "c3b5c898a3cee7c59760b5c2a0a2185f0697871e",
+    "live_e2e_ci_state": "Merged; PR checks passed; post-merge Live Gold Star Query E2E run 47971618739 PASS; v487 production validation run 47971618539 PASS; provider-health regression run 47971618588 PASS."
   },
-  "next_task": "Await current-head v487 production validation run 47969832588 and Live Gold Star Query E2E run 47969832566. Reconcile Render deploy identity for both primary and mirror against 85bca86edb37df712816f0669152978329d1b36c. Then add/run a runtime-integrated deterministic-floor test that forces provider failure/rejection through visitor request composition and proves canonical Gold Star answer returned without provider success; update checkpoint with evidence and preserve open gates until passing.",
-  "release_boundary": "PR #2737 merged at 85bca86edb37df712816f0669152978329d1b36c. Six PR checks passed. Current-head production validation and live E2E including primary/mirror exact answer parity are running (run IDs 47969832588 and 47969832566); neither is yet certified PASS. Provider-failure deterministic-floor runtime test remains open. No full release acceptance claim until all required live, outage-floor, registry integrity, and CI gates are evidenced."
+  "next_task": "Complete remaining governance/elevation gates: conduct record-level authority review for the 246 registry entries (205 status-approved are structural counts only, not release certification); inspect and resolve any schema/duplicate/authority audit findings; capture authorized live Provider Bank smoke evidence when credentials/approval are available; then refresh checkpoint with itemized audit and runtime evidence. Preserve deterministic canonical answer floor and optional provider ceiling.",
+  "release_boundary": "PR #2738 merged at c3b5c898a3cee7c59760b5c2a0a2185f0697871e. Six PR checks passed. Both Render primary and mirror deployed merge SHA and live E2E run #8 (47971618739) PASS: exact canonical answer matches registry and is byte-identical primary/mirror (2,301 chars); related and unrelated visitor queries independently pass relevance/isolation. v487 validation run 47971618539 PASS, including provider-exhaustion recovery regression; provider-health run 47971618588 PASS. Authorized live Provider Bank smoke was skipped. Registry remains RECOVERY_IN_PROGRESS: 246 records, 205 approved-status labels, no record-level production readiness claim. Full elevation/release acceptance remains open until record-level authority audit and authorized live Provider Bank smoke (where possible) are evidenced."
 }
