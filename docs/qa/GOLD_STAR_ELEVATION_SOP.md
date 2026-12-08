@@ -23,7 +23,7 @@ Review once against: directness, substance, coherence, grounding/epistemic disci
 
 ### 2.1 Visitor-quality floor authority (2026-12-08)
 
-Every newly user-approved Gold Star that preserves a reviewed exact query and response is a visitor-facing answer-floor asset by default. Grant exact normalized-query serving and deterministic fallback eligibility for that exact query, then verify canonical replay at the visitor boundary. Exemplar-only status is an explicit exception requiring a clear, query-specific reason; it must not be inferred from classification complexity or missing runtime-transfer flags.
+Every newly user-approved Gold Star that preserves a reviewed exact query and response is a visitor-facing answer-floor asset by default. Grant exact normalized-query serving for that answer and verify canonical replay at the visitor boundary. Deterministic fallback is a separate system-level floor and must remain available for unmatched or provider-failed queries; do not conflate its route eligibility with per-record exact-answer authority. Exemplar-only status without exact serving is an explicit exception requiring a clear, query-specific reason; it must not be inferred from classification complexity or missing runtime-transfer flags.
 
 Exact-query authority does not grant cross-question learning. Structural lesson contribution, semantic retrieval, doorway authority, and provider/model provenance remain separate optional capabilities, each requiring its own evidence and approval. Visitor outcome is the acceptance criterion: exact approved answer where matched, a useful deterministic floor where unmatched or provider-failed, and LLM output only as validated enhancement above that floor.
 
