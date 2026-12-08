@@ -8,14 +8,13 @@ from gold_star_lessons import select_lesson_candidates
 
 
 QUESTION = "How should a person act when they cannot model the whole system?"
+BENCHMARK_ID = "general-guide-act-responsibly-without-whole-system-model-2026-12-06"
 
 
 def test_approved_whole_system_gold_star_is_served_as_exact_query_baseline():
     standard = resolve_exact_gold_standard(QUESTION)
     assert standard is not None
-    assert standard["benchmark_id"] == (
-        "general-guide-act-responsibly-without-whole-system-model-2026-12-06"
-    )
+    assert standard["benchmark_id"] == BENCHMARK_ID
     assert standard["expected_response"].startswith(
         "When a person cannot model the whole system, the most reliable approach"
     )
@@ -28,17 +27,24 @@ def test_non_runtime_exact_gold_star_is_not_transferred_to_paraphrases():
     candidates = select_lesson_candidates(
         "How can I act responsibly when I do not understand the whole system?"
     )
-    assert "general-guide-act-responsibly-without-whole-system-model-2026-12-06" not in {
-        item["benchmark_id"] for item in candidates
-    }
+    assert BENCHMARK_ID not in {item["benchmark_id"] for item in candidates}
 
 
-def test_exact_baseline_remains_exact_answer_authority_without_global_ale_shutdown():
+def test_exact_answer_authority_is_loadable_but_not_cross_question_transfer():
+    # Exact-authority records now count as loaded lessons for registry/count
+    # integrity. That inventory fact must not turn their response into a
+    # structural lesson or authorize paraphrase/fallback transfer.
     candidates = select_lesson_candidates(QUESTION)
-    assert not candidates, "Exact answer authority is isolated from structural lesson selection."
+    matching = [item for item in candidates if item["benchmark_id"] == BENCHMARK_ID]
+    assert len(matching) == 1
+    assert matching[0]["exact"] is True
+    assert matching[0]["exact_answer_authority"] is True
+    assert matching[0]["runtime_transfer"] is False
+    assert matching[0]["deterministic_fallback_eligible"] is False
+
     resolved = resolve_exact_gold_standard(QUESTION)
     assert resolved is not None
-    assert resolved["benchmark_id"] == "general-guide-act-responsibly-without-whole-system-model-2026-12-06"
+    assert resolved["benchmark_id"] == BENCHMARK_ID
 
 
 def test_deterministic_composition_prioritizes_exact_gold_star_before_broad_recovery():
