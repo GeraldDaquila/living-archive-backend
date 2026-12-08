@@ -16,7 +16,8 @@
     "gold_star_query_e2e_run": 47959654744,
     "guide_dual_service_runtime_smoke_run": 47959655236,
     "historical_test_failure_inventory_run": 47959654833,
-    "prior_result": "PASS as reported in verified preceding checkpoint; re-run against post-PR-2734 main before claiming current release E2E."
+    "prior_result": "PASS as reported in verified preceding checkpoint; re-run against post-PR-2734 main before claiming current release E2E.",
+    "parity_assertion": "Added in PR branch qa/gold-star-live-parity-gate-20261208; pending CI and fresh live run"
   },
   "governing_docs": {
     "architecture": "docs/architecture/GOLD_STAR_FLOOR_LLM_CEILING_GOVERNING_PRINCIPLE.md",
@@ -26,6 +27,6 @@
     "sop_ci_state": "Merged; post-merge main v487 validation run 47967098225 PASS and provider-health run 47967098280 PASS on checkpoint merge commit.",
     "sop_merge_commit": "64415b3dafa22b97ca84514fde7e099926a69c78"
   },
-  "next_task": "Run current-main live Gold Star query E2E exact answer, related transfer, unrelated separation, provider-failure deterministic-floor, and primary/mirror parity. Existing registry validator and registry-validation workflow are already implemented; do not duplicate. Record live run IDs and production deploy identities after evidence is obtained.",
-  "release_boundary": "SOP and durable checkpoint merged. Main v487 and provider-health CI pass on 0d876ebfae0cc0b685c60e304a5211d0e830a8f6. Current-main live E2E and deterministic provider-failure/parity acceptance remain pending fresh evidence; historical live runs do not certify this commit."
+  "next_task": "Run the updated live_gold_star_query_smoke.py against both deployed Render services after this QA change merges; it now asserts exact primary/mirror answer equality for exact, related, and unrelated probes. Separately implement and run an explicit runtime-level provider outage/rejection test proving deterministic canonical floor response without provider success. Then refresh checkpoint with exact current main SHA, both deploy IDs, and live run IDs.",
+  "release_boundary": "Current checkpoint main CI is green and historical live query smoke passed exact/related/unrelated on both services. This QA PR adds an explicit cross-service response-parity assertion, but it has not run live yet. Provider-failure deterministic-floor acceptance remains open; do not call release fully accepted until current-main live parity and runtime outage-floor evidence pass."
 }

@@ -92,6 +92,8 @@ def validate_case(service: str, kind: str, query: str, payload: dict) -> None:
     )
 
 
+live_answers = {kind: {} for kind in ("exact", "related", "unrelated")}
+
 for service, base_url in SERVICES.items():
     for kind, query in (
         ("exact", EXACT_QUERY),
@@ -100,5 +102,18 @@ for service, base_url in SERVICES.items():
     ):
         payload = post_query(base_url, query)
         validate_case(service, kind, query, payload)
+        live_answers[kind][service] = str(payload["response"]).strip()
 
-print("Live Gold Star visitor-query E2E PASS: exact replay, bounded related-question transfer, unrelated-topic separation on both Render services.")
+# Require canonical answer parity for every acceptance probe, not merely that
+# each service independently returned a plausible answer.
+for kind, service_answers in live_answers.items():
+    primary = service_answers["primary"]
+    mirror = service_answers["mirror"]
+    if primary != mirror:
+        raise AssertionError(
+            f"primary/mirror {kind} answer parity FAIL: "
+            f"primary_chars={len(primary)}, mirror_chars={len(mirror)}"
+        )
+    print(f"primary/mirror {kind} exact answer parity PASS; chars={len(primary)}")
+
+print("Live Gold Star visitor-query E2E PASS: exact replay, bounded related-question transfer, unrelated-topic separation, and primary/mirror answer parity.")
