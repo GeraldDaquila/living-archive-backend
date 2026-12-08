@@ -1,17 +1,11 @@
 name: Live Gold Star Query E2E
 
+# Manual diagnostic only.
+# Production release acceptance is owned by gold-star-elevation-orchestrator.yml.
+# Do not run two copies of the live smoke suite on the same main push: they
+# duplicate provider-backed requests against the same primary and mirror.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "main.py"
-      - "general_guide_composition.py"
-      - "gold_star_lessons.py"
-      - "docs/qa/gold_standard_registry.json"
-      - "docs/qa/gold_star_registry.json"
-      - "scripts/live_gold_star_query_smoke.py"
-      - ".github/workflows/live-gold-star-query-e2e.yml"
 
 permissions:
   contents: read
@@ -22,8 +16,9 @@ concurrency:
 
 jobs:
   live-query-acceptance:
+    name: Manual live diagnostic (release gate is the orchestrator)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
