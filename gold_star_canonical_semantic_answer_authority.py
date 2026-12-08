@@ -8,6 +8,7 @@ pipeline and is not used as a source of canonical answer text.
 """
 from __future__ import annotations
 
+from functools import lru_cache
 from typing import Any, Dict, List, Optional, Tuple
 
 # Conservative initial operating thresholds. Tune only with reviewed, labeled
