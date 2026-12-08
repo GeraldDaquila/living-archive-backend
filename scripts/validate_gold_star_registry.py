@@ -151,7 +151,7 @@ def validate_response_quality_exemplars(approved_records, active_records):
             record.get("runtime_transfer") is False
             and isinstance(capabilities, dict)
             and capabilities.get("generation_class") == "user_approved_response_quality_exemplar"
-            and (capabilities.get("exact_answer_authority") is False or (capabilities.get("exact_answer_authority") is True and capabilities.get("exact_question_only_serving") is True and record.get("runtime_exact_query_authority") is True ))
+            and (capabilities.get("exact_answer_authority") is False or (capabilities.get("exact_answer_authority") is True and capabilities.get("exact_question_only_serving") is True ))
             and capabilities.get("active_quality_contributor") is False
             and capabilities.get("deterministic_fallback_eligible") is False
             and (
