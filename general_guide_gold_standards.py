@@ -66,10 +66,12 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
         if not isinstance(canonical_record, dict):
             continue
         capabilities = canonical_record.get("gold_star_capabilities") or {}
+        # User-approved Gold Stars are canonical answer assets by default.
+        # The previous per-record exact/runtime-authority flags were needed for
+        # the old exact-only serving model; the governing policy now authorizes
+        # verbatim replay for exact and confidently thematic matches alike.
         if (
             canonical_record.get("status") == "USER_APPROVED_GOLD_STANDARD"
-            and capabilities.get("exact_answer_authority") is True
-            and canonical_record.get("runtime_exact_query_authority") is True
             and str(canonical_record.get("query") or "").strip()
             and str(canonical_record.get("expected_response") or "").strip()
         ):
@@ -197,7 +199,11 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
             "expected_response": answer,
             "benchmark_id": str(record.get("benchmark_id") or ""),
             "status": str(record.get("status") or ""),
-            "reasoning_family": str(capabilities.get("reasoning_family") or ""),
+            "reasoning_family": str(capabilities.get("reasoning_family") or record.get("reasoning_family") or ""),
+            "known_theme": str(record.get("known_theme") or ""),
+            "transferable_lesson": str(record.get("transferable_lesson") or ""),
+            "query_intent": str(record.get("query_intent") or ""),
+            "canonical_query": str(record.get("query") or ""),
             "doorway_title": doorway_title,
             "doorway_url": str(doorway_url) if doorway_url else "",
             "doorway_rationale": doorway_rationale,
@@ -216,6 +222,146 @@ def resolve_exact_gold_standard(question: str) -> Optional[Dict[str, Any]]:
     if not normalized:
         return None
     return load_approved_standards().get(normalized)
+
+
+# Default verbatim answer reuse is governed here, not by per-candidate opt-in.
+# Thematic matching is deliberately conservative and deterministic: it requires
+# multiple topic anchors, a compatible requested task, a strong unique winner,
+# and returns the frozen response without provider paraphrase.
+_VERBATIM_THEME_MIN_SCORE = 0.68
+_VERBATIM_THEME_MIN_SHARED_ANCHORS = 2
+_VERBATIM_THEME_WINNER_MARGIN = 0.08
+_THEME_STOPWORDS = {
+    "a", "an", "and", "are", "as", "at", "be", "been", "being", "but", "by",
+    "can", "could", "did", "do", "does", "for", "from", "get", "give", "how",
+    "i", "if", "in", "into", "is", "it", "me", "my", "of", "on", "or", "our",
+    "person", "should", "that", "the", "their", "them", "there", "this", "to",
+    "under", "use", "was", "we", "what", "when", "where", "which", "who", "why",
+    "will", "with", "would", "you", "your",
+}
+_THEME_CONCEPTS = {
+    "discernment": re.compile(
+        r"\\b(?:discernment|discern|judg(?:e)?ment|judgement|critical thinking|"
+        r"signal and noise|signal from noise|filter question|what truly matters)\\b", re.I
+    ),
+    "overload": re.compile(
+        r"\\b(?:overload(?:ed|ing)?|overwhelm(?:ed|ing)?|information saturation|"
+        r"cognitive load|bombarded|too much information|competing demands|"
+        r"crowded by thoughts|input overload)\\b", re.I
+    ),
+    "attention_focus": re.compile(
+        r"\\b(?:attention|focus(?:ed|ing)?|single.task(?:ing)?|distraction|"
+        r"interruptions?|input channels?)\\b", re.I
+    ),
+    "prioritization": re.compile(
+        r"\\b(?:priorit(?:y|ies|ize|ise|ization|isation)|impact and urgency|"
+        r"filter(?:ing)?|low.value|delegate|decision filter)\\b", re.I
+    ),
+    "self_reflection": re.compile(
+        r"\\b(?:reflective review|self.review|meta.awareness|observe without judgment|"
+        r"curiosity not judgment|daily review)\\b", re.I
+    ),
+}
+
+
+def _topic_anchors(text: Any) -> set[str]:
+    value = str(text or "").casefold()
+    anchors = {name for name, pattern in _THEME_CONCEPTS.items() if pattern.search(value)}
+    words = re.findall(r"[a-z0-9]+", value)
+    for word in words:
+        if word in _THEME_STOPWORDS or len(word) < 4:
+            continue
+        # Small deterministic morphology normalization supports paraphrases
+        # such as "overwhelmed/overwhelming" without fuzzy string guessing.
+        normalized = word
+        for suffix in ("ingly", "edly", "ation", "ments", "ment", "ing", "ed", "ies", "s"):
+            if normalized.endswith(suffix) and len(normalized) - len(suffix) >= 4:
+                normalized = normalized[:-len(suffix)] + ("y" if suffix == "ies" else "")
+                break
+        anchors.add(normalized)
+    return anchors
+
+
+def _question_intent(text: Any) -> str:
+    query = str(text or "").casefold()
+    if re.search(r"\\b(?:difference between|compare|comparison|versus|vs\\.?|distinguish)\\b", query):
+        return "comparison"
+    if re.search(r"\\b(?:why|cause|causes|what leads to|what makes)\\b", query):
+        return "causal_explanation"
+    if re.search(r"\\b(?:what is|define|meaning of|what does .{1,40} mean)\\b", query):
+        return "definition"
+    if re.search(r"\\b(?:should i|should we|which should|choose|decide|decision)\\b", query):
+        return "decision"
+    if re.search(r"\\b(?:how can|how do|how should|how to|develop|build|cultivate|improve|manage|handle|cope|practice|strengthen)\\b", query):
+        return "practical_guidance"
+    return "other"
+
+
+def _thematic_match_score(question: str, record: Dict[str, Any]) -> Dict[str, Any]:
+    incoming_intent = _question_intent(question)
+    record_intent = str(record.get("query_intent") or "").strip() or _question_intent(
+        record.get("canonical_query") or ""
+    )
+    if incoming_intent != record_intent and "other" not in {incoming_intent, record_intent}:
+        return {"eligible": False, "reason": "requested_task_mismatch", "score": 0.0, "shared_anchors": []}
+    incoming = _topic_anchors(question)
+    record_profile = _topic_anchors(" ".join((
+        str(record.get("canonical_query") or ""),
+        str(record.get("known_theme") or ""),
+        str(record.get("reasoning_family") or ""),
+        str(record.get("transferable_lesson") or ""),
+    )))
+    shared = incoming & record_profile
+    if len(shared) < _VERBATIM_THEME_MIN_SHARED_ANCHORS or not incoming or not record_profile:
+        return {"eligible": False, "reason": "insufficient_topic_anchors", "score": 0.0, "shared_anchors": sorted(shared)}
+    incoming_coverage = len(shared) / len(incoming)
+    record_coverage = len(shared) / len(record_profile)
+    score = (0.72 * incoming_coverage) + (0.28 * record_coverage)
+    return {
+        "eligible": score >= _VERBATIM_THEME_MIN_SCORE,
+        "reason": "strong_thematic_match" if score >= _VERBATIM_THEME_MIN_SCORE else "below_similarity_threshold",
+        "score": round(score, 4),
+        "shared_anchors": sorted(shared),
+        "incoming_intent": incoming_intent,
+        "record_intent": record_intent,
+    }
+
+
+def resolve_verbatim_gold_standard(question: str) -> Optional[Dict[str, Any]]:
+    """Serve an approved Gold Star verbatim for exact or strong thematic matches.
+
+    Exact normalized questions always win. Thematic reuse is automatic for all
+    user-approved Gold Stars but intentionally fails closed on weak, ambiguous,
+    or materially different task matches. The returned expected_response is the
+    frozen canonical text; callers must not paraphrase it.
+    """
+    exact = resolve_exact_gold_standard(question)
+    if exact is not None:
+        return {**exact, "match_type": "exact", "match_score": 1.0}
+    normalized = _normalize_question(question)
+    if not normalized:
+        return None
+    standards = load_approved_standards()
+    ranked = []
+    for standard_question, record in standards.items():
+        if standard_question == normalized or record.get("status") != "USER_APPROVED_GOLD_STANDARD":
+            continue
+        match = _thematic_match_score(question, record)
+        if match.get("eligible"):
+            ranked.append((float(match["score"]), standard_question, record, match))
+    ranked.sort(key=lambda item: item[0], reverse=True)
+    if not ranked:
+        return None
+    if len(ranked) > 1 and ranked[0][0] - ranked[1][0] < _VERBATIM_THEME_WINNER_MARGIN:
+        return None
+    score, standard_question, record, match = ranked[0]
+    return {
+        **record,
+        "match_type": "thematic_similarity",
+        "match_score": score,
+        "matched_topic_anchors": match["shared_anchors"],
+        "canonical_question": record.get("canonical_query") or standard_question,
+    }
 
 
 def find_cross_question_standard_response(question: str, response: str) -> Optional[Dict[str, Any]]:
