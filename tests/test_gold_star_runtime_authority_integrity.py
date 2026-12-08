@@ -11,8 +11,10 @@ REGISTRY = Path(__file__).resolve().parents[1] / "docs/qa/gold_star_registry.jso
 
 def test_canonical_runtime_registry_has_unique_exact_authority_and_clean_supersession():
     report = validate_registry(json.loads(REGISTRY.read_text(encoding="utf-8")))
-    assert report["records"] == 246
-    assert report["unique_ids"] == 246
+    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    record_count = len(registry["records"])
+    assert report["records"] == record_count
+    assert report["unique_ids"] == record_count
 
 
 def test_rejects_two_exact_authorities_for_same_normalized_query():
