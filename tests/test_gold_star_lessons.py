@@ -165,6 +165,7 @@ def test_numbering_corruption_does_not_disable_adaptive_learning(tmp_path, monke
             isinstance(record.get("gold_star_capabilities"), dict)
             and record["gold_star_capabilities"].get("generation_class") == "user_approved_response_quality_exemplar"
             and record["gold_star_capabilities"].get("standalone_response_quality_exemplar") is True
+                and not record["gold_star_capabilities"].get("exact_answer_authority")
         )
         for record in registry["records"]
     )
