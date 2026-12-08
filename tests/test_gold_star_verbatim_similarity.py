@@ -3,10 +3,7 @@
 import json
 from pathlib import Path
 
-from general_guide_gold_standards import (
-    resolve_exact_gold_standard,
-    resolve_verbatim_gold_standard,
-)
+from general_guide_gold_standards import resolve_verbatim_gold_standard
 
 ROOT = Path(__file__).resolve().parents[1]
 CANDIDATE_ID = "general-guide-discernment-under-overload-2026-12-08"

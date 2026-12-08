@@ -125,7 +125,6 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
                 )
             continue
         capabilities = record.get("gold_star_capabilities") or {}
-        capabilities = record.get("gold_star_capabilities") or {}
         if capabilities and not bool(capabilities.get("exact_answer_authority")):
             continue
         question = _normalize_question(record.get("query"))
