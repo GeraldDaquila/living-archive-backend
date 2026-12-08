@@ -29,7 +29,7 @@ def test_strong_thematic_paraphrase_resolves_same_answer_verbatim():
     assert result is not None
     assert result["match_type"] == "thematic_similarity"
     assert result["benchmark_id"] == CANDIDATE_ID
-    assert result["expected_response"] == resolve_exact_gold_standard(CANONICAL_QUERY)["expected_response"]
+    assert result["expected_response"] == resolve_verbatim_gold_standard(CANONICAL_QUERY)["expected_response"]
     assert {"discernment", "overload"}.issubset(set(result["matched_topic_anchors"]))
 
 
