@@ -424,12 +424,13 @@ def resolve_verbatim_gold_standard(question: str) -> Optional[Dict[str, Any]]:
     or materially different task matches. The returned expected_response is the
     frozen canonical text; callers must not paraphrase it.
     """
-    exact = resolve_exact_gold_standard(question)
-    if exact is not None:
-        return {**exact, "match_type": "exact", "match_score": 1.0}
     normalized = _normalize_question(question)
     if not normalized:
         return None
+    standards = load_approved_standards()
+    exact = standards.get(normalized)
+    if exact is not None:
+        return {**exact, "match_type": "exact", "match_score": 1.0}
     assets = load_approved_gold_star_assets()
     exact_assets = [record for record in assets if _normalize_question(record.get("canonical_query")) == normalized]
     if exact_assets:
@@ -441,9 +442,10 @@ def resolve_verbatim_gold_standard(question: str) -> Optional[Dict[str, Any]]:
         # guess. A governed exact resolver above may already have selected the
         # approved successor; otherwise this remains a genuine ambiguity.
         return None
-    standards = load_approved_standards()
     ranked = []
-    candidates = list(standards.values()) + assets
+    # Canonical Gold Star assets precede legacy approved standards so the
+    # canonical metadata/theme wins when a benchmark ID appears in both.
+    candidates = assets + list(standards.values())
     seen_ids = set()
     for record in candidates:
         standard_question = _normalize_question(record.get("canonical_query") or record.get("query"))
