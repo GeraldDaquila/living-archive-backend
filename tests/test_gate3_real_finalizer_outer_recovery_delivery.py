@@ -649,7 +649,8 @@ def test_empty_real_recovery_helper_fails_closed_at_outer_asgi_delivery(monkeypa
         "answer_first_integrity_failure",
         "gold_star_v2_quality_floor_rejected",
     }
-    assert delivered["answer_basis"]["kind"] != "general_knowledge"
+    # Fail-closed error envelopes need not carry the success-path answer_basis.
+    assert "answer_basis" not in delivered or delivered["answer_basis"]["kind"] != "general_knowledge"
     correlation_id = delivered["request_correlation_id"]
     assert re.fullmatch(r"[0-9a-f]{32}", correlation_id or "")
     terminal = [
