@@ -1,0 +1,28 @@
+{
+  "benchmark_id": "general-guide-personal-insight-behavioral-change-2026-12-08",
+  "status": "USER_APPROVED_GOLD_STANDARD",
+  "subsystem": "general-purpose-guide",
+  "question": "Why can personal insight fail to produce behavioral change?",
+  "response": "Personal insight often feels like the first step toward change, but insight alone rarely rewires behavior. The archive explains several mechanisms that keep insight from translating into action:\n\n- **Understanding–behavior gap** — A person may alter their cognition, yet if that new understanding cannot sufficiently alter behavior, the system remains aware of its problems without correcting them. The insight stays intellectual while habits and automatic responses persist.\n- **Deeply embedded assumptions** — Core assumptions are learned through repeated lived experiences, becoming indistinguishable from reality. Because they are not enacted by explanation, a sudden insight does not easily overwrite them; old patterns continue to drive behavior.\n- **Self-referential loops** — When insight fails to change behavior, the existing understanding generates behavior, which produces consequences that are then interpreted in ways that preserve the original understanding. This reinforces the status quo and prevents learning from itself.\n- **Ego and identity protection** — The ego helps maintain a coherent sense of self. Insight that threatens that identity can trigger defensive mechanisms—rationalization, denial, or subtle avoidance—that keep behavior unchanged.\n- **Scarcity of experiential evidence** — Insight is often abstract, whereas behavior is shaped by concrete, repeated experiences. Without new lived experiences that confirm the insight, the brain defaults to familiar patterns.\n\nTo move from insight to change, the insight must be paired with repeated, concrete practice that creates new neural pathways, emotional reinforcement, and environmental cues that support the desired behavior. In short, insight is necessary but not sufficient: behavioral change requires experiential learning, habit restructuring, and often a supportive context that aligns with the new understanding.",
+  "screenshot_filename": "image(4).webp",
+  "rating_out_of_10": 9.3,
+  "assistant_assessment_out_of_10": 9.3,
+  "doorway": {
+    "decision": "VISIBLE_CONTINUATION_TITLE_ONLY_NOT_CANONICALIZED",
+    "title": "When Experiencing Change Can Use: The Two Capacities of a Living System",
+    "url": null
+  },
+  "user_reviewed_response": true,
+  "explicit_user_elevation_approval": true,
+  "approval_evidence": "User reviewed screenshot of live Guide visitor-facing response and explicitly instructed “elevate to gold star” on 2026-12-08.",
+  "evidence_boundary": "Screenshot establishes reviewed question, answer, visible interface, and continuation title. Continuation URL, provider invocation provenance, deployment identity, runtime ingestion, held-out transfer, and downstream outcomes are not independently verified.",
+  "admission_boundary": "Standalone response-quality exemplar only; no exact-answer authority, deterministic fallback, active quality contribution, runtime/adaptive transfer, or display serial.",
+  "question_family_review": {
+    "family_id": "qf-personal-insight-behavioral-change-20261208",
+    "classification": "NEW_QUESTION_FAMILY",
+    "reviewed_by": "user",
+    "reviewed_at": "2026-12-08",
+    "rationale": "New exact question submitted for user-approved response-quality admission; registry CI will validate uniqueness and consistency.",
+    "related_benchmark_ids": []
+  }
+}
