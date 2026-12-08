@@ -13828,9 +13828,107 @@
         "related_benchmark_ids": []
       },
       "reasoning_family": "personal_insight_behavioral_change_gap"
+    },
+    {
+      "benchmark_id": "general-guide-discernment-under-overload-2026-12-08",
+      "status": "USER_APPROVED_GOLD_STANDARD",
+      "subsystem": "general-purpose-guide",
+      "query": "How can a person develop discernment under conditions of overload?",
+      "expected_response": "When you're bombarded with information, tasks, or emotional stimuli, developing discernment—the ability to judge what truly matters—requires intentional habits that create mental space and sharpen focus.\n\n1. Create a brief reset routine\n\n- Pause for a minute of deep breathing or a short walk. This lowers physiological arousal, giving the prefrontal cortex room to evaluate rather than react.\n\n2. Externalize the overload\n\n- Write down every demand, idea, or worry on a sheet or digital list. Seeing everything outside your head reduces cognitive load and makes patterns visible.\n\n3. Prioritize by impact and urgency\n\n- Use a simple two-by-two matrix: high-impact/high-urgency, high-impact/low-urgency, low-impact/high-urgency, low-impact/low-urgency. Focus first on the quadrant that truly moves your goals forward.\n\n4. Apply a “filter question”\n\n- Before committing to any item, ask: “If I ignore this, will I regret it in a week?” If the answer is no, let it go or delegate.\n\n5. Limit input channels\n\n- Designate specific times for email, news, and social media. Turning off notifications outside those windows prevents constant interruption.\n\n6. Practice reflective review\n\n- At the end of each day, glance over your list and note which items you completed, postponed, or discarded. Notice any recurring low-value patterns and adjust your filters.\n\n7. Build a habit of “single-tasking”\n\n- Choose one priority from the matrix and work on it uninterrupted for a set block (e.g., 25 minutes). Completing a focused chunk reinforces confidence in your judgment.\n\n8. Cultivate curiosity, not judgment, toward overload\n\n- When you feel overwhelmed, observe the sensation (“I feel crowded by thoughts”) without labeling it good or bad. This meta-awareness creates a buffer that lets you choose rather than be driven.\n\nBy repeatedly cycling through these steps—reset, externalize, prioritize, filter, limit, review, single-task, and observe—you train your mind to separate signal from noise even when the environment is saturated. Over time, the process becomes automatic, allowing discernment to emerge under pressure.\n\nNote: The guidance draws on general cognitive-psychology principles and practical productivity techniques. No specific Living Archive source directly addresses this exact question, so the answer is based on well-established knowledge rather than proprietary material.",
+      "expected_doorway": {
+        "title": "Truth in the Age of AI: Why Discernment Is Becoming a Survival Skill",
+        "url": "https://geralddaquila.com/2026/10/19/truth-in-the-age-of-ai-why-discernment-is-becoming-a-survival-skill/",
+        "rationale": "The live Continue Exploring card links to this published Living Archive essay, which examines discernment, truth, verification, context, and judgment in information-rich and AI-mediated environments. The destination title and canonical permalink were verified against published WordPress post 57464."
+      },
+      "doorway_status": "VERIFIED_CANONICAL_DESTINATION",
+      "observed_doorway_title": "Truth in the Age of AI: Why Discernment Is Becoming a Survival Skill",
+      "doorway_note": "This resource offers a related perspective on the question you have raised, and a useful next step if you would like to explore the topic further in the Living Archive.",
+      "rating_out_of_10": 9.4,
+      "assistant_assessment_out_of_10": 9.4,
+      "approval_state": "USER APPROVED GOLD STAR — STANDALONE RESPONSE-QUALITY EXEMPLAR; no exact-answer/runtime authority granted.",
+      "user_reviewed_response": true,
+      "explicit_user_elevation_approval": true,
+      "elevation_approval_evidence": "User explicitly instructed “elevate to gold star” after reviewing the live Guide visitor-facing response screenshot on 2026-12-08; screenshot sequence and exact rendered answer preserved in provenance.",
+      "assertions": [
+        "Preserves the complete visitor-facing answer, including all eight numbered practices and the concluding synthesis, before the separate Continue Exploring card.",
+        "The eight practices are: brief reset routine; externalize overload; prioritize by impact and urgency; apply a filter question; limit input channels; practice reflective review; build single-tasking; cultivate curiosity rather than judgment toward overload.",
+        "Preserves the response's epistemic note that the guidance draws on general cognitive-psychology principles and practical productivity techniques, and that no specific Living Archive source directly addresses the exact question.",
+        "The separate continuation card names Truth in the Age of AI: Why Discernment Is Becoming a Survival Skill and links to published WordPress post 57464 at its canonical permalink.",
+        "Standalone response-quality exemplar only; no exact-answer authority, deterministic fallback, active quality contribution, runtime/adaptive transfer, or display serial is granted."
+      ],
+      "provenance": {
+        "source": "User-provided screenshots of the live Guide visitor-facing Search response, supplied after explicit Gold Star elevation instruction; response text recovered and reconciled across screenshot sequence.",
+        "source_path": "Current conversation uploaded screenshot sequence.",
+        "source_ref": "Explicit user instruction “elevate to gold star” on 2026-12-08 and screenshot attachments image(8).webp, image(9).webp, image(20261208-072557).webp.",
+        "source_date": "2026-12-08",
+        "live_surface": "Guide visitor-facing Search response",
+        "evidence_boundary": "Screenshots establish the visitor question, visible response text, answer structure, note, and continuation card. WordPress post 57464 independently verifies the published doorway title, status, and canonical permalink. This record does not establish provider invocation provenance, runtime ingestion, held-out transfer, production deployment identity, or measured visitor outcomes.",
+        "screenshot_filename": "image(8).webp",
+        "screenshot_sha256": "0fe02d632e85a96828555c33d265797bbd8d5f16f186978b7b6af083c07e83c0",
+        "additional_screenshot_evidence": [
+          {
+            "filename": "image(8).webp",
+            "sha256": "0fe02d632e85a96828555c33d265797bbd8d5f16f186978b7b6af083c07e83c0"
+          },
+          {
+            "filename": "image(9).webp",
+            "sha256": "7b21eabfebb5ed649f8fe1a1f080c95ccb24c234f33ec8e6190bd4ff4b7b12f7"
+          },
+          {
+            "filename": "image(20261208-072557).webp",
+            "sha256": "60fed809dabc1c9257ed3e35d254d410564018c4769cfc095222352f0aa69365"
+          }
+        ],
+        "live_render_verification": {
+          "status": "USER_SUPPLIED_SCREENSHOT_SEQUENCE_RECONCILED_AND_DOORWAY_VERIFIED",
+          "reviewed_at": "2026-12-08",
+          "visitor_question": "How can a person develop discernment under conditions of overload?",
+          "doorway_title": "Truth in the Age of AI: Why Discernment Is Becoming a Survival Skill",
+          "doorway_url": "https://geralddaquila.com/2026/10/19/truth-in-the-age-of-ai-why-discernment-is-becoming-a-survival-skill/",
+          "doorway_card_text": "This resource offers a related perspective on the question you have raised, and a useful next step if you would like to explore the topic further in the Living Archive.",
+          "wordpress_post_id": 57464,
+          "wordpress_status": "publish",
+          "verification_source": "Connected WordPress content lookup returned published post 57464 with the exact title and canonical permalink.",
+          "visual_contract": [
+            "Answer appears before the separate Continue Exploring card.",
+            "All eight numbered recommendations are visible across the supplied screenshot sequence.",
+            "The closing note distinguishes general cognitive-psychology/productivity knowledge from direct Living Archive source coverage.",
+            "Continue Exploring card title matches the published Archive resource.",
+            "Card destination title and canonical permalink resolve to published WordPress post 57464."
+          ]
+        }
+      },
+      "freeze_policy": "Preserve the exact approved expected_response and captured doorway evidence. Substantive changes require explicit user authorization and a separately documented benchmark-version change.",
+      "runtime_transfer": false,
+      "transferable_lesson": "Under overload, create room for judgment by first regulating arousal, externalizing competing demands, prioritizing by impact and urgency, filtering low-value commitments, limiting inputs, reviewing patterns, single-tasking, and observing overload without self-judgment. The lesson is a question-scoped practice sequence, not a universal exact-answer script.",
+      "transfer_boundary": "Standalone response-quality exemplar only. Transfer the general practice discipline when relevant, not the exact wording, eight-step list, or doorway as an automatic template. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is authorized.",
+      "known_theme": "discernment under overload; cognitive load; attention management; information saturation; prioritization; single-tasking; reflective review; meta-awareness; signal and noise; practical cognitive discipline",
+      "gold_star_capabilities": {
+        "generation_class": "user_approved_response_quality_exemplar",
+        "standalone_response_quality_exemplar": true,
+        "exact_answer_authority": false,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
+        "reasoning_family": "discernment_under_overload_practical_cognitive_discipline",
+        "transferable_discipline": "Support discernment during overload with a bounded practice sequence: reset, externalize, prioritize, filter, limit input, review, single-task, and observe overload without judgment.",
+        "abstention_boundary": "Do not present the eight practices as a clinical intervention or guaranteed outcome, claim that the Living Archive directly authored the answer, reuse the exact answer/doorway for unrelated questions, or grant exact-answer, deterministic-fallback, active-contributor, runtime/adaptive-transfer, or serial authority."
+      },
+      "user_approved_at": "2026-12-08",
+      "numbering_status": "UNASSIGNED",
+      "numbering_unassigned_reason_code": "STANDALONE_RESPONSE_QUALITY_ONLY",
+      "numbering_unassigned_reason": "Standalone response-quality approval only; no display serial allocated.",
+      "question_family_review": {
+        "family_id": "qf-55dabe31255fdf80",
+        "classification": "NEW_QUESTION_FAMILY",
+        "reviewed_by": "user",
+        "reviewed_at": "2026-12-08",
+        "rationale": "The exact normalized question is unique among currently approved canonical records. Conceptually related records address conflicting information or AI's role in discernment but use different exact questions; no exact-query lineage or paired authority is claimed.",
+        "related_benchmark_ids": []
+      },
+      "reasoning_family": "discernment_under_overload_practical_cognitive_discipline"
     }
   ],
-  "last_reconciliation_note": "2026-12-07: All 63 approved response-quality exemplars (including standalone exemplars) activated as bounded structural runtime-learning contributors under explicit owner authorization. Exact answers remain exact-query-only; exemplar wording, claims, examples, citations and doorways are not cross-question transferred. Deterministic fallback remains disabled unless separately authorized. Non-exemplar exact-only and superseded records retain their prior authority state.",
+  "last_reconciliation_note": "Added one user-approved standalone response-quality exemplar for the exact question “How can a person develop discernment under conditions of overload?” after source screenshots were recovered, frozen, and reconciled to the live visitor response. Published doorway post 57464 verified. No runtime authority or display serial allocated.",
   "learning_contract": {
     "contract_id": "living-archive-guide-continuous-learning-loop",
     "contract_version": "1.0.0",
@@ -13960,23 +14058,23 @@
   },
   "integrity_audit": {
     "last_audit_date": "2026-12-08",
-    "approved_gold_star_count": 208,
-    "registry_record_count": 249,
-    "review_reconciliation": "208 approved records: 139 active runtime-transfer contributors and 69 approved non-runtime records.",
+    "approved_gold_star_count": 209,
+    "registry_record_count": 250,
+    "review_reconciliation": "209 approved records: 139 active runtime-transfer contributors and 70 approved non-runtime records.",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
-    "numbering_reconciliation": "208 approved records; 39 assigned display serials; 169 explicitly UNASSIGNED.",
-    "unassigned_approved_gold_star_count": 169,
+    "numbering_reconciliation": "209 approved records; 39 assigned display serials; 170 explicitly UNASSIGNED.",
+    "unassigned_approved_gold_star_count": 170,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 139,
     "exact_query_only_successor_count": 1,
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 1,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "Personal insight and behavioral change: user-approved standalone response-quality exemplar on 2026-12-08; exact-answer authority, runtime transfer, and display serial not granted.",
+    "last_approval": "Discernment under overload: user-approved standalone response-quality exemplar on 2026-12-08; exact-answer authority, runtime transfer, and display serial not granted.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 64,
-    "standalone_response_quality_exemplar_count": 63,
+    "approved_response_quality_exemplar_count": 65,
+    "standalone_response_quality_exemplar_count": 64,
     "active_runtime_contributor_count": 139
   },
   "numbering_policy": {
