@@ -719,7 +719,9 @@
         "source_path": "visitor-provided production screenshot",
         "source_ref": "user-approved live response screenshot, 2026-10-26",
         "source_status": "USER_APPROVED_GOLD_STANDARD",
-        "evidence_boundary": "The screenshot establishes the visitor-facing response shown to the user and the user's explicit request to enter it into the registry. It does not independently verify the doorway URL."
+        "evidence_boundary": "The screenshot establishes the visitor-facing response shown to the user and the user's explicit request to enter it into the registry. It does not independently verify the doorway URL.",
+        "source": "visitor-provided production screenshot",
+        "source_date": "2026-10-26"
       },
       "freeze_policy": "Preserve this approved response. Change expected_response only with explicit user authorization and a separately documented benchmark-version change.",
       "gold_star_capabilities": {
@@ -740,7 +742,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "The screenshot establishes the visitor-facing response shown to the user and the user's explicit request to enter it into the registry. It does not independently verify the doorway URL.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-10-26"
     },
     {
       "subsystem": "general-purpose-guide",
@@ -852,7 +857,9 @@
         "source_ref": "temporary evidence record: GeraldDaquila/gold-standard-exemplars/GOLD_STAR_REGISTRY.md; reconciled into canonical ledger",
         "source_pr": "PR #1240",
         "verification_context": "live visitor-path verification",
-        "approval_date": "2026-11-13"
+        "approval_date": "2026-11-13",
+        "source": "temporary evidence record: GeraldDaquila/gold-standard-exemplars/GOLD_STAR_REGISTRY.md; reconciled into canonical ledger",
+        "source_date": "2026-11-13"
       },
       "freeze_policy": "Frozen approved response and doorway are immutable reference artifacts; future changes require a new approval record rather than silent mutation.",
       "doorway_status": "LEGACY_INCOMPLETE_NOT_APPROVED",
@@ -861,7 +868,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "temporary evidence record: GeraldDaquila/gold-standard-exemplars/GOLD_STAR_REGISTRY.md; reconciled into canonical ledger (supporting source PR #PR #1240; recorded approval date 2026-11-13).",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-13"
     },
     {
       "benchmark_id": "general-guide-community-project-economic-dimensions-gold-star-2026-11-18",
@@ -998,7 +1008,9 @@
         "source_path": "user-provided live Guide screenshot",
         "source_ref": "conversation screenshot dated 2026-10-26",
         "approval_record": "User explicitly requested addition to the Gold Standard registry on 2026-10-26 after assessment; assessed 8.8/10 and meets expectations.",
-        "evidence_boundary": "Screenshot confirms the displayed answer, three-paragraph composition, and doorway title. The doorway URL and backend runtime identity were not independently established by this screenshot."
+        "evidence_boundary": "Screenshot confirms the displayed answer, three-paragraph composition, and doorway title. The doorway URL and backend runtime identity were not independently established by this screenshot.",
+        "source": "user-provided live Guide screenshot",
+        "source_date": "2026-10-26"
       },
       "freeze_policy": "Preserve the approved response verbatim. Changes require explicit user authorization and a separately documented benchmark-version change.",
       "gold_star_capabilities": {
@@ -1019,7 +1031,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "User explicitly requested addition to the Gold Standard registry on 2026-10-26 after assessment; assessed 8.8/10 and meets expectations.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-10-26"
     },
     {
       "benchmark_id": "general-guide-complex-transition-scenario-shift-2026-11-29",
@@ -1126,7 +1141,9 @@
         "source_ref": "user-provided screenshot dated 2026-10-25",
         "source_status": "USER_APPROVED_GOLD_STANDARD",
         "evidence_boundary": "Screenshot establishes a cross-question failure: the displayed answer addressed a different question. The replacement response is an authored canonical benchmark and must be verified against live visitor behavior.",
-        "doorway_reconciliation": "2026-11-15: live continuation reconciled to canonical public asset."
+        "doorway_reconciliation": "2026-11-15: live continuation reconciled to canonical public asset.",
+        "source": "visitor-facing Guide screenshot supplied by user on 2026-10-25",
+        "source_date": "2026-10-25"
       },
       "freeze_policy": "Do not alter expected_response without explicit user authorization and a separately documented benchmark-version change.",
       "runtime_transfer": true,
@@ -1151,7 +1168,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "Screenshot establishes a cross-question failure: the displayed answer addressed a different question. The replacement response is an authored canonical benchmark and must be verified against live visitor behavior.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-10-25"
     },
     {
       "benchmark_id": "general-guide-conceptual-accountability-trust-harm-repair-2026-10-22",
@@ -1206,7 +1226,9 @@
         "approval_record": "Explicit user instruction: 'elevate to gold star' following review of the production visitor screenshot on 2026-11-07.",
         "production_evidence": "User-provided screenshot of the actual production Guide response after deployment of commit c20a3225.",
         "rating_out_of_10": 8.8,
-        "evidence_boundary": "The screenshot establishes the visitor-facing response shown and the user's approval of this exemplar. The continuation doorway title is visible, but its destination URL has not been independently verified; therefore the registry records no URL."
+        "evidence_boundary": "The screenshot establishes the visitor-facing response shown and the user's approval of this exemplar. The continuation doorway title is visible, but its destination URL has not been independently verified; therefore the registry records no URL.",
+        "source": "general_guide_composition.py",
+        "source_date": "2026-11-07"
       },
       "freeze_policy": "Approved Gold Star exemplar. Do not silently rewrite the expected response or alter its approval status. Any wording change requires a separately versioned benchmark and explicit user approval. Evaluate close paraphrases behaviorally; exact runtime replay is reserved for this exact normalized query.",
       "runtime_transfer": true,
@@ -1231,7 +1253,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "Explicit user instruction: 'elevate to gold star' following review of the production visitor screenshot on 2026-11-07.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-07"
     },
     {
       "benchmark_id": "general-guide-consciousness-civilization-gold-standard-2026-11-15",
@@ -1450,14 +1475,19 @@
         "verification_context": "live production behavioral validation with a distinct evidence-backed doorway",
         "approval_date": "2026-11-13",
         "primary_response_provenance": "The approved response was served by the deterministic _contextual_synthesis_recovery() path after the contextual-synthesis classifier detected an upstream source-verification/refusal failure; the doorway was subsequently recovered through active canonical retrieval.",
-        "provenance_verified_date": "2026-11-13"
+        "provenance_verified_date": "2026-11-13",
+        "source": "live visitor-path result following structural contextual-synthesis and canonical doorway repairs, elevated by explicit user approval",
+        "source_date": "2026-11-13"
       },
       "freeze_policy": "Frozen approved response and doorway are immutable reference artifacts; future changes require a new approval record rather than silent mutation.",
       "legacy_approval_grandfathered": true,
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "live visitor-path result following structural contextual-synthesis and canonical doorway repairs, elevated by explicit user approval (supporting source PR #direct canonical ledger addition; recorded approval date 2026-11-13).",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-13"
     },
     {
       "benchmark_id": "general-guide-cosmology-generalization-standards-gold-standard-2026-10-25",
@@ -1480,7 +1510,9 @@
         "source_ref": "user-approved screenshot in conversation dated 2026-10-25",
         "source_status": "USER_APPROVED_GOLD_STANDARD",
         "evidence_boundary": "Screenshot confirms the displayed response and presentation; it does not by itself prove generalization across held-out queries.",
-        "structural_revision": "Explicit user authorization on 2026-11-15 to refine the Gold Star structurally. The revision sharpens the progression from source boundary to corroboration to evidence-calibrated conclusion without broadening the underlying claim."
+        "structural_revision": "Explicit user authorization on 2026-11-15 to refine the Gold Star structurally. The revision sharpens the progression from source boundary to corroboration to evidence-calibrated conclusion without broadening the underlying claim.",
+        "source": "visitor-facing Guide screenshot supplied by user on 2026-10-25",
+        "source_date": "2026-10-25"
       },
       "freeze_policy": "Versioned Gold Star exemplar structurally refined with explicit user authorization on 2026-11-15. Do not change expected_response without explicit user authorization and a separately documented benchmark-version change.",
       "gold_star_capabilities": {
@@ -1501,7 +1533,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "Screenshot confirms the displayed response and presentation; it does not by itself prove generalization across held-out queries.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-10-25"
     },
     {
       "benchmark_id": "general-guide-cross-question-pattern-learning-candidate-gold-star-2026-11-18",
@@ -1705,14 +1740,19 @@
         "source_commit": "41247c69e4c758e17eff84d5525530bbb2f85214",
         "verification_context": "rendered production validation of exact response; doorway evaluated separately and excluded from approved exemplar",
         "approval_date": "2026-11-13",
-        "approval_record": "Explicit user instruction: elevate to gold star."
+        "approval_record": "Explicit user instruction: elevate to gold star.",
+        "source": "live visitor-path calibration result following delegated-judgment structural recovery, elevated by explicit user approval",
+        "source_date": "2026-11-13"
       },
       "freeze_policy": "Frozen approved response is an immutable reference artifact; future changes require a new approval record rather than silent mutation.",
       "doorway_status": "NOT_APPROVED_CONCEPTUAL_MISMATCH",
       "legacy_approval_grandfathered": true,
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "gold_star_number": 77,
-      "numbering_status": "ASSIGNED"
+      "numbering_status": "ASSIGNED",
+      "elevation_approval_evidence": "Explicit user instruction: elevate to gold star.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-13"
     },
     {
       "benchmark_id": "general-guide-developmental-capacities-distinction-before-synthesis-2026-11-24",
@@ -2383,7 +2423,9 @@
         "live_review_date": "2026-11-15",
         "live_review_query": "How can rules protect human dignity while remaining adaptable?",
         "live_review_rating": "9.5/10",
-        "approval_record": "User reviewed the exact live response and authorized proceeding with canonical Gold Star validation and elevation on 2026-11-15."
+        "approval_record": "User reviewed the exact live response and authorized proceeding with canonical Gold Star validation and elevation on 2026-11-15.",
+        "source": "test_deterministic_answer_recovery.py",
+        "source_date": "2026-11-15"
       },
       "freeze_policy": "Preserve exact accepted response verbatim. Create a dedicated fixture and test separately from the existing October 14 stewardship fixture; do not change use_core.py or claim the deterministic production path generated this answer.",
       "rating": null,
@@ -2418,7 +2460,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "User reviewed the exact live response and authorized proceeding with canonical Gold Star validation and elevation on 2026-11-15.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-15"
     },
     {
       "benchmark_id": "general-guide-externalities-stewardship-governance-2026-11-28",
@@ -2558,7 +2603,9 @@
         "source_ref": "user-approved screenshot in conversation dated 2026-10-25",
         "source_status": "USER_APPROVED_GOLD_STANDARD",
         "evidence_boundary": "Screenshot confirms displayed answer and presentation, but does not establish corpus-grounding for every claim or validate the suggested destination.",
-        "doorway_reconciliation": "2026-11-15: live continuation “The Stewardship Landscape” reconciled to canonical public asset 🧭 The Stewardship Landscape → https://geralddaquila.com/the-stewardship-landscape."
+        "doorway_reconciliation": "2026-11-15: live continuation “The Stewardship Landscape” reconciled to canonical public asset 🧭 The Stewardship Landscape → https://geralddaquila.com/the-stewardship-landscape.",
+        "source": "visitor-facing Guide screenshot supplied by user on 2026-10-25",
+        "source_date": "2026-10-25"
       },
       "freeze_policy": "Do not alter expected_response without explicit user authorization and a separately documented benchmark-version change.",
       "gold_star_capabilities": {
@@ -2579,7 +2626,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "Screenshot confirms displayed answer and presentation, but does not establish corpus-grounding for every claim or validate the suggested destination.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-10-25"
     },
     {
       "benchmark_id": "general-guide-feedback-loops-human-institutions-gold-standard-2026-11-15",
@@ -2661,7 +2711,9 @@
         "approval_note": "User explicitly requested this response be added to the gold-standard entry after reviewing the live visitor-facing screenshot on 2026-10-25. Rated 9.3/10 and judged to meet expectations. Screenshot confirms the exact query, three-paragraph answer, all six principles, and the First Principles doorway.",
         "live_surface": "https://geralddaquila.com/the-guide-find-your-way2/",
         "visitor_e2e_evidence": "User-provided screenshot dated 2026-10-25 shows the exact visitor query and the three-paragraph answer rendered in the Guide UI, followed by the First Principles link and Start another question control.",
-        "evidence_boundary": "Approval applies to the observed answer and presentation for this exact query. It does not establish that unrelated queries should use the same wording or that every deployment environment has independently passed a fresh replay."
+        "evidence_boundary": "Approval applies to the observed answer and presentation for this exact query. It does not establish that unrelated queries should use the same wording or that every deployment environment has independently passed a fresh replay.",
+        "source": "WordPress page 70305",
+        "source_date": "2026-10-25"
       },
       "freeze_policy": "Exact-match only. Do not generalize this response to other questions; broader questions continue through normal evidence-grounded composition.",
       "rating_out_of_10": 9.3,
@@ -2682,7 +2734,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "User explicitly requested this response be added to the gold-standard entry after reviewing the live visitor-facing screenshot on 2026-10-25. Rated 9.3/10 and judged to meet expectations. Screenshot confirms the exact query, three-paragraph answer, all six principles, and the First Principles doorway.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-10-25"
     },
     {
       "benchmark_id": "general-guide-formal-actual-power-structure-gold-standard-2026-11-16",
@@ -2720,7 +2775,8 @@
       "provenance": {
         "source": "explicit_user_review",
         "evidence": "User reviewed the live response, explicitly requested: “fix structurally and turn this into a gold star,” and subsequently directed alignment of the code with the Gold Star rating on 2026-11-16.",
-        "approved_at": "2026-11-16"
+        "approved_at": "2026-11-16",
+        "source_date": "2026-11-16"
       },
       "assertions": [
         "Distinguish formal authority from actual influence by tracing who shapes options, controls information, and can alter outcomes.",
@@ -2809,7 +2865,8 @@
         "approval_basis": "The refined response was reviewed in live production and the user explicitly authorized Gold Star elevation on 2026-11-15.",
         "evidence_boundary": "Exact response wording is frozen from the reviewed live production composition. Transfer authority applies to its structural and reasoning discipline, not to copying its wording or claims into unrelated questions.",
         "source": "Validated and deployed live Guide response reviewed by the user on 2026-11-15.",
-        "source_commit": "6861ad8e42eef31b56f4b5cb481d6de2407884d9"
+        "source_commit": "6861ad8e42eef31b56f4b5cb481d6de2407884d9",
+        "source_date": "2026-10-26"
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
       "runtime_transfer": true,
@@ -2835,7 +2892,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "The refined response was reviewed in live production and the user explicitly authorized Gold Star elevation on 2026-11-15.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-10-26"
     },
     {
       "benchmark_id": "general-guide-fuzzy-fallback-replay-simulated-2026-10-22",
@@ -3464,7 +3524,9 @@
         "source_status": "USER_APPROVED_GOLD_STANDARD",
         "review_rating": "8.8/10",
         "approval_basis": "User reviewed the displayed response, was told it substantially met expectations and the three-paragraph Gold Standard, and then explicitly requested registry inclusion.",
-        "evidence_boundary": "Screenshot confirms the displayed answer, three-paragraph presentation, and doorway title. The live API response separately returned the same doorway title with the URL recorded here; the screenshot alone does not establish backend runtime identity."
+        "evidence_boundary": "Screenshot confirms the displayed answer, three-paragraph presentation, and doorway title. The live API response separately returned the same doorway title with the URL recorded here; the screenshot alone does not establish backend runtime identity.",
+        "source": "visitor-facing Guide screenshot supplied by user on 2026-10-26",
+        "source_date": "2026-10-26"
       },
       "freeze_policy": "Preserve expected_response verbatim. Do not change wording without explicit user authorization and a separately documented benchmark-version change.",
       "gold_star_capabilities": {
@@ -3483,7 +3545,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "User reviewed the displayed response, was told it substantially met expectations and the three-paragraph Gold Standard, and then explicitly requested registry inclusion.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-10-26"
     },
     {
       "benchmark_id": "general-guide-governance-redesign-preaction-questions-gold-standard-2026-10-26",
@@ -3504,7 +3569,9 @@
         "source_path": "visitor-provided production screenshot",
         "source_ref": "user-approved live response screenshot, 2026-10-26",
         "source_status": "USER_APPROVED_GOLD_STANDARD",
-        "evidence_boundary": "Screenshot establishes the response shown to the user and the explicit request to register it. It does not independently verify the doorway URL."
+        "evidence_boundary": "Screenshot establishes the response shown to the user and the explicit request to register it. It does not independently verify the doorway URL.",
+        "source": "visitor-provided production screenshot",
+        "source_date": "2026-10-26"
       },
       "freeze_policy": "Preserve approved response. Change expected_response only with explicit user authorization and a separately documented benchmark-version change.",
       "gold_star_capabilities": {
@@ -3525,7 +3592,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "Screenshot establishes the response shown to the user and the explicit request to register it. It does not independently verify the doorway URL.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-10-26"
     },
     {
       "benchmark_id": "general-guide-growth-within-living-limits-gold-standard-2026-11-15",
@@ -3669,7 +3739,9 @@
         "source_path": "visitor-provided production screenshot",
         "source_ref": "user-approved live response screenshot, 2026-11-15",
         "source_status": "USER_APPROVED_GOLD_STANDARD",
-        "evidence_boundary": "Screenshot establishes the observed response and explicit approval for registry elevation. It does not independently establish a canonical formal definition or doorway URL."
+        "evidence_boundary": "Screenshot establishes the observed response and explicit approval for registry elevation. It does not independently establish a canonical formal definition or doorway URL.",
+        "source": "visitor-provided production screenshot",
+        "source_date": "2026-11-15"
       },
       "freeze_policy": "Preserve approved expected_response. Change only with explicit user authorization and a separately documented benchmark-version change.",
       "gold_star_capabilities": {
@@ -3690,7 +3762,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "User-approved Gold Star elevation following live visitor-path review and registry reconciliation on 2026-11-15.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-15"
     },
     {
       "benchmark_id": "general-guide-human-development-significance-2026-10-24",
@@ -3739,7 +3814,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "User request: 'add to registry for gold standard', following live screenshot review; assistant assessment 9/10, meets expectations, near gold standard.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-10-24"
     },
     {
       "benchmark_id": "general-guide-human-discernment-ai-governance-2026-11-28",
@@ -3961,7 +4039,8 @@
         "evidence_boundary": "Original user-approved Gold Star, structurally revised with explicit user authorization on 2026-11-15; the revision preserves the same conceptual scope while strengthening transferable orientation.",
         "structural_revision": "Explicit user authorization on 2026-11-15 to structurally strengthen the existing Gold Star using recognition → relationship → boundary while preserving its stewardship discipline.",
         "source_date": "2026-10-25",
-        "approval_record": "Explicit user instruction authorized Gold Star elevation on 2026-10-25; structural revision explicitly authorized by the user on 2026-11-15."
+        "approval_record": "Explicit user instruction authorized Gold Star elevation on 2026-10-25; structural revision explicitly authorized by the user on 2026-11-15.",
+        "source": "visitor-facing Guide screenshot supplied by user on 2026-10-25"
       },
       "freeze_policy": "Versioned Gold Star exemplar revised with explicit user authorization on 2026-11-15. Preserve the approved three-part recognition → relationship → boundary structure; further changes require explicit user authorization and a documented benchmark-version change.",
       "gold_star_capabilities": {
@@ -3984,7 +4063,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "Explicit user instruction authorized Gold Star elevation on 2026-10-25; structural revision explicitly authorized by the user on 2026-11-15.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-10-25"
     },
     {
       "benchmark_id": "general-guide-institutional-decline-transition-renewal-2026-11-28",
@@ -4060,7 +4142,9 @@
       "provenance": {
         "source_path": "user-approved live visitor screenshot",
         "source_ref": "conversation 2026-10-26",
-        "evidence_boundary": "User explicitly requested addition to the gold-standard registry after reviewing the live visitor-facing screenshot. Screenshot verifies rendered answer and doorway visually, but does not independently establish backend commit or end-to-end transport behavior."
+        "evidence_boundary": "User explicitly requested addition to the gold-standard registry after reviewing the live visitor-facing screenshot. Screenshot verifies rendered answer and doorway visually, but does not independently establish backend commit or end-to-end transport behavior.",
+        "source": "user-approved live visitor screenshot",
+        "source_date": "2026-10-26"
       },
       "freeze_policy": "Do not change expected_response without explicit user authorization and a separately documented benchmark-version change.",
       "gold_star_capabilities": {
@@ -4081,7 +4165,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "User explicitly requested addition to the gold-standard registry after reviewing the live visitor-facing screenshot. Screenshot verifies rendered answer and doorway visually, but does not independently establish backend commit or end-to-end transport behavior.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-10-26"
     },
     {
       "benchmark_id": "general-guide-integrated-institutional-judgment-ai-staffing-gold-star-2026-11-13",
@@ -4116,7 +4203,9 @@
         "source_ref": "temporary evidence record: GeraldDaquila/gold-standard-exemplars/GOLD_STAR_REGISTRY.md; reconciled into canonical ledger",
         "source_pr": "PR #1240",
         "verification_context": "live visitor-path verification",
-        "approval_date": "2026-11-13"
+        "approval_date": "2026-11-13",
+        "source": "temporary evidence record: GeraldDaquila/gold-standard-exemplars/GOLD_STAR_REGISTRY.md; reconciled into canonical ledger",
+        "source_date": "2026-11-13"
       },
       "freeze_policy": "Frozen approved response and doorway are immutable reference artifacts; future changes require a new approval record rather than silent mutation.",
       "doorway_status": "LEGACY_INCOMPLETE_NOT_APPROVED",
@@ -4128,7 +4217,10 @@
       "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
       "runtime_exact_query_successor": "gs-2026-11-17-ai-workforce-restructuring-successor-candidate",
       "runtime_exact_answer_authority_delegated": true,
-      "runtime_successor_reason": "The original approved response remains preserved as a Gold Star structural-learning exemplar. Its exact-query runtime answer authority is delegated to the governed release candidate while the successor is under live review; this does not withdraw or demote the original Gold Star."
+      "runtime_successor_reason": "The original approved response remains preserved as a Gold Star structural-learning exemplar. Its exact-query runtime answer authority is delegated to the governed release candidate while the successor is under live review; this does not withdraw or demote the original Gold Star.",
+      "elevation_approval_evidence": "temporary evidence record: GeraldDaquila/gold-standard-exemplars/GOLD_STAR_REGISTRY.md; reconciled into canonical ledger (supporting source PR #PR #1240; recorded approval date 2026-11-13).",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-13"
     },
     {
       "benchmark_id": "general-guide-intergenerational-stewardship-gold-standard-2026-10-25",
@@ -4148,7 +4240,8 @@
       "provenance": {
         "source": "Validated and deployed live Guide response reviewed by the user on 2026-11-15.",
         "source_commit": "ab19e2fe2f062c8a087bb32b817e443fd0c442ec",
-        "evidence_boundary": "Exact response wording is frozen from the reviewed live production composition. Transfer authority applies to its structural and reasoning discipline, not to copying its wording or claims into unrelated questions."
+        "evidence_boundary": "Exact response wording is frozen from the reviewed live production composition. Transfer authority applies to its structural and reasoning discipline, not to copying its wording or claims into unrelated questions.",
+        "source_date": "2026-11-15"
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
       "gold_star_capabilities": {
@@ -4170,7 +4263,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "User explicitly approved Gold Star elevation on 2026-11-15 after final review of the validated live response.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-15"
     },
     {
       "benchmark_id": "general-guide-intervention-benefit-burden-power-consent-accountability-2026-11-28",
@@ -4256,7 +4352,9 @@
         "source_ref": "conversation-2026-10-26",
         "approval_record": "User explicitly requested registration as Gold Standard on 2026-10-26 after reviewing the live response and doorway.",
         "evidence_boundary": "The screenshot establishes the displayed answer and doorway title. It does not independently establish the destination URL or prove the doorway's full content relevance.",
-        "review_rating": "Accepted for registry; no numeric rating assigned in this entry."
+        "review_rating": "Accepted for registry; no numeric rating assigned in this entry.",
+        "source": "visitor-facing live screenshot supplied by user",
+        "source_date": "2026-10-26"
       },
       "freeze_policy": "Do not change expected_response or doorway title without a separately documented, user-authorized benchmark-version change.",
       "gold_star_capabilities": {
@@ -4277,7 +4375,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "User explicitly requested registration as Gold Standard on 2026-10-26 after reviewing the live response and doorway.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-10-26"
     },
     {
       "benchmark_id": "general-guide-leverage-point-misuse-gold-standard-2026-10-26",
@@ -4305,7 +4406,9 @@
         "review_rating": "9.5/10",
         "approval_basis": "The visitor-facing response was assessed as meeting expectations and passing the Gold Standard hurdle; the user explicitly requested registry inclusion.",
         "evidence_boundary": "Screenshot confirms the displayed response and three-paragraph presentation. It does not independently verify canonical source traceability or every backend runtime path.",
-        "doorway_selection": "2026-11-15: verified against complete canonical archive crosslink snapshot; selected Case Study 26: The Power Behind the Throne → https://geralddaquila.com/case-study-26."
+        "doorway_selection": "2026-11-15: verified against complete canonical archive crosslink snapshot; selected Case Study 26: The Power Behind the Throne → https://geralddaquila.com/case-study-26.",
+        "source": "visitor-facing Guide screenshot supplied by user on 2026-10-26",
+        "source_date": "2026-10-26"
       },
       "freeze_policy": "Preserve expected_response verbatim. Do not change wording without explicit user authorization and a separately documented benchmark-version change.",
       "gold_star_capabilities": {
@@ -4326,7 +4429,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "The visitor-facing response was assessed as meeting expectations and passing the Gold Standard hurdle; the user explicitly requested registry inclusion.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-10-26"
     },
     {
       "benchmark_id": "general-guide-living-archive-cosmology-gold-standard-2026-10-25",
@@ -4353,7 +4459,9 @@
         "source_status": "published canonical source inspected through Cowboy MCP",
         "approval_note": "Applied as the narrow calibration reference requested by the user: follow the stewardship three-paragraph standard for this exact General Guide question. Wording is grounded in the published article and explicitly limits the scope of the claim.",
         "user_approval": "User explicitly approved promotion to gold standard on 2026-10-25 after reviewing the live visitor-facing screenshot.",
-        "visitor_e2e_evidence": "Screenshot supplied by user on 2026-10-25 shows the exact query submitted and the three-paragraph answer rendered in the Guide UI, with the expected source doorway and Start another question control."
+        "visitor_e2e_evidence": "Screenshot supplied by user on 2026-10-25 shows the exact query submitted and the three-paragraph answer rendered in the Guide UI, with the expected source doorway and Start another question control.",
+        "source": "WordPress post 29209",
+        "source_date": "2026-10-25"
       },
       "freeze_policy": "Exact-match only. Do not generalize this response to other cosmology questions; broader questions continue through normal evidence-grounded composition.",
       "gold_star_capabilities": {
@@ -4372,7 +4480,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "Applied as the narrow calibration reference requested by the user: follow the stewardship three-paragraph standard for this exact General Guide question. Wording is grounded in the published article and explicitly limits the scope of the claim.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-10-25"
     },
     {
       "benchmark_id": "general-guide-living-archive-definition-gold-standard-2026-10-25",
@@ -4396,7 +4507,9 @@
         "source_ref": "user-approved-live-response-2026-10-25",
         "source_status": "USER_APPROVED_GOLD_STANDARD",
         "review_rating": "9.2/10",
-        "approval_basis": "User explicitly requested entry as another gold standard on 2026-10-25."
+        "approval_basis": "User explicitly requested entry as another gold standard on 2026-10-25.",
+        "source": "Live visitor screenshot supplied by user",
+        "source_date": "2026-10-25"
       },
       "freeze_policy": "Do not change expected_response without explicit user authorization and a separately documented benchmark-version change.",
       "gold_star_capabilities": {
@@ -4417,7 +4530,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "User explicitly requested entry as another gold standard on 2026-10-25.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-10-25"
     },
     {
       "benchmark_id": "general-guide-living-archive-purpose-orientation-gold-star-2026-11-13",
@@ -4460,7 +4576,9 @@
         "verification_context": "live production validation of exact foundational answer and canonical doorway",
         "approval_date": "2026-11-13",
         "primary_response_provenance": "The approved response is served by the deterministic _archive_purpose_recovery() path when the narrow foundational purpose question is detected and upstream retrieval/provider failure would otherwise produce a generic non-answer.",
-        "provenance_verified_date": "2026-11-13"
+        "provenance_verified_date": "2026-11-13",
+        "source": "live visitor-path result following terminal purpose recovery and canonical doorway enforcement, elevated by explicit user approval",
+        "source_date": "2026-11-13"
       },
       "freeze_policy": "Frozen approved response and doorway are immutable reference artifacts; future changes require a new approval record rather than silent mutation.",
       "legacy_approval_grandfathered": true,
@@ -4600,7 +4718,9 @@
         "source_status": "USER_APPROVED_GOLD_STANDARD",
         "evidence_boundary": "Screenshot confirms visible response and three-paragraph presentation. It does not alone establish live backend provenance or destination URL.",
         "approval_record": "Explicit user authorization on 2026-11-15 to structurally revise the response and elevate the revised exemplar to the Gold Star standard.",
-        "structural_revision": "The original approved comparison accurately distinguished the four approaches. This revision preserves that distinction while adding an explicit question-to-method orientation layer so the visitor can identify which form of inquiry is most useful."
+        "structural_revision": "The original approved comparison accurately distinguished the four approaches. This revision preserves that distinction while adding an explicit question-to-method orientation layer so the visitor can identify which form of inquiry is most useful.",
+        "source": "visitor-facing Guide screenshot supplied by user on 2026-10-25",
+        "source_date": "2026-10-25"
       },
       "freeze_policy": "Versioned Gold Star exemplar revised with explicit user authorization on 2026-11-15. Do not change expected_response without explicit user authorization and a separately documented benchmark-version change.",
       "gold_star_capabilities": {
@@ -4621,7 +4741,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "Explicit user authorization on 2026-11-15 to structurally revise the response and elevate the revised exemplar to the Gold Star standard.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-10-25"
     },
     {
       "benchmark_id": "general-guide-missing-archive-asset-alternative-2026-11-29",
@@ -4816,7 +4939,9 @@
         "approval_date": "2026-11-13",
         "primary_response_provenance": "The approved response is served by the deterministic modes-of-knowing recovery path for the narrowly recognized dialogue question family.",
         "provenance_verified_date": "2026-11-13",
-        "reconciliation": "The 2026-11-15 elevation reviewed the exact same query, response, and continuation already stored under this canonical benchmark. The duplicate record was consolidated into this authoritative exemplar, preserving the verified doorway and assigning Gold Star #74 to the reconciled canonical record."
+        "reconciliation": "The 2026-11-15 elevation reviewed the exact same query, response, and continuation already stored under this canonical benchmark. The duplicate record was consolidated into this authoritative exemplar, preserving the verified doorway and assigning Gold Star #74 to the reconciled canonical record.",
+        "source": "live visitor-path calibration result following structural recovery repair, elevated by explicit user approval",
+        "source_date": "2026-11-13"
       },
       "freeze_policy": "Frozen approved response and doorway are immutable reference artifacts; future changes require a new approval record rather than silent mutation.",
       "legacy_approval_grandfathered": true,
@@ -5224,7 +5349,9 @@
         "source_commit": "106a300f3fdafe9f5854000cc886c0cd655c1738",
         "verification_context": "rendered production validation of exact response; doorway evaluated separately and excluded from approved exemplar",
         "approval_date": "2026-11-13",
-        "approval_record": "Explicit user instruction: elevate to Gold Star."
+        "approval_record": "Explicit user instruction: elevate to Gold Star.",
+        "source": "live visitor-path calibration result following structural open-question recovery repair, elevated by explicit user approval",
+        "source_date": "2026-11-13"
       },
       "freeze_policy": "Frozen approved response is an immutable reference artifact; future changes require a new approval record rather than silent mutation.",
       "doorway_status": "NOT_APPROVED_CONCEPTUAL_MISMATCH",
@@ -5232,7 +5359,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "gold_star_number": 75,
       "numbering_reconciliation_note": "Explicitly numbered #75 on 2026-11-15 following user review and reconciliation. The exemplar was already canonical and approved; this change reconciles its visible Gold Star sequence without duplicating the record.",
-      "numbering_status": "ASSIGNED"
+      "numbering_status": "ASSIGNED",
+      "elevation_approval_evidence": "Explicit user instruction: elevate to Gold Star.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-13"
     },
     {
       "benchmark_id": "general-guide-operational-discipline-humane-leadership-gold-standard-2026-10-26",
@@ -5256,7 +5386,9 @@
         "source_status": "USER_APPROVED_GOLD_STANDARD",
         "review_rating": "9/10",
         "approval_basis": "The user reviewed the live visitor response, rated it as meeting expectations, and explicitly requested registry inclusion.",
-        "evidence_boundary": "Screenshot confirms the exact displayed three-paragraph answer and the visible doorway title. It does not independently verify the destination URL, canonical content relevance, or all backend runtime paths."
+        "evidence_boundary": "Screenshot confirms the exact displayed three-paragraph answer and the visible doorway title. It does not independently verify the destination URL, canonical content relevance, or all backend runtime paths.",
+        "source": "visitor-facing Guide screenshot supplied by user on 2026-10-26",
+        "source_date": "2026-10-26"
       },
       "freeze_policy": "Preserve expected_response verbatim. Do not change wording without explicit user authorization and a separately documented benchmark-version change.",
       "gold_star_capabilities": {
@@ -5277,7 +5409,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "The user reviewed the live visitor response, rated it as meeting expectations, and explicitly requested registry inclusion.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-10-26"
     },
     {
       "benchmark_id": "general-guide-organizational-transformation-readiness-2026-11-28",
@@ -6518,7 +6653,9 @@
         "verification_context": "live production validation of exact answer and verified canonical doorway",
         "approval_date": "2026-11-13",
         "primary_response_provenance": "The approved response is served by the deterministic _public_predictive_system_recovery() path when the registered public predictive-system reasoning family is detected and upstream retrieval/provider failure would otherwise produce a generic non-answer.",
-        "provenance_verified_date": "2026-11-13"
+        "provenance_verified_date": "2026-11-13",
+        "source": "live visitor-path result following terminal recovery repair and structural Gold Star elevation",
+        "source_date": "2026-11-13"
       },
       "freeze_policy": "Frozen approved response and doorway are immutable reference artifacts; future changes require a new approval record rather than silent mutation.",
       "legacy_approval_grandfathered": true,
@@ -6528,7 +6665,10 @@
       "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
       "runtime_exact_query_successor": "general-guide-public-predictive-systems-constitutional-human-stewardship-gold-star-successor-2026-11-17",
       "runtime_exact_answer_authority_delegated": true,
-      "runtime_successor_reason": "The original approved response remains preserved as a Gold Star structural-learning exemplar. Its exact-query runtime answer authority is delegated to the explicitly approved 2026-11-17 successor, which makes the human-review safeguard operationally precise and completes the verified doorway rationale. This does not withdraw or demote the original Gold Star."
+      "runtime_successor_reason": "The original approved response remains preserved as a Gold Star structural-learning exemplar. Its exact-query runtime answer authority is delegated to the explicitly approved 2026-11-17 successor, which makes the human-review safeguard operationally precise and completes the verified doorway rationale. This does not withdraw or demote the original Gold Star.",
+      "elevation_approval_evidence": "live visitor-path result following terminal recovery repair and structural Gold Star elevation (supporting source PR #PR #1244; recorded approval date 2026-11-13).",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-13"
     },
     {
       "benchmark_id": "general-guide-public-predictive-systems-constitutional-human-stewardship-gold-star-successor-2026-11-17",
@@ -6902,7 +7042,8 @@
       "provenance": {
         "source": "explicit_user_review",
         "evidence": "User explicitly requested: 'fix structurally and turn this into gold star' after reviewing the corrected live response and identifying the missing doorway.",
-        "approved_at": "2026-11-16"
+        "approved_at": "2026-11-16",
+        "source_date": "2026-11-16"
       },
       "assertions": [
         "Distinguish reflective orientation from clinical treatment by purpose, depth, professional role, and scope.",
@@ -6949,14 +7090,19 @@
         "source_ref": "live visitor-path result structurally repaired and then elevated by explicit user approval",
         "source_pr": "direct canonical ledger addition",
         "verification_context": "live production validation following final visitor-boundary repair",
-        "approval_date": "2026-11-13"
+        "approval_date": "2026-11-13",
+        "source": "live visitor-path result structurally repaired and then elevated by explicit user approval",
+        "source_date": "2026-11-13"
       },
       "freeze_policy": "Frozen approved response and doorway are immutable reference artifacts; future changes require a new approval record rather than silent mutation.",
       "legacy_approval_grandfathered": true,
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "live visitor-path result structurally repaired and then elevated by explicit user approval (supporting source PR #direct canonical ledger addition; recorded approval date 2026-11-13).",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-13"
     },
     {
       "benchmark_id": "general-guide-regeneration-beyond-environmental-restoration-gold-standard-2026-11-15",
@@ -7884,7 +8030,9 @@
         "review_rating": "9.2/10",
         "approval_basis": "User explicitly requested addition to the Gold Standard registry after reviewing the visitor-facing screenshot on 2026-10-25.",
         "evidence_boundary": "Screenshot confirms the displayed answer, three-paragraph structure, and visible doorway title. It does not independently verify canonical source traceability, destination URL, or backend runtime identity.",
-        "structural_revision": "Explicit user authorization on 2026-11-15 to structurally refine the existing Gold Star. The revision preserves the First Principle and boundaries while strengthening the visitor's practical orientation from entrusted care to understanding dependencies to acting with the future in mind."
+        "structural_revision": "Explicit user authorization on 2026-11-15 to structurally refine the existing Gold Star. The revision preserves the First Principle and boundaries while strengthening the visitor's practical orientation from entrusted care to understanding dependencies to acting with the future in mind.",
+        "source": "visitor-facing Guide screenshot supplied by user on 2026-10-25",
+        "source_date": "2026-10-25"
       },
       "freeze_policy": "Versioned Gold Star exemplar structurally refined with explicit user authorization on 2026-11-15. Do not change expected_response without explicit user authorization and a separately documented benchmark-version change.",
       "gold_star_capabilities": {
@@ -7905,7 +8053,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "User explicitly requested addition to the Gold Standard registry after reviewing the visitor-facing screenshot on 2026-10-25.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-10-25"
     },
     {
       "benchmark_id": "general-guide-stewardship-repair-after-failure-gold-standard-2026-11-15",
@@ -8037,7 +8188,9 @@
         "source_path": "visitor-facing Guide screenshot supplied by user on 2026-10-25",
         "source_ref": "user-approved screenshot in conversation dated 2026-10-25",
         "source_status": "USER_APPROVED_GOLD_STANDARD",
-        "evidence_boundary": "Screenshot confirms displayed answer and presentation. Suggested doorway destination remains unverified; URL intentionally unset."
+        "evidence_boundary": "Screenshot confirms displayed answer and presentation. Suggested doorway destination remains unverified; URL intentionally unset.",
+        "source": "visitor-facing Guide screenshot supplied by user on 2026-10-25",
+        "source_date": "2026-10-25"
       },
       "freeze_policy": "Do not alter expected_response without explicit user authorization and a separately documented benchmark-version change.",
       "gold_star_capabilities": {
@@ -8058,7 +8211,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "Screenshot confirms displayed answer and presentation. Suggested doorway destination remains unverified; URL intentionally unset.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-10-25"
     },
     {
       "benchmark_id": "general-guide-systems-explanation-vs-everything-connected-gold-standard-2026-11-15",
@@ -8145,14 +8301,19 @@
         "source_ref": "live visitor-path result following structural restriction of generic decision coaching, elevated by explicit user approval",
         "source_pr": "direct canonical ledger addition",
         "verification_context": "live production behavioral validation of explanatory reasoning family",
-        "approval_date": "2026-11-13"
+        "approval_date": "2026-11-13",
+        "source": "live visitor-path result following structural restriction of generic decision coaching, elevated by explicit user approval",
+        "source_date": "2026-11-13"
       },
       "freeze_policy": "Frozen approved response and doorway are immutable reference artifacts; future changes require a new approval record rather than silent mutation.",
       "legacy_approval_grandfathered": true,
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "live visitor-path result following structural restriction of generic decision coaching, elevated by explicit user approval (supporting source PR #direct canonical ledger addition; recorded approval date 2026-11-13).",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-13"
     },
     {
       "benchmark_id": "general-guide-systems-map-useful-false-confidence-gold-standard-2026-11-15",
@@ -8664,7 +8825,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "User requested 'add to registry of gold standards' after reviewing the live answer and expanded disclosure. Prior assessment rated the response 9/10 and approved it as Gold Standard-worthy for general-knowledge fallback.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-10-24"
     },
     {
       "benchmark_id": "general-guide-wise-transition-societal-capacities-2026-11-28",
@@ -8811,7 +8975,10 @@
       "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
       "runtime_exact_query_successor": "general-guide-systems-map-useful-false-confidence-gold-standard-2026-11-15",
       "superseded_by_benchmark_id": "general-guide-systems-map-useful-false-confidence-gold-standard-2026-11-15",
-      "supersession_class": "historical_duplicate_reference_only"
+      "supersession_class": "historical_duplicate_reference_only",
+      "elevation_approval_evidence": "Explicitly elevated by user to Gold Star; migrated from a temporary parallel registry created during same-day reconciliation and normalized into the sole canonical ledger.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-13"
     },
     {
       "benchmark_id": "gs-2026-11-14-bounded-conceptual-orientation-spiritual-bypassing",
@@ -8857,7 +9024,10 @@
         "reason": "The user explicitly authorized allocating #91 to this already-approved, runtime-active spiritual-bypassing exemplar. Its prior proposed #89 was rejected and remains unassigned historically; this is a new contiguous allocation after canonical #90, not a backfill or restoration of #89.",
         "previous_numbering_state": "approved_unnumbered",
         "migration_class": "explicit_user_authorized_numbering_migration"
-      }
+      },
+      "elevation_approval_evidence": "User approved structural refinement and elevation on 2026-11-14.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-14"
     },
     {
       "benchmark_id": "gs-2026-11-14-governance-leadership-management-distinction",
@@ -8882,7 +9052,8 @@
       ],
       "provenance": {
         "source": "Live Guide response reviewed by user on 2026-11-14; structurally revised into an exact-question Gold Star benchmark.",
-        "evidence_boundary": "Canonical benchmark preserves the improved direct distinction and transferable reasoning discipline."
+        "evidence_boundary": "Canonical benchmark preserves the improved direct distinction and transferable reasoning discipline.",
+        "source_date": "2026-11-14"
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
       "gold_star_capabilities": {
@@ -8900,7 +9071,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "User explicitly requested structural elevation to Gold Star on 2026-11-14 after review of the live response and identified relevance gap.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-14"
     },
     {
       "benchmark_id": "gs-2026-11-14-humane-performance-not-instrumental-treatment",
@@ -8940,7 +9114,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "Explicitly elevated by user to Gold Star on 2026-11-14 following live two-server verification.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-14"
     },
     {
       "benchmark_id": "gs-2026-11-14-inner-development-external-systems-feedback-loop",
@@ -8982,7 +9159,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "Elevated after direct review, structural repair of the reciprocal relationship, and explicit user approval.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-14"
     },
     {
       "benchmark_id": "gs-2026-11-14-organizational-culture-ethical-behavior",
@@ -9022,7 +9202,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "Explicitly elevated by user to Gold Star on 2026-11-14 after structural abstention repair and Gold Star refinement.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-14"
     },
     {
       "benchmark_id": "gs-2026-11-14-organizational-learning-from-failure",
@@ -9066,7 +9249,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "User-approved Gold Star reviewed on 2026-11-14. Canonical doorway required at the final visitor boundary so this exact exemplar cannot render as a navigational dead end.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-14"
     },
     {
       "benchmark_id": "gs-2026-11-14-practice-community-feedback-development",
@@ -9221,7 +9407,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "Explicitly elevated by user to Gold Star on 2026-11-14 after live verification of the structural doorway repair.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-14"
     },
     {
       "benchmark_id": "gs-2026-11-14-technical-capability-legitimate-authority",
@@ -9245,7 +9434,8 @@
       "provenance": {
         "source": "Corrected live Guide response reviewed and explicitly approved by user on 2026-11-14.",
         "evidence_boundary": "Canonical benchmark answers the conceptual relationship without claiming Archive-specific evidence beyond the response's stated conceptual distinctions.",
-        "elevation_note": "This record supersedes the earlier premature elevation metadata; the benchmark ID and canonical answer are retained, but approval is now grounded in the user's explicit post-calibration approval."
+        "elevation_note": "This record supersedes the earlier premature elevation metadata; the benchmark ID and canonical answer are retained, but approval is now grounded in the user's explicit post-calibration approval.",
+        "source_date": "2026-11-14"
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
       "gold_star_capabilities": {
@@ -9263,7 +9453,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "User explicitly approved Gold Star elevation on 2026-11-14 after reviewing the corrected live visitor presentation.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-14"
     },
     {
       "benchmark_id": "gs-2026-11-14-tools-and-purposes-distinction",
@@ -9283,7 +9476,8 @@
       ],
       "provenance": {
         "source": "Live Guide response reviewed and approved by user on 2026-11-14.",
-        "evidence_boundary": "Curated conceptual exemplar; doorway is recorded separately from the answer's transferable reasoning."
+        "evidence_boundary": "Curated conceptual exemplar; doorway is recorded separately from the answer's transferable reasoning.",
+        "source_date": "2026-11-14"
       },
       "gold_star_capabilities": {
         "generation_class": "user_approved_curated_exemplar",
@@ -9303,7 +9497,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "User explicitly requested Gold Star elevation after live review on 2026-11-14.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-14"
     },
     {
       "benchmark_id": "gs-2026-11-15-accountable-retrieval",
@@ -9324,7 +9521,8 @@
       ],
       "provenance": {
         "source": "Corrected live Guide response reviewed and explicitly approved by user on 2026-11-15.",
-        "evidence_boundary": "Curated conceptual exemplar. The live presentation showed a continuation title, but its canonical URL was not independently captured during elevation; no doorway is authorized for transfer from this record."
+        "evidence_boundary": "Curated conceptual exemplar. The live presentation showed a continuation title, but its canonical URL was not independently captured during elevation; no doorway is authorized for transfer from this record.",
+        "source_date": "2026-11-15"
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
       "gold_star_capabilities": {
@@ -9342,7 +9540,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "User explicitly approved Gold Star elevation on 2026-11-15 after reviewing the corrected live visitor presentation.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-15"
     },
     {
       "benchmark_id": "gs-2026-11-15-confident-synthesis-fabricated-coherence",
@@ -9364,7 +9565,8 @@
       "provenance": {
         "source": "Corrected live Guide response reviewed and explicitly approved by user on 2026-11-15.",
         "evidence_boundary": "Curated conceptual exemplar. The observed continuation title was 'Attention as Ecology: Why Human Focus Is Becoming a Civilizational Resource', but its canonical URL was not independently captured during elevation; no doorway URL is authorized for transfer from this record.",
-        "doorway_decision": "No canonical continuation URL was independently captured at elevation; user-approved record intentionally authorizes no doorway rather than inventing one."
+        "doorway_decision": "No canonical continuation URL was independently captured at elevation; user-approved record intentionally authorizes no doorway rather than inventing one.",
+        "source_date": "2026-11-15"
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
       "gold_star_capabilities": {
@@ -9382,7 +9584,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "User explicitly approved Gold Star elevation on 2026-11-15 after reviewing the corrected live visitor presentation.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-15"
     },
     {
       "benchmark_id": "gs-2026-11-15-constitutional-reasoning-archives-sense",
@@ -9406,7 +9611,8 @@
       ],
       "provenance": {
         "source": "Live Guide response reviewed and explicitly approved by user on 2026-11-15.",
-        "evidence_boundary": "Curated Archive-specific exemplar. Claims and doorway are authoritative for this approved question; transferable use is limited to structural and epistemic discipline."
+        "evidence_boundary": "Curated Archive-specific exemplar. Claims and doorway are authoritative for this approved question; transferable use is limited to structural and epistemic discipline.",
+        "source_date": "2026-11-15"
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
       "gold_star_capabilities": {
@@ -9424,7 +9630,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "User explicitly approved Gold Star elevation on 2026-11-15 after reviewing the live visitor presentation.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-15"
     },
     {
       "benchmark_id": "gs-2026-11-15-ecological-systems-extractive-economics",
@@ -9445,7 +9654,8 @@
       ],
       "provenance": {
         "source": "Live Guide response reviewed and explicitly approved by user on 2026-11-15.",
-        "evidence_boundary": "Curated conceptual exemplar based on the approved live presentation. The doorway title was observed during review, but no canonical URL was independently verified; no doorway URL is authorized in the canonical record."
+        "evidence_boundary": "Curated conceptual exemplar based on the approved live presentation. The doorway title was observed during review, but no canonical URL was independently verified; no doorway URL is authorized in the canonical record.",
+        "source_date": "2026-11-15"
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
       "gold_star_capabilities": {
@@ -9463,7 +9673,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "User explicitly approved Gold Star elevation on 2026-11-15 after reviewing the live visitor presentation.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-15"
     },
     {
       "benchmark_id": "gs-2026-11-15-regenerative-design-organizational-level",
@@ -9487,7 +9700,8 @@
       ],
       "provenance": {
         "source": "Corrected live Guide response reviewed and explicitly approved by user on 2026-11-15.",
-        "evidence_boundary": "Curated conceptual exemplar. The response is authoritative as an approved composition exemplar and transferable structural discipline; it does not authorize unsupported Archive-specific claims beyond the answer itself."
+        "evidence_boundary": "Curated conceptual exemplar. The response is authoritative as an approved composition exemplar and transferable structural discipline; it does not authorize unsupported Archive-specific claims beyond the answer itself.",
+        "source_date": "2026-11-15"
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
       "gold_star_capabilities": {
@@ -9505,7 +9719,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "User explicitly approved Gold Star elevation on 2026-11-15 after reviewing the corrected live visitor presentation and the Gold Star application-oriented closing.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-15"
     },
     {
       "benchmark_id": "gs-2026-11-16-collapse-adaptation-regeneration",
@@ -11448,7 +11665,8 @@
       ],
       "provenance": {
         "source": "Live Guide response reviewed by user on 2026-11-15; registry candidate records the reviewed composition and corrected doorway before any Gold Star elevation.",
-        "doorway_verification": "Canonical destination verified against archive_crosslink_snapshot.json by exact title and URL."
+        "doorway_verification": "Canonical destination verified against archive_crosslink_snapshot.json by exact title and URL.",
+        "source_date": "2026-11-15"
       },
       "freeze_policy": "calibration_candidate_mutable_until_user_elevation",
       "known_theme": "circularity, regeneration, system renewal, resource circulation, organizational design, long-term system health",
@@ -11473,7 +11691,10 @@
       "legacy_approval_grandfathered_reason": "Approved before the explicit user-review elevation gate was introduced on 2026-11-15; preserved without reconstructing approval evidence.",
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "LEGACY_APPROVED_NO_SERIAL_ALLOCATION",
-      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects."
+      "numbering_unassigned_reason": "This benchmark is retained as a legacy-grandfathered USER_APPROVED_GOLD_STANDARD, but no canonical record-level serial allocation is recorded. Its approval and adaptive-learning eligibility are independent of the optional display serial. Do not infer a number from registry order, the legacy approval count, dates, GitHub PR numbers, or commit subjects.",
+      "elevation_approval_evidence": "User-approved for Gold Star elevation on 2026-11-15; exact-query runtime authority enabled.",
+      "explicit_user_elevation_approval": true,
+      "user_approved_at": "2026-11-15"
     },
     {
       "benchmark_id": "general-guide-applied-gold-star-causal-effect-2026-11-29",
