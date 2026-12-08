@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "docs/qa/gold_standard_registry.json"
+      - "tests/fixtures/general-guide-constitutional-reasoning-institutional-resilience-gold-star-2026-12-08.json"
+      - "tests/test_constitutional_reasoning_institutional_resilience_gold_star.py"
       - "docs/qa/gold_star_registry_batch_audit.json"
       - "tests/test_gold_star_coherence_environments_media_practices.py"
       - "tests/test_gold_star_historical_revalidation_audit.py"
