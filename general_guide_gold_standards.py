@@ -395,7 +395,7 @@ def load_approved_gold_star_assets() -> list[Dict[str, Any]]:
             str(record.get("doorway_status") or "").strip() == "VERIFIED_CANONICAL_DESTINATION"
             and isinstance(doorway, dict)
             and str(doorway.get("title") or "").strip()
-            and re.fullmatch(r"https://geralddaquila\\.com/[^\\s]+", str(doorway.get("url") or ""), re.I)
+            and re.fullmatch(r"https://geralddaquila\.com/[^\s]+", str(doorway.get("url") or ""), re.I)
         )
         capabilities = record.get("gold_star_capabilities") or {}
         assets.append({
