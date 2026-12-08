@@ -241,25 +241,25 @@ _THEME_STOPWORDS = {
 }
 _THEME_CONCEPTS = {
     "discernment": re.compile(
-        r"\\b(?:discernment|discern|judg(?:e)?ment|judgement|critical thinking|"
-        r"signal and noise|signal from noise|filter question|what truly matters)\\b", re.I
+        r"\b(?:discernment|discern|judg(?:e)?ment|judgement|critical thinking|"
+        r"signal and noise|signal from noise|filter question|what truly matters)\b", re.I
     ),
     "overload": re.compile(
-        r"\\b(?:overload(?:ed|ing)?|overwhelm(?:ed|ing)?|information saturation|"
+        r"\b(?:overload(?:ed|ing)?|overwhelm(?:ed|ing)?|information saturation|"
         r"cognitive load|bombarded|too much information|competing demands|"
-        r"crowded by thoughts|input overload)\\b", re.I
+        r"crowded by thoughts|input overload)\b", re.I
     ),
     "attention_focus": re.compile(
-        r"\\b(?:attention|focus(?:ed|ing)?|single.task(?:ing)?|distraction|"
-        r"interruptions?|input channels?)\\b", re.I
+        r"\b(?:attention|focus(?:ed|ing)?|single.task(?:ing)?|distraction|"
+        r"interruptions?|input channels?)\b", re.I
     ),
     "prioritization": re.compile(
-        r"\\b(?:priorit(?:y|ies|ize|ise|ization|isation)|impact and urgency|"
-        r"filter(?:ing)?|low.value|delegate|decision filter)\\b", re.I
+        r"\b(?:priorit(?:y|ies|ize|ise|ization|isation)|impact and urgency|"
+        r"filter(?:ing)?|low.value|delegate|decision filter)\b", re.I
     ),
     "self_reflection": re.compile(
-        r"\\b(?:reflective review|self.review|meta.awareness|observe without judgment|"
-        r"curiosity not judgment|daily review)\\b", re.I
+        r"\b(?:reflective review|self.review|meta.awareness|observe without judgment|"
+        r"curiosity not judgment|daily review)\b", re.I
     ),
 }
 
@@ -284,15 +284,15 @@ def _topic_anchors(text: Any) -> set[str]:
 
 def _question_intent(text: Any) -> str:
     query = str(text or "").casefold()
-    if re.search(r"\\b(?:difference between|compare|comparison|versus|vs\\.?|distinguish)\\b", query):
+    if re.search(r"\b(?:difference between|compare|comparison|versus|vs\.?|distinguish)\b", query):
         return "comparison"
-    if re.search(r"\\b(?:why|cause|causes|what leads to|what makes)\\b", query):
+    if re.search(r"\b(?:why|cause|causes|what leads to|what makes)\b", query):
         return "causal_explanation"
-    if re.search(r"\\b(?:what is|define|meaning of|what does .{1,40} mean)\\b", query):
+    if re.search(r"\b(?:what is|define|meaning of|what does .{1,40} mean)\b", query):
         return "definition"
-    if re.search(r"\\b(?:should i|should we|which should|choose|decide|decision)\\b", query):
+    if re.search(r"\b(?:should i|should we|which should|choose|decide|decision)\b", query):
         return "decision"
-    if re.search(r"\\b(?:how can|how do|how should|how to|develop|build|cultivate|improve|manage|handle|cope|practice|strengthen)\\b", query):
+    if re.search(r"\b(?:how can|how do|how should|how to|develop|build|cultivate|improve|manage|handle|cope|practice|strengthen)\b", query):
         return "practical_guidance"
     return "other"
 
