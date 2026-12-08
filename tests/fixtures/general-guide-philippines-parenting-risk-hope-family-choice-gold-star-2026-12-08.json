@@ -10,12 +10,13 @@
   "gold_star_capabilities": {
     "generation_class": "user_approved_response_quality_exemplar",
     "standalone_response_quality_exemplar": true,
-    "exact_answer_authority": false,
+    "exact_answer_authority": true,
     "active_quality_contributor": false,
     "deterministic_fallback_eligible": false,
     "reasoning_family": "parenting_choice_hope_and_risk_within_social_cultural_and_environmental_conditions",
     "transferable_discipline": "For sensitive questions about why people choose family or parenthood within difficult social conditions, acknowledge broadly human motivations and concrete constraints together; avoid moralizing or reducing a population to structural hardship; include locally grounded support systems and cultural context with appropriate qualification; and preserve the epistemic boundary between general explanation and claims about individual motivations or population-level data.",
-    "abstention_boundary": "Do not infer individual reproductive motivations, generalize one family’s choices to all Filipino families, romanticize resilience or kinship, minimize poverty or disaster risk, or claim the Living Archive maintains family-planning data or a diagnostic framework. Standalone response-quality exemplar only: no exact-answer authority, deterministic fallback, active quality contribution, runtime/adaptive transfer, or doorway authority."
+    "abstention_boundary": "Serve the immutable approved answer for this exact normalized question as part of the dependable visitor response floor. Do not generalize the answer or its factual claims to other questions; do not infer individual reproductive motivations, generalize one family’s choices to all Filipino families, romanticize resilience or kinship, minimize poverty or disaster risk, or claim the Living Archive maintains family-planning data or a diagnostic framework. Cross-question structural transfer, doorway authority, and provider provenance are not granted by exact-query approval.",
+    "exact_question_only_serving": true
   },
   "approval_evidence": "User explicitly instructed “elevate to gold star” after supplying the complete exact Guide response text and its visible Continue Exploring link in this conversation on 2026-12-08.",
   "question_family_review": {
@@ -41,5 +42,6 @@
       "permalink": "https://geralddaquila.com/2025/06/05/matriarchy-in-the-shadows-unraveling-gender-dynamics-in-the-philippines/",
       "verification_source": "Published page opened; title and canonical permalink confirmed."
     }
-  }
+  },
+  "runtime_exact_query_authority": true
 }

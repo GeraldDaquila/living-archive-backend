@@ -21,6 +21,12 @@ Capture stable benchmark ID, exact query wording, proposed canonical answer, the
 ### 2. Lightweight quality review
 Review once against: directness, substance, coherence, grounding/epistemic discipline, stewardship quality where relevant, safety/boundary fit, distinct value versus existing answers, and visitor readiness. Numeric rating is a concise signal, not approval. Recommended minimum 9.0/10 with no critical rubric failure. Below threshold: revise, defer, or reject.
 
+### 2.1 Visitor-quality floor authority (2026-12-08)
+
+Every newly user-approved Gold Star that preserves a reviewed exact query and response is a visitor-facing answer-floor asset by default. Grant exact normalized-query serving for that answer and verify canonical replay at the visitor boundary. Deterministic fallback is a separate system-level floor and must remain available for unmatched or provider-failed queries; do not conflate its route eligibility with per-record exact-answer authority. Exemplar-only status without exact serving is an explicit exception requiring a clear, query-specific reason; it must not be inferred from classification complexity or missing runtime-transfer flags.
+
+Exact-query authority does not grant cross-question learning. Structural lesson contribution, semantic retrieval, doorway authority, and provider/model provenance remain separate optional capabilities, each requiring its own evidence and approval. Visitor outcome is the acceptance criterion: exact approved answer where matched, a useful deterministic floor where unmatched or provider-failed, and LLM output only as validated enhancement above that floor.
+
 ### 3. Explicit approval and freeze
 Promotion requires explicit steward/user approval of the exact proposed answer or a documented delegated policy. Record approval state/evidence, approver, date, exact reviewed response/source, rating and brief rationale, freeze policy, and limitations. Do not silently edit frozen text. Substantive changes require new review/approval or explicit supersession. Metadata-only corrections require an audit note.
 

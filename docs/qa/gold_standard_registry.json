@@ -17114,12 +17114,13 @@
       "gold_star_capabilities": {
         "generation_class": "user_approved_response_quality_exemplar",
         "standalone_response_quality_exemplar": true,
-        "exact_answer_authority": false,
+        "exact_answer_authority": true,
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
         "reasoning_family": "parenting_choice_hope_and_risk_within_social_cultural_and_environmental_conditions",
         "transferable_discipline": "For sensitive questions about why people choose family or parenthood within difficult social conditions, acknowledge broadly human motivations and concrete constraints together; avoid moralizing or reducing a population to structural hardship; include locally grounded support systems and cultural context with appropriate qualification; and preserve the epistemic boundary between general explanation and claims about individual motivations or population-level data.",
-        "abstention_boundary": "Do not infer individual reproductive motivations, generalize one family’s choices to all Filipino families, romanticize resilience or kinship, minimize poverty or disaster risk, or claim the Living Archive maintains family-planning data or a diagnostic framework. Standalone response-quality exemplar only: no exact-answer authority, deterministic fallback, active quality contribution, runtime/adaptive transfer, or doorway authority."
+        "abstention_boundary": "Serve the immutable approved answer for this exact normalized question as part of the dependable visitor response floor. Do not generalize the answer or its factual claims to other questions; do not infer individual reproductive motivations, generalize one family’s choices to all Filipino families, romanticize resilience or kinship, minimize poverty or disaster risk, or claim the Living Archive maintains family-planning data or a diagnostic framework. Cross-question structural transfer, doorway authority, and provider provenance are not granted by exact-query approval.",
+        "exact_question_only_serving": true
       },
       "reasoning_family": "parenting_choice_hope_and_risk_within_social_cultural_and_environmental_conditions",
       "transferable_lesson": "A balanced explanation of family choices holds human aspiration, structural constraint, cultural context, local support, and uncertainty together without moral judgment or population-wide claims about individual motives.",
@@ -17137,7 +17138,8 @@
         "rationale": "No approved registry record has the same normalized exact question. This is a new standalone response-quality exemplar and does not claim exact-query serving or runtime-learning authority.",
         "related_benchmark_ids": []
       },
-      "user_approved_at": "2026-12-08"
+      "user_approved_at": "2026-12-08",
+      "runtime_exact_query_authority": true
     }
   ],
   "last_reconciliation_note": "Current registry inventory reconciled on 2026-12-07 from record-level fields: 245 approved; 141 runtime-transfer contributors; 103 response-quality exemplars; 102 standalone exemplars. Historical audit snapshots remain preserved and are not overwritten with current counts. Exact-query-only successor inventory: 1 active record matches the contract's exact-query-only filter; the former audit value of 2 was stale.",
