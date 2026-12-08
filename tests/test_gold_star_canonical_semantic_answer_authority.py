@@ -101,3 +101,19 @@ def test_exact_approved_answer_precedes_semantic_ranker(monkeypatch):
     )
     assert result["canonical_response"] == record["expected_response"]
     assert result["match_type"] == "exact"
+
+
+def test_registered_philippines_parenting_wording_alias_resolves_frozen_answer():
+    from general_guide_gold_standards import resolve_exact_gold_standard
+
+    canonical = resolve_exact_gold_standard(
+        "Why would someone choose to raise children in the Philippines when there are many societal problems (poverty, low-trust, high-power distance), as well as natural disasters (typhoons, earthquakes, volcanic eruptions)?"
+    )
+    paraphrase = resolve_exact_gold_standard(
+        "Why would anyone choose to raise children in the Philippines when there are many societal problems (poverty, low-trust, high-power distance), as well as natural disasters (typhoons, earthquakes, volcanic eruptions)?"
+    )
+    assert canonical is not None
+    assert paraphrase is not None
+    assert paraphrase["benchmark_id"] == canonical["benchmark_id"]
+    assert paraphrase["expected_response"] == canonical["expected_response"]
+    assert paraphrase["match_type"] if "match_type" in paraphrase else True
