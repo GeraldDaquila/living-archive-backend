@@ -45,8 +45,8 @@ def validate_registry(registry):
             successor = by_id.get(successor_id)
             if not successor:
                 errors.append(f"{record.get('benchmark_id')}: missing superseded_by record {successor_id}")
-            elif normalize_query(record.get("query")) != normalize_query(successor.get("query")):
-                errors.append(f"{record.get('benchmark_id')}: supersession query does not match successor")
+            elif record.get("superseded_by") and normalize_query(record.get("query")) != normalize_query(successor.get("query")):
+                errors.append(f"{record.get('benchmark_id')}: exact supersession query does not match successor")
     if errors:
         raise ValueError("\n".join(errors))
     return {"records": len(records), "unique_ids": len(by_id), "exact_authority_queries": len(exact_by_query)}
