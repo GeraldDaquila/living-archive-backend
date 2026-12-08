@@ -17023,7 +17023,7 @@
       "doorway_status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
       "observed_doorway_title": "The Guide's approach to political neutrality",
       "rating_out_of_10": 9.2,
-      "approval_state": "USER APPROVED GOLD STAR — EXACT LIVE SCREENSHOT RESPONSE; STANDALONE RESPONSE-QUALITY EXEMPLAR ONLY",
+      "approval_state": "USER APPROVED GOLD STAR — EXACT QUERY RESPONSE AUTHORITY; LIVE EXACT-ANSWER LOCK",
       "user_reviewed_response": true,
       "explicit_user_elevation_approval": true,
       "elevation_approval_evidence": "Explicit user instruction in this conversation: “elevate to gold star,” following review of the visitor-facing screenshot on 2026-12-07.",
@@ -17040,7 +17040,7 @@
         "live_surface": "Living Archive Guide visitor-facing Search response",
         "source_ref": "current conversation image attachment",
         "approval_evidence": "Explicit user instruction: “elevate to gold star.”",
-        "evidence_boundary": "Screenshot establishes the visitor-facing question and response reviewed by the user. This registry entry freezes the response-quality exemplar only; it does not establish provider invocation provenance, held-out cross-question transfer, runtime authority, active quality contribution, measured visitor outcomes, or a verified canonical doorway URL.",
+        "evidence_boundary": "Exact-query runtime answer authority is granted for the normalized query only. Cross-question transfer, adaptive quality contribution, deterministic fallback, and doorway authority remain withheld.",
         "review_assessment": "Assistant assessment: 9.2/10; not a user-assigned numerical rating.",
         "doorway_verification": {
           "status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
@@ -17055,20 +17055,21 @@
       "gold_star_capabilities": {
         "generation_class": "user_approved_response_quality_exemplar",
         "standalone_response_quality_exemplar": true,
-        "exact_answer_authority": false,
+        "exact_answer_authority": true,
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
         "reasoning_family": "political_impartiality_without_false_balance_or_partisan_capture",
         "transferable_discipline": "Apply consistent evidentiary and analytical standards across political identities; distinguish claim types, weight evidence proportionately, expose framing and uncertainty, scrutinize counterarguments, and use a reversal test to detect partisan capture.",
-        "abstention_boundary": "This is a standalone response-quality exemplar only. Do not transfer its exact wording to unrelated prompts, claim perfect neutrality, treat all claims as equally supported, grant exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or ALE activation."
+        "abstention_boundary": "Serve this frozen answer for this exact normalized query only. Do not transfer exact wording to unrelated prompts; preserve topic-specific safeguards and doorway status."
       },
       "reasoning_family": "political_impartiality_without_false_balance_or_partisan_capture",
       "transferable_lesson": "Impartiality is consistency of method and evidence-weighting, not false balance; political capture is resisted by transparent claim classification, source/framing scrutiny, uncertainty, and standards that survive an identity reversal.",
       "transfer_boundary": "Transfer only the analytical discipline, not exact answer wording, claims, or doorway to unrelated questions.",
       "user_approved_at": "2026-12-07",
       "numbering_status": "UNASSIGNED",
-      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
-      "numbering_unassigned_reason": "Gold Star elevation approved; no human-facing display serial allocation was requested."
+      "runtime_exact_query_authority": true,
+      "numbering_unassigned_reason_code": "EXACT_QUERY_AUTHORITY_ONLY_NO_DISPLAY_SERIAL",
+      "numbering_unassigned_reason": "Explicit approval grants frozen exact-normalized-query answer authority only; no display serial or cross-question learning/transfer authority was granted."
     }
   ],
   "last_reconciliation_note": "Current registry inventory reconciled on 2026-12-07 from record-level fields: 245 approved; 141 runtime-transfer contributors; 103 response-quality exemplars; 102 standalone exemplars. Historical audit snapshots remain preserved and are not overwritten with current counts. Exact-query-only successor inventory: 1 active record matches the contract's exact-query-only filter; the former audit value of 2 was stale.",
@@ -17319,7 +17320,7 @@
     "last_audit_date": "2026-12-07",
     "approved_gold_star_count": 245,
     "registry_record_count": 287,
-    "review_reconciliation": "245 approved records: 141 active runtime-transfer contributors and 104 approved non-runtime records; qualitative review reconciles exactly to the canonical runtime-active cohort.",
+    "review_reconciliation": "245 approved records: 141 active runtime-transfer contributors and 104 approved non-runtime records.",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
     "numbering_reconciliation": "245 approved records; 39 assigned display serials; 206 explicitly UNASSIGNED.",
@@ -17330,10 +17331,10 @@
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 0,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "Decentralization-and-accountability Gold Star approved on 2026-12-07 as an immutable standalone exemplar and bounded structural-learning/quality-floor contributor; no exact-answer authority or serial allocation.",
+    "last_approval": "Political neutrality without false neutrality or partisan capture: exact-query Gold Star authority activated by explicit user instruction on 2026-12-07; answer frozen, no cross-question transfer.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 103,
-    "standalone_response_quality_exemplar_count": 101,
+    "approved_response_quality_exemplar_count": 104,
+    "standalone_response_quality_exemplar_count": 102,
     "active_runtime_contributor_count": 141
   },
   "last_reconciled": "2026-12-07",
