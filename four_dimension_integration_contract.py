@@ -40,7 +40,7 @@ def evaluate_four_dimension_integration_response(response: str) -> dict:
             r"\bspiritual\b.{0,180}\b(?:meaning|purpose|connection|belong|transcend|faith|larger|being)\b"
             r"|\b(?:meaning|purpose|connection|belong|transcend|faith|larger|being)\b.{0,180}\bspiritual\b", text)),
         "cross_dimension_relationship_explained": bool(re.search(
-            r"\b(?:interact|interaction|reinforce|inform one another|shape one another|in relationship|together|coherent whole|alignment|integrat)\b", text)
+            r"\b(?:interact|interaction|reinforce|inform one another|shape one another|in relationship|together|coherent whole|alignment|mutual influence|affect one another|integrat(?:e|ion|ed|ing))\b", text)
             and all(re.search(r"\b" + term + r"\b", text) for term in (
                 "cognitive", "emotional", "ethical", "spiritual"
             ))),
@@ -49,7 +49,7 @@ def evaluate_four_dimension_integration_response(response: str) -> dict:
         "non_perfection_or_non_equivalence_boundary": bool(re.search(
             r"\b(?:does not mean|not mean|not identical|not the same|does not require|not perfect|does not eliminate|can remain in tension|not a fixed sequence)\b", text)),
         "canonical_attribution_bounded": bool(re.search(
-            r"\b(?:general concept|general synthesis|not a canonical definition|without source verification|not claim.*archive|not attribute.*archive|does not claim.*archive)\b", text)),
+            r"\b(?:general concept|general synthesis|general interdisciplinary synthesis|not a canonical definition|without source verification|not claim.*archive|not attribute.*archive|does not claim.*archive)\b", text)),
     }
     failed = [name for name, passed in checks.items() if not passed]
     return {
