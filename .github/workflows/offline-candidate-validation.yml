@@ -37,9 +37,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test_files="$(find . -maxdepth 3 -type f \
-            \( -name 'test_*.py' -o -name '*_test.py' \)
-            -not -path './.git/*' -print -quit)"
+          test_files="$(find . -maxdepth 3 -type f \( -name 'test_*.py' -o -name '*_test.py' \) -not -path './.git/*' -print -quit)"
           if [[ -n "$test_files" ]]; then
             python -m pytest -q
           else
