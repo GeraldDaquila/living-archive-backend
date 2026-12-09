@@ -17,6 +17,9 @@ assert.match(source, /GuideTransportError/);
 assert.match(source, /The Guide could not provide an answer that met its response standards/);
 assert.match(source, /The Guide is temporarily unavailable/);
 assert.doesNotMatch(source, /guidePayloadHasRejectedAnswerState/, "old duplicated semantic validator must stay removed");
+assert.doesNotMatch(source, /data\.ok === false \|\| data\.failure_kind === 'application_contract' \|\| data\.retryable === false/, 'retryable:false is transport policy, not application rejection');
+assert.match(source, /applicationPayload\.ok === false \|\|\\n\s*applicationPayload\.failure_kind === 'application_contract'/, 'fetch gate must accept successful non-retryable recovery payloads');
+assert.match(source, /data\.ok === false \|\| data\.failure_kind === 'application_contract'/, 'payload gate must use the same explicit failure semantics');
 
 const start = source.indexOf("async function fetchUSE(payload, requestLabel)");
 const end = source.indexOf("\n/* ================================================================", start + 1);
