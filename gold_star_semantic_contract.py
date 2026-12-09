@@ -8,6 +8,10 @@ import re
 from typing import Any
 
 from inquiry_family_transfer_contract import classify_inquiry_family
+from discernment_under_overload_contract import (
+    is_discernment_under_overload_question,
+    evaluate_discernment_under_overload_response,
+)
 from cultural_symbol_interpretation_contract import (
     is_cultural_symbol_interpretation_question,
     evaluate_cultural_symbol_interpretation_response,
@@ -54,6 +58,8 @@ def classify_question(query: str) -> dict[str, Any]:
         return {"version": VERSION, "type": "cultural_symbol_interpretation", "confidence": "high"}
     if is_institutional_learning_failure_question(q):
         return {"version": VERSION, "type": "institutional_learning_failure", "confidence": "high"}
+    if is_discernment_under_overload_question(q):
+        return {"version": VERSION, "type": "discernment_under_overload", "confidence": "high"}
 
     inquiry_family = classify_inquiry_family(q).get("family")
     if inquiry_family == "technical_cache_integrity":
@@ -151,7 +157,11 @@ def evaluate_semantic_contract(query: str, payload: Any) -> dict[str, Any]:
     def add(name: str, passed: bool, rationale: str, *, hard: bool = False) -> None:
         checks.append({"name": name, "passed": bool(passed), "rationale": rationale,
                        "severity": "hard" if hard else "review"})
-    if kind == "cultural_symbol_interpretation":
+    if kind == "discernment_under_overload":
+        overload_result = evaluate_discernment_under_overload_response(query, answer)
+        for name, passed in overload_result.get("checks", {}).items():
+            add(name, passed, "Answer how discernment is cultivated when overload disrupts attention and judgment; adjacent decision-governance advice is insufficient.", hard=True)
+    elif kind == "cultural_symbol_interpretation":
         cultural_result = evaluate_cultural_symbol_interpretation_response(query, answer)
         for name, passed in cultural_result.get("checks", {}).items():
             add(name, passed, "Distinguish situated community accounts, practice, internal plurality, outsider standpoint, and permission-aware interpretive authority.", hard=True)
