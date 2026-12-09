@@ -1060,7 +1060,11 @@ def _present_moment_structural_candidate(query: str) -> Optional[Dict[str, Any]]
 
 
 def active_quality_contribution(query: str) -> Optional[Dict[str, Any]]:
-    """Return a bounded candidate set for explicit provider adjudication."""
+    """Return bounded, reviewed structural guidance for explicit provider adjudication."""
+    present_moment = _present_moment_structural_candidate(query)
+    if present_moment is not None:
+        return present_moment
+
     candidates = select_lesson_candidates(query, limit=4)
     if not candidates:
         return None
