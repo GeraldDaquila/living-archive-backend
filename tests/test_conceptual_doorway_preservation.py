@@ -52,6 +52,7 @@ def test_conceptual_question_does_not_suppress_a_verified_doorway(monkeypatch):
     monkeypatch.setattr(guide, "_gold_star_active_quality_contribution", lambda _question: None)
 
     def fake_route(**kwargs):
+        # Mirror the provider-bank call contract, including newer optional ranker inputs.
         raw = json.dumps(expected)
         return {
             "parsed": kwargs["parse"](raw),
