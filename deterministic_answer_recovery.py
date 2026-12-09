@@ -2503,6 +2503,15 @@ def compose_recovery(question, *, underlying_question="", desired_movement=""):
     subject = _clean(underlying_question) or _subject(q)
     lower = q.casefold()
 
+    # Gold Star recovery for discernment under overload: applied triage and review,
+    # not a generic reflective checklist. Keep this narrow route before broad templates.
+    from overload_discernment_gold_star_contract import (
+        is_overload_discernment_question,
+        recovery_response as _overload_discernment_gold_star_recovery,
+    )
+    if is_overload_discernment_question(q):
+        return _overload_discernment_gold_star_recovery()
+
     # Specialized recovery before generic procedural templates.
     _political_neutrality_recovery = compose_political_neutrality_design_recovery(q)
     if _political_neutrality_recovery:
