@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
-import json
+import os
 import sys
 from pathlib import Path
 
@@ -25,7 +25,7 @@ def smoke_module(monkeypatch_module):
     return module
 
 
-@pytest.fixture
+@pytest.fixture(scope="module")
 def monkeypatch_module():
     from _pytest.monkeypatch import MonkeyPatch
 
@@ -45,7 +45,7 @@ def _approved_payload(module):
 
 def test_philippines_exact_case_requires_approved_doorway(smoke_module):
     payload = _approved_payload(smoke_module)
-    assert smoke_module.validate_case("primary", "philippines", payload) == module_answer(smoke_module)
+    assert smoke_module.validate_case("primary", "philippines", payload) == smoke_module.PHILIPPINES_EXPECTED
 
 
 def test_philippines_exact_case_rejects_missing_doorway(smoke_module):
@@ -61,7 +61,3 @@ def test_philippines_exact_case_rejects_superseded_or_wrong_url(smoke_module):
     payload["doorway_url"] = "https://geralddaquila.com/2025/06/05/matriarchy-in-the-shadows-unraveling-gender-dynamics-in-the-philippines/"
     with pytest.raises(AssertionError, match="doorway drift"):
         smoke_module.validate_case("mirror", "philippines_paraphrase", payload)
-
-
-def module_answer(module):
-    return module.PHILIPPINES_EXPECTED
