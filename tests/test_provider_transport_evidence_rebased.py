@@ -85,3 +85,30 @@ def test_gateway_propagates_selected_attempt_receipt_and_lineage(monkeypatch):
     assert result["provider_receipt"] == receipt
     assert result["provider_output_lineage"] == lineage
     assert "raw_body" not in str(result)
+
+
+def test_physical_attempt_ordinals_advance_for_retries_and_corrections():
+    import provider_bank
+    operation_token = provider_bank._PROVIDER_OPERATION_CONTEXT.set("hrn_relational")
+    state = {"provider": "p", "model": "m", "operation": "hrn_relational", "ordinal": 0}
+    evidence_token = provider_bank._PROVIDER_EVIDENCE_CONTEXT.set(state)
+    try:
+        first = provider_bank._new_physical_attempt("p", "m")
+        second = provider_bank._new_physical_attempt("p", "m")
+    finally:
+        provider_bank._PROVIDER_EVIDENCE_CONTEXT.reset(evidence_token)
+        provider_bank._PROVIDER_OPERATION_CONTEXT.reset(operation_token)
+    assert first.attempt_id != second.attempt_id
+    assert first.ordinal == 1 and second.ordinal == 2
+    assert first.operation == second.operation == "hrn_relational"
+
+
+def test_http_receipt_rejects_non_success_status():
+    a = AttemptIdentity.create("p", "m", "op", 1)
+    receipt = TransportReceipt.from_http(a, 503, b'{"error":"unavailable"}')
+    try:
+        receipt.validate(a)
+    except ValueError as exc:
+        assert "status" in str(exc)
+    else:
+        raise AssertionError("unsuccessful HTTP receipt was accepted")
