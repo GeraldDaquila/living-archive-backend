@@ -1095,9 +1095,18 @@ def _http_json(url, headers, payload, provider, model, timeout=None):
             return json.loads(body.decode("utf-8", errors="replace"))
     except urllib.error.HTTPError as exc:
         try:
-            body = read_body_bounded(exc, max_bytes=400).decode(
-                "utf-8", errors="replace"
-            )
+            error_body_bytes = read_body_bounded(exc, max_bytes=400)
+            _record_transport_evidence({
+                "evidence_class": "raw_http_error_body_excerpt",
+                "provider": str(provider), "model": str(model),
+                "http_status": int(exc.code),
+                "body_bytes": len(error_body_bytes),
+                "body_sha256": _evidence_digest(error_body_bytes),
+                # The bounded error excerpt is not promoted as a full wire body.
+                "body_complete": len(error_body_bytes) < 400,
+                "response_received": True,
+            })
+            body = error_body_bytes.decode("utf-8", errors="replace")
         except (TimeoutError, OSError, AttributeError):
             body = ""
         try: retry_after = float(exc.headers.get("Retry-After", ""))
