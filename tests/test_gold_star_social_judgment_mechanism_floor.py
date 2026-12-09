@@ -66,3 +66,32 @@ def test_contract_does_not_trigger_for_unrelated_questions():
          "response": "Photosynthesis converts light energy into chemical energy."}
     )
     assert result["status"] == "pass"
+
+def test_deterministic_recovery_answers_social_judgment_question_and_clears_floor():
+    from deterministic_answer_recovery import compose_recovery
+    from social_judgment_mechanism_contract import social_judgment_recovery_response
+
+    answer = compose_recovery(QUESTION)
+    assert answer == social_judgment_recovery_response()
+    contract = evaluate_response_floor(
+        QUESTION, {"ok": True, "query": QUESTION, "response": answer}
+    )
+    assert contract["status"] == "pass"
+    assert contract["semantic_certification"] is False
+
+
+def test_final_visitor_boundary_delivers_task_specific_recovery_instead_of_503():
+    from deterministic_answer_recovery import compose_recovery
+
+    answer = compose_recovery(QUESTION)
+    payload, status = apply_response_floor_boundary(
+        QUESTION, {"ok": True, "query": QUESTION, "response": answer}, 200
+    )
+    assert status == 200
+    assert payload["ok"] is True
+    assert payload["response"] == answer
+    assert "Fear" in answer
+    assert "Identity" in answer
+    assert "Belonging" in answer
+    assert "Status" in answer
+    assert "reinforce one another" in answer
