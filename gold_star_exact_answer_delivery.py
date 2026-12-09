@@ -15,15 +15,27 @@ _DOORWAY_FIELDS = (
 def enforce_exact_gold_star_delivery(
     payload: Dict[str, Any], standard: Dict[str, Any]
 ) -> Dict[str, Any]:
-    """Enforce exact-question Gold Star answer and editorial doorway authority.
+    """Reassert the frozen exact-query answer and its independent doorway decision.
 
-    Canonical answer remains immutable. A relevant, explicitly approved doorway
-    replaces generic enrichment; an intentional omission remains honored only
-    when no relevant doorway has since been editorially approved.
+    This function is the terminal authority for both fields. It does not infer a
+    doorway from answer text: only the exact approved registry record may supply
+    one. A missing/invalid frozen answer is not silently replaced with provider
+    prose; the caller retains its existing fail-closed response handling.
     """
     if not isinstance(payload, dict) or not isinstance(standard, dict):
         return payload
+
     result = dict(payload)
+
+    # Exact-answer authority and doorway authority are independent. Reapply the
+    # answer here because response floors and continuation contracts can mutate
+    # it after earlier terminal checks.
+    expected_response = str(standard.get("expected_response") or "").strip()
+    if expected_response:
+        result["response"] = expected_response
+        if "answer" in result:
+            result["answer"] = expected_response
+
     doorway = standard.get("expected_doorway")
     if isinstance(doorway, dict) and doorway.get("url") and doorway.get("title"):
         for field in _DOORWAY_FIELDS:
@@ -31,7 +43,9 @@ def enforce_exact_gold_star_delivery(
         card = {
             "title": doorway["title"],
             "url": doorway["url"],
-            "rationale": doorway.get("rationale", "Continue exploring this relevant Archive resource."),
+            "rationale": doorway.get(
+                "rationale", "Continue exploring this relevant Archive resource."
+            ),
         }
         result["recommendation"] = card
         result["canonical_doorway"] = card
@@ -43,6 +57,7 @@ def enforce_exact_gold_star_delivery(
         result["doorway_selection_evaluated"] = True
         result["doorway_selection_source"] = "canonical_gold_star_registry"
         return result
+
     # Observed but unverified doorway metadata is provenance, not visitor
     # authority. An exact approved answer must not resurrect it through generic
     # enrichment or a compatibility alias.
@@ -52,6 +67,7 @@ def enforce_exact_gold_star_delivery(
         "LEGACY_INCOMPLETE_NOT_APPROVED",
     }:
         return result
+
     for field in _DOORWAY_FIELDS:
         result.pop(field, None)
     result["doorway_decision"] = "INTENTIONALLY_NONE_APPROVED"
@@ -60,4 +76,6 @@ def enforce_exact_gold_star_delivery(
         if standard.get("doorway_status") == "INTENTIONALLY_NONE_APPROVED"
         else "exact_gold_star_unverified_doorway_suppressed"
     )
+    result["doorway_selection_evaluated"] = True
+    result["doorway_selection_source"] = "canonical_gold_star_registry"
     return result
