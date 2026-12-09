@@ -204,3 +204,34 @@ def test_exact_economy_life_relationship_valid_reciprocal_answer_passes_contract
     result = evaluate_semantic_contract(question, candidate)
     assert result["status"] == "review_required"
     assert result["failed_checks"] == []
+
+
+def test_four_dimension_integration_task_fit_failure_is_repairable_once():
+    result = repair_eligibility(
+        _floor("four_dimension_integration_task_fit_not_demonstrated"),
+        "guide_basic_inquiry", "normal", True, False, 100.0, now=90.0,
+    )
+    assert result["eligible"] is True
+    assert result["failed_criterion"] == "four_dimension_integration_task_fit_not_demonstrated"
+    assert result["max_attempts"] == 1
+
+
+def test_four_dimension_integration_repair_still_requires_floor_revalidation():
+    from gold_star_bounded_repair import run_bounded_repair
+
+    calls = []
+    original = {"response": "Insufficient first attempt."}
+    result, outcome = run_bounded_repair(
+        original,
+        {"eligible": True, "failed_criterion": "four_dimension_integration_task_fit_not_demonstrated"},
+        compose_once=lambda: calls.append("once") or {"response": "Still misses integration."},
+        sanitize_response=lambda value: value,
+        validate_candidate=lambda candidate: {"status": "fail", "reason": "four_dimension_integration_task_fit_not_demonstrated"},
+        is_cross_question_leak=lambda value: False,
+        contains_unsafe_markup=lambda value: False,
+    )
+    assert calls == ["once"]
+    assert outcome["status"] == "failed"
+    assert outcome["attempts"] == 1
+    assert outcome["revalidation_reason"] == "four_dimension_integration_task_fit_not_demonstrated"
+    assert result["response"] == original["response"]
