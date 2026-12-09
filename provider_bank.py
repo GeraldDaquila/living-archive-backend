@@ -60,13 +60,14 @@ def recovery_contract(operation):
 class ProviderOutput(str):
     """String-compatible provider text with bounded generation metadata."""
 
-    def __new__(cls, value, completion_tokens=None, finish_reason=None):
+    def __new__(cls, value, completion_tokens=None, finish_reason=None, transport_receipt=None):
         instance = super().__new__(cls, str(value or ""))
         try:
             instance.completion_tokens = int(completion_tokens) if completion_tokens is not None else None
         except (TypeError, ValueError):
             instance.completion_tokens = None
         instance.finish_reason = str(finish_reason or "").strip() or None
+        instance.transport_receipt = transport_receipt
         return instance
 
 
