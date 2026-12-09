@@ -207,3 +207,13 @@ def test_v3_consumer_rejects_adjudication_drift_from_canonical_record(tmp_path, 
         "quality_adjudication": incoming_adjudication,
     }
     assert not admission.gold_star_quality_admitted(record)
+
+
+def test_v3_rejects_missing_canonical_benchmark_identity():
+    record = {
+        "status": "USER_APPROVED_GOLD_STANDARD",
+        "explicit_user_elevation_approval": True,
+        "elevation_approval_evidence": "Approval recorded separately.",
+        "quality_adjudication": passed_v3(),
+    }
+    assert not gold_star_quality_admitted(record)
