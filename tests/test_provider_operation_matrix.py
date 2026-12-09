@@ -8,6 +8,47 @@ import provider_bank
 import provider_gateway_service as gateway
 
 
+def _synthetic_transport_evidence(parsed, raw, attempt_id):
+    """Construct internally consistent transport provenance for gateway unit fixtures."""
+    import hashlib
+    import json
+
+    digest = lambda value: hashlib.sha256(value).hexdigest()
+    canonical_payload = json.dumps(
+        parsed, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    ).encode("utf-8")
+    raw_output = str(raw).encode("utf-8")
+    body = json.dumps(
+        {"provider_response": str(raw)}, separators=(",", ":"), ensure_ascii=False
+    ).encode("utf-8")
+    candidate_digest = digest(raw_output)
+    return {
+        "evidence_version": "provider-attempt-transport-v1",
+        "selected_attempt_id": attempt_id,
+        "provider": "synthetic",
+        "model": "offline-fake",
+        "candidate_output_sha256": candidate_digest,
+        "accepted_payload_sha256": digest(canonical_payload),
+        "selection_stage": "provider_bank_parse_normalize_validate",
+        "evidence_complete": True,
+        "evidence_records": [{
+            "evidence_class": "raw_http_response_body",
+            "provider": "synthetic",
+            "model": "offline-fake",
+            "http_status": 200,
+            "body_bytes": len(body),
+            "body_sha256": digest(body),
+            "body_complete": True,
+            "response_received": True,
+            "logical_attempt_id": attempt_id,
+            "physical_response_id": "physical-" + attempt_id,
+            "candidate_output_sha256": candidate_digest,
+        }],
+    }
+
+
+
+
 def test_every_gateway_operation_has_provider_bank_contract_and_validates():
     assert gateway.ALLOWED_OPERATIONS
     for operation in sorted(gateway.ALLOWED_OPERATIONS):
@@ -50,11 +91,16 @@ def test_voice_repair_uses_text_contract_and_preserves_operation():
 
     def fake_route(**kwargs):
         captured.update(kwargs)
+        parsed = {"text": "Synthetic repaired voice."}
         return {
-            "parsed": {"text": "Synthetic repaired voice."},
+            "parsed": parsed,
             "provider": "synthetic",
             "model": "synthetic-model",
             "preference_order": ["synthetic-model"],
+            "_provider_invocation_id": "matrix-voice-attempt",
+            "provider_transport_evidence": _synthetic_transport_evidence(
+                parsed, "Synthetic repaired voice.", "matrix-voice-attempt"
+            ),
         }
 
     with patch.object(gateway, "provider_bank_route", side_effect=fake_route):
