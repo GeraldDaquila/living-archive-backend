@@ -8472,12 +8472,23 @@ def compose(
         candidate["_provider_final_response_sha256"]
         == str(candidate.get("_provider_execution_candidate_response_sha256") or "")
     )
+    candidate["_provider_final_output_lineage"] = {
+        "attempt_id": str(candidate.get("_provider_attempt_identity", {}).get("attempt_id") or ""),
+        "provider_accepted_sha256": str(candidate.get("_provider_output_lineage", {}).get("accepted_sha256") or ""),
+        "final_response_sha256": candidate["_provider_final_response_sha256"],
+        "transformation": (
+            "provider_candidate_preserved"
+            if candidate["_provider_final_response_matches_candidate"]
+            else "post_provider_deterministic_or_contract_recovery"
+        ),
+        "provider_authored_final": bool(candidate.get("_provider_execution_verified") is True),
+    }
     candidate["_provider_evidence_chain_complete"] = bool(
-        candidate.get("_provider_execution_verified") is True
-        and candidate.get("_provider_attempt_identity")
+        candidate.get("_provider_attempt_identity")
         and candidate.get("_provider_receipt")
         and candidate.get("_provider_output_lineage")
         and candidate.get("_provider_output_lineage", {}).get("accepted_sha256")
+        and candidate.get("_provider_final_output_lineage", {}).get("final_response_sha256")
     )
     return candidate
 
