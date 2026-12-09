@@ -229,6 +229,8 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
         "version": VERSION,
         "status": "pass",
         "reason": "minimum_response_integrity_satisfied",
+        # A mechanical response-floor pass is explicitly not semantic certification.
+        "semantic_certification": False,
         "source_independent": True,
         "exact_standard_immutable": bool(exact_standard),
         "question_contract": question_contract,
