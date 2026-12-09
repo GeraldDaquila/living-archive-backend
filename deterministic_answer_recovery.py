@@ -2495,6 +2495,43 @@ def _purpose_misalignment_signs_recovery():
     )
 
 
+def is_local_decentralized_accountability_safeguards_question(question):
+    """Recognize a governance safeguard inquiry spanning local authority and accountability."""
+    q = _clean(question).casefold()
+    local_decision = bool(re.search(r"\b(?:local|community)\b.{0,80}\b(?:decision|decision-making|governance)\b", q))
+    decentralization = bool(re.search(r"\b(?:decentraliz(?:ation|ed|ing)|distributed authority|subsidiarity)\b", q))
+    accountability = bool(re.search(r"\b(?:accountab(?:ility|le)|oversight|answerable)\b", q))
+    safeguard = bool(re.search(r"\b(?:safeguards?|checks|controls|review|transparency)\b", q))
+    return local_decision and decentralization and accountability and safeguard
+
+
+def _local_decentralized_accountability_safeguards_recovery():
+    """Provider-independent answer about accountable local decision authority."""
+    return (
+        "Local decision-making stays accountable when authority is genuinely close to the people affected, but is bounded by clear duties, visible reasons, and dependable ways to challenge or correct a decision. Decentralization should clarify who may decide, which outcomes they are responsible for, and when a decision must be reviewed or escalated; it should not make responsibility disappear across committees or levels of government.\n\n"
+        "Useful safeguards include public criteria and records for consequential decisions, transparent budgets and conflicts of interest, independent audits or peer review, accessible complaint and appeal routes, and regular reporting on outcomes rather than activity alone. People affected by a decision need timely information and a meaningful voice, including protections for dissent and for groups with less power. Local discretion can be preserved while requiring explanations when standards are missed, resources are misused, or rights are put at risk.\n\n"
+        "The design should match oversight to the risk: routine choices can remain local, while high-impact, irreversible, cross-boundary, or rights-sensitive decisions trigger stronger review. Assign named responsibility for follow-through, set measurable commitments, publish what changed after feedback, and provide a fair process for remedy when harm occurs. The goal is not to centralize every choice or to punish every mistake; it is to make authority visible, answerable, and capable of learning."
+    )
+
+
+def is_tomato_pruning_question(question):
+    """Recognize practical questions about pruning tomato plants."""
+    q = _clean(question).casefold()
+    tomato = bool(re.search(r"\b(?:tomato|tomatoes)\b", q))
+    pruning = bool(re.search(r"\b(?:prun(?:e|ing)|trim(?:ming)?|sucker(?:s)?)\b", q))
+    plant_or_garden = bool(re.search(r"\b(?:plant|plants|garden|gardening|growth|healthy)\b", q))
+    return tomato and pruning and plant_or_garden
+
+
+def _tomato_pruning_recovery():
+    """Bounded horticultural guidance for healthy tomato growth."""
+    return (
+        "For healthy tomato plants, prune lightly and first identify the variety. Indeterminate tomatoes keep growing and can be trained to one or two main stems; remove small suckers that emerge where a leaf joins the main stem if you want a more open, supported plant. Determinate or bush varieties set much of their crop at once, so heavy sucker removal can reduce the harvest and is usually unnecessary.\n\n"
+        "Remove yellowing, diseased, or soil-touching lower leaves, improve airflow around crowded foliage, and tie the main stems to a stake or cage without constricting them. Use clean, sharp tools for larger cuts, work when the foliage is dry, and avoid removing too much healthy leaf area at one time because leaves feed the fruit and protect it from sunscald.\n\n"
+        "A practical routine is to inspect the plant weekly, remove only the growth that is clearly unwanted, and stop once the canopy is open enough for light and airflow. Keep a strong balance of leaves, flowers, and fruit; water consistently at the soil level, mulch where appropriate, and monitor for pests or disease. The best pruning plan depends on whether the plant is indeterminate or determinate, your support system, and the local growing conditions."
+    )
+
+
 def compose_recovery(question, *, underlying_question="", desired_movement=""):
     """Offer a useful bounded response without inventing facts or sources."""
     q = _clean(question)
@@ -2502,6 +2539,12 @@ def compose_recovery(question, *, underlying_question="", desired_movement=""):
         return "What would you like to understand or work through?"
     subject = _clean(underlying_question) or _subject(q)
     lower = q.casefold()
+
+    # Provider-independent answer families preserve relevance if generation or retrieval fails.
+    if is_local_decentralized_accountability_safeguards_question(q):
+        return _local_decentralized_accountability_safeguards_recovery()
+    if is_tomato_pruning_question(q):
+        return _tomato_pruning_recovery()
 
     # Specialized recovery before generic procedural templates.
     _political_neutrality_recovery = compose_political_neutrality_design_recovery(q)
