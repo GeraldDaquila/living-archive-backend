@@ -90,3 +90,28 @@ def test_standalone_exemplar_never_enters_cross_question_learning_or_fallback():
     contribution = active_quality_contribution(other_question)
     assert contribution is None or contribution["benchmark_id"] != fixture["benchmark_id"]
     assert deterministic_fallback_contribution(other_question) is None
+
+
+def test_canonical_gold_star_alias_survives_duplicate_legacy_registry_record():
+    from general_guide_gold_standards import load_approved_standards
+
+    fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
+    live_smoke_alias = (
+        "Why would anyone choose to raise children in the Philippines when there "
+        "are many societal problems (poverty, low-trust, high-power distance), as "
+        "well as natural disasters (typhoons, earthquakes, volcanic eruptions)?"
+    )
+    standards = load_approved_standards()
+    fixture_record = next(
+        record for record in standards.values()
+        if record.get("query") == fixture["query"]
+    )
+
+    # The same canonical question is stored in the legacy approved-answer file
+    # and the Gold Star registry. The canonical record's aliases must survive
+    # duplicate-question coalescing rather than being silently dropped.
+    assert live_smoke_alias in fixture_record["exact_query_aliases"]
+    resolved = resolve_exact_gold_standard(live_smoke_alias)
+    assert resolved is not None
+    assert resolved["expected_response"] == fixture["expected_response"]
+    assert resolved["gold_star_capabilities"]["exact_answer_authority"] is True
