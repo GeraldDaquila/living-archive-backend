@@ -39,12 +39,15 @@ def evaluate_four_dimension_integration_response(response: str) -> dict:
         "spiritual_dimension_explained": bool(re.search(
             r"\bspiritual\b.{0,180}\b(?:meaning|purpose|connection|belong|transcend|faith|larger|being)\b"
             r"|\b(?:meaning|purpose|connection|belong|transcend|faith|larger|being)\b.{0,180}\bspiritual\b", text)),
-        "cross_dimension_relationship_explained": bool(re.search(
-            r"\b(?:interact|interaction|reinforce|inform one another|shape one another|in relationship|together|coherent whole|alignment|mutual influence|affect one another|affect each other|influence one another|integrat(?:e|ion|ed|ing))\b", text)
-            or re.search(r"\b(?:cognitive|emotional|ethical|spiritual)\b.{0,100}\b(?:influence|affect|shape|inform|guide|sustain|challenge|reshape)\b", text)
-            and all(re.search(r"\b" + term + r"\b", text) for term in (
+        "cross_dimension_relationship_explained": bool(
+            all(re.search(r"\\b" + term + r"\\b", text) for term in (
                 "cognitive", "emotional", "ethical", "spiritual"
-            ))),
+            ))
+            and re.search(
+                r"\\b(?:affect one another|affect each other|influence one another|influence each other|"
+                r"inform one another|shape one another|mutual influence|interact with one another|"
+                r"interact with each other|dimensions interact|dimensions influence one another)\\b", text)
+        ),
         "concrete_practice_or_example": bool(re.search(
             r"\b(?:for example|in practice|consider a|a person|a difficult decision|decision asks|asks what|one practical)\b", text)),
         "non_perfection_or_non_equivalence_boundary": bool(re.search(
