@@ -72,7 +72,7 @@ def test_terminal_recovery_reopens_failed_transport_only_after_contract_pass():
     assert recovered["visitor_transport_recovery"]["status"] == "recovered"
     assert recovered["visitor_transport_recovery"]["answer_recovered"] is True
     assert recovered["discernment_under_overload_recovery"]["recovery_validated"] is True
-    assert recovered["discernment_under_overload_recovery"]["semantic_certification"]["certified"] is False
+    assert recovered["discernment_under_overload_recovery"]["semantic_certification"] is False
 
     final_payload, final_status = apply_response_floor_boundary(
         QUESTION, recovered, 503
