@@ -112,6 +112,28 @@ def execute(*, operation: str, messages: list[dict[str, str]], max_tokens: int, 
             "error": "provider_bank_exhausted",
         }
     payload = dict(result.get("parsed") or {})
+    transport_evidence = result.get("provider_transport_evidence")
+    expected_payload_digest = hashlib.sha256(
+        __import__("json").dumps(
+            payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+        ).encode("utf-8")
+    ).hexdigest()
+    if (
+        not isinstance(transport_evidence, Mapping)
+        or transport_evidence.get("evidence_version") != "provider-attempt-transport-v1"
+        or transport_evidence.get("evidence_complete") is not True
+        or str(transport_evidence.get("selected_attempt_id") or "")
+        != str(result.get("_provider_invocation_id") or "")
+        or str(transport_evidence.get("accepted_payload_sha256") or "")
+        != expected_payload_digest
+    ):
+        return {
+            "ok": False,
+            "contract_version": CONTRACT_VERSION,
+            "provider_bank_contract": PROVIDER_BANK_CONTRACT_VERSION,
+            "operation": operation,
+            "error": "provider_transport_evidence_invalid",
+        }
     return {
         "ok": True,
         "contract_version": CONTRACT_VERSION,
@@ -121,4 +143,5 @@ def execute(*, operation: str, messages: list[dict[str, str]], max_tokens: int, 
         "provider": str(result.get("provider") or ""),
         "model": str(result.get("model") or ""),
         "preference_order": list(result.get("preference_order") or []),
+        "provider_transport_evidence": dict(transport_evidence),
     }
