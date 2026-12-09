@@ -16,10 +16,9 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 if str(REPOSITORY_ROOT) not in sys.path:
     sys.path.insert(0, str(REPOSITORY_ROOT))
 
-# Importing this module is safe for focused tests; network execution is explicit.
 SERVICES = {
-    "primary": os.environ.get("PRIMARY_URL", "").rstrip("/"),
-    "mirror": os.environ.get("MIRROR_URL", "").rstrip("/"),
+    "primary": os.environ["PRIMARY_URL"].rstrip("/"),
+    "mirror": os.environ["MIRROR_URL"].rstrip("/"),
 }
 REGISTRY = json.loads(Path("docs/qa/gold_standard_registry.json").read_text(encoding="utf-8"))
 EXACT_QUERY = "When can decentralization improve stewardship, and when can it weaken accountability?"
@@ -34,8 +33,10 @@ RELATED_QUERY = "What safeguards help local decision-making remain accountable w
 UNRELATED_QUERY = "What is a practical way to prune tomato plants for healthy growth?"
 OVERLOAD_QUERY = "How can a person develop discernment under conditions of overload?"
 SOCIAL_JUDGMENT_QUERY = "How do fear, identity, belonging, and status influence judgment?"
+INTEGRATION_QUERY = "What does integration mean across cognitive, emotional, ethical, and spiritual dimensions?"
 from discernment_under_overload_contract import evaluate_discernment_under_overload_response
 from social_judgment_mechanism_contract import evaluate_social_judgment_mechanism_response
+from four_dimension_integration_contract import evaluate_four_dimension_integration_response
 RECORD = next(
     item for item in REGISTRY["exact_query_release_candidates"]
     if item.get("query") == EXACT_QUERY
@@ -159,6 +160,20 @@ def validate_case(service: str, kind: str, payload: dict) -> str:
         if report.get("semantic_certification") is not False:
             raise AssertionError("social-judgment contract falsely claims semantic certification")
         print(f"{service} social-judgment mechanism floor PASS; status={report.get('status')}; chars={len(answer)}")
+    elif kind == "integration":
+        report = evaluate_four_dimension_integration_response(answer)
+        if report.get("status") == "fail":
+            raise AssertionError(
+                f"{service} four-dimension integration task-fit floor failed: "
+                f"checks={report.get('failed_checks')}, chars={len(answer)}, "
+                f"provider={payload.get('provider')}, processing={payload.get('processing')}, "
+                f"route_source={payload.get('route_source')}"
+            )
+        if report.get("semantic_certification") is not False:
+            raise AssertionError("integration contract falsely claims semantic certification")
+        if payload.get("gold_star_v2_quality_floor", {}).get("status") != "pass":
+            raise AssertionError("integration visitor response lacks final response-floor PASS")
+        print(f"{service} four-dimension integration task-fit floor PASS; status={report.get('status')}; chars={len(answer)}")
     elif kind == "overload":
         report = evaluate_discernment_under_overload_response(OVERLOAD_QUERY, answer)
         if report.get("status") != "pass":
@@ -198,15 +213,8 @@ def validate_case(service: str, kind: str, payload: dict) -> str:
     return answer
 
 
-
 def run_live_acceptance() -> None:
-    """Exercise the real primary and mirror visitor-query surfaces."""
-    missing = [name for name, url in SERVICES.items() if not url]
-    if missing:
-        required = ", ".join(f"{name.upper()}_URL" for name in missing)
-        raise RuntimeError(f"Live acceptance requires configured endpoints: {required}")
-
-    live_answers = {kind: {} for kind in ("exact", "philippines", "philippines_paraphrase", "related", "unrelated", "overload", "social_judgment")}
+    live_answers = {kind: {} for kind in ("exact", "philippines", "philippines_paraphrase", "related", "unrelated", "overload", "social_judgment", "integration")}
     live_doorways = {kind: {} for kind in ("philippines", "philippines_paraphrase")}
     
     for service, base_url in SERVICES.items():
@@ -218,6 +226,7 @@ def run_live_acceptance() -> None:
             ("unrelated", UNRELATED_QUERY),
             ("overload", OVERLOAD_QUERY),
             ("social_judgment", SOCIAL_JUDGMENT_QUERY),
+            ("integration", INTEGRATION_QUERY),
         ):
             payload = post_query(base_url, query)
             live_answers[kind][service] = validate_case(service, kind, payload)
@@ -247,7 +256,7 @@ def run_live_acceptance() -> None:
     
     print(
         "Live Gold Star visitor-query E2E PASS: exact approved answers, registered paraphrase, "
-        "related relevance, unrelated separation, overload-discernment task-fit, approved Philippines doorway delivery, "
+        "related relevance, unrelated separation, overload-discernment and four-dimension integration task-fit, approved Philippines doorway delivery, "
         "and exact primary/mirror answer and doorway parity."
     )
     
