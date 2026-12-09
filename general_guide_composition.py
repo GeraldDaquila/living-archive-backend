@@ -8079,6 +8079,46 @@ def compose(
                 "model": "deterministic-contract-recovery",
             }
 
+        # Provider exhaustion must not skip the supported overload-discernment
+        # answer contract and fall through to a generic non-answer. Recover at
+        # the composition seam, before orchestration's semantic response floor.
+        from discernment_under_overload_contract import (
+            is_discernment_under_overload_question as _is_overload_question,
+            evaluate_discernment_under_overload_response as _evaluate_overload_recovery,
+        )
+        if _is_overload_question(question):
+            _overload_payload = apply_terminal_response_contract(
+                question, {"ok": True, "response": ""}
+            )
+            _overload_answer = str(
+                _overload_payload.get("response") or _overload_payload.get("answer") or ""
+            ).strip()
+            _overload_report = _evaluate_overload_recovery(question, _overload_answer)
+            if not _overload_answer or _overload_report.get("status") != "pass":
+                raise RuntimeError(
+                    "Overload-discernment provider-exhaustion recovery failed task-fit admission: "
+                    + ",".join(_overload_report.get("hard_failures") or [])
+                )
+            _emit_guide_outcome(
+                "provider_exhaustion_fallback",
+                recovery="discernment_under_overload",
+                semantic_status="task_fit_contract_passed",
+            )
+            return {
+                "response": _overload_answer,
+                "doorway_title": "",
+                "doorway_url": "",
+                "response_shape": "explanatory",
+                "provider": "bounded_discernment_under_overload_recovery",
+                "model": "deterministic-contract-recovery",
+                "discernment_under_overload_recovery": {
+                    "status": "deterministic_recovery_applied",
+                    "contract_version": _overload_report.get("version"),
+                    "recovery_validated": True,
+                    "semantic_certification": False,
+                },
+            }
+
         archive_contrast_recovery = _archive_passage_contrast_recovery(question, documents)
         if archive_contrast_recovery is not None:
             _emit_guide_outcome(
