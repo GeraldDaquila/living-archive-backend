@@ -108,3 +108,22 @@ def test_outer_visitor_runs_terminal_recovery_before_shared_floor_and_rechecks_a
     )
     assert len(terminal_contract_lines) >= 2
     assert terminal_contract_lines[0] < floor_line < terminal_contract_lines[-1]
+
+
+def test_quality_contract_rejects_checklist_without_discernment_definition_or_growth_arc():
+    answer = "When overloaded, prioritize tasks, pause, filter noise, take rest, and review your habits. Practice attention and focus on what matters."
+    result = evaluate_discernment_under_overload_response(QUESTION, answer)
+    assert result["status"] == "fail"
+    assert "distinguishes_discernment_from_efficiency" in result["hard_failures"]
+    assert "includes_values_consequences_or_missing_perspective" in result["hard_failures"]
+    assert "includes_uncertainty_and_proportionate_action" in result["hard_failures"]
+
+
+def test_recovery_answer_has_definition_mechanism_filter_values_growth_and_humility():
+    from general_guide_composition import apply_terminal_response_contract
+    result = apply_terminal_response_contract(QUESTION, {"ok": True, "response": "generic checklist"})
+    answer = result["response"]
+    assert evaluate_discernment_under_overload_response(QUESTION, answer)["status"] == "pass"
+    assert "Discernment is not merely" in answer
+    assert "review what you saw correctly" in answer
+    assert "humble about what is unknown" in answer
