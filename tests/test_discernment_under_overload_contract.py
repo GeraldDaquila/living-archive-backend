@@ -98,18 +98,13 @@ def test_outer_visitor_runs_terminal_recovery_before_shared_floor_and_rechecks_a
         for node in ast.walk(boundary)
         if isinstance(node, ast.Call)
     ]
-    pre_floor = next(
+    terminal_contract_lines = sorted(
         line for line, func in calls
         if func.endswith("general_guide_composition.apply_terminal_response_contract")
     )
-    floor = next(
+    floor_line = next(
         line for line, func in calls
         if func.endswith("apply_response_floor_boundary")
     )
-    final_contract = sorted(
-        line for line, func in calls
-        if func.endswith("general_guide_composition.apply_terminal_response_contract")
-    )
-    assert pre_floor < floor
-    assert len(final_contract) >= 2
-    assert final_contract[-1] > floor
+    assert len(terminal_contract_lines) >= 2
+    assert terminal_contract_lines[0] < floor_line < terminal_contract_lines[-1]
