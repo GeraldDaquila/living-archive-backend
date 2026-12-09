@@ -1179,14 +1179,20 @@ def _groq(use_core, model, messages, max_tokens, schema=None, timeout=None):
     elif model == "qwen/qwen3.8-27b":
         kwargs["reasoning_effort"] = "none"; kwargs["reasoning_format"] = "hidden"
     request_client = client
-    if timeout is not None and callable(getattr(client, "with_options", None)):
-        # The Groq SDK retries transient failures by default. Those hidden
-        # retries can make a nominal one-second Provider Bank attempt take
-        # 3–5 seconds, overrunning the operation's fallback/deadline budget.
-        # Provider Bank owns retries and failover, so a bounded provider call
-        # must make exactly one transport attempt.
+    if callable(getattr(client, "with_options", None)):
+        # Provider Bank is the retry/failover authority. Disable SDK retries
+        # even when no caller supplied a timeout override; otherwise physical
+        # attempts remain hidden from the attempt-scoped evidence ledger.
+        try:
+            request_timeout = (
+                max(1.0, min(10.0, float(timeout)))
+                if timeout is not None
+                else _provider_http_timeout()
+            )
+        except (TypeError, ValueError):
+            request_timeout = _provider_http_timeout()
         request_client = client.with_options(
-            timeout=max(1.0, min(10.0, float(timeout))),
+            timeout=request_timeout,
             max_retries=0,
         )
     response = request_client.chat.completions.create(**kwargs)
