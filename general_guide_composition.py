@@ -844,7 +844,7 @@ def _build_general_guide_system_prompt(question: str, *, gold_star_guidance: boo
     rendered = "\n\n".join(paragraphs)
     if is_embodied_resonance_question(question):
         rendered += (
-            "\\n\\nEMBODIED RESONANCE: Distinguish physical resonance as a defined physical phenomenon from the phenomenological use of resonance to describe felt fit, responsiveness, or attunement. Do not present sympathetic vibration as a general whole-body physiological mechanism. Describe bodily sensations as possible subjective reports, not universal signs or diagnoses. Distinguish sensation, interpretation, and metaphor; do not imply an invisible force carries the breath. Explain attention as a possible experience of engagement, not proof of external alignment. Describe relational attunement through observable reciprocal listening, response, adjustment, and the ability to disagree safely—not mind-reading, destiny, or perfect agreement. Acknowledge variation and advise treating new, persistent, painful, or concerning bodily sensations on their own terms.\\n"
+            "\n\nEMBODIED RESONANCE: Distinguish physical resonance as a defined physical phenomenon from the phenomenological use of resonance to describe felt fit, responsiveness, or attunement. Do not present sympathetic vibration as a general whole-body physiological mechanism. Describe bodily sensations as possible subjective reports, not universal signs or diagnoses. Distinguish sensation, interpretation, and metaphor; do not imply an invisible force carries the breath. Explain attention as a possible experience of engagement, not proof of external alignment. Describe relational attunement through observable reciprocal listening, response, adjustment, and the ability to disagree safely—not mind-reading, destiny, or perfect agreement. Acknowledge variation and advise treating new, persistent, painful, or concerning bodily sensations on their own terms.\n"
         )
     narrative_sensemaking_instruction = build_narrative_sensemaking_instruction(question)
     if narrative_sensemaking_instruction:
@@ -1240,8 +1240,8 @@ def _build_gold_star_quality_instruction(gold_star_quality: Any) -> str:
         "Community rules: state legitimate shared purpose and evidence of need; majority preference is not proof. "
         "Combine only when each adds a distinct, necessary, compatible operation not already covered. Reject all when none improves the answer or relevance is merely lexical. "
         "Never transfer exemplar content or doorways, or override the question, evidence, or response form. Return exact 12–120-character response offsets; rejected IDs use 0,0. Reject if no range. "
-        "If none qualifies, answer normally.\\n"
-        "Candidates:\\n"
+        "If none qualifies, answer normally.\n"
+        "Candidates:\n"
         + candidate_evidence + "\n\n"
     )
     return instruction + "\n\n" + _build_gold_star_adjudication_output_contract(candidates)
@@ -6025,11 +6025,11 @@ def enforce_response_contracts(question: str, response: str) -> str:
 
 
 def _normalize_escaped_visitor_linebreaks(text: Any) -> str:
-    """Decode literal escaped line breaks before visitor-facing JSON serialization."""
+    """Decode literal backslash-escaped CR/LF sequences into real line breaks."""
     value = str(text or "")
-    if "\\n" not in value and "\\r" not in value:
+    if r"\n" not in value and r"\r" not in value:
         return value
-    return value.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\\r", "\n")
+    return value.replace(r"\r\n", "\n").replace(r"\n", "\n").replace(r"\r", "\n")
 
 
 def _normalize_visitor_response_payload(payload: dict) -> dict:
@@ -6084,25 +6084,10 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
         overload_report = evaluate_discernment_under_overload_response(question, terminal_response)
         if not overload_report.get("status") == "pass":
             recovery = (
-                "Overload weakens discernment because attention is divided among too many competing demands. "
-                "Working memory has limited capacity: when it is crowded, urgent or emotionally loud signals "
-                "can displace quieter but more relevant information, and fatigue makes it harder to compare, "
-                "hold uncertainty, or notice what is missing. Discernment is therefore not simply making a "
-                "faster decision or collecting more information; it is protecting the conditions in which "
-                "judgment can operate.\n\n"
-                "Begin by creating a pause, even a brief one, before reacting. Reduce incoming demands where "
-                "possible and separate the signal from the noise: What is directly known? What is assumed? "
-                "What matters to the decision, and what is merely demanding attention? Identify the few "
-                "criteria that genuinely govern the choice, then consider consequences, uncertainty, and "
-                "whose perspective or evidence may be absent. If the stakes are high, defer judgment until "
-                "rest, time, or another informed perspective is available rather than treating exhaustion "
-                "as a reason to force certainty.\n\n"
-                "This capacity develops through repeated practice: noticing overload early, pausing, filtering "
-                "for relevance and evidence, making a provisional judgment, and reviewing afterward what "
-                "you missed or over-weighted. Quiet reflection, adequate rest, boundaries around attention, "
-                "and feedback from trusted people help strengthen the habit. The aim is not to eliminate "
-                "complexity, but to preserve enough attention and mental space to distinguish what is true, "
-                "important, and actionable from what is simply loud or immediate."
+                "Discernment is not merely sorting information, choosing priorities, or deciding quickly. It is the practiced capacity to perceive what is happening, distinguish signal from noise and fact from assumption, weigh meaning and consequences, and choose a response proportionate to what is known. Under overload, that capacity is strained: attention fragments, working memory fills, urgency can masquerade as importance, and fatigue narrows what we notice. The risk is not only a bad choice; it is mistaking the loudest demand for the truest or most consequential one.\n\n"
+                "So the first task is to restore the conditions for judgment, not force a decision. Pause where possible; lower incoming noise; name what is known, inferred, and still uncertain. Ask: What is actually at stake? Which information changes the decision? What is urgent, what is important, and what is merely insistent? Which values, people, longer-term effects, or missing perspectives must not disappear from view? This filter makes priorities serve discernment rather than replace it.\n\n"
+                "Discernment grows through a repeatable cycle: notice overload and your own narrowing or reactivity; create enough space to observe; test the strongest impression against evidence, context, values, consequences, and an alternative view; make a provisional, proportionate choice—or defer when uncertainty or stakes warrant it; then review what you saw correctly, overlooked, or over-weighted. The review is formative: it builds a better map of your recurring biases and signals, rather than simply scoring the outcome as success or failure.\n\n"
+                "Over time, quiet reflection, rest, boundaries on attention, deliberate exposure to more than one perspective, and honest feedback help strengthen this capacity. Practice on small, reversible choices before relying on it in high-stakes moments. The aim is not perfect certainty or a life without complexity. It is a steadier ability to remain attentive, humble about what is unknown, and faithful to what matters even when pressure tries to decide for you."
             )
             recovery_report = evaluate_discernment_under_overload_response(question, recovery)
             if recovery_report.get("status") != "pass":
