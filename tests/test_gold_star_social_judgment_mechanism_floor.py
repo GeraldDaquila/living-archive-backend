@@ -73,6 +73,8 @@ def test_final_visitor_boundary_recovers_empty_provider_failure_for_social_judgm
         503,
     )
     assert status == 200
+    assert payload["response_provenance"]["class"] == "deterministic_recovery"
+    assert payload["visitor_transport_recovery"]["provider_health"] == "unavailable_or_exhausted"
     assert payload["ok"] is True
     assert payload["response"] == social_judgment_recovery_response()
     assert payload["visitor_transport_recovery"]["answer_recovered"] is True
