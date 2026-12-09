@@ -63,3 +63,61 @@ def test_missing_or_malformed_canonical_ledger_fails_closed_for_known_id(tmp_pat
         "benchmark_id": "some-known-benchmark",
         "status": "USER_APPROVED_GOLD_STANDARD",
     })
+
+def passed_v3():
+    import hashlib
+    scores = {d: 4.6 for d in DIMENSIONS}
+    for d in ("question_fit_and_competence", "discernment_and_epistemic_integrity", "resolution_and_practical_utility"):
+        scores[d] = 4.7
+    rationales = {d: ("Specific review of this answer's " + d + " shows question-grounded quality and a clear reason for the score.") for d in DIMENSIONS}
+    return {
+        "status": "PASS_GOLD_STAR_QUALITY_REVIEW",
+        "rubric_version": "GOLD_STAR_QUALITY_ADMISSION_RUBRIC_V3",
+        "reviewed_by": "independent_quality_review",
+        "reviewed_at": "2026-12-09",
+        "criterion_level_rationale": "The answer states a clear thesis, develops a distinct mechanism, resolves the actual inquiry, identifies limitations, and exceeds generic treatment through grounded synthesis.",
+        "dimension_scores": scores,
+        "dimension_rationales": rationales,
+        "response_sha256": hashlib.sha256(b"reviewed answer").hexdigest(),
+        "question_sha256": hashlib.sha256(b"reviewed question").hexdigest(),
+        "evidence_basis": "Claims are grounded in reviewed source material; interpretive claims are marked and bounded.",
+        "question_fit_summary": "The answer directly addresses the visitor's stated intent and delivers the requested explanatory resolution."
+    }
+
+def test_complete_v3_pass_requires_user_elevation_and_rubric_evidence():
+    record = {"status":"USER_APPROVED_GOLD_STANDARD","explicit_user_elevation_approval":True,
+              "elevation_approval_evidence":"Explicit user elevation recorded after answer review.",
+              "quality_adjudication":passed_v3()}
+    assert gold_star_quality_admitted(record)
+    assert not record.get("runtime_transfer", False)
+    assert not (record.get("gold_star_capabilities") or {}).get("exact_answer_authority", False)
+
+def test_v3_rejects_low_critical_dimension_and_mean():
+    record = {"status":"USER_APPROVED_GOLD_STANDARD","explicit_user_elevation_approval":True,
+              "elevation_approval_evidence":"Explicit approval.","quality_adjudication":passed_v3()}
+    record["quality_adjudication"]["dimension_scores"]["discernment_and_epistemic_integrity"] = 4.49
+    assert not gold_star_quality_admitted(record)
+    record["quality_adjudication"] = passed_v3()
+    record["quality_adjudication"]["dimension_scores"]["prose"] = 3.99
+    assert not gold_star_quality_admitted(record)
+    record["quality_adjudication"] = passed_v3()
+    record["quality_adjudication"]["dimension_scores"] = {d:4.5 for d in DIMENSIONS}
+    assert not gold_star_quality_admitted(record)  # mean below 4.6
+
+def test_v3_rejects_missing_hash_rationale_evidence_or_user_approval():
+    record = {"status":"USER_APPROVED_GOLD_STANDARD","explicit_user_elevation_approval":True,
+              "elevation_approval_evidence":"Explicit approval.","quality_adjudication":passed_v3()}
+    for field in ("response_sha256","question_sha256","evidence_basis","question_fit_summary","dimension_rationales"):
+        broken = {"status":"USER_APPROVED_GOLD_STANDARD","explicit_user_elevation_approval":True,
+                  "elevation_approval_evidence":"Explicit approval.","quality_adjudication":passed_v3()}
+        broken["quality_adjudication"][field] = "" if field != "dimension_rationales" else {}
+        assert not gold_star_quality_admitted(broken)
+    record["explicit_user_elevation_approval"] = False
+    assert not gold_star_quality_admitted(record)
+
+def test_v3_rejects_nan_infinite_and_out_of_range_scores():
+    for value in (float("nan"), float("inf"), 5.1, -0.1):
+        record = {"status":"USER_APPROVED_GOLD_STANDARD","explicit_user_elevation_approval":True,
+                  "elevation_approval_evidence":"Explicit approval.","quality_adjudication":passed_v3()}
+        record["quality_adjudication"]["dimension_scores"]["prose"] = value
+        assert not gold_star_quality_admitted(record)
