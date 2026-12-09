@@ -4,10 +4,17 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+
+# Running a script by path sets sys.path[0] to scripts/, not the repository root.
+# Add the root explicitly so repository-level response contracts import reliably.
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+if str(REPOSITORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPOSITORY_ROOT))
 
 SERVICES = {
     "primary": os.environ["PRIMARY_URL"].rstrip("/"),
@@ -25,7 +32,9 @@ PHILIPPINES_EXPECTED_DOORWAY = PHILIPPINES_FIXTURE["expected_doorway"]
 RELATED_QUERY = "What safeguards help local decision-making remain accountable when authority is decentralized?"
 UNRELATED_QUERY = "What is a practical way to prune tomato plants for healthy growth?"
 OVERLOAD_QUERY = "How can a person develop discernment under conditions of overload?"
+SOCIAL_JUDGMENT_QUERY = "How do fear, identity, belonging, and status influence judgment?"
 from discernment_under_overload_contract import evaluate_discernment_under_overload_response
+from social_judgment_mechanism_contract import evaluate_social_judgment_mechanism_response
 RECORD = next(
     item for item in REGISTRY["exact_query_release_candidates"]
     if item.get("query") == EXACT_QUERY
@@ -137,6 +146,18 @@ def validate_case(service: str, kind: str, payload: dict) -> str:
             f"{service} exact registry equality PASS; provider={payload.get('provider')}; "
             f"processing={payload.get('processing')}; route_source={payload.get('route_source')}"
         )
+    elif kind == "social_judgment":
+        report = evaluate_social_judgment_mechanism_response(answer)
+        if report.get("status") == "fail":
+            raise AssertionError(
+                f"{service} social-judgment mechanism floor failed: "
+                f"checks={report.get('failed_checks')}, chars={len(answer)}, "
+                f"provider={payload.get('provider')}, processing={payload.get('processing')}, "
+                f"route_source={payload.get('route_source')}"
+            )
+        if report.get("semantic_certification") is not False:
+            raise AssertionError("social-judgment contract falsely claims semantic certification")
+        print(f"{service} social-judgment mechanism floor PASS; status={report.get('status')}; chars={len(answer)}")
     elif kind == "overload":
         report = evaluate_discernment_under_overload_response(OVERLOAD_QUERY, answer)
         if report.get("status") != "pass":
@@ -176,7 +197,7 @@ def validate_case(service: str, kind: str, payload: dict) -> str:
     return answer
 
 
-live_answers = {kind: {} for kind in ("exact", "philippines", "philippines_paraphrase", "related", "unrelated", "overload")}
+live_answers = {kind: {} for kind in ("exact", "philippines", "philippines_paraphrase", "related", "unrelated", "overload", "social_judgment")}
 live_doorways = {kind: {} for kind in ("philippines", "philippines_paraphrase")}
 
 for service, base_url in SERVICES.items():
@@ -187,6 +208,7 @@ for service, base_url in SERVICES.items():
         ("related", RELATED_QUERY),
         ("unrelated", UNRELATED_QUERY),
         ("overload", OVERLOAD_QUERY),
+        ("social_judgment", SOCIAL_JUDGMENT_QUERY),
     ):
         payload = post_query(base_url, query)
         live_answers[kind][service] = validate_case(service, kind, payload)
