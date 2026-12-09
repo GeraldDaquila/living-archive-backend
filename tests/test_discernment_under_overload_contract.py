@@ -47,7 +47,9 @@ def test_response_that_explains_overload_and_builds_practice_passes_observable_f
     )
     result = evaluate_discernment_under_overload_response(QUESTION, answer)
     assert result["status"] == "pass"
-    assert evaluate_semantic_contract(QUESTION, {"ok": True, "response": answer})["status"] == "pass"
+    semantic = evaluate_semantic_contract(QUESTION, {"ok": True, "response": answer})
+    assert semantic["status"] == "review_required"
+    assert semantic["reason"] == "no_confident_task_contract"
 
 
 
