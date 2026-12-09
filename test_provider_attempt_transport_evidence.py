@@ -155,7 +155,8 @@ def test_http_error_excerpt_is_never_marked_as_complete_transport_body():
     assert evidence[0]["http_status"] == 429
     assert evidence[0]["response_received"] is True
     assert evidence[0]["body_complete"] is False
-    assert evidence[0]["attempt_id"] == "attempt-http-error"
+    assert evidence[0]["logical_attempt_id"] == "attempt-http-error"
+    assert evidence[0]["physical_response_id"]
 
 
 def test_transport_records_get_distinct_physical_ids_under_same_logical_attempt():
