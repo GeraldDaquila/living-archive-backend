@@ -7,6 +7,7 @@ from pathlib import Path
 import json
 from typing import Any, Mapping
 
+QUALITY_ADMITTING_STATES = frozenset({"USER_APPROVED_GOLD_STANDARD"})
 QUALITY_BLOCKING_STATES = frozenset({"FAIL_GOLD_STAR_QUALITY_REVIEW","QUALITY_REVOKED_PENDING_REBUILD","QUALITY_REVIEW_PENDING","NEEDS_REBUILD","NOT_ADMITTED"})
 QUALITY_PASS = "PASS_GOLD_STAR_QUALITY_REVIEW"
 RUBRIC_V2 = "GOLD_STAR_ADAPTIVE_INTELLIGENCE_STANDARD_V2"
@@ -16,6 +17,19 @@ DIMENSIONS = frozenset({"prose","structure","coherence","question_fit_and_compet
 CRITICAL_DIMENSIONS = frozenset({"question_fit_and_competence","discernment_and_epistemic_integrity","resolution_and_practical_utility"})
 REVIEWERS = frozenset({"independent_quality_review","user_and_independent_quality_review"})
 CANONICAL_REGISTRY_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_star_registry.json"
+
+def _canonical_record_for(benchmark_id: str) -> Mapping[str, Any] | None:
+    if not benchmark_id:
+        return None
+    try:
+        payload = json.loads(CANONICAL_REGISTRY_PATH.read_text(encoding="utf-8"))
+        records = payload.get("records")
+        if not isinstance(records, list):
+            return None
+        matches = [r for r in records if isinstance(r, Mapping) and r.get("benchmark_id") == benchmark_id]
+        return matches[0] if len(matches) == 1 else None
+    except (OSError, ValueError, TypeError, AttributeError):
+        return None
 
 def _canonical_quality_blocks(benchmark_id: str) -> bool:
     """Canonical revocation is authoritative over any stale legacy projection."""
@@ -31,7 +45,8 @@ def _canonical_quality_blocks(benchmark_id: str) -> bool:
         if not matches:
             return False
         canonical = matches[0]
-        if str(canonical.get("status") or "").strip() in QUALITY_BLOCKING_STATES:
+        canonical_status = str(canonical.get("status") or "").strip()
+        if canonical_status in QUALITY_BLOCKING_STATES or canonical_status not in QUALITY_ADMITTING_STATES:
             return True
         adjudication = canonical.get("quality_adjudication")
         if isinstance(adjudication, Mapping) and adjudication.get("status") != QUALITY_PASS:
@@ -49,6 +64,17 @@ def _valid_scores(scores: Any) -> bool:
 def _v3_adjudication_passes(record: Mapping[str, Any], adjudication: Mapping[str, Any]) -> bool:
     if adjudication.get("rubric_version") != RUBRIC_V3:
         return False
+    canonical = _canonical_record_for(str(record.get("benchmark_id") or ""))
+    if canonical is not None:
+        canonical_adjudication = canonical.get("quality_adjudication")
+        if not isinstance(canonical_adjudication, Mapping):
+            return False
+        if canonical_adjudication.get("rubric_version") != RUBRIC_V3 or canonical_adjudication.get("status") != QUALITY_PASS:
+            return False
+        if canonical_adjudication.get("response_sha256") != adjudication.get("response_sha256") or canonical_adjudication.get("question_sha256") != adjudication.get("question_sha256"):
+            return False
+        if canonical.get("explicit_user_elevation_approval") is not True or not str(canonical.get("elevation_approval_evidence") or "").strip():
+            return False
     if record.get("explicit_user_elevation_approval") is not True or not str(
         record.get("elevation_approval_evidence") or "").strip():
         return False
