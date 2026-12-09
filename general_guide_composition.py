@@ -6025,11 +6025,11 @@ def enforce_response_contracts(question: str, response: str) -> str:
 
 
 def _normalize_escaped_visitor_linebreaks(text: Any) -> str:
-    """Decode literal escaped line breaks before visitor-facing JSON serialization."""
+    """Decode literal backslash-escaped CR/LF sequences into real line breaks."""
     value = str(text or "")
-    if "\n" not in value and "\\r" not in value:
+    if r"\n" not in value and r"\r" not in value:
         return value
-    return value.replace("\\r\n", "\n").replace("\n", "\n").replace("\\r", "\n")
+    return value.replace(r"\r\n", "\n").replace(r"\n", "\n").replace(r"\r", "\n")
 
 
 def _normalize_visitor_response_payload(payload: dict) -> dict:
