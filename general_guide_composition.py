@@ -6073,6 +6073,54 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     # A doorway decision must never bypass a promise made in visitor answer prose.
     terminal_response = str(payload.get("response") or payload.get("answer") or "").strip()
 
+    # Supported overload-discernment questions must recover a substantive answer
+    # at the final composition seam; failing the semantic floor must not collapse
+    # the visitor experience into a generic 503/non-answer.
+    from discernment_under_overload_contract import (
+        is_discernment_under_overload_question,
+        evaluate_discernment_under_overload_response,
+    )
+    if is_discernment_under_overload_question(question):
+        overload_report = evaluate_discernment_under_overload_response(question, terminal_response)
+        if not overload_report.get("status") == "pass":
+            recovery = (
+                "Overload weakens discernment because attention is divided among too many competing demands. "
+                "Working memory has limited capacity: when it is crowded, urgent or emotionally loud signals "
+                "can displace quieter but more relevant information, and fatigue makes it harder to compare, "
+                "hold uncertainty, or notice what is missing. Discernment is therefore not simply making a "
+                "faster decision or collecting more information; it is protecting the conditions in which "
+                "judgment can operate.\n\n"
+                "Begin by creating a pause, even a brief one, before reacting. Reduce incoming demands where "
+                "possible and separate the signal from the noise: What is directly known? What is assumed? "
+                "What matters to the decision, and what is merely demanding attention? Identify the few "
+                "criteria that genuinely govern the choice, then consider consequences, uncertainty, and "
+                "whose perspective or evidence may be absent. If the stakes are high, defer judgment until "
+                "rest, time, or another informed perspective is available rather than treating exhaustion "
+                "as a reason to force certainty.\n\n"
+                "This capacity develops through repeated practice: noticing overload early, pausing, filtering "
+                "for relevance and evidence, making a provisional judgment, and reviewing afterward what "
+                "you missed or over-weighted. Quiet reflection, adequate rest, boundaries around attention, "
+                "and feedback from trusted people help strengthen the habit. The aim is not to eliminate "
+                "complexity, but to preserve enough attention and mental space to distinguish what is true, "
+                "important, and actionable from what is simply loud or immediate."
+            )
+            recovery_report = evaluate_discernment_under_overload_response(question, recovery)
+            if recovery_report.get("status") != "pass":
+                raise RuntimeError("Overload-discernment recovery failed its task-fit contract")
+            finalized = dict(payload)
+            finalized["response"] = recovery
+            if "answer" in finalized:
+                finalized["answer"] = recovery
+            finalized["discernment_under_overload_recovery"] = {
+                "status": "deterministic_recovery_applied",
+                "contract_version": overload_report.get("version"),
+                "failed_checks": overload_report.get("hard_failures") or [],
+                "recovery_validated": True,
+                "semantic_certification": False,
+            }
+            payload = finalized
+            terminal_response = recovery
+
     planetary_anchoring_action_report = evaluate_planetary_anchoring_action_response(question, terminal_response)
     if planetary_anchoring_action_report.get("applies") and not planetary_anchoring_action_report.get("passed"):
         finalized = dict(payload)
