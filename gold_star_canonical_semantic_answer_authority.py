@@ -48,7 +48,21 @@ def _current_quality_admitted(record: Dict[str, Any]) -> bool:
         "user_and_independent_quality_review",
     }:
         return False
-    return True
+    if not __import__("re").fullmatch(r"\\d{4}-\\d{2}-\\d{2}", str(adjudication.get("reviewed_at") or "")):
+        return False
+    if len(str(adjudication.get("criterion_level_rationale") or "").strip()) < 100:
+        return False
+    dimensions = {
+        "prose", "structure", "coherence", "question_fit_and_competence",
+        "discernment_and_epistemic_integrity", "resolution_and_practical_utility",
+        "continuity_and_developmental_value", "adaptive_learning_integrity",
+    }
+    scores = adjudication.get("dimension_scores")
+    if not isinstance(scores, dict) or set(scores) != dimensions:
+        return False
+    if any(type(score) not in (int, float) or score < 0 or score > 5 for score in scores.values()):
+        return False
+    return min(scores.values()) >= 3.5 and sum(scores.values()) / len(scores) >= 4.5
 
 
 def _eligible(record: Dict[str, Any]) -> bool:
