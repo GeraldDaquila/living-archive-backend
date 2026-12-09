@@ -1078,6 +1078,10 @@ def active_quality_contribution(query: str) -> Optional[Dict[str, Any]]:
     } for item in candidates):
         candidates = candidates[:3]
     primary = candidates[0]
+    if primary.get("benchmark_id") == "general-guide-present-moment-body-environment-orientation-2026-12-02":
+        # This exemplar has only narrowly scoped structural transfer authority;
+        # fuzzy lesson-family matches must not activate it for adjacent queries.
+        return None
     discipline = str(primary.get("transferable_discipline") or "").strip()
     if not discipline:
         return None

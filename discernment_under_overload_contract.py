@@ -24,7 +24,7 @@ def evaluate_discernment_under_overload_response(question: str, answer: str) -> 
         "offers_signal_and_evidence_filter": bool(re.search(r"\b(?:signal.{0,35}noise|fact.{0,25}assumption|evidence|relevance|what is at stake|what matters|known|assumed|supported)\b", text)),
         "includes_values_consequences_or_missing_perspective": bool(re.search(r"\b(?:values|consequences|perspective|people|longer.term|impact|whose|what happened|relevant to the question|what is assumed)\b", text)),
         "describes_repeatable_development_cycle": bool(re.search(r"\b(?:practice|cycle|repeated|review|reflect|notice|observe|over time|habit|create a little space|review what happened|revise your judgment)\b", text)),
-        "includes_uncertainty_and_proportionate_action": bool(re.search(r"\b(?:uncertain|uncertainty|provisional|defer|humble|unknown|proportionate|assumed|known|review|revise)\b", text)),
+        "includes_uncertainty_and_proportionate_action": bool(re.search(r"\b(?:uncertain|uncertainty|provisional|defer|humble|unknown|proportionate|assumed|known|review|revise)\b", text)) and bool(re.search(r"\b(?:proportionate|small|reversible|next action|act cautiously|act on what is known|pause before acting)\b", text)),
         "offers_specific_capacity_building_practices": bool(re.search(r"\b(?:rest|quiet reflection|feedback|boundaries|perspective|small|reversible|attention|focused attention|reduce noise|pause before reacting)\b", text)),
         "directly_addresses_overload": bool(re.search(r"\b(?:overload|overwhelmed|too much input|competing demands|cognitive load)\b", text)),
     }

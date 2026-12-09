@@ -76,7 +76,7 @@ jobs:
       - name: v489.10 Guide request-boundary E2E regression (offline)
         run: PYTHONPATH=. python -m pytest -q QA/V489_10_GUIDE_REQUEST_BOUNDARY_E2E.py
       - name: Explicitly authorized live Provider Bank smoke test
-        if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.run_live_provider_smoke == true }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_live_provider_smoke == true }}
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
