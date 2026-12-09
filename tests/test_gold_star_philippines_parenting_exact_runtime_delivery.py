@@ -25,6 +25,25 @@ def test_approved_philippines_parenting_gold_star_is_runtime_exact_authority():
     assert record["expected_doorway"] is None
 
 
+
+def test_live_acceptance_paraphrase_resolves_to_same_immutable_gold_star():
+    fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
+    live_acceptance_query = (
+        "Why would anyone choose to raise children in Philippines when there are "
+        "many societal problems (poverty, low-trust, high-power distance), as well "
+        "as natural disasters (typhoons, earthquakes, volcanic eruptions)?"
+    )
+    canonical = resolve_exact_gold_standard(fixture["query"])
+    alias = resolve_exact_gold_standard(live_acceptance_query)
+
+    assert canonical is not None
+    assert alias is not None
+    assert alias["benchmark_id"] == canonical["benchmark_id"]
+    assert alias["expected_response"] == fixture["expected_response"]
+    assert alias["gold_star_capabilities"]["exact_question_only_serving"] is True
+
+
+
 def test_exact_gold_star_terminal_delivery_overwrites_generic_composition_verbatim():
     fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
     record = resolve_exact_gold_standard(fixture["query"])
