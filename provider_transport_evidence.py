@@ -39,6 +39,8 @@ class TransportReceipt:
         if self.attempt != attempt: raise ValueError("receipt belongs to a different physical attempt")
         if require_complete and not self.complete: raise ValueError("response receipt is incomplete")
         if self.evidence_kind == "http_response_bytes":
+            if self.status_code is None or not 200 <= int(self.status_code) < 300:
+                raise ValueError("HTTP receipt status is not successful")
             if len(self.raw_body) != self.body_length or _digest(self.raw_body) != self.body_sha256: raise ValueError("HTTP receipt body digest/length mismatch")
         elif self.evidence_kind == "sdk_extracted_response":
             if not self.sdk_response_type: raise ValueError("SDK receipt missing response type")
