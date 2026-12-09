@@ -139,6 +139,7 @@ def execute(*, operation: str, messages: list[dict[str, str]], max_tokens: int, 
             isinstance(record, Mapping)
             and str(record.get("logical_attempt_id") or "") == selected_attempt_id
             and record.get("response_received") is True
+            and str(record.get("candidate_output_sha256") or "") == str(transport_evidence.get("candidate_output_sha256") or "")
             for record in evidence_records
         )
     )
