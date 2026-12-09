@@ -22,6 +22,7 @@ from discernment_under_overload_contract import is_discernment_under_overload_qu
 from social_judgment_mechanism_contract import (
     requires_social_judgment_mechanism_contract,
     evaluate_social_judgment_mechanism_response,
+    social_judgment_recovery_response,
 )
 from social_mechanism_grounding_contract import (
     requires_grounded_mechanism_example,
