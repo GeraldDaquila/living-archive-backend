@@ -10,7 +10,7 @@ def is_present_moment_orientation_question(question: str) -> bool:
     body = bool(re.search(r"\b(?:my body|in my body|bodily state)\b", q, re.I))
     surroundings = bool(re.search(r"\b(?:immediate environment|surroundings|around me|space i am in)\b", q, re.I))
     immediacy = bool(re.search(r"\b(?:right now|at this moment|currently|present moment)\b", q, re.I))
-    asks_orientation = bool(re.search(r"\b(?:what is true|what's true|what can i know|what is happening|what's happening)\b", q, re.I))
+    asks_orientation = bool(re.search(r"\b(?:what is true|what's true|what can i know|what can i directly notice|what is happening|what's happening)\b", q, re.I))
     return body and surroundings and immediacy and asks_orientation
 
 

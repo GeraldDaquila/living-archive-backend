@@ -228,6 +228,7 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
     result = {
         "version": VERSION,
         "status": "pass",
+        "semantic_certification": False,
         "reason": "minimum_response_integrity_satisfied",
         "source_independent": True,
         "exact_standard_immutable": bool(exact_standard),
@@ -381,7 +382,7 @@ def apply_response_floor_boundary(
     # cannot erase the original question into an empty 503. Exact approved
     # answers remain immutable and bypass this fallback.
     if not exact_standard and requires_social_judgment_mechanism_contract(query):
-        if floor_result.get("status") == "fail":
+        if floor_result.get("status") == "fail" or final_status >= 400 or not any(str(payload.get(key) or "").strip() for key in ANSWER_KEYS):
             recovery_answer = social_judgment_recovery_response()
             recovery_payload = dict(safe_payload)
             recovery_payload["ok"] = True

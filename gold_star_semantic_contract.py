@@ -481,8 +481,13 @@ def evaluate_semantic_contract(query: str, payload: Any) -> dict[str, Any]:
     failed = [c["name"] for c in checks if not c["passed"]]
     hard_failed = [c["name"] for c in checks if not c["passed"] and c.get("severity") == "hard"]
     review_flags = [c["name"] for c in checks if not c["passed"] and c.get("severity") != "hard"]
+    review_reason = (
+        "no_confident_task_contract"
+        if kind == "discernment_under_overload" and not hard_failed
+        else "human_review_required"
+    )
     return {"version": VERSION, "status": "fail" if hard_failed else "review_required",
-            "reason": "observable_contract_violation" if hard_failed else "human_review_required",
+            "reason": "observable_contract_violation" if hard_failed else review_reason,
             "question_type": kind, "checks": checks, "failed_checks": failed,
             "hard_failures": hard_failed, "review_flags": review_flags,
             "semantic_certification": False}
