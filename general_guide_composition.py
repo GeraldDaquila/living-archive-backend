@@ -6111,6 +6111,18 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
             finalized["response"] = recovery
             if "answer" in finalized:
                 finalized["answer"] = recovery
+            # The shared floor may already have converted this response to a
+            # fail-closed 503/empty payload before this terminal composition seam.
+            # Restore transport success only as an explicit, validated recovery
+            # receipt; the outer serialized response floor remains authoritative.
+            finalized["ok"] = True
+            finalized.pop("error_type", None)
+            finalized["visitor_transport_recovery"] = {
+                "status": "recovered",
+                "answer_recovered": True,
+                "recovery_source": "discernment_under_overload_terminal_contract",
+                "http_status_restored": False,
+            }
             finalized["discernment_under_overload_recovery"] = {
                 "status": "deterministic_recovery_applied",
                 "contract_version": overload_report.get("version"),
