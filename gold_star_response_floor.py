@@ -80,6 +80,46 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
     """Return the integrity gate decision plus a non-enforcing semantic observation."""
     if not isinstance(payload, dict):
         return {"version": VERSION, "status": "not_applicable", "reason": "non_object_payload"}
+    # A deterministic, question-specific recovery may convert provider exhaustion
+    # into a successful visitor answer. Evaluate that recovery before treating the
+    # upstream error envelope as not-applicable; never certify provider health here.
+    if (
+        payload.get("ok") is False
+        and not exact_standard
+        and requires_social_judgment_mechanism_contract(query)
+    ):
+        recovery_answer = social_judgment_recovery_response()
+        recovery_payload = dict(payload)
+        recovery_payload.update({
+            "ok": True,
+            "query": str(query or ""),
+            "response": recovery_answer,
+            "error_type": None,
+            "failure_kind": None,
+            "retryable": False,
+            "processing": "social_judgment_deterministic_recovery",
+            "response_provenance": {
+                "class": "deterministic_recovery",
+                "provider": "social_judgment_mechanism_contract",
+                "model": "bounded-social-judgment-recovery-v1",
+                "llm_invoked": False,
+                "llm_candidate_admitted": False,
+                "quality_floor_policy": "gold-star-v2-social-judgment-final-boundary",
+            },
+        })
+        recovery_floor = evaluate_response_floor(
+            query, recovery_payload, exact_standard=False
+        )
+        if recovery_floor.get("status") == "pass":
+            recovery_payload["visitor_transport_recovery"] = {
+                "status": "recovered",
+                "answer_recovered": True,
+                "recovery_kind": "social_judgment_mechanism_answer",
+                "http_status_restored": int(status_code) >= 400,
+                "provider_health": "unavailable_or_exhausted",
+            }
+            recovery_payload["gold_star_v2_quality_floor"] = recovery_floor
+            return recovery_payload, 200
     if payload.get("ok") is False:
         return {"version": VERSION, "status": "not_applicable", "reason": "explicit_error_payload"}
     intent = str(payload.get("intent") or "").strip().upper()
@@ -321,41 +361,6 @@ def apply_response_floor_boundary(
     # recover at the shared final boundary so upstream failure transformations
     # cannot erase the original question into an empty 503. Exact approved
     # answers remain immutable and bypass this fallback.
-    if not exact_standard and requires_social_judgment_mechanism_contract(query):
-        if floor_result.get("status") == "fail":
-            recovery_answer = social_judgment_recovery_response()
-            recovery_payload = dict(safe_payload)
-            recovery_payload["ok"] = True
-            recovery_payload["query"] = str(query or "")
-            recovery_payload["response"] = recovery_answer
-            if "answer" in recovery_payload:
-                recovery_payload["answer"] = recovery_answer
-            recovery_payload["error_type"] = None
-            recovery_payload["failure_kind"] = None
-            recovery_payload["retryable"] = False
-            recovery_payload["processing"] = "social_judgment_deterministic_recovery"
-            recovery_payload["response_provenance"] = {
-                "class": "deterministic_recovery",
-                "provider": "social_judgment_mechanism_contract",
-                "model": "bounded-social-judgment-recovery-v1",
-                "llm_invoked": bool(payload.get("response") or payload.get("answer")),
-                "llm_candidate_admitted": False,
-                "quality_floor_policy": "gold-star-v2-social-judgment-final-boundary",
-            }
-            recovery_floor = evaluate_response_floor(
-                query, recovery_payload, exact_standard=False
-            )
-            if recovery_floor.get("status") == "pass":
-                safe_payload = recovery_payload
-                floor_result = recovery_floor
-                if final_status >= 400:
-                    final_status = 200
-                safe_payload["visitor_transport_recovery"] = {
-                    "status": "recovered",
-                    "answer_recovered": True,
-                    "recovery_kind": "social_judgment_mechanism_answer",
-                    "http_status_restored": final_status == 200,
-                }
     safe_payload["gold_star_v2_quality_floor"] = floor_result
     recovery = safe_payload.get("visitor_transport_recovery")
     if (
