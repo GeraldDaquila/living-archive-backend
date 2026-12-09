@@ -63,3 +63,168 @@ def test_missing_or_malformed_canonical_ledger_fails_closed_for_known_id(tmp_pat
         "benchmark_id": "some-known-benchmark",
         "status": "USER_APPROVED_GOLD_STANDARD",
     })
+
+def passed_v3():
+    import hashlib
+    scores = {d: 4.6 for d in DIMENSIONS}
+    for d in ("question_fit_and_competence", "discernment_and_epistemic_integrity", "resolution_and_practical_utility"):
+        scores[d] = 4.7
+    rationales = {d: ("Specific review of this answer's " + d + " shows question-grounded quality and a clear reason for the score.") for d in DIMENSIONS}
+    return {
+        "status": "PASS_GOLD_STAR_QUALITY_REVIEW",
+        "rubric_version": "GOLD_STAR_QUALITY_ADMISSION_RUBRIC_V3",
+        "reviewed_by": "independent_quality_review",
+        "reviewed_at": "2026-12-09",
+        "criterion_level_rationale": "The answer states a clear thesis, develops a distinct mechanism, resolves the actual inquiry, identifies limitations, and exceeds generic treatment through grounded synthesis.",
+        "dimension_scores": scores,
+        "dimension_rationales": rationales,
+        "response_sha256": hashlib.sha256(b"reviewed answer").hexdigest(),
+        "question_sha256": hashlib.sha256(b"reviewed question").hexdigest(),
+        "evidence_basis": "Claims are grounded in reviewed source material; interpretive claims are marked and bounded.",
+        "question_fit_summary": "The answer directly addresses the visitor's stated intent and delivers the requested explanatory resolution."
+    }
+
+def test_complete_v3_pass_requires_user_elevation_and_rubric_evidence(tmp_path, monkeypatch):
+    import json
+    import gold_star_quality_admission as admission
+    benchmark_id = "complete-v3-pass-canonical-identity"
+    adjudication = passed_v3()
+    approval = {"explicit_user_elevation_approval": True,
+                "elevation_approval_evidence": "Explicit user elevation recorded after answer review."}
+    canonical = {"records": [{"benchmark_id": benchmark_id,
+        "status": "USER_APPROVED_GOLD_STANDARD", **approval,
+        "quality_adjudication": adjudication}]}
+    ledger = tmp_path / "canonical.json"
+    ledger.write_text(json.dumps(canonical), encoding="utf-8")
+    monkeypatch.setattr(admission, "CANONICAL_REGISTRY_PATH", ledger)
+    record = {"benchmark_id": benchmark_id, "status":"USER_APPROVED_GOLD_STANDARD",
+              **approval, "quality_adjudication": adjudication}
+    assert gold_star_quality_admitted(record)
+    assert not record.get("runtime_transfer", False)
+    assert not (record.get("gold_star_capabilities") or {}).get("exact_answer_authority", False)
+
+def test_v3_rejects_low_critical_dimension_and_mean():
+    record = {"status":"USER_APPROVED_GOLD_STANDARD","explicit_user_elevation_approval":True,
+              "elevation_approval_evidence":"Explicit approval.","quality_adjudication":passed_v3()}
+    record["quality_adjudication"]["dimension_scores"]["discernment_and_epistemic_integrity"] = 4.49
+    assert not gold_star_quality_admitted(record)
+    record["quality_adjudication"] = passed_v3()
+    record["quality_adjudication"]["dimension_scores"]["prose"] = 3.99
+    assert not gold_star_quality_admitted(record)
+    record["quality_adjudication"] = passed_v3()
+    record["quality_adjudication"]["dimension_scores"] = {d:4.5 for d in DIMENSIONS}
+    assert not gold_star_quality_admitted(record)  # mean below 4.6
+
+def test_v3_rejects_missing_hash_rationale_evidence_or_user_approval():
+    record = {"status":"USER_APPROVED_GOLD_STANDARD","explicit_user_elevation_approval":True,
+              "elevation_approval_evidence":"Explicit approval.","quality_adjudication":passed_v3()}
+    for field in ("response_sha256","question_sha256","evidence_basis","question_fit_summary","dimension_rationales"):
+        broken = {"status":"USER_APPROVED_GOLD_STANDARD","explicit_user_elevation_approval":True,
+                  "elevation_approval_evidence":"Explicit approval.","quality_adjudication":passed_v3()}
+        broken["quality_adjudication"][field] = "" if field != "dimension_rationales" else {}
+        assert not gold_star_quality_admitted(broken)
+    record["explicit_user_elevation_approval"] = False
+    assert not gold_star_quality_admitted(record)
+
+def test_v3_rejects_nan_infinite_and_out_of_range_scores():
+    for value in (float("nan"), float("inf"), 5.1, -0.1):
+        record = {"status":"USER_APPROVED_GOLD_STANDARD","explicit_user_elevation_approval":True,
+                  "elevation_approval_evidence":"Explicit approval.","quality_adjudication":passed_v3()}
+        record["quality_adjudication"]["dimension_scores"]["prose"] = value
+        assert not gold_star_quality_admitted(record)
+
+
+def test_quality_admission_is_independent_of_runtime_capability_flags(tmp_path, monkeypatch):
+    import json
+    import gold_star_quality_admission as admission
+    benchmark_id = "quality-only-no-runtime-authority"
+    canonical = {"records": [{"benchmark_id": benchmark_id, "status": "USER_APPROVED_GOLD_STANDARD",
+        "explicit_user_elevation_approval": True,
+        "elevation_approval_evidence": "Canonical user approval recorded separately.",
+        "quality_adjudication": passed_v3(), "gold_star_capabilities": {
+            "exact_answer_authority": False, "active_quality_contributor": False,
+            "deterministic_fallback_eligible": False, "runtime_transfer": False}}]}
+    ledger = tmp_path / "canonical.json"
+    ledger.write_text(json.dumps(canonical), encoding="utf-8")
+    monkeypatch.setattr(admission, "CANONICAL_REGISTRY_PATH", ledger)
+    record = {"benchmark_id": benchmark_id, "status": "USER_APPROVED_GOLD_STANDARD",
+        "explicit_user_elevation_approval": True,
+        "elevation_approval_evidence": "Approval recorded separately.",
+        "quality_adjudication": passed_v3(), "gold_star_capabilities": {
+            "exact_answer_authority": False, "active_quality_contributor": False,
+            "deterministic_fallback_eligible": False, "runtime_transfer": False}}
+    assert admission.gold_star_quality_admitted(record)
+    assert not any(record["gold_star_capabilities"].values())
+
+
+def test_reviewed_at_rejects_impossible_calendar_date():
+    record = {"status": "USER_APPROVED_GOLD_STANDARD",
+        "explicit_user_elevation_approval": True,
+        "elevation_approval_evidence": "Approval recorded separately.",
+        "quality_adjudication": passed_v3()}
+    record["quality_adjudication"]["reviewed_at"] = "2026-99-99"
+    assert not gold_star_quality_admitted(record)
+
+
+def test_orphan_benchmark_id_fails_closed_even_for_legacy_approved_record(tmp_path, monkeypatch):
+    import json
+    import gold_star_quality_admission as admission
+    ledger = tmp_path / "canonical.json"
+    ledger.write_text(json.dumps({"records": []}), encoding="utf-8")
+    monkeypatch.setattr(admission, "CANONICAL_REGISTRY_PATH", ledger)
+    orphan = {
+        "benchmark_id": "not-in-canonical-registry",
+        "status": "USER_APPROVED_GOLD_STANDARD",
+    }
+    assert not admission.gold_star_quality_admitted(orphan)
+
+
+def test_duplicate_canonical_benchmark_id_fails_closed(tmp_path, monkeypatch):
+    import json
+    import gold_star_quality_admission as admission
+    benchmark_id = "duplicated-authority"
+    ledger = tmp_path / "canonical.json"
+    ledger.write_text(json.dumps({"records": [
+        {"benchmark_id": benchmark_id, "status": "USER_APPROVED_GOLD_STANDARD"},
+        {"benchmark_id": benchmark_id, "status": "USER_APPROVED_GOLD_STANDARD"},
+    ]}), encoding="utf-8")
+    monkeypatch.setattr(admission, "CANONICAL_REGISTRY_PATH", ledger)
+    assert not admission.gold_star_quality_admitted({
+        "benchmark_id": benchmark_id, "status": "USER_APPROVED_GOLD_STANDARD"
+    })
+
+
+def test_v3_consumer_rejects_adjudication_drift_from_canonical_record(tmp_path, monkeypatch):
+    import json
+    import gold_star_quality_admission as admission
+    benchmark_id = "canonical-v3-parity"
+    canonical_adjudication = passed_v3()
+    ledger = tmp_path / "canonical.json"
+    ledger.write_text(json.dumps({"records": [{
+        "benchmark_id": benchmark_id,
+        "status": "USER_APPROVED_GOLD_STANDARD",
+        "explicit_user_elevation_approval": True,
+        "elevation_approval_evidence": "Canonical approval evidence is independently recorded.",
+        "quality_adjudication": canonical_adjudication,
+    }]}), encoding="utf-8")
+    monkeypatch.setattr(admission, "CANONICAL_REGISTRY_PATH", ledger)
+    incoming_adjudication = json.loads(json.dumps(canonical_adjudication))
+    incoming_adjudication["dimension_scores"]["prose"] = 4.0
+    record = {
+        "benchmark_id": benchmark_id,
+        "status": "USER_APPROVED_GOLD_STANDARD",
+        "explicit_user_elevation_approval": True,
+        "elevation_approval_evidence": "Approval recorded separately.",
+        "quality_adjudication": incoming_adjudication,
+    }
+    assert not admission.gold_star_quality_admitted(record)
+
+
+def test_v3_rejects_missing_canonical_benchmark_identity():
+    record = {
+        "status": "USER_APPROVED_GOLD_STANDARD",
+        "explicit_user_elevation_approval": True,
+        "elevation_approval_evidence": "Approval recorded separately.",
+        "quality_adjudication": passed_v3(),
+    }
+    assert not gold_star_quality_admitted(record)
