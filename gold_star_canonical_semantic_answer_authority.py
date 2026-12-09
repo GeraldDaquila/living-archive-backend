@@ -48,7 +48,7 @@ def _current_quality_admitted(record: Dict[str, Any]) -> bool:
         "user_and_independent_quality_review",
     }:
         return False
-    if not __import__("re").fullmatch(r"\\d{4}-\\d{2}-\\d{2}", str(adjudication.get("reviewed_at") or "")):
+    if not __import__("re").fullmatch(r"\d{4}-\d{2}-\d{2}", str(adjudication.get("reviewed_at") or "")):
         return False
     if len(str(adjudication.get("criterion_level_rationale") or "").strip()) < 100:
         return False
