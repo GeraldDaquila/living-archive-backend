@@ -192,6 +192,21 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
                 raise ValueError(
                     "Conflicting approved gold-standard doorways share an exact question."
                 )
+            # Duplicate normalized questions may be present in both the legacy
+            # approved-answer registry and the canonical Gold Star registry.
+            # The earlier record already owns the same frozen answer, but must
+            # not silently discard aliases carried by the canonical Gold Star
+            # record. Merge only exact aliases after answer/doorway conflict
+            # checks above; never widen to fuzzy or semantic matching.
+            merged_aliases = list(previous.get("exact_query_aliases") or [])
+            merged_alias_norms = {_normalize_question(alias) for alias in merged_aliases}
+            for alias in record.get("exact_query_aliases") or []:
+                alias_text = str(alias or "").strip()
+                alias_norm = _normalize_question(alias_text)
+                if alias_text and alias_norm and alias_norm not in merged_alias_norms:
+                    merged_aliases.append(alias_text)
+                    merged_alias_norms.add(alias_norm)
+            previous["exact_query_aliases"] = merged_aliases
             continue
         standards[question] = {
             # Preserve the canonical question for semantic answer-authority retrieval.
