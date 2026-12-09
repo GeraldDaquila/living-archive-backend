@@ -1,0 +1,76 @@
+"""Regression coverage for the four-dimension integration inquiry recovery."""
+from four_dimension_integration_contract import (
+    requires_four_dimension_integration_contract,
+    evaluate_four_dimension_integration_response,
+    four_dimension_integration_recovery_response,
+)
+from gold_star_response_floor import evaluate_response_floor, apply_response_floor_boundary
+
+QUESTION = "What does integration mean across cognitive, emotional, ethical, and spiritual dimensions?"
+SCREENSHOT_NEAR_MISS = (
+    "I can't define Integration mean across cognitive, emotional, ethical, and spiritual dimensions "
+    "reliably from the information available in this response alone. I don't want to invent a "
+    "definition or imply that a guess is established knowledge. The meaning can depend on the field "
+    "or institution using it. A reliable dictionary or subject reference can establish ordinary "
+    "meaning, while published governing text is the authority for an institutional definition. "
+    "Continue exploring: Pieces of the Self: Soul Fragmentation Across Psyche, Society, and Spirit."
+)
+
+
+def test_contract_recognizes_exact_four_dimension_inquiry_only():
+    assert requires_four_dimension_integration_contract(QUESTION)
+    assert not requires_four_dimension_integration_contract(
+        "What does integration mean in software systems?"
+    )
+    assert not requires_four_dimension_integration_contract(
+        "How do fear, identity, belonging, and status influence judgment?"
+    )
+
+
+def test_screenshot_disclaimer_and_resource_handoff_fail_task_fit():
+    report = evaluate_four_dimension_integration_response(SCREENSHOT_NEAR_MISS)
+    assert report["status"] == "fail"
+    assert "integration_defined_directly" in report["failed_checks"]
+    assert "cross_dimension_relationship_explained" in report["failed_checks"]
+    assert "concrete_practice_or_example" in report["failed_checks"]
+
+
+def test_substantive_recovery_covers_four_dimensions_and_relationship():
+    answer = four_dimension_integration_recovery_response()
+    report = evaluate_four_dimension_integration_response(answer)
+    assert report["status"] == "review_required"
+    assert report["failed_checks"] == []
+    assert report["semantic_certification"] is False
+    floor = evaluate_response_floor(QUESTION, {"ok": True, "query": QUESTION, "response": answer})
+    assert floor["status"] == "pass"
+    assert floor["semantic_certification"] is False
+
+
+def test_compose_recovery_routes_integration_before_generic_disclaimer():
+    from deterministic_answer_recovery import compose_recovery
+    assert compose_recovery(QUESTION) == four_dimension_integration_recovery_response()
+
+
+def test_final_boundary_recovers_generic_near_miss_and_provider_503():
+    for payload, initial_status in (
+        ({"ok": True, "query": QUESTION, "response": SCREENSHOT_NEAR_MISS}, 200),
+        ({"ok": False, "query": QUESTION, "response": "", "error_type": "provider_exhaustion"}, 503),
+    ):
+        recovered, status = apply_response_floor_boundary(QUESTION, payload, initial_status)
+        assert status == 200
+        assert recovered["ok"] is True
+        assert recovered["response"] == four_dimension_integration_recovery_response()
+        assert recovered["visitor_transport_recovery"]["status"] == "recovered"
+        assert recovered["visitor_transport_recovery"]["recovery_kind"] == "four_dimension_integration_answer"
+        assert recovered["gold_star_v2_quality_floor"]["status"] == "pass"
+        assert recovered["gold_star_v2_quality_floor"]["semantic_certification"] is False
+
+
+def test_exact_standard_does_not_get_rewritten_by_integration_recovery():
+    payload, status = apply_response_floor_boundary(
+        QUESTION, {"ok": True, "query": QUESTION, "response": SCREENSHOT_NEAR_MISS}, 200,
+        exact_standard=True,
+    )
+    assert status == 503
+    assert payload["ok"] is False
+    assert payload["response"] == ""
