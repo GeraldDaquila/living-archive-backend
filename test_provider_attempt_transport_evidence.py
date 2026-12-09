@@ -1,0 +1,116 @@
+"""E2E contract checks for attempt-bound Provider Bank transport evidence."""
+import hashlib
+import json
+from unittest.mock import patch
+
+import provider_bank
+import provider_gateway_service
+
+
+class _FakeResponse:
+    status = 200
+    def __init__(self, body):
+        self.body = body
+        self.offset = 0
+    def __enter__(self):
+        return self
+    def __exit__(self, *args):
+        return False
+    def read1(self, size):
+        chunk = self.body[self.offset:self.offset + size]
+        self.offset += len(chunk)
+        return chunk
+
+
+def test_http_json_binds_complete_raw_body_to_active_physical_attempt():
+    body = b'{"choices":[{"message":{"content":"{\"response\":\"hello\"}"}}]}'
+    evidence = []
+    id_token = provider_bank._PROVIDER_ATTEMPT_ID.set("attempt-test-01")
+    evidence_token = provider_bank._PROVIDER_ATTEMPT_EVIDENCE.set(evidence)
+    try:
+        with patch.object(provider_bank.urllib.request, "urlopen", return_value=_FakeResponse(body)):
+            parsed = provider_bank._http_json(
+                "https://provider.invalid/v1", {}, {"test": True},
+                "fake-provider", "fake-model", timeout=5,
+            )
+    finally:
+        provider_bank._PROVIDER_ATTEMPT_EVIDENCE.reset(evidence_token)
+        provider_bank._PROVIDER_ATTEMPT_ID.reset(id_token)
+    assert parsed["choices"][0]["message"]["content"] == '{"response":"hello"}'
+    assert evidence == [{
+        "evidence_class": "raw_http_response_body",
+        "provider": "fake-provider",
+        "model": "fake-model",
+        "http_status": 200,
+        "body_bytes": len(body),
+        "body_sha256": hashlib.sha256(body).hexdigest(),
+        "body_complete": True,
+        "response_received": True,
+        "attempt_id": "attempt-test-01",
+    }]
+
+
+def test_gateway_rejects_attempt_id_or_accepted_payload_digest_mismatch():
+    parsed = {"response": "accepted text"}
+    digest = hashlib.sha256(
+        json.dumps(parsed, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+    ).hexdigest()
+    bad_evidence = {
+        "evidence_version": "provider-attempt-transport-v1",
+        "selected_attempt_id": "attempt-other",
+        "provider": "fake-provider",
+        "model": "fake-model",
+        "accepted_payload_sha256": digest,
+        "evidence_complete": True,
+    }
+    route_result = {
+        "parsed": parsed,
+        "provider": "fake-provider",
+        "model": "fake-model",
+        "preference_order": [],
+        "_provider_invocation_id": "attempt-selected",
+        "provider_transport_evidence": bad_evidence,
+    }
+    with patch.object(provider_gateway_service, "provider_bank_route", return_value=route_result):
+        result = provider_gateway_service.execute(
+            operation="hrn_relational",
+            messages=[{"role": "user", "content": "test"}],
+            max_tokens=128,
+            use_core=True,
+        )
+    assert result["ok"] is False
+    assert result["error"] == "provider_transport_evidence_invalid"
+    assert "result" not in result
+
+
+def test_gateway_accepts_matching_attempt_and_accepted_payload_digest():
+    parsed = {"response": "accepted text"}
+    digest = hashlib.sha256(
+        json.dumps(parsed, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+    ).hexdigest()
+    evidence = {
+        "evidence_version": "provider-attempt-transport-v1",
+        "selected_attempt_id": "attempt-selected",
+        "provider": "fake-provider",
+        "model": "fake-model",
+        "accepted_payload_sha256": digest,
+        "evidence_complete": True,
+    }
+    route_result = {
+        "parsed": parsed,
+        "provider": "fake-provider",
+        "model": "fake-model",
+        "preference_order": [],
+        "_provider_invocation_id": "attempt-selected",
+        "provider_transport_evidence": evidence,
+    }
+    with patch.object(provider_gateway_service, "provider_bank_route", return_value=route_result):
+        result = provider_gateway_service.execute(
+            operation="hrn_relational",
+            messages=[{"role": "user", "content": "test"}],
+            max_tokens=128,
+            use_core=True,
+        )
+    assert result["ok"] is True
+    assert result["result"] == parsed
+    assert result["provider_transport_evidence"]["selected_attempt_id"] == "attempt-selected"
