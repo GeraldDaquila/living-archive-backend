@@ -96,6 +96,7 @@ def test_gateway_accepts_matching_attempt_and_accepted_payload_digest():
         "selected_attempt_id": "attempt-selected",
         "provider": "fake-provider",
         "model": "fake-model",
+        "candidate_output_sha256": "c" * 64,
         "accepted_payload_sha256": digest,
         "evidence_complete": True,
         "evidence_records": [{
