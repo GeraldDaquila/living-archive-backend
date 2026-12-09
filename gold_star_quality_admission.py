@@ -74,7 +74,10 @@ def _v3_adjudication_passes(record: Mapping[str, Any], adjudication: Mapping[str
             return False
         if canonical_adjudication.get("rubric_version") != RUBRIC_V3 or canonical_adjudication.get("status") != QUALITY_PASS:
             return False
-        if canonical_adjudication.get("response_sha256") != adjudication.get("response_sha256") or canonical_adjudication.get("question_sha256") != adjudication.get("question_sha256"):
+        # Canonical adjudication is the single reviewed authority record. Matching
+        # hashes alone are insufficient: consumers must not admit altered scores,
+        # reviewer metadata, evidence, or rationales for the same answer/question.
+        if dict(canonical_adjudication) != dict(adjudication):
             return False
         if canonical.get("explicit_user_elevation_approval") is not True or not str(canonical.get("elevation_approval_evidence") or "").strip():
             return False
