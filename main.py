@@ -20836,6 +20836,12 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 safe_payload = _gold_star_attach_route_context(
                     safe_payload, query, "guide_outer_visitor_response_boundary"
                 )
+                # Run the terminal task-fit recovery before the shared response
+                # floor, then retain the later terminal recheck after mutations.
+                if _final_exact_gold_standard_authority(query) is None:
+                    safe_payload = general_guide_composition.apply_terminal_response_contract(
+                        query, safe_payload
+                    )
                 from gold_star_response_floor import apply_response_floor_boundary
                 safe_payload, _outer_status = apply_response_floor_boundary(
                     query,
