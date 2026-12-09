@@ -4547,7 +4547,7 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
                 "selection_stage": "provider_bank_parse_normalize_validate",
                 "evidence_records": [dict(record) for record in attempt_evidence],
                 "evidence_complete": bool(attempt_evidence) and all(
-                    record.get("attempt_id") == attempt_id
+                    record.get("logical_attempt_id") == attempt_id
                     and record.get("response_received") is True
                     for record in attempt_evidence
                 ),
