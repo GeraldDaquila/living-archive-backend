@@ -45,3 +45,16 @@ def test_quality_adjudication_policy_separates_approval_quality_engineering_and_
         "preserve its historical approval",
     ):
         assert phrase.casefold() in policy.casefold()
+
+
+def test_new_gold_star_approval_requires_independent_eight_dimension_quality_pass():
+    audit = (ROOT / "scripts/qa/audit_gold_star_question_families.py").read_text(encoding="utf-8")
+    for phrase in (
+        "missing independent quality_adjudication",
+        "PASS_GOLD_STAR_QUALITY_REVIEW",
+        "GOLD_STAR_ADAPTIVE_INTELLIGENCE_STANDARD_V2",
+        "quality adjudication reviewer is not independent",
+        "quality adjudication must score all eight v2 dimensions",
+        "quality scores do not meet Gold Star threshold",
+    ):
+        assert phrase in audit
