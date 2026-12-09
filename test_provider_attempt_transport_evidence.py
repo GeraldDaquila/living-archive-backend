@@ -114,3 +114,36 @@ def test_gateway_accepts_matching_attempt_and_accepted_payload_digest():
     assert result["ok"] is True
     assert result["result"] == parsed
     assert result["provider_transport_evidence"]["selected_attempt_id"] == "attempt-selected"
+
+
+
+def test_http_error_excerpt_is_never_marked_as_complete_transport_body():
+    import urllib.error
+
+    evidence = []
+    id_token = provider_bank._PROVIDER_ATTEMPT_ID.set("attempt-http-error")
+    evidence_token = provider_bank._PROVIDER_ATTEMPT_EVIDENCE.set(evidence)
+    error = urllib.error.HTTPError(
+        "https://provider.invalid/v1", 429, "rate limited",
+        {"Retry-After": "2"}, _FakeResponse(b'{"error":"rate limit"}'),
+    )
+    try:
+        with patch.object(provider_bank.urllib.request, "urlopen", side_effect=error):
+            try:
+                provider_bank._http_json(
+                    "https://provider.invalid/v1", {}, {"test": True},
+                    "fake-provider", "fake-model", timeout=5,
+                )
+            except provider_bank.ProviderCallError:
+                pass
+            else:
+                raise AssertionError("HTTP 429 should remain a provider call failure")
+    finally:
+        provider_bank._PROVIDER_ATTEMPT_EVIDENCE.reset(evidence_token)
+        provider_bank._PROVIDER_ATTEMPT_ID.reset(id_token)
+    assert len(evidence) == 1
+    assert evidence[0]["evidence_class"] == "raw_http_error_body_excerpt"
+    assert evidence[0]["http_status"] == 429
+    assert evidence[0]["response_received"] is True
+    assert evidence[0]["body_complete"] is False
+    assert evidence[0]["attempt_id"] == "attempt-http-error"
