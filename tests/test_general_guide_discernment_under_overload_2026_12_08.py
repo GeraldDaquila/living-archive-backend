@@ -34,6 +34,8 @@ def test_discernment_overload_registry_fixture_parity_and_approval():
     assert record["explicit_user_elevation_approval"] is True
     assert record["user_reviewed_response"] is True
     assert record["provenance"]["screenshot_sha256"] == fixture["screenshot_sha256"] == SCREENSHOT_SHA
+    assert record["status"] == "QUALITY_REVOKED_PENDING_REBUILD"
+    assert record["quality_adjudication"]["status"] == "FAIL_GOLD_STAR_QUALITY_REVIEW"
     assert record["expected_doorway"]["url"] == fixture["doorway"]["url"] == DOORWAY
     assert record["expected_doorway"]["title"] == fixture["doorway"]["title"]
     assert record["provenance"]["live_render_verification"]["wordpress_post_id"] == 57464
