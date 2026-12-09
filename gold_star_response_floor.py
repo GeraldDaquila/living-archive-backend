@@ -19,6 +19,10 @@ from gold_star_answer_envelope import build_answer_envelope, validate_answer_env
 from gold_star_evidence_validation import validate_evidence_payload
 from institutional_learning_failure_contract import is_institutional_learning_failure_question
 from discernment_under_overload_contract import is_discernment_under_overload_question
+from social_judgment_mechanism_contract import (
+    requires_social_judgment_mechanism_contract,
+    evaluate_social_judgment_mechanism_response,
+)
 from social_mechanism_grounding_contract import (
     requires_grounded_mechanism_example,
     has_grounded_mechanism_example,
@@ -169,6 +173,17 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
                 "demonstrated": False,
             },
         }
+
+    if not exact_standard and requires_social_judgment_mechanism_contract(query):
+        social_judgment = evaluate_social_judgment_mechanism_response(answer)
+        if social_judgment.get("status") == "fail":
+            return {
+                "version": VERSION,
+                "status": "fail",
+                "reason": "social_judgment_mechanisms_not_demonstrated",
+                "social_judgment_mechanism_contract": social_judgment,
+                "semantic_certification": False,
+            }
 
     answer_envelope = build_answer_envelope(
         query, payload, question_contract, exact_standard=exact_standard
