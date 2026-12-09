@@ -181,3 +181,29 @@ def test_duplicate_canonical_benchmark_id_fails_closed(tmp_path, monkeypatch):
     assert not admission.gold_star_quality_admitted({
         "benchmark_id": benchmark_id, "status": "USER_APPROVED_GOLD_STANDARD"
     })
+
+
+def test_v3_consumer_rejects_adjudication_drift_from_canonical_record(tmp_path, monkeypatch):
+    import json
+    import gold_star_quality_admission as admission
+    benchmark_id = "canonical-v3-parity"
+    canonical_adjudication = passed_v3()
+    ledger = tmp_path / "canonical.json"
+    ledger.write_text(json.dumps({"records": [{
+        "benchmark_id": benchmark_id,
+        "status": "USER_APPROVED_GOLD_STANDARD",
+        "explicit_user_elevation_approval": True,
+        "elevation_approval_evidence": "Canonical approval evidence is independently recorded.",
+        "quality_adjudication": canonical_adjudication,
+    }]}), encoding="utf-8")
+    monkeypatch.setattr(admission, "CANONICAL_REGISTRY_PATH", ledger)
+    incoming_adjudication = json.loads(json.dumps(canonical_adjudication))
+    incoming_adjudication["dimension_scores"]["prose"] = 4.0
+    record = {
+        "benchmark_id": benchmark_id,
+        "status": "USER_APPROVED_GOLD_STANDARD",
+        "explicit_user_elevation_approval": True,
+        "elevation_approval_evidence": "Approval recorded separately.",
+        "quality_adjudication": incoming_adjudication,
+    }
+    assert not admission.gold_star_quality_admitted(record)
