@@ -4,10 +4,17 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+
+# Running a script by path sets sys.path[0] to scripts/, not the repository root.
+# Add the root explicitly so repository-level response contracts import reliably.
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+if str(REPOSITORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPOSITORY_ROOT))
 
 SERVICES = {
     "primary": os.environ["PRIMARY_URL"].rstrip("/"),
