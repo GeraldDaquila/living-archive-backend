@@ -1563,7 +1563,7 @@ def _workers(key, account, model, messages, max_tokens, schema=None, timeout=12)
             model,
             category="invalid_provider_response",
         )
-    return text
+    return ProviderOutput(text, transport_receipt=getattr(data, "transport_receipt", None))
 
 def _cloudflare_credentials():
     """Read canonical Cloudflare credentials without pasted whitespace."""
