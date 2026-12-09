@@ -337,7 +337,11 @@ def apply_response_floor_boundary(
     # the candidate through this same floor before restoring visitor success.
     # Exact approved answers remain immutable and bypass deterministic recovery.
     if not exact_standard and requires_four_dimension_integration_contract(query):
-        if floor_result.get("status") == "fail":
+        if floor_result.get("status") in {"fail", "not_applicable"} and (
+            final_status >= 400
+            or not any(str(payload.get(key) or "").strip() for key in ANSWER_KEYS)
+            or floor_result.get("status") == "fail"
+        ):
             recovery_answer = four_dimension_integration_recovery_response()
             recovery_payload = dict(safe_payload)
             recovery_payload["ok"] = True
