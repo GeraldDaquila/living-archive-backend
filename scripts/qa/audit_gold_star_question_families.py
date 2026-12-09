@@ -234,6 +234,35 @@ def validate_new_approval_reviews(registry: dict, baseline_registry: dict) -> li
             errors.append(f"{benchmark_id}: response must be explicitly user-reviewed")
         if record.get("explicit_user_elevation_approval") is not True:
             errors.append(f"{benchmark_id}: explicit user elevation approval is required")
+        # Owner approval and Gold Star quality are separate gates. New admissions
+        # must carry an independent criterion-level PASS adjudication; the user
+        # elevation instruction records consent, not proof of intellectual quality.
+        quality = record.get("quality_adjudication")
+        if not isinstance(quality, dict):
+            errors.append(f"{benchmark_id}: missing independent quality_adjudication")
+        else:
+            if quality.get("status") != "PASS_GOLD_STAR_QUALITY_REVIEW":
+                errors.append(f"{benchmark_id}: Gold Star quality adjudication must PASS before approval")
+            if quality.get("rubric_version") != "GOLD_STAR_ADAPTIVE_INTELLIGENCE_STANDARD_V2":
+                errors.append(f"{benchmark_id}: quality adjudication must identify the canonical rubric version")
+            if quality.get("reviewed_by") not in {"independent_quality_review", "user_and_independent_quality_review"}:
+                errors.append(f"{benchmark_id}: quality adjudication reviewer is not independent")
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(quality.get("reviewed_at") or "")):
+                errors.append(f"{benchmark_id}: quality adjudication reviewed_at must use YYYY-MM-DD")
+            if len(str(quality.get("criterion_level_rationale") or "").strip()) < 100:
+                errors.append(f"{benchmark_id}: quality adjudication needs criterion-level rationale")
+            scores = quality.get("dimension_scores")
+            required_dimensions = {
+                "prose", "structure", "coherence", "question_fit_and_competence",
+                "discernment_and_epistemic_integrity", "resolution_and_practical_utility",
+                "continuity_and_developmental_value", "adaptive_learning_integrity",
+            }
+            if not isinstance(scores, dict) or set(scores) != required_dimensions:
+                errors.append(f"{benchmark_id}: quality adjudication must score all eight v2 dimensions")
+            elif any(type(score) not in {int, float} or score < 0 or score > 5 for score in scores.values()):
+                errors.append(f"{benchmark_id}: quality dimension scores must be numeric 0-5")
+            elif min(scores.values()) < 3.5 or sum(scores.values()) / len(scores) < 4.5:
+                errors.append(f"{benchmark_id}: quality scores do not meet Gold Star threshold (min 3.5, mean 4.5)")
     return errors
 
 

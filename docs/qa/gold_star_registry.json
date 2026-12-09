@@ -13831,7 +13831,7 @@
     },
     {
       "benchmark_id": "general-guide-discernment-under-overload-2026-12-08",
-      "status": "USER_APPROVED_GOLD_STANDARD",
+      "status": "QUALITY_REVOKED_PENDING_REBUILD",
       "subsystem": "general-purpose-guide",
       "query": "How can a person develop discernment under conditions of overload?",
       "expected_response": "When you're bombarded with information, tasks, or emotional stimuli, developing discernment—the ability to judge what truly matters—requires intentional habits that create mental space and sharpen focus.\n\n1. Create a brief reset routine\n\n- Pause for a minute of deep breathing or a short walk. This lowers physiological arousal, giving the prefrontal cortex room to evaluate rather than react.\n\n2. Externalize the overload\n\n- Write down every demand, idea, or worry on a sheet or digital list. Seeing everything outside your head reduces cognitive load and makes patterns visible.\n\n3. Prioritize by impact and urgency\n\n- Use a simple two-by-two matrix: high-impact/high-urgency, high-impact/low-urgency, low-impact/high-urgency, low-impact/low-urgency. Focus first on the quadrant that truly moves your goals forward.\n\n4. Apply a “filter question”\n\n- Before committing to any item, ask: “If I ignore this, will I regret it in a week?” If the answer is no, let it go or delegate.\n\n5. Limit input channels\n\n- Designate specific times for email, news, and social media. Turning off notifications outside those windows prevents constant interruption.\n\n6. Practice reflective review\n\n- At the end of each day, glance over your list and note which items you completed, postponed, or discarded. Notice any recurring low-value patterns and adjust your filters.\n\n7. Build a habit of “single-tasking”\n\n- Choose one priority from the matrix and work on it uninterrupted for a set block (e.g., 25 minutes). Completing a focused chunk reinforces confidence in your judgment.\n\n8. Cultivate curiosity, not judgment, toward overload\n\n- When you feel overwhelmed, observe the sensation (“I feel crowded by thoughts”) without labeling it good or bad. This meta-awareness creates a buffer that lets you choose rather than be driven.\n\nBy repeatedly cycling through these steps—reset, externalize, prioritize, filter, limit, review, single-task, and observe—you train your mind to separate signal from noise even when the environment is saturated. Over time, the process becomes automatic, allowing discernment to emerge under pressure.\n\nNote: The guidance draws on general cognitive-psychology principles and practical productivity techniques. No specific Living Archive source directly addresses this exact question, so the answer is based on well-established knowledge rather than proprietary material.",
@@ -13843,8 +13843,8 @@
       "doorway_status": "VERIFIED_CANONICAL_DESTINATION",
       "observed_doorway_title": "Truth in the Age of AI: Why Discernment Is Becoming a Survival Skill",
       "doorway_note": "This resource offers a related perspective on the question you have raised, and a useful next step if you would like to explore the topic further in the Living Archive.",
-      "rating_out_of_10": 9.4,
-      "assistant_assessment_out_of_10": 9.4,
+      "rating_out_of_10": null,
+      "assistant_assessment_out_of_10": null,
       "approval_state": "USER APPROVED GOLD STAR — STANDALONE RESPONSE-QUALITY EXEMPLAR; no exact-answer/runtime authority granted.",
       "user_reviewed_response": true,
       "explicit_user_elevation_approval": true,
@@ -13925,7 +13925,33 @@
         "rationale": "The exact normalized question is unique among currently approved canonical records. Conceptually related records address conflicting information or AI's role in discernment but use different exact questions; no exact-query lineage or paired authority is claimed.",
         "related_benchmark_ids": []
       },
-      "reasoning_family": "discernment_under_overload_practical_cognitive_discipline"
+      "reasoning_family": "discernment_under_overload_practical_cognitive_discipline",
+      "historical_approval_status": "USER_APPROVED_GOLD_STANDARD",
+      "quality_adjudication": {
+        "status": "FAIL_GOLD_STAR_QUALITY_REVIEW",
+        "reviewed_at": "2026-12-09",
+        "review_authority": "Independent reassessment against GOLD_STAR_ADAPTIVE_INTELLIGENCE_STANDARD_V2.md and the approved constitutional-reasoning/institutional-resilience exemplar.",
+        "reviewed_by": "assistant_quality_review",
+        "prior_owner_approval_preserved": true,
+        "disposition": "Retain captured visitor answer and doorway as historical evidence; remove Gold Star quality standing pending replacement and fresh user review.",
+        "deficiencies": [
+          "Generic productivity advice substituted for a substantive account of discernment under overload.",
+          "No clear model of discernment: signal/noise, salience, relevance, truth, consequence, values, and uncertainty are not distinguished.",
+          "No analysis of overload's mechanisms for distorting judgment, including attentional capture, urgency bias, emotional contagion, repetition/familiarity effects, and decision fatigue.",
+          "The simplistic prefrontal-cortex claim overstates a simplified neurobiological explanation without adequate qualification.",
+          "Eight tips are listed but not integrated into a coherent conceptual method or evaluated for trade-offs, limits, and failure modes.",
+          "No Living Archive constitutional/stewardship grounding; doorway is topical but not integrated as a meaningful next-step pathway."
+        ],
+        "required_rebuild": [
+          "Define discernment as situated judgment that distinguishes signal, salience, evidence, consequence, and value without pretending they are interchangeable.",
+          "Explain how overload degrades judgment and why merely reducing inputs or using prioritization tools is insufficient.",
+          "Build a coherent method: regain orientation; clarify what decision or responsibility is at stake; sort signals by relevance, evidence, consequence, and reversibility; test competing interpretations and missing perspectives; make a bounded decision; revisit as evidence changes.",
+          "Include safeguards against false urgency, authority/repetition bias, emotionally charged framing, cognitive exhaustion, and ignoring affected people.",
+          "Distinguish practical guidance from empirical or Archive-grounded claims; qualify uncertainty and avoid unsupported neuroscience.",
+          "Synthesize into a compact, useful practice with meaningful limitations and a verified, contextually useful Living Archive doorway."
+        ],
+        "rating_withdrawal": "Prior 9.4/10 assistant rating withdrawn. No replacement numeric rating until a substantively rebuilt response is reviewed."
+      }
     },
     {
       "benchmark_id": "general-guide-philippines-parenting-risk-hope-family-choice-gold-star-2026-12-08",
@@ -14240,7 +14266,7 @@
   "audit": {
     "last_audit_date": "2026-12-08",
     "approved_gold_star_count": 208,
-    "registry_record_count": 249,
+    "registry_record_count": 251,
     "review_reconciliation": "208 approved records: 139 active runtime-transfer contributors and 69 approved non-runtime records.",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
@@ -14252,11 +14278,12 @@
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 1,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "Personal insight and behavioral change: user-approved standalone response-quality exemplar on 2026-12-08; exact-answer authority, runtime transfer, and display serial not granted.",
+    "last_approval": "Discernment under overload record quality status revoked pending substantive rebuild; historical owner elevation approval preserved, prior 9.4 assistant rating withdrawn.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 64,
-    "standalone_response_quality_exemplar_count": 63,
-    "active_runtime_contributor_count": 139
+    "approved_response_quality_exemplar_count": 63,
+    "standalone_response_quality_exemplar_count": 62,
+    "active_runtime_contributor_count": 139,
+    "last_reconciled": "2026-12-09"
   },
   "last_reconciled": "2026-12-08",
   "approval_history": [
