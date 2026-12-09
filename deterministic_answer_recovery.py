@@ -2503,6 +2503,16 @@ def compose_recovery(question, *, underlying_question="", desired_movement=""):
     subject = _clean(underlying_question) or _subject(q)
     lower = q.casefold()
 
+    # Question-specific recovery for fear, identity, belonging, and status:
+    # answer the mechanism inquiry directly rather than falling through to a
+    # broad definition template when provider candidates are not trusted.
+    from social_judgment_mechanism_contract import (
+        requires_social_judgment_mechanism_contract,
+        social_judgment_recovery_response,
+    )
+    if requires_social_judgment_mechanism_contract(q):
+        return social_judgment_recovery_response()
+
     # Gold Star recovery for discernment under overload: applied triage and review,
     # not a generic reflective checklist. Keep this narrow route before broad templates.
     from overload_discernment_gold_star_contract import (
