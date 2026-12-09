@@ -413,7 +413,8 @@ def apply_response_floor_boundary(
                 safe_payload["visitor_transport_recovery"] = {
                     "status": "recovered",
                     "answer_recovered": True,
-                    "recovery_kind": "social_judgment_mechanism_answer",\n                    "provider_health": "unavailable_or_exhausted" if payload.get("ok") is False or int(status_code) >= 400 else "response_recovered_after_quality_rejection",
+                    "recovery_kind": "social_judgment_mechanism_answer",
+                    "provider_health": "unavailable_or_exhausted" if payload.get("ok") is False or int(status_code) >= 400 else "response_recovered_after_quality_rejection",
                     "http_status_restored": final_status == 200,
                 }
     safe_payload["gold_star_v2_quality_floor"] = floor_result
