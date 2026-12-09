@@ -14064,7 +14064,8 @@
       "transfer_boundary": "Structural lesson only; no cross-question answer or doorway transfer without separate evidence and approval.",
       "user_approved_at": "2026-12-10",
       "numbering_status": "UNASSIGNED",
-      "doorway_note": "Screenshot shows a continuation title, but no canonical URL was verified at elevation; preserve answer authority without inventing doorway authority."
+      "doorway_note": "Screenshot shows a continuation title, but no canonical URL was verified at elevation; preserve answer authority without inventing doorway authority.",
+      "runtime_exact_query_authority": true
     }
   ],
   "last_reconciliation_note": "Added one user-approved standalone response-quality exemplar for the exact question “How can a person develop discernment under conditions of overload?” after source screenshots were recovered, frozen, and reconciled to the live visitor response. Published doorway post 57464 verified. No runtime authority or display serial allocated.",
