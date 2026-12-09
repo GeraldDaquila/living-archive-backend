@@ -15,6 +15,8 @@ import logging
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from gold_star_quality_admission import gold_star_quality_admitted
+
 from inquiry_family_transfer_contract import (
     classify_inquiry_family,
     lesson_transfer_compatibility,
@@ -422,6 +424,10 @@ def _load_lessons() -> List[Dict[str, Any]]:
         if not isinstance(record, dict):
             continue
         if record.get("status") not in _ALLOWED_STATUSES:
+            continue
+        # Central quality gate blocks stale approved projections and failed/revoked/pending
+        # records before they can enter transfer, fallback, or lesson-selection pools.
+        if not gold_star_quality_admitted(record):
             continue
         # All explicitly approved Gold Stars belong to the one constitutional
         # inventory. Relevance and abstention rules, not subsystem labels,
