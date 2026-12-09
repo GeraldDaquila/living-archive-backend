@@ -44,9 +44,9 @@ def evaluate_four_dimension_integration_response(response: str) -> dict:
                 "cognitive", "emotional", "ethical", "spiritual"
             ))
             and re.search(
-                r"\\b(?:affect one another|affect each other|influence one another|influence each other|"
+                r"\b(?:affect one another|affect each other|influence one another|influence each other|"
                 r"inform one another|shape one another|mutual influence|interact with one another|"
-                r"interact with each other|dimensions interact|dimensions influence one another)\\b", text)
+                r"interact with each other|dimensions interact|dimensions influence one another)\b", text)
         ),
         "concrete_practice_or_example": bool(re.search(
             r"\b(?:for example|in practice|consider a|a person|a difficult decision|decision asks|asks what|one practical)\b", text)),
