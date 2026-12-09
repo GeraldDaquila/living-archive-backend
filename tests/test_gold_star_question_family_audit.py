@@ -7,6 +7,27 @@ REGISTRY = ROOT / "docs" / "qa" / "gold_standard_registry.json"
 SCRIPT = ROOT / "scripts" / "qa" / "audit_gold_star_question_families.py"
 
 
+
+
+def _synthetic_quality_pass():
+    """Explicit passing review fixture for validator unit tests only."""
+    return {
+        "status": "PASS_GOLD_STAR_QUALITY_REVIEW",
+        "rubric_version": "GOLD_STAR_ADAPTIVE_INTELLIGENCE_STANDARD_V2",
+        "reviewed_by": "independent_quality_review",
+        "reviewed_at": "2026-11-28",
+        "criterion_level_rationale": "Synthetic unit-test fixture demonstrating a complete criterion-level review record; it is not real quality evidence or an approval of any production response.",
+        "dimension_scores": {
+            "prose": 4.5, "structure": 4.5, "coherence": 4.5,
+            "question_fit_and_competence": 4.5,
+            "discernment_and_epistemic_integrity": 4.5,
+            "resolution_and_practical_utility": 4.5,
+            "continuity_and_developmental_value": 4.5,
+            "adaptive_learning_integrity": 4.5,
+        },
+    }
+
+
 def _module():
     spec = importlib.util.spec_from_file_location("gold_star_question_family_audit", SCRIPT)
     module = importlib.util.module_from_spec(spec)
@@ -100,6 +121,7 @@ def test_new_approval_requires_user_reviewed_question_family_disposition():
     record["query"] = "A wholly new test question family?"
     record["user_reviewed_response"] = True
     record["explicit_user_elevation_approval"] = True
+    record["quality_adjudication"] = _synthetic_quality_pass()
     candidate["records"].append(record)
 
     errors = module.validate_new_approval_reviews(candidate, baseline)
@@ -115,6 +137,7 @@ def test_new_approval_accepts_correct_new_family_review_and_rejects_wrong_family
     record["query"] = "A distinct test question family for governance?"
     record["user_reviewed_response"] = True
     record["explicit_user_elevation_approval"] = True
+    record["quality_adjudication"] = _synthetic_quality_pass()
     normalized = module.normalize_question(record["query"])
     family_id = "qf-" + __import__("hashlib").sha256(normalized.encode("utf-8")).hexdigest()[:16]
     record["question_family_review"] = {
@@ -144,6 +167,7 @@ def test_new_standalone_exemplar_must_disclose_every_same_question_record():
     record["benchmark_id"] = "test-new-cosmology-standalone-exemplar"
     record["user_reviewed_response"] = True
     record["explicit_user_elevation_approval"] = True
+    record["quality_adjudication"] = _synthetic_quality_pass()
     normalized = module.normalize_question(record["query"])
     family_id = "qf-" + __import__("hashlib").sha256(normalized.encode("utf-8")).hexdigest()[:16]
     related = sorted([existing["benchmark_id"]])
@@ -197,6 +221,7 @@ def test_vulnerable_group_refusal_has_explicit_new_question_family_review():
     baseline = json.loads(json.dumps(current))
     candidate_id = "general-guide-vulnerable-group-exploitation-ethical-refusal-2026-11-28"
     candidate_record = next(item for item in current["records"] if item["benchmark_id"] == candidate_id)
+    candidate_record["quality_adjudication"] = _synthetic_quality_pass()
     baseline["records"] = [item for item in baseline["records"] if item["benchmark_id"] != candidate_id]
 
     assert candidate_record["question_family_review"]["classification"] == "NEW_QUESTION_FAMILY"
