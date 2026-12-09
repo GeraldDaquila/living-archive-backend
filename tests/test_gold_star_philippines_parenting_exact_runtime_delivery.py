@@ -22,7 +22,9 @@ def test_approved_philippines_parenting_gold_star_is_runtime_exact_authority():
     assert record["gold_star_capabilities"]["exact_question_only_serving"] is True
     assert record["gold_star_capabilities"]["active_quality_contributor"] is False
     assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
-    assert record["expected_doorway"] is None
+    assert record["expected_doorway"] == fixture["expected_doorway"]
+    assert record["doorway_title"] == fixture["expected_doorway"]["title"]
+    assert record["doorway_url"] == fixture["expected_doorway"]["url"]
 
 
 
@@ -78,8 +80,11 @@ def test_exact_gold_star_terminal_delivery_overwrites_generic_composition_verbat
     result = enforce_exact_gold_star_delivery(payload, record)
     assert result["response"] == fixture["expected_response"]
     assert result["response"] != payload["response"]
-    assert "recommendation" not in result
-    assert result["doorway_decision"] == "INTENTIONALLY_NONE_APPROVED"
+    assert result["recommendation"]["title"] == fixture["expected_doorway"]["title"]
+    assert result["recommendation"]["url"] == fixture["expected_doorway"]["url"]
+    assert result["canonical_doorway"] == result["recommendation"]
+    assert result["doorway_decision"] == "selected"
+    assert result["doorway_selection_status"] == "exact_gold_star_relevant_doorway_approved"
 
 
 def test_standalone_exemplar_never_enters_cross_question_learning_or_fallback():
