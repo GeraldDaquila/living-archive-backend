@@ -47,7 +47,7 @@ def test_question_specific_mechanism_answer_clears_bounded_floor_but_not_semanti
         QUESTION, {"ok": True, "query": QUESTION, "response": MECHANISTIC_ANSWER}
     )
     assert result["status"] == "pass"
-    assert result["semantic_certification"] is False
+    assert result["semantic_governance"]["semantic_certification"]["certified"] is False
 
 
 def test_final_visitor_boundary_recovers_generic_social_judgment_answer():
@@ -61,7 +61,7 @@ def test_final_visitor_boundary_recovers_generic_social_judgment_answer():
     assert payload["response"] == social_judgment_recovery_response()
     assert payload["visitor_transport_recovery"]["status"] == "recovered"
     assert payload["gold_star_v2_quality_floor"]["status"] == "pass"
-    assert payload["gold_star_v2_quality_floor"]["semantic_certification"] is False
+    assert payload["gold_star_v2_quality_floor"]["semantic_governance"]["semantic_certification"]["certified"] is False
 
 
 def test_final_visitor_boundary_recovers_empty_provider_failure_for_social_judgment():
@@ -97,7 +97,7 @@ def test_deterministic_recovery_answers_social_judgment_question_and_clears_floo
         QUESTION, {"ok": True, "query": QUESTION, "response": answer}
     )
     assert contract["status"] == "pass"
-    assert contract["semantic_certification"] is False
+    assert contract["semantic_governance"]["semantic_certification"]["certified"] is False
 
 
 def test_final_visitor_boundary_delivers_task_specific_recovery_instead_of_503():
