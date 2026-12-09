@@ -21,6 +21,7 @@ PHILIPPINES_FIXTURE = json.loads(
 PHILIPPINES_QUERY = PHILIPPINES_FIXTURE["query"]
 PHILIPPINES_PARAPHRASE_QUERY = "Why would anyone choose to raise children in the Philippines when there are many societal problems (poverty, low-trust, high-power distance), as well as natural disasters (typhoons, earthquakes, volcanic eruptions)?"
 PHILIPPINES_EXPECTED = PHILIPPINES_FIXTURE["expected_response"]
+PHILIPPINES_EXPECTED_DOORWAY = PHILIPPINES_FIXTURE["expected_doorway"]
 RELATED_QUERY = "What safeguards help local decision-making remain accountable when authority is decentralized?"
 UNRELATED_QUERY = "What is a practical way to prune tomato plants for healthy growth?"
 RECORD = next(
@@ -100,6 +101,24 @@ def validate_case(service: str, kind: str, payload: dict) -> str:
     answer = str(payload["response"]).strip()
     answer_words = words(answer)
     if kind in {"philippines", "philippines_paraphrase"}:
+        expected_doorway = PHILIPPINES_EXPECTED_DOORWAY
+        expected_title = str(expected_doorway.get("title") or "").strip()
+        expected_url = str(expected_doorway.get("url") or "").strip()
+        actual_title = str(payload.get("doorway_title") or "").strip()
+        actual_url = str(payload.get("doorway_url") or "").strip()
+        if not expected_title or not expected_url:
+            raise AssertionError("Philippines fixture is missing its approved doorway title or URL")
+        if actual_title != expected_title or actual_url != expected_url:
+            raise AssertionError(
+                f"{service} Philippines {kind} doorway drift: "
+                f"title={actual_title!r}, url={actual_url!r}; "
+                f"expected title={expected_title!r}, url={expected_url!r}"
+            )
+        print(
+            f"{service} Philippines {kind} approved doorway equality PASS; "
+            f"title={actual_title!r}; url={actual_url}"
+        )
+    if kind in {"philippines", "philippines_paraphrase"}:
         if answer != PHILIPPINES_EXPECTED:
             raise AssertionError(
                 f"{service} Philippines Gold Star answer drift: "
@@ -146,6 +165,7 @@ def validate_case(service: str, kind: str, payload: dict) -> str:
 
 
 live_answers = {kind: {} for kind in ("exact", "philippines", "philippines_paraphrase", "related", "unrelated")}
+live_doorways = {kind: {} for kind in ("philippines", "philippines_paraphrase")}
 
 for service, base_url in SERVICES.items():
     for kind, query in (
@@ -157,6 +177,20 @@ for service, base_url in SERVICES.items():
     ):
         payload = post_query(base_url, query)
         live_answers[kind][service] = validate_case(service, kind, payload)
+        if kind in live_doorways:
+            live_doorways[kind][service] = (
+                str(payload.get("doorway_title") or "").strip(),
+                str(payload.get("doorway_url") or "").strip(),
+            )
+
+# Approved doorway identity is also a visitor-facing Gold Star invariant.
+for kind in ("philippines", "philippines_paraphrase"):
+    if live_doorways[kind]["primary"] != live_doorways[kind]["mirror"]:
+        raise AssertionError(f"primary/mirror {kind} doorway parity FAIL")
+    print(
+        f"primary/mirror {kind} approved doorway parity PASS; "
+        f"title={live_doorways[kind]['primary'][0]!r}"
+    )
 
 # Immutable approved answers require byte-for-byte primary/mirror parity.
 for kind in ("exact", "philippines", "philippines_paraphrase"):
@@ -169,5 +203,6 @@ for kind in ("exact", "philippines", "philippines_paraphrase"):
 
 print(
     "Live Gold Star visitor-query E2E PASS: exact approved answers, registered paraphrase, "
-    "related relevance, unrelated separation, and exact primary/mirror parity."
+    "related relevance, unrelated separation, approved Philippines doorway delivery, "
+    "and exact primary/mirror answer and doorway parity."
 )
