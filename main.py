@@ -20795,6 +20795,11 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
     async def _capture_json_response(message):
         nonlocal captured_start, captured_chunks, _gold_star_response_completed
         nonlocal _gold_star_terminal_payload, _gold_star_terminal_status
+        # Authority variables exist for every captured JSON response, including
+        # synthetic failures which never enter the successful-answer branch.
+        _terminal_exact_standard = None
+        _terminal_semantic_gold_valid = False
+        _terminal_semantic_gold_match = None
         message_type = message.get("type")
         if message_type == "http.response.start":
             headers = message.get("headers") or []
