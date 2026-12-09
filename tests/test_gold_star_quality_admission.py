@@ -153,3 +153,31 @@ def test_reviewed_at_rejects_impossible_calendar_date():
         "quality_adjudication": passed_v3()}
     record["quality_adjudication"]["reviewed_at"] = "2026-99-99"
     assert not gold_star_quality_admitted(record)
+
+
+def test_orphan_benchmark_id_fails_closed_even_for_legacy_approved_record(tmp_path, monkeypatch):
+    import json
+    import gold_star_quality_admission as admission
+    ledger = tmp_path / "canonical.json"
+    ledger.write_text(json.dumps({"records": []}), encoding="utf-8")
+    monkeypatch.setattr(admission, "CANONICAL_REGISTRY_PATH", ledger)
+    orphan = {
+        "benchmark_id": "not-in-canonical-registry",
+        "status": "USER_APPROVED_GOLD_STANDARD",
+    }
+    assert not admission.gold_star_quality_admitted(orphan)
+
+
+def test_duplicate_canonical_benchmark_id_fails_closed(tmp_path, monkeypatch):
+    import json
+    import gold_star_quality_admission as admission
+    benchmark_id = "duplicated-authority"
+    ledger = tmp_path / "canonical.json"
+    ledger.write_text(json.dumps({"records": [
+        {"benchmark_id": benchmark_id, "status": "USER_APPROVED_GOLD_STANDARD"},
+        {"benchmark_id": benchmark_id, "status": "USER_APPROVED_GOLD_STANDARD"},
+    ]}), encoding="utf-8")
+    monkeypatch.setattr(admission, "CANONICAL_REGISTRY_PATH", ledger)
+    assert not admission.gold_star_quality_admitted({
+        "benchmark_id": benchmark_id, "status": "USER_APPROVED_GOLD_STANDARD"
+    })
