@@ -4085,6 +4085,13 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
                 _PROVIDER_ATTEMPT_EVIDENCE.reset(_attempt_evidence_token)
                 _PROVIDER_ATTEMPT_ID.reset(_attempt_id_token)
                 _PROVIDER_OPERATION_CONTEXT.reset(_operation_token)
+            # Bind each captured transport record to the exact provider output
+            # that entered parsing/normalization. This is process-local provenance,
+            # not a cryptographic provider signature, but prevents unrelated body
+            # evidence from being paired with an independently accepted payload.
+            candidate_output_digest = _evidence_digest(raw_output)
+            for evidence_record in attempt_evidence:
+                evidence_record["candidate_output_sha256"] = candidate_output_digest
             if not attempt_evidence:
                 # SDK adapters do not expose complete wire bytes; do not claim raw HTTP capture.
                 attempt_evidence.append({
