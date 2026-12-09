@@ -72,7 +72,10 @@ def _record_transport_evidence(record):
     attempt_id = _PROVIDER_ATTEMPT_ID.get()
     if isinstance(sink, list) and attempt_id:
         safe_record = dict(record)
-        safe_record["attempt_id"] = str(attempt_id)
+        # Distinguish the selected logical candidate from every physical
+        # response/retry observed at the transport boundary.
+        safe_record["logical_attempt_id"] = str(attempt_id)
+        safe_record["physical_response_id"] = uuid.uuid4().hex
         sink.append(safe_record)
 
 
@@ -4079,7 +4082,8 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
             if not attempt_evidence:
                 # SDK adapters do not expose complete wire bytes; do not claim raw HTTP capture.
                 attempt_evidence.append({
-                    "attempt_id": attempt_id,
+                    "logical_attempt_id": attempt_id,
+                    "physical_response_id": uuid.uuid4().hex,
                     "evidence_class": "sdk_exposed_model_content",
                     "provider": str(provider), "model": str(model),
                     "response_received": bool(raw_output), "body_complete": None,
