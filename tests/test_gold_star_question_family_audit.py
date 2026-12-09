@@ -171,6 +171,7 @@ def test_new_standalone_exemplar_must_disclose_every_same_question_record():
     normalized = module.normalize_question(record["query"])
     family_id = "qf-" + __import__("hashlib").sha256(normalized.encode("utf-8")).hexdigest()[:16]
     related = sorted([existing["benchmark_id"]])
+    record["quality_adjudication"] = _synthetic_quality_pass()
     record["question_family_review"] = {
         "family_id": family_id,
         "classification": "STANDALONE_RESPONSE_QUALITY_EXEMPLAR",
