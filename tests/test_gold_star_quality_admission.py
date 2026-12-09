@@ -84,10 +84,21 @@ def passed_v3():
         "question_fit_summary": "The answer directly addresses the visitor's stated intent and delivers the requested explanatory resolution."
     }
 
-def test_complete_v3_pass_requires_user_elevation_and_rubric_evidence():
-    record = {"status":"USER_APPROVED_GOLD_STANDARD","explicit_user_elevation_approval":True,
-              "elevation_approval_evidence":"Explicit user elevation recorded after answer review.",
-              "quality_adjudication":passed_v3()}
+def test_complete_v3_pass_requires_user_elevation_and_rubric_evidence(tmp_path, monkeypatch):
+    import json
+    import gold_star_quality_admission as admission
+    benchmark_id = "complete-v3-pass-canonical-identity"
+    adjudication = passed_v3()
+    approval = {"explicit_user_elevation_approval": True,
+                "elevation_approval_evidence": "Explicit user elevation recorded after answer review."}
+    canonical = {"records": [{"benchmark_id": benchmark_id,
+        "status": "USER_APPROVED_GOLD_STANDARD", **approval,
+        "quality_adjudication": adjudication}]}
+    ledger = tmp_path / "canonical.json"
+    ledger.write_text(json.dumps(canonical), encoding="utf-8")
+    monkeypatch.setattr(admission, "CANONICAL_REGISTRY_PATH", ledger)
+    record = {"benchmark_id": benchmark_id, "status":"USER_APPROVED_GOLD_STANDARD",
+              **approval, "quality_adjudication": adjudication}
     assert gold_star_quality_admitted(record)
     assert not record.get("runtime_transfer", False)
     assert not (record.get("gold_star_capabilities") or {}).get("exact_answer_authority", False)
