@@ -50,13 +50,33 @@ def test_question_specific_mechanism_answer_clears_bounded_floor_but_not_semanti
     assert result["semantic_certification"] is False
 
 
-def test_final_visitor_boundary_withholds_generic_social_judgment_answer():
+def test_final_visitor_boundary_recovers_generic_social_judgment_answer():
+    from social_judgment_mechanism_contract import social_judgment_recovery_response
+
     payload, status = apply_response_floor_boundary(
         QUESTION, {"ok": True, "query": QUESTION, "response": GENERIC_ANSWER}, 200
     )
-    assert status == 503
-    assert payload["ok"] is False
-    assert payload["gold_star_v2_quality_floor"]["reason"] == "social_judgment_mechanisms_not_demonstrated"
+    assert status == 200
+    assert payload["ok"] is True
+    assert payload["response"] == social_judgment_recovery_response()
+    assert payload["visitor_transport_recovery"]["status"] == "recovered"
+    assert payload["gold_star_v2_quality_floor"]["status"] == "pass"
+    assert payload["gold_star_v2_quality_floor"]["semantic_certification"] is False
+
+
+def test_final_visitor_boundary_recovers_empty_provider_failure_for_social_judgment():
+    from social_judgment_mechanism_contract import social_judgment_recovery_response
+
+    payload, status = apply_response_floor_boundary(
+        QUESTION,
+        {"ok": False, "query": QUESTION, "response": "", "error_type": "provider_exhaustion"},
+        503,
+    )
+    assert status == 200
+    assert payload["ok"] is True
+    assert payload["response"] == social_judgment_recovery_response()
+    assert payload["visitor_transport_recovery"]["answer_recovered"] is True
+    assert payload["gold_star_v2_quality_floor"]["status"] == "pass"
 
 
 def test_contract_does_not_trigger_for_unrelated_questions():
