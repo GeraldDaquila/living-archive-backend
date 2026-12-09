@@ -216,3 +216,31 @@ def test_deterministic_renderer_passes_private_evidence_spans_to_shared_finalize
     assert '_gold_star_application.get("application_evidence_spans")' in source
     assert 'finalized.pop("_gold_star_deterministic_application_spans", None)' in source
 
+
+
+
+def test_registered_deterministic_recovery_gets_delivery_trace_without_provider_adjudication():
+    trace = build_adjudication_trace({"candidates": []})
+    delivered = mark_final_delivery(
+        trace,
+        provider_candidate_delivered=False,
+        final_provenance="deterministic_recovery",
+    )
+    assert delivered["state"] == "no_candidates"
+    assert delivered["provider_adjudication_status"] == "not_observed"
+    assert delivered["selection"] == "not_applicable"
+    assert delivered["application"] == "not_observed"
+    assert delivered["final_delivery"] == "deterministic_or_unresolved_replacement"
+    assert delivered["final_provenance"] == "deterministic_recovery"
+    assert delivered["outcome"] == "not_evaluated"
+    assert validate_trace(delivered)["valid"] is True
+
+
+def test_outer_finalizer_initializes_delivery_trace_for_registered_recovery_only():
+    source = (ROOT / "main.py").read_text(encoding="utf-8")
+    wrapper = _function(source, "_guide_finalize_visitor_payload")
+    segment = ast.get_source_segment(source, wrapper)
+    assert "_recovery_provenance.get(\"class\") in {\"deterministic_recovery\", \"visitor_failure_recovery\"}" in segment
+    assert '_recovery_receipt.get("status") == "recovered"' in segment
+    assert '_recovery_receipt.get("answer_recovered") is True' in segment
+    assert '_build_recovery_delivery_trace({"candidates": []})' in segment

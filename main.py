@@ -9228,6 +9228,27 @@ def _guide_finalize_visitor_payload(payload, query):
             )
         return finalized
 
+    # Deterministic visitor recovery can legitimately bypass provider
+    # adjudication, but it must still close the request's delivery ledger.
+    # Initialize a no-candidate trace only for explicit deterministic recovery;
+    # this records delivery without inventing provider selection or Gold Star use.
+    _recovery_provenance = (
+        finalized.get("response_provenance")
+        if isinstance(finalized.get("response_provenance"), dict) else {}
+    )
+    _recovery_receipt = (
+        finalized.get("visitor_transport_recovery")
+        if isinstance(finalized.get("visitor_transport_recovery"), dict) else {}
+    )
+    if (
+        not isinstance(adjudication_trace, dict)
+        and _recovery_provenance.get("class") in {"deterministic_recovery", "visitor_failure_recovery"}
+        and _recovery_receipt.get("status") == "recovered"
+        and _recovery_receipt.get("answer_recovered") is True
+    ):
+        from gold_star_adjudication_trace import build_adjudication_trace as _build_recovery_delivery_trace
+        adjudication_trace = _build_recovery_delivery_trace({"candidates": []})
+
     def _finish_gold_star_delivery_trace(result, *, allow_provider_delivery=True):
         if not isinstance(result, dict):
             attempt_count = _composition_attempt_count()
@@ -21019,6 +21040,23 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                             "The Guide final delivery boundary: preserved validated "
                             "Archive passage evidence-boundary recovery."
                         )
+                    # Recover supported question-family answers BEFORE the shared
+                    # response floor can reject and erase the original prose into
+                    # an empty 503. The same contract runs again below after all
+                    # final mutations; this first pass is admission/recovery, not
+                    # certification, and the floor remains the final authority.
+                    safe_payload = general_guide_composition.apply_terminal_response_contract(
+                        query, safe_payload
+                    )
+                    if isinstance(safe_payload, dict):
+                        _pre_floor_recovery_text = _sanitize_basic_inquiry_response(
+                            str(safe_payload.get("response") or safe_payload.get("answer") or "")
+                        )
+                        if _pre_floor_recovery_text:
+                            safe_payload["response"] = _pre_floor_recovery_text
+                            if "answer" in safe_payload:
+                                safe_payload["answer"] = _pre_floor_recovery_text
+
                     from gold_star_response_floor import apply_response_floor_boundary
                     _terminal_exact_standard = (
                         None if str(safe_payload.get("intent") or "").upper()

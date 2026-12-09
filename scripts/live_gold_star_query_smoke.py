@@ -24,6 +24,8 @@ PHILIPPINES_EXPECTED = PHILIPPINES_FIXTURE["expected_response"]
 PHILIPPINES_EXPECTED_DOORWAY = PHILIPPINES_FIXTURE["expected_doorway"]
 RELATED_QUERY = "What safeguards help local decision-making remain accountable when authority is decentralized?"
 UNRELATED_QUERY = "What is a practical way to prune tomato plants for healthy growth?"
+OVERLOAD_QUERY = "How can a person develop discernment under conditions of overload?"
+from discernment_under_overload_contract import evaluate_discernment_under_overload_response
 RECORD = next(
     item for item in REGISTRY["exact_query_release_candidates"]
     if item.get("query") == EXACT_QUERY
@@ -135,6 +137,16 @@ def validate_case(service: str, kind: str, payload: dict) -> str:
             f"{service} exact registry equality PASS; provider={payload.get('provider')}; "
             f"processing={payload.get('processing')}; route_source={payload.get('route_source')}"
         )
+    elif kind == "overload":
+        report = evaluate_discernment_under_overload_response(OVERLOAD_QUERY, answer)
+        if report.get("status") != "pass":
+            raise AssertionError(
+                f"{service} overload-discernment response failed task-fit contract: "
+                f"status={report.get('status')}, failures={report.get('hard_failures')}, "
+                f"chars={len(answer)}, provider={payload.get('provider')}, "
+                f"processing={payload.get('processing')}, route_source={payload.get('route_source')}"
+            )
+        print(f"{service} overload-discernment task-fit contract PASS; chars={len(answer)}")
     elif kind == "related":
         if answer == EXPECTED_EXACT or EXPECTED_EXACT[:180] in answer:
             raise AssertionError(f"{service} related query received copied exact-answer text")
@@ -164,7 +176,7 @@ def validate_case(service: str, kind: str, payload: dict) -> str:
     return answer
 
 
-live_answers = {kind: {} for kind in ("exact", "philippines", "philippines_paraphrase", "related", "unrelated")}
+live_answers = {kind: {} for kind in ("exact", "philippines", "philippines_paraphrase", "related", "unrelated", "overload")}
 live_doorways = {kind: {} for kind in ("philippines", "philippines_paraphrase")}
 
 for service, base_url in SERVICES.items():
@@ -174,6 +186,7 @@ for service, base_url in SERVICES.items():
         ("philippines_paraphrase", PHILIPPINES_PARAPHRASE_QUERY),
         ("related", RELATED_QUERY),
         ("unrelated", UNRELATED_QUERY),
+        ("overload", OVERLOAD_QUERY),
     ):
         payload = post_query(base_url, query)
         live_answers[kind][service] = validate_case(service, kind, payload)
@@ -193,7 +206,7 @@ for kind in ("philippines", "philippines_paraphrase"):
     )
 
 # Immutable approved answers require byte-for-byte primary/mirror parity.
-for kind in ("exact", "philippines", "philippines_paraphrase"):
+for kind in ("exact", "philippines", "philippines_paraphrase", "overload"):
     if live_answers[kind]["primary"] != live_answers[kind]["mirror"]:
         raise AssertionError(f"primary/mirror {kind} approved-answer parity FAIL")
     print(
@@ -203,6 +216,6 @@ for kind in ("exact", "philippines", "philippines_paraphrase"):
 
 print(
     "Live Gold Star visitor-query E2E PASS: exact approved answers, registered paraphrase, "
-    "related relevance, unrelated separation, approved Philippines doorway delivery, "
+    "related relevance, unrelated separation, overload-discernment task-fit, approved Philippines doorway delivery, "
     "and exact primary/mirror answer and doorway parity."
 )

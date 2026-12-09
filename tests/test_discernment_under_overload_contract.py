@@ -48,3 +48,63 @@ def test_response_that_explains_overload_and_builds_practice_passes_observable_f
     result = evaluate_discernment_under_overload_response(QUESTION, answer)
     assert result["status"] == "pass"
     assert evaluate_semantic_contract(QUESTION, {"ok": True, "response": answer})["status"] == "pass"
+
+
+
+def test_terminal_recovery_reopens_failed_transport_only_after_contract_pass():
+    from general_guide_composition import apply_terminal_response_contract
+    from gold_star_response_floor import apply_response_floor_boundary
+
+    failed_payload = {
+        "ok": False,
+        "query": QUESTION,
+        "response": "",
+        "error_type": "gold_star_v2_quality_floor_rejected",
+        "failure_kind": "application_contract",
+        "retryable": False,
+    }
+    recovered = apply_terminal_response_contract(QUESTION, failed_payload)
+    assert recovered["ok"] is True
+    assert recovered["response"]
+    assert "error_type" not in recovered
+    assert recovered["visitor_transport_recovery"]["status"] == "recovered"
+    assert recovered["visitor_transport_recovery"]["answer_recovered"] is True
+    assert recovered["discernment_under_overload_recovery"]["recovery_validated"] is True
+    assert recovered["discernment_under_overload_recovery"]["semantic_certification"] is False
+
+    final_payload, final_status = apply_response_floor_boundary(
+        QUESTION, recovered, 503
+    )
+    assert final_status == 200
+    assert final_payload["ok"] is True
+    assert final_payload["gold_star_v2_quality_floor"]["status"] == "pass"
+    assert final_payload["visitor_transport_recovery"]["http_status_restored"] is True
+
+
+
+def test_outer_visitor_runs_terminal_recovery_before_shared_floor_and_rechecks_after():
+    import ast
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "main.py").read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    boundary = next(
+        node for node in tree.body
+        if isinstance(node, ast.FunctionDef)
+        and node.name == "_guide_outer_visitor_response_boundary"
+    )
+    calls = [
+        (node.lineno, ast.unparse(node.func))
+        for node in ast.walk(boundary)
+        if isinstance(node, ast.Call)
+    ]
+    terminal_contract_lines = sorted(
+        line for line, func in calls
+        if func.endswith("general_guide_composition.apply_terminal_response_contract")
+    )
+    floor_line = next(
+        line for line, func in calls
+        if func.endswith("apply_response_floor_boundary")
+    )
+    assert len(terminal_contract_lines) >= 2
+    assert terminal_contract_lines[0] < floor_line < terminal_contract_lines[-1]
