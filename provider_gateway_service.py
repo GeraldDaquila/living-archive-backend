@@ -142,6 +142,20 @@ def execute(*, operation: str, messages: list[dict[str, str]], max_tokens: int, 
             for record in evidence_records
         )
     )
+    # SDK-exposed completion text is not wire-level provenance. Require at least
+    # one complete successful raw HTTP response record bound to this attempt.
+    raw_transport_proof = any(
+        isinstance(record, Mapping)
+        and record.get("evidence_class") == "raw_http_response_body"
+        and record.get("body_complete") is True
+        and record.get("http_status") in range(200, 300)
+        and isinstance(record.get("body_bytes"), int)
+        and record.get("body_bytes", 0) > 0
+        and isinstance(record.get("body_sha256"), str)
+        and len(record.get("body_sha256", "")) == 64
+        and all(char in "0123456789abcdef" for char in record.get("body_sha256", ""))
+        for record in evidence_records
+    ) if isinstance(evidence_records, list) else False
     if (
         not isinstance(transport_evidence, Mapping)
         or transport_evidence.get("evidence_version") != "provider-attempt-transport-v1"
@@ -149,6 +163,7 @@ def execute(*, operation: str, messages: list[dict[str, str]], max_tokens: int, 
         or str(transport_evidence.get("selected_attempt_id") or "") != selected_attempt_id
         or str(transport_evidence.get("accepted_payload_sha256") or "") != expected_payload_digest
         or not records_bind_selected_attempt
+        or not raw_transport_proof
     ):
         return {
             "ok": False,
