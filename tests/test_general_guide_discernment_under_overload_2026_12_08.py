@@ -54,8 +54,17 @@ def test_standalone_authority_boundary_and_no_serial():
     normalized = normalize(QUERY)
     family_id = "qf-" + hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:16]
     assert record["question_family_review"]["family_id"] == family_id
-    approved_same_query = [item for item in registry["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD" and normalize(item.get("query")) == normalized]
-    assert len(approved_same_query) == 1
+    # Historical owner approval is preserved, but quality adjudication has
+    # revoked current Gold Star standing and runtime authority pending rebuild.
+    # The exact-query search must therefore not promote this record as approved.
+    approved_same_query = [
+        item for item in registry["records"]
+        if item.get("status") == "USER_APPROVED_GOLD_STANDARD"
+        and normalize(item.get("query")) == normalized
+    ]
+    assert approved_same_query == []
+    assert record["historical_approval_status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert record["quality_adjudication"]["status"] == "FAIL_GOLD_STAR_QUALITY_REVIEW"
     assert record["question_family_review"]["related_benchmark_ids"] == []
 
 

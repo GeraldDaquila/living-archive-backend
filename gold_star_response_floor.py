@@ -183,7 +183,14 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
                 "status": "fail",
                 "reason": "social_judgment_mechanisms_not_demonstrated",
                 "social_judgment_mechanism_contract": social_judgment,
-                "semantic_certification": False,
+                "semantic_governance": {
+                    "version": "3.0",
+                    "semantic_certification": {
+                        "state": "not_certified",
+                        "certified": False,
+                        "reason": "bounded_mechanism_checks_are_not_semantic_certification",
+                    },
+                },
             }
 
     answer_envelope = build_answer_envelope(
@@ -316,46 +323,51 @@ def apply_response_floor_boundary(
         }
     safe_payload = dict(payload)
     final_status = int(status_code)
+    # Provider exhaustion and answer quality are independent signals. A bounded
+    # deterministic response may recover this supported question family, but the
+    # delivered envelope retains the explicit provider-health disposition.
+    if (
+        not exact_standard
+        and safe_payload.get("ok") is False
+        and requires_social_judgment_mechanism_contract(query)
+    ):
+        recovery_answer = social_judgment_recovery_response()
+        recovery_payload = dict(safe_payload)
+        recovery_payload.update({
+            "ok": True,
+            "query": str(query or ""),
+            "response": recovery_answer,
+            "error_type": None,
+            "failure_kind": None,
+            "retryable": False,
+            "processing": "social_judgment_deterministic_recovery",
+            "response_provenance": {
+                "class": "deterministic_recovery",
+                "provider": "social_judgment_mechanism_contract",
+                "model": "bounded-social-judgment-recovery-v1",
+                "llm_invoked": False,
+                "llm_candidate_admitted": False,
+                "quality_floor_policy": "gold-star-v2-social-judgment-final-boundary",
+            },
+        })
+        recovery_floor = evaluate_response_floor(
+            query, recovery_payload, exact_standard=False
+        )
+        if recovery_floor.get("status") == "pass":
+            recovery_payload["visitor_transport_recovery"] = {
+                "status": "recovered",
+                "answer_recovered": True,
+                "recovery_kind": "social_judgment_mechanism_answer",
+                "http_status_restored": final_status >= 400,
+                "provider_health": "unavailable_or_exhausted",
+            }
+            recovery_payload["gold_star_v2_quality_floor"] = recovery_floor
+            return recovery_payload, 200
     # This supported question family has a bounded substantive deterministic
     # recovery. If a provider answer is missing or fails the mechanism floor,
     # recover at the shared final boundary so upstream failure transformations
     # cannot erase the original question into an empty 503. Exact approved
     # answers remain immutable and bypass this fallback.
-    if not exact_standard and requires_social_judgment_mechanism_contract(query):
-        if floor_result.get("status") == "fail":
-            recovery_answer = social_judgment_recovery_response()
-            recovery_payload = dict(safe_payload)
-            recovery_payload["ok"] = True
-            recovery_payload["query"] = str(query or "")
-            recovery_payload["response"] = recovery_answer
-            if "answer" in recovery_payload:
-                recovery_payload["answer"] = recovery_answer
-            recovery_payload["error_type"] = None
-            recovery_payload["failure_kind"] = None
-            recovery_payload["retryable"] = False
-            recovery_payload["processing"] = "social_judgment_deterministic_recovery"
-            recovery_payload["response_provenance"] = {
-                "class": "deterministic_recovery",
-                "provider": "social_judgment_mechanism_contract",
-                "model": "bounded-social-judgment-recovery-v1",
-                "llm_invoked": bool(payload.get("response") or payload.get("answer")),
-                "llm_candidate_admitted": False,
-                "quality_floor_policy": "gold-star-v2-social-judgment-final-boundary",
-            }
-            recovery_floor = evaluate_response_floor(
-                query, recovery_payload, exact_standard=False
-            )
-            if recovery_floor.get("status") == "pass":
-                safe_payload = recovery_payload
-                floor_result = recovery_floor
-                if final_status >= 400:
-                    final_status = 200
-                safe_payload["visitor_transport_recovery"] = {
-                    "status": "recovered",
-                    "answer_recovered": True,
-                    "recovery_kind": "social_judgment_mechanism_answer",
-                    "http_status_restored": final_status == 200,
-                }
     safe_payload["gold_star_v2_quality_floor"] = floor_result
     recovery = safe_payload.get("visitor_transport_recovery")
     if (

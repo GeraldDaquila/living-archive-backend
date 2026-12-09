@@ -1,0 +1,77 @@
+name: Full-suite acceptance
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "tests/**"
+      - "*.py"
+      - "requirements.txt"
+      - ".github/workflows/full-suite-acceptance.yml"
+  pull_request:
+    paths:
+      - "tests/**"
+      - "*.py"
+      - "requirements.txt"
+      - ".github/workflows/full-suite-acceptance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  full-suite:
+    name: Blocking full-suite acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install project and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pytest pytest-asyncio
+      - name: Run complete pytest suite
+        env:
+          PYTHONPATH: .
+        run: |
+          mkdir -p artifacts
+          python -m pytest -q --junitxml=artifacts/pytest-junit.xml
+      - name: Reject unimplemented transport-origin acceptance
+        if: always()
+        run: |
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          report = Path("artifacts/pytest-junit.xml")
+          if not report.exists():
+              raise SystemExit("JUnit report missing; suite execution is not certifiable.")
+          root = ET.parse(report).getroot()
+          skipped = []
+          for case in root.iter("testcase"):
+              for node in case.findall("skipped"):
+                  message = " ".join((node.get("message") or "", node.text or ""))
+                  identity = f"{case.get('classname', '')}::{case.get('name', '')}"
+                  if "transport_origin_attestation" in message or "test_transport_mock_adapter_acceptance" in identity:
+                      skipped.append(identity + " — " + message)
+          if skipped:
+              raise SystemExit(
+                  "Required transport-origin acceptance was skipped, not passed:\n"
+                  + "\n".join(skipped)
+              )
+          print("Transport-origin acceptance was not skipped.")
+          PY
+      - name: Upload full-suite evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-suite-acceptance
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 30
