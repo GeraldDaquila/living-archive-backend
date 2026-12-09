@@ -24,7 +24,11 @@ def test_discernment_overload_registry_fixture_parity_and_approval():
     registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
     fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
     record = next(item for item in registry["records"] if item["benchmark_id"] == BENCHMARK_ID)
-    assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert record["historical_approval_status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert record["status"] == "QUALITY_REVOKED_PENDING_REBUILD"
+    assert record["quality_adjudication"]["status"] == "FAIL_GOLD_STAR_QUALITY_REVIEW"
+    assert record["rating_out_of_10"] is None
+    assert record["assistant_assessment_out_of_10"] is None
     assert record["query"] == fixture["question"] == QUERY
     assert record["expected_response"] == fixture["response"]
     assert record["explicit_user_elevation_approval"] is True
@@ -41,6 +45,7 @@ def test_standalone_authority_boundary_and_no_serial():
     capabilities = record["gold_star_capabilities"]
     assert record["runtime_transfer"] is False
     assert capabilities["standalone_response_quality_exemplar"] is True
+    assert record["status"] != "USER_APPROVED_GOLD_STANDARD"
     assert capabilities["exact_answer_authority"] is False
     assert capabilities["active_quality_contributor"] is False
     assert capabilities["deterministic_fallback_eligible"] is False
