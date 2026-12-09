@@ -1,0 +1,30 @@
+{
+  "case_id": "gold-star-generic-plausibility-not-excellence-2026-12-09",
+  "question": "How do fear, identity, belonging, and status influence judgment?",
+  "observed_answer_summary": "A cautious general framing about context, signals, incentives, relationships, authority, and correction difficulty; labels itself a starting explanation and offers a topical Archive doorway.",
+  "adjudication": {
+    "disposition": "FAIL_NOT_GOLD_STAR",
+    "score": 5.5,
+    "score_type": "illustrative_assistant_review_not_user_score",
+    "hard_failures": [
+      "named_constructs_not_distinguished",
+      "mechanisms_not_explained",
+      "interaction_not_traced",
+      "question_not_resolved"
+    ],
+    "strengths": [
+      "readable",
+      "cautious",
+      "topically relevant",
+      "avoids unsupported single-cause claim"
+    ],
+    "rationale": "The answer gives generic contextual framing rather than explaining how the four named influences separately and jointly alter judgment. It names mechanisms as prompts for further inquiry but does not trace a causal model or resolve the question."
+  },
+  "anti_inflation_rule": {
+    "polish_or_caution_cannot_compensate": true,
+    "generic_plausibility_is_not_excellence": true,
+    "low_question_fit_or_mechanism_depth_caps_overall_score_at": 6
+  },
+  "status": "calibration_case_pending_independent_review",
+  "rubric": "GOLD_STAR_ADAPTIVE_INTELLIGENCE_STANDARD_V2"
+}
