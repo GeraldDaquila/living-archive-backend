@@ -403,7 +403,7 @@ function validateGuideApplicationPayload(data, response, requestLabel) {
   };
   var handoffField = handoffFields[data.intent];
   if (handoffField && typeof data[handoffField] === 'string' && data[handoffField].trim()) return data;
-  if (data.ok === false || data.failure_kind === 'application_contract' || data.retryable === false) {
+  if (data.ok === false || data.failure_kind === 'application_contract') {
     throw createGuideApplicationContractError(
       String(data.rejection_reason || data.error_type || 'backend_application_rejection'),
       data, response, requestLabel
@@ -514,8 +514,8 @@ async function fetchUSE(payload, requestLabel) {
     }
 
     if (applicationPayload &&
-        (applicationPayload.failure_kind === 'application_contract' ||
-         applicationPayload.retryable === false)) {
+        (applicationPayload.ok === false ||
+         applicationPayload.failure_kind === 'application_contract')) {
       throw createGuideApplicationContractError(
         String(applicationPayload.rejection_reason || applicationPayload.error_type || 'backend_application_rejection'),
         applicationPayload, response, requestLabel
