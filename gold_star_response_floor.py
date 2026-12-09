@@ -18,6 +18,7 @@ from gold_star_question_contract import build_question_contract, validate_questi
 from gold_star_answer_envelope import build_answer_envelope, validate_answer_envelope
 from gold_star_evidence_validation import validate_evidence_payload
 from institutional_learning_failure_contract import is_institutional_learning_failure_question
+from discernment_under_overload_contract import is_discernment_under_overload_question
 from social_mechanism_grounding_contract import (
     requires_grounded_mechanism_example,
     has_grounded_mechanism_example,
@@ -25,7 +26,7 @@ from social_mechanism_grounding_contract import (
 
 VERSION = "2.3"
 SEMANTIC_SHADOW_VERSION = "1.2"
-SEMANTIC_ENFORCED_QUESTION_TYPES = frozenset({"institutional_learning_failure", "conceptual_relationship", "comparison", "lived_reflective_inquiry", "epistemic_distress", "epistemic_distress_guidance", "technical_cache_integrity"})
+SEMANTIC_ENFORCED_QUESTION_TYPES = frozenset({"institutional_learning_failure", "conceptual_relationship", "comparison", "lived_reflective_inquiry", "epistemic_distress", "epistemic_distress_guidance", "technical_cache_integrity", "discernment_under_overload"})
 ANSWER_KEYS = ("response", "answer")
 NON_ANSWER_MARKERS = (
     "i cannot answer that question",
@@ -215,6 +216,7 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
     supported_semantic_type = (
         semantic.get("question_type") in SEMANTIC_ENFORCED_QUESTION_TYPES
         or is_institutional_learning_failure_question(query)
+        or is_discernment_under_overload_question(query)
     )
     if not exact_standard and supported_semantic_type:
         # A failed or unavailable semantic observer cannot silently downgrade
