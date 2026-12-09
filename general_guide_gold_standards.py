@@ -61,6 +61,27 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
     canonical_records = canonical_payload.get("records")
     if not isinstance(canonical_records, list):
         raise ValueError("Canonical Gold Star registry records must be a list.")
+    # A current canonical quality revocation supersedes stale approval copies
+    # in the legacy General Guide registry. Otherwise that reduced legacy record
+    # could keep exact-answer delivery alive after its Gold Star was revoked.
+    revoked_canonical_queries = {
+        _normalize_question(canonical_record.get("query"))
+        for canonical_record in canonical_records
+        if isinstance(canonical_record, dict)
+        and canonical_record.get("status") in {
+            "FAIL_GOLD_STAR_QUALITY_REVIEW",
+            "QUALITY_REVOKED_PENDING_REBUILD",
+            "QUALITY_REVIEW_PENDING",
+            "NEEDS_REBUILD",
+            "NOT_ADMITTED",
+        }
+        and _normalize_question(canonical_record.get("query"))
+    }
+    records = [
+        record for record in records
+        if not isinstance(record, dict)
+        or _normalize_question(record.get("query")) not in revoked_canonical_queries
+    ]
     canonical_runtime_records = []
     for canonical_record in canonical_records:
         if not isinstance(canonical_record, dict):
@@ -221,6 +242,9 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
             "status": str(record.get("status") or ""),
             "reasoning_family": str(capabilities.get("reasoning_family") or ""),
             "gold_star_capabilities": dict(capabilities),
+            # Preserve canonical adjudication in the exact-query projection.
+            # The resolver must not mistake a revoked v2 record for legacy.
+            "quality_adjudication": record.get("quality_adjudication"),
             "doorway_title": doorway_title,
             "doorway_url": str(doorway_url) if doorway_url else "",
             "doorway_rationale": doorway_rationale,
