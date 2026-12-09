@@ -172,3 +172,37 @@ def test_transport_records_get_distinct_physical_ids_under_same_logical_attempt(
     assert len(evidence) == 2
     assert {record["logical_attempt_id"] for record in evidence} == {"logical-attempt-01"}
     assert len({record["physical_response_id"] for record in evidence}) == 2
+
+
+def test_groq_sdk_retries_disabled_even_without_timeout_override():
+    class _Completion:
+        def create(self, **kwargs):
+            return type("Response", (), {
+                "usage": None,
+                "choices": [type("Choice", (), {
+                    "message": type("Message", (), {"content": '{"response":"ok"}'})(),
+                    "finish_reason": "stop",
+                })()],
+            })()
+
+    class _Chat:
+        completions = _Completion()
+
+    class _Client:
+        chat = _Chat()
+        def __init__(self):
+            self.options = None
+        def with_options(self, **kwargs):
+            self.options = kwargs
+            return self
+
+    client = _Client()
+    core = type("Core", (), {"groq_client": client})()
+    output = provider_bank._groq(
+        core, "fake-model", [{"role": "user", "content": "hello"}],
+        128, schema={"type": "object"}, timeout=None,
+    )
+    assert str(output) == '{"response":"ok"}'
+    assert client.options is not None
+    assert client.options["max_retries"] == 0
+    assert 1 <= client.options["timeout"] <= 10
