@@ -6084,25 +6084,10 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
         overload_report = evaluate_discernment_under_overload_response(question, terminal_response)
         if not overload_report.get("status") == "pass":
             recovery = (
-                "Overload weakens discernment because attention is divided among too many competing demands. "
-                "Working memory has limited capacity: when it is crowded, urgent or emotionally loud signals "
-                "can displace quieter but more relevant information, and fatigue makes it harder to compare, "
-                "hold uncertainty, or notice what is missing. Discernment is therefore not simply making a "
-                "faster decision or collecting more information; it is protecting the conditions in which "
-                "judgment can operate.\n\n"
-                "Begin by creating a pause, even a brief one, before reacting. Reduce incoming demands where "
-                "possible and separate the signal from the noise: What is directly known? What is assumed? "
-                "What matters to the decision, and what is merely demanding attention? Identify the few "
-                "criteria that genuinely govern the choice, then consider consequences, uncertainty, and "
-                "whose perspective or evidence may be absent. If the stakes are high, defer judgment until "
-                "rest, time, or another informed perspective is available rather than treating exhaustion "
-                "as a reason to force certainty.\n\n"
-                "This capacity develops through repeated practice: noticing overload early, pausing, filtering "
-                "for relevance and evidence, making a provisional judgment, and reviewing afterward what "
-                "you missed or over-weighted. Quiet reflection, adequate rest, boundaries around attention, "
-                "and feedback from trusted people help strengthen the habit. The aim is not to eliminate "
-                "complexity, but to preserve enough attention and mental space to distinguish what is true, "
-                "important, and actionable from what is simply loud or immediate."
+                "Discernment is not merely sorting information, choosing priorities, or deciding quickly. It is the practiced capacity to perceive what is happening, distinguish signal from noise and fact from assumption, weigh meaning and consequences, and choose a response proportionate to what is known. Under overload, that capacity is strained: attention fragments, working memory fills, urgency can masquerade as importance, and fatigue narrows what we notice. The risk is not only a bad choice; it is mistaking the loudest demand for the truest or most consequential one.\\n\\n"
+                "So the first task is to restore the conditions for judgment, not force a decision. Pause where possible; lower incoming noise; name what is known, inferred, and still uncertain. Ask: What is actually at stake? Which information changes the decision? What is urgent, what is important, and what is merely insistent? Which values, people, longer-term effects, or missing perspectives must not disappear from view? This filter makes priorities serve discernment rather than replace it.\\n\\n"
+                "Discernment grows through a repeatable cycle: notice overload and your own narrowing or reactivity; create enough space to observe; test the strongest impression against evidence, context, values, consequences, and an alternative view; make a provisional, proportionate choice—or defer when uncertainty or stakes warrant it; then review what you saw correctly, overlooked, or over-weighted. The review is formative: it builds a better map of your recurring biases and signals, rather than simply scoring the outcome as success or failure.\\n\\n"
+                "Over time, quiet reflection, rest, boundaries on attention, deliberate exposure to more than one perspective, and honest feedback help strengthen this capacity. Practice on small, reversible choices before relying on it in high-stakes moments. The aim is not perfect certainty or a life without complexity. It is a steadier ability to remain attentive, humble about what is unknown, and faithful to what matters even when pressure tries to decide for you."
             )
             recovery_report = evaluate_discernment_under_overload_response(question, recovery)
             if recovery_report.get("status") != "pass":
