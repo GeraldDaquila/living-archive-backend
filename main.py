@@ -21121,14 +21121,9 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                             if "answer" in safe_payload:
                                 safe_payload["answer"] = _terminal_exact_response
 
-                    # Exact Gold Star records also govern the continuation/doorway state.
-                    # Reassert an approved no-doorway decision after response-floor and
-                    # continuation enrichment; exact answer text alone is not enough.
-                    if isinstance(safe_payload, dict) and _terminal_exact_standard is not None:
-                        from gold_star_exact_answer_delivery import enforce_exact_gold_star_delivery
-                        safe_payload = enforce_exact_gold_star_delivery(
-                            safe_payload, _terminal_exact_standard
-                        )
+                    # Exact-answer and exact-doorway authority are applied together at
+                    # the serialization seam after registered doorway enrichment below.
+                    # Do not finalize here: later enrichment can mutate either field.
 
                     # Reassert exact inquiry-family contracts after the final response
                     # floor and continuation policy. Those later transformations can
@@ -21250,6 +21245,20 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 if isinstance(safe_payload, dict) and safe_payload.get("ok", True) is True:
                     from guide_doorway_registry import apply_registered_query_doorway
                     safe_payload = apply_registered_query_doorway(safe_payload, query)
+
+                # Last semantic mutation before visitor serialization: exact approved
+                # answers and their independently approved doorway decision are both
+                # reasserted after response-floor and registered-doorway enrichment.
+                if (
+                    isinstance(safe_payload, dict)
+                    and _terminal_exact_standard is not None
+                    and safe_payload.get("ok", True) is True
+                    and 200 <= int(_outer_status) < 300
+                ):
+                    from gold_star_exact_answer_delivery import enforce_exact_gold_star_delivery
+                    safe_payload = enforce_exact_gold_star_delivery(
+                        safe_payload, _terminal_exact_standard
+                    )
 
                 # Attach a fixed-schema provider trace only to the matching Guide
                 # request. This is diagnostic telemetry, not a quality verdict.
