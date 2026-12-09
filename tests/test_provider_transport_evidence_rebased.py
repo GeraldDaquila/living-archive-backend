@@ -48,3 +48,40 @@ def test_lineage_requires_named_transformations():
     try: AcceptedOutputLineage.bind(r, a, "{}", {}, {}, ("decode", ""))
     except ValueError: pass
     else: raise AssertionError("empty transformation step accepted")
+
+
+def test_openai_compatible_adapter_preserves_http_receipt(monkeypatch):
+    receipt_attempt = AttemptIdentity.create("openrouter", "model", "provider_http", 1)
+    receipt = TransportReceipt.from_http(receipt_attempt, 200, b'{"choices":[{"message":{"content":"hello"}}]}')
+    response = provider_bank._ProviderJSONResponse(
+        {"choices": [{"message": {"content": "hello"}, "finish_reason": "stop"}], "usage": {}},
+        receipt,
+    )
+    monkeypatch.setattr(provider_bank, "_http_json", lambda *a, **k: response)
+    output = provider_bank._openai_compatible(
+        "https://provider.invalid/v1", "test-key", "openrouter", "model",
+        [{"role": "user", "content": "test"}], 100, {"mode": "text"},
+    )
+    assert str(output) == "hello"
+    assert output.transport_receipt is receipt
+    assert output.transport_receipt.validate(receipt_attempt)
+
+
+def test_gateway_propagates_selected_attempt_receipt_and_lineage(monkeypatch):
+    import provider_gateway_service
+    receipt = {"evidence_kind": "http_response_bytes", "status_code": 200, "body_sha256": "a" * 64, "body_length": 42, "complete": True}
+    attempt = {"attempt_id": "attempt-abc", "provider": "p", "model": "m", "operation": "hrn_relational", "ordinal": 2}
+    lineage = {"receipt_sha256": "a" * 64, "extracted_sha256": "b" * 64, "parsed_sha256": "c" * 64, "accepted_sha256": "d" * 64, "transformations": ["extract", "parse", "validate"]}
+    monkeypatch.setattr(provider_gateway_service, "provider_bank_route", lambda **kwargs: {
+        "parsed": {"response": "answer"}, "provider": "p", "model": "m", "preference_order": ["p"],
+        "_provider_attempt_identity": attempt, "_provider_receipt": receipt, "_provider_output_lineage": lineage,
+    })
+    result = provider_gateway_service.execute(
+        operation="hrn_relational", messages=[{"role": "user", "content": "hello"}],
+        max_tokens=200, use_core=object(),
+    )
+    assert result["ok"] is True
+    assert result["provider_attempt"] == attempt
+    assert result["provider_receipt"] == receipt
+    assert result["provider_output_lineage"] == lineage
+    assert "raw_body" not in str(result)
