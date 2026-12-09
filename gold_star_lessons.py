@@ -935,6 +935,130 @@ def shadow_observation(
     return benchmark_id, score
 
 
+_PRESENT_MOMENT_BENCHMARK_ID = (
+    "general-guide-present-moment-body-environment-orientation-2026-12-02"
+)
+
+
+def _present_moment_structural_candidate(query: str) -> Optional[Dict[str, Any]]:
+    """Admit one reviewed present-moment contributor without general retrieval.
+
+    This path is intentionally narrow. It grants structural-guidance exposure
+    only; it never grants exact-answer, deterministic-fallback, doorway, or
+    canonical response authority. The contract, canonical registry, quality
+    gate, and qualitative transfer review must all agree.
+    """
+    try:
+        from present_moment_orientation_contract import (
+            is_present_moment_orientation_question,
+        )
+    except Exception as exc:
+        _TELEMETRY_LOG.warning(
+            "present_moment_contract unavailable; preserving abstention: %s",
+            type(exc).__name__,
+        )
+        return None
+
+    if not is_present_moment_orientation_question(query):
+        return None
+
+    matches = [
+        item for item in _LESSONS
+        if item.get("id") == _PRESENT_MOMENT_BENCHMARK_ID
+    ]
+    if len(matches) != 1:
+        return None
+    lesson = matches[0]
+
+    # Runtime structural contribution requires the exact reviewed capability
+    # tuple. No other approval class or legacy projection may substitute.
+    if (
+        lesson.get("runtime_transfer") is not True
+        or lesson.get("exact_answer_authority") is not False
+        or lesson.get("deterministic_fallback_eligible") is not False
+        or not str(lesson.get("transferable_discipline") or "").strip()
+        or not str(lesson.get("abstention_boundary") or "").strip()
+    ):
+        return None
+
+    try:
+        canonical_payload = json.loads(
+            _REGISTRY_PATH.read_text(encoding="utf-8")
+        )
+        canonical_records = [
+            record for record in canonical_payload.get("records", [])
+            if isinstance(record, dict)
+            and record.get("benchmark_id") == _PRESENT_MOMENT_BENCHMARK_ID
+        ]
+        review_payload = json.loads(
+            _TRANSFER_REVIEW_PATH.read_text(encoding="utf-8")
+        )
+        review_entries = [
+            entry for entry in review_payload.get("entries", [])
+            if isinstance(entry, dict)
+            and entry.get("benchmark_id") == _PRESENT_MOMENT_BENCHMARK_ID
+        ]
+    except (OSError, ValueError, TypeError, AttributeError):
+        return None
+
+    if len(canonical_records) != 1 or len(review_entries) != 1:
+        return None
+    record, review = canonical_records[0], review_entries[0]
+    capabilities = record.get("gold_star_capabilities")
+    authorization = record.get("runtime_transfer_authorization")
+    if (
+        record.get("status") != "USER_APPROVED_GOLD_STANDARD"
+        or record.get("runtime_transfer") is not True
+        or not isinstance(authorization, dict)
+        or authorization.get("authorized_by") != "user"
+        or not isinstance(capabilities, dict)
+        or capabilities.get("active_quality_contributor") is not True
+        or capabilities.get("standalone_response_quality_exemplar") is not False
+        or capabilities.get("exact_answer_authority") is not False
+        or capabilities.get("deterministic_fallback_eligible") is not False
+        or not gold_star_quality_admitted(record)
+        or review.get("activation") != "active_quality_contributor"
+        or review.get("reasoning_family")
+            != "present_moment_observation_without_remote_claims"
+        or not str(review.get("qualifying_context") or "").strip()
+        or not str(review.get("transferable_discipline") or "").strip()
+        or not str(review.get("abstention_boundary") or "").strip()
+        or review.get("transfer_scope") !=
+            "Structural guidance only. Preserve epistemic limits, separate direct observation from interpretation, invite direct sensory checking, and distinguish unknowns. Never reuse the approved answer text, examples, factual claims, or doorway."
+    ):
+        return None
+
+    # Do not let the special-purpose structural admission replace exact answer
+    # selection for this query or create an implicit answer/navigation decision.
+    return {
+        "benchmark_id": _PRESENT_MOMENT_BENCHMARK_ID,
+        "reasoning_family": review["reasoning_family"],
+        "discipline": review["transferable_discipline"],
+        "abstention_boundary": review["abstention_boundary"],
+        "score": 1.0 if _normalized_phrase(query) ==
+            _normalized_phrase(record.get("query")) else None,
+        "exact": False,
+        "authority_mode": "structural_guidance_only",
+        "exact_answer_authority": False,
+        "deterministic_fallback_eligible": False,
+        "candidates": [{
+            "benchmark_id": _PRESENT_MOMENT_BENCHMARK_ID,
+            "score": 1.0 if _normalized_phrase(query) ==
+                _normalized_phrase(record.get("query")) else None,
+            "exact": False,
+            "match_basis": "reviewed_present_moment_contract",
+            "role": "PRIMARY",
+            "activation_condition": review["qualifying_context"],
+            "role_rationale": "Dedicated contract and independently reviewed transfer approval both match this narrow question family.",
+            "query": lesson["query"],
+            "known_theme": lesson["known_theme"],
+            "reasoning_family": review["reasoning_family"],
+            "discipline": review["transferable_discipline"],
+            "abstention_boundary": review["abstention_boundary"],
+        }],
+    }
+
+
 def active_quality_contribution(query: str) -> Optional[Dict[str, Any]]:
     """Return a bounded candidate set for explicit provider adjudication."""
     candidates = select_lesson_candidates(query, limit=4)
