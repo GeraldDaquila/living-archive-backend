@@ -13975,7 +13975,8 @@
       "runtime_exact_query_authority": true,
       "runtime_authority_note": "User-approved exact-question immutable serving only. Not active quality contributor, deterministic fallback eligible, structural transfer, adaptive transfer, or doorway authority.",
       "exact_query_aliases": [
-        "Why would anyone choose to raise children in the Philippines when there are many societal problems (poverty, low-trust, high-power distance), as well as natural disasters (typhoons, earthquakes, volcanic eruptions)?"
+        "Why would anyone choose to raise children in the Philippines when there are many societal problems (poverty, low-trust, high-power distance), as well as natural disasters (typhoons, earthquakes, volcanic eruptions)?",
+        "Why would anyone choose to raise children in Philippines when there are many societal problems (poverty, low-trust, high-power distance), as well as natural disasters (typhoons, earthquakes, volcanic eruptions)?"
       ]
     }
   ],
