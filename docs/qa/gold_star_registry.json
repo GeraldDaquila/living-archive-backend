@@ -14017,6 +14017,56 @@
         "status": "SUPERSEDED_BY_USER_APPROVED_DOORWAY",
         "reason": "User determined the new civilizational-transition doorway is more appropriate to the approved parenting-risk/hope response."
       }
+    },
+    {
+      "benchmark_id": "general-guide-fear-identity-belonging-status-judgment-gold-standard-2026-12-10",
+      "status": "USER_APPROVED_GOLD_STANDARD",
+      "subsystem": "general-purpose-guide",
+      "query": "How do fear, identity, belonging, and status influence judgment?",
+      "expected_response": "Judgment is not only a matter of weighing evidence. It is also shaped by what feels threatening, consistent with one's identity, socially safe, and authoritative. Fear makes possible loss, danger, punishment, or rejection more salient. Under threat, people may attend more to warning signs, interpret ambiguity defensively, avoid dissent, or favor immediate safety over accuracy. Fear does not automatically make a judgment wrong; it changes what receives attention and how costly different choices feel.\n\nIdentity supplies an interpretive anchor. People often prefer explanations that preserve their self-understanding, values, or group commitments, and may treat contrary evidence as an attack on who they are rather than as information about a claim. Belonging adds a social reward and penalty: agreement can protect acceptance, while disagreement may risk exclusion, shame, or loss of relationships. As a result, apparent consensus can be mistaken for evidence even when some people are privately unconvinced.\n\nStatus changes whose judgment is trusted and how closely it is examined. Prestige, rank, expertise, or institutional authority can give a speaker's claims extra weight; low-status people may be discounted even when their evidence is stronger. Status can also determine which questions are considered legitimate and which objections are ignored. The effect is not simply that people follow leaders: status can shape the shared frame through which the whole group interprets facts.\n\nThese influences can reinforce one another. A high-status voice defines the acceptable interpretation; group identity makes that interpretation feel like loyalty; fear of losing belonging discourages challenge; and the resulting public agreement further strengthens the authority of the original voice. This feedback can shift attention, evidence-weighting, confidence, and willingness to correct a mistake.\n\nBut it is not inevitable: belonging can support honest disagreement, authority can be accountable to evidence, and identity can remain open to revision. Useful checks are to ask what evidence would change the judgment, whether dissent is safe, whose testimony is being discounted, and whether the same standard is applied to insiders and outsiders. These are influences on judgment, not proof that any particular judgment is false.",
+      "expected_doorway": {
+        "title": "The Tightrope of Belonging: Navigating Group Affiliation Without Sacrificing Authenticity",
+        "url": ""
+      },
+      "doorway_status": "TITLE_OBSERVED_URL_UNVERIFIED",
+      "rating_out_of_10": 9,
+      "approval_state": "User reviewed the live visitor-facing response screenshot and explicitly instructed 'elevate to gold star' on 2026-12-10.",
+      "user_reviewed_response": true,
+      "explicit_user_elevation_approval": true,
+      "elevation_approval_evidence": "Explicit user instruction in conversation: 'elevate to gold star' after review of screenshot response.",
+      "assertions": [
+        "Explains fear as a threat-salience mechanism affecting attention and interpretation without claiming fear makes judgments inherently wrong.",
+        "Distinguishes identity-protective interpretation from evidence about a claim.",
+        "Shows belonging's social reward and penalty effects on dissent, apparent consensus, and private conviction.",
+        "Explains status effects on credibility, scrutiny, and the legitimacy of objections.",
+        "Connects fear, identity, belonging, and status in a reinforcing feedback mechanism.",
+        "Preserves agency and gives concrete checks while stating that these influences do not prove a judgment false."
+      ],
+      "provenance": {
+        "source": "User-provided screenshot of the live Guide visitor-facing response, reviewed and explicitly approved for Gold Star elevation.",
+        "source_ref": "Visitor-facing production response screenshot in conversation.",
+        "source_date": "2026-12-10",
+        "live_surface": "Living Archive Guide visitor-facing Search response",
+        "approval_evidence": "User instruction: 'elevate to gold star'.",
+        "evidence_boundary": "Screenshot establishes the reviewed response text and continuation title. The continuation URL has not been independently verified; no URL is invented. Runtime/provider provenance and cross-question transfer are not established."
+      },
+      "freeze_policy": "immutable_user_approved_gold_standard",
+      "known_theme": "judgment, fear, identity, belonging, status, group influence, dissent, authority, evidence",
+      "runtime_transfer": false,
+      "gold_star_capabilities": {
+        "generation_class": "user_approved_response_quality_exemplar",
+        "standalone_response_quality_exemplar": true,
+        "exact_answer_authority": true,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
+        "reasoning_family": "social_influences_on_judgment",
+        "abstention_boundary": "Do not infer that social influence makes a specific judgment false; do not transfer this answer's examples, wording, or doorway to unrelated questions."
+      },
+      "reasoning_family": "social_influences_on_judgment",
+      "transferable_lesson": "Assess social influences on judgment by tracing how threat salience, identity protection, belonging incentives, and status-based credibility interact to shape attention, evidence weighting, dissent, and correction.",
+      "transfer_boundary": "Structural lesson only; no cross-question answer or doorway transfer without separate evidence and approval.",
+      "user_approved_at": "2026-12-10",
+      "numbering_status": "UNASSIGNED"
     }
   ],
   "last_reconciliation_note": "Added one user-approved standalone response-quality exemplar for the exact question “How can a person develop discernment under conditions of overload?” after source screenshots were recovered, frozen, and reconciled to the live visitor response. Published doorway post 57464 verified. No runtime authority or display serial allocated.",
