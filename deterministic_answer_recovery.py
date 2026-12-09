@@ -2513,6 +2513,15 @@ def compose_recovery(question, *, underlying_question="", desired_movement=""):
     if requires_social_judgment_mechanism_contract(q):
         return social_judgment_recovery_response()
 
+    # Direct, four-dimension integration inquiry: answer the concept and its
+    # relationships before generic unfamiliar-term disclaimers or resource handoff.
+    from four_dimension_integration_contract import (
+        requires_four_dimension_integration_contract,
+        four_dimension_integration_recovery_response,
+    )
+    if requires_four_dimension_integration_contract(q):
+        return four_dimension_integration_recovery_response()
+
     # Gold Star recovery for discernment under overload: applied triage and review,
     # not a generic reflective checklist. Keep this narrow route before broad templates.
     from overload_discernment_gold_star_contract import (
