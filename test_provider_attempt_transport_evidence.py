@@ -37,7 +37,8 @@ def test_http_json_binds_complete_raw_body_to_active_physical_attempt():
         provider_bank._PROVIDER_ATTEMPT_EVIDENCE.reset(evidence_token)
         provider_bank._PROVIDER_ATTEMPT_ID.reset(id_token)
     assert parsed["choices"][0]["message"]["content"] == '{"response":"hello"}'
-    assert evidence == [{
+    assert len(evidence) == 1
+    assert evidence[0] == {
         "evidence_class": "raw_http_response_body",
         "provider": "fake-provider",
         "model": "fake-model",
@@ -46,8 +47,10 @@ def test_http_json_binds_complete_raw_body_to_active_physical_attempt():
         "body_sha256": hashlib.sha256(body).hexdigest(),
         "body_complete": True,
         "response_received": True,
-        "attempt_id": "attempt-test-01",
-    }]
+        "logical_attempt_id": "attempt-test-01",
+        "physical_response_id": evidence[0]["physical_response_id"],
+    }
+    assert evidence[0]["physical_response_id"]
 
 
 def test_gateway_rejects_attempt_id_or_accepted_payload_digest_mismatch():
@@ -95,6 +98,12 @@ def test_gateway_accepts_matching_attempt_and_accepted_payload_digest():
         "model": "fake-model",
         "accepted_payload_sha256": digest,
         "evidence_complete": True,
+        "evidence_records": [{
+            "logical_attempt_id": "attempt-selected",
+            "physical_response_id": "physical-response-01",
+            "response_received": True,
+            "evidence_class": "raw_http_response_body",
+        }],
     }
     route_result = {
         "parsed": parsed,
@@ -147,3 +156,18 @@ def test_http_error_excerpt_is_never_marked_as_complete_transport_body():
     assert evidence[0]["response_received"] is True
     assert evidence[0]["body_complete"] is False
     assert evidence[0]["attempt_id"] == "attempt-http-error"
+
+
+def test_transport_records_get_distinct_physical_ids_under_same_logical_attempt():
+    evidence = []
+    id_token = provider_bank._PROVIDER_ATTEMPT_ID.set("logical-attempt-01")
+    evidence_token = provider_bank._PROVIDER_ATTEMPT_EVIDENCE.set(evidence)
+    try:
+        provider_bank._record_transport_evidence({"response_received": True, "evidence_class": "first"})
+        provider_bank._record_transport_evidence({"response_received": True, "evidence_class": "retry"})
+    finally:
+        provider_bank._PROVIDER_ATTEMPT_EVIDENCE.reset(evidence_token)
+        provider_bank._PROVIDER_ATTEMPT_ID.reset(id_token)
+    assert len(evidence) == 2
+    assert {record["logical_attempt_id"] for record in evidence} == {"logical-attempt-01"}
+    assert len({record["physical_response_id"] for record in evidence}) == 2
