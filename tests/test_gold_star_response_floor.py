@@ -623,3 +623,71 @@ def test_shared_sender_withholds_structurally_complete_but_task_inadequate_cache
     assert status == 503
     assert body["error_type"] == "gold_star_v2_quality_floor_rejected"
     assert body["gold_star_v2_quality_floor"]["reason"] == "supported_semantic_contract_failed"
+
+
+def test_discernment_under_overload_contract_is_enforced_at_shared_floor():
+    from discernment_under_overload_contract import evaluate_discernment_under_overload_response
+
+    query = "How can a person develop discernment under conditions of overload?"
+    generic = (
+        "Start by defining the outcome the change must achieve, the responsibilities "
+        "that cannot be lost, and the people who will live with its consequences. "
+        "Then compare realistic options against those requirements. Examine what each "
+        "option makes possible, what it may damage, who bears the costs, and what evidence "
+        "would justify changing direction. Choose deliberately, make the reasoning visible, "
+        "and remain accountable for what follows."
+    )
+    report = evaluate_response_floor(query, {"ok": True, "query": query, "response": generic})
+    assert report["status"] == "fail"
+    assert report["reason"] == "supported_semantic_contract_failed"
+    assert report["semantic_enforcement"]["enforced"] is True
+    assert report["semantic_enforcement"]["question_type"] == "discernment_under_overload"
+    assert set(report["semantic_enforcement"]["failed_checks"]) >= {
+        "explains_overload_effect", "directly_addresses_overload"
+    }
+
+
+def test_discernment_under_overload_good_fit_passes_shared_floor_and_final_boundary():
+    from discernment_under_overload_contract import evaluate_discernment_under_overload_response
+    from gold_star_response_floor import apply_response_floor_boundary
+
+    query = "How can a person develop discernment under conditions of overload?"
+    answer = (
+        "Overload scatters attention across competing signals and consumes working "
+        "memory, so everything can feel urgent while the ability to weigh it clearly "
+        "shrinks. Discernment begins by creating a little space between input and response: "
+        "reduce noise where possible, pause before reacting to manufactured urgency, and "
+        "notice whether fatigue or saturation is distorting the picture. Then filter: "
+        "What is actually known, what is assumed, what is relevant to the question, and "
+        "what is merely loud or emotionally compelling? Practice choosing one proportionate "
+        "next step, then review what happened and revise your judgment. Quiet, rest, focused "
+        "attention, reflection, and repeated observation build the capacity over time; they "
+        "are part of discernment, not luxuries after the work is done."
+    )
+    semantic = evaluate_discernment_under_overload_response(query, answer)
+    assert semantic["status"] == "pass"
+    floor = evaluate_response_floor(query, {"ok": True, "query": query, "response": answer})
+    assert floor["status"] == "pass"
+    assert floor["semantic_enforcement"]["enforced"] is True
+    payload, status = apply_response_floor_boundary(
+        query, {"ok": True, "query": query, "response": answer}, 200
+    )
+    assert status == 200
+    assert payload["gold_star_v2_quality_floor"]["status"] == "pass"
+
+
+def test_discernment_under_overload_final_boundary_withholds_generic_answer():
+    from gold_star_response_floor import apply_response_floor_boundary
+
+    query = "How can a person develop discernment under conditions of overload?"
+    generic = (
+        "Define the outcome, compare options, examine consequences, make the reasoning "
+        "visible, and remain accountable for the decision."
+    )
+    payload, status = apply_response_floor_boundary(
+        query, {"ok": True, "query": query, "response": generic}, 200
+    )
+    assert status == 503
+    assert payload["ok"] is False
+    assert payload["response"] == ""
+    assert payload["gold_star_v2_quality_floor"]["reason"] == "supported_semantic_contract_failed"
