@@ -64,9 +64,13 @@ def _valid_scores(scores: Any) -> bool:
 def _v3_adjudication_passes(record: Mapping[str, Any], adjudication: Mapping[str, Any]) -> bool:
     if adjudication.get("rubric_version") != RUBRIC_V3:
         return False
-    benchmark_id = str(record.get("benchmark_id") or "")
+    benchmark_id = str(record.get("benchmark_id") or "").strip()
+    # V3 admission is tied to one canonical ledger identity; an unkeyed record
+    # must never bypass the registry check merely because no ID was supplied.
+    if not benchmark_id:
+        return False
     canonical = _canonical_record_for(benchmark_id)
-    if benchmark_id and canonical is None:
+    if canonical is None:
         return False
     if canonical is not None:
         canonical_adjudication = canonical.get("quality_adjudication")
