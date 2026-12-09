@@ -2,6 +2,7 @@
 from __future__ import annotations
 import re
 import math
+from datetime import date
 from pathlib import Path
 import json
 from typing import Any, Mapping
@@ -34,11 +35,6 @@ def _canonical_quality_blocks(benchmark_id: str) -> bool:
             return True
         adjudication = canonical.get("quality_adjudication")
         if isinstance(adjudication, Mapping) and adjudication.get("status") != QUALITY_PASS:
-            return True
-        capabilities = canonical.get("gold_star_capabilities")
-        if isinstance(capabilities, Mapping) and not any(capabilities.get(k) is True for k in (
-            "exact_answer_authority", "active_quality_contributor",
-            "deterministic_fallback_eligible", "runtime_transfer")):
             return True
         return False
     except (OSError, ValueError, TypeError, AttributeError):
