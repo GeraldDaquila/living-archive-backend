@@ -1103,7 +1103,7 @@ def _http_json(url, headers, payload, provider, model, timeout=None):
                 "body_bytes": len(error_body_bytes),
                 "body_sha256": _evidence_digest(error_body_bytes),
                 # The bounded error excerpt is not promoted as a full wire body.
-                "body_complete": len(error_body_bytes) < 400,
+                "body_complete": False,
                 "response_received": True,
             })
             body = error_body_bytes.decode("utf-8", errors="replace")
