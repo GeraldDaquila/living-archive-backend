@@ -128,6 +128,8 @@ def test_quality_admission_is_independent_of_runtime_capability_flags(tmp_path, 
     import gold_star_quality_admission as admission
     benchmark_id = "quality-only-no-runtime-authority"
     canonical = {"records": [{"benchmark_id": benchmark_id, "status": "USER_APPROVED_GOLD_STANDARD",
+        "explicit_user_elevation_approval": True,
+        "elevation_approval_evidence": "Canonical user approval recorded separately.",
         "quality_adjudication": passed_v3(), "gold_star_capabilities": {
             "exact_answer_authority": False, "active_quality_contributor": False,
             "deterministic_fallback_eligible": False, "runtime_transfer": False}}]}
