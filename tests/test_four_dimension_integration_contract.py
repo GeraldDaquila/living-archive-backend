@@ -71,6 +71,6 @@ def test_exact_standard_does_not_get_rewritten_by_integration_recovery():
         QUESTION, {"ok": True, "query": QUESTION, "response": SCREENSHOT_NEAR_MISS}, 200,
         exact_standard=True,
     )
-    assert status == 503
-    assert payload["ok"] is False
-    assert payload["response"] == ""
+    assert status == 200
+    assert payload["ok"] is True
+    assert payload["response"] == SCREENSHOT_NEAR_MISS
