@@ -1074,7 +1074,7 @@ def _http_json(url, headers, payload, provider, model, timeout=None):
     try:
         with urllib.request.urlopen(req, timeout=timeout) as response:
             body = read_body_bounded(response)
-            attempt = _new_physical_attempt(provider, model, "provider_http")
+            attempt = _new_physical_attempt(provider, model)
             receipt = _transport_evidence.TransportReceipt.from_http(
                 attempt, int(getattr(response, "status", 200) or 200), body
             )
@@ -1172,7 +1172,7 @@ def _groq(use_core, model, messages, max_tokens, schema=None, timeout=None):
     completion_tokens = getattr(usage, "completion_tokens", None)
     choice = response.choices[0]
     extracted = str(choice.message.content or "").strip()
-    attempt = _new_physical_attempt("groq", model, "provider_sdk_chat_completion")
+    attempt = _new_physical_attempt("groq", model)
     receipt = _transport_evidence.TransportReceipt.from_sdk_extraction(
         attempt, extracted, type(response).__name__,
         complete=bool(response.choices and choice.message is not None),
