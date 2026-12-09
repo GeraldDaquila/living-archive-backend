@@ -28,7 +28,7 @@ def test_tomato_pruning_unrelated_query_stays_on_its_own_subject():
 
 
 def test_fallbacks_are_family_based_not_exact_query_lookup():
-    related_variant = "How can decentralized community choices be transparent, reviewed, and answerable to residents?"
+    related_variant = "How can local decision-making in a decentralized community stay transparent, reviewed, and answerable to residents?"
     tomato_variant = "How should I trim tomato suckers to support good garden growth?"
     assert len(compose_recovery(related_variant)) >= 180
     assert len(compose_recovery(tomato_variant)) >= 80
