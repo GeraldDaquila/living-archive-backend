@@ -223,7 +223,14 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
                 "status": "fail",
                 "reason": "social_judgment_mechanisms_not_demonstrated",
                 "social_judgment_mechanism_contract": social_judgment,
-                "semantic_certification": False,
+                "semantic_governance": {
+                    "version": "3.0",
+                    "semantic_certification": {
+                        "state": "not_certified",
+                        "certified": False,
+                        "reason": "bounded_mechanism_checks_are_not_semantic_certification",
+                    },
+                },
             }
 
     answer_envelope = build_answer_envelope(
