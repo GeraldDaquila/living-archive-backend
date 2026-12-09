@@ -79,3 +79,37 @@ def test_terminal_recovery_reopens_failed_transport_only_after_contract_pass():
     assert final_payload["ok"] is True
     assert final_payload["gold_star_v2_quality_floor"]["status"] == "pass"
     assert final_payload["visitor_transport_recovery"]["http_status_restored"] is True
+
+
+
+def test_outer_visitor_runs_terminal_recovery_before_shared_floor_and_rechecks_after():
+    import ast
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "main.py").read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    boundary = next(
+        node for node in tree.body
+        if isinstance(node, ast.FunctionDef)
+        and node.name == "_guide_outer_visitor_response_boundary"
+    )
+    calls = [
+        (node.lineno, ast.unparse(node.func))
+        for node in ast.walk(boundary)
+        if isinstance(node, ast.Call)
+    ]
+    pre_floor = next(
+        line for line, func in calls
+        if func.endswith("general_guide_composition.apply_terminal_response_contract")
+    )
+    floor = next(
+        line for line, func in calls
+        if func.endswith("apply_response_floor_boundary")
+    )
+    final_contract = sorted(
+        line for line, func in calls
+        if func.endswith("general_guide_composition.apply_terminal_response_contract")
+    )
+    assert pre_floor < floor
+    assert len(final_contract) >= 2
+    assert final_contract[-1] > floor
