@@ -50,3 +50,12 @@ The Gold Star record is canonical and merged. Primary and mirror deployments and
 Earlier independent live acceptance attempts experienced intermittent 503/provider-output variation; successful final E2E run #48011474832 attempt 3 and orchestrator run #48011474851 attempt 2 establish the completed acceptance. The separate Provider Bank smoke workflow and broader historic registry recovery remain outside this admission.
 
 **Disposition:** COMPLETE — merged, canonical, deployed to primary and USE2-Mirror, and post-merge live acceptance verified.
+
+
+## Subsequent independent quality re-adjudication — 2026-12-09
+
+The original admission and release evidence above is preserved as historical provenance, not erased. A later independent quality review found the frozen answer does not meet the intellectual Gold Star bar in `GOLD_STAR_ADAPTIVE_INTELLIGENCE_STANDARD_V2.md`: it is basic productivity advice without a substantive model of discernment, overload's judgment-distorting mechanisms, signal/salience/evidence/consequence distinctions, uncertainty handling, trade-off analysis, or coherent synthesis. The simplified prefrontal-cortex explanation is inadequately qualified and the doorway is topical rather than intellectually integrated.
+
+The canonical record now preserves `historical_approval_status=USER_APPROVED_GOLD_STANDARD` while setting `status=QUALITY_REVOKED_PENDING_REBUILD`, `quality_adjudication.status=FAIL_GOLD_STAR_QUALITY_REVIEW`, and removing the prior 9.4 assistant score as a current rating. No exact-answer, active-contributor, fallback, or transfer authority is granted. The original response and doorway remain historical visitor evidence. A replacement must be independently rebuilt and assessed before any new Gold Star quality verdict.
+
+**Current disposition:** Historical admission/deployment evidence remains true for the original response; current Gold Star quality standing is revoked pending rebuild. These are separate facts.
