@@ -49,3 +49,41 @@ def evaluate_social_judgment_mechanism_response(response: str) -> dict:
         "semantic_certification": False,
         "note": "All syntactic checks passing still requires substantive human review; this contract cannot certify Gold Star quality."
     }
+
+def social_judgment_recovery_response() -> str:
+    """Return a bounded, question-specific explanation for provider-independent recovery.
+
+    This is general explanatory synthesis, not an Archive doctrine or a
+    semantic Gold Star certification. It answers the four named influences,
+    traces their interaction, and states conditions that can weaken the bias.
+    """
+    return (
+        "Judgment is not only a matter of weighing evidence. It is also shaped by "
+        "what feels threatening, consistent with one's identity, socially safe, and authoritative. "
+        "Fear makes possible loss, danger, punishment, or rejection more salient. Under threat, "
+        "people may attend more to warning signs, interpret ambiguity defensively, avoid dissent, "
+        "or favor immediate safety over accuracy. Fear does not automatically make a judgment wrong; "
+        "it changes what receives attention and how costly different choices feel.\\n\\n"
+        "Identity supplies an interpretive anchor. People often prefer explanations that preserve "
+        "their self-understanding, values, or group commitments, and may treat contrary evidence as "
+        "an attack on who they are rather than as information about a claim. Belonging adds a social "
+        "reward and penalty: agreement can protect acceptance, while disagreement may risk exclusion, "
+        "shame, or loss of relationships. As a result, apparent consensus can be mistaken for evidence "
+        "even when some people are privately unconvinced.\\n\\n"
+        "Status changes whose judgment is trusted and how closely it is examined. Prestige, rank, "
+        "expertise, or institutional authority can give a speaker's claims extra weight; low-status "
+        "people may be discounted even when their evidence is stronger. Status can also determine "
+        "which questions are considered legitimate and which objections are ignored. The effect is "
+        "not simply that people follow leaders: status can shape the shared frame through which the "
+        "whole group interprets facts.\\n\\n"
+        "These influences can reinforce one another. A high-status voice defines the acceptable "
+        "interpretation; group identity makes that interpretation feel like loyalty; fear of losing "
+        "belonging discourages challenge; and the resulting public agreement further strengthens "
+        "the authority of the original voice. This feedback can shift attention, evidence-weighting, "
+        "confidence, and willingness to correct a mistake. But it is not inevitable: belonging can "
+        "support honest disagreement, authority can be accountable to evidence, and identity can "
+        "remain open to revision. Useful checks are to ask what evidence would change the judgment, "
+        "whether dissent is safe, whose testimony is being discounted, and whether the same standard "
+        "is applied to insiders and outsiders. These are influences on judgment, not proof that any "
+        "particular judgment is false."
+    )
