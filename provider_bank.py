@@ -4471,10 +4471,24 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
                     state["probe_in_flight"] = False
                     print("USE provider bank request budget: operation=" + str(operation) + ", action=skip_contract_repair")
                     break
-                recovered = parse(_quota_guarded_call(
-                    use_core, item, recovery_messages, effective_max_tokens, recovery_mode_schema,
-                    timeout_override=recovery_timeout
-                ))
+                _correction_operation_token = _PROVIDER_OPERATION_CONTEXT.set(operation)
+                _correction_evidence_token = _PROVIDER_EVIDENCE_CONTEXT.set(_evidence_state)
+                try:
+                    recovered_raw_output = _quota_guarded_call(
+                        use_core, item, recovery_messages, effective_max_tokens, recovery_mode_schema,
+                        timeout_override=recovery_timeout, operation=operation
+                    )
+                finally:
+                    _PROVIDER_EVIDENCE_CONTEXT.reset(_correction_evidence_token)
+                    _PROVIDER_OPERATION_CONTEXT.reset(_correction_operation_token)
+                correction_receipt = getattr(recovered_raw_output, "transport_receipt", None)
+                if correction_receipt is None:
+                    raise ProviderCallError(
+                        provider + "/" + model + " correction output lacked attempt-scoped receipt",
+                        provider, model, category="invalid_provider_response"
+                    )
+                correction_receipt.validate(correction_receipt.attempt)
+                recovered = parse(recovered_raw_output)
                 if not isinstance(recovered, dict):
                     raise ValueError("provider contract recovery returned a non-object")
                 if question_only_recovery:
@@ -4510,7 +4524,14 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
                             "USE provider question repair: operation=hrn_relational, "
                             "mode=grounded_template_fallback"
                         )
+                parsed_before_correction_normalization = dict(recovered)
                 parsed = _normalize_operation_result(operation, recovered, messages=effective_messages)
+                receipt = correction_receipt
+                lineage = _transport_evidence.AcceptedOutputLineage.bind(
+                    receipt, receipt.attempt, str(recovered_raw_output), parsed_before_correction_normalization, parsed,
+                    ("provider_output_extraction", "response_parse", "field_scoped_recovery_merge", "operation_normalization", "contract_validation")
+                )
+                lineage.validate(receipt, receipt.attempt)
             print(
                 "USE provider contract result: "
                 f"operation={operation}, provider={provider}, model={model}, "
