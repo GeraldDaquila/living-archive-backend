@@ -16,11 +16,46 @@ from typing import Any, Dict, List, Optional, Tuple
 SEMANTIC_MATCH_THRESHOLD = 0.88
 SEMANTIC_MATCH_MARGIN = 0.06
 
+# Quality adjudication is independent of owner approval and engineering admission.
+# A failed, revoked, pending, or malformed disposition must never be promoted
+# into current Gold Star answer authority by exact or semantic retrieval.
+QUALITY_BLOCKING_STATES = {
+    "FAIL_GOLD_STAR_QUALITY_REVIEW",
+    "QUALITY_REVOKED_PENDING_REBUILD",
+    "QUALITY_REVIEW_PENDING",
+    "NEEDS_REBUILD",
+    "NOT_ADMITTED",
+}
+
+
+def _current_quality_admitted(record: Dict[str, Any]) -> bool:
+    if record.get("status") in QUALITY_BLOCKING_STATES:
+        return False
+    adjudication = record.get("quality_adjudication")
+    if adjudication is None:
+        # Preserve pre-v2 canonical records during migration; they are not
+        # candidates for new admission. New approvals are independently gated
+        # by audit_gold_star_question_families.py.
+        return record.get("status") == "USER_APPROVED_GOLD_STANDARD"
+    if not isinstance(adjudication, dict):
+        return False
+    if adjudication.get("status") != "PASS_GOLD_STAR_QUALITY_REVIEW":
+        return False
+    if adjudication.get("rubric_version") != "GOLD_STAR_ADAPTIVE_INTELLIGENCE_STANDARD_V2":
+        return False
+    if adjudication.get("reviewed_by") not in {
+        "independent_quality_review",
+        "user_and_independent_quality_review",
+    }:
+        return False
+    return True
+
 
 def _eligible(record: Dict[str, Any]) -> bool:
     capabilities = record.get("gold_star_capabilities") or {}
     return bool(
         record.get("status") == "USER_APPROVED_GOLD_STANDARD"
+        and _current_quality_admitted(record)
         and capabilities.get("exact_answer_authority") is True
         and str(record.get("query") or "").strip()
         and str(record.get("expected_response") or "").strip()
@@ -37,9 +72,9 @@ def resolve_canonical_gold_star_answer(
     """Return frozen approved answer for exact/strong semantic match, else None.
 
     standards is the exact resolver's approved standards map. A record must
-    explicitly carry Gold Star exact-answer capability. Exact normalized
-    resolution remains first and retains its established normalization rules.
-    semantic_ranker(query, records) returns {benchmark_id: cosine_score}.
+    explicitly carry Gold Star exact-answer capability and current quality
+    admission. Exact normalized resolution remains first and retains its
+    established normalization rules.
     """
     if not str(question or "").strip() or not isinstance(standards, dict):
         return None
