@@ -20,7 +20,7 @@ def gold_star_quality_admitted(record: Mapping[str, Any]) -> bool:
         return False
     if adjudication.get("rubric_version") != RUBRIC or adjudication.get("reviewed_by") not in REVIEWERS:
         return False
-    if not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", str(adjudication.get("reviewed_at") or "")):
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(adjudication.get("reviewed_at") or "")):
         return False
     if len(str(adjudication.get("criterion_level_rationale") or "").strip()) < 100:
         return False
