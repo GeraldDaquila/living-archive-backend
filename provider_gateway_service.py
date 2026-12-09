@@ -118,14 +118,37 @@ def execute(*, operation: str, messages: list[dict[str, str]], max_tokens: int, 
             payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False
         ).encode("utf-8")
     ).hexdigest()
+    selected_attempt_id = str(result.get("_provider_invocation_id") or "")
+    evidence_records = (
+        transport_evidence.get("evidence_records")
+        if isinstance(transport_evidence, Mapping)
+        else None
+    )
+    physical_response_ids = [
+        str(record.get("physical_response_id") or "")
+        for record in evidence_records
+        if isinstance(record, Mapping)
+    ] if isinstance(evidence_records, list) else []
+    records_bind_selected_attempt = (
+        isinstance(evidence_records, list)
+        and bool(evidence_records)
+        and len(physical_response_ids) == len(evidence_records)
+        and all(physical_response_ids)
+        and len(set(physical_response_ids)) == len(physical_response_ids)
+        and all(
+            isinstance(record, Mapping)
+            and str(record.get("logical_attempt_id") or "") == selected_attempt_id
+            and record.get("response_received") is True
+            for record in evidence_records
+        )
+    )
     if (
         not isinstance(transport_evidence, Mapping)
         or transport_evidence.get("evidence_version") != "provider-attempt-transport-v1"
         or transport_evidence.get("evidence_complete") is not True
-        or str(transport_evidence.get("selected_attempt_id") or "")
-        != str(result.get("_provider_invocation_id") or "")
-        or str(transport_evidence.get("accepted_payload_sha256") or "")
-        != expected_payload_digest
+        or str(transport_evidence.get("selected_attempt_id") or "") != selected_attempt_id
+        or str(transport_evidence.get("accepted_payload_sha256") or "") != expected_payload_digest
+        or not records_bind_selected_attempt
     ):
         return {
             "ok": False,
