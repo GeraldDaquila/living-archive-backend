@@ -24,6 +24,11 @@ from social_judgment_mechanism_contract import (
     evaluate_social_judgment_mechanism_response,
     social_judgment_recovery_response,
 )
+from four_dimension_integration_contract import (
+    requires_four_dimension_integration_contract,
+    evaluate_four_dimension_integration_response,
+    four_dimension_integration_recovery_response,
+)
 from social_mechanism_grounding_contract import (
     requires_grounded_mechanism_example,
     has_grounded_mechanism_example,
@@ -186,6 +191,17 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
                 "semantic_certification": False,
             }
 
+    if not exact_standard and requires_four_dimension_integration_contract(query):
+        integration = evaluate_four_dimension_integration_response(answer)
+        if integration.get("status") == "fail":
+            return {
+                "version": VERSION,
+                "status": "fail",
+                "reason": "four_dimension_integration_task_fit_not_demonstrated",
+                "four_dimension_integration_contract": integration,
+                "semantic_certification": False,
+            }
+
     answer_envelope = build_answer_envelope(
         query, payload, question_contract, exact_standard=exact_standard
     )
@@ -316,6 +332,49 @@ def apply_response_floor_boundary(
         }
     safe_payload = dict(payload)
     final_status = int(status_code)
+    # Recover the four-dimension integration inquiry at the shared final
+    # response boundary, including empty/provider-failure payloads. Re-evaluate
+    # the candidate through this same floor before restoring visitor success.
+    # Exact approved answers remain immutable and bypass deterministic recovery.
+    if not exact_standard and requires_four_dimension_integration_contract(query):
+        if floor_result.get("status") in {"fail", "not_applicable"} and (
+            final_status >= 400
+            or not any(str(payload.get(key) or "").strip() for key in ANSWER_KEYS)
+            or floor_result.get("status") == "fail"
+        ):
+            recovery_answer = four_dimension_integration_recovery_response()
+            recovery_payload = dict(safe_payload)
+            recovery_payload["ok"] = True
+            recovery_payload["query"] = str(query or "")
+            recovery_payload["response"] = recovery_answer
+            if "answer" in recovery_payload:
+                recovery_payload["answer"] = recovery_answer
+            recovery_payload["error_type"] = None
+            recovery_payload["failure_kind"] = None
+            recovery_payload["retryable"] = False
+            recovery_payload["processing"] = "four_dimension_integration_deterministic_recovery"
+            recovery_payload["response_provenance"] = {
+                "class": "deterministic_recovery",
+                "provider": "four_dimension_integration_contract",
+                "model": "bounded-four-dimension-integration-recovery-v1",
+                "llm_invoked": bool(payload.get("response") or payload.get("answer")),
+                "llm_candidate_admitted": False,
+                "quality_floor_policy": "gold-star-v2-four-dimension-integration-final-boundary",
+            }
+            recovery_floor = evaluate_response_floor(
+                query, recovery_payload, exact_standard=False
+            )
+            if recovery_floor.get("status") == "pass":
+                safe_payload = recovery_payload
+                floor_result = recovery_floor
+                if final_status >= 400:
+                    final_status = 200
+                safe_payload["visitor_transport_recovery"] = {
+                    "status": "recovered",
+                    "answer_recovered": True,
+                    "recovery_kind": "four_dimension_integration_answer",
+                    "http_status_restored": final_status == 200,
+                }
     # This supported question family has a bounded substantive deterministic
     # recovery. If a provider answer is missing or fails the mechanism floor,
     # recover at the shared final boundary so upstream failure transformations
