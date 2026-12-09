@@ -159,6 +159,11 @@ def test_numbering_corruption_does_not_disable_adaptive_learning(tmp_path, monke
     monkeypatch.setattr(lessons, "_TRANSFER_REVIEW_PATH", review_copy_path)
 
     loaded = lessons._load_lessons()
+    # The canonical admission gate is authoritative over the legacy registry:
+    # approved archival exemplars with no active runtime capability must not be
+    # materialized as runtime lessons, even if older legacy records still list
+    # them as approved transfer candidates. Numbering corruption is independent.
+    from gold_star_quality_admission import gold_star_quality_admitted
     assert len(loaded) == sum(
         record.get("status") == "USER_APPROVED_GOLD_STANDARD"
         and not (
@@ -167,6 +172,7 @@ def test_numbering_corruption_does_not_disable_adaptive_learning(tmp_path, monke
             and record["gold_star_capabilities"].get("standalone_response_quality_exemplar") is True
                 and not record["gold_star_capabilities"].get("exact_answer_authority")
         )
+        and gold_star_quality_admitted(record)
         for record in registry["records"]
     )
     assert any(item["id"] == damaged["benchmark_id"] for item in loaded)
