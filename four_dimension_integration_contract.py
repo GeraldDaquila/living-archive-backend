@@ -40,7 +40,7 @@ def evaluate_four_dimension_integration_response(response: str) -> dict:
             r"\bspiritual\b.{0,180}\b(?:meaning|purpose|connection|belong|transcend|faith|larger|being)\b"
             r"|\b(?:meaning|purpose|connection|belong|transcend|faith|larger|being)\b.{0,180}\bspiritual\b", text)),
         "cross_dimension_relationship_explained": bool(
-            all(re.search(r"\\b" + term + r"\\b", text) for term in (
+            all(re.search(r"\b" + term + r"\b", text) for term in (
                 "cognitive", "emotional", "ethical", "spiritual"
             ))
             and re.search(
