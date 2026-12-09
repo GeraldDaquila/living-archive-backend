@@ -19949,6 +19949,9 @@ async def _use_request_boundary(scope, receive, send):
                 if isinstance(payload, dict) else None
             )
             safe_payload = _guide_finalize_visitor_payload(payload, query)
+            _terminal_exact_standard = None
+            _terminal_semantic_gold_valid = False
+            _terminal_semantic_gold_match = None
             # Layered answerability is enforced after every inner route, including
             # deterministic provider-exhaustion recovery and cached compositions.
             from guide_answerability import enforce_answerability_payload
