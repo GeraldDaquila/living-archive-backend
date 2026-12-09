@@ -15,6 +15,10 @@ REPAIRABLE_FAILURES = frozenset({
     "answer_exceeds_contract_limit",
     "unsafe_markup",
     "supported_semantic_contract_failed",
+    # Task-specific integration failures are composition defects: the query is
+    # answerable, but the first candidate did not satisfy its explicit structure.
+    # Permit one constrained repair, then re-run the same response-floor contract.
+    "four_dimension_integration_task_fit_not_demonstrated",
 })
 
 
