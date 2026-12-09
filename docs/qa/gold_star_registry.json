@@ -14266,7 +14266,7 @@
   "audit": {
     "last_audit_date": "2026-12-08",
     "approved_gold_star_count": 208,
-    "registry_record_count": 249,
+    "registry_record_count": 251,
     "review_reconciliation": "208 approved records: 139 active runtime-transfer contributors and 69 approved non-runtime records.",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
@@ -14278,11 +14278,12 @@
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 1,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "Personal insight and behavioral change: user-approved standalone response-quality exemplar on 2026-12-08; exact-answer authority, runtime transfer, and display serial not granted.",
+    "last_approval": "Discernment under overload record quality status revoked pending substantive rebuild; historical owner elevation approval preserved, prior 9.4 assistant rating withdrawn.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 64,
-    "standalone_response_quality_exemplar_count": 63,
-    "active_runtime_contributor_count": 139
+    "approved_response_quality_exemplar_count": 63,
+    "standalone_response_quality_exemplar_count": 62,
+    "active_runtime_contributor_count": 139,
+    "last_reconciled": "2026-12-09"
   },
   "last_reconciled": "2026-12-08",
   "approval_history": [
