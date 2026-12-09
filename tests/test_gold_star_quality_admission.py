@@ -121,3 +121,33 @@ def test_v3_rejects_nan_infinite_and_out_of_range_scores():
                   "elevation_approval_evidence":"Explicit approval.","quality_adjudication":passed_v3()}
         record["quality_adjudication"]["dimension_scores"]["prose"] = value
         assert not gold_star_quality_admitted(record)
+
+
+def test_quality_admission_is_independent_of_runtime_capability_flags(tmp_path, monkeypatch):
+    import json
+    import gold_star_quality_admission as admission
+    benchmark_id = "quality-only-no-runtime-authority"
+    canonical = {"records": [{"benchmark_id": benchmark_id, "status": "USER_APPROVED_GOLD_STANDARD",
+        "quality_adjudication": passed_v3(), "gold_star_capabilities": {
+            "exact_answer_authority": False, "active_quality_contributor": False,
+            "deterministic_fallback_eligible": False, "runtime_transfer": False}}]}
+    ledger = tmp_path / "canonical.json"
+    ledger.write_text(json.dumps(canonical), encoding="utf-8")
+    monkeypatch.setattr(admission, "CANONICAL_REGISTRY_PATH", ledger)
+    record = {"benchmark_id": benchmark_id, "status": "USER_APPROVED_GOLD_STANDARD",
+        "explicit_user_elevation_approval": True,
+        "elevation_approval_evidence": "Approval recorded separately.",
+        "quality_adjudication": passed_v3(), "gold_star_capabilities": {
+            "exact_answer_authority": False, "active_quality_contributor": False,
+            "deterministic_fallback_eligible": False, "runtime_transfer": False}}
+    assert admission.gold_star_quality_admitted(record)
+    assert not any(record["gold_star_capabilities"].values())
+
+
+def test_reviewed_at_rejects_impossible_calendar_date():
+    record = {"status": "USER_APPROVED_GOLD_STANDARD",
+        "explicit_user_elevation_approval": True,
+        "elevation_approval_evidence": "Approval recorded separately.",
+        "quality_adjudication": passed_v3()}
+    record["quality_adjudication"]["reviewed_at"] = "2026-99-99"
+    assert not gold_star_quality_admitted(record)
