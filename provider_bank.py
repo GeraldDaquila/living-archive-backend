@@ -60,13 +60,14 @@ def recovery_contract(operation):
 class ProviderOutput(str):
     """String-compatible provider text with bounded generation metadata."""
 
-    def __new__(cls, value, completion_tokens=None, finish_reason=None):
+    def __new__(cls, value, completion_tokens=None, finish_reason=None, transport_receipt=None):
         instance = super().__new__(cls, str(value or ""))
         try:
             instance.completion_tokens = int(completion_tokens) if completion_tokens is not None else None
         except (TypeError, ValueError):
             instance.completion_tokens = None
         instance.finish_reason = str(finish_reason or "").strip() or None
+        instance.transport_receipt = transport_receipt
         return instance
 
 
@@ -1168,10 +1169,18 @@ def _groq(use_core, model, messages, max_tokens, schema=None, timeout=None):
     usage = getattr(response, "usage", None)
     completion_tokens = getattr(usage, "completion_tokens", None)
     choice = response.choices[0]
+    extracted = str(choice.message.content or "").strip()
+    attempt = AttemptIdentity.create("groq", model, "provider_sdk_chat_completion", 1)
+    receipt = TransportReceipt.from_sdk_extraction(
+        attempt, extracted, type(response).__name__,
+        complete=bool(response.choices and choice.message is not None),
+    )
+    receipt.validate(attempt)
     return ProviderOutput(
-        str(choice.message.content or "").strip(),
+        extracted,
         completion_tokens=completion_tokens,
         finish_reason=getattr(choice, "finish_reason", None),
+        transport_receipt=receipt,
     )
 
 def _gemini_compatible_response_schema(value):
