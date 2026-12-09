@@ -201,6 +201,7 @@ def test_new_standalone_exemplar_uses_assistant_derived_family_classification():
     record["gold_star_capabilities"]["active_quality_contributor"] = False
     record["gold_star_capabilities"]["deterministic_fallback_eligible"] = False
     record["runtime_transfer"] = False
+    record["quality_adjudication"] = _synthetic_quality_pass()
     normalized = module.normalize_question(record["query"])
     family_id = "qf-" + __import__("hashlib").sha256(normalized.encode("utf-8")).hexdigest()[:16]
     record["question_family_review"] = {
