@@ -6,6 +6,24 @@ from gold_star_canonical_semantic_answer_authority import (
 
 QUERY = "How can a person develop discernment under conditions of overload?"
 RESPONSE = "Historical answer must not be served as current Gold Star."
+DIMENSIONS = {
+    "prose", "structure", "coherence", "question_fit_and_competence",
+    "discernment_and_epistemic_integrity", "resolution_and_practical_utility",
+    "continuity_and_developmental_value", "adaptive_learning_integrity",
+}
+
+
+def passed_quality(**overrides):
+    quality = {
+        "status": "PASS_GOLD_STAR_QUALITY_REVIEW",
+        "rubric_version": "GOLD_STAR_ADAPTIVE_INTELLIGENCE_STANDARD_V2",
+        "reviewed_by": "independent_quality_review",
+        "reviewed_at": "2026-12-09",
+        "criterion_level_rationale": "A full independent criterion-level review supports the response quality across all rubric dimensions, task fit, epistemic integrity, resolution, and adaptive-learning discipline.",
+        "dimension_scores": {dimension: 4.5 for dimension in DIMENSIONS},
+    }
+    quality.update(overrides)
+    return quality
 
 
 def record(status="USER_APPROVED_GOLD_STANDARD", quality=None):
@@ -46,6 +64,10 @@ def test_pending_or_malformed_quality_review_fails_closed():
     for quality in (
         {"status": "QUALITY_REVIEW_PENDING"},
         {"status": "PASS_GOLD_STAR_QUALITY_REVIEW", "rubric_version": "wrong", "reviewed_by": "independent_quality_review"},
+        passed_quality(reviewed_at="not-a-date"),
+        passed_quality(criterion_level_rationale="short"),
+        passed_quality(dimension_scores={"prose": 5}),
+        passed_quality(dimension_scores={dimension: 3.0 for dimension in DIMENSIONS}),
         "not-a-review",
     ):
         candidate = record(quality=quality)
@@ -54,26 +76,17 @@ def test_pending_or_malformed_quality_review_fails_closed():
 
 
 def test_unapproved_candidate_never_becomes_answer_authority():
-    candidate = record("CANDIDATE_PENDING_USER_REVIEW", {
-        "status": "PASS_GOLD_STAR_QUALITY_REVIEW",
-        "rubric_version": "GOLD_STAR_ADAPTIVE_INTELLIGENCE_STANDARD_V2",
-        "reviewed_by": "independent_quality_review",
-    })
+    candidate = record("CANDIDATE_PENDING_USER_REVIEW", passed_quality())
     assert _eligible(candidate) is False
     assert resolve_canonical_gold_star_answer(QUERY, {"candidate": candidate}) is None
 
 
 def test_current_independently_passed_quality_record_can_be_exactly_served():
-    candidate = record(quality={
-        "status": "PASS_GOLD_STAR_QUALITY_REVIEW",
-        "rubric_version": "GOLD_STAR_ADAPTIVE_INTELLIGENCE_STANDARD_V2",
-        "reviewed_by": "independent_quality_review",
-    })
+    candidate = record(quality=passed_quality())
     assert _current_quality_admitted(candidate) is True
     assert _eligible(candidate) is True
 
 
 def test_legacy_approved_record_without_v2_adjudication_remains_migratable():
-    # Existing registry records predate v2 adjudication; preserve backward
-    # compatibility only for already-approved status, never for candidates.
+    # Existing approved records predate v2 adjudication; preserve compatibility.
     assert _eligible(record()) is True
