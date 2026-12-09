@@ -48,3 +48,34 @@ def test_response_that_explains_overload_and_builds_practice_passes_observable_f
     result = evaluate_discernment_under_overload_response(QUESTION, answer)
     assert result["status"] == "pass"
     assert evaluate_semantic_contract(QUESTION, {"ok": True, "response": answer})["status"] == "pass"
+
+
+
+def test_terminal_recovery_reopens_failed_transport_only_after_contract_pass():
+    from general_guide_composition import apply_terminal_response_contract
+    from gold_star_response_floor import apply_response_floor_boundary
+
+    failed_payload = {
+        "ok": False,
+        "query": QUESTION,
+        "response": "",
+        "error_type": "gold_star_v2_quality_floor_rejected",
+        "failure_kind": "application_contract",
+        "retryable": False,
+    }
+    recovered = apply_terminal_response_contract(QUESTION, failed_payload)
+    assert recovered["ok"] is True
+    assert recovered["response"]
+    assert "error_type" not in recovered
+    assert recovered["visitor_transport_recovery"]["status"] == "recovered"
+    assert recovered["visitor_transport_recovery"]["answer_recovered"] is True
+    assert recovered["discernment_under_overload_recovery"]["recovery_validated"] is True
+    assert recovered["discernment_under_overload_recovery"]["semantic_certification"] is False
+
+    final_payload, final_status = apply_response_floor_boundary(
+        QUESTION, recovered, 503
+    )
+    assert final_status == 200
+    assert final_payload["ok"] is True
+    assert final_payload["gold_star_v2_quality_floor"]["status"] == "pass"
+    assert final_payload["visitor_transport_recovery"]["http_status_restored"] is True
