@@ -23,3 +23,43 @@ def test_legacy_approved_without_v2_review_remains_compatible():
 def test_low_or_missing_dimension_fails_closed():
     q=passed(); q["dimension_scores"]["discernment_and_epistemic_integrity"]=3.0
     assert not gold_star_quality_admitted({"status":"USER_APPROVED_GOLD_STANDARD","quality_adjudication":q})
+
+
+def test_canonical_revocation_blocks_stale_approved_legacy_projection(tmp_path, monkeypatch):
+    import json
+    import gold_star_quality_admission as admission
+    benchmark_id = "general-guide-discernment-under-overload-2026-12-08"
+    canonical = {"records": [{
+        "benchmark_id": benchmark_id,
+        "status": "QUALITY_REVOKED_PENDING_REBUILD",
+        "gold_star_capabilities": {
+            "exact_answer_authority": False,
+            "active_quality_contributor": False,
+            "deterministic_fallback_eligible": False,
+            "runtime_transfer": False,
+        },
+    }]}
+    ledger = tmp_path / "canonical.json"
+    ledger.write_text(json.dumps(canonical), encoding="utf-8")
+    monkeypatch.setattr(admission, "CANONICAL_REGISTRY_PATH", ledger)
+    stale_legacy_copy = {
+        "benchmark_id": benchmark_id,
+        "status": "USER_APPROVED_GOLD_STANDARD",
+        "runtime_transfer": True,
+        "gold_star_capabilities": {
+            "exact_answer_authority": True,
+            "active_quality_contributor": True,
+            "deterministic_fallback_eligible": True,
+        },
+    }
+    assert not admission.gold_star_quality_admitted(stale_legacy_copy)
+
+
+def test_missing_or_malformed_canonical_ledger_fails_closed_for_known_id(tmp_path, monkeypatch):
+    import gold_star_quality_admission as admission
+    ledger = tmp_path / "missing.json"
+    monkeypatch.setattr(admission, "CANONICAL_REGISTRY_PATH", ledger)
+    assert not admission.gold_star_quality_admitted({
+        "benchmark_id": "some-known-benchmark",
+        "status": "USER_APPROVED_GOLD_STANDARD",
+    })
