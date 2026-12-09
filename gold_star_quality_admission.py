@@ -43,7 +43,7 @@ def _canonical_quality_blocks(benchmark_id: str) -> bool:
         if len(matches) > 1:
             return True
         if not matches:
-            return False
+            return True
         canonical = matches[0]
         canonical_status = str(canonical.get("status") or "").strip()
         if canonical_status in QUALITY_BLOCKING_STATES or canonical_status not in QUALITY_ADMITTING_STATES:
