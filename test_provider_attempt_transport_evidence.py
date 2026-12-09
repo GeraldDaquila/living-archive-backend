@@ -103,6 +103,10 @@ def test_gateway_accepts_matching_attempt_and_accepted_payload_digest():
             "physical_response_id": "physical-response-01",
             "response_received": True,
             "evidence_class": "raw_http_response_body",
+            "body_complete": True,
+            "http_status": 200,
+            "body_bytes": 42,
+            "body_sha256": "a" * 64,
         }],
     }
     route_result = {
@@ -206,3 +210,45 @@ def test_groq_sdk_retries_disabled_even_without_timeout_override():
     assert client.options is not None
     assert client.options["max_retries"] == 0
     assert 1 <= client.options["timeout"] <= 10
+
+
+def test_gateway_rejects_sdk_exposed_text_without_raw_transport_proof():
+    parsed = {"response": "SDK result only"}
+    digest = hashlib.sha256(
+        json.dumps(parsed, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+    ).hexdigest()
+    evidence = {
+        "evidence_version": "provider-attempt-transport-v1",
+        "selected_attempt_id": "attempt-sdk-only",
+        "provider": "fake-provider",
+        "model": "fake-model",
+        "accepted_payload_sha256": digest,
+        "evidence_complete": True,
+        "evidence_records": [{
+            "logical_attempt_id": "attempt-sdk-only",
+            "physical_response_id": "sdk-response-01",
+            "response_received": True,
+            "evidence_class": "sdk_exposed_model_content",
+            "body_complete": None,
+            "body_bytes": 14,
+            "body_sha256": "b" * 64,
+        }],
+    }
+    route_result = {
+        "parsed": parsed,
+        "provider": "fake-provider",
+        "model": "fake-model",
+        "preference_order": [],
+        "_provider_invocation_id": "attempt-sdk-only",
+        "provider_transport_evidence": evidence,
+    }
+    with patch.object(provider_gateway_service, "provider_bank_route", return_value=route_result):
+        result = provider_gateway_service.execute(
+            operation="hrn_relational",
+            messages=[{"role": "user", "content": "test"}],
+            max_tokens=128,
+            use_core=True,
+        )
+    assert result["ok"] is False
+    assert result["error"] == "provider_transport_evidence_invalid"
+    assert "result" not in result
