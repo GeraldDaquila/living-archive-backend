@@ -26,7 +26,22 @@ def test_approved_philippines_parenting_gold_star_is_runtime_exact_authority():
 
 
 
-def test_live_acceptance_paraphrase_resolves_to_same_immutable_gold_star():
+def test_live_acceptance_fixture_query_resolves_to_same_immutable_gold_star():
+    fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
+    # The live smoke script sends PHILIPPINES_FIXTURE["query"] first. Guard
+    # that exact fixture string, not a similar paraphrase, against fallthrough.
+    live_acceptance_query = fixture["query"]
+    canonical = resolve_exact_gold_standard(fixture["query"])
+    live = resolve_exact_gold_standard(live_acceptance_query)
+
+    assert canonical is not None
+    assert live is not None
+    assert live["benchmark_id"] == canonical["benchmark_id"]
+    assert live["expected_response"] == fixture["expected_response"]
+    assert live["gold_star_capabilities"]["exact_question_only_serving"] is True
+
+
+def test_registered_no_article_paraphrase_resolves_to_same_immutable_gold_star():
     fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
     live_acceptance_query = (
         "Why would anyone choose to raise children in Philippines when there are "
@@ -41,8 +56,6 @@ def test_live_acceptance_paraphrase_resolves_to_same_immutable_gold_star():
     assert alias["benchmark_id"] == canonical["benchmark_id"]
     assert alias["expected_response"] == fixture["expected_response"]
     assert alias["gold_star_capabilities"]["exact_question_only_serving"] is True
-
-
 
 def test_exact_gold_star_terminal_delivery_overwrites_generic_composition_verbatim():
     fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
