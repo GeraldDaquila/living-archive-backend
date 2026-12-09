@@ -3,6 +3,7 @@ from gold_star_canonical_semantic_answer_authority import (
     _current_quality_admitted,
     resolve_canonical_gold_star_answer,
 )
+from general_guide_gold_standards import resolve_exact_gold_standard
 
 QUERY = "How can a person develop discernment under conditions of overload?"
 RESPONSE = "Historical answer must not be served as current Gold Star."
@@ -90,3 +91,9 @@ def test_current_independently_passed_quality_record_can_be_exactly_served():
 def test_legacy_approved_record_without_v2_adjudication_remains_migratable():
     # Existing approved records predate v2 adjudication; preserve compatibility.
     assert _eligible(record()) is True
+
+
+def test_exact_general_guide_projection_does_not_resurrect_revoked_canonical_answer():
+    # The canonical registry's current revocation must supersede stale copies
+    # in the legacy exact-answer registry, not just block semantic retrieval.
+    assert resolve_exact_gold_standard(QUERY) is None
