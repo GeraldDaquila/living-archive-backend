@@ -21040,6 +21040,23 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                             "The Guide final delivery boundary: preserved validated "
                             "Archive passage evidence-boundary recovery."
                         )
+                    # Recover supported question-family answers BEFORE the shared
+                    # response floor can reject and erase the original prose into
+                    # an empty 503. The same contract runs again below after all
+                    # final mutations; this first pass is admission/recovery, not
+                    # certification, and the floor remains the final authority.
+                    safe_payload = general_guide_composition.apply_terminal_response_contract(
+                        query, safe_payload
+                    )
+                    if isinstance(safe_payload, dict):
+                        _pre_floor_recovery_text = _sanitize_basic_inquiry_response(
+                            str(safe_payload.get("response") or safe_payload.get("answer") or "")
+                        )
+                        if _pre_floor_recovery_text:
+                            safe_payload["response"] = _pre_floor_recovery_text
+                            if "answer" in safe_payload:
+                                safe_payload["answer"] = _pre_floor_recovery_text
+
                     from gold_star_response_floor import apply_response_floor_boundary
                     _terminal_exact_standard = (
                         None if str(safe_payload.get("intent") or "").upper()
