@@ -9,7 +9,7 @@ from pathlib import Path
 
 from deterministic_answer_recovery import is_felt_truth_claim_discernment_question
 
-EXPECTED_CORE_BLOB_SHA = "a96d66cdbe6ee850b72cf1579d359bac9a3ab87a"
+EXPECTED_CORE_BLOB_SHA = "203a07ff99c4af11502e59f49ebc9d45abb3e6ff"
 _MAIN_PATH = Path(__file__).resolve()
 _CORE_PATH = _MAIN_PATH.with_name("use_core.py")
 if not _CORE_PATH.exists():
