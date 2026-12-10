@@ -14,7 +14,7 @@ PROJECTION = ROOT / "docs/qa/gold_star_registry.json"
 
 
 def serialized(payload):
-    return json.dumps(payload, ensure_ascii=False, indent=2) + "\\n"
+    return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
 
 
 def project(check=False):
