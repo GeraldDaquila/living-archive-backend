@@ -145,7 +145,7 @@ REVIEW_CLASSIFICATIONS = {
 }
 
 
-def validate_new_approval_reviews(registry: dict, baseline_registry: dict) -> list[str]:
+def validate_new_approval_reviews(registry: dict, baseline_registry: dict, *, candidate_prebake: bool = False) -> list[str]:
     """Require explicit user-reviewed question-family disposition for every new approval."""
     baseline_approved = {
         item.get("benchmark_id")
@@ -220,6 +220,11 @@ def validate_new_approval_reviews(registry: dict, baseline_registry: dict) -> li
                 errors.append(f"{benchmark_id}: Stage 1 packet change_id must bind this registry record")
         # Missing bake/Stage 2 is an expected candidate state, not a circular
         # failure. A release packet must later bind Stage 2 to the exact bake.
+        if candidate_prebake:
+            # Candidate-only authorization: Stage 1 plus the record's explicit
+            # owner review/elevation evidence permits isolated bake. This mode
+            # deliberately does not certify quality or final admission.
+            continue
         review = record.get("question_family_review")
         if not isinstance(review, dict):
             errors.append(f"{benchmark_id}: missing question_family_review")
@@ -304,12 +309,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--registry", type=Path, default=DEFAULT_REGISTRY)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--enforce-new-approvals", action="store_true")
+    parser.add_argument("--enforce-new-approvals", action="store_true")\n    parser.add_argument("--candidate-prebake", action="store_true", help="Validate Stage 1 authorization for isolated candidate bake only; never final admission")
     args = parser.parse_args()
 
     registry = json.loads(args.registry.read_text(encoding="utf-8"))
     report = build_audit(registry)
-    review_errors = validate_new_approval_reviews(registry, load_canonical_baseline()) if args.enforce_new_approvals else []
+    review_errors = validate_new_approval_reviews(registry, load_canonical_baseline(), candidate_prebake=args.candidate_prebake) if args.enforce_new_approvals else []
     rendered = json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -320,7 +325,7 @@ def main() -> int:
         f"{report['repeated_question_family_count']} repeated families; "
         f"{report['review_required_family_count']} require review; "
         f"{report['identical_response_group_count']} identical-answer groups; "
-        f"{len(review_errors)} new-approval review errors"
+        f"{len(review_errors)} new-approval review errors"\n        + (" [CANDIDATE PREBAKE ONLY — NOT RELEASE APPROVAL]" if args.candidate_prebake else "")
     )
     if review_errors:
         print("\n".join(review_errors))
