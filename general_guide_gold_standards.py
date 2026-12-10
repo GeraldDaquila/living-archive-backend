@@ -100,6 +100,7 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
             canonical_runtime_records.append({
                 **canonical_record,
                 "expected_response": canonical_record["expected_response"],
+                "_canonical_gold_star_authority": True,
             })
     records = records + canonical_runtime_records
     if not isinstance(records, list):
@@ -205,17 +206,35 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
                 raise ValueError(
                     "Conflicting approved gold-standard answers share an exact question."
                 )
-            if (
+            doorway_conflict = (
                 previous.get("doorway_title", "") != doorway_title
                 or previous.get("doorway_url", "") != (str(doorway_url) if doorway_url else "")
                 or previous.get("doorway_rationale", "") != doorway_rationale
                 or bool(previous.get("forbids_doorway")) != no_handoff
                 or previous.get("doorway_omission_exception_reason", "")
                     != (str(record.get("doorway_omission_exception_reason") or "").strip() if no_handoff else "")
-            ):
+            )
+            # The canonical Gold Star registry owns adjudicated answer and
+            # doorway metadata. The legacy registry is a compatibility copy:
+            # if its doorway is stale, do not let that duplicate veto serving.
+            # Answer conflicts remain fatal, as they indicate competing frozen
+            # answers for the same exact normalized question.
+            previous_is_canonical = bool(previous.get("_canonical_gold_star_authority"))
+            current_is_canonical = bool(record.get("_canonical_gold_star_authority"))
+            if doorway_conflict and not (previous_is_canonical or current_is_canonical):
                 raise ValueError(
                     "Conflicting approved gold-standard doorways share an exact question."
                 )
+            if doorway_conflict and current_is_canonical and not previous_is_canonical:
+                previous.update({
+                    "doorway_title": doorway_title,
+                    "doorway_url": str(doorway_url) if doorway_url else "",
+                    "doorway_rationale": doorway_rationale,
+                    "expected_doorway": dict(doorway) if doorway and not no_handoff else None,
+                    "forbids_doorway": no_handoff,
+                    "doorway_omission_exception_reason": doorway_omission_reason if no_handoff else "",
+                    "_canonical_gold_star_authority": True,
+                })
             # Duplicate normalized questions may be present in both the legacy
             # approved-answer registry and the canonical Gold Star registry.
             # The earlier record already owns the same frozen answer, but must
