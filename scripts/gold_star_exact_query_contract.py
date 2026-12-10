@@ -14,5 +14,5 @@ def normalize_exact_query(value):
     query expansion is permitted by this contract.
     """
     text = str(value or "").translate(_TRANSLATION)
-    normalized = re.sub(r"\\s+", " ", text).strip().casefold()
+    normalized = re.sub(r"\s+, " ", text).strip().casefold()
     return re.sub(r"[?.!]+$", "", normalized).strip()
