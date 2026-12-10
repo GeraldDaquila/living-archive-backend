@@ -17197,7 +17197,18 @@
           "url": "https://geralddaquila.com/institutional-cornerstones-2/",
           "verification": "Page 75221 is published and canonical; rendered HTML identifies the page as the current Institutional Cornerstones version. The similarly titled /institutional-cornerstones/ page explicitly states that it is superseded."
         },
-        "review_assessment": "Assistant assessment: 9.6/10 (4.8/5). This is an assistant assessment, not a user-assigned numeric rating."
+        "review_assessment": "Assistant assessment: 9.6/10 (4.8/5). This is an assistant assessment, not a user-assigned numeric rating.",
+        "live_render_verification": {
+          "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+          "visitor_question": "What does constitutional reasoning contribute to institutional resilience?",
+          "screenshot_filename": "image.webp",
+          "screenshot_sha256": "a854cffc0ecbc88cde383261acaa88ac38e70d8792ac31c811e64faf88bd6f3a",
+          "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+          "doorway_title": "Institutional Cornerstones",
+          "doorway_url": "",
+          "doorway_verified_permalink": "https://geralddaquila.com/institutional-cornerstones-2/",
+          "evidence_boundary": "User supplied and reviewed the screenshot before Gold Star approval. Screenshot verifies the displayed question, answer, and continuation title. Canonical page permalink separately verified. No claim of production commit identity, provider trace, or current live API replay."
+        }
       },
       "freeze_policy": "Preserve the exact approved expected_response and captured doorway evidence. Substantive changes require explicit user authorization and a separately documented benchmark-version change.",
       "runtime_transfer": false,
