@@ -262,11 +262,28 @@ async def _guide_outer_query_failure_recovery(request, call_next):
                 headers={key: value for key, value in response.headers.items()
                          if key.lower() not in {"content-length", "content-type"}},
             )
+        # Emit bounded diagnostics for the live rejection, without exposing
+        # answer text or evidence payloads in logs. This distinguishes a
+        # recovery-contract failure from an upstream error-envelope mismatch.
+        floor = recovered.get("gold_star_v2_quality_floor") if isinstance(recovered, dict) else None
+        recovery = recovered.get("visitor_transport_recovery") if isinstance(recovered, dict) else None
+        print(
+            "The Guide runtime outer failure recovery did not restore visitor success: "
+            f"status={response.status_code}; query_present={bool(query)}; "
+            f"floor_status={(floor or {}).get('status', 'unknown')}; "
+            f"floor_reason={(floor or {}).get('reason', 'unknown')}; "
+            f"recovery_status={(recovery or {}).get('status', 'unknown')}; "
+            f"recovery_kind={(recovery or {}).get('recovery_kind', 'unknown')}."
+        )
         return _GuideBoundaryJSONResponse(
             status_code=response.status_code, content=payload,
             headers={key: value for key, value in response.headers.items()
                      if key.lower() not in {"content-length", "content-type"}},
         )
     except Exception as boundary_exc:
-        print(f"The Guide runtime outer failure recovery stayed safely closed: {type(boundary_exc).__name__}.")
+        print(
+            "The Guide runtime outer failure recovery stayed safely closed: "
+            f"{type(boundary_exc).__name__}; path={request.url.path}; "
+            f"status={getattr(response, 'status_code', 'unknown')}."
+        )
         return response
