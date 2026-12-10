@@ -26,6 +26,6 @@ def test_projection_generator_check_fails_on_drift(tmp_path):
             cwd=ROOT, capture_output=True, text=True,
         )
         assert result.returncode != 0
-        assert "projection drift" in result.stderr
+        assert "registry drift" in result.stderr
     finally:
         PROJECTION.write_text(original, encoding="utf-8")
