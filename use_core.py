@@ -18067,9 +18067,9 @@ async def handle_query(
 
         _constitutional_resilience_direct = bool(
             exact_gold_standard is None
-            and re.search(r"\\bconstitutional reasoning\\b", query_str, re.I)
-            and re.search(r"\\binstitutional resilience\\b", query_str, re.I)
-            and re.search(r"\\b(?:contribute|contribution|role|value|support)\\b", query_str, re.I)
+            and re.search(r"\bconstitutional reasoning\b", query_str, re.I)
+            and re.search(r"\binstitutional resilience\b", query_str, re.I)
+            and re.search(r"\b(?:contribute|contribution|role|value|support)\b", query_str, re.I)
         )
         if _constitutional_resilience_direct:
             from deterministic_answer_recovery import compose_recovery
