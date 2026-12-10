@@ -299,7 +299,9 @@ def main():
     core_pin = re.search(r'EXPECTED_CORE_BLOB_SHA = "([0-9a-f]{40})"', main_source)
     assert core_pin, "protected core blob pin missing"
     use_core_source = _source("use_core.py")
-    assert core_pin.group(1) == hashlib.sha1(use_core_source.encode("utf-8")).hexdigest(), "protected core pin must match current use_core.py source blob"
+    import subprocess
+    actual_core_blob = subprocess.run(["git", "rev-parse", "HEAD:use_core.py"], cwd=ROOT, check=True, capture_output=True, text=True).stdout.strip()
+    assert core_pin.group(1) == actual_core_blob, "protected core pin must match current use_core.py Git blob identity"
 
     print("sitewide safety boundary QA: PASS")
 
