@@ -9959,9 +9959,9 @@ def _basic_inquiry_round1_deterministic_response(query, interpretation, context_
 
     # Visitor-facing direct recovery for the documented constitutional-resilience question.
     if (
-        re.search(r"\\bconstitutional reasoning\\b", q)
-        and re.search(r"\\binstitutional resilience\\b", q)
-        and re.search(r"\\b(?:contribute|contribution|role|value|support)\\b", q)
+        re.search(r"\bconstitutional reasoning\b", q)
+        and re.search(r"\binstitutional resilience\b", q)
+        and re.search(r"\b(?:contribute|contribution|role|value|support)\b", q)
     ):
         from deterministic_answer_recovery import compose_recovery
         _constitutional_resilience_answer = compose_recovery(question)
