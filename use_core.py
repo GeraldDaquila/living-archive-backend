@@ -670,7 +670,7 @@ DEPLOYMENT_FINGERPRINT = "USE-v489.311-source-derived"
 
 # === CANONICAL BUILD IDENTITY (excluded from payload hash) ===
 CANONICAL_BUILD_ID = "USE-BUILD-v489.311-canonical"
-CANONICAL_BUILD_PAYLOAD_SHA256 = "165f49e21e2bbafd97874bc9cf1034ed7ac1cecf6ed5cd816c0f49be59ae4727"
+CANONICAL_BUILD_PAYLOAD_SHA256 = "8c52493a9bd49a63a4511867fec5e9a6a5e67f376ea456df9c2840108d778b8d"
 # === END CANONICAL BUILD IDENTITY ===
 
 def _canonical_source_payload(source: str) -> str:
@@ -18086,6 +18086,19 @@ async def handle_query(
         if invitation:
             llm_output = f"{llm_output}\n\n{invitation}"
 
+        # Apply the bounded visitor response recovery at this actual live endpoint.
+        # The prior recovery existed in a shared boundary but this handler returned
+        # provider output directly, bypassing that boundary and exposing its generic
+        # rejection to visitors. Scope it to recognized supported contracts only.
+        try:
+            from gold_star_response_floor import apply_response_floor_boundary
+            response_content, response_status = apply_response_floor_boundary(
+                query_str, response_content, 200, exact_standard=False
+            )
+        except Exception as boundary_exc:
+            print(f"USE visitor response boundary unavailable: {type(boundary_exc).__name__}")
+            response_status = 200
+
         # Canonical context is deliberately not returned to the browser.
         # Retrieval evidence is an internal generation input; returning it
         # was unnecessary for the WordPress client and could make health/
@@ -18111,7 +18124,7 @@ async def handle_query(
             f"request_total={time.perf_counter() - _v280_request_started:.3f}s"
         )
         return JSONResponse(
-            status_code=200,
+            status_code=response_status,
             content=response_content,
             headers=CORS_RESPONSE_HEADERS,
         )
