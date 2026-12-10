@@ -74,3 +74,16 @@ def test_exact_standard_does_not_get_rewritten_by_integration_recovery():
     assert status == 200
     assert payload["ok"] is True
     assert payload["response"] == SCREENSHOT_NEAR_MISS
+
+
+def test_final_answer_first_gate_accepts_validated_integration_recovery():
+    from general_guide_composition import _has_direct_answer_opening
+    answer = four_dimension_integration_recovery_response()
+    assert evaluate_four_dimension_integration_response(answer)["status"] == "review_required"
+    assert _has_direct_answer_opening(QUESTION, answer) is True
+    # A generic meta-opening remains rejected; the exception is query- and
+    # contract-scoped, not a weakening of the general visitor answer gate.
+    assert _has_direct_answer_opening(
+        QUESTION,
+        "I can explain what integration means across these dimensions, but first let me clarify the request.",
+    ) is False
