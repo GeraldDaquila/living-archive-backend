@@ -8,6 +8,7 @@ Descriptive audit counts are validated against record-level facts and never
 used to allocate the next number.
 """
 import json
+import re
 import subprocess
 
 try:  # package import in tests; local import when invoked as a script
