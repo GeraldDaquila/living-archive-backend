@@ -3091,6 +3091,15 @@ def compose_recovery(question, *, underlying_question="", desired_movement=""):
             "This keeps the inquiry open without treating every explanation as equally well supported. A sound understanding should clarify what can be concluded, "
             "what remains uncertain, and what further evidence would genuinely matter."
         )
+    elif re.search(r"\bconstitutional reasoning\b", lower) and re.search(r"\binstitutional resilience\b", lower):
+        answer = (
+            "Constitutional reasoning contributes to institutional resilience by making an institution's basic commitments, limits on authority, and decision procedures explicit enough to guide it under pressure. "
+            "Rather than relying only on personalities, habits, or emergency improvisation, people can refer to shared rules and principles when leadership changes, interests conflict, or circumstances become difficult.\\n\\n"
+            "Its practical contribution is structural: it clarifies who may decide and within what bounds, provides ways to resolve disputes and review decisions, protects legitimate dissent, and connects authority to responsibility. "
+            "These mechanisms can reduce arbitrary action, preserve continuity, and help people understand why a decision was made—even when they disagree with the outcome.\\n\\n"
+            "Resilience does not mean rigidly preserving every rule or assuming a constitution guarantees good conduct. Institutions also need lawful ways to interpret, amend, learn, and correct failures, with evidence and affected perspectives taken seriously. "
+            "Constitutional reasoning therefore supports resilience when stable commitments are paired with accountable adaptation: the institution can respond to shocks or change without losing its governing purpose or abandoning safeguards."
+        )
     else:
         answer = (
             f"The question about {subject} can be approached by first identifying the main issue and the decision or understanding at stake. "
