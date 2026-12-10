@@ -8,7 +8,7 @@ Descriptive audit counts are validated against record-level facts and never
 used to allocate the next number.
 """
 import json
-from scripts.gold_star_exact_query_contract import normalize_exact_query
+from gold_star_exact_query_contract import normalize_exact_query
 import subprocess
 from pathlib import Path
 
