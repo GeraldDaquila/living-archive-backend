@@ -1454,7 +1454,7 @@ def _guide_node_by_id(node_id):
     return None
 
 
-EXPECTED_CORE_BLOB_SHA = "22d7797921fdc6470213bde3f9745ab64739461e"
+EXPECTED_CORE_BLOB_SHA = "a510ccf9dfe48cc73759324ae67fc47e1fffc46b"
 _MAIN_PATH = Path(__file__).resolve()
 
 
