@@ -8476,12 +8476,10 @@ def compose(
     if evaluation is None and cross_scale_reconciliation_plan is None and not _requires_fresh_provider_composition(question):
         # Do not write here. The outermost visitor serializer must first certify
         # the exact final answer and HTTP status after every downstream mutation.
-        stage_pending_composition_cache(cache_key, candidate, question)
-
-
-    # Last-line acceptance gate: fallback/recovery mutations must not bypass
-    # the shared substantive-answer contract and reach the visitor serializer.
+    # Quality adjudication must precede cache staging. Rejected non-answers
+    # must not be persisted and later re-served as composition candidates.
     candidate = enforce_final_response_quality_floor(question, candidate)
+    stage_pending_composition_cache(cache_key, candidate, question)
     return candidate
 
 
