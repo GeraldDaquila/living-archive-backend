@@ -309,7 +309,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--registry", type=Path, default=DEFAULT_REGISTRY)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--enforce-new-approvals", action="store_true")\n    parser.add_argument("--candidate-prebake", action="store_true", help="Validate Stage 1 authorization for isolated candidate bake only; never final admission")
+    parser.add_argument("--enforce-new-approvals", action="store_true")
+    parser.add_argument("--candidate-prebake", action="store_true", help="Validate Stage 1 authorization for isolated candidate bake only; never final admission")
     args = parser.parse_args()
 
     registry = json.loads(args.registry.read_text(encoding="utf-8"))
@@ -325,7 +326,8 @@ def main() -> int:
         f"{report['repeated_question_family_count']} repeated families; "
         f"{report['review_required_family_count']} require review; "
         f"{report['identical_response_group_count']} identical-answer groups; "
-        f"{len(review_errors)} new-approval review errors"\n        + (" [CANDIDATE PREBAKE ONLY — NOT RELEASE APPROVAL]" if args.candidate_prebake else "")
+        f"{len(review_errors)} new-approval review errors"
+        + (" [CANDIDATE PREBAKE ONLY — NOT RELEASE APPROVAL]" if args.candidate_prebake else "")
     )
     if review_errors:
         print("\n".join(review_errors))
