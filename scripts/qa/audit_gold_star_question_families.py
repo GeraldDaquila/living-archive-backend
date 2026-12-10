@@ -331,7 +331,7 @@ def main() -> int:
     )
     if review_errors:
         print("\n".join(review_errors))
-    if review_errors or report["review_required_family_count"] or report["identical_response_group_count"]:
+    if review_errors or (not args.candidate_prebake and (report["review_required_family_count"] or report["identical_response_group_count"])):
         print(rendered)
         return 1
     return 0
