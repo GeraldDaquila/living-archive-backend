@@ -283,4 +283,4 @@ def test_candidate_prebake_mode_accepts_stage_one_without_stage_two_reviews():
     assert module.validate_new_approval_reviews(candidate, baseline, candidate_prebake=True) == []
     strict_errors = module.validate_new_approval_reviews(candidate, baseline)
     assert any("missing question_family_review" in error for error in strict_errors)
-    assert any("missing independent quality_adjudication" in error for error in strict_errors)
+    # This helper owns question-family review only; independent quality adjudication is enforced by the registry admission validator, not this audit.
