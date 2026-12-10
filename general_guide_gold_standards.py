@@ -21,7 +21,10 @@ _ELIGIBLE_STATUSES = {
 }
 
 
-from scripts.gold_star_exact_query_contract import normalize_exact_query as _normalize_question
+try:
+    from scripts.gold_star_exact_query_contract import normalize_exact_query as _normalize_question
+except ModuleNotFoundError:
+    from gold_star_exact_query_contract import normalize_exact_query as _normalize_question
 
 def load_approved_standards() -> Dict[str, Dict[str, Any]]:
     """Load exact approved answers and explicitly authorized exact-query release candidates."""
