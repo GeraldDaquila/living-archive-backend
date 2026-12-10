@@ -15,7 +15,7 @@ PROTECTED = {
 }
 
 def blob_sha1(data):
-    return hashlib.sha1(f"blob {len(data)}\\0".encode() + data).hexdigest()
+    return hashlib.sha1(b"blob " + str(len(data)).encode("ascii") + b"\0" + data).hexdigest()
 
 def main():
     for rel, expected in PROTECTED.items():
