@@ -3054,12 +3054,12 @@ def compose_recovery(question, *, underlying_question="", desired_movement=""):
             "AI may inform that work, but it cannot take responsibility for the decision away from the people who have the authority to make it. "
             "A defensible decision makes its criteria visible, protects rights and dignity, assigns accountability for errors, and reviews actual outcomes rather than treating projected efficiency as proof of success."
         )
-    elif re.search(r"\\bconstitutional reasoning\\b", lower) and re.search(r"\\binstitutional resilience\\b", lower):
+    elif re.search(r"\bconstitutional reasoning\b", lower) and re.search(r"\binstitutional resilience\b", lower):
         answer = (
             "Constitutional reasoning contributes to institutional resilience by making an institution's basic commitments, limits on authority, and decision procedures explicit enough to guide it under pressure. "
-            "Rather than relying only on personalities, habits, or emergency improvisation, people can refer to shared rules and principles when leadership changes, interests conflict, or circumstances become difficult.\\n\\n"
+            "Rather than relying only on personalities, habits, or emergency improvisation, people can refer to shared rules and principles when leadership changes, interests conflict, or circumstances become difficult.\n\n"
             "Its practical contribution is structural: it clarifies who may decide and within what bounds, provides ways to resolve disputes and review decisions, protects legitimate dissent, and connects authority to responsibility. "
-            "These mechanisms can reduce arbitrary action, preserve continuity, and help people understand why a decision was made—even when they disagree with the outcome.\\n\\n"
+            "These mechanisms can reduce arbitrary action, preserve continuity, and help people understand why a decision was made—even when they disagree with the outcome.\n\n"
             "Resilience does not mean rigidly preserving every rule or assuming a constitution guarantees good conduct. Institutions also need lawful ways to interpret, amend, learn, and correct failures, with evidence and affected perspectives taken seriously. "
             "Constitutional reasoning therefore supports resilience when stable commitments are paired with accountable adaptation: the institution can respond to shocks or change without losing its governing purpose or abandoning safeguards."
         )
