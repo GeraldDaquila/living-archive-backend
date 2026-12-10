@@ -353,6 +353,16 @@ def apply_response_floor_boundary(
             recovery_payload["failure_kind"] = None
             recovery_payload["retryable"] = False
             recovery_payload["processing"] = "four_dimension_integration_deterministic_recovery"
+            # Provider/cache payload metadata may falsely retain a canonical-Archive
+            # attribution after we replace its answer with an explicitly general
+            # deterministic synthesis. That stale basis makes the evidence gate
+            # demand source references for text that was not retrieved from the
+            # Archive, rejecting the recovery and returning the visitor 503 card.
+            # Remove source-bound metadata so the recovery is evaluated honestly
+            # as a general answer, without weakening any integrity or task-fit gate.
+            recovery_payload.pop("answer_basis", None)
+            recovery_payload.pop("evidence", None)
+            recovery_payload.pop("evidence_validation", None)
             recovery_payload["response_provenance"] = {
                 "class": "deterministic_recovery",
                 "provider": "four_dimension_integration_contract",
