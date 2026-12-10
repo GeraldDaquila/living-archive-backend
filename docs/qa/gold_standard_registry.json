@@ -17210,7 +17210,7 @@
           "evidence_boundary": "User supplied and reviewed the screenshot before Gold Star approval. Screenshot verifies the displayed question, answer, and continuation title. Canonical page permalink separately verified. No claim of production commit identity, provider trace, or current live API replay."
         }
       },
-      "freeze_policy": "Preserve the exact approved expected_response and captured doorway evidence. Substantive changes require explicit user authorization and a separately documented benchmark-version change.",
+      "freeze_policy": "Preserve approved expected_response. Change only with explicit user authorization and a separately documented benchmark-version change.",
       "runtime_transfer": false,
       "transferable_lesson": "For constitutional reasoning and institutional resilience questions, explain the contribution through connected institutional mechanisms—shared expectations, legitimate conflict resolution, safeguarded adaptation, legitimacy and trust, and embedded accountability—then synthesize how those mechanisms help institutions remain robust under stress.",
       "transfer_boundary": "Standalone response-quality exemplar only. Transfer the explanatory structure when relevant, not the exact wording or an automatic five-part template. Do not imply constitutional text alone guarantees resilience, import jurisdiction-specific legal claims, or attach the Institutional Cornerstones doorway to unrelated questions. No exact-answer authority, deterministic fallback, or active runtime/adaptive transfer is authorized.",
@@ -17287,7 +17287,9 @@
       "user_approved_at": "2026-12-10",
       "numbering_status": "UNASSIGNED",
       "doorway_note": "Screenshot shows a continuation title, but no canonical URL was verified at elevation; preserve answer authority without inventing doorway authority.",
-      "runtime_exact_query_authority": true
+      "runtime_exact_query_authority": true,
+      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+      "numbering_unassigned_reason": "Gold Star elevation approved as an exact-question-only standalone response-quality exemplar; no human-facing display serial allocation requested."
     }
   ],
   "last_reconciliation_note": "2026-12-10: reconcile approved standalone response-quality exemplar present in the legacy runtime registry but absent from canonical source; copied record intact from main runtime registry with screenshot digest and explicit non-runtime capability boundary. Superseded record authority flags corrected to false; no approval or runtime authority promoted.",
@@ -17419,14 +17421,14 @@
     "gold_star_contract": "Gold Star means one thing only: a fully validated, frozen exemplar that actively contributes to adaptive learning. The canonical registry may retain non-Gold-Star evidence and candidate records, but they are excluded from the Gold Star count and runtime Gold Star authority."
   },
   "integrity_audit": {
-    "last_audit_date": "2026-12-08",
-    "approved_gold_star_count": 246,
-    "registry_record_count": 288,
+    "last_audit_date": "2026-12-10",
+    "approved_gold_star_count": 248,
+    "registry_record_count": 290,
     "review_reconciliation": "246 approved records: 141 active runtime-transfer contributors and 105 approved non-runtime records; qualitative review reconciles exactly to the canonical runtime-active cohort.",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
     "numbering_reconciliation": "246 approved records; 39 assigned display serials; 207 explicitly UNASSIGNED.",
-    "unassigned_approved_gold_star_count": 207,
+    "unassigned_approved_gold_star_count": 209,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 141,
     "exact_query_only_successor_count": 1,
@@ -17435,8 +17437,8 @@
     "structural_candidates_pending_live_review": 0,
     "last_approval": "Philippines parenting choice, hope, risk, and family response approved on 2026-12-08 as an immutable standalone response-quality exemplar only; no runtime contribution or serial allocation.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 104,
-    "standalone_response_quality_exemplar_count": 102,
+    "approved_response_quality_exemplar_count": 106,
+    "standalone_response_quality_exemplar_count": 104,
     "active_runtime_contributor_count": 141
   },
   "numbering_policy": {
@@ -17535,14 +17537,14 @@
     }
   ],
   "audit": {
-    "last_audit_date": "2026-12-08",
-    "approved_gold_star_count": 246,
-    "registry_record_count": 288,
+    "last_audit_date": "2026-12-10",
+    "approved_gold_star_count": 248,
+    "registry_record_count": 290,
     "review_reconciliation": "246 approved records: 141 active runtime-transfer contributors and 105 approved non-runtime records; qualitative review reconciles exactly to the canonical runtime-active cohort.",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
     "numbering_reconciliation": "246 approved records; 39 assigned display serials; 207 explicitly UNASSIGNED.",
-    "unassigned_approved_gold_star_count": 207,
+    "unassigned_approved_gold_star_count": 209,
     "documented_numbering_gap_count": 0,
     "active_quality_contributor_count": 141,
     "exact_query_only_successor_count": 1,
@@ -17551,8 +17553,8 @@
     "structural_candidates_pending_live_review": 0,
     "last_approval": "Philippines parenting choice, hope, risk, and family response approved on 2026-12-08 as an immutable standalone response-quality exemplar only; no runtime contribution or serial allocation.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 104,
-    "standalone_response_quality_exemplar_count": 102,
+    "approved_response_quality_exemplar_count": 106,
+    "standalone_response_quality_exemplar_count": 104,
     "active_runtime_contributor_count": 141
   },
   "last_reconciled": "2026-12-10",
