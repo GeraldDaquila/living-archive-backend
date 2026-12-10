@@ -9957,6 +9957,31 @@ def _basic_inquiry_round1_deterministic_response(query, interpretation, context_
     # Shared finalization reads this on every branch, including early specialized paths.
     _deterministic_gold_star_application = None
 
+    # Visitor-facing direct recovery for the documented constitutional-resilience question.
+    if (
+        re.search(r"\bconstitutional reasoning\b", q)
+        and re.search(r"\binstitutional resilience\b", q)
+        and re.search(r"\b(?:contribute|contribution|role|value|support)\b", q)
+    ):
+        from deterministic_answer_recovery import compose_recovery
+        _constitutional_resilience_answer = compose_recovery(question)
+        if (
+            _constitutional_resilience_answer
+            and _constitutional_resilience_answer.casefold().startswith(
+                "constitutional reasoning contributes to institutional resilience by"
+            )
+            and not general_guide_composition.is_meta_answer_failure(
+                _constitutional_resilience_answer
+            )
+        ):
+            return {
+                "response": _constitutional_resilience_answer,
+                "provider": "guide_constitutional_resilience_recovery",
+                "model": "deterministic-contract-recovery",
+                "quality_adjusted_llm_eligible": False,
+                "llm_invoked": False,
+            }
+
     # Superseded reciprocity definitions must not be recovered from the older
     # Archive glossary path. Route the community-purpose query and the earlier
     # Archive-framed wording to the approved successor answer.

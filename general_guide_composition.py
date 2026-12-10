@@ -2249,6 +2249,23 @@ _GENERIC_NONANSWER_PATTERNS = (
 )
 
 
+def enforce_final_response_quality_floor(query: str, candidate: Dict[str, Any]) -> Dict[str, Any]:
+    """Reject generic process-template non-answers at the final composition boundary."""
+    if not isinstance(candidate, dict):
+        raise ValueError("Final visitor response must be a structured candidate.")
+    response = str(candidate.get("response") or "").strip()
+    if not response:
+        raise ValueError("Final visitor response is empty.")
+    if is_meta_answer_failure(response) or is_generic_nonanswer(query, response):
+        raise ValueError(
+            "Final visitor response failed the substantive-answer quality floor; "
+            "reject generic investigation/process-template recovery rather than serving it as an answer."
+        )
+    candidate["response"] = response
+    candidate["final_response_quality_floor"] = "PASS"
+    return candidate
+
+
 def _definition_significance_subject(query: str) -> str:
     """Extract the subject from a common definition-plus-significance question."""
     normalized = _normalize_space(query)
@@ -8451,6 +8468,8 @@ def compose(
         candidate["_gold_star_evaluation_schema_fingerprint"] = (
             evaluation_schema_fingerprint
         )
+
+    candidate = enforce_final_response_quality_floor(question, candidate)
 
     if evaluation is None and cross_scale_reconciliation_plan is None and not _requires_fresh_provider_composition(question):
         # Do not write here. The outermost visitor serializer must first certify
