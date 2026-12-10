@@ -17162,7 +17162,7 @@
       "doorway_note": "The live response shows a Continue Exploring card titled Institutional Cornerstones. The canonical published page was verified as WordPress page 75221 at /institutional-cornerstones-2/; the similarly titled /institutional-cornerstones/ page is explicitly superseded and not used.",
       "rating_out_of_10": 9.6,
       "assistant_assessment_out_of_10": 9.6,
-      "approval_state": "USER APPROVED GOLD STAR — STANDALONE RESPONSE-QUALITY EXEMPLAR; no exact-answer/runtime authority granted.",
+      "approval_state": "User approved Gold Star response exemplar; exact-query runtime authority candidate pending pinned visitor-outcome review and release admission.",
       "user_reviewed_response": true,
       "explicit_user_elevation_approval": true,
       "elevation_approval_evidence": "User explicitly instructed “elevate to gold star” after reviewing the live visitor-facing screenshot, then requested “publish in main” and “complete the rest of preflight gates.”",
@@ -17176,7 +17176,8 @@
         "Concludes by synthesizing the mechanisms as adaptable, enforceable, trustworthy scaffolding for resilience under shocks and internal conflict.",
         "Preserves the complete answer and separate Continue Exploring card visible in the live screenshot.",
         "Uses the verified canonical Institutional Cornerstones page (WordPress page ID 75221, published) and does not point to the superseded similarly titled page.",
-        "Admission is a standalone response-quality exemplar only; it does not claim exact-answer authority, deterministic fallback, runtime transfer, or measured visitor outcomes."
+        "Admission is a standalone response-quality exemplar only; it does not claim exact-answer authority, deterministic fallback, runtime transfer, or measured visitor outcomes.",
+        "Exact normalized query must return the frozen expected_response verbatim through runtime exact-query authority, including provider-independent deterministic fallback; semantically related questions remain on normal composition path."
       ],
       "provenance": {
         "source": "User-provided screenshot of the live Guide visitor-facing Search response, reviewed and explicitly approved for Gold Star elevation.",
@@ -17213,14 +17214,14 @@
       "freeze_policy": "Preserve approved expected_response. Change only with explicit user authorization and a separately documented benchmark-version change.",
       "runtime_transfer": false,
       "transferable_lesson": "For constitutional reasoning and institutional resilience questions, explain the contribution through connected institutional mechanisms—shared expectations, legitimate conflict resolution, safeguarded adaptation, legitimacy and trust, and embedded accountability—then synthesize how those mechanisms help institutions remain robust under stress.",
-      "transfer_boundary": "Standalone response-quality exemplar only. Transfer the explanatory structure when relevant, not the exact wording or an automatic five-part template. Do not imply constitutional text alone guarantees resilience, import jurisdiction-specific legal claims, or attach the Institutional Cornerstones doorway to unrelated questions. No exact-answer authority, deterministic fallback, or active runtime/adaptive transfer is authorized.",
+      "transfer_boundary": "Exact-query answer authority only after candidate bake and owner outcome acceptance. No fuzzy matching, cross-question transfer, or automatic doorway transfer.",
       "known_theme": "constitutional reasoning; institutional resilience; shared expectations; conflict resolution; separation of powers; constitutional amendment; legitimacy; trust; governance architecture; accountability; stewardship; institutional adaptation",
       "gold_star_capabilities": {
         "generation_class": "user_approved_response_quality_exemplar",
         "standalone_response_quality_exemplar": true,
-        "exact_answer_authority": false,
-        "active_quality_contributor": false,
-        "deterministic_fallback_eligible": false,
+        "exact_answer_authority": true,
+        "active_quality_contributor": true,
+        "deterministic_fallback_eligible": true,
         "reasoning_family": "constitutional_reasoning_as_institutional_resilience_architecture",
         "transferable_discipline": "Explain constitutional reasoning's contribution to institutional resilience through mutually reinforcing mechanisms: common expectations reduce uncertainty; legitimate dispute pathways prevent arbitrary resolution; safeguarded amendment permits adaptation; predictable rules support legitimacy and trust; and constitutional norms embed accountability and stewardship into governance. Synthesize their contribution without treating the constitution as a sufficient guarantee of resilience.",
         "abstention_boundary": "Do not treat constitutional text as sufficient to guarantee institutional resilience, assume every institution has the same constitutional mechanisms, invent jurisdiction-specific legal doctrine, or reuse this exact answer/doorway for unrelated questions."
@@ -17236,7 +17237,8 @@
         "reviewed_at": "2026-12-08",
         "rationale": "Exact normalized query is unique among the currently approved canonical records; related constitutional reasoning and societal resilience exemplars address distinct question wording and remain conceptually adjacent only.",
         "related_benchmark_ids": []
-      }
+      },
+      "runtime_exact_query_authority": true
     },
     {
       "benchmark_id": "general-guide-fear-identity-belonging-status-judgment-gold-standard-2026-12-10",
