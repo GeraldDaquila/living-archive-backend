@@ -46,7 +46,13 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt pytest
       - name: Validate canonical registry integrity and immutable authority
-        run: python scripts/validate_gold_star_registry.py
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            # Stage 1 PR lane permits isolated bake/evidence capture; strict admission runs after bake on trusted main.
+            python scripts/validate_gold_star_registry.py --candidate-prebake
+          else
+            python scripts/validate_gold_star_registry.py
+          fi
       - name: Test derived inventory and lesson authority boundaries
         run: PYTHONPATH=. python -m pytest -q tests/test_gold_star_inventory.py tests/test_gold_star_lessons.py tests/test_gold_star_semantic_retrieval.py tests/test_false_harmful_reductionist_premise_gold_star.py tests/test_sincere_false_premise_gold_star.py
       - name: Run WP2 held-out retrieval and applicability baseline tests
