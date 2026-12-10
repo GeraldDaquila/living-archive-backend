@@ -10,7 +10,7 @@ _TRANSLATION = str.maketrans({
 def normalize_exact_query(value):
     """Normalize typography, whitespace, case, and terminal punctuation only.
 
-    Matching remains exact after normalization: no token, semantic, or fuzzy
+    normalized = re.sub(r"\s+", " ", text).strip().casefold()
     query expansion is permitted by this contract.
     """
     text = str(value or "").translate(_TRANSLATION)
