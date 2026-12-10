@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """Fail-closed authority metadata integrity for the runtime Gold Star registry."""
 import json
-import re
+from scripts.gold_star_exact_query_contract import normalize_exact_query
 from pathlib import Path
 
 REGISTRY = Path(__file__).resolve().parents[1] / "docs/qa/gold_star_registry.json"
 
 
 def normalize_query(value):
-    text = str(value or "").strip().casefold()
-    return re.sub(r"\\s+", " ", text).rstrip(" .?!").strip()
+    return normalize_exact_query(value)
 
 
 def validate_registry(registry):
