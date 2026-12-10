@@ -1163,7 +1163,8 @@ def main():
         f"{len(quality_only)} non-runtime response-quality exemplars, {len(quality_classified)} response-quality-classified records), {len(records)} total records, "
         f"{len(current_numbers)} numbered, max #{max(current_numbers.values(), default=0)}, "
         f"{len(entries)} reviews, {len(exact_authority)} exact-answer authorities; "
-        "canonical-main assignment immutability PASS"\n        + ("; CANDIDATE PREBAKE ONLY — final admission not certified" if args.candidate_prebake else "")
+        "canonical-main assignment immutability PASS"
+        + ("; CANDIDATE PREBAKE ONLY — final admission not certified" if args.candidate_prebake else "")
     )
 
 
