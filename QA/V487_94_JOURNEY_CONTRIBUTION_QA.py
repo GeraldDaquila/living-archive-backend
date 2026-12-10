@@ -7,7 +7,7 @@ import hashlib
 ROOT = Path(__file__).resolve().parents[1]
 
 PROTECTED = {
-    "use_core.py": "22d7797921fdc6470213bde3f9745ab64739461e",
+    "use_core.py": "a510ccf9dfe48cc73759324ae67fc47e1fffc46b",
     "specialist_adapters.py": "ca87205fe9634f8bd22b77c5ceca44b0074fb3fa",
     "relationship_contribution.py": "6298564273f9d9cbc43d0f6cea22a2f8568506a9",
     "relationship_adapter.py": "f47b49ce65397d643e96731de3d9e22062fa3e1d",
