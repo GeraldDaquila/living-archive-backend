@@ -85,8 +85,8 @@ def test_final_response_quality_floor_rejects_screenshot_generic_template():
 
     screenshot_response = (
         "The question about constitutional reasoning contribute to institutional resilience can be approached by first identifying the main issue and the decision or understanding at stake. "
-        "A useful answer should distinguish what is established from what is inferred rather than fill gaps with confidence.\\n\\n"
-        "The next step is to examine the most relevant facts, relationships, and plausible explanations. Ask which evidence would distinguish them, whose perspective may be missing, and whether any assumption is doing more work than the facts justify.\\n\\n"
+        "A useful answer should distinguish what is established from what is inferred rather than fill gaps with confidence.\n\n"
+        "The next step is to examine the most relevant facts, relationships, and plausible explanations. Ask which evidence would distinguish them, whose perspective may be missing, and whether any assumption is doing more work than the facts justify.\n\n"
         "This provides a grounded starting point without pretending to know details the question has not supplied. Where the evidence is incomplete, say what can reasonably be concluded and what remains open, instead of replacing the answer with a generic refusal."
     )
     try:
@@ -119,8 +119,8 @@ def test_final_response_quality_floor_rejects_generic_template_for_other_query_t
     from general_guide_composition import enforce_final_response_quality_floor
 
     generic = (
-        "The question can be approached by first identifying the main issue and decision at stake.\\n\\n"
-        "The next step is to examine the most relevant facts, relationships, and plausible explanations.\\n\\n"
+        "The question can be approached by first identifying the main issue and decision at stake.\n\n"
+        "The next step is to examine the most relevant facts, relationships, and plausible explanations.\n\n"
         "This provides a grounded starting point without pretending to know details the question has not supplied."
     )
     try:
