@@ -52,7 +52,13 @@ def test_constitutional_resilience_exemplar_is_bounded_and_non_runtime():
         if item.get("status") == "USER_APPROVED_GOLD_STANDARD"
         and normalize(item.get("query")) == normalized
     ]
-    assert len(approved_same_query) == 1
+    assert len(approved_same_query) >= 1
+    assert all(
+        item.get("gold_star_capabilities", {}).get("exact_answer_authority") is False
+        and item.get("gold_star_capabilities", {}).get("active_quality_contributor") is False
+        and item.get("gold_star_capabilities", {}).get("deterministic_fallback_eligible") is False
+        for item in approved_same_query
+    ), "same-query approved records must remain response-quality exemplars, not runtime answer authorities"
     assert record["question_family_review"]["related_benchmark_ids"] == []
 
 
