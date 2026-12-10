@@ -8,8 +8,13 @@ Descriptive audit counts are validated against record-level facts and never
 used to allocate the next number.
 """
 import json
-from gold_star_exact_query_contract import normalize_exact_query
 import subprocess
+
+try:  # package import in tests; local import when invoked as a script
+    from scripts.gold_star_exact_query_contract import normalize_exact_query
+except ModuleNotFoundError:
+    from gold_star_exact_query_contract import normalize_exact_query
+
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
