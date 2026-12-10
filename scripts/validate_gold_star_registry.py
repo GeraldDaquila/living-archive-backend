@@ -8,7 +8,7 @@ Descriptive audit counts are validated against record-level facts and never
 used to allocate the next number.
 """
 import json
-import re
+from scripts.gold_star_exact_query_contract import normalize_exact_query
 import subprocess
 from pathlib import Path
 
@@ -24,14 +24,7 @@ def fail(message):
 
 
 def normalize_exact_question(value):
-    text = str(value or "").translate(str.maketrans({
-        "‐": "-", "‑": "-", "‒": "-", "–": "-",
-        "—": "-", "−": "-", "‘": "'", "’": "'",
-        "ʼ": "'", "＇": "'",
-    }))
-    normalized = re.sub(r"\s+", " ", text).strip().casefold()
-    return re.sub(r"[?.!]+$", "", normalized).strip()
-
+    return normalize_exact_query(value)
 
 def approved_number_map(records):
     """Return stable benchmark_id -> number mappings for approved records."""
