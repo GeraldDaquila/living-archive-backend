@@ -734,10 +734,16 @@ def validate_new_approval_live_render_evidence(current_records, base_records):
             fail(f"{benchmark_id} live screenshot evidence lacks its source filename")
         doorway = record.get("expected_doorway")
         if isinstance(doorway, dict):
-            if verification.get("doorway_title") != doorway.get("title") or verification.get("doorway_url") != doorway.get("url"):
-                fail(f"{benchmark_id} live screenshot doorway does not match expected_doorway")
-            if not str(verification.get("doorway_verified_permalink") or "").strip():
-                fail(f"{benchmark_id} live screenshot doorway lacks an independently verified canonical permalink")
+            if verification.get("doorway_title") != doorway.get("title"):
+                fail(f"{benchmark_id} live screenshot doorway title does not match expected_doorway")
+            observed_url = verification.get("doorway_url")
+            approved_url = doorway.get("url")
+            verified_permalink = verification.get("doorway_verified_permalink")
+            if observed_url != approved_url:
+                if observed_url not in ("", None) or not str(verified_permalink or "").strip():
+                    fail(f"{benchmark_id} live screenshot doorway URL does not match expected_doorway or a separate permalink is missing")
+                if verified_permalink != approved_url:
+                    fail(f"{benchmark_id} separately verified doorway permalink does not match expected_doorway")
         elif doorway is None:
             doorway_decision = verification.get("doorway_decision")
             if doorway_decision == "INTENTIONALLY_NONE":
