@@ -12,6 +12,7 @@ on:
       - "scripts/validate_two_stage_approval.py"
       - "tests/test_two_stage_owner_approval.py"
       - "docs/qa/TWO_STAGE_OWNER_APPROVAL_PROTOCOL.md"
+      - "docs/qa/TWO_STAGE_APPROVAL_REAL_RECORD_TEST_CASES.md"
   push:
     branches: [main]
     paths:
@@ -19,6 +20,10 @@ on:
       - "docs/qa/gold_star_registry.json"
       - "scripts/generate_gold_star_runtime_projection.py"
       - "tests/test_gold_star_registry_projection.py"
+      - "scripts/validate_two_stage_approval.py"
+      - "tests/test_two_stage_owner_approval.py"
+      - "docs/qa/TWO_STAGE_OWNER_APPROVAL_PROTOCOL.md"
+      - "docs/qa/TWO_STAGE_APPROVAL_REAL_RECORD_TEST_CASES.md"
       - ".github/workflows/gold-star-registry-projection.yml"
 
 permissions:
