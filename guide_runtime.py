@@ -221,10 +221,15 @@ from fastapi.responses import JSONResponse as _GuideBoundaryJSONResponse
 @app.middleware("http")
 async def _guide_outer_query_failure_recovery(request, call_next):
     response = await call_next(request)
-    if request.url.path not in {"/api/query", "/"} or not hasattr(response, "body"):
+    if request.url.path not in {"/api/query", "/"}:
         return response
     try:
-        payload = _guide_boundary_json.loads(response.body)
+        # call_next commonly returns a streaming response without .body.
+        # Consume and restore the body explicitly so this boundary actually
+        # examines the exception envelope instead of silently skipping it.
+        body_chunks = [chunk async for chunk in response.body_iterator]
+        response_body = b"".join(body_chunks)
+        payload = _guide_boundary_json.loads(response_body)
         if not isinstance(payload, dict) or payload.get("ok") is not False:
             return response
         query = str(payload.get("query") or "").strip()
