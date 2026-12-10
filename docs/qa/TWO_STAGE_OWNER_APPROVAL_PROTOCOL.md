@@ -1,6 +1,6 @@
 # Two-Stage Owner Approval and Visitor-Outcome Acceptance Protocol
 
-**Status:** Proposed workflow contract — implementation on this branch is not production authority until reviewed, validated, and merged.
+**Status:** Candidate/release gate contract. Stage 1 authorizes isolated candidate bake; Stage 2 is a post-bake release/admission gate. This branch is not production authority until reviewed, validated, and merged.
 **Owner:** Gerald Daquila
 **Scope:** Codebase changes, visitor-facing behavior changes, Gold Star candidate preparation/elevation, registry admission, and production release.
 
@@ -16,6 +16,8 @@ A rejection or requested revision at either stage returns the work to the approp
 ## Workflow states
 
 `PROPOSED` → `OWNER_CHANGE_APPROVED` → `BAKED_CANDIDATE` → `OWNER_OUTCOME_ACCEPTED` → `ADMISSION_PREFLIGHT_PASS` → `REGISTERED_ON_MAIN` → `PRODUCTION_ACCEPTED`
+
+**Gate split:** Stage 1 plus ordinary candidate safety/CI gates may proceed to isolated bake. The registry question-family audit must not demand Stage 2, bake evidence, or post-bake owner acceptance. Stage 2 is validated only after the candidate is actually deployed and evidence is captured; it gates registry/main admission and release. Independent quality adjudication and question-family disposition remain separate controls and may be prepared in parallel, but must not block creating the candidate evidence needed for Stage 2.
 
 Any state may enter `HOLD` when evidence is missing, contradictory, stale, or fails a required gate. No skipped states, implied approvals, or retroactive evidence.
 
@@ -57,7 +59,7 @@ Gold Star elevation follows the same two owner stages:
 - **Stage 1:** Owner reviews and approves the proposed Gold Star candidate, exact answer, query scope, provenance, intended capability/authority, classification, and registry change. This is approval to prepare and bake the candidate only.
 - **Bake:** Candidate code and registry projection are built and served in the validation environment with exact-query scope and authority boundaries intact.
 - **Stage 2:** Owner reviews the actual visitor-facing result and evidence from that baked candidate, then accepts or rejects the outcome.
-- **Registry admission:** Only after Stage 2 may the candidate proceed to Gold Star registry admission and main-branch registration, subject to every existing validator, provenance, family-review, independent quality-adjudication, CI, and preflight requirement.
+- **Registry admission:** Stage 1 authorizes isolated candidate bake and real visitor-output capture. Stage 2 is recorded after that bake and gates Gold Star registry admission/main registration, subject to every existing validator, provenance, family-review, independent quality-adjudication, CI, and preflight requirement. Candidate-preparation validators must not require Stage 2 or the final admission packet.
 
 Owner approval does not fabricate or replace independent quality adjudication. Independent review is a separate evidence gate when required. A record must not be marked approved, elevated, assigned authority, or admitted merely because one of the two owner approvals occurred.
 
