@@ -14016,7 +14016,10 @@
         "url": "https://geralddaquila.com/2025/06/05/matriarchy-in-the-shadows-unraveling-gender-dynamics-in-the-philippines/",
         "status": "SUPERSEDED_BY_USER_APPROVED_DOORWAY",
         "reason": "User determined the new civilizational-transition doorway is more appropriate to the approved parenting-risk/hope response."
-      }
+      },
+      "numbering_status": "UNASSIGNED",
+      "numbering_unassigned_reason_code": "APPROVED_WITHOUT_SERIAL_ASSIGNMENT",
+      "numbering_unassigned_reason": "Approved Gold Star with explicit user elevation provenance, but no canonical historical serial assignment evidence. Preserve approval/runtime eligibility; do not infer or allocate a display serial."
     },
     {
       "benchmark_id": "general-guide-fear-identity-belonging-status-judgment-gold-standard-2026-12-10",
@@ -14063,9 +14066,20 @@
       "transferable_lesson": "Assess social influences on judgment by tracing how threat salience, identity protection, belonging incentives, and status-based credibility interact to shape attention, evidence weighting, dissent, and correction.",
       "transfer_boundary": "Structural lesson only; no cross-question answer or doorway transfer without separate evidence and approval.",
       "user_approved_at": "2026-12-10",
-      "numbering_status": "UNASSIGNED",
+      "numbering_status": "ASSIGNED",
       "doorway_note": "Screenshot shows a continuation title, but no canonical URL was verified at elevation; preserve answer authority without inventing doorway authority.",
-      "runtime_exact_query_authority": true
+      "runtime_exact_query_authority": true,
+      "gold_star_number": 95,
+      "numbering_recovery": {
+        "recovery_class": "HISTORICAL_EXPLICIT_ASSIGNMENT_RECOVERY",
+        "recovered_number": 95,
+        "source_pr": 2810,
+        "source_pr_url": "https://github.com/GeraldDaquila/living-archive-backend/pull/2810",
+        "source_merge_commit": "b546efca71c172ae9355990760f05fc686ac19fe",
+        "previous_registry_state": "Approved Gold Star #2810 exact-query record with no assigned serial; added to smaller runtime-facing registry but absent from canonical numbering corpus.",
+        "authority_basis": "Unique next serial after the established assigned sequence #56–#94, with explicit owner approval and admission provenance in PR #2810; no existing serial is changed or recycled.",
+        "recovered_at": "2026-12-10"
+      }
     }
   ],
   "last_reconciliation_note": "Added one user-approved standalone response-quality exemplar for the exact question “How can a person develop discernment under conditions of overload?” after source screenshots were recovered, frozen, and reconciled to the live visitor response. Published doorway post 57464 verified. No runtime authority or display serial allocated.",
