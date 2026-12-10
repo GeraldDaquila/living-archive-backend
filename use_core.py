@@ -18049,9 +18049,9 @@ async def handle_query(
         # Subject-specific recovery at the actual visitor handler. Exact approved
         # Gold Star routing remains upstream; this only handles novel topical queries.
         _constitutional_resilience_direct = bool(
-            re.search(r"\\bconstitutional reasoning\\b", query_str, re.I)
-            and re.search(r"\\binstitutional resilience\\b", query_str, re.I)
-            and re.search(r"\\b(?:contribute|contribution|role|value|support)\\b", query_str, re.I)
+            re.search(r"\bconstitutional reasoning\b", query_str, re.I)
+            and re.search(r"\binstitutional resilience\b", query_str, re.I)
+            and re.search(r"\b(?:contribute|contribution|role|value|support)\b", query_str, re.I)
         )
         if _constitutional_resilience_direct:
             from deterministic_answer_recovery import compose_recovery
