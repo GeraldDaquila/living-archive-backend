@@ -71,6 +71,24 @@ def test_constitutional_resilience_answer_contains_five_distinct_mechanisms_and_
     assert "shocks, change, or internal conflict" in response
 
 
+def test_provider_independent_recovery_answers_constitutional_resilience_question():
+    from deterministic_answer_recovery import compose_recovery
+
+    response = compose_recovery(QUERY)
+    paragraphs = [part.strip() for part in response.split("\\n\\n") if part.strip()]
+    assert len(paragraphs) == 3
+    for mechanism in (
+        "shared rules and principles",
+        "resolve disputes and review decisions",
+        "legitimate dissent",
+        "accountable adaptation",
+        "shocks or change",
+    ):
+        assert mechanism in response
+    assert "The question about" not in response
+    assert "A useful answer should distinguish" not in response
+
+
 def test_canonical_doorway_is_verified_current_page_not_superseded_slug():
     fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
     doorway = fixture["doorway"]
