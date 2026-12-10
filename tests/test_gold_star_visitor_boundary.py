@@ -558,3 +558,24 @@ def test_outer_visitor_boundary_restores_immutable_exact_gold_star_after_provide
     assert result["answer"] == expected
     assert result["response"] != provider_composed
     assert result["gold_star_v2_quality_floor"]["status"] == "pass"
+
+
+def test_active_use_core_visitor_query_resolves_exact_gold_star_before_retrieval_or_llm():
+    """Guard the WordPress-facing USE /api/query handler, not only main.py's Guide route."""
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "use_core.py").read_text(encoding="utf-8")
+    start = source.index("async def handle_query(")
+    end = source.index("\n@app.", start + 10)
+    handler = source[start:end]
+    resolver = handler.index("resolve_exact_gold_standard(query_str)")
+    retrieval = handler.index("fetch_canonical_context(query_str)")
+    model = handler.index("generate_llm_response(")
+    exact_response = handler.index("exact_gold_standard.get(\"expected_response\")")
+    progressive = handler.index("progressive_inquiry_invitation(progressive_state)")
+    assert resolver < retrieval < model
+    assert resolver < exact_response < model
+    assert "if exact_gold_standard is not None:" in handler
+    assert "if exact_gold_standard is None:" in handler
+    assert progressive > resolver
+    assert "if exact_gold_standard is None:" in handler[progressive - 180:progressive]

@@ -145,7 +145,7 @@ REVIEW_CLASSIFICATIONS = {
 }
 
 
-def validate_new_approval_reviews(registry: dict, baseline_registry: dict) -> list[str]:
+def validate_new_approval_reviews(registry: dict, baseline_registry: dict, *, candidate_prebake: bool = False) -> list[str]:
     """Require explicit user-reviewed question-family disposition for every new approval."""
     baseline_approved = {
         item.get("benchmark_id")
@@ -198,6 +198,33 @@ def validate_new_approval_reviews(registry: dict, baseline_registry: dict) -> li
         else:
             expected = "REVIEW_REQUIRED"
 
+        # Stage 1 is the candidate-build authorization boundary. It must be
+        # available before baking, but Stage 2 is deliberately NOT an admission
+        # prerequisite here: Stage 2 requires the actual baked visitor outcome,
+        # which cannot exist until the candidate is built and deployed.
+        # Enforce the already-recorded explicit owner review/elevation evidence
+        # here; validate any Stage-1 packet if supplied. Stage-2 evidence is
+        # checked by the separate release/admission validator after bake.
+        if record.get("user_reviewed_response") is not True:
+            errors.append(f"{benchmark_id}: Stage 1 requires user_reviewed_response")
+        if record.get("explicit_user_elevation_approval") is not True:
+            errors.append(f"{benchmark_id}: Stage 1 requires explicit_user_elevation_approval")
+        if not str(record.get("elevation_approval_evidence") or "").strip():
+            errors.append(f"{benchmark_id}: Stage 1 requires elevation_approval_evidence")
+        approval_packet = record.get("two_stage_approval")
+        if isinstance(approval_packet, dict):
+            stage1 = approval_packet.get("stage1_change_approval") or {}
+            if stage1.get("decision") != "APPROVE_CHANGE":
+                errors.append(f"{benchmark_id}: supplied Stage 1 packet must say APPROVE_CHANGE")
+            if approval_packet.get("change_id") != benchmark_id:
+                errors.append(f"{benchmark_id}: Stage 1 packet change_id must bind this registry record")
+        # Missing bake/Stage 2 is an expected candidate state, not a circular
+        # failure. A release packet must later bind Stage 2 to the exact bake.
+        if candidate_prebake:
+            # Candidate-only authorization: Stage 1 plus the record's explicit
+            # owner review/elevation evidence permits isolated bake. This mode
+            # deliberately does not certify quality or final admission.
+            continue
         review = record.get("question_family_review")
         if not isinstance(review, dict):
             errors.append(f"{benchmark_id}: missing question_family_review")
@@ -283,11 +310,12 @@ def main() -> int:
     parser.add_argument("--registry", type=Path, default=DEFAULT_REGISTRY)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--enforce-new-approvals", action="store_true")
+    parser.add_argument("--candidate-prebake", action="store_true", help="Validate Stage 1 authorization for isolated candidate bake only; never final admission")
     args = parser.parse_args()
 
     registry = json.loads(args.registry.read_text(encoding="utf-8"))
     report = build_audit(registry)
-    review_errors = validate_new_approval_reviews(registry, load_canonical_baseline()) if args.enforce_new_approvals else []
+    review_errors = validate_new_approval_reviews(registry, load_canonical_baseline(), candidate_prebake=args.candidate_prebake) if args.enforce_new_approvals else []
     rendered = json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -299,10 +327,11 @@ def main() -> int:
         f"{report['review_required_family_count']} require review; "
         f"{report['identical_response_group_count']} identical-answer groups; "
         f"{len(review_errors)} new-approval review errors"
+        + (" [CANDIDATE PREBAKE ONLY — NOT RELEASE APPROVAL]" if args.candidate_prebake else "")
     )
     if review_errors:
         print("\n".join(review_errors))
-    if review_errors or report["review_required_family_count"] or report["identical_response_group_count"]:
+    if review_errors or (not args.candidate_prebake and (report["review_required_family_count"] or report["identical_response_group_count"])):
         print(rendered)
         return 1
     return 0

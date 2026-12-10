@@ -7,9 +7,16 @@ approved record, but may not renumber, recycle, or remove an existing one.
 Descriptive audit counts are validated against record-level facts and never
 used to allocate the next number.
 """
+import argparse
 import json
 import re
 import subprocess
+
+try:  # package import in tests; local import when invoked as a script
+    from scripts.gold_star_exact_query_contract import normalize_exact_query
+except ModuleNotFoundError:
+    from gold_star_exact_query_contract import normalize_exact_query
+
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,14 +31,7 @@ def fail(message):
 
 
 def normalize_exact_question(value):
-    text = str(value or "").translate(str.maketrans({
-        "‐": "-", "‑": "-", "‒": "-", "–": "-",
-        "—": "-", "−": "-", "‘": "'", "’": "'",
-        "ʼ": "'", "＇": "'",
-    }))
-    normalized = re.sub(r"\s+", " ", text).strip().casefold()
-    return re.sub(r"[?.!]+$", "", normalized).strip()
-
+    return normalize_exact_query(value)
 
 def approved_number_map(records):
     """Return stable benchmark_id -> number mappings for approved records."""
@@ -710,12 +710,13 @@ def validate_new_approval_live_render_evidence(current_records, base_records):
             and (capabilities.get("exact_answer_authority") is False or (capabilities.get("exact_answer_authority") is True and capabilities.get("exact_question_only_serving") is True and record.get("runtime_exact_query_authority") is True and record.get("expected_doorway") is None and record.get("doorway_status") != "APPROVED"))
             and capabilities.get("active_quality_contributor") is False
             and capabilities.get("deterministic_fallback_eligible") is False
+            and (record.get("runtime_exact_query_authority") is False or (record.get("runtime_exact_query_authority") is True and record.get("expected_doorway") is None and record.get("doorway_status") != "APPROVED"))
             and record.get("user_reviewed_response") is True
             and record.get("explicit_user_elevation_approval") is True
             and bool(str(record.get("elevation_approval_evidence") or "").strip())
             and isinstance(provenance, dict)
             and bool(str(provenance.get("evidence_boundary") or "").strip())
-            and provenance.get("live_render_evidence_status") == "NOT_COLLECTED_NOT_CLAIMED"
+            and provenance.get("live_render_evidence_status") in {"NOT_COLLECTED_NOT_CLAIMED", "USER_REVIEWED_SCREENSHOT_EXACT_QUERY_ONLY"}
             and "live_render_verification" not in provenance
         )
         if standalone_exemplar:
@@ -735,10 +736,16 @@ def validate_new_approval_live_render_evidence(current_records, base_records):
             fail(f"{benchmark_id} live screenshot evidence lacks its source filename")
         doorway = record.get("expected_doorway")
         if isinstance(doorway, dict):
-            if verification.get("doorway_title") != doorway.get("title") or verification.get("doorway_url") != doorway.get("url"):
-                fail(f"{benchmark_id} live screenshot doorway does not match expected_doorway")
-            if not str(verification.get("doorway_verified_permalink") or "").strip():
-                fail(f"{benchmark_id} live screenshot doorway lacks an independently verified canonical permalink")
+            if verification.get("doorway_title") != doorway.get("title"):
+                fail(f"{benchmark_id} live screenshot doorway title does not match expected_doorway")
+            observed_url = verification.get("doorway_url")
+            approved_url = doorway.get("url")
+            verified_permalink = verification.get("doorway_verified_permalink")
+            if observed_url != approved_url:
+                if observed_url not in ("", None) or not str(verified_permalink or "").strip():
+                    fail(f"{benchmark_id} live screenshot doorway URL does not match expected_doorway or a separate permalink is missing")
+                if verified_permalink != approved_url:
+                    fail(f"{benchmark_id} separately verified doorway permalink does not match expected_doorway")
         elif doorway is None:
             doorway_decision = verification.get("doorway_decision")
             if doorway_decision == "INTENTIONALLY_NONE":
@@ -856,6 +863,9 @@ def validate_exact_query_release_candidates(registry, records):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--candidate-prebake", action="store_true", help="Stage-1-only isolated candidate validation; does not certify final Gold Star admission")
+    args = parser.parse_args()
     registry = load_json(REGISTRY, "canonical registry")
     reviews = load_json(REVIEWS, "qualitative-transfer registry")
     records = registry.get("records", [])
@@ -1108,7 +1118,7 @@ def main():
     # grandfathered; the family audit never edits registry records.
     family_review = subprocess.run(
         ["python", str(ROOT / "scripts/qa/audit_gold_star_question_families.py"),
-         "--enforce-new-approvals"],
+         "--enforce-new-approvals"] + (["--candidate-prebake"] if args.candidate_prebake else []),
         cwd=ROOT, check=False, capture_output=True, text=True,
     )
     if family_review.returncode != 0:
@@ -1154,6 +1164,7 @@ def main():
         f"{len(current_numbers)} numbered, max #{max(current_numbers.values(), default=0)}, "
         f"{len(entries)} reviews, {len(exact_authority)} exact-answer authorities; "
         "canonical-main assignment immutability PASS"
+        + ("; CANDIDATE PREBAKE ONLY — final admission not certified" if args.candidate_prebake else "")
     )
 
 

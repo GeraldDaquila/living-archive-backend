@@ -295,7 +295,7 @@ def main():
     assert "_FASTAPI_APP" not in safety_segment
 
     # Safety QA pins the protected core to the exact reviewed source blob.
-    assert 'EXPECTED_CORE_BLOB_SHA = "22d7797921fdc6470213bde3f9745ab64739461e"' in main_source
+    assert 'EXPECTED_CORE_BLOB_SHA = "013d13fae6cec02ccf78edd723ff76ac36746b8a"' in main_source
 
     print("sitewide safety boundary QA: PASS")
 

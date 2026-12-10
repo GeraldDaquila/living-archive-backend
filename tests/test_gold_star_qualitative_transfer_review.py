@@ -245,6 +245,7 @@ def test_approved_gold_stars_have_complete_provenance_and_quality_contract():
                 "immutable_user_approved_gold_standard",
                 "Preserve approved expected_response. Change only with explicit user authorization and a separately documented benchmark-version change.",
                 "Preserve exact accepted response verbatim. Create a dedicated fixture and test separately from the existing October 14 stewardship fixture; do not change use_core.py or claim the deterministic production path generated this answer.",
+                "Preserve the exact approved expected_response and captured doorway evidence. Substantive changes require explicit user authorization and a separately documented benchmark-version change.",
             }, record["benchmark_id"]
         capabilities = record.get("gold_star_capabilities")
         assert isinstance(capabilities, dict), record["benchmark_id"]

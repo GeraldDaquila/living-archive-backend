@@ -64,7 +64,13 @@ jobs:
       - name: Compile application and Guide modules
         run: python -m compileall -q main.py use_core.py general_guide_composition.py deterministic_answer_recovery.py guide_*.py gold_star_*.py scripts/guide_power_responsibility_api_smoke.py scripts/validate_candidate_blind_review_intake.py
       - name: Validate Gold Star registry
-        run: python scripts/validate_gold_star_registry.py
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            # Stage 1 PR lane permits isolated bake/evidence capture; strict admission runs after bake on trusted main.
+            python scripts/validate_gold_star_registry.py --candidate-prebake
+          else
+            python scripts/validate_gold_star_registry.py
+          fi
       - name: General Guide composition QA
         run: python QA/V488_95_GENERAL_GUIDE_COMPOSITION_QA.py
       - name: HRN relational-return QA

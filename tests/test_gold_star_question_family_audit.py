@@ -230,3 +230,57 @@ def test_vulnerable_group_refusal_has_explicit_new_question_family_review():
     assert candidate_record["question_family_review"]["classification"] == "NEW_QUESTION_FAMILY"
     assert candidate_record["question_family_review"]["related_benchmark_ids"] == []
     assert module.validate_new_approval_reviews(current, baseline) == []
+
+
+def test_stage_one_approval_allows_candidate_bake_without_stage_two_packet():
+    """Stage 2 cannot gate candidate bake: it needs the outcome of that bake."""
+    module = _module()
+    baseline = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    candidate = json.loads(json.dumps(baseline))
+    source = next(item for item in candidate["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD")
+    record = json.loads(json.dumps(source))
+    record["benchmark_id"] = "test-stage-one-candidate-before-bake"
+    record["query"] = "A unique candidate query awaiting its real bake?"
+    record["user_reviewed_response"] = True
+    record["explicit_user_elevation_approval"] = True
+    record["elevation_approval_evidence"] = "Owner explicitly authorized isolated candidate baking."
+    record.pop("two_stage_approval", None)
+    record["quality_adjudication"] = _synthetic_quality_pass()
+    normalized = module.normalize_question(record["query"])
+    family_id = "qf-" + __import__("hashlib").sha256(normalized.encode("utf-8")).hexdigest()[:16]
+    record["question_family_review"] = {
+        "family_id": family_id,
+        "classification": "NEW_QUESTION_FAMILY",
+        "reviewed_by": "user",
+        "reviewed_at": "2026-12-10",
+        "rationale": "Unique candidate question; Stage 1 owner authorization permits isolated bake before Stage 2 outcome review.",
+        "related_benchmark_ids": [],
+    }
+    candidate["records"].append(record)
+
+    errors = module.validate_new_approval_reviews(candidate, baseline)
+    assert not any("two_stage_approval" in error for error in errors)
+    assert errors == []
+
+
+def test_candidate_prebake_mode_accepts_stage_one_without_stage_two_reviews():
+    """Candidate bake is allowed after Stage 1; strict admission remains separate."""
+    module = _module()
+    baseline = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    candidate = json.loads(json.dumps(baseline))
+    source = next(item for item in candidate["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD")
+    record = json.loads(json.dumps(source))
+    record["benchmark_id"] = "test-stage-one-prebake-mode"
+    record["query"] = "Candidate-only test question pending bake outcome?"
+    record["user_reviewed_response"] = True
+    record["explicit_user_elevation_approval"] = True
+    record["elevation_approval_evidence"] = "Owner-approved Stage 1 candidate bake authorization."
+    record.pop("two_stage_approval", None)
+    record.pop("quality_adjudication", None)
+    record.pop("question_family_review", None)
+    candidate["records"].append(record)
+
+    assert module.validate_new_approval_reviews(candidate, baseline, candidate_prebake=True) == []
+    strict_errors = module.validate_new_approval_reviews(candidate, baseline)
+    assert any("missing question_family_review" in error for error in strict_errors)
+    # This helper owns question-family review only; independent quality adjudication is enforced by the registry admission validator, not this audit.

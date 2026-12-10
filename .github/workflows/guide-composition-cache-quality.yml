@@ -49,7 +49,12 @@ jobs:
         run: python -m compileall -q main.py general_guide_composition.py cross_scale_recommendation_reconciliation.py
 
       - name: Validate canonical Gold Star registry
-        run: python scripts/validate_gold_star_registry.py
+        run: if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            # PR validates isolated Stage 1 candidate; strict owner/independent review admission remains on trusted main.
+            python scripts/validate_gold_star_registry.py --candidate-prebake
+          else
+            python scripts/validate_gold_star_registry.py
+          fi
 
       - name: Run cache quality and provenance regressions
         env:

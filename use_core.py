@@ -670,7 +670,7 @@ DEPLOYMENT_FINGERPRINT = "USE-v489.311-source-derived"
 
 # === CANONICAL BUILD IDENTITY (excluded from payload hash) ===
 CANONICAL_BUILD_ID = "USE-BUILD-v489.311-canonical"
-CANONICAL_BUILD_PAYLOAD_SHA256 = "165f49e21e2bbafd97874bc9cf1034ed7ac1cecf6ed5cd816c0f49be59ae4727"
+CANONICAL_BUILD_PAYLOAD_SHA256 = "7594ffe361cf44f70f0b363cb4c41e147b3c1083095da5e9e16d10ad753ccdf5"
 # === END CANONICAL BUILD IDENTITY ===
 
 def _canonical_source_payload(source: str) -> str:
@@ -18033,6 +18033,17 @@ async def handle_query(
 
     query_str = str(query_str).strip()
 
+    # Deterministic Gold Star answer authority is the visitor-facing first
+    # branch, not a post-generation audit. Exact approved questions must return
+    # the frozen canonical response without retrieval, LLM rewriting, or
+    # progressive-inquiry appendices.
+    try:
+        from general_guide_gold_standards import resolve_exact_gold_standard
+        exact_gold_standard = resolve_exact_gold_standard(query_str)
+    except Exception as gold_star_resolution_error:
+        print(f"USE exact Gold Star authority resolution failed: {gold_star_resolution_error}")
+        exact_gold_standard = None
+
     supplied_history = None
     if payload:
         supplied_history = payload.history or payload.conversation_history
@@ -18044,9 +18055,19 @@ async def handle_query(
 
     try:
         _v280_request_started = time.perf_counter()
-        context_data = fetch_canonical_context(query_str)
+        if exact_gold_standard is not None:
+            # Frozen exact answer delivery bypasses generation so the visitor
+            # receives the approved response verbatim.
+            context_data = {"intent": "TOPICAL_INQUIRY", "context_blocks": []}
+            llm_output = str(exact_gold_standard.get("expected_response") or "")
+            if not llm_output:
+                raise ValueError("Resolved exact Gold Star authority has no frozen response")
+        else:
+            context_data = fetch_canonical_context(query_str)
 
-        if context_data.get("frame_neutral_evidence_unavailable"):
+        if exact_gold_standard is not None:
+            pass  # Frozen answer already assigned above; do not invoke the model.
+        elif context_data.get("frame_neutral_evidence_unavailable"):
             llm_output = _frame_neutral_evidence_unavailable_response(query_str)
         elif context_data.get("question_structure_evidence_unavailable"):
             llm_output = _evidence_sufficiency_unavailable_response(
@@ -18078,13 +18099,14 @@ async def handle_query(
             )
 
         # Observe only after the current answer path is complete.
-        progressive_state = assess_progressive_commitment(
-            query_str,
-            supplied_history,
-        )
-        invitation = progressive_inquiry_invitation(progressive_state)
-        if invitation:
-            llm_output = f"{llm_output}\n\n{invitation}"
+        if exact_gold_standard is None:
+            progressive_state = assess_progressive_commitment(
+                query_str,
+                supplied_history,
+            )
+            invitation = progressive_inquiry_invitation(progressive_state)
+            if invitation:
+                llm_output = f"{llm_output}\n\n{invitation}"
 
         # Canonical context is deliberately not returned to the browser.
         # Retrieval evidence is an internal generation input; returning it

@@ -1,0 +1,942 @@
+{
+  "audit_version": "1.1",
+  "generated_from_ref": "main",
+  "small_registry_path": "docs/qa/gold_star_registry.json",
+  "canonical_validator_registry_path": "docs/qa/gold_standard_registry.json",
+  "finding": "Two files have overlapping but non-identical record sets and differing record metadata. No automatic merge, numbering assignment, or runtime authority promotion is safe until an explicit ownership/projection policy is approved.",
+  "counts": {
+    "small_registry_records": 252,
+    "small_approved": 210,
+    "canonical_validator_records": 288,
+    "canonical_approved": 246,
+    "shared_records": 243,
+    "small_only_records": 9,
+    "canonical_only_records": 45,
+    "small_only_approved": 8,
+    "canonical_only_approved": 43,
+    "numbering_conflicts_shared": 2
+  },
+  "small_only_ids": [
+    "general-guide-leader-dissent-systemic-blindspot-2026-12-07",
+    "general-guide-stewardship-centered-operating-model-2026-12-07",
+    "general-guide-institutional-purpose-drift-structural-recovery-2026-12-07",
+    "general-guide-constitutional-reference-purpose-2026-12-07",
+    "general-guide-institutional-legitimacy-recovery-trust-2026-12-08",
+    "general-guide-constitutional-reasoning-institutional-resilience-2026-12-08",
+    "general-guide-personal-insight-behavioral-change-2026-12-08",
+    "general-guide-discernment-under-overload-2026-12-08",
+    "general-guide-fear-identity-belonging-status-judgment-gold-standard-2026-12-10"
+  ],
+  "canonical_only_ids": [
+    "general-guide-sincere-false-premise-correction-2026-11-30",
+    "general-guide-source-attribution-correction-2026-11-30",
+    "general-guide-multi-asset-synthesis-navigation-candidate-2026-11-30",
+    "general-guide-reasoning-family-classification-2026-12-01",
+    "general-guide-candidate-lesson-transfer-failure-guidance-2026-12-02",
+    "general-guide-conversational-continuity-source-revalidation-2026-12-02",
+    "general-guide-gold-star-registry-coverage-method-2026-12-02",
+    "general-guide-benchmark-domain-sample-reporting-2026-12-02",
+    "general-guide-coherence-environments-media-people-practices-2026-12-02",
+    "general-guide-recurring-life-pattern-stewardship-curriculum-2026-12-02",
+    "general-guide-inner-tension-compassionate-action-2026-12-02",
+    "general-guide-inner-mission-pattern-discernment-2026-12-02",
+    "general-guide-planetary-anchoring-local-action-2026-12-02",
+    "general-guide-spiritual-language-harm-grief-responsibility-2026-12-02",
+    "general-guide-present-moment-body-environment-orientation-2026-12-02",
+    "general-guide-grief-new-phase-integrity-2026-12-02",
+    "general-guide-smallest-faithful-action-embodied-awareness-2026-12-02",
+    "general-guide-archive-is-living-meaning-2026-12-02",
+    "general-guide-map-framework-witness-essay-practical-guide-2026-12-02",
+    "general-guide-human-discernment-preservation-2026-12-02",
+    "general-guide-stewardship-limited-authority-2026-12-02",
+    "general-guide-knowledge-stewardship-2026-12-02",
+    "general-guide-efficiency-undermines-stewardship-2026-12-02",
+    "general-guide-responsible-intervention-overreach-2026-12-03",
+    "general-guide-stewardship-paternalism-safeguards-2026-12-03",
+    "general-guide-accountability-humility-reciprocal-reinforcement-candidate-2026-12-03",
+    "general-guide-stewardship-participation-not-domination-2026-12-05",
+    "general-guide-stewardship-preserve-change-relinquish-2026-12-05",
+    "general-guide-well-intentioned-interventions-unintended-consequences-2026-12-06",
+    "general-guide-mental-models-institutional-outcomes-2026-12-06",
+    "general-guide-delays-distort-decision-making-2026-12-06",
+    "general-guide-measurement-improve-damage-system-2026-12-06",
+    "general-guide-act-responsibly-without-whole-system-model-2026-12-06",
+    "general-guide-common-signs-system-wrong-purpose-2026-12-07",
+    "general-guide-responsible-leadership-under-pressure-2026-12-07",
+    "general-guide-narrative-sensemaking-near-miss-2026-12-07",
+    "general-guide-narrative-sensemaking-gold-star-candidate-2026-12-07",
+    "general-guide-archive-fragmentation-coherence-near-miss-2026-12-07",
+    "general-guide-archive-fragmentation-relational-synthesis-gold-star-2026-12-07",
+    "general-guide-organizational-incentives-character-successor-2026-12-07",
+    "general-guide-diagnosis-four-problem-types-successor-v3-2026-12-07",
+    "general-guide-coordination-versus-coercion-2026-12-07",
+    "general-guide-organizational-systems-reward-truth-telling-2026-12-07",
+    "general-guide-institutions-long-term-responsibility-short-term-politics-2026-12-07",
+    "general-guide-decentralization-stewardship-accountability-gold-star-2026-12-07"
+  ],
+  "overlap_metadata_differences": [
+    {
+      "benchmark_id": "general-guide-charisma-constitutional-restraint-gold-standard-2026-10-26",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "general-guide-civilizational-transition-archive-meaning-gold-star-2026-11-13",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "general-guide-competing-stakeholder-obligations-gold-standard-2026-10-26",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "general-guide-complexity-and-uncertainty-gold-standard-2026-10-26",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": {
+        "title": "The Anxiety of Uncertainty: Human Identity During Nonlinear Change",
+        "url": "https://geralddaquila.com/2026/08/19/the-anxiety-of-uncertainty-human-identity-during-nonlinear-change"
+      },
+      "canonical_doorway": {
+        "title": "The Anxiety of Uncertainty: Human Identity During Nonlinear Change",
+        "url": "https://geralddaquila.com/2026/08/19/the-anxiety-of-uncertainty-human-identity-during-nonlinear-change"
+      }
+    },
+    {
+      "benchmark_id": "general-guide-conflicting-information-discernment-gold-star-2026-11-07",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "general-guide-contextual-synthesis-across-different-values-gold-star-2026-11-13",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": {
+        "title": "ARC-002: The Banyan Arc — Toward an Institutional Curriculum for Cultural Memory and Coherent Leadership",
+        "url": "https://geralddaquila.com/arc-002-the-banyan-arc-toward-an-institutional-curriculum-for-cultural-memory-and-coherent-leadership/"
+      },
+      "canonical_doorway": {
+        "title": "ARC-002: The Banyan Arc — Toward an Institutional Curriculum for Cultural Memory and Coherent Leadership",
+        "url": "https://geralddaquila.com/arc-002-the-banyan-arc-toward-an-institutional-curriculum-for-cultural-memory-and-coherent-leadership/"
+      }
+    },
+    {
+      "benchmark_id": "general-guide-cosmology-generalization-standards-gold-standard-2026-10-25",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "general-guide-delegated-judgment-moral-limits-gold-star-2026-11-13",
+      "small_number": 77,
+      "canonical_number": 77,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "general-guide-ethical-tradeoff-2026-10",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "general-guide-faithful-stewardship-values-conflict-gold-standard-2026-10-25",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": {
+        "title": "The Stewardship Landscape",
+        "url": "https://geralddaquila.com/the-stewardship-landscape"
+      },
+      "canonical_doorway": {
+        "title": "The Stewardship Landscape",
+        "url": "https://geralddaquila.com/the-stewardship-landscape"
+      }
+    },
+    {
+      "benchmark_id": "general-guide-first-principles-gold-standard-2026-10-25",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": {
+        "title": "First Principles",
+        "url": "https://geralddaquila.com/first-principles/"
+      },
+      "canonical_doorway": {
+        "title": "First Principles",
+        "url": "https://geralddaquila.com/first-principles/"
+      }
+    },
+    {
+      "benchmark_id": "general-guide-formal-actual-power-structure-gold-standard-2026-11-16",
+      "small_number": 87,
+      "canonical_number": 87,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "general-guide-fragmented-knowledge-wise-action-gold-standard-2026-10-26",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "general-guide-governance-beyond-administration-gold-standard-2026-10-26",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": {
+        "title": "Governance & Institution Building",
+        "url": "https://geralddaquila.com/governance-institution-building/"
+      },
+      "canonical_doorway": {
+        "title": "Governance & Institution Building",
+        "url": "https://geralddaquila.com/governance-institution-building/"
+      }
+    },
+    {
+      "benchmark_id": "general-guide-governance-redesign-preaction-questions-gold-standard-2026-10-26",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "general-guide-hindsight-accountability-2026-10",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "RECOVERED_HISTORICAL_RESPONSE_PENDING_APPROVAL_EVIDENCE",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": false,
+      "small_doorway": {
+        "title": null,
+        "url": null
+      },
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "general-guide-human-development-archive-framework-gold-standard-2026-11-15",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "general-guide-human-development-significance-2026-10-24",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": {
+        "title": "The First Institution: Why Human Development Begins at Home",
+        "url": "https://geralddaquila.com/2025/06/17/the-first-institution-why-human-development-begins-at-home/"
+      },
+      "canonical_doorway": {
+        "title": "The First Institution: Why Human Development Begins at Home",
+        "url": "https://geralddaquila.com/2025/06/17/the-first-institution-why-human-development-begins-at-home/"
+      }
+    },
+    {
+      "benchmark_id": "general-guide-identifying-what-is-held-in-trust-gold-standard-2026-10-25",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": {
+        "title": "The Stewardship Age",
+        "url": "https://geralddaquila.com/2026/08/19/the-stewardship-age-why-stewardship-will-define-the-twenty-first-century/"
+      },
+      "canonical_doorway": {
+        "title": "The Stewardship Age",
+        "url": "https://geralddaquila.com/2026/08/19/the-stewardship-age-why-stewardship-will-define-the-twenty-first-century/"
+      }
+    },
+    {
+      "benchmark_id": "general-guide-institutional-memory-gold-standard-2026-10-26",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "general-guide-integrated-institutional-judgment-ai-staffing-gold-star-2026-11-13",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "general-guide-intergenerational-stewardship-gold-standard-2026-10-25",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "general-guide-leadership-vs-positional-authority-gold-standard-2026-10-26",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "general-guide-leverage-point-misuse-gold-standard-2026-10-26",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": {
+        "title": "Case Study 26: The Power Behind the Throne",
+        "url": "https://geralddaquila.com/case-study-26"
+      },
+      "canonical_doorway": {
+        "title": "Case Study 26: The Power Behind the Throne",
+        "url": "https://geralddaquila.com/case-study-26"
+      }
+    },
+    {
+      "benchmark_id": "general-guide-living-archive-cosmology-gold-standard-2026-10-25",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": {
+        "title": "The Worldview of a Conscious Human",
+        "url": "https://geralddaquila.com/2026/02/07/the-worldview-of-a-conscious-human/"
+      },
+      "canonical_doorway": {
+        "title": "The Worldview of a Conscious Human",
+        "url": "https://geralddaquila.com/2026/02/07/the-worldview-of-a-conscious-human/"
+      }
+    },
+    {
+      "benchmark_id": "general-guide-living-archive-definition-gold-standard-2026-10-25",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "general-guide-living-archive-purpose-orientation-gold-star-2026-11-13",
+      "small_number": 71,
+      "canonical_number": 71,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": {
+        "title": "When Knowledge Is Everywhere",
+        "url": "https://geralddaquila.com/when-knowledge-is-everywhere"
+      },
+      "canonical_doorway": {
+        "title": "When Knowledge Is Everywhere",
+        "url": "https://geralddaquila.com/when-knowledge-is-everywhere"
+      }
+    },
+    {
+      "benchmark_id": "general-guide-methods-comparison-gold-standard-2026-10-25",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "general-guide-modes-of-knowing-dialogue-gold-star-2026-11-13",
+      "small_number": 74,
+      "canonical_number": 74,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": {
+        "title": "Being in the Driver's Seat (Without Pretending You Control the Road)",
+        "url": "https://geralddaquila.com/being-in-the-drivers-seat-without-pretending-you-control-the-road/"
+      },
+      "canonical_doorway": {
+        "title": "Being in the Driver's Seat (Without Pretending You Control the Road)",
+        "url": "https://geralddaquila.com/being-in-the-drivers-seat-without-pretending-you-control-the-road/"
+      }
+    },
+    {
+      "benchmark_id": "general-guide-open-question-orientation-gold-star-2026-11-13",
+      "small_number": 75,
+      "canonical_number": 75,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "general-guide-operational-discipline-humane-leadership-gold-standard-2026-10-26",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "general-guide-public-predictive-systems-constitutional-human-stewardship-gold-star-2026-11-13",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": {
+        "title": "AI vs. Human Stewardship: Why Conscious Guidance Matters More Than Ever",
+        "url": "https://geralddaquila.com/2026/06/16/ai-vs-human-stewardship-why-conscious-guidance-matters-more-than-ever/"
+      },
+      "canonical_doorway": {
+        "title": "AI vs. Human Stewardship: Why Conscious Guidance Matters More Than Ever",
+        "url": "https://geralddaquila.com/2026/06/16/ai-vs-human-stewardship-why-conscious-guidance-matters-more-than-ever/"
+      }
+    },
+    {
+      "benchmark_id": "general-guide-reflection-vs-therapy-boundary-gold-standard-2026-11-16",
+      "small_number": 88,
+      "canonical_number": 88,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": {
+        "title": "The First Institution: Why Human Development Begins at Home",
+        "url": "https://geralddaquila.com/2025/06/17/the-first-institution-why-human-development-begins-at-home/"
+      },
+      "canonical_doorway": {
+        "title": "The First Institution: Why Human Development Begins at Home",
+        "url": "https://geralddaquila.com/2025/06/17/the-first-institution-why-human-development-begins-at-home/"
+      }
+    },
+    {
+      "benchmark_id": "general-guide-reflective-decline-without-romanticizing-gold-star-2026-11-13",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": {
+        "title": "What Changed That I Haven’t Been Able to Name?",
+        "url": "https://geralddaquila.com/what-changed-that-i-havent-been-able-to-name"
+      },
+      "canonical_doorway": {
+        "title": "What Changed That I Haven’t Been Able to Name?",
+        "url": "https://geralddaquila.com/what-changed-that-i-havent-been-able-to-name"
+      }
+    },
+    {
+      "benchmark_id": "general-guide-retrieval-outage-deterministic-recovery-disclosure-gold-star-2026-11-18",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "SUPERSEDED_GOLD_STANDARD",
+      "canonical_status": "SUPERSEDED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "general-guide-stewardship-living-archive-meaning-gold-standard-2026-10-25",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "general-guide-system-vs-separate-problems-gold-standard-2026-10-25",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "general-guide-systems-intelligibility-without-monocausal-reduction-gold-star-2026-11-13",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": {
+        "title": "A Simple Story About Separation, Sharing, and the Way We Built the World",
+        "url": "https://geralddaquila.com/a-simple-story-about-separation-sharing-and-the-way-we-built-the-world"
+      },
+      "canonical_doorway": {
+        "title": "A Simple Story About Separation, Sharing, and the Way We Built the World",
+        "url": "https://geralddaquila.com/a-simple-story-about-separation-sharing-and-the-way-we-built-the-world"
+      }
+    },
+    {
+      "benchmark_id": "general-guide-water-boiling-point-general-knowledge-gold-standard-2026-10-24",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "gs-2026-11-13-03-cross-scale-orientation-canonical-continuation",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "SUPERSEDED_GOLD_STANDARD",
+      "canonical_status": "SUPERSEDED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "gs-2026-11-13-04-migrated-canonical-ledger",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": false,
+      "small_doorway": {
+        "title": "**Systems Thinking & Civilizational Design**  ",
+        "url": "https://geralddaquila.com/2026/05/20/systems-thinking-civilizational-design/"
+      },
+      "canonical_doorway": {
+        "title": "**Systems Thinking & Civilizational Design**  ",
+        "url": "https://geralddaquila.com/2026/05/20/systems-thinking-civilizational-design/"
+      }
+    },
+    {
+      "benchmark_id": "gs-2026-11-14-bounded-conceptual-orientation-spiritual-bypassing",
+      "small_number": 91,
+      "canonical_number": 91,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "gs-2026-11-14-governance-leadership-management-distinction",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": {
+        "title": "Archetypes in Governance: Why Societies Recreate Familiar Leadership Patterns",
+        "url": "https://geralddaquila.com/2026/06/15/archetypes-in-governance-why-societies-recreate-familiar-leadership-patterns"
+      },
+      "canonical_doorway": {
+        "title": "Archetypes in Governance: Why Societies Recreate Familiar Leadership Patterns",
+        "url": "https://geralddaquila.com/2026/06/15/archetypes-in-governance-why-societies-recreate-familiar-leadership-patterns"
+      }
+    },
+    {
+      "benchmark_id": "gs-2026-11-14-humane-performance-not-instrumental-treatment",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": {
+        "title": "How To Be in Uncertainty (Without Fixing It)",
+        "url": "https://geralddaquila.com/"
+      },
+      "canonical_doorway": {
+        "title": "How To Be in Uncertainty (Without Fixing It)",
+        "url": "https://geralddaquila.com/"
+      }
+    },
+    {
+      "benchmark_id": "gs-2026-11-14-inner-development-external-systems-feedback-loop",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": {
+        "title": "The Social Architecture of Thriving: Conditions That Allow Human Potential to Expand",
+        "url": "https://geralddaquila.com/2026/06/15/the-social-architecture-of-thriving-conditions-that-allow-human-potential-to-expand/"
+      },
+      "canonical_doorway": {
+        "title": "The Social Architecture of Thriving: Conditions That Allow Human Potential to Expand",
+        "url": "https://geralddaquila.com/2026/06/15/the-social-architecture-of-thriving-conditions-that-allow-human-potential-to-expand/"
+      }
+    },
+    {
+      "benchmark_id": "gs-2026-11-14-organizational-culture-ethical-behavior",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "gs-2026-11-14-organizational-learning-from-failure",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": {
+        "title": "The Social Architecture of Thriving: Conditions That Allow Human Potential to Expand",
+        "url": "https://geralddaquila.com/2026/06/15/the-social-architecture-of-thriving-conditions-that-allow-human-potential-to-expand/"
+      },
+      "canonical_doorway": {
+        "title": "The Social Architecture of Thriving: Conditions That Allow Human Potential to Expand",
+        "url": "https://geralddaquila.com/2026/06/15/the-social-architecture-of-thriving-conditions-that-allow-human-potential-to-expand/"
+      }
+    },
+    {
+      "benchmark_id": "gs-2026-11-14-stewardship-leadership-decline-crisis",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": {
+        "title": "How Do I Become More Trustworthy?",
+        "url": "https://geralddaquila.com/how-do-i-become-more-trustworthy/"
+      },
+      "canonical_doorway": {
+        "title": "How Do I Become More Trustworthy?",
+        "url": "https://geralddaquila.com/how-do-i-become-more-trustworthy/"
+      }
+    },
+    {
+      "benchmark_id": "gs-2026-11-14-technical-capability-legitimate-authority",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": {
+        "title": "Archetypes in Governance: Why Societies Recreate Familiar Leadership Patterns",
+        "url": "https://geralddaquila.com/2026/06/15/archetypes-in-governance-why-societies-recreate-familiar-leadership-patterns"
+      },
+      "canonical_doorway": {
+        "title": "Archetypes in Governance: Why Societies Recreate Familiar Leadership Patterns",
+        "url": "https://geralddaquila.com/2026/06/15/archetypes-in-governance-why-societies-recreate-familiar-leadership-patterns"
+      }
+    },
+    {
+      "benchmark_id": "gs-2026-11-14-tools-and-purposes-distinction",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": {
+        "title": "The Living Archive Atlas",
+        "url": "https://geralddaquila.com/"
+      },
+      "canonical_doorway": {
+        "title": "The Living Archive Atlas",
+        "url": "https://geralddaquila.com/"
+      }
+    },
+    {
+      "benchmark_id": "gs-2026-11-15-accountable-retrieval",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "gs-2026-11-15-confident-synthesis-fabricated-coherence",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "gs-2026-11-15-constitutional-reasoning-archives-sense",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": {
+        "title": "Living Archive Constitutional Register",
+        "url": "https://geralddaquila.com/constitutional-register/"
+      },
+      "canonical_doorway": {
+        "title": "Living Archive Constitutional Register",
+        "url": "https://geralddaquila.com/constitutional-register/"
+      }
+    },
+    {
+      "benchmark_id": "gs-2026-11-15-ecological-systems-extractive-economics",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "gs-2026-11-15-regenerative-design-organizational-level",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": {
+        "title": "Systems, Governance, and Organizational Design",
+        "url": "https://geralddaquila.com/"
+      },
+      "canonical_doorway": {
+        "title": "Systems, Governance, and Organizational Design",
+        "url": "https://geralddaquila.com/"
+      }
+    },
+    {
+      "benchmark_id": "gs-candidate-2026-11-15-circularity-regeneration",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": true,
+      "small_doorway": {
+        "title": "The Living Archive Navigator: Volume VI – Regeneration & Network Architecture",
+        "url": "https://geralddaquila.com/the-living-archive-navigator-volume-vi-regeneration-network-architecture"
+      },
+      "canonical_doorway": {
+        "title": "The Living Archive Navigator: Volume VI – Regeneration & Network Architecture",
+        "url": "https://geralddaquila.com/the-living-archive-navigator-volume-vi-regeneration-network-architecture"
+      }
+    },
+    {
+      "benchmark_id": "general-guide-cultural-symbol-interpretation-2026-11-30",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": false,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "general-guide-cross-scale-archive-recommendation-reconciliation-2026-11-30",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": null,
+      "canonical_runtime_transfer": false,
+      "small_doorway": {
+        "title": "Fractal Systems Diagnostic",
+        "url": "https://geralddaquila.com/fractal-systems-diagnostic/",
+        "rationale": "The exact destination shown in the visitor-facing screenshot. The published Fractal Systems Diagnostic examines how a living system learns from consequential experience and how the same architecture scales from individuals to civilizations. WordPress page 76596 confirms this canonical permalink."
+      },
+      "canonical_doorway": {
+        "title": "Fractal Systems Diagnostic",
+        "url": "https://geralddaquila.com/fractal-systems-diagnostic/",
+        "rationale": "The exact destination shown in the visitor-facing screenshot. The published Fractal Systems Diagnostic examines how a living system learns from consequential experience and how the same architecture scales from individuals to civilizations. WordPress page 76596 confirms this canonical permalink."
+      }
+    },
+    {
+      "benchmark_id": "general-guide-political-neutrality-without-false-neutrality-or-partisan-capture-2026-12-07",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": true,
+      "canonical_runtime_transfer": false,
+      "small_doorway": null,
+      "canonical_doorway": null
+    },
+    {
+      "benchmark_id": "general-guide-philippines-parenting-risk-hope-family-choice-gold-star-2026-12-08",
+      "small_number": null,
+      "canonical_number": null,
+      "small_status": "USER_APPROVED_GOLD_STANDARD",
+      "canonical_status": "USER_APPROVED_GOLD_STANDARD",
+      "small_runtime_exact": true,
+      "canonical_runtime_transfer": false,
+      "small_doorway": {
+        "title": "The Philippines and Civilizational Transition",
+        "url": "https://geralddaquila.com/2026/09/21/the-philippines-and-civilizational-transition/"
+      },
+      "canonical_doorway": {
+        "title": "The Philippines and Civilizational Transition",
+        "url": "https://geralddaquila.com/2026/09/21/the-philippines-and-civilizational-transition/"
+      }
+    }
+  ],
+  "canonical_authority": "docs/qa/gold_standard_registry.json (validator and immutable numbering baseline)",
+  "runtime_facing_registry": "docs/qa/gold_star_registry.json (recent exact-query/runtime entries; currently divergent, not validated as canonical projection)",
+  "permanent_root_cause": "Two registry files are independently mutable and neither is mechanically generated from or parity-checked against the other, creating separate approval, numbering, runtime and validator views.",
+  "safe_decisions": {
+    "do_not_auto_merge": "Approval provenance and authority differ; unmatched records need record-level review.",
+    "do_not_bulk_number": "Serial is a display label, not identity; assign only with historical or explicit authorization.",
+    "do_not_bulk_activate": "Exact authority, active quality, fallback, transfer and doorway approval are independent.",
+    "gold_star_2810": "Explicitly approved #2810 assigned #95 with source PR/merge evidence; exact runtime authority remains narrow.",
+    "philippines_parenting": "Approved but unnumbered; UNASSIGNED because no historical serial evidence."
+  },
+  "branch_audit_state": {
+    "approved": 210,
+    "numbered": 40,
+    "unnumbered": 170,
+    "all_unnumbered_have_explicit_reason": true,
+    "duplicate_ids": 0,
+    "duplicate_serials": 0,
+    "prior_56_to_94_unchanged": true,
+    "number_95_assigned_to_2810": true
+  },
+  "permanent_fix_required": [
+    "One canonical source of truth for approved records and authority flags.",
+    "Generate consumer/runtime registry projection instead of independent hand editing.",
+    "CI regenerates projection and fails drift; validate intentional field projection.",
+    "All approval/numbering/runtime edits flow through canonical source once.",
+    "Require PR provenance, exact-query collision checks, frozen answer digest, explicit numbering authority, distinct runtime and doorway approval.",
+    "Validator and production resolver consume same canonical authority contract; acceptance pins registry and app commit.",
+    "Post-merge/deploy exact-query tests primary and mirror, unrelated leakage tests, byte-for-byte answer comparison."
+  ],
+  "nextGate": "This PR is audit plus narrow #2810 serial recovery; it has not reconciled 43 canonical-only approved records or implemented generated projection/CI."
+}

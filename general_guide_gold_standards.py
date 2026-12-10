@@ -21,32 +21,10 @@ _ELIGIBLE_STATUSES = {
 }
 
 
-def _normalize_question(value: Any) -> str:
-    # Browsers, keyboards, and text pipelines can change typographic apostrophes
-    # without changing the visitor's question. Canonicalize those variants so
-    # exact approved standards still apply, while keeping matching non-fuzzy.
-    text = str(value or "").translate(str.maketrans({
-        # Normalize browser/editor dash variants so an exact visitor question
-        # cannot bypass an approved release review merely because typography
-        # changed in transit.
-        "\u2010": "-",  # hyphen
-        "\u2011": "-",  # non-breaking hyphen
-        "\u2012": "-",  # figure dash
-        "\u2013": "-",  # en dash
-        "\u2014": "-",  # em dash
-        "\u2212": "-",  # minus sign
-        "\u2018": "'",
-        "\u2019": "'",
-        "\u02bc": "'",
-        "\uff07": "'",
-    }))
-    normalized = re.sub(r"\s+", " ", text).strip().casefold()
-    # Some browser and transport paths retain harmless terminal whitespace or
-    # punctuation variants. Remove terminal punctuation and collapse any
-    # whitespace exposed by that removal before exact registry lookup.
-    normalized = re.sub(r"[?.!]+$", "", normalized).strip()
-    return normalized
-
+try:
+    from scripts.gold_star_exact_query_contract import normalize_exact_query as _normalize_question
+except ModuleNotFoundError:
+    from gold_star_exact_query_contract import normalize_exact_query as _normalize_question
 
 def load_approved_standards() -> Dict[str, Dict[str, Any]]:
     """Load exact approved answers and explicitly authorized exact-query release candidates."""
