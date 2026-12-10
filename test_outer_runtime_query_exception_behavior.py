@@ -7,6 +7,8 @@ from unittest.mock import patch
 
 from starlette.requests import Request
 from starlette.responses import StreamingResponse
+from starlette.testclient import TestClient
+from fastapi import FastAPI
 
 # Import actual middleware without loading provider services; guide_runtime
 # still verifies the protected use_core.py blob before importing this stub.
@@ -52,7 +54,7 @@ class OuterRuntimeQueryExceptionBehaviorTests(unittest.IsolatedAsyncioTestCase):
         }
         with patch("gold_star_response_floor.apply_response_floor_boundary", return_value=(bounded, 200)):
             result = await guide_runtime._guide_outer_query_failure_recovery(make_request(), call_next)
-        body = json.loads(b"".join([chunk async for chunk in result.body_iterator]))
+        body = json.loads(result.body)
         self.assertEqual(result.status_code, 200)
         self.assertEqual(body["response"], "Substantive bounded recovery.")
         self.assertEqual(result.headers.get("x-test"), "preserved")
@@ -66,7 +68,7 @@ class OuterRuntimeQueryExceptionBehaviorTests(unittest.IsolatedAsyncioTestCase):
         bounded = {"ok": False, "response": "", "visitor_transport_recovery": {"answer_recovered": False}}
         with patch("gold_star_response_floor.apply_response_floor_boundary", return_value=(bounded, 503)):
             result = await guide_runtime._guide_outer_query_failure_recovery(make_request(), call_next)
-        body = json.loads(b"".join([chunk async for chunk in result.body_iterator]))
+        body = json.loads(result.body)
         self.assertEqual(result.status_code, 503)
         self.assertEqual(body["message"], "original failure")
 
