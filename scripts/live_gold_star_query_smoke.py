@@ -35,7 +35,7 @@ OVERLOAD_QUERY = "How can a person develop discernment under conditions of overl
 SOCIAL_JUDGMENT_QUERY = "How do fear, identity, belonging, and status influence judgment?"
 INTEGRATION_QUERY = "What does integration mean across cognitive, emotional, ethical, and spiritual dimensions?"
 from discernment_under_overload_contract import evaluate_discernment_under_overload_response
-from social_judgment_mechanism_contract import evaluate_social_judgment_mechanism_response
+from social_judgment_mechanism_contract import evaluate_social_judgment_mechanism_response, social_judgment_recovery_response
 from four_dimension_integration_contract import evaluate_four_dimension_integration_response
 RECORD = next(
     item for item in REGISTRY["exact_query_release_candidates"]
@@ -149,6 +149,14 @@ def validate_case(service: str, kind: str, payload: dict) -> str:
             f"processing={payload.get('processing')}; route_source={payload.get('route_source')}"
         )
     elif kind == "social_judgment":
+        expected_social_judgment = social_judgment_recovery_response()
+        if answer != expected_social_judgment:
+            raise AssertionError(
+                f"{service} social-judgment canonical answer drift: got {len(answer)} chars; "
+                f"expected {len(expected_social_judgment)} chars; provider={payload.get('provider')}, "
+                f"processing={payload.get('processing')}, route_source={payload.get('route_source')}"
+            )
+        print(f"{service} social-judgment canonical recovery equality PASS; chars={len(answer)}")
         report = evaluate_social_judgment_mechanism_response(answer)
         if report.get("status") == "fail":
             raise AssertionError(
