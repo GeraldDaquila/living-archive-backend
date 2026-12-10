@@ -579,3 +579,60 @@ def test_active_use_core_visitor_query_resolves_exact_gold_star_before_retrieval
     assert "if exact_gold_standard is None:" in handler
     assert progressive > resolver
     assert "if exact_gold_standard is None:" in handler[progressive - 360:progressive]
+
+
+def test_public_api_asgi_path_returns_substantive_constitutional_resilience_recovery(monkeypatch):
+    """Exercise the app's real outer visitor boundary for the screenshot query."""
+    import json
+    from fastapi.testclient import TestClient
+    import main
+    from deterministic_answer_recovery import compose_recovery
+
+    query = "What does constitutional reasoning contribute to institutional resilience?"
+
+    # Keep Gold Star authority inactive for this novel query. The actual main.app
+    # and final response floor remain in place; only the inner route adapter is
+    # replaced so provider/retrieval availability cannot obscure this regression.
+    monkeypatch.setattr(main, "_resolve_exact_guide_gold_standard", lambda value: None)
+    monkeypatch.setattr(main, "_apply_exact_gold_standard_authority_to_payload", lambda value: value)
+    monkeypatch.setattr(main, "_apply_registered_personal_decision_agency_contract", lambda value, question: value)
+    monkeypatch.setattr(main, "is_ai_workforce_restructuring_question", lambda value: False)
+    monkeypatch.setattr(main, "_guide_enforce_terminal_doorway_policy", lambda value, question: value)
+    monkeypatch.setattr(main, "_gold_star_doorway_omission_is_justified", lambda standard: False)
+
+    async def deterministic_inner_request(scope, receive, send):
+        raw = await main._use_request_body(receive)
+        request_payload = json.loads(raw.decode("utf-8")) if raw else {}
+        actual_query = str(request_payload.get("query") or "")
+        answer = compose_recovery(actual_query)
+        await main._use_send_json(send, {
+            "ok": True,
+            "query": actual_query,
+            "intent": "TOPICAL_INQUIRY",
+            "response": answer,
+            "route_source": "guide_constitutional_resilience_recovery",
+            "response_provenance": {"class": "deterministic_recovery"},
+        })
+
+    monkeypatch.setattr(main, "_use_request_boundary", deterministic_inner_request)
+    response = TestClient(main.app).post("/api/query", json={"query": query})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["ok"] is True
+    assert body["route_source"] == "guide_constitutional_resilience_recovery"
+    answer = body["response"].casefold()
+    for mechanism in (
+        "shared rules and principles",
+        "resolve disputes and review decisions",
+        "legitimate dissent",
+        "accountable adaptation",
+        "shocks or change",
+    ):
+        assert mechanism in answer
+    assert "the question about" not in answer
+    assert "a useful answer should distinguish" not in answer
+    assert body["gold_star_v2_quality_floor"]["status"] == "pass"
+    assert body["gold_star_v2_quality_floor"]["answer_envelope"]["route"]["source"] == (
+        "guide_constitutional_resilience_recovery"
+    )
