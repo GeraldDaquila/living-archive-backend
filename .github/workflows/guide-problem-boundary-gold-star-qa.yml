@@ -66,7 +66,13 @@ jobs:
       - name: Compile changed runtime units
         run: python -m py_compile main.py deterministic_answer_recovery.py general_guide_composition.py scripts/validate_gold_star_registry.py scripts/guide_problem_boundary_api_smoke.py
       - name: Validate canonical Gold Star registry
-        run: python scripts/validate_gold_star_registry.py
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            # Stage 1 PR lane permits isolated bake/evidence capture; strict admission runs after bake on trusted main.
+            python scripts/validate_gold_star_registry.py --candidate-prebake
+          else
+            python scripts/validate_gold_star_registry.py
+          fi
       - name: Run focused and adjacent regression suites
         run: |
           PYTHONPATH=. python -m pytest -q \
