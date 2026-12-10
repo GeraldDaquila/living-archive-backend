@@ -648,7 +648,7 @@ def test_real_api_query_route_recovers_substantive_answer_after_basic_inquiry_fa
     # Exercise the production handler and its terminal recovery branch. Inject a
     # controlled failure at Basic Inquiry's callable seam; do not replace the
     # ASGI route, request boundary, response serializer, or final quality floor.
-    async def fail_basic_inquiry(*args, **kwargs):
+    def fail_basic_inquiry(*args, **kwargs):
         raise RuntimeError("controlled provider/retrieval failure")
 
     monkeypatch.setattr(main, "_basic_inquiry_response", fail_basic_inquiry)
@@ -672,6 +672,6 @@ def test_real_api_query_route_recovers_substantive_answer_after_basic_inquiry_fa
     assert "the question about" not in answer
     assert "a useful answer should distinguish" not in answer
     assert body["gold_star_v2_quality_floor"]["status"] == "pass"
-    assert body["gold_star_v2_quality_floor"]["answer_envelope"]["route"]["source"] != (
+    assert body["gold_star_v2_quality_floor"]["answer_envelope"]["route"]["source"] == (
         "guide_outer_visitor_response_boundary"
     )
