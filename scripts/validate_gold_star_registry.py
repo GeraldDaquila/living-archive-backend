@@ -715,7 +715,7 @@ def validate_new_approval_live_render_evidence(current_records, base_records):
             and bool(str(record.get("elevation_approval_evidence") or "").strip())
             and isinstance(provenance, dict)
             and bool(str(provenance.get("evidence_boundary") or "").strip())
-            and provenance.get("live_render_evidence_status") == "NOT_COLLECTED_NOT_CLAIMED"
+            and provenance.get("live_render_evidence_status") in {"NOT_COLLECTED_NOT_CLAIMED", "USER_REVIEWED_SCREENSHOT_EXACT_QUERY_ONLY"}
             and "live_render_verification" not in provenance
         )
         if standalone_exemplar:
