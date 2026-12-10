@@ -75,7 +75,7 @@ def test_provider_independent_recovery_answers_constitutional_resilience_questio
     from deterministic_answer_recovery import compose_recovery
 
     response = compose_recovery(QUERY)
-    paragraphs = [part.strip() for part in response.split("\\n\\n") if part.strip()]
+    paragraphs = [part.strip() for part in response.split("\n\n") if part.strip()]
     assert len(paragraphs) == 3
     for mechanism in (
         "shared rules and principles",
