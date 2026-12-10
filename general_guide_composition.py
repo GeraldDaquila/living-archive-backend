@@ -3710,6 +3710,19 @@ def _has_direct_answer_opening(query: str, response: str) -> bool:
     text = _sanitize_candidate(response)
     if not text:
         return False
+
+    # The supported four-dimension integration recovery is a validated direct
+    # answer contract. Admit its definition-led opening at the final answer-first
+    # gate rather than letting a generic lexical opening check erase it after
+    # the response floor has already validated and restored the visitor answer.
+    from four_dimension_integration_contract import (
+        requires_four_dimension_integration_contract,
+        evaluate_four_dimension_integration_response,
+    )
+    if requires_four_dimension_integration_contract(query):
+        if evaluate_four_dimension_integration_response(text).get("status") != "fail":
+            return True
+
     first_paragraph = re.split(r"\n\s*\n+", text, maxsplit=1)[0].strip()
     first_sentence_match = re.match(r"(.+?[.!?])(?:\s|$)", first_paragraph)
     first_sentence = (first_sentence_match.group(1) if first_sentence_match else first_paragraph).strip()
