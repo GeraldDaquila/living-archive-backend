@@ -17160,7 +17160,6 @@
       "doorway_status": "VERIFIED_CANONICAL_DESTINATION",
       "observed_doorway_title": "Institutional Cornerstones",
       "doorway_note": "The live response shows a Continue Exploring card titled Institutional Cornerstones. The canonical published page was verified as WordPress page 75221 at /institutional-cornerstones-2/; the similarly titled /institutional-cornerstones/ page is explicitly superseded and not used.",
-      "rating_out_of_10": 9.6,
       "assistant_assessment_out_of_10": 9.6,
       "approval_state": "User-approved response-quality exemplar; runtime exact-answer admission remains HOLD pending a pinned candidate visitor outcome that returns the frozen answer and separate Stage 2 owner acceptance.",
       "user_reviewed_response": true,
@@ -17281,7 +17280,8 @@
         "deterministic_fallback_eligible": false,
         "reasoning_family": "social_influences_on_judgment",
         "abstention_boundary": "Do not infer that social influence makes a specific judgment false; do not transfer this answer's examples, wording, or doorway to unrelated questions.",
-        "exact_question_only_serving": true
+        "exact_question_only_serving": true,
+        "transferable_discipline": "Explain how fear, identity, belonging, and status can shape judgment by distinguishing social pressure and emotional salience from evidence; invite independent examination of claims, motives, and consequences without treating influence as proof of falsity or prescribing a single conclusion."
       },
       "reasoning_family": "social_influences_on_judgment",
       "transferable_lesson": "Assess social influences on judgment by tracing how threat salience, identity protection, belonging incentives, and status-based credibility interact to shape attention, evidence weighting, dissent, and correction.",
