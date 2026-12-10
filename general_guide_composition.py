@@ -8473,13 +8473,12 @@ def compose(
             evaluation_schema_fingerprint
         )
 
-    if evaluation is None and cross_scale_reconciliation_plan is None and not _requires_fresh_provider_composition(question):
-        # Do not write here. The outermost visitor serializer must first certify
-        # the exact final answer and HTTP status after every downstream mutation.
     # Quality adjudication must precede cache staging. Rejected non-answers
     # must not be persisted and later re-served as composition candidates.
     candidate = enforce_final_response_quality_floor(question, candidate)
-    stage_pending_composition_cache(cache_key, candidate, question)
+    if evaluation is None and cross_scale_reconciliation_plan is None and not _requires_fresh_provider_composition(question):
+        # Only cache eligible candidates after the final quality floor passes.
+        stage_pending_composition_cache(cache_key, candidate, question)
     return candidate
 
 
