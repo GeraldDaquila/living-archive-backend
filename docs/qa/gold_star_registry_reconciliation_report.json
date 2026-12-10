@@ -1,20 +1,20 @@
 {
-  "audit_version": "1.0",
+  "audit_version": "1.1",
   "generated_from_ref": "main",
   "small_registry_path": "docs/qa/gold_star_registry.json",
   "canonical_validator_registry_path": "docs/qa/gold_standard_registry.json",
   "finding": "Two files have overlapping but non-identical record sets and differing record metadata. No automatic merge, numbering assignment, or runtime authority promotion is safe until an explicit ownership/projection policy is approved.",
   "counts": {
-    "small_records": 252,
+    "small_registry_records": 252,
     "small_approved": 210,
-    "canonical_records": 288,
+    "canonical_validator_records": 288,
     "canonical_approved": 246,
-    "small_only": 9,
-    "canonical_only": 45,
-    "overlap": 243,
-    "approved_small_only": 8,
-    "approved_canonical_only": 43,
-    "numbering_conflicts": 2
+    "shared_records": 243,
+    "small_only_records": 9,
+    "canonical_only_records": 45,
+    "small_only_approved": 8,
+    "canonical_only_approved": 43,
+    "numbering_conflicts_shared": 2
   },
   "small_only_ids": [
     "general-guide-leader-dissent-systemic-blindspot-2026-12-07",
@@ -908,5 +908,35 @@
         "url": "https://geralddaquila.com/2026/09/21/the-philippines-and-civilizational-transition/"
       }
     }
-  ]
+  ],
+  "canonical_authority": "docs/qa/gold_standard_registry.json (validator and immutable numbering baseline)",
+  "runtime_facing_registry": "docs/qa/gold_star_registry.json (recent exact-query/runtime entries; currently divergent, not validated as canonical projection)",
+  "permanent_root_cause": "Two registry files are independently mutable and neither is mechanically generated from or parity-checked against the other, creating separate approval, numbering, runtime and validator views.",
+  "safe_decisions": {
+    "do_not_auto_merge": "Approval provenance and authority differ; unmatched records need record-level review.",
+    "do_not_bulk_number": "Serial is a display label, not identity; assign only with historical or explicit authorization.",
+    "do_not_bulk_activate": "Exact authority, active quality, fallback, transfer and doorway approval are independent.",
+    "gold_star_2810": "Explicitly approved #2810 assigned #95 with source PR/merge evidence; exact runtime authority remains narrow.",
+    "philippines_parenting": "Approved but unnumbered; UNASSIGNED because no historical serial evidence."
+  },
+  "branch_audit_state": {
+    "approved": 210,
+    "numbered": 40,
+    "unnumbered": 170,
+    "all_unnumbered_have_explicit_reason": true,
+    "duplicate_ids": 0,
+    "duplicate_serials": 0,
+    "prior_56_to_94_unchanged": true,
+    "number_95_assigned_to_2810": true
+  },
+  "permanent_fix_required": [
+    "One canonical source of truth for approved records and authority flags.",
+    "Generate consumer/runtime registry projection instead of independent hand editing.",
+    "CI regenerates projection and fails drift; validate intentional field projection.",
+    "All approval/numbering/runtime edits flow through canonical source once.",
+    "Require PR provenance, exact-query collision checks, frozen answer digest, explicit numbering authority, distinct runtime and doorway approval.",
+    "Validator and production resolver consume same canonical authority contract; acceptance pins registry and app commit.",
+    "Post-merge/deploy exact-query tests primary and mirror, unrelated leakage tests, byte-for-byte answer comparison."
+  ],
+  "nextGate": "This PR is audit plus narrow #2810 serial recovery; it has not reconciled 43 canonical-only approved records or implemented generated projection/CI."
 }
