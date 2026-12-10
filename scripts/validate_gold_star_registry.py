@@ -709,6 +709,7 @@ def validate_new_approval_live_render_evidence(current_records, base_records):
             and (capabilities.get("exact_answer_authority") is False or (capabilities.get("exact_answer_authority") is True and capabilities.get("exact_question_only_serving") is True and record.get("runtime_exact_query_authority") is True and record.get("expected_doorway") is None and record.get("doorway_status") != "APPROVED"))
             and capabilities.get("active_quality_contributor") is False
             and capabilities.get("deterministic_fallback_eligible") is False
+            and (record.get("runtime_exact_query_authority") is False or (record.get("runtime_exact_query_authority") is True and record.get("expected_doorway") is None and record.get("doorway_status") != "APPROVED"))
             and record.get("user_reviewed_response") is True
             and record.get("explicit_user_elevation_approval") is True
             and bool(str(record.get("elevation_approval_evidence") or "").strip())
