@@ -7,7 +7,6 @@ from unittest.mock import patch
 
 from starlette.requests import Request
 from starlette.responses import StreamingResponse
-from starlette.testclient import TestClient
 from fastapi import FastAPI
 
 # Import actual middleware without loading provider services; guide_runtime
@@ -41,6 +40,12 @@ def make_request(path="/api/query"):
     return Request(scope)
 
 
+async def response_json(result):
+    if hasattr(result, "body"):
+        return json.loads(result.body)
+    return json.loads(b"".join([chunk async for chunk in result.body_iterator]))
+
+
 class OuterRuntimeQueryExceptionBehaviorTests(unittest.IsolatedAsyncioTestCase):
     async def test_streamed_failed_envelope_is_recovered_and_json_body_returned(self):
         failure = {"ok": False, "query": "How do fear, identity, belonging, and status influence judgment?", "response": ""}
@@ -54,7 +59,7 @@ class OuterRuntimeQueryExceptionBehaviorTests(unittest.IsolatedAsyncioTestCase):
         }
         with patch("gold_star_response_floor.apply_response_floor_boundary", return_value=(bounded, 200)):
             result = await guide_runtime._guide_outer_query_failure_recovery(make_request(), call_next)
-        body = json.loads(result.body)
+        body = await response_json(result)
         self.assertEqual(result.status_code, 200)
         self.assertEqual(body["response"], "Substantive bounded recovery.")
         self.assertEqual(result.headers.get("x-test"), "preserved")
@@ -68,7 +73,7 @@ class OuterRuntimeQueryExceptionBehaviorTests(unittest.IsolatedAsyncioTestCase):
         bounded = {"ok": False, "response": "", "visitor_transport_recovery": {"answer_recovered": False}}
         with patch("gold_star_response_floor.apply_response_floor_boundary", return_value=(bounded, 503)):
             result = await guide_runtime._guide_outer_query_failure_recovery(make_request(), call_next)
-        body = json.loads(result.body)
+        body = await response_json(result)
         self.assertEqual(result.status_code, 503)
         self.assertEqual(body["message"], "original failure")
 
@@ -79,7 +84,7 @@ class OuterRuntimeQueryExceptionBehaviorTests(unittest.IsolatedAsyncioTestCase):
                 yield json.dumps(original).encode()
             return StreamingResponse(chunks(), status_code=200)
         result = await guide_runtime._guide_outer_query_failure_recovery(make_request(), call_next)
-        body = json.loads(b"".join([chunk async for chunk in result.body_iterator]))
+        body = await response_json(result)
         self.assertEqual(body, original)
         self.assertEqual(result.status_code, 200)
 
