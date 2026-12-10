@@ -578,4 +578,126 @@ def test_active_use_core_visitor_query_resolves_exact_gold_star_before_retrieval
     assert "if exact_gold_standard is not None:" in handler
     assert "if exact_gold_standard is None:" in handler
     assert progressive > resolver
-    assert "if exact_gold_standard is None:" in handler[progressive - 180:progressive]
+    assert "if exact_gold_standard is None:" in handler[progressive - 360:progressive]
+
+
+def test_public_api_asgi_path_returns_substantive_constitutional_resilience_recovery(monkeypatch):
+    """Exercise the app's real outer visitor boundary for the screenshot query."""
+    import json
+    from fastapi.testclient import TestClient
+    import main
+    from deterministic_answer_recovery import compose_recovery
+
+    query = "What does constitutional reasoning contribute to institutional resilience?"
+
+    # Keep Gold Star authority inactive for this novel query. The actual main.app
+    # and final response floor remain in place; only the inner route adapter is
+    # replaced so provider/retrieval availability cannot obscure this regression.
+    monkeypatch.setattr(main, "_resolve_exact_guide_gold_standard", lambda value: None)
+    monkeypatch.setattr(main, "_apply_exact_gold_standard_authority_to_payload", lambda value: value)
+    monkeypatch.setattr(main, "_apply_registered_personal_decision_agency_contract", lambda value, question: value)
+    monkeypatch.setattr(main, "is_ai_workforce_restructuring_question", lambda value: False)
+    monkeypatch.setattr(main, "_guide_enforce_terminal_doorway_policy", lambda value, question: value)
+    monkeypatch.setattr(main, "_gold_star_doorway_omission_is_justified", lambda standard: False)
+
+    async def deterministic_inner_request(scope, receive, send):
+        raw = await main._use_request_body(receive)
+        request_payload = json.loads(raw.decode("utf-8")) if raw else {}
+        actual_query = str(request_payload.get("query") or "")
+        answer = compose_recovery(actual_query)
+        await main._use_send_json(send, {
+            "ok": True,
+            "query": actual_query,
+            "intent": "TOPICAL_INQUIRY",
+            "response": answer,
+            "route_source": "guide_constitutional_resilience_recovery",
+            "response_provenance": {"class": "deterministic_recovery"},
+        })
+
+    monkeypatch.setattr(main, "_use_request_boundary", deterministic_inner_request)
+    response = TestClient(main.app).post("/api/query", json={"query": query})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["ok"] is True
+    assert body["route_source"] == "guide_constitutional_resilience_recovery"
+    answer = body["response"].casefold()
+    for mechanism in (
+        "shared rules and principles",
+        "resolve disputes and review decisions",
+        "legitimate dissent",
+        "accountable adaptation",
+        "shocks or change",
+    ):
+        assert mechanism in answer
+    assert "the question about" not in answer
+    assert "a useful answer should distinguish" not in answer
+    assert body["gold_star_v2_quality_floor"]["status"] == "pass"
+    assert body["gold_star_v2_quality_floor"]["answer_envelope"]["route"]["source"] == (
+        "guide_constitutional_resilience_recovery"
+    )
+
+
+
+def test_real_api_query_route_recovers_substantive_answer_after_basic_inquiry_failure(monkeypatch):
+    """Run the real ASGI /api/query route; force a dependency failure, not a route substitute."""
+    import main
+
+    query = "What does constitutional reasoning contribute to institutional resilience?"
+
+    # Exercise the production handler and its terminal recovery branch. Inject a
+    # controlled failure at Basic Inquiry's callable seam; do not replace the
+    # ASGI route, request boundary, response serializer, or final quality floor.
+    def fail_basic_inquiry(*args, **kwargs):
+        raise RuntimeError("controlled provider/retrieval failure")
+
+    monkeypatch.setattr(main, "_basic_inquiry_response", fail_basic_inquiry)
+    monkeypatch.setattr(main, "_fetch_terminal_recovery_context", lambda question: {})
+
+    from fastapi.testclient import TestClient
+    response = TestClient(main.app).post("/api/query", json={"query": query})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["ok"] is True
+    answer = str(body.get("response") or "").casefold()
+    for mechanism in (
+        "shared rules and principles",
+        "resolve disputes and review decisions",
+        "legitimate dissent",
+        "accountable adaptation",
+        "shocks or change",
+    ):
+        assert mechanism in answer
+    assert "the question about" not in answer
+    assert "a useful answer should distinguish" not in answer
+    # Regression for the observed live failure: subject-specific recovery must
+    # win before generic reflective-concept recovery, even after upstream failure.
+    assert answer.startswith("constitutional reasoning contributes to institutional resilience by")
+    assert "basic commitments, limits on authority, and decision procedures" in answer
+    assert len([paragraph for paragraph in answer.split("\n\n") if paragraph.strip()]) == 3
+    assert body["gold_star_v2_quality_floor"]["status"] == "pass"
+    assert body["gold_star_v2_quality_floor"]["answer_envelope"]["route"]["source"] == (
+        "guide_basic_inquiry_recovery"
+    )
+
+
+
+def test_basic_inquiry_deterministic_boundary_prioritizes_constitutional_resilience_contribution():
+    import main
+
+    query = "What does constitutional reasoning contribute to institutional resilience?"
+    result = main._basic_inquiry_round1_deterministic_response(query, {}, {})
+    answer = str(result.get("response") or "").casefold()
+
+    assert answer.startswith(
+        "constitutional reasoning contributes to institutional resilience by"
+    )
+    assert "basic commitments, limits on authority, and decision procedures" in answer
+    assert "resolve disputes and review decisions" in answer
+    assert "protects legitimate dissent" in answer
+    assert "accountable adaptation" in answer
+    assert "the question about" not in answer
+    assert "a useful answer should distinguish" not in answer
+    assert result["provider"] == "guide_constitutional_resilience_recovery"
+    assert result["llm_invoked"] is False

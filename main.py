@@ -1454,7 +1454,7 @@ def _guide_node_by_id(node_id):
     return None
 
 
-EXPECTED_CORE_BLOB_SHA = "013d13fae6cec02ccf78edd723ff76ac36746b8a"
+EXPECTED_CORE_BLOB_SHA = "3c36529a76023c5c8026ad4bd957bfa4c1e19a9c"
 _MAIN_PATH = Path(__file__).resolve()
 
 
@@ -9956,6 +9956,33 @@ def _basic_inquiry_round1_deterministic_response(query, interpretation, context_
     q = re.sub(r"\s+", " ", question).strip().casefold()
     # Shared finalization reads this on every branch, including early specialized paths.
     _deterministic_gold_star_application = None
+
+    # Visitor screenshot forensic fix: this contribution question must be
+    # answered directly at the Basic Inquiry deterministic boundary, before
+    # generic reflective/conceptual recovery can substitute meta-answer advice.
+    if (
+        re.search(r"\bconstitutional reasoning\b", q)
+        and re.search(r"\binstitutional resilience\b", q)
+        and re.search(r"\b(?:contribute|contribution|role|value|support)\b", q)
+    ):
+        from deterministic_answer_recovery import compose_recovery
+        _constitutional_resilience_answer = compose_recovery(question)
+        if (
+            _constitutional_resilience_answer
+            and _constitutional_resilience_answer.casefold().startswith(
+                "constitutional reasoning contributes to institutional resilience by"
+            )
+            and not general_guide_composition.is_meta_answer_failure(
+                _constitutional_resilience_answer
+            )
+        ):
+            return {
+                "response": _constitutional_resilience_answer,
+                "provider": "guide_constitutional_resilience_recovery",
+                "model": "deterministic-contract-recovery",
+                "quality_adjusted_llm_eligible": False,
+                "llm_invoked": False,
+            }
 
     # Superseded reciprocity definitions must not be recovered from the older
     # Archive glossary path. Route the community-purpose query and the earlier

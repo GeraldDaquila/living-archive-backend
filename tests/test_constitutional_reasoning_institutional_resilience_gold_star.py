@@ -71,6 +71,24 @@ def test_constitutional_resilience_answer_contains_five_distinct_mechanisms_and_
     assert "shocks, change, or internal conflict" in response
 
 
+def test_provider_independent_recovery_answers_constitutional_resilience_question():
+    from deterministic_answer_recovery import compose_recovery
+
+    response = compose_recovery(QUERY)
+    paragraphs = [part.strip() for part in response.split("\n\n") if part.strip()]
+    assert len(paragraphs) == 3
+    for mechanism in (
+        "shared rules and principles",
+        "resolve disputes and review decisions",
+        "legitimate dissent",
+        "accountable adaptation",
+        "shocks or change",
+    ):
+        assert mechanism in response
+    assert "The question about" not in response
+    assert "A useful answer should distinguish" not in response
+
+
 def test_canonical_doorway_is_verified_current_page_not_superseded_slug():
     fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
     doorway = fixture["doorway"]
@@ -78,3 +96,54 @@ def test_canonical_doorway_is_verified_current_page_not_superseded_slug():
     assert doorway["status"] == "publish"
     assert doorway["url"] == DOORWAY
     assert "/institutional-cornerstones/" not in doorway["url"]
+
+
+def test_final_response_quality_floor_rejects_screenshot_generic_template():
+    from general_guide_composition import enforce_final_response_quality_floor
+
+    screenshot_response = (
+        "The question about constitutional reasoning contribute to institutional resilience can be approached by first identifying the main issue and the decision or understanding at stake. "
+        "A useful answer should distinguish what is established from what is inferred rather than fill gaps with confidence.\n\n"
+        "The next step is to examine the most relevant facts, relationships, and plausible explanations. Ask which evidence would distinguish them, whose perspective may be missing, and whether any assumption is doing more work than the facts justify.\n\n"
+        "This provides a grounded starting point without pretending to know details the question has not supplied. Where the evidence is incomplete, say what can reasonably be concluded and what remains open, instead of replacing the answer with a generic refusal."
+    )
+    try:
+        enforce_final_response_quality_floor(QUERY, {"response": screenshot_response})
+    except ValueError as exc:
+        assert "quality floor" in str(exc)
+    else:
+        raise AssertionError("Known generic investigation-template answer escaped final quality floor")
+
+
+def test_final_response_quality_floor_accepts_approved_substantive_exemplar():
+    from general_guide_composition import enforce_final_response_quality_floor
+
+    fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    candidate = {"response": fixture["response"]}
+    result = enforce_final_response_quality_floor(QUERY, candidate)
+    assert result["final_response_quality_floor"] == "PASS"
+    for mechanism in (
+        "Stability through shared expectations",
+        "Conflict-resolution mechanisms",
+        "Adaptability with safeguards",
+        "Legitimacy and trust infrastructure",
+        "Governance architecture",
+    ):
+        assert mechanism in result["response"]
+    assert "structural scaffolding" in result["response"]
+
+
+def test_final_response_quality_floor_rejects_generic_template_for_other_query_too():
+    from general_guide_composition import enforce_final_response_quality_floor
+
+    generic = (
+        "The question can be approached by first identifying the main issue and decision at stake.\n\n"
+        "The next step is to examine the most relevant facts, relationships, and plausible explanations.\n\n"
+        "This provides a grounded starting point without pretending to know details the question has not supplied."
+    )
+    try:
+        enforce_final_response_quality_floor("How should a team handle conflict?", {"response": generic})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Generic process-template answer escaped final response quality floor")
