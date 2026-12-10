@@ -1,10 +1,29 @@
 """Behavioral regression for the registered outer recovery middleware."""
 import json
+import sys
+import types
 import unittest
 from unittest.mock import patch
 
 from starlette.requests import Request
 from starlette.responses import StreamingResponse
+
+# Import actual middleware without loading provider services; guide_runtime
+# still verifies the protected use_core.py blob before importing this stub.
+class StubApp:
+    def middleware(self, _kind):
+        return lambda fn: fn
+stub_core = types.ModuleType("use_core")
+stub_core.app = StubApp()
+sys.modules["use_core"] = stub_core
+for module_name, register_name in (
+    ("fsd_api", "register_fsd_routes"),
+    ("fsd_episode_api", "register_fsd_episode_routes"),
+    ("safety_cross_instance", "register_safety_cross_instance_routes"),
+):
+    module = types.ModuleType(module_name)
+    setattr(module, register_name, lambda *args, **kwargs: None)
+    sys.modules[module_name] = module
 
 import guide_runtime
 
