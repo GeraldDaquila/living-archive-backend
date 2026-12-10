@@ -39,8 +39,15 @@ jobs:
           python-version: "3.12"
       - name: Install test runner
         run: python -m pip install --disable-pip-version-check pytest
-      - name: Validate canonical Gold Star registry
-        run: python scripts/validate_gold_star_registry.py
+      - name: Validate canonical Gold Star registry at the correct approval stage
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            # PR candidate lane must permit Stage 1 bake/evidence generation.
+            # Strict admission is preserved for trusted main-branch pushes.
+            python scripts/validate_gold_star_registry.py --candidate-prebake
+          else
+            python scripts/validate_gold_star_registry.py
+          fi
       - name: Test authoritative intentional no-doorway behavior
         run: python -m pytest -q tests/test_general_guide_intentional_no_doorway.py
 
