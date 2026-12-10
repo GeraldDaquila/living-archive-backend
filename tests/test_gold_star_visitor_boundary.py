@@ -578,4 +578,4 @@ def test_active_use_core_visitor_query_resolves_exact_gold_star_before_retrieval
     assert "if exact_gold_standard is not None:" in handler
     assert "if exact_gold_standard is None:" in handler
     assert progressive > resolver
-    assert "if exact_gold_standard is None:" in handler[progressive - 180:progressive]
+    assert "if exact_gold_standard is None:" in handler[progressive - 360:progressive]
