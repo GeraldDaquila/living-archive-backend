@@ -670,7 +670,7 @@ DEPLOYMENT_FINGERPRINT = "USE-v489.311-source-derived"
 
 # === CANONICAL BUILD IDENTITY (excluded from payload hash) ===
 CANONICAL_BUILD_ID = "USE-BUILD-v489.311-canonical"
-CANONICAL_BUILD_PAYLOAD_SHA256 = "165f49e21e2bbafd97874bc9cf1034ed7ac1cecf6ed5cd816c0f49be59ae4727"
+CANONICAL_BUILD_PAYLOAD_SHA256 = "7594ffe361cf44f70f0b363cb4c41e147b3c1083095da5e9e16d10ad753ccdf5"
 # === END CANONICAL BUILD IDENTITY ===
 
 def _canonical_source_payload(source: str) -> str:
