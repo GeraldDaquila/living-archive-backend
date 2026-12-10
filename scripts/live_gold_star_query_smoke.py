@@ -149,14 +149,22 @@ def validate_case(service: str, kind: str, payload: dict) -> str:
             f"processing={payload.get('processing')}; route_source={payload.get('route_source')}"
         )
     elif kind == "social_judgment":
-        expected_social_judgment = social_judgment_recovery_response()
+        # Exact Gold Star authority belongs to the approved registry record.
+        # The provider-independent recovery helper is a separate response contract
+        # and must not be substituted for the registered immutable answer.
+        social_record = next(
+            item for item in REGISTRY["exact_query_release_candidates"]
+            if item.get("query") == SOCIAL_JUDGMENT_QUERY
+            and item.get("gold_star_capabilities", {}).get("exact_answer_authority") is True
+        )
+        expected_social_judgment = social_record["expected_response"]
         if answer != expected_social_judgment:
             raise AssertionError(
-                f"{service} social-judgment canonical answer drift: got {len(answer)} chars; "
+                f"{service} social-judgment approved registry answer drift: got {len(answer)} chars; "
                 f"expected {len(expected_social_judgment)} chars; provider={payload.get('provider')}, "
                 f"processing={payload.get('processing')}, route_source={payload.get('route_source')}"
             )
-        print(f"{service} social-judgment canonical recovery equality PASS; chars={len(answer)}")
+        print(f"{service} social-judgment approved registry equality PASS; chars={len(answer)}")
         report = evaluate_social_judgment_mechanism_response(answer)
         if report.get("status") == "fail":
             raise AssertionError(
