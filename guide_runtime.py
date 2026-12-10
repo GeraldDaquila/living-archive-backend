@@ -224,17 +224,25 @@ async def _guide_outer_query_failure_recovery(request, call_next):
     if request.url.path not in {"/api/query", "/"}:
         return response
     try:
-        # call_next commonly returns a streaming response without .body.
-        # Consume and restore the body explicitly so this boundary actually
-        # examines the exception envelope instead of silently skipping it.
+        # call_next yields a streaming response. Buffer this JSON-only endpoint
+        # and rebuild both recovered and unchanged responses; never return an
+        # already-consumed body iterator.
         body_chunks = [chunk async for chunk in response.body_iterator]
         response_body = b"".join(body_chunks)
         payload = _guide_boundary_json.loads(response_body)
         if not isinstance(payload, dict) or payload.get("ok") is not False:
-            return response
+            return _GuideBoundaryJSONResponse(
+                status_code=response.status_code, content=payload,
+                headers={key: value for key, value in response.headers.items()
+                         if key.lower() not in {"content-length", "content-type"}},
+            )
         query = str(payload.get("query") or "").strip()
         if not query:
-            return response
+            return _GuideBoundaryJSONResponse(
+                status_code=response.status_code, content=payload,
+                headers={key: value for key, value in response.headers.items()
+                         if key.lower() not in {"content-length", "content-type"}},
+            )
         from gold_star_response_floor import apply_response_floor_boundary
         recovered, status = apply_response_floor_boundary(
             query, payload, int(response.status_code), exact_standard=False
@@ -250,11 +258,15 @@ async def _guide_outer_query_failure_recovery(request, call_next):
             recovered["route_source"] = "guide_runtime_outer_failure_boundary"
             print("The Guide runtime outer boundary: recovered bounded answer from query exception envelope.")
             return _GuideBoundaryJSONResponse(
-                status_code=status,
-                content=recovered,
+                status_code=status, content=recovered,
                 headers={key: value for key, value in response.headers.items()
                          if key.lower() not in {"content-length", "content-type"}},
             )
+        return _GuideBoundaryJSONResponse(
+            status_code=response.status_code, content=payload,
+            headers={key: value for key, value in response.headers.items()
+                     if key.lower() not in {"content-length", "content-type"}},
+        )
     except Exception as boundary_exc:
         print(f"The Guide runtime outer failure recovery stayed safely closed: {type(boundary_exc).__name__}.")
-    return response
+        return response
