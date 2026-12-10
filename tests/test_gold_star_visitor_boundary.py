@@ -636,3 +636,42 @@ def test_public_api_asgi_path_returns_substantive_constitutional_resilience_reco
     assert body["gold_star_v2_quality_floor"]["answer_envelope"]["route"]["source"] == (
         "guide_constitutional_resilience_recovery"
     )
+
+
+
+def test_real_api_query_route_recovers_substantive_answer_after_basic_inquiry_failure(monkeypatch):
+    """Run the real ASGI /api/query route; force a dependency failure, not a route substitute."""
+    import main
+
+    query = "What does constitutional reasoning contribute to institutional resilience?"
+
+    # Exercise the production handler and its terminal recovery branch. Inject a
+    # controlled failure at Basic Inquiry's callable seam; do not replace the
+    # ASGI route, request boundary, response serializer, or final quality floor.
+    async def fail_basic_inquiry(*args, **kwargs):
+        raise RuntimeError("controlled provider/retrieval failure")
+
+    monkeypatch.setattr(main, "_basic_inquiry_response", fail_basic_inquiry)
+    monkeypatch.setattr(main, "_fetch_terminal_recovery_context", lambda question: {})
+
+    from fastapi.testclient import TestClient
+    response = TestClient(main.app).post("/api/query", json={"query": query})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["ok"] is True
+    answer = str(body.get("response") or "").casefold()
+    for mechanism in (
+        "shared rules and principles",
+        "resolve disputes and review decisions",
+        "legitimate dissent",
+        "accountable adaptation",
+        "shocks or change",
+    ):
+        assert mechanism in answer
+    assert "the question about" not in answer
+    assert "a useful answer should distinguish" not in answer
+    assert body["gold_star_v2_quality_floor"]["status"] == "pass"
+    assert body["gold_star_v2_quality_floor"]["answer_envelope"]["route"]["source"] != (
+        "guide_outer_visitor_response_boundary"
+    )
