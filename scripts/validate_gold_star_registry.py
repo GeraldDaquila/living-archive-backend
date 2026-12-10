@@ -7,6 +7,7 @@ approved record, but may not renumber, recycle, or remove an existing one.
 Descriptive audit counts are validated against record-level facts and never
 used to allocate the next number.
 """
+import argparse
 import json
 import re
 import subprocess
@@ -862,6 +863,9 @@ def validate_exact_query_release_candidates(registry, records):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--candidate-prebake", action="store_true", help="Stage-1-only isolated candidate validation; does not certify final Gold Star admission")
+    args = parser.parse_args()
     registry = load_json(REGISTRY, "canonical registry")
     reviews = load_json(REVIEWS, "qualitative-transfer registry")
     records = registry.get("records", [])
@@ -1114,7 +1118,7 @@ def main():
     # grandfathered; the family audit never edits registry records.
     family_review = subprocess.run(
         ["python", str(ROOT / "scripts/qa/audit_gold_star_question_families.py"),
-         "--enforce-new-approvals"],
+         "--enforce-new-approvals"] + (["--candidate-prebake"] if args.candidate_prebake else []),
         cwd=ROOT, check=False, capture_output=True, text=True,
     )
     if family_review.returncode != 0:
@@ -1159,7 +1163,7 @@ def main():
         f"{len(quality_only)} non-runtime response-quality exemplars, {len(quality_classified)} response-quality-classified records), {len(records)} total records, "
         f"{len(current_numbers)} numbered, max #{max(current_numbers.values(), default=0)}, "
         f"{len(entries)} reviews, {len(exact_authority)} exact-answer authorities; "
-        "canonical-main assignment immutability PASS"
+        "canonical-main assignment immutability PASS"\n        + ("; CANDIDATE PREBAKE ONLY — final admission not certified" if args.candidate_prebake else "")
     )
 
 
