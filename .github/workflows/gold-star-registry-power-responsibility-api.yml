@@ -68,7 +68,12 @@ jobs:
       - name: Validate canonical Gold Star registry
         run: |
           python -m json.tool docs/qa/gold_standard_registry.json > /dev/null
-          python scripts/validate_gold_star_registry.py
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            # Stage 1 PR lane permits isolated bake/evidence capture; strict admission runs after bake on trusted main.
+            python scripts/validate_gold_star_registry.py --candidate-prebake
+          else
+            python scripts/validate_gold_star_registry.py
+          fi
       - name: Run exact Render QA regression suite
         run: |
           PYTHONPATH=. python -m pytest -q \
