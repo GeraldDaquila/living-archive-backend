@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Fail-closed authority metadata integrity for the runtime Gold Star registry."""
 import json
-from gold_star_exact_query_contract import normalize_exact_query
 from pathlib import Path
+
+try:
+    from scripts.gold_star_exact_query_contract import normalize_exact_query
+except ModuleNotFoundError:
+    from gold_star_exact_query_contract import normalize_exact_query
 
 REGISTRY = Path(__file__).resolve().parents[1] / "docs/qa/gold_star_registry.json"
 
