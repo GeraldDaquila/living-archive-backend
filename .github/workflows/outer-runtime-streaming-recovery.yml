@@ -1,0 +1,32 @@
+name: Outer runtime streaming recovery behavior
+on:
+  pull_request:
+    paths:
+      - "guide_runtime.py"
+      - "gold_star_response_floor.py"
+      - "test_outer_runtime_query_exception_behavior.py"
+      - ".github/workflows/outer-runtime-streaming-recovery.yml"
+  push:
+    branches:
+      - main
+      - fix/outer-runtime-recover-query-exception
+    paths:
+      - "guide_runtime.py"
+      - "gold_star_response_floor.py"
+      - "test_outer_runtime_query_exception_behavior.py"
+      - ".github/workflows/outer-runtime-streaming-recovery.yml"
+jobs:
+  behavior:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install middleware test dependencies
+        run: python -m pip install fastapi starlette httpx2 pytest
+      - name: Compile runtime and behavioral test
+        run: python -m py_compile guide_runtime.py test_outer_runtime_query_exception_behavior.py
+      - name: Run streaming recovery behavior regression
+        run: python -m pytest -q test_outer_runtime_query_exception_behavior.py
