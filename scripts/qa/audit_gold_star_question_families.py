@@ -198,6 +198,27 @@ def validate_new_approval_reviews(registry: dict, baseline_registry: dict) -> li
         else:
             expected = "REVIEW_REQUIRED"
 
+        # Enforce the artifact-bound two-stage owner approval packet at the same
+        # admission audit that enforces family disposition and independent quality.
+        # Historical approvals on baseline main are not retroactively re-gated.
+        try:
+            from scripts.validate_two_stage_approval import validate as validate_two_stage_packet
+        except ModuleNotFoundError:
+            from validate_two_stage_approval import validate as validate_two_stage_packet
+        approval_packet = record.get("two_stage_approval")
+        if not isinstance(approval_packet, dict):
+            errors.append(f"{benchmark_id}: missing two_stage_approval packet (Stage 1 + baked Stage 2)")
+        else:
+            packet_errors = validate_two_stage_packet(approval_packet)
+            errors.extend(
+                f"{benchmark_id}: two_stage_approval: {error}"
+                for error in packet_errors
+            )
+            if approval_packet.get("change_id") != benchmark_id:
+                errors.append(f"{benchmark_id}: two_stage_approval change_id must bind this registry record")
+            bake = approval_packet.get("bake") or {}
+            if normalize_question(bake.get("visitor_query")) != normalized:
+                errors.append(f"{benchmark_id}: two_stage_approval baked query must match canonical record query")
         review = record.get("question_family_review")
         if not isinstance(review, dict):
             errors.append(f"{benchmark_id}: missing question_family_review")
