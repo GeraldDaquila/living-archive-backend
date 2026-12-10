@@ -680,3 +680,24 @@ def test_real_api_query_route_recovers_substantive_answer_after_basic_inquiry_fa
     assert body["gold_star_v2_quality_floor"]["answer_envelope"]["route"]["source"] == (
         "guide_basic_inquiry_recovery"
     )
+
+
+
+def test_basic_inquiry_deterministic_boundary_prioritizes_constitutional_resilience_contribution():
+    import main
+
+    query = "What does constitutional reasoning contribute to institutional resilience?"
+    result = main._basic_inquiry_round1_deterministic_response(query, {}, {})
+    answer = str(result.get("response") or "").casefold()
+
+    assert answer.startswith(
+        "constitutional reasoning contributes to institutional resilience by"
+    )
+    assert "basic commitments, limits on authority, and decision procedures" in answer
+    assert "resolve disputes and review decisions" in answer
+    assert "protects legitimate dissent" in answer
+    assert "accountable adaptation" in answer
+    assert "the question about" not in answer
+    assert "a useful answer should distinguish" not in answer
+    assert result["provider"] == "guide_constitutional_resilience_recovery"
+    assert result["llm_invoked"] is False
