@@ -90,7 +90,10 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
         if (
             canonical_record.get("status") == "USER_APPROVED_GOLD_STANDARD"
             and capabilities.get("exact_answer_authority") is True
-            and canonical_record.get("runtime_exact_query_authority") is True
+            # Gold Star approval and exact-answer capability are the authority.
+            # runtime_exact_query_authority was a second manually maintained
+            # switch that let approved answers disappear when registry edits
+            # omitted it. Treat it as legacy metadata, never a serving gate.
             and str(canonical_record.get("query") or "").strip()
             and str(canonical_record.get("expected_response") or "").strip()
         ):
