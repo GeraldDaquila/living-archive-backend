@@ -58,7 +58,13 @@ jobs:
       - name: Install validation dependencies
         run: python -m pip install --upgrade pytest
       - name: Validate canonical registry structure and authority
-        run: python scripts/validate_gold_star_registry.py
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            # PR runs establish isolated candidate readiness only; strict admission remains on main.
+            python scripts/validate_gold_star_registry.py --candidate-prebake
+          else
+            python scripts/validate_gold_star_registry.py
+          fi
       - name: Validate runtime authority boundaries
         run: python scripts/validate_gold_star_runtime_authority.py
       - name: Run focused Gold Star regression tests
