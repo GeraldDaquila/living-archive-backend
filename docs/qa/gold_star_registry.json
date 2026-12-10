@@ -14066,6 +14066,77 @@
       "numbering_status": "UNASSIGNED",
       "doorway_note": "Screenshot shows a continuation title, but no canonical URL was verified at elevation; preserve answer authority without inventing doorway authority.",
       "runtime_exact_query_authority": true
+    },
+    {
+      "benchmark_id": "general-guide-constitutional-reasoning-institutional-resilience-live-review-v2-2026-12-10",
+      "status": "USER_APPROVED_GOLD_STANDARD",
+      "subsystem": "general-purpose-guide",
+      "query": "What does constitutional reasoning contribute to institutional resilience?",
+      "expected_response": "Constitutional reasoning contributes to institutional resilience by making an institution's basic commitments, limits on authority, and decision procedures explicit enough to guide it under pressure. Rather than relying only on personalities, habits, or emergency improvisation, people can refer to shared rules and principles when leadership changes, interests conflict, or circumstances become difficult.\n\nIts practical contribution is structural: it clarifies who may decide and within what bounds, provides ways to resolve disputes and review decisions, protects legitimate dissent, and connects authority to responsibility. These mechanisms can reduce arbitrary action, preserve continuity, and help people understand why a decision was made—even when they disagree with the outcome.\n\nResilience does not mean rigidly preserving every rule or assuming a constitution guarantees good conduct. Institutions also need lawful ways to interpret, amend, learn, and correct failures, with evidence and affected perspectives taken seriously. Constitutional reasoning therefore supports resilience when stable commitments are paired with accountable adaptation: the institution can respond to shocks or change without losing its governing purpose or abandoning safeguards.",
+      "expected_doorway": {
+        "title": "Institutional Cornerstones",
+        "url": "https://geralddaquila.com/institutional-cornerstones-2/",
+        "rationale": "This published Living Archive pathway extends the answer from constitutional reasoning to the stewardship of organizations, leadership, and institutional life. It is a separate reading path, not a claim that the page is the source of every statement in the answer."
+      },
+      "doorway_status": "VERIFIED_CANONICAL_DESTINATION",
+      "observed_doorway_title": "Institutional Cornerstones",
+      "doorway_note": "The live response shows a Continue Exploring card titled Institutional Cornerstones. The canonical published page was verified as WordPress page 75221 at /institutional-cornerstones-2/; the similarly titled /institutional-cornerstones/ page is explicitly superseded and not used.",
+      "rating_out_of_10": 8.5,
+      "assistant_assessment_out_of_10": 8.5,
+      "approval_state": "USER APPROVED GOLD STAR — LIVE VISITOR RESPONSE-QUALITY EXEMPLAR; no exact-answer/runtime authority granted.",
+      "user_reviewed_response": true,
+      "explicit_user_elevation_approval": true,
+      "elevation_approval_evidence": "User message: “elevate to gold star” after live visitor screenshot; followed by “proceed” to complete versioned registry elevation.",
+      "assertions": [
+        "Answer directly identifies constitutional reasoning as a process of articulating, interpreting, and applying foundational rules.",
+        "Explains stability through codified shared expectations and reduced uncertainty.",
+        "Explains conflict resolution through judicial review, separation of powers, and checks and balances without implying every constitution contains each mechanism.",
+        "Explains adaptability through amendment procedures that balance change and continuity.",
+        "Connects transparent and predictable rules to legitimacy, trust, social capital, participation, and transaction costs while preserving the screenshot's claim as approved answer text rather than independently sourced research.",
+        "Explains constitutional reasoning as governance architecture embedding accountability, stewardship, and responsibility into institutional structure.",
+        "Concludes by synthesizing the mechanisms as adaptable, enforceable, trustworthy scaffolding for resilience under shocks and internal conflict.",
+        "Preserves the complete answer and separate Continue Exploring card visible in the live screenshot.",
+        "Uses the verified canonical Institutional Cornerstones page (WordPress page ID 75221, published) and does not point to the superseded similarly titled page.",
+        "Admission is a standalone response-quality exemplar only; it does not claim exact-answer authority, deterministic fallback, runtime transfer, or measured visitor outcomes."
+      ],
+      "provenance": {
+        "source": "User-provided screenshot of live visitor-facing Guide Search response, reviewed and approved for Gold Star elevation.",
+        "source_path": "current conversation uploaded screenshot",
+        "source_date": "2026-12-10",
+        "live_surface": "Guide visitor-facing Search response",
+        "evidence_boundary": "Screenshot supports the visible question, substantive answer, and Institutional Cornerstones continuation card. Does not independently prove runtime exact-answer authority or downstream transfer.",
+        "visible_continuation_title": "Institutional Cornerstones",
+        "visible_continuation_copy": "This related Living Archive resource offers a further point of exploration for the subject raised in your question. It is a separate reading pathway, not a claim that the page is the source of every statement in the answer.",
+        "screenshot_sha256": "a854cffc0ecbc88cde383261acaa88ac38e70d8792ac31c811e64faf88bd6f3a"
+      },
+      "freeze_policy": "Immutable user-approved response-quality exemplar v2; preserve exact answer. Any substantive change requires separately documented approval.",
+      "runtime_transfer": false,
+      "transferable_lesson": "For constitutional reasoning and institutional resilience questions, explain the contribution through connected institutional mechanisms—shared expectations, legitimate conflict resolution, safeguarded adaptation, legitimacy and trust, and embedded accountability—then synthesize how those mechanisms help institutions remain robust under stress.",
+      "transfer_boundary": "Standalone response-quality exemplar only. Transfer the explanatory structure when relevant, not the exact wording or an automatic five-part template. Do not imply constitutional text alone guarantees resilience, import jurisdiction-specific legal claims, or attach the Institutional Cornerstones doorway to unrelated questions. No exact-answer authority, deterministic fallback, or active runtime/adaptive transfer is authorized.",
+      "known_theme": "constitutional reasoning; institutional resilience; shared expectations; conflict resolution; separation of powers; constitutional amendment; legitimacy; trust; governance architecture; accountability; stewardship; institutional adaptation",
+      "gold_star_capabilities": {
+        "generation_class": "user_approved_response_quality_exemplar",
+        "standalone_response_quality_exemplar": true,
+        "exact_answer_authority": false,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
+        "reasoning_family": "constitutional_reasoning_as_institutional_resilience_architecture",
+        "abstention_boundary": "Standalone response-quality exemplar only. Transfer the explanatory structure when relevant, not the exact wording or an automatic five-part template. Do not imply constitutional text alone guarantees resilience, import jurisdiction-specific legal claims, or attach the Institutional Cornerstones doorway to unrelated questions. No exact-answer authority, deterministic fallback, or active runtime/adaptive transfer is authorized."
+      },
+      "user_approved_at": "2026-12-10",
+      "numbering_status": "UNASSIGNED",
+      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+      "numbering_unassigned_reason": "Gold Star elevation approved; no display serial requested.",
+      "question_family_review": {
+        "family_id": "qf-6a69c68f8778a57e",
+        "classification": "NEW_QUESTION_FAMILY",
+        "reviewed_by": "user",
+        "reviewed_at": "2026-12-08",
+        "rationale": "Exact normalized query is unique among the currently approved canonical records; related constitutional reasoning and societal resilience exemplars address distinct question wording and remain conceptually adjacent only.",
+        "related_benchmark_ids": []
+      },
+      "approval_evidence": "User explicitly instructed “elevate to gold star” after reviewing the live visitor screenshot on 2026-12-10, then “proceed” to perform the versioned registry elevation.",
+      "version_of": "general-guide-constitutional-reasoning-institutional-resilience-2026-12-08"
     }
   ],
   "last_reconciliation_note": "Added one user-approved standalone response-quality exemplar for the exact question “How can a person develop discernment under conditions of overload?” after source screenshots were recovered, frozen, and reconciled to the live visitor response. Published doorway post 57464 verified. No runtime authority or display serial allocated.",
@@ -14314,8 +14385,8 @@
   ],
   "audit": {
     "last_audit_date": "2026-12-08",
-    "approved_gold_star_count": 208,
-    "registry_record_count": 251,
+    "approved_gold_star_count": 209,
+    "registry_record_count": 252,
     "review_reconciliation": "208 approved records: 139 active runtime-transfer contributors and 69 approved non-runtime records.",
     "numbered_gold_star_record_count": 39,
     "highest_assigned_gold_star_number": 94,
@@ -14327,12 +14398,12 @@
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 1,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "Discernment under overload record quality status revoked pending substantive rebuild; historical owner elevation approval preserved, prior 9.4 assistant rating withdrawn.",
+    "last_approval": "Live visitor response for constitutional reasoning and institutional resilience elevated as versioned standalone Gold Star exemplar v2 on 2026-12-10; no runtime authority granted.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 63,
-    "standalone_response_quality_exemplar_count": 62,
+    "approved_response_quality_exemplar_count": 64,
+    "standalone_response_quality_exemplar_count": 63,
     "active_runtime_contributor_count": 139,
-    "last_reconciled": "2026-12-09"
+    "last_reconciled": "2026-12-10"
   },
   "last_reconciled": "2026-12-08",
   "approval_history": [
@@ -14375,6 +14446,15 @@
       "state": "IMMUTABLE_STANDALONE_RESPONSE_QUALITY_EXEMPLAR",
       "runtime_transfer": false,
       "display_serial": "UNASSIGNED"
+    },
+    {
+      "benchmark_id": "general-guide-constitutional-reasoning-institutional-resilience-live-review-v2-2026-12-10",
+      "user_approval_date": "2026-12-10",
+      "approval_evidence": "Explicit user instruction: “elevate to gold star” then “proceed” after live visitor screenshot review.",
+      "state": "IMMUTABLE_STANDALONE_RESPONSE_QUALITY_EXEMPLAR_V2",
+      "runtime_transfer": false,
+      "display_serial": "UNASSIGNED",
+      "version_of": "general-guide-constitutional-reasoning-institutional-resilience-2026-12-08"
     }
   ]
 }
