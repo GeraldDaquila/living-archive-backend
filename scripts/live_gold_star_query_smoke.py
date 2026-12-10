@@ -21,6 +21,7 @@ SERVICES = {
     "mirror": os.environ["MIRROR_URL"].rstrip("/"),
 }
 REGISTRY = json.loads(Path("docs/qa/gold_standard_registry.json").read_text(encoding="utf-8"))
+SOCIAL_REGISTRY = json.loads(Path("docs/qa/gold_star_registry.json").read_text(encoding="utf-8"))
 EXACT_QUERY = "When can decentralization improve stewardship, and when can it weaken accountability?"
 PHILIPPINES_FIXTURE = json.loads(
     Path("tests/fixtures/general-guide-philippines-parenting-risk-hope-family-choice-gold-star-2026-12-08.json").read_text(encoding="utf-8")
@@ -153,7 +154,7 @@ def validate_case(service: str, kind: str, payload: dict) -> str:
         # The provider-independent recovery helper is a separate response contract
         # and must not be substituted for the registered immutable answer.
         social_record = next(
-            item for item in REGISTRY["exact_query_release_candidates"]
+            item for item in SOCIAL_REGISTRY["records"]
             if item.get("query") == SOCIAL_JUDGMENT_QUERY
             and item.get("gold_star_capabilities", {}).get("exact_answer_authority") is True
         )
