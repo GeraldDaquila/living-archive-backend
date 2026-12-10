@@ -34,6 +34,8 @@ def test_discernment_overload_registry_fixture_parity_and_approval():
     assert record["explicit_user_elevation_approval"] is True
     assert record["user_reviewed_response"] is True
     assert record["provenance"]["screenshot_sha256"] == fixture["screenshot_sha256"] == SCREENSHOT_SHA
+    assert record["status"] == "QUALITY_REVOKED_PENDING_REBUILD"
+    assert record["quality_adjudication"]["status"] == "FAIL_GOLD_STAR_QUALITY_REVIEW"
     assert record["expected_doorway"]["url"] == fixture["doorway"]["url"] == DOORWAY
     assert record["expected_doorway"]["title"] == fixture["doorway"]["title"]
     assert record["provenance"]["live_render_verification"]["wordpress_post_id"] == 57464
@@ -54,8 +56,17 @@ def test_standalone_authority_boundary_and_no_serial():
     normalized = normalize(QUERY)
     family_id = "qf-" + hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:16]
     assert record["question_family_review"]["family_id"] == family_id
-    approved_same_query = [item for item in registry["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD" and normalize(item.get("query")) == normalized]
-    assert len(approved_same_query) == 1
+    # Historical owner approval is preserved, but quality adjudication has
+    # revoked current Gold Star standing and runtime authority pending rebuild.
+    # The exact-query search must therefore not promote this record as approved.
+    approved_same_query = [
+        item for item in registry["records"]
+        if item.get("status") == "USER_APPROVED_GOLD_STANDARD"
+        and normalize(item.get("query")) == normalized
+    ]
+    assert approved_same_query == []
+    assert record["historical_approval_status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert record["quality_adjudication"]["status"] == "FAIL_GOLD_STAR_QUALITY_REVIEW"
     assert record["question_family_review"]["related_benchmark_ids"] == []
 
 

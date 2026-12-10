@@ -66,3 +66,48 @@ def test_present_moment_gold_star_never_gains_deterministic_fallback_authority()
     paraphrase = "What can I directly notice in my body and immediate surroundings at this moment?"
     assert lessons.deterministic_fallback_contribution(exact) is None
     assert lessons.deterministic_fallback_contribution(paraphrase) is None
+
+def test_present_moment_admission_is_narrowly_scoped_and_has_no_answer_or_doorway_authority():
+    # The reviewed present-moment pathway must admit only questions recognized
+    # by its dedicated contract, not adjacent medical, hazard, or generic
+    # reflective questions.
+    from present_moment_orientation_contract import is_present_moment_orientation_question
+
+    positives = [
+        "What is true in my body and immediate environment right now?",
+        "What can I directly notice in my body and immediate surroundings at this moment?",
+    ]
+    negatives = [
+        "What is happening in my body right now?",
+        "Is the air in my room safe right now?",
+        "Can you diagnose this pain in my body and surroundings?",
+        "What should I do about this medical emergency?",
+        "What is true in my body when I exercise?",
+        "What is happening around me right now?",
+    ]
+    for question in positives:
+        assert is_present_moment_orientation_question(question)
+        contribution = lessons.active_quality_contribution(question)
+        assert contribution
+        assert contribution["benchmark_id"] == BENCHMARK_ID
+        assert contribution["authority_mode"] == "structural_guidance_only"
+        assert "expected_response" not in contribution
+        assert "doorway" not in contribution
+        assert contribution["deterministic_fallback_eligible"] is False
+        assert contribution["exact_answer_authority"] is False
+    for question in negatives:
+        assert not is_present_moment_orientation_question(question)
+        contribution = lessons.active_quality_contribution(question)
+        assert contribution is None or contribution["benchmark_id"] != BENCHMARK_ID
+
+
+def test_present_moment_guidance_does_not_cross_into_unrelated_lived_reflective_questions():
+    queries = [
+        "I feel anxious and want to understand who I am.",
+        "How should I interpret my grief and sense of self?",
+        "What does my bodily tension mean about my relationships?",
+        "Can you tell whether I am safe where I am?",
+    ]
+    for question in queries:
+        contribution = lessons.active_quality_contribution(question)
+        assert contribution is None or contribution["benchmark_id"] != BENCHMARK_ID

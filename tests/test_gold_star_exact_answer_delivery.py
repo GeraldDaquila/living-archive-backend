@@ -67,3 +67,47 @@ def test_observed_unverified_doorway_is_suppressed_at_exact_delivery():
     assert "doorway_url" not in result
     assert "continue_exploring" not in result
     assert result["doorway_selection_status"] == "exact_gold_star_unverified_doorway_suppressed"
+
+
+def test_exact_gold_star_reasserts_frozen_answer_after_later_mutation():
+    payload = {
+        "response": "A weaker answer generated after the first finalization.",
+        "answer": "A stale answer alias.",
+    }
+    standard = {
+        "expected_response": "The immutable approved response.",
+        "expected_doorway": None,
+        "doorway_status": "INTENTIONALLY_NONE_APPROVED",
+    }
+
+    result = enforce_exact_gold_star_delivery(payload, standard)
+
+    assert result["response"] == standard["expected_response"]
+    assert result["answer"] == standard["expected_response"]
+    assert result["doorway_decision"] == "INTENTIONALLY_NONE_APPROVED"
+    assert payload["response"] != result["response"]
+
+
+def test_exact_gold_star_approved_doorway_is_restored_with_immutable_answer():
+    payload = {
+        "response": "Provider paraphrase.",
+        "recommendation": {"title": "Observed but unapproved", "url": "https://example.invalid/"},
+        "doorway_url": "https://example.invalid/",
+    }
+    standard = {
+        "expected_response": "The immutable approved response.",
+        "expected_doorway": {
+            "title": "The approved doorway",
+            "url": "https://geralddaquila.com/approved/",
+            "rationale": "A specific approved continuation.",
+        },
+        "doorway_status": "USER_APPROVED_GOLD_STANDARD",
+    }
+
+    result = enforce_exact_gold_star_delivery(payload, standard)
+
+    assert result["response"] == standard["expected_response"]
+    assert result["recommendation"] == standard["expected_doorway"]
+    assert result["doorway_title"] == "The approved doorway"
+    assert result["doorway_url"] == "https://geralddaquila.com/approved/"
+    assert "https://example.invalid/" not in str(result)
