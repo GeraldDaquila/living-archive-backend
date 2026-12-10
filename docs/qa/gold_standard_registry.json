@@ -17265,7 +17265,11 @@
         "source_date": "2026-12-10",
         "live_surface": "Living Archive Guide visitor-facing Search response",
         "approval_evidence": "User instruction: 'elevate to gold star'.",
-        "evidence_boundary": "Screenshot establishes the reviewed response text and continuation title. The continuation URL has not been independently verified; no URL is invented. Runtime/provider provenance and cross-question transfer are not established."
+        "evidence_boundary": "Screenshot establishes the reviewed response text and continuation title. The continuation URL has not been independently verified; no URL is invented. Runtime/provider provenance and cross-question transfer are not established.",
+        "live_render_verification": {
+          "status": "USER_REVIEWED_EXACT_QUERY_STANDALONE_APPROVAL",
+          "evidence_boundary": "Screenshot establishes the reviewed response text and continuation title. The continuation URL has not been independently verified; no URL is invented. Runtime/provider provenance and cross-question transfer are not established."
+        }
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
       "known_theme": "judgment, fear, identity, belonging, status, group influence, dissent, authority, evidence",
