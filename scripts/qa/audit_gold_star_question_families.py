@@ -201,15 +201,27 @@ def validate_new_approval_reviews(registry: dict, baseline_registry: dict) -> li
         # Enforce the artifact-bound two-stage owner approval packet at the same
         # admission audit that enforces family disposition and independent quality.
         # Historical approvals on baseline main are not retroactively re-gated.
-        try:
-            from scripts.validate_two_stage_approval import validate as validate_two_stage_packet
-        except ModuleNotFoundError:
-            from validate_two_stage_approval import validate as validate_two_stage_packet
+        # Load by repository-relative path: CI invokes this audit both as a
+        # package module and as a standalone script, so sys.path differs.
+        import importlib.util
+        approval_validator_path = Path(__file__).resolve().parents[1] / "validate_two_stage_approval.py"
+        approval_validator_spec = importlib.util.spec_from_file_location(
+            "gold_star_two_stage_approval_validator", approval_validator_path
+        )
+        if approval_validator_spec is None or approval_validator_spec.loader is None:
+            errors.append(f"{benchmark_id}: cannot load two-stage approval validator")
+            approval_validator = None
+        else:
+            approval_validator = importlib.util.module_from_spec(approval_validator_spec)
+            approval_validator_spec.loader.exec_module(approval_validator)
+        validate_two_stage_packet = (
+            approval_validator.validate if approval_validator is not None else None
+        )
         approval_packet = record.get("two_stage_approval")
         if not isinstance(approval_packet, dict):
             errors.append(f"{benchmark_id}: missing two_stage_approval packet (Stage 1 + baked Stage 2)")
         else:
-            packet_errors = validate_two_stage_packet(approval_packet)
+            packet_errors = validate_two_stage_packet(approval_packet) if validate_two_stage_packet else ["validator unavailable"]
             errors.extend(
                 f"{benchmark_id}: two_stage_approval: {error}"
                 for error in packet_errors
