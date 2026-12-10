@@ -673,5 +673,5 @@ def test_real_api_query_route_recovers_substantive_answer_after_basic_inquiry_fa
     assert "a useful answer should distinguish" not in answer
     assert body["gold_star_v2_quality_floor"]["status"] == "pass"
     assert body["gold_star_v2_quality_floor"]["answer_envelope"]["route"]["source"] == (
-        "guide_outer_visitor_response_boundary"
+        "guide_basic_inquiry_recovery"
     )
