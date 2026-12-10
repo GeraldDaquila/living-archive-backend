@@ -675,7 +675,7 @@ def test_real_api_query_route_recovers_substantive_answer_after_basic_inquiry_fa
     # win before generic reflective-concept recovery, even after upstream failure.
     assert answer.startswith("constitutional reasoning contributes to institutional resilience by")
     assert "basic commitments, limits on authority, and decision procedures" in answer
-    assert len([paragraph for paragraph in answer.split("\\n\\n") if paragraph.strip()]) == 3
+    assert len([paragraph for paragraph in answer.split("\n\n") if paragraph.strip()]) == 3
     assert body["gold_star_v2_quality_floor"]["status"] == "pass"
     assert body["gold_star_v2_quality_floor"]["answer_envelope"]["route"]["source"] == (
         "guide_basic_inquiry_recovery"
