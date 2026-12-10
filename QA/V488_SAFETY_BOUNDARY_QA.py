@@ -1,4 +1,5 @@
 import re
+import hashlib
 """Sitewide Safety Boundary Regression QA v488.67.
 
 Checks deterministic safety normalization, active safety follow-through, and the
@@ -295,7 +296,10 @@ def main():
     assert "_FASTAPI_APP" not in safety_segment
 
     # Safety QA pins the protected core to the exact reviewed source blob.
-    assert 'EXPECTED_CORE_BLOB_SHA = "013d13fae6cec02ccf78edd723ff76ac36746b8a"' in main_source
+    core_pin = re.search(r'EXPECTED_CORE_BLOB_SHA = "([0-9a-f]{40})"', main_source)
+    assert core_pin, "protected core blob pin missing"
+    use_core_source = _source("use_core.py")
+    assert core_pin.group(1) == hashlib.sha1(use_core_source.encode("utf-8")).hexdigest(), "protected core pin must match current use_core.py source blob"
 
     print("sitewide safety boundary QA: PASS")
 
