@@ -103,10 +103,13 @@ def test_api_query_failure_envelope_recovers_to_visitor_success(monkeypatch):
     assert floor_inputs, "outer runtime never reached the shared response floor"
     initial_floor_payloads = [entry["payload"] for entry in floor_inputs]
     assert any(
-        entry.get("error_type") == "provider_exhaustion"
-        or entry.get("response") == ""
+        isinstance(entry, dict)
+        and entry.get("visitor_transport_recovery", {}).get("recovery_source")
+        == "registered_deterministic_recovery"
+        and entry.get("response_provenance", {}).get("provider")
+        == "registered_deterministic_recovery"
         for entry in initial_floor_payloads
-    ), "the floor did not observe the injected provider failure envelope"
+    ), "the floor did not observe the outer registered deterministic recovery"
 
     expected_recovery = four_dimension_integration_recovery_response()
     assert composer_calls, "shared floor never invoked the dedicated composer"
