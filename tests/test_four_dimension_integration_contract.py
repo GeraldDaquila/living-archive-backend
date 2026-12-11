@@ -94,3 +94,78 @@ def test_final_answer_first_gate_accepts_validated_integration_recovery():
         "Before I answer, let me clarify what you mean.",
     ):
         assert _has_direct_answer_opening(QUESTION, generic_opening) is False
+
+
+def test_failed_recovery_floor_preserves_safe_diagnostic_and_remains_closed(monkeypatch):
+    import gold_star_response_floor
+
+    real_evaluator = gold_star_response_floor.evaluate_response_floor
+    calls = []
+
+    def reject_only_recovery(query, payload, *, exact_standard=False):
+        result = real_evaluator(query, payload, exact_standard=exact_standard)
+        if (
+            isinstance(payload, dict)
+            and payload.get("processing") == "four_dimension_integration_deterministic_recovery"
+        ):
+            calls.append(payload)
+            return {
+                "version": gold_star_response_floor.VERSION,
+                "status": "fail",
+                "reason": "four_dimension_integration_task_fit_not_demonstrated",
+                "four_dimension_integration_contract": {
+                    "status": "fail",
+                    "failed_checks": ["cross_dimension_relationship_explained"],
+                },
+                "answer_text_must_not_leak": payload.get("response"),
+            }
+        return result
+
+    monkeypatch.setattr(
+        gold_star_response_floor, "evaluate_response_floor", reject_only_recovery
+    )
+    original_payload = {
+        "ok": False,
+        "query": QUESTION,
+        "response": "",
+        "error_type": "provider_exhaustion",
+        "provider_body": "must not leak",
+    }
+    recovered, status = apply_response_floor_boundary(
+        QUESTION, original_payload, 503
+    )
+
+    assert len(calls) == 1
+    assert status == 503
+    assert recovered["ok"] is False
+    assert recovered["response"] == ""
+    diagnostic = recovered["visitor_recovery_diagnostic"]
+    assert diagnostic["status"] == "rejected"
+    assert diagnostic["reason"] == "four_dimension_integration_task_fit_not_demonstrated"
+    assert diagnostic["failed_checks"] == ["cross_dimension_relationship_explained"]
+    assert diagnostic["failed_check_count"] == 1
+    assert len(diagnostic["answer_sha256"]) == 64
+    assert diagnostic["semantic_certification"] is False
+    assert "answer_text_must_not_leak" not in diagnostic
+    assert "must not leak" not in str(diagnostic)
+    assert "The integration" not in str(diagnostic)
+    assert recovered["gold_star_v2_quality_floor"]["status"] == "not_applicable"
+
+
+def test_failed_recovery_floor_diagnostic_redacts_unrecognized_reason_and_limits_checks():
+    from gold_star_response_floor import _safe_recovery_floor_diagnostic
+
+    diagnostic = _safe_recovery_floor_diagnostic(
+        {
+            "version": "2.3",
+            "status": "fail",
+            "reason": "untrusted reason with internal content",
+            "failed_checks": [f"check_{index}" for index in range(40)],
+        },
+        {"response": "private answer text"},
+    )
+    assert diagnostic["reason"] == "recovery_floor_not_passed"
+    assert diagnostic["failed_check_count"] == 24
+    assert len(diagnostic["failed_checks"]) == 24
+    assert diagnostic["answer_sha256"]
+    assert "private answer text" not in str(diagnostic)
