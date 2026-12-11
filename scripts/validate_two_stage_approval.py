@@ -3,9 +3,19 @@
 import json
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
 SHA = re.compile(r"^[0-9a-f]{40,64}$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}T.*$")
+def valid_timestamp(value):
+    if not DATE.match(str(value or '')):
+        return False
+    try:
+        datetime.fromisoformat(str(value).replace('Z', '+00:00'))
+        return True
+    except ValueError:
+        return False
+
 def validate(p):
     e=[]
     if p.get('protocol_version') != '1.0': e.append('protocol_version must be 1.0')
@@ -13,7 +23,7 @@ def validate(p):
     s1=p.get('stage1_change_approval') or {}; b=p.get('bake') or {}; s2=p.get('stage2_outcome_acceptance') or {}
     if s1.get('decision') != 'APPROVE_CHANGE': e.append('Stage 1 decision must APPROVE_CHANGE')
     if not s1.get('owner'): e.append('Stage 1 owner required')
-    if not DATE.match(str(s1.get('timestamp') or '')): e.append('Stage 1 timestamp must ISO-8601')
+    if not valid_timestamp(s1.get('timestamp')): e.append('Stage 1 timestamp must be valid ISO-8601')
     a=str(s1.get('approved_artifact_sha') or '').lower()
     if not SHA.match(a): e.append('Stage 1 approved artifact SHA must be full git SHA')
     z=str(b.get('application_sha') or '').lower()
@@ -26,7 +36,7 @@ def validate(p):
         if v and not SHA.match(v): e.append('bake.%s must be full SHA' % k)
     if s2.get('decision') != 'ACCEPT_OUTCOME': e.append('Stage 2 decision must ACCEPT_OUTCOME')
     if not s2.get('owner'): e.append('Stage 2 owner required')
-    if not DATE.match(str(s2.get('timestamp') or '')): e.append('Stage 2 timestamp must ISO-8601')
+    if not valid_timestamp(s2.get('timestamp')): e.append('Stage 2 timestamp must be valid ISO-8601')
     if s2.get('accepted_application_sha') != z: e.append('Stage 2 SHA must match baked SHA')
     if s2.get('accepted_build_id') != b.get('build_id'): e.append('Stage 2 build ID must match bake')
     if s2.get('accepted_evidence_ref') != b.get('evidence_ref'): e.append('Stage 2 evidence must match bake')
