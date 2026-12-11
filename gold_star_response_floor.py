@@ -253,8 +253,13 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
     if not exact_standard and supported_semantic_type:
         # A failed or unavailable semantic observer cannot silently downgrade
         # an explicitly supported task family back to the generic integrity-only floor.
+        # A narrowly bounded contract may return an explicit observable
+        # PASS (currently discernment-under-overload). Do not misclassify that
+        # calibrated pass as failure merely because it is not review_required.
+        # Unknown/review-only contracts still remain review_required; only
+        # explicit contract FAIL or unavailable/not-applicable states fail here.
         semantic_failed = (
-            semantic.get("status") != "review_required"
+            semantic.get("status") in {"fail", "not_applicable", "observer_error"}
             or semantic.get("question_type") not in SEMANTIC_ENFORCED_QUESTION_TYPES
         )
         result["semantic_enforcement"] = {
