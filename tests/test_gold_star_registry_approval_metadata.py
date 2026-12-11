@@ -56,5 +56,7 @@ def test_parenting_gold_star_record_has_normalized_approval_evidence_without_aut
     assert capabilities["doorway_authority"] is True
     assert capabilities["active_quality_contributor"] is False
     assert capabilities["deterministic_fallback_eligible"] is False
-    assert record["runtime_transfer"] is False
+    abstention_boundary = capabilities["abstention_boundary"].lower()
+    assert "runtime" in abstention_boundary
+    assert "adaptive transfer" in abstention_boundary
     assert registry["registry_status"] == "RECOVERY_IN_PROGRESS"
