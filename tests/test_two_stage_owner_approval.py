@@ -1,0 +1,64 @@
+"""Contract tests for the fail-closed two-stage owner approval validator."""
+import importlib.util
+from pathlib import Path
+
+MODULE = Path(__file__).parents[1] / "scripts" / "validate_two_stage_approval.py"
+spec = importlib.util.spec_from_file_location("approval_validator", MODULE)
+validator = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(validator)
+
+
+def valid_packet():
+    sha = "a" * 40
+    return {
+        "protocol_version": "1.0",
+        "change_id": "GS-TEST-01",
+        "stage1_change_approval": {
+            "decision": "APPROVE_CHANGE", "owner": "owner",
+            "timestamp": "2026-12-11T08:00:00Z", "approved_artifact_sha": sha,
+        },
+        "bake": {
+            "application_sha": sha, "build_id": "render-build-123",
+            "environment": "staging", "visitor_query": "test query",
+            "visitor_route": "/api/query", "evidence_ref": "evidence://capture/1",
+            "registry_source_sha": sha, "projection_sha": sha,
+        },
+        "stage2_outcome_acceptance": {
+            "decision": "ACCEPT_OUTCOME", "owner": "owner",
+            "timestamp": "2026-12-11T08:30:00Z", "accepted_application_sha": sha,
+            "accepted_build_id": "render-build-123",
+            "accepted_evidence_ref": "evidence://capture/1",
+            "outcome_notes": "Owner reviewed visitor output and accepted.",
+        },
+    }
+
+
+def test_valid_packet_passes_protocol_contract():
+    assert validator.validate(valid_packet()) == []
+
+
+def test_stage1_must_be_approved_before_bake():
+    packet = valid_packet()
+    packet["stage1_change_approval"]["decision"] = "REJECT"
+    assert any("Stage 1 decision" in e for e in validator.validate(packet))
+
+
+def test_bake_must_match_stage1_approved_sha():
+    packet = valid_packet()
+    packet["bake"]["application_sha"] = "b" * 40
+    assert any("baked SHA must equal" in e for e in validator.validate(packet))
+
+
+def test_stage2_must_bind_exact_bake_and_evidence():
+    packet = valid_packet()
+    packet["stage2_outcome_acceptance"]["accepted_evidence_ref"] = "evidence://different"
+    assert any("Stage 2 evidence must match bake" in e for e in validator.validate(packet))
+
+
+def test_missing_owner_or_evidence_fails_closed():
+    packet = valid_packet()
+    packet["stage2_outcome_acceptance"]["owner"] = ""
+    packet["bake"]["evidence_ref"] = ""
+    errors = validator.validate(packet)
+    assert any("Stage 2 owner required" in e for e in errors)
+    assert any("bake.evidence_ref required" in e for e in errors)
