@@ -98,18 +98,19 @@ def test_api_query_failure_envelope_recovers_to_visitor_success(monkeypatch):
     assert response.status_code == 200
     payload = response.json()
 
-    # Capture the actual outer recovery entering the shared floor, then prove
-    # the dedicated composer ran and its answer was independently reevaluated.
+    # The middleware passes the original provider-failure envelope to the
+    # shared floor. The floor itself composes and revalidates the dedicated
+    # four-dimension recovery; it is not handed a prior registered recovery.
     assert floor_inputs, "outer runtime never reached the shared response floor"
     initial_floor_payloads = [entry["payload"] for entry in floor_inputs]
     assert any(
         isinstance(entry, dict)
-        and entry.get("visitor_transport_recovery", {}).get("recovery_source")
-        == "registered_deterministic_recovery"
-        and entry.get("response_provenance", {}).get("provider")
-        == "registered_deterministic_recovery"
+        and entry.get("ok") is False
+        and entry.get("query") == QUESTION
+        and entry.get("error_type") == "provider_exhaustion"
+        and entry.get("response") == ""
         for entry in initial_floor_payloads
-    ), "the floor did not observe the outer registered deterministic recovery"
+    ), "the shared floor did not observe the original provider-failure envelope"
 
     expected_recovery = four_dimension_integration_recovery_response()
     assert composer_calls, "shared floor never invoked the dedicated composer"
