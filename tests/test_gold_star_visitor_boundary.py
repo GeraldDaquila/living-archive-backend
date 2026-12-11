@@ -252,13 +252,22 @@ def test_registered_deterministic_comparison_recovery_meets_shared_floor():
     query = "What is the difference between growth, adaptation, maturity, and integration?"
     recovery = main.deterministic_answer_recovery.human_development_comparison_final_contract(query)
     assert recovery is not None
+    from gold_star_evidence_validation import build_evidence_assessment
+
+    evidence, evidence_validation = build_evidence_assessment(
+        query,
+        recovery["response"],
+        recovery["answer_basis"],
+        [recovery["evidence_document"]],
+    )
     payload = {
         "ok": True,
         "query": query,
         "intent": "TOPICAL_INQUIRY",
         "response": recovery["response"],
         "answer_basis": recovery["answer_basis"],
-        "evidence_document": recovery["evidence_document"],
+        "evidence": evidence,
+        "evidence_validation": evidence_validation,
         "recommendation": recovery["recommendation"],
         "route_source": "bounded_archive_human_development_comparison_recovery",
         "response_provenance": {
