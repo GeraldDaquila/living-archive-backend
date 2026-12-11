@@ -87,3 +87,12 @@ def test_stage2_must_bind_baked_environment_query_route_and_registry_identity():
     assert any("accepted_visitor_route must match bake.visitor_route" in e for e in errors)
     assert any("accepted_registry_source_sha must match bake.registry_source_sha" in e for e in errors)
     assert any("accepted_projection_sha must match bake.projection_sha" in e for e in errors)
+
+
+def test_registry_and_projection_identity_are_required():
+    packet = valid_packet()
+    packet["bake"]["registry_source_sha"] = ""
+    packet["bake"]["projection_sha"] = ""
+    errors = validator.validate(packet)
+    assert any("bake.registry_source_sha must be present" in e for e in errors)
+    assert any("bake.projection_sha must be present" in e for e in errors)
