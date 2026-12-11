@@ -283,6 +283,11 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
                 if exact_standard else "no_enforced_supported_question_type"
             ),
         }
+    # The v2 floor is a bounded integrity/task-fit gate, never semantic
+    # certification. Expose that distinction at the top level for consumers
+    # that inspect this result directly (not only nested governance metadata).
+    result["semantic_certification"] = False
+
     # Gold Star v3 makes the three semantic operating states explicit.
     # This is reporting-only: it does not change the v2 pass/fail decision.
     enforcement = result.get("semantic_enforcement") or {}
@@ -391,7 +396,14 @@ def apply_response_floor_boundary(
     # cannot erase the original question into an empty 503. Exact approved
     # answers remain immutable and bypass this fallback.
     if not exact_standard and requires_social_judgment_mechanism_contract(query):
-        if floor_result.get("status") == "fail":
+        # Explicit provider errors/empty payloads are not_applicable to the
+        # answer floor, but must still enter deterministic visitor recovery.
+        # Otherwise provider exhaustion bypasses recovery and leaks a 503.
+        if floor_result.get("status") in {"fail", "not_applicable"} and (
+            final_status >= 400
+            or not any(str(payload.get(key) or "").strip() for key in ANSWER_KEYS)
+            or floor_result.get("status") == "fail"
+        ):
             recovery_answer = social_judgment_recovery_response()
             recovery_payload = dict(safe_payload)
             recovery_payload["ok"] = True
