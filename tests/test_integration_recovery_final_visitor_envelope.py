@@ -9,6 +9,8 @@ import json
 from fastapi.responses import JSONResponse
 from fastapi.testclient import TestClient
 
+from four_dimension_integration_contract import four_dimension_integration_recovery_response
+
 QUESTION = (
     "What does integration mean across cognitive, emotional, ethical, "
     "and spiritual dimensions?"
@@ -51,13 +53,22 @@ def test_api_query_failure_envelope_recovers_to_visitor_success(monkeypatch):
     payload = response.json()
     assert payload["ok"] is True
     assert payload["query"] == QUESTION
-    assert payload["response"].strip()
+    assert payload["response"] == four_dimension_integration_recovery_response()
     assert "The Guide could not provide an answer that met its response standards" not in payload["response"]
     assert payload["visitor_transport_recovery"]["status"] == "recovered"
     assert payload["visitor_transport_recovery"]["answer_recovered"] is True
     assert payload["visitor_transport_recovery"]["recovery_kind"] == "four_dimension_integration_answer"
     assert payload["gold_star_v2_quality_floor"]["status"] == "pass"
     assert payload["gold_star_v2_quality_floor"]["semantic_certification"] is False
+    assert payload["processing"] == "four_dimension_integration_deterministic_recovery"
+    assert payload["response_provenance"] == {
+        "class": "deterministic_recovery",
+        "provider": "four_dimension_integration_contract",
+        "model": "bounded-four-dimension-integration-recovery-v1",
+        "llm_invoked": False,
+        "llm_candidate_admitted": False,
+        "quality_floor_policy": "gold-star-v2-four-dimension-integration-final-boundary",
+    }
 
 
 def test_api_query_floor_rejection_remains_fail_closed(monkeypatch):
