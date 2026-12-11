@@ -5,7 +5,7 @@
 
 ## Governing distinction
 
-A visitor's explicit elevation instruction is authentic owner approval and must be preserved as provenance. It is not, by itself, proof that the answer meets the project's intellectual Gold Star standard. The approval record, quality verdict, engineering admission, and runtime authority are separate axes.
+A visitor's explicit elevation instruction is authentic owner approval and must be preserved as provenance. Approval is not proof of quality: it is not, by itself, proof that the answer meets the project's intellectual Gold Star standard. The approval record, quality verdict, engineering admission, and runtime authority are separate axes.
 
 Never erase or rewrite the fact that an owner approved a response. If later review establishes that the answer falls below the standard, preserve its historical approval and evidence, but revoke its present quality standing and all Gold Star-derived eligibility until it is rebuilt and reviewed.
 
