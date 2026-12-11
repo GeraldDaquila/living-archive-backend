@@ -66,3 +66,16 @@ def test_duplicate_benchmark_id_rejected():
         assert "duplicate" in str(exc)
     else:
         raise AssertionError("duplicate registry IDs must fail closed")
+
+
+def test_packet_bake_query_must_match_registry_candidate(tmp_path):
+    base = reg()
+    head = reg({"benchmark_id":"candidate", "status":APPROVED, "query":"Registry-approved visitor query"})
+    packet = {"change_id":"candidate", "bake":{"visitor_query":"different query"}}
+    (tmp_path / "candidate.json").write_text(json.dumps(packet), encoding="utf-8")
+    try:
+        checker.check(base, head, tmp_path)
+    except ValueError as exc:
+        assert "visitor_query" in str(exc)
+    else:
+        raise AssertionError("packet query mismatch must fail closed")
