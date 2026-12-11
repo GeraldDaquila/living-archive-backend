@@ -48,7 +48,7 @@ def test_conceptual_question_does_not_suppress_a_verified_doorway(monkeypatch):
         ),
     )
     monkeypatch.setattr(guide, "_registered_exact_gold_standard", lambda _question: None)
-    monkeypatch.setattr(guide, "_resolve_canonical_gold_star_answer", lambda _question: None)
+    monkeypatch.setattr(guide, "_resolve_canonical_gold_star_answer", lambda _question, _standards=None, **kwargs: None)
     monkeypatch.setattr(guide, "_gold_star_active_quality_contribution", lambda _question: None)
 
     def fake_route(**kwargs):
