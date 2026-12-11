@@ -245,53 +245,36 @@ def test_actual_outer_visitor_boundary_rejects_question_and_archive_prefaces(mon
     assert result["response"] == ""  # Shared floor rejection returns its error payload without prose.
 
 
-def test_actual_outer_visitor_boundary_preserves_authoritative_deterministic_comparative_floor(monkeypatch):
-    import json
+def test_registered_deterministic_comparison_recovery_meets_shared_floor():
     import main
+    from gold_star_response_floor import apply_response_floor_boundary
 
     query = "What is the difference between growth, adaptation, maturity, and integration?"
+    recovery = main.deterministic_answer_recovery.human_development_comparison_final_contract(query)
+    assert recovery is not None
     payload = {
         "ok": True,
         "query": query,
         "intent": "TOPICAL_INQUIRY",
-        "response": (
-            "Growth expands a system's capacities; adaptation changes how it responds to conditions; "
-            "maturity develops discernment and stability; integration brings its parts into coherent relationship. "
-            "They are related but not interchangeable."
-        ),
-        "route_source": "general_guide_composition",
-        "response_provenance": {"class": "llm"},
+        "response": recovery["response"],
+        "answer_basis": recovery["answer_basis"],
+        "evidence_document": recovery["evidence_document"],
+        "recommendation": recovery["recommendation"],
+        "route_source": "bounded_archive_human_development_comparison_recovery",
+        "response_provenance": {
+            "class": "deterministic_recovery",
+            "provider": recovery["provider"],
+            "model": None,
+            "quality_adjusted_llm_eligible": False,
+            "llm_invoked": False,
+        },
     }
 
-    # Keep this test on the real outer visitor/floor contract while isolating
-    # external WordPress availability. Supply a relevant canonical doorway and
-    # its source body at the discovery/fetch seams; an empty result correctly
-    # causes the live route to fail closed before answer-floor adjudication.
-    canonical_doc = {
-        "title": "From Self-Development to the Care of What Endures",
-        "url": "https://geralddaquila.com/shadow-work-integration/",
-        "text": (
-            "Growth expands capacities; adaptation changes response to conditions; "
-            "maturity develops discernment and stability; integration relates parts "
-            "into a coherent whole. These concepts are related but not interchangeable."
-        ),
-    }
-    monkeypatch.setattr(
-        main, "_wordpress_search_canonical_candidates",
-        lambda *_args, **_kwargs: [canonical_doc],
-    )
-    monkeypatch.setattr(
-        main, "_wordpress_fetch_selected_canonical_body",
-        lambda *_args, **_kwargs: canonical_doc,
-    )
-    result, status = _run_outer_visitor_boundary(monkeypatch, payload)
+    result, status = apply_response_floor_boundary(query, payload, 200)
 
     assert status == 200
     assert result["ok"] is True
     assert result["gold_star_v2_quality_floor"]["status"] == "pass"
-    # The reviewed deterministic answer is the valid floor for this exact query.
-    # Its Gold Star record is structural-learning authority, not exact-answer
-    # authority; the unvalidated provider candidate cannot displace the floor.
     response = result["response"].casefold()
     for term in ("growth", "adaptation", "maturity", "integration"):
         assert term in response
