@@ -96,3 +96,15 @@ def test_registry_and_projection_identity_are_required():
     errors = validator.validate(packet)
     assert any("bake.registry_source_sha must be present" in e for e in errors)
     assert any("bake.projection_sha must be present" in e for e in errors)
+
+
+def test_malformed_nested_sections_fail_closed_without_exception():
+    for field in ("stage1_change_approval", "bake", "stage2_outcome_acceptance"):
+        packet = valid_packet()
+        packet[field] = ["not", "an", "object"]
+        errors = validator.validate(packet)
+        assert any(f"{field} must be object" in error for error in errors)
+
+
+def test_non_object_packet_fails_closed_without_exception():
+    assert validator.validate(["not", "a", "packet"]) == ["packet must be object"]
