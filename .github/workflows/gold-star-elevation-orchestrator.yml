@@ -21,6 +21,10 @@ on:
   push:
     branches: [main]
     paths:
+      - "docs/qa/owner_approval_packets/*.json"
+      - "scripts/validate_two_stage_approval.py"
+      - "tests/test_two_stage_owner_approval.py"
+      - "docs/qa/TWO_STAGE_OWNER_APPROVAL_PROTOCOL.md"
       - "docs/qa/gold_star_registry.json"
       - "docs/qa/gold_standard_registry.json"
       - "tests/fixtures/general-guide-*-gold-star-*.json"
