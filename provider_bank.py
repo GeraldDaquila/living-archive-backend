@@ -4,6 +4,7 @@ from urllib.request import Request, urlopen
 from functools import wraps
 
 import gold_star_adjudication_trace as _gold_star_trace
+from provider_transport_evidence import AttemptIdentity, TransportReceipt
 from gold_star_evaluation_context import current_evaluation_context as _current_gold_star_evaluation_context
 from collections import OrderedDict
 import time
@@ -59,13 +60,14 @@ def recovery_contract(operation):
 class ProviderOutput(str):
     """String-compatible provider text with bounded generation metadata."""
 
-    def __new__(cls, value, completion_tokens=None, finish_reason=None):
+    def __new__(cls, value, completion_tokens=None, finish_reason=None, transport_receipt=None):
         instance = super().__new__(cls, str(value or ""))
         try:
             instance.completion_tokens = int(completion_tokens) if completion_tokens is not None else None
         except (TypeError, ValueError):
             instance.completion_tokens = None
         instance.finish_reason = str(finish_reason or "").strip() or None
+        instance.transport_receipt = transport_receipt
         return instance
 
 
@@ -993,6 +995,13 @@ def _provider_http_timeout():
     return max(5.0, min(10.0, configured))
 
 
+class _ProviderJSONResponse(dict):
+    """Parsed provider JSON carrying private attempt-scoped transport evidence."""
+    def __init__(self, value, receipt):
+        super().__init__(value)
+        self.transport_receipt = receipt
+
+
 def _http_json(url, headers, payload, provider, model, timeout=None):
     if timeout is None:
         timeout = _provider_http_timeout()
@@ -1065,7 +1074,13 @@ def _http_json(url, headers, payload, provider, model, timeout=None):
     try:
         with urllib.request.urlopen(req, timeout=timeout) as response:
             body = read_body_bounded(response)
-            return json.loads(body.decode("utf-8", errors="replace"))
+            attempt = AttemptIdentity.create(provider, model, "provider_http", 1)
+            receipt = TransportReceipt.from_http(attempt, int(getattr(response, "status", 200) or 200), body)
+            receipt.validate(attempt)
+            parsed = json.loads(body.decode("utf-8", errors="replace"))
+            if not isinstance(parsed, dict):
+                raise ValueError("provider HTTP JSON response must be an object")
+            return _ProviderJSONResponse(parsed, receipt)
     except urllib.error.HTTPError as exc:
         try:
             body = read_body_bounded(exc, max_bytes=400).decode(
@@ -1154,10 +1169,18 @@ def _groq(use_core, model, messages, max_tokens, schema=None, timeout=None):
     usage = getattr(response, "usage", None)
     completion_tokens = getattr(usage, "completion_tokens", None)
     choice = response.choices[0]
+    extracted = str(choice.message.content or "").strip()
+    attempt = AttemptIdentity.create("groq", model, "provider_sdk_chat_completion", 1)
+    receipt = TransportReceipt.from_sdk_extraction(
+        attempt, extracted, type(response).__name__,
+        complete=bool(response.choices and choice.message is not None),
+    )
+    receipt.validate(attempt)
     return ProviderOutput(
-        str(choice.message.content or "").strip(),
+        extracted,
         completion_tokens=completion_tokens,
         finish_reason=getattr(choice, "finish_reason", None),
+        transport_receipt=receipt,
     )
 
 def _gemini_compatible_response_schema(value):
