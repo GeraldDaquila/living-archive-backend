@@ -79,3 +79,27 @@ def test_packet_bake_query_must_match_registry_candidate(tmp_path):
         assert "visitor_query" in str(exc)
     else:
         raise AssertionError("packet query mismatch must fail closed")
+
+
+def test_non_object_packet_fails_closed(tmp_path):
+    base = reg()
+    head = reg(record("candidate", APPROVED))
+    (tmp_path / "candidate.json").write_text(json.dumps(["not", "an", "object"]), encoding="utf-8")
+    try:
+        checker.check(base, head, tmp_path)
+    except ValueError as exc:
+        assert "must be a JSON object" in str(exc)
+    else:
+        raise AssertionError("non-object approval packet must fail closed")
+
+
+def test_non_object_bake_section_fails_closed(tmp_path):
+    base = reg()
+    head = reg(record("candidate", APPROVED))
+    (tmp_path / "candidate.json").write_text(json.dumps({"change_id":"candidate", "bake":["invalid"]}), encoding="utf-8")
+    try:
+        checker.check(base, head, tmp_path)
+    except ValueError as exc:
+        assert "bake section" in str(exc)
+    else:
+        raise AssertionError("non-object bake section must fail closed")
