@@ -5,7 +5,7 @@ import re
 import sys
 from pathlib import Path
 SHA = re.compile(r"^[0-9a-f]{40,64}$")
-DATE = re.compile(r"^\\d{4}-\\d{2}-\\d{2}T.*$")
+DATE = re.compile(r"^\d{4}-\d{2}-\d{2}T.*$")
 def validate(p):
     e=[]
     if p.get('protocol_version') != '1.0': e.append('protocol_version must be 1.0')
@@ -40,4 +40,4 @@ def main():
     e=validate(p)
     if e: print('TWO-STAGE APPROVAL HOLD:\n- '+'\n- '.join(e)); return 1
     print('TWO-STAGE APPROVAL EVIDENCE PASS; independent review, CI, registry and release gates remain separate'); return 0
-nif __name__=='__main__': raise SystemExit(main())
+if __name__=='__main__': raise SystemExit(main())
