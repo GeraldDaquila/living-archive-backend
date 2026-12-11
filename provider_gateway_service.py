@@ -112,6 +112,67 @@ def execute(*, operation: str, messages: list[dict[str, str]], max_tokens: int, 
             "error": "provider_bank_exhausted",
         }
     payload = dict(result.get("parsed") or {})
+    transport_evidence = result.get("provider_transport_evidence")
+    expected_payload_digest = hashlib.sha256(
+        __import__("json").dumps(
+            payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+        ).encode("utf-8")
+    ).hexdigest()
+    selected_attempt_id = str(result.get("_provider_invocation_id") or "")
+    evidence_records = (
+        transport_evidence.get("evidence_records")
+        if isinstance(transport_evidence, Mapping)
+        else None
+    )
+    physical_response_ids = [
+        str(record.get("physical_response_id") or "")
+        for record in evidence_records
+        if isinstance(record, Mapping)
+    ] if isinstance(evidence_records, list) else []
+    records_bind_selected_attempt = (
+        isinstance(evidence_records, list)
+        and bool(evidence_records)
+        and len(physical_response_ids) == len(evidence_records)
+        and all(physical_response_ids)
+        and len(set(physical_response_ids)) == len(physical_response_ids)
+        and all(
+            isinstance(record, Mapping)
+            and str(record.get("logical_attempt_id") or "") == selected_attempt_id
+            and record.get("response_received") is True
+            and str(record.get("candidate_output_sha256") or "") == str(transport_evidence.get("candidate_output_sha256") or "")
+            for record in evidence_records
+        )
+    )
+    # SDK-exposed completion text is not wire-level provenance. Require at least
+    # one complete successful raw HTTP response record bound to this attempt.
+    raw_transport_proof = any(
+        isinstance(record, Mapping)
+        and record.get("evidence_class") == "raw_http_response_body"
+        and record.get("body_complete") is True
+        and record.get("http_status") in range(200, 300)
+        and isinstance(record.get("body_bytes"), int)
+        and record.get("body_bytes", 0) > 0
+        and isinstance(record.get("body_sha256"), str)
+        and len(record.get("body_sha256", "")) == 64
+        and all(char in "0123456789abcdef" for char in record.get("body_sha256", ""))
+        for record in evidence_records
+    ) if isinstance(evidence_records, list) else False
+    if (
+        not isinstance(transport_evidence, Mapping)
+        or transport_evidence.get("evidence_version") != "provider-attempt-transport-v1"
+        or transport_evidence.get("evidence_complete") is not True
+        or str(transport_evidence.get("selected_attempt_id") or "") != selected_attempt_id
+        or str(transport_evidence.get("accepted_payload_sha256") or "") != expected_payload_digest
+        or not records_bind_selected_attempt
+        or not raw_transport_proof
+    ):
+        return {
+            "ok": False,
+            "contract_version": CONTRACT_VERSION,
+            "provider_bank_contract": PROVIDER_BANK_CONTRACT_VERSION,
+            "operation": operation,
+            "error": "provider_transport_evidence_invalid",
+        }
     return {
         "ok": True,
         "contract_version": CONTRACT_VERSION,
@@ -121,4 +182,5 @@ def execute(*, operation: str, messages: list[dict[str, str]], max_tokens: int, 
         "provider": str(result.get("provider") or ""),
         "model": str(result.get("model") or ""),
         "preference_order": list(result.get("preference_order") or []),
+        "provider_transport_evidence": dict(transport_evidence),
     }
