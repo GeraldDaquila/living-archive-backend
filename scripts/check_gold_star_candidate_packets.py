@@ -36,11 +36,11 @@ def check(base, head, packet_dir):
         data = json.loads(packet.read_text(encoding="utf-8"))
         if not isinstance(data, dict):
             raise ValueError(f"APPROVAL HOLD: packet for {candidate} must be a JSON object")
+        if data.get("change_id") != candidate:
+            raise ValueError(f"APPROVAL HOLD: packet change_id must equal benchmark_id {candidate}")
         bake = data.get("bake")
         if not isinstance(bake, dict):
             raise ValueError(f"APPROVAL HOLD: packet bake section for {candidate} must be an object")
-        if data.get("change_id") != candidate:
-            raise ValueError(f"APPROVAL HOLD: packet change_id must equal benchmark_id {candidate}")
         expected_query = str(record_map(head)[candidate].get("query") or "").strip()
         packet_query = str(bake.get("visitor_query") or "").strip()
         if not expected_query or packet_query != expected_query:
