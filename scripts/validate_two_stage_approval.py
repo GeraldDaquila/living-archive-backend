@@ -40,6 +40,15 @@ def validate(p):
     if s2.get('accepted_application_sha') != z: e.append('Stage 2 SHA must match baked SHA')
     if s2.get('accepted_build_id') != b.get('build_id'): e.append('Stage 2 build ID must match bake')
     if s2.get('accepted_evidence_ref') != b.get('evidence_ref'): e.append('Stage 2 evidence must match bake')
+    for packet_field, bake_field in (
+        ('accepted_environment', 'environment'),
+        ('accepted_visitor_query', 'visitor_query'),
+        ('accepted_visitor_route', 'visitor_route'),
+        ('accepted_registry_source_sha', 'registry_source_sha'),
+        ('accepted_projection_sha', 'projection_sha'),
+    ):
+        if s2.get(packet_field) != b.get(bake_field):
+            e.append('Stage 2 %s must match bake.%s' % (packet_field, bake_field))
     if not str(s2.get('outcome_notes') or '').strip(): e.append('Stage 2 outcome notes required')
     return e
 def main():
