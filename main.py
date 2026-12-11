@@ -20853,6 +20853,20 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 safe_payload = _gold_star_attach_route_context(
                     safe_payload, query, "guide_outer_visitor_response_boundary"
                 )
+                # Apply question-family terminal recovery before the first shared response floor.
+                # Keep the later final-semantic-gate recovery/recheck as defense in depth.
+                safe_payload = general_guide_composition.apply_terminal_response_contract(
+                    query, safe_payload
+                )
+                if isinstance(safe_payload, dict):
+                    _pre_floor_response = _sanitize_basic_inquiry_response(
+                        str(safe_payload.get("response") or safe_payload.get("answer") or "")
+                    )
+                    if _pre_floor_response:
+                        safe_payload["response"] = _pre_floor_response
+                        if "answer" in safe_payload:
+                            safe_payload["answer"] = _pre_floor_response
+
                 from gold_star_response_floor import apply_response_floor_boundary
                 safe_payload, _outer_status = apply_response_floor_boundary(
                     query,
