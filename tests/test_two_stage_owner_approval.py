@@ -28,6 +28,9 @@ def valid_packet():
             "timestamp": "2026-12-11T08:30:00Z", "accepted_application_sha": sha,
             "accepted_build_id": "render-build-123",
             "accepted_evidence_ref": "evidence://capture/1",
+            "accepted_environment": "staging", "accepted_visitor_query": "test query",
+            "accepted_visitor_route": "/api/query", "accepted_registry_source_sha": sha,
+            "accepted_projection_sha": sha,
             "outcome_notes": "Owner reviewed visitor output and accepted.",
         },
     }
@@ -68,3 +71,19 @@ def test_invalid_calendar_timestamp_fails_closed():
     packet = valid_packet()
     packet["stage1_change_approval"]["timestamp"] = "2026-99-44T08:00:00Z"
     assert any("valid ISO-8601" in e for e in validator.validate(packet))
+
+
+def test_stage2_must_bind_baked_environment_query_route_and_registry_identity():
+    packet = valid_packet()
+    stage2 = packet["stage2_outcome_acceptance"]
+    stage2["accepted_environment"] = "production"
+    stage2["accepted_visitor_query"] = "different query"
+    stage2["accepted_visitor_route"] = "/wrong-route"
+    stage2["accepted_registry_source_sha"] = "b" * 40
+    stage2["accepted_projection_sha"] = "c" * 40
+    errors = validator.validate(packet)
+    assert any("accepted_environment must match bake.environment" in e for e in errors)
+    assert any("accepted_visitor_query must match bake.visitor_query" in e for e in errors)
+    assert any("accepted_visitor_route must match bake.visitor_route" in e for e in errors)
+    assert any("accepted_registry_source_sha must match bake.registry_source_sha" in e for e in errors)
+    assert any("accepted_projection_sha must match bake.projection_sha" in e for e in errors)
