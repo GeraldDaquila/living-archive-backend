@@ -266,6 +266,7 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
                 "institutional_learning_failure",
                 "epistemic_distress_guidance",
                 "lived_reflective_inquiry",
+                "conceptual_relationship",
             }
             and semantic.get("status") == "review_required"
             and bool(checks)
