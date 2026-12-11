@@ -62,3 +62,9 @@ def test_missing_owner_or_evidence_fails_closed():
     errors = validator.validate(packet)
     assert any("Stage 2 owner required" in e for e in errors)
     assert any("bake.evidence_ref required" in e for e in errors)
+
+
+def test_invalid_calendar_timestamp_fails_closed():
+    packet = valid_packet()
+    packet["stage1_change_approval"]["timestamp"] = "2026-99-44T08:00:00Z"
+    assert any("valid ISO-8601" in e for e in validator.validate(packet))
