@@ -36,7 +36,7 @@ def check(base, head, packet_dir):
         data = json.loads(packet.read_text(encoding="utf-8"))
         if data.get("change_id") != candidate:
             raise ValueError(f"APPROVAL HOLD: packet change_id must equal benchmark_id {candidate}")
-        result = subprocess.run([sys.executable, "scripts/validate_two_stage_approval.py", str(packet)])
+        expected_query = str(record_map(head)[candidate].get("query") or "").strip()\n        packet_query = str((data.get("bake") or {}).get("visitor_query") or "").strip()\n        if not expected_query or packet_query != expected_query:\n            raise ValueError(f"APPROVAL HOLD: packet bake.visitor_query must exactly match registry query for {candidate}")\n        result = subprocess.run([sys.executable, "scripts/validate_two_stage_approval.py", str(packet)])
         if result.returncode:
             raise ValueError(f"APPROVAL HOLD: invalid two-stage packet for {candidate}")
     return admitted
