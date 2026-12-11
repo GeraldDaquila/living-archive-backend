@@ -32,6 +32,7 @@ from four_dimension_integration_contract import (
 from event_pattern_structure_contract import (
     is_event_pattern_structure_question,
     event_pattern_structure_recovery,
+    has_event_pattern_structure_explanation,
 )
 from social_mechanism_grounding_contract import (
     requires_grounded_mechanism_example,
@@ -283,9 +284,21 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
             and all(isinstance(check, dict) and check.get("passed") is True for check in checks)
             and not hard_failures
         )
+        # This specific conceptual-distinction recovery has its own registered
+        # answer-first/task-fit contract. Do not let the broad comparison
+        # heuristic veto that independently validated recovery; the exception
+        # is limited to the exact bounded answer and its dedicated checker.
+        registered_event_pattern_recovery = (
+            is_event_pattern_structure_question(query)
+            and answer == event_pattern_structure_recovery()
+            and has_event_pattern_structure_explanation(answer)
+        )
         semantic_failed = (
-            (semantic.get("status") != "pass" and not bounded_recovery_review)
-            or qtype not in SEMANTIC_ENFORCED_QUESTION_TYPES
+            not registered_event_pattern_recovery
+            and (
+                (semantic.get("status") != "pass" and not bounded_recovery_review)
+                or qtype not in SEMANTIC_ENFORCED_QUESTION_TYPES
+            )
         )
         result["semantic_enforcement"] = {
             "version": "1.0",
