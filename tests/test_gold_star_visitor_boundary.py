@@ -578,4 +578,8 @@ def test_active_use_core_visitor_query_resolves_exact_gold_star_before_retrieval
     assert "if exact_gold_standard is not None:" in handler
     assert "if exact_gold_standard is None:" in handler
     assert progressive > resolver
-    assert "if exact_gold_standard is None:" in handler[progressive - 180:progressive]
+    progressive_guard = handler.index("if exact_gold_standard is None:", exact_response + 1)
+    progressive_guard_end = handler.index("# Canonical context is deliberately not returned", progressive)
+    assert progressive_guard < progressive < progressive_guard_end
+    assert "assess_progressive_commitment(" in handler[progressive_guard:progressive_guard_end]
+    assert "progressive_inquiry_invitation(progressive_state)" in handler[progressive_guard:progressive_guard_end]
