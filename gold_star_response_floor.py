@@ -251,19 +251,30 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
         or is_discernment_under_overload_question(query)
     )
     if not exact_standard and supported_semantic_type:
-        # A failed or unavailable semantic observer cannot silently downgrade
-        # an explicitly supported task family back to the generic integrity-only floor.
-        # A narrowly bounded contract may return an explicit observable
-        # PASS (currently discernment-under-overload). Do not misclassify that
-        # calibrated pass as failure merely because it is not review_required.
-        # Unknown/review-only contracts still remain review_required; only
-        # explicit contract FAIL or unavailable/not-applicable states fail here.
-        # Fail closed: only an explicit PASS from an admitted bounded
-        # semantic contract may satisfy enforcement. review_required,
-        # unknown states, observer errors, and explicit failures all block.
+        # Semantic observation and visitor-floor admission are distinct.
+        # Only explicit PASS is enough by itself. A small set of registered
+        # recovery families may also pass the visitor floor when their
+        # observable contract has no hard failures; comparison/cache require
+        # every declared check to pass. This is bounded task-fit admission,
+        # not semantic certification. Unknown families and failed/unavailable
+        # observers remain fail-closed.
+        qtype = semantic.get("question_type")
+        checks = semantic.get("checks") or []
+        hard_failures = semantic.get("hard_failures") or []
+        bounded_recovery_review = (
+            qtype in {"epistemic_distress_guidance", "lived_reflective_inquiry"}
+            and semantic.get("status") == "review_required"
+            and not hard_failures
+        ) or (
+            qtype in {"comparison", "technical_cache_integrity"}
+            and semantic.get("status") == "review_required"
+            and bool(checks)
+            and all(isinstance(check, dict) and check.get("passed") is True for check in checks)
+            and not hard_failures
+        )
         semantic_failed = (
-            semantic.get("status") != "pass"
-            or semantic.get("question_type") not in SEMANTIC_ENFORCED_QUESTION_TYPES
+            (semantic.get("status") != "pass" and not bounded_recovery_review)
+            or qtype not in SEMANTIC_ENFORCED_QUESTION_TYPES
         )
         result["semantic_enforcement"] = {
             "version": "1.0",
