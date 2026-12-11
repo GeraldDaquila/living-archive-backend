@@ -26,6 +26,7 @@ def test_api_query_failure_envelope_recovers_to_visitor_success(monkeypatch):
     composer_calls = []
     floor_inputs = []
     evaluator_inputs = []
+    evaluator_results = []
     original_composer = gold_star_response_floor.four_dimension_integration_recovery_response
     original_evaluator = gold_star_response_floor.evaluate_response_floor
     original_floor_boundary = gold_star_response_floor.apply_response_floor_boundary
@@ -36,12 +37,20 @@ def test_api_query_failure_envelope_recovers_to_visitor_success(monkeypatch):
         return answer
 
     def observed_evaluator(query, payload, *, exact_standard=False):
+        observed_payload = dict(payload) if isinstance(payload, dict) else payload
+        result = original_evaluator(query, payload, exact_standard=exact_standard)
         evaluator_inputs.append({
             "query": query,
-            "payload": dict(payload) if isinstance(payload, dict) else payload,
+            "payload": observed_payload,
             "exact_standard": exact_standard,
         })
-        return original_evaluator(query, payload, exact_standard=exact_standard)
+        evaluator_results.append({
+            "query": query,
+            "payload": observed_payload,
+            "exact_standard": exact_standard,
+            "result": result,
+        })
+        return result
 
     def observed_floor_boundary(query, payload, status_code=200, *, exact_standard=False):
         floor_inputs.append({
@@ -101,7 +110,9 @@ def test_api_query_failure_envelope_recovers_to_visitor_success(monkeypatch):
     # The middleware passes the original provider-failure envelope to the
     # shared floor. The floor itself composes and revalidates the dedicated
     # four-dimension recovery; it is not handed a prior registered recovery.
-    assert floor_inputs, "outer runtime never reached the shared response floor"
+    assert len(floor_inputs) == 1, (
+        "outer runtime should invoke the shared response-floor boundary exactly once"
+    )
     initial_floor_payloads = [entry["payload"] for entry in floor_inputs]
     assert any(
         isinstance(entry, dict)
@@ -113,16 +124,23 @@ def test_api_query_failure_envelope_recovers_to_visitor_success(monkeypatch):
     ), "the shared floor did not observe the original provider-failure envelope"
 
     expected_recovery = four_dimension_integration_recovery_response()
-    assert composer_calls, "shared floor never invoked the dedicated composer"
-    assert all(answer == expected_recovery for answer in composer_calls)
+    assert len(composer_calls) == 1, (
+        "shared floor should compose the dedicated recovery exactly once"
+    )
+    assert composer_calls[0] == expected_recovery
 
-    assert any(
-        isinstance(entry["payload"], dict)
+    admitted_recovery_evaluations = [
+        entry for entry in evaluator_results
+        if isinstance(entry["payload"], dict)
         and entry["payload"].get("response") == expected_recovery
         and entry["payload"].get("response_provenance", {}).get("provider")
         == "four_dimension_integration_contract"
-        for entry in evaluator_inputs
-    ), "dedicated recovery payload was not observed entering reevaluation"
+        and isinstance(entry["result"], dict)
+        and entry["result"].get("status") == "pass"
+    ]
+    assert len(admitted_recovery_evaluations) == 1, (
+        "exact dedicated recovery payload must have one observed passing floor evaluation"
+    )
 
     # The boundary wrapper is called once with the original provider failure.
     # Recovery is composed and reevaluated inside that boundary; it does not
