@@ -8361,7 +8361,11 @@ def compose(
         # candidates never receive it. Keep it internal through final assembly.
         "_provider_execution_verified": result.get("_provider_execution_verified") is True,
         "_provider_invocation_id": str(result.get("_provider_invocation_id") or ""),
+        "_provider_attempt_identity": dict(result.get("_provider_attempt_identity") or {}),
+        "_provider_receipt": dict(result.get("_provider_receipt") or {}),
+        "_provider_output_lineage": dict(result.get("_provider_output_lineage") or {}),
         "_provider_execution_candidate_response": str(response),
+        "_provider_execution_candidate_response_sha256": hashlib.sha256(str(response).encode("utf-8")).hexdigest(),
         # Internal-only evidence travels with the composition candidate. The
         # shared visitor boundary consumes and strips it before public delivery.
         "_gold_star_adjudication_trace": dict(gold_star_adjudication_trace),
@@ -8490,6 +8494,34 @@ def compose(
         stage_pending_composition_cache(cache_key, candidate, question)
 
 
+    # Internal acceptance ledger: tie the final candidate text (after all
+    # deterministic recovery/mutation) to the selected provider receipt and
+    # record whether the provider-authored response survived unchanged.
+    candidate["_provider_final_response_sha256"] = hashlib.sha256(
+        str(candidate.get("response") or "").encode("utf-8")
+    ).hexdigest()
+    candidate["_provider_final_response_matches_candidate"] = (
+        candidate["_provider_final_response_sha256"]
+        == str(candidate.get("_provider_execution_candidate_response_sha256") or "")
+    )
+    candidate["_provider_final_output_lineage"] = {
+        "attempt_id": str(candidate.get("_provider_attempt_identity", {}).get("attempt_id") or ""),
+        "provider_accepted_sha256": str(candidate.get("_provider_output_lineage", {}).get("accepted_sha256") or ""),
+        "final_response_sha256": candidate["_provider_final_response_sha256"],
+        "transformation": (
+            "provider_candidate_preserved"
+            if candidate["_provider_final_response_matches_candidate"]
+            else "post_provider_deterministic_or_contract_recovery"
+        ),
+        "provider_authored_final": bool(candidate.get("_provider_execution_verified") is True),
+    }
+    candidate["_provider_evidence_chain_complete"] = bool(
+        candidate.get("_provider_attempt_identity")
+        and candidate.get("_provider_receipt")
+        and candidate.get("_provider_output_lineage")
+        and candidate.get("_provider_output_lineage", {}).get("accepted_sha256")
+        and candidate.get("_provider_final_output_lineage", {}).get("final_response_sha256")
+    )
     return candidate
 
 

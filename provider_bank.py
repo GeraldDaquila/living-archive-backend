@@ -3,6 +3,7 @@ import base64, contextvars, hashlib, json, mimetypes, os, re, threading, urllib.
 from urllib.request import Request, urlopen
 from functools import wraps
 
+import provider_transport_evidence as _transport_evidence
 import gold_star_adjudication_trace as _gold_star_trace
 from gold_star_evaluation_context import current_evaluation_context as _current_gold_star_evaluation_context
 from collections import OrderedDict
@@ -59,13 +60,14 @@ def recovery_contract(operation):
 class ProviderOutput(str):
     """String-compatible provider text with bounded generation metadata."""
 
-    def __new__(cls, value, completion_tokens=None, finish_reason=None):
+    def __new__(cls, value, completion_tokens=None, finish_reason=None, transport_receipt=None):
         instance = super().__new__(cls, str(value or ""))
         try:
             instance.completion_tokens = int(completion_tokens) if completion_tokens is not None else None
         except (TypeError, ValueError):
             instance.completion_tokens = None
         instance.finish_reason = str(finish_reason or "").strip() or None
+        instance.transport_receipt = transport_receipt
         return instance
 
 
@@ -993,6 +995,13 @@ def _provider_http_timeout():
     return max(5.0, min(10.0, configured))
 
 
+class _ProviderJSONResponse(dict):
+    """Parsed provider JSON carrying private attempt-scoped transport evidence."""
+    def __init__(self, value, receipt):
+        super().__init__(value)
+        self.transport_receipt = receipt
+
+
 def _http_json(url, headers, payload, provider, model, timeout=None):
     if timeout is None:
         timeout = _provider_http_timeout()
@@ -1065,7 +1074,15 @@ def _http_json(url, headers, payload, provider, model, timeout=None):
     try:
         with urllib.request.urlopen(req, timeout=timeout) as response:
             body = read_body_bounded(response)
-            return json.loads(body.decode("utf-8", errors="replace"))
+            attempt = _new_physical_attempt(provider, model)
+            receipt = _transport_evidence.TransportReceipt.from_http(
+                attempt, int(getattr(response, "status", 200) or 200), body
+            )
+            receipt.validate(attempt)
+            parsed = json.loads(body.decode("utf-8", errors="replace"))
+            if not isinstance(parsed, dict):
+                raise ValueError("provider HTTP JSON response must be an object")
+            return _ProviderJSONResponse(parsed, receipt)
     except urllib.error.HTTPError as exc:
         try:
             body = read_body_bounded(exc, max_bytes=400).decode(
@@ -1154,10 +1171,18 @@ def _groq(use_core, model, messages, max_tokens, schema=None, timeout=None):
     usage = getattr(response, "usage", None)
     completion_tokens = getattr(usage, "completion_tokens", None)
     choice = response.choices[0]
+    extracted = str(choice.message.content or "").strip()
+    attempt = _new_physical_attempt("groq", model)
+    receipt = _transport_evidence.TransportReceipt.from_sdk_extraction(
+        attempt, extracted, type(response).__name__,
+        complete=bool(response.choices and choice.message is not None),
+    )
+    receipt.validate(attempt)
     return ProviderOutput(
-        str(choice.message.content or "").strip(),
+        extracted,
         completion_tokens=completion_tokens,
         finish_reason=getattr(choice, "finish_reason", None),
+        transport_receipt=receipt,
     )
 
 def _gemini_compatible_response_schema(value):
@@ -1224,7 +1249,7 @@ def _gemini(key, model, messages, max_tokens, schema=None, timeout=None):
     try:
         candidate = data["candidates"][0]
         text = str(candidate["content"]["parts"][0]["text"]).strip()
-        return ProviderOutput(text, finish_reason=candidate.get("finishReason"))
+        return ProviderOutput(text, finish_reason=candidate.get("finishReason"), transport_receipt=getattr(data, "transport_receipt", None))
     except (KeyError, IndexError, TypeError) as exc:
         raise ProviderCallError("Gemini returned no text", "gemini", model, category="invalid_provider_response") from exc
 
@@ -1538,7 +1563,7 @@ def _workers(key, account, model, messages, max_tokens, schema=None, timeout=12)
             model,
             category="invalid_provider_response",
         )
-    return text
+    return ProviderOutput(text, transport_receipt=getattr(data, "transport_receipt", None))
 
 def _cloudflare_credentials():
     """Read canonical Cloudflare credentials without pasted whitespace."""
@@ -3013,6 +3038,18 @@ def _call(use_core, item, messages, max_tokens, schema=None, timeout_override=No
     raise ProviderCallError("unknown provider", provider, model, category="unavailable")
 
 _PROVIDER_OPERATION_CONTEXT = contextvars.ContextVar("use_provider_operation_context", default=None)
+_PROVIDER_EVIDENCE_CONTEXT = contextvars.ContextVar("use_provider_evidence_context", default=None)
+
+def _new_physical_attempt(provider, model, operation=None):
+    """Allocate a distinct identity for each actual HTTP/SDK request in one route candidate."""
+    state = _PROVIDER_EVIDENCE_CONTEXT.get()
+    ordinal = 1
+    if isinstance(state, dict):
+        state["ordinal"] = int(state.get("ordinal", 0)) + 1
+        ordinal = state["ordinal"]
+    return _transport_evidence.AttemptIdentity.create(
+        provider, model, str(operation or _PROVIDER_OPERATION_CONTEXT.get() or "provider_call"), ordinal
+    )
 
 
 # Optional evaluation-only observer; bounded metadata only, never prompt/answer/credentials.
@@ -4021,6 +4058,8 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
                   ", state=" + str(state.get("state") or "healthy")
                   + _gold_star_provider_route_log_fields(operation))
             _operation_token = _PROVIDER_OPERATION_CONTEXT.set(operation)
+            _evidence_state = {"provider": provider, "model": model, "operation": operation, "ordinal": 0}
+            _evidence_token = _PROVIDER_EVIDENCE_CONTEXT.set(_evidence_state)
             _gold_star_trace.record_provider_candidate_event(
                 operation, candidate_id=provider + "." + model,
                 stage="attempt", disposition="attempt_started",
@@ -4033,6 +4072,7 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
                     timeout_override=attempt_timeout,
                 )
             finally:
+                _PROVIDER_EVIDENCE_CONTEXT.reset(_evidence_token)
                 _PROVIDER_OPERATION_CONTEXT.reset(_operation_token)
             try:
                 # Inspect the upstream stop signal before parsing: a truncated
@@ -4064,9 +4104,22 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
                 # the same bounded correction path as a normalization ValueError;
                 # otherwise task-specific Guide failures are terminal before
                 # the model can receive its one allowed correction.
+                parsed_before_normalization = dict(parsed)
                 parsed = _normalize_operation_result(
                     operation, parsed, messages=effective_messages
                 )
+                receipt = getattr(raw_output, "transport_receipt", None)
+                if receipt is None:
+                    raise ProviderCallError(
+                        provider + "/" + model + " returned text without attempt-scoped transport/SDK receipt",
+                        provider, model, category="invalid_provider_response"
+                    )
+                receipt.validate(receipt.attempt)
+                lineage = _transport_evidence.AcceptedOutputLineage.bind(
+                    receipt, receipt.attempt, str(raw_output), parsed_before_normalization, parsed,
+                    ("provider_output_extraction", "response_parse", "operation_normalization", "contract_validation")
+                )
+                lineage.validate(receipt, receipt.attempt)
             except ValueError as contract_error:
                 contract_reason = str(contract_error)
                 humility_repair_instruction = (
@@ -4418,10 +4471,24 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
                     state["probe_in_flight"] = False
                     print("USE provider bank request budget: operation=" + str(operation) + ", action=skip_contract_repair")
                     break
-                recovered = parse(_quota_guarded_call(
-                    use_core, item, recovery_messages, effective_max_tokens, recovery_mode_schema,
-                    timeout_override=recovery_timeout
-                ))
+                _correction_operation_token = _PROVIDER_OPERATION_CONTEXT.set(operation)
+                _correction_evidence_token = _PROVIDER_EVIDENCE_CONTEXT.set(_evidence_state)
+                try:
+                    recovered_raw_output = _quota_guarded_call(
+                        use_core, item, recovery_messages, effective_max_tokens, recovery_mode_schema,
+                        timeout_override=recovery_timeout, operation=operation
+                    )
+                finally:
+                    _PROVIDER_EVIDENCE_CONTEXT.reset(_correction_evidence_token)
+                    _PROVIDER_OPERATION_CONTEXT.reset(_correction_operation_token)
+                correction_receipt = getattr(recovered_raw_output, "transport_receipt", None)
+                if correction_receipt is None:
+                    raise ProviderCallError(
+                        provider + "/" + model + " correction output lacked attempt-scoped receipt",
+                        provider, model, category="invalid_provider_response"
+                    )
+                correction_receipt.validate(correction_receipt.attempt)
+                recovered = parse(recovered_raw_output)
                 if not isinstance(recovered, dict):
                     raise ValueError("provider contract recovery returned a non-object")
                 if question_only_recovery:
@@ -4457,7 +4524,14 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
                             "USE provider question repair: operation=hrn_relational, "
                             "mode=grounded_template_fallback"
                         )
+                parsed_before_correction_normalization = dict(recovered)
                 parsed = _normalize_operation_result(operation, recovered, messages=effective_messages)
+                receipt = correction_receipt
+                lineage = _transport_evidence.AcceptedOutputLineage.bind(
+                    receipt, receipt.attempt, str(recovered_raw_output), parsed_before_correction_normalization, parsed,
+                    ("provider_output_extraction", "response_parse", "field_scoped_recovery_merge", "operation_normalization", "contract_validation")
+                )
+                lineage.validate(receipt, receipt.attempt)
             print(
                 "USE provider contract result: "
                 f"operation={operation}, provider={provider}, model={model}, "
@@ -4479,7 +4553,7 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
             _success(provider, model, operation)
             _capacity_end_request(success=True)
             capacity_finished = True
-            return _route_result({"parsed": parsed, "provider": provider, "model": model, "preference_order": order, "_provider_execution_verified": True, "_provider_invocation_id": uuid.uuid4().hex})
+            return _route_result({"parsed": parsed, "provider": provider, "model": model, "preference_order": order, "_provider_execution_verified": True, "_provider_invocation_id": receipt.attempt.attempt_id, "_provider_attempt_identity": {"attempt_id": receipt.attempt.attempt_id, "provider": receipt.attempt.provider, "model": receipt.attempt.model, "operation": receipt.attempt.operation, "ordinal": receipt.attempt.ordinal}, "_provider_receipt": {"evidence_kind": receipt.evidence_kind, "status_code": receipt.status_code, "body_sha256": receipt.body_sha256, "body_length": receipt.body_length, "complete": receipt.complete}, "_provider_output_lineage": {"receipt_sha256": lineage.receipt_sha256, "extracted_sha256": lineage.extracted_sha256, "parsed_sha256": lineage.parsed_sha256, "accepted_sha256": lineage.accepted_sha256, "transformations": list(lineage.transformations)}})
         except QuotaAdmissionDenied as exc:
             _gold_star_trace.record_provider_candidate_outcome(operation, "admission_denied")
             _gold_star_trace.record_provider_candidate_event(

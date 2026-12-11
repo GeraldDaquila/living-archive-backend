@@ -65,7 +65,14 @@ def test_general_guide_uses_bounded_timeout_and_one_independent_fallback(monkeyp
         if len(calls) == 1:
             clock.value += 1.0
             raise RuntimeError("simulated fast provider failure")
-        return json.dumps({"response": "A grounded answer in three short paragraphs."})
+        text = json.dumps({"response": "A grounded answer in three short paragraphs."})
+        attempt = provider_bank._transport_evidence.AttemptIdentity.create(
+            item["provider"], item["model"], "general_guide_composition", 1
+        )
+        receipt = provider_bank._transport_evidence.TransportReceipt.from_sdk_extraction(
+            attempt, text, "mock_provider_call", complete=True
+        )
+        return provider_bank.ProviderOutput(text, transport_receipt=receipt)
 
     monkeypatch.setattr(provider_bank, "_call", fake_call)
     result = provider_bank.route(

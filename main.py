@@ -6102,6 +6102,9 @@ def _guide_capability_route(query, history=None):
         "provider": provider,
         "model": model_id,
         "preference_order": preference_order,
+        "_provider_attempt_identity": dict(bank_result.get("_provider_attempt_identity") or {}),
+        "_provider_receipt": dict(bank_result.get("_provider_receipt") or {}),
+        "_provider_output_lineage": dict(bank_result.get("_provider_output_lineage") or {}),
         "round1_interpretation": interpretation,
     }
     print(
@@ -9663,6 +9666,9 @@ def _basic_inquiry_round1_response(query, interpretation, context_data):
         "doorway_title": selected,
         "provider": str(bank_result.get("provider") or ""),
         "model": str(bank_result.get("model") or ""),
+        "_provider_attempt_identity": dict(bank_result.get("_provider_attempt_identity") or {}),
+        "_provider_receipt": dict(bank_result.get("_provider_receipt") or {}),
+        "_provider_output_lineage": dict(bank_result.get("_provider_output_lineage") or {}),
     }
 
 

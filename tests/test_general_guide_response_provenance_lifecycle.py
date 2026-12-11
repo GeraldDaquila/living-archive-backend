@@ -197,7 +197,12 @@ def test_outer_rewrite_of_cached_provider_answer_is_provider_assisted_recovery()
 
 def test_provider_invocation_id_is_created_only_after_success_and_flows_to_final_provenance():
     provider_bank = (Path(__file__).resolve().parents[1] / "provider_bank.py").read_text(encoding="utf-8")
-    assert '"_provider_execution_verified": True, "_provider_invocation_id": uuid.uuid4().hex' in provider_bank
+    assert '"_provider_execution_verified": True, "_provider_invocation_id": receipt.attempt.attempt_id' in provider_bank
+    assert '"_provider_attempt_identity": {' in provider_bank
+    assert '"_provider_receipt": {' in provider_bank
+    assert '"_provider_output_lineage": {' in provider_bank
+    assert "receipt.validate(receipt.attempt)" in provider_bank
+    assert "lineage.validate(receipt, receipt.attempt)" in provider_bank
 
     composition = (Path(__file__).resolve().parents[1] / "general_guide_composition.py").read_text(encoding="utf-8")
     assert '"_provider_invocation_id": str(result.get("_provider_invocation_id") or "")' in composition
