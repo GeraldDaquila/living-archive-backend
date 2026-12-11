@@ -368,6 +368,11 @@ def _safe_recovery_floor_diagnostic(
     failed_checks = result.get("failed_checks")
     if not isinstance(failed_checks, list):
         failed_checks = []
+    integration_contract = result.get("four_dimension_integration_contract")
+    if isinstance(integration_contract, dict):
+        contract_failed = integration_contract.get("failed_checks")
+        if isinstance(contract_failed, list):
+            failed_checks.extend(contract_failed)
     safe_failed_checks = sorted({
         str(item)[:96]
         for item in failed_checks
@@ -381,6 +386,7 @@ def _safe_recovery_floor_diagnostic(
         "answer_envelope_invalid",
         "evidence_validation_failed",
         "task_fit_not_demonstrated",
+        "four_dimension_integration_task_fit_not_demonstrated",
     } else "recovery_floor_not_passed"
     return {
         "status": "rejected",
