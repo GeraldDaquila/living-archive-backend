@@ -63,6 +63,8 @@ def validate(p):
         errors.append("Stage 2 decision must ACCEPT_OUTCOME")
     if not s2.get("owner"):
         errors.append("Stage 2 owner required")
+    elif s2.get("owner") != s1.get("owner"):
+        errors.append("Stage 2 owner must match Stage 1 approving owner")
     if not valid_timestamp(s2.get("timestamp")):
         errors.append("Stage 2 timestamp must be valid ISO-8601")
     if s2.get("accepted_application_sha") != application_sha:
