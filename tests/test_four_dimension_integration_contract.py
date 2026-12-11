@@ -96,8 +96,9 @@ def test_final_answer_first_gate_accepts_validated_integration_recovery():
         assert _has_direct_answer_opening(QUESTION, generic_opening) is False
 
 
-def test_failed_recovery_floor_preserves_safe_diagnostic_and_remains_closed(monkeypatch):
+def test_failed_recovery_floor_preserves_internal_diagnostic_and_remains_closed(monkeypatch, caplog):
     import gold_star_response_floor
+    import logging
 
     real_evaluator = gold_star_response_floor.evaluate_response_floor
     calls = []
@@ -131,6 +132,7 @@ def test_failed_recovery_floor_preserves_safe_diagnostic_and_remains_closed(monk
         "error_type": "provider_exhaustion",
         "provider_body": "must not leak",
     }
+    caplog.set_level(logging.WARNING, logger="gold_star_response_floor")
     recovered, status = apply_response_floor_boundary(
         QUESTION, original_payload, 503
     )
@@ -139,16 +141,21 @@ def test_failed_recovery_floor_preserves_safe_diagnostic_and_remains_closed(monk
     assert status == 503
     assert recovered["ok"] is False
     assert recovered["response"] == ""
-    diagnostic = recovered["visitor_recovery_diagnostic"]
-    assert diagnostic["status"] == "rejected"
-    assert diagnostic["reason"] == "four_dimension_integration_task_fit_not_demonstrated"
-    assert diagnostic["failed_checks"] == ["cross_dimension_relationship_explained"]
-    assert diagnostic["failed_check_count"] == 1
-    assert len(diagnostic["answer_sha256"]) == 64
-    assert diagnostic["semantic_certification"] is False
-    assert "answer_text_must_not_leak" not in diagnostic
-    assert "must not leak" not in str(diagnostic)
-    assert "The integration" not in str(diagnostic)
+    assert "visitor_recovery_diagnostic" not in recovered
+    events = [
+        record.getMessage()
+        for record in caplog.records
+        if "four_dimension_recovery_rejected_internal=" in record.getMessage()
+    ]
+    assert len(events) == 1
+    diagnostic_event = events[0]
+    assert "rejected" in diagnostic_event
+    assert "four_dimension_integration_task_fit_not_demonstrated" in diagnostic_event
+    assert "cross_dimension_relationship_explained" in diagnostic_event
+    assert "answer_sha256" in diagnostic_event
+    assert "answer_text_must_not_leak" not in diagnostic_event
+    assert "must not leak" not in diagnostic_event
+    assert "The integration" not in diagnostic_event
     assert recovered["gold_star_v2_quality_floor"]["status"] == "not_applicable"
 
 
