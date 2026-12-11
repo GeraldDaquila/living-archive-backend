@@ -74,7 +74,7 @@ def test_api_query_floor_rejection_remains_fail_closed(monkeypatch):
     original_dependant_call = route.dependant.call
     original_floor = gold_star_response_floor.apply_response_floor_boundary
 
-    async def provider_exhaustion(_request, payload=None):
+    async def provider_exhaustion(request, payload=None):
         return JSONResponse(
             status_code=503,
             content={
