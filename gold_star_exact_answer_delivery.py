@@ -42,7 +42,7 @@ def enforce_exact_gold_star_delivery(
         result["canonical_doorway"] = card
         result["doorway_title"] = card["title"]
         result["doorway_url"] = card["url"]
-        result["doorway_rationale"] = card["rationale"]
+        result["doorway_rationale"] = str(doorway.get("rationale") or "").strip()
         result["doorway_decision"] = "selected"
         result["doorway_selection_status"] = "exact_gold_star_relevant_doorway_approved"
         result["doorway_selection_evaluated"] = True
