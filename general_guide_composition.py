@@ -3721,8 +3721,8 @@ def _has_direct_answer_opening(query: str, response: str) -> bool:
     )
     if requires_four_dimension_integration_contract(query):
         integration_report = evaluate_four_dimension_integration_response(text)
-        first = re.split(r"\\n\\s*\\n+", text, maxsplit=1)[0].strip()
-        opening = re.match(r"(.+?[.!?])(?:\\s|$)", first)
+        first = re.split(r"\n\s*\n+", text, maxsplit=1)[0].strip()
+        opening = re.match(r"(.+?[.!?])(?:\s|$)", first)
         opening_text = (opening.group(1) if opening else first).casefold()
         # This exception is only for the known definition-led deterministic
         # recovery whose bounded task-fit checks all pass. review_required here
