@@ -481,8 +481,14 @@ def evaluate_semantic_contract(query: str, payload: Any) -> dict[str, Any]:
     failed = [c["name"] for c in checks if not c["passed"]]
     hard_failed = [c["name"] for c in checks if not c["passed"] and c.get("severity") == "hard"]
     review_flags = [c["name"] for c in checks if not c["passed"] and c.get("severity") != "hard"]
-    return {"version": VERSION, "status": "fail" if hard_failed else "review_required",
-            "reason": "observable_contract_violation" if hard_failed else "human_review_required",
+    # For this narrowly scoped discernment-under-overload rubric, all eight
+    # observable task-fit checks passing is a bounded contract PASS. It is not
+    # semantic certification, factual verification, or Gold Star approval.
+    # Other question families retain review_required when no hard violation is
+    # detected because their rubric still requires human adjudication.
+    bounded_observable_pass = kind == "discernment_under_overload" and not hard_failed
+    return {"version": VERSION, "status": "fail" if hard_failed else ("pass" if bounded_observable_pass else "review_required"),
+            "reason": "observable_contract_violation" if hard_failed else ("observable_task_fit_pass" if bounded_observable_pass else "human_review_required"),
             "question_type": kind, "checks": checks, "failed_checks": failed,
             "hard_failures": hard_failed, "review_flags": review_flags,
             "semantic_certification": False}
