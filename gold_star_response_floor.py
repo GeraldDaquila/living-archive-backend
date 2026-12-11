@@ -534,6 +534,26 @@ def apply_response_floor_boundary(
                 logging.getLogger(__name__).warning(
                     "four_dimension_recovery_rejected_internal=%r", diagnostic
                 )
+                # A rejected recovery must remain fail-closed, but the upstream
+                # provider-failure envelope is not a visitor contract. Retain only
+                # explicitly visitor-safe fields before the shared JSON sender
+                # serializes the payload; raw provider bodies/debug metadata stay
+                # internal even when the answer is withheld.
+                if final_status >= 400 or not any(
+                    str(payload.get(key) or "").strip() for key in ANSWER_KEYS
+                ):
+                    safe_payload = {
+                        key: safe_payload[key]
+                        for key in (
+                            "ok", "version", "query", "response", "answer",
+                            "error_type", "failure_kind", "retryable", "message",
+                        )
+                        if key in safe_payload
+                    }
+                    safe_payload.setdefault("ok", False)
+                    safe_payload["query"] = str(query or "")
+                    safe_payload["response"] = ""
+                    safe_payload.pop("answer", None)
     # This supported question family has a bounded substantive deterministic
     # recovery. If a provider answer is missing or fails the mechanism floor,
     # recover at the shared final boundary so upstream failure transformations
