@@ -576,10 +576,10 @@ jobs:
           print("REASONING-FAMILY LIVE VISITOR ACCEPTANCE PASSED")
           PY
       - name: Upload reasoning-family live visitor evidence
-        if: always() && github.event_name == 'push'
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.run_live_primary == true
         uses: actions/upload-artifact@v4
         with:
-          name: reasoning-family-live-acceptance-${{ github.run_id }}
+          name: reasoning-family-live-acceptance-${{ github.run_id }}-${{ github.run_attempt }}
           path: reasoning-family-live-acceptance.json
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 30
