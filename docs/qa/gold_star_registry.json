@@ -14137,6 +14137,55 @@
       },
       "approval_evidence": "User explicitly instructed “elevate to gold star” after reviewing the live visitor screenshot on 2026-12-10, then “proceed” to perform the versioned registry elevation.",
       "version_of": "general-guide-constitutional-reasoning-institutional-resilience-2026-12-08"
+    },
+    {
+      "benchmark_id": "general-guide-integration-cognitive-emotional-ethical-spiritual-gold-standard-2026-12-11",
+      "status": "USER_APPROVED_GOLD_STANDARD",
+      "subsystem": "general-purpose-guide",
+      "gold_star_number": 95,
+      "query": "What does integration mean across cognitive, emotional, ethical, and spiritual dimensions?",
+      "expected_response": "Integration across cognitive, emotional, ethical, and spiritual dimensions means bringing understanding, feeling, values, and a sense of meaning into a coherent relationship, so they can inform how a person sees a situation and how they respond. It is not simply having all four capacities, but allowing each to contribute to the others without reducing one to another.\\n\\nCognitive integration concerns understanding: connecting knowledge, reasoning, reflection, and experience into a clearer account of what is happening. Emotional integration concerns feeling: recognizing and making room for emotions, needs, and empathy, then using that information thoughtfully rather than suppressing it or letting it automatically dictate action. Ethical integration concerns choice and conduct: bringing considered principles, fairness, and responsibility into decisions, so values are practiced rather than merely professed. Spiritual integration concerns meaning and being: relating one's life to purpose, connection, belonging, or a larger horizon of meaning, whether understood religiously or nonreligiously.\\n\\nThe dimensions affect one another. Understanding can help someone name an emotion accurately; emotional awareness can reveal who is being harmed or overlooked; ethical reflection can guide what should be done with that knowledge; and a deeper sense of purpose can sustain responsibility when the right action is difficult. In turn, values and lived experience can challenge assumptions, while reflection on meaning can reshape what a person considers important. Integration therefore involves mutual influence, not a rigid four-step sequence.\\n\\nFor example, facing a difficult decision, a person can ask: What do the facts and reasoning show? What am I and others feeling, and what needs are those feelings signaling? What choice is fair and responsible? What purpose or deeper commitment should this action serve? Bringing the answers into conversation can produce a more considered response than relying on analysis, emotion, rules, or purpose alone.\\n\\nIntegration does not mean perfect consistency, the absence of inner conflict, or that these dimensions are identical. They can remain in tension, and the work is to notice that tension, reflect, and make a responsible choice with humility. This is a general interdisciplinary synthesis, not a canonical Living Archive definition; any formal Archive-specific formulation requires verification against its published source texts.",
+      "expected_doorway": null,
+      "doorway_status": "NOT_APPROVED_URL_UNVERIFIED",
+      "rating_out_of_10": 8.1,
+      "approval_state": "User confirmed this response as the previously approved version and explicitly authorized Gold Star elevation on 2026-12-11.",
+      "user_reviewed_response": true,
+      "explicit_user_elevation_approval": true,
+      "elevation_approval_evidence": "User reviewed recovered response verbatim and stated: 'yes, elevate this to gold star. i remember this as the previous version I approved. why did it not replicate again when retrieved a second time is the issue.'",
+      "assertions": [
+        "Defines integration as coherent relationship among understanding, feeling, values, and meaning without reducing one dimension to another.",
+        "Explains cognitive, emotional, ethical, and spiritual dimensions distinctly and accurately.",
+        "Describes reciprocal influence among the dimensions without imposing a rigid sequence.",
+        "Provides a practical reflection example that brings facts, feelings, ethical responsibility, and purpose into conversation.",
+        "Clarifies integration does not mean perfect consistency or absence of tension and labels the response as general synthesis rather than canonical Archive definition."
+      ],
+      "provenance": {
+        "source": "Recovered deterministic recovery response in four_dimension_integration_contract.py, reviewed by user and explicitly identified as previously approved.",
+        "source_ref": "GitHub source function four_dimension_integration_recovery_response; user review in conversation on 2026-12-11.",
+        "source_date": "2026-12-11",
+        "live_surface": "Living Archive Guide visitor-facing Search response",
+        "approval_evidence": "Explicit user approval to elevate recovered response to Gold Star.",
+        "evidence_boundary": "The exact response text is frozen from source and user-approved. No canonical doorway URL or historical Gold Star ID is claimed without independent proof."
+      },
+      "freeze_policy": "immutable_user_approved_gold_standard",
+      "known_theme": "integration, cognitive, emotional, ethical, spiritual dimensions, coherent judgment, reflection, meaning",
+      "runtime_transfer": false,
+      "gold_star_capabilities": {
+        "generation_class": "user_approved_response_quality_exemplar",
+        "standalone_response_quality_exemplar": true,
+        "exact_answer_authority": true,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
+        "reasoning_family": "four_dimension_integration",
+        "abstention_boundary": "Serve the frozen response for the exact normalized approved query only; do not treat this general synthesis as a canonical Living Archive definition or transfer wording to unrelated questions."
+      },
+      "reasoning_family": "four_dimension_integration",
+      "transferable_lesson": "Integration involves reciprocal coordination of understanding, feeling, ethical responsibility, and meaning while preserving their distinct contributions and acknowledging tension.",
+      "transfer_boundary": "Structural lesson only; no cross-question answer or doorway transfer without separate evidence and approval.",
+      "user_approved_at": "2026-12-11",
+      "numbering_status": "ASSIGNED",
+      "doorway_note": "No canonical URL verified at elevation; preserve exact answer authority without inventing doorway authority.",
+      "runtime_exact_query_authority": true
     }
   ],
   "last_reconciliation_note": "Added one user-approved standalone response-quality exemplar for the exact question “How can a person develop discernment under conditions of overload?” after source screenshots were recovered, frozen, and reconciled to the live visitor response. Published doorway post 57464 verified. No runtime authority or display serial allocated.",
