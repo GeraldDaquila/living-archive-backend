@@ -19,8 +19,54 @@ QUESTION = (
 
 def test_api_query_failure_envelope_recovers_to_visitor_success(monkeypatch):
     import guide_runtime
+    import gold_star_response_floor
+    import four_dimension_integration_contract
 
     app = guide_runtime.app
+    composer_calls = []
+    floor_inputs = []
+    evaluator_inputs = []
+    original_composer = gold_star_response_floor.four_dimension_integration_recovery_response
+    original_evaluator = gold_star_response_floor.evaluate_response_floor
+    original_floor_boundary = gold_star_response_floor.apply_response_floor_boundary
+
+    def observed_composer():
+        answer = original_composer()
+        composer_calls.append(answer)
+        return answer
+
+    def observed_evaluator(query, payload, *, exact_standard=False):
+        evaluator_inputs.append({
+            "query": query,
+            "payload": dict(payload) if isinstance(payload, dict) else payload,
+            "exact_standard": exact_standard,
+        })
+        return original_evaluator(query, payload, exact_standard=exact_standard)
+
+    def observed_floor_boundary(query, payload, status_code=200, *, exact_standard=False):
+        floor_inputs.append({
+            "query": query,
+            "payload": dict(payload) if isinstance(payload, dict) else payload,
+            "status_code": status_code,
+            "exact_standard": exact_standard,
+        })
+        return original_floor_boundary(
+            query, payload, status_code, exact_standard=exact_standard
+        )
+
+    monkeypatch.setattr(
+        gold_star_response_floor,
+        "four_dimension_integration_recovery_response",
+        observed_composer,
+    )
+    monkeypatch.setattr(
+        gold_star_response_floor, "evaluate_response_floor", observed_evaluator
+    )
+    monkeypatch.setattr(
+        gold_star_response_floor,
+        "apply_response_floor_boundary",
+        observed_floor_boundary,
+    )
     route = next(
         route for route in app.router.routes
         if getattr(route, "path", None) == "/api/query"
@@ -51,6 +97,36 @@ def test_api_query_failure_envelope_recovers_to_visitor_success(monkeypatch):
 
     assert response.status_code == 200
     payload = response.json()
+
+    # Capture the actual outer recovery entering the shared floor, then prove
+    # the dedicated composer ran and its answer was independently reevaluated.
+    assert floor_inputs, "outer runtime never reached the shared response floor"
+    initial_floor_payloads = [entry["payload"] for entry in floor_inputs]
+    assert any(
+        entry.get("error_type") == "provider_exhaustion"
+        or entry.get("response") == ""
+        for entry in initial_floor_payloads
+    ), "the floor did not observe the injected provider failure envelope"
+
+    expected_recovery = four_dimension_integration_recovery_response()
+    assert composer_calls, "shared floor never invoked the dedicated composer"
+    assert all(answer == expected_recovery for answer in composer_calls)
+
+    assert any(
+        isinstance(entry["payload"], dict)
+        and entry["payload"].get("response") == expected_recovery
+        and entry["payload"].get("response_provenance", {}).get("provider")
+        == "four_dimension_integration_contract"
+        for entry in evaluator_inputs
+    ), "dedicated recovery payload was not observed entering reevaluation"
+
+    assert any(
+        isinstance(entry["payload"], dict)
+        and entry["payload"].get("response") == expected_recovery
+        and entry["payload"].get("response_provenance", {}).get("provider")
+        == "four_dimension_integration_contract"
+        for entry in floor_inputs
+    ), "dedicated recovery payload was not observed at the shared floor boundary"
     assert payload["ok"] is True
     assert payload["query"] == QUESTION
     assert payload["response"] == four_dimension_integration_recovery_response()
