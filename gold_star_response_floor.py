@@ -29,6 +29,10 @@ from four_dimension_integration_contract import (
     evaluate_four_dimension_integration_response,
     four_dimension_integration_recovery_response,
 )
+from event_pattern_structure_contract import (
+    is_event_pattern_structure_question,
+    event_pattern_structure_recovery,
+)
 from social_mechanism_grounding_contract import (
     requires_grounded_mechanism_example,
     has_grounded_mechanism_example,
@@ -363,6 +367,52 @@ def apply_response_floor_boundary(
         }
     safe_payload = dict(payload)
     final_status = int(status_code)
+    # This named conceptual-distinction inquiry has a registered substantive
+    # deterministic answer. Recover only when the candidate fails the floor;
+    # then run the recovered answer through the same floor before admitting it.
+    # Exact approved answers remain immutable and never enter this path.
+    if not exact_standard and is_event_pattern_structure_question(query):
+        if floor_result.get("status") in {"fail", "not_applicable"} and (
+            final_status >= 400
+            or not any(str(payload.get(key) or "").strip() for key in ANSWER_KEYS)
+            or floor_result.get("status") == "fail"
+        ):
+            recovery_answer = event_pattern_structure_recovery()
+            recovery_payload = dict(safe_payload)
+            recovery_payload["ok"] = True
+            recovery_payload["query"] = str(query or "")
+            recovery_payload["response"] = recovery_answer
+            if "answer" in recovery_payload:
+                recovery_payload["answer"] = recovery_answer
+            recovery_payload["error_type"] = None
+            recovery_payload["failure_kind"] = None
+            recovery_payload["retryable"] = False
+            recovery_payload["processing"] = "event_pattern_structure_deterministic_recovery"
+            recovery_payload.pop("answer_basis", None)
+            recovery_payload.pop("evidence", None)
+            recovery_payload.pop("evidence_validation", None)
+            recovery_payload["response_provenance"] = {
+                "class": "deterministic_recovery",
+                "provider": "event_pattern_structure_contract",
+                "model": "bounded-event-pattern-structure-recovery-v1",
+                "llm_invoked": bool(payload.get("response") or payload.get("answer")),
+                "llm_candidate_admitted": False,
+                "quality_floor_policy": "gold-star-v2-event-pattern-structure-final-boundary",
+            }
+            recovery_floor = evaluate_response_floor(
+                query, recovery_payload, exact_standard=False
+            )
+            if recovery_floor.get("status") == "pass":
+                safe_payload = recovery_payload
+                floor_result = recovery_floor
+                if final_status >= 400:
+                    final_status = 200
+                safe_payload["visitor_transport_recovery"] = {
+                    "status": "recovered",
+                    "answer_recovered": True,
+                    "recovery_kind": "event_pattern_structure_answer",
+                    "http_status_restored": final_status == 200,
+                }
     # Recover the four-dimension integration inquiry at the shared final
     # response boundary, including empty/provider-failure payloads. Re-evaluate
     # the candidate through this same floor before restoring visitor success.
