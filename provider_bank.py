@@ -56,6 +56,29 @@ def recovery_contract(operation):
     return dict(OPERATION_RECOVERY_CONTRACTS.get(operation, {}))
 
 
+# Attempt-scoped transport evidence is in-process only. It contains hashes and
+# protocol metadata, never credentials, prompts, raw response text, or visitor data.
+_PROVIDER_ATTEMPT_ID = contextvars.ContextVar("provider_attempt_id", default=None)
+_PROVIDER_ATTEMPT_EVIDENCE = contextvars.ContextVar("provider_attempt_evidence", default=None)
+
+
+def _evidence_digest(value):
+    data = value if isinstance(value, bytes) else str(value or "").encode("utf-8")
+    return hashlib.sha256(data).hexdigest()
+
+
+def _record_transport_evidence(record):
+    sink = _PROVIDER_ATTEMPT_EVIDENCE.get()
+    attempt_id = _PROVIDER_ATTEMPT_ID.get()
+    if isinstance(sink, list) and attempt_id:
+        safe_record = dict(record)
+        # Distinguish the selected logical candidate from every physical
+        # response/retry observed at the transport boundary.
+        safe_record["logical_attempt_id"] = str(attempt_id)
+        safe_record["physical_response_id"] = uuid.uuid4().hex
+        sink.append(safe_record)
+
+
 class ProviderOutput(str):
     """String-compatible provider text with bounded generation metadata."""
 
@@ -1065,12 +1088,28 @@ def _http_json(url, headers, payload, provider, model, timeout=None):
     try:
         with urllib.request.urlopen(req, timeout=timeout) as response:
             body = read_body_bounded(response)
+            _record_transport_evidence({
+                "evidence_class": "raw_http_response_body",
+                "provider": str(provider), "model": str(model),
+                "http_status": int(getattr(response, "status", 200) or 200),
+                "body_bytes": len(body), "body_sha256": _evidence_digest(body),
+                "body_complete": True, "response_received": True,
+            })
             return json.loads(body.decode("utf-8", errors="replace"))
     except urllib.error.HTTPError as exc:
         try:
-            body = read_body_bounded(exc, max_bytes=400).decode(
-                "utf-8", errors="replace"
-            )
+            error_body_bytes = read_body_bounded(exc, max_bytes=400)
+            _record_transport_evidence({
+                "evidence_class": "raw_http_error_body_excerpt",
+                "provider": str(provider), "model": str(model),
+                "http_status": int(exc.code),
+                "body_bytes": len(error_body_bytes),
+                "body_sha256": _evidence_digest(error_body_bytes),
+                # The bounded error excerpt is not promoted as a full wire body.
+                "body_complete": False,
+                "response_received": True,
+            })
+            body = error_body_bytes.decode("utf-8", errors="replace")
         except (TimeoutError, OSError, AttributeError):
             body = ""
         try: retry_after = float(exc.headers.get("Retry-After", ""))
@@ -1140,14 +1179,20 @@ def _groq(use_core, model, messages, max_tokens, schema=None, timeout=None):
     elif model == "qwen/qwen3.8-27b":
         kwargs["reasoning_effort"] = "none"; kwargs["reasoning_format"] = "hidden"
     request_client = client
-    if timeout is not None and callable(getattr(client, "with_options", None)):
-        # The Groq SDK retries transient failures by default. Those hidden
-        # retries can make a nominal one-second Provider Bank attempt take
-        # 3–5 seconds, overrunning the operation's fallback/deadline budget.
-        # Provider Bank owns retries and failover, so a bounded provider call
-        # must make exactly one transport attempt.
+    if callable(getattr(client, "with_options", None)):
+        # Provider Bank is the retry/failover authority. Disable SDK retries
+        # even when no caller supplied a timeout override; otherwise physical
+        # attempts remain hidden from the attempt-scoped evidence ledger.
+        try:
+            request_timeout = (
+                max(1.0, min(10.0, float(timeout)))
+                if timeout is not None
+                else _provider_http_timeout()
+            )
+        except (TypeError, ValueError):
+            request_timeout = _provider_http_timeout()
         request_client = client.with_options(
-            timeout=max(1.0, min(10.0, float(timeout))),
+            timeout=request_timeout,
             max_retries=0,
         )
     response = request_client.chat.completions.create(**kwargs)
@@ -4027,13 +4072,37 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
                 health_tier=str(state.get("state") or "unknown"),
                 fallback_ordinal=attempt_index - 1,
             )
+            attempt_id = uuid.uuid4().hex
+            attempt_evidence = []
+            _attempt_id_token = _PROVIDER_ATTEMPT_ID.set(attempt_id)
+            _attempt_evidence_token = _PROVIDER_ATTEMPT_EVIDENCE.set(attempt_evidence)
             try:
                 raw_output = _quota_guarded_call(
                     use_core, item, effective_messages, effective_max_tokens, effective_schema,
                     timeout_override=attempt_timeout,
                 )
             finally:
+                _PROVIDER_ATTEMPT_EVIDENCE.reset(_attempt_evidence_token)
+                _PROVIDER_ATTEMPT_ID.reset(_attempt_id_token)
                 _PROVIDER_OPERATION_CONTEXT.reset(_operation_token)
+            # Bind each captured transport record to the exact provider output
+            # that entered parsing/normalization. This is process-local provenance,
+            # not a cryptographic provider signature, but prevents unrelated body
+            # evidence from being paired with an independently accepted payload.
+            candidate_output_digest = _evidence_digest(raw_output)
+            for evidence_record in attempt_evidence:
+                evidence_record["candidate_output_sha256"] = candidate_output_digest
+            if not attempt_evidence:
+                # SDK adapters do not expose complete wire bytes; do not claim raw HTTP capture.
+                attempt_evidence.append({
+                    "logical_attempt_id": attempt_id,
+                    "physical_response_id": uuid.uuid4().hex,
+                    "evidence_class": "sdk_exposed_model_content",
+                    "provider": str(provider), "model": str(model),
+                    "response_received": bool(raw_output), "body_complete": None,
+                    "body_bytes": len(str(raw_output or "").encode("utf-8")),
+                    "body_sha256": _evidence_digest(raw_output),
+                })
             try:
                 # Inspect the upstream stop signal before parsing: a truncated
                 # completion can still contain parseable but incomplete JSON/text.
@@ -4479,7 +4548,24 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
             _success(provider, model, operation)
             _capacity_end_request(success=True)
             capacity_finished = True
-            return _route_result({"parsed": parsed, "provider": provider, "model": model, "preference_order": order, "_provider_execution_verified": True, "_provider_invocation_id": uuid.uuid4().hex})
+            selected_payload_bytes = json.dumps(
+                parsed, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+            ).encode("utf-8")
+            selected_evidence = {
+                "evidence_version": "provider-attempt-transport-v1",
+                "selected_attempt_id": attempt_id,
+                "provider": str(provider), "model": str(model),
+                "candidate_output_sha256": _evidence_digest(raw_output),
+                "accepted_payload_sha256": _evidence_digest(selected_payload_bytes),
+                "selection_stage": "provider_bank_parse_normalize_validate",
+                "evidence_records": [dict(record) for record in attempt_evidence],
+                "evidence_complete": bool(attempt_evidence) and all(
+                    record.get("logical_attempt_id") == attempt_id
+                    and record.get("response_received") is True
+                    for record in attempt_evidence
+                ),
+            }
+            return _route_result({"parsed": parsed, "provider": provider, "model": model, "preference_order": order, "_provider_execution_verified": True, "_provider_invocation_id": attempt_id, "provider_transport_evidence": selected_evidence})
         except QuotaAdmissionDenied as exc:
             _gold_star_trace.record_provider_candidate_outcome(operation, "admission_denied")
             _gold_star_trace.record_provider_candidate_event(
