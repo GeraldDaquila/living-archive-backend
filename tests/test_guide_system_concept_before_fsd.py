@@ -37,6 +37,27 @@ def test_event_pattern_structure_is_answered_before_fsd_application():
     assert result["event_pattern_structure_contract"]["answer_first_enforced"] is True
 
 
+def test_registered_event_pattern_recovery_passes_response_floor_despite_broad_comparison_review():
+    from event_pattern_structure_contract import event_pattern_structure_recovery
+    from gold_star_response_floor import evaluate_response_floor
+
+    query = "What is the difference between an event, a pattern, and a system structure?"
+    payload = {
+        "ok": True,
+        "query": query,
+        "response": event_pattern_structure_recovery(),
+        "response_provenance": {
+            "class": "deterministic_recovery",
+            "provider": "event_pattern_structure_contract",
+            "model": "bounded-event-pattern-structure-recovery-v1",
+        },
+    }
+    result = evaluate_response_floor(query, payload, exact_standard=False)
+    assert result["status"] == "pass"
+    assert result["semantic_enforcement"]["status"] == "pass"
+    assert result["semantic_enforcement"]["reason"] == "supported_semantic_contract_satisfied"
+
+
 def test_event_pattern_structure_does_not_overwrite_a_complete_answer():
     from event_pattern_structure_contract import (
         apply_event_pattern_structure_boundary,
