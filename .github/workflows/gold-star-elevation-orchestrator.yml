@@ -75,6 +75,17 @@ jobs:
           git fetch origin main:refs/remotes/origin/main
           git show origin/main:docs/qa/gold_standard_registry.json > /tmp/base-registry.json
           python scripts/check_gold_star_candidate_packets.py /tmp/base-registry.json docs/qa/gold_standard_registry.json docs/qa/owner_approval_packets
+      - name: Enforce two-stage owner approval on pushed registry transitions
+        if: github.event_name == 'push'
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          if [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            echo "APPROVAL HOLD: push event has no usable before-SHA for registry transition audit" >&2
+            exit 1
+          fi
+          git show "$BEFORE_SHA:docs/qa/gold_standard_registry.json" > /tmp/base-registry.json
+          python scripts/check_gold_star_candidate_packets.py /tmp/base-registry.json docs/qa/gold_standard_registry.json docs/qa/owner_approval_packets
       - name: Test candidate packet admission against registry transitions
         run: python -m pytest -q tests/test_gold_star_candidate_packet_admission.py
       - name: Run focused Gold Star regression tests
