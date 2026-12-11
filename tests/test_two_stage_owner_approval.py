@@ -52,6 +52,12 @@ def test_bake_must_match_stage1_approved_sha():
     assert any("baked SHA must equal" in e for e in validator.validate(packet))
 
 
+def test_stage2_owner_must_match_stage1_approving_owner():
+    packet = valid_packet()
+    packet["stage2_outcome_acceptance"]["owner"] = "different-owner"
+    assert any("Stage 2 owner must match Stage 1" in e for e in validator.validate(packet))
+
+
 def test_stage2_must_bind_exact_bake_and_evidence():
     packet = valid_packet()
     packet["stage2_outcome_acceptance"]["accepted_evidence_ref"] = "evidence://different"
