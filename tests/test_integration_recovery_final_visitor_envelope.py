@@ -24,7 +24,7 @@ def test_api_query_failure_envelope_recovers_to_visitor_success(monkeypatch):
         if getattr(route, "path", None) == "/api/query"
         and "POST" in getattr(route, "methods", set())
     )
-    original_endpoint = route.endpoint
+    original_endpoint = route.endpoint\n    original_dependant_call = route.dependant.call
 
     async def provider_exhaustion(_request):
         return JSONResponse(
