@@ -22,6 +22,13 @@ def valid_timestamp(value):
 
 def validate(p):
     errors = []
+    if not isinstance(p, dict):
+        return ["packet must be object"]
+    for field in ("stage1_change_approval", "bake", "stage2_outcome_acceptance"):
+        if not isinstance(p.get(field), dict):
+            errors.append(f"{field} must be object")
+    if errors:
+        return errors
     if p.get("protocol_version") != "1.0":
         errors.append("protocol_version must be 1.0")
     if not str(p.get("change_id") or "").strip():
