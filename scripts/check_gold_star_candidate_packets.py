@@ -34,10 +34,15 @@ def check(base, head, packet_dir):
         if not packet.is_file():
             raise ValueError(f"APPROVAL HOLD: newly approved candidate {candidate} requires {packet}")
         data = json.loads(packet.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            raise ValueError(f"APPROVAL HOLD: packet for {candidate} must be a JSON object")
+        bake = data.get("bake")
+        if not isinstance(bake, dict):
+            raise ValueError(f"APPROVAL HOLD: packet bake section for {candidate} must be an object")
         if data.get("change_id") != candidate:
             raise ValueError(f"APPROVAL HOLD: packet change_id must equal benchmark_id {candidate}")
         expected_query = str(record_map(head)[candidate].get("query") or "").strip()
-        packet_query = str((data.get("bake") or {}).get("visitor_query") or "").strip()
+        packet_query = str(bake.get("visitor_query") or "").strip()
         if not expected_query or packet_query != expected_query:
             raise ValueError(f"APPROVAL HOLD: packet bake.visitor_query must exactly match registry query for {candidate}")
         result = subprocess.run([sys.executable, "scripts/validate_two_stage_approval.py", str(packet)])
