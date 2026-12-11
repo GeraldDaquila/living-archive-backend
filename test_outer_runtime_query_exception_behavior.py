@@ -91,6 +91,27 @@ class OuterRuntimeQueryExceptionBehaviorTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.status_code, 503)
         self.assertEqual(body["message"], "original failure")
 
+    async def test_floor_rejection_diagnostic_survives_outer_runtime(self):
+        failure = {"ok": False, "query": "What does integration mean across cognitive, emotional, ethical, and spiritual dimensions?", "response": "", "message": "original failure"}
+        async def call_next(_request):
+            async def chunks():
+                yield json.dumps(failure).encode()
+            return StreamingResponse(chunks(), status_code=503)
+        bounded = {
+            "ok": False, "response": "", "message": "floor rejected",
+            "visitor_recovery_diagnostic": {
+                "status": "rejected_by_response_floor",
+                "reason": "task_fit_not_demonstrated",
+                "failed_checks": ["cross_dimension_relationship_explained"],
+            },
+        }
+        with patch("gold_star_response_floor.apply_response_floor_boundary", return_value=(bounded, 503)):
+            result = await guide_runtime._guide_outer_query_failure_recovery(make_request(), call_next)
+        body = await response_json(result)
+        self.assertEqual(result.status_code, 503)
+        self.assertEqual(body["visitor_recovery_diagnostic"]["reason"], "task_fit_not_demonstrated")
+        self.assertEqual(body["visitor_recovery_diagnostic"]["failed_checks"], ["cross_dimension_relationship_explained"])
+
     async def test_success_response_is_preserved(self):
         original = {"ok": True, "query": "normal", "response": "already good"}
         async def call_next(_request):
