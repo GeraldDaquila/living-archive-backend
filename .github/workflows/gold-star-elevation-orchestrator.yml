@@ -84,6 +84,9 @@ jobs:
             echo "APPROVAL HOLD: push event has no usable before-SHA for registry transition audit" >&2
             exit 1
           fi
+          # Default checkout history may not include the push before-SHA; fetch it explicitly.
+          git fetch --no-tags origin "$BEFORE_SHA"
+          git cat-file -e "$BEFORE_SHA^{commit}"
           git show "$BEFORE_SHA:docs/qa/gold_standard_registry.json" > /tmp/base-registry.json
           python scripts/check_gold_star_candidate_packets.py /tmp/base-registry.json docs/qa/gold_standard_registry.json docs/qa/owner_approval_packets
       - name: Test candidate packet admission against registry transitions
