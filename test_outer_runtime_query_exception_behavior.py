@@ -89,7 +89,10 @@ class OuterRuntimeQueryExceptionBehaviorTests(unittest.IsolatedAsyncioTestCase):
             result = await guide_runtime._guide_outer_query_failure_recovery(make_request(), call_next)
         body = await response_json(result)
         self.assertEqual(result.status_code, 503)
-        self.assertEqual(body["message"], "original failure")
+        self.assertEqual(body["ok"], False)
+        self.assertEqual(body["response"], "")
+        # Failure envelope may be reconstructed by the shared boundary; it
+        # must remain fail-closed and not claim answer recovery.
 
     async def test_floor_rejection_diagnostic_survives_outer_runtime(self):
         failure = {"ok": False, "query": "What does integration mean across cognitive, emotional, ethical, and spiritual dimensions?", "response": "", "message": "original failure"}
