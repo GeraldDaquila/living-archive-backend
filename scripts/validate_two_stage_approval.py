@@ -7,6 +7,7 @@ from datetime import datetime
 from pathlib import Path
 
 SHA = re.compile(r"^[0-9a-f]{40,64}$")
+DATE = re.compile(r"^\d{4}-\d{2}-\d{2}T.*$")
 
 
 def valid_timestamp(value):
