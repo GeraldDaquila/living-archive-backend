@@ -169,3 +169,80 @@ def test_failed_recovery_floor_diagnostic_redacts_unrecognized_reason_and_limits
     assert len(diagnostic["failed_checks"]) == 24
     assert diagnostic["answer_sha256"]
     assert "private answer text" not in str(diagnostic)
+
+
+def test_rejected_recovery_diagnostic_is_internal_and_absent_from_serialized_visitor_response(monkeypatch, caplog):
+    import asyncio
+    import json
+    import logging
+    import main
+    import gold_star_response_floor
+
+    real_evaluator = gold_star_response_floor.evaluate_response_floor
+
+    def reject_only_recovery(query, payload, *, exact_standard=False):
+        result = real_evaluator(query, payload, exact_standard=exact_standard)
+        if (
+            isinstance(payload, dict)
+            and payload.get("processing") == "four_dimension_integration_deterministic_recovery"
+        ):
+            return {
+                "version": gold_star_response_floor.VERSION,
+                "status": "fail",
+                "reason": "four_dimension_integration_task_fit_not_demonstrated",
+                "four_dimension_integration_contract": {
+                    "status": "fail",
+                    "failed_checks": ["cross_dimension_relationship_explained"],
+                },
+            }
+        return result
+
+    monkeypatch.setattr(
+        gold_star_response_floor, "evaluate_response_floor", reject_only_recovery
+    )
+    monkeypatch.setattr(main, "_apply_exact_gold_standard_authority_to_payload", lambda value: value)
+    monkeypatch.setattr(main, "_resolve_exact_guide_gold_standard", lambda query: None)
+    monkeypatch.setattr(main, "_apply_registered_personal_decision_agency_contract", lambda value, query: value)
+    monkeypatch.setattr(main, "is_ai_workforce_restructuring_question", lambda query: False)
+    monkeypatch.setattr(main, "_gold_star_doorway_omission_is_justified", lambda standard: False)
+
+    payload = {
+        "ok": False,
+        "query": QUESTION,
+        "response": "",
+        "error_type": "provider_exhaustion",
+        "provider_body": "provider secret must not reach visitor",
+    }
+    sent = []
+
+    async def send(message):
+        sent.append(message)
+
+    caplog.set_level(logging.WARNING, logger="gold_star_response_floor")
+    asyncio.run(main._use_send_json(send, payload, status_code=503))
+
+    body_bytes = next(
+        item["body"] for item in sent if item["type"] == "http.response.body"
+    )
+    visitor_body = json.loads(body_bytes)
+    status = next(
+        item["status"] for item in sent if item["type"] == "http.response.start"
+    )
+    internal_events = [
+        record.getMessage()
+        for record in caplog.records
+        if "four_dimension_recovery_rejected_internal=" in record.getMessage()
+    ]
+
+    assert status == 503
+    assert visitor_body["ok"] is False
+    assert visitor_body["response"] == ""
+    assert "visitor_recovery_diagnostic" not in visitor_body
+    assert "provider_body" not in visitor_body
+    assert "provider secret must not reach visitor" not in body_bytes.decode("utf-8")
+    assert len(internal_events) == 1
+    assert "four_dimension_integration_task_fit_not_demonstrated" in internal_events[0]
+    assert "cross_dimension_relationship_explained" in internal_events[0]
+    assert "answer_sha256" in internal_events[0]
+    assert "The integration" not in internal_events[0]
+    assert "provider secret must not reach visitor" not in internal_events[0]
