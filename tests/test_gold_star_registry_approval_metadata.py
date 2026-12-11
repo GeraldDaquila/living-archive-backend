@@ -7,6 +7,13 @@ REGISTRY_PATH = ROOT / "docs" / "qa" / "gold_star_registry.json"
 BENCHMARK_ID = (
     "general-guide-philippines-parenting-risk-hope-family-choice-gold-star-2026-12-08"
 )
+EXPECTED_RESPONSE = """People choose to raise children in the Philippines for reasons that are fundamentally human and not unique to this country: the desire to build a family, to pass on cultural values, to experience love and purpose, and to belong to a community. Like parents everywhere, Filipino parents weigh these aspirations against the realities of their environment, finding both support and challenge in the social and natural landscape.
+
+The Philippines does face well-documented structural issues—poverty, low social trust, high power distance in institutions, and frequent natural disasters such as typhoons, earthquakes, and volcanic activity. These factors shape the lived experience of childhood and parenting in concrete ways. Families navigate limited resources, uneven access to services, and the disruption that disasters bring to homes, schools, and livelihoods. At the same time, many communities have developed resilient coping strategies, strong extended-family networks, and a deep cultural commitment to caring for children even in difficult circumstances.
+
+Families may also choose the Philippines because of the country’s rich cultural heritage, close social ties, and the ability to raise children within a context of extended kinship and communal support that, while imperfect, provides a sense of belonging and shared responsibility. The decision to parent anywhere involves balancing hope and risk, and Filipino families are no exception: they love, plan, and protect their children while negotiating the conditions of their environment.
+
+The Living Archive does not provide a diagnostic or evaluative framework for why parents make reproductive choices, nor does it maintain data on family-planning motivations. The question touches on personal, economic, and cultural factors that vary widely across individuals and regions."""
 
 
 def test_parenting_gold_star_record_has_normalized_approval_evidence_without_authority_expansion():
@@ -33,14 +40,7 @@ def test_parenting_gold_star_record_has_normalized_approval_evidence_without_aut
         "distance), as well as natural disasters (typhoons, earthquakes, "
         "volcanic eruptions)?"
     )
-    assert record["expected_response"].startswith(
-        "People choose to raise children in the Philippines for reasons that "
-        "are fundamentally human and not unique to this country:"
-    )
-    assert record["expected_response"].endswith(
-        "The question touches on personal, economic, and cultural factors "
-        "that vary widely across individuals and regions."
-    )
+    assert record["expected_response"] == EXPECTED_RESPONSE
     assert record["expected_doorway"] == {
         "title": "The Philippines and Civilizational Transition",
         "url": (
