@@ -357,6 +357,43 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
     return result
 
 
+
+def _safe_recovery_floor_diagnostic(
+    recovery_floor: Any,
+    recovery_payload: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Return answer-free, bounded diagnostics for a rejected recovery candidate."""
+    result = recovery_floor if isinstance(recovery_floor, dict) else {}
+    failed_checks = result.get("failed_checks")
+    if not isinstance(failed_checks, list):
+        failed_checks = []
+    safe_failed_checks = sorted({
+        str(item)[:96]
+        for item in failed_checks
+        if isinstance(item, str) and item.strip()
+    })[:24]
+    reason = str(result.get("reason") or "recovery_floor_not_passed")
+    safe_reason = reason if reason in {
+        "quality_gate_unavailable",
+        "explicit_error_payload",
+        "non_answer",
+        "answer_envelope_invalid",
+        "evidence_validation_failed",
+        "task_fit_not_demonstrated",
+    } else "recovery_floor_not_passed"
+    return {
+        "status": "rejected",
+        "reason": safe_reason,
+        "validator_version": str(result.get("version") or VERSION)[:32],
+        "failed_checks": safe_failed_checks,
+        "failed_check_count": len(safe_failed_checks),
+        "answer_sha256": hashlib.sha256(
+            str(recovery_payload.get("response") or "").encode("utf-8")
+        ).hexdigest(),
+        "semantic_certification": False,
+    }
+
+
 def apply_response_floor_boundary(
     query: str,
     payload: Any,
@@ -479,6 +516,13 @@ def apply_response_floor_boundary(
                     "recovery_kind": "four_dimension_integration_answer",
                     "http_status_restored": final_status == 200,
                 }
+            else:
+                # Preserve second-stage rejection information without admitting
+                # the candidate or weakening any response-floor requirement.
+                safe_payload = dict(safe_payload)
+                safe_payload["visitor_recovery_diagnostic"] = (
+                    _safe_recovery_floor_diagnostic(recovery_floor, recovery_payload)
+                )
     # This supported question family has a bounded substantive deterministic
     # recovery. If a provider answer is missing or fails the mechanism floor,
     # recover at the shared final boundary so upstream failure transformations
