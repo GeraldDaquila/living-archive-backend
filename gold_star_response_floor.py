@@ -262,8 +262,14 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
         checks = semantic.get("checks") or []
         hard_failures = semantic.get("hard_failures") or []
         bounded_recovery_review = (
-            qtype in {"epistemic_distress_guidance", "lived_reflective_inquiry"}
+            qtype in {
+                "institutional_learning_failure",
+                "epistemic_distress_guidance",
+                "lived_reflective_inquiry",
+            }
             and semantic.get("status") == "review_required"
+            and bool(checks)
+            and all(isinstance(check, dict) and check.get("passed") is True for check in checks)
             and not hard_failures
         ) or (
             qtype in {"comparison", "technical_cache_integrity"}
