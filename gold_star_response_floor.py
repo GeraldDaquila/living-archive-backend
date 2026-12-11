@@ -258,8 +258,11 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
         # calibrated pass as failure merely because it is not review_required.
         # Unknown/review-only contracts still remain review_required; only
         # explicit contract FAIL or unavailable/not-applicable states fail here.
+        # Fail closed: only an explicit PASS from an admitted bounded
+        # semantic contract may satisfy enforcement. review_required,
+        # unknown states, observer errors, and explicit failures all block.
         semantic_failed = (
-            semantic.get("status") in {"fail", "not_applicable", "observer_error"}
+            semantic.get("status") != "pass"
             or semantic.get("question_type") not in SEMANTIC_ENFORCED_QUESTION_TYPES
         )
         result["semantic_enforcement"] = {
