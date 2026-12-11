@@ -60,7 +60,11 @@ def test_api_query_failure_envelope_recovers_to_visitor_success(monkeypatch):
     assert payload["visitor_transport_recovery"]["recovery_kind"] == "four_dimension_integration_answer"
     assert payload["gold_star_v2_quality_floor"]["status"] == "pass"
     assert payload["gold_star_v2_quality_floor"]["semantic_certification"] is False
-    # The response-floor composer owns answer provenance; the outer middleware\n    # records the final transport-processing stage in the serialized envelope.\n    assert payload["processing"] == "guide_runtime_outer_exception_recovery"\n    assert payload["route_source"] == "guide_runtime_outer_failure_boundary"\n    assert payload["response_provenance"] == {
+    # The response-floor composer owns answer provenance; the outer middleware
+    # records the final transport-processing stage in the serialized envelope.
+    assert payload["processing"] == "guide_runtime_outer_exception_recovery"
+    assert payload["route_source"] == "guide_runtime_outer_failure_boundary"
+    assert payload["response_provenance"] == {
         "class": "deterministic_recovery",
         "provider": "four_dimension_integration_contract",
         "model": "bounded-four-dimension-integration-recovery-v1",
