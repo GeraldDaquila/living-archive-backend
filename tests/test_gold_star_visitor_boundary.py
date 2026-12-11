@@ -263,20 +263,27 @@ def test_actual_outer_visitor_boundary_preserves_authoritative_deterministic_com
         "response_provenance": {"class": "llm"},
     }
 
-    # The test is about the real outer visitor/floor contract, not external
-    # WordPress availability. Supply a valid empty canonical-search response
-    # so a transient 429 cannot terminate the request before adjudication.
-    class SearchResponse:
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *_args):
-            return False
-
-        def read(self):
-            return json.dumps([]).encode("utf-8")
-
-    monkeypatch.setattr(main, "urlopen", lambda *_args, **_kwargs: SearchResponse())
+    # Keep this test on the real outer visitor/floor contract while isolating
+    # external WordPress availability. Supply a relevant canonical doorway and
+    # its source body at the discovery/fetch seams; an empty result correctly
+    # causes the live route to fail closed before answer-floor adjudication.
+    canonical_doc = {
+        "title": "From Self-Development to the Care of What Endures",
+        "url": "https://geralddaquila.com/shadow-work-integration/",
+        "text": (
+            "Growth expands capacities; adaptation changes response to conditions; "
+            "maturity develops discernment and stability; integration relates parts "
+            "into a coherent whole. These concepts are related but not interchangeable."
+        ),
+    }
+    monkeypatch.setattr(
+        main, "_wordpress_search_canonical_candidates",
+        lambda *_args, **_kwargs: [canonical_doc],
+    )
+    monkeypatch.setattr(
+        main, "_wordpress_fetch_selected_canonical_body",
+        lambda *_args, **_kwargs: canonical_doc,
+    )
     result, status = _run_outer_visitor_boundary(monkeypatch, payload)
 
     assert status == 200
