@@ -481,15 +481,14 @@ def evaluate_semantic_contract(query: str, payload: Any) -> dict[str, Any]:
     failed = [c["name"] for c in checks if not c["passed"]]
     hard_failed = [c["name"] for c in checks if not c["passed"] and c.get("severity") == "hard"]
     review_flags = [c["name"] for c in checks if not c["passed"] and c.get("severity") != "hard"]
-    # A bounded PASS means only that this question family's machine-checkable
-    # hard requirements were satisfied. Review-severity checks remain visible
-    # in review_flags and human adjudication may still be needed. This is not
-    # semantic certification, factual verification, or Gold Star approval.
-    # The shared response floor can reject hard violations without treating
-    # soft review flags as transport failures or visitor-answer abstentions.
-    bounded_hard_contract_pass = not hard_failed
+    # Only the discernment-under-overload family currently has an admitted
+    # bounded machine-checkable PASS contract. Other families remain
+    # review_required even when no hard violation is detected: their checks
+    # are incomplete and must not be silently promoted to pass. Review flags
+    # stay visible; this is not semantic certification or Gold Star approval.
+    bounded_hard_contract_pass = kind == "discernment_under_overload" and not hard_failed
     return {"version": VERSION, "status": "fail" if hard_failed else ("pass" if bounded_hard_contract_pass else "review_required"),
-            "reason": "observable_contract_violation" if hard_failed else ("bounded_hard_contract_pass_review_flags_retained" if bounded_hard_contract_pass else "human_review_required"),
+            "reason": "observable_contract_violation" if hard_failed else ("bounded_observable_task_fit_pass" if bounded_hard_contract_pass else "human_review_required"),
             "question_type": kind, "checks": checks, "failed_checks": failed,
             "hard_failures": hard_failed, "review_flags": review_flags,
             "semantic_certification": False}
