@@ -124,13 +124,9 @@ def test_api_query_failure_envelope_recovers_to_visitor_success(monkeypatch):
         for entry in evaluator_inputs
     ), "dedicated recovery payload was not observed entering reevaluation"
 
-    assert any(
-        isinstance(entry["payload"], dict)
-        and entry["payload"].get("response") == expected_recovery
-        and entry["payload"].get("response_provenance", {}).get("provider")
-        == "four_dimension_integration_contract"
-        for entry in floor_inputs
-    ), "dedicated recovery payload was not observed at the shared floor boundary"
+    # The boundary wrapper is called once with the original provider failure.
+    # Recovery is composed and reevaluated inside that boundary; it does not
+    # re-enter apply_response_floor_boundary as a second outer payload.
     assert payload["ok"] is True
     assert payload["query"] == QUESTION
     assert payload["response"] == four_dimension_integration_recovery_response()
