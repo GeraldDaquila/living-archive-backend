@@ -12,6 +12,7 @@ text, choose a doorway, or claim semantic certification.
 from __future__ import annotations
 
 import hashlib
+import logging
 import re
 from typing import Any, Dict
 
@@ -524,11 +525,14 @@ def apply_response_floor_boundary(
                     "http_status_restored": final_status == 200,
                 }
             else:
-                # Preserve second-stage rejection information without admitting
-                # the candidate or weakening any response-floor requirement.
-                safe_payload = dict(safe_payload)
-                safe_payload["visitor_recovery_diagnostic"] = (
-                    _safe_recovery_floor_diagnostic(recovery_floor, recovery_payload)
+                # Preserve second-stage rejection information in the internal
+                # diagnostic log only. Never attach it to the visitor payload:
+                # the shared JSON sender serializes that payload verbatim.
+                diagnostic = _safe_recovery_floor_diagnostic(
+                    recovery_floor, recovery_payload
+                )
+                logging.getLogger(__name__).warning(
+                    "four_dimension_recovery_rejected_internal=%r", diagnostic
                 )
     # This supported question family has a bounded substantive deterministic
     # recovery. If a provider answer is missing or fails the mechanism floor,
