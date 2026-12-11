@@ -27,7 +27,7 @@ def test_api_query_failure_envelope_recovers_to_visitor_success(monkeypatch):
     original_endpoint = route.endpoint
     original_dependant_call = route.dependant.call
 
-    async def provider_exhaustion(_request):
+    async def provider_exhaustion(_request, payload=None):
         return JSONResponse(
             status_code=503,
             content={
@@ -74,7 +74,7 @@ def test_api_query_floor_rejection_remains_fail_closed(monkeypatch):
     original_dependant_call = route.dependant.call
     original_floor = gold_star_response_floor.apply_response_floor_boundary
 
-    async def provider_exhaustion(_request):
+    async def provider_exhaustion(_request, payload=None):
         return JSONResponse(
             status_code=503,
             content={
