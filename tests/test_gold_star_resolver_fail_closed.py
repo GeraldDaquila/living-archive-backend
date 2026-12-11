@@ -5,7 +5,7 @@ from pathlib import Path
 def test_use_core_gold_star_resolver_error_returns_503_before_retrieval_or_model():
     source = (Path(__file__).resolve().parents[1] / "use_core.py").read_text(encoding="utf-8")
     start = source.index("async def handle_query(")
-    end = source.index("\\n@app.", start + 10)
+    end = source.index("\n@app.", start + 10)
     handler = source[start:end]
     resolver = handler.index("resolve_exact_gold_standard(query_str)")
     except_block = handler.index("except Exception as gold_star_resolution_error:", resolver)
@@ -22,10 +22,10 @@ def test_use_core_gold_star_resolver_error_returns_503_before_retrieval_or_model
 def test_use_core_successful_no_exact_gold_star_match_keeps_normal_path():
     source = (Path(__file__).resolve().parents[1] / "use_core.py").read_text(encoding="utf-8")
     start = source.index("async def handle_query(")
-    end = source.index("\\n@app.", start + 10)
+    end = source.index("\n@app.", start + 10)
     handler = source[start:end]
     resolver = handler.index("resolve_exact_gold_standard(query_str)")
     retrieval = handler.index("fetch_canonical_context(query_str)")
     assert resolver < retrieval
     assert "if exact_gold_standard is not None:" in handler
-    assert "else:\\n            context_data = fetch_canonical_context(query_str)" in handler
+    assert "else:\n            context_data = fetch_canonical_context(query_str)" in handler
