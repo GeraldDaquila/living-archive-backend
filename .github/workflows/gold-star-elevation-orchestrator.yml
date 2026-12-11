@@ -13,6 +13,10 @@ on:
       - "scripts/validate_gold_star_runtime_authority.py"
       - "scripts/live_gold_star_query_smoke.py"
       - "docs/qa/GOLD_STAR_ELEVATION_SOP.md"
+      - "docs/qa/owner_approval_packets/*.json"
+      - "scripts/validate_two_stage_approval.py"
+      - "tests/test_two_stage_owner_approval.py"
+      - "docs/qa/TWO_STAGE_OWNER_APPROVAL_PROTOCOL.md"
       - ".github/workflows/gold-star-elevation-orchestrator.yml"
   push:
     branches: [main]
@@ -61,6 +65,34 @@ jobs:
         run: python scripts/validate_gold_star_registry.py
       - name: Validate runtime authority boundaries
         run: python scripts/validate_gold_star_runtime_authority.py
+      - name: Enforce two-stage owner approval for newly approved registry candidates
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch origin main:refs/remotes/origin/main
+          python - <<'PY'
+          import json, subprocess, sys
+          from pathlib import Path
+          approved = "USER_APPROVED_GOLD_STANDARD"
+          base = json.loads(subprocess.check_output(["git", "show", "origin/main:docs/qa/gold_standard_registry.json"], text=True))
+          head = json.loads(Path("docs/qa/gold_standard_registry.json").read_text(encoding="utf-8"))
+          def records(reg):
+              items = reg.get("records", reg) if isinstance(reg, dict) else reg
+              return {str(x.get("benchmark_id")): x for x in items if isinstance(x, dict) and x.get("benchmark_id")}
+          old, new = records(base), records(head)
+          candidates = [k for k, v in new.items() if v.get("status") == approved and old.get(k, {}).get("status") != approved]
+          if not candidates:
+              print("No newly approved registry record detected; existing approval and other gates still apply.")
+              sys.exit(0)
+          for candidate in candidates:
+              packet = Path("docs/qa/owner_approval_packets") / (candidate + ".json")
+              if not packet.is_file():
+                  raise SystemExit(f"APPROVAL HOLD: newly approved candidate {candidate} requires {packet}")
+              data = json.loads(packet.read_text(encoding="utf-8"))
+              if data.get("change_id") != candidate:
+                  raise SystemExit(f"APPROVAL HOLD: packet change_id must equal registry benchmark_id {candidate}")
+              subprocess.run([sys.executable, "scripts/validate_two_stage_approval.py", str(packet)], check=True)
+          print("Two-stage owner approval packet PASS for newly approved candidates.")
+          PY
       - name: Run focused Gold Star regression tests
         run: |
           python -m pytest -q \
