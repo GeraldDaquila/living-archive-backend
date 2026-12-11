@@ -39,10 +39,12 @@ def test_api_query_failure_envelope_recovers_to_visitor_success(monkeypatch):
         )
 
     route.endpoint = provider_exhaustion
+    route.dependant.call = provider_exhaustion
     try:
         response = TestClient(app).post("/api/query", json={"query": QUESTION})
     finally:
         route.endpoint = original_endpoint
+        route.dependant.call = original_dependant_call
 
     assert response.status_code == 200
     payload = response.json()
@@ -98,11 +100,13 @@ def test_api_query_floor_rejection_remains_fail_closed(monkeypatch):
         )
 
     route.endpoint = provider_exhaustion
+    route.dependant.call = provider_exhaustion
     gold_star_response_floor.apply_response_floor_boundary = reject_recovery
     try:
         response = TestClient(app).post("/api/query", json={"query": QUESTION})
     finally:
         route.endpoint = original_endpoint
+        route.dependant.call = original_dependant_call
         gold_star_response_floor.apply_response_floor_boundary = original_floor
 
     assert response.status_code == 503
