@@ -64,11 +64,14 @@ if __name__ == "__main__":
         sys.exit(2)
     try:
         services = fetch_services(key)
-    failures = audit(services)
-    if failures:
-        print("Render Living Archive inventory audit: FAIL")
-        print("\n".join(f"- {failure}" for failure in failures))
-        sys.exit(1)
-    print("Render Living Archive inventory audit: PASS")
-    print("Canonical primary, free mirror and free safety staging are present; candidate/review services remain suspended.")
-    print("Other Render-hosted projects are out of this repository's Living Archive scope.")
+        failures = audit(services)
+        if failures:
+            print("Render Living Archive inventory audit: FAIL")
+            print("\\n".join(f"- {failure}" for failure in failures))
+            sys.exit(1)
+        print("Render Living Archive inventory audit: PASS")
+        print("Canonical primary, free mirror and free safety staging are present; candidate/review services remain suspended.")
+        print("Other Render-hosted projects are out of this repository's Living Archive scope.")
+    except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, RuntimeError, ValueError) as error:
+        print(f"Render API inventory audit could not verify account state: {error}", file=sys.stderr)
+        sys.exit(2)
