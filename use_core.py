@@ -18041,8 +18041,22 @@ async def handle_query(
         from general_guide_gold_standards import resolve_exact_gold_standard
         exact_gold_standard = resolve_exact_gold_standard(query_str)
     except Exception as gold_star_resolution_error:
+        # Authority lookup failure is not equivalent to a successful no-match.
+        # Fail closed: do not let retrieval or generation replace a frozen
+        # Gold Star answer when the authority resolver cannot be trusted.
         print(f"USE exact Gold Star authority resolution failed: {gold_star_resolution_error}")
-        exact_gold_standard = None
+        return JSONResponse(
+            status_code=503,
+            content={
+                "ok": False,
+                "version": APP_VERSION,
+                "query": query_str,
+                "intent": "TOPICAL_INQUIRY",
+                "response": "The Living Archive service is temporarily unable to verify its approved answer authority. Please try again.",
+                "error_type": "gold_star_authority_resolution_failure",
+            },
+            headers=CORS_RESPONSE_HEADERS,
+        )
 
     supplied_history = None
     if payload:
