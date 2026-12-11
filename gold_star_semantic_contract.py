@@ -135,7 +135,7 @@ def _extract_comparison_subjects(query: str) -> list[str]:
 
 
 def _comparison_subject_is_explained(subject: str, answer: str) -> bool:
-    cue = r"(?:is|means|refers to|concerns|describes|brings|connects|represents|involves|denotes)"
+    cue = r"(?:is|means|refers to|concerns|describes|brings|connects|represents|involves|denotes|expands|changes|develops|shapes|creates|supports|sets|defines|helps|enables|requires|depends on)"
     pattern = r"\b" + re.escape(subject) + r"\b.{0,240}\b" + cue + r"\b"
     return bool(re.search(pattern, answer, re.I))
 
