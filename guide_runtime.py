@@ -275,8 +275,12 @@ async def _guide_outer_query_failure_recovery(request, call_next):
             f"recovery_status={(recovery or {}).get('status', 'unknown')}; "
             f"recovery_kind={(recovery or {}).get('recovery_kind', 'unknown')}."
         )
+        # The shared floor may return a safe failure diagnostic even when it
+        # rejects the recovery. Return that bounded envelope rather than the
+        # original upstream payload, which would silently discard the diagnosis.
+        diagnostic_payload = recovered if isinstance(recovered, dict) else payload
         return _GuideBoundaryJSONResponse(
-            status_code=response.status_code, content=payload,
+            status_code=status, content=diagnostic_payload,
             headers={key: value for key, value in response.headers.items()
                      if key.lower() not in {"content-length", "content-type"}},
         )

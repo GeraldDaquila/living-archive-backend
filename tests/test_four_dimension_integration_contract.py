@@ -94,3 +94,34 @@ def test_final_answer_first_gate_accepts_validated_integration_recovery():
         "Before I answer, let me clarify what you mean.",
     ):
         assert _has_direct_answer_opening(QUESTION, generic_opening) is False
+
+
+def test_failed_integration_recovery_emits_safe_floor_diagnostic(monkeypatch):
+    import gold_star_response_floor as floor_module
+
+    calls = {"count": 0}
+
+    def rejected_floor(query, payload, *, exact_standard=False):
+        calls["count"] += 1
+        if calls["count"] == 1:
+            return {"version": "2.3", "status": "fail", "reason": "provider_candidate_rejected"}
+        return {
+            "version": "2.3",
+            "status": "fail",
+            "reason": "four_dimension_integration_task_fit_not_demonstrated",
+            "four_dimension_integration_contract": {
+                "failed_checks": ["cross_dimension_relationship_explained"]
+            },
+        }
+
+    monkeypatch.setattr(floor_module, "evaluate_response_floor", rejected_floor)
+    payload, status = floor_module.apply_response_floor_boundary(
+        QUESTION, {"ok": False, "query": QUESTION, "response": "", "error_type": "provider_exhaustion"}, 503
+    )
+    diagnostic = payload["visitor_recovery_diagnostic"]
+    assert status == 503
+    assert diagnostic["status"] == "rejected_by_response_floor"
+    assert diagnostic["reason"] == "four_dimension_integration_task_fit_not_demonstrated"
+    assert diagnostic["failed_checks"] == ["cross_dimension_relationship_explained"]
+    assert "response" not in diagnostic
+    assert "answer" not in diagnostic

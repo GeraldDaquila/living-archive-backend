@@ -479,6 +479,22 @@ def apply_response_floor_boundary(
                     "recovery_kind": "four_dimension_integration_answer",
                     "http_status_restored": final_status == 200,
                 }
+            else:
+                # Preserve a safe, machine-readable explanation when deterministic
+                # recovery itself fails revalidation. This does not expose answer
+                # text or relax the visitor floor; it makes the rejection auditable.
+                safe_payload["visitor_recovery_diagnostic"] = {
+                    "recovery_kind": "four_dimension_integration_answer",
+                    "status": "rejected_by_response_floor",
+                    "floor_version": recovery_floor.get("version"),
+                    "floor_status": recovery_floor.get("status"),
+                    "reason": recovery_floor.get("reason") or "unspecified",
+                    "failed_checks": (
+                        recovery_floor.get("four_dimension_integration_contract", {}).get("failed_checks", [])
+                        or recovery_floor.get("evidence_validation", {}).get("failed_checks", [])
+                        or recovery_floor.get("answer_envelope_validation", {}).get("failed_checks", [])
+                    ),
+                }
     # This supported question family has a bounded substantive deterministic
     # recovery. If a provider answer is missing or fails the mechanism floor,
     # recover at the shared final boundary so upstream failure transformations
