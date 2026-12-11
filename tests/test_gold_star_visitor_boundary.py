@@ -246,6 +246,9 @@ def test_actual_outer_visitor_boundary_rejects_question_and_archive_prefaces(mon
 
 
 def test_actual_outer_visitor_boundary_preserves_authoritative_deterministic_comparative_floor(monkeypatch):
+    import json
+    import main
+
     query = "What is the difference between growth, adaptation, maturity, and integration?"
     payload = {
         "ok": True,
@@ -260,6 +263,20 @@ def test_actual_outer_visitor_boundary_preserves_authoritative_deterministic_com
         "response_provenance": {"class": "llm"},
     }
 
+    # The test is about the real outer visitor/floor contract, not external
+    # WordPress availability. Supply a valid empty canonical-search response
+    # so a transient 429 cannot terminate the request before adjudication.
+    class SearchResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+        def read(self):
+            return json.dumps([]).encode("utf-8")
+
+    monkeypatch.setattr(main, "urlopen", lambda *_args, **_kwargs: SearchResponse())
     result, status = _run_outer_visitor_boundary(monkeypatch, payload)
 
     assert status == 200
