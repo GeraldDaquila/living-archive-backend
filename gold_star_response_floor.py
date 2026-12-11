@@ -11,6 +11,7 @@ text, choose a doorway, or claim semantic certification.
 """
 from __future__ import annotations
 
+import hashlib
 import re
 from typing import Any, Dict
 
