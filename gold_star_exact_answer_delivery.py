@@ -37,7 +37,6 @@ def enforce_exact_gold_star_delivery(
         card = {
             "title": doorway["title"],
             "url": doorway["url"],
-            "rationale": doorway.get("rationale", "Continue exploring this relevant Archive resource."),
         }
         result["recommendation"] = card
         result["canonical_doorway"] = card
