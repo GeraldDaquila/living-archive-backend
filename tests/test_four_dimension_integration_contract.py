@@ -167,15 +167,22 @@ def test_failed_recovery_floor_diagnostic_redacts_unrecognized_reason_and_limits
             "version": "2.3",
             "status": "fail",
             "reason": "untrusted reason with internal content",
-            "failed_checks": [f"check_{index}" for index in range(40)],
+            "failed_checks": [
+                "cross_dimension_relationship_explained",
+                "private answer text that must not be logged",
+                "provider credential: secret-value",
+                *[f"check_{index}" for index in range(40)],
+            ],
         },
         {"response": "private answer text"},
     )
     assert diagnostic["reason"] == "recovery_floor_not_passed"
-    assert diagnostic["failed_check_count"] == 24
-    assert len(diagnostic["failed_checks"]) == 24
+    assert diagnostic["failed_check_count"] == 1
+    assert diagnostic["failed_checks"] == ["cross_dimension_relationship_explained"]
     assert diagnostic["answer_sha256"]
     assert "private answer text" not in str(diagnostic)
+    assert "secret-value" not in str(diagnostic)
+    assert "check_0" not in str(diagnostic)
 
 
 def test_rejected_recovery_diagnostic_is_internal_and_absent_from_serialized_visitor_response(monkeypatch, caplog):
