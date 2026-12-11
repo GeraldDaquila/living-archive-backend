@@ -108,7 +108,8 @@ jobs:
             tests/test_structural_doorway_presence.py \
             tests/test_guide_healthy_community_answer_contract.py \
             tests/test_resonance_confirmation_bias_recovery.py \
-            tests/test_candidate_blind_review_evidence_intake.py
+            tests/test_candidate_blind_review_evidence_intake.py \
+            tests/test_integration_recovery_final_visitor_envelope.py
 
   deterministic-safety:
     runs-on: ubuntu-latest
