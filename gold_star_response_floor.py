@@ -374,10 +374,22 @@ def _safe_recovery_floor_diagnostic(
         contract_failed = integration_contract.get("failed_checks")
         if isinstance(contract_failed, list):
             failed_checks.extend(contract_failed)
+    # Only fixed validator codes may enter internal logs. Arbitrary strings
+    # can contain answer text, provider payloads, or secrets even when clipped.
+    known_failed_checks = {
+        "integration_defined_directly",
+        "cognitive_dimension_explained",
+        "emotional_dimension_explained",
+        "ethical_dimension_explained",
+        "spiritual_dimension_explained",
+        "cross_dimension_relationship_explained",
+        "concrete_practice_or_example",
+        "non_perfection_or_non_equivalence_boundary",
+        "canonical_attribution_bounded",
+    }
     safe_failed_checks = sorted({
-        str(item)[:96]
-        for item in failed_checks
-        if isinstance(item, str) and item.strip()
+        item for item in failed_checks
+        if isinstance(item, str) and item in known_failed_checks
     })[:24]
     reason = str(result.get("reason") or "recovery_floor_not_passed")
     safe_reason = reason if reason in {
