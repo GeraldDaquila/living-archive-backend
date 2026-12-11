@@ -27,7 +27,7 @@ def test_api_query_failure_envelope_recovers_to_visitor_success(monkeypatch):
     original_endpoint = route.endpoint
     original_dependant_call = route.dependant.call
 
-    async def provider_exhaustion(_request, payload=None):
+    async def provider_exhaustion(request, payload=None):
         return JSONResponse(
             status_code=503,
             content={
