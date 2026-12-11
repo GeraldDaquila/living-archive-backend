@@ -112,8 +112,11 @@ def test_failed_recovery_floor_preserves_safe_diagnostic_and_remains_closed(monk
             return {
                 "version": gold_star_response_floor.VERSION,
                 "status": "fail",
-                "reason": "task_fit_not_demonstrated",
-                "failed_checks": ["cross_dimension_relationship_explained"],
+                "reason": "four_dimension_integration_task_fit_not_demonstrated",
+                "four_dimension_integration_contract": {
+                    "status": "fail",
+                    "failed_checks": ["cross_dimension_relationship_explained"],
+                },
                 "answer_text_must_not_leak": payload.get("response"),
             }
         return result
@@ -138,7 +141,7 @@ def test_failed_recovery_floor_preserves_safe_diagnostic_and_remains_closed(monk
     assert recovered["response"] == ""
     diagnostic = recovered["visitor_recovery_diagnostic"]
     assert diagnostic["status"] == "rejected"
-    assert diagnostic["reason"] == "task_fit_not_demonstrated"
+    assert diagnostic["reason"] == "four_dimension_integration_task_fit_not_demonstrated"
     assert diagnostic["failed_checks"] == ["cross_dimension_relationship_explained"]
     assert diagnostic["failed_check_count"] == 1
     assert len(diagnostic["answer_sha256"]) == 64
