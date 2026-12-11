@@ -262,3 +262,16 @@ def test_technical_cache_integrity_is_classified_and_its_task_contract_is_enforc
         "concurrent_writes_cannot_replace_a_verified_entry_with_a_bad_candidate",
         "conditional_fallback_and_honest_failure_paths_are_explicit",
     }
+
+
+def test_comparison_contract_accepts_explanatory_verbs_in_four_concept_answer():
+    query = "What is the difference between growth, adaptation, maturity, and integration?"
+    answer = (
+        "Growth expands a system's capacities; adaptation changes how it responds to conditions; "
+        "maturity develops discernment and stability; integration brings its parts into coherent relationship. "
+        "They are related but not interchangeable."
+    )
+    result = evaluate_semantic_contract(query, {"ok": True, "response": answer})
+    assert result["status"] == "review_required"
+    assert all(check["passed"] for check in result["checks"] if check.get("severity") == "hard")
+    assert not result["hard_failures"]

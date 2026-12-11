@@ -87,3 +87,10 @@ def test_final_answer_first_gate_accepts_validated_integration_recovery():
         QUESTION,
         "I can explain what integration means across these dimensions, but first let me clarify the request.",
     ) is False
+    for generic_opening in (
+        "I can explain what integration means across these dimensions, but first let me clarify the request.",
+        "I can clarify the request before answering what integration means across these dimensions.",
+        "Let me clarify the request before answering.",
+        "Before I answer, let me clarify what you mean.",
+    ):
+        assert _has_direct_answer_opening(QUESTION, generic_opening) is False

@@ -90,7 +90,7 @@ def test_outer_visitor_runs_terminal_recovery_before_shared_floor_and_rechecks_a
     tree = ast.parse(source)
     boundary = next(
         node for node in tree.body
-        if isinstance(node, ast.FunctionDef)
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
         and node.name == "_guide_outer_visitor_response_boundary"
     )
     calls = [

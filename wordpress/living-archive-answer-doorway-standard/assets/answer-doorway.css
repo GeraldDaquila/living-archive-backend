@@ -230,3 +230,12 @@
     margin: .62em 0 !important;
   }
 }
+
+
+/* Canonical Guide response typography: keep prose at the 20px visitor-readable floor. */
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text,
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text > p,
+.archive-stage-wrapper[data-guide-instance="woody"] #archive-response-box #archive-response-text ol > li {
+  font-size: 20px !important;
+  line-height: 1.78 !important;
+}

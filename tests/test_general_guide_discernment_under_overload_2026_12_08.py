@@ -54,8 +54,11 @@ def test_standalone_authority_boundary_and_no_serial():
     normalized = normalize(QUERY)
     family_id = "qf-" + hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:16]
     assert record["question_family_review"]["family_id"] == family_id
+    # Historical approval is retained as provenance, but this record is now
+    # quality-revoked pending rebuild. No currently approved exact-query record
+    # may be inferred from that history or from this standalone draft.
     approved_same_query = [item for item in registry["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD" and normalize(item.get("query")) == normalized]
-    assert len(approved_same_query) == 1
+    assert approved_same_query == []
     assert record["question_family_review"]["related_benchmark_ids"] == []
 
 

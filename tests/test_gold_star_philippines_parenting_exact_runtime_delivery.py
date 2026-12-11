@@ -22,7 +22,10 @@ def test_approved_philippines_parenting_gold_star_is_runtime_exact_authority():
     assert record["gold_star_capabilities"]["exact_question_only_serving"] is True
     assert record["gold_star_capabilities"]["active_quality_contributor"] is False
     assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
-    assert record["expected_doorway"] is None
+    # The canonical registry and approved fixture both retain the 2026-12-09
+    # owner-approved replacement doorway; stale prior UI metadata is not authority.
+    assert record["expected_doorway"] == fixture["expected_doorway"]
+    assert record["doorway_status"] == "USER_APPROVED_GOLD_STANDARD"
 
 
 
@@ -78,8 +81,9 @@ def test_exact_gold_star_terminal_delivery_overwrites_generic_composition_verbat
     result = enforce_exact_gold_star_delivery(payload, record)
     assert result["response"] == fixture["expected_response"]
     assert result["response"] != payload["response"]
-    assert "recommendation" not in result
-    assert result["doorway_decision"] == "INTENTIONALLY_NONE_APPROVED"
+    assert result["recommendation"] == fixture["expected_doorway"]
+    assert result["doorway_decision"] == "selected"
+    assert result["doorway_selection_source"] == "canonical_gold_star_registry"
 
 
 def test_standalone_exemplar_never_enters_cross_question_learning_or_fallback():

@@ -9,8 +9,15 @@ from starlette.requests import Request
 from starlette.responses import StreamingResponse
 from fastapi import FastAPI
 
-# Import actual middleware without loading provider services; guide_runtime
-# still verifies the protected use_core.py blob before importing this stub.
+# Import actual middleware without loading provider services. These stubs are
+# temporary: restore the original process-wide module entries immediately
+# after guide_runtime has captured the middleware function.
+_STUBBED_MODULE_NAMES = (
+    "use_core", "fsd_api", "fsd_episode_api", "safety_cross_instance",
+)
+_original_modules = {
+    name: sys.modules.get(name) for name in _STUBBED_MODULE_NAMES
+}
 class StubApp:
     def middleware(self, _kind):
         return lambda fn: fn
@@ -26,7 +33,14 @@ for module_name, register_name in (
     setattr(module, register_name, lambda *args, **kwargs: None)
     sys.modules[module_name] = module
 
-import guide_runtime
+try:
+    import guide_runtime
+finally:
+    for module_name, original in _original_modules.items():
+        if original is None:
+            sys.modules.pop(module_name, None)
+        else:
+            sys.modules[module_name] = original
 
 
 def make_request(path="/api/query"):

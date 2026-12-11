@@ -24,6 +24,12 @@ def enforce_exact_gold_star_delivery(
     if not isinstance(payload, dict) or not isinstance(standard, dict):
         return payload
     result = dict(payload)
+    # Exact-question approved response is terminal authority: restore the
+    # immutable registry text before any doorway/enrichment handling. Generic
+    # composition must never survive in the visitor response for this query.
+    expected_response = standard.get("expected_response")
+    if isinstance(expected_response, str) and expected_response.strip():
+        result["response"] = expected_response
     doorway = standard.get("expected_doorway")
     if isinstance(doorway, dict) and doorway.get("url") and doorway.get("title"):
         for field in _DOORWAY_FIELDS:
@@ -31,13 +37,12 @@ def enforce_exact_gold_star_delivery(
         card = {
             "title": doorway["title"],
             "url": doorway["url"],
-            "rationale": doorway.get("rationale", "Continue exploring this relevant Archive resource."),
         }
         result["recommendation"] = card
         result["canonical_doorway"] = card
         result["doorway_title"] = card["title"]
         result["doorway_url"] = card["url"]
-        result["doorway_rationale"] = card["rationale"]
+        result["doorway_rationale"] = str(doorway.get("rationale") or "").strip()
         result["doorway_decision"] = "selected"
         result["doorway_selection_status"] = "exact_gold_star_relevant_doorway_approved"
         result["doorway_selection_evaluated"] = True

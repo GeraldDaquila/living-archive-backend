@@ -135,7 +135,7 @@ def _extract_comparison_subjects(query: str) -> list[str]:
 
 
 def _comparison_subject_is_explained(subject: str, answer: str) -> bool:
-    cue = r"(?:is|means|refers to|concerns|describes|brings|connects|represents|involves|denotes)"
+    cue = r"(?:is|means|refers to|concerns|describes|brings|connects|represents|involves|denotes|expands|changes|develops|shapes|creates|supports|sets|defines|helps|enables|requires|depends on)"
     pattern = r"\b" + re.escape(subject) + r"\b.{0,240}\b" + cue + r"\b"
     return bool(re.search(pattern, answer, re.I))
 
@@ -481,8 +481,13 @@ def evaluate_semantic_contract(query: str, payload: Any) -> dict[str, Any]:
     failed = [c["name"] for c in checks if not c["passed"]]
     hard_failed = [c["name"] for c in checks if not c["passed"] and c.get("severity") == "hard"]
     review_flags = [c["name"] for c in checks if not c["passed"] and c.get("severity") != "hard"]
-    return {"version": VERSION, "status": "fail" if hard_failed else "review_required",
-            "reason": "observable_contract_violation" if hard_failed else "human_review_required",
+    # Only discernment-under-overload has an admitted bounded semantic PASS.
+    # Other families remain review_required even when all observable checks
+    # pass; the shared visitor floor may separately admit narrowly registered
+    # recovery outputs without converting this observation into certification.
+    bounded_contract_pass = kind == "discernment_under_overload" and not hard_failed
+    return {"version": VERSION, "status": "fail" if hard_failed else ("pass" if bounded_contract_pass else "review_required"),
+            "reason": "observable_contract_violation" if hard_failed else ("bounded_observable_task_fit_pass" if bounded_contract_pass else "human_review_required"),
             "question_type": kind, "checks": checks, "failed_checks": failed,
             "hard_failures": hard_failed, "review_flags": review_flags,
             "semantic_certification": False}

@@ -267,6 +267,7 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
             # Preserve canonical adjudication in the exact-query projection.
             # The resolver must not mistake a revoked v2 record for legacy.
             "quality_adjudication": record.get("quality_adjudication"),
+            "doorway_status": doorway_status,
             "doorway_title": doorway_title,
             "doorway_url": str(doorway_url) if doorway_url else "",
             "doorway_rationale": doorway_rationale,

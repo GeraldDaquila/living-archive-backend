@@ -3690,7 +3690,10 @@ _ANSWER_FIRST_META_OPENING = re.compile(
     r"(?:a|the)\s+(?:(?:sound|good|useful|clear|fair|strong|meaningful|effective)\s+)?"
     r"(?:comparison|answer|explanation|response|approach|framework|way)\s+"
     r"(?:of|for|to|begins?|starts?|would|should)\b"
-    r"|(?:to answer (?:this|the question)|in response to (?:this|the question)|"
+    r"|(?:i can explain .{0,180} but first let me clarify|"
+    r"i can clarify .{0,180} before answering|let me clarify the request before answering|"
+    r"before i answer, let me clarify|"
+    r"to answer (?:this|the question)|in response to (?:this|the question)|"
     r"(?:your|the) question (?:asks|is asking|calls for|is about|concerns)|"
     r"the archive material (?:available )?(?:here )?(?:offers|provides|suggests)|"
     r"what (?:a|the) (?:good|useful|sound|clear) "
@@ -3720,7 +3723,22 @@ def _has_direct_answer_opening(query: str, response: str) -> bool:
         evaluate_four_dimension_integration_response,
     )
     if requires_four_dimension_integration_contract(query):
-        if evaluate_four_dimension_integration_response(text).get("status") != "fail":
+        integration_report = evaluate_four_dimension_integration_response(text)
+        first = re.split(r"\n\s*\n+", text, maxsplit=1)[0].strip()
+        opening = re.match(r"(.+?[.!?])(?:\s|$)", first)
+        opening_text = (opening.group(1) if opening else first).casefold()
+        # This exception is only for the known definition-led deterministic
+        # recovery whose bounded task-fit checks all pass. review_required here
+        # means canonical/source adjudication remains open; it is not permission
+        # to waive the direct-answer opening rule for generic meta prose.
+        validated_recovery = (
+            integration_report.get("status") == "review_required"
+            and not integration_report.get("failed_checks")
+            and opening_text.startswith(
+                "integration across cognitive, emotional, ethical, and spiritual dimensions means"
+            )
+        )
+        if validated_recovery:
             return True
 
     first_paragraph = re.split(r"\n\s*\n+", text, maxsplit=1)[0].strip()

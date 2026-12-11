@@ -29,6 +29,11 @@ from four_dimension_integration_contract import (
     evaluate_four_dimension_integration_response,
     four_dimension_integration_recovery_response,
 )
+from event_pattern_structure_contract import (
+    is_event_pattern_structure_question,
+    event_pattern_structure_recovery,
+    has_event_pattern_structure_explanation,
+)
 from social_mechanism_grounding_contract import (
     requires_grounded_mechanism_example,
     has_grounded_mechanism_example,
@@ -251,11 +256,49 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
         or is_discernment_under_overload_question(query)
     )
     if not exact_standard and supported_semantic_type:
-        # A failed or unavailable semantic observer cannot silently downgrade
-        # an explicitly supported task family back to the generic integrity-only floor.
+        # Semantic observation and visitor-floor admission are distinct.
+        # Only explicit PASS is enough by itself. A small set of registered
+        # recovery families may also pass the visitor floor when their
+        # observable contract has no hard failures; comparison/cache require
+        # every declared check to pass. This is bounded task-fit admission,
+        # not semantic certification. Unknown families and failed/unavailable
+        # observers remain fail-closed.
+        qtype = semantic.get("question_type")
+        checks = semantic.get("checks") or []
+        hard_failures = semantic.get("hard_failures") or []
+        bounded_recovery_review = (
+            qtype in {
+                "institutional_learning_failure",
+                "epistemic_distress_guidance",
+                "lived_reflective_inquiry",
+                "conceptual_relationship",
+            }
+            and semantic.get("status") == "review_required"
+            and bool(checks)
+            and all(isinstance(check, dict) and check.get("passed") is True for check in checks)
+            and not hard_failures
+        ) or (
+            qtype in {"comparison", "technical_cache_integrity"}
+            and semantic.get("status") == "review_required"
+            and bool(checks)
+            and all(isinstance(check, dict) and check.get("passed") is True for check in checks)
+            and not hard_failures
+        )
+        # This specific conceptual-distinction recovery has its own registered
+        # answer-first/task-fit contract. Do not let the broad comparison
+        # heuristic veto that independently validated recovery; the exception
+        # is limited to the exact bounded answer and its dedicated checker.
+        registered_event_pattern_recovery = (
+            is_event_pattern_structure_question(query)
+            and answer == event_pattern_structure_recovery()
+            and has_event_pattern_structure_explanation(answer)
+        )
         semantic_failed = (
-            semantic.get("status") != "review_required"
-            or semantic.get("question_type") not in SEMANTIC_ENFORCED_QUESTION_TYPES
+            not registered_event_pattern_recovery
+            and (
+                (semantic.get("status") != "pass" and not bounded_recovery_review)
+                or qtype not in SEMANTIC_ENFORCED_QUESTION_TYPES
+            )
         )
         result["semantic_enforcement"] = {
             "version": "1.0",
@@ -283,6 +326,11 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
                 if exact_standard else "no_enforced_supported_question_type"
             ),
         }
+    # The v2 floor is a bounded integrity/task-fit gate, never semantic
+    # certification. Expose that distinction at the top level for consumers
+    # that inspect this result directly (not only nested governance metadata).
+    result["semantic_certification"] = False
+
     # Gold Star v3 makes the three semantic operating states explicit.
     # This is reporting-only: it does not change the v2 pass/fail decision.
     enforcement = result.get("semantic_enforcement") or {}
@@ -332,6 +380,52 @@ def apply_response_floor_boundary(
         }
     safe_payload = dict(payload)
     final_status = int(status_code)
+    # This named conceptual-distinction inquiry has a registered substantive
+    # deterministic answer. Recover only when the candidate fails the floor;
+    # then run the recovered answer through the same floor before admitting it.
+    # Exact approved answers remain immutable and never enter this path.
+    if not exact_standard and is_event_pattern_structure_question(query):
+        if floor_result.get("status") in {"fail", "not_applicable"} and (
+            final_status >= 400
+            or not any(str(payload.get(key) or "").strip() for key in ANSWER_KEYS)
+            or floor_result.get("status") == "fail"
+        ):
+            recovery_answer = event_pattern_structure_recovery()
+            recovery_payload = dict(safe_payload)
+            recovery_payload["ok"] = True
+            recovery_payload["query"] = str(query or "")
+            recovery_payload["response"] = recovery_answer
+            if "answer" in recovery_payload:
+                recovery_payload["answer"] = recovery_answer
+            recovery_payload["error_type"] = None
+            recovery_payload["failure_kind"] = None
+            recovery_payload["retryable"] = False
+            recovery_payload["processing"] = "event_pattern_structure_deterministic_recovery"
+            recovery_payload.pop("answer_basis", None)
+            recovery_payload.pop("evidence", None)
+            recovery_payload.pop("evidence_validation", None)
+            recovery_payload["response_provenance"] = {
+                "class": "deterministic_recovery",
+                "provider": "event_pattern_structure_contract",
+                "model": "bounded-event-pattern-structure-recovery-v1",
+                "llm_invoked": bool(payload.get("response") or payload.get("answer")),
+                "llm_candidate_admitted": False,
+                "quality_floor_policy": "gold-star-v2-event-pattern-structure-final-boundary",
+            }
+            recovery_floor = evaluate_response_floor(
+                query, recovery_payload, exact_standard=False
+            )
+            if recovery_floor.get("status") == "pass":
+                safe_payload = recovery_payload
+                floor_result = recovery_floor
+                if final_status >= 400:
+                    final_status = 200
+                safe_payload["visitor_transport_recovery"] = {
+                    "status": "recovered",
+                    "answer_recovered": True,
+                    "recovery_kind": "event_pattern_structure_answer",
+                    "http_status_restored": final_status == 200,
+                }
     # Recover the four-dimension integration inquiry at the shared final
     # response boundary, including empty/provider-failure payloads. Re-evaluate
     # the candidate through this same floor before restoring visitor success.
@@ -391,7 +485,14 @@ def apply_response_floor_boundary(
     # cannot erase the original question into an empty 503. Exact approved
     # answers remain immutable and bypass this fallback.
     if not exact_standard and requires_social_judgment_mechanism_contract(query):
-        if floor_result.get("status") == "fail":
+        # Explicit provider errors/empty payloads are not_applicable to the
+        # answer floor, but must still enter deterministic visitor recovery.
+        # Otherwise provider exhaustion bypasses recovery and leaks a 503.
+        if floor_result.get("status") in {"fail", "not_applicable"} and (
+            final_status >= 400
+            or not any(str(payload.get(key) or "").strip() for key in ANSWER_KEYS)
+            or floor_result.get("status") == "fail"
+        ):
             recovery_answer = social_judgment_recovery_response()
             recovery_payload = dict(safe_payload)
             recovery_payload["ok"] = True
