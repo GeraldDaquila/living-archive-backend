@@ -1128,6 +1128,7 @@ async function submitSafetyFollowup() {
 
   if (!input || !button) return;
   if (guideSafetySubmissionInFlight) return;
+  var submissionGeneration = guideSafetySubmissionGeneration;
 
   var answer =
     input.value.trim();
@@ -1182,6 +1183,9 @@ async function submitSafetyFollowup() {
 
     var data =
       await res.json();
+
+    // Reset owns the next generation; stale responses must not write history or UI.
+    if (submissionGeneration !== guideSafetySubmissionGeneration) return;
 
     /*
      * Safety follow-ups have their own serialized in-flight guard.
@@ -1260,6 +1264,7 @@ async function submitSafetyFollowup() {
 
   } catch (error) {
 
+    if (submissionGeneration !== guideSafetySubmissionGeneration) return;
     guideConversationHistory.pop();
 
     if (responseText) {
@@ -1272,6 +1277,7 @@ async function submitSafetyFollowup() {
 
   } finally {
 
+    if (submissionGeneration !== guideSafetySubmissionGeneration) return;
     guideSafetySubmissionInFlight = false;
     button.disabled = false;
 
@@ -2644,15 +2650,23 @@ function resetArchiveSearch() {
   if (typeof renderSafetyResponse !== 'function') return;
   var originalRenderSafetyResponse = renderSafetyResponse;
   function showCard(html, delay) {
+    var uiGeneration=guideSafetyUiGeneration;
     var wrap=document.getElementById('archive-safety-followup');
     if(!wrap) return;
     wrap.style.display='none';
     window.setTimeout(function(){
-      wrap.innerHTML=html;
-      wrap.style.display='block';
-      wrap.style.opacity='0';
-      wrap.style.transition='opacity .35s ease';
-      requestAnimationFrame(function(){wrap.style.opacity='1';});
+      if(uiGeneration!==guideSafetyUiGeneration) return;
+      var currentWrap=document.getElementById('archive-safety-followup');
+      if(!currentWrap) return;
+      currentWrap.innerHTML=html;
+      currentWrap.style.display='block';
+      currentWrap.style.opacity='0';
+      currentWrap.style.transition='opacity .35s ease';
+      requestAnimationFrame(function(){
+        if(uiGeneration!==guideSafetyUiGeneration) return;
+        var activeWrap=document.getElementById('archive-safety-followup');
+        if(activeWrap) activeWrap.style.opacity='1';
+      });
     }, delay || 0);
   }
   async function resolveEI(country) {
