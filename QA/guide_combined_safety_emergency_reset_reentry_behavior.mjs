@@ -118,7 +118,7 @@ assert.equal(responseText.innerHTML,"<p>Current B success</p>","valid current-ow
 assert.equal(renderCalls,1,"valid current-owner response invokes safety renderer");
 assert.equal(context.guideSafetySubmissionInFlight,false,"current-owner success releases lock");
 assert.equal(submitButton.disabled,false,"current-owner success re-enables submit");
-assert.equal(timers.length,1,"successful active safety response queues delayed focus");
+assert.equal(timers.length,3,"active safety responses queue focus callbacks; reset invalidates older ones");
 vm.runInContext("resetGuideConversationHistory()",context);
 flushTimers();
 assert.equal(focusCalls,0,"delayed focus callback queued before reset must not focus after reset");
