@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 import { readFileSync, mkdirSync } from "node:fs";
 
-const GUIDE_URL = `https://geralddaquila.com/the-guide-find-your-way2/?qa_verify=guide-continuity-20261202d&qa_run=${Date.now()}`;
+const GUIDE_URL = `https://geralddaquila.com/the-guide-find-your-way2/?qa_verify=guide-continuity-20261202d&qa_safety_generation=1&qa_run=${Date.now()}`;
 const API_PATTERN = /\/api\/query(?:\/|\?|$)/;
 const EXPECTED_CONTROLLER_ARTIFACT = "guide-controller-v489.335.js";
 const CANDIDATE_CONTROLLER_SOURCE = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js", "utf8");
@@ -422,6 +422,7 @@ try {
       const index = qaQuestions.indexOf(query);
       const isWaitingProbe = query === qaWaitingProbe;
       const isDeferredRace = query === "QA deferred reply race: old response after reset";
+      const isSafetyGenerationRace = query === "QA safety generation race: hold emergency resolver through reset";
       const mainSubmitRaceA = query === "QA main-submit race A: hold pending through reset";
       const mainSubmitRaceB = query === "QA main-submit race B: fresh query after reset";
       const mainSubmitRaceC = query === "QA main-submit race C: prove B latch remains owned";
@@ -467,6 +468,11 @@ try {
       if (isDeferredRace) {
         return new Promise(resolve => {
           window.__guideRaceResolve = () => resolve(makeResponse());
+        });
+      }
+      if (isSafetyGenerationRace) {
+        return new Promise(resolve => {
+          window.__guideSafetyResolverResolve = () => resolve(makeResponse());
         });
       }
       if (mainSubmitRaceA || mainSubmitRaceB || mainSubmitRaceC) {
@@ -857,6 +863,46 @@ try {
   if (guideControllerErrors.length) throw new Error("Guide controller browser errors: " + JSON.stringify(guideControllerErrors));
   if (pageErrors.length) throw new Error("Uncaught browser errors: " + JSON.stringify(pageErrors));
   mark("test_passed", { requestCount: apiRequests.length, continuityPassed, consoleErrors, failedRequests });
+
+  // Deferred emergency resolver response must remain fenced after reset.
+  await raceRoot.locator(".reset-btn").first().click();
+  await page.evaluate(() => {
+    const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
+    if (typeof root?.__USE_GUIDE_SAFETY_TEST_RESOLVER__ !== "function") throw new Error("QA safety resolver seam missing.");
+  });
+  const safetyResolverRequest = page.waitForFunction(
+    () => (window.__guideApiRequests || []).some(request => request?.body?.query === "QA safety generation race: hold emergency resolver through reset"),
+    null,
+    { timeout: 8_000 }
+  );
+  await page.evaluate(() => {
+    const originalFetch = window.fetch;
+    window.fetch = function(input, init) {
+      const url = String(input?.url || input || "");
+      if (url.includes("/wp-json/living-archive/emergency/v1/resolve")) {
+        return new Promise(resolve => { window.__guideSafetyResolverResolve = () => resolve({ ok: true, json: () => Promise.resolve({ presentation: { supporting_text: "Old safety resolver payload" }, selection: { primary: { number: "QA-OLD", display_name: "Old QA safety card" } } }) }); });
+      }
+      return originalFetch(input, init);
+    };
+    const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
+    root.__USE_GUIDE_SAFETY_TEST_RESOLVER__();
+  });
+  await page.waitForFunction(() => typeof window.__guideSafetyResolverResolve === "function", null, { timeout: 8_000 });
+  await raceRoot.locator(".reset-btn").first().click();
+  const safetyUiAfterReset = await page.evaluate(() => ({
+    response: document.getElementById("archive-response-text")?.innerText?.trim() || "",
+    cardVisible: document.getElementById("archive-safety-followup")?.style.display === "block"
+  }));
+  if (safetyUiAfterReset.response || safetyUiAfterReset.cardVisible) throw new Error("Safety UI not cleared at reset: " + JSON.stringify(safetyUiAfterReset));
+  await page.evaluate(() => window.__guideSafetyResolverResolve?.());
+  await page.waitForTimeout(350);
+  const safetyUiAfterStaleRelease = await page.evaluate(() => ({
+    response: document.getElementById("archive-response-text")?.innerText?.trim() || "",
+    cardVisible: document.getElementById("archive-safety-followup")?.style.display === "block",
+    oldCardText: document.getElementById("archive-safety-followup")?.innerText?.includes("Old QA safety card") || false
+  }));
+  if (safetyUiAfterStaleRelease.response || safetyUiAfterStaleRelease.cardVisible || safetyUiAfterStaleRelease.oldCardText) throw new Error("Stale safety resolver repainted after reset: " + JSON.stringify(safetyUiAfterStaleRelease));
+  mark("safety_resolver_reset_generation_contract", { afterReset: safetyUiAfterReset, afterOldFetchRelease: safetyUiAfterStaleRelease });
 
   // Deferred-response race: use the same in-page fetch mock as the existing
   // UI contract, hold its Promise, reset, then release the stale answer.
