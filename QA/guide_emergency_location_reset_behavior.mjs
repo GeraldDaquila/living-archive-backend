@@ -9,6 +9,7 @@ assert.ok(start >= 0 && end > start, "emergency location controller source exist
 const controller = source.slice(start, end + "\n}());".length);
 
 let resolveLocation;
+let fetchCount = 0;
 const timers = [];
 const nodes = new Map();
 const responseText = { innerHTML: "" };
@@ -34,7 +35,7 @@ const context = {
   window: { setTimeout(fn, delay) { timers.push(fn); return timers.length; }, Intl: null },
   navigator: { language: "en" },
   requestAnimationFrame(fn) { timers.push(fn); },
-  fetch() { return new Promise(resolve => { resolveLocation = resolve; }); },
+  fetch() { fetchCount++; return new Promise(resolve => { resolveLocation = resolve; }); },
   hasAuthoritativeSafetyPayload(data) { return !!data.safety_message; },
   renderSafetyResponse() {},
   escapeHtml(value) { return String(value); },
@@ -49,6 +50,7 @@ function flushTimers() {
 context.renderSafetyResponse({ safety_message: "Support response", safety_question: "Are you safe?", safety_state: "acute" });
 flushTimers();
 assert.equal(typeof yesButton.onclick, "function", "safety follow-up callback is installed");
+const originalSafetyCallback = yesButton.onclick;
 yesButton.onclick();
 assert.equal(typeof resolveLocation, "function", "location lookup started");
 
@@ -62,5 +64,7 @@ flushTimers();
 
 assert.equal(wrap.innerHTML, "", "late country lookup must not repopulate the reset card");
 assert.equal(wrap.style.display, "none", "late country lookup must not reopen safety UI");
-assert.equal(yesButton.onclick, null, "stale country-confirmation callback must not be installed");
+assert.equal(yesButton.onclick, originalSafetyCallback, "late country lookup must not replace the original safety callback with a country-confirmation callback");
+yesButton.onclick();
+assert.equal(fetchCount, 1, "the detached stale safety callback must not launch another lookup after reset");
 console.log("PASS: emergency location fetch -> reset -> late country result cannot resurrect safety UI");
