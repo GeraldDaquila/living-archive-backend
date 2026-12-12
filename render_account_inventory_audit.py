@@ -1,9 +1,9 @@
 """Read-only Render inventory audit for Gerald's Workspace Living Archive services.
 
 Requires RENDER_API_KEY stored as a GitHub Actions secret. Use a Render API key
-with read-only access to Gerald's Workspace. This endpoint/key scope is not an
-account-wide cross-workspace inventory; the free USE2 mirror and Mini-USE
-safety staging are deliberately outside this workspace audit.
+with read-only access to Gerald's Workspace. This key-scoped audit is not an
+account-wide cross-workspace inventory; USE2 mirror and Mini-USE safety staging
+are deliberately outside this workspace audit.
 """
 import json
 import os
@@ -13,10 +13,10 @@ import urllib.request
 
 API = "https://api.render.com/v1/services?limit=100"
 EXPECTED = {
-    "living-archive-backend": "not_suspended",  # canonical Gerald's Workspace primary
-    "living-archive-pr2814-quality-floor-candidate": "suspended",
-    "living-archive-safety-primary-candidate": "suspended",
-    "living-archive-pr2813-review": "suspended",
+    "living-archive-backend": False,  # canonical primary must be active
+    "living-archive-pr2814-quality-floor-candidate": True,
+    "living-archive-safety-primary-candidate": True,
+    "living-archive-pr2813-review": True,
 }
 
 
@@ -46,12 +46,12 @@ def audit(services: list[dict]) -> list[str]:
         errors.append("Unapproved Gerald's Workspace Living Archive service(s): " + ", ".join(unexpected))
     if missing:
         errors.append("Expected Gerald's Workspace service(s) missing from inventory: " + ", ".join(missing))
-    for name, expected_status in EXPECTED.items():
+    for name, expected_suspended in EXPECTED.items():
         if name not in found:
             continue
-        actual = found[name].get("suspended", "unknown")
-        if actual != expected_status:
-            errors.append(f"{name}: expected suspended={expected_status}, got {actual}")
+        actual = found[name].get("suspended")
+        if actual is not expected_suspended:
+            errors.append(f"{name}: expected suspended={expected_suspended}, got {actual}")
     return errors
 
 
@@ -65,11 +65,11 @@ if __name__ == "__main__":
         failures = audit(services)
         if failures:
             print("Render Gerald's Workspace inventory audit: FAIL")
-            print("\\n".join(f"- {failure}" for failure in failures))
+            print("\n".join(f"- {failure}" for failure in failures))
             sys.exit(1)
         print("Render Gerald's Workspace inventory audit: PASS")
         print("Canonical primary is active; three candidate/review services remain suspended.")
-        print("USE2-Mirror and Mini-USE services are in separate workspaces and are not covered by this key-scoped audit.")
+        print("USE2-Mirror and Mini-USE services are separate workspaces and are not covered by this audit.")
     except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, RuntimeError, ValueError) as error:
         print(f"Render API inventory audit could not verify workspace state: {error}", file=sys.stderr)
         sys.exit(2)
