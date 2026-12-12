@@ -70,18 +70,20 @@ class GuideResetOwnershipContract(unittest.TestCase):
         )
 
     def test_each_optional_ui_publication_is_preceded_by_ownership_guard(self):
+        guard = "if (guideActiveRequestToken !== requestToken) return;"
+        json_parse = self.submit.index("await res.json();")
+        post_json = self.submit[json_parse:]
         publications = [
             "guideConversationHistory.push({",
             "renderAuthoritativeRecommendation(data);",
             "renderOrdinaryFollowupPanel(data.response);",
             "configureResponseControl(data.response);",
         ]
-        guard = "if (guideActiveRequestToken !== requestToken) return;"
         for publication in publications:
             with self.subTest(publication=publication):
-                position = self.submit.index(publication)
-                self.assertIn(guard, self.submit[:position])
-                self.assertGreater(self.submit.rfind(guard, 0, position), -1)
+                position = post_json.index(publication)
+                self.assertIn(guard, post_json[:position])
+                self.assertGreater(post_json.rfind(guard, 0, position), -1)
 
     def test_request_yield_for_paint_cannot_resume_with_stale_token(self):
         paint_wait = self.submit.index("requestAnimationFrame(resolve);")
