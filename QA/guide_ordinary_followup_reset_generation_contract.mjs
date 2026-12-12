@@ -50,27 +50,27 @@ console.log("PASS: ordinary Guide follow-up reset/new-query generation fencing s
 
 
 const safetyStart = source.indexOf("/* v489.318 SAFETY EDGE-LOCATION CONTROLLER");
-const safetyEnd = source.indexOf("\\n\\n    return true;", safetyStart);
+const safetyEnd = source.indexOf("\n\n    return true;", safetyStart);
 assert.ok(safetyStart >= 0 && safetyEnd > safetyStart, "scoped safety location controller must be present");
 const safety = source.slice(safetyStart, safetyEnd);
 
-assert.match(source, /var guideSafetyUiGeneration\\s*=\\s*0/,
+assert.match(source, /var guideSafetyUiGeneration\s*=\s*0/,
   "safety UI must own a distinct generation counter");
-assert.match(reset, /guideSafetyUiGeneration\\+\\+/,
+assert.match(reset, /guideSafetyUiGeneration\+\+/,
   "conversation reset must invalidate safety UI callbacks");
-assert.match(safety, /function showCard\\(html, delay, generation\\)[\\s\\S]*?ownerGeneration !== guideSafetyUiGeneration/,
+assert.match(safety, /function showCard\(html, delay, generation\)[\s\S]*?ownerGeneration !== guideSafetyUiGeneration/,
   "delayed card renderer must reject stale safety UI owners");
-assert.match(safety, /window\\.setTimeout\\(function\\(\\)\\{\\s*if\\(ownerGeneration !== guideSafetyUiGeneration\\) return;\\s*wrap\\.innerHTML/,
+assert.match(safety, /window\.setTimeout\(function\(\)\{\s*if\(ownerGeneration !== guideSafetyUiGeneration\) return;\s*wrap\.innerHTML/,
   "card timer must check generation immediately before DOM mutation");
-assert.match(safety, /requestAnimationFrame\\(function\\(\\)\\{if\\(ownerGeneration !== guideSafetyUiGeneration\\) return;/,
+assert.match(safety, /requestAnimationFrame\(function\(\)\{if\(ownerGeneration !== guideSafetyUiGeneration\) return;/,
   "fade-in callback must be generation fenced");
-assert.match(safety, /var data=await res\\.json\\(\\); if\\(ownerGeneration !== guideSafetyUiGeneration\\) return;/,
+assert.match(safety, /var data=await res\.json\(\); if\(ownerGeneration !== guideSafetyUiGeneration\) return;/,
   "emergency resolver must reject late parsed fetch responses");
-assert.match(safety, /window\\.setTimeout\\(function\\(\\)\\{\\s*if\\(ownerGeneration !== guideSafetyUiGeneration\\) return;\\s*var yes=document/,
+assert.match(safety, /window\.setTimeout\(function\(\)\{\s*if\(ownerGeneration !== guideSafetyUiGeneration\) return;\s*var yes=document/,
   "country-confirmation handlers must not attach after reset");
-assert.match(safety, /if\\(ownerGeneration === guideSafetyUiGeneration\\) locationStep\\(ownerGeneration\\)/,
+assert.match(safety, /if\(ownerGeneration === guideSafetyUiGeneration\) locationStep\(ownerGeneration\)/,
   "safety follow-up button must invoke only its current generation");
-assert.match(safety, /if\\(ownerGeneration === guideSafetyUiGeneration\\) resolveEI\\(v,ownerGeneration\\)/,
+assert.match(safety, /if\(ownerGeneration === guideSafetyUiGeneration\) resolveEI\(v,ownerGeneration\)/,
   "manual-country submission must invoke only its current generation");
 
 console.log("PASS: safety emergency-location UI reset generation source contract");
