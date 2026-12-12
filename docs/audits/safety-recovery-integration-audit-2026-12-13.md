@@ -46,3 +46,16 @@ Reviewed the branch's safety-flow commits individually. Candidate behavior worth
 - Existing branch tests are mostly source-presence assertions. They are insufficient for acceptance of a live emergency-support interaction.
 
 Next step: compare the current-main guide JS and safety resolver contract to these exact patch regions, then implement only the compatible pieces with controller ownership fencing and browser tests. No production code ported in this pass.
+
+## Current-main controller comparison (2026-12-13)
+Inspected current-main guide JS blob `2f8d2d0037913b17081ffa1844a73d9717b63068` against safety branch blob `52f68d87e7a2fadbaae58b6793f3d63540f9fb14`.
+
+- Current main already has the scoped Woody controller, safety interrupt renderer, country input/refusal checkbox, and request-sequence variables (`guideRequestSequence`, `guideActiveRequestToken`).
+- Current main does not contain `guideSafetyDeferredLocation`, `guideSafetyInferredCountry`, `guideSafetyCountryConfirmed`, `inferSafetyCountry()`, `renderSafetyLocationConfirmation()`, or `resolveSafetyCountryResource()`.
+- Current `renderSafetyResponse()` immediately shows the next safety question and then synchronizes location fields. Country is embedded in the follow-up card, not a separate lookup step.
+- `syncSafetyLocationFields()` clears country/refusal state when location is no longer required. Any async lookup must preserve valid explicit location and fence all post-fetch writes.
+- `resetGuideConversationHistory()` clears safety/conversation state but does not increment `guideActiveRequestToken` in inspected current-main code. This is a reset-fencing gap to address before introducing an async lookup.
+- Source-branch resolver posts to the public WP emergency resolver and expects `payload.selection.primary.number` plus verification metadata. Endpoint contract must be verified before porting.
+
+## Integration decision
+Do not transplant the resolver as-is. First make reset invalidate pending safety and ordinary responses, then add country lookup with a captured generation token checked after each await and before shared state/DOM writes. Required browser tests: delayed resolver + reset; delayed resolver + second interaction; no verified number/failure; location refusal; confirmed-country success; double submission. Source review only—no runtime test run in this pass.
