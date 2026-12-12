@@ -96,6 +96,8 @@ try {
   assert.equal(resetUi.cardHtml, "", "actual reset clears safety card content");
   assert.equal(resetUi.cardDisplay, "none", "actual reset hides safety card");
   assert.equal(resetUi.responseHtml, "", "actual reset clears response text");
+  assert.equal(resetUi.responseBoxDisplay, "none", "actual reset hides response box");
+  assert.equal(resetUi.safetyResourcesHtml, "", "actual reset clears safety resource content");
 
   const resetCardState = await safetyCard.evaluate(node => ({ html: node.innerHTML, display: node.style.display }));
   assert.equal(resetCardState.html, "", "actual reset clears safety card content");
