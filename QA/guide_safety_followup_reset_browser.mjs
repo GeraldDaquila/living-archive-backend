@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 
 const markup = readFileSync("wordpress/guide/woody-snippet-76926-universal.html", "utf8")
-  .replace(/<script\\s+defer\\s+src="https:\\/\\/geralddaquila\\.com\\/wp-content\\/plugins\\/living-archive-answer-doorway-standard\\/assets\\/guide-controller-v489\\.335\\.js[^"]*"[^>]*><\\/script>/i, "");
+  .replace(/<script\s+defer\s+src="https:\/\/geralddaquila\.com\/wp-content\/plugins\/living-archive-answer-doorway-standard\/assets\/guide-controller-v489\.335\.js[^"]*"[^>]*><\/script>/i, "");
 const css = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css", "utf8");
 const helper = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.js", "utf8");
 const controller = readFileSync("wordpress/living-archive-guide-v489.247-response-integrity.js", "utf8");
