@@ -73,6 +73,12 @@ class RenderAccountInventoryAuditTests(unittest.TestCase):
         values[0]["service"].pop("id")
         self.assertTrue(any("stable service ID missing" in error for error in audit(values)))
 
+    def test_duplicate_service_id_fails_closed(self):
+        values = self.services()
+        values[1]["service"]["id"] = values[0]["service"]["id"]
+        self.assertTrue(any("duplicate service ID" in error for error in audit(values)))
+
+
     def test_missing_suspended_field_fails_closed(self):
         values = self.services()
         values[0]["service"].pop("suspended")
