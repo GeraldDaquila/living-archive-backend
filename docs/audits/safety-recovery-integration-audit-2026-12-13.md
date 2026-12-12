@@ -31,3 +31,18 @@ That workflow result is branch-local validation, not current-main integration ev
 
 ## Current disposition
 Audit documentation committed to the main-based integration review branch. No safety source code transplanted yet. No PR merged, no Render service altered, and production remains unchanged. Release HOLD.
+
+## Commit-level recovery review
+Reviewed the branch's safety-flow commits individually. Candidate behavior worth recovering after current-main reconciliation:
+- `425df900`: separate country-only emergency resource lookup from the free-text follow-up; first-turn location request is deferred so it does not block immediate safety response; country-specific lookup POST includes explicit country and confirmation fields.
+- `f3251544`: adds source-string regression checks for that discrete country handoff and staged first-turn flow. These checks verify presence, not full browser behavior; stronger DOM/controller tests are needed.
+- `3d2e2320`: adds a locale-derived country confirmation prompt before using inferred country. This is a useful consent pattern, but the fixed country-code map is limited and inference must remain tentative.
+- `f801166e` / `be2077e5`: increase EI handoff timeout to 3 seconds; follow-up commit corrects malformed comment text. Need evaluate latency/fallback impact on current main before porting.
+- `0fad5a25`: generalizes locale-region extraction and passes locale country/timezone hints to requests; browser hints are not verified location and must never bypass confirmation.
+
+## Risks identified in source patches
+- The standalone resource resolver mutates shared safety flags and DOM after an async fetch; current-main request-generation/reset ownership checks must fence every completion and DOM write before integration.
+- “Yes” country confirmation triggers resource resolution immediately; ensure double-submit, reset-during-fetch, stale response, and failed-resolution paths are covered.
+- Existing branch tests are mostly source-presence assertions. They are insufficient for acceptance of a live emergency-support interaction.
+
+Next step: compare the current-main guide JS and safety resolver contract to these exact patch regions, then implement only the compatible pieces with controller ownership fencing and browser tests. No production code ported in this pass.
