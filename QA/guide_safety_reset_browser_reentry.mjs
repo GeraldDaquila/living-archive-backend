@@ -72,6 +72,10 @@ try {
     if (root) delete root.dataset.useScopedControllerLoaded;
   });
   const instrumentedController = controller
+    .replace("function showCard(html, delay, generation) {", "function showCard(html, delay, generation) { window.__qaShowCardTrace = window.__qaShowCardTrace || []; window.__qaShowCardTrace.push({phase:'call',generation:generation,delay:delay,html:String(html).slice(0,90)});")
+    .replace("if(ownerGeneration !== guideSafetyGeneration) return;\n      wrap.innerHTML=html;", "if(ownerGeneration !== guideSafetyGeneration) { window.__qaShowCardTrace.push({phase:'stale-drop',owner:ownerGeneration,current:guideSafetyGeneration}); return; } window.__qaShowCardTrace.push({phase:'write',owner:ownerGeneration,current:guideSafetyGeneration,html:String(html).slice(0,90)}); wrap.innerHTML=html;")
+    .replace("function resetGuideConversationHistory() {", "function resetGuideConversationHistory() { window.__qaResetGenerationTrace = window.__qaResetGenerationTrace || []; window.__qaResetGenerationTrace.push({phase:'reset-start',generation:guideSafetyGeneration});")
+    .replace("guideSafetyGeneration++;", "guideSafetyGeneration++; window.__qaResetGenerationTrace.push({phase:'reset-increment',generation:guideSafetyGeneration});");
     .replace("function bootGuideWoodyController() {", "function bootGuideWoodyController() { window.__qaBootEntered = (window.__qaBootEntered || 0) + 1;")
     .replace("if (guideRoot.dataset.useScopedControllerLoaded === '1') return true;", "window.__qaScopedControllerAlreadyLoaded = guideRoot.dataset.useScopedControllerLoaded === '1'; window.__qaRootLoadedDataset = guideRoot.dataset.useScopedControllerLoaded || null; if (guideRoot.dataset.useScopedControllerLoaded === '1') return true;")
     .replace(`var guideRoot = nativeDocument.querySelector('.archive-stage-wrapper[data-guide-instance="woody"]');`, `var guideRoot = nativeDocument.querySelector('.archive-stage-wrapper[data-guide-instance="woody"]'); window.__qaBootRootFound = !!guideRoot; window.__qaBootRootSelector = nativeDocument.querySelectorAll('.archive-stage-wrapper[data-guide-instance="woody"]').length;`)
