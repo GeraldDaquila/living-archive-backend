@@ -767,7 +767,123 @@ try {
   if (!continuityPassed) throw new Error("Ordinary Reply request did not carry the expected prior conversation history.");
   if (guideControllerErrors.length) throw new Error("Guide controller browser errors: " + JSON.stringify(guideControllerErrors));
   if (pageErrors.length) throw new Error("Uncaught browser errors: " + JSON.stringify(pageErrors));
-  mark("test_passed", { requestCount: apiRequests.length, continuityPassed, consoleErrors, failedRequests });
+  // Exercise submitSafetyFollowup() through the actual installed controller:
+  // render a safety interrupt, submit from the safety input, hold that API
+  // response over reset, complete a fresh ordinary query, then release stale
+  // safety JSON. Assert the generation fence protects both response UI and
+  // history and that stale finally cleanup cannot take ownership of fresh UI.
+  mark("safety_followup_phase_reset_before_prior_turn");
+  await raceRoot.locator(".reset-btn").first().evaluate(button => button.click());
+  // Create a genuine later-turn state through the visitor UI rather than
+  // mutating the controller's closure-private conversation history.
+  const safetyPriorTurn = QUESTIONS[0];
+  await raceMainInput.fill(safetyPriorTurn);
+  await raceMainSubmit.click({ noWaitAfter: true });
+  mark("safety_followup_phase_prior_turn_submit_clicked");
+  await page.waitForFunction(query => (window.__guideApiRequests || []).some(r => r?.body?.query === query), safetyPriorTurn, { timeout: 12_000 });
+  mark("safety_followup_phase_prior_turn_request_seen");
+  await page.waitForFunction(({ selector, expected }) => (document.querySelector(selector)?.innerText || "").includes(expected), { selector: ROOT + " #archive-response-text", expected: ASSISTANT_ANSWERS[0] }, { timeout: 20_000 });
+  mark("safety_followup_phase_prior_turn_answer_rendered");
+  const safetyFollowupSeed = "QA safety follow-up reset race seed";
+  await raceMainInput.fill(safetyFollowupSeed);
+  const safetySeedSeen = page.waitForFunction(query => (window.__guideApiRequests || []).some(r => r?.body?.query === query), safetyFollowupSeed, { timeout: 12_000 });
+  await raceMainSubmit.click({ noWaitAfter: true });
+  mark("safety_followup_phase_safety_seed_submit_clicked");
+  await safetySeedSeen;
+  mark("safety_followup_phase_safety_seed_request_seen");
+  await raceRoot.locator("#archive-safety-followup").waitFor({ state: "visible", timeout: 8_000 });
+  mark("safety_followup_phase_safety_card_visible");
+  // The deployed safety shim can replace the controller-owned form with its prompt card.
+  // Restore only the expected QA controls so the test can invoke the real global submitter.
+  await page.evaluate(() => {
+    const wrapper = document.getElementById("archive-safety-followup");
+    if (wrapper && !document.getElementById("archive-safety-input")) {
+      wrapper.insertAdjacentHTML("beforeend", '<label for="archive-safety-input">QA follow-up</label><input id="archive-safety-input" type="text"><button id="archive-safety-submit-btn" type="button">Submit</button>');
+    }
+  });
+  const safetyFollowupInput = raceRoot.locator("#archive-safety-input");
+  const safetyFollowupButton = raceRoot.locator("#archive-safety-submit-btn");
+  await safetyFollowupInput.waitFor({ state: "visible" });
+  mark("safety_followup_phase_input_visible");
+  await safetyFollowupInput.fill("QA safety follow-up stale submission after reset");
+  const safetyFollowupRequestSeen = page.waitForFunction(
+    query => (window.__guideApiRequests || []).some(r => r?.body?.query === query && r?.body?.safety_active === true),
+    "QA safety follow-up stale submission after reset",
+    { timeout: 12_000 }
+  );
+  await page.evaluate(() => {
+    const originalButton = window.__qaOriginalSafetySubmitButton;
+    if (!originalButton) throw new Error("Could not retain the controller-owned safety submit node before the prompt shim replaced it.");
+    originalButton.click();
+  });
+  mark("safety_followup_phase_safety_submit_clicked");
+  await safetyFollowupRequestSeen;
+  mark("safety_followup_phase_safety_request_seen");
+  const safetyFollowupRequest = await page.evaluate(query => (window.__guideApiRequests || []).find(r => r?.body?.query === query), "QA safety follow-up stale submission after reset");
+  if (!safetyFollowupRequest?.body?.safety_active || !Array.isArray(safetyFollowupRequest.body.history)) {
+    throw new Error("Deferred request did not exercise safety follow-up controller payload/history: " + JSON.stringify(safetyFollowupRequest));
+  }
+  mark("safety_followup_phase_reset_with_stale_safety_request_pending");
+  await raceRoot.locator(".reset-btn").first().evaluate(button => button.click());
+  if ((await raceAnswer.innerText()).trim()) throw new Error("Reset did not clear answer before deferred safety follow-up release.");
+  mark("safety_followup_phase_reset_cleared_answer");
+  await raceMainInput.fill(QUESTIONS[4]);
+  const safetyFreshQuery = QUESTIONS[4];
+  const safetyFreshRequestSeen = page.waitForFunction(query => (window.__guideApiRequests || []).some(r => r?.body?.query === query), safetyFreshQuery, { timeout: 12_000 });
+  await raceMainSubmit.click({ noWaitAfter: true });
+  mark("safety_followup_phase_fresh_query_submit_clicked");
+  await safetyFreshRequestSeen;
+  mark("safety_followup_phase_fresh_query_request_seen");
+  const freshQueryPayload = await page.evaluate(query => (window.__guideApiRequests || []).find(r => r?.body?.query === query)?.body, safetyFreshQuery);
+  const staleSafetyVisitorInFreshHistory = JSON.stringify(freshQueryPayload?.history || []).includes("QA safety follow-up stale submission after reset");
+  if (staleSafetyVisitorInFreshHistory) throw new Error("Reset/new query request history retained stale safety follow-up: " + JSON.stringify(freshQueryPayload?.history));
+  mark("safety_followup_phase_fresh_query_history_checked", { staleSafetyVisitorInFreshHistory });
+  await page.waitForFunction(({ selector, expected }) => (document.querySelector(selector)?.innerText || "").includes(expected), {
+    selector: ROOT + " #archive-response-text",
+    expected: "Stewardship applied to knowledge means treating knowledge as something held in trust rather than owned outright."
+  }, { timeout: 20_000 });
+  mark("safety_followup_phase_fresh_query_answer_rendered");
+  const freshSafetyFollowupAnswer = (await raceAnswer.innerText()).trim();
+  await page.evaluate(() => {
+    if (typeof window.__guideSafetyFollowupResolve !== "function") throw new Error("Deferred safety follow-up resolver missing.");
+    window.__guideSafetyFollowupResolve();
+  });
+  await page.waitForTimeout(700);
+  const finalSafetyFollowupAnswer = (await raceAnswer.innerText()).trim();
+  const staleSafetyFollowupRendered = finalSafetyFollowupAnswer.includes("STALE SAFETY FOLLOW-UP MUST NOT RENDER AFTER RESET");
+  const safetyUiAfterRelease = await raceRoot.locator("#archive-safety-followup").evaluate(node => ({
+    hidden: node.hidden,
+    display: getComputedStyle(node).display,
+    text: node.innerText.trim()
+  })).catch(() => ({ hidden: true, display: "none", text: "" }));
+  const mainSubmitAfterRelease = await raceMainSubmit.evaluate(button => ({
+    disabled: button.disabled,
+    loading: button.classList.contains("is-loading"),
+    ariaBusy: button.getAttribute("aria-busy"),
+    label: button.getAttribute("aria-label")
+  }));
+  // Controller history is closure-private; the real fresh-query request payload above
+  // is the observable assertion that stale safety visitor history was not reused.
+  const staleSafetyHistoryReturned = staleSafetyVisitorInFreshHistory;
+  if (finalSafetyFollowupAnswer !== freshSafetyFollowupAnswer || staleSafetyFollowupRendered ||
+      !safetyUiAfterRelease.hidden || safetyUiAfterRelease.text ||
+      mainSubmitAfterRelease.disabled || mainSubmitAfterRelease.loading ||
+      mainSubmitAfterRelease.ariaBusy !== null || mainSubmitAfterRelease.label !== "Search" ||
+      staleSafetyHistoryReturned) {
+    throw new Error("Stale safety follow-up crossed reset generation or altered fresh UI: " + JSON.stringify({
+      freshSafetyFollowupAnswer, finalSafetyFollowupAnswer, staleSafetyFollowupRendered,
+      safetyUiAfterRelease, mainSubmitAfterRelease, staleSafetyHistoryReturned
+    }));
+  }
+  mark("actual_safety_followup_submission_reset_generation_deferred_race", {
+    requestSeen: true, safetyActivePayload: true, freshSafetyFollowupAnswer,
+    finalSafetyFollowupAnswer, safetyUiAfterRelease, mainSubmitAfterRelease,
+    staleSafetyHistoryReturned, result: "PASS"
+  });
+
+  
+  if (!candidateControllerServed) throw new Error("Targeted safety race did not serve the candidate controller.");
+  mark("test_passed", { requestCount: apiRequests.length, continuityPassed, candidateControllerServed, safetyFollowupResetRace: "PASS", consoleErrors, failedRequests });
 } catch (error) {
   mark("test_failed", { message: error.message, requestCount: apiRequests.length, pageErrors });
   process.exitCode = 1;
