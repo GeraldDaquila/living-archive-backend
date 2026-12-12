@@ -18,7 +18,7 @@ jobs:
       - name: Checkout pinned reviewed audit implementation
         uses: actions/checkout@v4
         with:
-          ref: 652405d713d8421818341a23b8f667980eca5d98
+          ref: dd7f71c3974704777aeb31453212dc21ef8f5d50
           path: audit-source
       - name: Set up Python
         uses: actions/setup-python@v5
