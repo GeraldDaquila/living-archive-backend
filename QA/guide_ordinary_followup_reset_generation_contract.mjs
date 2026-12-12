@@ -43,6 +43,13 @@ assert.match(submit, /resetGuideConversationHistory\(\);[\s\S]*?var requestToken
   "new main query must reset then claim a fresh request owner");
 assert.match(submit, /guideOrdinaryFollowupGeneration\+\+;[\s\S]*?guideOrdinaryFollowupInFlight\s*=\s*false/,
   "new main query must invalidate old follow-up and take over the latch");
+const resetArchiveStart = source.indexOf("function resetArchiveSearch()");
+const resetArchiveEnd = source.indexOf("\\nfunction ", resetArchiveStart + 10);
+assert.ok(resetArchiveStart >= 0 && resetArchiveEnd > resetArchiveStart, "archive reset function must be present");
+const archiveReset = source.slice(resetArchiveStart, resetArchiveEnd);
+assert.match(archiveReset, /guideRoot\\.__USE_GUIDE_RESET_SUBMIT_OWNER__\\(\\)/,
+  "the UI reset path must release the Woody submit latch through its reset-owner hook");
+
 assert.match(submit, /guideActiveRequestToken !== requestToken \|\| resetGeneration !== guideResetGeneration/,
   "main query must reject continuations from an obsolete request/reset generation");
 
