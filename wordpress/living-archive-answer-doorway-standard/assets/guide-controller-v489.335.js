@@ -1680,10 +1680,11 @@ async function submitOrdinaryFollowup(panel, input, button, status) {
       conversation_continuation: true
     }, 'guide-followup');
 
-    if (!res.ok) throw new Error('HTTP status ' + res.status);
-    var data = await res.json();
     if (interactionGeneration !== guideOrdinaryFollowupGeneration) return;
-    if (hasAuthoritativeSafetyPayload(data) && guideSafetyActive) {
+    if (!res.ok) throw new Error('HTTP status ' + res.status);
+    var data = await res.json();\n    if (interactionGeneration !== guideOrdinaryFollowupGeneration) return;
+    if (interactionGeneration !== guideOrdinaryFollowupGeneration) return;
+    if (hasAuthoritativeSafetyPayload(data)) {
       guideConversationHistory.push({
         role: 'assistant',
         content: data.safety_message || data.response || '',
