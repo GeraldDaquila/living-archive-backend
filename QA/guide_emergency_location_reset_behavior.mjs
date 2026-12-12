@@ -11,6 +11,7 @@ const controller = source.slice(start, end + "\n}());".length);
 const pendingFetches = [];
 let fetchCount = 0;
 const timers = [];
+const animationFrames = [];
 const nodes = new Map();
 const responseText = { innerHTML: "" };
 const wrap = { innerHTML: "", style: { display: "none", opacity: "1", transition: "" } };
@@ -34,7 +35,7 @@ const context = {
   } },
   window: { setTimeout(fn, delay) { timers.push(fn); return timers.length; }, Intl: null },
   navigator: { language: "en" },
-  requestAnimationFrame(fn) { timers.push(fn); },
+  requestAnimationFrame(fn) { animationFrames.push(fn); },
   fetch() { fetchCount++; return new Promise(resolve => { pendingFetches.push(resolve); }); },
   hasAuthoritativeSafetyPayload(data) { return !!data.safety_message; },
   renderSafetyResponse() {},
@@ -89,4 +90,14 @@ await Promise.resolve();
 flushTimers();
 assert.equal(wrap.innerHTML, "", "late verified-contact response must not repopulate reset card");
 assert.equal(wrap.style.display, "none", "late verified-contact response must not reopen safety UI");
-console.log("PASS: location lookup and verified emergency-contact lookup both remain inert after reset");
+// Verify a fade callback queued before reset cannot mutate the reset card afterward.
+context.renderSafetyResponse({ safety_message: "Support response", safety_question: "Are you safe?", safety_state: "acute" });
+flushTimers(); // delayed safety prompt is installed, with its fade queued separately
+assert.ok(animationFrames.length > 0, "safety card fade queues an animation-frame callback");
+context.guideSafetyGeneration += 1;
+wrap.innerHTML = "";
+wrap.style.display = "none";
+wrap.style.opacity = "0";
+while (animationFrames.length) animationFrames.shift()();
+assert.equal(wrap.style.opacity, "0", "stale animation-frame fade must not change reset card opacity");
+console.log("PASS: location lookup, verified emergency-contact lookup, and queued safety fade remain inert after reset");
