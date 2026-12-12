@@ -81,9 +81,16 @@ try {
   const safetyCard = root.locator("#archive-safety-followup");
   const resetButton = root.locator(".reset-btn").first();
   assert.equal(await resetButton.count(), 1, "actual Guide reset control is present");
-  const generationBeforeReset = await page.evaluate(() => window.guideSafetyGeneration);
+  // Controller generation is closure-local, not exposed on window. Validate the
+  // real reset via its observable UI effects instead of a nonexistent global.
   await resetButton.evaluate(button => button.click());
-  await page.waitForFunction(previous => window.guideSafetyGeneration > previous, generationBeforeReset);
+  await page.waitForFunction(() => {
+    const input = document.querySelector("#archive-query-input");
+    const card = document.querySelector("#archive-safety-followup");
+    const response = document.querySelector("#archive-response-text");
+    return input?.value === "" && card?.innerHTML === "" &&
+      card?.style.display === "none" && response?.innerHTML === "";
+  });
   const resetUi = await page.evaluate(() => {
     const input = document.querySelector("#archive-query-input");
     const card = document.querySelector("#archive-safety-followup");
