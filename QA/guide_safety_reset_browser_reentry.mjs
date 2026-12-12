@@ -105,7 +105,12 @@ try {
       return { input: input?.value, cardHtml: card?.innerHTML, cardDisplay: card?.style.display,
         responseHtml: response?.innerHTML, responseBoxDisplay: node.querySelector("#archive-response-box")?.style.display,
         resourcesHtml: node.querySelector("#archive-safety-resources")?.innerHTML,
-        requestToken: node.dataset.requestToken, safetyWrapperDisplay: node.querySelector("#archive-safety-followup")?.style.display };
+        requestToken: node.dataset.requestToken, safetyWrapperDisplay: node.querySelector("#archive-safety-followup")?.style.display,
+        scopedCardCount: node.querySelectorAll("#archive-safety-followup").length,
+        documentCardCount: document.querySelectorAll("#archive-safety-followup").length,
+        globalCardHtml: document.getElementById("archive-safety-followup")?.innerHTML,
+        globalCardIsScoped: document.getElementById("archive-safety-followup") === card,
+        resetClickSeen: window.__qaResetClickSeen };
     })));
     throw error;
   }
