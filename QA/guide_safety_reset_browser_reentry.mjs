@@ -95,6 +95,7 @@ try {
   assert.equal(await page.evaluate(() => window.__qaResetClickSeen), true, "actual reset control click event was dispatched");
   console.log("RESET_HANDLER_DIAGNOSTIC", JSON.stringify(await page.evaluate(() => ({
     resetFunctionAvailable: window.__qaResetFunctionAvailable,
+    responseControlInvoked: window.__qaResponseControlInvoked === true,
     resetFunctionInvoked: window.__qaResetFunctionInvoked === true
   }))));
   try {
