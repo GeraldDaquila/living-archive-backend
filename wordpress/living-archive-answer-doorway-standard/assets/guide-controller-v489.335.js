@@ -1556,6 +1556,9 @@ function configureResponseControl(
 
 function resetGuideConversationHistory() {
 
+  if (guideRoot && typeof guideRoot.__USE_GUIDE_RESET_SUBMIT_OWNER__ === 'function') {
+    guideRoot.__USE_GUIDE_RESET_SUBMIT_OWNER__();
+  }
   guideResetGeneration++;
   guideActiveRequestToken = ++guideRequestSequence;
   guideOrdinaryFollowupGeneration++;
@@ -2406,6 +2409,7 @@ function installGuideSubmitController() {
   form.dataset.useGuideControllerInstalled = USE_FRONTEND_BUILD;
 
   var submitInFlight = false;
+  var submitControllerGeneration = 0;
   function submitFromWoody(event) {
     if (event) {
       event.preventDefault();
@@ -2414,10 +2418,11 @@ function installGuideSubmitController() {
     }
     if (submitInFlight) return;
     submitInFlight = true;
+    var ownerGeneration = submitControllerGeneration;
     Promise.resolve(useGuideSubmit({
       preventDefault: function () {}
     })).finally(function () {
-      submitInFlight = false;
+      if (ownerGeneration === submitControllerGeneration) submitInFlight = false;
     });
   }
 
@@ -2429,6 +2434,10 @@ function installGuideSubmitController() {
     submitFromWoody(event);
   }, true);
 
+  guideRoot.__USE_GUIDE_RESET_SUBMIT_OWNER__ = function () {
+    submitControllerGeneration++;
+    submitInFlight = false;
+  };
   guideRoot.__USE_GUIDE_DELEGATED_SUBMIT_CONTROLLER__ = USE_FRONTEND_BUILD;
   guideRoot.__USE_GUIDE_FRONTEND_CONTROLLER__ = {
     build: USE_FRONTEND_BUILD,
