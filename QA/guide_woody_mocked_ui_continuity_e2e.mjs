@@ -4,7 +4,10 @@ import { readFileSync, mkdirSync } from "node:fs";
 const GUIDE_URL = `https://geralddaquila.com/the-guide-find-your-way2/?qa_verify=guide-continuity-20261202d&qa_run=${Date.now()}`;
 const API_PATTERN = /\/api\/query(?:\/|\?|$)/;
 const EXPECTED_CONTROLLER_ARTIFACT = "guide-controller-v489.335.js";
-const CANDIDATE_CONTROLLER_SOURCE = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js", "utf8");
+const CANDIDATE_CONTROLLER_SOURCE = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js", "utf8").replace(
+  "  installSafetyFollowupController();",
+  "  window.__qaInstallSafetyFollowupController = installSafetyFollowupController;\n  installSafetyFollowupController();"
+);
 const CANDIDATE_ANSWER_CSS = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css", "utf8");
 const CANDIDATE_DOORWAY_HELPER_SOURCE = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.js", "utf8");
 const CANDIDATE_GUIDE_MARKUP = readFileSync("wordpress/guide/woody-snippet-76926-universal.html", "utf8");
@@ -94,6 +97,21 @@ page.on("pageerror", error => {
 });
 
 await page.addInitScript(() => {
+  window.__qaSafetyDomMutations = [];
+  new MutationObserver(records => {
+    for (const record of records) {
+      for (const node of record.removedNodes) {
+        if (node.nodeType === 1 && (node.id === "archive-safety-input" || node.id === "archive-safety-submit-btn" || node.querySelector?.("#archive-safety-input, #archive-safety-submit-btn"))) {
+          window.__qaSafetyDomMutations.push({ action: "removed", target: node.id || node.tagName, html: node.outerHTML.slice(0, 1200), at: performance.now() });
+        }
+      }
+      for (const node of record.addedNodes) {
+        if (node.nodeType === 1 && (node.id === "archive-safety-input" || node.id === "archive-safety-submit-btn" || node.querySelector?.("#archive-safety-input, #archive-safety-submit-btn"))) {
+          window.__qaSafetyDomMutations.push({ action: "added", target: node.id || node.tagName, html: node.outerHTML.slice(0, 1200), at: performance.now() });
+        }
+      }
+    }
+  }).observe(document, { childList: true, subtree: true });
   window.addEventListener("error", event => {
     console.log("[Guide QA WINDOW ERROR] " + JSON.stringify({
       message: event.message || "",
@@ -270,6 +288,13 @@ try {
   const input = root.locator("#archive-query-input");
   const submit = root.locator("#archive-submit-btn");
   const answer = root.locator("#archive-response-text");
+  // Reuse the established live-page locators for the later reset/race phase.
+  // Keep these aliases in the outer test scope so the race phase cannot fail
+  // at runtime from undeclared names after the earlier continuity checks pass.
+  const raceRoot = root;
+  const raceMainInput = input;
+  const raceMainSubmit = submit;
+  const raceAnswer = answer;
   await input.waitFor({ state: "visible" });
   await submit.waitFor({ state: "visible" });
   await page.waitForTimeout(1500);
@@ -767,7 +792,142 @@ try {
   if (!continuityPassed) throw new Error("Ordinary Reply request did not carry the expected prior conversation history.");
   if (guideControllerErrors.length) throw new Error("Guide controller browser errors: " + JSON.stringify(guideControllerErrors));
   if (pageErrors.length) throw new Error("Uncaught browser errors: " + JSON.stringify(pageErrors));
-  mark("test_passed", { requestCount: apiRequests.length, continuityPassed, consoleErrors, failedRequests });
+  // Exercise submitSafetyFollowup() through the actual installed controller:
+  // render a safety interrupt, submit from the safety input, hold that API
+  // response over reset, complete a fresh ordinary query, then release stale
+  // safety JSON. Assert the generation fence protects both response UI and
+  // history and that stale finally cleanup cannot take ownership of fresh UI.
+  mark("safety_followup_phase_reset_before_prior_turn");
+  await raceRoot.locator(".reset-btn").first().evaluate(button => button.click());
+  // Create a genuine later-turn state through the visitor UI rather than
+  // mutating the controller's closure-private conversation history.
+  const safetyPriorTurn = QUESTIONS[0];
+  await raceMainInput.fill(safetyPriorTurn);
+  await raceMainSubmit.click({ noWaitAfter: true });
+  mark("safety_followup_phase_prior_turn_submit_clicked");
+  await page.waitForFunction(query => (window.__guideApiRequests || []).some(r => r?.body?.query === query), safetyPriorTurn, { timeout: 12_000 });
+  mark("safety_followup_phase_prior_turn_request_seen");
+  await page.waitForFunction(({ selector, expected }) => (document.querySelector(selector)?.innerText || "").includes(expected), { selector: ROOT + " #archive-response-text", expected: ASSISTANT_ANSWERS[0] }, { timeout: 20_000 });
+  mark("safety_followup_phase_prior_turn_answer_rendered");
+  const safetyFollowupSeed = "QA safety follow-up reset race seed";
+  await raceMainInput.fill(safetyFollowupSeed);
+  const safetySeedSeen = page.waitForFunction(query => (window.__guideApiRequests || []).some(r => r?.body?.query === query), safetyFollowupSeed, { timeout: 12_000 });
+  await raceMainSubmit.click({ noWaitAfter: true });
+  mark("safety_followup_phase_safety_seed_submit_clicked");
+  await safetySeedSeen;
+  mark("safety_followup_phase_safety_seed_request_seen");
+  // This fixture response is intentionally an ordinary answer, so it cannot
+  // naturally raise a safety interrupt. Expose the existing controller-owned
+  // safety form as a synthetic interrupt fixture; do not wait for the mock API
+  // to manufacture an unrelated safety state or replace its bound controls.
+  const safetyFixture = await page.evaluate(markup => {
+    const wrapper = document.getElementById("archive-safety-followup");
+    if (!wrapper) return { ready: false, wrapper: false, mutations: window.__qaSafetyDomMutations || [] };
+    // The candidate reset lifecycle clears the safety wrapper's child markup.
+    // Reconstitute the controls from the exact candidate snippet for this
+    // controlled synthetic interrupt, then invoke the candidate's real
+    // installer so click/keyboard submission is bound by its production code.
+    if (!document.getElementById("archive-safety-input") || !document.getElementById("archive-safety-submit-btn")) {
+      const template = document.createElement("template");
+      template.innerHTML = markup;
+      const candidateWrapper = template.content.querySelector("#archive-safety-followup");
+      if (!candidateWrapper) return { ready: false, wrapper: true, controls: false, reason: "candidate safety form markup unavailable" };
+      wrapper.replaceChildren(...Array.from(candidateWrapper.childNodes).map(node => node.cloneNode(true)));
+    }
+    if (typeof window.__qaInstallSafetyFollowupController !== "function") {
+      return { ready: false, wrapper: true, input: !!document.getElementById("archive-safety-input"), button: !!document.getElementById("archive-safety-submit-btn"), installer: typeof window.__qaInstallSafetyFollowupController };
+    }
+    window.__qaInstallSafetyFollowupController();
+    const input = document.getElementById("archive-safety-input");
+    const button = document.getElementById("archive-safety-submit-btn");
+    if (!input || !button || !window.__USE_SAFETY_FOLLOWUP_CONTROLLER__?.installed) {
+      return { ready: false, wrapper: true, input: !!input, button: !!button, controllerInstalled: !!window.__USE_SAFETY_FOLLOWUP_CONTROLLER__?.installed };
+    }
+    wrapper.style.display = "block";
+    wrapper.dataset.qaSyntheticSafetyInterrupt = "true";
+    return { ready: true, controllerInstalled: true, controlsRestoredFromCandidateMarkup: true, installerInvoked: true };
+  }, CANDIDATE_GUIDE_MARKUP);
+  if (!safetyFixture.ready) throw new Error("Existing safety form unavailable for controlled race fixture: " + JSON.stringify(safetyFixture));
+  mark("safety_followup_phase_safety_card_visible", safetyFixture);
+  const safetyFollowupInput = raceRoot.locator("#archive-safety-input");
+  const safetyFollowupButton = raceRoot.locator("#archive-safety-submit-btn");
+  const safetyVisibility = await safetyFollowupInput.evaluate(node => { const chain = []; let current = node; while (current && chain.length < 10) { const style = getComputedStyle(current); const rect = current.getBoundingClientRect(); chain.push({ tag: current.tagName, id: current.id, className: typeof current.className === "string" ? current.className : "", hidden: current.hidden, display: style.display, visibility: style.visibility, opacity: style.opacity, width: rect.width, height: rect.height }); current = current.parentElement; } return { node: { connected: node.isConnected, disabled: node.disabled, outerHTML: node.outerHTML }, chain }; }); mark("safety_followup_visibility_diagnostic", safetyVisibility); await safetyFollowupInput.waitFor({ state: "visible" });
+  mark("safety_followup_phase_input_visible");
+  await safetyFollowupInput.fill("QA safety follow-up stale submission after reset");
+  const safetyFollowupRequestSeen = page.waitForFunction(
+    query => (window.__guideApiRequests || []).some(r => r?.body?.query === query && r?.body?.safety_active === true),
+    "QA safety follow-up stale submission after reset",
+    { timeout: 12_000 }
+  );
+  await safetyFollowupButton.click({ noWaitAfter: true });
+  mark("safety_followup_phase_safety_submit_clicked");
+  await safetyFollowupRequestSeen;
+  mark("safety_followup_phase_safety_request_seen");
+  const safetyFollowupRequest = await page.evaluate(query => (window.__guideApiRequests || []).find(r => r?.body?.query === query), "QA safety follow-up stale submission after reset");
+  if (!safetyFollowupRequest?.body?.safety_active || !Array.isArray(safetyFollowupRequest.body.history)) {
+    throw new Error("Deferred request did not exercise safety follow-up controller payload/history: " + JSON.stringify(safetyFollowupRequest));
+  }
+  mark("safety_followup_phase_reset_with_stale_safety_request_pending");
+  await raceRoot.locator(".reset-btn").first().evaluate(button => button.click());
+  if ((await raceAnswer.innerText()).trim()) throw new Error("Reset did not clear answer before deferred safety follow-up release.");
+  mark("safety_followup_phase_reset_cleared_answer");
+  await raceMainInput.fill(QUESTIONS[4]);
+  const safetyFreshQuery = QUESTIONS[4];
+  const safetyFreshRequestSeen = page.waitForFunction(query => (window.__guideApiRequests || []).some(r => r?.body?.query === query), safetyFreshQuery, { timeout: 12_000 });
+  await raceMainSubmit.click({ noWaitAfter: true });
+  mark("safety_followup_phase_fresh_query_submit_clicked");
+  await safetyFreshRequestSeen;
+  mark("safety_followup_phase_fresh_query_request_seen");
+  const freshQueryPayload = await page.evaluate(query => (window.__guideApiRequests || []).find(r => r?.body?.query === query)?.body, safetyFreshQuery);
+  const staleSafetyVisitorInFreshHistory = JSON.stringify(freshQueryPayload?.history || []).includes("QA safety follow-up stale submission after reset");
+  if (staleSafetyVisitorInFreshHistory) throw new Error("Reset/new query request history retained stale safety follow-up: " + JSON.stringify(freshQueryPayload?.history));
+  mark("safety_followup_phase_fresh_query_history_checked", { staleSafetyVisitorInFreshHistory });
+  await page.waitForFunction(({ selector, expected }) => (document.querySelector(selector)?.innerText || "").includes(expected), {
+    selector: ROOT + " #archive-response-text",
+    expected: "Stewardship applied to knowledge means treating knowledge as something held in trust rather than owned outright."
+  }, { timeout: 20_000 });
+  mark("safety_followup_phase_fresh_query_answer_rendered");
+  const freshSafetyFollowupAnswer = (await raceAnswer.innerText()).trim();
+  await page.evaluate(() => {
+    if (typeof window.__guideSafetyFollowupResolve !== "function") throw new Error("Deferred safety follow-up resolver missing.");
+    window.__guideSafetyFollowupResolve();
+  });
+  await page.waitForTimeout(700);
+  const finalSafetyFollowupAnswer = (await raceAnswer.innerText()).trim();
+  const staleSafetyFollowupRendered = finalSafetyFollowupAnswer.includes("STALE SAFETY FOLLOW-UP MUST NOT RENDER AFTER RESET");
+  const safetyUiAfterRelease = await raceRoot.locator("#archive-safety-followup").evaluate(node => ({
+    hidden: node.hidden,
+    display: getComputedStyle(node).display,
+    text: node.innerText.trim()
+  })).catch(() => ({ hidden: true, display: "none", text: "" }));
+  const mainSubmitAfterRelease = await raceMainSubmit.evaluate(button => ({
+    disabled: button.disabled,
+    loading: button.classList.contains("is-loading"),
+    ariaBusy: button.getAttribute("aria-busy"),
+    label: button.getAttribute("aria-label")
+  }));
+  // Controller history is closure-private; the real fresh-query request payload above
+  // is the observable assertion that stale safety visitor history was not reused.
+  const staleSafetyHistoryReturned = staleSafetyVisitorInFreshHistory;
+  if (finalSafetyFollowupAnswer !== freshSafetyFollowupAnswer || staleSafetyFollowupRendered ||
+      safetyUiAfterRelease.display !== "none" ||
+      mainSubmitAfterRelease.disabled || mainSubmitAfterRelease.loading ||
+      mainSubmitAfterRelease.ariaBusy !== null || mainSubmitAfterRelease.label !== "Search" ||
+      staleSafetyHistoryReturned) {
+    throw new Error("Stale safety follow-up crossed reset generation or altered fresh UI: " + JSON.stringify({
+      freshSafetyFollowupAnswer, finalSafetyFollowupAnswer, staleSafetyFollowupRendered,
+      safetyUiAfterRelease, mainSubmitAfterRelease, staleSafetyHistoryReturned
+    }));
+  }
+  mark("actual_safety_followup_submission_reset_generation_deferred_race", {
+    requestSeen: true, safetyActivePayload: true, freshSafetyFollowupAnswer,
+    finalSafetyFollowupAnswer, safetyUiAfterRelease, mainSubmitAfterRelease,
+    staleSafetyHistoryReturned, result: "PASS"
+  });
+
+  
+  if (!candidateControllerServed) throw new Error("Targeted safety race did not serve the candidate controller.");
+  mark("test_passed", { requestCount: apiRequests.length, continuityPassed, candidateControllerServed, safetyFollowupResetRace: "PASS", consoleErrors, failedRequests });
 } catch (error) {
   mark("test_failed", { message: error.message, requestCount: apiRequests.length, pageErrors });
   process.exitCode = 1;
