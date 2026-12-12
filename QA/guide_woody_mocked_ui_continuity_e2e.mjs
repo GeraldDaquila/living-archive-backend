@@ -226,7 +226,10 @@ if (query === "QA deferred reply race: old response after reset") {
     answer = "STALE QA RESPONSE MUST NOT REAPPEAR AFTER RESET";
   }
   let recommendation = null;
-  if (query === FOLLOWUP) {
+  if (query === "QA safety resolver endpoint reset lifecycle") {
+    // This synthetic safety response is a dedicated fixture branch, not one
+    // of the ordinary continuity questions listed in QUESTIONS.
+  } else if (query === FOLLOWUP) {
     answer = "In simpler terms, stewardship means looking after what you and others depend on, without assuming you must control everything.";
   } else if (query === "QA deferred reply race: old response after reset") {
     // Answer is assigned only after the test releases the deferred response gate.
