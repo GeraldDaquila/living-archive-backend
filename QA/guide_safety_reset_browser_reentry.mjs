@@ -58,11 +58,10 @@ try {
   });
   await page.addStyleTag({ content: css });
   await page.addScriptTag({ content: helper });
-  const instrumentedController = controller.replace(
-    "function resetArchiveSearch() {",
-    "function resetArchiveSearch() { window.__qaResetFunctionInvoked = true;"
-  );
-  assert.notEqual(instrumentedController, controller, "reset function instrumentation target exists in candidate source");
+  const instrumentedController = controller
+    .replace("function handleResponseControl() {", "function handleResponseControl() { window.__qaResponseControlInvoked = true;")
+    .replace("function resetArchiveSearch() {", "function resetArchiveSearch() { window.__qaResetFunctionInvoked = true;");
+  assert.notEqual(instrumentedController, controller, "response-control and reset instrumentation targets exist in candidate source");
   await page.addScriptTag({ content: instrumentedController });
   const root = page.locator(rootSelector);
   await root.waitFor({ state: "attached" });
