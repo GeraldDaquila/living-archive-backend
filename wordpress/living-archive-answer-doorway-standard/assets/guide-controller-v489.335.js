@@ -2050,15 +2050,6 @@ async function useGuideSubmit(event) {
       return;
     }
 
-    if (guideActiveRequestToken !== requestToken) {
-      console.info('The Guide ignored a stale response.', {
-        build: USE_FRONTEND_BUILD,
-        requestToken: requestToken,
-        activeRequestToken: guideActiveRequestToken
-      });
-      return;
-    }
-
     /* ============================================================
        SITEWIDE SAFETY BOUNDARY
        ============================================================ */
