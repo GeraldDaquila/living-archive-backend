@@ -366,11 +366,18 @@ try {
       const index = qaQuestions.indexOf(query);
       const isWaitingProbe = query === qaWaitingProbe;
       const isDeferredRace = query === "QA deferred reply race: old response after reset";
+      const mainSubmitRaceA = query === "QA main-submit race A: hold pending through reset";
+      const mainSubmitRaceB = query === "QA main-submit race B: fresh query after reset";
+      const mainSubmitRaceC = query === "QA main-submit race C: prove B latch remains owned";
       const answer = isDeferredRace
         ? "STALE QA RESPONSE MUST NOT REAPPEAR AFTER RESET"
-        : (query === qaFollowup
-          ? "In simpler terms, stewardship means looking after what you and others depend on, without assuming you must control everything."
-          : (isWaitingProbe ? "Delayed QA response for the rolling loading interlude." : qaAnswers[index]));
+        : (mainSubmitRaceA
+          ? "STALE MAIN QUERY A MUST NOT REAPPEAR"
+          : (mainSubmitRaceB ? "Fresh main query B answer."
+            : (mainSubmitRaceC ? "Fresh main query C answer."
+              : (query === qaFollowup
+                ? "In simpler terms, stewardship means looking after what you and others depend on, without assuming you must control everything."
+                : (isWaitingProbe ? "Delayed QA response for the rolling loading interlude." : qaAnswers[index])))));
       const request = { body, postData: JSON.stringify(body), url };
       window.__guideApiRequests.push(request);
       console.log("[Guide QA API] " + JSON.stringify(request));
@@ -404,6 +411,12 @@ try {
       if (isDeferredRace) {
         return new Promise(resolve => {
           window.__guideRaceResolve = () => resolve(makeResponse());
+        });
+      }
+      if (mainSubmitRaceA || mainSubmitRaceC) {
+        return new Promise(resolve => {
+          const resolverName = mainSubmitRaceA ? "__guideMainRaceResolveA" : "__guideMainRaceResolveC";
+          window[resolverName] = () => resolve(makeResponse());
         });
       }
       return isWaitingProbe
@@ -833,6 +846,32 @@ try {
     throw new Error("Stale ordinary follow-up altered the new-query answer after reset: " + JSON.stringify({ staleAnswerReappeared, freshAnswerBeforeRelease, finalAnswerAfterRelease }));
   }
   mark("ordinary_followup_reset_then_new_query_deferred_fetch_race", { requestSeen: true, clearedAfterReset, freshAnswerBeforeRelease, finalAnswerAfterRelease, staleAnswerReappeared, freshAnswerWasOverwritten, result: "PASS" });
+
+  // Main-submit owner-latch race: reset must revoke A's latch so B can start;
+  // A's late finally must not clear B's latch while B remains pending.
+  await raceRoot.locator(".reset-btn").first().click();
+  await raceMainInput.fill("QA main-submit race A: hold pending through reset");
+  const requestASeen = page.waitForFunction(() => (window.__guideApiRequests || []).some(r => r?.body?.query === "QA main-submit race A: hold pending through reset"), null, { timeout: 12_000 });
+  await raceMainSubmit.click({ noWaitAfter: true });
+  await requestASeen;
+  await raceRoot.locator(".reset-btn").first().click();
+  if ((await raceAnswer.innerText()).trim()) throw new Error("Reset failed to clear pending main-query A answer surface.");
+  await raceMainInput.fill("QA main-submit race B: fresh query after reset");
+  const requestBSeen = page.waitForFunction(() => (window.__guideApiRequests || []).some(r => r?.body?.query === "QA main-submit race B: fresh query after reset"), null, { timeout: 12_000 });
+  await raceMainSubmit.click({ noWaitAfter: true });
+  await requestBSeen;
+  await page.waitForFunction(() => (document.querySelector("#archive-response-text")?.innerText || "").includes("Fresh main query B answer."), null, { timeout: 12_000 });
+  await page.evaluate(() => { if (typeof window.__guideMainRaceResolveA !== "function") throw new Error("A resolver missing"); window.__guideMainRaceResolveA(); });
+  await page.waitForTimeout(700);
+  const answerAfterARelease = (await raceAnswer.innerText()).trim();
+  if (!answerAfterARelease.includes("Fresh main query B answer.") || answerAfterARelease.includes("STALE MAIN QUERY A MUST NOT REAPPEAR")) throw new Error("Late A response disturbed B answer: " + answerAfterARelease);
+  await raceMainInput.fill("QA main-submit race C: prove B latch remains owned");
+  const requestCSeen = page.waitForFunction(() => (window.__guideApiRequests || []).some(r => r?.body?.query === "QA main-submit race C: prove B latch remains owned"), null, { timeout: 12_000 });
+  await raceMainSubmit.click({ noWaitAfter: true });
+  await requestCSeen;
+  await page.evaluate(() => { if (typeof window.__guideMainRaceResolveC !== "function") throw new Error("C resolver missing"); window.__guideMainRaceResolveC(); });
+  await page.waitForFunction(() => (document.querySelector("#archive-response-text")?.innerText || "").includes("Fresh main query C answer."), null, { timeout: 12_000 });
+  mark("main_submit_reset_owner_latch_deferred_A_B_C_race", { requestASeen: true, requestBSeen: true, requestCSeen: true, answerAfterARelease, result: "PASS" });
 
 } catch (error) {
   mark("test_failed", { message: error.message, requestCount: apiRequests.length, pageErrors });
