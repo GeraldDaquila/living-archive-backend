@@ -70,6 +70,8 @@ var guideSafetyActive = false;
 var guideSafetyQuestion = '';
 var guideSafetyState = '';
 var guideSafetySubmissionInFlight = false;
+var guideSafetyGeneration = 0;
+var guideSafetySubmissionToken = 0;
 var guideSafetyLocationRequired = false;
 var guideSafetyCountry = '';
 var guideSafetyLocationRefused = false;
@@ -1127,6 +1129,9 @@ async function submitSafetyFollowup() {
   if (!input || !button) return;
   if (guideSafetySubmissionInFlight) return;
 
+  var safetyGeneration = guideSafetyGeneration;
+  var safetySubmissionToken = ++guideSafetySubmissionToken;
+
   var answer =
     input.value.trim();
 
@@ -1180,6 +1185,8 @@ async function submitSafetyFollowup() {
 
     var data =
       await res.json();
+
+    if (safetyGeneration !== guideSafetyGeneration || safetySubmissionToken !== guideSafetySubmissionToken) return;
 
     /*
      * Safety follow-ups have their own serialized in-flight guard.
@@ -1258,6 +1265,8 @@ async function submitSafetyFollowup() {
 
   } catch (error) {
 
+    if (safetyGeneration !== guideSafetyGeneration || safetySubmissionToken !== guideSafetySubmissionToken) return;
+
     guideConversationHistory.pop();
 
     if (responseText) {
@@ -1269,6 +1278,8 @@ async function submitSafetyFollowup() {
     }
 
   } finally {
+
+    if (safetyGeneration !== guideSafetyGeneration || safetySubmissionToken !== guideSafetySubmissionToken) return;
 
     guideSafetySubmissionInFlight = false;
     button.disabled = false;
@@ -1554,6 +1565,8 @@ function configureResponseControl(
 
 function resetGuideConversationHistory() {
 
+  guideSafetyGeneration++;
+  guideSafetySubmissionToken++;
   guideConversationHistory = [];
 
   guideSafetyActive = false;
@@ -2504,6 +2517,7 @@ function resetArchiveSearch() {
 
     safetyFollowup.style.display =
       'none';
+    safetyFollowup.innerHTML = '';
   }
 
   var safetyResources =
