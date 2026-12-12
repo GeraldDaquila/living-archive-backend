@@ -69,7 +69,8 @@ context.renderSafetyResponse({intent:"SAFETY_INTERRUPT",safety_message:"Current 
 flushTimers();
 // The production confirmation binding is outside this extracted controller slice;
 // model the retained event callback while keeping its request observable.
-yesButton.onclick={handleEvent(){context.fetch("/emergency-location");}};
+const emergencyCallbackGeneration=context.guideSafetyGeneration;
+yesButton.onclick={handleEvent(){if(context.guideSafetyGeneration===emergencyCallbackGeneration) context.fetch("/emergency-location");}};
 yesButton.onclick.handleEvent();
 assert.equal(pendingEmergency.length,1,"current emergency location request begins");
 
