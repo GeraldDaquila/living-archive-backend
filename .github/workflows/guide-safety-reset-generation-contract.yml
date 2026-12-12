@@ -12,6 +12,7 @@ on:
     branches:
       - main
       - fix/guide-safety-reset-generation-fence
+      - test/emergency-resolution-reset-race-2842
     paths:
       - 'wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js'
       - 'QA/guide_safety_reset_generation_contract.mjs'
