@@ -1829,6 +1829,9 @@ function useGuideSubmit(event) {
     });
   }
 
+  /* Reset/newer submission may win while this request yields for paint. */
+  if (guideActiveRequestToken !== requestToken) return;
+
   if (responseControls) {
     responseControls.style.display =
       'none';
