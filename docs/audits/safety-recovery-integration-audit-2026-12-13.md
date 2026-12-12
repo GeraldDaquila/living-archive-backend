@@ -131,3 +131,21 @@ cleared. Then issue a fresh query and confirm the new response renders. Apply re
 generation ownership to ordinary follow-up before claiming acceptance. Safety follow-up
 also has reset-generation risk and should be separately evaluated, but prioritize the
 ordinary path with the visitor-visible reset control. Release HOLD.
+
+
+## Ordinary follow-up generation fence — static CI verified (2026-12-13)
+
+The exact v489.247 ordinary follow-up now captures `guideActiveRequestToken`
+at submission and checks ownership after both `fetchUSE()` and `res.json()`.
+Stale errors cannot pop conversation history, and stale `finally` blocks cannot
+release the current generation's in-flight lock or re-enable an old reply control.
+Reset invalidates the token and releases the ordinary follow-up lock so a new
+generation can submit without waiting for an obsolete request to settle.
+
+Static contract added for the follow-up awaits, catch/finally fencing, and reset lock
+release. GitHub Actions run **49041569267** completed successfully:
+https://github.com/GeraldDaquila/living-archive-backend/actions/runs/49041569267
+
+This is source-contract/static CI evidence only. No real-browser delayed-response test
+has yet exercised the ordinary follow-up reset race; no live visitor-path acceptance
+or production verification is implied. Release remains HOLD.
