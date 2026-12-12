@@ -1556,13 +1556,13 @@ function configureResponseControl(
 
 function resetGuideConversationHistory() {
 
-  if (guideRoot && typeof guideRoot.__USE_GUIDE_RESET_SUBMIT_OWNER__ === 'function') {
-    guideRoot.__USE_GUIDE_RESET_SUBMIT_OWNER__();
-  }
   guideResetGeneration++;
   guideActiveRequestToken = ++guideRequestSequence;
   guideOrdinaryFollowupGeneration++;
   guideOrdinaryFollowupInFlight = false;
+  if (guideRoot && typeof guideRoot.__USE_GUIDE_RESET_SUBMIT_OWNER__ === 'function') {
+    guideRoot.__USE_GUIDE_RESET_SUBMIT_OWNER__();
+  }
   guideConversationHistory = [];
 
   guideSafetyActive = false;
