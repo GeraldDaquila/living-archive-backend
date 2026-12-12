@@ -149,3 +149,17 @@ https://github.com/GeraldDaquila/living-archive-backend/actions/runs/49041569267
 This is source-contract/static CI evidence only. No real-browser delayed-response test
 has yet exercised the ordinary follow-up reset race; no live visitor-path acceptance
 or production verification is implied. Release remains HOLD.
+
+
+## Follow-up generation fencing — browser regressions verified (2026-12-13)
+
+The integration candidate now fences both ordinary and safety follow-up async completions against the active request generation.
+
+- Ordinary follow-up ownership guards capture the active token, check after fetch and JSON awaits, prevent stale catch/history mutation, and prevent stale finally/button/lock writes. Reset releases the ordinary follow-up lock for fresh interaction.
+- Safety follow-up captures the active token and checks after JSON parsing; stale success cannot render safety or ordinary content, stale catch cannot pop current conversation history, and stale finally cannot mutate current button/lock/focus state.
+- Exact v489.247 browser harness loads the canonical Woody fixture and controller, removes the fixture's external v489.335 script, mocks delayed /api/query, then resets and verifies stale result suppression plus fresh query success.
+- Ordinary browser regression passed: run #49042989725.
+- Safety browser regression passed: run #49042989758. In safety mode, the reset button is hidden; the harness dispatches click on the bound reset control programmatically to invoke its actual registered handler. This proves controller lifecycle fencing after reset, but not a visitor-reachable safety-mode reset affordance.
+- Static ownership contract passed: run #49042989729.
+
+These are candidate branch browser/static tests with mocked API responses. They do not establish live Render/provider/Pinecone behavior, production deployment acceptance, or end-to-end visitor reachability for reset while safety mode is active. Release remains HOLD pending live-path and correlated UI acceptance.
