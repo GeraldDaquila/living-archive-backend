@@ -14,6 +14,7 @@ let resolveFollowup;
 let calls = 0;
 const errors = [];
 page.on("pageerror", error => errors.push(error.message));
+page.on("console", message => { if (message.type() === "error") errors.push("console: " + message.text()); });
 
 try {
   await page.setContent("<!doctype html><html><head><meta charset='utf-8'></head><body>" + markup + "</body></html>");
@@ -49,7 +50,7 @@ try {
   const form = page.locator(root + " #archive-search-form");
   await form.locator("#archive-query-input").fill("Initial query");
   await form.locator("#archive-submit-btn").click();
-  await page.locator(root + " #archive-ordinary-followup").waitFor({state:"visible"});
+  await page.locator(root + " #archive-response-text").getByText("Here is an initial answer. What would you like to explore next.").waitFor({state:"visible"}).catch(async error => {\n    throw new Error("Initial response did not render. responseText=" + await page.locator(root + " #archive-response-text").innerText() + "; browserErrors=" + errors.join(" | ") + "; " + error.message);\n  });\n  await page.locator(root + " #archive-ordinary-followup").waitFor({state:"visible"});
   const followup = page.locator(root + " #archive-ordinary-followup");
   await followup.locator("#archive-ordinary-followup-input").fill("Delayed follow-up");
   await followup.locator("#archive-ordinary-followup-submit").click();
