@@ -968,7 +968,7 @@ try {
   await raceRoot.locator("#archive-safety-yes").click();
   await page.waitForFunction(() => window.__guideSafetyResolverEndpointRequestSeen === true, null, { timeout: 12_000 });
   await raceRoot.locator(".reset-btn").first().evaluate(button => button.click());
-  await raceMainInput.fill("QA safety resolver reset race: fresh answer");
+  await raceMainInput.fill("QA main-submit race B: fresh query after reset");
   await raceMainSubmit.click();
   await page.waitForFunction(
     () => (document.querySelector(ROOT + " #archive-response-text")?.innerText || "").includes("Fresh main query B answer.") ||
