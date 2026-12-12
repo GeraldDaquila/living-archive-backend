@@ -81,13 +81,16 @@ try {
   const safetyCard = root.locator("#archive-safety-followup");
   const resetButton = root.locator(".reset-btn").first();
   assert.equal(await resetButton.count(), 1, "actual Guide reset control is present");
+  const generationBeforeReset = await page.evaluate(() => window.guideSafetyGeneration);
   await resetButton.evaluate(button => button.click());
-  await page.waitForFunction(() => {
+  await page.waitForFunction(previous => window.guideSafetyGeneration > previous, generationBeforeReset);
+  const resetUi = await page.evaluate(() => {
     const input = document.querySelector("#archive-query-input");
     const card = document.querySelector("#archive-safety-followup");
     const response = document.querySelector("#archive-response-text");
-    return input && input.value === "" && card && card.innerHTML === "" && card.style.display === "none" && response && response.innerHTML === "";
+    return { input: input?.value, cardHtml: card?.innerHTML, cardDisplay: card?.style.display, responseHtml: response?.innerHTML };
   });
+  assert.deepEqual(resetUi, { input: "", cardHtml: "", cardDisplay: "none", responseHtml: "" }, "reset clears and hides safety UI");
   const resetCardState = await safetyCard.evaluate(node => ({ html: node.innerHTML, display: node.style.display }));
   assert.equal(resetCardState.html, "", "actual reset clears safety card content");
   assert.equal(resetCardState.display, "none", "actual reset hides safety card");
