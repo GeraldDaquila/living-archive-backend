@@ -985,8 +985,8 @@ try {
   await raceMainInput.fill("QA main-submit race B: fresh query after reset");
   await raceMainSubmit.click();
   await page.waitForFunction(
-    () => (document.querySelector(ROOT + " #archive-response-text")?.innerText || "").includes("Fresh main query B answer.") ||
-      (document.querySelector(ROOT + " #archive-response-text")?.innerText || "").includes("QA safety resolver reset race: fresh answer"),
+    () => (document.querySelector("#archive-response-text")?.innerText || "").includes("Fresh main query B answer.") ||
+      (document.querySelector("#archive-response-text")?.innerText || "").includes("QA safety resolver reset race: fresh answer"),
     null,
     { timeout: 20_000 }
   );
