@@ -66,6 +66,7 @@ var guideHintTimer = null;
 var guideConversationHistory = [];
 var guideLastRecommendation = null;
 var guideOrdinaryFollowupInFlight = false;
+var guideOrdinaryFollowupGeneration = 0;
 var guideSafetyActive = false;
 var guideSafetyQuestion = '';
 var guideSafetyState = '';
@@ -1654,6 +1655,7 @@ function renderOrdinaryFollowupPanel(response) {
 
 async function submitOrdinaryFollowup(panel, input, button, status) {
   if (guideOrdinaryFollowupInFlight) return;
+  var interactionGeneration = guideOrdinaryFollowupGeneration;
   var answer = String(input.value || '').trim();
   if (!answer) { input.focus(); return; }
 
@@ -1672,7 +1674,9 @@ async function submitOrdinaryFollowup(panel, input, button, status) {
 
     if (!res.ok) throw new Error('HTTP status ' + res.status);
     var data = await res.json();
+    if (interactionGeneration !== guideOrdinaryFollowupGeneration) return;
 
+    if (interactionGeneration !== guideOrdinaryFollowupGeneration) return;
     if (hasAuthoritativeSafetyPayload(data)) {
       guideConversationHistory.push({
         role: 'assistant',
@@ -1683,6 +1687,7 @@ async function submitOrdinaryFollowup(panel, input, button, status) {
       return;
     }
 
+    if (interactionGeneration !== guideOrdinaryFollowupGeneration) return;
     if (data && data.intent === 'RELATIONAL_HANDOFF' && data.relational_delegation) {
       var delegation = data.relational_delegation;
       window.location.assign(HRN_PAGE_URL + '?hrn_seed=' +
@@ -1702,12 +1707,14 @@ async function submitOrdinaryFollowup(panel, input, button, status) {
       ['FSD_HANDOFF','fsd_url']
     ];
     for (var i = 0; i < handoffs.length; i++) {
+      if (interactionGeneration !== guideOrdinaryFollowupGeneration) return;
       if (data && data.intent === handoffs[i][0] && data[handoffs[i][1]]) {
         window.location.assign(data[handoffs[i][1]]);
         return;
       }
     }
 
+    if (interactionGeneration !== guideOrdinaryFollowupGeneration) return;
     if (!data || !data.response) throw new Error('The Guide returned no response.');
     assertVisitorLanguageBoundary(data);
 
@@ -1715,6 +1722,7 @@ async function submitOrdinaryFollowup(panel, input, button, status) {
     if (!responseText) throw new Error('The response surface is unavailable.');
     renderGuideAnswerContent(responseText, data.response);
 
+    if (interactionGeneration !== guideOrdinaryFollowupGeneration) return;
     guideConversationHistory.push({ role: 'assistant', content: data.response });
     renderAuthoritativeRecommendation(data);
     renderOrdinaryFollowupPanel(data.response);
@@ -1729,10 +1737,12 @@ async function submitOrdinaryFollowup(panel, input, button, status) {
       turns: guideConversationHistory.length
     });
   } catch (error) {
+    if (interactionGeneration !== guideOrdinaryFollowupGeneration) return;
     guideConversationHistory.pop();
     status.textContent = 'Your reply could not be sent just now. Please try again.';
     console.error('The Guide ordinary follow-up failed.', error);
   } finally {
+    if (interactionGeneration !== guideOrdinaryFollowupGeneration) return;
     guideOrdinaryFollowupInFlight = false;
     if (button.isConnected) {
       button.disabled = false;
@@ -1916,6 +1926,7 @@ async function useGuideSubmit(event) {
 
   var requestToken = ++guideRequestSequence;
   guideActiveRequestToken = requestToken;
+  guideOrdinaryFollowupGeneration++;
 
   if (guideSafetyActive) {
 
