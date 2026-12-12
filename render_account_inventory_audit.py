@@ -56,6 +56,9 @@ def audit(services: list[dict]) -> list[str]:
     ids = set()
     errors = []
     for item in services:
+        if not isinstance(item, dict):
+            errors.append("Malformed service record; refusing to pass inventory audit.")
+            continue
         service = item.get("service", item)
         if not isinstance(service, dict):
             return ["Malformed service record; refusing to pass inventory audit."]
