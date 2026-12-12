@@ -2491,6 +2491,12 @@ if (
 
 function resetArchiveSearch() {
 
+  // Release the Woody submit-admission latch under a new reset owner. The old
+  // request's finally must not clear a later request's latch.
+  if (typeof guideRoot.__USE_GUIDE_RESET_SUBMIT_OWNER__ === 'function') {
+    guideRoot.__USE_GUIDE_RESET_SUBMIT_OWNER__();
+  }
+
   // A reset invalidates any in-flight response and owns loading-state cleanup.
   guideActiveRequestToken = ++guideRequestSequence;
   stopGuideLoadingInterlude(
