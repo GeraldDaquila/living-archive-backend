@@ -1093,11 +1093,6 @@ try {
   // response over reset, complete a fresh ordinary query, then release stale
   // safety JSON. Assert the generation fence protects both response UI and
   // history and that stale finally cleanup cannot take ownership of fresh UI.
-  // This safety race section runs outside the earlier ordinary-race block scope.
-  const raceRoot = page.locator(ROOT);
-  const raceMainInput = raceRoot.locator("#archive-query-input");
-  const raceMainSubmit = raceRoot.locator("#archive-submit-btn");
-  const raceAnswer = raceRoot.locator("#archive-response-text");
   mark("safety_followup_phase_reset_before_prior_turn");
   await raceRoot.locator(".reset-btn").first().evaluate(button => button.click());
   // Create a genuine later-turn state through the visitor UI rather than
