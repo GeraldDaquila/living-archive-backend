@@ -101,7 +101,7 @@ if __name__ == "__main__":
         failures = audit(fetch_services(key))
         if failures:
             print("Render Gerald's Workspace inventory audit: FAIL")
-            print("\\n".join(f"- {failure}" for failure in failures))
+            print("\n".join(f"- {failure}" for failure in failures))
             sys.exit(1)
         print("Render Gerald's Workspace inventory audit: PASS")
         print("Canonical primary is active; three candidate/review services remain suspended.")
