@@ -214,7 +214,7 @@ await page.route("**/*", async route => {
   apiRequests.push({ body, postData: request.postData() || "", url: request.url() });
   const query = String(body.query || "");
   let answer;
-    if (query === "QA safety resolver endpoint reset lifecycle") {
+    if (query === "QA safety resolver endpoint reset lifecycle" || query === "QA safety follow-up reset race seed") {
     answer = "I want to help you stay safe. Are you in immediate danger right now?";
     // The actual controller uses this structured safety envelope to render
     // the active safety follow-up card and its location yes/no prompt.
