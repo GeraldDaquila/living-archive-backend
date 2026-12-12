@@ -64,8 +64,8 @@ const currentB=context.submitSafetyFollowup();
 assert.equal(pendingSafety.length,2);
 
 // Re-enter the emergency UI lane while B is still in flight.
-context.guideConversationHistory.unshift({role:"visitor",content:"new safety entry"});
-context.renderSafetyResponse({safety_message:"Current safety response",safety_question:"Are you safe?",safety_state:"acute"});
+context.guideConversationHistory=[{role:"visitor",content:"new safety entry"}];
+context.renderSafetyResponse({intent:"SAFETY_INTERRUPT",safety_message:"Current safety response",safety_question:"Are you safe?",safety_state:"acute"});
 flushTimers();
 assert.equal(typeof yesButton.onclick,"function");
 yesButton.onclick();
