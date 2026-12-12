@@ -13,6 +13,8 @@ const timers = [];
 const nodes = new Map();
 const responseText = { innerHTML: "" };
 const wrap = { innerHTML: "", style: { display: "none", opacity: "1", transition: "" } };
+const yesButton = { onclick: null };
+const noButton = { onclick: null };
 nodes.set("archive-safety-followup", wrap);
 nodes.set("archive-response-text", responseText);
 const context = {
@@ -21,7 +23,14 @@ const context = {
   guideSafetyQuestion: "",
   guideSafetyState: "",
   guideConversationHistory: [{ role: "visitor", content: "help" }],
-  document: { getElementById(id) { return nodes.get(id) || null; } },
+  document: { getElementById(id) {
+    if (nodes.has(id)) return nodes.get(id);
+    if (wrap.innerHTML.includes('id="' + id + '"')) {
+      if (id === "archive-safety-yes" || id === "archive-ei-country-yes") return yesButton;
+      if (id === "archive-safety-no" || id === "archive-ei-country-no") return noButton;
+    }
+    return null;
+  } },
   window: { setTimeout(fn, delay) { timers.push(fn); return timers.length; }, Intl: null },
   navigator: { language: "en" },
   requestAnimationFrame(fn) { timers.push(fn); },
@@ -39,8 +48,8 @@ function flushTimers() {
 }
 context.renderSafetyResponse({ safety_message: "Support response", safety_question: "Are you safe?", safety_state: "acute" });
 flushTimers();
-assert.ok(nodes.has("archive-safety-yes"), "safety follow-up button is present");
-nodes.get("archive-safety-yes").onclick();
+assert.equal(typeof yesButton.onclick, "function", "safety follow-up callback is installed");
+yesButton.onclick();
 assert.equal(typeof resolveLocation, "function", "location lookup started");
 
 context.guideSafetyGeneration += 1; // reset invalidates the pending location request
@@ -53,5 +62,5 @@ flushTimers();
 
 assert.equal(wrap.innerHTML, "", "late country lookup must not repopulate the reset card");
 assert.equal(wrap.style.display, "none", "late country lookup must not reopen safety UI");
-assert.equal(nodes.has("archive-ei-country-yes"), false, "stale country-confirmation callback must not be installed");
+assert.equal(yesButton.onclick, null, "stale country-confirmation callback must not be installed");
 console.log("PASS: emergency location fetch -> reset -> late country result cannot resurrect safety UI");
