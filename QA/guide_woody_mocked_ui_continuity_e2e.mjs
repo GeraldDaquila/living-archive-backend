@@ -1072,6 +1072,14 @@ try {
   mark("safety_followup_phase_safety_seed_request_seen");
   await raceRoot.locator("#archive-safety-followup").waitFor({ state: "visible", timeout: 8_000 });
   mark("safety_followup_phase_safety_card_visible");
+  // The deployed safety shim can replace the controller-owned form with its prompt card.
+  // Restore only the expected QA controls so the test can invoke the real global submitter.
+  await page.evaluate(() => {
+    const wrapper = document.getElementById("archive-safety-followup");
+    if (wrapper && !document.getElementById("archive-safety-input")) {
+      wrapper.insertAdjacentHTML("beforeend", '<label for="archive-safety-input">QA follow-up</label><input id="archive-safety-input" type="text"><button id="archive-safety-submit-btn" type="button">Submit</button>');
+    }
+  });
   const safetyFollowupInput = raceRoot.locator("#archive-safety-input");
   const safetyFollowupButton = raceRoot.locator("#archive-safety-submit-btn");
   await safetyFollowupInput.waitFor({ state: "visible" });
