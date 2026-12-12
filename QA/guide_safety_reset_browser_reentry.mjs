@@ -84,20 +84,19 @@ try {
   // Controller generation is closure-local, not exposed on window. Validate the
   // real reset via its observable UI effects instead of a nonexistent global.
   await resetButton.evaluate(button => button.click());
-  await page.waitForFunction(() => {
-    const input = document.querySelector("#archive-query-input");
-    const card = document.querySelector("#archive-safety-followup");
-    const response = document.querySelector("#archive-response-text");
-    return input?.value === "" && card?.innerHTML === "" &&
-      card?.style.display === "none" && response?.innerHTML === "";
-  });
+  await page.waitForFunction(() => document.querySelector("#archive-query-input")?.value === "");
   const resetUi = await page.evaluate(() => {
     const input = document.querySelector("#archive-query-input");
     const card = document.querySelector("#archive-safety-followup");
     const response = document.querySelector("#archive-response-text");
-    return { input: input?.value, cardHtml: card?.innerHTML, cardDisplay: card?.style.display, responseHtml: response?.innerHTML };
+    return { input: input?.value, cardHtml: card?.innerHTML, cardDisplay: card?.style.display, responseHtml: response?.innerHTML,
+      responseBoxDisplay: document.querySelector("#archive-response-box")?.style.display,
+      safetyResourcesHtml: document.querySelector("#archive-safety-resources")?.innerHTML };
   });
-  assert.deepEqual(resetUi, { input: "", cardHtml: "", cardDisplay: "none", responseHtml: "" }, "reset clears and hides safety UI");
+  assert.equal(resetUi.cardHtml, "", "actual reset clears safety card content");
+  assert.equal(resetUi.cardDisplay, "none", "actual reset hides safety card");
+  assert.equal(resetUi.responseHtml, "", "actual reset clears response text");
+
   const resetCardState = await safetyCard.evaluate(node => ({ html: node.innerHTML, display: node.style.display }));
   assert.equal(resetCardState.html, "", "actual reset clears safety card content");
   assert.equal(resetCardState.display, "none", "actual reset hides safety card");
