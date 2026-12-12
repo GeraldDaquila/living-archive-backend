@@ -1675,9 +1675,7 @@ async function submitOrdinaryFollowup(panel, input, button, status) {
     if (!res.ok) throw new Error('HTTP status ' + res.status);
     var data = await res.json();
     if (interactionGeneration !== guideOrdinaryFollowupGeneration) return;
-
-    if (interactionGeneration !== guideOrdinaryFollowupGeneration) return;
-    if (hasAuthoritativeSafetyPayload(data)) {
+    if (hasAuthoritativeSafetyPayload(data) && guideSafetyActive) {
       guideConversationHistory.push({
         role: 'assistant',
         content: data.safety_message || data.response || '',
@@ -1724,8 +1722,11 @@ async function submitOrdinaryFollowup(panel, input, button, status) {
 
     if (interactionGeneration !== guideOrdinaryFollowupGeneration) return;
     guideConversationHistory.push({ role: 'assistant', content: data.response });
+    if (interactionGeneration !== guideOrdinaryFollowupGeneration) return;
     renderAuthoritativeRecommendation(data);
+    if (interactionGeneration !== guideOrdinaryFollowupGeneration) return;
     renderOrdinaryFollowupPanel(data.response);
+    if (interactionGeneration !== guideOrdinaryFollowupGeneration) return;
 
     var responseBox = document.getElementById('archive-response-box');
     if (responseBox) responseBox.style.display = 'block';
