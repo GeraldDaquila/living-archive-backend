@@ -110,12 +110,13 @@ try {
   await root.locator("#archive-safety-yes").click();
   // The first mocked emergency lookup returns a country-confirmation card; confirm it to begin the held lookup.
   await root.locator("#archive-ei-country-yes").waitFor({ state: "visible", timeout: 12000 });
-  // Controller assigns the country-confirmation onclick inside a short setTimeout.
-  // Wait for that real callback before clicking, so the held second lookup starts.
+  // Capture the production closure callback immediately after its delayed binding.
+  // Playwright can otherwise observe a replacement node during the safety-card transition.
   await page.waitForFunction(() => {
     const yes = document.querySelector("#archive-ei-country-yes");
     if (typeof yes?.onclick !== "function") return false;
     window.__qaRetainedCountryYes = yes.onclick;
+    window.__qaRetainedCountryNode = yes;
     return true;
   });
   const retainedCountryYes = await page.evaluate(() => window.__qaRetainedCountryYes);
