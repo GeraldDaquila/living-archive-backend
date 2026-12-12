@@ -1295,12 +1295,17 @@ async function submitSafetyFollowup() {
       window.setTimeout(
         function () {
 
+          // Reset may occur after this finally block but before the delayed focus.
+          // Keep the deferred UI action bound to the submission that scheduled it.
+          if (safetyGeneration !== guideSafetyGeneration ||
+              safetySubmissionToken !== guideSafetySubmissionToken) return;
+
           var currentInput =
             document.getElementById(
               'archive-safety-input'
             );
 
-          if (currentInput) {
+          if (currentInput && guideSafetyActive) {
             currentInput.focus();
           }
 
