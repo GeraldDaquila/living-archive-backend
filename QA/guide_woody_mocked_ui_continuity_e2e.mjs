@@ -999,6 +999,15 @@ try {
   );
   await raceMainSubmit.click({ noWaitAfter: true });
   await resolverRaceFreshRequestSeen;
+  // Query B shares the deferred mock with the later owner-latch race. This
+  // resolver-reset scenario must release B here so it can test UI freshness,
+  // rather than accidentally waiting forever on an intentionally held response.
+  await page.evaluate(() => {
+    if (typeof window.__guideMainRaceResolveB !== "function") {
+      throw new Error("Resolver-reset fresh query B response resolver missing");
+    }
+    window.__guideMainRaceResolveB();
+  });
   const resolverRaceFreshRequestState = await page.evaluate(() => ({
     requestCount: window.__guideApiRequests?.length || 0,
     responseText: document.querySelector("#archive-response-text")?.innerText?.trim() || ""
