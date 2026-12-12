@@ -16,37 +16,38 @@ const pageErrors = [];
 page.on("pageerror", error => pageErrors.push(error.message));
 
 try {
-  // Install fetch interception before setContent creates the page document.
-  await page.addInitScript(() => {
-    const nativeFetch = window.fetch.bind(window);
-    window.__qaEmergencyPending = false;
-    window.__qaQueryCalled = false;
-    window.__qaErrors = [];
-    window.fetch = function(input, init) {
-      const url = String(input?.url || input || "");
-      if (url.includes("/api/query")) {
-        window.__qaQueryCalled = true;
-        const body = JSON.parse(init?.body || "{}");
-        return Promise.resolve({
-          ok: true, status: 200,
-          json: () => Promise.resolve({
-            ok: true, query: body.query, intent: "SAFETY_INTERRUPT",
-            safety_message: "I’m glad you reached out. Let’s focus on immediate safety.",
-            safety_question: "Are you safe right now?",
-            safety_state: "acute",
-            response: "Safety support response"
-          }),
-          clone() { return this; }
-        });
-      }
-      if (url.includes("/wp-json/living-archive/emergency/v1/resolve")) {
-        window.__qaEmergencyPending = true;
-        return new Promise(resolve => { window.__qaResolveEmergency = resolve; });
-      }
-      return nativeFetch(input, init);
-    };
-  });
   await page.setContent("<!doctype html><html><head><meta charset='utf-8'></head><body>" + markup + "</body></html>");
+  await page.evaluate(() => {
+  
+      const nativeFetch = window.fetch.bind(window);
+      window.__qaEmergencyPending = false;
+      window.__qaQueryCalled = false;
+      window.__qaErrors = [];
+      window.fetch = function(input, init) {
+        const url = String(input?.url || input || "");
+        if (url.includes("/api/query")) {
+          window.__qaQueryCalled = true;
+          const body = JSON.parse(init?.body || "{}");
+          return Promise.resolve({
+            ok: true, status: 200,
+            json: () => Promise.resolve({
+              ok: true, query: body.query, intent: "SAFETY_INTERRUPT",
+              safety_message: "I’m glad you reached out. Let’s focus on immediate safety.",
+              safety_question: "Are you safe right now?",
+              safety_state: "acute",
+              response: "Safety support response"
+            }),
+            clone() { return this; }
+          });
+        }
+        if (url.includes("/wp-json/living-archive/emergency/v1/resolve")) {
+          window.__qaEmergencyPending = true;
+          return new Promise(resolve => { window.__qaResolveEmergency = resolve; });
+        }
+        return nativeFetch(input, init);
+      };
+  
+  });
   await page.addStyleTag({ content: css });
   await page.addScriptTag({ content: helper });
   await page.addScriptTag({ content: controller });
