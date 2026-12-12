@@ -189,6 +189,7 @@ try {
   assert.equal(resetUi.safetyResourcesHtml, "", "actual reset clears safety resource content");
   const resetCardState = await safetyCard.evaluate(node => ({ html: node.innerHTML, display: node.style.display }));
 
+  console.log("EMERGENCY_LOOKUP_TRACE", JSON.stringify(await page.evaluate(() => ({ pending: window.__qaEmergencyPending, calls: window.__qaEmergencyResolveCount, resolverType: typeof window.__qaResolveEmergency, countryYesOnclick: typeof document.querySelector("#archive-ei-country-yes")?.onclick, cardHtml: document.querySelector("#archive-safety-followup")?.innerHTML, queryCalled: window.__qaQueryCalled, pageErrors: window.__qaErrors }))));
   const resolve = await page.evaluate(() => window.__qaResolveEmergency);
   assert.equal(typeof resolve, "function", "mock emergency response is still held pending");
   await page.evaluate(() => window.__qaResolveEmergency({
