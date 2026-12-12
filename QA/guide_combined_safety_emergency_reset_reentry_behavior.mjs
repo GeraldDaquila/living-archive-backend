@@ -114,7 +114,7 @@ assert.equal(pendingSafety.length,3);
 pendingSafety[2]({ok:true,status:200,json:async()=>({safety_message:"Current B success",safety_question:"What next?"})});
 await validB;
 assert.deepEqual(Array.from(context.guideConversationHistory,x=>x.content),["valid current-owner follow-up","Current B success"],"valid current-owner response remains in history");
-assert.equal(responseText.innerHTML,"Current B success","valid current-owner response renders");
+assert.equal(responseText.innerHTML,"<p>Current B success</p>","valid current-owner response renders");
 assert.equal(renderCalls,1,"valid current-owner response invokes safety renderer");
 assert.equal(context.guideSafetySubmissionInFlight,false,"current-owner success releases lock");
 assert.equal(submitButton.disabled,false,"current-owner success re-enables submit");
