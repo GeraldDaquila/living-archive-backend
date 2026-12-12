@@ -439,7 +439,14 @@ try {
       window.__guideApiRequests.push(request);
       console.log("[Guide QA API] " + JSON.stringify(request));
       const selectedDoorway = query === qaQuestions[2] ? recommendation : (query === qaQuestions[4] ? knowledgeDoorway : (query === qaQuestions[5] ? institutionalDoorway : null));
-      const payload = answer ? {
+      const payload = answer ? (isSafetyGenerationRace ? {
+        ok: true, version: "qa-ui-contract", fingerprint: "qa-ui-contract-mock-only",
+        source_sha256: "qa-only", request_id: "qa-" + window.__guideApiRequests.length,
+        query, intent: "SAFETY_INTERRUPT", response: "STALE SAFETY RESPONSE MUST NOT RENDER AFTER RESET",
+        safety_message: "STALE SAFETY RESPONSE MUST NOT RENDER AFTER RESET",
+        safety_question: "QA safety continuity question?",
+        safety_state: "acute", processing: "qa_mock", route_source: "qa_ui_contract", visitor_boundary_version: "qa"
+      } : {
         ok: true, version: "qa-ui-contract", fingerprint: "qa-ui-contract-mock-only",
         source_sha256: "qa-only", request_id: "qa-" + window.__guideApiRequests.length,
         query, intent: "TOPICAL_INQUIRY", response: answer, recommendation: selectedDoorway,
@@ -452,7 +459,7 @@ try {
         doorway_selection_source: selectedDoorway ? "reviewed_conceptual_family" : "bounded_search",
         answer_basis: { kind: "general_knowledge", label: "General knowledge", explanation: "QA fixture response only." },
         processing: "qa_mock", route_source: "qa_ui_contract", visitor_boundary_version: "qa"
-      } : { ok: false, error: "Unexpected QA query" };
+      }) : { ok: false, error: "Unexpected QA query" };
       // The controller contract requires only an HTTP-like ok/status envelope
       // and an asynchronous json() method. Avoid Chromium's native Response
       // body stream here: diagnostics showed its json() Promise was returned,
@@ -908,6 +915,26 @@ try {
     throw new Error("Stale ordinary follow-up altered the new-query answer after reset: " + JSON.stringify({ staleAnswerReappeared, freshAnswerBeforeRelease, finalAnswerAfterRelease }));
   }
   mark("ordinary_followup_reset_then_new_query_deferred_fetch_race", { requestSeen: true, clearedAfterReset, freshAnswerBeforeRelease, finalAnswerAfterRelease, staleAnswerReappeared, freshAnswerWasOverwritten, result: "PASS" });
+
+  // Hold a backend-shaped SAFETY_INTERRUPT response before renderSafetyResponse,
+  // reset the conversation, then release it. This exercises the real safety
+  // response acceptance path without a controller-only test hook.
+  await raceRoot.locator(".reset-btn").first().evaluate(button => button.click());
+  const safetyRaceQuery = "QA safety generation race: hold emergency resolver through reset";
+  await raceMainInput.fill(safetyRaceQuery);
+  const safetyRequestSeen = page.waitForFunction(query => (window.__guideApiRequests || []).some(r => r?.body?.query === query), safetyRaceQuery, { timeout: 12_000 });
+  await raceMainSubmit.click({ noWaitAfter: true });
+  await safetyRequestSeen;
+  await page.waitForFunction(() => typeof window.__guideSafetyResolverResolve === "function", null, { timeout: 8_000 });
+  await raceRoot.locator(".reset-btn").first().evaluate(button => button.click());
+  await page.evaluate(() => window.__guideSafetyResolverResolve?.());
+  await page.waitForTimeout(700);
+  const staleSafetyRendered = (await raceAnswer.innerText()).includes("STALE SAFETY RESPONSE MUST NOT RENDER AFTER RESET");
+  const safetyCardAfterReset = await raceRoot.locator("#archive-safety-followup").innerText().catch(() => "");
+  if (staleSafetyRendered || safetyCardAfterReset.includes("STALE SAFETY RESPONSE MUST NOT RENDER AFTER RESET")) {
+    throw new Error("Late authoritative safety response repainted after reset: " + JSON.stringify({ staleSafetyRendered, safetyCardAfterReset }));
+  }
+  mark("safety_interrupt_response_reset_generation_deferred_race", { safetyRequestSeen: true, staleSafetyRendered, safetyCardAfterReset, result: "PASS" });
 
   // Main-submit owner-latch race: reset must revoke A's latch so B can start;
   // A's late finally must not clear B's latch while B remains pending.
