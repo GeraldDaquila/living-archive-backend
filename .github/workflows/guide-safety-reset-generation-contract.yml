@@ -1,14 +1,23 @@
 name: Guide safety reset generation contract
 
 on:
-  push:
-    branches:
-      - main
-      - fix/guide-safety-reset-generation-fence
+  pull_request:
     paths:
       - 'wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js'
       - 'QA/guide_safety_reset_generation_contract.mjs'
       - 'QA/guide_safety_reset_generation_behavior.mjs'
+      - 'QA/guide_emergency_location_reset_behavior.mjs'
+      - '.github/workflows/guide-safety-reset-generation-contract.yml'
+  push:
+    branches:
+      - main
+      - fix/guide-safety-reset-generation-fence
+      - test/emergency-resolution-reset-race-2842
+    paths:
+      - 'wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js'
+      - 'QA/guide_safety_reset_generation_contract.mjs'
+      - 'QA/guide_safety_reset_generation_behavior.mjs'
+      - 'QA/guide_emergency_location_reset_behavior.mjs'
       - '.github/workflows/guide-safety-reset-generation-contract.yml'
   workflow_dispatch:
 
@@ -27,5 +36,7 @@ jobs:
         run: node QA/guide_safety_reset_generation_contract.mjs
       - name: Safety reset generation behavior
         run: node QA/guide_safety_reset_generation_behavior.mjs
+      - name: Emergency location reset race behavior
+        run: node QA/guide_emergency_location_reset_behavior.mjs
       - name: Existing controller source contract
         run: node QA/guide_controller_acceptance_source_contract.mjs
