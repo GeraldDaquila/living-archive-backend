@@ -98,6 +98,62 @@ page.on("pageerror", error => {
 });
 
 await page.addInitScript(() => {
+  // Mutation attribution for the main submit control: preserve a short stack
+  // whenever a controller changes disabled/loading/accessibility state.
+  const isMainSubmit = node => node && node.id === "archive-submit-btn";
+  const traceWrite = (node, property, value) => {
+    if (!isMainSubmit(node)) return;
+    console.log("[Guide QA] main_submit_dom_write " + JSON.stringify({
+      property, value, stack: new Error().stack
+    }));
+  };
+  const disabledDescriptor = Object.getOwnPropertyDescriptor(HTMLButtonElement.prototype, "disabled");
+  if (disabledDescriptor?.set && disabledDescriptor?.get) {
+    Object.defineProperty(HTMLButtonElement.prototype, "disabled", {
+      configurable: disabledDescriptor.configurable,
+      enumerable: disabledDescriptor.enumerable,
+      get: disabledDescriptor.get,
+      set(value) { traceWrite(this, "disabled", Boolean(value)); return disabledDescriptor.set.call(this, value); }
+    });
+  }
+  const originalSetAttribute = Element.prototype.setAttribute;
+  Element.prototype.setAttribute = function(name, value) {
+    if (isMainSubmit(this) && ["aria-busy", "aria-label", "class"].includes(String(name).toLowerCase())) {
+      traceWrite(this, "setAttribute:" + name, String(value));
+    }
+    return originalSetAttribute.call(this, name, value);
+  };
+  const originalRemoveAttribute = Element.prototype.removeAttribute;
+  Element.prototype.removeAttribute = function(name) {
+    if (isMainSubmit(this) && ["aria-busy", "aria-label", "class"].includes(String(name).toLowerCase())) {
+      traceWrite(this, "removeAttribute:" + name, null);
+    }
+    return originalRemoveAttribute.call(this, name);
+  };
+  const originalClassAdd = DOMTokenList.prototype.add;
+  DOMTokenList.prototype.add = function(...tokens) {
+    if (this.ownerElement && isMainSubmit(this.ownerElement)) traceWrite(this.ownerElement, "classList.add", tokens);
+    return originalClassAdd.apply(this, tokens);
+  };
+  const originalClassRemove = DOMTokenList.prototype.remove;
+  DOMTokenList.prototype.remove = function(...tokens) {
+    if (this.ownerElement && isMainSubmit(this.ownerElement)) traceWrite(this.ownerElement, "classList.remove", tokens);
+    return originalClassRemove.apply(this, tokens);
+  };
+  const labelDescriptor = Object.getOwnPropertyDescriptor(Node.prototype, "textContent");
+  if (labelDescriptor?.set && labelDescriptor?.get) {
+    Object.defineProperty(Node.prototype, "textContent", {
+      configurable: labelDescriptor.configurable,
+      enumerable: labelDescriptor.enumerable,
+      get: labelDescriptor.get,
+      set(value) {
+        if (this.parentElement && isMainSubmit(this.parentElement) && this.classList?.contains("archive-button-label")) {
+          traceWrite(this.parentElement, "label.textContent", String(value));
+        }
+        return labelDescriptor.set.call(this, value);
+      }
+    });
+  }
   window.addEventListener("error", event => {
     console.log("[Guide QA WINDOW ERROR] " + JSON.stringify({
       message: event.message || "",
