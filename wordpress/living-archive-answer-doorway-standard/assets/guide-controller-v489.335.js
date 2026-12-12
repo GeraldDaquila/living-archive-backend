@@ -1927,6 +1927,7 @@ async function useGuideSubmit(event) {
   var requestToken = ++guideRequestSequence;
   guideActiveRequestToken = requestToken;
   guideOrdinaryFollowupGeneration++;
+  guideOrdinaryFollowupInFlight = false;
 
   if (guideSafetyActive) {
 
