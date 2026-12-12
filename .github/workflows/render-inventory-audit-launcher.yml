@@ -15,10 +15,10 @@ jobs:
     steps:
       - name: Checkout default-branch launcher
         uses: actions/checkout@v4
-      - name: Checkout reviewed audit implementation
+      - name: Checkout pinned reviewed audit implementation
         uses: actions/checkout@v4
         with:
-          ref: infra/render-single-primary-github-qa
+          ref: 652405d713d8421818341a23b8f667980eca5d98
           path: audit-source
       - name: Set up Python
         uses: actions/setup-python@v5
