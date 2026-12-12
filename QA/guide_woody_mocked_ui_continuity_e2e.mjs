@@ -976,8 +976,10 @@ try {
   );
   await raceMainSubmit.click({ noWaitAfter: true });
   await safetyEndpointRequestSeen;
-  await raceRoot.locator("#archive-safety-yes").waitFor({ state: "visible", timeout: 8_000 });
-  await raceRoot.locator("#archive-safety-yes").click();
+  // The authoritative response renders the staged safety UI first; the controller's
+  // current visitor action is #laei-safe, not the legacy yes/no prompt selector.
+  await raceRoot.locator("#laei-safe").waitFor({ state: "visible", timeout: 8_000 });
+  await raceRoot.locator("#laei-safe").click();
   await page.waitForFunction(() => window.__guideSafetyResolverEndpointRequestSeen === true, null, { timeout: 12_000 });
   await raceRoot.locator(".reset-btn").first().evaluate(button => button.click());
   await raceMainInput.fill("QA main-submit race B: fresh query after reset");
