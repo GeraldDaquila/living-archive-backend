@@ -2536,6 +2536,16 @@ function resetArchiveSearch() {
     submitBtn.classList.remove(
       'is-loading'
     );
+
+    // Reset owns synchronous restoration of the button's visual and
+    // accessibility state; an invalidated request may never do this safely.
+    submitBtn.removeAttribute('aria-busy');
+    submitBtn.setAttribute('aria-label', 'Search');
+
+    var submitLabel = submitBtn.querySelector('.archive-button-label');
+    if (submitLabel) {
+      submitLabel.textContent = 'Search';
+    }
   }
 
   if (safetyInput) {
