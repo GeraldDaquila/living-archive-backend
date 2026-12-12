@@ -74,6 +74,7 @@ var guideSafetySubmissionInFlight = false;
 var guideSafetyLocationRequired = false;
 var guideSafetyCountry = '';
 var guideSafetyLocationRefused = false;
+var guideSafetyUiGeneration = 0;
 
 var guideRequestSequence = 0;
 var guideActiveRequestToken = 0;
@@ -1556,6 +1557,7 @@ function configureResponseControl(
 
 function resetGuideConversationHistory() {
 
+  guideSafetyUiGeneration++;
   guideResetGeneration++;
   guideActiveRequestToken = ++guideRequestSequence;
   guideOrdinaryFollowupGeneration++;
@@ -2666,53 +2668,65 @@ function resetArchiveSearch() {
 (function () {
   if (typeof renderSafetyResponse !== 'function') return;
   var originalRenderSafetyResponse = renderSafetyResponse;
-  function showCard(html, delay) {
+  function showCard(html, delay, generation) {
+    var ownerGeneration = generation == null ? guideSafetyUiGeneration : generation;
+    if (ownerGeneration !== guideSafetyUiGeneration) return;
     var wrap=document.getElementById('archive-safety-followup');
     if(!wrap) return;
     wrap.style.display='none';
     window.setTimeout(function(){
+      if(ownerGeneration !== guideSafetyUiGeneration) return;
       wrap.innerHTML=html;
       wrap.style.display='block';
       wrap.style.opacity='0';
       wrap.style.transition='opacity .35s ease';
-      requestAnimationFrame(function(){wrap.style.opacity='1';});
+      requestAnimationFrame(function(){if(ownerGeneration !== guideSafetyUiGeneration) return;wrap.style.opacity='1';});
     }, delay || 0);
   }
-  async function resolveEI(country) {
+  async function resolveEI(country, generation) {
+    var ownerGeneration = generation == null ? guideSafetyUiGeneration : generation;
+    if(ownerGeneration !== guideSafetyUiGeneration) return;
     var responseText=document.getElementById('archive-response-text');
     showCard('<div class="archive-safety-stage"><strong>Finding a verified local emergency contact…</strong></div>',0);
     try {
       var res=await fetch('/wp-json/living-archive/emergency/v1/resolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_need:'suicidal_crisis',safety_state:'acute',location:{browser_country:country,user_confirmation:true}})});
       if(!res.ok) throw new Error('EI unavailable');
-      var data=await res.json(), p=data.presentation||{}, sel=data.selection||{}, primary=sel.primary||{};
+      var data=await res.json(); if(ownerGeneration !== guideSafetyUiGeneration) return; var p=data.presentation||{}, sel=data.selection||{}, primary=sel.primary||{};
       var number=primary.number||'', name=primary.display_name||'Verified emergency support';
-      showCard('<div class="archive-safety-stage"><strong>'+escapeHtml(name)+'</strong><div style="margin-top:10px;font-size:1.05em">'+(number?'<a href="tel:'+encodeURIComponent(number)+'" style="font-weight:700">'+escapeHtml(number)+'</a>':'Please contact your local emergency service.')+'</div><p style="margin:10px 0 0">'+escapeHtml(p.supporting_text||'If you can, tell them your location when they answer.')+'</p></div>',250);
+      showCard('<div class="archive-safety-stage"><strong>'+escapeHtml(name)+'</strong><div style="margin-top:10px;font-size:1.05em">'+(number?'<a href="tel:'+encodeURIComponent(number)+'" style="font-weight:700">'+escapeHtml(number)+'</a>':'Please contact your local emergency service.')+'</div><p style="margin:10px 0 0">'+escapeHtml(p.supporting_text||'If you can, tell them your location when they answer.')+'</p></div>',250,ownerGeneration);
     } catch(e) {
-      showCard('<div class="archive-safety-stage"><strong>Please contact your local emergency service or go to the nearest emergency department now.</strong></div>',250);
+      if(ownerGeneration !== guideSafetyUiGeneration) return;
+      showCard('<div class="archive-safety-stage"><strong>Please contact your local emergency service or go to the nearest emergency department now.</strong></div>',250,ownerGeneration);
     }
   }
-  async function locationStep() {
+  async function locationStep(generation) {
+    var ownerGeneration = generation == null ? guideSafetyUiGeneration : generation;
+    if(ownerGeneration !== guideSafetyUiGeneration) return;
     showCard('<div class="archive-safety-stage"><strong>Finding the right local support…</strong></div>',0);
     try {
       var res=await fetch('/wp-json/living-archive/emergency/v1/resolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_need:'suicidal_crisis',safety_state:'acute',location:{}})});
       if(!res.ok) throw new Error('EI unavailable');
-      var data=await res.json(), code=data&&data.location&&data.location.country&&data.location.country.value;
+      var data=await res.json(); if(ownerGeneration !== guideSafetyUiGeneration) return; var code=data&&data.location&&data.location.country&&data.location.country.value;
       if(!code) return manualCountry();
       var name=code; try { if(window.Intl&&Intl.DisplayNames) name=new Intl.DisplayNames([navigator.language||'en'],{type:'region'}).of(String(code).toUpperCase())||code; } catch(e){}
       showCard('<div class="archive-safety-stage"><p style="margin:0 0 16px">It looks like you may be in '+escapeHtml(name)+'. Is that right?</p><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" id="archive-ei-country-yes" style="font-size:.9em;padding:7px 12px">Yes</button><button type="button" id="archive-ei-country-no" style="font-size:.9em;padding:7px 12px">No</button><button type="button" id="archive-ei-country-refuse" style="font-size:.9em;padding:7px 12px">I would rather not share</button></div></div>',0);
       window.setTimeout(function(){
+        if(ownerGeneration !== guideSafetyUiGeneration) return;
         var yes=document.getElementById('archive-ei-country-yes'), no=document.getElementById('archive-ei-country-no'), refusal=document.getElementById('archive-ei-country-refuse');
-        if(yes)yes.onclick=function(){resolveEI(code);};
-        if(no)no.onclick=manualCountry;
-        if(refusal)refusal.onclick=function(){showCard('<div class="archive-safety-stage"><strong>You do not have to share your country.</strong><p>Please contact your local emergency service or go to the nearest emergency department now. If possible, stay with someone you trust and ask them to help you reach support.</p></div>',0);};
+        if(yes)yes.onclick=function(){if(ownerGeneration === guideSafetyUiGeneration) resolveEI(code,ownerGeneration);};
+        if(no)no.onclick=function(){if(ownerGeneration === guideSafetyUiGeneration) manualCountry(ownerGeneration);};
+        if(refusal)refusal.onclick=function(){if(ownerGeneration !== guideSafetyUiGeneration) return; showCard('<div class="archive-safety-stage"><strong>You do not have to share your country.</strong><p>Please contact your local emergency service or go to the nearest emergency department now. If possible, stay with someone you trust and ask them to help you reach support.</p></div>',0,ownerGeneration);};
       },20);
-    } catch(e) { manualCountry(); }
+    } catch(e) { if(ownerGeneration === guideSafetyUiGeneration) manualCountry(ownerGeneration); }
   }
-  function manualCountry() {
+  function manualCountry(generation) {
+    var ownerGeneration = generation == null ? guideSafetyUiGeneration : generation;
+    if(ownerGeneration !== guideSafetyUiGeneration) return;
     showCard('<div class="archive-safety-stage"><label style="display:block;font-weight:600;margin-bottom:8px">To find a verified local emergency contact, what country are you in?</label><input id="archive-ei-country-input" type="text" autocomplete="country-name" style="width:100%;box-sizing:border-box;padding:9px" placeholder="Country (optional)"><div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><button type="button" id="archive-ei-country-go" style="font-size:.9em;padding:7px 12px">Continue</button><button type="button" id="archive-ei-country-refuse" style="font-size:.9em;padding:7px 12px">I would rather not share</button></div></div>',0);
-    window.setTimeout(function(){var b=document.getElementById('archive-ei-country-go'), refusal=document.getElementById('archive-ei-country-refuse');if(b)b.onclick=function(){var v=document.getElementById('archive-ei-country-input').value.trim();if(v)resolveEI(v);};if(refusal)refusal.onclick=function(){showCard('<div class="archive-safety-stage"><strong>You do not have to share your country.</strong><p>Please contact your local emergency service or go to the nearest emergency department now. If possible, stay with someone you trust and ask them to help you reach support.</p></div>',0);};},20);
+    window.setTimeout(function(){if(ownerGeneration !== guideSafetyUiGeneration) return; var b=document.getElementById('archive-ei-country-go'), refusal=document.getElementById('archive-ei-country-refuse');if(b)b.onclick=function(){if(ownerGeneration !== guideSafetyUiGeneration) return; var field=document.getElementById('archive-ei-country-input');var v=field?field.value.trim():'';if(v)resolveEI(v,ownerGeneration);};if(refusal)refusal.onclick=function(){if(ownerGeneration !== guideSafetyUiGeneration) return; showCard('<div class="archive-safety-stage"><strong>You do not have to share your country.</strong><p>Please contact your local emergency service or go to the nearest emergency department now. If possible, stay with someone you trust and ask them to help you reach support.</p></div>',0,ownerGeneration);};},20);
   }
   renderSafetyResponse=function(data){
+    var ownerGeneration = ++guideSafetyUiGeneration;
     var visitors=guideConversationHistory.filter(function(x){return x&&x.role==='visitor';}).length;
     if(visitors!==1 || !hasAuthoritativeSafetyPayload(data)) return originalRenderSafetyResponse(data);
     guideSafetyActive=true;
@@ -2725,9 +2739,11 @@ function resetArchiveSearch() {
     if(controls) controls.style.display='none';
     showCard('',0);
     window.setTimeout(function(){
+      if(ownerGeneration !== guideSafetyUiGeneration) return;
       showCard('<div class="archive-safety-stage"><strong>'+escapeHtml(guideSafetyQuestion)+'</strong><div style="margin-top:10px"><button type="button" id="archive-safety-yes" style="font-size:.9em;padding:5px 12px">Yes</button> <button type="button" id="archive-safety-no" style="font-size:.9em;padding:5px 12px">No</button></div></div>',0);
       window.setTimeout(function(){
-        ['yes','no'].forEach(function(v){var b=document.getElementById('archive-safety-'+v);if(b)b.onclick=function(){locationStep();};});
+        if(ownerGeneration !== guideSafetyUiGeneration) return;
+        ['yes','no'].forEach(function(v){var b=document.getElementById('archive-safety-'+v);if(b)b.onclick=function(){if(ownerGeneration === guideSafetyUiGeneration) locationStep(ownerGeneration);};});
       },20);
     },550);
   };
