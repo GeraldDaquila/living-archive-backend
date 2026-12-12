@@ -1042,6 +1042,7 @@ async function submitSafetyFollowup() {
     return;
   }
 
+  var safetyRequestToken = guideActiveRequestToken;
   guideSafetySubmissionInFlight = true;
   button.disabled = true;
 
@@ -1087,6 +1088,9 @@ async function submitSafetyFollowup() {
 
     var data =
       await res.json();
+
+    /* A reset/new request invalidates safety follow-up publication too. */
+    if (guideActiveRequestToken !== safetyRequestToken) return;
 
     /*
      * Safety follow-ups have their own serialized in-flight guard.
@@ -1165,6 +1169,7 @@ async function submitSafetyFollowup() {
 
   } catch (error) {
 
+    if (guideActiveRequestToken !== safetyRequestToken) return;
     guideConversationHistory.pop();
 
     if (responseText) {
@@ -1177,6 +1182,7 @@ async function submitSafetyFollowup() {
 
   } finally {
 
+    if (guideActiveRequestToken !== safetyRequestToken) return;
     guideSafetySubmissionInFlight = false;
     button.disabled = false;
 
