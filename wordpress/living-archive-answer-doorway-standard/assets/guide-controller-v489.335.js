@@ -720,6 +720,7 @@ function setSafetyFollowupVisible(
   enabled
 ) {
 
+  var safetyGeneration = guideSafetyGeneration;
   var wrapper =
     document.getElementById(
       'archive-safety-followup'
@@ -795,6 +796,7 @@ function setSafetyFollowupVisible(
   }
 
   window.setTimeout(function () {
+    if (safetyGeneration !== guideSafetyGeneration || wrapper.style.display === 'none') return;
     input.focus();
   }, 100);
 }
@@ -2675,7 +2677,8 @@ function resetArchiveSearch() {
       var number=primary.number||'', name=primary.display_name||'Verified emergency support';
       showCard('<div class="archive-safety-stage"><strong>'+escapeHtml(name)+'</strong><div style="margin-top:10px;font-size:1.05em">'+(number?'<a href="tel:'+encodeURIComponent(number)+'" style="font-weight:700">'+escapeHtml(number)+'</a>':'Please contact your local emergency service.')+'</div><p style="margin:10px 0 0">'+escapeHtml(p.supporting_text||'If you can, tell them your location when they answer.')+'</p></div>',250);
     } catch(e) {
-      showCard('<div class="archive-safety-stage"><strong>Please contact your local emergency service or go to the nearest emergency department now.</strong></div>',250);
+      if(ownerGeneration !== guideSafetyGeneration) return;
+      showCard('<div class="archive-safety-stage"><strong>Please contact your local emergency service or go to the nearest emergency department now.</strong></div>',250,ownerGeneration);
     }
   }
   async function locationStep() {
@@ -2697,7 +2700,7 @@ function resetArchiveSearch() {
         if(no)no.onclick=function(){if(ownerGeneration === guideSafetyGeneration)manualCountry(ownerGeneration);};
         if(refusal)refusal.onclick=function(){if(ownerGeneration === guideSafetyGeneration)showCard('<div class="archive-safety-stage"><strong>You do not have to share your country.</strong><p>Please contact your local emergency service or go to the nearest emergency department now. If possible, stay with someone you trust and ask them to help you reach support.</p></div>',0,ownerGeneration);};
       },20);
-    } catch(e) { manualCountry(); }
+    } catch(e) { if(ownerGeneration === guideSafetyGeneration) manualCountry(ownerGeneration); }
   }
   function manualCountry(generation) {
     var ownerGeneration = generation == null ? guideSafetyGeneration : generation;
