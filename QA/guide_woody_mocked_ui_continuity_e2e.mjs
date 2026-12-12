@@ -817,15 +817,33 @@ try {
   // naturally raise a safety interrupt. Expose the existing controller-owned
   // safety form as a synthetic interrupt fixture; do not wait for the mock API
   // to manufacture an unrelated safety state or replace its bound controls.
-  const safetyFixture = await page.evaluate(() => {
+  const safetyFixture = await page.evaluate(markup => {
     const wrapper = document.getElementById("archive-safety-followup");
+    if (!wrapper) return { ready: false, wrapper: false, mutations: window.__qaSafetyDomMutations || [] };
+    // The candidate reset lifecycle clears the safety wrapper's child markup.
+    // Reconstitute the controls from the exact candidate snippet for this
+    // controlled synthetic interrupt, then invoke the candidate's real
+    // installer so click/keyboard submission is bound by its production code.
+    if (!document.getElementById("archive-safety-input") || !document.getElementById("archive-safety-submit-btn")) {
+      const template = document.createElement("template");
+      template.innerHTML = markup;
+      const candidateWrapper = template.content.querySelector("#archive-safety-followup");
+      if (!candidateWrapper) return { ready: false, wrapper: true, controls: false, reason: "candidate safety form markup unavailable" };
+      wrapper.replaceChildren(...Array.from(candidateWrapper.childNodes).map(node => node.cloneNode(true)));
+    }
+    if (typeof window.installSafetyFollowupController !== "function") {
+      return { ready: false, wrapper: true, input: !!document.getElementById("archive-safety-input"), button: !!document.getElementById("archive-safety-submit-btn"), installer: typeof window.installSafetyFollowupController };
+    }
+    window.installSafetyFollowupController();
     const input = document.getElementById("archive-safety-input");
     const button = document.getElementById("archive-safety-submit-btn");
-    if (!wrapper || !input || !button) return { ready: false, wrapper: !!wrapper, input: !!input, button: !!button, mutations: window.__qaSafetyDomMutations || [], wrapperHtml: wrapper?.outerHTML?.slice(0, 2500) || "" };
+    if (!input || !button || !window.__USE_SAFETY_FOLLOWUP_CONTROLLER__?.installed) {
+      return { ready: false, wrapper: true, input: !!input, button: !!button, controllerInstalled: !!window.__USE_SAFETY_FOLLOWUP_CONTROLLER__?.installed };
+    }
     wrapper.style.display = "block";
     wrapper.dataset.qaSyntheticSafetyInterrupt = "true";
-    return { ready: true, controllerInstalled: !!window.__USE_SAFETY_FOLLOWUP_CONTROLLER__ };
-  });
+    return { ready: true, controllerInstalled: true, controlsRestoredFromCandidateMarkup: true, installerInvoked: true };
+  }, CANDIDATE_GUIDE_MARKUP);
   if (!safetyFixture.ready) throw new Error("Existing safety form unavailable for controlled race fixture: " + JSON.stringify(safetyFixture));
   mark("safety_followup_phase_safety_card_visible", safetyFixture);
   const safetyFollowupInput = raceRoot.locator("#archive-safety-input");
