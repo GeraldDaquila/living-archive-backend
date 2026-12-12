@@ -1,0 +1,44 @@
+name: Render Runtime Policy
+
+on:
+  pull_request:
+    paths:
+      - 'render*.yaml'
+      - 'render*.yml'
+      - 'render_runtime_policy.py'
+      - 'test_render_runtime_policy.py'
+      - 'render_account_inventory_audit.py'
+      - 'test_render_account_inventory_audit.py'
+      - '.github/workflows/render-runtime-policy.yml'
+      - '.github/workflows/render-account-inventory-audit.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'render*.yaml'
+      - 'render*.yml'
+      - 'render_runtime_policy.py'
+      - 'test_render_runtime_policy.py'
+      - 'render_account_inventory_audit.py'
+      - 'test_render_account_inventory_audit.py'
+      - '.github/workflows/render-runtime-policy.yml'
+      - '.github/workflows/render-account-inventory-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render-runtime-policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Unit tests for deployment and account inventory policies
+        run: python -m unittest -v test_render_runtime_policy.py test_render_account_inventory_audit.py
+      - name: Enforce Render declaration allowlist
+        run: python render_runtime_policy.py
+      - name: Validate Render inventory audit policy
+        run: python -m py_compile render_account_inventory_audit.py
