@@ -1,0 +1,31 @@
+name: Guide Safety Reset Browser Re-entry
+on:
+  push:
+    branches: [test/guide-safety-reset-browser-2847]
+  pull_request:
+    branches: [test/combined-safety-emergency-reset-reentry-2844]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guide-safety-reset-browser-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-reentry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate candidate controller syntax
+        run: node --check wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run local candidate safety/reset browser regression
+        run: node QA/guide_safety_reset_browser_reentry.mjs
