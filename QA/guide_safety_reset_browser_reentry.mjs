@@ -113,6 +113,8 @@ try {
     resetFunctionInvoked: window.__qaResetFunctionInvoked === true,
     boundResetHandlerInvoked: window.__qaBoundResetHandlerInvoked === true,
     bootEntered: window.__qaBootEntered || 0,
+    scopedControllerAlreadyLoaded: window.__qaScopedControllerAlreadyLoaded === true,
+    rootLoadedDataset: window.__qaRootLoadedDataset || null,
     resetBindingReached: window.__qaResetBindingReached === true,
     resetButtonFoundAtBind: window.__qaResetButtonFoundAtBind === true,
     resetHandlerEntered: window.__qaResetHandlerEntered === true,
