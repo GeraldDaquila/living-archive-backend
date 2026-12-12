@@ -393,6 +393,11 @@ try {
   const input = root.locator("#archive-query-input");
   const submit = root.locator("#archive-submit-btn");
   const answer = root.locator("#archive-response-text");
+  // Aliases consumed by the later deferred safety-reset race block.
+  const raceRoot = root;
+  const raceMainInput = input;
+  const raceMainSubmit = submit;
+  const raceAnswer = answer;
   await input.waitFor({ state: "visible" });
   await submit.waitFor({ state: "visible" });
   await page.waitForTimeout(1500);
