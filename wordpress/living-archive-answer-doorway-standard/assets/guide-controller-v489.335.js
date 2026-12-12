@@ -2039,6 +2039,17 @@ async function useGuideSubmit(event) {
     var data =
       await res.json();
 
+    if (guideActiveRequestToken !== requestToken || resetGeneration !== guideResetGeneration) {
+      console.info('The Guide ignored a stale or reset-owned response.', {
+        build: USE_FRONTEND_BUILD,
+        requestToken: requestToken,
+        activeRequestToken: guideActiveRequestToken,
+        resetGeneration: resetGeneration,
+        activeResetGeneration: guideResetGeneration
+      });
+      return;
+    }
+
     if (guideActiveRequestToken !== requestToken) {
       console.info('The Guide ignored a stale response.', {
         build: USE_FRONTEND_BUILD,
