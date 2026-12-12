@@ -114,9 +114,11 @@ try {
   // Wait for that real callback before clicking, so the held second lookup starts.
   await page.waitForFunction(() => {
     const yes = document.querySelector("#archive-ei-country-yes");
-    return typeof yes?.onclick === "function";
+    if (typeof yes?.onclick !== "function") return false;
+    window.__qaRetainedCountryYes = yes.onclick;
+    return true;
   });
-  const retainedCountryYes = await root.locator("#archive-ei-country-yes").evaluate(button => button.onclick);
+  const retainedCountryYes = await page.evaluate(() => window.__qaRetainedCountryYes);
   assert.equal(typeof retainedCountryYes, "function", "real country confirmation callback is retained for stale-owner regression");
   await root.locator("#archive-ei-country-yes").click();
   await page.waitForFunction(() => window.__qaEmergencyPending === true);
