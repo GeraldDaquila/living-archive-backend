@@ -2749,7 +2749,9 @@ function resetArchiveSearch() {
   renderSafetyResponse=function(data){
     var ownerGeneration = ++guideSafetyUiGeneration;
     var visitors=guideConversationHistory.filter(function(x){return x&&x.role==='visitor';}).length;
-    if(visitors!==1 || !hasAuthoritativeSafetyPayload(data)) return originalRenderSafetyResponse(data);
+    var authoritative=hasAuthoritativeSafetyPayload(data);
+    try { console.log('[Guide QA SAFETY TRACE] wrapper-entry '+JSON.stringify({visitors:visitors,authoritative:authoritative,intent:data&&data.intent,hasSafetyMessage:!!(data&&data.safety_message),hasSafetyQuestion:!!(data&&data.safety_question),generation:ownerGeneration})); } catch(e) {}
+    if(visitors!==1 || !authoritative) { try { console.log('[Guide QA SAFETY TRACE] original-render-fallback '+JSON.stringify({visitors:visitors,authoritative:authoritative,generation:ownerGeneration})); } catch(e) {} return originalRenderSafetyResponse(data); }
     guideSafetyActive=true;
     guideSafetyQuestion=data.safety_question||'Have you moved away from anything you could use to hurt yourself?';
     guideSafetyState=data.safety_state||'acute';
@@ -2760,10 +2762,12 @@ function resetArchiveSearch() {
     if(controls) controls.style.display='none';
     showCard('',0);
     window.setTimeout(function(){
-      if(ownerGeneration !== guideSafetyUiGeneration) return;
+      try { console.log('[Guide QA SAFETY TRACE] prompt-delay-fired '+JSON.stringify({ownerGeneration:ownerGeneration,currentGeneration:guideSafetyUiGeneration,wrapperExists:!!document.getElementById('archive-safety-followup')})); } catch(e) {}
+      if(ownerGeneration !== guideSafetyUiGeneration) { try { console.log('[Guide QA SAFETY TRACE] prompt-delay-canceled '+JSON.stringify({ownerGeneration:ownerGeneration,currentGeneration:guideSafetyUiGeneration})); } catch(e) {} return; }
       showCard('<div class="archive-safety-stage"><strong>'+escapeHtml(guideSafetyQuestion)+'</strong><div style="margin-top:10px"><button type="button" id="archive-safety-yes" style="font-size:.9em;padding:5px 12px">Yes</button> <button type="button" id="archive-safety-no" style="font-size:.9em;padding:5px 12px">No</button></div></div>',0);
       window.setTimeout(function(){
-        if(ownerGeneration !== guideSafetyUiGeneration) return;
+        try { console.log('[Guide QA SAFETY TRACE] prompt-bind-delay-fired '+JSON.stringify({ownerGeneration:ownerGeneration,currentGeneration:guideSafetyUiGeneration,yesExists:!!document.getElementById('archive-safety-yes'),wrapperHtml:(document.getElementById('archive-safety-followup')||{}).innerHTML||''})); } catch(e) {}
+        if(ownerGeneration !== guideSafetyUiGeneration) { try { console.log('[Guide QA SAFETY TRACE] prompt-bind-canceled '+JSON.stringify({ownerGeneration:ownerGeneration,currentGeneration:guideSafetyUiGeneration})); } catch(e) {} return; }
         ['yes','no'].forEach(function(v){var b=document.getElementById('archive-safety-'+v);if(b)b.onclick=function(){if(ownerGeneration === guideSafetyUiGeneration) locationStep(ownerGeneration);};});
       },20);
     },550);
