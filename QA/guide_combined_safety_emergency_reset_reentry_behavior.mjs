@@ -67,7 +67,8 @@ assert.equal(pendingSafety.length,2);
 context.guideConversationHistory.push({role:"visitor",content:"new safety entry"});
 context.renderSafetyResponse({intent:"SAFETY_INTERRUPT",safety_message:"Current safety response",safety_question:"Are you safe?",safety_state:"acute"});
 flushTimers();
-assert.equal(typeof yesButton.onclick,"object");\nassert.ok(yesButton.onclick && typeof yesButton.onclick.handleEvent === "function","emergency confirmation is registered as an event-listener object");
+assert.equal(typeof yesButton.onclick,"object");
+assert.ok(yesButton.onclick && typeof yesButton.onclick.handleEvent === "function","emergency confirmation is registered as an event-listener object");
 yesButton.onclick.handleEvent();
 assert.equal(pendingEmergency.length,1,"current emergency location request begins");
 
