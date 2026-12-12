@@ -16,7 +16,9 @@ const pendingEmergency = [];
 const timers = [];
 const frames = [];
 const nodes = new Map();
-const input = { value:"follow-up A", focus(){} };
+let focusCalls=0;
+let renderCalls=0;
+const input = { value:"follow-up A", focus(){focusCalls++;} };
 const submitButton = { disabled:false, classList:{add(){},remove(){}} };
 const responseText = { innerHTML:"" };
 const wrap = { innerHTML:"", style:{display:"none",opacity:"1",transition:""} };
@@ -44,7 +46,7 @@ const context = {
   fetch(){return new Promise(resolve=>pendingEmergency.push(resolve));},
   fetchUSE(){return new Promise(resolve=>pendingSafety.push(resolve));},
   hasAuthoritativeSafetyPayload(data){return !!data.safety_message;},
-  renderSafetyResponse(){wrap.innerHTML='id="archive-safety-yes" id="archive-ei-country-yes"';},
+  renderSafetyResponse(data){renderCalls++;wrap.innerHTML='id="archive-safety-yes" id="archive-ei-country-yes"';responseText.innerHTML=data.safety_message||data.response||"";},
   setSafetyFollowupVisible(){},
   escapeHtml(x){return String(x);},
   console:{warn(){},info(){},error(){}}
@@ -100,3 +102,24 @@ await currentB;
 assert.deepEqual(Array.from(context.guideConversationHistory, x=>x.content),[],"B's stale completion after second reset cannot publish into reset history");
 assert.equal(wrap.innerHTML,"","late B cannot repopulate reset emergency card");
 console.log("PASS: combined safety follow-up -> reset/re-entry -> emergency lookup -> stale safety response -> reset -> stale emergency response");
+
+// Fresh current-owner success control: a valid B response must render and
+// release the submission lock/button normally. Then reset before its queued
+// 50ms focus callback and prove that stale delayed focus is inert.
+vm.runInContext("resetGuideConversationHistory()",context);
+input.value="valid current-owner follow-up";
+context.guideSafetyActive=true;
+const validB=context.submitSafetyFollowup();
+assert.equal(pendingSafety.length,3);
+pendingSafety[2]({ok:true,status:200,json:async()=>({safety_message:"Current B success",safety_question:"What next?"})});
+await validB;
+assert.deepEqual(Array.from(context.guideConversationHistory,x=>x.content),["valid current-owner follow-up","Current B success"],"valid current-owner response remains in history");
+assert.equal(responseText.innerHTML,"Current B success","valid current-owner response renders");
+assert.equal(renderCalls,1,"valid current-owner response invokes safety renderer");
+assert.equal(context.guideSafetySubmissionInFlight,false,"current-owner success releases lock");
+assert.equal(submitButton.disabled,false,"current-owner success re-enables submit");
+assert.equal(timers.length,1,"successful active safety response queues delayed focus");
+vm.runInContext("resetGuideConversationHistory()",context);
+flushTimers();
+assert.equal(focusCalls,0,"delayed focus callback queued before reset must not focus after reset");
+console.log("PASS: current-owner B success renders; reset fences delayed focus");
