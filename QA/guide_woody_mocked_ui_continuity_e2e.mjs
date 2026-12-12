@@ -98,6 +98,16 @@ page.on("pageerror", error => {
 });
 
 await page.addInitScript(() => {
+  // Keep a reference to the controller-owned safety submit node before the
+  // later prompt shim replaces its form. Its real click listener remains on
+  // the detached node; submitSafetyFollowup() itself resolves current controls
+  // by ID, so the test restores those controls before invoking this node.
+  const rememberSafetySubmit = () => {
+    const button = document.getElementById("archive-safety-submit-btn");
+    if (button && !window.__qaOriginalSafetySubmitButton) window.__qaOriginalSafetySubmitButton = button;
+  };
+  new MutationObserver(rememberSafetySubmit).observe(document, { childList: true, subtree: true });
+  document.addEventListener("DOMContentLoaded", rememberSafetySubmit, { once: true });
   // Mutation attribution for the main submit control: preserve a short stack
   // whenever a controller changes disabled/loading/accessibility state.
   const isMainSubmit = node => node && node.id === "archive-submit-btn";
@@ -1091,10 +1101,10 @@ try {
     { timeout: 12_000 }
   );
   await page.evaluate(() => {
-    if (typeof installSafetyFollowupController !== "function") throw new Error("Installed safety controller installer is not callable.");
-    installSafetyFollowupController();
+    const originalButton = window.__qaOriginalSafetySubmitButton;
+    if (!originalButton) throw new Error("Could not retain the controller-owned safety submit node before the prompt shim replaced it.");
+    originalButton.click();
   });
-  await safetyFollowupButton.click({ noWaitAfter: true });
   mark("safety_followup_phase_safety_submit_clicked");
   await safetyFollowupRequestSeen;
   mark("safety_followup_phase_safety_request_seen");
