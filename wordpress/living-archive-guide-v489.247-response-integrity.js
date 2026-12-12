@@ -2145,23 +2145,27 @@ function useGuideSubmit(event) {
         responseText.dataset.guideResponseQuery = query;
       }
 
+      if (guideActiveRequestToken !== requestToken) return;
       guideConversationHistory.push({
         role: 'assistant',
         content: data.response
       });
 
+      if (guideActiveRequestToken !== requestToken) return;
       try {
         renderAuthoritativeRecommendation(data);
       } catch (recommendationError) {
         console.error('The Guide answer rendered, but its optional recommendation UI failed.', recommendationError);
       }
 
+      if (guideActiveRequestToken !== requestToken) return;
       try {
         renderOrdinaryFollowupPanel(data.response);
       } catch (followupError) {
         console.error('The Guide answer rendered, but its optional follow-up UI failed.', followupError);
       }
 
+      if (guideActiveRequestToken !== requestToken) return;
       try {
         configureResponseControl(data.response);
         if (responseControls) responseControls.style.display = 'flex';
@@ -2171,6 +2175,7 @@ function useGuideSubmit(event) {
 
     } else {
 
+      if (guideActiveRequestToken !== requestToken) return;
       responseText.innerHTML =
         '<p>No matching pathways found.</p>';
     }
