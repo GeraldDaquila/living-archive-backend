@@ -94,6 +94,11 @@ class RenderAccountInventoryAuditTests(unittest.TestCase):
         values[0]["service"] = None
         self.assertTrue(any("Malformed service record" in error for error in audit(values)))
 
+    def test_malformed_top_level_record_fails_closed(self):
+        values = self.services()
+        values.append("not-a-service-dict")
+        self.assertTrue(any("Malformed service record" in error for error in audit(values)))
+
     def test_pagination_fetches_all_pages_and_workspace_filter(self):
         first = [{"service": {"id": "srv-one", "ownerId": WORKSPACE_ID, "name": "service-one"}, "cursor": "page-two"}]
         second = [{"service": {"id": "srv-two", "ownerId": WORKSPACE_ID, "name": "service-two"}}]
