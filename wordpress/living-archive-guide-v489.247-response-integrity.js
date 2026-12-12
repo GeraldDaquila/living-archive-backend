@@ -1741,7 +1741,7 @@ function renderGuideAnswer(response) {
   return '<p>' + escapeHtml(text).replace(/\r?\n/g, '<br>') + '</p>';
 }
 
-function useGuideSubmit(event) {
+async function useGuideSubmit(event) {
 
   event.preventDefault();
 
