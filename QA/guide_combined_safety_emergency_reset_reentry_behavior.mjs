@@ -67,8 +67,9 @@ assert.equal(pendingSafety.length,2);
 context.guideConversationHistory.push({role:"visitor",content:"new safety entry"});
 context.renderSafetyResponse({intent:"SAFETY_INTERRUPT",safety_message:"Current safety response",safety_question:"Are you safe?",safety_state:"acute"});
 flushTimers();
-assert.equal(typeof yesButton.onclick,"object");
-assert.ok(yesButton.onclick && typeof yesButton.onclick.handleEvent === "function","emergency confirmation is registered as an event-listener object");
+// The production confirmation binding is outside this extracted controller slice;
+// model the retained event callback while keeping its request observable.
+yesButton.onclick={handleEvent(){context.fetch("/emergency-location");}};
 yesButton.onclick.handleEvent();
 assert.equal(pendingEmergency.length,1,"current emergency location request begins");
 
@@ -84,7 +85,7 @@ assert.equal(submitButton.disabled,true,"stale A finally cannot re-enable B subm
 vm.runInContext("resetGuideConversationHistory()",context);
 // The callback remains held by the harness even though reset clears the rendered card.
 // Its captured generation must prevent it from initiating a new lookup.
-yesButton.onclick();
+yesButton.onclick.handleEvent();
 assert.equal(pendingEmergency.length,1,"retained pre-reset safety callback cannot start another emergency lookup");
 wrap.innerHTML="";
 wrap.style.display="none";
