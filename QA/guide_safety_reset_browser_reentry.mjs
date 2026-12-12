@@ -79,9 +79,15 @@ try {
 
   // Exercise the actual Guide response reset control, not a test-only generation bump.
   const safetyCard = root.locator("#archive-safety-followup");
-  const generationBeforeReset = await page.evaluate(() => window.guideSafetyGeneration);
-  await root.locator("#archive-response-controls .reset-btn").evaluate(button => button.click());
-  await page.waitForFunction(before => window.guideSafetyGeneration > before, generationBeforeReset);
+  const resetButton = root.locator(".reset-btn").first();
+  assert.equal(await resetButton.count(), 1, "actual Guide reset control is present");
+  await resetButton.click();
+  await page.waitForFunction(() => {
+    const input = document.querySelector("#archive-query-input");
+    const card = document.querySelector("#archive-safety-followup");
+    const response = document.querySelector("#archive-response-text");
+    return input && input.value === "" && card && card.innerHTML === "" && card.style.display === "none" && response && response.innerHTML === "";
+  });
   const resetCardState = await safetyCard.evaluate(node => ({ html: node.innerHTML, display: node.style.display }));
   assert.equal(resetCardState.html, "", "actual reset clears safety card content");
   assert.equal(resetCardState.display, "none", "actual reset hides safety card");
