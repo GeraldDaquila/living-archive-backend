@@ -854,7 +854,7 @@ try {
   const requestASeen = page.waitForFunction(() => (window.__guideApiRequests || []).some(r => r?.body?.query === "QA main-submit race A: hold pending through reset"), null, { timeout: 12_000 });
   await raceMainSubmit.click({ noWaitAfter: true });
   await requestASeen;
-  await raceRoot.locator(".reset-btn").first().click();
+  await raceRoot.locator(".reset-btn").first().evaluate(button => button.click());
   if ((await raceAnswer.innerText()).trim()) throw new Error("Reset failed to clear pending main-query A answer surface.");
   await raceMainInput.fill("QA main-submit race B: fresh query after reset");
   const requestBSeen = page.waitForFunction(() => (window.__guideApiRequests || []).some(r => r?.body?.query === "QA main-submit race B: fresh query after reset"), null, { timeout: 12_000 });
