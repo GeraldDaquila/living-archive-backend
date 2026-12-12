@@ -1,0 +1,29 @@
+name: Guide Ordinary Follow-up Reset Browser Regression
+on:
+  push:
+    branches: [integration/safety-recovery-main-20261213]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guide-ordinary-followup-reset-browser-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-reset-race:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run exact v489.247 ordinary follow-up reset browser regression
+        run: node QA/guide_ordinary_followup_reset_browser.mjs
