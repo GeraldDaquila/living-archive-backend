@@ -119,8 +119,8 @@ try {
     window.__qaRetainedCountryNode = yes;
     return true;
   });
-  const retainedCountryYes = await page.evaluate(() => window.__qaRetainedCountryYes);
-  assert.equal(typeof retainedCountryYes, "function", "real country confirmation callback is retained for stale-owner regression");
+  const retainedCountryYesType = await page.evaluate(() => typeof window.__qaRetainedCountryYes);
+  assert.equal(retainedCountryYesType, "function", "real country confirmation callback is retained in browser context for stale-owner regression");
   await root.locator("#archive-ei-country-yes").click();
   await page.waitForFunction(() => window.__qaEmergencyPending === true);
 
@@ -137,7 +137,7 @@ try {
   });
   assert.equal(await page.evaluate(() => window.__qaResetClickSeen), true, "actual reset control click event was dispatched");
   const emergencyCallsAtReset = await page.evaluate(() => window.__qaEmergencyResolveCount);
-  retainedCountryYes();
+  await page.evaluate(() => window.__qaRetainedCountryYes());
   await page.waitForTimeout(50);
   assert.equal(await page.evaluate(() => window.__qaEmergencyResolveCount), emergencyCallsAtReset, "retained country-confirmation callback must not launch a new emergency lookup after reset");
   console.log("SHOW_CARD_TRACE", JSON.stringify(await page.evaluate(() => window.__qaShowCardTrace || [])));
