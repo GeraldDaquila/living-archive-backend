@@ -71,11 +71,13 @@ assert.equal(typeof yesButton.onclick,"function");
 yesButton.onclick();
 assert.equal(pendingEmergency.length,1,"current emergency location request begins");
 
-// Complete stale A during the new emergency flow.
-pendingSafety[0]({ok:true,status:200,json:async()=>({safety_message:"late A",safety_question:"old prompt"})});
+// Reject stale A during the new emergency flow. Its catch/finally must not
+// pop B from history, publish an error, unlock B, or re-enable B's button.
+pendingSafety[0]({ok:false,status:503,json:async()=>({})});
 await staleA;
-assert.equal(wrap.innerHTML.includes("late A"),false,"stale safety response cannot overwrite emergency card");
-assert.equal(context.guideSafetySubmissionInFlight,true,"stale A cannot release B submission lock");
+assert.deepEqual(Array.from(context.guideConversationHistory,x=>x.content),["new safety entry","follow-up B"],"stale A catch cannot pop B/new history");
+assert.equal(context.guideSafetySubmissionInFlight,true,"stale A finally cannot release B submission lock");
+assert.equal(submitButton.disabled,true,"stale A finally cannot re-enable B submit button");
 
 // Reset the shared controller while emergency lookup and B are pending.
 vm.runInContext("resetGuideConversationHistory()",context);
