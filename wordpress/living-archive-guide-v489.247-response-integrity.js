@@ -1552,6 +1552,12 @@ async function submitOrdinaryFollowup(panel, input, button, status) {
   var answer = String(input.value || '').trim();
   if (!answer) { input.focus(); return; }
 
+  /*
+   * Bind this follow-up to the current conversation generation. Reset may
+   * happen while either transport await is pending; stale work must not
+   * publish into the new/cleared conversation or alter its shared controls.
+   */
+  var requestToken = guideActiveRequestToken;
   guideOrdinaryFollowupInFlight = true;
   button.disabled = true;
   button.textContent = 'Sending…';
@@ -1565,8 +1571,11 @@ async function submitOrdinaryFollowup(panel, input, button, status) {
       conversation_continuation: true
     }, 'guide-followup');
 
+    if (requestToken !== guideActiveRequestToken) return;
     if (!res.ok) throw new Error('HTTP status ' + res.status);
     var data = await res.json();
+
+    if (requestToken !== guideActiveRequestToken) return;
 
     if (hasAuthoritativeSafetyPayload(data)) {
       guideConversationHistory.push({
@@ -1626,14 +1635,21 @@ async function submitOrdinaryFollowup(panel, input, button, status) {
       turns: guideConversationHistory.length
     });
   } catch (error) {
+    if (requestToken !== guideActiveRequestToken) return;
     guideConversationHistory.pop();
     status.textContent = 'Your reply could not be sent just now. Please try again.';
     console.error('The Guide ordinary follow-up failed.', error);
   } finally {
-    guideOrdinaryFollowupInFlight = false;
-    if (button.isConnected) {
-      button.disabled = false;
-      button.textContent = 'Reply';
+    /*
+     * A stale request must not release the in-flight lock or re-enable the
+     * old reply button after reset/new-generation work has started.
+     */
+    if (requestToken === guideActiveRequestToken) {
+      guideOrdinaryFollowupInFlight = false;
+      if (button.isConnected) {
+        button.disabled = false;
+        button.textContent = 'Reply';
+      }
     }
   }
 }
