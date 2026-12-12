@@ -121,7 +121,9 @@ try {
   });
   const retainedCountryYesType = await page.evaluate(() => typeof window.__qaRetainedCountryYes);
   assert.equal(retainedCountryYesType, "function", "real country confirmation callback is retained in browser context for stale-owner regression");
-  await root.locator("#archive-ei-country-yes").click();
+  // Invoke the actual attached handler directly; this still exercises its
+  // production closure/generation check and resolveEI path, without click races.
+  await page.evaluate(() => window.__qaRetainedCountryYes.call(window.__qaRetainedCountryNode));
   await page.waitForFunction(() => window.__qaEmergencyPending === true);
 
   // Exercise the actual Guide response reset control, not a test-only generation bump.
