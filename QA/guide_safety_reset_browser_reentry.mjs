@@ -98,6 +98,12 @@ try {
   await root.locator("#archive-safety-yes").click();
   // The first mocked emergency lookup returns a country-confirmation card; confirm it to begin the held lookup.
   await root.locator("#archive-ei-country-yes").waitFor({ state: "visible", timeout: 12000 });
+  // Controller assigns the country-confirmation onclick inside a short setTimeout.
+  // Wait for that real callback before clicking, so the held second lookup starts.
+  await page.waitForFunction(() => {
+    const yes = document.querySelector("#archive-ei-country-yes");
+    return typeof yes?.onclick === "function";
+  });
   await root.locator("#archive-ei-country-yes").click();
   await page.waitForFunction(() => window.__qaEmergencyPending === true);
 
