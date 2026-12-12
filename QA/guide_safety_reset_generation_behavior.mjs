@@ -46,6 +46,7 @@ context.guideSafetyActive = true;
 context.guideSafetyQuestion = "new safety prompt";
 context.guideSafetyState = "acute_followthrough";
 input.value="B";
+context.guideSafetyActive = true; // Simulate a new active safety lane after reset.
 const second = context.submitSafetyFollowup();
 assert.equal(pending.length,2,"B can start after reset");
 
