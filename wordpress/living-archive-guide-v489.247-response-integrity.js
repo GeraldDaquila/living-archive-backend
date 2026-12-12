@@ -1451,6 +1451,13 @@ function resetGuideConversationHistory() {
 
   guideConversationHistory = [];
 
+  /*
+   * Release the ordinary follow-up lock for the newly reset generation.
+   * The stale request's finally block is deliberately fenced and cannot
+   * release this lock on behalf of an older generation.
+   */
+  guideOrdinaryFollowupInFlight = false;
+
   guideSafetyActive = false;
   guideSafetyQuestion = '';
   guideSafetyState = '';
