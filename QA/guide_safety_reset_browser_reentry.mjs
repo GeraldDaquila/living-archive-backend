@@ -54,9 +54,10 @@ try {
   await root.waitFor({ state: "attached" });
   await root.locator("#archive-query-input").fill("I may hurt myself and need immediate help");
   await root.locator("#archive-submit-btn").click();
-  await page.waitForFunction(() => window.__qaQueryCalled === true, { timeout: 12000 });
-  const debug = await page.evaluate(() => ({ queryCalled: window.__qaQueryCalled, response: document.querySelector("#archive-response-text")?.innerText, card: document.querySelector("#archive-safety-followup")?.innerHTML, errors: window.__qaErrors }));
+  await page.waitForTimeout(500);
+  const debug = await page.evaluate(() => ({ queryCalled: window.__qaQueryCalled, response: document.querySelector("#archive-response-text")?.innerText, card: document.querySelector("#archive-safety-followup")?.innerHTML, errors: window.__qaErrors, controller: document.querySelector(".archive-stage-wrapper[data-guide-instance=\\\"woody\\\"]")?.__USE_GUIDE_FRONTEND_CONTROLLER__, buttonDisabled: document.querySelector("#archive-submit-btn")?.disabled, input: document.querySelector("#archive-query-input")?.value }));
   console.log("DEBUG SAFETY SUBMISSION", JSON.stringify(debug));
+  assert.equal(debug.queryCalled, true, "Guide submit should reach mocked USE fetch");
   await page.waitForFunction(() => document.querySelector("#archive-safety-yes") !== null, { timeout: 12000 });
   const yes = root.locator("#archive-safety-yes");
   await yes.waitFor({ state: "visible", timeout: 5000 });
