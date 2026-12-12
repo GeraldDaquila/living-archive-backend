@@ -9,9 +9,10 @@ const resetStart = source.indexOf("function resetGuideConversationHistory()");
 const resetEnd = source.indexOf("\nfunction handleResponseControl", resetStart);
 assert.ok(submitStart >= 0 && submitEnd > submitStart && resetStart >= 0 && resetEnd > resetStart);
 
-let resolveA, resolveB;
 const pending = [];
-const input = { value: "A", focus(){} };
+const timers = [];
+let focusCalls = 0;
+const input = { value: "A", focus(){ focusCalls++; } };
 const button = { disabled:false, classList:{add(){},remove(){}} };
 const responseText = { innerHTML:"" };
 const context = {
@@ -25,7 +26,7 @@ const context = {
   guideSafetyCountry:"",
   guideConversationHistory:[],
   document:{getElementById(id){return id==="archive-safety-input"?input:id==="archive-safety-submit-btn"?button:id==="archive-response-text"?responseText:null;}},
-  window:{setTimeout(){}},
+  window:{setTimeout(fn,delay){timers.push({fn,delay});return timers.length;}},
   fetchUSE(){return new Promise(resolve=>pending.push(resolve));},
   hasAuthoritativeSafetyPayload(data){return !!data.safety_message;},
   renderSafetyResponse(data){context.rendered=data.safety_message;},
@@ -55,4 +56,9 @@ await second;
 assert.deepEqual(Array.from(context.guideConversationHistory, item=>item.content),["B","current B"]);
 assert.equal(context.rendered,"current B");
 assert.equal(context.guideSafetySubmissionInFlight,false);
-console.log("PASS: safety follow-up A -> reset -> B -> late A cannot overwrite B");
+assert.equal(timers.length,1,"current B schedules a delayed focus callback");
+// Reset in the 50ms gap before the callback runs, then execute the queued callback.
+vm.runInContext("resetGuideConversationHistory()",context);
+timers.shift().fn();
+assert.equal(focusCalls,0,"delayed focus from B must not refocus the safety input after reset");
+console.log("PASS: stale A cannot overwrite B; delayed B focus remains inert after reset");
