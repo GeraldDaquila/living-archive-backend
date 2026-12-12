@@ -77,13 +77,14 @@ try {
   await root.locator("#archive-ei-country-yes").click();
   await page.waitForFunction(() => window.__qaEmergencyPending === true);
 
-  // Exercise the actual Guide reset control, not a test-only generation bump.
-  await root.locator(".reset-btn").first().evaluate(button => button.click());
+  // Exercise the actual Guide response reset control, not a test-only generation bump.
   const safetyCard = root.locator("#archive-safety-followup");
-  await page.waitForFunction(() => {
-    const node = document.querySelector("#archive-safety-followup");
-    return node && node.innerHTML === "" && node.style.display === "none";
-  });
+  const generationBeforeReset = await page.evaluate(() => window.guideSafetyGeneration);
+  await root.locator("#archive-response-controls .reset-btn").evaluate(button => button.click());
+  await page.waitForFunction(before => window.guideSafetyGeneration > before, generationBeforeReset);
+  const resetCardState = await safetyCard.evaluate(node => ({ html: node.innerHTML, display: node.style.display }));
+  assert.equal(resetCardState.html, "", "actual reset clears safety card content");
+  assert.equal(resetCardState.display, "none", "actual reset hides safety card");
   const resolve = await page.evaluate(() => window.__qaResolveEmergency);
   assert.equal(typeof resolve, "function", "mock emergency response is still held pending");
   await page.evaluate(() => window.__qaResolveEmergency({
@@ -95,8 +96,7 @@ try {
     })
   }));
   await page.waitForTimeout(100);
-  assert.equal(await safetyCard.evaluate(node => node.innerHTML), "", "late emergency result must not repopulate reset safety card");
-  assert.equal(await safetyCard.evaluate(node => node.style.display), "none", "late emergency result must not reopen reset safety card");
+  assert.deepEqual(await safetyCard.evaluate(node => ({ html: node.innerHTML, display: node.style.display })), resetCardState, "late emergency result must not mutate or reopen reset safety card");
   assert.equal(await root.locator("#archive-response-text").innerText(), "", "reset response area remains empty after stale lookup");
   assert.deepEqual(pageErrors, [], "browser page should remain free of uncaught errors");
   console.log("PASS: actual Guide safety Yes callback -> country confirmation -> pending mocked emergency lookup -> actual reset control -> late lookup remains inert");
