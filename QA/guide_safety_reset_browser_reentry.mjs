@@ -12,6 +12,7 @@ const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage();
 page.setDefaultTimeout(8000);
 let resolveEmergency;
+let emergencyResolveCount = 0;
 const pageErrors = [];
 page.on("pageerror", error => pageErrors.push(error.message));
 
@@ -41,6 +42,13 @@ try {
           });
         }
         if (url.includes("/wp-json/living-archive/emergency/v1/resolve")) {
+          emergencyResolveCount++;
+          if (emergencyResolveCount === 1) {
+            return Promise.resolve({
+              ok: true, status: 200,
+              json: () => Promise.resolve({ location: { country: { value: "PH" } } })
+            });
+          }
           window.__qaEmergencyPending = true;
           return new Promise(resolve => { window.__qaResolveEmergency = resolve; });
         }
@@ -61,15 +69,12 @@ try {
   });
   await root.locator("#archive-query-input").fill("I may hurt myself and need immediate help");
   await root.locator("#archive-submit-btn").click();
-  // Safety Yes/No card is installed asynchronously by the production controller callback.
-  await page.waitForTimeout(700);
-  const debug = await page.evaluate(() => ({ queryCalled: window.__qaQueryCalled, response: document.querySelector("#archive-response-text")?.innerText, card: document.querySelector("#archive-safety-followup")?.innerHTML, errors: window.__qaErrors, controller: document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']")?.__USE_GUIDE_FRONTEND_CONTROLLER__, buttonDisabled: document.querySelector("#archive-submit-btn")?.disabled, input: document.querySelector("#archive-query-input")?.value }));
-  console.log("DEBUG SAFETY SUBMISSION", JSON.stringify(debug));
-  assert.equal(debug.queryCalled, true, "Guide submit should reach mocked USE fetch");
-  await page.waitForFunction(() => document.querySelector("#archive-safety-yes") !== null, { timeout: 12000 });
-  const yes = root.locator("#archive-safety-yes");
-  await yes.waitFor({ state: "visible", timeout: 5000 });
-  await yes.click();
+  // The current production controller renders its safety Yes/No card after the initial safety response.
+  await root.locator("#archive-safety-yes").waitFor({ state: "visible", timeout: 12000 });
+  await root.locator("#archive-safety-yes").click();
+  // The first mocked emergency lookup returns a country-confirmation card; confirm it to begin the held lookup.
+  await root.locator("#archive-ei-country-yes").waitFor({ state: "visible", timeout: 12000 });
+  await root.locator("#archive-ei-country-yes").click();
   await page.waitForFunction(() => window.__qaEmergencyPending === true);
 
   // Exercise the actual Guide reset control, not a test-only generation bump.
@@ -94,7 +99,7 @@ try {
   assert.equal(await safetyCard.evaluate(node => node.style.display), "none", "late emergency result must not reopen reset safety card");
   assert.equal(await root.locator("#archive-response-text").innerText(), "", "reset response area remains empty after stale lookup");
   assert.deepEqual(pageErrors, [], "browser page should remain free of uncaught errors");
-  console.log("PASS: actual Guide safety Yes callback -> pending mocked emergency lookup -> actual reset control -> late lookup remains inert");
+  console.log("PASS: actual Guide safety Yes callback -> country confirmation -> pending mocked emergency lookup -> actual reset control -> late lookup remains inert");
   console.log("LIMIT: local candidate DOM/controller; emergency and answer endpoints mocked; no live provider/backend or WordPress deployment tested.");
 } finally {
   await browser.close();
