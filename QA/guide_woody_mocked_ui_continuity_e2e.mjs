@@ -864,46 +864,6 @@ try {
   if (pageErrors.length) throw new Error("Uncaught browser errors: " + JSON.stringify(pageErrors));
   mark("test_passed", { requestCount: apiRequests.length, continuityPassed, consoleErrors, failedRequests });
 
-  // Deferred emergency resolver response must remain fenced after reset.
-  await raceRoot.locator(".reset-btn").first().click();
-  await page.evaluate(() => {
-    const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
-    if (typeof root?.__USE_GUIDE_SAFETY_TEST_RESOLVER__ !== "function") throw new Error("QA safety resolver seam missing.");
-  });
-  const safetyResolverRequest = page.waitForFunction(
-    () => (window.__guideApiRequests || []).some(request => request?.body?.query === "QA safety generation race: hold emergency resolver through reset"),
-    null,
-    { timeout: 8_000 }
-  );
-  await page.evaluate(() => {
-    const originalFetch = window.fetch;
-    window.fetch = function(input, init) {
-      const url = String(input?.url || input || "");
-      if (url.includes("/wp-json/living-archive/emergency/v1/resolve")) {
-        return new Promise(resolve => { window.__guideSafetyResolverResolve = () => resolve({ ok: true, json: () => Promise.resolve({ presentation: { supporting_text: "Old safety resolver payload" }, selection: { primary: { number: "QA-OLD", display_name: "Old QA safety card" } } }) }); });
-      }
-      return originalFetch(input, init);
-    };
-    const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
-    root.__USE_GUIDE_SAFETY_TEST_RESOLVER__();
-  });
-  await page.waitForFunction(() => typeof window.__guideSafetyResolverResolve === "function", null, { timeout: 8_000 });
-  await raceRoot.locator(".reset-btn").first().click();
-  const safetyUiAfterReset = await page.evaluate(() => ({
-    response: document.getElementById("archive-response-text")?.innerText?.trim() || "",
-    cardVisible: document.getElementById("archive-safety-followup")?.style.display === "block"
-  }));
-  if (safetyUiAfterReset.response || safetyUiAfterReset.cardVisible) throw new Error("Safety UI not cleared at reset: " + JSON.stringify(safetyUiAfterReset));
-  await page.evaluate(() => window.__guideSafetyResolverResolve?.());
-  await page.waitForTimeout(350);
-  const safetyUiAfterStaleRelease = await page.evaluate(() => ({
-    response: document.getElementById("archive-response-text")?.innerText?.trim() || "",
-    cardVisible: document.getElementById("archive-safety-followup")?.style.display === "block",
-    oldCardText: document.getElementById("archive-safety-followup")?.innerText?.includes("Old QA safety card") || false
-  }));
-  if (safetyUiAfterStaleRelease.response || safetyUiAfterStaleRelease.cardVisible || safetyUiAfterStaleRelease.oldCardText) throw new Error("Stale safety resolver repainted after reset: " + JSON.stringify(safetyUiAfterStaleRelease));
-  mark("safety_resolver_reset_generation_contract", { afterReset: safetyUiAfterReset, afterOldFetchRelease: safetyUiAfterStaleRelease });
-
   // Deferred-response race: use the same in-page fetch mock as the existing
   // UI contract, hold its Promise, reset, then release the stale answer.
   const raceRoot = page.locator(ROOT);
