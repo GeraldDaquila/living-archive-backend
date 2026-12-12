@@ -1765,9 +1765,6 @@ function useGuideSubmit(event) {
     return;
   }
 
-  var requestToken = ++guideRequestSequence;
-  guideActiveRequestToken = requestToken;
-
   if (guideSafetyActive) {
 
     var safetyInput =
@@ -1783,6 +1780,8 @@ function useGuideSubmit(event) {
   }
 
   resetGuideConversationHistory();
+  var requestToken = ++guideRequestSequence;
+  guideActiveRequestToken = requestToken;
   guideLastRecommendation = null;
 
   guideConversationHistory.push({
