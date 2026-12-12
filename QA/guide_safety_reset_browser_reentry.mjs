@@ -84,14 +84,18 @@ try {
   // Controller generation is closure-local, not exposed on window. Validate the
   // real reset via its observable UI effects instead of a nonexistent global.
   await resetButton.evaluate(button => button.click());
-  await page.waitForFunction(() => document.querySelector("#archive-query-input")?.value === "");
-  const resetUi = await page.evaluate(() => {
-    const input = document.querySelector("#archive-query-input");
-    const card = document.querySelector("#archive-safety-followup");
-    const response = document.querySelector("#archive-response-text");
+  await root.locator("#archive-query-input").waitFor({ state: "attached" });
+  await page.waitForFunction(selector => {
+    const root = document.querySelector(selector);
+    return root?.querySelector("#archive-query-input")?.value === "";
+  }, rootSelector);
+  const resetUi = await root.evaluate(node => {
+    const input = node.querySelector("#archive-query-input");
+    const card = node.querySelector("#archive-safety-followup");
+    const response = node.querySelector("#archive-response-text");
     return { input: input?.value, cardHtml: card?.innerHTML, cardDisplay: card?.style.display, responseHtml: response?.innerHTML,
-      responseBoxDisplay: document.querySelector("#archive-response-box")?.style.display,
-      safetyResourcesHtml: document.querySelector("#archive-safety-resources")?.innerHTML };
+      responseBoxDisplay: node.querySelector("#archive-response-box")?.style.display,
+      safetyResourcesHtml: node.querySelector("#archive-safety-resources")?.innerHTML };
   });
   assert.equal(resetUi.cardHtml, "", "actual reset clears safety card content");
   assert.equal(resetUi.cardDisplay, "none", "actual reset hides safety card");
@@ -99,9 +103,7 @@ try {
   assert.equal(resetUi.responseBoxDisplay, "none", "actual reset hides response box");
   assert.equal(resetUi.safetyResourcesHtml, "", "actual reset clears safety resource content");
 
-  const resetCardState = await safetyCard.evaluate(node => ({ html: node.innerHTML, display: node.style.display }));
-  assert.equal(resetCardState.html, "", "actual reset clears safety card content");
-  assert.equal(resetCardState.display, "none", "actual reset hides safety card");
+
   const resolve = await page.evaluate(() => window.__qaResolveEmergency);
   assert.equal(typeof resolve, "function", "mock emergency response is still held pending");
   await page.evaluate(() => window.__qaResolveEmergency({
