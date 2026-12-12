@@ -1935,7 +1935,6 @@ async function useGuideSubmit(event) {
   guideOrdinaryFollowupGeneration++;
   guideOrdinaryFollowupInFlight = false;
   var resetGeneration = guideResetGeneration;
-  var resetGeneration = guideResetGeneration;
 
   if (guideSafetyActive) {
 
@@ -1998,8 +1997,6 @@ async function useGuideSubmit(event) {
       requestAnimationFrame(resolve);
     });
   }
-
-  if (guideActiveRequestToken !== requestToken || resetGeneration !== guideResetGeneration) return;
 
   if (guideActiveRequestToken !== requestToken || resetGeneration !== guideResetGeneration) return;
 
