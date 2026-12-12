@@ -1,0 +1,69 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { chromium } from "playwright";
+
+const markup = readFileSync("wordpress/guide/woody-snippet-76926-universal.html", "utf8")
+  .replace(/<script\\s+defer\\s+src="https:\\/\\/geralddaquila\\.com\\/wp-content\\/plugins\\/living-archive-answer-doorway-standard\\/assets\\/guide-controller-v489\\.335\\.js[^"]*"[^>]*><\\/script>/i, "");
+const css = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css", "utf8");
+const helper = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.js", "utf8");
+const controller = readFileSync("wordpress/living-archive-guide-v489.247-response-integrity.js", "utf8");
+const root = ".archive-stage-wrapper[data-guide-instance='woody']";
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage();
+page.setDefaultTimeout(10000);
+let calls = 0;
+let resolveSafety;
+const errors = [];
+page.on("pageerror", e => errors.push(e.message));
+page.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
+
+try {
+  await page.setContent("<!doctype html><html><head><meta charset='utf-8'></head><body>" + markup + "</body></html>");
+  await page.addStyleTag({content:css});
+  await page.addScriptTag({content:helper});
+  await page.addScriptTag({content:controller});
+  await page.evaluate(() => {
+    const nativeFetch = window.fetch.bind(window);
+    window.fetch = function(input, init) {
+      if (!String(input?.url || input || "").includes("/api/query")) return nativeFetch(input, init);
+      window.__calls = (window.__calls || 0) + 1;
+      const n = window.__calls;
+      if (n === 2) return new Promise(resolve => {
+        window.__resolveSafety = () => resolve({ok:true,status:200,json:()=>Promise.resolve({
+          intent:"SAFETY_INTERRUPT", safety_message:"Stale safety result.", safety_question:"Stale question?",
+          safety_state:"acute_followthrough", safety_release_ready:false, safety_resources:[]
+        })});
+      });
+      const data = n === 1 ? {
+        ok:true, query:"I need urgent support",
+        intent:"SAFETY_INTERRUPT", safety_message:"Let's focus on your immediate safety.",
+        safety_question:"Are you in immediate danger right now?",
+        safety_state:"acute_followthrough", safety_release_ready:false, safety_resources:[]
+      } : {ok:true,query:"Fresh after reset",response:"Fresh ordinary response after reset."};
+      return Promise.resolve({ok:true,status:200,json:()=>Promise.resolve(data)});
+    };
+  });
+
+  await page.locator(root+" #archive-query-input").fill("I need urgent support");
+  await page.locator(root+" #archive-submit-btn").click();
+  await page.locator(root+" #archive-safety-followup").waitFor({state:"visible"});
+  await page.locator(root+" #archive-safety-input").fill("Yes, I'm in danger");
+  await page.locator(root+" #archive-safety-submit-btn").click();
+  await page.waitForFunction(() => typeof window.__resolveSafety === "function");
+  await page.locator(root+" .reset-btn").waitFor({state:"visible"});
+  await page.locator(root+" .reset-btn").click();
+  await page.locator(root+" #archive-query-input").waitFor({state:"visible"});
+  await page.evaluate(() => window.__resolveSafety());
+  await page.waitForTimeout(150);
+  assert.equal(await page.locator(root+" #archive-response-text").innerText(),"",
+    "stale safety follow-up must not republish response after reset");
+  assert.equal(await page.locator(root+" #archive-safety-followup").evaluate(el=>el.style.display),"none",
+    "stale safety follow-up must not recreate safety question");
+  assert.equal(await page.locator(root+" #archive-safety-resources").evaluate(el=>el.style.display),"none",
+    "stale safety follow-up must not republish resources");
+  await page.locator(root+" #archive-query-input").fill("Fresh after reset");
+  await page.locator(root+" #archive-submit-btn").click();
+  await page.locator(root+" #archive-response-text").getByText("Fresh ordinary response after reset.").waitFor();
+  assert.deepEqual(errors,[],"browser page should have no uncaught JS errors");
+  console.log("PASS: delayed safety follow-up discarded after reset; fresh ordinary query renders");
+} finally { await browser.close(); }
