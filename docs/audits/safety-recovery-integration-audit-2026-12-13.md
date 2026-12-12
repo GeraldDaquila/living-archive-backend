@@ -163,3 +163,10 @@ The integration candidate now fences both ordinary and safety follow-up async co
 - Static ownership contract passed: run #49042989729.
 
 These are candidate branch browser/static tests with mocked API responses. They do not establish live Render/provider/Pinecone behavior, production deployment acceptance, or end-to-end visitor reachability for reset while safety mode is active. Release remains HOLD pending live-path and correlated UI acceptance.
+
+
+## Source-branch emergency country resolver async ownership audit (2026-12-13)
+
+Reviewed the stale safety branch's `resolveSafetyCountryResource(countryInput, actionButton)` against the current integration controller's generation fencing. The resolver performs a direct POST to `/wp-json/living-archive/emergency/v1/resolve`, awaits the response and JSON, then mutates shared safety state (`guideSafetyCountry`, `guideSafetyLocationRequired`, `guideSafetyDeferredLocation`), resource DOM, location fields, and safety follow-up visibility. Its source-branch implementation does not capture a request-generation token or check ownership after either await. It also uses a captured action button for success/failure UI changes.
+
+This is not safe to port unchanged: a reset or newer interaction during resolver latency could allow stale resource publication or stale button-state writes. Before recovering the country-confirmation/resource handoff, refactor it to use current-main generation ownership and guard every post-await shared-state/DOM publication, catch path, and finally/button state. Add browser cases for resolver delay + reset, delay + newer interaction, no verified number/failure, location refusal, confirmed country success, and double submission. The endpoint response contract (`selection.primary.number` plus verification metadata) still needs independent confirmation against the live WordPress resolver implementation; source-branch assumptions are not endpoint evidence. No resolver code ported in this audit step.
