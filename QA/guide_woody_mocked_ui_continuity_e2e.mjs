@@ -993,10 +993,13 @@ try {
   );
   await raceMainSubmit.click({ noWaitAfter: true });
   await resolverRaceFreshRequestSeen;
+  const resolverRaceFreshRequestState = await page.evaluate(() => ({
+    requestCount: window.__guideApiRequests?.length || 0,
+    responseText: document.querySelector("#archive-response-text")?.innerText?.trim() || ""
+  }));
   mark("resolver_reset_race_fresh_query_request_seen", {
     query: resolverRaceFreshQuery,
-    requestCount: window.__guideApiRequests?.length || 0,
-    responseTextBeforeFreshAnswer: (await raceAnswer.innerText()).trim()
+    ...resolverRaceFreshRequestState
   });
   await page.waitForFunction(
     () => (document.querySelector("#archive-response-text")?.innerText || "").includes("Fresh main query B answer.") ||
