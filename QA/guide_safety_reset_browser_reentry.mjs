@@ -60,7 +60,9 @@ try {
   await page.addScriptTag({ content: helper });
   const instrumentedController = controller
     .replace("function handleResponseControl() {", "function handleResponseControl() { window.__qaResponseControlInvoked = true;")
-    .replace("function resetArchiveSearch() {", "function resetArchiveSearch() { window.__qaResetFunctionInvoked = true;");
+    .replace("function resetArchiveSearch() {", "function resetArchiveSearch() { window.__qaResetFunctionInvoked = true;")
+    .replace("var resetButton = guideRoot.querySelector('.reset-btn');", "var resetButton = guideRoot.querySelector('.reset-btn'); window.__qaResetBindFound = !!resetButton; window.__qaResetBindRoot = guideRoot;")
+    .replace("resetButton.addEventListener('click', function (event) {", "resetButton.addEventListener('click', function (event) { window.__qaBoundResetHandlerInvoked = true;");
   assert.notEqual(instrumentedController, controller, "response-control and reset instrumentation targets exist in candidate source");
   await page.addScriptTag({ content: instrumentedController });
   const root = page.locator(rootSelector);
@@ -96,7 +98,7 @@ try {
   console.log("RESET_HANDLER_DIAGNOSTIC", JSON.stringify(await page.evaluate(() => ({
     resetFunctionAvailable: window.__qaResetFunctionAvailable,
     responseControlInvoked: window.__qaResponseControlInvoked === true,
-    resetFunctionInvoked: window.__qaResetFunctionInvoked === true
+    resetFunctionInvoked: window.__qaResetFunctionInvoked === true,\n    boundResetHandlerInvoked: window.__qaBoundResetHandlerInvoked === true,\n    resetBindFound: window.__qaResetBindFound === true,\n    resetBindRootMatches: window.__qaResetBindRoot === document.querySelector('.archive-stage-wrapper[data-guide-instance=\\'woody\\']')
   }))));
   try {
     await page.waitForFunction(selector => {
