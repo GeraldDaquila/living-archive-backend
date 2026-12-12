@@ -8,6 +8,7 @@ on:
     paths:
       - 'wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js'
       - 'QA/guide_safety_reset_generation_contract.mjs'
+      - 'QA/guide_safety_reset_generation_behavior.mjs'
       - '.github/workflows/guide-safety-reset-generation-contract.yml'
   workflow_dispatch:
 
@@ -24,5 +25,7 @@ jobs:
           node-version: '20'
       - name: Safety reset generation contract
         run: node QA/guide_safety_reset_generation_contract.mjs
+      - name: Safety reset generation behavior
+        run: node QA/guide_safety_reset_generation_behavior.mjs
       - name: Existing controller source contract
         run: node QA/guide_controller_acceptance_source_contract.mjs
