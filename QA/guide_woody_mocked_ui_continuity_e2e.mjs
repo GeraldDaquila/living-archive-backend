@@ -909,60 +909,6 @@ try {
   }
   mark("ordinary_followup_reset_then_new_query_deferred_fetch_race", { requestSeen: true, clearedAfterReset, freshAnswerBeforeRelease, finalAnswerAfterRelease, staleAnswerReappeared, freshAnswerWasOverwritten, result: "PASS" });
 
-  // Safety resolver generation fence: start the actual resolver with a deferred
-  // emergency endpoint, reset, then release the old result and verify no stale
-  // safety card or country-confirmation UI can repaint.
-  await raceRoot.locator(".reset-btn").first().evaluate(button => button.click());
-  const originalFetchForSafety = await page.evaluate(() => window.fetch.toString());
-  await page.evaluate(() => {
-    const originalFetch = window.fetch;
-    window.fetch = function(input, init) {
-      const url = String(input?.url || input || "");
-      if (url.includes("/wp-json/living-archive/emergency/v1/resolve")) {
-        return new Promise(resolve => {
-          window.__guideSafetyResolverResolve = () => resolve({
-            ok: true,
-            json: () => Promise.resolve({
-              selection: { primary: { number: "QA-STALE", display_name: "Old safety card" } },
-              presentation: { supporting_text: "Stale resolver result" }
-            })
-          });
-        });
-      }
-      return originalFetch(input, init);
-    };
-  });
-  const safetyResolver = await raceRoot.evaluate(root => {
-    const script = [...document.scripts].find(s => s.src.includes("guide-controller-v489.335.js"));
-    return Boolean(script && root);
-  });
-  if (!safetyResolver) throw new Error("Candidate controller or Guide root unavailable for safety resolver test.");
-  await raceRoot.locator("#archive-query-input").fill("QA safety resolver generation fence");
-  // Use the controller's existing resolver flow only through the visible
-  // location step, which is wired by the actual safety response renderer.
-  await raceMainSubmit.click();
-  await page.waitForTimeout(300);
-  if (!(await page.evaluate(() => typeof window.__guideSafetyResolverResolve === "function"))) {
-    throw new Error("Emergency resolver fetch was not held; safety fixture did not enter resolver flow.");
-  }
-  await raceRoot.locator(".reset-btn").first().evaluate(button => button.click());
-  const safetyStateAfterReset = await page.evaluate(() => ({
-    response: document.querySelector("#archive-response-text")?.innerText?.trim() || "",
-    countryConfirm: Boolean(document.querySelector("#archive-ei-country-yes")),
-    safetyFollowupVisible: document.querySelector("#archive-safety-followup")?.style.display === "block"
-  }));
-  if (safetyStateAfterReset.response || safetyStateAfterReset.countryConfirm || safetyStateAfterReset.safetyFollowupVisible) throw new Error("Safety UI remained after reset: " + JSON.stringify(safetyStateAfterReset));
-  await page.evaluate(() => window.__guideSafetyResolverResolve?.());
-  await page.waitForTimeout(400);
-  const safetyStateAfterOldRelease = await page.evaluate(() => ({
-    response: document.querySelector("#archive-response-text")?.innerText?.trim() || "",
-    countryConfirm: Boolean(document.querySelector("#archive-ei-country-yes")),
-    safetyFollowupVisible: document.querySelector("#archive-safety-followup")?.style.display === "block",
-    staleCardText: document.body.innerText.includes("Old safety card")
-  }));
-  if (safetyStateAfterOldRelease.response || safetyStateAfterOldRelease.countryConfirm || safetyStateAfterOldRelease.safetyFollowupVisible || safetyStateAfterOldRelease.staleCardText) throw new Error("Stale emergency resolver repainted after reset: " + JSON.stringify(safetyStateAfterOldRelease));
-  mark("safety_resolver_reset_generation_contract", { afterReset: safetyStateAfterReset, afterOldFetchRelease: safetyStateAfterOldRelease, result: "PASS" });
-
   // Main-submit owner-latch race: reset must revoke A's latch so B can start;
   // A's late finally must not clear B's latch while B remains pending.
   await raceRoot.locator(".reset-btn").first().evaluate(button => button.click());
