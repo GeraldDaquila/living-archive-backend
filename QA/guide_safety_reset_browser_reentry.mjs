@@ -67,7 +67,7 @@ try {
   await page.addScriptTag({ content: helper });
   const instrumentedController = controller
     .replace("function bootGuideWoodyController() {", "function bootGuideWoodyController() { window.__qaBootEntered = (window.__qaBootEntered || 0) + 1;")
-    .replace("var guideRoot = nativeDocument.querySelector('.archive-stage-wrapper[data-guide-instance=\"woody\"]');", "var guideRoot = nativeDocument.querySelector('.archive-stage-wrapper[data-guide-instance=\"woody\"]'); window.__qaBootRootFound = !!guideRoot; window.__qaBootDOMSnapshot = { documentButtons: nativeDocument.querySelectorAll('.reset-btn').length, rootButtons: guideRoot?.querySelectorAll('.reset-btn').length || 0, rootMarkupHasButton: guideRoot?.innerHTML.includes('reset-btn') || false };")
+    .replace("var guideRoot = nativeDocument.querySelector('.archive-stage-wrapper[data-guide-instance=\"woody\"]');", "var guideRoot = nativeDocument.querySelector('.archive-stage-wrapper[data-guide-instance=\"woody\"]'); window.__qaBootRootFound = !!guideRoot; window.__qaBootDOMSnapshot = { documentButtons: nativeDocument.querySelectorAll('.reset-btn').length, rootButtons: guideRoot?.querySelectorAll('.reset-btn').length || 0, rootMarkupHasButton: guideRoot?.innerHTML.includes('reset-btn') || false }; window.__qaDOMMutationTrace = []; if (guideRoot) { new MutationObserver(function(records) { records.forEach(function(record) { window.__qaDOMMutationTrace.push({type: record.type, target: record.target?.nodeName, removed: Array.from(record.removedNodes || []).map(function(node) { return node.nodeName + ':' + (node.className || node.id || '') + ':' + (node.outerHTML || '').slice(0,160); }), added: Array.from(record.addedNodes || []).map(function(node) { return node.nodeName + ':' + (node.className || node.id || '') + ':' + (node.outerHTML || '').slice(0,160); }), buttonsNow: guideRoot.querySelectorAll('.reset-btn').length, controlsNow: !!guideRoot.querySelector('#archive-response-controls') }); }); }).observe(guideRoot, {subtree:true, childList:true, attributes:true, attributeFilter:['class','style','id']}); }")
     .replace("var resetButton = guideRoot.querySelector('.reset-btn');", "var resetButton = guideRoot.querySelector('.reset-btn'); window.__qaResetBindFound = !!resetButton; window.__qaResetBindCount = guideRoot.querySelectorAll('.reset-btn').length; window.__qaResetDocumentCount = nativeDocument.querySelectorAll('.reset-btn').length; window.__qaResetControlsFound = !!nativeDocument.querySelector('#archive-response-controls'); window.__qaResetRootContainsControls = !!guideRoot.querySelector('#archive-response-controls'); window.__qaResetRootHTMLHasButton = guideRoot.innerHTML.includes('reset-btn'); window.__qaResetBindRoot = guideRoot;")
     .replace("function resetArchiveSearch() {", "function resetArchiveSearch() { window.__qaResetFunctionInvoked = true;")
     .replace("var resetButton = guideRoot.querySelector('.reset-btn');", "var resetButton = guideRoot.querySelector('.reset-btn'); window.__qaResetBindFound = !!resetButton; window.__qaResetBindRoot = guideRoot;")
@@ -118,7 +118,8 @@ try {
     resetControlsFound: window.__qaResetControlsFound === true,
     resetRootContainsControls: window.__qaResetRootContainsControls === true,
     resetRootHTMLHasButton: window.__qaResetRootHTMLHasButton === true,
-    resetBindRootMatches: window.__qaResetBindRoot === document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']")
+    resetBindRootMatches: window.__qaResetBindRoot === document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']"),
+    domMutationTrace: window.__qaDOMMutationTrace || []
   }))));
   try {
     await page.waitForFunction(selector => {
