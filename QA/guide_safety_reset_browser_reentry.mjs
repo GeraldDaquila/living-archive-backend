@@ -65,6 +65,12 @@ try {
   });
   await page.addStyleTag({ content: css });
   await page.addScriptTag({ content: helper });
+  // The markup/helper may set the scoped-loaded marker before the controller script executes.
+  // Preserve the real boot path but clear this stale fixture marker before loading controller.
+  await page.evaluate(() => {
+    const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
+    if (root) delete root.dataset.useScopedControllerLoaded;
+  });
   const instrumentedController = controller
     .replace("function bootGuideWoodyController() {", "function bootGuideWoodyController() { window.__qaBootEntered = (window.__qaBootEntered || 0) + 1;")
     .replace("if (guideRoot.dataset.useScopedControllerLoaded === '1') return true;", "window.__qaScopedControllerAlreadyLoaded = guideRoot.dataset.useScopedControllerLoaded === '1'; window.__qaRootLoadedDataset = guideRoot.dataset.useScopedControllerLoaded || null; if (guideRoot.dataset.useScopedControllerLoaded === '1') return true;")
