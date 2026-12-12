@@ -52,7 +52,7 @@ jobs:
           PYTHONPATH: .
         run: |
           mkdir -p artifacts
-          python -m pytest -q --junitxml=artifacts/pytest-junit.xml
+          timeout --signal=TERM --kill-after=60s 20m python -m pytest -q --junitxml=artifacts/pytest-junit.xml
       - name: Build exact failure-node inventory
         if: always()
         run: |
