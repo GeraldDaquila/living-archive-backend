@@ -44,7 +44,7 @@ const context = {
   fetch(){return new Promise(resolve=>pendingEmergency.push(resolve));},
   fetchUSE(){return new Promise(resolve=>pendingSafety.push(resolve));},
   hasAuthoritativeSafetyPayload(data){return !!data.safety_message;},
-  renderSafetyResponse(){},
+  renderSafetyResponse(){wrap.innerHTML='id="archive-safety-yes" id="archive-ei-country-yes"';},
   setSafetyFollowupVisible(){},
   escapeHtml(x){return String(x);},
   console:{warn(){},info(){},error(){}}
