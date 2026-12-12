@@ -89,13 +89,26 @@ try {
     button.click();
   });
   assert.equal(await page.evaluate(() => window.__qaResetClickSeen), true, "actual reset control click event was dispatched");
-  await page.waitForFunction(selector => {
-    const root = document.querySelector(selector);
-    const input = root?.querySelector("#archive-query-input");
-    const card = root?.querySelector("#archive-safety-followup");
-    const response = root?.querySelector("#archive-response-text");
-    return input?.value === "" && card?.innerHTML === "" && card?.style.display === "none" && response?.innerHTML === "";
-  }, rootSelector, { timeout: 1500 });
+  try {
+    await page.waitForFunction(selector => {
+      const root = document.querySelector(selector);
+      const input = root?.querySelector("#archive-query-input");
+      const card = root?.querySelector("#archive-safety-followup");
+      const response = root?.querySelector("#archive-response-text");
+      return input?.value === "" && card?.innerHTML === "" && card?.style.display === "none" && response?.innerHTML === "";
+    }, rootSelector, { timeout: 1500 });
+  } catch (error) {
+    console.error("RESET_STATE_DIAGNOSTIC", JSON.stringify(await root.evaluate(node => {
+      const input = node.querySelector("#archive-query-input");
+      const card = node.querySelector("#archive-safety-followup");
+      const response = node.querySelector("#archive-response-text");
+      return { input: input?.value, cardHtml: card?.innerHTML, cardDisplay: card?.style.display,
+        responseHtml: response?.innerHTML, responseBoxDisplay: node.querySelector("#archive-response-box")?.style.display,
+        resourcesHtml: node.querySelector("#archive-safety-resources")?.innerHTML,
+        requestToken: node.dataset.requestToken, safetyWrapperDisplay: node.querySelector("#archive-safety-followup")?.style.display };
+    })));
+    throw error;
+  }
   const resetUi = await root.evaluate(node => {
     const input = node.querySelector("#archive-query-input");
     const card = node.querySelector("#archive-safety-followup");
