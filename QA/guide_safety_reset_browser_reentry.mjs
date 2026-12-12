@@ -143,7 +143,7 @@ try {
   assert.equal(resetUi.responseHtml, "", "actual reset clears response text");
   assert.equal(resetUi.responseBoxDisplay, "none", "actual reset hides response box");
   assert.equal(resetUi.safetyResourcesHtml, "", "actual reset clears safety resource content");
-
+  const resetCardState = await safetyCard.evaluate(node => ({ html: node.innerHTML, display: node.style.display }));
 
   const resolve = await page.evaluate(() => window.__qaResolveEmergency);
   assert.equal(typeof resolve, "function", "mock emergency response is still held pending");
