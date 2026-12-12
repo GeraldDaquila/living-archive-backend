@@ -327,8 +327,9 @@ try {
   // Wait for the actual controller clone and retain its bound click listener
   // before the safety prompt shim later replaces the visible form.
   await page.waitForFunction(() => {
-    const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
-    return root && root.__USE_SAFETY_FOLLOWUP_CONTROLLER__ &&
+    const marker = window.__USE_SAFETY_FOLLOWUP_CONTROLLER__;
+    return marker && marker.installed &&
+      marker.build === "v489.335" &&
       document.getElementById("archive-safety-submit-btn");
   }, null, { timeout: 12_000 });
   await page.evaluate(() => {
