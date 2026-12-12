@@ -1292,8 +1292,18 @@ async function submitSafetyFollowup() {
 
     if (guideSafetyActive) {
 
+      var focusGeneration = guideSafetyGeneration;
+      var focusSubmissionToken = guideSafetySubmissionToken;
+
       window.setTimeout(
         function () {
+
+          if (
+            focusGeneration !== guideSafetyGeneration ||
+            focusSubmissionToken !== guideSafetySubmissionToken
+          ) {
+            return;
+          }
 
           var currentInput =
             document.getElementById(
