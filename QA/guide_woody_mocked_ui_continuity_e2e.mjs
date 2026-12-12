@@ -1091,9 +1091,10 @@ try {
     { timeout: 12_000 }
   );
   await page.evaluate(() => {
-    if (typeof submitSafetyFollowup !== "function") throw new Error("Installed safety submitter is not callable.");
-    submitSafetyFollowup();
+    if (typeof installSafetyFollowupController !== "function") throw new Error("Installed safety controller installer is not callable.");
+    installSafetyFollowupController();
   });
+  await safetyFollowupButton.click({ noWaitAfter: true });
   mark("safety_followup_phase_safety_submit_clicked");
   await safetyFollowupRequestSeen;
   mark("safety_followup_phase_safety_request_seen");
