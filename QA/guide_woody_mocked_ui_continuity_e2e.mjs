@@ -98,16 +98,9 @@ page.on("pageerror", error => {
 });
 
 await page.addInitScript(() => {
-  // Keep a reference to the controller-owned safety submit node before the
-  // later prompt shim replaces its form. Its real click listener remains on
-  // the detached node; submitSafetyFollowup() itself resolves current controls
-  // by ID, so the test restores those controls before invoking this node.
-  const rememberSafetySubmit = () => {
-    const button = document.getElementById("archive-safety-submit-btn");
-    if (button && !window.__qaOriginalSafetySubmitButton) window.__qaOriginalSafetySubmitButton = button;
-  };
-  new MutationObserver(rememberSafetySubmit).observe(document, { childList: true, subtree: true });
-  document.addEventListener("DOMContentLoaded", rememberSafetySubmit, { once: true });
+  // Safety controller clones its submit control during initialization.
+  // Retain the listener-bound node later, after its installed marker appears,
+  // rather than capturing the earlier markup button from this observer.
   // Mutation attribution for the main submit control: preserve a short stack
   // whenever a controller changes disabled/loading/accessibility state.
   const isMainSubmit = node => node && node.id === "archive-submit-btn";
@@ -331,6 +324,16 @@ try {
   mark("test_start", { url: GUIDE_URL, mode: "intercepted_mock_api_only" });
   await page.setExtraHTTPHeaders({ "Cache-Control": "no-cache, no-store, max-age=0", "Pragma": "no-cache" });
   const navigationResponse = await page.goto(GUIDE_URL, { waitUntil: "domcontentloaded" });
+  // Wait for the actual controller clone and retain its bound click listener
+  // before the safety prompt shim later replaces the visible form.
+  await page.waitForFunction(() => {
+    const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
+    return root && root.__USE_SAFETY_FOLLOWUP_CONTROLLER__ &&
+      document.getElementById("archive-safety-submit-btn");
+  }, null, { timeout: 12_000 });
+  await page.evaluate(() => {
+    window.__qaOriginalSafetySubmitButton = document.getElementById("archive-safety-submit-btn");
+  });
   // Playwright resolves page.goto for HTTP error responses such as 429;
   // detect the status explicitly rather than treating the rate-limit page as Guide DOM.
   if (navigationResponse && navigationResponse.status() === 429) {
