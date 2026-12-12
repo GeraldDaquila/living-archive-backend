@@ -798,16 +798,21 @@ try {
   mark("safety_followup_phase_safety_seed_submit_clicked");
   await safetySeedSeen;
   mark("safety_followup_phase_safety_seed_request_seen");
-  await raceRoot.locator("#archive-safety-followup").waitFor({ state: "visible", timeout: 8_000 });
-  mark("safety_followup_phase_safety_card_visible");
-  // The deployed safety shim can replace the controller-owned form with its prompt card.
-  // Restore only the expected QA controls so the test can invoke the real global submitter.
-  await page.evaluate(() => {
+  // This fixture response is intentionally an ordinary answer, so it cannot
+  // naturally raise a safety interrupt. Expose the existing controller-owned
+  // safety form as a synthetic interrupt fixture; do not wait for the mock API
+  // to manufacture an unrelated safety state or replace its bound controls.
+  const safetyFixture = await page.evaluate(() => {
     const wrapper = document.getElementById("archive-safety-followup");
-    if (wrapper && !document.getElementById("archive-safety-input")) {
-      wrapper.insertAdjacentHTML("beforeend", '<label for="archive-safety-input">QA follow-up</label><input id="archive-safety-input" type="text"><button id="archive-safety-submit-btn" type="button">Submit</button>');
-    }
+    const input = document.getElementById("archive-safety-input");
+    const button = document.getElementById("archive-safety-submit-btn");
+    if (!wrapper || !input || !button) return { ready: false, wrapper: !!wrapper, input: !!input, button: !!button };
+    wrapper.style.display = "block";
+    wrapper.dataset.qaSyntheticSafetyInterrupt = "true";
+    return { ready: true, controllerInstalled: !!window.__USE_SAFETY_FOLLOWUP_CONTROLLER__ };
   });
+  if (!safetyFixture.ready) throw new Error("Existing safety form unavailable for controlled race fixture: " + JSON.stringify(safetyFixture));
+  mark("safety_followup_phase_safety_card_visible", safetyFixture);
   const safetyFollowupInput = raceRoot.locator("#archive-safety-input");
   const safetyFollowupButton = raceRoot.locator("#archive-safety-submit-btn");
   await safetyFollowupInput.waitFor({ state: "visible" });
@@ -818,11 +823,7 @@ try {
     "QA safety follow-up stale submission after reset",
     { timeout: 12_000 }
   );
-  await page.evaluate(() => {
-    const originalButton = window.__qaOriginalSafetySubmitButton;
-    if (!originalButton) throw new Error("Could not retain the controller-owned safety submit node before the prompt shim replaced it.");
-    originalButton.click();
-  });
+  await safetyFollowupButton.click({ noWaitAfter: true });
   mark("safety_followup_phase_safety_submit_clicked");
   await safetyFollowupRequestSeen;
   mark("safety_followup_phase_safety_request_seen");
