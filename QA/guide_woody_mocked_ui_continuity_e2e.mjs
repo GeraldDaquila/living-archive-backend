@@ -6,7 +6,7 @@ const API_PATTERN = /\/api\/query(?:\/|\?|$)/;
 const EXPECTED_CONTROLLER_ARTIFACT = "guide-controller-v489.335.js";
 const CANDIDATE_CONTROLLER_SOURCE = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js", "utf8").replace(
   "  installSafetyFollowupController();",
-  "  window.__qaInstallSafetyFollowupController = installSafetyFollowupController;\\n  installSafetyFollowupController();"
+  "  window.__qaInstallSafetyFollowupController = installSafetyFollowupController;\n  installSafetyFollowupController();"
 );
 const CANDIDATE_ANSWER_CSS = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css", "utf8");
 const CANDIDATE_DOORWAY_HELPER_SOURCE = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.js", "utf8");
