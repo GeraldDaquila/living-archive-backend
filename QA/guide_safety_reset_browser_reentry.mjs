@@ -67,6 +67,7 @@ try {
   await page.addScriptTag({ content: helper });
   const instrumentedController = controller
     .replace("function bootGuideWoodyController() {", "function bootGuideWoodyController() { window.__qaBootEntered = (window.__qaBootEntered || 0) + 1;")
+    .replace("if (guideRoot.dataset.useScopedControllerLoaded === '1') return true;", "window.__qaScopedControllerAlreadyLoaded = guideRoot.dataset.useScopedControllerLoaded === '1'; window.__qaRootLoadedDataset = guideRoot.dataset.useScopedControllerLoaded || null; if (guideRoot.dataset.useScopedControllerLoaded === '1') return true;")
     .replace(`var guideRoot = nativeDocument.querySelector('.archive-stage-wrapper[data-guide-instance="woody"]');`, `var guideRoot = nativeDocument.querySelector('.archive-stage-wrapper[data-guide-instance="woody"]'); window.__qaBootRootFound = !!guideRoot; window.__qaBootRootSelector = nativeDocument.querySelectorAll('.archive-stage-wrapper[data-guide-instance="woody"]').length;`)
     .replace("var resetButton = guideRoot.querySelector('.reset-btn');", "var resetButton = guideRoot.querySelector('.reset-btn'); window.__qaResetBindingReached = true; window.__qaResetButtonFoundAtBind = !!resetButton;")
     .replace("handleResponseControl();", "window.__qaResetHandlerEntered = true; handleResponseControl();");
