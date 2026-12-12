@@ -41,6 +41,10 @@ vm.runInContext(source.slice(submitStart,submitEnd)+"\n"+source.slice(resetStart
 const first = context.submitSafetyFollowup();
 assert.equal(pending.length,1,"A request starts");
 vm.runInContext("resetGuideConversationHistory()",context);
+// Reset closes the safety lane; model the next explicit safety activation before B starts.
+context.guideSafetyActive = true;
+context.guideSafetyQuestion = "new safety prompt";
+context.guideSafetyState = "acute_followthrough";
 input.value="B";
 const second = context.submitSafetyFollowup();
 assert.equal(pending.length,2,"B can start after reset");
