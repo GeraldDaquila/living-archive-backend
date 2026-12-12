@@ -1,0 +1,28 @@
+name: Guide safety reset generation contract
+
+on:
+  push:
+    branches:
+      - main
+      - fix/guide-safety-reset-generation-fence
+    paths:
+      - 'wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js'
+      - 'QA/guide_safety_reset_generation_contract.mjs'
+      - '.github/workflows/guide-safety-reset-generation-contract.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Safety reset generation contract
+        run: node QA/guide_safety_reset_generation_contract.mjs
+      - name: Existing controller source contract
+        run: node QA/guide_controller_acceptance_source_contract.mjs
