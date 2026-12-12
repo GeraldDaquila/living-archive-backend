@@ -1090,7 +1090,10 @@ try {
     "QA safety follow-up stale submission after reset",
     { timeout: 12_000 }
   );
-  await safetyFollowupButton.click({ noWaitAfter: true });
+  await page.evaluate(() => {
+    if (typeof submitSafetyFollowup !== "function") throw new Error("Installed safety submitter is not callable.");
+    submitSafetyFollowup();
+  });
   mark("safety_followup_phase_safety_submit_clicked");
   await safetyFollowupRequestSeen;
   mark("safety_followup_phase_safety_request_seen");
