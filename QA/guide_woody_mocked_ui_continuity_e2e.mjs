@@ -869,7 +869,7 @@ try {
   await raceMainInput.fill("QA main-submit race C: prove B latch remains owned");
   await raceMainSubmit.click({ noWaitAfter: true });
   await page.waitForTimeout(500);
-  const cWasRejectedWhileBPending = !(window.__guideApiRequests || []).some(r => r?.body?.query === "QA main-submit race C: prove B latch remains owned");
+  const cWasRejectedWhileBPending = !(await page.evaluate(() => (window.__guideApiRequests || []).some(r => r?.body?.query === "QA main-submit race C: prove B latch remains owned")));
   if (!cWasRejectedWhileBPending) throw new Error("C entered while B still owned submit latch; B serialization was broken.");
   await page.evaluate(() => { if (typeof window.__guideMainRaceResolveB !== "function") throw new Error("B resolver missing"); window.__guideMainRaceResolveB(); });
   await page.waitForFunction(() => (document.querySelector("#archive-response-text")?.innerText || "").includes("Fresh main query B answer."), null, { timeout: 12_000 });
