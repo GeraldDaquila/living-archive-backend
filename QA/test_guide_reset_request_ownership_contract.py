@@ -35,6 +35,7 @@ class GuideResetOwnershipContract(unittest.TestCase):
         cls.source = SOURCE.read_text(encoding="utf-8")
         cls.reset = function_body(cls.source, "resetGuideConversationHistory")
         cls.submit = function_body(cls.source, "useGuideSubmit")
+        cls.safety = function_body(cls.source, "submitSafetyFollowup")
 
     def test_reset_invalidates_active_request_before_clearing_history(self):
         invalidation = "guideActiveRequestToken = ++guideRequestSequence;"
@@ -113,6 +114,18 @@ class GuideResetOwnershipContract(unittest.TestCase):
             followup[finally_block:],
         )
         self.assertIn("guideConversationHistory.pop();", followup[catch:finally_block])
+
+    def test_safety_followup_is_fenced_after_json_and_before_publication(self):
+        self.assertIn("var safetyRequestToken = guideActiveRequestToken;", self.safety)
+        json_parse = self.safety.index("await res.json();")
+        guard = "if (guideActiveRequestToken !== safetyRequestToken) return;"
+        post_json = self.safety[json_parse:]
+        self.assertIn(guard, post_json)
+        self.assertLess(post_json.index(guard), post_json.index("hasAuthoritativeSafetyPayload"))
+        catch = self.safety.index("catch (error)")
+        finally_block = self.safety.index("finally")
+        self.assertIn(guard, self.safety[catch:finally_block])
+        self.assertIn(guard, self.safety[finally_block:])
 
     def test_request_yield_for_paint_cannot_resume_with_stale_token(self):
         paint_wait = self.submit.index("requestAnimationFrame(resolve);")
