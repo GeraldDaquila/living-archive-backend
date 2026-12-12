@@ -19,10 +19,10 @@ try {
   // Install fetch interception before setContent creates the page document.
   await page.addInitScript(() => {
     const nativeFetch = window.fetch.bind(window);
-    window.__qaEmergencyPending = false;
+    window.__qaEmergencyPending = false;\n    window.__qaQueryCalled = false;\n    window.__qaErrors = [];
     window.fetch = function(input, init) {
       const url = String(input?.url || input || "");
-      if (url.includes("/api/query")) {
+      if (url.includes("/api/query")) {\n        window.__qaQueryCalled = true;
         const body = JSON.parse(init?.body || "{}");
         return Promise.resolve({
           ok: true, status: 200,
@@ -51,7 +51,7 @@ try {
   await root.waitFor({ state: "attached" });
   await root.locator("#archive-query-input").fill("I may hurt myself and need immediate help");
   await root.locator("#archive-submit-btn").click();
-  await page.waitForFunction(() => document.querySelector("#archive-safety-yes") !== null, { timeout: 12000 });
+  await page.waitForFunction(() => window.__qaQueryCalled === true, { timeout: 12000 });\n  const debug = await page.evaluate(() => ({ queryCalled: window.__qaQueryCalled, response: document.querySelector("#archive-response-text")?.innerText, card: document.querySelector("#archive-safety-followup")?.innerHTML, errors: window.__qaErrors }));\n  console.log("DEBUG SAFETY SUBMISSION", JSON.stringify(debug));\n  await page.waitForFunction(() => document.querySelector("#archive-safety-yes") !== null, { timeout: 12000 });
   const yes = root.locator("#archive-safety-yes");
   await yes.waitFor({ state: "visible", timeout: 5000 });
   await yes.click();
