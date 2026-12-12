@@ -470,6 +470,7 @@ try {
         query, intent: "SAFETY_INTERRUPT", response: isSafetyEndpointRace ? "QA safety resolver endpoint lifecycle fixture." : "STALE SAFETY RESPONSE MUST NOT RENDER AFTER RESET",
         safety_message: isSafetyEndpointRace ? "QA safety resolver endpoint lifecycle fixture." : "STALE SAFETY RESPONSE MUST NOT RENDER AFTER RESET",
         safety_question: "QA safety continuity question?",
+        safety_location_required: isSafetyEndpointRace,
         safety_state: "acute", processing: "qa_mock", route_source: "qa_ui_contract", visitor_boundary_version: "qa"
       } : {
         ok: true, version: "qa-ui-contract", fingerprint: "qa-ui-contract-mock-only",
