@@ -53,6 +53,11 @@ try {
   await page.addScriptTag({ content: controller });
   const root = page.locator(rootSelector);
   await root.waitFor({ state: "attached" });
+  // Wait for the production controller to bind its real submit listener before interaction.
+  await page.waitForFunction(() => {
+    const root = document.querySelector(".archive-stage-wrapper[data-guide-instance=\\\"woody\\\"]");
+    return root && root.dataset.useGuideControllerInstalled === "v489.335-inline-ordered-list-normalization" && root.__USE_GUIDE_FRONTEND_CONTROLLER__;
+  });
   await root.locator("#archive-query-input").fill("I may hurt myself and need immediate help");
   await root.locator("#archive-submit-btn").click();
   // Safety Yes/No card is installed asynchronously by the production controller callback.\n  await page.waitForTimeout(700);
