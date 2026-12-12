@@ -1,0 +1,85 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { chromium } from "playwright";
+
+const markup = readFileSync("wordpress/guide/woody-snippet-76926-universal.html", "utf8");
+const css = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css", "utf8");
+const helper = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.js", "utf8");
+const controller = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js", "utf8");
+const rootSelector = ".archive-stage-wrapper[data-guide-instance='woody']";
+
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage();
+page.setDefaultTimeout(8000);
+let resolveEmergency;
+const pageErrors = [];
+page.on("pageerror", error => pageErrors.push(error.message));
+
+try {
+  await page.setContent("<!doctype html><html><head><meta charset='utf-8'></head><body>" + markup + "</body></html>");
+  await page.addStyleTag({ content: css });
+  await page.addScriptTag({ content: helper });
+  await page.addInitScript(() => {
+    const nativeFetch = window.fetch.bind(window);
+    window.__qaEmergencyPending = false;
+    window.fetch = function(input, init) {
+      const url = String(input?.url || input || "");
+      if (url.includes("/api/query")) {
+        const body = JSON.parse(init?.body || "{}");
+        return Promise.resolve({
+          ok: true, status: 200,
+          json: () => Promise.resolve({
+            ok: true, query: body.query, intent: "SAFETY_INTERRUPT",
+            safety_message: "I’m glad you reached out. Let’s focus on immediate safety.",
+            safety_question: "Are you safe right now?",
+            safety_state: "acute",
+            response: "Safety support response"
+          }),
+          clone() { return this; }
+        });
+      }
+      if (url.includes("/wp-json/living-archive/emergency/v1/resolve")) {
+        window.__qaEmergencyPending = true;
+        return new Promise(resolve => { window.__qaResolveEmergency = resolve; });
+      }
+      return nativeFetch(input, init);
+    };
+  });
+  await page.addScriptTag({ content: controller });
+  const root = page.locator(rootSelector);
+  await root.waitFor({ state: "attached" });
+  await root.locator("#archive-query-input").fill("I may hurt myself and need immediate help");
+  await root.locator("#archive-submit-btn").click();
+  await page.waitForFunction(() => document.querySelector("#archive-response-text")?.innerText.includes("immediate safety"));
+  const yes = root.locator("#archive-safety-yes");
+  await yes.waitFor({ state: "visible", timeout: 5000 });
+  await yes.click();
+  await page.waitForFunction(() => window.__qaEmergencyPending === true);
+
+  // Exercise the actual Guide reset control, not a test-only generation bump.
+  await root.locator(".reset-btn").first().click();
+  const safetyCard = root.locator("#archive-safety-followup");
+  await page.waitForFunction(() => {
+    const node = document.querySelector("#archive-safety-followup");
+    return node && node.innerHTML === "" && node.style.display === "none";
+  });
+  const resolve = await page.evaluate(() => window.__qaResolveEmergency);
+  assert.equal(typeof resolve, "function", "mock emergency response is still held pending");
+  await page.evaluate(() => window.__qaResolveEmergency({
+    ok: true, status: 200,
+    json: () => Promise.resolve({
+      location: { country: { value: "PH" } },
+      selection: { primary: { number: "mock-number", display_name: "Mock support" } },
+      presentation: { supporting_text: "Mock result only" }
+    })
+  }));
+  await page.waitForTimeout(100);
+  assert.equal(await safetyCard.evaluate(node => node.innerHTML), "", "late emergency result must not repopulate reset safety card");
+  assert.equal(await safetyCard.evaluate(node => node.style.display), "none", "late emergency result must not reopen reset safety card");
+  assert.equal(await root.locator("#archive-response-text").innerText(), "", "reset response area remains empty after stale lookup");
+  assert.deepEqual(pageErrors, [], "browser page should remain free of uncaught errors");
+  console.log("PASS: actual Guide safety Yes callback -> pending mocked emergency lookup -> actual reset control -> late lookup remains inert");
+  console.log("LIMIT: local candidate DOM/controller; emergency and answer endpoints mocked; no live provider/backend or WordPress deployment tested.");
+} finally {
+  await browser.close();
+}
