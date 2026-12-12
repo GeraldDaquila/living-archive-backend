@@ -861,7 +861,7 @@ try {
   await raceMainSubmit.click({ noWaitAfter: true });
   await requestBSeen;
   await page.waitForTimeout(250);
-  if (typeof window.__guideMainRaceResolveB !== "function") throw new Error("B resolver missing; B did not remain pending.");
+  if (!(await page.evaluate(() => typeof window.__guideMainRaceResolveB === "function"))) throw new Error("B resolver missing; B did not remain pending.");
   await page.evaluate(() => { if (typeof window.__guideMainRaceResolveA !== "function") throw new Error("A resolver missing"); window.__guideMainRaceResolveA(); });
   await page.waitForTimeout(700);
   const answerAfterARelease = (await raceAnswer.innerText()).trim();
