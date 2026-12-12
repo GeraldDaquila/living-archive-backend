@@ -793,7 +793,7 @@ try {
   // UI contract, hold its Promise, reset, then release the stale answer.
   const raceRoot = page.locator(ROOT);
   const raceMainInput = raceRoot.locator("#archive-query-input");
-  const raceMainSubmit = raceRoot.locator("#archive-submit");
+  const raceMainSubmit = raceRoot.locator("#archive-submit-btn");
   const raceAnswer = raceRoot.locator("#archive-response-text");
   await raceRoot.locator(".reset-btn").first().click();
   await raceMainInput.fill(QUESTIONS[5]);
