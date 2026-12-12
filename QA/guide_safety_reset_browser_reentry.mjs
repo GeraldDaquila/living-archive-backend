@@ -70,7 +70,8 @@ try {
     .replace("if (guideRoot.dataset.useScopedControllerLoaded === '1') return true;", "window.__qaScopedControllerAlreadyLoaded = guideRoot.dataset.useScopedControllerLoaded === '1'; window.__qaRootLoadedDataset = guideRoot.dataset.useScopedControllerLoaded || null; if (guideRoot.dataset.useScopedControllerLoaded === '1') return true;")
     .replace(`var guideRoot = nativeDocument.querySelector('.archive-stage-wrapper[data-guide-instance="woody"]');`, `var guideRoot = nativeDocument.querySelector('.archive-stage-wrapper[data-guide-instance="woody"]'); window.__qaBootRootFound = !!guideRoot; window.__qaBootRootSelector = nativeDocument.querySelectorAll('.archive-stage-wrapper[data-guide-instance="woody"]').length;`)
     .replace("var resetButton = guideRoot.querySelector('.reset-btn');", "var resetButton = guideRoot.querySelector('.reset-btn'); window.__qaResetBindingReached = true; window.__qaResetButtonFoundAtBind = !!resetButton;")
-    .replace("var resetButton = guideRoot.querySelector('.reset-btn');", "var resetButton = guideRoot.querySelector('.reset-btn'); window.__qaResetBindingReached = true; window.__qaResetButtonFoundAtBind = !!resetButton;")\n    .replace("resetButton.addEventListener('click', function (event) {", "window.__qaResetListenerInstallReached = true; resetButton.addEventListener('click', function (event) { window.__qaResetListenerCallbackEntered = true;")\n    .replace("handleResponseControl();", "window.__qaResetHandlerEntered = true; handleResponseControl();");
+    .replace("resetButton.addEventListener('click', function (event) {", "window.__qaResetListenerInstallReached = true; resetButton.addEventListener('click', function (event) { window.__qaResetListenerCallbackEntered = true;")
+    .replace("handleResponseControl();", "window.__qaResetHandlerEntered = true; handleResponseControl();");
   assert.ok(instrumentedController.includes("window.__qaBootRootFound"), "boot-root instrumentation matched controller source");
   assert.ok(instrumentedController.includes("window.__qaResetBindingReached"), "reset-binding instrumentation matched controller source");
   assert.notEqual(instrumentedController, controller, "controller instrumentation changed candidate source");
@@ -113,7 +114,9 @@ try {
     bootEntered: window.__qaBootEntered || 0,
     resetBindingReached: window.__qaResetBindingReached === true,
     resetButtonFoundAtBind: window.__qaResetButtonFoundAtBind === true,
-    resetHandlerEntered: window.__qaResetHandlerEntered === true,\n    resetListenerInstallReached: window.__qaResetListenerInstallReached === true,\n    resetListenerCallbackEntered: window.__qaResetListenerCallbackEntered === true,
+    resetHandlerEntered: window.__qaResetHandlerEntered === true,
+    resetListenerInstallReached: window.__qaResetListenerInstallReached === true,
+    resetListenerCallbackEntered: window.__qaResetListenerCallbackEntered === true,
     bootRootFound: window.__qaBootRootFound === true,
     bootDOMSnapshot: window.__qaBootDOMSnapshot || null,
     resetBindFound: window.__qaResetBindFound === true,
