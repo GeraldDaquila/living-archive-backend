@@ -8,7 +8,7 @@ const end = source.indexOf("\n}());", start);
 assert.ok(start >= 0 && end > start, "emergency location controller source exists");
 const controller = source.slice(start, end + "\n}());".length);
 
-let resolveLocation;
+const pendingFetches = [];
 let fetchCount = 0;
 const timers = [];
 const nodes = new Map();
@@ -35,7 +35,7 @@ const context = {
   window: { setTimeout(fn, delay) { timers.push(fn); return timers.length; }, Intl: null },
   navigator: { language: "en" },
   requestAnimationFrame(fn) { timers.push(fn); },
-  fetch() { fetchCount++; return new Promise(resolve => { resolveLocation = resolve; }); },
+  fetch() { fetchCount++; return new Promise(resolve => { pendingFetches.push(resolve); }); },
   hasAuthoritativeSafetyPayload(data) { return !!data.safety_message; },
   renderSafetyResponse() {},
   escapeHtml(value) { return String(value); },
@@ -52,12 +52,12 @@ flushTimers();
 assert.equal(typeof yesButton.onclick, "function", "safety follow-up callback is installed");
 const originalSafetyCallback = yesButton.onclick;
 yesButton.onclick();
-assert.equal(typeof resolveLocation, "function", "location lookup started");
+assert.equal(typeof pendingFetches[0], "function", "location lookup started");
 
 context.guideSafetyGeneration += 1; // reset invalidates the pending location request
 wrap.innerHTML = "";
 wrap.style.display = "none";
-resolveLocation({ ok: true, status: 200, json: async () => ({ location: { country: { value: "PH" } } }) });
+pendingFetches[0]({ ok: true, status: 200, json: async () => ({ location: { country: { value: "PH" } } }) });
 await Promise.resolve();
 await Promise.resolve();
 flushTimers();
@@ -67,4 +67,26 @@ assert.equal(wrap.style.display, "none", "late country lookup must not reopen sa
 assert.equal(yesButton.onclick, originalSafetyCallback, "late country lookup must not replace the original safety callback with a country-confirmation callback");
 yesButton.onclick();
 assert.equal(fetchCount, 1, "the detached stale safety callback must not launch another lookup after reset");
-console.log("PASS: emergency location fetch -> reset -> late country result cannot resurrect safety UI");
+
+// Exercise the second network boundary: country confirmation -> verified emergency contact lookup -> reset.
+context.renderSafetyResponse({ safety_message: "Support response", safety_question: "Are you safe?", safety_state: "acute" });
+flushTimers();
+yesButton.onclick();
+assert.equal(fetchCount, 2, "country lookup starts after the safety follow-up");
+pendingFetches[1]({ ok: true, status: 200, json: async () => ({ location: { country: { value: "PH" } } }) });
+await Promise.resolve();
+await Promise.resolve();
+flushTimers();
+assert.equal(typeof yesButton.onclick, "function", "country confirmation callback is installed");
+yesButton.onclick();
+assert.equal(fetchCount, 3, "verified emergency contact resolution starts after country confirmation");
+context.guideSafetyGeneration += 1; // reset invalidates the in-flight verified-contact response
+wrap.innerHTML = "";
+wrap.style.display = "none";
+pendingFetches[2]({ ok: true, status: 200, json: async () => ({ selection: { primary: { number: "911", display_name: "Emergency Support" } }, presentation: { supporting_text: "Call now" } }) });
+await Promise.resolve();
+await Promise.resolve();
+flushTimers();
+assert.equal(wrap.innerHTML, "", "late verified-contact response must not repopulate reset card");
+assert.equal(wrap.style.display, "none", "late verified-contact response must not reopen safety UI");
+console.log("PASS: location lookup and verified emergency-contact lookup both remain inert after reset");
