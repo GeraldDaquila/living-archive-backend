@@ -12,7 +12,6 @@ const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage();
 page.setDefaultTimeout(8000);
 let resolveEmergency;
-let emergencyResolveCount = 0;
 const pageErrors = [];
 page.on("pageerror", error => pageErrors.push(error.message));
 
@@ -22,6 +21,7 @@ try {
   
       const nativeFetch = window.fetch.bind(window);
       window.__qaEmergencyPending = false;
+      window.__qaEmergencyResolveCount = 0;
       window.__qaQueryCalled = false;
       window.__qaErrors = [];
       window.fetch = function(input, init) {
@@ -42,8 +42,8 @@ try {
           });
         }
         if (url.includes("/wp-json/living-archive/emergency/v1/resolve")) {
-          emergencyResolveCount++;
-          if (emergencyResolveCount === 1) {
+          window.__qaEmergencyResolveCount++;
+          if (window.__qaEmergencyResolveCount === 1) {
             return Promise.resolve({
               ok: true, status: 200,
               json: () => Promise.resolve({ location: { country: { value: "PH" } } })
