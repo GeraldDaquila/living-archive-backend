@@ -16,7 +16,7 @@ const pageErrors = [];
 page.on("pageerror", error => pageErrors.push(error.message));
 
 try {
-  await page.setContent("<!doctype html><html><head><meta charset='utf-8'></head><body>" + markup + "</body></html>");
+  await page.setContent("<!doctype html><html><head><meta charset='utf-8'></head><body>" + markup + "</body></html>", { waitUntil: "domcontentloaded" });
   console.log("PRE_CONTROLLER_DOM_DIAGNOSTIC", JSON.stringify(await page.evaluate(() => ({
     resetButtons: document.querySelectorAll(".reset-btn").length,
     responseControls: document.querySelectorAll("#archive-response-controls").length,
