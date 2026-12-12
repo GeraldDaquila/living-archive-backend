@@ -4,7 +4,10 @@ import { readFileSync, mkdirSync } from "node:fs";
 const GUIDE_URL = `https://geralddaquila.com/the-guide-find-your-way2/?qa_verify=guide-continuity-20261202d&qa_run=${Date.now()}`;
 const API_PATTERN = /\/api\/query(?:\/|\?|$)/;
 const EXPECTED_CONTROLLER_ARTIFACT = "guide-controller-v489.335.js";
-const CANDIDATE_CONTROLLER_SOURCE = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js", "utf8");
+const CANDIDATE_CONTROLLER_SOURCE = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js", "utf8").replace(
+  "  installSafetyFollowupController();",
+  "  window.__qaInstallSafetyFollowupController = installSafetyFollowupController;\\n  installSafetyFollowupController();"
+);
 const CANDIDATE_ANSWER_CSS = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css", "utf8");
 const CANDIDATE_DOORWAY_HELPER_SOURCE = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.js", "utf8");
 const CANDIDATE_GUIDE_MARKUP = readFileSync("wordpress/guide/woody-snippet-76926-universal.html", "utf8");
@@ -831,10 +834,10 @@ try {
       if (!candidateWrapper) return { ready: false, wrapper: true, controls: false, reason: "candidate safety form markup unavailable" };
       wrapper.replaceChildren(...Array.from(candidateWrapper.childNodes).map(node => node.cloneNode(true)));
     }
-    if (typeof window.installSafetyFollowupController !== "function") {
-      return { ready: false, wrapper: true, input: !!document.getElementById("archive-safety-input"), button: !!document.getElementById("archive-safety-submit-btn"), installer: typeof window.installSafetyFollowupController };
+    if (typeof window.__qaInstallSafetyFollowupController !== "function") {
+      return { ready: false, wrapper: true, input: !!document.getElementById("archive-safety-input"), button: !!document.getElementById("archive-safety-submit-btn"), installer: typeof window.__qaInstallSafetyFollowupController };
     }
-    window.installSafetyFollowupController();
+    window.__qaInstallSafetyFollowupController();
     const input = document.getElementById("archive-safety-input");
     const button = document.getElementById("archive-safety-submit-btn");
     if (!input || !button || !window.__USE_SAFETY_FOLLOWUP_CONTROLLER__?.installed) {
