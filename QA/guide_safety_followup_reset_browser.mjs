@@ -52,7 +52,7 @@ try {
   await page.waitForFunction(() => typeof window.__resolveSafety === "function");
   // Safety mode deliberately hides ordinary response controls. Invoke the
   // controller reset handler directly to exercise reset-generation invalidation.
-  await page.evaluate(() => resetArchiveSearch());
+  await page.evaluate(() => document.querySelector(".archive-stage-wrapper[data-guide-instance='woody'] .reset-btn").click());
   await page.locator(root+" #archive-query-input").waitFor({state:"visible"});
   await page.evaluate(() => window.__resolveSafety());
   await page.waitForTimeout(150);
