@@ -101,3 +101,33 @@ Inspection of the exact v489.247 bundle and canonical Woody snippet identifies a
 A browser test that calls the reset function through a test-only hook can verify stale-response suppression after reset, but must be labelled controller-level lifecycle simulation—not a visitor-reachable reset E2E. A true visitor acceptance test requires either an accessible cancel/reset affordance during loading, or evidence of another visitor-reachable reset path that can interrupt the pending request. Do not introduce a test-only control into production markup or claim user-flow coverage from a direct function call.
 
 Bounded next task: trace the real reset/control lifecycle and decide whether this is a product-level reachability gap or whether another genuine reset path exists; then test that path. If no visitor path exists, record that the request-token fencing is defense-in-depth for future interruption/new ownership, while current reset UI does not exercise it during pending fetch. Release HOLD pending the agreed browser/live gates.
+
+
+## Visitor-reachable reset race found in ordinary follow-up (2026-12-13)
+
+The lifecycle trace finds a genuine visitor-reachable reset path, but it is in the
+ordinary conversation follow-up—not the initial main query:
+
+1. An ordinary answer may end with a question; `renderOrdinaryFollowupPanel()`
+   creates the visible `#archive-ordinary-followup` form.
+2. The visitor can submit that form. `submitOrdinaryFollowup()` awaits
+   `fetchUSE()` and `res.json()`.
+3. The prior answer's `.reset-btn` in `#archive-response-controls` remains a visible
+   reset control while this follow-up is pending.
+4. `resetArchiveSearch()` invalidates `guideActiveRequestToken` and clears
+   conversation/UI state, but `submitOrdinaryFollowup()` does not capture/check that
+   token after either await or before publishing answer/history/recommendation/follow-up,
+   error status, or its `finally` button state.
+5. Consequently, a delayed ordinary follow-up may republish content after the visitor
+   resets, or mutate stale detached controls and shared history after reset. This is a
+   concrete candidate race in the exact v489.247 bundle, distinct from the initial-query
+   reset scenario.
+
+This is source-audit evidence of an unguarded async publication path; runtime impact is
+not yet browser-tested. The next regression should use the canonical Woody fixture and
+mock a delayed ordinary follow-up response, trigger the real visible reset control while
+the response is pending, resolve the stale response, and assert reset UI/history remain
+cleared. Then issue a fresh query and confirm the new response renders. Apply request
+generation ownership to ordinary follow-up before claiming acceptance. Safety follow-up
+also has reset-generation risk and should be separately evaluated, but prioritize the
+ordinary path with the visitor-visible reset control. Release HOLD.
