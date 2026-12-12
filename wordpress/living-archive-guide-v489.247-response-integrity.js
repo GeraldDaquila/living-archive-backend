@@ -1446,6 +1446,9 @@ function configureResponseControl(
 
 function resetGuideConversationHistory() {
 
+  /* Invalidate every in-flight main-query response before clearing shared state. */
+  guideActiveRequestToken = ++guideRequestSequence;
+
   guideConversationHistory = [];
 
   guideSafetyActive = false;
@@ -1864,6 +1867,9 @@ function useGuideSubmit(event) {
     var data =
       await res.json();
 
+    /* A reset or newer request owns the UI now; stale responses must not publish. */
+    if (guideActiveRequestToken !== requestToken) return;
+
     /* ============================================================
        SITEWIDE SAFETY BOUNDARY
        ============================================================ */
@@ -2174,7 +2180,7 @@ function useGuideSubmit(event) {
 
     console.error('The Guide request failed before a complete answer could be rendered.', error);
 
-    if (responseText) {
+    if (guideActiveRequestToken === requestToken && responseText) {
       responseText.innerHTML =
         "<p style='color: #b91c1c;'>" +
         "The Guide could not complete this request. Please try again." +
@@ -2182,6 +2188,8 @@ function useGuideSubmit(event) {
     }
 
   } finally {
+
+    if (guideActiveRequestToken !== requestToken) return;
 
     submitBtn.disabled = false;
 
