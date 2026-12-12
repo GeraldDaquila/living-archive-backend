@@ -55,13 +55,13 @@ try {
   await root.waitFor({ state: "attached" });
   // Wait for the production controller to bind its real submit listener before interaction.
   await page.waitForFunction(() => {
-    const root = document.querySelector(".archive-stage-wrapper[data-guide-instance=\\\"woody\\\"]");
+    const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
     return root && root.dataset.useGuideControllerInstalled === "v489.335-inline-ordered-list-normalization" && root.__USE_GUIDE_FRONTEND_CONTROLLER__;
   });
   await root.locator("#archive-query-input").fill("I may hurt myself and need immediate help");
   await root.locator("#archive-submit-btn").click();
   // Safety Yes/No card is installed asynchronously by the production controller callback.\n  await page.waitForTimeout(700);
-  const debug = await page.evaluate(() => ({ queryCalled: window.__qaQueryCalled, response: document.querySelector("#archive-response-text")?.innerText, card: document.querySelector("#archive-safety-followup")?.innerHTML, errors: window.__qaErrors, controller: document.querySelector(".archive-stage-wrapper[data-guide-instance=\\\"woody\\\"]")?.__USE_GUIDE_FRONTEND_CONTROLLER__, buttonDisabled: document.querySelector("#archive-submit-btn")?.disabled, input: document.querySelector("#archive-query-input")?.value }));
+  const debug = await page.evaluate(() => ({ queryCalled: window.__qaQueryCalled, response: document.querySelector("#archive-response-text")?.innerText, card: document.querySelector("#archive-safety-followup")?.innerHTML, errors: window.__qaErrors, controller: document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']")?.__USE_GUIDE_FRONTEND_CONTROLLER__, buttonDisabled: document.querySelector("#archive-submit-btn")?.disabled, input: document.querySelector("#archive-query-input")?.value }));
   console.log("DEBUG SAFETY SUBMISSION", JSON.stringify(debug));
   assert.equal(debug.queryCalled, true, "Guide submit should reach mocked USE fetch");
   await page.waitForFunction(() => document.querySelector("#archive-safety-yes") !== null, { timeout: 12000 });
