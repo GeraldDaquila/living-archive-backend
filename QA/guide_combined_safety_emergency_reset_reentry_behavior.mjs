@@ -64,7 +64,7 @@ const currentB=context.submitSafetyFollowup();
 assert.equal(pendingSafety.length,2);
 
 // Re-enter the emergency UI lane while B is still in flight.
-context.guideConversationHistory=[{role:"visitor",content:"new safety entry"}];
+context.guideConversationHistory.push({role:"visitor",content:"new safety entry"});
 context.renderSafetyResponse({intent:"SAFETY_INTERRUPT",safety_message:"Current safety response",safety_question:"Are you safe?",safety_state:"acute"});
 flushTimers();
 assert.equal(typeof yesButton.onclick,"function");
@@ -75,7 +75,7 @@ assert.equal(pendingEmergency.length,1,"current emergency location request begin
 // pop B from history, publish an error, unlock B, or re-enable B's button.
 pendingSafety[0]({ok:false,status:503,json:async()=>({})});
 await staleA;
-assert.deepEqual(Array.from(context.guideConversationHistory,x=>x.content),["new safety entry","follow-up B"],"stale A catch cannot pop B/new history");
+assert.deepEqual(Array.from(context.guideConversationHistory,x=>x.content),["follow-up B","new safety entry"],"stale A catch cannot pop B/new history");
 assert.equal(context.guideSafetySubmissionInFlight,true,"stale A finally cannot release B submission lock");
 assert.equal(submitButton.disabled,true,"stale A finally cannot re-enable B submit button");
 
