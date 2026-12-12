@@ -1030,8 +1030,9 @@ try {
   if (answerAfterStaleResolverRelease !== freshSafetyResetAnswer || staleResolverCountryPrompt) {
     throw new Error("Stale emergency resolver changed post-reset UI: " + JSON.stringify({ freshSafetyResetAnswer, answerAfterStaleResolverRelease, staleResolverCountryPrompt }));
   }
+  const safetyResolverEndpointCount = await page.evaluate(() => window.__guideSafetyResolverEndpointRequests || 0);
   mark("actual_controller_safety_resolver_endpoint_reset_race", {
-    resolverRequestSeen: true, requestCount: window.__guideSafetyResolverEndpointRequests || 0,
+    resolverRequestSeen: true, requestCount: safetyResolverEndpointCount,
     freshSafetyResetAnswer, answerAfterStaleResolverRelease, staleResolverCountryPrompt, result: "PASS"
   });
 
