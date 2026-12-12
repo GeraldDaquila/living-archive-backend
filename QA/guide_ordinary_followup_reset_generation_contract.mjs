@@ -76,22 +76,22 @@ assert.match(safety, /if\(ownerGeneration !== guideSafetyUiGeneration\) return;[
 console.log("PASS: safety emergency-location UI reset generation source contract");
 
 const safetySubmitStart = source.indexOf("async function submitSafetyFollowup()");
-const safetySubmitEnd = source.indexOf("\\n/* ================================================================", safetySubmitStart);
+const safetySubmitEnd = source.indexOf("\n/* ================================================================", safetySubmitStart);
 assert.ok(safetySubmitStart >= 0 && safetySubmitEnd > safetySubmitStart, "safety follow-up submitter must be present");
 const safetySubmit = source.slice(safetySubmitStart, safetySubmitEnd);
-assert.match(source, /var guideSafetySubmissionGeneration\\s*=\\s*0/,
+assert.match(source, /var guideSafetySubmissionGeneration\s*=\s*0/,
   "safety submit must own an independent submission generation");
-assert.match(reset, /guideSafetySubmissionGeneration\\+\\+/,
+assert.match(reset, /guideSafetySubmissionGeneration\+\+/,
   "reset must invalidate pending safety submissions");
-assert.match(safetySubmit, /var submissionGeneration = \\+\\+guideSafetySubmissionGeneration/,
+assert.match(safetySubmit, /var submissionGeneration = \+\+guideSafetySubmissionGeneration/,
   "safety submission must claim a new owner before awaiting");
-assert.match(safetySubmit, /await fetchUSE[\\s\\S]*?if \\(submissionGeneration !== guideSafetySubmissionGeneration\\) return;/,
+assert.match(safetySubmit, /await fetchUSE[\s\S]*?if \(submissionGeneration !== guideSafetySubmissionGeneration\) return;/,
   "late safety fetch must be fenced before response handling");
-assert.match(safetySubmit, /await res\\.json\\(\\)[\\s\\S]*?if \\(submissionGeneration !== guideSafetySubmissionGeneration\\) return;/,
+assert.match(safetySubmit, /await res\.json\(\)[\s\S]*?if \(submissionGeneration !== guideSafetySubmissionGeneration\) return;/,
   "late safety JSON must be fenced before history or rendering");
-assert.match(safetySubmit, /catch \\(error\\) \\{\\s*if \\(submissionGeneration !== guideSafetySubmissionGeneration\\) return;/,
+assert.match(safetySubmit, /catch \(error\) \{\s*if \(submissionGeneration !== guideSafetySubmissionGeneration\) return;/,
   "late safety rejection must not mutate reset history or response UI");
-assert.match(safetySubmit, /finally \\{\\s*if \\(submissionGeneration !== guideSafetySubmissionGeneration\\) return;/,
+assert.match(safetySubmit, /finally \{\s*if \(submissionGeneration !== guideSafetySubmissionGeneration\) return;/,
   "stale safety finally must not release or rewrite a newer submission latch");
 
 console.log("PASS: safety follow-up submission reset generation source contract");
