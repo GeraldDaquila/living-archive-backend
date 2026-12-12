@@ -71,6 +71,7 @@ var guideSafetyActive = false;
 var guideSafetyQuestion = '';
 var guideSafetyState = '';
 var guideSafetySubmissionInFlight = false;
+var guideSafetySubmissionGeneration = 0;
 var guideSafetyLocationRequired = false;
 var guideSafetyCountry = '';
 var guideSafetyLocationRefused = false;
@@ -1138,6 +1139,7 @@ async function submitSafetyFollowup() {
     return;
   }
 
+  var submissionGeneration = ++guideSafetySubmissionGeneration;
   guideSafetySubmissionInFlight = true;
   button.disabled = true;
 
@@ -1174,6 +1176,7 @@ async function submitSafetyFollowup() {
         'safety-followup'
       );
 
+    if (submissionGeneration !== guideSafetySubmissionGeneration) return;
     if (!res.ok) {
       throw new Error(
         'HTTP status ' +
@@ -1183,6 +1186,8 @@ async function submitSafetyFollowup() {
 
     var data =
       await res.json();
+
+    if (submissionGeneration !== guideSafetySubmissionGeneration) return;
 
     /*
      * Safety follow-ups have their own serialized in-flight guard.
@@ -1261,6 +1266,7 @@ async function submitSafetyFollowup() {
 
   } catch (error) {
 
+    if (submissionGeneration !== guideSafetySubmissionGeneration) return;
     guideConversationHistory.pop();
 
     if (responseText) {
@@ -1273,6 +1279,7 @@ async function submitSafetyFollowup() {
 
   } finally {
 
+    if (submissionGeneration !== guideSafetySubmissionGeneration) return;
     guideSafetySubmissionInFlight = false;
     button.disabled = false;
 
@@ -1570,6 +1577,7 @@ function resetGuideConversationHistory() {
   guideSafetyActive = false;
   guideSafetyQuestion = '';
   guideSafetyState = '';
+  guideSafetySubmissionGeneration++;
   guideSafetySubmissionInFlight = false;
   guideSafetyLocationRequired = false;
   guideSafetyCountry = '';
