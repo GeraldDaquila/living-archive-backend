@@ -1,10 +1,4 @@
-"""Read-only Render inventory audit for Gerald's Workspace Living Archive services.
-
-Requires RENDER_API_KEY stored as a GitHub Actions secret. Use a Render API key
-with read-only access to Gerald's Workspace. This key-scoped audit is not an
-account-wide cross-workspace inventory; USE2 mirror and Mini-USE safety staging
-are deliberately outside this workspace audit.
-"""
+"""Read-only Render inventory audit for Gerald's Workspace Living Archive services."""
 import json
 import os
 import sys
@@ -15,14 +9,14 @@ import urllib.request
 API = "https://api.render.com/v1/services"
 PAGE_SIZE = 100
 EXPECTED = {
-    "living-archive-backend": "not_suspended",  # canonical primary must be active
+    "living-archive-backend": "not_suspended",
     "living-archive-pr2814-quality-floor-candidate": "suspended",
     "living-archive-safety-primary-candidate": "suspended",
     "living-archive-pr2813-review": "suspended",
 }
 
 
-def fetch_services(api_key: str) -> list[dict]:
+def fetch_services(api_key: str, opener=urllib.request.urlopen) -> list[dict]:
     services = []
     cursor = None
     seen_cursors = set()
@@ -34,7 +28,7 @@ def fetch_services(api_key: str) -> list[dict]:
             f"{API}?{urllib.parse.urlencode(params)}",
             headers={"Authorization": f"Bearer {api_key}", "Accept": "application/json"},
         )
-        with urllib.request.urlopen(request, timeout=30) as response:
+        with opener(request, timeout=30) as response:
             payload = json.loads(response.read().decode("utf-8"))
         if not isinstance(payload, list):
             raise RuntimeError("Render API returned unexpected services payload")
@@ -53,6 +47,8 @@ def audit(services: list[dict]) -> list[str]:
     found = {}
     for item in services:
         service = item.get("service", item)
+        if not isinstance(service, dict):
+            return ["Malformed service record; refusing to pass inventory audit."]
         name = service.get("name", "")
         if name.startswith("living-archive-"):
             found[name] = service
@@ -67,7 +63,9 @@ def audit(services: list[dict]) -> list[str]:
         if name not in found:
             continue
         actual = found[name].get("suspended")
-        if actual != expected_suspended:
+        if actual not in ("suspended", "not_suspended"):
+            errors.append(f"{name}: suspended field missing or invalid ({actual!r}); refusing to pass")
+        elif actual != expected_suspended:
             errors.append(f"{name}: expected suspended={expected_suspended}, got {actual}")
     return errors
 
@@ -78,8 +76,7 @@ if __name__ == "__main__":
         print("RENDER_API_KEY secret is required; inventory audit cannot run.", file=sys.stderr)
         sys.exit(2)
     try:
-        services = fetch_services(key)
-        failures = audit(services)
+        failures = audit(fetch_services(key))
         if failures:
             print("Render Gerald's Workspace inventory audit: FAIL")
             print("\\n".join(f"- {failure}" for failure in failures))
