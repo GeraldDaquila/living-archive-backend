@@ -856,6 +856,9 @@ try {
   await requestASeen;
   await raceRoot.locator(".reset-btn").first().evaluate(button => button.click());
   if ((await raceAnswer.innerText()).trim()) throw new Error("Reset failed to clear pending main-query A answer surface.");
+  const resetSubmitState = await raceMainSubmit.evaluate(button => ({ disabled: button.disabled, ariaBusy: button.getAttribute("aria-busy"), loadingClass: button.classList.contains("is-loading"), label: button.getAttribute("aria-label"), resetOwnerHook: typeof window.document.querySelector(ROOT)?.__USE_GUIDE_RESET_SUBMIT_OWNER__ }));
+  mark("main_submit_reset_dom_state", resetSubmitState);
+  if (resetSubmitState.disabled || resetSubmitState.loadingClass) throw new Error("Reset left main submit unavailable: " + JSON.stringify(resetSubmitState));
   await raceMainInput.fill("QA main-submit race B: fresh query after reset");
   const requestBSeen = page.waitForFunction(() => (window.__guideApiRequests || []).some(r => r?.body?.query === "QA main-submit race B: fresh query after reset"), null, { timeout: 12_000 });
   await raceMainSubmit.click({ noWaitAfter: true });
