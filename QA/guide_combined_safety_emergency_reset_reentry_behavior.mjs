@@ -87,10 +87,10 @@ yesButton.onclick();
 assert.equal(pendingEmergency.length,1,"retained pre-reset safety callback cannot start another emergency lookup");
 wrap.innerHTML="";
 wrap.style.display="none";
-pendingEmergency[0]({ok:true,status:200,json:async()=>({location:{country:{value:"PH"}}})});
+pendingEmergency[0]({ok:false,status:503,json:async()=>({})});
 await Promise.resolve(); await Promise.resolve(); flushTimers();
-assert.equal(wrap.innerHTML,"","stale emergency lookup cannot repopulate reset UI");
-assert.equal(wrap.style.display,"none","stale emergency lookup cannot reopen reset UI");
+assert.equal(wrap.innerHTML,"","stale emergency lookup rejection cannot publish fallback UI");
+assert.equal(wrap.style.display,"none","stale emergency lookup rejection cannot reopen reset UI");
 
 pendingSafety[1]({ok:true,status:200,json:async()=>({safety_message:"current B",safety_question:"B"})});
 await currentB;
