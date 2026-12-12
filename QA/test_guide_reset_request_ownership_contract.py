@@ -83,6 +83,17 @@ class GuideResetOwnershipContract(unittest.TestCase):
                 self.assertIn(guard, self.submit[:position])
                 self.assertGreater(self.submit.rfind(guard, 0, position), -1)
 
+    def test_request_yield_for_paint_cannot_resume_with_stale_token(self):
+        paint_wait = self.submit.index("requestAnimationFrame(resolve);")
+        ownership_guard = self.submit.index(
+            "if (guideActiveRequestToken !== requestToken) return;", paint_wait
+        )
+        shared_ui_write = self.submit.index("responseControls.style.display", paint_wait)
+        network_call = self.submit.index("await fetchUSE(", paint_wait)
+        self.assertLess(paint_wait, ownership_guard)
+        self.assertLess(ownership_guard, shared_ui_write)
+        self.assertLess(ownership_guard, network_call)
+
 
 if __name__ == "__main__":
     unittest.main()
