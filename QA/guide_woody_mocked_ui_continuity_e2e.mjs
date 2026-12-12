@@ -415,6 +415,17 @@ try {
     const originalFetch = window.fetch.bind(window);
     window.fetch = function(...args) {
       const url = String(args[0]?.url || args[0] || "");
+      if (url.includes("/wp-json/living-archive/emergency/v1/resolve")) {
+        window.__guideSafetyResolverEndpointRequests = (window.__guideSafetyResolverEndpointRequests || 0) + 1;
+        window.__guideSafetyResolverEndpointRequestSeen = true;
+        return new Promise(resolve => {
+          window.__guideSafetyResolverEndpointResolve = () => resolve({
+            ok: true,
+            status: 200,
+            json: () => Promise.resolve({ location: { country: { value: "PH" } } })
+          });
+        });
+      }
       if (!url.includes("/api/query")) return originalFetch(...args);
       let body = {};
       try { body = JSON.parse(args[1]?.body || "{}"); } catch {}
@@ -423,10 +434,13 @@ try {
       const isWaitingProbe = query === qaWaitingProbe;
       const isDeferredRace = query === "QA deferred reply race: old response after reset";
       const isSafetyGenerationRace = query === "QA safety generation race: hold emergency resolver through reset";
+      const isSafetyEndpointRace = query === "QA safety resolver endpoint reset lifecycle";
       const mainSubmitRaceA = query === "QA main-submit race A: hold pending through reset";
       const mainSubmitRaceB = query === "QA main-submit race B: fresh query after reset";
       const mainSubmitRaceC = query === "QA main-submit race C: prove B latch remains owned";
-      const answer = isDeferredRace
+      const answer = isSafetyEndpointRace
+        ? "QA safety resolver endpoint lifecycle fixture."
+        : (isDeferredRace
         ? "STALE QA RESPONSE MUST NOT REAPPEAR AFTER RESET"
         : (mainSubmitRaceA
           ? "STALE MAIN QUERY A MUST NOT REAPPEAR"
@@ -434,16 +448,16 @@ try {
             : (mainSubmitRaceC ? "Fresh main query C answer."
               : (query === qaFollowup
                 ? "In simpler terms, stewardship means looking after what you and others depend on, without assuming you must control everything."
-                : (isWaitingProbe ? "Delayed QA response for the rolling loading interlude." : qaAnswers[index])))));
+                : (isWaitingProbe ? "Delayed QA response for the rolling loading interlude." : qaAnswers[index]))))));
       const request = { body, postData: JSON.stringify(body), url };
       window.__guideApiRequests.push(request);
       console.log("[Guide QA API] " + JSON.stringify(request));
       const selectedDoorway = query === qaQuestions[2] ? recommendation : (query === qaQuestions[4] ? knowledgeDoorway : (query === qaQuestions[5] ? institutionalDoorway : null));
-      const payload = answer ? (isSafetyGenerationRace ? {
+      const payload = answer ? ((isSafetyGenerationRace || isSafetyEndpointRace) ? {
         ok: true, version: "qa-ui-contract", fingerprint: "qa-ui-contract-mock-only",
         source_sha256: "qa-only", request_id: "qa-" + window.__guideApiRequests.length,
-        query, intent: "SAFETY_INTERRUPT", response: "STALE SAFETY RESPONSE MUST NOT RENDER AFTER RESET",
-        safety_message: "STALE SAFETY RESPONSE MUST NOT RENDER AFTER RESET",
+        query, intent: "SAFETY_INTERRUPT", response: isSafetyEndpointRace ? "QA safety resolver endpoint lifecycle fixture." : "STALE SAFETY RESPONSE MUST NOT RENDER AFTER RESET",
+        safety_message: isSafetyEndpointRace ? "QA safety resolver endpoint lifecycle fixture." : "STALE SAFETY RESPONSE MUST NOT RENDER AFTER RESET",
         safety_question: "QA safety continuity question?",
         safety_state: "acute", processing: "qa_mock", route_source: "qa_ui_contract", visitor_boundary_version: "qa"
       } : {
@@ -935,6 +949,45 @@ try {
     throw new Error("Late authoritative safety response repainted after reset: " + JSON.stringify({ staleSafetyRendered, safetyCardAfterReset }));
   }
   mark("safety_interrupt_response_reset_generation_deferred_race", { safetyRequestSeen: true, staleSafetyRendered, safetyCardAfterReset, result: "PASS" });
+
+  // Exercise the actual controller resolver fetch path (mocked endpoint only):
+  // render an authoritative safety interruption, click its location prompt,
+  // hold the WordPress resolver response, reset, start a fresh query, then
+  // release the obsolete resolver and verify it cannot repaint the new UI.
+  await raceRoot.locator(".reset-btn").first().evaluate(button => button.click());
+  const safetyEndpointQuery = "QA safety resolver endpoint reset lifecycle";
+  await raceMainInput.fill(safetyEndpointQuery);
+  const safetyEndpointRequestSeen = page.waitForFunction(
+    query => (window.__guideApiRequests || []).some(r => r?.body?.query === query),
+    safetyEndpointQuery,
+    { timeout: 12_000 }
+  );
+  await raceMainSubmit.click({ noWaitAfter: true });
+  await safetyEndpointRequestSeen;
+  await raceRoot.locator("#archive-safety-yes").waitFor({ state: "visible", timeout: 8_000 });
+  await raceRoot.locator("#archive-safety-yes").click();
+  await page.waitForFunction(() => window.__guideSafetyResolverEndpointRequestSeen === true, null, { timeout: 12_000 });
+  await raceRoot.locator(".reset-btn").first().evaluate(button => button.click());
+  await raceMainInput.fill("QA safety resolver reset race: fresh answer");
+  await raceMainSubmit.click();
+  await page.waitForFunction(
+    () => (document.querySelector(ROOT + " #archive-response-text")?.innerText || "").includes("Fresh main query B answer.") ||
+      (document.querySelector(ROOT + " #archive-response-text")?.innerText || "").includes("QA safety resolver reset race: fresh answer"),
+    null,
+    { timeout: 20_000 }
+  );
+  const freshSafetyResetAnswer = (await raceAnswer.innerText()).trim();
+  await page.evaluate(() => window.__guideSafetyResolverEndpointResolve?.());
+  await page.waitForTimeout(700);
+  const answerAfterStaleResolverRelease = (await raceAnswer.innerText()).trim();
+  const staleResolverCountryPrompt = (await raceRoot.locator("#archive-safety-followup").innerText().catch(() => "")).includes("It looks like you may be in");
+  if (answerAfterStaleResolverRelease !== freshSafetyResetAnswer || staleResolverCountryPrompt) {
+    throw new Error("Stale emergency resolver changed post-reset UI: " + JSON.stringify({ freshSafetyResetAnswer, answerAfterStaleResolverRelease, staleResolverCountryPrompt }));
+  }
+  mark("actual_controller_safety_resolver_endpoint_reset_race", {
+    resolverRequestSeen: true, requestCount: window.__guideSafetyResolverEndpointRequests || 0,
+    freshSafetyResetAnswer, answerAfterStaleResolverRelease, staleResolverCountryPrompt, result: "PASS"
+  });
 
   // Main-submit owner-latch race: reset must revoke A's latch so B can start;
   // A's late finally must not clear B's latch while B remains pending.
