@@ -77,6 +77,7 @@ var guideSafetyLocationRefused = false;
 
 var guideRequestSequence = 0;
 var guideActiveRequestToken = 0;
+var guideResetGeneration = 0;
 
 /* ================================================================
    QUERY FIELD PRESENTATION + AUTO-GROW
@@ -1929,6 +1930,7 @@ async function useGuideSubmit(event) {
   guideActiveRequestToken = requestToken;
   guideOrdinaryFollowupGeneration++;
   guideOrdinaryFollowupInFlight = false;
+  var resetGeneration = guideResetGeneration;
 
   if (guideSafetyActive) {
 
@@ -1991,6 +1993,8 @@ async function useGuideSubmit(event) {
       requestAnimationFrame(resolve);
     });
   }
+
+  if (guideActiveRequestToken !== requestToken || resetGeneration !== guideResetGeneration) return;
 
   if (responseControls) {
     responseControls.style.display =
