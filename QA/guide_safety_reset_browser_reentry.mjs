@@ -68,6 +68,7 @@ try {
   const instrumentedController = controller
     .replace("function bootGuideWoodyController() {", "function bootGuideWoodyController() { window.__qaBootEntered = (window.__qaBootEntered || 0) + 1;")
     .replace("var guideRoot = nativeDocument.querySelector('.archive-stage-wrapper[data-guide-instance=\"woody\"]');", "var guideRoot = nativeDocument.querySelector('.archive-stage-wrapper[data-guide-instance=\"woody\"]'); window.__qaBootRootFound = !!guideRoot;")
+    .replace("var guideRoot = nativeDocument.querySelector('.archive-stage-wrapper[data-guide-instance=\\\"woody\\\"]');", "var guideRoot = nativeDocument.querySelector('.archive-stage-wrapper[data-guide-instance=\\\"woody\\\"]'); window.__qaBootDOMSnapshot = { documentButtons: nativeDocument.querySelectorAll('.reset-btn').length, rootButtons: guideRoot?.querySelectorAll('.reset-btn').length || 0, rootMarkupHasButton: guideRoot?.innerHTML.includes('reset-btn') || false };")
     .replace("var resetButton = guideRoot.querySelector('.reset-btn');", "var resetButton = guideRoot.querySelector('.reset-btn'); window.__qaResetBindFound = !!resetButton; window.__qaResetBindCount = guideRoot.querySelectorAll('.reset-btn').length; window.__qaResetDocumentCount = nativeDocument.querySelectorAll('.reset-btn').length; window.__qaResetControlsFound = !!nativeDocument.querySelector('#archive-response-controls'); window.__qaResetRootContainsControls = !!guideRoot.querySelector('#archive-response-controls'); window.__qaResetRootHTMLHasButton = guideRoot.innerHTML.includes('reset-btn'); window.__qaResetBindRoot = guideRoot;")
     .replace("function resetArchiveSearch() {", "function resetArchiveSearch() { window.__qaResetFunctionInvoked = true;")
     .replace("var resetButton = guideRoot.querySelector('.reset-btn');", "var resetButton = guideRoot.querySelector('.reset-btn'); window.__qaResetBindFound = !!resetButton; window.__qaResetBindRoot = guideRoot;")
@@ -111,6 +112,7 @@ try {
     boundResetHandlerInvoked: window.__qaBoundResetHandlerInvoked === true,
     bootEntered: window.__qaBootEntered || 0,
     bootRootFound: window.__qaBootRootFound === true,
+    bootDOMSnapshot: window.__qaBootDOMSnapshot || null,
     resetBindFound: window.__qaResetBindFound === true,
     resetBindCount: window.__qaResetBindCount || 0,
     resetDocumentCount: window.__qaResetDocumentCount || 0,
