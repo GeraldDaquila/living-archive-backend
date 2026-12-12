@@ -65,11 +65,10 @@ try {
   });
   await page.addStyleTag({ content: css });
   await page.addScriptTag({ content: helper });
-  const resetBlock = "var resetButton = guideRoot.querySelector('.reset-btn');\\n  if (resetButton) {\\n    resetButton.removeAttribute('onclick');\\n    resetButton.addEventListener('click', function (event) {\\n      event.preventDefault();\\n      handleResponseControl();\\n    });\\n  }";
   const instrumentedController = controller
     .replace("function bootGuideWoodyController() {", "function bootGuideWoodyController() { window.__qaBootEntered = (window.__qaBootEntered || 0) + 1;")
-    .replace("var guideRoot = nativeDocument.querySelector('.archive-stage-wrapper[data-guide-instance=\\\"woody\\\"]');", "var guideRoot = nativeDocument.querySelector('.archive-stage-wrapper[data-guide-instance=\\\"woody\\\"]'); window.__qaBootRootFound = !!guideRoot;")
-    .replace(resetBlock, "var resetButton = guideRoot.querySelector('.reset-btn'); window.__qaResetBindingReached = true; window.__qaResetButtonFoundAtBind = !!resetButton; if (resetButton) { resetButton.removeAttribute('onclick'); resetButton.addEventListener('click', function (event) { window.__qaResetHandlerEntered = true; event.preventDefault(); handleResponseControl(); }); }");
+    .replace(/var guideRoot = nativeDocument\\.querySelector\\(\\'\\.archive-stage-wrapper\\[data-guide-instance="woody"\\]\\'\\);/, "var guideRoot = nativeDocument.querySelector('.archive-stage-wrapper[data-guide-instance=\\\"woody\\\"]'); window.__qaBootRootFound = !!guideRoot; window.__qaBootRootSelector = nativeDocument.querySelectorAll('.archive-stage-wrapper[data-guide-instance=\\\"woody\\\"]').length;")
+    .replace(/var resetButton = guideRoot\\.querySelector\\(\\'\\.reset-btn\\'\\);\\s*if \\(resetButton\\) \\{\\s*resetButton\\.removeAttribute\\(\\'onclick\\'\\);\\s*resetButton\\.addEventListener\\(\\'click\\', function \\(event\\) \\{\\s*event\\.preventDefault\\(\\);\\s*handleResponseControl\\(\\);\\s*\\}\\);\\s*\\}/, "var resetButton = guideRoot.querySelector('.reset-btn'); window.__qaResetBindingReached = true; window.__qaResetButtonFoundAtBind = !!resetButton; if (resetButton) { resetButton.removeAttribute('onclick'); resetButton.addEventListener('click', function (event) { window.__qaResetHandlerEntered = true; event.preventDefault(); handleResponseControl(); }); }");
   assert.notEqual(instrumentedController, controller, "response-control and reset instrumentation targets exist in candidate source");
   await page.addScriptTag({ content: instrumentedController });
   const root = page.locator(rootSelector);
