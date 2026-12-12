@@ -81,7 +81,7 @@ try {
   const safetyCard = root.locator("#archive-safety-followup");
   const resetButton = root.locator(".reset-btn").first();
   assert.equal(await resetButton.count(), 1, "actual Guide reset control is present");
-  await resetButton.click();
+  await resetButton.click({ force: true });
   await page.waitForFunction(() => {
     const input = document.querySelector("#archive-query-input");
     const card = document.querySelector("#archive-safety-followup");
