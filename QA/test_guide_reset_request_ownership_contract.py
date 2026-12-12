@@ -85,6 +85,28 @@ class GuideResetOwnershipContract(unittest.TestCase):
                 self.assertIn(guard, post_json[:position])
                 self.assertGreater(post_json.rfind(guard, 0, position), -1)
 
+    def test_ordinary_followup_is_fenced_after_transport_awaits_and_on_exit(self):
+        followup = function_body(self.source, "submitOrdinaryFollowup")
+        guard = "if (requestToken !== guideActiveRequestToken) return;"
+        fetch_call = followup.index("await fetchUSE(")
+        first_guard = followup.index(guard, fetch_call)
+        json_parse = followup.index("await res.json();", first_guard)
+        second_guard = followup.index(guard, json_parse)
+        safety_render = followup.index("hasAuthoritativeSafetyPayload", json_parse)
+        self.assertLess(fetch_call, first_guard)
+        self.assertLess(first_guard, json_parse)
+        self.assertLess(json_parse, second_guard)
+        self.assertLess(second_guard, safety_render)
+
+        catch = followup.index("catch (error)")
+        finally_block = followup.index("finally")
+        self.assertIn(guard, followup[catch:finally_block])
+        self.assertIn(
+            "if (requestToken === guideActiveRequestToken)",
+            followup[finally_block:],
+        )
+        self.assertIn("guideConversationHistory.pop();", followup[catch:finally_block])
+
     def test_request_yield_for_paint_cannot_resume_with_stale_token(self):
         paint_wait = self.submit.index("requestAnimationFrame(resolve);")
         ownership_guard = self.submit.index(
