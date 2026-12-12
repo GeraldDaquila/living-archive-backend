@@ -103,7 +103,9 @@ try {
     resetFunctionInvoked: window.__qaResetFunctionInvoked === true,
     boundResetHandlerInvoked: window.__qaBoundResetHandlerInvoked === true,
     bootEntered: window.__qaBootEntered || 0,
-    bootRootFound: window.__qaBootRootFound === true,\n    resetBindFound: window.__qaResetBindFound === true,\n    resetBindCount: window.__qaResetBindCount || 0,
+    bootRootFound: window.__qaBootRootFound === true,
+    resetBindFound: window.__qaResetBindFound === true,
+    resetBindCount: window.__qaResetBindCount || 0,
     resetBindRootMatches: window.__qaResetBindRoot === document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']")
   }))));
   try {
