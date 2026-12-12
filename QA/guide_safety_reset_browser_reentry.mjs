@@ -112,7 +112,7 @@ try {
     bootEntered: window.__qaBootEntered || 0,
     bootRootFound: window.__qaBootRootFound === true,
     bootDOMSnapshot: window.__qaBootDOMSnapshot || null,
-    resetBindFound: window.__qaResetBindFound === true,
+    resetBindFound: window.__qaResetBindFound === true,\n    actualResetBindFound: window.__qaActualResetBindFound === true,\n    actualResetBindCount: window.__qaActualResetBindCount || 0,\n    actualResetBindButtonHTML: window.__qaActualResetBindButtonHTML || null,\n    actualResetBindRootConnected: window.__qaActualResetBindRootConnected === true,\n    actualResetBindRootMatches: window.__qaActualResetBindRootMatches === true,\n    actualResetBindRootHTML: window.__qaActualResetBindRootHTML || null,
     resetBindCount: window.__qaResetBindCount || 0,
     resetDocumentCount: window.__qaResetDocumentCount || 0,
     resetControlsFound: window.__qaResetControlsFound === true,
