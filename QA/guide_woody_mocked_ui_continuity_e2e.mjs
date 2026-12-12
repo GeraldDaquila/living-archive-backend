@@ -94,6 +94,21 @@ page.on("pageerror", error => {
 });
 
 await page.addInitScript(() => {
+  window.__qaSafetyDomMutations = [];
+  new MutationObserver(records => {
+    for (const record of records) {
+      for (const node of record.removedNodes) {
+        if (node.nodeType === 1 && (node.id === "archive-safety-input" || node.id === "archive-safety-submit-btn" || node.querySelector?.("#archive-safety-input, #archive-safety-submit-btn"))) {
+          window.__qaSafetyDomMutations.push({ action: "removed", target: node.id || node.tagName, html: node.outerHTML.slice(0, 1200), at: performance.now() });
+        }
+      }
+      for (const node of record.addedNodes) {
+        if (node.nodeType === 1 && (node.id === "archive-safety-input" || node.id === "archive-safety-submit-btn" || node.querySelector?.("#archive-safety-input, #archive-safety-submit-btn"))) {
+          window.__qaSafetyDomMutations.push({ action: "added", target: node.id || node.tagName, html: node.outerHTML.slice(0, 1200), at: performance.now() });
+        }
+      }
+    }
+  }).observe(document, { childList: true, subtree: true });
   window.addEventListener("error", event => {
     console.log("[Guide QA WINDOW ERROR] " + JSON.stringify({
       message: event.message || "",
@@ -806,7 +821,7 @@ try {
     const wrapper = document.getElementById("archive-safety-followup");
     const input = document.getElementById("archive-safety-input");
     const button = document.getElementById("archive-safety-submit-btn");
-    if (!wrapper || !input || !button) return { ready: false, wrapper: !!wrapper, input: !!input, button: !!button };
+    if (!wrapper || !input || !button) return { ready: false, wrapper: !!wrapper, input: !!input, button: !!button, mutations: window.__qaSafetyDomMutations || [], wrapperHtml: wrapper?.outerHTML?.slice(0, 2500) || "" };
     wrapper.style.display = "block";
     wrapper.dataset.qaSyntheticSafetyInterrupt = "true";
     return { ready: true, controllerInstalled: !!window.__USE_SAFETY_FOLLOWUP_CONTROLLER__ };
