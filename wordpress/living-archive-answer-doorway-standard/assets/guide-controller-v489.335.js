@@ -1934,12 +1934,6 @@ async function useGuideSubmit(event) {
     return;
   }
 
-  var requestToken = ++guideRequestSequence;
-  guideActiveRequestToken = requestToken;
-  guideOrdinaryFollowupGeneration++;
-  guideOrdinaryFollowupInFlight = false;
-  var resetGeneration = guideResetGeneration;
-
   if (guideSafetyActive) {
 
     var safetyInput =
@@ -1955,6 +1949,11 @@ async function useGuideSubmit(event) {
   }
 
   resetGuideConversationHistory();
+  var requestToken = ++guideRequestSequence;
+  guideActiveRequestToken = requestToken;
+  var resetGeneration = guideResetGeneration;
+  guideOrdinaryFollowupGeneration++;
+  guideOrdinaryFollowupInFlight = false;
   guideLastRecommendation = null;
 
   guideConversationHistory.push({
