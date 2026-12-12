@@ -465,7 +465,7 @@ try {
             : (mainSubmitRaceC ? "Fresh main query C answer."
               : (query === qaFollowup
                 ? "In simpler terms, stewardship means looking after what you and others depend on, without assuming you must control everything."
-                : (isWaitingProbe ? "Delayed QA response for the rolling loading interlude." : qaAnswers[index]))))))));
+                : (isWaitingProbe ? "Delayed QA response for the rolling loading interlude." : qaAnswers[index])))))));
       const request = { body, postData: JSON.stringify(body), url };
       window.__guideApiRequests.push(request);
       console.log("[Guide QA API] " + JSON.stringify(request));
