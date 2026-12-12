@@ -65,16 +65,16 @@ context.guideSafetyActive=true;
 const currentB=context.submitSafetyFollowup();
 assert.equal(pendingSafety.length,2);
 
-// Re-enter the emergency UI lane while B is still in flight.
-context.guideConversationHistory.push({role:"visitor",content:"new safety entry"});
+// Re-enter the emergency UI lane using the production IIFE's actual
+// one-visitor activation condition. The renderer stub represents the
+// surrounding app renderer; the IIFE installs the real safety button handler.
+context.guideConversationHistory=[{role:"visitor",content:"new safety entry"}];
 context.renderSafetyResponse({intent:"SAFETY_INTERRUPT",safety_message:"Current safety response",safety_question:"Are you safe?",safety_state:"acute"});
 flushTimers();
-// The production confirmation binding is outside this extracted controller slice;
-// model the retained event callback while keeping its request observable.
-const emergencyCallbackGeneration=context.guideSafetyGeneration;
-yesButton.onclick={handleEvent(){if(context.guideSafetyGeneration===emergencyCallbackGeneration) context.fetch("/emergency-location");}};
-yesButton.onclick.handleEvent();
-assert.equal(pendingEmergency.length,1,"current emergency location request begins");
+assert.equal(typeof yesButton.onclick,"function","production IIFE binds the safety Yes callback");
+const retainedEmergencyClick=yesButton.onclick;
+retainedEmergencyClick();
+assert.equal(pendingEmergency.length,1,"actual safety Yes callback starts emergency location lookup");
 
 // Reject stale A during the new emergency flow. Its catch/finally must not
 // pop B from history, publish an error, unlock B, or re-enable B's button.
@@ -88,8 +88,8 @@ assert.equal(submitButton.disabled,true,"stale A finally cannot re-enable B subm
 vm.runInContext("resetGuideConversationHistory()",context);
 // The callback remains held by the harness even though reset clears the rendered card.
 // Its captured generation must prevent it from initiating a new lookup.
-yesButton.onclick.handleEvent();
-assert.equal(pendingEmergency.length,1,"retained pre-reset safety callback cannot start another emergency lookup");
+retainedEmergencyClick();
+assert.equal(pendingEmergency.length,1,"retained production callback cannot start another emergency lookup after reset");
 wrap.innerHTML="";
 wrap.style.display="none";
 pendingEmergency[0]({ok:false,status:503,json:async()=>({})});
