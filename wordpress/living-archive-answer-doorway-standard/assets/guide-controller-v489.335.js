@@ -2689,6 +2689,13 @@ function resetArchiveSearch() {
 (function () {
   if (typeof renderSafetyResponse !== 'function') return;
   var originalRenderSafetyResponse = renderSafetyResponse;
+  if (guideRoot && new URLSearchParams(window.location.search).has('qa_safety_generation')) {
+    guideRoot.__USE_GUIDE_SAFETY_TEST_RESOLVER__ = function () {
+      resolveEI('QA', guideSafetyUiGeneration);
+    };
+    window.__guideSafetyGenerationForQA = function () { return guideSafetyUiGeneration; };
+  }
+
   function showCard(html, delay, generation) {
     var ownerGeneration = generation == null ? guideSafetyUiGeneration : generation;
     if (ownerGeneration !== guideSafetyUiGeneration) return;
