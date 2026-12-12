@@ -61,7 +61,7 @@ try {
   const instrumentedController = controller
     .replace("function bootGuideWoodyController() {", "function bootGuideWoodyController() { window.__qaBootEntered = (window.__qaBootEntered || 0) + 1;")
     .replace("var guideRoot = nativeDocument.querySelector('.archive-stage-wrapper[data-guide-instance=\"woody\"]');", "var guideRoot = nativeDocument.querySelector('.archive-stage-wrapper[data-guide-instance=\"woody\"]'); window.__qaBootRootFound = !!guideRoot;")
-    .replace("var resetButton = guideRoot.querySelector('.reset-btn');", "var resetButton = guideRoot.querySelector('.reset-btn'); window.__qaResetBindFound = !!resetButton; window.__qaResetBindCount = guideRoot.querySelectorAll('.reset-btn').length; window.__qaResetBindRoot = guideRoot;")
+    .replace("var resetButton = guideRoot.querySelector('.reset-btn');", "var resetButton = guideRoot.querySelector('.reset-btn'); window.__qaResetBindFound = !!resetButton; window.__qaResetBindCount = guideRoot.querySelectorAll('.reset-btn').length; window.__qaResetDocumentCount = nativeDocument.querySelectorAll('.reset-btn').length; window.__qaResetControlsFound = !!nativeDocument.querySelector('#archive-response-controls'); window.__qaResetRootContainsControls = !!guideRoot.querySelector('#archive-response-controls'); window.__qaResetRootHTMLHasButton = guideRoot.innerHTML.includes('reset-btn'); window.__qaResetBindRoot = guideRoot;")
     .replace("function resetArchiveSearch() {", "function resetArchiveSearch() { window.__qaResetFunctionInvoked = true;")
     .replace("var resetButton = guideRoot.querySelector('.reset-btn');", "var resetButton = guideRoot.querySelector('.reset-btn'); window.__qaResetBindFound = !!resetButton; window.__qaResetBindRoot = guideRoot;")
     .replace("resetButton.addEventListener('click', function (event) {", "resetButton.addEventListener('click', function (event) { window.__qaBoundResetHandlerInvoked = true;");
@@ -106,6 +106,10 @@ try {
     bootRootFound: window.__qaBootRootFound === true,
     resetBindFound: window.__qaResetBindFound === true,
     resetBindCount: window.__qaResetBindCount || 0,
+    resetDocumentCount: window.__qaResetDocumentCount || 0,
+    resetControlsFound: window.__qaResetControlsFound === true,
+    resetRootContainsControls: window.__qaResetRootContainsControls === true,
+    resetRootHTMLHasButton: window.__qaResetRootHTMLHasButton === true,
     resetBindRootMatches: window.__qaResetBindRoot === document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']")
   }))));
   try {
