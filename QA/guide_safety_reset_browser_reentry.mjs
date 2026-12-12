@@ -61,6 +61,19 @@ try {
   await page.addScriptTag({ content: controller });
   const root = page.locator(rootSelector);
   await root.waitFor({ state: "attached" });
+  // Instrument the production reset function without changing its behavior.
+  await page.evaluate(() => {
+    if (typeof window.resetArchiveSearch !== "function") {
+      window.__qaResetFunctionAvailable = false;
+      return;
+    }
+    window.__qaResetFunctionAvailable = true;
+    const originalReset = window.resetArchiveSearch;
+    window.resetArchiveSearch = function(...args) {
+      window.__qaResetFunctionInvoked = true;
+      return originalReset.apply(this, args);
+    };
+  });
   // Wait for the production controller to bind its real submit listener before interaction.
   await page.waitForFunction(() => {
     const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
@@ -89,6 +102,10 @@ try {
     button.click();
   });
   assert.equal(await page.evaluate(() => window.__qaResetClickSeen), true, "actual reset control click event was dispatched");
+  console.log("RESET_HANDLER_DIAGNOSTIC", JSON.stringify(await page.evaluate(() => ({
+    resetFunctionAvailable: window.__qaResetFunctionAvailable,
+    resetFunctionInvoked: window.__qaResetFunctionInvoked === true
+  }))));
   try {
     await page.waitForFunction(selector => {
       const root = document.querySelector(selector);
