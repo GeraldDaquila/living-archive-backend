@@ -70,7 +70,7 @@ assert.match(safety, /window\.setTimeout\(function\(\)\{\s*if\(ownerGeneration !
   "country-confirmation handlers must not attach after reset");
 assert.match(safety, /if\(ownerGeneration === guideSafetyUiGeneration\) locationStep\(ownerGeneration\)/,
   "safety follow-up button must invoke only its current generation");
-assert.match(safety, /if\(ownerGeneration === guideSafetyUiGeneration\) resolveEI\(v,ownerGeneration\)/,
+assert.match(safety, /if\(ownerGeneration !== guideSafetyUiGeneration\) return;[\s\S]*?if\(v\)resolveEI\(v,ownerGeneration\)/,
   "manual-country submission must invoke only its current generation");
 
 console.log("PASS: safety emergency-location UI reset generation source contract");
