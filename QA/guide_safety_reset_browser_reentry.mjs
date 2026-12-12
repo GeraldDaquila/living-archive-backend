@@ -68,14 +68,8 @@ try {
   const instrumentedController = controller
     .replace("function bootGuideWoodyController() {", "function bootGuideWoodyController() { window.__qaBootEntered = (window.__qaBootEntered || 0) + 1;")
     .replace(`var guideRoot = nativeDocument.querySelector('.archive-stage-wrapper[data-guide-instance="woody"]');`, `var guideRoot = nativeDocument.querySelector('.archive-stage-wrapper[data-guide-instance="woody"]'); window.__qaBootRootFound = !!guideRoot; window.__qaBootRootSelector = nativeDocument.querySelectorAll('.archive-stage-wrapper[data-guide-instance="woody"]').length;`)
-    .replace(`var resetButton = guideRoot.querySelector('.reset-btn');
-  if (resetButton) {
-    resetButton.removeAttribute('onclick');
-    resetButton.addEventListener('click', function (event) {
-      event.preventDefault();
-      handleResponseControl();
-    });
-  }`, `var resetButton = guideRoot.querySelector('.reset-btn'); window.__qaResetBindingReached = true; window.__qaResetButtonFoundAtBind = !!resetButton; if (resetButton) { resetButton.removeAttribute('onclick'); resetButton.addEventListener('click', function (event) { window.__qaResetHandlerEntered = true; event.preventDefault(); handleResponseControl(); }); }`);
+    .replace("var resetButton = guideRoot.querySelector('.reset-btn');", "var resetButton = guideRoot.querySelector('.reset-btn'); window.__qaResetBindingReached = true; window.__qaResetButtonFoundAtBind = !!resetButton;")
+    .replace("event.preventDefault();\\n      handleResponseControl();", "window.__qaResetHandlerEntered = true; event.preventDefault(); handleResponseControl();");
   assert.ok(instrumentedController.includes("window.__qaBootRootFound"), "boot-root instrumentation matched controller source");
   assert.ok(instrumentedController.includes("window.__qaResetBindingReached"), "reset-binding instrumentation matched controller source");
   assert.notEqual(instrumentedController, controller, "controller instrumentation changed candidate source");
