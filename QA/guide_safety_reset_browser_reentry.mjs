@@ -17,6 +17,13 @@ page.on("pageerror", error => pageErrors.push(error.message));
 
 try {
   await page.setContent("<!doctype html><html><head><meta charset='utf-8'></head><body>" + markup + "</body></html>");
+  console.log("PRE_CONTROLLER_DOM_DIAGNOSTIC", JSON.stringify(await page.evaluate(() => ({
+    resetButtons: document.querySelectorAll(".reset-btn").length,
+    responseControls: document.querySelectorAll("#archive-response-controls").length,
+    woodyRoots: document.querySelectorAll(".archive-stage-wrapper[data-guide-instance='woody']").length,
+    rootResetButtons: document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']")?.querySelectorAll(".reset-btn").length || 0,
+    rootHasResetMarkup: document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']")?.innerHTML.includes("reset-btn") || false
+  }))));
   await page.evaluate(() => {
   
       const nativeFetch = window.fetch.bind(window);
