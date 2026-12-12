@@ -79,6 +79,10 @@ assert.equal(context.guideSafetySubmissionInFlight,true,"stale A cannot release 
 
 // Reset the shared controller while emergency lookup and B are pending.
 vm.runInContext("resetGuideConversationHistory()",context);
+// The callback remains held by the harness even though reset clears the rendered card.
+// Its captured generation must prevent it from initiating a new lookup.
+yesButton.onclick();
+assert.equal(pendingEmergency.length,1,"retained pre-reset safety callback cannot start another emergency lookup");
 wrap.innerHTML="";
 wrap.style.display="none";
 pendingEmergency[0]({ok:true,status:200,json:async()=>({location:{country:{value:"PH"}}})});
