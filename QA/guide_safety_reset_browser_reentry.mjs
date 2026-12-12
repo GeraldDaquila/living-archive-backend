@@ -125,6 +125,7 @@ try {
     button.click();
   });
   assert.equal(await page.evaluate(() => window.__qaResetClickSeen), true, "actual reset control click event was dispatched");
+  console.log("SHOW_CARD_TRACE", JSON.stringify(await page.evaluate(() => window.__qaShowCardTrace || [])));
   console.log("RESET_ARCHIVE_TRACE", JSON.stringify(await page.evaluate(() => window.__qaResetArchiveTrace || [])));
   console.log("RESET_GENERATION_TRACE", JSON.stringify(await page.evaluate(() => window.__qaResetGenerationTrace || [])));
   console.log("RESET_HANDLER_DIAGNOSTIC", JSON.stringify(await page.evaluate(() => ({
