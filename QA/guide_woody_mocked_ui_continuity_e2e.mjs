@@ -229,6 +229,8 @@ if (query === "QA deferred reply race: old response after reset") {
   if (query === "QA safety resolver endpoint reset lifecycle") {
     // This synthetic safety response is a dedicated fixture branch, not one
     // of the ordinary continuity questions listed in QUESTIONS.
+  } else if (query === "QA main-submit race B: fresh query after reset") {
+    answer = "Fresh main query B answer.";
   } else if (query === FOLLOWUP) {
     answer = "In simpler terms, stewardship means looking after what you and others depend on, without assuming you must control everything.";
   } else if (query === "QA deferred reply race: old response after reset") {
