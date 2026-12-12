@@ -849,7 +849,7 @@ try {
 
   // Main-submit owner-latch race: reset must revoke A's latch so B can start;
   // A's late finally must not clear B's latch while B remains pending.
-  await raceRoot.locator(".reset-btn").first().click();
+  await raceRoot.locator(".reset-btn").first().evaluate(button => button.click());
   await raceMainInput.fill("QA main-submit race A: hold pending through reset");
   const requestASeen = page.waitForFunction(() => (window.__guideApiRequests || []).some(r => r?.body?.query === "QA main-submit race A: hold pending through reset"), null, { timeout: 12_000 });
   await raceMainSubmit.click({ noWaitAfter: true });
