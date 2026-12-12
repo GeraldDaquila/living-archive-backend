@@ -32,8 +32,10 @@ function assertGuardContract(text) {
   assert.ok(f >= 0 && j > f, "fetch/JSON boundaries missing");
   const fGuard = text.indexOf(postFetchGuard, f);
   assert.ok(fGuard > f && fGuard < j, "post-fetch generation fence missing");
+  const responseProcessing = text.indexOf("/* Safety follow-ups have their own serialized in-flight guard.", j);
+  assert.ok(responseProcessing > j, "response-processing boundary missing");
   const jGuard = text.indexOf(postJsonGuard, j);
-  assert.ok(jGuard > j, "post-JSON generation fence missing");
+  assert.ok(jGuard > j && jGuard < responseProcessing, "post-JSON generation fence missing before response processing");
 }
 assertGuardContract(submit);
 const withoutFetchGuard = submit.replace(postFetchGuard, "");
