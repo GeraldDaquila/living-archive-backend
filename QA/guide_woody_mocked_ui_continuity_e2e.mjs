@@ -1052,6 +1052,22 @@ try {
   // safety JSON. Assert the generation fence protects both response UI and
   // history and that stale finally cleanup cannot take ownership of fresh UI.
   await raceRoot.locator(".reset-btn").first().evaluate(button => button.click());
+  // This submission-race target is a later-turn safety interruption. The
+  // v489.335 wrapper intentionally stages its first-turn safety prompt as
+  // Yes/No + location resolution; later-turn safety responses use the
+  // established safety follow-up input and submit controller. Seed one prior
+  // visitor turn in the QA conversation ledger so the authoritative mock
+  // response exercises that actual installed input path, not an unreachable
+  // first-turn selector.
+  await page.evaluate(() => {
+    if (!Array.isArray(window.guideConversationHistory)) {
+      throw new Error("Guide conversation history is not available for later-turn safety fixture.");
+    }
+    window.guideConversationHistory.push({
+      role: "visitor",
+      content: "QA fixture prior safety turn for later-turn follow-up path"
+    });
+  });
   const safetyFollowupSeed = "QA safety follow-up reset race seed";
   await raceMainInput.fill(safetyFollowupSeed);
   const safetySeedSeen = page.waitForFunction(query => (window.__guideApiRequests || []).some(r => r?.body?.query === query), safetyFollowupSeed, { timeout: 12_000 });
