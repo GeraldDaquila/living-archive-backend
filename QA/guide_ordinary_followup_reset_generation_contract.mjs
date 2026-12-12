@@ -44,7 +44,7 @@ assert.match(submit, /resetGuideConversationHistory\(\);[\s\S]*?var requestToken
 assert.match(submit, /guideOrdinaryFollowupGeneration\+\+;[\s\S]*?guideOrdinaryFollowupInFlight\s*=\s*false/,
   "new main query must invalidate old follow-up and take over the latch");
 const resetArchiveStart = source.indexOf("function resetArchiveSearch()");
-const resetArchiveEnd = source.indexOf("\n/* ================================================================", resetArchiveStart + 10);
+const resetArchiveEnd = source.indexOf("\n}\n\n/* v489.318 SAFETY EDGE-LOCATION CONTROLLER", resetArchiveStart + 10);
 assert.ok(resetArchiveStart >= 0 && resetArchiveEnd > resetArchiveStart, "archive reset function must be present");
 const archiveReset = source.slice(resetArchiveStart, resetArchiveEnd);
 assert.match(archiveReset, /guideRoot\.__USE_GUIDE_RESET_SUBMIT_OWNER__\(\)/,
