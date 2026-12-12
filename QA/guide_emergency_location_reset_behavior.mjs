@@ -1,0 +1,57 @@
+import assert from "node:assert/strict";
+import vm from "node:vm";
+import { readFileSync } from "node:fs";
+
+const source = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js", "utf8");
+const start = source.indexOf("/* v489.318 SAFETY EDGE-LOCATION CONTROLLER");
+const end = source.indexOf("\n}());", start);
+assert.ok(start >= 0 && end > start, "emergency location controller source exists");
+const controller = source.slice(start, end + "\n}());".length);
+
+let resolveLocation;
+const timers = [];
+const nodes = new Map();
+const responseText = { innerHTML: "" };
+const wrap = { innerHTML: "", style: { display: "none", opacity: "1", transition: "" } };
+nodes.set("archive-safety-followup", wrap);
+nodes.set("archive-response-text", responseText);
+const context = {
+  guideSafetyGeneration: 0,
+  guideSafetyActive: false,
+  guideSafetyQuestion: "",
+  guideSafetyState: "",
+  guideConversationHistory: [{ role: "visitor", content: "help" }],
+  document: { getElementById(id) { return nodes.get(id) || null; } },
+  window: { setTimeout(fn, delay) { timers.push(fn); return timers.length; }, Intl: null },
+  navigator: { language: "en" },
+  requestAnimationFrame(fn) { timers.push(fn); },
+  fetch() { return new Promise(resolve => { resolveLocation = resolve; }); },
+  hasAuthoritativeSafetyPayload(data) { return !!data.safety_message; },
+  renderSafetyResponse() {},
+  escapeHtml(value) { return String(value); },
+  console: { warn(){}, info(){}, error(){} }
+};
+vm.createContext(context);
+vm.runInContext(controller, context);
+
+function flushTimers() {
+  while (timers.length) timers.shift()();
+}
+context.renderSafetyResponse({ safety_message: "Support response", safety_question: "Are you safe?", safety_state: "acute" });
+flushTimers();
+assert.ok(nodes.has("archive-safety-yes"), "safety follow-up button is present");
+nodes.get("archive-safety-yes").onclick();
+assert.equal(typeof resolveLocation, "function", "location lookup started");
+
+context.guideSafetyGeneration += 1; // reset invalidates the pending location request
+wrap.innerHTML = "";
+wrap.style.display = "none";
+resolveLocation({ ok: true, status: 200, json: async () => ({ location: { country: { value: "PH" } } }) });
+await Promise.resolve();
+await Promise.resolve();
+flushTimers();
+
+assert.equal(wrap.innerHTML, "", "late country lookup must not repopulate the reset card");
+assert.equal(wrap.style.display, "none", "late country lookup must not reopen safety UI");
+assert.equal(nodes.has("archive-ei-country-yes"), false, "stale country-confirmation callback must not be installed");
+console.log("PASS: emergency location fetch -> reset -> late country result cannot resurrect safety UI");
