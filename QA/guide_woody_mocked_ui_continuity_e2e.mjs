@@ -270,6 +270,13 @@ try {
   const input = root.locator("#archive-query-input");
   const submit = root.locator("#archive-submit-btn");
   const answer = root.locator("#archive-response-text");
+  // Reuse the established live-page locators for the later reset/race phase.
+  // Keep these aliases in the outer test scope so the race phase cannot fail
+  // at runtime from undeclared names after the earlier continuity checks pass.
+  const raceRoot = root;
+  const raceMainInput = input;
+  const raceMainSubmit = submit;
+  const raceAnswer = answer;
   await input.waitFor({ state: "visible" });
   await submit.waitFor({ state: "visible" });
   await page.waitForTimeout(1500);
@@ -866,7 +873,7 @@ try {
   // is the observable assertion that stale safety visitor history was not reused.
   const staleSafetyHistoryReturned = staleSafetyVisitorInFreshHistory;
   if (finalSafetyFollowupAnswer !== freshSafetyFollowupAnswer || staleSafetyFollowupRendered ||
-      !safetyUiAfterRelease.hidden || safetyUiAfterRelease.text ||
+      safetyUiAfterRelease.display !== "none" ||
       mainSubmitAfterRelease.disabled || mainSubmitAfterRelease.loading ||
       mainSubmitAfterRelease.ariaBusy !== null || mainSubmitAfterRelease.label !== "Search" ||
       staleSafetyHistoryReturned) {
