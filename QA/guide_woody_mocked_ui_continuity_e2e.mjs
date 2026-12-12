@@ -812,14 +812,27 @@ try {
   await raceRoot.locator(".reset-btn").first().click();
   const clearedAfterReset = (await raceAnswer.innerText()).trim();
   if (clearedAfterReset) throw new Error("Reset did not clear response text while deferred ordinary reply was pending: " + clearedAfterReset);
+  // Start a fresh main query after reset while the old follow-up remains pending.
+  // Its answer must remain the active response when the stale follow-up is released.
+  await raceMainInput.fill(QUESTIONS[4]);
+  await raceMainSubmit.click();
+  await page.waitForFunction(({ selector, expected }) => {
+    const current = document.querySelector(selector)?.innerText?.trim() || "";
+    return current === expected.trim();
+  }, { selector: ROOT + " #archive-response-text", expected: ASSISTANT_ANSWERS[4] }, { timeout: 12_000 });
+  const freshAnswerBeforeRelease = (await raceAnswer.innerText()).trim();
   await page.evaluate(() => {
     if (typeof window.__guideRaceResolve !== "function") throw new Error("Deferred race response resolver was not installed.");
     window.__guideRaceResolve();
   });
   await page.waitForTimeout(700);
-  const staleAnswerReappeared = (await raceAnswer.innerText()).includes("STALE QA RESPONSE MUST NOT REAPPEAR AFTER RESET");
-  if (staleAnswerReappeared) throw new Error("Stale ordinary follow-up response repainted UI after reset.");
-  mark("ordinary_followup_reset_deferred_fetch_race", { requestSeen: true, clearedAfterReset, staleAnswerReappeared, result: "PASS" });
+  const finalAnswerAfterRelease = (await raceAnswer.innerText()).trim();
+  const staleAnswerReappeared = finalAnswerAfterRelease.includes("STALE QA RESPONSE MUST NOT REAPPEAR AFTER RESET");
+  const freshAnswerWasOverwritten = finalAnswerAfterRelease !== freshAnswerBeforeRelease;
+  if (staleAnswerReappeared || freshAnswerWasOverwritten) {
+    throw new Error("Stale ordinary follow-up altered the new-query answer after reset: " + JSON.stringify({ staleAnswerReappeared, freshAnswerBeforeRelease, finalAnswerAfterRelease }));
+  }
+  mark("ordinary_followup_reset_then_new_query_deferred_fetch_race", { requestSeen: true, clearedAfterReset, freshAnswerBeforeRelease, finalAnswerAfterRelease, staleAnswerReappeared, freshAnswerWasOverwritten, result: "PASS" });
 
 } catch (error) {
   mark("test_failed", { message: error.message, requestCount: apiRequests.length, pageErrors });
