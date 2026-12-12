@@ -365,9 +365,12 @@ try {
       const query = String(body.query || "");
       const index = qaQuestions.indexOf(query);
       const isWaitingProbe = query === qaWaitingProbe;
-      const answer = query === qaFollowup
-        ? "In simpler terms, stewardship means looking after what you and others depend on, without assuming you must control everything."
-        : (isWaitingProbe ? "Delayed QA response for the rolling loading interlude." : qaAnswers[index]);
+      const isDeferredRace = query === "QA deferred reply race: old response after reset";
+      const answer = isDeferredRace
+        ? "STALE QA RESPONSE MUST NOT REAPPEAR AFTER RESET"
+        : (query === qaFollowup
+          ? "In simpler terms, stewardship means looking after what you and others depend on, without assuming you must control everything."
+          : (isWaitingProbe ? "Delayed QA response for the rolling loading interlude." : qaAnswers[index]));
       const request = { body, postData: JSON.stringify(body), url };
       window.__guideApiRequests.push(request);
       console.log("[Guide QA API] " + JSON.stringify(request));
@@ -398,6 +401,11 @@ try {
         json: () => Promise.resolve(payload),
         clone: () => makeResponse()
       });
+      if (isDeferredRace) {
+        return new Promise(resolve => {
+          window.__guideRaceResolve = () => resolve(makeResponse());
+        });
+      }
       return isWaitingProbe
         ? new Promise(resolve => window.setTimeout(() => resolve(makeResponse()), 7200))
         : Promise.resolve(makeResponse());
@@ -781,24 +789,35 @@ try {
   if (pageErrors.length) throw new Error("Uncaught browser errors: " + JSON.stringify(pageErrors));
   mark("test_passed", { requestCount: apiRequests.length, continuityPassed, consoleErrors, failedRequests });
 
-  // Deferred-response race: reset while an ordinary reply is pending, then
-  // resolve the old API response and prove it cannot repaint the cleared UI.
-  await root.locator(".reset-btn").first().click();
-  await input.fill(QUESTIONS[5]);
-  await submit.click();
-  await page.waitForTimeout(1200);
-  await root.locator("#archive-ordinary-followup-input").waitFor({ state: "visible", timeout: 8_000 });
-  const raceInput = root.locator("#archive-ordinary-followup-input");
-  const raceButton = root.getByRole("button", { name: /reply/i }).first();
+  // Deferred-response race: use the same in-page fetch mock as the existing
+  // UI contract, hold its Promise, reset, then release the stale answer.
+  const raceRoot = page.locator(ROOT);
+  const raceMainInput = raceRoot.locator("#archive-query-input");
+  const raceMainSubmit = raceRoot.locator("#archive-submit");
+  const raceAnswer = raceRoot.locator("#archive-response-text");
+  await raceRoot.locator(".reset-btn").first().click();
+  await raceMainInput.fill(QUESTIONS[5]);
+  await raceMainSubmit.click();
+  await raceRoot.locator("#archive-ordinary-followup-input").waitFor({ state: "visible", timeout: 8_000 });
+  const raceInput = raceRoot.locator("#archive-ordinary-followup-input");
+  const raceButton = raceRoot.getByRole("button", { name: /reply/i }).first();
   await raceInput.fill("QA deferred reply race: old response after reset");
+  const raceRequestSeen = page.waitForFunction(
+    () => (window.__guideApiRequests || []).some(request => request?.body?.query === "QA deferred reply race: old response after reset"),
+    null,
+    { timeout: 12_000 }
+  );
   await raceButton.click();
-  await deferredRaceRequestGate;
-  await root.locator(".reset-btn").first().click();
-  const clearedAfterReset = (await answer.innerText()).trim();
+  await raceRequestSeen;
+  await raceRoot.locator(".reset-btn").first().click();
+  const clearedAfterReset = (await raceAnswer.innerText()).trim();
   if (clearedAfterReset) throw new Error("Reset did not clear response text while deferred ordinary reply was pending: " + clearedAfterReset);
-  releaseDeferredRaceResponse();
+  await page.evaluate(() => {
+    if (typeof window.__guideRaceResolve !== "function") throw new Error("Deferred race response resolver was not installed.");
+    window.__guideRaceResolve();
+  });
   await page.waitForTimeout(700);
-  const staleAnswerReappeared = (await answer.innerText()).includes("STALE QA RESPONSE MUST NOT REAPPEAR AFTER RESET");
+  const staleAnswerReappeared = (await raceAnswer.innerText()).includes("STALE QA RESPONSE MUST NOT REAPPEAR AFTER RESET");
   if (staleAnswerReappeared) throw new Error("Stale ordinary follow-up response repainted UI after reset.");
   mark("ordinary_followup_reset_deferred_fetch_race", { requestSeen: true, clearedAfterReset, staleAnswerReappeared, result: "PASS" });
 
@@ -814,4 +833,3 @@ try {
 // repository copy of a separately deployed WordPress media artifact. The live
 // controller itself is exercised above; keep repository-only static checks out
 // of this browser acceptance contract.
-
