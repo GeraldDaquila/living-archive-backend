@@ -448,12 +448,16 @@ try {
       const isDeferredRace = query === "QA deferred reply race: old response after reset";
       const isSafetyGenerationRace = query === "QA safety generation race: hold emergency resolver through reset";
       const isSafetyEndpointRace = query === "QA safety resolver endpoint reset lifecycle";
+      const isSafetyFollowupSeed = query === "QA safety follow-up reset race seed";
+      const isSafetyFollowupDeferred = query === "QA safety follow-up stale submission after reset";
       const mainSubmitRaceA = query === "QA main-submit race A: hold pending through reset";
       const mainSubmitRaceB = query === "QA main-submit race B: fresh query after reset";
       const mainSubmitRaceC = query === "QA main-submit race C: prove B latch remains owned";
-      const answer = isSafetyEndpointRace
+      const answer = (isSafetyEndpointRace || isSafetyFollowupSeed)
         ? "QA safety resolver endpoint lifecycle fixture."
-        : (isDeferredRace
+        : (isSafetyFollowupDeferred
+          ? "STALE SAFETY FOLLOW-UP MUST NOT RENDER AFTER RESET"
+          : (isDeferredRace
         ? "STALE QA RESPONSE MUST NOT REAPPEAR AFTER RESET"
         : (mainSubmitRaceA
           ? "STALE MAIN QUERY A MUST NOT REAPPEAR"
@@ -461,16 +465,17 @@ try {
             : (mainSubmitRaceC ? "Fresh main query C answer."
               : (query === qaFollowup
                 ? "In simpler terms, stewardship means looking after what you and others depend on, without assuming you must control everything."
-                : (isWaitingProbe ? "Delayed QA response for the rolling loading interlude." : qaAnswers[index]))))));
+                : (isWaitingProbe ? "Delayed QA response for the rolling loading interlude." : qaAnswers[index]))))))));
       const request = { body, postData: JSON.stringify(body), url };
       window.__guideApiRequests.push(request);
       console.log("[Guide QA API] " + JSON.stringify(request));
       const selectedDoorway = query === qaQuestions[2] ? recommendation : (query === qaQuestions[4] ? knowledgeDoorway : (query === qaQuestions[5] ? institutionalDoorway : null));
-      const payload = answer ? ((isSafetyGenerationRace || isSafetyEndpointRace) ? {
+      const payload = answer ? ((isSafetyGenerationRace || isSafetyEndpointRace || isSafetyFollowupSeed || isSafetyFollowupDeferred) ? {
         ok: true, version: "qa-ui-contract", fingerprint: "qa-ui-contract-mock-only",
         source_sha256: "qa-only", request_id: "qa-" + window.__guideApiRequests.length,
-        query, intent: "SAFETY_INTERRUPT", response: isSafetyEndpointRace ? "QA safety resolver endpoint lifecycle fixture." : "STALE SAFETY RESPONSE MUST NOT RENDER AFTER RESET",
-        safety_message: isSafetyEndpointRace ? "QA safety resolver endpoint lifecycle fixture." : "STALE SAFETY RESPONSE MUST NOT RENDER AFTER RESET",
+        query, intent: "SAFETY_INTERRUPT",
+        response: (isSafetyEndpointRace || isSafetyFollowupSeed) ? "QA safety resolver endpoint lifecycle fixture." : (isSafetyFollowupDeferred ? "STALE SAFETY FOLLOW-UP MUST NOT RENDER AFTER RESET" : "STALE SAFETY RESPONSE MUST NOT RENDER AFTER RESET"),
+        safety_message: (isSafetyEndpointRace || isSafetyFollowupSeed) ? "QA safety resolver endpoint lifecycle fixture." : (isSafetyFollowupDeferred ? "STALE SAFETY FOLLOW-UP MUST NOT RENDER AFTER RESET" : "STALE SAFETY RESPONSE MUST NOT RENDER AFTER RESET"),
         safety_question: "QA safety continuity question?",
         safety_location_required: isSafetyEndpointRace,
         safety_state: "acute", processing: "qa_mock", route_source: "qa_ui_contract", visitor_boundary_version: "qa"
@@ -514,6 +519,11 @@ try {
       if (isSafetyGenerationRace) {
         return new Promise(resolve => {
           window.__guideSafetyResolverResolve = () => resolve(makeResponse());
+        });
+      }
+      if (isSafetyFollowupDeferred) {
+        return new Promise(resolve => {
+          window.__guideSafetyFollowupResolve = () => resolve(makeResponse());
         });
       }
       if (mainSubmitRaceA || mainSubmitRaceB || mainSubmitRaceC) {
@@ -1034,6 +1044,80 @@ try {
   mark("actual_controller_safety_resolver_endpoint_reset_race", {
     resolverRequestSeen: true, requestCount: safetyResolverEndpointCount,
     freshSafetyResetAnswer, answerAfterStaleResolverRelease, staleResolverCountryPrompt, result: "PASS"
+  });
+
+  // Exercise submitSafetyFollowup() through the actual installed controller:
+  // render a safety interrupt, submit from the safety input, hold that API
+  // response over reset, complete a fresh ordinary query, then release stale
+  // safety JSON. Assert the generation fence protects both response UI and
+  // history and that stale finally cleanup cannot take ownership of fresh UI.
+  await raceRoot.locator(".reset-btn").first().evaluate(button => button.click());
+  const safetyFollowupSeed = "QA safety follow-up reset race seed";
+  await raceMainInput.fill(safetyFollowupSeed);
+  const safetySeedSeen = page.waitForFunction(query => (window.__guideApiRequests || []).some(r => r?.body?.query === query), safetyFollowupSeed, { timeout: 12_000 });
+  await raceMainSubmit.click({ noWaitAfter: true });
+  await safetySeedSeen;
+  await raceRoot.locator("#archive-safety-followup").waitFor({ state: "visible", timeout: 8_000 });
+  const safetyFollowupInput = raceRoot.locator("#archive-safety-input");
+  const safetyFollowupButton = raceRoot.locator("#archive-safety-submit-btn");
+  await safetyFollowupInput.waitFor({ state: "visible" });
+  await safetyFollowupInput.fill("QA safety follow-up stale submission after reset");
+  const safetyFollowupRequestSeen = page.waitForFunction(
+    query => (window.__guideApiRequests || []).some(r => r?.body?.query === query && r?.body?.safety_active === true),
+    "QA safety follow-up stale submission after reset",
+    { timeout: 12_000 }
+  );
+  await safetyFollowupButton.click({ noWaitAfter: true });
+  await safetyFollowupRequestSeen;
+  const safetyFollowupRequest = await page.evaluate(query => (window.__guideApiRequests || []).find(r => r?.body?.query === query), "QA safety follow-up stale submission after reset");
+  if (!safetyFollowupRequest?.body?.safety_active || !Array.isArray(safetyFollowupRequest.body.history)) {
+    throw new Error("Deferred request did not exercise safety follow-up controller payload/history: " + JSON.stringify(safetyFollowupRequest));
+  }
+  await raceRoot.locator(".reset-btn").first().evaluate(button => button.click());
+  if ((await raceAnswer.innerText()).trim()) throw new Error("Reset did not clear answer before deferred safety follow-up release.");
+  await raceMainInput.fill(QUESTIONS[4]);
+  await raceMainSubmit.click({ noWaitAfter: true });
+  await page.waitForFunction(({ selector, expected }) => (document.querySelector(selector)?.innerText || "").includes(expected), {
+    selector: ROOT + " #archive-response-text",
+    expected: "Stewardship applied to knowledge means treating knowledge as something held in trust rather than owned outright."
+  }, { timeout: 20_000 });
+  const freshSafetyFollowupAnswer = (await raceAnswer.innerText()).trim();
+  await page.evaluate(() => {
+    if (typeof window.__guideSafetyFollowupResolve !== "function") throw new Error("Deferred safety follow-up resolver missing.");
+    window.__guideSafetyFollowupResolve();
+  });
+  await page.waitForTimeout(700);
+  const finalSafetyFollowupAnswer = (await raceAnswer.innerText()).trim();
+  const staleSafetyFollowupRendered = finalSafetyFollowupAnswer.includes("STALE SAFETY FOLLOW-UP MUST NOT RENDER AFTER RESET");
+  const safetyUiAfterRelease = await raceRoot.locator("#archive-safety-followup").evaluate(node => ({
+    hidden: node.hidden,
+    display: getComputedStyle(node).display,
+    text: node.innerText.trim()
+  })).catch(() => ({ hidden: true, display: "none", text: "" }));
+  const mainSubmitAfterRelease = await raceMainSubmit.evaluate(button => ({
+    disabled: button.disabled,
+    loading: button.classList.contains("is-loading"),
+    ariaBusy: button.getAttribute("aria-busy"),
+    label: button.getAttribute("aria-label")
+  }));
+  const staleSafetyHistoryReturned = await page.evaluate(() => (window.guideConversationHistory || []).some(entry =>
+    String(entry?.content || "").includes("QA safety follow-up stale submission after reset") ||
+    String(entry?.content || "").includes("STALE SAFETY FOLLOW-UP MUST NOT RENDER AFTER RESET")
+  ));
+  if (finalSafetyFollowupAnswer !== freshSafetyFollowupAnswer || staleSafetyFollowupRendered ||
+      !safetyUiAfterRelease.hidden || safetyUiAfterRelease.text ||
+      mainSubmitAfterRelease.disabled || mainSubmitAfterRelease.loading ||
+      mainSubmitAfterRelease.ariaBusy !== null || mainSubmitAfterRelease.label !== "Search" ||
+      staleSafetyHistoryReturned) {
+    throw new Error("Stale safety follow-up crossed reset generation or altered fresh UI: " + JSON.stringify({
+      freshSafetyFollowupAnswer, finalSafetyFollowupAnswer, staleSafetyFollowupRendered,
+      safetyUiAfterRelease, mainSubmitAfterRelease, staleSafetyHistoryReturned
+    }));
+  }
+  mark("actual_safety_followup_submission_reset_generation_deferred_race", {
+    requestSeen: true, safetyActivePayload: true, freshSafetyFollowupAnswer,
+    finalSafetyFollowupAnswer, safetyUiAfterRelease, mainSubmitAfterRelease,
+    staleSafetyHistoryReturned, result: "PASS"
   });
 
   // Main-submit owner-latch race: reset must revoke A's latch so B can start;
