@@ -984,8 +984,20 @@ try {
   await raceRoot.locator("#laei-safe").click();
   await page.waitForFunction(() => window.__guideSafetyResolverEndpointRequestSeen === true, null, { timeout: 12_000 });
   await raceRoot.locator(".reset-btn").first().evaluate(button => button.click());
-  await raceMainInput.fill("QA main-submit race B: fresh query after reset");
-  await raceMainSubmit.click();
+  const resolverRaceFreshQuery = "QA main-submit race B: fresh query after reset";
+  await raceMainInput.fill(resolverRaceFreshQuery);
+  const resolverRaceFreshRequestSeen = page.waitForFunction(
+    query => (window.__guideApiRequests || []).some(r => r?.body?.query === query),
+    resolverRaceFreshQuery,
+    { timeout: 12_000 }
+  );
+  await raceMainSubmit.click({ noWaitAfter: true });
+  await resolverRaceFreshRequestSeen;
+  mark("resolver_reset_race_fresh_query_request_seen", {
+    query: resolverRaceFreshQuery,
+    requestCount: window.__guideApiRequests?.length || 0,
+    responseTextBeforeFreshAnswer: (await raceAnswer.innerText()).trim()
+  });
   await page.waitForFunction(
     () => (document.querySelector("#archive-response-text")?.innerText || "").includes("Fresh main query B answer.") ||
       (document.querySelector("#archive-response-text")?.innerText || "").includes("QA safety resolver reset race: fresh answer"),
