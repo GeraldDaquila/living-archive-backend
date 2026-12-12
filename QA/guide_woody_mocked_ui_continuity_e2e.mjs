@@ -413,9 +413,9 @@ try {
           window.__guideRaceResolve = () => resolve(makeResponse());
         });
       }
-      if (mainSubmitRaceA || mainSubmitRaceC) {
+      if (mainSubmitRaceA || mainSubmitRaceB || mainSubmitRaceC) {
         return new Promise(resolve => {
-          const resolverName = mainSubmitRaceA ? "__guideMainRaceResolveA" : "__guideMainRaceResolveC";
+          const resolverName = mainSubmitRaceA ? "__guideMainRaceResolveA" : (mainSubmitRaceB ? "__guideMainRaceResolveB" : "__guideMainRaceResolveC");
           window[resolverName] = () => resolve(makeResponse());
         });
       }
@@ -860,18 +860,25 @@ try {
   const requestBSeen = page.waitForFunction(() => (window.__guideApiRequests || []).some(r => r?.body?.query === "QA main-submit race B: fresh query after reset"), null, { timeout: 12_000 });
   await raceMainSubmit.click({ noWaitAfter: true });
   await requestBSeen;
-  await page.waitForFunction(() => (document.querySelector("#archive-response-text")?.innerText || "").includes("Fresh main query B answer."), null, { timeout: 12_000 });
+  await page.waitForTimeout(250);
+  if (typeof window.__guideMainRaceResolveB !== "function") throw new Error("B resolver missing; B did not remain pending.");
   await page.evaluate(() => { if (typeof window.__guideMainRaceResolveA !== "function") throw new Error("A resolver missing"); window.__guideMainRaceResolveA(); });
   await page.waitForTimeout(700);
   const answerAfterARelease = (await raceAnswer.innerText()).trim();
-  if (!answerAfterARelease.includes("Fresh main query B answer.") || answerAfterARelease.includes("STALE MAIN QUERY A MUST NOT REAPPEAR")) throw new Error("Late A response disturbed B answer: " + answerAfterARelease);
+  if (answerAfterARelease.includes("STALE MAIN QUERY A MUST NOT REAPPEAR")) throw new Error("Late A response disturbed the active UI: " + answerAfterARelease);
   await raceMainInput.fill("QA main-submit race C: prove B latch remains owned");
+  await raceMainSubmit.click({ noWaitAfter: true });
+  await page.waitForTimeout(500);
+  const cWasRejectedWhileBPending = !(window.__guideApiRequests || []).some(r => r?.body?.query === "QA main-submit race C: prove B latch remains owned");
+  if (!cWasRejectedWhileBPending) throw new Error("C entered while B still owned submit latch; B serialization was broken.");
+  await page.evaluate(() => { if (typeof window.__guideMainRaceResolveB !== "function") throw new Error("B resolver missing"); window.__guideMainRaceResolveB(); });
+  await page.waitForFunction(() => (document.querySelector("#archive-response-text")?.innerText || "").includes("Fresh main query B answer."), null, { timeout: 12_000 });
   const requestCSeen = page.waitForFunction(() => (window.__guideApiRequests || []).some(r => r?.body?.query === "QA main-submit race C: prove B latch remains owned"), null, { timeout: 12_000 });
   await raceMainSubmit.click({ noWaitAfter: true });
   await requestCSeen;
   await page.evaluate(() => { if (typeof window.__guideMainRaceResolveC !== "function") throw new Error("C resolver missing"); window.__guideMainRaceResolveC(); });
   await page.waitForFunction(() => (document.querySelector("#archive-response-text")?.innerText || "").includes("Fresh main query C answer."), null, { timeout: 12_000 });
-  mark("main_submit_reset_owner_latch_deferred_A_B_C_race", { requestASeen: true, requestBSeen: true, requestCSeen: true, answerAfterARelease, result: "PASS" });
+  mark("main_submit_reset_owner_latch_deferred_A_B_C_race", { requestASeen: true, requestBSeen: true, requestCSeen: true, cWasRejectedWhileBPending, answerAfterARelease, result: "PASS" });
 
 } catch (error) {
   mark("test_failed", { message: error.message, requestCount: apiRequests.length, pageErrors });
