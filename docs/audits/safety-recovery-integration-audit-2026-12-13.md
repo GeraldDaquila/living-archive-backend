@@ -59,3 +59,31 @@ Inspected current-main guide JS blob `2f8d2d0037913b17081ffa1844a73d9717b63068` 
 
 ## Integration decision
 Do not transplant the resolver as-is. First make reset invalidate pending safety and ordinary responses, then add country lookup with a captured generation token checked after each await and before shared state/DOM writes. Required browser tests: delayed resolver + reset; delayed resolver + second interaction; no verified number/failure; location refusal; confirmed-country success; double submission. Source review only—no runtime test run in this pass.
+
+
+## Browser acceptance target clarification (2026-12-13 continuation)
+
+The existing PR #2858 browser harness was inspected. Its fixture loads
+`wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js`
+and waits for the v489.335 controller marker. It does **not** load or exercise the
+integration branch's
+`wordpress/living-archive-guide-v489.247-response-integrity.js`
+controller, so its result cannot establish acceptance of this branch's request-token
+fencing.
+
+The exact current-main v489.247 bundle is an outer scoped-controller wrapper around
+the Woody guide controller. The canonical fixture markup is
+`wordpress/guide/woody-snippet-76926-universal.html`; its actual entry points are
+`#archive-search-form`, `#archive-submit-btn`, and
+`.archive-stage-wrapper[data-guide-instance="woody"]`. The ordinary response
+surface is `#archive-response-text`, and reset is the scoped
+`.reset-btn` handled by `handleResponseControl()` / `resetArchiveSearch()`.
+
+Acceptance gap remains: no browser test currently proves that a delayed `/api/query`
+response completing after an actual reset leaves the reset UI unchanged, or that a
+subsequent fresh query renders normally, against the exact v489.247 controller.
+The static ownership-contract workflow passed on the corrected source-contract commit,
+but remains static-only. Next bounded task is to build a Playwright harness against
+that exact bundle and fixture, mock a held response body, perform real submit/reset
+interactions, then assert stale response suppression and fresh-query success. Do not
+treat PR #2858 as evidence for this controller. Release HOLD.
