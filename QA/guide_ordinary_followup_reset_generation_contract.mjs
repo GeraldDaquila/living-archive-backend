@@ -44,7 +44,7 @@ assert.match(submit, /resetGuideConversationHistory\(\);[\s\S]*?var requestToken
 assert.match(submit, /guideOrdinaryFollowupGeneration\+\+;[\s\S]*?guideOrdinaryFollowupInFlight\s*=\s*false/,
   "new main query must invalidate old follow-up and take over the latch");
 const resetArchiveStart = source.indexOf("function resetArchiveSearch()");
-const resetArchiveEnd = source.indexOf("\n\n(function () {\n  if (typeof renderSafetyResponse !== 'function') return;", resetArchiveStart + 10);
+const resetArchiveEnd = source.indexOf("\n\n  var resetButton = guideRoot.querySelector('.reset-btn');", resetArchiveStart + 10);
 assert.ok(resetArchiveStart >= 0 && resetArchiveEnd > resetArchiveStart, "archive reset function must be present");
 const archiveReset = source.slice(resetArchiveStart, resetArchiveEnd);
 assert.match(archiveReset, /guideRoot\.__USE_GUIDE_RESET_SUBMIT_OWNER__\(\)/,
