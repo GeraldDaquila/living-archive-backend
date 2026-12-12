@@ -330,7 +330,7 @@ try {
     await page.waitForFunction(() => {
       const marker = window.__USE_SAFETY_FOLLOWUP_CONTROLLER__;
       return marker && marker.installed &&
-        marker.build === "v489.335" &&
+        marker.build === "v489.335-inline-ordered-list-normalization" &&
         document.getElementById("archive-safety-submit-btn");
     }, null, { timeout: 12_000 });
   } catch (error) {
