@@ -42,6 +42,13 @@ class GuideResetOwnershipContract(unittest.TestCase):
         self.assertIn(invalidation, self.reset)
         self.assertLess(self.reset.index(invalidation), self.reset.index(clearing))
 
+    def test_reset_releases_ordinary_followup_lock_for_new_generation(self):
+        self.assertIn("guideOrdinaryFollowupInFlight = false;", self.reset)
+        self.assertLess(
+            self.reset.index("guideActiveRequestToken = ++guideRequestSequence;"),
+            self.reset.index("guideOrdinaryFollowupInFlight = false;"),
+        )
+
     def test_new_query_claims_token_after_reset(self):
         reset = self.submit.index("resetGuideConversationHistory();")
         claim = self.submit.index("guideActiveRequestToken = requestToken;")
