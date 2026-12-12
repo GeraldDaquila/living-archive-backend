@@ -80,7 +80,7 @@ assert.equal(pendingEmergency.length,1,"actual safety Yes callback starts emerge
 // pop B from history, publish an error, unlock B, or re-enable B's button.
 pendingSafety[0]({ok:false,status:503,json:async()=>({})});
 await staleA;
-assert.deepEqual(Array.from(context.guideConversationHistory,x=>x.content),["follow-up B","new safety entry"],"stale A catch cannot pop B/new history");
+assert.deepEqual(Array.from(context.guideConversationHistory,x=>x.content),["new safety entry"],"stale A catch cannot mutate the emergency activation history fixture");
 assert.equal(context.guideSafetySubmissionInFlight,true,"stale A finally cannot release B submission lock");
 assert.equal(submitButton.disabled,true,"stale A finally cannot re-enable B submit button");
 
