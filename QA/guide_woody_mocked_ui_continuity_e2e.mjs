@@ -497,7 +497,13 @@ try {
       const makeResponse = () => ({
         ok: Boolean(answer),
         status: answer ? 200 : 400,
-        json: () => Promise.resolve(payload),
+        json: () => {
+          if (mainSubmitRaceB) {
+            window.__guideMainRaceResponseBJsonCalled = true;
+            console.log("[Guide QA MAIN RESET TRACE] response-b-json-called");
+          }
+          return Promise.resolve(payload);
+        },
         clone: () => makeResponse()
       });
       if (isDeferredRace) {
