@@ -83,12 +83,19 @@ try {
   assert.equal(await resetButton.count(), 1, "actual Guide reset control is present");
   // Controller generation is closure-local, not exposed on window. Validate the
   // real reset via its observable UI effects instead of a nonexistent global.
-  await resetButton.evaluate(button => button.click());
-  await root.locator("#archive-query-input").waitFor({ state: "attached" });
+  await resetButton.evaluate(button => {
+    window.__qaResetClickSeen = false;
+    button.addEventListener("click", () => { window.__qaResetClickSeen = true; }, { once: true, capture: true });
+    button.click();
+  });
+  assert.equal(await page.evaluate(() => window.__qaResetClickSeen), true, "actual reset control click event was dispatched");
   await page.waitForFunction(selector => {
     const root = document.querySelector(selector);
-    return root?.querySelector("#archive-query-input")?.value === "";
-  }, rootSelector);
+    const input = root?.querySelector("#archive-query-input");
+    const card = root?.querySelector("#archive-safety-followup");
+    const response = root?.querySelector("#archive-response-text");
+    return input?.value === "" && card?.innerHTML === "" && card?.style.display === "none" && response?.innerHTML === "";
+  }, rootSelector, { timeout: 1500 });
   const resetUi = await root.evaluate(node => {
     const input = node.querySelector("#archive-query-input");
     const card = node.querySelector("#archive-safety-followup");
