@@ -326,12 +326,40 @@ try {
   const navigationResponse = await page.goto(GUIDE_URL, { waitUntil: "domcontentloaded" });
   // Wait for the actual controller clone and retain its bound click listener
   // before the safety prompt shim later replaces the visible form.
-  await page.waitForFunction(() => {
-    const marker = window.__USE_SAFETY_FOLLOWUP_CONTROLLER__;
-    return marker && marker.installed &&
-      marker.build === "v489.335" &&
-      document.getElementById("archive-safety-submit-btn");
-  }, null, { timeout: 12_000 });
+  try {
+    await page.waitForFunction(() => {
+      const marker = window.__USE_SAFETY_FOLLOWUP_CONTROLLER__;
+      return marker && marker.installed &&
+        marker.build === "v489.335" &&
+        document.getElementById("archive-safety-submit-btn");
+    }, null, { timeout: 12_000 });
+  } catch (error) {
+    const readiness = await page.evaluate(() => {
+      const marker = window.__USE_SAFETY_FOLLOWUP_CONTROLLER__ || null;
+      const inspect = id => {
+        const node = document.getElementById(id);
+        return node ? {
+          count: 1, tag: node.tagName, type: node.type || null,
+          visible: !!(node.getClientRects().length && getComputedStyle(node).visibility !== "hidden"),
+          disabled: "disabled" in node ? node.disabled : null,
+          parent: node.parentElement?.outerHTML?.slice(0, 1200) || ""
+        } : { count: 0 };
+      };
+      return {
+        marker,
+        controllerGlobalType: typeof window.__USE_GUIDE_CONTROLLER__,
+        safetySubmit: inspect("archive-safety-submit-btn"),
+        safetyInput: inspect("archive-safety-input"),
+        safetyFollowupRoot: inspect("archive-safety-followup"),
+        guideRootCount: document.querySelectorAll(".archive-stage-wrapper[data-guide-instance='woody']").length,
+        controllerScriptUrls: Array.from(document.scripts).map(s => s.src).filter(src => src.includes("guide-controller") || src.includes("living-archive-guide")),
+        bodyExcerpt: document.body?.innerText?.slice(0, 2500) || "",
+        url: location.href
+      };
+    });
+    mark("safety_controller_readiness_timeout_diagnostics", readiness);
+    throw new Error("Safety controller readiness timed out; DOM diagnostics captured: " + JSON.stringify(readiness));
+  }
   await page.evaluate(() => {
     window.__qaOriginalSafetySubmitButton = document.getElementById("archive-safety-submit-btn");
   });
