@@ -214,7 +214,12 @@ await page.route("**/*", async route => {
   apiRequests.push({ body, postData: request.postData() || "", url: request.url() });
   const query = String(body.query || "");
   let answer;
-  if (query === "QA deferred reply race: old response after reset") {
+    if (query === "QA safety resolver endpoint reset lifecycle") {
+    answer = "I want to help you stay safe. Are you in immediate danger right now?";
+    // The actual controller uses this structured safety envelope to render
+    // the active safety follow-up card and its location yes/no prompt.
+  }
+if (query === "QA deferred reply race: old response after reset") {
     mark("deferred_race_request_seen", { query });
     notifyDeferredRaceRequest();
     await deferredRaceResponseGate;
