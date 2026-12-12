@@ -1061,7 +1061,7 @@ try {
   mark("safety_followup_phase_prior_turn_submit_clicked");
   await page.waitForFunction(query => (window.__guideApiRequests || []).some(r => r?.body?.query === query), safetyPriorTurn, { timeout: 12_000 });
   mark("safety_followup_phase_prior_turn_request_seen");
-  await page.waitForFunction(() => (document.querySelector("#archive-response-text")?.innerText || "").includes("Stewardship begins with how we hold responsibility."), null, { timeout: 20_000 });
+  await page.waitForFunction(({ selector, expected }) => (document.querySelector(selector)?.innerText || "").includes(expected), { selector: ROOT + " #archive-response-text", expected: ASSISTANT_ANSWERS[0] }, { timeout: 20_000 });
   mark("safety_followup_phase_prior_turn_answer_rendered");
   const safetyFollowupSeed = "QA safety follow-up reset race seed";
   await raceMainInput.fill(safetyFollowupSeed);
