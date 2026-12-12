@@ -167,6 +167,8 @@ await page.route("**/*", async route => {
   let recommendation = null;
   if (query === FOLLOWUP) {
     answer = "In simpler terms, stewardship means looking after what you and others depend on, without assuming you must control everything.";
+  } else if (query === "QA deferred reply race: old response after reset") {
+    // Answer is assigned only after the test releases the deferred response gate.
   } else {
     const expectedIndex = QUESTIONS.indexOf(query);
     if (expectedIndex < 0) {
