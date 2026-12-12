@@ -71,6 +71,7 @@ try {
     .replace(`var guideRoot = nativeDocument.querySelector('.archive-stage-wrapper[data-guide-instance="woody"]');`, `var guideRoot = nativeDocument.querySelector('.archive-stage-wrapper[data-guide-instance="woody"]'); window.__qaBootRootFound = !!guideRoot; window.__qaBootRootSelector = nativeDocument.querySelectorAll('.archive-stage-wrapper[data-guide-instance="woody"]').length;`)
     .replace("var resetButton = guideRoot.querySelector('.reset-btn');", "var resetButton = guideRoot.querySelector('.reset-btn'); window.__qaResetBindingReached = true; window.__qaResetButtonFoundAtBind = !!resetButton;")
     .replace("resetButton.addEventListener('click', function (event) {", "window.__qaResetListenerInstallReached = true; resetButton.addEventListener('click', function (event) { window.__qaResetListenerCallbackEntered = true;")
+    .replace("resetButton.addEventListener('click', function (event) {", "window.__qaResetListenerInstallReached = true; resetButton.addEventListener('click', function (event) { window.__qaResetListenerCallbackEntered = true;")
     .replace("handleResponseControl();", "window.__qaResetHandlerEntered = true; handleResponseControl();");
   assert.ok(instrumentedController.includes("window.__qaBootRootFound"), "boot-root instrumentation matched controller source");
   assert.ok(instrumentedController.includes("window.__qaResetBindingReached"), "reset-binding instrumentation matched controller source");
