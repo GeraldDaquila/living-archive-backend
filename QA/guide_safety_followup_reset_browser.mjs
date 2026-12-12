@@ -50,8 +50,9 @@ try {
   await page.locator(root+" #archive-safety-input").fill("Yes, I'm in danger");
   await page.locator(root+" #archive-safety-submit-btn").click();
   await page.waitForFunction(() => typeof window.__resolveSafety === "function");
-  await page.locator(root+" .reset-btn").waitFor({state:"visible"});
-  await page.locator(root+" .reset-btn").click();
+  // Safety mode deliberately hides ordinary response controls. Invoke the
+  // controller reset handler directly to exercise reset-generation invalidation.
+  await page.evaluate(() => resetArchiveSearch());
   await page.locator(root+" #archive-query-input").waitFor({state:"visible"});
   await page.evaluate(() => window.__resolveSafety());
   await page.waitForTimeout(150);
