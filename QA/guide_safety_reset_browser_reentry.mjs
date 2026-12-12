@@ -72,6 +72,7 @@ try {
     if (root) delete root.dataset.useScopedControllerLoaded;
   });
   const instrumentedController = controller
+    .replace("var ownerGeneration = generation == null ? guideSafetyGeneration : generation;", "var ownerGeneration = generation == null ? guideSafetyGeneration : generation; window.__qaShowCardTrace = window.__qaShowCardTrace || []; window.__qaShowCardTrace.push({phase:'owner-captured',owner:ownerGeneration,current:guideSafetyGeneration,html:String(html).slice(0,90)});")
     .replace("function showCard(html, delay, generation) {", "function showCard(html, delay, generation) { window.__qaShowCardTrace = window.__qaShowCardTrace || []; window.__qaShowCardTrace.push({phase:'call',generation:generation,delay:delay,html:String(html).slice(0,90)});")
     .replace("if(ownerGeneration !== guideSafetyGeneration) return;\n      wrap.innerHTML=html;", "if(ownerGeneration !== guideSafetyGeneration) { window.__qaShowCardTrace.push({phase:'stale-drop',owner:ownerGeneration,current:guideSafetyGeneration}); return; } window.__qaShowCardTrace.push({phase:'write',owner:ownerGeneration,current:guideSafetyGeneration,html:String(html).slice(0,90)}); wrap.innerHTML=html;")
     .replace("function resetGuideConversationHistory() {", "function resetGuideConversationHistory() { window.__qaResetGenerationTrace = window.__qaResetGenerationTrace || []; window.__qaResetGenerationTrace.push({phase:'reset-start',generation:guideSafetyGeneration});")
