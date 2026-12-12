@@ -116,6 +116,8 @@ try {
     const yes = document.querySelector("#archive-ei-country-yes");
     return typeof yes?.onclick === "function";
   });
+  const retainedCountryYes = await root.locator("#archive-ei-country-yes").evaluate(button => button.onclick);
+  assert.equal(typeof retainedCountryYes, "function", "real country confirmation callback is retained for stale-owner regression");
   await root.locator("#archive-ei-country-yes").click();
   await page.waitForFunction(() => window.__qaEmergencyPending === true);
 
@@ -131,6 +133,10 @@ try {
     button.click();
   });
   assert.equal(await page.evaluate(() => window.__qaResetClickSeen), true, "actual reset control click event was dispatched");
+  const emergencyCallsAtReset = await page.evaluate(() => window.__qaEmergencyResolveCount);
+  retainedCountryYes();
+  await page.waitForTimeout(50);
+  assert.equal(await page.evaluate(() => window.__qaEmergencyResolveCount), emergencyCallsAtReset, "retained country-confirmation callback must not launch a new emergency lookup after reset");
   console.log("SHOW_CARD_TRACE", JSON.stringify(await page.evaluate(() => window.__qaShowCardTrace || [])));
   console.log("CARD_MUTATION_TRACE", JSON.stringify(await page.evaluate(() => window.__qaSafetyCardMutations || [])));
   console.log("RESET_ARCHIVE_TRACE", JSON.stringify(await page.evaluate(() => window.__qaResetArchiveTrace || [])));
