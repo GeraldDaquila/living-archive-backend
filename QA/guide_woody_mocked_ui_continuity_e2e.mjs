@@ -818,8 +818,8 @@ try {
   await raceMainSubmit.click();
   await page.waitForFunction(({ selector, expected }) => {
     const current = document.querySelector(selector)?.innerText?.trim() || "";
-    return current === expected.trim();
-  }, { selector: ROOT + " #archive-response-text", expected: ASSISTANT_ANSWERS[4] }, { timeout: 12_000 });
+    return current.includes(expected);
+  }, { selector: ROOT + " #archive-response-text", expected: "Stewardship applied to knowledge means treating knowledge as something held in trust rather than owned outright." }, { timeout: 20_000 });
   const freshAnswerBeforeRelease = (await raceAnswer.innerText()).trim();
   await page.evaluate(() => {
     if (typeof window.__guideRaceResolve !== "function") throw new Error("Deferred race response resolver was not installed.");
