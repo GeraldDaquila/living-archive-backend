@@ -1684,7 +1684,6 @@ async function submitOrdinaryFollowup(panel, input, button, status) {
     if (!res.ok) throw new Error('HTTP status ' + res.status);
     var data = await res.json();
     if (interactionGeneration !== guideOrdinaryFollowupGeneration) return;
-    if (interactionGeneration !== guideOrdinaryFollowupGeneration) return;
     if (hasAuthoritativeSafetyPayload(data)) {
       guideConversationHistory.push({
         role: 'assistant',
