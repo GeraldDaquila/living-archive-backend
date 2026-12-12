@@ -16,9 +16,7 @@ const pageErrors = [];
 page.on("pageerror", error => pageErrors.push(error.message));
 
 try {
-  await page.setContent("<!doctype html><html><head><meta charset='utf-8'></head><body>" + markup + "</body></html>");
-  await page.addStyleTag({ content: css });
-  await page.addScriptTag({ content: helper });
+  // Install fetch interception before setContent creates the page document.
   await page.addInitScript(() => {
     const nativeFetch = window.fetch.bind(window);
     window.__qaEmergencyPending = false;
@@ -45,6 +43,9 @@ try {
       return nativeFetch(input, init);
     };
   });
+  await page.setContent("<!doctype html><html><head><meta charset='utf-8'></head><body>" + markup + "</body></html>");
+  await page.addStyleTag({ content: css });
+  await page.addScriptTag({ content: helper });
   await page.addScriptTag({ content: controller });
   const root = page.locator(rootSelector);
   await root.waitFor({ state: "attached" });
