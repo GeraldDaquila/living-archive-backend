@@ -1,0 +1,32 @@
+name: Guide Ordinary Follow-up Reset Generation Contract
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js"
+      - "QA/guide_ordinary_followup_reset_generation_contract.mjs"
+      - ".github/workflows/guide-ordinary-followup-reset-generation-contract.yml"
+  push:
+    branches: [fix/guide-ordinary-followup-reset-generation-fence]
+    paths:
+      - "wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js"
+      - "QA/guide_ordinary_followup_reset_generation_contract.mjs"
+      - ".github/workflows/guide-ordinary-followup-reset-generation-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  source-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check controller syntax
+        run: node --check wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js
+      - name: Assert reset and new-query stale follow-up fencing
+        run: node QA/guide_ordinary_followup_reset_generation_contract.mjs
