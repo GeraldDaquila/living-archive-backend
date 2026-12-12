@@ -7,6 +7,7 @@ import urllib.parse
 import urllib.request
 
 API = "https://api.render.com/v1/services"
+WORKSPACE_ID = "tea-da80ooqjnfac739kt5bg"
 PAGE_SIZE = 100
 EXPECTED = {
     "living-archive-backend": "not_suspended",
@@ -17,11 +18,12 @@ EXPECTED = {
 
 
 def fetch_services(api_key: str, opener=urllib.request.urlopen) -> list[dict]:
+    """Fetch only the intended workspace and fail if returned records escape it."""
     services = []
     cursor = None
     seen_cursors = set()
     while True:
-        params = {"limit": PAGE_SIZE}
+        params = {"limit": PAGE_SIZE, "ownerId": WORKSPACE_ID}
         if cursor:
             params["cursor"] = cursor
         request = urllib.request.Request(
@@ -32,6 +34,12 @@ def fetch_services(api_key: str, opener=urllib.request.urlopen) -> list[dict]:
             payload = json.loads(response.read().decode("utf-8"))
         if not isinstance(payload, list):
             raise RuntimeError("Render API returned unexpected services payload")
+        for item in payload:
+            service = item.get("service", item) if isinstance(item, dict) else None
+            if not isinstance(service, dict):
+                raise RuntimeError("Malformed service record; refusing to pass inventory audit")
+            if service.get("ownerId") != WORKSPACE_ID:
+                raise RuntimeError("Render API returned service outside configured workspace; refusing to pass")
         services.extend(payload)
         next_cursor = payload[-1].get("cursor") if payload else None
         if not next_cursor:
@@ -45,14 +53,28 @@ def fetch_services(api_key: str, opener=urllib.request.urlopen) -> list[dict]:
 
 def audit(services: list[dict]) -> list[str]:
     found = {}
+    ids = set()
+    errors = []
     for item in services:
         service = item.get("service", item)
         if not isinstance(service, dict):
             return ["Malformed service record; refusing to pass inventory audit."]
+        if service.get("ownerId") != WORKSPACE_ID:
+            errors.append("Service record belongs to a different workspace; refusing to pass.")
+            continue
         name = service.get("name", "")
-        if name.startswith("living-archive-"):
-            found[name] = service
-    errors = []
+        if not name.startswith("living-archive-"):
+            continue
+        service_id = service.get("id")
+        if not service_id:
+            errors.append(f"{name}: stable service ID missing; refusing to pass.")
+        elif service_id in ids:
+            errors.append(f"{name}: duplicate service ID {service_id!r}; refusing to pass.")
+        ids.add(service_id)
+        if name in found:
+            errors.append(f"{name}: duplicate service name in target workspace; refusing to pass.")
+            continue
+        found[name] = service
     unexpected = sorted(set(found) - set(EXPECTED))
     missing = sorted(set(EXPECTED) - set(found))
     if unexpected:
