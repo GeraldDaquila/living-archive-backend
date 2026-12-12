@@ -87,4 +87,3 @@ if __name__ == "__main__":
     except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, RuntimeError, ValueError) as error:
         print(f"Render API inventory audit could not verify workspace state: {error}", file=sys.stderr)
         sys.exit(2)
-}
