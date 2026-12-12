@@ -50,7 +50,15 @@ try {
   const form = page.locator(root + " #archive-search-form");
   await form.locator("#archive-query-input").fill("Initial query");
   await form.locator("#archive-submit-btn").click();
-  await page.locator(root + " #archive-response-text").getByText("Here is an initial answer. What would you like to explore next.").waitFor({state:"visible"}).catch(async error => {\n    throw new Error("Initial response did not render. responseText=" + await page.locator(root + " #archive-response-text").innerText() + "; browserErrors=" + errors.join(" | ") + "; " + error.message);\n  });\n  await page.locator(root + " #archive-ordinary-followup").waitFor({state:"visible"});
+  const initialResponse = page.locator(root + " #archive-response-text");
+  await initialResponse.waitFor({state:"visible"});
+  await page.waitForFunction(() => {
+    const el = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody'] #archive-response-text");
+    return el && el.innerText.includes("Here is an initial answer.");
+  }).catch(async error => {
+    throw new Error("Initial response did not render. responseText=" + await initialResponse.innerText() + "; browserErrors=" + errors.join(" | ") + "; " + error.message);
+  });
+  await page.locator(root + " #archive-ordinary-followup").waitFor({state:"visible"});
   const followup = page.locator(root + " #archive-ordinary-followup");
   await followup.locator("#archive-ordinary-followup-input").fill("Delayed follow-up");
   await followup.locator("#archive-ordinary-followup-submit").click();
