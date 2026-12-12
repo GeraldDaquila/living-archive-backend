@@ -926,7 +926,10 @@ try {
   const answerAfterARelease = (await raceAnswer.innerText()).trim();
   if (answerAfterARelease.includes("STALE MAIN QUERY A MUST NOT REAPPEAR")) throw new Error("Late A response disturbed the active UI: " + answerAfterARelease);
   await raceMainInput.fill("QA main-submit race C: prove B latch remains owned");
-  await raceMainSubmit.click({ noWaitAfter: true });
+  // The disabled button correctly blocks a real visitor click while B is pending.
+  // Dispatch a synthetic submit on the form to exercise the controller's capture-
+  // phase admission guard directly; it must not reach the API while B owns the latch.
+  await raceRoot.locator("form").first().evaluate(form => form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
   await page.waitForTimeout(500);
   const cWasRejectedWhileBPending = !(await page.evaluate(() => (window.__guideApiRequests || []).some(r => r?.body?.query === "QA main-submit race C: prove B latch remains owned")));
   if (!cWasRejectedWhileBPending) throw new Error("C entered while B still owned submit latch; B serialization was broken.");
