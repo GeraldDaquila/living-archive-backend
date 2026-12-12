@@ -1554,6 +1554,11 @@ function configureResponseControl(
 
 function resetGuideConversationHistory() {
 
+  // Reset invalidates pending safety submission and delayed safety UI work.
+  // Each async continuation must observe a new owner before touching state.
+  guideSafetySubmissionGeneration++;
+  guideSafetyUiGeneration++;
+  guideSafetySubmissionInFlight = false;
   guideConversationHistory = [];
 
   guideSafetyActive = false;
@@ -2502,8 +2507,10 @@ function resetArchiveSearch() {
 
   if (safetyFollowup) {
 
-    safetyFollowup.style.display =
-      'none';
+    // Hide and remove the old safety card so a fresh generation cannot
+    // inherit stale prompt markup, controls, or their event handlers.
+    safetyFollowup.style.display = 'none';
+    safetyFollowup.innerHTML = '';
   }
 
   var safetyResources =
