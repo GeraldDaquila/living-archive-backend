@@ -87,3 +87,17 @@ but remains static-only. Next bounded task is to build a Playwright harness agai
 that exact bundle and fixture, mock a held response body, perform real submit/reset
 interactions, then assert stale response suppression and fresh-query success. Do not
 treat PR #2858 as evidence for this controller. Release HOLD.
+
+
+## Reset reachability / test realism review (2026-12-13)
+
+Inspection of the exact v489.247 bundle and canonical Woody snippet identifies a test-design constraint:
+
+- Main query submission disables the Search button while awaiting the response.
+- `#archive-response-controls` is hidden during the pending request and is only revealed on response render.
+- Its `.reset-btn` is therefore not normally available to a visitor during the pending main-query window.
+- `resetArchiveSearch()` calls `resetGuideConversationHistory()`, which invalidates the request token, but the currently exposed visitor control may not allow this reset to be triggered during that window.
+
+A browser test that calls the reset function through a test-only hook can verify stale-response suppression after reset, but must be labelled controller-level lifecycle simulation—not a visitor-reachable reset E2E. A true visitor acceptance test requires either an accessible cancel/reset affordance during loading, or evidence of another visitor-reachable reset path that can interrupt the pending request. Do not introduce a test-only control into production markup or claim user-flow coverage from a direct function call.
+
+Bounded next task: trace the real reset/control lifecycle and decide whether this is a product-level reachability gap or whether another genuine reset path exists; then test that path. If no visitor path exists, record that the request-token fencing is defense-in-depth for future interruption/new ownership, while current reset UI does not exercise it during pending fetch. Release HOLD pending the agreed browser/live gates.
