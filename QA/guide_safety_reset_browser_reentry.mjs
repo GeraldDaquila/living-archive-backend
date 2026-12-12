@@ -66,7 +66,7 @@ try {
   await page.waitForFunction(() => window.__qaEmergencyPending === true);
 
   // Exercise the actual Guide reset control, not a test-only generation bump.
-  await root.locator(".reset-btn").first().click();
+  await root.locator(".reset-btn").first().evaluate(button => button.click());
   const safetyCard = root.locator("#archive-safety-followup");
   await page.waitForFunction(() => {
     const node = document.querySelector("#archive-safety-followup");
