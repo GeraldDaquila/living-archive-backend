@@ -58,22 +58,14 @@ try {
   });
   await page.addStyleTag({ content: css });
   await page.addScriptTag({ content: helper });
-  await page.addScriptTag({ content: controller });
+  const instrumentedController = controller.replace(
+    "function resetArchiveSearch() {",
+    "function resetArchiveSearch() { window.__qaResetFunctionInvoked = true;"
+  );
+  assert.notEqual(instrumentedController, controller, "reset function instrumentation target exists in candidate source");
+  await page.addScriptTag({ content: instrumentedController });
   const root = page.locator(rootSelector);
   await root.waitFor({ state: "attached" });
-  // Instrument the production reset function without changing its behavior.
-  await page.evaluate(() => {
-    if (typeof window.resetArchiveSearch !== "function") {
-      window.__qaResetFunctionAvailable = false;
-      return;
-    }
-    window.__qaResetFunctionAvailable = true;
-    const originalReset = window.resetArchiveSearch;
-    window.resetArchiveSearch = function(...args) {
-      window.__qaResetFunctionInvoked = true;
-      return originalReset.apply(this, args);
-    };
-  });
   // Wait for the production controller to bind its real submit listener before interaction.
   await page.waitForFunction(() => {
     const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
