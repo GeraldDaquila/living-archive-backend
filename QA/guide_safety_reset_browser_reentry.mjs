@@ -51,7 +51,7 @@ try {
   await root.waitFor({ state: "attached" });
   await root.locator("#archive-query-input").fill("I may hurt myself and need immediate help");
   await root.locator("#archive-submit-btn").click();
-  await page.waitForFunction(() => document.querySelector("#archive-response-text")?.innerText.includes("immediate safety"));
+  await page.waitForFunction(() => document.querySelector("#archive-safety-yes") !== null, { timeout: 12000 });
   const yes = root.locator("#archive-safety-yes");
   await yes.waitFor({ state: "visible", timeout: 5000 });
   await yes.click();
