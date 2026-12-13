@@ -297,7 +297,7 @@ def main():
                         report["summary"]["overall_pass"] = False
                 atomic_write_json(output, report)
                 return completed.returncode
-            except (json.JSONDecodeError, OSError, ValueError, subprocess.CalledProcessError) as exc:
+            except (json.JSONDecodeError, OSError, ValueError, TypeError, AttributeError, subprocess.CalledProcessError) as exc:
                 report = {
                     "report_schema_version": "runner-failure-3",
                     "status": "BLOCKED_REPORT_VALIDATION",
