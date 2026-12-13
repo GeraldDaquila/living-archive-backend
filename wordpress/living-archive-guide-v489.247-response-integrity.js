@@ -73,6 +73,9 @@ var guideSafetySubmissionInFlight = false;
 var guideSafetyLocationRequired = false;
 var guideSafetyCountry = '';
 var guideSafetyLocationRefused = false;
+var guideSafetyInferredCountry = '';
+var guideSafetyCountryConfirmed = false;
+var guideSafetyResourceLookupInFlight = false;
 
 var guideRequestSequence = 0;
 var guideActiveRequestToken = 0;
@@ -708,6 +711,66 @@ function setSafetyFollowupVisible(
   }, 100);
 }
 
+async function resolveSafetyCountryResource(country, actionButton, requestToken) {
+  var confirmedCountry = String(country || '').trim();
+  if (!confirmedCountry || guideSafetyResourceLookupInFlight) return;
+  var token = typeof requestToken === 'number' ? requestToken : guideActiveRequestToken;
+  guideSafetyResourceLookupInFlight = true;
+  if (actionButton) {
+    actionButton.disabled = true;
+    actionButton.textContent = 'Finding verified contact…';
+  }
+  try {
+    var response = await fetch('https://geralddaquila.com/wp-json/living-archive/emergency/v1/resolve', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        service_need: 'general_emergency',
+        safety_state: guideSafetyState || 'acute',
+        location: { explicit_country: confirmedCountry, user_confirmation: true }
+      })
+    });
+    if (guideActiveRequestToken !== token) return;
+    if (!response.ok) throw new Error('Emergency Intelligence unavailable');
+    var payload = await response.json();
+    if (guideActiveRequestToken !== token) return;
+    var selection = payload && payload.selection ? payload.selection : {};
+    var primary = selection.primary;
+    if (selection.selection_status !== 'SELECTED' || !primary || !String(primary.number || '').trim()) {
+      throw new Error('No verified resource available');
+    }
+    var resource = {
+      title: primary.display_name || 'Emergency assistance',
+      phone: primary.number,
+      service_type: Array.isArray(primary.service_types) ? primary.service_types[0] : '',
+      priority: primary.presentation_priority || 0,
+      source: primary._verification && primary._verification.source || '',
+      verification: primary._verification && primary._verification.status || ''
+    };
+    if (guideActiveRequestToken !== token) return;
+    guideSafetyCountry = confirmedCountry;
+    guideSafetyLocationRequired = false;
+    guideSafetyCountryConfirmed = true;
+    var resourceBox = document.getElementById('archive-safety-resources');
+    if (resourceBox) {
+      resourceBox.innerHTML = renderSafetyResources([resource]);
+      resourceBox.style.display = 'block';
+    }
+    var fields = document.getElementById('archive-safety-location-fields');
+    if (fields) fields.remove();
+    setSafetyFollowupVisible(guideSafetyQuestion, guideSafetyActive);
+  } catch (error) {
+    if (guideActiveRequestToken !== token) return;
+    if (actionButton) {
+      actionButton.disabled = false;
+      actionButton.textContent = 'Find verified emergency contact';
+    }
+  } finally {
+    if (guideActiveRequestToken !== token) return;
+    guideSafetyResourceLookupInFlight = false;
+  }
+}
+
 function syncSafetyLocationFields() {
 
   var wrapper = document.getElementById('archive-safety-followup');
@@ -721,6 +784,60 @@ function syncSafetyLocationFields() {
     guideSafetyCountry = '';
     guideSafetyLocationRefused = false;
     return;
+  }
+
+  if (!guideSafetyCountry && !guideSafetyLocationRefused && !guideSafetyCountryConfirmed) {
+    var locale = String((navigator.languages && navigator.languages[0]) || navigator.language || '');
+    var region = '';
+    try {
+      if (typeof Intl !== 'undefined' && Intl.Locale) region = String(new Intl.Locale(locale).region || '').toUpperCase();
+    } catch (ignoreLocale) {}
+    if (!region) {
+      var localeMatch = locale.match(/[-_]([A-Z]{2})$/i);
+      if (localeMatch) region = localeMatch[1].toUpperCase();
+    }
+    if (region) {
+      var inferred = region;
+      try {
+        if (typeof Intl !== 'undefined' && Intl.DisplayNames) inferred = new Intl.DisplayNames([locale || 'en'], { type: 'region' }).of(region) || region;
+      } catch (ignoreDisplayName) {}
+      guideSafetyInferredCountry = inferred;
+      if (existing) existing.remove();
+      existing = document.createElement('div');
+      existing.id = 'archive-safety-location-fields';
+      existing.style.margin = '0 0 12px';
+      existing.style.padding = '12px 14px';
+      existing.style.border = '1px solid #cfcfcf';
+      existing.style.borderRadius = '12px';
+      existing.style.background = '#fff';
+      var suggestion = document.createElement('div');
+      suggestion.textContent = 'Your language settings suggest ' + inferred + '. Is that your country? This is only a suggestion.';
+      suggestion.style.fontWeight = '600';
+      suggestion.style.lineHeight = '1.45';
+      existing.appendChild(suggestion);
+      ['Yes', 'No'].forEach(function(choice) {
+        var confirmButton = document.createElement('button');
+        confirmButton.type = 'button';
+        confirmButton.textContent = choice;
+        confirmButton.style.minHeight = '42px';
+        confirmButton.style.margin = '10px 8px 0 0';
+        confirmButton.addEventListener('click', function() {
+          if (choice === 'Yes') {
+            guideSafetyCountry = inferred;
+            guideSafetyCountryConfirmed = true;
+            resolveSafetyCountryResource(inferred, confirmButton, guideActiveRequestToken);
+          } else {
+            guideSafetyInferredCountry = '';
+            guideSafetyCountryConfirmed = false;
+            existing.remove();
+            syncSafetyLocationFields();
+          }
+        });
+        existing.appendChild(confirmButton);
+      });
+      wrapper.insertBefore(existing, input);
+      return;
+    }
   }
 
   if (!existing) {
@@ -1471,6 +1588,9 @@ function resetGuideConversationHistory() {
   guideSafetyLocationRequired = false;
   guideSafetyCountry = '';
   guideSafetyLocationRefused = false;
+  guideSafetyInferredCountry = '';
+  guideSafetyCountryConfirmed = false;
+  guideSafetyResourceLookupInFlight = false;
 }
 
 function handleResponseControl() {
