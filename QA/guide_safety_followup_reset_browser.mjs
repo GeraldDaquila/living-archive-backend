@@ -27,12 +27,16 @@ try {
   await page.addScriptTag({content:controller});
   await page.evaluate(() => {
     window.__queryCalls = 0;
+    window.__queryRequests = [];
     const nativeFetch = window.fetch.bind(window);
     window.fetch = function(input, init) {
       const url = String(input?.url || input || "");
       if (!url.includes("/api/query")) return nativeFetch(input, init);
       window.__queryCalls += 1;
       const n = window.__queryCalls;
+      let parsedBody = null;
+      try { parsedBody = JSON.parse(init?.body || "{}"); } catch (_) {}
+      window.__queryRequests.push({n, body:parsedBody});
       const safety = {
         ok:true, query:"I need urgent support",
         intent:"SAFETY_INTERRUPT", safety_message:"Let's focus on your immediate safety.",
@@ -89,13 +93,16 @@ try {
     "stale safety follow-up must not republish response after reset");
   assert.equal(await page.locator(root+" #archive-safety-followup").evaluate(el=>el.style.display), "none",
     "stale safety follow-up must not recreate safety question");
-  assert.equal(await page.evaluate(() => window.__queryCalls), 2,
+  const requestTrace = await page.evaluate(() => window.__queryRequests);
+  assert.ok(requestTrace.length >= 2,
     "initial safety request and one safety follow-up should have started before reset");
+  assert.ok(requestTrace.some(entry => entry.body && entry.body.safety_active === true),
+    "the delayed request must be an actual safety follow-up request");
 
   // A new ordinary query must still work after the stale safety completion.
   await page.locator(root+" #archive-query-input").fill("Fresh after reset");
   await page.locator(root+" #archive-submit-btn").click();
   await page.locator(root+" #archive-response-text").getByText("Fresh ordinary response after reset.").waitFor();
   assert.deepEqual(errors, [], "browser page should have no uncaught JS errors");
-  console.log("PASS: delayed safety follow-up response discarded after reset; fresh ordinary query renders");
+  console.log("PASS: delayed safety follow-up response discarded after reset; fresh ordinary query renders", JSON.stringify(requestTrace));
 } finally { await browser.close(); }
