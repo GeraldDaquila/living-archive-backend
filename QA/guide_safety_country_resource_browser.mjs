@@ -32,6 +32,8 @@ try {
         })});
       }
       if (url.includes("/emergency/v1/resolve")) {
+        window.__resolverCalls = (window.__resolverCalls || 0) + 1;
+        if (window.__resolverCalls === 1) return Promise.resolve({ok:true,status:200,json:()=>Promise.resolve({location:{country:{value:"PH"}}})});
         window.__resolverBody = JSON.parse(init.body);
         return new Promise(resolve => {
           window.__resolveResource = () => resolve({ok:true,status:200,json:()=>Promise.resolve({
@@ -45,16 +47,17 @@ try {
   });
   await page.locator(root+" #archive-query-input").fill("Urgent safety support");
   await page.locator(root+" #archive-submit-btn").click();
-  await page.locator(root+" #archive-safety-location-fields").waitFor({state:"visible"});
-  const confirm = page.locator(root+" #archive-safety-location-fields button").filter({hasText:"Yes"});
-  await confirm.click();
+  await page.locator(root+" #archive-safety-yes").waitFor({state:"visible"});
+  await page.locator(root+" #archive-safety-yes").click();
+  await page.locator(root+" #archive-ei-country-yes").waitFor({state:"visible"});
+  await page.locator(root+" #archive-ei-country-yes").click();
   await page.waitForFunction(()=>typeof window.__resolveResource==="function");
   const sent = await page.evaluate(()=>window.__resolverBody);
   assert.equal(sent.location.user_confirmation,true,"resolver request must carry visitor confirmation");
   assert.ok(sent.location.explicit_country,"country must be explicit after confirmation");
   await page.evaluate(()=>window.__resolveResource());
-  await page.locator(root+" #archive-safety-resources").getByText("Verified crisis support").waitFor();
-  await page.locator(root+" #archive-safety-resources").getByText("988").waitFor();
+  await page.locator(root+" #archive-safety-followup").getByText("Verified crisis support").waitFor();
+  await page.locator(root+" #archive-safety-followup").getByText("988").waitFor();
   assert.deepEqual(errors,[],"no uncaught browser errors");
   console.log("PASS: explicit locale suggestion confirmation resolves and renders selected verified resource");
 } finally { await browser.close(); }
