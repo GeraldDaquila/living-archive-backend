@@ -14,6 +14,8 @@ QUESTION = (
 
 def test_outer_delivery_trace_validator_reports_failure_reason(monkeypatch):
     recovery = four_dimension_integration_recovery_response()
+    invalid_trace = gold_star_adjudication_trace.build_adjudication_trace({"candidates": []})
+    invalid_trace["version"] = "intentionally-invalid-diagnostic-version"
     candidate = {
         "ok": True, "query": QUESTION, "intent": "TOPICAL_INQUIRY",
         "response": recovery, "answer": recovery,
@@ -28,6 +30,11 @@ def test_outer_delivery_trace_validator_reports_failure_reason(monkeypatch):
                                        "recovery_kind": "four_dimension_integration_answer"},
         "processing": "four_dimension_integration_recovery",
         "route_source": "qa_injected_inner_recovery",
+        # Exercise the real final-delivery validator with a structurally complete
+        # trace whose version is deliberately invalid. Without this private field,
+        # the deterministic-recovery path builds a valid no-candidate trace and
+        # the validator correctly reports no failure.
+        "_gold_star_adjudication_trace": invalid_trace,
     }
     reasons = []
     original_validate = gold_star_adjudication_trace.validate_trace
@@ -66,4 +73,4 @@ def test_outer_delivery_trace_validator_reports_failure_reason(monkeypatch):
     assert reasons, "Expected validation failure reason to be captured"
     assert reasons[0].get("reason")
     print("OUTER_DELIVERY_TRACE_VALIDATION_DIAGNOSTIC=" + json.dumps(reasons[0], sort_keys=True))
-    assert reasons[0]["reason"] != "valid"
+    assert reasons[0]["reason"] == "unsupported_version"
