@@ -5,7 +5,7 @@ on:
     branches:
       - test/combined-safety-emergency-reset-reentry-2844
     paths:
-      - scripts/guide_candidate_live_evaluation.py
+      - scripts/run_bounded_guide_live_evaluation.py
       - scripts/*contract.py
       - docs/qa/gold_standard_registry.json
       - docs/qa/guide_learning_evaluation_set.json
@@ -39,7 +39,8 @@ jobs:
         run: |
           PYTHONPATH=. python scripts/guide_candidate_live_evaluation.py \
             --base-url https://living-archive-guide-candidate-qa-2863.onrender.com \
-            --output artifacts/guide-live-evaluation-report.json
+            --output artifacts/guide-live-evaluation-report.json \\
+            --deadline-seconds 2100
       - name: Upload live evaluation evidence
         if: always()
         uses: actions/upload-artifact@v4
