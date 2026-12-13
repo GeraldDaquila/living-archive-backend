@@ -61,8 +61,8 @@ try {
   assert.equal(sent.location.user_confirmation,true,"resolver request must carry visitor confirmation");
   assert.equal(sent.location.explicit_country,"Philippines","visitor-confirmed locale suggestion must be sent as explicit country");
   await page.evaluate(()=>window.__resolveResource());
-  await page.locator(root+" #archive-safety-followup").getByText("Verified crisis support").waitFor();
-  await page.locator(root+" #archive-safety-followup").getByText("988").waitFor();
+  await page.locator(root + " #archive-safety-resources").getByText("Verified crisis support").waitFor();
+  await page.locator(root + " #archive-safety-resources").getByText("988").waitFor();
   assert.deepEqual(errors,[],"no uncaught browser errors");
   console.log("PASS: exact v489.247 controller requires explicit country confirmation and renders only selected verified resource");
 } finally { await browser.close(); }
