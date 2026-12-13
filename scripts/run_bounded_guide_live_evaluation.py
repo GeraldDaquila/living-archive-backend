@@ -367,7 +367,14 @@ def main():
         if output.exists():
             try:
                 report = json.loads(output.read_text(encoding="utf-8"))
+                report["status"] = "INTERRUPTED_BY_RUNNER_DEADLINE"
                 report["checkpoint_state"] = "INTERRUPTED_BY_RUNNER_DEADLINE"
+                # Preserve useful completed-case diagnostics, but explicitly mark
+                # every retained result as checkpoint-only, not final acceptance.
+                for result in report.get("results", []):
+                    if isinstance(result, dict):
+                        result["checkpoint_only"] = True
+                        result["final_acceptance"] = False
                 report["runner"] = {
                     "status": "TIMED_OUT", "started_at": started, "finished_at": now(),
                     "child_process_terminated": True,
