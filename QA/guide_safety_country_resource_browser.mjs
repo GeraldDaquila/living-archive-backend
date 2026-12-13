@@ -52,7 +52,10 @@ try {
   await page.locator(root+" #archive-safety-yes").click();
   await page.locator(root+" #archive-ei-country-yes").waitFor({state:"visible"});
   await page.locator(root+" #archive-ei-country-yes").click();
+  // Re-fire the stale country-confirmation element programmatically to model a rapid double click.
+  await page.evaluate(()=>document.querySelector("#archive-ei-country-yes")?.click());
   await page.waitForFunction(()=>typeof window.__resolveResource==="function");
+  assert.equal(await page.evaluate(()=>window.__resolverCalls),2,"country confirmation must start only one resource resolver request");
   const sent = await page.evaluate(()=>window.__resolverBody);
   assert.equal(sent.location.user_confirmation,true,"resolver request must carry visitor confirmation");
   assert.equal(sent.location.browser_country,"PH","confirmed country must be sent to resolver");
