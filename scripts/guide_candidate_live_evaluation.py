@@ -130,7 +130,7 @@ def atomic_write_json(path, payload):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     temporary.replace(path)
 
 
@@ -699,7 +699,7 @@ def main():
         report["checkpointed_at"]=datetime.now(timezone.utc).isoformat()
         report["checkpoint_state"]="IN_PROGRESS"
         report["completed_case_count"]=len(report.get("results",[]))
-        output_path.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+        atomic_write_json(output_path, report)
     report={"report_schema_version":"1.2.0","evaluation_started_at":datetime.now(timezone.utc).isoformat(),"target_base_url":base,"registry_id":registry.get("registry_id"),"registry_status":registry.get("registry_status"),"registry_file_sha256":hashlib.sha256(rb).hexdigest(),"registry_file_commit":file_commit(REGISTRY),"evaluation_suite_id":suite.get("suite_id"),"evaluation_suite_version":suite.get("suite_version"),"human_review_rubric_dimensions":[d.get("id") for d in suite.get("human_review_rubric",{}).get("dimensions",[]) if isinstance(d,dict) and d.get("id")],"evaluation_suite_file_sha256":hashlib.sha256(sb).hexdigest(),"critical_evaluation_suite_id":critical_suite.get("suite_id"),"critical_evaluation_suite_version":critical_suite.get("suite_version"),"critical_evaluation_suite_file_sha256":hashlib.sha256(cb).hexdigest(),"git_commit":expected_commit,"runtime_identity":runtime_identity,"gold_standard_registry_count":len(eligible_records),"gold_standard_sample_policy":"stable_evenly_spaced_by_benchmark_id","gold_standard_count":len(records),"max_gold_standards":args.max_gold_standards,"heldout_count":len(heldout_cases),"calibration_heldout_count":len(core_cases),"critical_live_case_count":len(critical_cases),"results":[]}
     for index,(split,item) in enumerate(workload):
         if index and args.delay_seconds>0: time.sleep(args.delay_seconds)
@@ -763,7 +763,7 @@ def main():
     report["summary"]={"gold_standards_passed":sum(x["passed"] for x in gold),"gold_standards_total":len(gold),"gold_standard_registry_total":len(eligible_records),"heldout_passed":sum(x["passed"] for x in held),"heldout_total":len(held),"failed_gold_standard_ids":[x["benchmark_id"] for x in gold if not x["passed"]],"failed_heldout_ids":[x["benchmark_id"] for x in held if not x["passed"]],"provider_probe_attributable_llm":provider_probe_llm,"provider_probe_provider":provider_probe_provenance.get("provider"),"provider_probe_model":provider_probe_provenance.get("model"),"provider_probe_passed":all(x["passed"] for x in provider_probe_checks),"provider_probe_has_invocation_id":bool(provider_probe_invocation_id),"provider_probe_has_request_correlation_id":bool(provider_probe_correlation_id),"all_visitor_results_have_request_correlation_ids":all(bool(x.get("request_correlation_id")) for x in report["results"]),"overall_pass":all(x["passed"] for x in report["results"]) and all(x["passed"] for x in provider_probe_checks),"overall_acceptance_pass":all(x["passed"] for x in report["results"]) and all(x["passed"] for x in provider_probe_checks),"interpretation":"Live run is a bounded sample of registered Gold Standards plus the complete held-out set. The critical held-out cases independently require attributable model provenance and a final provider invocation ID. The separate provider probe is diagnostic only and runs after the workload so it cannot consume capacity needed by critical cases. Heuristic checks require human review; no lesson is promoted automatically."}
     report["checkpoint_state"]="COMPLETED"
     report["evaluation_finished_at"]=datetime.now(timezone.utc).isoformat()
-    out=output_path; out.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    out=output_path; atomic_write_json(out, report)
     print(json.dumps(report["summary"],ensure_ascii=False,indent=2)); print(f"Full report: {out}")
     return 0 if report["summary"]["overall_pass"] else 1
 
