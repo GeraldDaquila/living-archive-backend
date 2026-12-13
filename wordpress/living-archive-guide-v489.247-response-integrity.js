@@ -76,6 +76,7 @@ var guideSafetyLocationRefused = false;
 var guideSafetyInferredCountry = '';
 var guideSafetyCountryConfirmed = false;
 var guideSafetyResourceLookupInFlight = false;
+var guideSafetyCountrySuggestionDeclined = false;
 
 var guideRequestSequence = 0;
 var guideActiveRequestToken = 0;
@@ -786,7 +787,7 @@ function syncSafetyLocationFields() {
     return;
   }
 
-  if (!guideSafetyCountry && !guideSafetyLocationRefused && !guideSafetyCountryConfirmed) {
+  if (!guideSafetyCountry && !guideSafetyLocationRefused && !guideSafetyCountryConfirmed && !guideSafetyCountrySuggestionDeclined) {
     var locale = String((navigator.languages && navigator.languages[0]) || navigator.language || '');
     var region = '';
     try {
@@ -829,6 +830,7 @@ function syncSafetyLocationFields() {
           } else {
             guideSafetyInferredCountry = '';
             guideSafetyCountryConfirmed = false;
+            guideSafetyCountrySuggestionDeclined = true;
             existing.remove();
             syncSafetyLocationFields();
           }
@@ -1591,6 +1593,7 @@ function resetGuideConversationHistory() {
   guideSafetyInferredCountry = '';
   guideSafetyCountryConfirmed = false;
   guideSafetyResourceLookupInFlight = false;
+  guideSafetyCountrySuggestionDeclined = false;
 }
 
 function handleResponseControl() {
