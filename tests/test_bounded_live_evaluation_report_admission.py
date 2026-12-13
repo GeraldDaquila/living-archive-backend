@@ -256,3 +256,10 @@ def test_runner_removes_stale_atomic_temp_before_start():
     setup = source.split("output = Path(args.output)", 1)[1].split("started = now()", 1)[0]
     assert 'output.unlink(missing_ok=True)' in setup
     assert 'output.with_name(output.name + ".tmp").unlink(missing_ok=True)' in setup
+
+
+def test_runner_requires_completed_report_on_zero_exit():
+    source = SCRIPT.read_text(encoding="utf-8")
+    admission = source.split("if completed.returncode == 0:", 1)[1].split("automated_pass =", 1)[0]
+    assert 'report.get("checkpoint_state") != "COMPLETED"' in admission
+    assert "zero exit code requires a terminal COMPLETED evaluator report" in admission
