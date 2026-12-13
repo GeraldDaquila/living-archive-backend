@@ -239,3 +239,13 @@ def test_runner_rejects_report_selected_workload_limit():
     source = SCRIPT.read_text(encoding="utf-8")
     assert 'if limit != EVALUATOR_GOLD_STANDARD_LIMIT:' in source
     assert "report max_gold_standards does not match runner-pinned evaluator workload limit" in source
+
+
+def test_timeout_artifact_marks_child_terminated_and_partial_only():
+    source = SCRIPT.read_text(encoding="utf-8")
+    timeout_block = source.split("except subprocess.TimeoutExpired as exc:", 1)[1]
+    assert '"child_process_terminated": True' in timeout_block
+    assert '"status": "TIMED_OUT"' in timeout_block
+    assert '"overall_pass": False, "overall_acceptance_pass": False' in timeout_block
+    assert "partial_evidence_only" in timeout_block
+    assert "subprocess.run(timeout=)" in timeout_block
