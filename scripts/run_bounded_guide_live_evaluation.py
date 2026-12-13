@@ -63,13 +63,13 @@ def main():
                 }
         else:
             report = {
-            "report_schema_version": "runner-failure-1",
-            "status": "BLOCKED_EVALUATOR_DEADLINE",
-            "runner": {"status": "TIMED_OUT", "started_at": started, "finished_at": now(), "deadline_seconds": args.deadline_seconds},
-            "summary": {"overall_pass": False, "overall_acceptance_pass": False},
-            "failure": "Evaluator exceeded the hard deadline; no final acceptance result was produced.",
-            "interpretation": "Partial case results are not currently checkpointed by the underlying evaluator. This artifact records the timeout honestly and prevents silent absence of evidence.",
-        }
+                "report_schema_version": "runner-failure-1",
+                "status": "BLOCKED_EVALUATOR_DEADLINE",
+                "runner": {"status": "TIMED_OUT", "started_at": started, "finished_at": now(), "deadline_seconds": args.deadline_seconds},
+                "summary": {"overall_pass": False, "overall_acceptance_pass": False, "completed_case_count": 0, "partial_evidence_only": True},
+                "failure": "Evaluator exceeded the hard deadline before writing its first case checkpoint.",
+                "interpretation": "This run is not acceptance evidence. No completed visitor cases were preserved.",
+            }
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 1
