@@ -525,3 +525,14 @@ def test_rejects_completed_report_without_explicit_human_review_pending_status()
         assert "human review pending" in str(exc)
     else:
         raise AssertionError("legacy pass status must not be admitted as terminal human-review-pending evidence")
+
+
+def test_terminal_pass_calculation_has_explicit_summary_and_provider_shape_guards():
+    source = SCRIPT.read_text(encoding="utf-8")
+    pass_block = source.split("summary_for_pass = report.get", 1)[1].split("original_checkpoint_state =", 1)[0]
+    assert 'if not isinstance(summary_for_pass, dict):' in pass_block
+    assert 'raise ValueError("terminal report summary must be an object before pass calculation")' in pass_block
+    assert 'if not isinstance(provider_probe_for_pass, dict):' in pass_block
+    assert 'raise ValueError("terminal report provider_probe must be an object before pass calculation")' in pass_block
+    assert 'if not isinstance(provider_checks, list) or not provider_checks:' in pass_block
+    assert 'raise ValueError("terminal report provider_probe_checks must be a non-empty list before pass calculation")' in pass_block
