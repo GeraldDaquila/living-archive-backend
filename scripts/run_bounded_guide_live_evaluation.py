@@ -23,7 +23,7 @@ def text_tail(value, limit=8000):
 
 
 
-def validate_completed_report(report, expected_commit):
+def validate_completed_report(report, expected_commit, expected_case_ids=None):
     """Admit only a complete, terminal, internally reconciled evaluator report."""
     if not isinstance(report, dict):
         raise ValueError("report root must be an object")
@@ -43,8 +43,11 @@ def validate_completed_report(report, expected_commit):
     results = report.get("results")
     if not isinstance(results, list):
         raise ValueError("results must be a list")
-    expected_total = report.get("gold_standard_count") + report.get("heldout_count")
-    if not isinstance(expected_total, int) or expected_total < 1 or len(results) != expected_total:
+    gold_count, held_count = report.get("gold_standard_count"), report.get("heldout_count")
+    if any(not isinstance(value, int) or isinstance(value, bool) or value < 0 for value in (gold_count, held_count)):
+        raise ValueError("declared workload counts must be non-negative integers")
+    expected_total = gold_count + held_count
+    if expected_total < 1 or len(results) != expected_total:
         raise ValueError("result count does not reconcile with declared workload counts")
     ids = []
     for index, result in enumerate(results):
@@ -65,6 +68,8 @@ def validate_completed_report(report, expected_commit):
         ids.append(case_id)
     if len(ids) != len(set(ids)):
         raise ValueError("duplicate result case IDs")
+    if expected_case_ids is not None and set(ids) != set(expected_case_ids):
+        raise ValueError("result case IDs do not match the exact expected evaluation workload")
     gold = [item for item in results if item["split"] == "gold_standard"]
     held = [item for item in results if item["split"] == "held_out"]
     if len(gold) != report.get("gold_standard_count") or len(held) != report.get("heldout_count"):
@@ -129,7 +134,22 @@ def main():
                 report = json.loads(output.read_text(encoding="utf-8"))
                 if completed.returncode == 0:
                     expected_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-                    validate_completed_report(report, expected_commit)
+                    evaluator = json.loads(Path("docs/qa/guide_learning_evaluation_set.json").read_text(encoding="utf-8"))
+                    critical = json.loads(Path("docs/qa/guide_live_critical_evaluation_cases.json").read_text(encoding="utf-8"))
+                    registry = json.loads(Path("docs/qa/gold_standard_registry.json").read_text(encoding="utf-8"))
+                    eligible = [item for item in registry.get("records", []) if item.get("subsystem") == "general-purpose-guide" and item.get("status") in {"USER_APPROVED_GOLD_STANDARD", "FROZEN_REFERENCE_ONLY"} and item.get("query") and item.get("expected_response")]
+                    limit = report.get("max_gold_standards")
+                    if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1:
+                        raise ValueError("invalid max_gold_standards")
+                    ordered = sorted(eligible, key=lambda item: str(item.get("benchmark_id") or item.get("query") or ""))
+                    if len(ordered) <= limit:
+                        selected = ordered
+                    elif limit == 1:
+                        selected = [ordered[len(ordered) // 2]]
+                    else:
+                        selected = [ordered[round(index * (len(ordered) - 1) / (limit - 1))] for index in range(limit)]
+                    expected_ids = [str(item.get("benchmark_id")) for item in selected] + [str(item.get("case_id")) for item in evaluator.get("cases", [])] + [str(item.get("case_id")) for item in critical.get("cases", [])]
+                    validate_completed_report(report, expected_commit, expected_ids)
                 report["runner"] = {
                     "status": "COMPLETED" if completed.returncode == 0 else "EVALUATOR_FAILED",
                     "started_at": started, "finished_at": now(),
