@@ -279,6 +279,15 @@ def main():
                         expected_gold_ids=gold_ids, expected_heldout_ids=heldout_ids,
                         expected_sequence=expected_sequence,
                     )
+                summary_for_pass = report.get("summary")
+                if not isinstance(summary_for_pass, dict):
+                    raise ValueError("terminal report summary must be an object before pass calculation")
+                provider_probe_for_pass = report.get("provider_probe")
+                if not isinstance(provider_probe_for_pass, dict):
+                    raise ValueError("terminal report provider_probe must be an object before pass calculation")
+                provider_checks = provider_probe_for_pass.get("provider_probe_checks")
+                if not isinstance(provider_checks, list) or not provider_checks:
+                    raise ValueError("terminal report provider_probe_checks must be a non-empty list before pass calculation")
                 result_checks_pass = (
                     isinstance(report.get("results"), list)
                     and all(
@@ -290,7 +299,6 @@ def main():
                         for result in report["results"]
                     )
                 )
-                provider_checks = report.get("provider_probe", {}).get("provider_probe_checks", [])
                 provider_checks_pass = (
                     isinstance(provider_checks, list) and bool(provider_checks)
                     and all(isinstance(check, dict) and check.get("passed") is True for check in provider_checks)
@@ -300,7 +308,7 @@ def main():
                     completed.returncode == 0
                     and result_checks_pass
                     and provider_checks_pass
-                    and report.get("summary", {}).get("overall_pass") is True
+                    and summary_for_pass.get("overall_pass") is True
                 )
                 original_checkpoint_state = report.get("checkpoint_state")
                 # Runner-owned terminal labels prevent evaluator-provided case fields
