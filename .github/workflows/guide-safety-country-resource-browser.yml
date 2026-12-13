@@ -1,7 +1,7 @@
 name: Guide Safety Country Resource Browser Regression
 on:
   push:
-    branches: [integration/safety-recovery-main-20261213]
+    branches: [test/guide-safety-reset-browser-2847, integration/safety-recovery-main-20261213]
   pull_request:
     branches: [main]
 
