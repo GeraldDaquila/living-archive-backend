@@ -145,7 +145,8 @@ try {
   });
   assert.equal(await page.evaluate(() => window.__qaResetClickSeen), true, "actual reset control click event was dispatched");
   await page.waitForFunction(() => document.querySelector('#archive-safety-followup')?.style.display === 'none');
-  assert.ok(await page.evaluate(() => (window.__qaHandleResponseControlTrace || []).some(entry => entry.phase === 'handler-enter')), "actual response-control handler ran");\n  assert.ok(await page.evaluate(() => (window.__qaResetArchiveTrace || []).some(entry => entry.phase === 'resetArchive-enter')), "actual resetArchiveSearch handler ran");
+  assert.ok(await page.evaluate(() => (window.__qaHandleResponseControlTrace || []).some(entry => entry.phase === 'handler-enter')), "actual response-control handler ran");
+  assert.ok(await page.evaluate(() => (window.__qaResetArchiveTrace || []).some(entry => entry.phase === 'resetArchive-enter')), "actual resetArchiveSearch handler ran");
   const emergencyCallsAtReset = await page.evaluate(() => window.__qaEmergencyResolveCount);
   await page.evaluate(() => window.__qaRetainedCountryYes());
   await page.waitForTimeout(50);
