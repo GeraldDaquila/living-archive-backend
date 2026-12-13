@@ -281,6 +281,17 @@ def main():
                     )
                 automated_pass = completed.returncode == 0 and bool(report.get("summary", {}).get("overall_pass"))
                 original_checkpoint_state = report.get("checkpoint_state")
+                # Runner-owned terminal labels prevent evaluator-provided case fields
+                # from masquerading as institutional/owner acceptance.
+                report["status"] = (
+                    "AUTOMATED_EVALUATION_COMPLETE_HUMAN_REVIEW_PENDING"
+                    if automated_pass else
+                    "EVALUATOR_COMPLETED_WITH_FAILURE_HUMAN_REVIEW_PENDING"
+                )
+                for result in report.get("results", []):
+                    if isinstance(result, dict):
+                        result["checkpoint_only"] = False
+                        result["final_acceptance"] = False
                 report["runner"] = {
                     "status": "AUTOMATED_EVALUATION_PASS" if automated_pass else "EVALUATOR_FAILED",
                     "started_at": started, "finished_at": now(),
