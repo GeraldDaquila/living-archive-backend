@@ -6,6 +6,7 @@ metadata reconciliation, and JSON serialization. No provider or production call.
 """
 import asyncio
 import json
+import difflib
 
 import main
 from four_dimension_integration_contract import (
@@ -73,8 +74,25 @@ async def _deliver_four_dimension_recovery():
         sent.append(message)
 
     original_inner = main._use_request_boundary
+    original_finalizer_inner = main._guide_finalize_visitor_payload_inner
+    finalizer_observation = {}
+
+    def observe_inner_finalizer(payload, query):
+        before = str(payload.get("response") or payload.get("answer") or "") if isinstance(payload, dict) else ""
+        result = original_finalizer_inner(payload, query)
+        after = str(result.get("response") or result.get("answer") or "") if isinstance(result, dict) else ""
+        matcher = difflib.SequenceMatcher(a=before, b=after, autojunk=False)
+        edits = [
+            {"tag": tag, "before": before[i1:i2], "after": after[j1:j2]}
+            for tag, i1, i2, j1, j2 in matcher.get_opcodes()
+            if tag != "equal"
+        ]
+        finalizer_observation.update({"before_chars": len(before), "after_chars": len(after), "edits": edits[:8]})
+        return result
+
     try:
         main._use_request_boundary = inner
+        main._guide_finalize_visitor_payload_inner = observe_inner_finalizer
         await main._guide_outer_visitor_response_boundary(
             {"type": "http", "method": "POST", "path": "/api/query",
              "headers": [(b"content-type", b"application/json")]},
@@ -82,17 +100,19 @@ async def _deliver_four_dimension_recovery():
         )
     finally:
         main._use_request_boundary = original_inner
+        main._guide_finalize_visitor_payload_inner = original_finalizer_inner
 
     start = next(item for item in sent if item.get("type") == "http.response.start")
     body = b"".join(
         item.get("body", b"") for item in sent
         if item.get("type") == "http.response.body"
     )
-    return start["status"], json.loads(body), recovery
+    return start["status"], json.loads(body), recovery, finalizer_observation
 
 
 def test_four_dimension_recovery_survives_real_outer_serialization_and_floor():
-    status, delivered, recovery = asyncio.run(_deliver_four_dimension_recovery())
+    status, delivered, recovery, finalizer_observation = asyncio.run(_deliver_four_dimension_recovery())
+    print("FOUR_DIMENSION_INNER_FINALIZER_DIFF=" + json.dumps(finalizer_observation, ensure_ascii=False, sort_keys=True))
 
     assert status == 200
     assert delivered["ok"] is True
