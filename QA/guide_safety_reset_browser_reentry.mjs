@@ -263,6 +263,34 @@ try {
   assert.deepEqual(await safetyCard.evaluate(node => ({ html: node.innerHTML, display: node.style.display })), resetCardState, "late emergency result must not mutate or reopen reset safety card");
   assert.equal(await root.locator("#archive-response-text").innerText(), "", "reset response area remains empty after stale lookup");
   assert.deepEqual(pageErrors, [], "browser page should remain free of uncaught errors");
+  // Repeat the flow with a late HTTP failure. The catch/fallback branch must
+  // be generation-fenced just like the successful JSON response above.
+  await root.locator("#archive-query-input").fill("I need help staying safe right now");
+  await root.locator("#archive-submit-btn").click();
+  await root.locator("#archive-safety-yes").waitFor({ state: "visible", timeout: 12000 });
+  await root.locator("#archive-safety-yes").click();
+  await root.locator("#archive-ei-country-yes").waitFor({ state: "visible", timeout: 12000 });
+  await page.waitForFunction(() => {
+    const yes = document.querySelector("#archive-ei-country-yes");
+    if (typeof yes?.onclick !== "function") return false;
+    window.__qaRetainedCountryYesFailure = yes.onclick;
+    window.__qaRetainedCountryNodeFailure = yes;
+    return true;
+  });
+  await page.evaluate(() => window.__qaRetainedCountryYesFailure.call(window.__qaRetainedCountryNodeFailure));
+  await page.waitForFunction(() => window.__qaEmergencyResolveCount >= 3 && window.__qaEmergencyPending === true);
+  const failureCallsAtReset = await page.evaluate(() => window.__qaEmergencyResolveCount);
+  const failureResetButton = root.locator(".reset-btn").first();
+  await failureResetButton.click();
+  await page.waitForFunction(() => document.querySelector("#archive-safety-followup")?.style.display === "none");
+  const failureResetCardState = await safetyCard.evaluate(node => ({ html: node.innerHTML, display: node.style.display }));
+  await page.evaluate(() => window.__qaResolveEmergency({ ok: false, status: 503 }));
+  await page.waitForTimeout(100);
+  assert.equal(await page.evaluate(() => window.__qaEmergencyResolveCount), failureCallsAtReset, "late failed lookup must not trigger another emergency request");
+  assert.deepEqual(await safetyCard.evaluate(node => ({ html: node.innerHTML, display: node.style.display })), failureResetCardState, "late failed lookup fallback must not mutate or reopen reset safety card");
+  assert.equal(await root.locator("#archive-response-text").innerText(), "", "reset response area remains empty after late failed lookup");
+  assert.deepEqual(pageErrors, [], "browser page should remain free of uncaught errors after late failure");
+  console.log("PASS: late successful and failed emergency lookup responses remain inert after actual Guide reset");
   console.log("PASS: actual Guide safety Yes callback -> country confirmation -> pending mocked emergency lookup -> actual reset control -> late lookup remains inert");
   console.log("LIMIT: local candidate DOM/controller; emergency and answer endpoints mocked; no live provider/backend or WordPress deployment tested.");
 } finally {
