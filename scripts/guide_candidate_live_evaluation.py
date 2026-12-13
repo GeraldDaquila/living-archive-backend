@@ -14,8 +14,14 @@ ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "docs/qa/gold_standard_registry.json"
 SUITE = ROOT / "docs/qa/guide_learning_evaluation_set.json"
 CRITICAL_SUITE = ROOT / "docs/qa/guide_live_critical_evaluation_cases.json"
-PRIMARY = "https://living-archive-backend.onrender.com"
-ALLOWED = {PRIMARY, "https://living-archive-backend-mirror.onrender.com"}
+PRODUCTION_HOSTS = {"living-archive-backend.onrender.com", "living-archive-backend-mirror.onrender.com"}
+
+def validate_candidate_url(value):
+    parsed = urlparse(str(value or "").strip())
+    host = (parsed.hostname or "").casefold()
+    if parsed.scheme != "https" or not host.endswith(".onrender.com") or host in PRODUCTION_HOSTS or parsed.username or parsed.password or parsed.query or parsed.fragment or parsed.path not in ("", "/"):
+        raise ValueError("target must be an HTTPS isolated Render QA candidate URL; production primary/mirror and non-Render URLs are rejected")
+    return "https://" + host
 # Run provider-sensitive critical transfer cases before the sampled Gold Standards.
 # This preserves every acceptance criterion while reducing false failures from shared TPM exhaustion.
 PROVIDER_PRIORITY_HELDOUT_IDS = (
@@ -652,8 +658,10 @@ def main():
     parser.add_argument("--max-gold-standards",type=int,default=6)
     parser.add_argument("--identity-wait-seconds",type=int,default=300)
     args=parser.parse_args()
-    base=args.base_url.rstrip("/")
-    if base not in ALLOWED: parser.error("base URL must be the primary or mirror Render service")
+    try:
+        base=validate_candidate_url(args.base_url)
+    except ValueError as exc:
+        parser.error(str(exc))
     if args.max_gold_standards < 1: parser.error("--max-gold-standards must be at least 1")
     rb,sb,cb=REGISTRY.read_bytes(),SUITE.read_bytes(),CRITICAL_SUITE.read_bytes()
     registry,suite,critical_suite=json.loads(rb),json.loads(sb),json.loads(cb)
