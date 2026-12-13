@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 
-const markup = readFileSync("wordpress/guide/woody-snippet-76926-universal.html", "utf8");
+const markup = readFileSync("wordpress/guide/woody-snippet-76926-universal.html", "utf8")
+  // Use the checked-out candidate controller below; prevent the fixture from
+  // also loading the currently deployed WordPress controller over the test.
+  .replace(/<script\\b[^>]*src=["\\'][^"\\']*guide-controller-v489\\.335\\.js[^"\\']*["\\'][^>]*><\\/script>/gi, "");
 const css = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css", "utf8");
 const helper = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.js", "utf8");
 const controller = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js", "utf8");
