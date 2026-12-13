@@ -574,3 +574,19 @@ def test_timeout_results_cannot_retain_case_pass_claims():
     assert 'result["evidence_classification"] = "PARTIAL_CHECKPOINT_ONLY"' in timeout_block
     assert 'result["checkpoint_only"] = True' in timeout_block
     assert 'result["final_acceptance"] = False' in timeout_block
+
+
+def test_workflow_outcome_artifact_keeps_automated_completion_distinct_from_acceptance():
+    workflow = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "candidate-live-guide-evaluation.yml"
+    source = workflow.read_text(encoding="utf-8")
+    outcome = source.split("report = {", 1)[1].split("with open(\"artifacts/candidate-workflow-stage-outcome.json\"", 1)[0]
+
+    assert '"automated_stages_complete":' in outcome
+    assert '"overall_status": "AUTOMATED_STAGES_COMPLETE_HUMAN_REVIEW_PENDING"' in outcome
+    assert '"human_review_status": "PENDING"' in outcome
+    assert '"visitor_acceptance": False' in outcome
+    assert '"institutional_acceptance": False' in outcome
+    assert '"release_authorization": False' in outcome
+    assert "not visitor, institutional, owner, or release acceptance" in outcome
+    assert "Human review remains pending" in outcome
+    assert '"overall_status": "PASS"' not in outcome
