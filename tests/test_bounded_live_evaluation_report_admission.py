@@ -344,3 +344,11 @@ def test_runner_fails_closed_when_evaluator_reports_fatal_publication_error():
     assert '"FATAL_REPORT_PUBLICATION_FAILURE:" in evaluator_stderr' in fatal_check
     assert "retained checkpoint is diagnostic only" in fatal_check
     assert "return 2" in fatal_check
+
+
+def test_evaluator_atomic_publication_cleans_temp_file_on_failure():
+    source = EVALUATOR.read_text(encoding="utf-8")
+    helper = source.split("def atomic_write_json", 1)[1].split("def check(", 1)[0]
+    assert "try:" in helper and "temporary.replace(path)" in helper
+    assert "temporary.unlink(missing_ok=True)" in helper
+    assert "except OSError:" in helper
