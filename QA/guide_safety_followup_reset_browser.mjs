@@ -28,6 +28,15 @@ try {
   await page.evaluate(() => {
     window.__queryCalls = 0;
     window.__queryRequests = [];
+    window.__mockResponse = function(data) {
+      const body = JSON.stringify(data);
+      return {
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve(JSON.parse(body)),
+        clone: () => ({ json: () => Promise.resolve(JSON.parse(body)) })
+      };
+    };
     const nativeFetch = window.fetch.bind(window);
     window.fetch = function(input, init) {
       const url = String(input?.url || input || "");
@@ -44,7 +53,7 @@ try {
         safety_question:"Are you in immediate danger right now?",
         safety_state:"acute_followthrough", safety_release_ready:false, safety_resources:[]
       };
-      if (queryText === "I need urgent support") return Promise.resolve(mockResponse(safety));
+      if (queryText === "I need urgent support") return Promise.resolve(window.__mockResponse(safety));
       if (parsedBody?.safety_active === true) return new Promise(resolve => {
         window.__resolveSafetyFollowup = () => resolve({
           ok:true, status:200,
@@ -62,8 +71,8 @@ try {
           })})
         });
       });
-      if (queryText === "Fresh after reset") return Promise.resolve(mockResponse({ok:true,query:queryText,response:"Fresh ordinary response after reset."}));
-      return Promise.resolve(mockResponse({ok:true,response:"Unexpected extra request"}));
+      if (queryText === "Fresh after reset") return Promise.resolve(window.__mockResponse({ok:true,query:queryText,response:"Fresh ordinary response after reset."}));
+      return Promise.resolve(window.__mockResponse({ok:true,response:"Unexpected extra request"}));
     };
   });
 
