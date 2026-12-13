@@ -195,6 +195,15 @@ def main():
             print(evaluator_stdout, end="" if evaluator_stdout.endswith("\n") else "\n")
         if evaluator_stderr:
             print(evaluator_stderr, file=sys.stderr, end="" if evaluator_stderr.endswith("\n") else "\n")
+        # The evaluator can fail publishing its final report after an IN_PROGRESS
+        # checkpoint exists. Do not downgrade that fatal publication failure to
+        # an ordinary partial-checkpoint outcome.
+        if "FATAL_REPORT_PUBLICATION_FAILURE:" in evaluator_stderr:
+            print(
+                "FATAL_REPORT_PUBLICATION_FAILURE: evaluator reported report-publication failure; retained checkpoint is diagnostic only.",
+                file=sys.stderr,
+            )
+            return 2
         if output.exists():
             try:
                 report = json.loads(output.read_text(encoding="utf-8"))
