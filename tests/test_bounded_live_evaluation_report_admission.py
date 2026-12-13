@@ -66,6 +66,7 @@ def test_rejects_missing_result_even_when_summary_claims_pass():
 
 def test_rejects_summary_flag_inconsistent_with_result_checks():
     report = valid_report()
+    report["max_gold_standards"] = 6
     report["results"][0]["checks"][0]["passed"] = False
     report["results"][0]["passed"] = False
     try:
