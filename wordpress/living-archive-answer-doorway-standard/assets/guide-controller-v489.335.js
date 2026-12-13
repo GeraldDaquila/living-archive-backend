@@ -793,7 +793,13 @@ function setSafetyFollowupVisible(
     controls.style.display = 'none';
   }
 
+  var focusGeneration = guideSafetyFlowGeneration;
   window.setTimeout(function () {
+    if (
+      focusGeneration !== guideSafetyFlowGeneration ||
+      wrapper.style.display === 'none' ||
+      !wrapper.isConnected
+    ) return;
     input.focus();
   }, 100);
 }
@@ -2678,7 +2684,14 @@ function resetArchiveSearch() {
       wrap.style.display='block';
       wrap.style.opacity='0';
       wrap.style.transition='opacity .35s ease';
-      requestAnimationFrame(function(){wrap.style.opacity='1';});
+      requestAnimationFrame(function(){
+        if (
+          expectedGeneration !== guideSafetyFlowGeneration ||
+          !wrap.isConnected ||
+          wrap.style.display === 'none'
+        ) return;
+        wrap.style.opacity='1';
+      });
     }, delay || 0);
   }
   var guideSafetyResolverStartedGeneration = -1;
