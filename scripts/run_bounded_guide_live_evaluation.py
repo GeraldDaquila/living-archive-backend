@@ -23,7 +23,7 @@ def text_tail(value, limit=8000):
 
 
 
-def validate_completed_report(report, expected_commit, expected_case_ids=None):
+def validate_completed_report(report, expected_commit, expected_case_ids=None, expected_gold_ids=None, expected_heldout_ids=None):
     """Admit only a complete, terminal, internally reconciled evaluator report."""
     if not isinstance(report, dict):
         raise ValueError("report root must be an object")
@@ -68,10 +68,29 @@ def validate_completed_report(report, expected_commit, expected_case_ids=None):
         ids.append(case_id)
     if len(ids) != len(set(ids)):
         raise ValueError("duplicate result case IDs")
-    if expected_case_ids is not None and set(ids) != set(expected_case_ids):
-        raise ValueError("result case IDs do not match the exact expected evaluation workload")
+    if expected_case_ids is not None:
+        if any(not isinstance(value, str) or not value.strip() for value in expected_case_ids):
+            raise ValueError("expected workload contains a missing or invalid case ID")
+        if len(expected_case_ids) != len(set(expected_case_ids)):
+            raise ValueError("expected workload contains duplicate case IDs")
+        if set(ids) != set(expected_case_ids):
+            raise ValueError("result case IDs do not match the exact expected evaluation workload")
     gold = [item for item in results if item["split"] == "gold_standard"]
     held = [item for item in results if item["split"] == "held_out"]
+    if expected_gold_ids is not None:
+        if any(not isinstance(value, str) or not value.strip() for value in expected_gold_ids):
+            raise ValueError("expected Gold Standard workload contains a missing or invalid ID")
+        if len(expected_gold_ids) != len(set(expected_gold_ids)):
+            raise ValueError("expected Gold Standard workload contains duplicate IDs")
+        if {item["benchmark_id"] for item in gold} != set(expected_gold_ids):
+            raise ValueError("Gold Standard result IDs do not match the expected Gold Standard workload")
+    if expected_heldout_ids is not None:
+        if any(not isinstance(value, str) or not value.strip() for value in expected_heldout_ids):
+            raise ValueError("expected held-out workload contains a missing or invalid ID")
+        if len(expected_heldout_ids) != len(set(expected_heldout_ids)):
+            raise ValueError("expected held-out workload contains duplicate IDs")
+        if {item["benchmark_id"] for item in held} != set(expected_heldout_ids):
+            raise ValueError("held-out result IDs do not match the expected held-out workload")
     if len(gold) != report.get("gold_standard_count") or len(held) != report.get("heldout_count"):
         raise ValueError("split counts do not reconcile with declared workload")
     probe = report.get("provider_probe")
@@ -148,8 +167,13 @@ def main():
                         selected = [ordered[len(ordered) // 2]]
                     else:
                         selected = [ordered[round(index * (len(ordered) - 1) / (limit - 1))] for index in range(limit)]
-                    expected_ids = [str(item.get("benchmark_id")) for item in selected] + [str(item.get("case_id")) for item in evaluator.get("cases", [])] + [str(item.get("case_id")) for item in critical.get("cases", [])]
-                    validate_completed_report(report, expected_commit, expected_ids)
+                    gold_ids = [item.get("benchmark_id") for item in selected]
+                    heldout_ids = [item.get("case_id") for item in evaluator.get("cases", [])] + [item.get("case_id") for item in critical.get("cases", [])]
+                    expected_ids = gold_ids + heldout_ids
+                    validate_completed_report(
+                        report, expected_commit, expected_ids,
+                        expected_gold_ids=gold_ids, expected_heldout_ids=heldout_ids,
+                    )
                 automated_pass = completed.returncode == 0 and bool(report.get("summary", {}).get("overall_pass"))
                 report["runner"] = {
                     "status": "AUTOMATED_EVALUATION_PASS" if automated_pass else "EVALUATOR_FAILED",
