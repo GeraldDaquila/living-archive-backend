@@ -11,6 +11,8 @@ text, choose a doorway, or claim semantic certification.
 """
 from __future__ import annotations
 
+import hashlib
+import logging
 import re
 from typing import Any, Dict
 
@@ -357,6 +359,61 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
     return result
 
 
+
+def _safe_recovery_floor_diagnostic(
+    recovery_floor: Any,
+    recovery_payload: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Return answer-free, bounded diagnostics for a rejected recovery candidate."""
+    result = recovery_floor if isinstance(recovery_floor, dict) else {}
+    failed_checks = result.get("failed_checks")
+    if not isinstance(failed_checks, list):
+        failed_checks = []
+    integration_contract = result.get("four_dimension_integration_contract")
+    if isinstance(integration_contract, dict):
+        contract_failed = integration_contract.get("failed_checks")
+        if isinstance(contract_failed, list):
+            failed_checks.extend(contract_failed)
+    # Only fixed validator codes may enter internal logs. Arbitrary strings
+    # can contain answer text, provider payloads, or secrets even when clipped.
+    known_failed_checks = {
+        "integration_defined_directly",
+        "cognitive_dimension_explained",
+        "emotional_dimension_explained",
+        "ethical_dimension_explained",
+        "spiritual_dimension_explained",
+        "cross_dimension_relationship_explained",
+        "concrete_practice_or_example",
+        "non_perfection_or_non_equivalence_boundary",
+        "canonical_attribution_bounded",
+    }
+    safe_failed_checks = sorted({
+        item for item in failed_checks
+        if isinstance(item, str) and item in known_failed_checks
+    })[:24]
+    reason = str(result.get("reason") or "recovery_floor_not_passed")
+    safe_reason = reason if reason in {
+        "quality_gate_unavailable",
+        "explicit_error_payload",
+        "non_answer",
+        "answer_envelope_invalid",
+        "evidence_validation_failed",
+        "task_fit_not_demonstrated",
+        "four_dimension_integration_task_fit_not_demonstrated",
+    } else "recovery_floor_not_passed"
+    return {
+        "status": "rejected",
+        "reason": safe_reason,
+        "validator_version": str(result.get("version") or VERSION)[:32],
+        "failed_checks": safe_failed_checks,
+        "failed_check_count": len(safe_failed_checks),
+        "answer_sha256": hashlib.sha256(
+            str(recovery_payload.get("response") or "").encode("utf-8")
+        ).hexdigest(),
+        "semantic_certification": False,
+    }
+
+
 def apply_response_floor_boundary(
     query: str,
     payload: Any,
@@ -479,6 +536,36 @@ def apply_response_floor_boundary(
                     "recovery_kind": "four_dimension_integration_answer",
                     "http_status_restored": final_status == 200,
                 }
+            else:
+                # Preserve second-stage rejection information in the internal
+                # diagnostic log only. Never attach it to the visitor payload:
+                # the shared JSON sender serializes that payload verbatim.
+                diagnostic = _safe_recovery_floor_diagnostic(
+                    recovery_floor, recovery_payload
+                )
+                logging.getLogger(__name__).warning(
+                    "four_dimension_recovery_rejected_internal=%r", diagnostic
+                )
+                # A rejected recovery must remain fail-closed, but the upstream
+                # provider-failure envelope is not a visitor contract. Retain only
+                # explicitly visitor-safe fields before the shared JSON sender
+                # serializes the payload; raw provider bodies/debug metadata stay
+                # internal even when the answer is withheld.
+                if final_status >= 400 or not any(
+                    str(payload.get(key) or "").strip() for key in ANSWER_KEYS
+                ):
+                    safe_payload = {
+                        key: safe_payload[key]
+                        for key in (
+                            "ok", "version", "query", "response", "answer",
+                            "error_type", "failure_kind", "retryable", "message",
+                        )
+                        if key in safe_payload
+                    }
+                    safe_payload.setdefault("ok", False)
+                    safe_payload["query"] = str(query or "")
+                    safe_payload["response"] = ""
+                    safe_payload.pop("answer", None)
     # This supported question family has a bounded substantive deterministic
     # recovery. If a provider answer is missing or fails the mechanism floor,
     # recover at the shared final boundary so upstream failure transformations
