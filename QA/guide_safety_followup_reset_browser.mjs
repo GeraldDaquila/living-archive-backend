@@ -32,9 +32,14 @@ try {
   await page.addScriptTag({content:helper});
   await page.addScriptTag({content:controller});
   await page.evaluate(() => {
+    function mockResponse(data) {
+      const body = JSON.stringify(data);
+      return { ok:true, status:200, json:()=>Promise.resolve(JSON.parse(body)), clone:()=>({json:()=>Promise.resolve(JSON.parse(body))}) };
+    }
+    window.__fetchTrace = [];
     const nativeFetch = window.fetch.bind(window);
     window.fetch = function(input, init) {
-      const url = String(input?.url || input || "");
+      const url = String(input?.url || input || "");\n      window.__fetchTrace.push({url,method:init?.method||input?.method||'GET',body:init?.body||null});
       if (url.includes("/wp-json/living-archive/emergency/v1/resolve")) {
         window.__resolverCalls = (window.__resolverCalls || 0) + 1;
         if (window.__resolverCalls === 1) return Promise.resolve(mockResponse({location:{country:{value:"PH"}}}));
