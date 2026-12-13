@@ -7,7 +7,8 @@ from pathlib import Path
 import re
 import unittest
 
-SOURCE = Path("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js")
+SOURCE = Path("wordpress/living-archive-guide-v489.247-response-integrity.js")
+SAFETY_SOURCE = Path("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js")
 
 
 def function_body(source: str, name: str) -> str:
@@ -33,6 +34,7 @@ class GuideResetOwnershipContract(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.source = SOURCE.read_text(encoding="utf-8")
+        cls.safety_source = SAFETY_SOURCE.read_text(encoding="utf-8")
         cls.reset = function_body(cls.source, "resetGuideConversationHistory")
         cls.submit = function_body(cls.source, "useGuideSubmit")
         cls.safety = function_body(cls.source, "submitSafetyFollowup")
@@ -128,7 +130,7 @@ class GuideResetOwnershipContract(unittest.TestCase):
         self.assertIn(guard, self.safety[finally_block:])
 
     def test_delayed_safety_focus_callback_is_generation_owned(self):
-        focus = function_body(self.source, "setSafetyFollowupVisible")
+        focus = function_body(self.safety_source, "setSafetyFollowupVisible")
         timer = focus.index("window.setTimeout(function ()")
         guard = focus.index("focusGeneration !== guideSafetyFlowGeneration", timer)
         focus_write = focus.index("input.focus();", timer)
@@ -138,7 +140,7 @@ class GuideResetOwnershipContract(unittest.TestCase):
         self.assertIn("!wrapper.isConnected", focus[timer:focus_write])
 
     def test_safety_card_animation_callback_is_generation_owned(self):
-        show_card = function_body(self.source, "showCard")
+        show_card = function_body(self.safety_source, "showCard")
         animation = show_card.index("requestAnimationFrame(function()")
         guard = show_card.index("expectedGeneration !== guideSafetyFlowGeneration", animation)
         opacity_write = show_card.index("wrap.style.opacity='1';", animation)
