@@ -179,7 +179,7 @@ def main():
         # Remove abandoned atomic-write temp left by a prior killed run.
         output.with_name(output.name + ".tmp").unlink(missing_ok=True)
     except OSError as exc:
-        parser.error(f\"Cannot establish fresh report output path: {exc}\")
+        parser.error(f"Cannot establish fresh report output path: {exc}")
     started = now()
     command = [
         sys.executable, "scripts/guide_candidate_live_evaluation.py",
