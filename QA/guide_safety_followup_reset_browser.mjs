@@ -11,8 +11,7 @@ const root = ".archive-stage-wrapper[data-guide-instance='woody']";
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage();
 page.setDefaultTimeout(10000);
-let calls = 0;
-let resolveSafety;
+
 function mockResponse(data) {
   const body = JSON.stringify(data);
   return {
