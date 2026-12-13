@@ -283,3 +283,12 @@ def test_runner_converts_malformed_json_shapes_into_rejection_artifact():
     # Nonzero evaluator reports bypass full admission, so malformed roots and
     # summaries must be caught by the runner's bounded rejection path.
     assert 'report["summary"]["partial_evidence_only"] = True' in source
+
+
+def test_timeout_checkpoint_malformed_shapes_use_unreadable_checkpoint_artifact():
+    source = SCRIPT.read_text(encoding="utf-8")
+    timeout_block = source.split("except subprocess.TimeoutExpired as exc:", 1)[1]
+    assert "except (json.JSONDecodeError, OSError, TypeError, AttributeError):" in timeout_block
+    assert '"status": "BLOCKED_EVALUATOR_DEADLINE_UNREADABLE_CHECKPOINT"' in timeout_block
+    assert '"overall_pass": False, "overall_acceptance_pass": False' in timeout_block
+    assert "Partial results are not acceptance evidence." in timeout_block
