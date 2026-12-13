@@ -563,3 +563,12 @@ def test_timeout_artifact_strips_evaluator_aggregate_provider_and_acceptance_cla
     assert 'report["checkpoint_state"] = "INTERRUPTED_BY_RUNNER_DEADLINE"' in timeout_block
     assert 'result["checkpoint_only"] = True' in timeout_block
     assert 'result["final_acceptance"] = False' in timeout_block
+
+
+def test_timeout_results_cannot_retain_case_pass_claims():
+    source = SCRIPT.read_text(encoding="utf-8")
+    timeout_block = source.split("except subprocess.TimeoutExpired as exc:", 1)[1]
+    assert 'result["passed"] = False' in timeout_block
+    assert 'result["evidence_classification"] = "PARTIAL_CHECKPOINT_ONLY"' in timeout_block
+    assert 'result["checkpoint_only"] = True' in timeout_block
+    assert 'result["final_acceptance"] = False' in timeout_block
