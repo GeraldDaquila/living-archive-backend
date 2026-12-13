@@ -54,7 +54,6 @@ try {
 
   await page.locator(root+" #archive-query-input").fill("I need urgent support");
   await page.locator(root+" #archive-submit-btn").click();
-  await page.waitForFunction(() => document.querySelector(".archive-stage-wrapper[data-guide-instance='woody'] #archive-safety-yes") !== null);
   await page.locator(root+" #archive-safety-followup").waitFor({state:"visible"});
   await page.locator(root+" #archive-safety-input").fill("Yes, I need urgent help");
   await page.locator(root+" #archive-safety-submit-btn").click();
