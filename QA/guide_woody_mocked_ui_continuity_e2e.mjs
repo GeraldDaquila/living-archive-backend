@@ -852,7 +852,15 @@ try {
     }
     wrapper.style.display = "block";
     wrapper.dataset.qaSyntheticSafetyInterrupt = "true";
-    return { ready: true, controllerInstalled: true, controlsRestoredFromCandidateMarkup: true, installerInvoked: true };
+    return {
+      ready: true,
+      controllerInstalled: true,
+      controlsRestoredFromCandidateMarkup: true,
+      installerInvoked: true,
+      postInstallInputPresent: !!wrapper.querySelector("#archive-safety-input"),
+      postInstallButtonPresent: !!wrapper.querySelector("#archive-safety-submit-btn"),
+      postInstallWrapperHtml: wrapper.innerHTML
+    };
   }, { markup: CANDIDATE_GUIDE_MARKUP, rootSelector: ROOT });
   if (!safetyFixture.ready) throw new Error("Existing safety form unavailable for controlled race fixture: " + JSON.stringify(safetyFixture));
   mark("safety_followup_phase_safety_card_visible", safetyFixture);
