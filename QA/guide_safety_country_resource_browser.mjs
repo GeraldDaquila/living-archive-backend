@@ -31,7 +31,7 @@ try {
           safety_release_ready:false, safety_location_required:true, safety_resources:[]
         })});
       }
-      if (url.includes("/emergency/v1/resolve")) {
+      if (url.includes("/wp-json/living-archive/emergency/v1/resolve")) {
         window.__resolverCalls = (window.__resolverCalls || 0) + 1;
         if (window.__resolverCalls === 1) return Promise.resolve({ok:true,status:200,json:()=>Promise.resolve({location:{country:{value:"PH"}}})});
         window.__resolverBody = JSON.parse(init.body);
@@ -54,7 +54,7 @@ try {
   await page.waitForFunction(()=>typeof window.__resolveResource==="function");
   const sent = await page.evaluate(()=>window.__resolverBody);
   assert.equal(sent.location.user_confirmation,true,"resolver request must carry visitor confirmation");
-  assert.ok(sent.location.explicit_country,"country must be explicit after confirmation");
+  assert.equal(sent.location.browser_country,"PH","confirmed country must be sent to resolver");
   await page.evaluate(()=>window.__resolveResource());
   await page.locator(root+" #archive-safety-followup").getByText("Verified crisis support").waitFor();
   await page.locator(root+" #archive-safety-followup").getByText("988").waitFor();
