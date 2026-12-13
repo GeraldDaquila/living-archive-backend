@@ -117,4 +117,7 @@ def test_four_dimension_recovery_survives_real_outer_serialization_and_floor():
     assert delivered["response_provenance"]["llm_invoked"] is False
     assert delivered["answer_basis"]["kind"] == "general_knowledge"
     assert delivered["answer_basis"]["label"] == "Deterministic recovery"
-    assert "canonical T4 source quotation" in delivered["answer_basis"]["explanation"]
+    explanation = delivered["answer_basis"]["explanation"].casefold()
+    assert "not attributed to retrieved archive evidence" in explanation
+    assert "related continuation" in explanation
+    assert "not proof for every claim" in explanation
