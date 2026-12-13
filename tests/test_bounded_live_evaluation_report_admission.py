@@ -118,3 +118,23 @@ def test_rejects_overall_pass_when_any_check_fails():
         pass
     else:
         raise AssertionError("false positive overall pass must be rejected")
+
+def test_rejects_unique_but_wrong_case_ids_against_expected_workload():
+    report = valid_report()
+    try:
+        MODULE.validate_completed_report(report, "abc123", ["gold-1", "required-held-case"])
+    except ValueError as exc:
+        assert "exact expected evaluation workload" in str(exc)
+    else:
+        raise AssertionError("semantically substituted case ID must be rejected")
+
+
+def test_rejects_non_integer_workload_counts_as_structured_validation_error():
+    report = valid_report()
+    report["heldout_count"] = None
+    try:
+        MODULE.validate_completed_report(report, "abc123")
+    except ValueError as exc:
+        assert "integers" in str(exc)
+    else:
+        raise AssertionError("malformed workload count must be rejected")
