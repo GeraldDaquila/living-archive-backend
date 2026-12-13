@@ -273,3 +273,13 @@ def test_nonzero_report_distinguishes_completed_failure_from_partial_checkpoint(
     assert 'report["summary"]["partial_evidence_only"] = True' in source
     assert "Evaluation completed with failing checks; diagnostic results retained." in source
     assert "incomplete checkpoint; retained results are partial evidence only." in source
+
+
+def test_runner_converts_malformed_json_shapes_into_rejection_artifact():
+    source = SCRIPT.read_text(encoding="utf-8")
+    assert "TypeError, AttributeError" in source.split("except (json.JSONDecodeError", 1)[1].split(" as exc:", 1)[0]
+    assert '"status": "BLOCKED_REPORT_VALIDATION"' in source
+    assert '"overall_pass": False, "overall_acceptance_pass": False' in source
+    # Nonzero evaluator reports bypass full admission, so malformed roots and
+    # summaries must be caught by the runner's bounded rejection path.
+    assert 'report["summary"]["partial_evidence_only"] = True' in source
