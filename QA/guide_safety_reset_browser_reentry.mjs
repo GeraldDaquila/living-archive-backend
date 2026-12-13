@@ -96,6 +96,7 @@ try {
 
   assert.ok(instrumentedController.includes("window.__qaBootRootFound"), "boot-root instrumentation matched controller source");
   assert.ok(instrumentedController.includes("window.__qaResetBindingReached"), "reset-binding instrumentation matched controller source");
+  assert.ok(instrumentedController.includes("phase:'callback-entry'"), "country callback instrumentation matched controller source");
   assert.notEqual(instrumentedController, controller, "controller instrumentation changed candidate source");
   await page.addScriptTag({ content: instrumentedController });
   const root = page.locator(rootSelector);
