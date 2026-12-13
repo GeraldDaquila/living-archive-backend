@@ -14361,9 +14361,85 @@
         "decision_basis": "User's explicit editorial policy, confirmed 2026-12-07.",
         "selection_method": "Exact-question relevance review; preserve approved response and select existing constitutional/archive content."
       }
+    },
+    {
+      "benchmark_id": "general-guide-urgency-fear-ambition-soul-direction-response-v3-2026-12-13",
+      "status": "USER_APPROVED_GOLD_STANDARD",
+      "subsystem": "general-purpose-guide",
+      "query": "Where am I confusing urgency, fear, ambition, or spiritual excitement with genuine soul direction?",
+      "expected_response": "Urgency, fear, ambition, and spiritual excitement can overlap, but they are not the same signal. Urgency presses for immediate action: it can make delay feel intolerable, even when there is time to reflect. Fear organizes attention around a perceived threat or possible loss; it may be warning you about a real risk, or it may be urging avoidance before the situation is understood.\n\nAmbition is drawn toward an outcome such as achievement, recognition, status, or reward. That is not inherently wrong, but it is worth noticing whether the direction still matters when applause or the desired result is removed. Spiritual excitement can bring genuine inspiration, yet intensity, novelty, or a powerful initial charge can fade without becoming a durable direction.\n\nBy contrast, what you call genuine soul direction may be less about emotional force and more about coherence that persists through reflection, ordinary responsibilities, and the consequences of acting. That does not make it infallible or prove that it comes from an external spiritual source. It means the pull can be examined without surrendering your own discernment or treating intensity as authority.\n\nAsk yourself: What feels as though it must happen immediately, and what would change if I allowed time? What specific threat or loss am I responding to, and what evidence supports that concern? Would I still choose this if nobody noticed or rewarded me? Does the sense of direction remain when the initial excitement settles, and can I carry it responsibly in ordinary life?\n\nA bounded experiment can help. Pause before making an irreversible commitment. Write down the pull, the fear or hoped-for reward that may be attached to it, and one small reversible action consistent with it. Observe what happens over a few days: whether the sense becomes clearer or more pressured, what consequences appear, and whether responsibilities or other people are being overlooked. Then review and decide whether to continue, adjust, or stop.\n\nThe Living Archive material referenced here offers grounding in alignment rather than instruction and movement without ownership or control; it does not provide a diagnostic checklist for these four signals. The distinctions and questions above are general discernment reasoning, not Archive doctrine. No external framework can decide the matter for you; the judgment remains yours.",
+      "expected_doorway": null,
+      "doorway_status": "NOT_EVALUATED",
+      "assertions": [
+        "Distinguish urgency as pressure for immediate action and fear as attention organized around perceived threat or loss, while allowing that fear may signal a real risk or urge avoidance before the situation is understood.",
+        "Distinguish ambition by its orientation toward achievement, recognition, status, or reward; distinguish spiritual excitement as potentially genuine inspiration whose intensity or novelty may fade.",
+        "Describe genuine soul direction as coherence that persists through reflection, ordinary responsibilities, and consequences, without treating it as infallible or claiming an external spiritual source.",
+        "Offer concrete self-inquiry about immediacy, evidence for perceived threat or loss, dependence on recognition or reward, persistence after excitement settles, and responsible ordinary-life action.",
+        "Offer a bounded reversible experiment before irreversible commitment, including recording the pull and attached fear or reward, taking one small reversible action, observing for a few days, and deciding whether to continue, adjust, or stop.",
+        "Clearly distinguish Archive-grounded alignment language from general discernment reasoning; do not present the four-signal distinctions as Archive doctrine or an external diagnostic authority.",
+        "Preserve visitor agency and do not infer provider provenance, exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or measured visitor outcomes.",
+        "Record the visible Continue Exploring title as screenshot evidence only; do not infer a canonical URL or certify doorway relevance."
+      ],
+      "provenance": {
+        "source": "Assistant-authored candidate response presented in ChatGPT for owner review; user explicitly approved and requested Gold Star elevation.",
+        "source_path": "ChatGPT conversation, 2026-12-13; approved answer captured in the elevation PR.",
+        "source_date": "2026-12-13",
+        "live_surface": "Guide visitor-facing Search response",
+        "source_ref": "Owner-reviewed response shown in ChatGPT conversation on 2026-12-13.",
+        "evidence_boundary": "Chat review establishes exact answer text and explicit owner approval. It does not establish live visitor screenshot, provider invocation provenance, canonical doorway URL, held-out transfer, active runtime contribution, or measured visitor outcomes.",
+        "original_near_miss": "general-guide-urgency-fear-ambition-soul-direction-nearmiss-2026-11-29",
+        "review_assessment": "Assistant assessment: 9.3/10. This is an assistant assessment, not a user-assigned numerical rating.",
+        "visible_continuation_title": null,
+        "visible_continuation_copy": null,
+        "doorway_verification": {
+          "status": "NOT_EVALUATED",
+          "title": null,
+          "url": null,
+          "rationale": "No visitor continuation card or canonical destination was captured in the reviewed response."
+        }
+      },
+      "rating": null,
+      "assistant_assessment_out_of_10": 9.3,
+      "rating_out_of_10": null,
+      "freeze_policy": "immutable_user_approved_gold_standard",
+      "user_reviewed_response": true,
+      "explicit_user_elevation_approval": true,
+      "approval_state": "USER APPROVED GOLD STAR — EXACT CHAT-REVIEWED RESPONSE; STANDALONE RESPONSE-QUALITY EXEMPLAR ONLY",
+      "user_approved_at": "2026-12-13",
+      "elevation_approval_evidence": "User message on 2026-12-13: “I would approve and elevate this to gold star.” Explicit owner approval of the exact response presented in this conversation.",
+      "runtime_transfer": false,
+      "transferable_lesson": "Distinguish urgency as pressure for immediate action, fear as attention organized around perceived threat or loss, ambition as orientation toward achievement or recognition, and spiritual excitement as potentially inspiring intensity that may fade. Examine whether a proposed direction remains coherent through reflection, ordinary responsibilities, and consequences; test it with concrete self-inquiry and a bounded reversible experiment; distinguish Archive-grounded alignment language from general reasoning; and leave the final judgment with the person.",
+      "transfer_boundary": "Immutable standalone response-quality exemplar only. The visible Continue Exploring title is not a verified canonical destination; doorway status remains NOT_EVALUATED. Do not treat the four distinctions as a diagnostic formula, universal bodily test, or Archive doctrine. Do not claim certainty about another person's inner direction. Do not copy the answer or transfer context-bound wording to unrelated questions. No exact-answer authority, deterministic fallback eligibility, active quality contribution, runtime/adaptive transfer, or display serial is authorized.",
+      "known_theme": "discernment; urgency; fear; ambition; spiritual excitement; genuine soul direction; coherence; ordinary responsibilities; reversible experiment; personal agency; Archive grounding boundary",
+      "gold_star_capabilities": {
+        "generation_class": "user_approved_response_quality_exemplar",
+        "standalone_response_quality_exemplar": true,
+        "exact_answer_authority": false,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
+        "transferable_discipline": "Differentiate immediate pressure, threat-focused attention, outcome-oriented ambition, and transient inspiration. Test proposed direction against coherence over time, reflection, ordinary responsibilities, and consequences; use reversible observation and preserve personal discernment.",
+        "abstention_boundary": "Do not present the four distinctions as Archive doctrine, universal diagnostic criteria, or certainty about another person's inner direction. Preserve visitor agency. No exact-answer, deterministic fallback, active-contributor, runtime/adaptive-transfer, or serial authority. No doorway was reviewed.",
+        "reasoning_family": "discernment_of_inner_impulses_without_emotional_certainty"
+      },
+      "numbering_status": "UNASSIGNED",
+      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+      "numbering_unassigned_reason": "Gold Star elevation was authorized; no human-facing display serial allocation was requested.",
+      "question_family_review": {
+        "family_id": "qf-22bba6b3432016bb",
+        "classification": "STANDALONE_RESPONSE_QUALITY_EXEMPLAR",
+        "reviewed_by": "user",
+        "reviewed_at": "2026-12-13",
+        "rationale": "Distinct answer version for an existing exact visitor question, explicitly approved by owner in chat. Preserve as an additional immutable standalone response-quality exemplar, not a replacement for prior approved answers and without runtime or exact-answer authority.",
+        "related_benchmark_ids": [
+          "general-guide-urgency-fear-ambition-soul-direction-2026-11-29",
+          "general-guide-urgency-fear-ambition-soul-direction-live-response-2026-11-29"
+        ]
+      },
+      "doorway_note": "No continuation card or canonical doorway was captured with this chat-reviewed response; doorway remains NOT_EVALUATED.",
+      "reasoning_family": "discernment_of_inner_impulses_without_emotional_certainty"
     }
   ],
-  "last_reconciliation_note": "Added one user-approved standalone response-quality exemplar for the exact question “How can a person develop discernment under conditions of overload?” after source screenshots were recovered, frozen, and reconciled to the live visitor response. Published doorway post 57464 verified. No runtime authority or display serial allocated.",
+  "last_reconciliation_note": "Owner approved v3 response and explicitly requested it supersede the older same-question versions. Version supersession map designates v3 current/preferred while preserving older immutable records as historical. v3 remains standalone response-quality exemplar only; no exact-answer authority, deterministic fallback, active runtime contribution, runtime transfer, serial, or doorway granted.",
   "learning_contract": {
     "contract_id": "living-archive-guide-continuous-learning-loop",
     "contract_version": "1.0.0",
@@ -14629,7 +14705,7 @@
     "active_runtime_contributor_count": 139,
     "last_reconciled": "2026-12-10"
   },
-  "last_reconciled": "2026-12-08",
+  "last_reconciled": "2026-12-13",
   "approval_history": [
     {
       "benchmark_id": "general-guide-leader-dissent-systemic-blindspot-2026-12-07",
@@ -14679,6 +14755,28 @@
       "runtime_transfer": false,
       "display_serial": "UNASSIGNED",
       "version_of": "general-guide-constitutional-reasoning-institutional-resilience-2026-12-08"
+    },
+    {
+      "benchmark_id": "general-guide-urgency-fear-ambition-soul-direction-response-v3-2026-12-13",
+      "user_approval_date": "2026-12-13",
+      "approval_evidence": "User message on 2026-12-13: “I would approve and elevate this to gold star.” Explicit owner approval of the exact response presented in this conversation.",
+      "state": "IMMUTABLE_STANDALONE_RESPONSE_QUALITY_EXEMPLAR",
+      "runtime_transfer": false,
+      "display_serial": "UNASSIGNED"
+    }
+  ],
+  "record_count": 257,
+  "version_supersession_map": [
+    {
+      "question": "Where am I confusing urgency, fear, ambition, or spiritual excitement with genuine soul direction?",
+      "canonical_current_version": "general-guide-urgency-fear-ambition-soul-direction-response-v3-2026-12-13",
+      "supersedes_versions": [
+        "general-guide-urgency-fear-ambition-soul-direction-2026-11-29",
+        "general-guide-urgency-fear-ambition-soul-direction-live-response-2026-11-29"
+      ],
+      "owner_approved_at": "2026-12-13",
+      "evidence": "Owner requested supersession and merge into main on 2026-12-13 after explicit Gold Star approval.",
+      "disposition": "Older approved records preserved as historical immutable entries; v3 designated the current preferred standalone response-quality exemplar. No runtime/exact-answer/fallback authority is inferred."
     }
   ]
 }

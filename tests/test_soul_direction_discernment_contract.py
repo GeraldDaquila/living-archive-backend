@@ -46,6 +46,6 @@ def test_general_spiritual_excitement_question_does_not_trigger_without_directio
 
 def test_recovery_uses_real_paragraph_breaks_not_literal_escape_sequences():
     answer = build_soul_direction_discernment_recovery()
-    assert "\\n\\n" in answer
-    assert "\\\\n" not in answer
+    assert "\n\n" in answer
+    assert "\\n" not in answer
 
