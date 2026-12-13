@@ -336,3 +336,11 @@ def test_runner_handles_publication_failures_for_success_rejection_and_timeout_p
     assert "rejection artifact could not be published" in source
     assert "timeout/no-report artifact could not be published" in source
     assert source.count("except OSError") >= 2
+
+
+def test_runner_fails_closed_when_evaluator_reports_fatal_publication_error():
+    source = SCRIPT.read_text(encoding="utf-8")
+    fatal_check = source.split("if evaluator_stderr:", 1)[1].split("if output.exists():", 1)[0]
+    assert '"FATAL_REPORT_PUBLICATION_FAILURE:" in evaluator_stderr' in fatal_check
+    assert "retained checkpoint is diagnostic only" in fatal_check
+    assert "return 2" in fatal_check
