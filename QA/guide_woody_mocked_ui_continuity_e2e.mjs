@@ -856,6 +856,22 @@ try {
   }, { markup: CANDIDATE_GUIDE_MARKUP, rootSelector: ROOT });
   if (!safetyFixture.ready) throw new Error("Existing safety form unavailable for controlled race fixture: " + JSON.stringify(safetyFixture));
   mark("safety_followup_phase_safety_card_visible", safetyFixture);
+  const safetyDomSnapshot = await page.evaluate(rootSelector => {
+    const roots = Array.from(document.querySelectorAll(rootSelector));
+    return {
+      rootCount: roots.length,
+      rootStates: roots.map((root, index) => ({
+        index,
+        wrapperCount: root.querySelectorAll("#archive-safety-followup").length,
+        inputCount: root.querySelectorAll("#archive-safety-input").length,
+        buttonCount: root.querySelectorAll("#archive-safety-submit-btn").length,
+        wrapperHtml: root.querySelector("#archive-safety-followup")?.innerHTML || null,
+        wrapperDisplay: root.querySelector("#archive-safety-followup")?.style.display || null
+      })),
+      globalInputCount: document.querySelectorAll("#archive-safety-input").length
+    };
+  }, ROOT);
+  mark("safety_followup_fixture_dom_snapshot", safetyDomSnapshot);
   const safetyFollowupInput = raceRoot.locator("#archive-safety-input");
   const safetyFollowupButton = raceRoot.locator("#archive-safety-submit-btn");
   const safetyVisibility = await safetyFollowupInput.evaluate(node => { const chain = []; let current = node; while (current && chain.length < 10) { const style = getComputedStyle(current); const rect = current.getBoundingClientRect(); chain.push({ tag: current.tagName, id: current.id, className: typeof current.className === "string" ? current.className : "", hidden: current.hidden, display: style.display, visibility: style.visibility, opacity: style.opacity, width: rect.width, height: rect.height }); current = current.parentElement; } return { node: { connected: node.isConnected, disabled: node.disabled, outerHTML: node.outerHTML }, chain }; }); mark("safety_followup_visibility_diagnostic", safetyVisibility); await safetyFollowupInput.waitFor({ state: "visible" });
