@@ -1,0 +1,41 @@
+name: Guide Safety Reset Browser Re-entry Regression
+on:
+  push:
+    branches:
+      - test/guide-safety-reset-browser-2847
+    paths:
+      - QA/guide_safety_reset_browser_reentry.mjs
+      - wordpress/guide/woody-snippet-76926-universal.html
+      - wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css
+      - wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.js
+      - wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js
+      - .github/workflows/guide-safety-reset-browser-reentry.yml
+  pull_request:
+    branches:
+      - test/guide-safety-reset-browser-2847
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guide-safety-reset-browser-reentry-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-reset-reentry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Syntax-check browser regression
+        run: node --check QA/guide_safety_reset_browser_reentry.mjs
+      - name: Run safety reset browser re-entry regression
+        run: node QA/guide_safety_reset_browser_reentry.mjs
