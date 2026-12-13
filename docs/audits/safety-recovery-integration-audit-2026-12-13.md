@@ -170,3 +170,21 @@ These are candidate branch browser/static tests with mocked API responses. They 
 Reviewed the stale safety branch's `resolveSafetyCountryResource(countryInput, actionButton)` against the current integration controller's generation fencing. The resolver performs a direct POST to `/wp-json/living-archive/emergency/v1/resolve`, awaits the response and JSON, then mutates shared safety state (`guideSafetyCountry`, `guideSafetyLocationRequired`, `guideSafetyDeferredLocation`), resource DOM, location fields, and safety follow-up visibility. Its source-branch implementation does not capture a request-generation token or check ownership after either await. It also uses a captured action button for success/failure UI changes.
 
 This is not safe to port unchanged: a reset or newer interaction during resolver latency could allow stale resource publication or stale button-state writes. Before recovering the country-confirmation/resource handoff, refactor it to use current-main generation ownership and guard every post-await shared-state/DOM publication, catch path, and finally/button state. Add browser cases for resolver delay + reset, delay + newer interaction, no verified number/failure, location refusal, confirmed country success, and double submission. The endpoint response contract (`selection.primary.number` plus verification metadata) still needs independent confirmation against the live WordPress resolver implementation; source-branch assumptions are not endpoint evidence. No resolver code ported in this audit step.
+
+
+## Live WordPress Emergency Intelligence endpoint contract verified (2026-12-13)
+
+Read the active WordPress plugin source through the read-only Cowboy file capability:
+- `plugins/living-archive-emergency-intelligence/includes/class-lai-ei-api.php`
+- `plugins/living-archive-emergency-intelligence/includes/class-lai-ei-engine.php`
+- `plugins/living-archive-emergency-intelligence/includes/class-lai-ei-location-resolver.php`
+- `plugins/living-archive-emergency-intelligence/includes/class-lai-ei-resource-selector.php`
+- `plugins/living-archive-emergency-intelligence/includes/class-lai-ei-presenter.php`
+
+Confirmed route: POST `/wp-json/living-archive/emergency/v1/resolve`. Request accepts required string `service_need`, optional string `safety_state`, and optional object `location`. The actual response is a nested engine object with `engine_version`, `registry_version`, `safety_state`, `service_need`, `location`, `selection`, and `presentation`.
+
+For a selected resource, expected fields are `selection.selection_status === 'SELECTED'`, `selection.primary.number`, `selection.primary.display_name`, and presentation fields including `title`, `primary_action`, `actions`, `location_text`, and `supporting_text`. Unknown/refused location yields no primary resource and a fallback/LOCATION_REQUIRED presentation; registry selection filters for verified and active resources. Thus the old front-end assumption that response can simply expose `payload.selection.primary.number` is only valid after checking selection status and primary object. It must not render a call action for null/unselected primary.
+
+The endpoint itself may enrich missing country using Cloudflare/IP-derived country. Its comments explicitly characterize inference as advisory; frontend must ask visitor to confirm before presenting a local resource. Resolver accepts `explicit_country`, `browser_country`, `ip_country`, `timezone_country`, `locale_country`, and `user_confirmation`; location confidence/status is returned in the nested `location` object. Do not treat inferred/IP/browser data as visitor-confirmed location without a separate confirmation step.
+
+This source inspection resolves the response-contract blocker. Remaining work: build an isolated browser-tested country-confirmation/resolution path on the integration candidate, generation-fence every async state/DOM mutation, verify null/fallback/confirmed selections, and keep live visitor acceptance plus release HOLD as separate gates. No WP or Render changes made.
