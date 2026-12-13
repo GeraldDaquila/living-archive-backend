@@ -37,7 +37,7 @@ jobs:
         run: python -m pip install --upgrade pip && pip install -r requirements.txt
       - name: Run bounded live visitor evaluation
         run: |
-          python scripts/guide_candidate_live_evaluation.py \
+          PYTHONPATH=. python scripts/guide_candidate_live_evaluation.py \
             --base-url https://living-archive-guide-candidate-qa-2863.onrender.com \
             --output artifacts/guide-live-evaluation-report.json
       - name: Upload live evaluation evidence
