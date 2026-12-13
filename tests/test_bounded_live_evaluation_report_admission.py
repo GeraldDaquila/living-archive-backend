@@ -292,3 +292,32 @@ def test_timeout_checkpoint_malformed_shapes_use_unreadable_checkpoint_artifact(
     assert '"status": "BLOCKED_EVALUATOR_DEADLINE_UNREADABLE_CHECKPOINT"' in timeout_block
     assert '"overall_pass": False, "overall_acceptance_pass": False' in timeout_block
     assert "Partial results are not acceptance evidence." in timeout_block
+
+
+def test_atomic_json_publication_replaces_destination_with_complete_json(tmp_path):
+    target = tmp_path / "report.json"
+    target.write_text("stale report", encoding="utf-8")
+    MODULE.atomic_write_json(target, {"status": "fresh", "summary": {"overall_pass": False}})
+    assert target.read_text(encoding="utf-8") == '{\\n  "status": "fresh",\\n  "summary": {\\n    "overall_pass": false\\n  }\\n}\\n'
+    assert not target.with_name(target.name + ".tmp").exists()
+
+
+def test_atomic_json_publication_cleans_temp_and_preserves_destination_on_replace_error(tmp_path, monkeypatch):
+    target = tmp_path / "report.json"
+    target.write_text("prior destination", encoding="utf-8")
+    original_replace = Path.replace
+
+    def fail_temp_replace(self, destination):
+        if self.name == target.name + ".tmp":
+            raise OSError("simulated replace failure")
+        return original_replace(self, destination)
+
+    monkeypatch.setattr(Path, "replace", fail_temp_replace)
+    try:
+        MODULE.atomic_write_json(target, {"status": "new"})
+    except OSError as exc:
+        assert "simulated replace failure" in str(exc)
+    else:
+        raise AssertionError("publication failure must propagate to caller")
+    assert target.read_text(encoding="utf-8") == "prior destination"
+    assert not target.with_name(target.name + ".tmp").exists()
