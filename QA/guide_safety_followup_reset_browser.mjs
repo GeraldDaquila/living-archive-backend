@@ -37,14 +37,15 @@ try {
       let parsedBody = null;
       try { parsedBody = JSON.parse(init?.body || "{}"); } catch (_) {}
       window.__queryRequests.push({n, body:parsedBody});
+      const queryText = String(parsedBody?.query || "");
       const safety = {
-        ok:true, query:"I need urgent support",
+        ok:true, query:queryText,
         intent:"SAFETY_INTERRUPT", safety_message:"Let's focus on your immediate safety.",
         safety_question:"Are you in immediate danger right now?",
         safety_state:"acute_followthrough", safety_release_ready:false, safety_resources:[]
       };
-      if (n === 1) return Promise.resolve(mockResponse(safety));
-      if (n === 2) return new Promise(resolve => {
+      if (queryText === "I need urgent support") return Promise.resolve(mockResponse(safety));
+      if (parsedBody?.safety_active === true) return new Promise(resolve => {
         window.__resolveSafetyFollowup = () => resolve({
           ok:true, status:200,
           json:()=>Promise.resolve({
@@ -61,7 +62,7 @@ try {
           })})
         });
       });
-      if (n === 3) return Promise.resolve(mockResponse({ok:true,query:"Fresh after reset",response:"Fresh ordinary response after reset."}));
+      if (queryText === "Fresh after reset") return Promise.resolve(mockResponse({ok:true,query:queryText,response:"Fresh ordinary response after reset."}));
       return Promise.resolve(mockResponse({ok:true,response:"Unexpected extra request"}));
     };
   });
