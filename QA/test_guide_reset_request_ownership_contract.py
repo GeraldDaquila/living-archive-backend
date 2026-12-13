@@ -127,6 +127,26 @@ class GuideResetOwnershipContract(unittest.TestCase):
         self.assertIn(guard, self.safety[catch:finally_block])
         self.assertIn(guard, self.safety[finally_block:])
 
+    def test_delayed_safety_focus_callback_is_generation_owned(self):
+        focus = function_body(self.source, "setSafetyFollowupVisible")
+        timer = focus.index("window.setTimeout(function ()")
+        guard = focus.index("focusGeneration !== guideSafetyFlowGeneration", timer)
+        focus_write = focus.index("input.focus();", timer)
+        self.assertLess(timer, guard)
+        self.assertLess(guard, focus_write)
+        self.assertIn("wrapper.style.display === 'none'", focus[timer:focus_write])
+        self.assertIn("!wrapper.isConnected", focus[timer:focus_write])
+
+    def test_safety_card_animation_callback_is_generation_owned(self):
+        show_card = function_body(self.source, "showCard")
+        animation = show_card.index("requestAnimationFrame(function()")
+        guard = show_card.index("expectedGeneration !== guideSafetyFlowGeneration", animation)
+        opacity_write = show_card.index("wrap.style.opacity='1';", animation)
+        self.assertLess(animation, guard)
+        self.assertLess(guard, opacity_write)
+        self.assertIn("!wrap.isConnected", show_card[animation:opacity_write])
+        self.assertIn("wrap.style.display === 'none'", show_card[animation:opacity_write])
+
     def test_country_resource_resolver_requires_explicit_confirmation_and_verified_selection(self):
         resolver = function_body(self.source, "resolveSafetyCountryResource")
         self.assertIn("user_confirmation: true", resolver)
