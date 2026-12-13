@@ -8,6 +8,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+EVALUATOR_GOLD_STANDARD_LIMIT = 6
+
 
 def now():
     return datetime.now(timezone.utc).isoformat()
@@ -162,6 +164,7 @@ def main():
     command = [
         sys.executable, "scripts/guide_candidate_live_evaluation.py",
         "--base-url", args.base_url, "--output", str(output),
+        "--max-gold-standards", str(EVALUATOR_GOLD_STANDARD_LIMIT),
     ]
     try:
         completed = subprocess.run(
@@ -204,8 +207,8 @@ def main():
                     validate_source_evidence(report, expected_source_hashes, expected_source_commits)
                     eligible = [item for item in registry.get("records", []) if item.get("subsystem") == "general-purpose-guide" and item.get("status") in {"USER_APPROVED_GOLD_STANDARD", "FROZEN_REFERENCE_ONLY"} and item.get("query") and item.get("expected_response")]
                     limit = report.get("max_gold_standards")
-                    if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1:
-                        raise ValueError("invalid max_gold_standards")
+                    if limit != EVALUATOR_GOLD_STANDARD_LIMIT:
+                        raise ValueError("report max_gold_standards does not match runner-pinned evaluator workload limit")
                     ordered = sorted(eligible, key=lambda item: str(item.get("benchmark_id") or item.get("query") or ""))
                     if len(ordered) <= limit:
                         selected = ordered
