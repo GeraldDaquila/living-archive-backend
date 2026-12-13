@@ -138,7 +138,9 @@ try {
     button.addEventListener("click", () => { window.__qaResetClickSeen = true; }, { once: true, capture: true });
     button.click();
   });
-  assert.equal(await page.evaluate(() => window.__qaResetClickSeen), true, "actual reset control click event was dispatched");\n  await page.waitForFunction(() => document.querySelector('#archive-safety-followup')?.style.display === 'none');\n  assert.ok(await page.evaluate(() => (window.__qaResetArchiveTrace || []).some(entry => entry.phase === 'resetArchive-enter')), "actual controller reset handler ran");
+  assert.equal(await page.evaluate(() => window.__qaResetClickSeen), true, "actual reset control click event was dispatched");
+  await page.waitForFunction(() => document.querySelector('#archive-safety-followup')?.style.display === 'none');
+  assert.ok(await page.evaluate(() => (window.__qaResetArchiveTrace || []).some(entry => entry.phase === 'resetArchive-enter')), "actual controller reset handler ran");
   const emergencyCallsAtReset = await page.evaluate(() => window.__qaEmergencyResolveCount);
   await page.evaluate(() => window.__qaRetainedCountryYes());
   await page.waitForTimeout(50);
