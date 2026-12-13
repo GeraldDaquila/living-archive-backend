@@ -81,7 +81,7 @@ try {
     .replace("function showCard(html, delay, generation) {", "function showCard(html, delay, generation) { window.__qaShowCardTrace = window.__qaShowCardTrace || []; window.__qaShowCardTrace.push({phase:'call',generation:generation,delay:delay,html:String(html).slice(0,90)});")
     .replace("if(ownerGeneration !== guideSafetyGeneration) return;\n      wrap.innerHTML=html;", "if(ownerGeneration !== guideSafetyGeneration) { window.__qaShowCardTrace.push({phase:'stale-drop',owner:ownerGeneration,current:guideSafetyGeneration}); return; } window.__qaShowCardTrace.push({phase:'write',owner:ownerGeneration,current:guideSafetyGeneration,html:String(html).slice(0,90)}); wrap.innerHTML=html;")
     .replace("function resetGuideConversationHistory() {", "function resetGuideConversationHistory() { window.__qaResetGenerationTrace = window.__qaResetGenerationTrace || []; window.__qaResetGenerationTrace.push({phase:'reset-start',generation:guideSafetyGeneration});")
-    .replace("function resetArchiveSearch() {", "function resetArchiveSearch() { window.__qaResetArchiveTrace = window.__qaResetArchiveTrace || []; window.__qaResetArchiveTrace.push({phase:'resetArchive-enter',generation:guideSafetyGeneration});")
+    .replace("function resetArchiveSearch() {", "function resetArchiveSearch() { window.__qaResetArchiveTrace = window.__qaResetArchiveTrace || []; window.__qaResetArchiveTrace.push({phase:'resetArchive-enter',generation:guideSafetyFlowGeneration});")
     .replace("safetyFollowup.innerHTML = '';", "safetyFollowup.innerHTML = ''; window.__qaResetArchiveTrace.push({phase:'card-cleared',generation:guideSafetyGeneration,html:safetyFollowup.innerHTML,display:safetyFollowup.style.display});")
     .replace("guideSafetyGeneration++;", "guideSafetyGeneration++; window.__qaResetGenerationTrace.push({phase:'reset-increment',generation:guideSafetyGeneration});")
     .replace("function bootGuideWoodyController() {", "function bootGuideWoodyController() { window.__qaBootEntered = (window.__qaBootEntered || 0) + 1;")
@@ -138,7 +138,7 @@ try {
     button.addEventListener("click", () => { window.__qaResetClickSeen = true; }, { once: true, capture: true });
     button.click();
   });
-  assert.equal(await page.evaluate(() => window.__qaResetClickSeen), true, "actual reset control click event was dispatched");
+  assert.equal(await page.evaluate(() => window.__qaResetClickSeen), true, "actual reset control click event was dispatched");\n  await page.waitForFunction(() => document.querySelector('#archive-safety-followup')?.style.display === 'none');\n  assert.ok(await page.evaluate(() => (window.__qaResetArchiveTrace || []).some(entry => entry.phase === 'resetArchive-enter')), "actual controller reset handler ran");
   const emergencyCallsAtReset = await page.evaluate(() => window.__qaEmergencyResolveCount);
   await page.evaluate(() => window.__qaRetainedCountryYes());
   await page.waitForTimeout(50);
