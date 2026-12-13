@@ -29,13 +29,12 @@ def test_outer_delivery_trace_validator_reports_failure_reason(monkeypatch):
         "processing": "four_dimension_integration_recovery",
         "route_source": "qa_injected_inner_recovery",
     }
-    reasons = []
+    validations = []
     original_validate = gold_star_adjudication_trace.validate_trace
 
     def capture(trace):
         result = original_validate(trace)
-        if not result.get("valid"):
-            reasons.append(result)
+        validations.append(result)
         return result
 
     monkeypatch.setattr(gold_star_adjudication_trace, "validate_trace", capture)
@@ -64,7 +63,10 @@ def test_outer_delivery_trace_validator_reports_failure_reason(monkeypatch):
             receive, send,
         ))
     except RuntimeError as exc:
-        assert "final-delivery trace failed validation" in str(exc)
-    assert reasons, "Expected validation failure reason to be captured"
-    assert reasons[0].get("reason")
-    raise AssertionError("OUTER_DELIVERY_TRACE_VALIDATION_DIAGNOSTIC=" + json.dumps(reasons[0], sort_keys=True))
+        # The request-local attempt is now initialized correctly. Any later
+        # RuntimeError must be investigated separately, not called trace failure.
+        assert "final-delivery trace failed validation" not in str(exc)
+    assert validations, "Expected final-delivery trace validation to execute"
+    assert validations[-1].get("valid") is True, (
+        "OUTER_DELIVERY_TRACE_VALIDATION=" + json.dumps(validations[-1], sort_keys=True)
+    )
