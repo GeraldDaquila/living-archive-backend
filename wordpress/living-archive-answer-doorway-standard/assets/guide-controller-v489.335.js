@@ -1658,6 +1658,9 @@ async function submitOrdinaryFollowup(panel, input, button, status) {
   var answer = String(input.value || '').trim();
   if (!answer) { input.focus(); return; }
 
+  // Reset/new query advances this token. An older follow-up may finish its
+  // network request, but it must not publish into a newer conversation.
+  var requestToken = guideActiveRequestToken;
   guideOrdinaryFollowupInFlight = true;
   button.disabled = true;
   button.textContent = 'Sending…';
@@ -1673,6 +1676,15 @@ async function submitOrdinaryFollowup(panel, input, button, status) {
 
     if (!res.ok) throw new Error('HTTP status ' + res.status);
     var data = await res.json();
+
+    if (guideActiveRequestToken !== requestToken) {
+      console.info('The Guide discarded a stale ordinary follow-up response.', {
+        build: USE_FRONTEND_BUILD,
+        requestToken: requestToken,
+        activeRequestToken: guideActiveRequestToken
+      });
+      return;
+    }
 
     if (hasAuthoritativeSafetyPayload(data)) {
       guideConversationHistory.push({
@@ -1730,12 +1742,13 @@ async function submitOrdinaryFollowup(panel, input, button, status) {
       turns: guideConversationHistory.length
     });
   } catch (error) {
+    if (guideActiveRequestToken !== requestToken) return;
     guideConversationHistory.pop();
     status.textContent = 'Your reply could not be sent just now. Please try again.';
     console.error('The Guide ordinary follow-up failed.', error);
   } finally {
-    guideOrdinaryFollowupInFlight = false;
-    if (button.isConnected) {
+    if (guideActiveRequestToken === requestToken) guideOrdinaryFollowupInFlight = false;
+    if (guideActiveRequestToken === requestToken && button.isConnected) {
       button.disabled = false;
       button.textContent = 'Reply';
     }
@@ -2451,6 +2464,7 @@ if (
 function resetArchiveSearch() {
 
   guideSafetyFlowGeneration += 1;
+  guideOrdinaryFollowupInFlight = false;
 
   // A reset invalidates any in-flight response and owns loading-state cleanup.
   guideActiveRequestToken = ++guideRequestSequence;
