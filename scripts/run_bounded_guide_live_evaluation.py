@@ -166,9 +166,34 @@ def main():
                 report = json.loads(output.read_text(encoding="utf-8"))
                 if completed.returncode == 0:
                     expected_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-                    evaluator = json.loads(Path("docs/qa/guide_learning_evaluation_set.json").read_text(encoding="utf-8"))
-                    critical = json.loads(Path("docs/qa/guide_live_critical_evaluation_cases.json").read_text(encoding="utf-8"))
-                    registry = json.loads(Path("docs/qa/gold_standard_registry.json").read_text(encoding="utf-8"))
+                    evaluator_path = Path("docs/qa/guide_learning_evaluation_set.json")
+                    critical_path = Path("docs/qa/guide_live_critical_evaluation_cases.json")
+                    registry_path = Path("docs/qa/gold_standard_registry.json")
+                    evaluator = json.loads(evaluator_path.read_text(encoding="utf-8"))
+                    critical = json.loads(critical_path.read_text(encoding="utf-8"))
+                    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+                    expected_source_hashes = {
+                        "evaluation_suite_file_sha256": hashlib.sha256(evaluator_path.read_bytes()).hexdigest(),
+                        "critical_evaluation_suite_file_sha256": hashlib.sha256(critical_path.read_bytes()).hexdigest(),
+                        "registry_file_sha256": hashlib.sha256(registry_path.read_bytes()).hexdigest(),
+                    }
+                    for field, digest in expected_source_hashes.items():
+                        if report.get(field) != digest:
+                            raise ValueError(f"report source hash does not match runner checkout: {field}")
+                    expected_source_commits = {
+                        "evaluation_suite_file_commit": subprocess.check_output(
+                            ["git", "log", "-1", "--format=%H", "--", str(evaluator_path)], text=True
+                        ).strip(),
+                        "critical_evaluation_suite_file_commit": subprocess.check_output(
+                            ["git", "log", "-1", "--format=%H", "--", str(critical_path)], text=True
+                        ).strip(),
+                        "registry_file_commit": subprocess.check_output(
+                            ["git", "log", "-1", "--format=%H", "--", str(registry_path)], text=True
+                        ).strip(),
+                    }
+                    for field, commit in expected_source_commits.items():
+                        if report.get(field) != commit:
+                            raise ValueError(f"report source commit does not match runner checkout: {field}")
                     eligible = [item for item in registry.get("records", []) if item.get("subsystem") == "general-purpose-guide" and item.get("status") in {"USER_APPROVED_GOLD_STANDARD", "FROZEN_REFERENCE_ONLY"} and item.get("query") and item.get("expected_response")]
                     limit = report.get("max_gold_standards")
                     if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1:
