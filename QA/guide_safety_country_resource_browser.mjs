@@ -6,10 +6,11 @@ const markup = readFileSync("wordpress/guide/woody-snippet-76926-universal.html"
   .replace(/<script\s+defer\s+src="https:\/\/geralddaquila\.com\/wp-content\/plugins\/living-archive-answer-doorway-standard\/assets\/guide-controller-v489\.335\.js[^"]*"[^>]*><\/script>/i, "");
 const css = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css", "utf8");
 const helper = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.js", "utf8");
-const controller = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js", "utf8");
+const controller = readFileSync("wordpress/living-archive-guide-v489.247-response-integrity.js", "utf8");
 const root = ".archive-stage-wrapper[data-guide-instance='woody']";
 const browser = await chromium.launch({ headless: true });
-const page = await browser.newPage();
+const context = await browser.newContext({ locale: "en-PH" });
+const page = await context.newPage();
 page.setDefaultTimeout(10000);
 const errors = [];
 page.on("pageerror", e => errors.push(e.message));
@@ -58,10 +59,10 @@ try {
   assert.equal(await page.evaluate(()=>window.__resolverCalls),2,"country confirmation must start only one resource resolver request");
   const sent = await page.evaluate(()=>window.__resolverBody);
   assert.equal(sent.location.user_confirmation,true,"resolver request must carry visitor confirmation");
-  assert.equal(sent.location.browser_country,"PH","confirmed country must be sent to resolver");
+  assert.equal(sent.location.explicit_country,"Philippines","visitor-confirmed locale suggestion must be sent as explicit country");
   await page.evaluate(()=>window.__resolveResource());
   await page.locator(root+" #archive-safety-followup").getByText("Verified crisis support").waitFor();
   await page.locator(root+" #archive-safety-followup").getByText("988").waitFor();
   assert.deepEqual(errors,[],"no uncaught browser errors");
-  console.log("PASS: explicit locale suggestion confirmation resolves and renders selected verified resource");
+  console.log("PASS: exact v489.247 controller requires explicit country confirmation and renders only selected verified resource");
 } finally { await browser.close(); }
