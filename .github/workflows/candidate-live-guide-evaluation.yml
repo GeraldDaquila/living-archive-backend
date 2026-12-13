@@ -164,8 +164,13 @@ jobs:
               "expected_commit_sha": os.environ["EXPECTED_SHA"],
               "deploy_and_exact_sha_verification": os.environ["DEPLOY_RESULT"],
               "live_evaluation": os.environ["EVALUATION_RESULT"],
-              "overall_status": "PASS" if os.environ["DEPLOY_RESULT"] == "success" and os.environ["EVALUATION_RESULT"] == "success" else "BLOCKED_OR_FAILED",
-              "note": "This summary artifact is emitted even when deployment, exact-SHA verification, or evaluation fails or is skipped. The evaluator's detailed report, when produced, is uploaded separately."
+              "automated_stages_complete": os.environ["DEPLOY_RESULT"] == "success" and os.environ["EVALUATION_RESULT"] == "success",
+              "overall_status": "AUTOMATED_STAGES_COMPLETE_HUMAN_REVIEW_PENDING" if os.environ["DEPLOY_RESULT"] == "success" and os.environ["EVALUATION_RESULT"] == "success" else "BLOCKED_OR_FAILED",
+              "human_review_status": "PENDING",
+              "visitor_acceptance": False,
+              "institutional_acceptance": False,
+              "release_authorization": False,
+              "note": "Automated deploy/SHA verification/evaluation stage completion is not visitor, institutional, owner, or release acceptance. Human review remains pending. This artifact is emitted even when deployment, exact-SHA verification, or evaluation fails or is skipped; the evaluator's detailed report, when produced, is uploaded separately."
           }
           with open("artifacts/candidate-workflow-stage-outcome.json", "w", encoding="utf-8") as f:
               json.dump(report, f, indent=2)
