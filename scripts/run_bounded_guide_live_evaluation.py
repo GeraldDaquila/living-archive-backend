@@ -350,7 +350,7 @@ def main():
                 }
                 report["failure"] = "Evaluator exceeded the hard deadline; retained completed-case checkpoints but no final acceptance result."
                 report["interpretation"] = "Partial results are not acceptance evidence. Review completed cases, captured output, and interruption point."
-            except (json.JSONDecodeError, OSError):
+            except (json.JSONDecodeError, OSError, TypeError, AttributeError):
                 report = {
                     "report_schema_version": "runner-failure-2",
                     "status": "BLOCKED_EVALUATOR_DEADLINE_UNREADABLE_CHECKPOINT",
