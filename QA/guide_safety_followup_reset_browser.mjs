@@ -39,7 +39,8 @@ try {
     window.__fetchTrace = [];
     const nativeFetch = window.fetch.bind(window);
     window.fetch = function(input, init) {
-      const url = String(input?.url || input || "");\n      window.__fetchTrace.push({url,method:init?.method||input?.method||'GET',body:init?.body||null});
+      const url = String(input?.url || input || "");
+      window.__fetchTrace.push({url,method:init?.method||input?.method||'GET',body:init?.body||null});
       if (url.includes("/wp-json/living-archive/emergency/v1/resolve")) {
         window.__resolverCalls = (window.__resolverCalls || 0) + 1;
         if (window.__resolverCalls === 1) return Promise.resolve(mockResponse({location:{country:{value:"PH"}}}));
