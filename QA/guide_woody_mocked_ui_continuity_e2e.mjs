@@ -820,9 +820,13 @@ try {
   // naturally raise a safety interrupt. Expose the existing controller-owned
   // safety form as a synthetic interrupt fixture; do not wait for the mock API
   // to manufacture an unrelated safety state or replace its bound controls.
-  const safetyFixture = await page.evaluate(markup => {
-    const wrapper = document.getElementById("archive-safety-followup");
-    if (!wrapper) return { ready: false, wrapper: false, mutations: window.__qaSafetyDomMutations || [] };
+  const safetyFixture = await page.evaluate(({ markup, rootSelector }) => {
+    // Resolve the safety wrapper inside the exact Woody root. A document-wide
+    // getElementById can select a duplicate ID from another Guide instance,
+    // causing the fixture to install controls outside the controller under test.
+    const guideRoot = document.querySelector(rootSelector);
+    const wrapper = guideRoot?.querySelector("#archive-safety-followup");
+    if (!guideRoot || !wrapper) return { ready: false, rootFound: !!guideRoot, wrapper: false, mutations: window.__qaSafetyDomMutations || [] };
     // The candidate reset lifecycle clears the safety wrapper's child markup.
     // Reconstitute the controls from the exact candidate snippet for this
     // controlled synthetic interrupt, then invoke the candidate's real
@@ -846,7 +850,7 @@ try {
     wrapper.style.display = "block";
     wrapper.dataset.qaSyntheticSafetyInterrupt = "true";
     return { ready: true, controllerInstalled: true, controlsRestoredFromCandidateMarkup: true, installerInvoked: true };
-  }, CANDIDATE_GUIDE_MARKUP);
+  }, { markup: CANDIDATE_GUIDE_MARKUP, rootSelector: ROOT });
   if (!safetyFixture.ready) throw new Error("Existing safety form unavailable for controlled race fixture: " + JSON.stringify(safetyFixture));
   mark("safety_followup_phase_safety_card_visible", safetyFixture);
   const safetyFollowupInput = raceRoot.locator("#archive-safety-input");
