@@ -23,6 +23,19 @@ def text_tail(value, limit=8000):
 
 
 
+def validate_source_evidence(report, expected_source_hashes, expected_source_commits):
+    """Reject reports whose suite/registry evidence differs from this checkout."""
+    if not isinstance(report, dict):
+        raise ValueError("report root must be an object")
+    for field, digest in expected_source_hashes.items():
+        if report.get(field) != digest:
+            raise ValueError(f"report source hash does not match runner checkout: {field}")
+    for field, commit in expected_source_commits.items():
+        if report.get(field) != commit:
+            raise ValueError(f"report source commit does not match runner checkout: {field}")
+    return True
+
+
 def validate_completed_report(report, expected_commit, expected_case_ids=None, expected_gold_ids=None, expected_heldout_ids=None, expected_sequence=None):
     """Admit only a complete, terminal, internally reconciled evaluator report."""
     if not isinstance(report, dict):
@@ -177,9 +190,6 @@ def main():
                         "critical_evaluation_suite_file_sha256": hashlib.sha256(critical_path.read_bytes()).hexdigest(),
                         "registry_file_sha256": hashlib.sha256(registry_path.read_bytes()).hexdigest(),
                     }
-                    for field, digest in expected_source_hashes.items():
-                        if report.get(field) != digest:
-                            raise ValueError(f"report source hash does not match runner checkout: {field}")
                     expected_source_commits = {
                         "evaluation_suite_file_commit": subprocess.check_output(
                             ["git", "log", "-1", "--format=%H", "--", str(evaluator_path)], text=True
@@ -191,9 +201,7 @@ def main():
                             ["git", "log", "-1", "--format=%H", "--", str(registry_path)], text=True
                         ).strip(),
                     }
-                    for field, commit in expected_source_commits.items():
-                        if report.get(field) != commit:
-                            raise ValueError(f"report source commit does not match runner checkout: {field}")
+                    validate_source_evidence(report, expected_source_hashes, expected_source_commits)
                     eligible = [item for item in registry.get("records", []) if item.get("subsystem") == "general-purpose-guide" and item.get("status") in {"USER_APPROVED_GOLD_STANDARD", "FROZEN_REFERENCE_ONLY"} and item.get("query") and item.get("expected_response")]
                     limit = report.get("max_gold_standards")
                     if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1:
