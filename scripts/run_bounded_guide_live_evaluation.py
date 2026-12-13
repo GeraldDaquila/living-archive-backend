@@ -279,7 +279,29 @@ def main():
                         expected_gold_ids=gold_ids, expected_heldout_ids=heldout_ids,
                         expected_sequence=expected_sequence,
                     )
-                automated_pass = completed.returncode == 0 and bool(report.get("summary", {}).get("overall_pass"))
+                result_checks_pass = (
+                    isinstance(report.get("results"), list)
+                    and all(
+                        isinstance(result, dict)
+                        and isinstance(result.get("checks"), list)
+                        and bool(result["checks"])
+                        and all(isinstance(check, dict) and check.get("passed") is True for check in result["checks"])
+                        and result.get("passed") is True
+                        for result in report["results"]
+                    )
+                )
+                provider_checks = report.get("provider_probe", {}).get("provider_probe_checks", [])
+                provider_checks_pass = (
+                    isinstance(provider_checks, list) and bool(provider_checks)
+                    and all(isinstance(check, dict) and check.get("passed") is True for check in provider_checks)
+                )
+                # Derive pass from the admitted leaf evidence, never trust a summary flag alone.
+                automated_pass = (
+                    completed.returncode == 0
+                    and result_checks_pass
+                    and provider_checks_pass
+                    and report.get("summary", {}).get("overall_pass") is True
+                )
                 original_checkpoint_state = report.get("checkpoint_state")
                 # Runner-owned terminal labels prevent evaluator-provided case fields
                 # from masquerading as institutional/owner acceptance.
