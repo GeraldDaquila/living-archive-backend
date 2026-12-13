@@ -54,6 +54,9 @@ async def _deliver_four_dimension_recovery():
     }
 
     async def inner(scope, receive, send):
+        # The outer boundary has already created the real request-local ledger.
+        # The normal composer would increment its attempt counter here.
+        main._gold_star_ledger.begin_composition_attempt()
         body = json.dumps(candidate).encode("utf-8")
         await send({
             "type": "http.response.start",
@@ -73,11 +76,7 @@ async def _deliver_four_dimension_recovery():
         sent.append(message)
 
     original_inner = main._use_request_boundary
-    original_begin_attempt = main._gold_star_ledger.begin_composition_attempt
     try:
-        # This injected deterministic recovery bypasses the normal composer.
-        # Establish request-local attempt provenance via the same ledger API.
-        main._gold_star_ledger.begin_composition_attempt()
         main._use_request_boundary = inner
         await main._guide_outer_visitor_response_boundary(
             {"type": "http", "method": "POST", "path": "/api/query",
@@ -86,9 +85,6 @@ async def _deliver_four_dimension_recovery():
         )
     finally:
         main._use_request_boundary = original_inner
-        # Request context is reset by the outer boundary; restore the function
-        # binding defensively in case a future fixture monkeypatches it.
-        main._gold_star_ledger.begin_composition_attempt = original_begin_attempt
 
     start = next(item for item in sent if item.get("type") == "http.response.start")
     body = b"".join(
