@@ -288,7 +288,12 @@ try {
   await page.waitForFunction(() => window.__qaEmergencyResolveCount >= 3 && window.__qaEmergencyPending === true);
   const failureCallsAtReset = await page.evaluate(() => window.__qaEmergencyResolveCount);
   const failureResetButton = root.locator(".reset-btn").first();
-  await failureResetButton.click();
+  await failureResetButton.evaluate(button => {
+    window.__qaFailureResetClickSeen = false;
+    button.addEventListener("click", () => { window.__qaFailureResetClickSeen = true; }, { once: true, capture: true });
+    button.click();
+  });
+  assert.equal(await page.evaluate(() => window.__qaFailureResetClickSeen), true, "actual Guide reset control dispatched for late-failure cycle");
   await page.waitForFunction(() => document.querySelector("#archive-safety-followup")?.style.display === "none");
   const failureResetCardState = await safetyCard.evaluate(node => ({ html: node.innerHTML, display: node.style.display }));
   await page.evaluate(() => window.__qaResolveEmergency({ ok: false, status: 503 }));
