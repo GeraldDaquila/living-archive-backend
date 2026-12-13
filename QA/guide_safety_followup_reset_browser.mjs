@@ -13,6 +13,15 @@ const page = await browser.newPage();
 page.setDefaultTimeout(10000);
 let calls = 0;
 let resolveSafety;
+function mockResponse(data) {
+  const body = JSON.stringify(data);
+  return {
+    ok: true,
+    status: 200,
+    json: () => Promise.resolve(JSON.parse(body)),
+    clone: () => ({json: () => Promise.resolve(JSON.parse(body))})
+  };
+}
 const errors = [];
 page.on("pageerror", e => errors.push(e.message));
 page.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
@@ -29,10 +38,10 @@ try {
       window.__calls = (window.__calls || 0) + 1;
       const n = window.__calls;
       if (n === 2) return new Promise(resolve => {
-        window.__resolveSafety = () => resolve({ok:true,status:200,json:()=>Promise.resolve({
+        window.__resolveSafety = () => resolve(mockResponse({
           intent:"SAFETY_INTERRUPT", safety_message:"Stale safety result.", safety_question:"Stale question?",
           safety_state:"acute_followthrough", safety_release_ready:false, safety_resources:[]
-        })});
+        }));
       });
       const data = n === 1 ? {
         ok:true, query:"I need urgent support",
@@ -40,7 +49,7 @@ try {
         safety_question:"Are you in immediate danger right now?",
         safety_state:"acute_followthrough", safety_release_ready:false, safety_resources:[]
       } : {ok:true,query:"Fresh after reset",response:"Fresh ordinary response after reset."};
-      return Promise.resolve({ok:true,status:200,json:()=>Promise.resolve(data)});
+      return Promise.resolve(mockResponse(data));
     };
   });
 
