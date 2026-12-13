@@ -44,7 +44,25 @@ def main():
             "interpretation": "This run is not acceptance evidence. Investigate runner/evaluator failure.",
         }
     except subprocess.TimeoutExpired:
-        report = {
+        if output.exists():
+            try:
+                report = json.loads(output.read_text(encoding="utf-8"))
+                report["checkpoint_state"] = "INTERRUPTED_BY_RUNNER_DEADLINE"
+                report["runner"] = {"status": "TIMED_OUT", "started_at": started, "finished_at": now(), "deadline_seconds": args.deadline_seconds}
+                report["summary"] = {"overall_pass": False, "overall_acceptance_pass": False, "completed_case_count": len(report.get("results", [])), "partial_evidence_only": True}
+                report["failure"] = "Evaluator exceeded the hard deadline; retained completed-case checkpoints but no final acceptance result."
+                report["interpretation"] = "Partial results are not acceptance evidence. Review completed cases and the interruption point."
+            except (json.JSONDecodeError, OSError):
+                report = {
+                    "report_schema_version": "runner-failure-1",
+                    "status": "BLOCKED_EVALUATOR_DEADLINE_UNREADABLE_CHECKPOINT",
+                    "runner": {"status": "TIMED_OUT", "started_at": started, "finished_at": now(), "deadline_seconds": args.deadline_seconds},
+                    "summary": {"overall_pass": False, "overall_acceptance_pass": False},
+                    "failure": "Evaluator timed out and its checkpoint could not be parsed.",
+                    "interpretation": "This run is not acceptance evidence. Inspect the partial file manually.",
+                }
+        else:
+            report = {
             "report_schema_version": "runner-failure-1",
             "status": "BLOCKED_EVALUATOR_DEADLINE",
             "runner": {"status": "TIMED_OUT", "started_at": started, "finished_at": now(), "deadline_seconds": args.deadline_seconds},
