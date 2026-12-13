@@ -5,7 +5,6 @@ import argparse
 import json
 import subprocess
 import sys
-import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -53,7 +52,7 @@ def main():
             "failure": "Evaluator exceeded the hard deadline; no final acceptance result was produced.",
             "interpretation": "Partial case results are not currently checkpointed by the underlying evaluator. This artifact records the timeout honestly and prevents silent absence of evidence.",
         }
-    output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 1
 
