@@ -166,6 +166,8 @@ def main():
     # Remove prior-run output before launch so a failed evaluator cannot reuse stale evidence.
     try:
         output.unlink(missing_ok=True)
+        # Remove abandoned atomic-write temp left by a prior killed run.
+        output.with_name(output.name + ".tmp").unlink(missing_ok=True)
     except OSError as exc:
         parser.error(f\"Cannot establish fresh report output path: {exc}\")
     started = now()
