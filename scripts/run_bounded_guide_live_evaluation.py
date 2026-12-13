@@ -261,15 +261,35 @@ def main():
                         expected_sequence=expected_sequence,
                     )
                 automated_pass = completed.returncode == 0 and bool(report.get("summary", {}).get("overall_pass"))
+                original_checkpoint_state = report.get("checkpoint_state")
                 report["runner"] = {
                     "status": "AUTOMATED_EVALUATION_PASS" if automated_pass else "EVALUATOR_FAILED",
                     "started_at": started, "finished_at": now(),
                     "exit_code": completed.returncode,
                     "automated_evaluation_pass": automated_pass,
+                    "evidence_classification": (
+                        "COMPLETED_DIAGNOSTIC_FAILURE"
+                        if original_checkpoint_state == "COMPLETED"
+                        else "PARTIAL_CHECKPOINT_ONLY"
+                    ),
+                    "original_checkpoint_state": original_checkpoint_state,
                     "human_review_status": "PENDING",
                     "acceptance_status": "HUMAN_REVIEW_PENDING",
                     "evaluator_stderr_tail": evaluator_stderr,
                 }
+                if not automated_pass:
+                    report["failure"] = (
+                        "Evaluation completed with failing checks; diagnostic results retained."
+                        if original_checkpoint_state == "COMPLETED"
+                        else "Evaluator exited nonzero with an incomplete checkpoint; retained results are partial evidence only."
+                    )
+                    report["interpretation"] = (
+                        "This report is not acceptance evidence. Review failed checks and visitor outputs."
+                        if original_checkpoint_state == "COMPLETED"
+                        else "This report is not acceptance evidence. Partial checkpoint results cannot establish a completed evaluation."
+                    )
+                    if original_checkpoint_state != "COMPLETED":
+                        report["summary"]["partial_evidence_only"] = True
                 # A heuristic evaluator pass is not human/institutional acceptance.
                 if isinstance(report.get("summary"), dict):
                     report["summary"]["overall_acceptance_pass"] = False
