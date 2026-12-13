@@ -271,7 +271,7 @@ def main():
                     report["summary"]["overall_acceptance_pass"] = False
                     if not automated_pass:
                         report["summary"]["overall_pass"] = False
-atomic_write_json(output, report)
+                atomic_write_json(output, report)
                 return completed.returncode
             except (json.JSONDecodeError, OSError, ValueError, subprocess.CalledProcessError) as exc:
                 report = {
@@ -287,7 +287,7 @@ atomic_write_json(output, report)
                     "failure": f"Evaluator report failed admission validation: {type(exc).__name__}: {exc}",
                     "interpretation": "This artifact is not acceptance evidence. Inspect evaluator output and repair the report contract.",
                 }
-atomic_write_json(output, report)
+                atomic_write_json(output, report)
                 print(json.dumps(report, ensure_ascii=False, indent=2))
                 return 1
         report = {
@@ -353,7 +353,7 @@ atomic_write_json(output, report)
                 "failure": "Evaluator exceeded the hard deadline before writing its first case checkpoint.",
                 "interpretation": "This run is not acceptance evidence. No completed visitor cases were preserved; use captured output to diagnose.",
             }
-atomic_write_json(output, report)
+    atomic_write_json(output, report)
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 1
 
