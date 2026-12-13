@@ -23,7 +23,7 @@ def text_tail(value, limit=8000):
 
 
 
-def validate_completed_report(report, expected_commit, expected_case_ids=None, expected_gold_ids=None, expected_heldout_ids=None):
+def validate_completed_report(report, expected_commit, expected_case_ids=None, expected_gold_ids=None, expected_heldout_ids=None, expected_sequence=None):
     """Admit only a complete, terminal, internally reconciled evaluator report."""
     if not isinstance(report, dict):
         raise ValueError("report root must be an object")
@@ -68,6 +68,19 @@ def validate_completed_report(report, expected_commit, expected_case_ids=None, e
         ids.append(case_id)
     if len(ids) != len(set(ids)):
         raise ValueError("duplicate result case IDs")
+    if expected_sequence is not None:
+        observed_sequence = [(item["benchmark_id"], item["split"]) for item in results]
+        if any(
+            not isinstance(item, (tuple, list)) or len(item) != 2
+            or not isinstance(item[0], str) or not item[0].strip()
+            or item[1] not in {"gold_standard", "held_out"}
+            for item in expected_sequence
+        ):
+            raise ValueError("expected result sequence contains malformed entries")
+        if len(expected_sequence) != len(set(tuple(item) for item in expected_sequence)):
+            raise ValueError("expected result sequence contains duplicate entries")
+        if observed_sequence != [tuple(item) for item in expected_sequence]:
+            raise ValueError("result sequence does not match the evaluator's prescribed workload order")
     if expected_case_ids is not None:
         if any(not isinstance(value, str) or not value.strip() for value in expected_case_ids):
             raise ValueError("expected workload contains a missing or invalid case ID")
@@ -170,9 +183,34 @@ def main():
                     gold_ids = [item.get("benchmark_id") for item in selected]
                     heldout_ids = [item.get("case_id") for item in evaluator.get("cases", [])] + [item.get("case_id") for item in critical.get("cases", [])]
                     expected_ids = gold_ids + heldout_ids
+                    priority_ids = (
+                        "heldout-community-rule-design-transfer-001",
+                        "heldout-transparency-trust-relational-synthesis-001",
+                        "heldout-humility-spiritual-maturity-nearmiss-001",
+                    )
+                    heldout_cases = evaluator.get("cases", []) + critical.get("cases", [])
+                    heldout_by_id = {
+                        item.get("case_id"): item for item in heldout_cases
+                        if isinstance(item, dict) and item.get("case_id")
+                    }
+                    priority_sequence = [
+                        (case_id, "held_out") for case_id in priority_ids
+                        if case_id in heldout_by_id
+                    ]
+                    remaining_heldout_sequence = [
+                        (item.get("case_id"), "held_out")
+                        for item in heldout_cases
+                        if isinstance(item, dict) and item.get("case_id") not in priority_ids
+                    ]
+                    expected_sequence = (
+                        priority_sequence
+                        + [(case_id, "gold_standard") for case_id in gold_ids]
+                        + remaining_heldout_sequence
+                    )
                     validate_completed_report(
                         report, expected_commit, expected_ids,
                         expected_gold_ids=gold_ids, expected_heldout_ids=heldout_ids,
+                        expected_sequence=expected_sequence,
                     )
                 automated_pass = completed.returncode == 0 and bool(report.get("summary", {}).get("overall_pass"))
                 report["runner"] = {
