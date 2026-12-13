@@ -298,7 +298,8 @@ def test_atomic_json_publication_replaces_destination_with_complete_json(tmp_pat
     target = tmp_path / "report.json"
     target.write_text("stale report", encoding="utf-8")
     MODULE.atomic_write_json(target, {"status": "fresh", "summary": {"overall_pass": False}})
-    assert target.read_text(encoding="utf-8") == '{\\n  "status": "fresh",\\n  "summary": {\\n    "overall_pass": false\\n  }\\n}\\n'
+    assert json.loads(target.read_text(encoding="utf-8")) == {"status": "fresh", "summary": {"overall_pass": False}}
+    assert target.read_text(encoding="utf-8").endswith("\\n")
     assert not target.with_name(target.name + ".tmp").exists()
 
 
