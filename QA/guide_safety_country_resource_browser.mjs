@@ -25,15 +25,15 @@ try {
     window.fetch = function(input, init) {
       const url = String(input?.url || input || "");
       if (url.includes("/api/query")) {
-        return Promise.resolve({ok:true,status:200,json:()=>Promise.resolve({
+        const data = {
           intent:"SAFETY_INTERRUPT", safety_message:"Let's focus on immediate safety.",
           safety_question:"Are you in immediate danger?", safety_state:"acute",
           safety_release_ready:false, safety_location_required:true, safety_resources:[]
-        })});
+        };\n        return Promise.resolve({ok:true,status:200,json:()=>Promise.resolve(data),clone:()=>({json:()=>Promise.resolve(data)})});
       }
       if (url.includes("/wp-json/living-archive/emergency/v1/resolve")) {
         window.__resolverCalls = (window.__resolverCalls || 0) + 1;
-        if (window.__resolverCalls === 1) return Promise.resolve({ok:true,status:200,json:()=>Promise.resolve({location:{country:{value:"PH"}}})});
+        if (window.__resolverCalls === 1) { const data={location:{country:{value:"PH"}}}; return Promise.resolve({ok:true,status:200,json:()=>Promise.resolve(data),clone:()=>({json:()=>Promise.resolve(data)})}); }
         window.__resolverBody = JSON.parse(init.body);
         return new Promise(resolve => {
           window.__resolveResource = () => resolve({ok:true,status:200,json:()=>Promise.resolve({
