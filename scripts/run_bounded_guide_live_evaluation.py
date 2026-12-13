@@ -16,8 +16,16 @@ def atomic_write_json(path, payload):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(path)
+    try:
+        temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        temporary.replace(path)
+    finally:
+        # A failed write/replace must not leave an abandoned temp artifact.
+        # Preserve the original publication exception if cleanup also fails.
+        try:
+            temporary.unlink(missing_ok=True)
+        except OSError:
+            pass
 
 def now():
     return datetime.now(timezone.utc).isoformat()
