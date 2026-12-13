@@ -22,6 +22,7 @@ def valid_report():
     probe_checks = [{"name": "probe", "passed": True, "detail": "ok"}]
     return {
         "report_schema_version": "1.2.0",
+        "status": "EVALUATION_COMPLETED_HUMAN_REVIEW_PENDING",
         "checkpoint_state": "COMPLETED",
         "git_commit": "abc123",
         "runtime_identity": {"deployment_commit_sha": "abc123"},
@@ -505,3 +506,14 @@ def test_evaluator_checkpoint_marks_case_results_as_non_acceptance_and_terminal_
     assert 'report["status"]="EVALUATION_COMPLETED_HUMAN_REVIEW_PENDING"' in terminal
     assert 'result["checkpoint_only"]=False' in terminal
     assert 'result["final_acceptance"]=False' in terminal
+
+
+def test_rejects_completed_report_without_explicit_human_review_pending_status():
+    report = valid_report()
+    report["status"] = "EVALUATION_PASSED"
+    try:
+        MODULE.validate_completed_report(report, "abc123")
+    except ValueError as exc:
+        assert "human review pending" in str(exc)
+    else:
+        raise AssertionError("legacy pass status must not be admitted as terminal human-review-pending evidence")
