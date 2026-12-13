@@ -127,6 +127,35 @@ class GuideResetOwnershipContract(unittest.TestCase):
         self.assertIn(guard, self.safety[catch:finally_block])
         self.assertIn(guard, self.safety[finally_block:])
 
+    def test_country_resource_resolver_requires_explicit_confirmation_and_verified_selection(self):
+        resolver = function_body(self.source, "resolveSafetyCountryResource")
+        self.assertIn("user_confirmation: true", resolver)
+        self.assertIn("selection.selection_status !== 'SELECTED'", resolver)
+        self.assertIn("!String(primary.number || '').trim()", resolver)
+        self.assertIn("guideSafetyCountryConfirmed = true;", resolver)
+
+    def test_country_resolver_is_fenced_after_both_awaits_and_on_error_finally(self):
+        resolver = function_body(self.source, "resolveSafetyCountryResource")
+        guard = "if (guideActiveRequestToken !== token) return;"
+        fetch_await = resolver.index("await fetch(")
+        first_guard = resolver.index(guard, fetch_await)
+        json_await = resolver.index("await response.json();", first_guard)
+        second_guard = resolver.index(guard, json_await)
+        selection = resolver.index("var selection =", json_await)
+        self.assertLess(fetch_await, first_guard)
+        self.assertLess(first_guard, json_await)
+        self.assertLess(json_await, second_guard)
+        self.assertLess(second_guard, selection)
+        catch = resolver.index("catch (error)")
+        finally_block = resolver.index("finally")
+        self.assertIn(guard, resolver[catch:finally_block])
+        self.assertIn(guard, resolver[finally_block:])
+
+    def test_reset_clears_country_lookup_state(self):
+        self.assertIn("guideSafetyInferredCountry = '';", self.reset)
+        self.assertIn("guideSafetyCountryConfirmed = false;", self.reset)
+        self.assertIn("guideSafetyResourceLookupInFlight = false;", self.reset)
+
     def test_request_yield_for_paint_cannot_resume_with_stale_token(self):
         paint_wait = self.submit.index("requestAnimationFrame(resolve);")
         ownership_guard = self.submit.index(
