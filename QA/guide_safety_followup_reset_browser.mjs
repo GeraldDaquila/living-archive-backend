@@ -59,7 +59,17 @@ try {
 
   await page.locator(root+" #archive-query-input").fill("I need urgent support");
   await page.locator(root+" #archive-submit-btn").click();
-  await page.locator(root+" #archive-safety-yes").waitFor({state:"visible"});
+  await page.locator(root+" #archive-safety-yes").waitFor({state:"visible"}).catch(async error => {
+    const diagnostic = await page.evaluate(() => ({
+      response: document.querySelector("#archive-response-text")?.innerText,
+      box: document.querySelector("#archive-response-box")?.innerHTML,
+      query: document.querySelector("#archive-query-input")?.value,
+      submitDisabled: document.querySelector("#archive-submit-btn")?.disabled,
+      historySymbols: Object.keys(window).filter(k => /history|safety|request/i.test(k))
+    }));
+    console.error("SAFETY_CARD_DIAGNOSTIC", JSON.stringify(diagnostic));
+    throw error;
+  });
   await page.locator(root+" #archive-safety-yes").click();
   await page.locator(root+" #archive-ei-country-yes").waitFor({state:"visible"});
   await page.locator(root+" #archive-ei-country-yes").click();
