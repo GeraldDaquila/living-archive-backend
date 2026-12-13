@@ -303,7 +303,14 @@ def main():
                     report["summary"]["overall_acceptance_pass"] = False
                     if not automated_pass:
                         report["summary"]["overall_pass"] = False
-                atomic_write_json(output, report)
+                try:
+                    atomic_write_json(output, report)
+                except OSError as exc:
+                    print(
+                        f"FATAL_REPORT_PUBLICATION_FAILURE: final evaluator report could not be published: {type(exc).__name__}: {exc}",
+                        file=sys.stderr,
+                    )
+                    return 2
                 return completed.returncode
             except (json.JSONDecodeError, OSError, ValueError, TypeError, AttributeError, subprocess.CalledProcessError) as exc:
                 report = {
@@ -319,7 +326,14 @@ def main():
                     "failure": f"Evaluator report failed admission validation: {type(exc).__name__}: {exc}",
                     "interpretation": "This artifact is not acceptance evidence. Inspect evaluator output and repair the report contract.",
                 }
-                atomic_write_json(output, report)
+                try:
+                    atomic_write_json(output, report)
+                except OSError as publication_exc:
+                    print(
+                        f"FATAL_REPORT_PUBLICATION_FAILURE: rejection artifact could not be published; original admission error={type(exc).__name__}: {exc}; publication error={type(publication_exc).__name__}: {publication_exc}",
+                        file=sys.stderr,
+                    )
+                    return 2
                 print(json.dumps(report, ensure_ascii=False, indent=2))
                 return 1
         report = {
@@ -389,7 +403,14 @@ def main():
                 "failure": "Evaluator exceeded the hard deadline before writing its first case checkpoint.",
                 "interpretation": "This run is not acceptance evidence. No completed visitor cases were preserved; use captured output to diagnose.",
             }
-    atomic_write_json(output, report)
+    try:
+        atomic_write_json(output, report)
+    except OSError as exc:
+        print(
+            f"FATAL_REPORT_PUBLICATION_FAILURE: timeout/no-report artifact could not be published: {type(exc).__name__}: {exc}",
+            file=sys.stderr,
+        )
+        return 2
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 1
 
