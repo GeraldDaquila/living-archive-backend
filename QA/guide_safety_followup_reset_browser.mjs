@@ -23,7 +23,8 @@ function mockResponse(data) {
 }
 const errors = [];
 page.on("pageerror", e => errors.push(e.message));
-page.on("console", m => { if (m.type() === "error") { errors.push(m.text()); } });\npage.on("pageerror", e => { errors.push(e.message); });
+page.on("console", m => { if (m.type() === "error") { errors.push(m.text()); } });
+page.on("pageerror", e => { errors.push(e.message); });
 
 try {
   await page.setContent("<!doctype html><html><head><meta charset='utf-8'></head><body>" + markup + "</body></html>");
@@ -65,7 +66,9 @@ try {
       box: document.querySelector("#archive-response-box")?.innerHTML,
       query: document.querySelector("#archive-query-input")?.value,
       submitDisabled: document.querySelector("#archive-submit-btn")?.disabled,
-      historySymbols: Object.keys(window).filter(k => /history|safety|request/i.test(k)),\n      fetchTrace: window.__fetchTrace || [],\n      consoleErrors: window.__qaConsoleErrors || []
+      historySymbols: Object.keys(window).filter(k => /history|safety|request/i.test(k)),
+      fetchTrace: window.__fetchTrace || [],
+      consoleErrors: window.__qaConsoleErrors || []
     }));
     console.error("SAFETY_CARD_DIAGNOSTIC", JSON.stringify(diagnostic));
     throw error;
