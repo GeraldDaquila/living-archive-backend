@@ -36,11 +36,12 @@ try {
       if (url.includes("/wp-json/living-archive/emergency/v1/resolve")) {
         window.__resolverCalls = (window.__resolverCalls || 0) + 1;
         window.__resolverBody = JSON.parse(init.body);
+        window.__resolverPending = window.__resolverPending || [];
         return new Promise(resolve => {
-          window.__resolveResource = () => resolve({ok:true,status:200,json:()=>Promise.resolve({
+          window.__resolverPending.push(() => resolve({ok:true,status:200,json:()=>Promise.resolve({
             selection_status:"SELECTED",
             selection:{selection_status:"SELECTED",primary:{display_name:"Verified crisis support",number:"988",service_types:["crisis"],presentation_priority:1,_verification:{status:"verified",source:"registry"}}}
-          })});
+          })}));
         });
       }
       return nativeFetch(input,init);
@@ -55,14 +56,33 @@ try {
   await countryConfirm.click();
   // A repeated click on the same control must not create a second resolver request.
   await countryConfirm.evaluate(button => button.click());
-  await page.waitForFunction(()=>typeof window.__resolveResource==="function");
+  await page.waitForFunction(()=>Array.isArray(window.__resolverPending) && window.__resolverPending.length === 1);
   assert.equal(await page.evaluate(()=>window.__resolverCalls),1,"country confirmation must start only one resource resolver request");
   const sent = await page.evaluate(()=>window.__resolverBody);
   assert.equal(sent.location.user_confirmation,true,"resolver request must carry visitor confirmation");
   assert.equal(sent.location.explicit_country,"Philippines","visitor-confirmed locale suggestion must be sent as explicit country");
-  await page.evaluate(()=>window.__resolveResource());
+  await page.evaluate(()=>window.__resolverPending[0]());
   await page.locator(root + " #archive-safety-resources").getByText("Verified crisis support").waitFor();
   await page.locator(root + " #archive-safety-resources").getByText("988").waitFor();
+  // Start a second country lookup, reset the actual Guide, then release the
+  // delayed result. The stale result must not repopulate the reset interface.
+  const resetControl = page.locator(root + " #archive-response-controls .reset-btn").first();
+  await resetControl.evaluate(button => button.click());
+  await page.waitForFunction(() => document.querySelector(".archive-stage-wrapper[data-guide-instance='woody'] #archive-safety-followup")?.style.display === "none");
+  await page.locator(root + " #archive-query-input").fill("Urgent safety support again");
+  await page.locator(root + " #archive-submit-btn").click();
+  await page.locator(root + " #archive-safety-followup").waitFor({state:"visible"});
+  const secondConfirm = page.locator(root + " #archive-safety-location-fields button").first();
+  await secondConfirm.waitFor({state:"visible"});
+  await secondConfirm.click();
+  await page.waitForFunction(() => Array.isArray(window.__resolverPending) && window.__resolverPending.length === 2);
+  assert.equal(await page.evaluate(() => window.__resolverCalls), 2, "second confirmed country starts exactly one lookup");
+  await resetControl.evaluate(button => button.click());
+  await page.waitForFunction(() => document.querySelector(".archive-stage-wrapper[data-guide-instance='woody'] #archive-safety-resources")?.innerHTML === "");
+  await page.evaluate(() => window.__resolverPending[1]());
+  await page.waitForTimeout(150);
+  assert.equal(await page.locator(root + " #archive-safety-resources").innerHTML(), "", "late country result cannot repopulate resources after reset");
+  assert.equal(await page.locator(root + " #archive-safety-followup").evaluate(el => el.style.display), "none", "late country result cannot reopen safety follow-up after reset");
   assert.deepEqual(errors,[],"no uncaught browser errors");
-  console.log("PASS: exact v489.247 controller requires explicit country confirmation and renders only selected verified resource");
+  console.log("PASS: exact v489.247 explicit country confirmation, selected-resource rendering, duplicate-submit guard, and late lookup after reset");
 } finally { await browser.close(); }
