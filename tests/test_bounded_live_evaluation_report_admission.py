@@ -179,3 +179,25 @@ def test_rejects_missing_expected_workload_id():
         assert "missing or invalid" in str(exc)
     else:
         raise AssertionError("missing expected workload IDs must be rejected")
+
+
+def test_rejects_result_order_that_differs_from_evaluator_workload():
+    report = valid_report()
+    try:
+        MODULE.validate_completed_report(
+            report, "abc123", ["gold-1", "held-1"],
+            expected_sequence=[("held-1", "held_out"), ("gold-1", "gold_standard")],
+        )
+    except ValueError as exc:
+        assert "prescribed workload order" in str(exc)
+    else:
+        raise AssertionError("reordered report results must be rejected")
+
+
+def test_admits_report_with_exact_evaluator_sequence_and_splits():
+    report = valid_report()
+    assert MODULE.validate_completed_report(
+        report, "abc123", ["gold-1", "held-1"],
+        expected_gold_ids=["gold-1"], expected_heldout_ids=["held-1"],
+        expected_sequence=[("gold-1", "gold_standard"), ("held-1", "held_out")],
+    ) is True
