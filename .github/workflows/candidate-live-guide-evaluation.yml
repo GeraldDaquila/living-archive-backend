@@ -39,7 +39,7 @@ jobs:
         run: |
           PYTHONPATH=. python scripts/run_bounded_guide_live_evaluation.py \
             --base-url https://living-archive-guide-candidate-qa-2863.onrender.com \
-            --output artifacts/guide-live-evaluation-report.json \\
+            --output artifacts/guide-live-evaluation-report.json \
             --deadline-seconds 2100
       - name: Upload live evaluation evidence
         if: always()
@@ -47,5 +47,5 @@ jobs:
         with:
           name: guide-candidate-live-evaluation-${{ github.event.pull_request.head.sha || github.sha }}
           path: artifacts/guide-live-evaluation-report.json
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 30
