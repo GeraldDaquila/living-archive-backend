@@ -53,7 +53,7 @@ def build_soul_direction_discernment_recovery() -> str:
         "Ambition is drawn toward an outcome such as achievement, recognition, status, or reward. "
         "That is not inherently wrong, but it is worth noticing whether the direction still matters when applause or "
         "the desired result is removed. Spiritual excitement can bring genuine inspiration, yet intensity, novelty, "
-        "or a powerful initial charge can fade without becoming a durable direction.\\n\\n"
+        "or a powerful initial charge can fade without becoming a durable direction.\n\n"
         "By contrast, what you call genuine soul direction may be less about emotional force and more about coherence "
         "that persists through reflection, ordinary responsibilities, and the consequences of acting. That does not "
         "make it infallible or prove that it comes from an external spiritual source. It means the pull can be examined "
