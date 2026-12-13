@@ -66,6 +66,8 @@ def validate_completed_report(report, expected_commit, expected_case_ids=None, e
         raise ValueError("unsupported evaluator report schema")
     if report.get("checkpoint_state") != "COMPLETED":
         raise ValueError("report checkpoint_state must be COMPLETED")
+    if report.get("status") != "EVALUATION_COMPLETED_HUMAN_REVIEW_PENDING":
+        raise ValueError("report status must explicitly indicate completed evaluation with human review pending")
     if report.get("git_commit") != expected_commit:
         raise ValueError("evaluator report commit does not match expected runner commit")
     runtime = report.get("runtime_identity")
