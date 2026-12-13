@@ -108,9 +108,9 @@ try {
     requests: window.__queryRequests,
     response: document.querySelector(".archive-stage-wrapper[data-guide-instance='woody'] #archive-response-text")?.innerText,
     submitDisabled: document.querySelector(".archive-stage-wrapper[data-guide-instance='woody'] #archive-submit-btn")?.disabled,
-    safetyActive: window.guideSafetyActive,
-    errors: errors.slice()
+    safetyActive: window.guideSafetyActive
   }));
+  freshDiagnostic.errors = errors.slice();
   assert.ok(String(freshDiagnostic.response || "").includes("Fresh ordinary response after reset."),
     "fresh ordinary query did not render after stale completion: " + JSON.stringify(freshDiagnostic));
   assert.deepEqual(errors, [], "browser page should have no uncaught JS errors");
