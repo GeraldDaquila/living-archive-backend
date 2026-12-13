@@ -263,3 +263,13 @@ def test_runner_requires_completed_report_on_zero_exit():
     admission = source.split("if completed.returncode == 0:", 1)[1].split("automated_pass =", 1)[0]
     assert 'report.get("checkpoint_state") != "COMPLETED"' in admission
     assert "zero exit code requires a terminal COMPLETED evaluator report" in admission
+
+
+def test_nonzero_report_distinguishes_completed_failure_from_partial_checkpoint():
+    source = SCRIPT.read_text(encoding="utf-8")
+    assert '"COMPLETED_DIAGNOSTIC_FAILURE"' in source
+    assert '"PARTIAL_CHECKPOINT_ONLY"' in source
+    assert '"original_checkpoint_state": original_checkpoint_state' in source
+    assert 'report["summary"]["partial_evidence_only"] = True' in source
+    assert "Evaluation completed with failing checks; diagnostic results retained." in source
+    assert "incomplete checkpoint; retained results are partial evidence only." in source
