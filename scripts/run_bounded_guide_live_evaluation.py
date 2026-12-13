@@ -43,9 +43,9 @@ def main():
         evaluator_stdout = text_tail(completed.stdout)
         evaluator_stderr = text_tail(completed.stderr)
         if evaluator_stdout:
-            print(evaluator_stdout, end="" if evaluator_stdout.endswith("\\n") else "\\n")
+            print(evaluator_stdout, end="" if evaluator_stdout.endswith("\n") else "\n")
         if evaluator_stderr:
-            print(evaluator_stderr, file=sys.stderr, end="" if evaluator_stderr.endswith("\\n") else "\\n")
+            print(evaluator_stderr, file=sys.stderr, end="" if evaluator_stderr.endswith("\n") else "\n")
         if output.exists():
             report = json.loads(output.read_text(encoding="utf-8"))
             report["runner"] = {
@@ -54,7 +54,7 @@ def main():
                 "exit_code": completed.returncode,
                 "evaluator_stderr_tail": evaluator_stderr,
             }
-            output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+            output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             return completed.returncode
         report = {
             "report_schema_version": "runner-failure-2",
@@ -119,7 +119,7 @@ def main():
                 "failure": "Evaluator exceeded the hard deadline before writing its first case checkpoint.",
                 "interpretation": "This run is not acceptance evidence. No completed visitor cases were preserved; use captured output to diagnose.",
             }
-    output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 1
 
