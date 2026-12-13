@@ -9,6 +9,7 @@ import json
 import difflib
 
 import main
+import general_guide_composition
 from four_dimension_integration_contract import (
     four_dimension_integration_recovery_response,
 )
@@ -76,6 +77,7 @@ async def _deliver_four_dimension_recovery():
     original_inner = main._use_request_boundary
     original_finalizer_inner = main._guide_finalize_visitor_payload_inner
     original_restore_doorway = main._guide_restore_verified_doorway
+    original_enforce_contracts = general_guide_composition.enforce_response_contracts
     finalizer_observation = {}
 
     def observe_inner_finalizer(payload, query):
@@ -88,7 +90,7 @@ async def _deliver_four_dimension_recovery():
             for tag, i1, i2, j1, j2 in matcher.get_opcodes()
             if tag != "equal"
         ]
-        finalizer_observation.update({"before_chars": len(before), "after_chars": len(after), "edits": edits[:8]})
+        finalizer_observation.update({"before_chars": len(before), "after_chars": len(after), "edits": edits[:8], "processing": result.get("processing") if isinstance(result, dict) else None})
         return result
 
     def observe_restore_doorway(payload, query):
@@ -104,7 +106,19 @@ async def _deliver_four_dimension_recovery():
         finalizer_observation["doorway_restore"] = {"before_chars": len(before), "after_chars": len(after), "edits": edits[:8]}
         return result
 
+    def observe_enforce_contracts(query, response):
+        result = original_enforce_contracts(query, response)
+        finalizer_observation["enforce_response_contracts"] = {
+            "input_chars": len(str(response or "")),
+            "output_chars": len(str(result or "")),
+            "input_has_real_paragraphs": "\n\n" in str(response or ""),
+            "output_has_real_paragraphs": "\n\n" in str(result or ""),
+            "output_has_literal_backslash_n": r"\n" in str(result or ""),
+        }
+        return result
+
     try:
+        general_guide_composition.enforce_response_contracts = observe_enforce_contracts
         main._use_request_boundary = inner
         main._guide_finalize_visitor_payload_inner = observe_inner_finalizer
         main._guide_restore_verified_doorway = observe_restore_doorway
@@ -117,6 +131,7 @@ async def _deliver_four_dimension_recovery():
         main._use_request_boundary = original_inner
         main._guide_finalize_visitor_payload_inner = original_finalizer_inner
         main._guide_restore_verified_doorway = original_restore_doorway
+        general_guide_composition.enforce_response_contracts = original_enforce_contracts
 
     start = next(item for item in sent if item.get("type") == "http.response.start")
     body = b"".join(
