@@ -6,6 +6,7 @@ on:
       - qa/four-dimension-outer-delivery-20261213
     paths:
       - tests/test_four_dimension_outer_visitor_delivery.py
+      - tests/test_four_dimension_outer_delivery_trace_diagnostic.py
       - .github/workflows/four-dimension-outer-visitor-delivery-qa.yml
       - main.py
       - four_dimension_integration_contract.py
@@ -31,4 +32,4 @@ jobs:
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
           pip install pytest
       - name: Run actual outer visitor delivery regression
-        run: pytest -q tests/test_four_dimension_outer_visitor_delivery.py
+        run: pytest -q tests/test_four_dimension_outer_visitor_delivery.py tests/test_four_dimension_outer_delivery_trace_diagnostic.py
