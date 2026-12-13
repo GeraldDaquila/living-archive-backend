@@ -143,7 +143,8 @@ try {
   await page.evaluate(() => window.__qaRetainedCountryYes());
   await page.waitForTimeout(50);
   const emergencyCallsAfterRetainedCallback = await page.evaluate(() => window.__qaEmergencyResolveCount);
-  console.log("COUNTRY_YES_CALLBACK_TRACE", JSON.stringify(await page.evaluate(() => window.__qaCountryYesTrace || [])));\n  console.log("RETAINED_CALLBACK_DIAGNOSTIC", JSON.stringify(await page.evaluate(() => ({calls:window.__qaEmergencyResolveCount,resetGeneration:window.__qaResetGenerationTrace||[],resetHandler:window.__qaResetHandlerDiagnostic||null,retainedNodeConnected:window.__qaRetainedCountryNode?.isConnected,retainedNodeId:window.__qaRetainedCountryNode?.id}))));
+  console.log("COUNTRY_YES_CALLBACK_TRACE", JSON.stringify(await page.evaluate(() => window.__qaCountryYesTrace || []))); 
+  console.log("RETAINED_CALLBACK_DIAGNOSTIC", JSON.stringify(await page.evaluate(() => ({calls:window.__qaEmergencyResolveCount,resetGeneration:window.__qaResetGenerationTrace||[],resetHandler:window.__qaResetHandlerDiagnostic||null,retainedNodeConnected:window.__qaRetainedCountryNode?.isConnected,retainedNodeId:window.__qaRetainedCountryNode?.id}))));
   assert.equal(emergencyCallsAfterRetainedCallback, emergencyCallsAtReset, "retained country-confirmation callback must not launch a new emergency lookup after reset");
   console.log("SHOW_CARD_TRACE", JSON.stringify(await page.evaluate(() => window.__qaShowCardTrace || [])));
   console.log("CARD_MUTATION_TRACE", JSON.stringify(await page.evaluate(() => window.__qaSafetyCardMutations || [])));
