@@ -463,6 +463,8 @@ def test_runner_reconciles_zero_exit_with_completed_report_claiming_failure(tmp_
     assert admitted["summary"]["overall_pass"] is False
     assert admitted["summary"]["overall_acceptance_pass"] is False
     assert admitted["runner"]["acceptance_status"] == "HUMAN_REVIEW_PENDING"
+    assert admitted["status"] == "EVALUATOR_COMPLETED_WITH_FAILURE_HUMAN_REVIEW_PENDING"
+    assert admitted["runner"]["automated_evaluation_pass"] is False
 
 
 def test_timeout_report_discards_stale_success_and_acceptance_claims(tmp_path, monkeypatch):
