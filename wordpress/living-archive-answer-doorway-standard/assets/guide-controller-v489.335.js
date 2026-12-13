@@ -2651,8 +2651,11 @@ function resetArchiveSearch() {
       requestAnimationFrame(function(){wrap.style.opacity='1';});
     }, delay || 0);
   }
+  var guideSafetyResolverStartedGeneration = -1;
   async function resolveEI(country) {
     var generation = guideSafetyFlowGeneration;
+    if (guideSafetyResolverStartedGeneration === generation) return;
+    guideSafetyResolverStartedGeneration = generation;
     var responseText=document.getElementById('archive-response-text');
     showCard('<div class="archive-safety-stage"><strong>Finding a verified local emergency contact…</strong></div>',0,generation);
     try {
