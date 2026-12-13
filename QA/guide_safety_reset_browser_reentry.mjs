@@ -82,6 +82,7 @@ try {
     .replace("if(ownerGeneration !== guideSafetyFlowGeneration) return;\n      wrap.innerHTML=html;", "if(ownerGeneration !== guideSafetyFlowGeneration) { window.__qaShowCardTrace.push({phase:'stale-drop',owner:ownerGeneration,current:guideSafetyFlowGeneration}); return; } window.__qaShowCardTrace.push({phase:'write',owner:ownerGeneration,current:guideSafetyFlowGeneration,html:String(html).slice(0,90)}); wrap.innerHTML=html;")
     .replace("function resetGuideConversationHistory() {", "function resetGuideConversationHistory() { window.__qaResetGenerationTrace = window.__qaResetGenerationTrace || []; window.__qaResetGenerationTrace.push({phase:'reset-start',generation:guideSafetyFlowGeneration});")
     .replace("function resetArchiveSearch() {", "function resetArchiveSearch() { window.__qaResetArchiveTrace = window.__qaResetArchiveTrace || []; window.__qaResetArchiveTrace.push({phase:'resetArchive-enter',generation:guideSafetyFlowGeneration});")
+    .replace("function handleResponseControl() {", "function handleResponseControl() { window.__qaHandleResponseControlTrace = window.__qaHandleResponseControlTrace || []; window.__qaHandleResponseControlTrace.push({phase:'handler-enter',generation:guideSafetyFlowGeneration});")
     .replace("if (safetyFollowup) {\\n\\n    safetyFollowup.style.display =\\n      'none';\\n  }", "if (safetyFollowup) {\\n\\n    safetyFollowup.style.display =\\n      'none'; window.__qaResetArchiveTrace.push({phase:'card-hidden',generation:guideSafetyFlowGeneration,display:safetyFollowup.style.display});\\n  }")
     
     .replace("if(yes)yes.onclick=function(){if(generation !== guideSafetyFlowGeneration) return;resolveEI(code);};", "if(yes)yes.onclick=function(){window.__qaCountryYesTrace=window.__qaCountryYesTrace||[];window.__qaCountryYesTrace.push({phase:'callback-entry',captured:generation,current:guideSafetyFlowGeneration,connected:yes.isConnected});if(generation !== guideSafetyFlowGeneration){window.__qaCountryYesTrace.push({phase:'guard-block',captured:generation,current:guideSafetyFlowGeneration});return;}window.__qaCountryYesTrace.push({phase:'guard-pass',captured:generation,current:guideSafetyFlowGeneration});resolveEI(code);};")
@@ -144,13 +145,13 @@ try {
   });
   assert.equal(await page.evaluate(() => window.__qaResetClickSeen), true, "actual reset control click event was dispatched");
   await page.waitForFunction(() => document.querySelector('#archive-safety-followup')?.style.display === 'none');
-  assert.ok(await page.evaluate(() => (window.__qaResetArchiveTrace || []).some(entry => entry.phase === 'resetArchive-enter')), "actual controller reset handler ran");
+  assert.ok(await page.evaluate(() => (window.__qaHandleResponseControlTrace || []).some(entry => entry.phase === 'handler-enter')), "actual response-control handler ran");\n  assert.ok(await page.evaluate(() => (window.__qaResetArchiveTrace || []).some(entry => entry.phase === 'resetArchive-enter')), "actual resetArchiveSearch handler ran");
   const emergencyCallsAtReset = await page.evaluate(() => window.__qaEmergencyResolveCount);
   await page.evaluate(() => window.__qaRetainedCountryYes());
   await page.waitForTimeout(50);
   const emergencyCallsAfterRetainedCallback = await page.evaluate(() => window.__qaEmergencyResolveCount);
   console.log("COUNTRY_YES_CALLBACK_TRACE", JSON.stringify(await page.evaluate(() => window.__qaCountryYesTrace || []))); 
-  console.log("RETAINED_CALLBACK_DIAGNOSTIC", JSON.stringify(await page.evaluate(() => ({calls:window.__qaEmergencyResolveCount,resetGeneration:window.__qaResetGenerationTrace||[],resetHandler:window.__qaResetHandlerDiagnostic||null,retainedNodeConnected:window.__qaRetainedCountryNode?.isConnected,retainedNodeId:window.__qaRetainedCountryNode?.id}))));
+  console.log("RETAINED_CALLBACK_DIAGNOSTIC", JSON.stringify(await page.evaluate(() => ({calls:window.__qaEmergencyResolveCount,resetGeneration:window.__qaResetGenerationTrace||[],resetHandler:window.__qaResetHandlerDiagnostic||null,handleResponseControlTrace:window.__qaHandleResponseControlTrace||[],resetArchiveTrace:window.__qaResetArchiveTrace||[],retainedNodeConnected:window.__qaRetainedCountryNode?.isConnected,retainedNodeId:window.__qaRetainedCountryNode?.id}))));
   assert.equal(emergencyCallsAfterRetainedCallback, emergencyCallsAtReset, "retained country-confirmation callback must not launch a new emergency lookup after reset");
   console.log("SHOW_CARD_TRACE", JSON.stringify(await page.evaluate(() => window.__qaShowCardTrace || [])));
   console.log("CARD_MUTATION_TRACE", JSON.stringify(await page.evaluate(() => window.__qaSafetyCardMutations || [])));
