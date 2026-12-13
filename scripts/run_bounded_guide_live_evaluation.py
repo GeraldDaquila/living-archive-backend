@@ -191,6 +191,8 @@ def main():
             try:
                 report = json.loads(output.read_text(encoding="utf-8"))
                 if completed.returncode == 0:
+                    if report.get("checkpoint_state") != "COMPLETED":
+                        raise ValueError("zero exit code requires a terminal COMPLETED evaluator report")
                     expected_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
                     evaluator_path = Path("docs/qa/guide_learning_evaluation_set.json")
                     critical_path = Path("docs/qa/guide_live_critical_evaluation_cases.json")
