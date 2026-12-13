@@ -33,15 +33,20 @@ try {
   await page.evaluate(() => {
     const nativeFetch = window.fetch.bind(window);
     window.fetch = function(input, init) {
-      if (!String(input?.url || input || "").includes("/api/query")) return nativeFetch(input, init);
+      const url = String(input?.url || input || "");
+      if (url.includes("/wp-json/living-archive/emergency/v1/resolve")) {
+        window.__resolverCalls = (window.__resolverCalls || 0) + 1;
+        if (window.__resolverCalls === 1) return Promise.resolve(mockResponse({location:{country:{value:"PH"}}}));
+        return new Promise(resolve => {
+          window.__resolveSafety = () => resolve(mockResponse({
+            selection_status:"SELECTED",
+            selection:{selection_status:"SELECTED",primary:{display_name:"Stale verified support",number:"988",service_types:["crisis"],presentation_priority:1,_verification:{status:"verified",source:"registry"}}}
+          }));
+        });
+      }
+      if (!url.includes("/api/query")) return nativeFetch(input, init);
       window.__calls = (window.__calls || 0) + 1;
       const n = window.__calls;
-      if (n === 2) return new Promise(resolve => {
-        window.__resolveSafety = () => resolve(mockResponse({
-          intent:"SAFETY_INTERRUPT", safety_message:"Stale safety result.", safety_question:"Stale question?",
-          safety_state:"acute_followthrough", safety_release_ready:false, safety_resources:[]
-        }));
-      });
       const data = n === 1 ? {
         ok:true, query:"I need urgent support",
         intent:"SAFETY_INTERRUPT", safety_message:"Let's focus on your immediate safety.",
@@ -54,9 +59,10 @@ try {
 
   await page.locator(root+" #archive-query-input").fill("I need urgent support");
   await page.locator(root+" #archive-submit-btn").click();
-  await page.locator(root+" #archive-safety-followup").waitFor({state:"visible"});
-  await page.locator(root+" #archive-safety-input").fill("Yes, I need urgent help");
-  await page.locator(root+" #archive-safety-submit-btn").click();
+  await page.locator(root+" #archive-safety-yes").waitFor({state:"visible"});
+  await page.locator(root+" #archive-safety-yes").click();
+  await page.locator(root+" #archive-ei-country-yes").waitFor({state:"visible"});
+  await page.locator(root+" #archive-ei-country-yes").click();
   await page.waitForFunction(() => typeof window.__resolveSafety === "function");
   // Safety mode deliberately hides ordinary response controls. Invoke the
   // controller reset handler directly to exercise reset-generation invalidation.
@@ -74,5 +80,5 @@ try {
   await page.locator(root+" #archive-submit-btn").click();
   await page.locator(root+" #archive-response-text").getByText("Fresh ordinary response after reset.").waitFor();
   assert.deepEqual(errors,[],"browser page should have no uncaught JS errors");
-  console.log("PASS: delayed safety follow-up discarded after reset; fresh ordinary query renders");
+  console.log("PASS: delayed emergency-resource resolver discarded after reset; fresh ordinary query renders");
 } finally { await browser.close(); }
