@@ -536,3 +536,16 @@ def test_terminal_pass_calculation_has_explicit_summary_and_provider_shape_guard
     assert 'raise ValueError("terminal report provider_probe must be an object before pass calculation")' in pass_block
     assert 'if not isinstance(provider_checks, list) or not provider_checks:' in pass_block
     assert 'raise ValueError("terminal report provider_probe_checks must be a non-empty list before pass calculation")' in pass_block
+
+
+def test_blocked_admission_artifact_does_not_copy_evaluator_results_or_acceptance_claims():
+    source = SCRIPT.read_text(encoding="utf-8")
+    rejection = source.split("except (json.JSONDecodeError, OSError, ValueError, TypeError, AttributeError, subprocess.CalledProcessError) as exc:", 1)[1].split("return 1", 1)[0]
+    assert '"status": "BLOCKED_REPORT_VALIDATION"' in rejection
+    assert '"status": "REPORT_REJECTED"' in rejection
+    assert '"summary": {"overall_pass": False, "overall_acceptance_pass": False}' in rejection
+    assert '"results":' not in rejection
+    assert '"provider_probe":' not in rejection
+    assert '"acceptance_status":' not in rejection
+    assert '"automated_evaluation_pass":' not in rejection
+    assert '"final_acceptance":' not in rejection
