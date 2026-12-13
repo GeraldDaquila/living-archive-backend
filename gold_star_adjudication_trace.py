@@ -375,7 +375,11 @@ def build_adjudication_trace(contribution: Any) -> dict[str, Any]:
         # Composer entry alone is not sufficient evidence that the seam ran.
         request["gold_star_seam_reached"] = True
         result["request_id"] = request["request_id"]
-        result["attempt_ordinal"] = request.get("current_attempt_ordinal")
+        attempt_ordinal = request.get("current_attempt_ordinal")
+        # A deterministic recovery may reach the adjudication seam without a
+        # composer attempt. The trace contract permits absent ordinals, not nulls.
+        if type(attempt_ordinal) is int and attempt_ordinal >= 1:
+            result["attempt_ordinal"] = attempt_ordinal
     _CURRENT_ATTEMPT_TRACE.set(result)
     return result
 
