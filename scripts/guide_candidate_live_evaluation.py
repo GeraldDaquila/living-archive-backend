@@ -125,6 +125,15 @@ def verify_runtime_identity(base, expected_commit, timeout_seconds=300):
         time.sleep(min(10, remaining))
 
 
+def atomic_write_json(path, payload):
+    """Write a complete JSON checkpoint then atomically replace the prior artifact."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    temporary.replace(path)
+
+
 def check(name, ok, detail):
     return {"name":name,"passed":bool(ok),"detail":detail}
 
