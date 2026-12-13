@@ -456,3 +456,37 @@ def test_runner_reconciles_zero_exit_with_completed_report_claiming_failure(tmp_
     assert admitted["summary"]["overall_pass"] is False
     assert admitted["summary"]["overall_acceptance_pass"] is False
     assert admitted["runner"]["acceptance_status"] == "HUMAN_REVIEW_PENDING"
+
+
+def test_timeout_report_discards_stale_success_and_acceptance_claims(tmp_path, monkeypatch):
+    import json
+    import subprocess
+    import sys
+
+    output = tmp_path / "timeout-report.json"
+    report = valid_report()
+    report["status"] = "EVALUATION_PASSED"
+    report["summary"]["overall_pass"] = True
+    report["summary"]["overall_acceptance_pass"] = True
+    report["summary"]["partial_evidence_only"] = False
+    report["runner"] = {"status": "AUTOMATED_EVALUATION_PASS", "automated_evaluation_pass": True}
+
+    def timeout_run(command, **kwargs):
+        output.write_text(json.dumps(report), encoding="utf-8")
+        raise subprocess.TimeoutExpired(command, kwargs.get("timeout", 60), output=b"partial stdout", stderr=b"deadline")
+
+    monkeypatch.setattr(MODULE.subprocess, "run", timeout_run)
+    monkeypatch.setattr(sys, "argv", ["runner", "--base-url", "https://candidate.invalid", "--output", str(output)])
+    exit_code = MODULE.main()
+    admitted = json.loads(output.read_text(encoding="utf-8"))
+
+    assert exit_code == 1
+    assert admitted["checkpoint_state"] == "INTERRUPTED_BY_RUNNER_DEADLINE"
+    assert admitted["runner"]["status"] == "TIMED_OUT"
+    assert admitted["runner"]["child_process_terminated"] is True
+    assert admitted["summary"]["overall_pass"] is False
+    assert admitted["summary"]["overall_acceptance_pass"] is False
+    assert admitted["summary"]["partial_evidence_only"] is True
+    assert admitted["status"] != "EVALUATION_PASSED"
+    assert admitted["runner"].get("automated_evaluation_pass") is None
+    assert admitted["runner"].get("acceptance_status") is None
