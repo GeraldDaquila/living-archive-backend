@@ -493,3 +493,15 @@ def test_timeout_report_discards_stale_success_and_acceptance_claims(tmp_path, m
     assert admitted["results"][0]["final_acceptance"] is False
     assert admitted["runner"].get("automated_evaluation_pass") is None
     assert admitted["runner"].get("acceptance_status") is None
+
+
+def test_evaluator_checkpoint_marks_case_results_as_non_acceptance_and_terminal_keeps_review_pending():
+    source = EVALUATOR.read_text(encoding="utf-8")
+    checkpoint = source.split("    def checkpoint():", 1)[1].split("    report={", 1)[0]
+    terminal = source.split('    report["checkpoint_state"]="COMPLETED"', 1)[1].split("    out=output_path", 1)[0]
+    assert 'report["status"]="IN_PROGRESS"' in checkpoint
+    assert 'result["checkpoint_only"]=True' in checkpoint
+    assert 'result["final_acceptance"]=False' in checkpoint
+    assert 'report["status"]="EVALUATION_COMPLETED_HUMAN_REVIEW_PENDING"' in terminal
+    assert 'result["checkpoint_only"]=False' in terminal
+    assert 'result["final_acceptance"]=False' in terminal
