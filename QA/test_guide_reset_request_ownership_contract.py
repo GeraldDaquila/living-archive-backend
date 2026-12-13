@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import unittest
 
-SOURCE = Path("wordpress/living-archive-guide-v489.247-response-integrity.js")
+SOURCE = Path("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js")
 
 
 def function_body(source: str, name: str) -> str:
