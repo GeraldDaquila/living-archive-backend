@@ -151,6 +151,12 @@ class GuideResetOwnershipContract(unittest.TestCase):
         self.assertIn(guard, resolver[catch:finally_block])
         self.assertIn(guard, resolver[finally_block:])
 
+    def test_declining_locale_country_suggestion_does_not_reoffer_it(self):
+        location_fields = function_body(self.source, "syncSafetyLocationFields")
+        self.assertIn("!guideSafetyCountrySuggestionDeclined", location_fields)
+        self.assertIn("guideSafetyCountrySuggestionDeclined = true;", location_fields)
+        self.assertIn("guideSafetyCountrySuggestionDeclined = false;", self.reset)
+
     def test_reset_clears_country_lookup_state(self):
         self.assertIn("guideSafetyInferredCountry = '';", self.reset)
         self.assertIn("guideSafetyCountryConfirmed = false;", self.reset)
