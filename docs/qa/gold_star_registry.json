@@ -14439,7 +14439,7 @@
       "reasoning_family": "discernment_of_inner_impulses_without_emotional_certainty"
     }
   ],
-  "last_reconciliation_note": "Added owner-approved standalone response-quality exemplar general-guide-urgency-fear-ambition-soul-direction-response-v3-2026-12-13. Exact reviewed answer is frozen; no exact-answer authority, deterministic fallback, active runtime contribution, runtime transfer, serial, or doorway granted. Prior same-question Gold Star records preserved unchanged.",
+  "last_reconciliation_note": "Owner approved v3 response and explicitly requested it supersede the older same-question versions. Version supersession map designates v3 current/preferred while preserving older immutable records as historical. v3 remains standalone response-quality exemplar only; no exact-answer authority, deterministic fallback, active runtime contribution, runtime transfer, serial, or doorway granted.",
   "learning_contract": {
     "contract_id": "living-archive-guide-continuous-learning-loop",
     "contract_version": "1.0.0",
@@ -14765,5 +14765,18 @@
       "display_serial": "UNASSIGNED"
     }
   ],
-  "record_count": 257
+  "record_count": 257,
+  "version_supersession_map": [
+    {
+      "question": "Where am I confusing urgency, fear, ambition, or spiritual excitement with genuine soul direction?",
+      "canonical_current_version": "general-guide-urgency-fear-ambition-soul-direction-response-v3-2026-12-13",
+      "supersedes_versions": [
+        "general-guide-urgency-fear-ambition-soul-direction-2026-11-29",
+        "general-guide-urgency-fear-ambition-soul-direction-live-response-2026-11-29"
+      ],
+      "owner_approved_at": "2026-12-13",
+      "evidence": "Owner requested supersession and merge into main on 2026-12-13 after explicit Gold Star approval.",
+      "disposition": "Older approved records preserved as historical immutable entries; v3 designated the current preferred standalone response-quality exemplar. No runtime/exact-answer/fallback authority is inferred."
+    }
+  ]
 }
