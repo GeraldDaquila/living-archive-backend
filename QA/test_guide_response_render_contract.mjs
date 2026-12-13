@@ -3,7 +3,7 @@ import vm from "node:vm";
 
 const source = fs.readFileSync("wordpress/living-archive-guide-v489.247-response-integrity.js", "utf8");
 const start = source.indexOf("function renderGuideAnswer(response)");
-const end = source.indexOf("\nfunction useGuideSubmit", start);
+const end = source.indexOf("\nasync function useGuideSubmit", start);
 if (start < 0 || end < 0) throw new Error("Guide answer renderer boundaries not found");
 
 const context = {
