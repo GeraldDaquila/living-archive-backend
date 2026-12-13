@@ -1,0 +1,120 @@
+"""Fail-closed report admission tests for the bounded live evaluator runner."""
+import importlib.util
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "run_bounded_guide_live_evaluation.py"
+SPEC = importlib.util.spec_from_file_location("bounded_runner", SCRIPT)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+
+
+def valid_report():
+    checks = [{"name": "visitor_answer", "passed": True, "detail": "ok"}]
+    results = [
+        {"benchmark_id": "gold-1", "split": "gold_standard", "checks": checks, "passed": True},
+        {"benchmark_id": "held-1", "split": "held_out", "checks": checks, "passed": True},
+    ]
+    probe_checks = [{"name": "probe", "passed": True, "detail": "ok"}]
+    return {
+        "report_schema_version": "1.2.0",
+        "checkpoint_state": "COMPLETED",
+        "git_commit": "abc123",
+        "runtime_identity": {"deployment_commit_sha": "abc123"},
+        "gold_standard_count": 1,
+        "heldout_count": 1,
+        "results": results,
+        "provider_probe": {"provider_probe_checks": probe_checks},
+        "summary": {
+            "gold_standards_passed": 1, "gold_standards_total": 1,
+            "heldout_passed": 1, "heldout_total": 1,
+            "failed_gold_standard_ids": [], "failed_heldout_ids": [],
+            "overall_pass": True, "overall_acceptance_pass": True,
+        },
+    }
+
+
+def test_admits_fresh_completed_consistent_report():
+    assert MODULE.validate_completed_report(valid_report(), "abc123") is True
+
+
+def test_rejects_in_progress_checkpoint():
+    report = valid_report()
+    report["checkpoint_state"] = "IN_PROGRESS"
+    try:
+        MODULE.validate_completed_report(report, "abc123")
+    except ValueError as exc:
+        assert "COMPLETED" in str(exc)
+    else:
+        raise AssertionError("IN_PROGRESS report must not be admitted")
+
+
+def test_rejects_missing_result_even_when_summary_claims_pass():
+    report = valid_report()
+    report["results"].pop()
+    try:
+        MODULE.validate_completed_report(report, "abc123")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("incomplete result collection must be rejected")
+
+
+def test_rejects_summary_flag_inconsistent_with_result_checks():
+    report = valid_report()
+    report["results"][0]["checks"][0]["passed"] = False
+    report["results"][0]["passed"] = False
+    try:
+        MODULE.validate_completed_report(report, "abc123")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("summary must be independently reconciled")
+
+
+def test_rejects_duplicate_case_ids():
+    report = valid_report()
+    report["results"][1]["benchmark_id"] = "gold-1"
+    try:
+        MODULE.validate_completed_report(report, "abc123")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("duplicate case IDs must be rejected")
+
+
+def test_rejects_wrong_runtime_commit():
+    report = valid_report()
+    report["runtime_identity"]["deployment_commit_sha"] = "wrong"
+    try:
+        MODULE.validate_completed_report(report, "abc123")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("runtime SHA mismatch must be rejected")
+
+
+def test_rejects_pending_provider_probe_or_incomplete_probe_checks():
+    report = valid_report()
+    report["provider_probe"]["provider_probe_checks"] = []
+    try:
+        MODULE.validate_completed_report(report, "abc123")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("empty provider probe check list must be rejected")
+
+
+def test_rejects_overall_pass_when_any_check_fails():
+    report = valid_report()
+    report["results"][0]["checks"][0]["passed"] = False
+    report["results"][0]["passed"] = False
+    report["summary"]["gold_standards_passed"] = 0
+    report["summary"]["failed_gold_standard_ids"] = ["gold-1"]
+    report["summary"]["overall_pass"] = True
+    report["summary"]["overall_acceptance_pass"] = True
+    try:
+        MODULE.validate_completed_report(report, "abc123")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("false positive overall pass must be rejected")
