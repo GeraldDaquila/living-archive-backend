@@ -389,6 +389,9 @@ def test_runner_reconciles_nonzero_exit_with_completed_report_claiming_pass(tmp_
 
     output = tmp_path / "runner-report.json"
     report = valid_report()
+    report["results"][0]["final_acceptance"] = True
+    report["results"][0]["checkpoint_only"] = True
+    report["status"] = "EVALUATION_COMPLETED_HUMAN_REVIEW_PENDING"
 
     def fake_run(command, **kwargs):
         output.write_text(json.dumps(report), encoding="utf-8")
@@ -408,6 +411,9 @@ def test_runner_reconciles_nonzero_exit_with_completed_report_claiming_pass(tmp_
     assert admitted["summary"]["overall_pass"] is False
     assert admitted["summary"]["overall_acceptance_pass"] is False
     assert admitted["runner"]["acceptance_status"] == "HUMAN_REVIEW_PENDING"
+    assert admitted["status"] == "EVALUATOR_COMPLETED_WITH_FAILURE_HUMAN_REVIEW_PENDING"
+    assert admitted["results"][0]["final_acceptance"] is False
+    assert admitted["results"][0]["checkpoint_only"] is False
 
 
 def test_runner_reconciles_zero_exit_with_completed_report_claiming_failure(tmp_path, monkeypatch):
