@@ -58,7 +58,9 @@ try {
         }
         if (url.includes("/wp-json/living-archive/emergency/v1/resolve")) {
           window.__qaEmergencyResolveCount++;
-          if (window.__qaEmergencyResolveCount === 1) {
+          // Odd calls are country discovery; even calls are the held
+          // confirmed-country lookup. This permits two complete test cycles.
+          if (window.__qaEmergencyResolveCount % 2 === 1) {
             return Promise.resolve({
               ok: true, status: 200,
               json: () => Promise.resolve({ location: { country: { value: "PH" } } })
@@ -263,6 +265,11 @@ try {
   assert.deepEqual(await safetyCard.evaluate(node => ({ html: node.innerHTML, display: node.style.display })), resetCardState, "late emergency result must not mutate or reopen reset safety card");
   assert.equal(await root.locator("#archive-response-text").innerText(), "", "reset response area remains empty after stale lookup");
   assert.deepEqual(pageErrors, [], "browser page should remain free of uncaught errors");
+  // Clear the prior held resolver before beginning the second, independent flow.
+  await page.evaluate(() => {
+    window.__qaEmergencyPending = false;
+    window.__qaResolveEmergency = null;
+  });
   // Repeat the flow with a late HTTP failure. The catch/fallback branch must
   // be generation-fenced just like the successful JSON response above.
   await root.locator("#archive-query-input").fill("I need help staying safe right now");
