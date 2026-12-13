@@ -249,3 +249,10 @@ def test_timeout_artifact_marks_child_terminated_and_partial_only():
     assert '"overall_pass": False, "overall_acceptance_pass": False' in timeout_block
     assert "partial_evidence_only" in timeout_block
     assert "subprocess.run(timeout=)" in timeout_block
+
+
+def test_runner_removes_stale_atomic_temp_before_start():
+    source = SCRIPT.read_text(encoding="utf-8")
+    setup = source.split("output = Path(args.output)", 1)[1].split("started = now()", 1)[0]
+    assert 'output.unlink(missing_ok=True)' in setup
+    assert 'output.with_name(output.name + ".tmp").unlink(missing_ok=True)' in setup
