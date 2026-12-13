@@ -4,6 +4,18 @@ on:
   push:
     branches:
       - qa/four-dimension-outer-delivery-20261213
+      - test/guide-safety-reset-browser-2847
+    paths:
+      - tests/test_four_dimension_outer_visitor_delivery.py
+      - tests/test_four_dimension_outer_delivery_trace_diagnostic.py
+      - .github/workflows/four-dimension-outer-visitor-delivery-qa.yml
+      - main.py
+      - four_dimension_integration_contract.py
+      - general_guide_composition.py
+      - gold_star_response_floor.py
+  pull_request:
+    branches:
+      - main
     paths:
       - tests/test_four_dimension_outer_visitor_delivery.py
       - tests/test_four_dimension_outer_delivery_trace_diagnostic.py
