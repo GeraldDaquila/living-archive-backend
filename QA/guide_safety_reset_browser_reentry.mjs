@@ -126,6 +126,7 @@ try {
     return true;
   });
   const retainedCountryYesType = await page.evaluate(() => typeof window.__qaRetainedCountryYes);
+  console.log("RETAINED_CALLBACK_SOURCE", await page.evaluate(() => String(window.__qaRetainedCountryYes)));
   assert.equal(retainedCountryYesType, "function", "real country confirmation callback is retained in browser context for stale-owner regression");
   // Invoke the actual attached handler directly; this still exercises its
   // production closure/generation check and resolveEI path, without click races.
