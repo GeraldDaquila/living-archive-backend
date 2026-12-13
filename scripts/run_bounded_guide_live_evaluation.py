@@ -306,12 +306,16 @@ def main():
     except subprocess.TimeoutExpired as exc:
         evaluator_stdout = text_tail(exc.stdout)
         evaluator_stderr = text_tail(exc.stderr)
+        # subprocess.run(timeout=...) kills and waits for its child before this
+        # handler executes; no evaluator writer remains active while we publish
+        # the timeout artifact. Retain that invariant in the timeout evidence.
         if output.exists():
             try:
                 report = json.loads(output.read_text(encoding="utf-8"))
                 report["checkpoint_state"] = "INTERRUPTED_BY_RUNNER_DEADLINE"
                 report["runner"] = {
                     "status": "TIMED_OUT", "started_at": started, "finished_at": now(),
+                    "child_process_terminated": True,
                     "deadline_seconds": args.deadline_seconds,
                     "evaluator_stdout_tail": evaluator_stdout,
                     "evaluator_stderr_tail": evaluator_stderr,
