@@ -839,11 +839,14 @@ try {
       wrapper.replaceChildren(...Array.from(candidateWrapper.childNodes).map(node => node.cloneNode(true)));
     }
     if (typeof window.__qaInstallSafetyFollowupController !== "function") {
-      return { ready: false, wrapper: true, input: !!document.getElementById("archive-safety-input"), button: !!document.getElementById("archive-safety-submit-btn"), installer: typeof window.__qaInstallSafetyFollowupController };
+      return { ready: false, wrapper: true, input: !!wrapper.querySelector("#archive-safety-input"), button: !!wrapper.querySelector("#archive-safety-submit-btn"), installer: typeof window.__qaInstallSafetyFollowupController };
     }
     window.__qaInstallSafetyFollowupController();
-    const input = document.getElementById("archive-safety-input");
-    const button = document.getElementById("archive-safety-submit-btn");
+    // Validate the controls in this exact Guide instance. Document-wide ID
+    // lookups can succeed against a duplicate control in another instance,
+    // creating a false-positive fixture setup before the scoped locator fails.
+    const input = wrapper.querySelector("#archive-safety-input");
+    const button = wrapper.querySelector("#archive-safety-submit-btn");
     if (!input || !button || !window.__USE_SAFETY_FOLLOWUP_CONTROLLER__?.installed) {
       return { ready: false, wrapper: true, input: !!input, button: !!button, controllerInstalled: !!window.__USE_SAFETY_FOLLOWUP_CONTROLLER__?.installed };
     }
