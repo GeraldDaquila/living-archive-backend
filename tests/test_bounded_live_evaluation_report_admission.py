@@ -227,3 +227,15 @@ def test_rejects_suite_or_registry_source_commit_mismatch():
         assert "source commit" in str(exc)
     else:
         raise AssertionError("source commit drift must be rejected")
+
+
+def test_runner_pins_gold_standard_limit_in_evaluator_command():
+    source = SCRIPT.read_text(encoding="utf-8")
+    assert '"--max-gold-standards", str(EVALUATOR_GOLD_STANDARD_LIMIT)' in source
+    assert "EVALUATOR_GOLD_STANDARD_LIMIT = 6" in source
+
+
+def test_runner_rejects_report_selected_workload_limit():
+    source = SCRIPT.read_text(encoding="utf-8")
+    assert 'if limit != EVALUATOR_GOLD_STANDARD_LIMIT:' in source
+    assert "report max_gold_standards does not match runner-pinned evaluator workload limit" in source
