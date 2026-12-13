@@ -6,7 +6,7 @@ const markup = readFileSync("wordpress/guide/woody-snippet-76926-universal.html"
   .replace(/<script\s+defer\s+src="https:\/\/geralddaquila\.com\/wp-content\/plugins\/living-archive-answer-doorway-standard\/assets\/guide-controller-v489\.335\.js[^"]*"[^>]*><\/script>/i, "");
 const css = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css", "utf8");
 const helper = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.js", "utf8");
-const controller = readFileSync("wordpress/living-archive-guide-v489.247-response-integrity.js", "utf8");
+const controller = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js", "utf8");
 const root = ".archive-stage-wrapper[data-guide-instance='woody']";
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage();
