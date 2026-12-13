@@ -38,7 +38,7 @@ try {
         window.__resolverBody = JSON.parse(init.body);
         window.__resolverPending = window.__resolverPending || [];
         return new Promise(resolve => {
-          window.__resolverPending.push(() => resolve({ok:true,status:200,json:()=>Promise.resolve({
+          window.__resolverPending.push((payload) => resolve({ok:true,status:200,json:()=>Promise.resolve(payload || {
             selection_status:"SELECTED",
             selection:{selection_status:"SELECTED",primary:{display_name:"Verified crisis support",number:"988",service_types:["crisis"],presentation_priority:1,_verification:{status:"verified",source:"registry"}}}
           })}));
@@ -83,6 +83,24 @@ try {
   await page.waitForTimeout(150);
   assert.equal(await page.locator(root + " #archive-safety-resources").innerHTML(), "", "late country result cannot repopulate resources after reset");
   assert.equal(await page.locator(root + " #archive-safety-followup").evaluate(el => el.style.display), "none", "late country result cannot reopen safety follow-up after reset");
+  // A resolver response without an authoritative SELECTED resource must fail
+  // closed: no number/title is rendered and the visitor can retry.
+  await page.locator(root + " #archive-query-input").fill("Urgent safety support third attempt");
+  await page.locator(root + " #archive-submit-btn").click();
+  await page.locator(root + " #archive-safety-followup").waitFor({state:"visible"});
+  const thirdConfirm = page.locator(root + " #archive-safety-location-fields button").first();
+  await thirdConfirm.waitFor({state:"visible"});
+  await thirdConfirm.click();
+  await page.waitForFunction(() => Array.isArray(window.__resolverPending) && window.__resolverPending.length === 3);
+  await page.evaluate(() => window.__resolverPending[2]({
+    selection_status:"NO_MATCH",
+    selection:{selection_status:"NO_MATCH",primary:null}
+  }));
+  await page.waitForFunction(() => {
+    const button = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody'] #archive-safety-location-fields button");
+    return button && !button.disabled && button.textContent === "Find verified emergency contact";
+  });
+  assert.equal(await page.locator(root + " #archive-safety-resources").innerHTML(), "", "non-selected response must not render an emergency resource");
   assert.deepEqual(errors,[],"no uncaught browser errors");
-  console.log("PASS: exact v489.247 explicit country confirmation, selected-resource rendering, duplicate-submit guard, and late lookup after reset");
+  console.log("PASS: exact v489.247 explicit country confirmation, selected-only rendering, duplicate-submit guard, reset-race fencing, and non-selected fail-closed behavior");
 } finally { await browser.close(); }
