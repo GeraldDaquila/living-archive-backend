@@ -11,6 +11,14 @@ from pathlib import Path
 EVALUATOR_GOLD_STANDARD_LIMIT = 6
 
 
+def atomic_write_json(path, payload):
+    """Write report to a temporary file and atomically publish it."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(path)
+
 def now():
     return datetime.now(timezone.utc).isoformat()
 
@@ -263,7 +271,7 @@ def main():
                     report["summary"]["overall_acceptance_pass"] = False
                     if not automated_pass:
                         report["summary"]["overall_pass"] = False
-                output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+atomic_write_json(output, report)
                 return completed.returncode
             except (json.JSONDecodeError, OSError, ValueError, subprocess.CalledProcessError) as exc:
                 report = {
@@ -279,7 +287,7 @@ def main():
                     "failure": f"Evaluator report failed admission validation: {type(exc).__name__}: {exc}",
                     "interpretation": "This artifact is not acceptance evidence. Inspect evaluator output and repair the report contract.",
                 }
-                output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+atomic_write_json(output, report)
                 print(json.dumps(report, ensure_ascii=False, indent=2))
                 return 1
         report = {
@@ -345,7 +353,7 @@ def main():
                 "failure": "Evaluator exceeded the hard deadline before writing its first case checkpoint.",
                 "interpretation": "This run is not acceptance evidence. No completed visitor cases were preserved; use captured output to diagnose.",
             }
-    output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+atomic_write_json(output, report)
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 1
 
