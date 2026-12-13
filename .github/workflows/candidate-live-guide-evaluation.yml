@@ -1,0 +1,50 @@
+name: Candidate Live Guide Evaluation
+
+on:
+  pull_request:
+    branches:
+      - test/combined-safety-emergency-reset-reentry-2844
+    paths:
+      - scripts/guide_candidate_live_evaluation.py
+      - scripts/*contract.py
+      - docs/qa/gold_standard_registry.json
+      - docs/qa/guide_learning_evaluation_set.json
+      - docs/qa/guide_live_critical_evaluation_cases.json
+      - .github/workflows/candidate-live-guide-evaluation.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: candidate-live-guide-evaluation-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  evaluate-isolated-candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout evaluated commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install project dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+      - name: Run bounded live visitor evaluation
+        run: |
+          python scripts/guide_candidate_live_evaluation.py \
+            --base-url https://living-archive-guide-candidate-qa-2863.onrender.com \
+            --output artifacts/guide-live-evaluation-report.json
+      - name: Upload live evaluation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: guide-candidate-live-evaluation-${{ github.event.pull_request.head.sha || github.sha }}
+          path: artifacts/guide-live-evaluation-report.json
+          if-no-files-found: warn
+          retention-days: 30
