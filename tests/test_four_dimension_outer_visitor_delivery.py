@@ -116,5 +116,5 @@ def test_four_dimension_recovery_survives_real_outer_serialization_and_floor():
     assert delivered["response_provenance"]["class"] == "deterministic_recovery"
     assert delivered["response_provenance"]["llm_invoked"] is False
     assert delivered["answer_basis"]["kind"] == "general_knowledge"
-    assert delivered["answer_basis"]["label"] == "Four-dimension conceptual recovery"
+    assert delivered["answer_basis"]["label"] == "Deterministic recovery"
     assert "canonical T4 source quotation" in delivered["answer_basis"]["explanation"]
