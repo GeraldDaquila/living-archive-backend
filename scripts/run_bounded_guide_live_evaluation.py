@@ -424,8 +424,12 @@ def main():
                 # every retained result as checkpoint-only, not final acceptance.
                 for result in report.get("results", []):
                     if isinstance(result, dict):
+                        # A case-level pass is only a diagnostic observation from
+                        # an interrupted run, never a completed evaluation result.
                         result["checkpoint_only"] = True
                         result["final_acceptance"] = False
+                        result["passed"] = False
+                        result["evidence_classification"] = "PARTIAL_CHECKPOINT_ONLY"
                 report["runner"] = {
                     "status": "TIMED_OUT", "started_at": started, "finished_at": now(),
                     "child_process_terminated": True,
