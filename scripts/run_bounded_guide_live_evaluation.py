@@ -412,6 +412,14 @@ def main():
                 report = json.loads(output.read_text(encoding="utf-8"))
                 report["status"] = "INTERRUPTED_BY_RUNNER_DEADLINE"
                 report["checkpoint_state"] = "INTERRUPTED_BY_RUNNER_DEADLINE"
+                # Timeout artifacts may retain case diagnostics, but must not
+                # carry evaluator-owned aggregate/provider/acceptance claims.
+                for claim in (
+                    "overall_pass", "overall_acceptance_pass", "automated_evaluation_pass",
+                    "acceptance_status", "human_review_status", "final_acceptance",
+                    "accepted", "acceptance", "provider_probe",
+                ):
+                    report.pop(claim, None)
                 # Preserve useful completed-case diagnostics, but explicitly mark
                 # every retained result as checkpoint-only, not final acceptance.
                 for result in report.get("results", []):
