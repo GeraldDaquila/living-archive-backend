@@ -41,12 +41,21 @@ try {
       };
       if (n === 1) return Promise.resolve(mockResponse(safety));
       if (n === 2) return new Promise(resolve => {
-        window.__resolveSafetyFollowup = () => resolve(mockResponse({
-          ok:true, intent:"SAFETY_INTERRUPT",
-          safety_message:"Stale safety follow-up must not appear after reset.",
-          safety_question:"Stale question must not appear after reset.",
-          safety_state:"acute_followthrough", safety_release_ready:false, safety_resources:[]
-        }));
+        window.__resolveSafetyFollowup = () => resolve({
+          ok:true, status:200,
+          json:()=>Promise.resolve({
+            ok:true, intent:"SAFETY_INTERRUPT",
+            safety_message:"Stale safety follow-up must not appear after reset.",
+            safety_question:"Stale question must not appear after reset.",
+            safety_state:"acute_followthrough", safety_release_ready:false, safety_resources:[]
+          }),
+          clone:()=>({json:()=>Promise.resolve({
+            ok:true, intent:"SAFETY_INTERRUPT",
+            safety_message:"Stale safety follow-up must not appear after reset.",
+            safety_question:"Stale question must not appear after reset.",
+            safety_state:"acute_followthrough", safety_release_ready:false, safety_resources:[]
+          })})
+        });
       });
       if (n === 3) return Promise.resolve(mockResponse({ok:true,query:"Fresh after reset",response:"Fresh ordinary response after reset."}));
       return Promise.resolve(mockResponse({ok:true,response:"Unexpected extra request"}));
