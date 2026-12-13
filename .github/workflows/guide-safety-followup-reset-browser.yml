@@ -25,5 +25,5 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-      - name: Run exact v489.247 safety follow-up reset browser regression
+      - name: Run exact v489.335 safety follow-up reset browser regression
         run: node QA/guide_safety_followup_reset_browser.mjs
