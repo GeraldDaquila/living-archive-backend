@@ -1,8 +1,9 @@
-"""Actual outer /api/query delivery regression for four-dimension deterministic recovery.
+"""Actual outer /api/query delivery regression for non-exact four-dimension recovery.
 
-Injects a validated recovery at the inner request seam, then runs the real outer
-visitor response boundary through final composition, response-floor checks,
-metadata reconciliation, and JSON serialization. No provider or production call.
+Uses a query variant so frozen exact Gold Star authority is not invoked. Injects a
+validated recovery at the inner request seam, then runs the real outer visitor
+response boundary through composition, response-floor checks, metadata
+reconciliation, and JSON serialization. No provider or production call.
 """
 import asyncio
 import json
@@ -16,7 +17,7 @@ from four_dimension_integration_contract import (
 
 QUESTION = (
     "What does integration mean across cognitive, emotional, ethical, "
-    "and spiritual dimensions?"
+    "and spiritual dimensions in practical life?"
 )
 
 
