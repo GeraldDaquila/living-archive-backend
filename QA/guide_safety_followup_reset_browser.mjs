@@ -103,7 +103,15 @@ try {
   // A new ordinary query must still work after the stale safety completion.
   await page.locator(root+" #archive-query-input").fill("Fresh after reset");
   await page.locator(root+" #archive-submit-btn").click();
-  await page.locator(root+" #archive-response-text").getByText("Fresh ordinary response after reset.").waitFor();
+  await page.waitForTimeout(500);
+  const freshDiagnostic = await page.evaluate(() => ({
+    requests: window.__queryRequests,
+    response: document.querySelector(".archive-stage-wrapper[data-guide-instance='woody'] #archive-response-text")?.innerText,
+    submitDisabled: document.querySelector(".archive-stage-wrapper[data-guide-instance='woody'] #archive-submit-btn")?.disabled,
+    safetyActive: window.guideSafetyActive
+  }));
+  assert.ok(String(freshDiagnostic.response || "").includes("Fresh ordinary response after reset."),
+    "fresh ordinary query did not render after stale completion: " + JSON.stringify(freshDiagnostic));
   assert.deepEqual(errors, [], "browser page should have no uncaught JS errors");
   console.log("PASS: delayed safety follow-up response discarded after reset; fresh ordinary query renders", JSON.stringify(requestTrace));
 } finally { await browser.close(); }
