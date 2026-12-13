@@ -549,3 +549,17 @@ def test_blocked_admission_artifact_does_not_copy_evaluator_results_or_acceptanc
     assert '"acceptance_status":' not in rejection
     assert '"automated_evaluation_pass":' not in rejection
     assert '"final_acceptance":' not in rejection
+
+
+def test_timeout_artifact_strips_evaluator_aggregate_provider_and_acceptance_claims():
+    source = SCRIPT.read_text(encoding="utf-8")
+    timeout_block = source.split("except subprocess.TimeoutExpired as exc:", 1)[1]
+    for claim in (
+        '"overall_pass", "overall_acceptance_pass", "automated_evaluation_pass"',
+        '"acceptance_status", "human_review_status", "final_acceptance"',
+        '"accepted", "acceptance", "provider_probe"',
+    ):
+        assert claim in timeout_block
+    assert 'report["checkpoint_state"] = "INTERRUPTED_BY_RUNNER_DEADLINE"' in timeout_block
+    assert 'result["checkpoint_only"] = True' in timeout_block
+    assert 'result["final_acceptance"] = False' in timeout_block
