@@ -2683,9 +2683,9 @@ function resetArchiveSearch() {
       window.setTimeout(function(){
         if(generation !== guideSafetyFlowGeneration) return;
         var yes=document.getElementById('archive-ei-country-yes'), no=document.getElementById('archive-ei-country-no'), refusal=document.getElementById('archive-ei-country-refuse');
-        if(yes)yes.onclick=function(){resolveEI(code);};
-        if(no)no.onclick=manualCountry;
-        if(refusal)refusal.onclick=function(){showCard('<div class="archive-safety-stage"><strong>You do not have to share your country.</strong><p>Please contact your local emergency service or go to the nearest emergency department now. If possible, stay with someone you trust and ask them to help you reach support.</p></div>',0);};
+        if(yes)yes.onclick=function(){if(generation !== guideSafetyFlowGeneration) return;resolveEI(code);};
+        if(no)no.onclick=function(){if(generation !== guideSafetyFlowGeneration) return;manualCountry(generation);};
+        if(refusal)refusal.onclick=function(){if(generation !== guideSafetyFlowGeneration) return;showCard('<div class="archive-safety-stage"><strong>You do not have to share your country.</strong><p>Please contact your local emergency service or go to the nearest emergency department now. If possible, stay with someone you trust and ask them to help you reach support.</p></div>',0,generation);};
       },20);
     } catch(e) { if(generation === guideSafetyFlowGeneration) manualCountry(generation); }
   }
