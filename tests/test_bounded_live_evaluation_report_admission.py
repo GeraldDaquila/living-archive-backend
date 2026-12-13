@@ -7,6 +7,11 @@ SPEC = importlib.util.spec_from_file_location("bounded_runner", SCRIPT)
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 
+EVALUATOR = Path(__file__).resolve().parents[1] / "scripts" / "guide_candidate_live_evaluation.py"
+EVALUATOR_SPEC = importlib.util.spec_from_file_location("candidate_evaluator", EVALUATOR)
+EVALUATOR_MODULE = importlib.util.module_from_spec(EVALUATOR_SPEC)
+EVALUATOR_SPEC.loader.exec_module(EVALUATOR_MODULE)
+
 
 def valid_report():
     checks = [{"name": "visitor_answer", "passed": True, "detail": "ok"}]
@@ -352,3 +357,24 @@ def test_evaluator_atomic_publication_cleans_temp_file_on_failure():
     assert "try:" in helper and "temporary.replace(path)" in helper
     assert "temporary.unlink(missing_ok=True)" in helper
     assert "except OSError:" in helper
+
+
+def test_evaluator_atomic_publication_failure_preserves_prior_report_and_cleans_temp(tmp_path, monkeypatch):
+    target = tmp_path / "report.json"
+    target.write_text("prior checkpoint", encoding="utf-8")
+    original_replace = Path.replace
+
+    def fail_temp_replace(self, destination):
+        if self.name == target.name + ".tmp":
+            raise OSError("simulated evaluator replace failure")
+        return original_replace(self, destination)
+
+    monkeypatch.setattr(Path, "replace", fail_temp_replace)
+    try:
+        EVALUATOR_MODULE.atomic_write_json(target, {"checkpoint_state": "COMPLETED"})
+    except OSError as exc:
+        assert "simulated evaluator replace failure" in str(exc)
+    else:
+        raise AssertionError("evaluator publication failure must propagate")
+    assert target.read_text(encoding="utf-8") == "prior checkpoint"
+    assert not target.with_name(target.name + ".tmp").exists()
