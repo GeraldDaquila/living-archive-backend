@@ -34,7 +34,7 @@ def main():
                 "started_at": started, "finished_at": now(),
                 "exit_code": completed.returncode,
             }
-            output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+            output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             return completed.returncode
         report = {
             "report_schema_version": "runner-failure-1",
