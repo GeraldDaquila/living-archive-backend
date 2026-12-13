@@ -6,6 +6,8 @@ on:
     paths:
       - scripts/guide_candidate_live_evaluation.py
       - tests/test_candidate_live_evaluation_target.py
+      - scripts/run_bounded_guide_live_evaluation.py
+      - tests/test_bounded_live_evaluation_report_admission.py
       - .github/workflows/guide-candidate-live-evaluator-contract.yml
   pull_request:
     branches: [test/combined-safety-emergency-reset-reentry-2844]
@@ -31,5 +33,5 @@ jobs:
           python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
           pip install pytest
-      - name: Verify candidate URL guard rejects production and unsafe targets
-        run: pytest -q tests/test_candidate_live_evaluation_target.py
+      - name: Verify candidate URL guard and report admission contract
+        run: pytest -q tests/test_candidate_live_evaluation_target.py tests/test_bounded_live_evaluation_report_admission.py
