@@ -193,7 +193,7 @@ def validate_case(service: str, kind: str, payload: dict) -> str:
                 f"got {len(answer)} chars; expected {len(expected_v3)} chars; "
                 f"provider={payload.get('provider')}, processing={payload.get('processing')}, "
                 f"route_source={payload.get('route_source')}")
-        if "\\n\\n" in answer or "\\n" in answer or "\\r" in answer:
+        if "\\\\n\\\\n" in answer or "\\\\n" in answer or "\\\\r" in answer:
             raise AssertionError(f"{service} soul-direction v3 contains literal escaped paragraph breaks")
         if "\\n\\n" not in expected_v3 and "\\n" not in expected_v3:
             raise AssertionError("canonical soul-direction v3 registry answer lacks paragraph separators")
