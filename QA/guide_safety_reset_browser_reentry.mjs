@@ -70,6 +70,24 @@ try {
   });
   await page.addStyleTag({ content: css });
   await page.addScriptTag({ content: helper });
+  // Record every assignment to the country confirmation onclick so the test
+  // identifies which runtime source actually installs the retained handler.
+  await page.evaluate(() => {
+    const descriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "onclick");
+    if (!descriptor || !descriptor.set || !descriptor.get) return;
+    Object.defineProperty(HTMLElement.prototype, "onclick", {
+      configurable: descriptor.configurable,
+      enumerable: descriptor.enumerable,
+      get: descriptor.get,
+      set: function(handler) {
+        if (this.id === "archive-ei-country-yes") {
+          window.__qaCountryYesAssignments = window.__qaCountryYesAssignments || [];
+          window.__qaCountryYesAssignments.push({source:String(handler), stack:(new Error()).stack});
+        }
+        return descriptor.set.call(this, handler);
+      }
+    });
+  });
   // The markup/helper may set the scoped-loaded marker before the controller script executes.
   // Preserve the real boot path but clear this stale fixture marker before loading controller.
   await page.evaluate(() => {
@@ -127,6 +145,7 @@ try {
   });
   const retainedCountryYesType = await page.evaluate(() => typeof window.__qaRetainedCountryYes);
   console.log("RETAINED_CALLBACK_SOURCE", await page.evaluate(() => String(window.__qaRetainedCountryYes)));
+  console.log("COUNTRY_CALLBACK_ASSIGNMENTS", JSON.stringify(await page.evaluate(() => window.__qaCountryYesAssignments || [])));
   assert.equal(retainedCountryYesType, "function", "real country confirmation callback is retained in browser context for stale-owner regression");
   // Invoke the actual attached handler directly; this still exercises its
   // production closure/generation check and resolveEI path, without click races.
