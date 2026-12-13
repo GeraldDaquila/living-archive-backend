@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Manually invoked, bounded live response evaluation against an isolated QA candidate only."""
 from __future__ import annotations
-import argparse, hashlib, json, re, subprocess, sys, time, uuid\nfrom urllib.parse import urlparse
+import argparse, hashlib, json, re, subprocess, sys, time, uuid
+from urllib.parse import urlparse
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
