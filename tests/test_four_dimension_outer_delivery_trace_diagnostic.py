@@ -12,7 +12,7 @@ QUESTION = (
 )
 
 
-async def test_outer_delivery_trace_validator_reports_failure_reason(monkeypatch):
+def test_outer_delivery_trace_validator_reports_failure_reason(monkeypatch):
     recovery = four_dimension_integration_recovery_response()
     candidate = {
         "ok": True, "query": QUESTION, "intent": "TOPICAL_INQUIRY",
@@ -56,11 +56,11 @@ async def test_outer_delivery_trace_validator_reports_failure_reason(monkeypatch
 
     monkeypatch.setattr(main, "_use_request_boundary", inner)
     try:
-        await main._guide_outer_visitor_response_boundary(
+        asyncio.run(main._guide_outer_visitor_response_boundary(
             {"type": "http", "method": "POST", "path": "/api/query",
              "headers": [(b"content-type", b"application/json")]},
             receive, send,
-        )
+        ))
     except RuntimeError as exc:
         assert "final-delivery trace failed validation" in str(exc)
     assert reasons, "Expected validation failure reason to be captured"
