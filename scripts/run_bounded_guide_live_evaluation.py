@@ -22,6 +22,79 @@ def text_tail(value, limit=8000):
     return str(value)[-limit:]
 
 
+
+def validate_completed_report(report, expected_commit):
+    """Admit only a complete, terminal, internally reconciled evaluator report."""
+    if not isinstance(report, dict):
+        raise ValueError("report root must be an object")
+    required = ("report_schema_version", "checkpoint_state", "git_commit", "runtime_identity", "gold_standard_count", "heldout_count", "results", "provider_probe", "summary")
+    missing = [key for key in required if key not in report]
+    if missing:
+        raise ValueError(f"missing required report fields: {missing}")
+    if report.get("report_schema_version") != "1.2.0":
+        raise ValueError("unsupported evaluator report schema")
+    if report.get("checkpoint_state") != "COMPLETED":
+        raise ValueError("report checkpoint_state must be COMPLETED")
+    if report.get("git_commit") != expected_commit:
+        raise ValueError("evaluator report commit does not match expected runner commit")
+    runtime = report.get("runtime_identity")
+    if not isinstance(runtime, dict) or runtime.get("deployment_commit_sha") != expected_commit:
+        raise ValueError("runtime deployment SHA does not match expected commit")
+    results = report.get("results")
+    if not isinstance(results, list):
+        raise ValueError("results must be a list")
+    expected_total = report.get("gold_standard_count") + report.get("heldout_count")
+    if not isinstance(expected_total, int) or expected_total < 1 or len(results) != expected_total:
+        raise ValueError("result count does not reconcile with declared workload counts")
+    ids = []
+    for index, result in enumerate(results):
+        if not isinstance(result, dict):
+            raise ValueError(f"result {index} must be an object")
+        case_id, split, checks = result.get("benchmark_id"), result.get("split"), result.get("checks")
+        if not isinstance(case_id, str) or not case_id.strip():
+            raise ValueError(f"result {index} missing benchmark/case ID")
+        if split not in {"gold_standard", "held_out"}:
+            raise ValueError(f"result {index} has invalid split")
+        if not isinstance(checks, list) or not checks:
+            raise ValueError(f"result {index} must contain checks")
+        if any(not isinstance(item, dict) or not isinstance(item.get("passed"), bool) for item in checks):
+            raise ValueError(f"result {index} contains malformed check")
+        recomputed = all(item["passed"] for item in checks)
+        if result.get("passed") is not recomputed:
+            raise ValueError(f"result {index} passed flag does not match its checks")
+        ids.append(case_id)
+    if len(ids) != len(set(ids)):
+        raise ValueError("duplicate result case IDs")
+    gold = [item for item in results if item["split"] == "gold_standard"]
+    held = [item for item in results if item["split"] == "held_out"]
+    if len(gold) != report.get("gold_standard_count") or len(held) != report.get("heldout_count"):
+        raise ValueError("split counts do not reconcile with declared workload")
+    probe = report.get("provider_probe")
+    probe_checks = probe.get("provider_probe_checks") if isinstance(probe, dict) else None
+    if not isinstance(probe_checks, list) or not probe_checks:
+        raise ValueError("provider probe checks are missing or empty")
+    if any(not isinstance(item, dict) or not isinstance(item.get("passed"), bool) for item in probe_checks):
+        raise ValueError("provider probe contains malformed checks")
+    summary = report.get("summary")
+    if not isinstance(summary, dict):
+        raise ValueError("summary must be an object")
+    expected_summary = {
+        "gold_standards_passed": sum(item["passed"] for item in gold),
+        "gold_standards_total": len(gold),
+        "heldout_passed": sum(item["passed"] for item in held),
+        "heldout_total": len(held),
+        "failed_gold_standard_ids": [item["benchmark_id"] for item in gold if not item["passed"]],
+        "failed_heldout_ids": [item["benchmark_id"] for item in held if not item["passed"]],
+    }
+    for key, value in expected_summary.items():
+        if summary.get(key) != value:
+            raise ValueError(f"summary field {key} does not reconcile with results")
+    overall = all(item["passed"] for item in results) and all(item["passed"] for item in probe_checks)
+    if summary.get("overall_pass") is not overall or summary.get("overall_acceptance_pass") is not overall:
+        raise ValueError("overall pass flags do not reconcile with result and probe checks")
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", required=True)
@@ -30,6 +103,11 @@ def main():
     args = parser.parse_args()
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
+    # Remove prior-run output before launch so a failed evaluator cannot reuse stale evidence.
+    try:
+        output.unlink(missing_ok=True)
+    except OSError as exc:
+        parser.error(f\"Cannot establish fresh report output path: {exc}\")
     started = now()
     command = [
         sys.executable, "scripts/guide_candidate_live_evaluation.py",
@@ -47,15 +125,39 @@ def main():
         if evaluator_stderr:
             print(evaluator_stderr, file=sys.stderr, end="" if evaluator_stderr.endswith("\n") else "\n")
         if output.exists():
-            report = json.loads(output.read_text(encoding="utf-8"))
-            report["runner"] = {
-                "status": "COMPLETED" if completed.returncode == 0 else "EVALUATOR_FAILED",
-                "started_at": started, "finished_at": now(),
-                "exit_code": completed.returncode,
-                "evaluator_stderr_tail": evaluator_stderr,
-            }
-            output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            return completed.returncode
+            try:
+                report = json.loads(output.read_text(encoding="utf-8"))
+                if completed.returncode == 0:
+                    expected_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+                    validate_completed_report(report, expected_commit)
+                report["runner"] = {
+                    "status": "COMPLETED" if completed.returncode == 0 else "EVALUATOR_FAILED",
+                    "started_at": started, "finished_at": now(),
+                    "exit_code": completed.returncode,
+                    "evaluator_stderr_tail": evaluator_stderr,
+                }
+                if completed.returncode != 0 and isinstance(report.get("summary"), dict):
+                    report["summary"]["overall_pass"] = False
+                    report["summary"]["overall_acceptance_pass"] = False
+                output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                return completed.returncode
+            except (json.JSONDecodeError, OSError, ValueError, subprocess.CalledProcessError) as exc:
+                report = {
+                    "report_schema_version": "runner-failure-3",
+                    "status": "BLOCKED_REPORT_VALIDATION",
+                    "runner": {
+                        "status": "REPORT_REJECTED", "started_at": started, "finished_at": now(),
+                        "exit_code": completed.returncode,
+                        "evaluator_stdout_tail": evaluator_stdout,
+                        "evaluator_stderr_tail": evaluator_stderr,
+                    },
+                    "summary": {"overall_pass": False, "overall_acceptance_pass": False},
+                    "failure": f"Evaluator report failed admission validation: {type(exc).__name__}: {exc}",
+                    "interpretation": "This artifact is not acceptance evidence. Inspect evaluator output and repair the report contract.",
+                }
+                output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                print(json.dumps(report, ensure_ascii=False, indent=2))
+                return 1
         report = {
             "report_schema_version": "runner-failure-2",
             "status": "BLOCKED_NO_EVALUATOR_REPORT",
