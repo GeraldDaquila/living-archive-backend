@@ -1136,6 +1136,9 @@ async function submitSafetyFollowup() {
     return;
   }
 
+  // Bind this safety submission to the current Guide generation. Reset
+  // increments the generation and owns all state/UI in the new conversation.
+  var submissionGeneration = guideSafetyFlowGeneration;
   guideSafetySubmissionInFlight = true;
   button.disabled = true;
 
@@ -1172,6 +1175,9 @@ async function submitSafetyFollowup() {
         'safety-followup'
       );
 
+    // Do not let a response from a prior conversation generation publish.
+    if (submissionGeneration !== guideSafetyFlowGeneration) return;
+
     if (!res.ok) {
       throw new Error(
         'HTTP status ' +
@@ -1181,6 +1187,8 @@ async function submitSafetyFollowup() {
 
     var data =
       await res.json();
+
+    if (submissionGeneration !== guideSafetyFlowGeneration) return;
 
     /*
      * Safety follow-ups have their own serialized in-flight guard.
@@ -1259,6 +1267,8 @@ async function submitSafetyFollowup() {
 
   } catch (error) {
 
+    if (submissionGeneration !== guideSafetyFlowGeneration) return;
+
     guideConversationHistory.pop();
 
     if (responseText) {
@@ -1271,6 +1281,10 @@ async function submitSafetyFollowup() {
 
   } finally {
 
+    // Reset has already released the old lock and reset the old controls.
+    // A stale finally block must not clear a newer submission's lock or UI.
+    if (submissionGeneration !== guideSafetyFlowGeneration) return;
+
     guideSafetySubmissionInFlight = false;
     button.disabled = false;
 
@@ -1282,6 +1296,8 @@ async function submitSafetyFollowup() {
 
       window.setTimeout(
         function () {
+
+          if (submissionGeneration !== guideSafetyFlowGeneration) return;
 
           var currentInput =
             document.getElementById(
