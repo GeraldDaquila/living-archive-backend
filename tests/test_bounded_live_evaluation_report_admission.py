@@ -146,3 +146,36 @@ def test_runner_marks_automated_pass_as_human_review_pending():
     report["summary"]["overall_acceptance_pass"] = False
     assert report["summary"]["overall_pass"] is True
     assert report["summary"]["overall_acceptance_pass"] is False
+
+
+def test_rejects_case_ids_assigned_to_wrong_evaluation_split():
+    report = valid_report()
+    try:
+        MODULE.validate_completed_report(
+            report, "abc123", ["gold-1", "held-1"],
+            expected_gold_ids=["held-1"], expected_heldout_ids=["gold-1"],
+        )
+    except ValueError as exc:
+        assert "IDs do not match" in str(exc)
+    else:
+        raise AssertionError("correct IDs in wrong splits must be rejected")
+
+
+def test_rejects_duplicate_expected_workload_ids():
+    report = valid_report()
+    try:
+        MODULE.validate_completed_report(report, "abc123", ["gold-1", "gold-1"])
+    except ValueError as exc:
+        assert "duplicate case IDs" in str(exc)
+    else:
+        raise AssertionError("duplicate expected workload IDs must be rejected")
+
+
+def test_rejects_missing_expected_workload_id():
+    report = valid_report()
+    try:
+        MODULE.validate_completed_report(report, "abc123", ["gold-1", None])
+    except ValueError as exc:
+        assert "missing or invalid" in str(exc)
+    else:
+        raise AssertionError("missing expected workload IDs must be rejected")
