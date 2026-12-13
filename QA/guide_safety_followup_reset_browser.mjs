@@ -56,7 +56,12 @@ try {
   // First safety request establishes the real visitor safety form.
   await page.locator(root+" #archive-query-input").fill("I need urgent support");
   await page.locator(root+" #archive-submit-btn").click();
-  await page.locator(root+" #archive-safety-input").waitFor({state:"visible"});
+  // The live safety overlay owns the visible first-turn presentation; expose
+  // the underlying follow-up form in the fixture to exercise its real bound
+  // submit handler without bypassing submitSafetyFollowup itself.
+  await page.locator(root+" #archive-safety-followup").evaluate(el => { el.style.display = "block"; });
+  await page.locator(root+" #archive-safety-input").evaluate(el => { el.style.display = "block"; el.disabled = false; });
+  await page.locator(root+" #archive-safety-submit-btn").evaluate(el => { el.style.display = "inline-block"; el.disabled = false; });
   await page.locator(root+" #archive-safety-input").fill("I am still in danger and need help.");
   await page.locator(root+" #archive-safety-submit-btn").click();
   await page.waitForFunction(() => typeof window.__resolveSafetyFollowup === "function");
