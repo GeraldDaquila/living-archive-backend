@@ -35,7 +35,6 @@ try {
       }
       if (url.includes("/wp-json/living-archive/emergency/v1/resolve")) {
         window.__resolverCalls = (window.__resolverCalls || 0) + 1;
-        if (window.__resolverCalls === 1) { const data={location:{country:{value:"PH"}}}; return Promise.resolve({ok:true,status:200,json:()=>Promise.resolve(data),clone:()=>({json:()=>Promise.resolve(data)})}); }
         window.__resolverBody = JSON.parse(init.body);
         return new Promise(resolve => {
           window.__resolveResource = () => resolve({ok:true,status:200,json:()=>Promise.resolve({
@@ -49,14 +48,15 @@ try {
   });
   await page.locator(root+" #archive-query-input").fill("Urgent safety support");
   await page.locator(root+" #archive-submit-btn").click();
-  await page.locator(root+" #archive-safety-yes").waitFor({state:"visible"});
-  await page.locator(root+" #archive-safety-yes").click();
-  await page.locator(root+" #archive-ei-country-yes").waitFor({state:"visible"});
-  await page.locator(root+" #archive-ei-country-yes").click();
-  // Re-fire the stale country-confirmation element programmatically to model a rapid double click.
-  await page.evaluate(()=>document.querySelector("#archive-ei-country-yes")?.click());
+  await page.locator(root + " #archive-safety-followup").waitFor({state:"visible"});
+  const countryConfirm = page.locator(root + " #archive-safety-location-fields button").first();
+  await countryConfirm.waitFor({state:"visible"});
+  assert.match(await page.locator(root + " #archive-safety-location-fields").innerText(), /Philippines/);
+  await countryConfirm.click();
+  // A repeated click on the same control must not create a second resolver request.
+  await countryConfirm.evaluate(button => button.click());
   await page.waitForFunction(()=>typeof window.__resolveResource==="function");
-  assert.equal(await page.evaluate(()=>window.__resolverCalls),2,"country confirmation must start only one resource resolver request");
+  assert.equal(await page.evaluate(()=>window.__resolverCalls),1,"country confirmation must start only one resource resolver request");
   const sent = await page.evaluate(()=>window.__resolverBody);
   assert.equal(sent.location.user_confirmation,true,"resolver request must carry visitor confirmation");
   assert.equal(sent.location.explicit_country,"Philippines","visitor-confirmed locale suggestion must be sent as explicit country");
