@@ -39,9 +39,8 @@ try {
         safety_question:"Are you in immediate danger right now?",
         safety_state:"acute_followthrough", safety_release_ready:false, safety_resources:[]
       };
-      if (n === 1 || n === 3) return Promise.resolve(mockResponse(safety));
-      if (n === 2) return Promise.resolve(mockResponse({ok:true,query:"Fresh after reset",response:"Fresh ordinary response after reset."}));
-      if (n === 4) return new Promise(resolve => {
+      if (n === 1) return Promise.resolve(mockResponse(safety));
+      if (n === 2) return new Promise(resolve => {
         window.__resolveSafetyFollowup = () => resolve(mockResponse({
           ok:true, intent:"SAFETY_INTERRUPT",
           safety_message:"Stale safety follow-up must not appear after reset.",
@@ -49,6 +48,7 @@ try {
           safety_state:"acute_followthrough", safety_release_ready:false, safety_resources:[]
         }));
       });
+      if (n === 3) return Promise.resolve(mockResponse({ok:true,query:"Fresh after reset",response:"Fresh ordinary response after reset."}));
       return Promise.resolve(mockResponse({ok:true,response:"Unexpected extra request"}));
     };
   });
@@ -75,8 +75,8 @@ try {
     "stale safety follow-up must not republish response after reset");
   assert.equal(await page.locator(root+" #archive-safety-followup").evaluate(el=>el.style.display), "none",
     "stale safety follow-up must not recreate safety question");
-  assert.equal(await page.evaluate(() => window.__queryCalls), 1,
-    "only the initial safety request should have started before reset");
+  assert.equal(await page.evaluate(() => window.__queryCalls), 2,
+    "initial safety request and one safety follow-up should have started before reset");
 
   // A new ordinary query must still work after the stale safety completion.
   await page.locator(root+" #archive-query-input").fill("Fresh after reset");
