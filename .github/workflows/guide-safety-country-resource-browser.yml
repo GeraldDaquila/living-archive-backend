@@ -1,0 +1,29 @@
+name: Guide Safety Country Resource Browser Regression
+on:
+  push:
+    branches: [test/guide-safety-reset-browser-2847, integration/safety-recovery-main-20261213]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guide-safety-country-resource-browser-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-country-resource:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run confirmed-country resolver browser regression
+        run: node QA/guide_safety_country_resource_browser.mjs

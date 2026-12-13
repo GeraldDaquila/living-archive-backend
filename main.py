@@ -9740,6 +9740,28 @@ def _basic_inquiry_provider_exhaustion_response(query, interpretation, context_d
         _archive_contrast_recovery["model"] = "deterministic-evidence-boundary"
         return _archive_contrast_recovery
 
+    # This narrowly recognized conceptual family has a shared nine-check answer
+    # contract. Resolve it on provider exhaustion without inventing provider
+    # attribution or claiming it is a canonical Gold Star response.
+    from deterministic_answer_recovery import humility_spiritual_maturity_recovery
+    _humility_recovery = humility_spiritual_maturity_recovery(query)
+    if _humility_recovery:
+        return {
+            "response": _humility_recovery,
+            "doorway_title": "",
+            "doorway_url": "",
+            "doorway_rationale": "",
+            "recommendation": None,
+            "canonical_doorway": None,
+            "provider": "bounded_humility_spiritual_maturity_recovery",
+            "model": "deterministic-contract-recovery",
+            "answer_basis": {
+                "kind": "general_knowledge",
+                "label": "Bounded conceptual explanation",
+                "explanation": "A provider-independent explanation validated against the question-family contract; not presented as an official Living Archive doctrine or provider-generated answer.",
+            },
+        }
+
     result = _basic_inquiry_round1_deterministic_response(
         query, interpretation, _deterministic_context_data,
         recommendation_available=recommendation_available,
