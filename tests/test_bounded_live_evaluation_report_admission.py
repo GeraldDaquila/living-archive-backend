@@ -201,3 +201,29 @@ def test_admits_report_with_exact_evaluator_sequence_and_splits():
         expected_gold_ids=["gold-1"], expected_heldout_ids=["held-1"],
         expected_sequence=[("gold-1", "gold_standard"), ("held-1", "held_out")],
     ) is True
+
+
+def test_rejects_suite_or_registry_source_hash_mismatch():
+    report = valid_report()
+    report["evaluation_suite_file_sha256"] = "stale-hash"
+    try:
+        MODULE.validate_source_evidence(report, {
+            "evaluation_suite_file_sha256": "current-hash",
+        }, {})
+    except ValueError as exc:
+        assert "source hash" in str(exc)
+    else:
+        raise AssertionError("source hash drift must be rejected")
+
+
+def test_rejects_suite_or_registry_source_commit_mismatch():
+    report = valid_report()
+    report["registry_file_commit"] = "older-commit"
+    try:
+        MODULE.validate_source_evidence(report, {}, {
+            "registry_file_commit": "current-commit",
+        })
+    except ValueError as exc:
+        assert "source commit" in str(exc)
+    else:
+        raise AssertionError("source commit drift must be rejected")
