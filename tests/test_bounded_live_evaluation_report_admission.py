@@ -378,3 +378,80 @@ def test_evaluator_atomic_publication_failure_preserves_prior_report_and_cleans_
         raise AssertionError("evaluator publication failure must propagate")
     assert target.read_text(encoding="utf-8") == "prior checkpoint"
     assert not target.with_name(target.name + ".tmp").exists()
+
+
+def test_runner_reconciles_nonzero_exit_with_completed_report_claiming_pass(tmp_path, monkeypatch):
+    import json
+    import subprocess
+    import sys
+
+    output = tmp_path / "runner-report.json"
+    report = valid_report()
+
+    def fake_run(command, **kwargs):
+        output.write_text(json.dumps(report), encoding="utf-8")
+        return subprocess.CompletedProcess(command, 3, stdout="", stderr="evaluator failed")
+
+    monkeypatch.setattr(MODULE.subprocess, "run", fake_run)
+    monkeypatch.setattr(sys, "argv", ["runner", "--base-url", "https://candidate.invalid", "--output", str(output)])
+
+    exit_code = MODULE.main()
+    admitted = json.loads(output.read_text(encoding="utf-8"))
+
+    assert exit_code == 3
+    assert admitted["checkpoint_state"] == "COMPLETED"
+    assert admitted["runner"]["status"] == "EVALUATOR_FAILED"
+    assert admitted["runner"]["automated_evaluation_pass"] is False
+    assert admitted["runner"]["evidence_classification"] == "COMPLETED_DIAGNOSTIC_FAILURE"
+    assert admitted["summary"]["overall_pass"] is False
+    assert admitted["summary"]["overall_acceptance_pass"] is False
+    assert admitted["runner"]["acceptance_status"] == "HUMAN_REVIEW_PENDING"
+
+
+def test_runner_reconciles_zero_exit_with_completed_report_claiming_failure(tmp_path, monkeypatch):
+    import json
+    import subprocess
+    import sys
+
+    output = tmp_path / "runner-report.json"
+    report = valid_report()
+    report["results"][0]["checks"][0]["passed"] = False
+    report["results"][0]["passed"] = False
+    report["summary"]["gold_standards_passed"] = 0
+    report["summary"]["failed_gold_standard_ids"] = ["gold-1"]
+    report["summary"]["overall_pass"] = False
+    report["summary"]["overall_acceptance_pass"] = False
+
+    def fake_run(command, **kwargs):
+        output.write_text(json.dumps(report), encoding="utf-8")
+        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+
+    monkeypatch.setattr(MODULE.subprocess, "run", fake_run)
+    monkeypatch.setattr(sys, "argv", ["runner", "--base-url", "https://candidate.invalid", "--output", str(output)])
+    monkeypatch.setattr(MODULE.subprocess, "check_output", lambda *args, **kwargs: "abc123\n")
+    monkeypatch.setattr(MODULE, "validate_source_evidence", lambda *args, **kwargs: True)
+    monkeypatch.setattr(MODULE, "validate_completed_report", lambda *args, **kwargs: True)
+
+    # Registry/suite reads and workload construction are kept local and deterministic.
+    from unittest.mock import mock_open
+    original_open = Path.open
+    def fake_open(path, *args, **kwargs):
+        if str(path).endswith("guide_learning_evaluation_set.json"):
+            return mock_open(read_data=json.dumps({"cases": [{"case_id": "held-1"}]})).return_value
+        if str(path).endswith("guide_live_critical_evaluation_cases.json"):
+            return mock_open(read_data=json.dumps({"cases": []})).return_value
+        if str(path).endswith("gold_standard_registry.json"):
+            return mock_open(read_data=json.dumps({"records": [{"subsystem": "general-purpose-guide", "status": "USER_APPROVED_GOLD_STANDARD", "benchmark_id": "gold-1", "query": "q", "expected_response": "a"}]})).return_value
+        return original_open(path, *args, **kwargs)
+    monkeypatch.setattr(Path, "open", fake_open)
+    monkeypatch.setattr(Path, "read_bytes", lambda path: b"fixture-source")
+
+    exit_code = MODULE.main()
+    admitted = json.loads(output.read_text(encoding="utf-8"))
+
+    assert exit_code == 0
+    assert admitted["runner"]["status"] == "EVALUATOR_FAILED"
+    assert admitted["runner"]["automated_evaluation_pass"] is False
+    assert admitted["summary"]["overall_pass"] is False
+    assert admitted["summary"]["overall_acceptance_pass"] is False
+    assert admitted["runner"]["acceptance_status"] == "HUMAN_REVIEW_PENDING"
