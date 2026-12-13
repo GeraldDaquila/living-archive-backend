@@ -29,7 +29,8 @@ try {
           intent:"SAFETY_INTERRUPT", safety_message:"Let's focus on immediate safety.",
           safety_question:"Are you in immediate danger?", safety_state:"acute",
           safety_release_ready:false, safety_location_required:true, safety_resources:[]
-        };\n        return Promise.resolve({ok:true,status:200,json:()=>Promise.resolve(data),clone:()=>({json:()=>Promise.resolve(data)})});
+        };
+        return Promise.resolve({ok:true,status:200,json:()=>Promise.resolve(data),clone:()=>({json:()=>Promise.resolve(data)})});
       }
       if (url.includes("/wp-json/living-archive/emergency/v1/resolve")) {
         window.__resolverCalls = (window.__resolverCalls || 0) + 1;
