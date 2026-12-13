@@ -41,6 +41,8 @@ def test_outer_delivery_trace_validator_reports_failure_reason(monkeypatch):
     monkeypatch.setattr(gold_star_adjudication_trace, "validate_trace", capture)
 
     async def inner(scope, receive, send):
+        # Enter after the outer boundary establishes its request-local context.
+        main._gold_star_ledger.begin_composition_attempt()
         body = json.dumps(candidate).encode()
         await send({"type": "http.response.start", "status": 200,
                     "headers": [(b"content-type", b"application/json"),
@@ -54,15 +56,7 @@ def test_outer_delivery_trace_validator_reports_failure_reason(monkeypatch):
     async def send(message):
         pass
 
-    original_begin_attempt = main._gold_star_ledger.begin_composition_attempt
     monkeypatch.setattr(main, "_use_request_boundary", inner)
-    # Use the production ledger API to establish a request-local ordinal for
-    # the synthetic inner recovery; do not fabricate trace fields.
-    monkeypatch.setattr(
-        main._gold_star_ledger,
-        "begin_composition_attempt",
-        lambda: original_begin_attempt(),
-    )
     try:
         asyncio.run(main._guide_outer_visitor_response_boundary(
             {"type": "http", "method": "POST", "path": "/api/query",
