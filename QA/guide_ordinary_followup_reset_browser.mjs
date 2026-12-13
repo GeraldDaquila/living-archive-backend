@@ -34,7 +34,7 @@ try {
         return new Promise(resolve => {
           window.__qaResolveFollowup = () => resolve({
             ok: true, status: 200,
-            json: () => Promise.resolve({ok:true, response:"Stale follow-up answer should never be rendered."})
+            json: () => Promise.resolve({ok:true, response:"Stale follow-up answer should never be rendered."}), clone: () => ({json: () => Promise.resolve({ok:true, response:"Stale follow-up answer should never be rendered."})})
           });
         });
       }
@@ -43,7 +43,7 @@ try {
         : "Fresh request succeeded after reset.";
       return Promise.resolve({
         ok:true, status:200,
-        json:() => Promise.resolve({ok:true, query:payload.query, response:answer})
+        json:() => Promise.resolve({ok:true, query:payload.query, response:answer}), clone:() => ({json:() => Promise.resolve({ok:true, query:payload.query, response:answer})})
       });
     };
   });
