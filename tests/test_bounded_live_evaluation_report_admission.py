@@ -322,3 +322,17 @@ def test_atomic_json_publication_cleans_temp_and_preserves_destination_on_replac
         raise AssertionError("publication failure must propagate to caller")
     assert target.read_text(encoding="utf-8") == "prior destination"
     assert not target.with_name(target.name + ".tmp").exists()
+
+
+def test_runner_explicitly_surfaces_final_report_publication_failure():
+    source = SCRIPT.read_text(encoding="utf-8")
+    assert "FATAL_REPORT_PUBLICATION_FAILURE:" in source
+    assert "return 2" in source[source.index("FATAL_REPORT_PUBLICATION_FAILURE:"):]
+
+
+def test_runner_handles_publication_failures_for_success_rejection_and_timeout_paths():
+    source = SCRIPT.read_text(encoding="utf-8")
+    assert "final evaluator report could not be published" in source
+    assert "rejection artifact could not be published" in source
+    assert "timeout/no-report artifact could not be published" in source
+    assert source.count("except OSError") >= 2
