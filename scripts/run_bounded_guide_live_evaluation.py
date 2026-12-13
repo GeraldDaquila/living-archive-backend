@@ -150,15 +150,21 @@ def main():
                         selected = [ordered[round(index * (len(ordered) - 1) / (limit - 1))] for index in range(limit)]
                     expected_ids = [str(item.get("benchmark_id")) for item in selected] + [str(item.get("case_id")) for item in evaluator.get("cases", [])] + [str(item.get("case_id")) for item in critical.get("cases", [])]
                     validate_completed_report(report, expected_commit, expected_ids)
+                automated_pass = completed.returncode == 0 and bool(report.get("summary", {}).get("overall_pass"))
                 report["runner"] = {
-                    "status": "COMPLETED" if completed.returncode == 0 else "EVALUATOR_FAILED",
+                    "status": "AUTOMATED_EVALUATION_PASS" if automated_pass else "EVALUATOR_FAILED",
                     "started_at": started, "finished_at": now(),
                     "exit_code": completed.returncode,
+                    "automated_evaluation_pass": automated_pass,
+                    "human_review_status": "PENDING",
+                    "acceptance_status": "HUMAN_REVIEW_PENDING",
                     "evaluator_stderr_tail": evaluator_stderr,
                 }
-                if completed.returncode != 0 and isinstance(report.get("summary"), dict):
-                    report["summary"]["overall_pass"] = False
+                # A heuristic evaluator pass is not human/institutional acceptance.
+                if isinstance(report.get("summary"), dict):
                     report["summary"]["overall_acceptance_pass"] = False
+                    if not automated_pass:
+                        report["summary"]["overall_pass"] = False
                 output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
                 return completed.returncode
             except (json.JSONDecodeError, OSError, ValueError, subprocess.CalledProcessError) as exc:
