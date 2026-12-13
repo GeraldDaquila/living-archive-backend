@@ -43,9 +43,25 @@ jobs:
               raise SystemExit("Refusing deploy/evaluation target: production, mirror, or non-Render URL.")
           if not os.environ.get("RENDER_API_KEY"):
               raise SystemExit("Missing repository secret RENDER_API_KEY; no deployment was triggered.")
-          if not os.environ.get("RENDER_SERVICE_ID"):
-              raise SystemExit("Missing repository variable RENDER_SERVICE_ID; no deployment was triggered.")
+          expected_service = "srv-dcf2lv0m7kps73d0hlgg"
+          if os.environ.get("RENDER_SERVICE_ID") != expected_service:
+              raise SystemExit("RENDER_SERVICE_ID must identify the verified isolated candidate QA service; no deployment was triggered.")
           PY
+      - name: Verify Render service identity and autodeploy is disabled
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+        run: |
+          set -euo pipefail
+          service="$(curl --fail-with-body --silent --show-error \
+            --url "https://api.render.com/v1/services/${RENDER_SERVICE_ID}" \
+            --header "Authorization: Bearer ${RENDER_API_KEY}" \
+            --header "Accept: application/json")"
+          echo "$service" | jq '{id,name,repo,branch,autoDeploy,autoDeployTrigger}'
+          test "$(echo "$service" | jq -r '.id')" = "srv-dcf2lv0m7kps73d0hlgg"
+          test "$(echo "$service" | jq -r '.name')" = "living-archive-guide-candidate-qa-2863"
+          test "$(echo "$service" | jq -r '.repo')" = "https://github.com/GeraldDaquila/living-archive-backend"
+          test "$(echo "$service" | jq -r '.autoDeployTrigger')" = "off"
       - name: Trigger Render deploy of the exact checked-out SHA
         env:
           RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
