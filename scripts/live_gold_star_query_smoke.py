@@ -195,7 +195,7 @@ def validate_case(service: str, kind: str, payload: dict) -> str:
                 f"route_source={payload.get('route_source')}")
         if "\\\\n\\\\n" in answer or "\\\\n" in answer or "\\\\r" in answer:
             raise AssertionError(f"{service} soul-direction v3 contains literal escaped paragraph breaks")
-        if "\\n\\n" not in expected_v3 and "\\n" not in expected_v3:
+        if "\n\n" not in expected_v3 and "\n" not in expected_v3:
             raise AssertionError("canonical soul-direction v3 registry answer lacks paragraph separators")
         print(f"{service} owner-approved soul-direction v3 registry equality PASS; chars={len(answer)}")
     elif kind == "integration":
