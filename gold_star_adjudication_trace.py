@@ -375,7 +375,13 @@ def build_adjudication_trace(contribution: Any) -> dict[str, Any]:
         # Composer entry alone is not sufficient evidence that the seam ran.
         request["gold_star_seam_reached"] = True
         result["request_id"] = request["request_id"]
-        result["attempt_ordinal"] = request.get("current_attempt_ordinal")
+        # Deterministic recovery can enter the outer delivery boundary without
+        # ever starting a provider composition attempt. Preserve request-level
+        # correlation, but do not serialize a null attempt ordinal: the trace
+        # contract permits this field only when an actual attempt was counted.
+        attempt_ordinal = request.get("current_attempt_ordinal")
+        if type(attempt_ordinal) is int and attempt_ordinal >= 1:
+            result["attempt_ordinal"] = attempt_ordinal
     _CURRENT_ATTEMPT_TRACE.set(result)
     return result
 
