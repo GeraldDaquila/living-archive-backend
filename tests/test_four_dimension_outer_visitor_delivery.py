@@ -75,6 +75,7 @@ async def _deliver_four_dimension_recovery():
 
     original_inner = main._use_request_boundary
     original_finalizer_inner = main._guide_finalize_visitor_payload_inner
+    original_restore_doorway = main._guide_restore_verified_doorway
     finalizer_observation = {}
 
     def observe_inner_finalizer(payload, query):
@@ -90,9 +91,23 @@ async def _deliver_four_dimension_recovery():
         finalizer_observation.update({"before_chars": len(before), "after_chars": len(after), "edits": edits[:8]})
         return result
 
+    def observe_restore_doorway(payload, query):
+        before = str(payload.get("response") or payload.get("answer") or "") if isinstance(payload, dict) else ""
+        result = original_restore_doorway(payload, query)
+        after = str(result.get("response") or result.get("answer") or "") if isinstance(result, dict) else ""
+        matcher = difflib.SequenceMatcher(a=before, b=after, autojunk=False)
+        edits = [
+            {"tag": tag, "before": before[i1:i2], "after": after[j1:j2]}
+            for tag, i1, i2, j1, j2 in matcher.get_opcodes()
+            if tag != "equal"
+        ]
+        finalizer_observation["doorway_restore"] = {"before_chars": len(before), "after_chars": len(after), "edits": edits[:8]}
+        return result
+
     try:
         main._use_request_boundary = inner
         main._guide_finalize_visitor_payload_inner = observe_inner_finalizer
+        main._guide_restore_verified_doorway = observe_restore_doorway
         await main._guide_outer_visitor_response_boundary(
             {"type": "http", "method": "POST", "path": "/api/query",
              "headers": [(b"content-type", b"application/json")]},
@@ -101,6 +116,7 @@ async def _deliver_four_dimension_recovery():
     finally:
         main._use_request_boundary = original_inner
         main._guide_finalize_visitor_payload_inner = original_finalizer_inner
+        main._guide_restore_verified_doorway = original_restore_doorway
 
     start = next(item for item in sent if item.get("type") == "http.response.start")
     body = b"".join(
