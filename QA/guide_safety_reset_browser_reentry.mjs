@@ -91,6 +91,7 @@ try {
     .replace("resetButton.addEventListener('click', function (event) {", "window.__qaResetListenerInstallReached = true; resetButton.addEventListener('click', function (event) { window.__qaResetListenerCallbackEntered = true;")
     .replace("resetButton.addEventListener('click', function (event) {", "window.__qaResetListenerInstallReached = true; resetButton.addEventListener('click', function (event) { window.__qaResetListenerCallbackEntered = true;")
     .replace("handleResponseControl();", "window.__qaResetHandlerEntered = true; handleResponseControl();");
+    .replace("if(yes)yes.onclick=function(){if(ownerGeneration === guideSafetyGeneration)resolveEI(code);};", "if(yes)yes.onclick=function(){window.__qaCountryYesTrace=window.__qaCountryYesTrace||[];window.__qaCountryYesTrace.push({phase:'callback-entry',captured:ownerGeneration,current:guideSafetyGeneration,connected:yes.isConnected,handlerId:window.__qaCountryYesHandlerId||null});if(ownerGeneration === guideSafetyGeneration){window.__qaCountryYesTrace.push({phase:'guard-pass',captured:ownerGeneration,current:guideSafetyGeneration});resolveEI(code);}else{window.__qaCountryYesTrace.push({phase:'guard-block',captured:ownerGeneration,current:guideSafetyGeneration});}}; window.__qaCountryYesHandlerId=(window.__qaCountryYesHandlerId||0)+1;window.__qaCountryYesTrace.push({phase:'callback-bound',captured:ownerGeneration,current:guideSafetyGeneration,handlerId:window.__qaCountryYesHandlerId});");
   assert.ok(instrumentedController.includes("window.__qaBootRootFound"), "boot-root instrumentation matched controller source");
   assert.ok(instrumentedController.includes("window.__qaResetBindingReached"), "reset-binding instrumentation matched controller source");
   assert.notEqual(instrumentedController, controller, "controller instrumentation changed candidate source");
@@ -142,7 +143,7 @@ try {
   await page.evaluate(() => window.__qaRetainedCountryYes());
   await page.waitForTimeout(50);
   const emergencyCallsAfterRetainedCallback = await page.evaluate(() => window.__qaEmergencyResolveCount);
-  console.log("RETAINED_CALLBACK_DIAGNOSTIC", JSON.stringify(await page.evaluate(() => ({calls:window.__qaEmergencyResolveCount,resetGeneration:window.__qaResetGenerationTrace||[],resetHandler:window.__qaResetHandlerDiagnostic||null,retainedNodeConnected:window.__qaRetainedCountryNode?.isConnected,retainedNodeId:window.__qaRetainedCountryNode?.id}))));
+  console.log("COUNTRY_YES_CALLBACK_TRACE", JSON.stringify(await page.evaluate(() => window.__qaCountryYesTrace || [])));\n  console.log("RETAINED_CALLBACK_DIAGNOSTIC", JSON.stringify(await page.evaluate(() => ({calls:window.__qaEmergencyResolveCount,resetGeneration:window.__qaResetGenerationTrace||[],resetHandler:window.__qaResetHandlerDiagnostic||null,retainedNodeConnected:window.__qaRetainedCountryNode?.isConnected,retainedNodeId:window.__qaRetainedCountryNode?.id}))));
   assert.equal(emergencyCallsAfterRetainedCallback, emergencyCallsAtReset, "retained country-confirmation callback must not launch a new emergency lookup after reset");
   console.log("SHOW_CARD_TRACE", JSON.stringify(await page.evaluate(() => window.__qaShowCardTrace || [])));
   console.log("CARD_MUTATION_TRACE", JSON.stringify(await page.evaluate(() => window.__qaSafetyCardMutations || [])));

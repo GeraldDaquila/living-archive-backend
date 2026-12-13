@@ -73,6 +73,10 @@ var guideSafetySubmissionInFlight = false;
 var guideSafetyLocationRequired = false;
 var guideSafetyCountry = '';
 var guideSafetyLocationRefused = false;
+var guideSafetyInferredCountry = '';
+var guideSafetyCountryConfirmed = false;
+var guideSafetyResourceLookupInFlight = false;
+var guideSafetyCountrySuggestionDeclined = false;
 
 var guideRequestSequence = 0;
 var guideActiveRequestToken = 0;
@@ -708,6 +712,66 @@ function setSafetyFollowupVisible(
   }, 100);
 }
 
+async function resolveSafetyCountryResource(country, actionButton, requestToken) {
+  var confirmedCountry = String(country || '').trim();
+  if (!confirmedCountry || guideSafetyResourceLookupInFlight) return;
+  var token = typeof requestToken === 'number' ? requestToken : guideActiveRequestToken;
+  guideSafetyResourceLookupInFlight = true;
+  if (actionButton) {
+    actionButton.disabled = true;
+    actionButton.textContent = 'Finding verified contact…';
+  }
+  try {
+    var response = await fetch('https://geralddaquila.com/wp-json/living-archive/emergency/v1/resolve', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        service_need: 'general_emergency',
+        safety_state: guideSafetyState || 'acute',
+        location: { explicit_country: confirmedCountry, user_confirmation: true }
+      })
+    });
+    if (guideActiveRequestToken !== token) return;
+    if (!response.ok) throw new Error('Emergency Intelligence unavailable');
+    var payload = await response.json();
+    if (guideActiveRequestToken !== token) return;
+    var selection = payload && payload.selection ? payload.selection : {};
+    var primary = selection.primary;
+    if (selection.selection_status !== 'SELECTED' || !primary || !String(primary.number || '').trim()) {
+      throw new Error('No verified resource available');
+    }
+    var resource = {
+      title: primary.display_name || 'Emergency assistance',
+      phone: primary.number,
+      service_type: Array.isArray(primary.service_types) ? primary.service_types[0] : '',
+      priority: primary.presentation_priority || 0,
+      source: primary._verification && primary._verification.source || '',
+      verification: primary._verification && primary._verification.status || ''
+    };
+    if (guideActiveRequestToken !== token) return;
+    guideSafetyCountry = confirmedCountry;
+    guideSafetyLocationRequired = false;
+    guideSafetyCountryConfirmed = true;
+    var resourceBox = document.getElementById('archive-safety-resources');
+    if (resourceBox) {
+      resourceBox.innerHTML = renderSafetyResources([resource]);
+      resourceBox.style.display = 'block';
+    }
+    var fields = document.getElementById('archive-safety-location-fields');
+    if (fields) fields.remove();
+    setSafetyFollowupVisible(guideSafetyQuestion, guideSafetyActive);
+  } catch (error) {
+    if (guideActiveRequestToken !== token) return;
+    if (actionButton) {
+      actionButton.disabled = false;
+      actionButton.textContent = 'Find verified emergency contact';
+    }
+  } finally {
+    if (guideActiveRequestToken !== token) return;
+    guideSafetyResourceLookupInFlight = false;
+  }
+}
+
 function syncSafetyLocationFields() {
 
   var wrapper = document.getElementById('archive-safety-followup');
@@ -721,6 +785,61 @@ function syncSafetyLocationFields() {
     guideSafetyCountry = '';
     guideSafetyLocationRefused = false;
     return;
+  }
+
+  if (!guideSafetyCountry && !guideSafetyLocationRefused && !guideSafetyCountryConfirmed && !guideSafetyCountrySuggestionDeclined) {
+    var locale = String((navigator.languages && navigator.languages[0]) || navigator.language || '');
+    var region = '';
+    try {
+      if (typeof Intl !== 'undefined' && Intl.Locale) region = String(new Intl.Locale(locale).region || '').toUpperCase();
+    } catch (ignoreLocale) {}
+    if (!region) {
+      var localeMatch = locale.match(/[-_]([A-Z]{2})$/i);
+      if (localeMatch) region = localeMatch[1].toUpperCase();
+    }
+    if (region) {
+      var inferred = region;
+      try {
+        if (typeof Intl !== 'undefined' && Intl.DisplayNames) inferred = new Intl.DisplayNames([locale || 'en'], { type: 'region' }).of(region) || region;
+      } catch (ignoreDisplayName) {}
+      guideSafetyInferredCountry = inferred;
+      if (existing) existing.remove();
+      existing = document.createElement('div');
+      existing.id = 'archive-safety-location-fields';
+      existing.style.margin = '0 0 12px';
+      existing.style.padding = '12px 14px';
+      existing.style.border = '1px solid #cfcfcf';
+      existing.style.borderRadius = '12px';
+      existing.style.background = '#fff';
+      var suggestion = document.createElement('div');
+      suggestion.textContent = 'Your language settings suggest ' + inferred + '. Is that your country? This is only a suggestion.';
+      suggestion.style.fontWeight = '600';
+      suggestion.style.lineHeight = '1.45';
+      existing.appendChild(suggestion);
+      ['Yes', 'No'].forEach(function(choice) {
+        var confirmButton = document.createElement('button');
+        confirmButton.type = 'button';
+        confirmButton.textContent = choice;
+        confirmButton.style.minHeight = '42px';
+        confirmButton.style.margin = '10px 8px 0 0';
+        confirmButton.addEventListener('click', function() {
+          if (choice === 'Yes') {
+            guideSafetyCountry = inferred;
+            guideSafetyCountryConfirmed = true;
+            resolveSafetyCountryResource(inferred, confirmButton, guideActiveRequestToken);
+          } else {
+            guideSafetyInferredCountry = '';
+            guideSafetyCountryConfirmed = false;
+            guideSafetyCountrySuggestionDeclined = true;
+            existing.remove();
+            syncSafetyLocationFields();
+          }
+        });
+        existing.appendChild(confirmButton);
+      });
+      wrapper.insertBefore(existing, input);
+      return;
+    }
   }
 
   if (!existing) {
@@ -1042,6 +1161,7 @@ async function submitSafetyFollowup() {
     return;
   }
 
+  var safetyRequestToken = guideActiveRequestToken;
   guideSafetySubmissionInFlight = true;
   button.disabled = true;
 
@@ -1087,6 +1207,9 @@ async function submitSafetyFollowup() {
 
     var data =
       await res.json();
+
+    /* A reset/new request invalidates safety follow-up publication too. */
+    if (guideActiveRequestToken !== safetyRequestToken) return;
 
     /*
      * Safety follow-ups have their own serialized in-flight guard.
@@ -1165,6 +1288,7 @@ async function submitSafetyFollowup() {
 
   } catch (error) {
 
+    if (guideActiveRequestToken !== safetyRequestToken) return;
     guideConversationHistory.pop();
 
     if (responseText) {
@@ -1177,6 +1301,7 @@ async function submitSafetyFollowup() {
 
   } finally {
 
+    if (guideActiveRequestToken !== safetyRequestToken) return;
     guideSafetySubmissionInFlight = false;
     button.disabled = false;
 
@@ -1446,7 +1571,17 @@ function configureResponseControl(
 
 function resetGuideConversationHistory() {
 
+  /* Invalidate every in-flight main-query response before clearing shared state. */
+  guideActiveRequestToken = ++guideRequestSequence;
+
   guideConversationHistory = [];
+
+  /*
+   * Release the ordinary follow-up lock for the newly reset generation.
+   * The stale request's finally block is deliberately fenced and cannot
+   * release this lock on behalf of an older generation.
+   */
+  guideOrdinaryFollowupInFlight = false;
 
   guideSafetyActive = false;
   guideSafetyQuestion = '';
@@ -1455,6 +1590,10 @@ function resetGuideConversationHistory() {
   guideSafetyLocationRequired = false;
   guideSafetyCountry = '';
   guideSafetyLocationRefused = false;
+  guideSafetyInferredCountry = '';
+  guideSafetyCountryConfirmed = false;
+  guideSafetyResourceLookupInFlight = false;
+  guideSafetyCountrySuggestionDeclined = false;
 }
 
 function handleResponseControl() {
@@ -1549,6 +1688,12 @@ async function submitOrdinaryFollowup(panel, input, button, status) {
   var answer = String(input.value || '').trim();
   if (!answer) { input.focus(); return; }
 
+  /*
+   * Bind this follow-up to the current conversation generation. Reset may
+   * happen while either transport await is pending; stale work must not
+   * publish into the new/cleared conversation or alter its shared controls.
+   */
+  var requestToken = guideActiveRequestToken;
   guideOrdinaryFollowupInFlight = true;
   button.disabled = true;
   button.textContent = 'Sending…';
@@ -1562,8 +1707,11 @@ async function submitOrdinaryFollowup(panel, input, button, status) {
       conversation_continuation: true
     }, 'guide-followup');
 
+    if (requestToken !== guideActiveRequestToken) return;
     if (!res.ok) throw new Error('HTTP status ' + res.status);
     var data = await res.json();
+
+    if (requestToken !== guideActiveRequestToken) return;
 
     if (hasAuthoritativeSafetyPayload(data)) {
       guideConversationHistory.push({
@@ -1623,14 +1771,21 @@ async function submitOrdinaryFollowup(panel, input, button, status) {
       turns: guideConversationHistory.length
     });
   } catch (error) {
+    if (requestToken !== guideActiveRequestToken) return;
     guideConversationHistory.pop();
     status.textContent = 'Your reply could not be sent just now. Please try again.';
     console.error('The Guide ordinary follow-up failed.', error);
   } finally {
-    guideOrdinaryFollowupInFlight = false;
-    if (button.isConnected) {
-      button.disabled = false;
-      button.textContent = 'Reply';
+    /*
+     * A stale request must not release the in-flight lock or re-enable the
+     * old reply button after reset/new-generation work has started.
+     */
+    if (requestToken === guideActiveRequestToken) {
+      guideOrdinaryFollowupInFlight = false;
+      if (button.isConnected) {
+        button.disabled = false;
+        button.textContent = 'Reply';
+      }
     }
   }
 }
@@ -1715,7 +1870,7 @@ function renderGuideAnswer(response) {
   return '<p>' + escapeHtml(text).replace(/\r?\n/g, '<br>') + '</p>';
 }
 
-function useGuideSubmit(event) {
+async function useGuideSubmit(event) {
 
   event.preventDefault();
 
@@ -1762,9 +1917,6 @@ function useGuideSubmit(event) {
     return;
   }
 
-  var requestToken = ++guideRequestSequence;
-  guideActiveRequestToken = requestToken;
-
   if (guideSafetyActive) {
 
     var safetyInput =
@@ -1780,6 +1932,8 @@ function useGuideSubmit(event) {
   }
 
   resetGuideConversationHistory();
+  var requestToken = ++guideRequestSequence;
+  guideActiveRequestToken = requestToken;
   guideLastRecommendation = null;
 
   guideConversationHistory.push({
@@ -1827,6 +1981,9 @@ function useGuideSubmit(event) {
     });
   }
 
+  /* Reset/newer submission may win while this request yields for paint. */
+  if (guideActiveRequestToken !== requestToken) return;
+
   if (responseControls) {
     responseControls.style.display =
       'none';
@@ -1863,6 +2020,9 @@ function useGuideSubmit(event) {
 
     var data =
       await res.json();
+
+    /* A reset or newer request owns the UI now; stale responses must not publish. */
+    if (guideActiveRequestToken !== requestToken) return;
 
     /* ============================================================
        SITEWIDE SAFETY BOUNDARY
@@ -2140,23 +2300,27 @@ function useGuideSubmit(event) {
         responseText.dataset.guideResponseQuery = query;
       }
 
+      if (guideActiveRequestToken !== requestToken) return;
       guideConversationHistory.push({
         role: 'assistant',
         content: data.response
       });
 
+      if (guideActiveRequestToken !== requestToken) return;
       try {
         renderAuthoritativeRecommendation(data);
       } catch (recommendationError) {
         console.error('The Guide answer rendered, but its optional recommendation UI failed.', recommendationError);
       }
 
+      if (guideActiveRequestToken !== requestToken) return;
       try {
         renderOrdinaryFollowupPanel(data.response);
       } catch (followupError) {
         console.error('The Guide answer rendered, but its optional follow-up UI failed.', followupError);
       }
 
+      if (guideActiveRequestToken !== requestToken) return;
       try {
         configureResponseControl(data.response);
         if (responseControls) responseControls.style.display = 'flex';
@@ -2166,6 +2330,7 @@ function useGuideSubmit(event) {
 
     } else {
 
+      if (guideActiveRequestToken !== requestToken) return;
       responseText.innerHTML =
         '<p>No matching pathways found.</p>';
     }
@@ -2174,7 +2339,7 @@ function useGuideSubmit(event) {
 
     console.error('The Guide request failed before a complete answer could be rendered.', error);
 
-    if (responseText) {
+    if (guideActiveRequestToken === requestToken && responseText) {
       responseText.innerHTML =
         "<p style='color: #b91c1c;'>" +
         "The Guide could not complete this request. Please try again." +
@@ -2182,6 +2347,8 @@ function useGuideSubmit(event) {
     }
 
   } finally {
+
+    if (guideActiveRequestToken !== requestToken) return;
 
     submitBtn.disabled = false;
 
