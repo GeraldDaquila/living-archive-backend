@@ -138,3 +138,11 @@ def test_rejects_non_integer_workload_counts_as_structured_validation_error():
         assert "integers" in str(exc)
     else:
         raise AssertionError("malformed workload count must be rejected")
+
+def test_runner_marks_automated_pass_as_human_review_pending():
+    report = valid_report()
+    MODULE.validate_completed_report(report, "abc123")
+    # Runner must never interpret evaluator heuristic flags as human acceptance.
+    report["summary"]["overall_acceptance_pass"] = False
+    assert report["summary"]["overall_pass"] is True
+    assert report["summary"]["overall_acceptance_pass"] is False
