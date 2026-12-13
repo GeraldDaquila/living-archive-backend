@@ -470,6 +470,7 @@ def test_timeout_report_discards_stale_success_and_acceptance_claims(tmp_path, m
     report["summary"]["overall_acceptance_pass"] = True
     report["summary"]["partial_evidence_only"] = False
     report["runner"] = {"status": "AUTOMATED_EVALUATION_PASS", "automated_evaluation_pass": True}
+    report["results"][0]["final_acceptance"] = True
 
     def timeout_run(command, **kwargs):
         output.write_text(json.dumps(report), encoding="utf-8")
@@ -487,6 +488,8 @@ def test_timeout_report_discards_stale_success_and_acceptance_claims(tmp_path, m
     assert admitted["summary"]["overall_pass"] is False
     assert admitted["summary"]["overall_acceptance_pass"] is False
     assert admitted["summary"]["partial_evidence_only"] is True
-    assert admitted["status"] != "EVALUATION_PASSED"
+    assert admitted["status"] == "INTERRUPTED_BY_RUNNER_DEADLINE"
+    assert admitted["results"][0]["checkpoint_only"] is True
+    assert admitted["results"][0]["final_acceptance"] is False
     assert admitted["runner"].get("automated_evaluation_pass") is None
     assert admitted["runner"].get("acceptance_status") is None
