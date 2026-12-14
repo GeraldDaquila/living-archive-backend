@@ -467,7 +467,7 @@ def main():
                 "status": "BLOCKED_EVALUATOR_DEADLINE",
                 "runner": {
                     "status": "TIMED_OUT", "started_at": started, "finished_at": now(),
-                    "deadline_seconds": args.deadline_seconds,
+                    "deadline_seconds": effective_deadline_seconds,
                     "evaluator_stdout_tail": evaluator_stdout,
                     "evaluator_stderr_tail": evaluator_stderr,
                 },
