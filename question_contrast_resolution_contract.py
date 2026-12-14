@@ -7,22 +7,22 @@ import re
 from typing import Any, Dict
 
 _CONTRAST = re.compile(
-    r"\\b(?:rather than|instead of|different from|versus|vs\\.?|difference between|distinguish(?:ing)?|contrast(?:ing)?|compared with)\\b",
+    r"\b(?:rather than|instead of|different from|versus|vs\.?|difference between|distinguish(?:ing)?|contrast(?:ing)?|compared with)\b",
     re.IGNORECASE,
 )
 _QUESTION_ECHO = re.compile(
-    r"\\b(?:the question about|this question)\\b.{0,180}\\b(?:can be approached|should be approached|can be answered)\\b",
+    r"\b(?:the question about|this question)\b.{0,180}\b(?:can be approached|should be approached|can be answered)\b",
     re.IGNORECASE,
 )
 _GENERIC_PROCESS_CUES = (
-    re.compile(r"\\bfirst identifying the main issue\\b", re.IGNORECASE),
-    re.compile(r"\\bthe next step is to examine\\b", re.IGNORECASE),
-    re.compile(r"\\bask which evidence would distinguish\\b", re.IGNORECASE),
+    re.compile(r"\bfirst identifying the main issue\b", re.IGNORECASE),
+    re.compile(r"\bthe next step is to examine\b", re.IGNORECASE),
+    re.compile(r"\bask which evidence would distinguish\b", re.IGNORECASE),
 )
 
 def evaluate_contrast_resolution(query: Any, answer: Any) -> Dict[str, Any]:
-    q = re.sub(r"\\s+", " ", str(query or "")).strip()
-    a = re.sub(r"\\s+", " ", str(answer or "")).strip()
+    q = re.sub(r"\s+", " ", str(query or "")).strip()
+    a = re.sub(r"\s+", " ", str(answer or "")).strip()
     if not q or not a or not _CONTRAST.search(q):
         return {"status": "not_applicable", "reason": "not_a_contrast_question"}
     process_cue_count = sum(bool(cue.search(a)) for cue in _GENERIC_PROCESS_CUES)
@@ -45,12 +45,12 @@ def evaluate_contrast_resolution(query: Any, answer: Any) -> Dict[str, Any]:
 # Order-independent lexical cue check: valid paraphrases may mention the two
 # accountability modes in either order or use intervening explanatory wording.
 _ACCOUNTABILITY_CONTRAST = re.compile(
-    r"(?=.*\\baccountability\\b)(?=.*\\b(?:developmental|development)\\b)(?=.*\\bpunitive\\b)",
+    r"(?=.*\baccountability\b)(?=.*\b(?:developmental|development)\b)(?=.*\bpunitive\b)",
     re.IGNORECASE,
 )
 
 def is_accountability_contrast_question(query: Any) -> bool:
-    q = re.sub(r"\\s+", " ", str(query or "")).strip()
+    q = re.sub(r"\s+", " ", str(query or "")).strip()
     return bool(_ACCOUNTABILITY_CONTRAST.search(q))
 
 def accountability_contrast_recovery_response() -> str:
