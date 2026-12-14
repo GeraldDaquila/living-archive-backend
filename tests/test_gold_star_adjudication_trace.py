@@ -1075,3 +1075,27 @@ def test_wp3_path_capture_metadata_preserves_trace_and_correlation():
     assert metadata["request_correlation_id"] == body["request_correlation_id"]
     assert metadata["provider_route_trace"] == body["provider_route_trace"]
     assert metadata["request_id"] == "visitor-req-1"
+
+
+def test_outer_deterministic_recovery_trace_allows_request_without_composition_attempt():
+    token = trace.begin_request_context("fedcba9876543210fedcba9876543210")
+    try:
+        # The outer visitor boundary may receive an already-recovered answer
+        # without entering the provider composer. Request correlation exists,
+        # but there is no truthful composition-attempt ordinal to attach.
+        recovery_trace = trace.build_adjudication_trace({"candidates": []})
+        assert recovery_trace["request_id"] == "fedcba9876543210fedcba9876543210"
+        assert "attempt_ordinal" not in recovery_trace
+        assert trace.validate_trace(recovery_trace)["valid"]
+
+        delivered = trace.mark_final_delivery(
+            recovery_trace,
+            provider_candidate_delivered=False,
+            final_provenance="deterministic_recovery",
+        )
+        assert delivered["final_delivery"] == "deterministic_or_unresolved_replacement"
+        assert delivered["final_provenance"] == "deterministic_recovery"
+        assert "attempt_ordinal" not in delivered
+        assert trace.validate_trace(delivered)["valid"]
+    finally:
+        trace.end_request_context(token)

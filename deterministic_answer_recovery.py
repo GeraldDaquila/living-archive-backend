@@ -27,6 +27,28 @@ def _clean(value):
     return "\n\n".join(part for part in paragraphs if part)
 
 
+
+def humility_spiritual_maturity_recovery(query):
+    """Answer only the recognized humility/maturity relationship family using its shared quality contract."""
+    from humility_spiritual_maturity_contract import (
+        is_humility_spiritual_maturity_question,
+        evaluate_humility_spiritual_maturity_response,
+    )
+    if not is_humility_spiritual_maturity_question(query):
+        return None
+    answer = (
+        "Humility supports spiritual maturity because it keeps a person willing to learn, "
+        "make an honest self-appraisal, accept correction, and remain open to others. "
+        "Spiritual maturity is visible in lived conduct: responsibility, accountability, "
+        "and care in relationships, rather than a status someone claims. Humility is not "
+        "self-erasure, diminished self-worth, self-contempt, passivity, blind obedience, "
+        "or automatic compliance; it does not mean surrendering appropriate boundaries. "
+        "The relationship is conditional, not automatic. Humility alone does not guarantee "
+        "maturity; it must be expressed in how a person acts."
+    )
+    report = evaluate_humility_spiritual_maturity_response(query, answer)
+    return answer if report.get("applies") and report.get("passed") else None
+
 def _subject(question):
     value = _clean(question).rstrip(" ?.!;:")
     value = re.sub(
