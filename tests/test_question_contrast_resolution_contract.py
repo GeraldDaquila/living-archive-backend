@@ -32,6 +32,14 @@ class ContrastResolutionContractTests(unittest.TestCase):
         self.assertEqual(result["status"], "fail")
         self.assertEqual(result["reason"], "contrast_answer_missing_requested_distinction")
 
+    def test_question_echo_plus_generic_process_shell_fails(self):
+        result = evaluate_contrast_resolution(QUESTION, GENERIC_SCREENSHOT_ANSWER)
+        self.assertEqual(result["status"], "fail")
+        self.assertEqual(
+            result["reason"],
+            "generic_process_template_repeats_question_without_resolving_contrast",
+        )
+
     def test_substantive_contrast_answer_passes(self):
         result = evaluate_contrast_resolution(QUESTION, SUBSTANTIVE_ANSWER)
         self.assertEqual(result["status"], "pass")
