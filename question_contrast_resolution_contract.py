@@ -50,6 +50,24 @@ def evaluate_contrast_resolution(query: Any, answer: Any) -> Dict[str, Any]:
 
     terms = [meaningful_terms(side) for side in sides]
     folded = a.casefold()
+
+    # A visitor answer that simply quotes the contrast in a framing sentence
+    # and then gives generic research-process advice has not resolved it.
+    # Detect the known generic shell by its process-only language, independent
+    # of the fact that it repeats both contrast terms from the question.
+    generic_process_shell = bool(re.search(
+        r"\\b(?:the question about|this question)\\b.{0,180}\\b(?:can be approached|should be approached|can be answered)\\b"
+        r"|\\b(?:first identifying the main issue|the next step is to examine|ask which evidence would distinguish)\\b",
+        folded,
+    ))
+    if generic_process_shell:
+        return {
+            "status": "fail",
+            "reason": "generic_process_template_repeats_question_without_resolving_contrast",
+            "side_term_coverage": [False, False],
+            "relational_explanation": False,
+            "semantic_certification": False,
+        }
     addressed = [bool(side_terms) and any(term in folded for term in side_terms) for side_terms in terms]
     relation = bool(_RELATIONAL_EXPLANATION.search(folded))
     if all(addressed) and relation:
