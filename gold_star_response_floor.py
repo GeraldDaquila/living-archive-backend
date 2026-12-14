@@ -549,10 +549,22 @@ def apply_response_floor_boundary(
     # Narrow deterministic recovery for accountability developmental-vs-punitive contrast.
     # Exact Gold Star answers are immutable; ordinary recovery requires full revalidation.
     if not exact_standard and is_accountability_contrast_question(query):
+        # A visitor-facing standards rejection may arrive as HTTP 200 with a
+        # nonempty response and a not_applicable floor. Treat that known generic
+        # rejection shell as a recovery trigger, not as a successful answer.
+        candidate_text = " ".join(
+            str(payload.get(key) or "").strip()
+            for key in ANSWER_KEYS
+        ).casefold()
+        generic_standards_rejection = (
+            "could not provide an answer that met its response standards" in candidate_text
+            or "did not provide an answer that met its response standards" in candidate_text
+        )
         if floor_result.get("status") in {"fail", "not_applicable"} and (
             final_status >= 400
             or not any(str(payload.get(key) or "").strip() for key in ANSWER_KEYS)
             or floor_result.get("status") == "fail"
+            or generic_standards_rejection
         ):
             recovery_answer = accountability_contrast_recovery_response()
             recovery_payload = dict(safe_payload)
