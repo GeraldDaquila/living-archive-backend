@@ -10,7 +10,7 @@ import re
 from typing import Any, Dict
 
 _CONTRAST = re.compile(
-    r"\b(?:rather than|instead of|versus|vs\.?|difference between|distinguish(?:ing)?|contrast(?:ing)?|compared with)\b",
+    r"\b(?:rather than|instead of|different from|versus|vs\.?|difference between|distinguish(?:ing)?|contrast(?:ing)?|compared with)\b",
     re.IGNORECASE,
 )
 _RELATIONAL_EXPLANATION = re.compile(
