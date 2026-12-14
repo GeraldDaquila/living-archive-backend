@@ -235,3 +235,47 @@ def test_four_dimension_integration_repair_still_requires_floor_revalidation():
     assert outcome["attempts"] == 1
     assert outcome["revalidation_reason"] == "four_dimension_integration_task_fit_not_demonstrated"
     assert result["response"] == original["response"]
+
+
+def test_contrast_floor_failure_is_eligible_only_with_explicit_repair_criterion():
+    floor = {
+        "status": "fail",
+        "reason": "question_contrast_not_resolved",
+        "contrast_resolution": {"failed_checks": ["contrast_resolution_not_demonstrated"]},
+    }
+    result = repair_eligibility(
+        floor, "guide_basic_inquiry", "normal", True, False, 100.0, now=90.0,
+    )
+    assert result["eligible"] is True
+    assert result["failed_criterion"] == "question_contrast_not_resolved"
+    assert result["failed_checks"] == ["contrast_resolution_not_demonstrated"]
+    assert result["max_attempts"] == 1
+
+
+def test_contrast_failure_without_explicit_check_remains_ineligible():
+    result = repair_eligibility(
+        {"status": "fail", "reason": "question_contrast_not_resolved"},
+        "guide_basic_inquiry", "normal", True, False, 100.0, now=90.0,
+    )
+    assert result["eligible"] is False
+    assert result["reason"] == "contrast_failure_codes_unavailable"
+
+
+def test_contrast_repair_still_requires_full_floor_revalidation():
+    from gold_star_bounded_repair import run_bounded_repair
+    calls = []
+    original = {"response": "Generic process shell."}
+    result, outcome = run_bounded_repair(
+        original,
+        {"eligible": True, "failed_criterion": "question_contrast_not_resolved",
+         "failed_checks": ["contrast_resolution_not_demonstrated"]},
+        compose_once=lambda: calls.append("once") or {"response": "Still generic."},
+        sanitize_response=lambda value: value,
+        validate_candidate=lambda candidate: {"status": "fail", "reason": "question_contrast_not_resolved"},
+        is_cross_question_leak=lambda value: False,
+        contains_unsafe_markup=lambda value: False,
+    )
+    assert calls == ["once"]
+    assert outcome["status"] == "failed"
+    assert outcome["attempts"] == 1
+    assert result["response"] == original["response"]
