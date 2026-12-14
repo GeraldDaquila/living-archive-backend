@@ -19,6 +19,10 @@ REPAIRABLE_FAILURES = frozenset({
     # answerable, but the first candidate did not satisfy its explicit structure.
     # Permit one constrained repair, then re-run the same response-floor contract.
     "four_dimension_integration_task_fit_not_demonstrated",
+    # Contrast-shell rejection is a detectable answer-composition defect. Allow
+    # one repair only when the floor supplies its explicit criterion, then
+    # require the identical full floor to pass before admission.
+    "question_contrast_not_resolved",
 })
 
 
@@ -38,6 +42,20 @@ def repair_eligibility(
         return {"version": VERSION, "eligible": False, "reason": "no_enforceable_defect", "max_attempts": MAX_REPAIR_ATTEMPTS}
     failure = str(floor_result.get("reason") or "")
     failed_checks: list[str] = []
+    if failure == "question_contrast_not_resolved":
+        contrast = floor_result.get("contrast_resolution")
+        raw_checks = contrast.get("failed_checks") if isinstance(contrast, dict) else None
+        if isinstance(raw_checks, list):
+            failed_checks = [
+                value for value in raw_checks
+                if isinstance(value, str) and re.fullmatch(r"[a-z0-9_]{1,64}", value)
+            ][:8]
+        if not failed_checks:
+            return {
+                "version": VERSION, "eligible": False,
+                "reason": "contrast_failure_codes_unavailable",
+                "failed_criterion": failure, "max_attempts": MAX_REPAIR_ATTEMPTS,
+            }
     if failure == "supported_semantic_contract_failed":
         semantic = floor_result.get("semantic_enforcement")
         raw_checks = semantic.get("failed_checks") if isinstance(semantic, dict) else None
