@@ -290,3 +290,49 @@ def test_composer_maps_contrast_check_to_direct_answer_instruction():
     assert "Answer the visitor directly" in instruction
     assert "process advice instead of resolving" in instruction
     assert "internal check names" in instruction
+
+
+def test_accountability_contrast_failure_flows_through_directed_repair_and_full_floor():
+    """Integration regression for the screenshot's exact visitor question."""
+    from gold_star_response_floor import evaluate_response_floor
+    from question_contrast_resolution_contract import evaluate_contrast_resolution
+    from general_guide_composition import _build_semantic_repair_instruction
+    from gold_star_bounded_repair import repair_eligibility, run_bounded_repair
+
+    question = "What makes accountability developmental rather than punitive?"
+    generic = (
+        "The question about What makes accountability developmental rather than punitive "
+        "can be approached by first identifying the main issue. The next step is to examine "
+        "the relevant facts. Ask which evidence would distinguish the alternatives."
+    )
+    initial_floor = evaluate_response_floor(question, {"ok": True, "response": generic})
+    assert initial_floor["status"] == "fail"
+    assert initial_floor["reason"] == "question_contrast_not_resolved"
+
+    decision = repair_eligibility(
+        initial_floor, "guide_basic_inquiry", "normal", True, False, 100.0, now=90.0,
+    )
+    assert decision["eligible"] is True
+    instruction = _build_semantic_repair_instruction(decision["failed_checks"])
+    assert "Answer the visitor directly" in instruction
+
+    repaired = (
+        "Punitive accountability focuses on assigning fault and imposing a penalty. "
+        "Developmental accountability holds the person responsible while using the incident "
+        "to learn, repair harm, build capability, and prevent recurrence. The distinction is "
+        "not consequences versus no consequences: proportionate consequences may remain, "
+        "but they are paired with correction and follow-up. Developmental accountability "
+        "must not excuse repeated harm or deny affected people protection."
+    )
+    candidate = {"ok": True, "response": repaired}
+    result, outcome = run_bounded_repair(
+        {"ok": True, "response": generic}, decision,
+        compose_once=lambda: candidate,
+        sanitize_response=lambda value: value,
+        validate_candidate=lambda payload: evaluate_response_floor(question, payload),
+        is_cross_question_leak=lambda value: False,
+        contains_unsafe_markup=lambda value: False,
+    )
+    assert outcome["status"] == "repaired"
+    assert outcome["attempts"] == 1
+    assert result["response"] == repaired
