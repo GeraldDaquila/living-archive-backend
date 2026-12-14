@@ -29,6 +29,8 @@ class ContrastResolutionContractTests(unittest.TestCase):
         result = evaluate_contrast_resolution(QUESTION, GENERIC_SCREENSHOT_ANSWER)
         self.assertEqual(result["status"], "fail")
         self.assertEqual(result["reason"], "generic_process_template_repeats_question_without_resolving_contrast")
+        self.assertEqual(result["failed_checks"], ["contrast_resolution_not_demonstrated"])
+        self.assertIn("Answer the requested contrast directly", result["repair_instruction"])
 
     def test_substantive_answer_is_not_claimed_semantically_certified(self):
         result = evaluate_contrast_resolution(QUESTION, SUBSTANTIVE_ANSWER)
