@@ -164,6 +164,19 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
         return {"version": VERSION, "status": "fail", "reason": "generic_nonanswer"}
     if not str(query or "").strip():
         return {"version": VERSION, "status": "fail", "reason": "missing_query_context"}
+    # Query-sensitive contrast resolution: a fluent generic process template is
+    # not an answer to a question asking what distinguishes X from Y. This is a
+    # narrow task-fit gate, not a universal response shape or paragraph quota.
+    if not exact_standard:
+        contrast_contract = evaluate_contrast_resolution(query, answer)
+        if contrast_contract.get("status") == "fail":
+            return {
+                "version": VERSION,
+                "status": "fail",
+                "reason": "question_contrast_not_resolved",
+                "contrast_resolution": contrast_contract,
+                "semantic_certification": False,
+            }
     # This contract is enforced at the outer visitor response floor as well as
     # inside provider parsing. It therefore covers deterministic recovery,
     # cache reuse, compatibility paths, and late response transformations.
