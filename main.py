@@ -17428,7 +17428,14 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
         _floor_preview,
         payload.get("route_source") or "guide_basic_inquiry",
         reasoning_mode,
-        bool(composition_result),
+        bool(composition_result) or (
+            not (_final_gold_standard is not None)
+            and str(payload.get("route_source") or "guide_basic_inquiry") == "guide_basic_inquiry"
+            and _floor_preview.get("reason") in {
+                "generic_nonanswer",
+                "question_contrast_not_resolved",
+            }
+        ),
         composition_repair_attempted,
         request_deadline,
         exact_standard=_final_gold_standard is not None,
