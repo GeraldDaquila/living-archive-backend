@@ -715,6 +715,29 @@ def test_contrast_generic_shell_is_replaced_by_revalidated_recovery_at_shared_fi
     assert payload["gold_star_v2_quality_floor"]["semantic_certification"] is False
 
 
+def test_accountability_http_200_generic_standards_rejection_triggers_recovery():
+    from gold_star_response_floor import apply_response_floor_boundary
+    from question_contrast_resolution_contract import accountability_contrast_recovery_response
+    from tests.test_question_contrast_resolution_contract import QUESTION
+
+    generic_rejection = (
+        "The Guide could not provide an answer that met its response standards. "
+        "Please try rephrasing your question."
+    )
+    payload, status = apply_response_floor_boundary(
+        QUESTION,
+        {"ok": True, "query": QUESTION, "response": generic_rejection},
+        200,
+    )
+    assert status == 200
+    assert payload["ok"] is True
+    assert payload["response"] == accountability_contrast_recovery_response()
+    assert payload["response"] != generic_rejection
+    assert payload["visitor_transport_recovery"]["status"] == "recovered"
+    assert payload["visitor_transport_recovery"]["recovery_kind"] == "accountability_contrast_answer"
+    assert payload["gold_star_v2_quality_floor"]["status"] == "pass"
+
+
 def test_exact_standard_answer_skips_contrast_detector_and_is_not_rewritten():
     from unittest.mock import patch
     from gold_star_response_floor import apply_response_floor_boundary
