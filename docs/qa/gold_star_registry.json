@@ -14437,6 +14437,109 @@
       },
       "doorway_note": "No continuation card or canonical doorway was captured with this chat-reviewed response; doorway remains NOT_EVALUATED.",
       "reasoning_family": "discernment_of_inner_impulses_without_emotional_certainty"
+    },
+    {
+      "benchmark_id": "general-guide-accountability-developmental-vs-punitive-2026-12-14",
+      "status": "USER_APPROVED_GOLD_STANDARD",
+      "subsystem": "general-purpose-guide",
+      "gold_star_number": null,
+      "query": "What makes accountability developmental rather than punitive?",
+      "expected_response": "Accountability becomes developmental rather than punitive when it is framed as a learning process that supports growth, rather than as a mechanism that merely assigns blame or imposes sanctions. In a developmental model, the focus is on identifying the underlying causes of an issue, understanding the person's intentions and constraints, and collaboratively designing steps to improve future performance. The goal is to strengthen skills, build trust, and reinforce positive behavior, so that mistakes become opportunities for reflection and skill-building.\n\nIn contrast, a punitive approach treats errors as violations to be punished. It emphasizes punishment, deterrence, and compliance, often without addressing why the mistake occurred or how the individual can change. Punishment can erode motivation, create fear, and discourage honest reporting, whereas developmental accountability encourages transparency and continuous improvement.\n\nKey distinctions:\n\n• Purpose — Developmental accountability seeks growth; punitive accountability seeks control.\n• Feedback — Developmental feedback is constructive, specific, and future-oriented; punitive feedback is often vague, judgmental, and past-focused.\n• Relationship — Developmental accountability builds a partnership between the individual and the organization; punitive accountability can create a hierarchical, adversarial dynamic.\n• Outcome — Developmental accountability leads to skill enhancement and stronger engagement; punitive accountability may reduce performance and increase turnover.\n\nWhen designing accountability systems, choose mechanisms that emphasize learning, support, and shared responsibility. This shifts the culture from blame to improvement, making accountability a developmental tool rather than a punitive one.",
+      "expected_doorway": null,
+      "doorway_status": "NOT_APPROVED_NO_CANONICAL_URL_VERIFIED",
+      "doorway_note": "Live screenshot shows a continuation titled Community Accountability Systems, but no canonical destination URL has been verified in this admission. Do not invent or grant doorway authority.",
+      "rating_out_of_10": 9.2,
+      "approval_state": "User reviewed the live visitor-facing response screenshot and explicitly instructed Stage 2 elevation to Gold Star and merge to main on 2026-12-14.",
+      "user_reviewed_response": true,
+      "explicit_user_elevation_approval": true,
+      "elevation_approval_evidence": "User instruction: “continue and elevate as gold star to main. follow the 2-stage elevation process (you are on stage 2).” The user had supplied the live visitor screenshot showing the exact question and substantive answer.",
+      "assertions": [
+        "Directly distinguishes developmental accountability from punitive accountability through purpose, feedback, relationship, and outcome.",
+        "Explains developmental accountability as learning, growth, cause understanding, skill-building, trust, and future improvement rather than blame alone.",
+        "Contrasts punishment, deterrence, and compliance with transparency and continuous improvement, while not claiming all consequences are inherently invalid.",
+        "Provides a useful four-dimension distinction that makes the answer practical for organizational accountability design.",
+        "Ends with a coherent system-design implication: emphasize learning, support, and shared responsibility to shift culture from blame toward improvement."
+      ],
+      "provenance": {
+        "source": "User-provided screenshot of the live Guide visitor response reviewed and approved for Gold Star elevation.",
+        "source_ref": "Visitor-facing production screenshot supplied in this conversation on 2026-12-14.",
+        "evidence_boundary": "Screenshot establishes the displayed question and answer and the user's explicit Stage 2 elevation instruction. It does not independently establish request correlation, runtime recovery provenance, exact provider/model identity, canonical doorway URL, cross-question transfer, or active runtime contribution.",
+        "source_date": "2026-12-14",
+        "live_render_verification": {
+          "status": "USER_SUPPLIED_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+          "visitor_question": "What makes accountability developmental rather than punitive?",
+          "evidence": "Screenshot supplied by user after retest showed substantive answer rather than generic response-standards rejection.",
+          "evidence_boundary": "Live visitor quality and exact displayed answer are visually supported. Runtime branch/request provenance remains separately unverified."
+        }
+      },
+      "freeze_policy": "immutable_user_approved_gold_standard",
+      "known_theme": "accountability, developmental versus punitive practice, learning, blame, sanctions, feedback, organizational relationships, engagement, continuous improvement",
+      "runtime_transfer": false,
+      "gold_star_capabilities": {
+        "generation_class": "user_approved_live_exemplar",
+        "standalone_response_quality_exemplar": true,
+        "exact_answer_authority": true,
+        "exact_question_only_serving": true,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
+        "reasoning_family": "developmental_accountability_vs_punitive_control",
+        "transferable_discipline": "Standalone exact-question response exemplar only. No cross-question transfer, active quality contribution, deterministic fallback eligibility, or adaptive runtime transfer is granted by this admission.",
+        "abstention_boundary": "Do not apply this answer or its four distinctions as a universal framework to unrelated accountability questions. Consider context, harm, fairness, due process, proportional consequences, affected people, and evidence. No active quality contribution, deterministic fallback eligibility, or runtime/adaptive transfer is authorized.",
+        "runtime_adaptive_transfer": false
+      },
+      "reasoning_family": "developmental_accountability_vs_punitive_control",
+      "transferable_lesson": "A useful distinction between developmental and punitive accountability turns on whether the system primarily seeks learning and future capacity or control through blame and sanction; examine purpose, feedback, relationship, and outcome.",
+      "transfer_boundary": "Exact-question-only serving of the immutable approved answer. No cross-question transfer, active quality contribution, deterministic fallback eligibility, or display serial.",
+      "related_question_variants": [
+        "How is developmental accountability different from punishment?",
+        "How can accountability help people learn from mistakes?",
+        "How should an organization hold people accountable without creating a blame culture?"
+      ],
+      "user_approved_at": "2026-12-14",
+      "numbering_status": "UNASSIGNED",
+      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+      "numbering_unassigned_reason": "User authorized Gold Star elevation; no display serial allocation was requested.",
+      "admission_boundary": "Immutable user-approved exact-question answer authority only. No cross-question transfer, active quality contribution, deterministic fallback eligibility, or display serial.",
+      "question_family_review": {
+        "family_id": "qf-accountability-developmental-vs-punitive-2026-12-14",
+        "classification": "NEW_QUESTION_FAMILY",
+        "reviewed_by": "technical-director-review",
+        "reviewed_at": "2026-12-14",
+        "rationale": "The user explicitly reviewed the live visitor response and approved Stage 2 elevation. The exact response is admitted as a standalone exemplar only; no transfer or runtime contribution is authorized.",
+        "related_benchmark_ids": []
+      },
+      "quality_adjudication_v3": {
+        "status": "PRELIMINARY_PASS_PENDING_INDEPENDENT_REVIEW",
+        "rubric_version": "3.0",
+        "reviewed_by": "technical-director-review",
+        "reviewed_at": "2026-12-14",
+        "dimension_scores": {
+          "prose": 4.6,
+          "structure": 4.7,
+          "coherence": 4.7,
+          "question_fit_competence": 4.8,
+          "discernment_epistemic_integrity": 4.5,
+          "resolution_practical_utility": 4.7,
+          "continuity_developmental_value": 4.5,
+          "adaptive_learning_integrity": 4.5
+        },
+        "dimension_rationales": {
+          "prose": "Clear, readable, and reasonably economical; terms are consistently used and the four distinctions are easy to scan.",
+          "structure": "Moves from thesis to contrast, then four dimensions, and concludes with a practical system-design implication.",
+          "coherence": "The purpose, feedback, relationship, and outcome distinctions reinforce the central learning-versus-control contrast without internal contradiction.",
+          "question_fit_competence": "Directly answers what makes accountability developmental rather than punitive and explains the mechanisms rather than offering generic encouragement.",
+          "discernment_epistemic_integrity": "The response is conceptual and does not claim empirical proof; some broad effects such as turnover and motivation would benefit from contextual qualification.",
+          "resolution_practical_utility": "The four-part distinction and closing design implication give readers a usable lens for organizational accountability practices.",
+          "continuity_developmental_value": "The answer closes on a relevant practical implication and avoids an unverified canonical doorway or engagement bait.",
+          "adaptive_learning_integrity": "This record explicitly limits authority to the exact question and does not grant cross-question transfer, fallback, or runtime contribution."
+        },
+        "criterion_level_rationale": "The answer's thesis is that accountability becomes developmental when it is designed around learning and future capacity rather than blame and sanction. Its distinctive mechanism is a four-dimensional contrast—purpose, feedback, relationship, and outcome—followed by an actionable systems-design implication. Its main limitation is that several general claims about motivation, honest reporting, performance, and turnover are stated broadly without empirical citation or contextual qualification. It is materially more useful than a generic 'be constructive' answer because it names operational dimensions that can guide system design.",
+        "evidence_basis": "The exact answer is transcribed from the user-provided live visitor screenshot. This is a conceptual response; empirical claims are not independently source-verified in this admission.",
+        "question_fit_summary": "The answer resolves the actual comparative question and gives a practical organizing distinction for accountability design.",
+        "exact_question_sha256": "aa9d0157e32b4fb926bc7fa892f16ea21e17fd6915c35386b8d942e4f5d18233",
+        "exact_response_sha256": "afc1b03d4f917acfd22fb3c104ca46370d8c21bd31b734f65c8b8b22d6608b4a",
+        "authority_boundary": "Quality adjudication is preliminary pending independent review. Owner approval and this registry candidate do not independently grant production runtime transfer, active contribution, fallback, or serial authority."
+      }
     }
   ],
   "last_reconciliation_note": "Owner approved v3 response and explicitly requested it supersede the older same-question versions. Version supersession map designates v3 current/preferred while preserving older immutable records as historical. v3 remains standalone response-quality exemplar only; no exact-answer authority, deterministic fallback, active runtime contribution, runtime transfer, serial, or doorway granted.",
