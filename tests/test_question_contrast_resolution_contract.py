@@ -30,7 +30,7 @@ class ContrastResolutionContractTests(unittest.TestCase):
     def test_generic_screenshot_template_fails_to_resolve_contrast(self):
         result = evaluate_contrast_resolution(QUESTION, GENERIC_SCREENSHOT_ANSWER)
         self.assertEqual(result["status"], "fail")
-        self.assertEqual(result["reason"], "contrast_answer_missing_requested_distinction")
+        self.assertEqual(result["reason"], "generic_process_template_repeats_question_without_resolving_contrast")
 
     def test_question_echo_plus_generic_process_shell_fails(self):
         result = evaluate_contrast_resolution(QUESTION, GENERIC_SCREENSHOT_ANSWER)
