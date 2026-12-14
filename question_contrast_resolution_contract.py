@@ -34,6 +34,13 @@ def evaluate_contrast_resolution(query: Any, answer: Any) -> Dict[str, Any]:
         return {
             "status": "fail",
             "reason": "generic_process_template_repeats_question_without_resolving_contrast",
+            "failed_checks": ["contrast_resolution_not_demonstrated"],
+            "repair_instruction": (
+                "Answer the requested contrast directly: define the distinct roles or " 
+                "criteria of both sides, explain the difference or mechanism, and state " 
+                "a meaningful boundary or practical implication. Do not give process " 
+                "advice in place of the answer."
+            ),
             "semantic_certification": False,
         }
     # This lexical contract cannot reliably prove semantic resolution. Leave
