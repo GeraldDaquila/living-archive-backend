@@ -560,11 +560,12 @@ def apply_response_floor_boundary(
             "could not provide an answer that met its response standards" in candidate_text
             or "did not provide an answer that met its response standards" in candidate_text
         )
-        if floor_result.get("status") in {"fail", "not_applicable"} and (
-            final_status >= 400
-            or not any(str(payload.get(key) or "").strip() for key in ANSWER_KEYS)
-            or floor_result.get("status") == "fail"
-            or generic_standards_rejection
+        if generic_standards_rejection or (
+            floor_result.get("status") in {"fail", "not_applicable"} and (
+                final_status >= 400
+                or not any(str(payload.get(key) or "").strip() for key in ANSWER_KEYS)
+                or floor_result.get("status") == "fail"
+            )
         ):
             recovery_answer = accountability_contrast_recovery_response()
             recovery_payload = dict(safe_payload)
