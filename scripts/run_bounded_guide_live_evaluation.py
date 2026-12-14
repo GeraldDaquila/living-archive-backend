@@ -2,6 +2,7 @@
 """Run the live guide evaluator with a hard deadline and guaranteed failure evidence."""
 from __future__ import annotations
 import argparse
+import hashlib
 import json
 import subprocess
 import sys
