@@ -27,36 +27,29 @@ SUBSTANTIVE_ANSWER = (
 
 
 class ContrastResolutionContractTests(unittest.TestCase):
-    def test_generic_screenshot_template_fails_to_resolve_contrast(self):
+    def test_generic_screenshot_template_fails(self):
         result = evaluate_contrast_resolution(QUESTION, GENERIC_SCREENSHOT_ANSWER)
         self.assertEqual(result["status"], "fail")
         self.assertEqual(result["reason"], "generic_process_template_repeats_question_without_resolving_contrast")
 
-    def test_question_echo_plus_generic_process_shell_fails(self):
-        result = evaluate_contrast_resolution(QUESTION, GENERIC_SCREENSHOT_ANSWER)
-        self.assertEqual(result["status"], "fail")
-        self.assertEqual(
-            result["reason"],
-            "generic_process_template_repeats_question_without_resolving_contrast",
-        )
-
-    def test_substantive_contrast_answer_passes(self):
+    def test_substantive_answer_is_not_claimed_semantically_certified(self):
         result = evaluate_contrast_resolution(QUESTION, SUBSTANTIVE_ANSWER)
-        self.assertEqual(result["status"], "pass")
+        self.assertEqual(result["status"], "not_applicable")
+        self.assertEqual(result["reason"], "no_known_generic_process_shell")
 
-    def test_different_from_question_form_is_supported(self):
+    def test_alternate_contrast_question_is_not_false_rejected(self):
         result = evaluate_contrast_resolution(
             "How is coaching different from punishment?",
             "Coaching develops capability, whereas punishment primarily imposes a consequence."
         )
-        self.assertEqual(result["status"], "pass")
+        self.assertEqual(result["status"], "not_applicable")
 
-    def test_difference_between_question_form_is_supported(self):
+    def test_difference_between_form_is_not_false_rejected(self):
         result = evaluate_contrast_resolution(
             "What is the difference between punishment and coaching?",
             "Punishment imposes a consequence, while coaching develops capability and supports learning."
         )
-        self.assertEqual(result["status"], "pass")
+        self.assertEqual(result["status"], "not_applicable")
 
     def test_noncontrast_question_is_not_applicable(self):
         result = evaluate_contrast_resolution(
@@ -64,13 +57,6 @@ class ContrastResolutionContractTests(unittest.TestCase):
             "Institutional memory preserves knowledge and context across changes in staff."
         )
         self.assertEqual(result["status"], "not_applicable")
-
-    def test_brief_direct_contrast_answer_can_pass(self):
-        result = evaluate_contrast_resolution(
-            "How is coaching different from punishment?",
-            "Coaching develops capability, whereas punishment primarily imposes a consequence."
-        )
-        self.assertEqual(result["status"], "pass")
 
 
 if __name__ == "__main__":
