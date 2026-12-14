@@ -279,3 +279,14 @@ def test_contrast_repair_still_requires_full_floor_revalidation():
     assert outcome["status"] == "failed"
     assert outcome["attempts"] == 1
     assert result["response"] == original["response"]
+
+
+def test_composer_maps_contrast_check_to_direct_answer_instruction():
+    from general_guide_composition import _build_semantic_repair_instruction
+
+    instruction = _build_semantic_repair_instruction(
+        ["contrast_resolution_not_demonstrated"]
+    )
+    assert "Answer the visitor directly" in instruction
+    assert "process advice instead of resolving" in instruction
+    assert "internal check names" in instruction
