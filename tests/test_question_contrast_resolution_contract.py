@@ -1,6 +1,9 @@
 """Regression tests for query-sensitive contrast answer resolution."""
 import unittest
-from question_contrast_resolution_contract import (\n    evaluate_contrast_resolution,\n    is_accountability_contrast_question,\n)
+from question_contrast_resolution_contract import (
+    evaluate_contrast_resolution,
+    is_accountability_contrast_question,
+)
 
 QUESTION = "What makes accountability developmental rather than punitive?"
 GENERIC_SCREENSHOT_ANSWER = (
