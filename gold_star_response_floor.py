@@ -39,6 +39,8 @@ from social_mechanism_grounding_contract import (
     has_grounded_mechanism_example,
 )
 
+from question_contrast_resolution_contract import evaluate_contrast_resolution
+
 VERSION = "2.3"
 SEMANTIC_SHADOW_VERSION = "1.2"
 SEMANTIC_ENFORCED_QUESTION_TYPES = frozenset({"institutional_learning_failure", "conceptual_relationship", "comparison", "lived_reflective_inquiry", "epistemic_distress", "epistemic_distress_guidance", "technical_cache_integrity", "discernment_under_overload"})
