@@ -14,7 +14,7 @@ _CONTRAST = re.compile(
     re.IGNORECASE,
 )
 _RELATIONAL_EXPLANATION = re.compile(
-    r"\b(?:whereas|while|by contrast|the difference|unlike|because|means that|"
+    r"\b(?:whereas|while|by contrast|the difference|differ(?:s|ent|ence)?|unlike|because|means that|"
     r"rather than|instead|when .* but|not simply|not just)\b",
     re.IGNORECASE,
 )
