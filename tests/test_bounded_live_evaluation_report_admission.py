@@ -1,5 +1,7 @@
 """Fail-closed report admission tests for the bounded live evaluator runner."""
+import hashlib
 import importlib.util
+import json
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "run_bounded_guide_live_evaluation.py"
@@ -255,7 +257,8 @@ def test_timeout_artifact_marks_child_terminated_and_partial_only():
     assert '"status": "TIMED_OUT"' in timeout_block
     assert '"overall_pass": False, "overall_acceptance_pass": False' in timeout_block
     assert "partial_evidence_only" in timeout_block
-    assert "subprocess.run(timeout=)" in timeout_block
+    assert "subprocess.run(" in source
+    assert "timeout=max(60, args.deadline_seconds)" in source
 
 
 def test_runner_removes_stale_atomic_temp_before_start():
