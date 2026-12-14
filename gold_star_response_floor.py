@@ -177,6 +177,7 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
                 "status": "fail",
                 "reason": "question_contrast_not_resolved",
                 "contrast_resolution": contrast_contract,
+                "failed_checks": contrast_contract.get("failed_checks", []),
                 "semantic_certification": False,
             }
     # This contract is enforced at the outer visitor response floor as well as
