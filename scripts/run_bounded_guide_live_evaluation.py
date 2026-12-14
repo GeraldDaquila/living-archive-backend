@@ -172,6 +172,9 @@ def main():
     parser.add_argument("--output", default="artifacts/guide-live-evaluation-report.json")
     parser.add_argument("--deadline-seconds", type=int, default=2100)
     args = parser.parse_args()
+    if args.deadline_seconds < 60:
+        parser.error("--deadline-seconds must be at least 60; runner enforces a minimum 60-second timeout")
+    effective_deadline_seconds = args.deadline_seconds
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     # Remove prior-run output before launch so a failed evaluator cannot reuse stale evidence.
@@ -189,7 +192,7 @@ def main():
     ]
     try:
         completed = subprocess.run(
-            command, timeout=max(60, args.deadline_seconds), check=False,
+            command, timeout=effective_deadline_seconds, check=False,
             capture_output=True, text=True, errors="replace",
         )
         evaluator_stdout = text_tail(completed.stdout)
@@ -434,7 +437,7 @@ def main():
                 report["runner"] = {
                     "status": "TIMED_OUT", "started_at": started, "finished_at": now(),
                     "child_process_terminated": True,
-                    "deadline_seconds": args.deadline_seconds,
+                    "deadline_seconds": effective_deadline_seconds,
                     "evaluator_stdout_tail": evaluator_stdout,
                     "evaluator_stderr_tail": evaluator_stderr,
                 }
