@@ -1,6 +1,6 @@
 """Regression tests for query-sensitive contrast answer resolution."""
 import unittest
-from question_contrast_resolution_contract import evaluate_contrast_resolution
+from question_contrast_resolution_contract import (\n    evaluate_contrast_resolution,\n    is_accountability_contrast_question,\n)
 
 QUESTION = "What makes accountability developmental rather than punitive?"
 GENERIC_SCREENSHOT_ANSWER = (
@@ -58,6 +58,24 @@ class ContrastResolutionContractTests(unittest.TestCase):
             "Punishment imposes a consequence, while coaching develops capability and supports learning."
         )
         self.assertEqual(result["status"], "not_applicable")
+
+
+    def test_accountability_detector_handles_both_word_orders_and_paraphrase(self):
+        for query in (
+            "What makes accountability developmental rather than punitive?",
+            "How is developmental accountability different from punitive accountability?",
+            "How do we distinguish punitive accountability from developmental practice?",
+        ):
+            self.assertTrue(is_accountability_contrast_question(query), query)
+
+    def test_accountability_detector_rejects_unrelated_or_incomplete_queries(self):
+        for query in (
+            "What is accountability?",
+            "How can developmental leadership improve a team?",
+            "What makes accountability fair and transparent?",
+            "",
+        ):
+            self.assertFalse(is_accountability_contrast_question(query), query)
 
     def test_noncontrast_question_is_not_applicable(self):
         result = evaluate_contrast_resolution(
