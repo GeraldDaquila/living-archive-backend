@@ -39,7 +39,7 @@ from social_mechanism_grounding_contract import (
     has_grounded_mechanism_example,
 )
 
-from question_contrast_resolution_contract import evaluate_contrast_resolution
+from question_contrast_resolution_contract import (\n    evaluate_contrast_resolution,\n    is_accountability_contrast_question,\n    accountability_contrast_recovery_response,\n)
 
 VERSION = "2.3"
 SEMANTIC_SHADOW_VERSION = "1.2"
@@ -542,7 +542,7 @@ def apply_response_floor_boundary(
                     "recovery_kind": "social_judgment_mechanism_answer",
                     "http_status_restored": final_status == 200,
                 }
-    safe_payload["gold_star_v2_quality_floor"] = floor_result
+    # Narrow deterministic recovery for accountability developmental-vs-punitive contrast.\n    # Exact Gold Star answers are immutable; ordinary recovery requires full revalidation.\n    if not exact_standard and is_accountability_contrast_question(query):\n        if floor_result.get("status") in {"fail", "not_applicable"} and (\n            final_status >= 400\n            or not any(str(payload.get(key) or "").strip() for key in ANSWER_KEYS)\n            or floor_result.get("status") == "fail"\n        ):\n            recovery_answer = accountability_contrast_recovery_response()\n            recovery_payload = dict(safe_payload)\n            recovery_payload["ok"] = True\n            recovery_payload["query"] = str(query or "")\n            recovery_payload["response"] = recovery_answer\n            if "answer" in recovery_payload:\n                recovery_payload["answer"] = recovery_answer\n            recovery_payload["error_type"] = None\n            recovery_payload["failure_kind"] = None\n            recovery_payload["retryable"] = False\n            recovery_payload["processing"] = "accountability_contrast_deterministic_recovery"\n            recovery_payload.pop("answer_basis", None)\n            recovery_payload.pop("evidence", None)\n            recovery_payload.pop("evidence_validation", None)\n            recovery_payload["response_provenance"] = {\n                "class": "deterministic_recovery",\n                "provider": "accountability_contrast_contract",\n                "model": "bounded-accountability-contrast-recovery-v1",\n                "llm_invoked": bool(payload.get("response") or payload.get("answer")),\n                "llm_candidate_admitted": False,\n                "quality_floor_policy": "gold-star-v2-accountability-contrast-final-boundary",\n            }\n            recovery_floor = evaluate_response_floor(\n                query, recovery_payload, exact_standard=False\n            )\n            if recovery_floor.get("status") == "pass":\n                safe_payload = recovery_payload\n                floor_result = recovery_floor\n                if final_status >= 400:\n                    final_status = 200\n                safe_payload["visitor_transport_recovery"] = {\n                    "status": "recovered",\n                    "answer_recovered": True,\n                    "recovery_kind": "accountability_contrast_answer",\n                    "http_status_restored": final_status == 200,\n                }\n    safe_payload["gold_star_v2_quality_floor"] = floor_result
     recovery = safe_payload.get("visitor_transport_recovery")
     if (
         floor_result.get("status") == "pass"
