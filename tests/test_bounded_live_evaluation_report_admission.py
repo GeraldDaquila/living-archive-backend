@@ -427,6 +427,7 @@ def test_runner_reconciles_zero_exit_with_completed_report_claiming_failure(tmp_
 
     output = tmp_path / "runner-report.json"
     report = valid_report()
+    report["max_gold_standards"] = MODULE.EVALUATOR_GOLD_STANDARD_LIMIT
     report["results"][0]["checks"][0]["passed"] = False
     report["results"][0]["passed"] = False
     report["summary"]["gold_standards_passed"] = 0
