@@ -247,6 +247,7 @@ def test_runner_rejects_deadline_below_minimum_and_uses_single_effective_value()
     assert "timeout=effective_deadline_seconds" in source
     timeout_block = source.split("except subprocess.TimeoutExpired as exc:", 1)[1]
     assert '"deadline_seconds": effective_deadline_seconds' in timeout_block
+    assert '"deadline_seconds": args.deadline_seconds' not in source
 
 
 def test_runner_pins_gold_standard_limit_in_evaluator_command():
