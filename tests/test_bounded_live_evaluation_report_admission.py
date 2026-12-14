@@ -115,6 +115,7 @@ def test_rejects_pending_provider_probe_or_incomplete_probe_checks():
 
 def test_rejects_overall_pass_when_any_check_fails():
     report = valid_report()
+    report["max_gold_standards"] = MODULE.EVALUATOR_GOLD_STANDARD_LIMIT
     report["results"][0]["checks"][0]["passed"] = False
     report["results"][0]["passed"] = False
     report["summary"]["gold_standards_passed"] = 0
