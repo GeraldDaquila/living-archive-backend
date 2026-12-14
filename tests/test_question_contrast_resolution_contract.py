@@ -44,6 +44,20 @@ class ContrastResolutionContractTests(unittest.TestCase):
         result = evaluate_contrast_resolution(QUESTION, SUBSTANTIVE_ANSWER)
         self.assertEqual(result["status"], "pass")
 
+    def test_different_from_question_form_is_supported(self):
+        result = evaluate_contrast_resolution(
+            "How is coaching different from punishment?",
+            "Coaching develops capability, whereas punishment primarily imposes a consequence."
+        )
+        self.assertEqual(result["status"], "pass")
+
+    def test_difference_between_question_form_is_supported(self):
+        result = evaluate_contrast_resolution(
+            "What is the difference between punishment and coaching?",
+            "Punishment imposes a consequence, while coaching develops capability and supports learning."
+        )
+        self.assertEqual(result["status"], "pass")
+
     def test_noncontrast_question_is_not_applicable(self):
         result = evaluate_contrast_resolution(
             "What is institutional memory?",
