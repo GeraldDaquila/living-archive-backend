@@ -47,3 +47,23 @@ def evaluate_contrast_resolution(query: Any, answer: Any) -> Dict[str, Any]:
     # other answers to the established response floor / semantic pathways;
     # do not create new fail-closed behavior from phrase heuristics.
     return {"status": "not_applicable", "reason": "no_known_generic_process_shell"}
+
+
+_ACCOUNTABILITY_CONTRAST = re.compile(r"\baccountability\b.{0,100}\b(?:developmental|development)\b.{0,80}\bpunitive\b|\baccountability\b.{0,100}\bpunitive\b.{0,80}\bdevelopmental\b", re.IGNORECASE)
+
+def is_accountability_contrast_question(query: Any) -> bool:
+    q = re.sub(r"\s+", " ", str(query or "")).strip()
+    return bool(_ACCOUNTABILITY_CONTRAST.search(q))
+
+def accountability_contrast_recovery_response() -> str:
+    return (
+        "Punitive accountability primarily assigns fault and imposes a penalty; "
+        "developmental accountability holds a person responsible while using the "
+        "incident to learn, repair harm, build capability, and prevent recurrence. "
+        "The distinction is not consequences versus no consequences: proportionate "
+        "consequences may still be necessary, but they are paired with correction, "
+        "support, and follow-up. Developmental accountability must not excuse "
+        "repeated harm or deny affected people protection. It is developmental when "
+        "responsibility leads to measurable learning and safer future conduct, not "
+        "when accountability is softened or avoided."
+    )
