@@ -56,8 +56,8 @@ def evaluate_contrast_resolution(query: Any, answer: Any) -> Dict[str, Any]:
     # Detect the known generic shell by its process-only language, independent
     # of the fact that it repeats both contrast terms from the question.
     generic_process_shell = bool(re.search(
-        r"\\b(?:the question about|this question)\\b.{0,180}\\b(?:can be approached|should be approached|can be answered)\\b"
-        r"|\\b(?:first identifying the main issue|the next step is to examine|ask which evidence would distinguish)\\b",
+        r"\b(?:the question about|this question)\b.{0,180}\b(?:can be approached|should be approached|can be answered)\b"
+        r"|\b(?:first identifying the main issue|the next step is to examine|ask which evidence would distinguish)\b",
         folded,
     ))
     if generic_process_shell:
