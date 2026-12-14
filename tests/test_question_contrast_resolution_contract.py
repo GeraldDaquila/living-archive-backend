@@ -1,6 +1,5 @@
 """Regression tests for query-sensitive contrast answer resolution."""
 import unittest
-
 from question_contrast_resolution_contract import evaluate_contrast_resolution
 
 QUESTION = "What makes accountability developmental rather than punitive?"
@@ -25,7 +24,6 @@ SUBSTANTIVE_ANSWER = (
     "accountability must not excuse repeated harm or deny affected people protection."
 )
 
-
 class ContrastResolutionContractTests(unittest.TestCase):
     def test_generic_screenshot_template_fails(self):
         result = evaluate_contrast_resolution(QUESTION, GENERIC_SCREENSHOT_ANSWER)
@@ -36,6 +34,14 @@ class ContrastResolutionContractTests(unittest.TestCase):
         result = evaluate_contrast_resolution(QUESTION, SUBSTANTIVE_ANSWER)
         self.assertEqual(result["status"], "not_applicable")
         self.assertEqual(result["reason"], "no_known_generic_process_shell")
+
+    def test_single_process_phrase_in_direct_answer_does_not_false_reject(self):
+        answer = (
+            "Punitive accountability assigns blame and imposes penalties. Developmental "
+            "accountability accepts responsibility, repairs harm, and builds better practice. "
+            "The next step is to examine whether repair and learning actually occurred."
+        )
+        self.assertEqual(evaluate_contrast_resolution(QUESTION, answer)["status"], "not_applicable")
 
     def test_alternate_contrast_question_is_not_false_rejected(self):
         result = evaluate_contrast_resolution(
@@ -57,7 +63,6 @@ class ContrastResolutionContractTests(unittest.TestCase):
             "Institutional memory preserves knowledge and context across changes in staff."
         )
         self.assertEqual(result["status"], "not_applicable")
-
 
 if __name__ == "__main__":
     unittest.main()
