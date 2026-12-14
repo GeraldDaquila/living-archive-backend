@@ -691,3 +691,35 @@ def test_discernment_under_overload_final_boundary_withholds_generic_answer():
     assert payload["ok"] is False
     assert payload["response"] == ""
     assert payload["gold_star_v2_quality_floor"]["reason"] == "supported_semantic_contract_failed"
+
+
+def test_contrast_generic_shell_is_rejected_at_shared_final_boundary():
+    from gold_star_response_floor import apply_response_floor_boundary
+    from tests.test_question_contrast_resolution_contract import QUESTION, GENERIC_SCREENSHOT_ANSWER
+
+    payload, status = apply_response_floor_boundary(
+        QUESTION,
+        {"ok": True, "query": QUESTION, "response": GENERIC_SCREENSHOT_ANSWER},
+        200,
+    )
+    assert status == 503
+    assert payload["ok"] is False
+    assert payload["response"] == ""
+    assert payload["gold_star_v2_quality_floor"]["reason"] == "question_contrast_not_resolved"
+    assert payload["gold_star_v2_quality_floor"]["semantic_certification"] is False
+
+
+def test_exact_standard_answer_skips_contrast_detector_and_is_not_rewritten():
+    from unittest.mock import patch
+    from gold_star_response_floor import apply_response_floor_boundary
+    from tests.test_question_contrast_resolution_contract import QUESTION, GENERIC_SCREENSHOT_ANSWER
+
+    payload = {"ok": True, "query": QUESTION, "response": GENERIC_SCREENSHOT_ANSWER}
+    with patch("gold_star_response_floor.evaluate_contrast_resolution", side_effect=AssertionError("exact standard must bypass contrast detector")):
+        result, status = apply_response_floor_boundary(
+            QUESTION, payload, 200, exact_standard=True
+        )
+    # Other pre-existing floor contracts may still reject this text; the
+    # assertion here is that this new contrast detector did not rewrite it.
+    assert result.get("response") == GENERIC_SCREENSHOT_ANSWER
+    assert result.get("gold_star_v2_quality_floor", {}).get("reason") != "question_contrast_not_resolved"
