@@ -7048,6 +7048,15 @@ def _build_semantic_repair_instruction(failed_checks: Any) -> str:
     ][:8]
     if not allowed:
         return ""
+    contrast_repair = "contrast_resolution_not_demonstrated" in allowed
+    if contrast_repair:
+        return (
+            "CONTRAST-RESOLUTION REPAIR: The previous answer gave process advice instead of resolving the requested contrast. "
+            "Answer the visitor directly by defining the distinct roles or criteria of both sides, explaining the difference "
+            "or mechanism, and stating a meaningful boundary or practical implication. Do not merely repeat the question, "
+            "offer a method for answering it, or mention internal check names. Preserve evidence boundaries and verified "
+            "doorways; do not invent Archive doctrine. The repaired answer must stand on its own and pass the same complete response floor."
+        )
     return (
         "SUPPORTED SEMANTIC-CONTRACT REPAIR: The previous candidate did not satisfy "
         "these bounded task-fit checks: " + ", ".join(allowed) + ". "
