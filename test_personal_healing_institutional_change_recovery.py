@@ -106,3 +106,23 @@ class PersonalHealingInstitutionalChangeRecoveryTests(unittest.TestCase):
 
 if ( __name__ == "__main__" ):
     unittest.main()
+
+    def test_recovery_is_reapplied_after_terminal_continuation_rewrites_answer(self):
+        from general_guide_composition import apply_terminal_response_contract
+        payload = {
+            "ok": False,
+            "query": self.QUESTION,
+            "response": "The Guide could not provide an answer that met its response standards. Please try rephrasing your question.",
+            "error_type": "response_standards_abstention",
+            "intent": "TOPICAL_INQUIRY",
+        }
+        # Simulate the late final-composition rewrite observed in the visitor screenshot.
+        payload = apply_terminal_response_contract(self.QUESTION, payload)
+        repaired, status = apply_response_floor_boundary(self.QUESTION, payload, 503)
+        self.assertEqual(status, 200)
+        self.assertTrue(repaired.get("ok"))
+        self.assertEqual(
+            repaired["visitor_transport_recovery"]["recovery_kind"],
+            "personal_healing_institutional_cultural_change_relationship",
+        )
+        self.assertIn("The relationship is reciprocal", repaired["response"])
