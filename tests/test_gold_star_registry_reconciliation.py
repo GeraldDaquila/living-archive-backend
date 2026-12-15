@@ -60,5 +60,5 @@ def test_workflow_runs_validator_and_contract_test():
     assert "python scripts/qa/validate_gold_star_registry_reconciliation.py" in workflow
     assert "tests/test_gold_star_registry_reconciliation.py" in workflow
     assert "RECONCILIATION_REQUIRED_NOT_AUTOMATICALLY_MERGED" in (
-        SCRIPT.read_text() + (ROOT / "docs/qa/gold_star_registry_reconciliation_audit_2026-12-15.json").read_text()
+        SCRIPT.read_text()
     )
