@@ -75,6 +75,6 @@ def test_registry_inventory_and_audit_reconcile_after_admission():
     assert audit["exact_query_only_successor_count"] == sum(1 for item in approved if item.get("runtime_transfer") is False and not item.get("superseded_by_benchmark_id") and item.get("gold_star_capabilities", {}).get("generation_class") != "user_approved_response_quality_exemplar" and item.get("gold_star_capabilities", {}).get("exact_answer_authority") is True and item.get("gold_star_capabilities", {}).get("active_quality_contributor") is False and bool(item.get("replaces_exact_query_runtime_authority_of")))
     assert audit["approved_response_quality_exemplar_count"] == len(quality)
     assert audit["standalone_response_quality_exemplar_count"] == len(standalone)
-    assert audit["numbered_gold_star_record_count"] == sum(1 for item in approved if item.get("numbering_status") == "ASSIGNED") == 39
+    assert audit["numbered_gold_star_record_count"] == sum(1 for item in approved if item.get("numbering_status") == "ASSIGNED") == 40
     assert audit["unassigned_approved_gold_star_count"] == sum(1 for item in approved if item.get("numbering_status") == "UNASSIGNED")
 
