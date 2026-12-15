@@ -20817,6 +20817,22 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
         return
 
     raw_body, _gold_star_body_read_outcome = await _use_request_body_with_outcome(receive)
+    if _gold_star_body_read_outcome != "complete":
+        # A partial/disconnected body is not a valid visitor query. Fail closed
+        # before JSON parsing, routing, provider calls, or downstream app entry.
+        _boundary_error = json.dumps({
+            "ok": False,
+            "error": "request_body_incomplete",
+            "message": "The request body was not received completely. Please retry.",
+        }, separators=(",", ":")).encode("utf-8")
+        await send({
+            "type": "http.response.start",
+            "status": 400,
+            "headers": [(b"content-type", b"application/json; charset=utf-8"),
+                        (b"content-length", str(len(_boundary_error)).encode("ascii"))],
+        })
+        await send({"type": "http.response.body", "body": _boundary_error})
+        return
     try:
         request_payload = json.loads(raw_body.decode("utf-8")) if raw_body else {}
     except Exception:
