@@ -3218,7 +3218,7 @@ ACTIVE_ACTIVE_CONTRACT_VERSION = "v1"
 PRIMARY_COUNTERPART_URL = "https://living-archive-backend-mirror.onrender.com/api/active-active-guide-capability"
 SECONDARY_COUNTERPART_URL = "https://living-archive-backend.onrender.com/api/active-active-guide-capability"
 ACTIVE_ACTIVE_PRIMARY_LOCAL_PERCENT = 70
-ACTIVE_ACTIVE_TIMEOUT_SECONDS = 6.0
+ACTIVE_ACTIVE_TIMEOUT_SECONDS = 14.0
 # Never spend a visitor's provider budget delegating to a peer running a
 # different source revision. The readiness probe is intentionally brief.
 ACTIVE_ACTIVE_READINESS_TIMEOUT_SECONDS = 1.0

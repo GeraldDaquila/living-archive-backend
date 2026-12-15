@@ -128,3 +128,8 @@ def test_active_active_delegates_only_after_counterpart_commit_matches(monkeypat
     assert "readiness_elapsed_seconds=" in output
     assert "transport_elapsed_seconds=" in output
     assert "delegation_elapsed_seconds=" in output
+
+def test_counterpart_budget_exceeds_local_provider_call_ceiling():
+    # The peer executes a bounded provider attempt (up to 12s for NVIDIA).
+    # Delegation must not cut that work off at the old 6s transport ceiling.
+    assert bank.ACTIVE_ACTIVE_TIMEOUT_SECONDS > 12.0
