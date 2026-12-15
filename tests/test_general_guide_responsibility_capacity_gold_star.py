@@ -34,12 +34,13 @@ def test_revised_gold_star_closes_the_structural_gaps_without_runtime_authority(
         "accountability means being answerable",
         "proportionate repair",
         "authority, knowledge, or resources",
-        "stewardship horizons: self, family, team, organization, community, institution, place, and guardian stewardship",
+        "eight stewardship horizons: steward of self, family, team, organization, community, institution, place, and guardian stewardship",
         "responsible for everything",
     ):
         assert phrase in answer
-    assert record["doorway_status"] == "OBSERVED_UNVERIFIED_NOT_APPROVED"
-    assert record["expected_doorway"] is None
+    assert record["doorway_status"] == "PUBLISHED_CANONICAL_VERIFIED_NOT_YET_GOLD_STAR_APPROVED"
+    assert record["expected_doorway"]["url"] == "https://geralddaquila.com/how-do-i-become-someone-capable-of-serving-others-well/"
+    assert record["gold_star_capabilities"]["doorway_authority"] is False
 
 
 def test_gold_star_fixture_links_to_immutable_near_miss_baseline():
@@ -64,4 +65,4 @@ def test_canonical_registry_keeps_candidate_pending_and_non_runtime():
     assert record["gold_star_capabilities"]["active_quality_contributor"] is False
     assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
     assert record["runtime_transfer"] is False
-    assert record["expected_doorway"] is None
+    assert record["expected_doorway"]["title"] == "How Do I Become Someone Capable of Serving Others Well?"
