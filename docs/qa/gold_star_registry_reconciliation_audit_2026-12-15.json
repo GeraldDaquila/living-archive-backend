@@ -3,8 +3,8 @@
   "audit_date": "2026-12-15",
   "canonical_authority": "docs/qa/gold_standard_registry.json",
   "secondary_inventory": "docs/qa/gold_star_registry.json",
-  "canonical_blob_sha": "ae83524a7146bc3e377815b2f9a1d4dbe6b0157e",
-  "secondary_blob_sha": "9b3aca069f563f04b7f9e52d6af0577e20fb1ee5",
+  "canonical_blob_sha": "fcbece0470914c4824dce651a8ad05a2315bf69b",
+  "secondary_blob_sha": "3efdf087d44d702a53d663f88a41346b1840b5e9",
   "canonical_record_count": 289,
   "canonical_approved_count": 247,
   "secondary_record_count": 259,
@@ -90,5 +90,6 @@
       "benchmark_id": "general-guide-discernment-under-overload-2026-12-08",
       "status": "QUALITY_REVOKED_PENDING_REBUILD"
     }
-  ]
+  ],
+  "shared_status_drift_count": 1
 }
