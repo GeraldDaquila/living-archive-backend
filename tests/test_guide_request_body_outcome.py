@@ -83,3 +83,47 @@ def test_incomplete_request_terminal_path_emits_receipt(monkeypatch):
     assert receipts[0]["terminal_disposition"] == "request_body_incomplete"
     assert receipts[0]["response_sha256"] is not None
     assert "query" not in receipts[0]
+
+
+def test_outer_boundary_rejects_malformed_json_with_receipt(monkeypatch):
+    sent = []
+    receipts = []
+    async def receive():
+        return {"type": "http.request", "body": b'{"query":', "more_body": False}
+    async def send(message):
+        sent.append(message)
+    import guide_terminal_receipt_store
+    monkeypatch.setattr(guide_terminal_receipt_store, "persist_terminal_receipt",
+        lambda **kwargs: receipts.append(kwargs) or {"state":"persisted","durability":"postgres"})
+    monkeypatch.setattr(main, "_use_request_boundary",
+        lambda *args: (_ for _ in ()).throw(AssertionError("malformed body reached routing")))
+    asyncio.run(main._guide_outer_visitor_response_boundary(
+        {"type":"http","method":"POST","path":"/api/query"}, receive, send))
+    assert sent[0]["status"] == 400
+    assert b"malformed_request_json" in sent[1]["body"]
+    assert len(receipts) == 1
+    assert receipts[0]["terminal_disposition"] == "malformed_request_json"
+    assert receipts[0]["response_completed"] is True
+    assert receipts[0]["response_sha256"] is not None
+
+
+def test_outer_boundary_rejects_non_object_json_with_receipt(monkeypatch):
+    sent = []
+    receipts = []
+    async def receive():
+        return {"type": "http.request", "body": b'["query"]', "more_body": False}
+    async def send(message):
+        sent.append(message)
+    import guide_terminal_receipt_store
+    monkeypatch.setattr(guide_terminal_receipt_store, "persist_terminal_receipt",
+        lambda **kwargs: receipts.append(kwargs) or {"state":"persisted","durability":"postgres"})
+    monkeypatch.setattr(main, "_use_request_boundary",
+        lambda *args: (_ for _ in ()).throw(AssertionError("non-object payload reached routing")))
+    asyncio.run(main._guide_outer_visitor_response_boundary(
+        {"type":"http","method":"POST","path":"/api/query"}, receive, send))
+    assert sent[0]["status"] == 400
+    assert b"request_payload_not_object" in sent[1]["body"]
+    assert len(receipts) == 1
+    assert receipts[0]["terminal_disposition"] == "request_payload_not_object"
+    assert receipts[0]["response_completed"] is True
+    assert receipts[0]["response_sha256"] is not None
