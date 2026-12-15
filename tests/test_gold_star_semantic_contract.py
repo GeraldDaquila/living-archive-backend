@@ -275,3 +275,38 @@ def test_comparison_contract_accepts_explanatory_verbs_in_four_concept_answer():
     assert result["status"] == "review_required"
     assert all(check["passed"] for check in result["checks"] if check.get("severity") == "hard")
     assert not result["hard_failures"]
+
+
+def test_relationship_contract_extracts_three_concepts_from_and_list():
+    from gold_star_semantic_contract import _extract_relationship_subjects
+
+    query = "What is the relationship between autonomy, dependence, and mature interdependence?"
+    assert classify_question(query)["type"] == "conceptual_relationship"
+    assert _extract_relationship_subjects(query) == ["autonomy", "dependence", "mature interdependence"]
+
+
+def test_relationship_contract_checks_each_three_term_subject():
+    query = "What is the relationship between autonomy, dependence, and mature interdependence?"
+    answer = (
+        "Autonomy is the capacity to exercise judgment; dependence is reliance on others. "
+        "Mature interdependence connects autonomy and dependence through reciprocal support, "
+        "so each can strengthen the other without erasing agency. This relationship is conditional."
+    )
+    result = evaluate_semantic_contract(query, {"ok": True, "response": answer})
+    subject_check = next(c for c in result["checks"] if c["name"] == "relationship_subjects_covered")
+    assert subject_check["passed"]
+
+
+def test_relationship_contract_classifies_how_x_relates_to_y():
+    query = "How does personal healing relate to institutional and cultural change?"
+    assert classify_question(query)["type"] == "conceptual_relationship"
+    from gold_star_semantic_contract import _extract_relationship_subjects
+    assert _extract_relationship_subjects(query) == ["personal healing", "institutional", "cultural change"]
+
+
+def test_relationship_contract_rejects_adjacent_terms_without_mechanism():
+    query = "What is the relationship between autonomy and dependence?"
+    weak = "Autonomy matters. Dependence also matters. Both are important concepts."
+    result = evaluate_semantic_contract(query, {"ok": True, "response": weak})
+    assert "relationship_subjects_covered" not in result["hard_failures"]
+    assert "connecting_mechanism_explained" in result["hard_failures"]
