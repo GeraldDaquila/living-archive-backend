@@ -15,21 +15,6 @@ _REQUEST_ID = re.compile(r"^[0-9a-f]{32}$")
 # Runtime request path performs DML only. Schema ownership belongs to deployment/migration,
 # not the visitor-serving DB role. A missing table fails closed as a receipt-store error.
 
-    request_id TEXT PRIMARY KEY,
-    receipt_version INTEGER NOT NULL,
-    body_read_outcome TEXT NOT NULL,
-    http_status INTEGER,
-    response_completed BOOLEAN NOT NULL,
-    terminal_disposition TEXT NOT NULL,
-    composition_attempt_count INTEGER NOT NULL,
-    provider_route_count INTEGER NOT NULL,
-    provider_attempt_count INTEGER NOT NULL,
-    provider_success_count INTEGER NOT NULL,
-    provider_failure_count INTEGER NOT NULL,
-    provider_admission_denied_count INTEGER NOT NULL,
-    provider_terminal_state TEXT NOT NULL,
-    response_sha256 TEXT,
-    receipt_state TEXT NOT NULL,
 
 def payload_sha256(encoded_payload: bytes | None) -> str | None:
     """Return the exact serialized final response digest; never retain its bytes."""
