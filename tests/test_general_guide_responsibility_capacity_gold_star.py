@@ -50,3 +50,18 @@ def test_gold_star_fixture_links_to_immutable_near_miss_baseline():
     assert record["provenance"]["screenshot_sha256"] == (
         "153e55107cd43ca92b1214fa417e340063e086035e2952abd21d4fea40986b20"
     )
+
+
+def test_canonical_registry_keeps_candidate_pending_and_non_runtime():
+    registry = json.loads((ROOT / "docs/qa/gold_standard_registry.json").read_text(encoding="utf-8"))
+    record = next(
+        item for item in registry["records"]
+        if item["benchmark_id"] == "general-guide-responsibility-capacity-gold-star-2026-12-16"
+    )
+    assert record["status"] == "PENDING_GOLD_STAR_QUALITY_REVIEW"
+    assert record["independent_quality_review_status"] == "PENDING"
+    assert record["gold_star_capabilities"]["exact_answer_authority"] is False
+    assert record["gold_star_capabilities"]["active_quality_contributor"] is False
+    assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
+    assert record["runtime_transfer"] is False
+    assert record["expected_doorway"] is None
