@@ -48,8 +48,8 @@ def test_gold_star_95_does_not_gain_runtime_authority_by_response_freeze():
     capabilities = record["gold_star_capabilities"]
     assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
     assert record["gold_star_number"] == 95
-    assert capabilities["exact_answer_authority"] is True\n    assert capabilities["exact_question_only_serving"] is True
-    assert capabilities["active_quality_contributor"] is False
+    assert capabilities["exact_answer_authority"] is True
+    assert capabilities["exact_question_only_serving"] is True    assert capabilities["active_quality_contributor"] is False
     assert capabilities["deterministic_fallback_eligible"] is False
     assert record["runtime_transfer"] is False
 
