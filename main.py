@@ -17663,6 +17663,7 @@ async def _use_request_body(receive):
     return b"".join(chunks)
 
 _GUIDE_MAX_QUERY_BODY_BYTES = 2 * 1024 * 1024
+_GUIDE_MAX_VISITOR_RESPONSE_CAPTURE_BYTES = 2 * 1024 * 1024
 
 async def _use_request_body_with_outcome(receive):
     """Bound ASGI body buffering and preserve disconnect/error disposition."""
@@ -19976,9 +19977,12 @@ async def _use_request_boundary(scope, receive, send):
     capture_json = str(scope.get("path") or "") == "/api/query" and str(scope.get("method") or "").upper() == "POST"
     captured_start = None
     captured_chunks = []
+    captured_response_bytes = 0
+    captured_response_overflow = False
 
     async def _send_with_final_visitor_boundary(message):
         nonlocal captured_start, captured_chunks, capture_json
+        nonlocal captured_response_bytes, captured_response_overflow
         message_type = message.get("type")
         if message_type == "http.response.start" and capture_json:
             headers = message.get("headers") or []
@@ -19989,13 +19993,36 @@ async def _use_request_boundary(scope, receive, send):
             if b"application/json" in content_type:
                 captured_start = message
                 captured_chunks = []
+                captured_response_bytes = 0
+                captured_response_overflow = False
                 return
             await send(message)
             return
 
         if message_type == "http.response.body" and captured_start is not None:
-            captured_chunks.append(message.get("body") or b"")
+            chunk = message.get("body") or b""
+            if not captured_response_overflow:
+                if captured_response_bytes + len(chunk) > _GUIDE_MAX_VISITOR_RESPONSE_CAPTURE_BYTES:
+                    captured_response_overflow = True
+                    captured_chunks = []
+                else:
+                    captured_chunks.append(chunk)
+                    captured_response_bytes += len(chunk)
             if message.get("more_body", False):
+                return
+            if captured_response_overflow:
+                bounded_error = b'{"ok":false,"error":"visitor_response_too_large","message":"The response exceeded the safe response limit. Please retry."}'
+                headers = [(b"content-type", b"application/json; charset=utf-8"), (b"content-length", str(len(bounded_error)).encode("ascii"))]
+                start = dict(captured_start)
+                start["status"] = 502
+                start["headers"] = headers
+                await send(start)
+                await send({"type": "http.response.body", "body": bounded_error, "more_body": False})
+                captured_start = None
+                captured_chunks = []
+                captured_response_bytes = 0
+                captured_response_overflow = False
+                capture_json = False
                 return
 
             raw_response = b"".join(captured_chunks)
@@ -20963,10 +20990,13 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
     _gold_star_terminal_payload_sha256 = None
     captured_start = None
     captured_chunks = []
+    captured_response_bytes = 0
+    captured_response_overflow = False
 
     async def _capture_json_response(message):
-        nonlocal captured_start, captured_chunks, _gold_star_response_completed
-        nonlocal _gold_star_terminal_payload, _gold_star_terminal_status
+        nonlocal captured_start, captured_chunks, captured_response_bytes, captured_response_overflow
+        nonlocal _gold_star_response_completed
+        nonlocal _gold_star_terminal_payload, _gold_star_terminal_status, _gold_star_terminal_payload_sha256
         message_type = message.get("type")
         if message_type == "http.response.start":
             headers = message.get("headers") or []
@@ -20977,13 +21007,40 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
             if b"application/json" in content_type:
                 captured_start = message
                 captured_chunks = []
+                captured_response_bytes = 0
+                captured_response_overflow = False
                 return
             await send(message)
             return
 
         if message_type == "http.response.body" and captured_start is not None:
-            captured_chunks.append(message.get("body") or b"")
+            chunk = message.get("body") or b""
+            if not captured_response_overflow:
+                if captured_response_bytes + len(chunk) > _GUIDE_MAX_VISITOR_RESPONSE_CAPTURE_BYTES:
+                    captured_response_overflow = True
+                    captured_chunks = []
+                else:
+                    captured_chunks.append(chunk)
+                    captured_response_bytes += len(chunk)
             if message.get("more_body", False):
+                return
+            if captured_response_overflow:
+                bounded_error = b'{"ok":false,"error":"visitor_response_too_large","message":"The response exceeded the safe response limit. Please retry."}'
+                _outer_status = 502
+                _gold_star_terminal_status = _outer_status
+                _gold_star_terminal_payload = {"ok": False, "error": "visitor_response_too_large"}
+                _gold_star_terminal_payload_sha256 = hashlib.sha256(bounded_error).hexdigest()
+                headers = [(b"content-type", b"application/json; charset=utf-8"), (b"content-length", str(len(bounded_error)).encode("ascii"))]
+                start = dict(captured_start)
+                start["status"] = _outer_status
+                start["headers"] = headers
+                await send(start)
+                await send({"type": "http.response.body", "body": bounded_error, "more_body": False})
+                _gold_star_response_completed = True
+                captured_start = None
+                captured_chunks = []
+                captured_response_bytes = 0
+                captured_response_overflow = False
                 return
             raw_response = b"".join(captured_chunks)
             try:
