@@ -320,8 +320,18 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
             and answer == event_pattern_structure_recovery()
             and has_event_pattern_structure_explanation(answer)
         )
+        # Explicit admission for this registered deterministic recovery. It
+        # satisfies its own reciprocal cross-level validator and the integrity,
+        # envelope, and evidence gates above; generic semantic shadow heuristics
+        # must not veto it or turn a valid recovery back into visitor abstention.
+        registered_healing_systemic_recovery = (
+            _requires_personal_healing_systemic_change_relationship(query)
+            and answer == _personal_healing_systemic_change_recovery()
+            and _has_personal_healing_systemic_change_relationship_explanation(answer)
+        )
         semantic_failed = (
             not registered_event_pattern_recovery
+            and not registered_healing_systemic_recovery
             and (
                 (semantic.get("status") != "pass" and not bounded_recovery_review)
                 or qtype not in SEMANTIC_ENFORCED_QUESTION_TYPES

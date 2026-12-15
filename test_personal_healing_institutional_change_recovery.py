@@ -1,7 +1,7 @@
 """Regression tests for the bounded personal-healing / systemic-change answer recovery."""
 import unittest
 
-from gold_star_response_floor import apply_response_floor_boundary, _requires_personal_healing_systemic_change_relationship
+from gold_star_response_floor import apply_response_floor_boundary, evaluate_response_floor, _requires_personal_healing_systemic_change_relationship
 
 from general_guide_composition import (
     _conceptual_relationship_recovery,
@@ -85,6 +85,19 @@ class PersonalHealingInstitutionalChangeRecoveryTests(unittest.TestCase):
         )
         self.assertIn("The relationship also works in the other direction", repaired["response"])
         self.assertIn("shared structural responsibility", repaired["response"].casefold())
+
+    def test_registered_recovery_is_not_vetoed_by_generic_semantic_shadow(self):
+        payload = {
+            "ok": True,
+            "query": self.QUESTION,
+            "response": _conceptual_relationship_recovery(self.QUESTION),
+            "intent": "TOPICAL_INQUIRY",
+            "processing": "personal_healing_systemic_change_final_boundary_recovery",
+        }
+        floor = evaluate_response_floor(self.QUESTION, payload)
+        self.assertEqual(floor["status"], "pass")
+        self.assertEqual(floor["semantic_enforcement"]["status"], "pass")
+        self.assertFalse(floor["semantic_certification"])
 
     def test_shared_boundary_topic_trigger_is_narrow(self):
         self.assertTrue(_requires_personal_healing_systemic_change_relationship(self.QUESTION))
