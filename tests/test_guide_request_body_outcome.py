@@ -263,3 +263,17 @@ def test_outer_boundary_rejects_oversized_body_with_413_and_receipt(monkeypatch)
     assert receipts[0]["body_read_outcome"] == "too_large"
     assert receipts[0]["terminal_disposition"] == "request_body_too_large"
     assert receipts[0]["response_completed"] is True
+
+
+
+def test_classification_and_counter_evidence_states_reach_receipt_writer():
+    from pathlib import Path
+    source = Path(main.__file__).read_text(encoding="utf-8")
+    boundary = source[source.index("async def _guide_outer_visitor_response_boundary"):
+                       source.index("app = streaming_entry")]
+    receipt_call = boundary[boundary.index("_receipt_result = await _persist_guide_terminal_receipt_off_loop("):
+                            boundary.index("_receipt_result = await _persist_guide_terminal_receipt_off_loop(")+900]
+    assert "classification_evidence_state=_classification_evidence_state" in receipt_call
+    assert "counter_evidence_state=_counter_evidence_state" in receipt_call
+    assert '_classification_evidence_state = "unavailable"' in boundary
+    assert '_counter_evidence_state = "unavailable"' in boundary
