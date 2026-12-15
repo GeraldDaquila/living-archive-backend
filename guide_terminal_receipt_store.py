@@ -107,12 +107,18 @@ def persist_terminal_receipt(*, request_id: str, body_read_outcome: str,
                     VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
                     ON CONFLICT (request_id) DO NOTHING""", values)
                 cur.execute(
-                    "SELECT receipt_state,response_sha256 FROM guide_request_terminal_receipts WHERE request_id=%s",
+                    """SELECT request_id,receipt_version,body_read_outcome,http_status,response_completed,
+                              terminal_disposition,composition_attempt_count,provider_route_count,
+                              provider_attempt_count,provider_success_count,provider_failure_count,
+                              provider_admission_denied_count,provider_terminal_state,response_sha256,receipt_state
+                       FROM guide_request_terminal_receipts WHERE request_id=%s""",
                     (request_id,))
                 existing = cur.fetchone()
                 if not existing:
                     return {"state": "write_unconfirmed", "durability": "unknown"}
-                if existing[0] != values[-1] or existing[1] != response_sha256:
+                # Compare every immutable receipt field. Matching only status/digest
+                # would silently accept a replay with altered body outcome/counters.
+                if tuple(existing) != values:
                     return {"state": "idempotency_conflict", "durability": "persisted"}
         return {"state": "persisted", "durability": "postgres"}
     except Exception as exc:
