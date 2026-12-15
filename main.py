@@ -17661,9 +17661,12 @@ async def _use_request_body(receive):
             break
     return b"".join(chunks)
 
+_GUIDE_MAX_QUERY_BODY_BYTES = 2 * 1024 * 1024
+
 async def _use_request_body_with_outcome(receive):
-    """Read the ASGI request body while preserving disconnect/error disposition."""
+    """Bound ASGI body buffering and preserve disconnect/error disposition."""
     chunks = []
+    total_bytes = 0
     try:
         while True:
             message = await receive()
@@ -17673,6 +17676,11 @@ async def _use_request_body_with_outcome(receive):
                 continue
             body = message.get("body") or b""
             if body:
+                total_bytes += len(body)
+                if total_bytes > _GUIDE_MAX_QUERY_BODY_BYTES:
+                    # Stop buffering immediately; caller rejects before JSON parsing
+                    # or routing, so an oversized payload cannot exhaust memory.
+                    return b"", "too_large"
                 chunks.append(body)
             if not message.get("more_body", False):
                 return b"".join(chunks), "complete"
@@ -20818,19 +20826,26 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
 
     raw_body, _gold_star_body_read_outcome = await _use_request_body_with_outcome(receive)
     if _gold_star_body_read_outcome != "complete":
-        # A partial/disconnected body is not a valid visitor query. Fail closed
-        # before JSON parsing, routing, provider calls, or downstream app entry.
+        # Partial/disconnected and oversized bodies fail closed before JSON
+        # parsing, routing, provider calls, or downstream app entry.
+        _body_too_large = _gold_star_body_read_outcome == "too_large"
+        _boundary_status = 413 if _body_too_large else 400
+        _boundary_disposition = "request_body_too_large" if _body_too_large else "request_body_incomplete"
         _boundary_error = json.dumps({
             "ok": False,
-            "error": "request_body_incomplete",
-            "message": "The request body was not received completely. Please retry.",
+            "error": _boundary_disposition,
+            "message": (
+                "The request body exceeds the allowed size. Please shorten it and retry."
+                if _body_too_large else
+                "The request body was not received completely. Please retry."
+            ),
         }, separators=(",", ":")).encode("utf-8")
         _boundary_request_id = secrets.token_hex(16)
         _boundary_response_completed = False
         try:
             await send({
                 "type": "http.response.start",
-                "status": 400,
+                "status": _boundary_status,
                 "headers": [(b"content-type", b"application/json; charset=utf-8"),
                             (b"content-length", str(len(_boundary_error)).encode("ascii"))],
             })
@@ -20844,9 +20859,9 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 persist_terminal_receipt(
                     request_id=_boundary_request_id,
                     body_read_outcome=_gold_star_body_read_outcome,
-                    http_status=400,
+                    http_status=_boundary_status,
                     response_completed=_boundary_response_completed,
-                    terminal_disposition="request_body_incomplete",
+                    terminal_disposition=_boundary_disposition,
                     counters={},
                     response_sha256=(
                         hashlib.sha256(_boundary_error).hexdigest()
