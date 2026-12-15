@@ -17178,22 +17178,23 @@
         "visible_continuation_title": "Sovereignty Without Isolation",
         "evidence_boundary": "Screenshot establishes displayed answer and continuation title. No canonical doorway URL or exact backend payload independently verified; no runtime transfer or active quality contribution claimed.",
         "review_assessment": "Assistant assessment: 4.7/5 visitor-quality; not a user-assigned numerical rating.",
-        "source_path": "current conversation image attachment",
-        "screenshot_filename": "user-supplied screenshot in current conversation",
+        "source_path": "current conversation uploaded screenshot (mounted artifact)",
+        "screenshot_filename": "image(20261215-023049).webp",
         "live_render_verification": {
           "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
           "visitor_question": "What is the relationship between autonomy, dependence, and mature interdependence?",
-          "screenshot_filename": "user-supplied screenshot in current conversation",
+          "screenshot_filename": "image(20261215-023049).webp",
           "reviewed_at": "2026-12-15",
           "doorway_title": "Sovereignty Without Isolation",
           "doorway_url": null,
           "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
           "reviewer": "user",
           "approval_instruction": "elevate to gold star",
-          "evidence_boundary": "User-provided screenshot shows live visitor question, full displayed response, and continuation title. Screenshot file digest not available to this registry editor; no canonical URL or runtime contribution is verified."
+          "evidence_boundary": "User-supplied screenshot file image(20261215-023049).webp was inspected in the current conversation runtime; SHA-256 recorded. It shows the live visitor question, full displayed response, and continuation title. No canonical URL or runtime contribution is verified.",
+          "screenshot_sha256": "c2e001337a0813e64466c3cccc90e38bfbafad2a294ece4f6fcee0a4416a0f4d"
         },
         "approval_evidence": "Explicit user instruction in this conversation: elevate to gold star.",
-        "screenshot_sha256": null
+        "screenshot_sha256": "c2e001337a0813e64466c3cccc90e38bfbafad2a294ece4f6fcee0a4416a0f4d"
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
       "known_theme": "autonomy; dependence; mature interdependence; agency; reciprocal support; collaboration; boundaries; mutual responsibility",
