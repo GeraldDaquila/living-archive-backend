@@ -21134,6 +21134,20 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                             if "answer" in safe_payload:
                                 safe_payload["answer"] = _terminal_continuation_text
 
+                    # Last-mile family recovery after the terminal continuation rewrite.
+                    # That composer can replace an admitted deterministic recovery with
+                    # a generic standards abstention; re-run the registered recovery
+                    # at the actual serialization seam, not only before composition.
+                    if (
+                        isinstance(safe_payload, dict)
+                        and _terminal_exact_standard is None
+                        and general_guide_composition._requires_substantive_answer_contract(query)
+                    ):
+                        from gold_star_response_floor import apply_response_floor_boundary
+                        safe_payload, _outer_status = apply_response_floor_boundary(
+                            query, safe_payload, _outer_status, exact_standard=False
+                        )
+
                     # Semantic Gold Star answers are also immutable: reassert the
                     # canonical response after every downstream transformation.
                     if (
