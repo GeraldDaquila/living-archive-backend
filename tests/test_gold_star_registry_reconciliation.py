@@ -50,7 +50,7 @@ def test_canonical_ledger_is_not_mutated_or_secondary_promoted():
     secondary = json.loads((ROOT / "docs/qa/gold_star_registry.json").read_text())
     assert canonical["authority"].startswith("Version-controlled Git source")
     assert canonical["registry_status"] == "RECOVERY_IN_PROGRESS"
-    assert len(canonical["records"]) == 289
+    assert len(canonical["records"]) == canonical["integrity_audit"]["registry_record_count"]
     assert len(secondary["records"]) == 259
     assert canonical["records"] is not secondary["records"]
 
@@ -62,3 +62,17 @@ def test_workflow_runs_validator_and_contract_test():
     assert "RECONCILIATION_REQUIRED_NOT_AUTOMATICALLY_MERGED" in (
         SCRIPT.read_text()
     )
+
+
+def test_historical_snapshot_remains_immutable_while_current_canonical_inventory_advances():
+    canonical = json.loads((ROOT / "docs/qa/gold_standard_registry.json").read_text())
+    snapshot = json.loads((ROOT / "docs/qa/gold_star_registry_reconciliation_audit_2026-12-15.json").read_text())
+    candidate = next(
+        item for item in canonical["records"]
+        if item["benchmark_id"] == "general-guide-responsibility-capacity-gold-star-2026-12-16"
+    )
+    assert snapshot["audit_date"] == "2026-12-15"
+    assert snapshot["canonical_record_count"] == 289
+    assert len(canonical["records"]) == 290
+    assert candidate["status"] == "PENDING_GOLD_STAR_QUALITY_REVIEW"
+    assert candidate["independent_quality_review_status"] == "PENDING"
