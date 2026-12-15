@@ -14635,8 +14635,8 @@
         "criterion_level_rationale": "Strong reciprocal multi-level explanation with mechanisms, constraints, and a clear structural-responsibility boundary. Its quality is established as a user-reviewed live visitor answer; independent reviewer adjudication remains a separate gate.",
         "evidence_basis": "Exact answer transcribed from the user-provided production screenshot. No external empirical claims are independently certified in this admission.",
         "question_fit_summary": "Answer resolves the relationship by showing how healing influences participation and how institutions/culture enable or obstruct healing, then identifies shared structural responsibility.",
-        "exact_question_sha256": "",
-        "exact_response_sha256": "",
+        "exact_question_sha256": "86c4e5100e685fe4a47a27a09a04386d7e2e5c2e403ccfc228c54897ebc1a637",
+        "exact_response_sha256": "916e6157aa41949fbbd2f94bb5b9e93401d38722e3327d3a798567bda1ece729",
         "authority_boundary": "Owner approval and preliminary quality assessment admit a standalone response-quality exemplar only; they do not grant runtime transfer, active contribution, fallback, or serial authority."
       }
     }
