@@ -124,3 +124,34 @@ def test_idempotency_conflict_detects_changed_metadata_even_same_digest(monkeypa
     assert store.persist_terminal_receipt(**kwargs)["state"] == "persisted"
     replay = dict(kwargs, counters={"provider_attempt_count":2})
     assert store.persist_terminal_receipt(**replay)["state"] == "idempotency_conflict"
+
+
+
+def test_receipt_persisted_state_is_returned_after_connection_context_exits(monkeypatch):
+    monkeypatch.setenv("GUIDE_TERMINAL_RECEIPT_DATABASE_URL", "postgresql://fake")
+    events = []
+    saved = None
+    class Cursor:
+        def __enter__(self): return self
+        def __exit__(self, *args): events.append("cursor_exit"); return False
+        def execute(self, query, params=None):
+            nonlocal saved
+            if query.startswith("INSERT"):
+                saved = tuple(params)
+            elif query.startswith("SELECT"):
+                self.selected = saved
+        def fetchone(self): return self.selected
+    class Connection:
+        def __enter__(self): events.append("connection_enter"); return self
+        def __exit__(self, *args): events.append("connection_commit_exit"); return False
+        def cursor(self): return Cursor()
+    class FakePsycopg:
+        @staticmethod
+        def connect(*args, **kwargs): return Connection()
+    monkeypatch.setitem(__import__("sys").modules, "psycopg", FakePsycopg)
+    result = store.persist_terminal_receipt(
+        request_id="1" * 32, body_read_outcome="complete", http_status=200,
+        response_completed=True, terminal_disposition="completed", counters={},
+        response_sha256="a" * 64)
+    assert result == {"state":"persisted","durability":"postgres"}
+    assert events[-1] == "connection_commit_exit"
