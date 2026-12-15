@@ -1,7 +1,7 @@
 """Regression tests for the bounded personal-healing / systemic-change answer recovery."""
 import unittest
 
-from general_guide_composition import _conceptual_relationship_recovery
+from general_guide_composition import (\n    _conceptual_relationship_recovery,\n    _has_healing_systemic_relationship_explanation,\n    enforce_final_response_quality_floor,\n)
 
 
 class PersonalHealingInstitutionalChangeRecoveryTests(unittest.TestCase):
