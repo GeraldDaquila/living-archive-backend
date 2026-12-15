@@ -179,3 +179,31 @@ def test_empty_request_body_is_rejected_with_receipt_before_downstream(monkeypat
     assert sent[0]["status"] == 400
     assert b"empty_request_body" in sent[1]["body"]
     assert receipts[0]["terminal_disposition"] == "empty_request_body"
+
+
+
+def test_normal_terminal_send_failure_does_not_digest_or_mask_send_error(monkeypatch):
+    receipts = []
+    calls = 0
+    async def receive():
+        return {"type": "http.request", "body": b'{"query":"x"}', "more_body": False}
+    async def downstream(scope, receive, send):
+        await send({"type":"http.response.start","status":200,"headers":[(b"content-type",b"application/json")]})
+        await send({"type":"http.response.body","body":b'{"ok":true}',"more_body":False})
+    async def failing_send(message):
+        nonlocal calls
+        calls += 1
+        if calls >= 2:
+            raise ConnectionError("client disconnected during response send")
+    def receipt(**kwargs):
+        receipts.append(kwargs)
+        return {"state":"not_configured","durability":"none"}
+    monkeypatch.setattr(main, "_use_request_boundary", downstream)
+    monkeypatch.setattr("guide_terminal_receipt_store.persist_terminal_receipt", receipt)
+    with pytest.raises(ConnectionError):
+        asyncio.run(main._guide_outer_visitor_response_boundary(
+            {"type":"http","method":"POST","path":"/api/query"},receive,failing_send
+        ))
+    assert receipts
+    assert receipts[-1]["response_completed"] is False
+    assert receipts[-1]["response_sha256"] is None
