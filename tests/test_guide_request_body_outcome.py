@@ -217,10 +217,10 @@ def test_terminal_receipt_attempt_is_independent_of_classification_failure():
                        source.index("app = streaming_entry")]
     classify = boundary.index("_gold_star_ledger.classify_request_disposition(")
     classify_failure = boundary.index("except Exception as _classification_exc:", classify)
-    receipt_attempt = boundary.index("persist_terminal_receipt(", classify_failure)
+    receipt_attempt = boundary.index("_persist_guide_terminal_receipt_off_loop(", classify_failure)
     telemetry = boundary.index("_emit_guide_outcome(", classify_failure)
     assert classify < classify_failure < receipt_attempt
-    # Ordinary terminal telemetry is separately caught before the receipt attempt.
+    # The off-loop receipt writer is invoked after classification recovery.
     assert telemetry < receipt_attempt
     assert "classification_error_" in boundary[classify_failure:receipt_attempt]
 
