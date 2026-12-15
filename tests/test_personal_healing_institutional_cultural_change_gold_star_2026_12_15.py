@@ -37,5 +37,5 @@ def test_owner_approved_live_answer_is_frozen_as_standalone_exemplar():
     assert fixture["response_sha256"] == response_digest
     assert record["quality_adjudication_v3"]["exact_question_sha256"] == query_digest
     assert record["quality_adjudication_v3"]["exact_response_sha256"] == response_digest
-    assert record["expected_response"].count("\\n\\n") == 3
+    assert record["expected_response"].count("\n\n") == 3
     assert "Shared structural responsibility belongs to the people and institutions with the power and obligation to act." in record["expected_response"]
