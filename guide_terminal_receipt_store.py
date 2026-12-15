@@ -1,0 +1,93 @@
+"""Privacy-minimized durable HTTP terminal receipts.
+
+Receipts are optional unless GUIDE_TERMINAL_RECEIPT_DATABASE_URL is configured.
+PostgreSQL is the shared durable store; no visitor query/answer/body is persisted.
+A missing store is reported as unavailable, never as a durable success.
+"""
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+from typing import Any, Mapping
+
+_REQUEST_ID = re.compile(r"^[0-9a-f]{32}$")
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS guide_request_terminal_receipts (
+    request_id TEXT PRIMARY KEY,
+    receipt_version INTEGER NOT NULL,
+    body_read_outcome TEXT NOT NULL,
+    http_status INTEGER,
+    response_completed BOOLEAN NOT NULL,
+    terminal_disposition TEXT NOT NULL,
+    composition_attempt_count INTEGER NOT NULL,
+    provider_route_count INTEGER NOT NULL,
+    provider_attempt_count INTEGER NOT NULL,
+    provider_success_count INTEGER NOT NULL,
+    provider_failure_count INTEGER NOT NULL,
+    provider_admission_denied_count INTEGER NOT NULL,
+    provider_terminal_state TEXT NOT NULL,
+    response_sha256 TEXT,
+    receipt_state TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+)
+"""
+
+def payload_sha256(encoded_payload: bytes | None) -> str | None:
+    """Return the exact serialized final response digest; never retain its bytes."""
+    if not isinstance(encoded_payload, bytes):
+        return None
+    return hashlib.sha256(encoded_payload).hexdigest()
+
+def persist_terminal_receipt(*, request_id: str, body_read_outcome: str,
+        http_status: int | None, response_completed: bool,
+        terminal_disposition: str, counters: Mapping[str, Any],
+        response_sha256: str | None) -> dict[str, str]:
+    """Write an idempotent terminal receipt to configured shared PostgreSQL."""
+    dsn = os.environ.get("GUIDE_TERMINAL_RECEIPT_DATABASE_URL", "").strip()
+    if not dsn:
+        return {"state": "not_configured", "durability": "none"}
+    if not isinstance(request_id, str) or not _REQUEST_ID.fullmatch(request_id):
+        return {"state": "rejected_invalid_request_id", "durability": "none"}
+    if body_read_outcome not in {"complete", "disconnect", "error", "unknown"}:
+        body_read_outcome = "unknown"
+    if response_sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", response_sha256):
+        response_sha256 = None
+    values = (
+        request_id, 1, body_read_outcome, http_status, bool(response_completed),
+        str(terminal_disposition or "unclassified"),
+        int(counters.get("composition_attempt_count") or 0),
+        int(counters.get("provider_route_count") or 0),
+        int(counters.get("provider_attempt_count") or 0),
+        int(counters.get("provider_success_count") or 0),
+        int(counters.get("provider_failure_count") or 0),
+        int(counters.get("provider_admission_denied_count") or 0),
+        str(counters.get("provider_terminal_state") or "not_observed"),
+        response_sha256,
+        "completed" if response_completed else "boundary_incomplete",
+    )
+    try:
+        import psycopg
+        with psycopg.connect(dsn, connect_timeout=3) as conn:
+            with conn.cursor() as cur:
+                cur.execute(_SCHEMA)
+                cur.execute(
+                    """INSERT INTO guide_request_terminal_receipts
+                    (request_id,receipt_version,body_read_outcome,http_status,response_completed,
+                     terminal_disposition,composition_attempt_count,provider_route_count,
+                     provider_attempt_count,provider_success_count,provider_failure_count,
+                     provider_admission_denied_count,provider_terminal_state,response_sha256,receipt_state)
+                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                    ON CONFLICT (request_id) DO NOTHING""", values)
+                cur.execute(
+                    "SELECT receipt_state,response_sha256 FROM guide_request_terminal_receipts WHERE request_id=%s",
+                    (request_id,))
+                existing = cur.fetchone()
+                if not existing:
+                    return {"state": "write_unconfirmed", "durability": "unknown"}
+                if existing[0] != values[-1] or existing[1] != response_sha256:
+                    return {"state": "idempotency_conflict", "durability": "persisted"}
+        return {"state": "persisted", "durability": "postgres"}
+    except Exception as exc:
+        # Exception text can contain DSN or SQL details: expose type only.
+        return {"state": "failed_" + type(exc).__name__, "durability": "none"}
