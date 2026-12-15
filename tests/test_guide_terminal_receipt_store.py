@@ -164,3 +164,13 @@ def test_runtime_receipt_store_does_not_issue_schema_ddl():
     source = inspect.getsource(store.persist_terminal_receipt)
     assert "CREATE TABLE" not in source
     assert "cur.execute(_SCHEMA)" not in source
+
+
+def test_receipt_database_statement_and_lock_waits_are_bounded():
+    # A 3s connection timeout alone does not bound server-side lock/query waits.
+    # Keep the request-boundary receipt attempt from hanging indefinitely.
+    import inspect
+    source = inspect.getsource(store.persist_terminal_receipt)
+    assert 'connect_timeout=3' in source
+    assert 'statement_timeout=2500' in source
+    assert 'lock_timeout=1000' in source
