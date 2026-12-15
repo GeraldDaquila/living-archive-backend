@@ -20910,7 +20910,10 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
     ).strip()
 
     # One opaque correlation token spans the full HTTP request, including retries.
-    _gold_star_request_context_token = _gold_star_ledger.begin_request_context(secrets.token_hex(16))
+    # Keep the correlation identity outside the ledger so a ledger read/classification
+    # fault cannot turn the terminal receipt into an invalid-ID/no-op attempt.
+    _gold_star_request_id = secrets.token_hex(16)
+    _gold_star_request_context_token = _gold_star_ledger.begin_request_context(_gold_star_request_id)
     _gold_star_response_completed = False
     _gold_star_terminal_payload = None
     _gold_star_terminal_status = None
@@ -21566,7 +21569,7 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
         try:
             from guide_terminal_receipt_store import persist_terminal_receipt
             _receipt_result = persist_terminal_receipt(
-                request_id=str(_ledger_state.get("request_id") or ""),
+                request_id=str(_ledger_state.get("request_id") or _gold_star_request_id),
                 body_read_outcome=_gold_star_body_read_outcome,
                 http_status=_gold_star_terminal_status,
                 response_completed=_gold_star_response_completed,
