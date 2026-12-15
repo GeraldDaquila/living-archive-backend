@@ -20809,7 +20809,7 @@ def _guide_sync_power_responsibility_final_metadata(payload):
     return safe
 
 
-async # Receipt persistence is telemetry, not visitor-path work. Bound the number of
+# Receipt persistence is telemetry, not visitor-path work. Bound the number of
 # concurrent blocking DB operations and run them outside the ASGI event loop.
 _GUIDE_RECEIPT_WORK_SLOTS = threading.BoundedSemaphore(8)
 
@@ -20823,7 +20823,7 @@ async def _persist_guide_terminal_receipt_off_loop(**receipt_kwargs):
         _GUIDE_RECEIPT_WORK_SLOTS.release()
 
 
-def _guide_outer_visitor_response_boundary(scope, receive, send):
+async def _guide_outer_visitor_response_boundary(scope, receive, send):
     """Enforce visitor-response sanitation around every /api/query exit path.
 
     This boundary intentionally sits outside _use_request_boundary so early
