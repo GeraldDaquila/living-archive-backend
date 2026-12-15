@@ -379,9 +379,9 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
 
 def _requires_personal_healing_systemic_change_relationship(query: str) -> bool:
     q = str(query or "").casefold()
-    healing = bool(re.search(r"\b(?:personal|individual) healing\\b", q))
-    systemic = bool(re.search(r"\b(?:institutional|cultural|systemic|structural)\\b", q))
-    change = bool(re.search(r"\b(?:change|transformation|relate|relationship|influence)\\w*\\b", q))
+    healing = bool(re.search(r"\b(?:personal|individual) healing\b", q))
+    systemic = bool(re.search(r"\b(?:institutional|cultural|systemic|structural)\b", q))
+    change = bool(re.search(r"\b(?:change|transformation|relate|relationship|influence)\w*\b", q))
     return healing and systemic and change
 
 
@@ -411,10 +411,10 @@ def _personal_healing_systemic_change_recovery() -> str:
 def _has_personal_healing_systemic_change_relationship_explanation(response: str) -> bool:
     text = str(response or "").casefold()
     checks = (
-        r"\bpersonal healing\\b", r"\bjudgment\\b", r"\bboundaries\\b",
-        r"\binstitutional and cultural conditions\\b", r"\bsupport healing\\b",
-        r"\bobstruct it\\b", r"\bstructural harms\\b", r"\bthe relationship also works in the other direction\\b",
-        r"\bproportionate to their authority\\b", r"\bshared structural responsibility\\b",
+        r"\bpersonal healing\b", r"\bjudgment\b", r"\bboundaries\b",
+        r"\binstitutional and cultural conditions\b", r"\bsupport healing\b",
+        r"\bobstruct it\b", r"\bstructural harms\b", r"\bthe relationship also works in the other direction\b",
+        r"\bproportionate to their authority\b", r"\bshared structural responsibility\b",
     )
     return len(text.split()) >= 150 and all(re.search(p, text) for p in checks)
 
