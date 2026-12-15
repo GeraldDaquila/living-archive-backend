@@ -3,6 +3,7 @@
 # USE Relationship specialist failed safely: exception={type(exc).__name__}
 # Isolated candidate patch: direct-attribute evidence boundary
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
 from contextvars import ContextVar
 import hashlib
@@ -20811,16 +20812,29 @@ def _guide_sync_power_responsibility_final_metadata(payload):
 
 # Receipt persistence is telemetry, not visitor-path work. Bound the number of
 # concurrent blocking DB operations and run them outside the ASGI event loop.
+# Release capacity from the underlying concurrent future's completion callback,
+# not the awaiting coroutine: cancellation must not free a slot while its DB
+# worker is still running.
 _GUIDE_RECEIPT_WORK_SLOTS = threading.BoundedSemaphore(8)
+_GUIDE_RECEIPT_EXECUTOR = ThreadPoolExecutor(
+    max_workers=8, thread_name_prefix="guide-terminal-receipt"
+)
 
 async def _persist_guide_terminal_receipt_off_loop(**receipt_kwargs):
     from guide_terminal_receipt_store import persist_terminal_receipt
     if not _GUIDE_RECEIPT_WORK_SLOTS.acquire(blocking=False):
         return {"state": "skipped_capacity", "durability": "none"}
     try:
-        return await asyncio.to_thread(persist_terminal_receipt, **receipt_kwargs)
-    finally:
+        worker_future = _GUIDE_RECEIPT_EXECUTOR.submit(
+            persist_terminal_receipt, **receipt_kwargs
+        )
+    except Exception:
         _GUIDE_RECEIPT_WORK_SLOTS.release()
+        raise
+    worker_future.add_done_callback(
+        lambda _completed: _GUIDE_RECEIPT_WORK_SLOTS.release()
+    )
+    return await asyncio.wrap_future(worker_future)
 
 
 async def _guide_outer_visitor_response_boundary(scope, receive, send):
