@@ -17157,10 +17157,10 @@
       "doorway_status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
       "observed_doorway_title": "Sovereignty Without Isolation",
       "rating_out_of_10": 9.4,
-      "approval_state": "User-reviewed live response passed independent conceptual quality adjudication and explicit owner elevation approval on 2026-12-15; admitted as immutable standalone response-quality exemplar only.",
+      "approval_state": "User-reviewed live response passed independent conceptual quality adjudication and explicit owner elevation approval on 2026-12-15; admitted as immutable exact-query answer authority for the approved question only, and standalone response-quality exemplar.",
       "user_reviewed_response": true,
       "explicit_user_elevation_approval": true,
-      "elevation_approval_evidence": "User supplied live Guide screenshot, assistant reviewed and rated visitor quality, then user explicitly requested Gold Star elevation.",
+      "elevation_approval_evidence": "User supplied live Guide screenshot, assistant reviewed and rated visitor quality, then user explicitly requested Gold Star elevation. Exact-query serving authority is scoped to the screenshot's approved question and frozen response.",
       "assertions": [
         "Defines autonomy, dependence, and mature interdependence distinctly.",
         "Explains mature interdependence as retaining agency while choosing mutual support, collaboration, and shared responsibility.",
@@ -17201,13 +17201,14 @@
       "runtime_transfer": false,
       "gold_star_capabilities": {
         "generation_class": "user_approved_response_quality_exemplar",
-        "exact_answer_authority": false,
+        "exact_answer_authority": true,
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
         "reasoning_family": "agency_and_reciprocal_interdependence",
         "transferable_discipline": "Explain the distinction and relationship among autonomy, dependence, and mature interdependence; preserve agency, reciprocity, mutual support, clear boundaries, and shared responsibility without romanticizing dependence or isolated self-sufficiency.",
-        "abstention_boundary": "Do not present this conceptual synthesis as a formal Living Archive definition or attribute it to a specific Archive text without source support. Do not reuse its exact wording, examples, or continuation title as factual authority for unrelated questions.",
-        "standalone_response_quality_exemplar": true
+        "abstention_boundary": "Do not present this conceptual synthesis as a formal Living Archive definition or attribute it to a specific Archive text without source support. Do not reuse its exact wording, examples, or continuation title as factual authority for unrelated questions. Exact-query authority is limited to this normalized question; do not semantic-match or reuse for other prompts.",
+        "standalone_response_quality_exemplar": true,
+        "exact_question_only_serving": true
       },
       "reasoning_family": "agency_and_reciprocal_interdependence",
       "transferable_lesson": "Mature interdependence integrates personal agency with chosen, reciprocal support and shared responsibility; healthy mutual reliance need not diminish autonomy.",
@@ -17222,7 +17223,7 @@
         "classification": "NEW_QUESTION_FAMILY",
         "reviewed_by": "user",
         "reviewed_at": "2026-12-15",
-        "rationale": "This screenshot-reviewed response addresses the relationship among autonomy, dependence, and mature interdependence. It is a standalone response-quality exemplar and is not an exact-query runtime authority or active quality contributor. The review preserves the distinct conceptual question family without implying transfer to unrelated prompts.",
+        "rationale": "This screenshot-reviewed response addresses the relationship among autonomy, dependence, and mature interdependence. Owner approval admits the frozen screenshot answer for exact normalized-query delivery only. It remains a standalone response-quality exemplar and does not authorize semantic/fuzzy transfer, active quality contribution, deterministic fallback, or use in unrelated question families.",
         "related_benchmark_ids": []
       },
       "quality_adjudication": {
@@ -17236,7 +17237,7 @@
           "Response is coherent and visitor-appropriate; the screenshot provenance is recorded and the exact reviewed expected response is preserved.",
           "No canonical Living Archive attribution or unverified doorway URL is promoted."
         ],
-        "boundary": "Standalone response-quality exemplar only; no runtime transfer, exact-query authority, active quality contribution, deterministic fallback, or doorway URL certification."
+        "boundary": "Exact normalized-query delivery authority for the approved question only; no semantic/fuzzy transfer, active quality contribution, deterministic fallback, cross-question transfer, or doorway URL certification."
       }
     }
   ],
