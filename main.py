@@ -21518,8 +21518,14 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
             scope, _use_replay_receive(raw_body), _capture_json_response
         )
     finally:
+        # Receipt persistence must survive telemetry and disposition-classification faults.
+        _ledger_state = {}
+        _ledger_attempts = 0
+        _gold_star_seam_reached = False
+        _eligibility_disposition = "classification_unavailable"
+        _ledger_terminal_state = "boundary_incomplete" if not _gold_star_response_completed else "no_composition_attempt"
         try:
-            _ledger_state = _gold_star_ledger.current_request_context()
+            _ledger_state = _gold_star_ledger.current_request_context() or {}
             _ledger_attempts = int(_ledger_state.get("composition_attempt_count") or 0)
             _gold_star_seam_reached = bool(_ledger_state.get("gold_star_seam_reached"))
             _eligibility_disposition = _gold_star_ledger.classify_request_disposition(
@@ -21534,51 +21540,59 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 else "composition_attempted" if _ledger_attempts
                 else "no_composition_attempt"
             )
+        except Exception as _classification_exc:
+            _eligibility_disposition = "classification_error_" + type(_classification_exc).__name__
+            print("Gold Star terminal classification failed safely; receipt persistence continues.")
+
+        try:
+            _emit_guide_outcome(
+                "gold_star_request_terminal",
+                request_id=_ledger_state.get("request_id"),
+                request_ledger_version=_ledger_state.get("request_ledger_version"),
+                composition_attempt_count=_ledger_attempts,
+                provider_route_count=int(_ledger_state.get("provider_route_count") or 0),
+                provider_attempt_count=int(_ledger_state.get("provider_attempt_count") or 0),
+                provider_success_count=int(_ledger_state.get("provider_success_count") or 0),
+                provider_failure_count=int(_ledger_state.get("provider_failure_count") or 0),
+                provider_admission_denied_count=int(_ledger_state.get("provider_admission_denied_count") or 0),
+                provider_terminal_state=str(_ledger_state.get("provider_terminal_state") or "not_observed"),
+                gold_star_seam_reached=_gold_star_seam_reached,
+                eligibility_disposition=_eligibility_disposition,
+                terminal_state=_ledger_terminal_state,
+            )
+        except Exception:
+            print("Gold Star terminal telemetry failed safely; receipt persistence continues.")
+
+        try:
+            from guide_terminal_receipt_store import persist_terminal_receipt
+            _receipt_result = persist_terminal_receipt(
+                request_id=str(_ledger_state.get("request_id") or ""),
+                body_read_outcome=_gold_star_body_read_outcome,
+                http_status=_gold_star_terminal_status,
+                response_completed=_gold_star_response_completed,
+                terminal_disposition=_eligibility_disposition,
+                counters=_ledger_state,
+                response_sha256=_gold_star_terminal_payload_sha256,
+            )
             try:
-                _emit_guide_outcome(
-                    "gold_star_request_terminal",
-                    request_id=_ledger_state.get("request_id"),
-                    request_ledger_version=_ledger_state.get("request_ledger_version"),
-                    composition_attempt_count=_ledger_attempts,
-                    provider_route_count=int(_ledger_state.get("provider_route_count") or 0),
-                    provider_attempt_count=int(_ledger_state.get("provider_attempt_count") or 0),
-                    provider_success_count=int(_ledger_state.get("provider_success_count") or 0),
-                    provider_failure_count=int(_ledger_state.get("provider_failure_count") or 0),
-                    provider_admission_denied_count=int(_ledger_state.get("provider_admission_denied_count") or 0),
-                    provider_terminal_state=str(_ledger_state.get("provider_terminal_state") or "not_observed"),
-                    gold_star_seam_reached=_gold_star_seam_reached,
-                    eligibility_disposition=_eligibility_disposition,
-                    terminal_state=_ledger_terminal_state,
-                )
-            except Exception:
-                print("Gold Star terminal telemetry failed safely; receipt persistence continues.")
-            # Content-free persistence, independent of ordinary stdout telemetry.
-            try:
-                from guide_terminal_receipt_store import persist_terminal_receipt
-                _receipt_result = persist_terminal_receipt(
-                    request_id=str(_ledger_state.get("request_id") or ""),
-                    body_read_outcome=_gold_star_body_read_outcome,
-                    http_status=_gold_star_terminal_status,
-                    response_completed=_gold_star_response_completed,
-                    terminal_disposition=_eligibility_disposition,
-                    counters=_ledger_state,
-                    response_sha256=_gold_star_terminal_payload_sha256,
-                )
                 _emit_guide_outcome(
                     "gold_star_request_terminal_receipt",
                     request_id=_ledger_state.get("request_id"),
                     receipt_state=_receipt_result.get("state"),
                     durability=_receipt_result.get("durability"),
                 )
-            except Exception as _receipt_exc:
+            except Exception:
+                print("Terminal receipt status telemetry failed safely.")
+        except Exception as _receipt_exc:
+            try:
                 _emit_guide_outcome(
                     "gold_star_request_terminal_receipt",
                     request_id=_ledger_state.get("request_id"),
                     receipt_state="failed_" + type(_receipt_exc).__name__,
                     durability="none",
                 )
-        except Exception:
-            print("Gold Star request-terminal telemetry failed safely.")
+            except Exception:
+                print("Terminal receipt attempt failed safely.")
         finally:
             _gold_star_ledger.end_request_context(_gold_star_request_context_token)
             _GUIDE_CANONICAL_DOORWAY_SEARCH_ATTEMPTED.reset(_doorway_search_token)
