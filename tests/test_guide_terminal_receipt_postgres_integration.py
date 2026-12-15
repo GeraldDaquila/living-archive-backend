@@ -40,6 +40,6 @@ def test_postgres_concurrent_same_id_is_idempotent_and_changed_replay_conflicts(
         }
     finally:
         # Test-only cleanup of this unique row; never truncate shared table.
-        with psycopg.connect(os.environ["GUIDE_TERMINAL_RECEIPT_DATABASE_URL"], connect_timeout=3) as conn:
+        with psycopg.connect(os.environ["RECEIPT_MIGRATION_DATABASE_URL"], connect_timeout=3) as conn:
             with conn.cursor() as cur:
                 cur.execute("DELETE FROM guide_request_terminal_receipts WHERE request_id=%s", (request_id,))
