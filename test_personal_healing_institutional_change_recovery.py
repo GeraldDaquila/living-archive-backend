@@ -1,7 +1,13 @@
 """Regression tests for the bounded personal-healing / systemic-change answer recovery."""
 import unittest
 
-from general_guide_composition import _conceptual_relationship_recovery
+from gold_star_response_floor import apply_response_floor_boundary, _requires_personal_healing_systemic_change_relationship
+
+from general_guide_composition import (
+    _conceptual_relationship_recovery,
+    _has_healing_systemic_relationship_explanation,
+    enforce_final_response_quality_floor,
+)
 
 
 class PersonalHealingInstitutionalChangeRecoveryTests(unittest.TestCase):
@@ -33,6 +39,57 @@ class PersonalHealingInstitutionalChangeRecoveryTests(unittest.TestCase):
     def test_institutional_change_only_question_does_not_receive_healing_template(self):
         self.assertIsNone(_conceptual_relationship_recovery("How should institutions change their culture?"))
 
+
+    def test_final_quality_boundary_repairs_neighboring_responsibility_answer(self):
+        candidate = {
+            "response": (
+                "Noticing a broken system can leave you feeling responsible for fixing it. "
+                "Your responsibility is the contribution you can reasonably make. "
+                "The wider system belongs to people with authority and resources. "
+                "You can offer one improvement without owning the entire process. "
+                "What part can you influence?"
+            ),
+            "response_shape": "reflective",
+        }
+        repaired = enforce_final_response_quality_floor(self.QUESTION, candidate)
+        self.assertEqual(
+            repaired["quality_recovery"],
+            "personal_healing_systemic_change_relationship",
+        )
+        self.assertTrue(_has_healing_systemic_relationship_explanation(repaired["response"]))
+        self.assertIn("The relationship is reciprocal", repaired["response"])
+
+    def test_substantive_reciprocal_answer_passes_topic_validator(self):
+        answer = _conceptual_relationship_recovery(self.QUESTION)
+        self.assertTrue(_has_healing_systemic_relationship_explanation(answer))
+
+
+    def test_shared_final_visitor_boundary_recovers_neighboring_answer(self):
+        payload = {
+            "ok": True,
+            "query": self.QUESTION,
+            "response": (
+                "Noticing a broken system can leave you feeling responsible for fixing it. "
+                "Your responsibility is the contribution you can reasonably make. "
+                "The wider system belongs to people with authority and resources. "
+                "You can offer one improvement without owning the entire process. "
+                "What part can you influence?"
+            ),
+            "intent": "TOPICAL_INQUIRY",
+        }
+        repaired, status = apply_response_floor_boundary(self.QUESTION, payload, 200)
+        self.assertEqual(status, 200)
+        self.assertEqual(
+            repaired["visitor_transport_recovery"]["recovery_kind"],
+            "personal_healing_institutional_cultural_change_relationship",
+        )
+        self.assertIn("The relationship also works in the other direction", repaired["response"])
+        self.assertIn("shared structural responsibility", repaired["response"].casefold())
+
+    def test_shared_boundary_topic_trigger_is_narrow(self):
+        self.assertTrue(_requires_personal_healing_systemic_change_relationship(self.QUESTION))
+        self.assertFalse(_requires_personal_healing_systemic_change_relationship("What is personal healing?"))
+        self.assertFalse(_requires_personal_healing_systemic_change_relationship("How should institutions change culture?"))
 
 if ( __name__ == "__main__" ):
     unittest.main()
