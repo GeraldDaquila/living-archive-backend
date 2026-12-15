@@ -49,7 +49,10 @@ def persist_terminal_receipt(*, request_id: str, body_read_outcome: str,
         return {"state": "not_configured", "durability": "none"}
     if not isinstance(request_id, str) or not _REQUEST_ID.fullmatch(request_id):
         return {"state": "rejected_invalid_request_id", "durability": "none"}
-    if body_read_outcome not in {"complete", "disconnect", "error", "unknown"}:
+    if body_read_outcome not in {"complete", "disconnect", "unknown"} and not (
+        isinstance(body_read_outcome, str) and body_read_outcome.startswith("error_")
+        and body_read_outcome[6:].isalnum()
+    ):
         body_read_outcome = "unknown"
     if response_sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", response_sha256):
         response_sha256 = None
