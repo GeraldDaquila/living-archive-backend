@@ -55,7 +55,7 @@ jobs:
       - name: Compile changed runtime modules
         run: python -m py_compile main.py general_guide_composition.py guide_terminal_receipt_store.py autonomy_dependence_interdependence_contract.py gold_star_response_floor.py
       - name: Apply receipt migration to CI PostgreSQL
-        run: psql "$GUIDE_TERMINAL_RECEIPT_DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/2026_12_15_guide_terminal_receipts_v1.sql
+        run: python -c "import os, pathlib, psycopg; conn=psycopg.connect(os.environ['GUIDE_TERMINAL_RECEIPT_DATABASE_URL']); conn.execute(pathlib.Path('migrations/2026_12_15_guide_terminal_receipts_v1.sql').read_text()); conn.commit(); conn.close()"
       - name: Run terminal receipt and body-boundary contracts
         run: python -m pytest -q tests/test_guide_terminal_receipt_store.py tests/test_guide_request_body_outcome.py tests/test_guide_terminal_receipt_postgres_integration.py
       - name: Run autonomy and interdependence composition contracts
