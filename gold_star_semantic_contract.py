@@ -362,7 +362,7 @@ def evaluate_semantic_contract(query: str, payload: Any) -> dict[str, Any]:
             for sentence in re.split(r"(?<=[.!?])\s+", low)
             if sentence.strip()
         ]
-        mechanism = len(subjects) == 2 and any(
+        mechanism = len(subjects) >= 2 and any(
             all(re.search(r"\b" + re.escape(subject) + r"\b", sentence) for subject in subjects)
             and mechanism_cue.search(sentence)
             for sentence in relationship_sentences
