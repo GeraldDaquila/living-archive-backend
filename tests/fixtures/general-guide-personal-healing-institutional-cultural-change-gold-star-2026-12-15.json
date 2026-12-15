@@ -1,0 +1,26 @@
+{
+  "benchmark_id": "general-guide-personal-healing-institutional-cultural-change-live-response-gold-star-2026-12-15",
+  "query": "How does personal healing relate to institutional and cultural change?",
+  "expected_response": "Personal healing and institutional or cultural change influence one another, but neither is a substitute for the other. Healing can help a person recognize inherited fear or shame, regulate reactions, exercise judgment, set boundaries, and relate to others with greater honesty and agency. Those changes can affect how people participate in families, communities, organizations, and public life: they may make room for dissent, repair, cooperation, and accountable action. This is not a claim that a healed individual automatically transforms a system; personal growth can increase capacity to contribute, but it cannot by itself remove unequal power, harmful policy, exclusion, or structural harm.\n\nThe relationship also works in the other direction. Institutional and cultural conditions can support healing through safety, fair treatment, trustworthy processes, access to care, and room to speak without retaliation. They can obstruct it through stigma, chronic insecurity, discrimination, coercion, or practices that repeatedly injure people. A person's distress should therefore not be treated only as an individual defect when the surrounding conditions are contributing to it; nor should every institutional problem be reduced to individual wounds.\n\nSustainable change grows through interaction between personal agency, relationships, organizational practices, and cultural norms. People can bring greater awareness and responsibility into collective work, while institutions can create conditions in which healing and participation are more possible. The practical boundary still matters: each person's contribution should be proportionate to their authority, resources, and commitments.\n\nOne can name harm, offer a repair, or help change a practice without carrying the whole system alone. Shared structural responsibility belongs to the people and institutions with the power and obligation to act.",
+  "expected_doorway": null,
+  "doorway_status": "NOT_APPROVED_URL_UNVERIFIED",
+  "rating_out_of_10": 9,
+  "owner_approved": true,
+  "owner_approval_date": "2026-12-15",
+  "runtime_transfer": false,
+  "exact_answer_authority": false,
+  "active_quality_contributor": false,
+  "deterministic_fallback_eligible": false,
+  "query_sha256": "86c4e5100e685fe4a47a27a09a04386d7e2e5c2e403ccfc228c54897ebc1a637",
+  "response_sha256": "916e6157aa41949fbbd2f94bb5b9e93401d38722e3327d3a798567bda1ece729",
+  "assertions": [
+    "Explains reciprocal influence between personal healing and institutional/cultural change without treating either as a substitute for the other.",
+    "Names concrete personal mechanisms: recognition of inherited fear or shame, regulation, judgment, boundaries, honesty, agency, and collective participation.",
+    "Explicitly preserves the limit that personal growth alone cannot remove unequal power, harmful policy, exclusion, or structural harm.",
+    "Explains how institutions and culture can support healing through safety, fair treatment, trustworthy processes, care access, and protected speech, or obstruct it through stigma, insecurity, discrimination, coercion, and repeated harm.",
+    "Rejects reducing distress solely to an individual defect where surrounding conditions contribute, and rejects reducing every institutional problem to individual wounds.",
+    "Connects sustainable change across agency, relationships, organizational practices, and cultural norms while keeping contribution proportionate to authority, resources, and commitments.",
+    "Preserves shared structural responsibility with the people and institutions holding the power and obligation to act.",
+    "Preserves the complete user-reviewed answer text as immutable; the visible continuation title is captured as screenshot evidence only and no canonical URL is invented."
+  ]
+}
