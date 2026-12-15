@@ -146,7 +146,7 @@ def _extract_relationship_subjects(query: str) -> list[str]:
     match = re.search(r"\b(?:relationship|connection|interplay)\s+between\s+(.+)$", normalized, re.I)
     if match:
         raw = re.split(r"\b(?:and explain|and describe|and discuss|in what way|how)\b", match.group(1), maxsplit=1, flags=re.I)[0]
-        parts = re.split(r"\s*,\s*|\s+and\s+", raw)
+        parts = re.split(r"\s*,\s*(?:and\s+)?|\s+and\s+", raw)
         subjects = [re.sub(r"^(?:the|a|an)\s+", "", p.strip(" ,;:.!?")).casefold() for p in parts]
         return [p for p in subjects if p] if 2 <= len(subjects) <= 5 else []
     match = re.search(r"\bhow\s+(.+?)\s+relate(?:s)?\s+to\s+(.+)$", normalized, re.I)
