@@ -14,7 +14,7 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 CANONICAL = ROOT / "docs/qa/gold_standard_registry.json"
 SECONDARY = ROOT / "docs/qa/gold_star_registry.json"
 AUDIT = ROOT / "docs/qa/gold_star_registry_reconciliation_audit_2026-12-15.json"
