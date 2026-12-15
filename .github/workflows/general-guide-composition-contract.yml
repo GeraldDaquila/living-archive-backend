@@ -575,6 +575,77 @@ jobs:
               raise SystemExit(f"Reasoning-family visitor acceptance failed: {failed}")
           print("REASONING-FAMILY LIVE VISITOR ACCEPTANCE PASSED")
           PY
+      - name: Verify Gold Star #95 exact-query live visitor acceptance and paraphrase boundary
+        if: github.event_name == 'workflow_dispatch' && inputs.run_live_primary == true
+        env:
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, time, urllib.request
+          base = "https://living-archive-backend.onrender.com"
+          expected = os.environ["EXPECTED_COMMIT"]
+          deadline = time.time() + 300
+          audit = {}
+          while time.time() < deadline:
+              try:
+                  with urllib.request.urlopen(base + "/api/integration-audit", timeout=15) as r:
+                      audit = json.loads(r.read().decode("utf-8"))
+                  if str(audit.get("deployment_commit_sha") or "") == expected:
+                      break
+                  print("Waiting for primary to deploy expected commit; observed", audit.get("deployment_commit_sha"))
+              except Exception as exc:
+                  print("Waiting for primary readiness:", type(exc).__name__)
+              time.sleep(10)
+          else:
+              raise SystemExit("Primary did not report expected commit " + expected)
+
+          approved_query = "What is the relationship between autonomy, dependence, and mature interdependence?"
+          approved_sha = "f084754548e9d1809b7656ba0fabac8e3f25d71a0e564faefb5acdd0d861b73f"
+          paraphrase = "Can you explain how autonomy and reliance relate to healthy cooperation?"
+
+          def ask(query):
+              payload = json.dumps({"query": query}, ensure_ascii=False).encode("utf-8")
+              req = urllib.request.Request(base + "/api/query", data=payload, method="POST",
+                  headers={"Content-Type": "application/json", "Accept": "application/json"})
+              with urllib.request.urlopen(req, timeout=120) as r:
+                  body = json.loads(r.read().decode("utf-8"))
+                  if r.status != 200 or body.get("ok") is not True:
+                      raise SystemExit("Visitor request failed: " + repr(body)[:1500])
+              answer = str(body.get("response") or body.get("answer") or "").strip()
+              if not answer:
+                  raise SystemExit("Visitor path returned empty answer")
+              return answer, body
+
+          answer, body = ask(approved_query)
+          digest = hashlib.sha256(answer.encode("utf-8")).hexdigest()
+          if digest != approved_sha:
+              raise SystemExit(f"Gold Star #95 exact response hash mismatch: {digest}")
+          paraphrase_answer, paraphrase_body = ask(paraphrase)
+          paraphrase_digest = hashlib.sha256(paraphrase_answer.encode("utf-8")).hexdigest()
+          if paraphrase_digest == approved_sha or paraphrase_answer == answer:
+              raise SystemExit("Gold Star #95 frozen response leaked to paraphrase")
+          evidence = {
+              "expected_commit": expected, "deployed_commit": audit.get("deployment_commit_sha"),
+              "gold_star_95_query": approved_query, "exact_response_sha256": digest,
+              "exact_response_chars": len(answer), "exact_request_id": body.get("request_id"),
+              "paraphrase_query": paraphrase, "paraphrase_response_sha256": paraphrase_digest,
+              "paraphrase_response_chars": len(paraphrase_answer),
+              "paraphrase_request_id": paraphrase_body.get("request_id"),
+              "exact_response": answer, "paraphrase_response": paraphrase_answer,
+          }
+          with open("gold-star-95-live-acceptance.json", "w", encoding="utf-8") as out:
+              json.dump(evidence, out, ensure_ascii=False, indent=2)
+          print(json.dumps(evidence, ensure_ascii=False))
+          print("GOLD STAR #95 EXACT-QUERY LIVE ACCEPTANCE AND PARAPHRASE BOUNDARY PASSED")
+          PY
+      - name: Upload Gold Star #95 live visitor evidence
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.run_live_primary == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: gold-star-95-live-acceptance-${{ github.run_id }}
+          path: gold-star-95-live-acceptance.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Upload reasoning-family live visitor evidence
         if: always() && github.event_name == 'push'
         uses: actions/upload-artifact@v4
