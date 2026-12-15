@@ -58,3 +58,28 @@ def test_outer_boundary_rejects_disconnect_before_downstream_query(monkeypatch):
     assert sent[0]["status"] == 400
     assert sent[1]["type"] == "http.response.body"
     assert b"request_body_incomplete" in sent[1]["body"]
+
+
+def test_incomplete_request_terminal_path_emits_receipt(monkeypatch):
+    sent = []
+    receipts = []
+    messages = iter([
+        {"type": "http.request", "body": b'{"query":"partial', "more_body": True},
+        {"type": "http.disconnect"},
+    ])
+    async def receive(): return next(messages)
+    async def send(message): sent.append(message)
+    import guide_terminal_receipt_store
+    monkeypatch.setattr(guide_terminal_receipt_store, "persist_terminal_receipt",
+        lambda **kwargs: receipts.append(kwargs) or {"state":"persisted","durability":"postgres"})
+    monkeypatch.setattr(main, "_use_request_boundary",
+        lambda *args: (_ for _ in ()).throw(AssertionError("downstream invoked")))
+    asyncio.run(main._guide_outer_visitor_response_boundary(
+        {"type":"http","method":"POST","path":"/api/query"}, receive, send))
+    assert len(receipts) == 1
+    assert receipts[0]["body_read_outcome"] == "disconnect"
+    assert receipts[0]["http_status"] == 400
+    assert receipts[0]["response_completed"] is True
+    assert receipts[0]["terminal_disposition"] == "request_body_incomplete"
+    assert receipts[0]["response_sha256"] is not None
+    assert "query" not in receipts[0]
