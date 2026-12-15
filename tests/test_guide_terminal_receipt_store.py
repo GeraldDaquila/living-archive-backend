@@ -94,3 +94,33 @@ def test_postgres_insert_and_duplicate_receipt_are_verified(monkeypatch):
     assert store.persist_terminal_receipt(**kwargs)["state"] == "persisted"
     changed = dict(kwargs, response_sha256="b" * 64)
     assert store.persist_terminal_receipt(**changed)["state"] == "idempotency_conflict"
+
+
+
+def test_idempotency_conflict_detects_changed_metadata_even_same_digest(monkeypatch):
+    monkeypatch.setenv("GUIDE_TERMINAL_RECEIPT_DATABASE_URL", "postgresql://fake")
+    saved = {}
+    class Cursor:
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def execute(self, query, params=None):
+            if query.startswith("INSERT"):
+                saved.setdefault(params[0], tuple(params))
+            elif query.startswith("SELECT"):
+                self.selected = saved.get(params[0])
+        def fetchone(self): return self.selected
+    class Connection:
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def cursor(self): return Cursor()
+    class FakePsycopg:
+        @staticmethod
+        def connect(*args, **kwargs): return Connection()
+    monkeypatch.setitem(__import__("sys").modules, "psycopg", FakePsycopg)
+    kwargs = dict(request_id="9" * 32, body_read_outcome="complete",
+        http_status=200, response_completed=True,
+        terminal_disposition="completed", counters={"provider_attempt_count":1},
+        response_sha256="a" * 64)
+    assert store.persist_terminal_receipt(**kwargs)["state"] == "persisted"
+    replay = dict(kwargs, counters={"provider_attempt_count":2})
+    assert store.persist_terminal_receipt(**replay)["state"] == "idempotency_conflict"
