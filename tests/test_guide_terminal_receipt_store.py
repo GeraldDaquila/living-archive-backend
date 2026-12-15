@@ -174,3 +174,21 @@ def test_receipt_database_statement_and_lock_waits_are_bounded():
     assert 'connect_timeout=3' in source
     assert 'statement_timeout=2500' in source
     assert 'lock_timeout=1000' in source
+
+
+
+def test_receipt_schema_preserves_evidence_availability():
+    import inspect
+    source = inspect.getsource(store.persist_terminal_receipt)
+    assert "classification_evidence_state" in source
+    assert "counter_evidence_state" in source
+    assert "classification_evidence_state,counter_evidence_state" in source
+
+
+def test_receipt_evidence_availability_defaults_to_available_for_valid_snapshot():
+    import inspect
+    source = inspect.getsource(store.persist_terminal_receipt)
+    assert 'classification_evidence_state: str = "available"' in source
+    assert 'counter_evidence_state: str = "available"' in source
+    assert 'classification_evidence_state = _safe_label(classification_evidence_state, "unavailable")' in source
+    assert 'counter_evidence_state = _safe_label(counter_evidence_state, "unavailable")' in source
