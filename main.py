@@ -20857,11 +20857,15 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 print("Incomplete request terminal receipt failed safely.")
         return
     try:
-        request_payload = json.loads(raw_body.decode("utf-8")) if raw_body else {}
+        request_payload = json.loads(raw_body.decode("utf-8")) if raw_body else None
     except Exception:
         request_payload = None
     if not isinstance(request_payload, dict):
-        _boundary_disposition = "malformed_request_json" if request_payload is None else "request_payload_not_object"
+        _boundary_disposition = (
+            "empty_request_body" if not raw_body else
+            "malformed_request_json" if request_payload is None else
+            "request_payload_not_object"
+        )
         _boundary_error = json.dumps({
             "ok": False,
             "error": _boundary_disposition,
