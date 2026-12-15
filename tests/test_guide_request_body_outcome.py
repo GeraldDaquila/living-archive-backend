@@ -127,3 +127,32 @@ def test_outer_boundary_rejects_non_object_json_with_receipt(monkeypatch):
     assert receipts[0]["terminal_disposition"] == "request_payload_not_object"
     assert receipts[0]["response_completed"] is True
     assert receipts[0]["response_sha256"] is not None
+
+
+def test_incomplete_body_send_failure_receipt_marks_not_completed(monkeypatch):
+    receipts = []
+    messages = iter([
+        {"type": "http.request", "body": b'{"query":', "more_body": True},
+        {"type": "http.disconnect"},
+    ])
+    async def receive():
+        return next(messages)
+    async def send(message):
+        if message["type"] == "http.response.body":
+            raise OSError("transport failed")
+    import guide_terminal_receipt_store
+    monkeypatch.setattr(guide_terminal_receipt_store, "persist_terminal_receipt",
+        lambda **kwargs: receipts.append(kwargs) or {"state":"persisted","durability":"postgres"})
+    monkeypatch.setattr(main, "_use_request_boundary",
+        lambda *args: (_ for _ in ()).throw(AssertionError("downstream invoked")))
+    try:
+        asyncio.run(main._guide_outer_visitor_response_boundary(
+            {"type":"http","method":"POST","path":"/api/query"}, receive, send))
+    except OSError:
+        pass
+    else:
+        raise AssertionError("transport send failure should propagate")
+    assert len(receipts) == 1
+    assert receipts[0]["response_completed"] is False
+    assert receipts[0]["response_sha256"] is None
+    assert receipts[0]["body_read_outcome"] == "disconnect"
