@@ -17275,7 +17275,8 @@
         "original_near_miss_fixture": "tests/fixtures/general-guide-responsibility-capacity-nearmiss-2026-12-16.json",
         "live_surface": "Living Archive Guide visitor-facing Search response",
         "review_assessment": "Assistant assessment: 9.6/10; not a user-assigned numerical score.",
-        "evidence_boundary": "The screenshot establishes the original visitor question, original answer, and visible continuation title. The revised response is a newly authored and user-authorized Gold Star response-quality exemplar, not a second screenshot-captured live answer. The continuation destination remains unverified. Provider invocation provenance, held-out transfer, active runtime contribution, exact-answer runtime authority, deterministic fallback eligibility, and measured visitor outcomes are not established."
+        "evidence_boundary": "The screenshot establishes the original visitor question, original answer, and visible continuation title. The revised response is a newly authored and user-authorized Gold Star response-quality exemplar, not a second screenshot-captured live answer. The continuation destination remains unverified. Provider invocation provenance, held-out transfer, active runtime contribution, exact-answer runtime authority, deterministic fallback eligibility, and measured visitor outcomes are not established.",
+        "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED"
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
       "known_theme": "responsibility; human development; stewardship; agency; accountability; obligation; proportionate contribution; shared responsibility; repair; eight Stewardship Horizons",
