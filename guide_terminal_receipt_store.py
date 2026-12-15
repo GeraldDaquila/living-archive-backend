@@ -39,6 +39,25 @@ def payload_sha256(encoded_payload: bytes | None) -> str | None:
         return None
     return hashlib.sha256(encoded_payload).hexdigest()
 
+def _safe_nonnegative_int(value: Any) -> int:
+    """Bound untrusted/internal counter values to a safe integer domain."""
+    try:
+        parsed = int(value)
+    except (TypeError, ValueError, OverflowError):
+        return 0
+    return min(max(parsed, 0), 2_147_483_647)
+
+
+def _safe_label(value: Any, fallback: str, limit: int = 96) -> str:
+    """Persist only bounded simple labels, never arbitrary structured content."""
+    if not isinstance(value, str):
+        return fallback
+    value = value.strip()
+    if not value or len(value) > limit or not re.fullmatch(r"[A-Za-z0-9_.:-]+", value):
+        return fallback
+    return value
+
+
 def persist_terminal_receipt(*, request_id: str, body_read_outcome: str,
         http_status: int | None, response_completed: bool,
         terminal_disposition: str, counters: Mapping[str, Any],
@@ -56,16 +75,19 @@ def persist_terminal_receipt(*, request_id: str, body_read_outcome: str,
         body_read_outcome = "unknown"
     if response_sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", response_sha256):
         response_sha256 = None
+    if not isinstance(http_status, int) or not 100 <= http_status <= 599:
+        http_status = None
+    terminal_disposition = _safe_label(terminal_disposition, "unclassified")
     values = (
         request_id, 1, body_read_outcome, http_status, bool(response_completed),
-        str(terminal_disposition or "unclassified"),
-        int(counters.get("composition_attempt_count") or 0),
-        int(counters.get("provider_route_count") or 0),
-        int(counters.get("provider_attempt_count") or 0),
-        int(counters.get("provider_success_count") or 0),
-        int(counters.get("provider_failure_count") or 0),
-        int(counters.get("provider_admission_denied_count") or 0),
-        str(counters.get("provider_terminal_state") or "not_observed"),
+        terminal_disposition,
+        _safe_nonnegative_int(counters.get("composition_attempt_count")),
+        _safe_nonnegative_int(counters.get("provider_route_count")),
+        _safe_nonnegative_int(counters.get("provider_attempt_count")),
+        _safe_nonnegative_int(counters.get("provider_success_count")),
+        _safe_nonnegative_int(counters.get("provider_failure_count")),
+        _safe_nonnegative_int(counters.get("provider_admission_denied_count")),
+        _safe_label(counters.get("provider_terminal_state"), "not_observed"),
         response_sha256,
         "completed" if response_completed else "boundary_incomplete",
     )
