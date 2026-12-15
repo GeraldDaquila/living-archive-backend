@@ -761,6 +761,21 @@ def apply_response_floor_boundary(
                 "contract": safe_payload.get("response_provenance", {}).get("model"),
                 "http_status_restored": final_status == 200,
             }
+    # Shared issuance seam: bind a passed recovery to its exact query, answer,
+    # and provenance after all response-floor transformations have completed.
+    recovery = safe_payload.get("visitor_transport_recovery")
+    if (
+        floor_result.get("status") == "pass"
+        and safe_payload.get("ok") is True
+        and isinstance(recovery, dict)
+        and recovery.get("status") == "recovered"
+        and recovery.get("answer_recovered") is True
+        and str(safe_payload.get("response") or safe_payload.get("answer") or "").strip()
+    ):
+        from recovery_receipt_contract import issue_recovery_receipt
+        safe_payload["visitor_transport_recovery"] = issue_recovery_receipt(
+            query, safe_payload, recovery
+        )
     safe_payload["gold_star_v2_quality_floor"] = floor_result
     recovery = safe_payload.get("visitor_transport_recovery")
     if (
