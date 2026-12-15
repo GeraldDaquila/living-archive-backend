@@ -60,10 +60,6 @@ class PersonalHealingInstitutionalChangeRecoveryTests(unittest.TestCase):
         self.assertIn("The relationship is reciprocal", repaired["response"])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
     def test_substantive_reciprocal_answer_passes_topic_validator(self):
         answer = _conceptual_relationship_recovery(self.QUESTION)
         self.assertTrue(_has_healing_systemic_relationship_explanation(answer))
@@ -128,3 +124,7 @@ if __name__ == "__main__":
             "personal_healing_institutional_cultural_change_relationship",
         )
         self.assertIn("The relationship is reciprocal", repaired["response"])
+
+
+if __name__ == "__main__":
+    unittest.main()
