@@ -38,8 +38,36 @@ def test_postgres_concurrent_same_id_is_idempotent_and_changed_replay_conflicts(
         assert store.persist_terminal_receipt(**changed) == {
             "state": "idempotency_conflict", "durability": "persisted"
         }
+
+        # A second request ID must persist as a separate row without changing
+        # the first receipt; this directly exercises cross-request isolation.
+        second_request_id = uuid.uuid4().hex
+        second_kwargs = dict(kwargs, request_id=second_request_id, response_sha256="b" * 64)
+        assert store.persist_terminal_receipt(**second_kwargs) == {
+            "state": "persisted", "durability": "postgres"
+        }
+        with psycopg.connect(os.environ["GUIDE_TERMINAL_RECEIPT_DATABASE_URL"], connect_timeout=3) as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "SELECT COUNT(*) FROM guide_request_terminal_receipts WHERE request_id IN (%s, %s)",
+                    (request_id, second_request_id),
+                )
+                assert cur.fetchone()[0] == 2
+
+        # Replaying the original request remains an exact match, and a changed
+        # replay for the second ID conflicts only with that second receipt.
+        assert store.persist_terminal_receipt(**kwargs) == {
+            "state": "persisted", "durability": "postgres"
+        }
+        second_changed = dict(second_kwargs, response_sha256="c" * 64)
+        assert store.persist_terminal_receipt(**second_changed) == {
+            "state": "idempotency_conflict", "durability": "persisted"
+        }
     finally:
-        # Test-only cleanup of this unique row; never truncate shared table.
+        # Test-only cleanup of this pair of unique rows; never truncate shared table.
         with psycopg.connect(os.environ["RECEIPT_MIGRATION_DATABASE_URL"], connect_timeout=3) as conn:
             with conn.cursor() as cur:
-                cur.execute("DELETE FROM guide_request_terminal_receipts WHERE request_id=%s", (request_id,))
+                cur.execute(
+                    "DELETE FROM guide_request_terminal_receipts WHERE request_id IN (%s, %s)",
+                    (request_id, locals().get("second_request_id", request_id)),
+                )
