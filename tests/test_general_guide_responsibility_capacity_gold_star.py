@@ -23,8 +23,8 @@ def test_original_responsibility_capacity_response_is_preserved_as_near_miss():
 def test_revised_gold_star_closes_the_structural_gaps_without_runtime_authority():
     record = _load(GOLD)
     answer = record["expected_response"].casefold()
-    assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
-    assert record["gold_star_capabilities"]["standalone_response_quality_exemplar"] is True
+    assert record["status"] == "PENDING_GOLD_STAR_QUALITY_REVIEW"
+    assert record["independent_quality_review_status"] == "PENDING"
     assert record["gold_star_capabilities"]["exact_answer_authority"] is False
     assert record["gold_star_capabilities"]["active_quality_contributor"] is False
     assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
