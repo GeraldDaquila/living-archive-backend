@@ -37,6 +37,8 @@ SOCIAL_JUDGMENT_QUERY = "How do fear, identity, belonging, and status influence 
 SOUL_DIRECTION_V3_QUERY = "Where am I confusing urgency, fear, ambition, or spiritual excitement with genuine soul direction?"
 SOUL_DIRECTION_V3_BENCHMARK_ID = "general-guide-urgency-fear-ambition-soul-direction-response-v3-2026-12-13"
 INTEGRATION_QUERY = "What does integration mean across cognitive, emotional, ethical, and spiritual dimensions?"
+AUTONOMY_INTERDEPENDENCE_QUERY = "What is the relationship between autonomy, dependence, and mature interdependence?"
+from autonomy_dependence_interdependence_contract import autonomy_dependence_interdependence_recovery_response
 from discernment_under_overload_contract import evaluate_discernment_under_overload_response
 from social_judgment_mechanism_contract import evaluate_social_judgment_mechanism_response, social_judgment_recovery_response
 from four_dimension_integration_contract import evaluate_four_dimension_integration_response
@@ -198,6 +200,20 @@ def validate_case(service: str, kind: str, payload: dict) -> str:
         if "\n\n" not in expected_v3 and "\n" not in expected_v3:
             raise AssertionError("canonical soul-direction v3 registry answer lacks paragraph separators")
         print(f"{service} owner-approved soul-direction v3 registry equality PASS; chars={len(answer)}")
+    elif kind == "autonomy_interdependence":
+        expected_recovery = autonomy_dependence_interdependence_recovery_response()
+        if answer != expected_recovery:
+            raise AssertionError(
+                f"{service} autonomy/interdependence recovery drift: got {len(answer)} chars; "
+                f"expected {len(expected_recovery)} chars; provider={payload.get('provider')}, "
+                f"processing={payload.get('processing')}, route_source={payload.get('route_source')}"
+            )
+        recovery = payload.get("visitor_transport_recovery") or {}
+        if recovery.get("status") != "recovered" or recovery.get("recovery_kind") != "autonomy_dependence_interdependence_answer":
+            raise AssertionError(f"{service} autonomy/interdependence response lacks expected recovery receipt: {recovery}")
+        if payload.get("gold_star_v2_quality_floor", {}).get("status") != "pass":
+            raise AssertionError(f"{service} autonomy/interdependence final response floor did not PASS")
+        print(f"{service} autonomy/interdependence bounded recovery and final floor PASS; chars={len(answer)}")
     elif kind == "integration":
         report = evaluate_four_dimension_integration_response(answer)
         if report.get("status") == "fail":
@@ -252,7 +268,7 @@ def validate_case(service: str, kind: str, payload: dict) -> str:
 
 
 def main() -> None:
-    live_answers = {kind: {} for kind in ("exact", "philippines", "philippines_paraphrase", "related", "unrelated", "overload", "social_judgment", "integration", "soul_direction_v3")}
+    live_answers = {kind: {} for kind in ("exact", "philippines", "philippines_paraphrase", "related", "unrelated", "overload", "social_judgment", "integration", "soul_direction_v3", "autonomy_interdependence")}
     live_doorways = {kind: {} for kind in ("philippines", "philippines_paraphrase")}
     
     for service, base_url in SERVICES.items():
@@ -266,6 +282,7 @@ def main() -> None:
             ("social_judgment", SOCIAL_JUDGMENT_QUERY),
             ("integration", INTEGRATION_QUERY),
             ("soul_direction_v3", SOUL_DIRECTION_V3_QUERY),
+            ("autonomy_interdependence", AUTONOMY_INTERDEPENDENCE_QUERY),
         ):
             payload = post_query(base_url, query)
             live_answers[kind][service] = validate_case(service, kind, payload)
@@ -285,7 +302,7 @@ def main() -> None:
         )
     
     # Immutable approved answers require byte-for-byte primary/mirror parity.
-    for kind in ("exact", "philippines", "philippines_paraphrase", "overload", "soul_direction_v3"):
+    for kind in ("exact", "philippines", "philippines_paraphrase", "overload", "soul_direction_v3", "autonomy_interdependence"):
         if live_answers[kind]["primary"] != live_answers[kind]["mirror"]:
             raise AssertionError(f"primary/mirror {kind} approved-answer parity FAIL")
         print(
@@ -295,7 +312,7 @@ def main() -> None:
     
     print(
         "Live Gold Star visitor-query E2E PASS: exact approved answers including owner-approved soul-direction v3, registered paraphrase, "
-        "related relevance, unrelated separation, overload-discernment and four-dimension integration task-fit, approved Philippines doorway delivery, "
+        "related relevance, unrelated separation, overload-discernment, four-dimension integration task-fit, and autonomy/interdependence bounded recovery, approved Philippines doorway delivery, "
         "and exact primary/mirror answer and doorway parity."
     )
     
