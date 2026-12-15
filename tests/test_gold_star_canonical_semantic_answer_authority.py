@@ -116,3 +116,46 @@ def test_registered_philippines_parenting_wording_alias_resolves_frozen_answer()
     assert paraphrase is not None
     assert paraphrase["benchmark_id"] == canonical["benchmark_id"]
     assert paraphrase["expected_response"] == canonical["expected_response"]
+
+
+def test_exact_query_only_record_is_excluded_from_semantic_candidate_pool(monkeypatch):
+    record = _record()
+    record["gold_star_capabilities"]["exact_question_only_serving"] = True
+    monkeypatch.setattr(
+        "general_guide_gold_standards.resolve_exact_gold_standard",
+        lambda _q: None,
+    )
+    seen = []
+
+    def ranker(_q, records):
+        seen.extend(records)
+        return {record["benchmark_id"]: 0.99}
+
+    result = resolve_canonical_gold_star_answer(
+        "A highly similar but non-identical question",
+        {record["query"]: record},
+        semantic_ranker=ranker,
+    )
+    assert result is None
+    assert seen == []
+
+
+def test_exact_query_only_record_still_resolves_exactly(monkeypatch):
+    record = _record()
+    record["gold_star_capabilities"]["exact_question_only_serving"] = True
+    monkeypatch.setattr(
+        "general_guide_gold_standards.resolve_exact_gold_standard",
+        lambda question: record if question == record["query"] else None,
+    )
+
+    def should_not_run(_q, _records):
+        raise AssertionError("exact-only record must not reach semantic ranking")
+
+    result = resolve_canonical_gold_star_answer(
+        record["query"],
+        {record["query"]: record},
+        semantic_ranker=should_not_run,
+    )
+    assert result is not None
+    assert result["canonical_response"] == record["expected_response"]
+    assert result["match_type"] == "exact"
