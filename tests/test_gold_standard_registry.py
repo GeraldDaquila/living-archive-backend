@@ -52,6 +52,7 @@ VALID_STATUSES = {
     "USER_CONFIRMED_RECONSTRUCTION_NOT_HISTORICAL_EXACT",
     "USER_CONFIRMED_NAVIGATOR_HANDOFF_RECORD",
     "USER_APPROVED_GOLD_STANDARD",
+    "PENDING_GOLD_STAR_QUALITY_REVIEW",
     "CLOSED_NEAR_MISS_CORRECTED_AND_LIVE_VALIDATED",
     "WITHDRAWN_PENDING_DOORWAY",
     "SUPERSEDED_GOLD_STANDARD",
@@ -2508,11 +2509,28 @@ def test_user_approved_governance_response_quality_exemplar_is_registered_withou
     assert "Do not infer" in capabilities["abstention_boundary"]
     from gold_star_inventory import derive_gold_star_inventory
     inventory = derive_gold_star_inventory(registry)
-    assert inventory["approved_response_quality_exemplar_count"] == sum(
-        1 for item in registry["records"]
-        if (item.get("gold_star_capabilities") or {}).get("generation_class")
+    approved_quality_exemplars = [
+        item for item in registry["records"]
+        if item.get("status") == "USER_APPROVED_GOLD_STANDARD"
+        and (item.get("gold_star_capabilities") or {}).get("generation_class")
         == "user_approved_response_quality_exemplar"
+    ]
+    assert inventory["approved_response_quality_exemplar_count"] == len(
+        approved_quality_exemplars
     )
+
+    pending = next(
+        item for item in registry["records"]
+        if item["benchmark_id"]
+        == "general-guide-autonomy-dependence-mature-interdependence-gold-star-2026-12-15"
+    )
+    assert pending["status"] == "PENDING_GOLD_STAR_QUALITY_REVIEW"
+    assert pending["explicit_user_elevation_approval"] is True
+    assert pending["gold_star_number"] is None
+    assert pending["numbering_status"] == "NOT_ADMITTED_PENDING_QUALITY_REVIEW"
+    assert pending not in approved_quality_exemplars
+    assert inventory["approved_gold_star_count"] == 246
+    assert inventory["approved_response_quality_exemplar_count"] == 104
 
 
 def test_transparency_trust_relational_synthesis_gold_star_is_bounded_and_active():
