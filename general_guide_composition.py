@@ -4893,12 +4893,12 @@ def _conceptual_relationship_recovery(question: str) -> Optional[str]:
     # autonomy or dependency questions. This is general conceptual orientation,
     # not a claim that the Living Archive states a formal doctrine.
     asks_autonomy_dependence_interdependence = bool(
-        re.search(r"\\bautonom\\w*\\b", normalized)
-        and re.search(r"\\bdependen\\w*\\b", normalized)
-        and re.search(r"\\binterdependen\\w*\\b", normalized)
-        and re.search(r"\\b(?:matur\\w*|adult|healthy)\\b", normalized)
+        re.search(r"\bautonom\\w*\b", normalized)
+        and re.search(r"\bdependen\\w*\b", normalized)
+        and re.search(r"\binterdependen\\w*\b", normalized)
+        and re.search(r"\b(?:matur\\w*|adult|healthy)\b", normalized)
         and re.search(
-            r"\\b(?:relationship|relation|relate|connected|connection|between|how|what)\\b",
+            r"\b(?:relationship|relation|relate|connected|connection|between|how|what)\b",
             normalized,
         )
     )
@@ -4907,13 +4907,13 @@ def _conceptual_relationship_recovery(question: str) -> Optional[str]:
             "Autonomy, dependence, and mature interdependence describe different but connected aspects of human agency and relationship. "
             "Autonomy is the capacity to exercise judgment, make meaningful choices, and act with some self-direction. "
             "Dependence is reliance on other people, relationships, resources, or conditions beyond one's own control; it is a normal part of human life and does not by itself mean incapacity. "
-            "Mature interdependence is a reciprocal form of reliance in which people recognize their needs and responsibilities while preserving one another's agency.\\n\\n"
+            "Mature interdependence is a reciprocal form of reliance in which people recognize their needs and responsibilities while preserving one another's agency.\n\n"
             "Autonomy does not require isolation. A person can make meaningful choices while receiving care, learning from others, or relying on shared systems. "
             "Likewise, dependence need not erase agency: support can enable a person to act, recover, develop, or participate more fully. "
-            "The difficulty arises when reliance becomes coercive, one-sided, or organized so that one party loses the ability to question, choose, or leave.\\n\\n"
+            "The difficulty arises when reliance becomes coercive, one-sided, or organized so that one party loses the ability to question, choose, or leave.\n\n"
             "Mature interdependence brings autonomy and dependence into a more balanced relationship. People can ask for help without surrendering judgment, offer support without controlling the recipient, and accept mutual obligations without treating every need as an unlimited claim on others. "
             "For example, members of a team may rely on one another's different skills while retaining clear responsibility for their own decisions and making it safe to raise disagreement. "
-            "The relationship is reciprocal, but not necessarily identical at every moment: needs, capacities, and responsibilities can differ and change over time.\\n\\n"
+            "The relationship is reciprocal, but not necessarily identical at every moment: needs, capacities, and responsibilities can differ and change over time.\n\n"
             "A useful test is whether the relationship strengthens or diminishes each person's capacity to participate and exercise judgment. "
             "Autonomy without recognition of dependence can become isolation or denial of shared responsibility; dependence without autonomy can become control or helplessness; mature interdependence seeks support, reciprocity, boundaries, and accountable choice together. "
             "This is a general conceptual explanation, not a claim that the Living Archive states a formal doctrine in exactly these terms."
