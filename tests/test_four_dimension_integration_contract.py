@@ -94,3 +94,28 @@ def test_final_answer_first_gate_accepts_validated_integration_recovery():
         "Before I answer, let me clarify what you mean.",
     ):
         assert _has_direct_answer_opening(QUESTION, generic_opening) is False
+
+
+def test_terminal_composition_preserves_floor_validated_integration_recovery():
+    from general_guide_composition import apply_terminal_response_contract
+
+    answer = four_dimension_integration_recovery_response()
+    payload = {
+        "ok": True,
+        "query": QUESTION,
+        "response": answer,
+        "visitor_transport_recovery": {
+            "status": "recovered",
+            "answer_recovered": True,
+            "recovery_kind": "four_dimension_integration_answer",
+        },
+        "response_provenance": {
+            "class": "deterministic_recovery",
+            "provider": "four_dimension_integration_contract",
+        },
+    }
+    result = apply_terminal_response_contract(QUESTION, payload)
+    assert result["response"] == answer
+    assert result["four_dimension_integration_terminal_preservation"]["status"] == "preserved_validated_recovery"
+    assert result["four_dimension_integration_terminal_preservation"]["semantic_certification"] is False
+    assert result["four_dimension_integration_terminal_preservation"]["canonical_attribution"] is False
