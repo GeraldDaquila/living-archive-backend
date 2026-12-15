@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import hashlib
-import types
 
 import guide_terminal_receipt_store as store
 
@@ -49,16 +48,49 @@ def test_database_failure_returns_failure_state_without_exception_text(monkeypat
     assert "visitor answer" not in str(result)
 
 
-def test_response_digest_is_validated_and_counters_are_bounded_to_schema():
-    monkeypatch = None
-    # Invalid digest is discarded by the store contract; only a digest string
-    # may enter the persisted receipt, never the payload or its contents.
+def test_request_id_and_digest_contracts():
     assert store._REQUEST_ID.fullmatch("d" * 32)
     assert not store._REQUEST_ID.fullmatch("d" * 31)
+    assert store.payload_sha256(b"private response") != "private response"
 
 
-def test_receive_error_class_is_preserved_but_untrusted_values_are_normalized(monkeypatch):
+def test_receive_error_class_is_sanitized_by_store(monkeypatch):
     monkeypatch.delenv("GUIDE_TERMINAL_RECEIPT_DATABASE_URL", raising=False)
-    # The public outcome contract preserves exception type, never message text.
-    assert "error_RuntimeError" not in {"complete", "disconnect", "unknown"}
-    assert "visitor answer" not in "error_RuntimeError"
+    # With no DB configured, no payload or exception detail can be persisted.
+    result = store.persist_terminal_receipt(
+        request_id="e" * 32, body_read_outcome="error_RuntimeError",
+        http_status=None, response_completed=False,
+        terminal_disposition="boundary_incomplete", counters={},
+        response_sha256=None,
+    )
+    assert result == {"state": "not_configured", "durability": "none"}
+
+
+def test_postgres_insert_and_duplicate_receipt_are_verified(monkeypatch):
+    monkeypatch.setenv("GUIDE_TERMINAL_RECEIPT_DATABASE_URL", "postgresql://fake")
+    saved = {}
+    class Cursor:
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def execute(self, query, params=None):
+            if query.startswith("INSERT"):
+                saved.setdefault(params[0], (params[-1], params[-2]))
+            elif query.startswith("SELECT"):
+                self.selected = saved.get(params[0])
+        def fetchone(self): return self.selected
+    class Connection:
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def cursor(self): return Cursor()
+    class FakePsycopg:
+        @staticmethod
+        def connect(*args, **kwargs): return Connection()
+    monkeypatch.setitem(__import__("sys").modules, "psycopg", FakePsycopg)
+    kwargs = dict(request_id="f" * 32, body_read_outcome="complete",
+        http_status=200, response_completed=True,
+        terminal_disposition="completed", counters={},
+        response_sha256="a" * 64)
+    assert store.persist_terminal_receipt(**kwargs)["state"] == "persisted"
+    assert store.persist_terminal_receipt(**kwargs)["state"] == "persisted"
+    changed = dict(kwargs, response_sha256="b" * 64)
+    assert store.persist_terminal_receipt(**changed)["state"] == "idempotency_conflict"
