@@ -21625,6 +21625,8 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 http_status=_gold_star_terminal_status,
                 response_completed=_gold_star_response_completed,
                 terminal_disposition=_eligibility_disposition,
+                classification_evidence_state=_classification_evidence_state,
+                counter_evidence_state=_counter_evidence_state,
                 counters=_ledger_state,
                 response_sha256=_gold_star_terminal_payload_sha256,
             )
