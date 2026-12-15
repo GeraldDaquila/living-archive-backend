@@ -222,3 +222,14 @@ def test_terminal_receipt_attempt_is_independent_of_classification_failure():
     # Ordinary terminal telemetry is separately caught before the receipt attempt.
     assert telemetry < receipt_attempt
     assert "classification_error_" in boundary[classify_failure:receipt_attempt]
+
+
+
+def test_receipt_request_id_survives_ledger_context_read_failure():
+    from pathlib import Path
+    source = Path(main.__file__).read_text(encoding="utf-8")
+    boundary = source[source.index("async def _guide_outer_visitor_response_boundary"):
+                       source.index("app = streaming_entry")]
+    assert "_gold_star_request_id = secrets.token_hex(16)" in boundary
+    assert "begin_request_context(_gold_star_request_id)" in boundary
+    assert 'request_id=str(_ledger_state.get("request_id") or _gold_star_request_id)' in boundary
