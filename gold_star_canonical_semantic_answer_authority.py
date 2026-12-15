@@ -104,9 +104,16 @@ def resolve_canonical_gold_star_answer(
         if exact and _eligible(exact):
             return _delivery(exact, "exact")
 
+    # Records explicitly scoped to exact-query-only serving must not enter
+    # semantic retrieval. Their exact normalized question can still resolve
+    # above, but no similarity score may broaden their approved answer scope.
     candidates = [
         record for record in standards.values()
-        if isinstance(record, dict) and _eligible(record)
+        if isinstance(record, dict)
+        and _eligible(record)
+        and (record.get("gold_star_capabilities") or {}).get(
+            "exact_question_only_serving"
+        ) is not True
     ]
     if not candidates or semantic_ranker is None:
         return None
