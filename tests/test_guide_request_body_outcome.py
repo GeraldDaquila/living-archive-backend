@@ -156,3 +156,26 @@ def test_incomplete_body_send_failure_receipt_marks_not_completed(monkeypatch):
     assert receipts[0]["response_completed"] is False
     assert receipts[0]["response_sha256"] is None
     assert receipts[0]["body_read_outcome"] == "disconnect"
+
+
+
+def test_empty_request_body_is_rejected_with_receipt_before_downstream(monkeypatch):
+    sent = []
+    receipts = []
+    async def receive():
+        return {"type": "http.request", "body": b"", "more_body": False}
+    async def send(message):
+        sent.append(message)
+    async def downstream_must_not_run(scope, receive, send):
+        raise AssertionError("empty visitor body reached downstream routing")
+    def receipt(**kwargs):
+        receipts.append(kwargs)
+        return {"state": "not_configured", "durability": "none"}
+    monkeypatch.setattr(main, "_use_request_boundary", downstream_must_not_run)
+    monkeypatch.setattr("guide_terminal_receipt_store.persist_terminal_receipt", receipt)
+    asyncio.run(main._guide_outer_visitor_response_boundary(
+        {"type": "http", "method": "POST", "path": "/api/query"}, receive, send
+    ))
+    assert sent[0]["status"] == 400
+    assert b"empty_request_body" in sent[1]["body"]
+    assert receipts[0]["terminal_disposition"] == "empty_request_body"
