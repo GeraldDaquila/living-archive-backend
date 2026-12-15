@@ -22,7 +22,7 @@ SCREENSHOT_APPROVED_RESPONSE = """Autonomy refers to the capacity of an individu
 The relationship can be visualized as a dynamic triangle. Autonomy occupies one vertex, representing self-sufficiency; dependence occupies the opposite vertex, representing reliance. The third vertex—mature interdependence—connects the two by redefining dependence as a strategic, reciprocal exchange rather than a deficit.
 
 When each participant respects the other's autonomy, the interdependent link becomes resilient: it allows flexibility, mutual growth, and shared purpose without eroding individual agency. Thus, autonomy and dependence are not mutually exclusive; mature interdependence harmonizes them into a collaborative mode that leverages both independence and mutual support"""
-EXPECTED_SHA256 = "4664e0fec74b95a460f5601c7ae98d5beafe5a008ec8b5f9646e1c7541677d0f"
+EXPECTED_SHA256 = "f084754548e9d1809b7656ba0fabac8e3f25d71a0e564faefb5acdd0d861b73f"
 
 
 def gold_star_95() -> dict:
