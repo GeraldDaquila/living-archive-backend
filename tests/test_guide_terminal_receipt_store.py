@@ -74,7 +74,7 @@ def test_postgres_insert_and_duplicate_receipt_are_verified(monkeypatch):
         def __exit__(self, *args): return False
         def execute(self, query, params=None):
             if query.startswith("INSERT"):
-                saved.setdefault(params[0], (params[-1], params[-2]))
+                saved.setdefault(params[0], tuple(params))
             elif query.startswith("SELECT"):
                 self.selected = saved.get(params[0])
         def fetchone(self): return self.selected
