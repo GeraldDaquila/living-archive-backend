@@ -78,6 +78,8 @@ def persist_terminal_receipt(*, request_id: str, body_read_outcome: str,
     if not isinstance(http_status, int) or not 100 <= http_status <= 599:
         http_status = None
     terminal_disposition = _safe_label(terminal_disposition, "unclassified")
+    if not isinstance(counters, Mapping):
+        counters = {}
     values = (
         request_id, 1, body_read_outcome, http_status, bool(response_completed),
         terminal_disposition,
