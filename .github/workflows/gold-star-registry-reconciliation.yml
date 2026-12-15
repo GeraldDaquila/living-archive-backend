@@ -1,0 +1,39 @@
+name: Gold Star canonical-secondary registry reconciliation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/qa/gold_standard_registry.json"
+      - "docs/qa/gold_star_registry.json"
+      - "docs/qa/gold_star_registry_reconciliation_audit_2026-12-15.json"
+      - "scripts/qa/validate_gold_star_registry_reconciliation.py"
+      - "tests/test_gold_star_registry_reconciliation.py"
+      - ".github/workflows/gold-star-registry-reconciliation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "docs/qa/gold_standard_registry.json"
+      - "docs/qa/gold_star_registry.json"
+      - "docs/qa/gold_star_registry_reconciliation_audit_2026-12-15.json"
+      - "scripts/qa/validate_gold_star_registry_reconciliation.py"
+      - "tests/test_gold_star_registry_reconciliation.py"
+      - ".github/workflows/gold-star-registry-reconciliation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reconciliation-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate source-derived reconciliation snapshot
+        run: python scripts/qa/validate_gold_star_registry_reconciliation.py
+      - name: Test fail-closed ID, status, and fingerprint contract
+        run: python -m pytest -q tests/test_gold_star_registry_reconciliation.py
