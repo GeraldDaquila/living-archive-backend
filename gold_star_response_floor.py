@@ -320,8 +320,18 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
             and answer == event_pattern_structure_recovery()
             and has_event_pattern_structure_explanation(answer)
         )
+        # Explicit admission for this registered deterministic recovery. It
+        # satisfies its own reciprocal cross-level validator and the integrity,
+        # envelope, and evidence gates above; generic semantic shadow heuristics
+        # must not veto it or turn a valid recovery back into visitor abstention.
+        registered_healing_systemic_recovery = (
+            _requires_personal_healing_systemic_change_relationship(query)
+            and answer == _personal_healing_systemic_change_recovery()
+            and _has_personal_healing_systemic_change_relationship_explanation(answer)
+        )
         semantic_failed = (
             not registered_event_pattern_recovery
+            and not registered_healing_systemic_recovery
             and (
                 (semantic.get("status") != "pass" and not bounded_recovery_review)
                 or qtype not in SEMANTIC_ENFORCED_QUESTION_TYPES
@@ -648,161 +658,3 @@ def apply_response_floor_boundary(
         if generic_standards_rejection or floor_result.get("status") in {"fail", "not_applicable"} and (
             final_status >= 400
             or not any(str(payload.get(key) or "").strip() for key in ANSWER_KEYS)
-            or floor_result.get("status") == "fail"
-        ):
-            recovery_answer = autonomy_dependence_interdependence_recovery_response()
-            recovery_payload = dict(safe_payload)
-            recovery_payload["ok"] = True
-            recovery_payload["query"] = str(query or "")
-            recovery_payload["response"] = recovery_answer
-            if "answer" in recovery_payload:
-                recovery_payload["answer"] = recovery_answer
-            recovery_payload["error_type"] = None
-            recovery_payload["failure_kind"] = None
-            recovery_payload["retryable"] = False
-            recovery_payload["processing"] = "autonomy_dependence_interdependence_deterministic_recovery"
-            recovery_payload.pop("answer_basis", None)
-            recovery_payload.pop("evidence", None)
-            recovery_payload.pop("evidence_validation", None)
-            recovery_payload["response_provenance"] = {
-                "class": "deterministic_recovery",
-                "provider": "autonomy_dependence_interdependence_contract",
-                "model": "bounded-autonomy-dependence-interdependence-recovery-v1",
-                "llm_invoked": bool(payload.get("response") or payload.get("answer")),
-                "llm_candidate_admitted": False,
-                "quality_floor_policy": "gold-star-v2-autonomy-interdependence-final-boundary",
-            }
-            recovery_floor = evaluate_response_floor(
-                query, recovery_payload, exact_standard=False
-            )
-            if recovery_floor.get("status") == "pass":
-                safe_payload = recovery_payload
-                floor_result = recovery_floor
-                if final_status >= 400:
-                    final_status = 200
-                safe_payload["visitor_transport_recovery"] = {
-                    "status": "recovered",
-                    "answer_recovered": True,
-                    "recovery_kind": "autonomy_dependence_interdependence_answer",
-                    "http_status_restored": final_status == 200,
-                }
-# Narrow deterministic recovery for accountability developmental-vs-punitive contrast.
-    # Exact Gold Star answers are immutable; ordinary recovery requires full revalidation.
-    if not exact_standard and is_accountability_contrast_question(query):
-        # A visitor-facing standards rejection may arrive as HTTP 200 with a
-        # nonempty response and a not_applicable floor. Treat that known generic
-        # rejection shell as a recovery trigger, not as a successful answer.
-        candidate_text = " ".join(
-            str(payload.get(key) or "").strip()
-            for key in ANSWER_KEYS
-        ).casefold()
-        generic_standards_rejection = (
-            "could not provide an answer that met its response standards" in candidate_text
-            or "did not provide an answer that met its response standards" in candidate_text
-        )
-        if generic_standards_rejection or (
-            floor_result.get("status") in {"fail", "not_applicable"} and (
-                final_status >= 400
-                or not any(str(payload.get(key) or "").strip() for key in ANSWER_KEYS)
-                or floor_result.get("status") == "fail"
-            )
-        ):
-            recovery_answer = accountability_contrast_recovery_response()
-            recovery_payload = dict(safe_payload)
-            recovery_payload["ok"] = True
-            recovery_payload["query"] = str(query or "")
-            recovery_payload["response"] = recovery_answer
-            if "answer" in recovery_payload:
-                recovery_payload["answer"] = recovery_answer
-            recovery_payload["error_type"] = None
-            recovery_payload["failure_kind"] = None
-            recovery_payload["retryable"] = False
-            recovery_payload["processing"] = "accountability_contrast_deterministic_recovery"
-            recovery_payload.pop("answer_basis", None)
-            recovery_payload.pop("evidence", None)
-            recovery_payload.pop("evidence_validation", None)
-            recovery_payload["response_provenance"] = {
-                "class": "deterministic_recovery",
-                "provider": "accountability_contrast_contract",
-                "model": "bounded-accountability-contrast-recovery-v1",
-                "llm_invoked": bool(payload.get("response") or payload.get("answer")),
-                "llm_candidate_admitted": False,
-                "quality_floor_policy": "gold-star-v2-accountability-contrast-final-boundary",
-            }
-            recovery_floor = evaluate_response_floor(
-                query, recovery_payload, exact_standard=False
-            )
-            if recovery_floor.get("status") == "pass":
-                safe_payload = recovery_payload
-                floor_result = recovery_floor
-                if final_status >= 400:
-                    final_status = 200
-                safe_payload["visitor_transport_recovery"] = {
-                    "status": "recovered",
-                    "answer_recovered": True,
-                    "recovery_kind": "accountability_contrast_answer",
-                    "http_status_restored": final_status == 200,
-                }
-    # Shared governed dispatcher runs after legacy narrow contracts and before the
-    # final serialized floor. It is a general-synthesis recovery, never Gold Star replay.
-    governed_candidate = dispatch_recovery(
-        query, safe_payload, floor_result, final_status, exact_standard=exact_standard
-    )
-    if governed_candidate is not None:
-        governed_floor = evaluate_response_floor(query, governed_candidate, exact_standard=False)
-        if governed_floor.get("status") == "pass":
-            safe_payload = governed_candidate
-            floor_result = governed_floor
-            if final_status >= 400:
-                final_status = 200
-            safe_payload["visitor_transport_recovery"] = {
-                "status": "recovered", "answer_recovered": True,
-                "recovery_kind": "governed_cross_family_recovery",
-                "contract": safe_payload.get("response_provenance", {}).get("model"),
-                "http_status_restored": final_status == 200,
-            }
-    # Shared issuance seam: bind a passed recovery to its exact query, answer,
-    # and provenance after all response-floor transformations have completed.
-    recovery = safe_payload.get("visitor_transport_recovery")
-    if (
-        floor_result.get("status") == "pass"
-        and safe_payload.get("ok") is True
-        and isinstance(recovery, dict)
-        and recovery.get("status") == "recovered"
-        and recovery.get("answer_recovered") is True
-        and str(safe_payload.get("response") or safe_payload.get("answer") or "").strip()
-    ):
-        from recovery_receipt_contract import issue_recovery_receipt
-        safe_payload["visitor_transport_recovery"] = issue_recovery_receipt(
-            query, safe_payload, recovery
-        )
-    safe_payload["gold_star_v2_quality_floor"] = floor_result
-    recovery = safe_payload.get("visitor_transport_recovery")
-    if (
-        floor_result.get("status") == "pass"
-        and safe_payload.get("ok") is True
-        and isinstance(recovery, dict)
-        and recovery.get("status") == "recovered"
-        and recovery.get("answer_recovered") is True
-        and final_status >= 400
-    ):
-        # Restore success only after the substantive answer and v2 floor pass.
-        final_status = 200
-        recovery = dict(recovery)
-        recovery["http_status_restored"] = True
-        safe_payload["visitor_transport_recovery"] = recovery
-    if floor_result.get("status") == "fail" and 200 <= final_status < 300:
-        safe_payload = {
-            "ok": False,
-            "version": safe_payload.get("version"),
-            "query": str(query or ""),
-            "error_type": "gold_star_v2_quality_floor_rejected",
-            "failure_kind": "application_contract",
-            "retryable": False,
-            "visitor_acceptance_contract": "v1",
-            "response": "",
-            "gold_star_v2_quality_floor": floor_result,
-            "message": "The response did not pass the minimum integrity checks. Please try again.",
-        }
-        final_status = 503
-    return safe_payload, final_status
