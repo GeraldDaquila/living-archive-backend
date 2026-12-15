@@ -99,6 +99,50 @@ def _extract_comparison_subjects(query: str) -> list[str]:
     if match:
         raw = match.group(1)
     else:
+        match = re.search(r"\bcompare\s+(.+?)(?:[?!.]|$)", normalized, re.I)
+        if not match:
+            return []
+        raw = match.group(1)
+
+    # A comparison can be followed by an instruction about how to explain it.
+    # Keep the noun phrase being compared; do not turn "explain how ..." into
+    # a spurious comparison subject.
+    raw = re.split(
+        r"\s*(?:,\s*)?(?:and\s+)?(?:explain|describe|discuss|show|consider)\s+"
+        r"(?:how|why|whether|what|the|their|its)\b",
+        raw,
+        maxsplit=1,
+        flags=re.I,
+    )[0]
+    raw = re.sub(
+        r"\b(?:in terms of|with regard to|in relation to|when it comes to)\b.*$",
+        "",
+        raw,
+        flags=re.I,
+    )
+    raw = re.sub(
+        r"\s*,?\s+(?:and|or|with|to|versus|vs\.?)\s+",
+        ",",
+        raw,
+        flags=re.I,
+    )
+    subjects = [
+        re.sub(r"^(?:the|a|an)\s+", "", part.strip(" ,;:.!?")).strip().casefold()
+        for part in raw.split(",")
+    ]
+    subjects = [subject for subject in subjects if subject]
+    return subjects if 2 <= len(subjects) <= 5 else []
+
+
+def _comparison_subject_is_explained(subject: str, answer: str) -> bool:
+    cue = r"(?:is|means|refers to|concerns|describes|brings|connects|represents|involves|denotes|expands|changes|develops|shapes|creates|supports|sets|defines|helps|enables|requires|depends on)"
+    pattern = r"\b" + re.escape(subject) + r"\b.{0,240}\b" + cue + r"\b"
+    return bool(re.search(pattern, answer, re.I))
+
+
+def _extract_relationship_subjects(query: str) -> list[str]:
+    """Extract concepts from list-style and how-X-relates-to-Y questions."""
+    normalized = re.sub(r"\s+", " ", str(query or "")).strip().rstrip("?!.")
         subjects = _extract_relationship_subjects(query)
         subjects_present = len(subjects) >= 2 and all(
             _relationship_subject_is_present(subject, low)
@@ -257,26 +301,3 @@ def _extract_comparison_subjects(query: str) -> list[str]:
             "question_type": kind, "checks": checks, "failed_checks": failed,
             "hard_failures": hard_failed, "review_flags": review_flags,
             "semantic_certification": False}
-def _extract_relationship_subjects(query: str) -> list[str]:
-    """Extract concepts from list-style and how-X-relates-to-Y questions."""
-    normalized = re.sub(r"\s+", " ", str(query or "")).strip().rstrip("?!.")
-    match = re.search(r"\b(?:relationship|connection|interplay)\s+between\s+(.+)$", normalized, re.I)
-    if match:
-        raw = re.split(r"\b(?:and explain|and describe|and discuss|in what way|how)\b", match.group(1), maxsplit=1, flags=re.I)[0]
-        parts = re.split(r"\s*,\s*|\s+and\s+", raw)
-        subjects = [re.sub(r"^(?:the|a|an)\s+", "", p.strip(" ,;:.!?")).casefold() for p in parts]
-        return [p for p in subjects if p] if 2 <= len(subjects) <= 5 else []
-    match = re.search(r"\bhow\s+(.+?)\s+relate(?:s)?\s+to\s+(.+)$", normalized, re.I)
-    if match:
-        left, right = match.groups()
-        left = re.sub(r"^(?:does|do|can)\s+", "", left, flags=re.I).strip()
-        right_parts = re.split(r"\s+and\s+", right)
-        subjects = [left.casefold()] + [p.strip(" ,;:.!?").casefold() for p in right_parts]
-        return [p for p in subjects if p] if 2 <= len(subjects) <= 5 else []
-    return []
-
-def _relationship_subject_is_present(subject: str, answer: str) -> bool:
-    words = [w for w in re.findall(r"[a-z0-9]+", subject.casefold()) if w not in {"the", "a", "an", "and", "or", "of", "to", "how", "does"}]
-    return bool(words) and all(re.search(r"\b" + re.escape(word.rstrip("s")) + r"\w*\b", answer, re.I) for word in words)
-
-
