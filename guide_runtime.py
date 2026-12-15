@@ -253,6 +253,9 @@ async def _guide_outer_query_failure_recovery(request, call_next):
             and str(recovered.get("response") or "").strip()
             and isinstance(recovered.get("visitor_transport_recovery"), dict)
             and recovered["visitor_transport_recovery"].get("answer_recovered") is True
+            and __import__("recovery_receipt_contract").validate_recovery_receipt(
+                query, recovered, recovered["visitor_transport_recovery"]
+            )
         ):
             recovered["processing"] = "guide_runtime_outer_exception_recovery"
             recovered["route_source"] = "guide_runtime_outer_failure_boundary"

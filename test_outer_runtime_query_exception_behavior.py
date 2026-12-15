@@ -67,10 +67,15 @@ class OuterRuntimeQueryExceptionBehaviorTests(unittest.IsolatedAsyncioTestCase):
             async def chunks():
                 yield json.dumps(failure).encode()
             return StreamingResponse(chunks(), status_code=503, headers={"x-test": "preserved"})
+        from recovery_receipt_contract import issue_recovery_receipt
         bounded = {
             "ok": True, "query": failure["query"], "response": "Substantive bounded recovery.",
-            "visitor_transport_recovery": {"answer_recovered": True},
+            "response_provenance": {"provider": "bounded_recovery", "method": "deterministic"},
+            "visitor_transport_recovery": {"answer_recovered": True, "recovery_kind": "bounded_recovery"},
         }
+        bounded["visitor_transport_recovery"] = issue_recovery_receipt(
+            failure["query"], bounded, bounded["visitor_transport_recovery"]
+        )
         with patch("gold_star_response_floor.apply_response_floor_boundary", return_value=(bounded, 200)):
             result = await guide_runtime._guide_outer_query_failure_recovery(make_request(), call_next)
         body = await response_json(result)
