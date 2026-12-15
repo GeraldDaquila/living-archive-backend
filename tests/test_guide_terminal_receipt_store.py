@@ -155,3 +155,12 @@ def test_receipt_persisted_state_is_returned_after_connection_context_exits(monk
         response_sha256="a" * 64)
     assert result == {"state":"persisted","durability":"postgres"}
     assert events[-1] == "connection_commit_exit"
+
+
+def test_runtime_receipt_store_does_not_issue_schema_ddl():
+    # Schema provisioning is migration-owned; visitor requests must not require
+    # CREATE privileges or execute DDL on the hot path.
+    import inspect
+    source = inspect.getsource(store.persist_terminal_receipt)
+    assert "CREATE TABLE" not in source
+    assert "cur.execute(_SCHEMA)" not in source
