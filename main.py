@@ -21534,21 +21534,24 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 else "composition_attempted" if _ledger_attempts
                 else "no_composition_attempt"
             )
-            _emit_guide_outcome(
-                "gold_star_request_terminal",
-                request_id=_ledger_state.get("request_id"),
-                request_ledger_version=_ledger_state.get("request_ledger_version"),
-                composition_attempt_count=_ledger_attempts,
-                provider_route_count=int(_ledger_state.get("provider_route_count") or 0),
-                provider_attempt_count=int(_ledger_state.get("provider_attempt_count") or 0),
-                provider_success_count=int(_ledger_state.get("provider_success_count") or 0),
-                provider_failure_count=int(_ledger_state.get("provider_failure_count") or 0),
-                provider_admission_denied_count=int(_ledger_state.get("provider_admission_denied_count") or 0),
-                provider_terminal_state=str(_ledger_state.get("provider_terminal_state") or "not_observed"),
-                gold_star_seam_reached=_gold_star_seam_reached,
-                eligibility_disposition=_eligibility_disposition,
-                terminal_state=_ledger_terminal_state,
-            )
+            try:
+                _emit_guide_outcome(
+                    "gold_star_request_terminal",
+                    request_id=_ledger_state.get("request_id"),
+                    request_ledger_version=_ledger_state.get("request_ledger_version"),
+                    composition_attempt_count=_ledger_attempts,
+                    provider_route_count=int(_ledger_state.get("provider_route_count") or 0),
+                    provider_attempt_count=int(_ledger_state.get("provider_attempt_count") or 0),
+                    provider_success_count=int(_ledger_state.get("provider_success_count") or 0),
+                    provider_failure_count=int(_ledger_state.get("provider_failure_count") or 0),
+                    provider_admission_denied_count=int(_ledger_state.get("provider_admission_denied_count") or 0),
+                    provider_terminal_state=str(_ledger_state.get("provider_terminal_state") or "not_observed"),
+                    gold_star_seam_reached=_gold_star_seam_reached,
+                    eligibility_disposition=_eligibility_disposition,
+                    terminal_state=_ledger_terminal_state,
+                )
+            except Exception:
+                print("Gold Star terminal telemetry failed safely; receipt persistence continues.")
             # Content-free persistence, independent of ordinary stdout telemetry.
             try:
                 from guide_terminal_receipt_store import persist_terminal_receipt
