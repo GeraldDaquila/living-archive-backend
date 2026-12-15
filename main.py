@@ -21568,8 +21568,12 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
         _gold_star_seam_reached = False
         _eligibility_disposition = "classification_unavailable"
         _ledger_terminal_state = "boundary_incomplete" if not _gold_star_response_completed else "no_composition_attempt"
+        _classification_evidence_state = "unavailable"
+        _counter_evidence_state = "unavailable"
         try:
             _ledger_state = _gold_star_ledger.current_request_context() or {}
+            _classification_evidence_state = "available"
+            _counter_evidence_state = "available"
             _ledger_attempts = int(_ledger_state.get("composition_attempt_count") or 0)
             _gold_star_seam_reached = bool(_ledger_state.get("gold_star_seam_reached"))
             _eligibility_disposition = _gold_star_ledger.classify_request_disposition(
