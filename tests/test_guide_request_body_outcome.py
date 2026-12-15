@@ -36,3 +36,25 @@ def test_body_reader_classifies_receive_exception_without_exception_text():
 
 async def _next(messages):
     return next(messages)
+
+
+def test_outer_boundary_rejects_disconnect_before_downstream_query(monkeypatch):
+    sent = []
+    messages = iter([
+        {"type": "http.request", "body": b'{"query":"partial', "more_body": True},
+        {"type": "http.disconnect"},
+    ])
+    async def receive():
+        return next(messages)
+    async def send(message):
+        sent.append(message)
+    async def downstream_must_not_run(scope, receive, send):
+        raise AssertionError("incomplete visitor body reached downstream routing")
+    monkeypatch.setattr(main, "_use_request_boundary", downstream_must_not_run)
+    asyncio.run(main._guide_outer_visitor_response_boundary(
+        {"type": "http", "method": "POST", "path": "/api/query"}, receive, send
+    ))
+    assert sent[0]["type"] == "http.response.start"
+    assert sent[0]["status"] == 400
+    assert sent[1]["type"] == "http.response.body"
+    assert b"request_body_incomplete" in sent[1]["body"]
