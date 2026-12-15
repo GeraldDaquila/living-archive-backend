@@ -1,0 +1,38 @@
+name: Terminal Receipt and Guide Recovery Contract
+on:
+  pull_request:
+    paths:
+      - "main.py"
+      - "general_guide_composition.py"
+      - "guide_terminal_receipt_store.py"
+      - "migrations/2026_12_15_guide_terminal_receipts_v1.sql"
+      - "tests/test_guide_request_body_outcome.py"
+      - "tests/test_guide_terminal_receipt_store.py"
+      - ".github/workflows/terminal-receipt-and-guide-recovery-contract.yml"
+  push:
+    branches:
+      - "audit/durable-terminal-receipt-contract-2026-12-15"
+    paths:
+      - "main.py"
+      - "general_guide_composition.py"
+      - "guide_terminal_receipt_store.py"
+      - "migrations/2026_12_15_guide_terminal_receipts_v1.sql"
+      - "tests/test_guide_request_body_outcome.py"
+      - "tests/test_guide_terminal_receipt_store.py"
+      - ".github/workflows/terminal-receipt-and-guide-recovery-contract.yml"
+
+jobs:
+  focused-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile changed runtime modules
+        run: python -m py_compile main.py general_guide_composition.py guide_terminal_receipt_store.py
+      - name: Run terminal receipt and body-boundary contracts
+        run: python -m pytest -q tests/test_guide_terminal_receipt_store.py tests/test_guide_request_body_outcome.py
+      - name: Run autonomy and interdependence composition contracts
+        run: python -m pytest -q tests/test_autonomy_dependence_interdependence_recovery.py
