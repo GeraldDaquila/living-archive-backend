@@ -207,3 +207,18 @@ def test_normal_terminal_send_failure_does_not_digest_or_mask_send_error(monkeyp
     assert receipts
     assert receipts[-1]["response_completed"] is False
     assert receipts[-1]["response_sha256"] is None
+
+
+def test_terminal_receipt_attempt_is_independent_of_classification_failure():
+    from pathlib import Path
+    source = Path(main.__file__).read_text(encoding="utf-8")
+    boundary = source[source.index("async def _guide_outer_visitor_response_boundary"):
+                       source.index("app = streaming_entry")]
+    classify = boundary.index("_gold_star_ledger.classify_request_disposition(")
+    classify_failure = boundary.index("except Exception as _classification_exc:", classify)
+    receipt_attempt = boundary.index("persist_terminal_receipt(", classify_failure)
+    telemetry = boundary.index("_emit_guide_outcome(", classify_failure)
+    assert classify < classify_failure < receipt_attempt
+    # Ordinary terminal telemetry is separately caught before the receipt attempt.
+    assert telemetry < receipt_attempt
+    assert "classification_error_" in boundary[classify_failure:receipt_attempt]
