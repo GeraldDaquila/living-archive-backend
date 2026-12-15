@@ -39,7 +39,12 @@ from social_mechanism_grounding_contract import (
     has_grounded_mechanism_example,
 )
 
-from autonomy_dependence_interdependence_contract import (\n    requires_autonomy_dependence_interdependence_recovery,\n    autonomy_dependence_interdependence_recovery_response,\n)\n\nfrom question_contrast_resolution_contract import (
+from autonomy_dependence_interdependence_contract import (
+    requires_autonomy_dependence_interdependence_recovery,
+    autonomy_dependence_interdependence_recovery_response,
+)
+
+from question_contrast_resolution_contract import (
     evaluate_contrast_resolution,
     is_accountability_contrast_question,
     accountability_contrast_recovery_response,
