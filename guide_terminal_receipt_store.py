@@ -93,7 +93,13 @@ def persist_terminal_receipt(*, request_id: str, body_read_outcome: str,
     )
     try:
         import psycopg
-        with psycopg.connect(dsn, connect_timeout=3) as conn:
+        with psycopg.connect(
+            dsn,
+            connect_timeout=3,
+            # Bound server-side work too: connect_timeout alone does not stop a
+            # receipt INSERT/SELECT from waiting indefinitely on locks or a slow DB.
+            options="-c statement_timeout=2500 -c lock_timeout=1000",
+        ) as conn:
             with conn.cursor() as cur:
                 # No DDL on the hot request path: runtime credential should be
                 # least-privilege and migration-managed. Missing schema is explicit
