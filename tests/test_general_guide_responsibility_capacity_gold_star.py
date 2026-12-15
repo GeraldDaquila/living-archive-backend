@@ -34,7 +34,7 @@ def test_revised_gold_star_closes_the_structural_gaps_without_runtime_authority(
         "accountability means being answerable",
         "proportionate repair",
         "authority, knowledge, or resources",
-        "eight Stewardship Horizons",
+        "stewardship horizons: self, family, team, organization, community, institution, place, and guardian stewardship",
         "responsible for everything",
     ):
         assert phrase in answer
