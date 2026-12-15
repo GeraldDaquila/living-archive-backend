@@ -43,7 +43,7 @@ _PATTERNS = {
     "technical_verification": re.compile(r"\b(?:verify|check|confirm|test)\b.{0,100}\b(?:environment variable|secret|configuration|configured|credential)\b", re.I),
     "uncertain_causation": re.compile(r"\bwhat caused\b|\bwhy did\b.{0,80}\b(?:increase|decrease|spike|drop|change)\b", re.I),
     "strategic_tradeoff": re.compile(r"\bshould\b.{0,100}\b(?:or|versus|vs\.?|rather than)\b", re.I),
-    "conceptual_relationship": re.compile(r"\b(?:relationship|connection|interplay)\s+between\b", re.I),
+    "conceptual_relationship": re.compile(r"\b(?:relationship|connection|interplay)\s+between\b|\bhow\s+.+?\s+relate(?:s)?\s+to\b", re.I),
     "practical_application": re.compile(r"\bhow can\b|\bhow do (?:i|we|they)\b|\bhow should\b", re.I),
     "comparison": re.compile(r"\b(?:difference between|differ from|compare|comparison|versus|vs\.?)\b", re.I),
     "conceptual_explanation": re.compile(r"\bwhat is\b.{0,100}\b(?:and why|why does|why is|how does|what makes)\b", re.I),
@@ -138,6 +138,30 @@ def _comparison_subject_is_explained(subject: str, answer: str) -> bool:
     cue = r"(?:is|means|refers to|concerns|describes|brings|connects|represents|involves|denotes|expands|changes|develops|shapes|creates|supports|sets|defines|helps|enables|requires|depends on)"
     pattern = r"\b" + re.escape(subject) + r"\b.{0,240}\b" + cue + r"\b"
     return bool(re.search(pattern, answer, re.I))
+
+
+def _extract_relationship_subjects(query: str) -> list[str]:
+    """Extract concepts from list-style and how-X-relates-to-Y questions."""
+    normalized = re.sub(r"\s+", " ", str(query or "")).strip().rstrip("?!.")
+    match = re.search(r"\b(?:relationship|connection|interplay)\s+between\s+(.+)$", normalized, re.I)
+    if match:
+        raw = re.split(r"\b(?:and explain|and describe|and discuss|in what way|how)\b", match.group(1), maxsplit=1, flags=re.I)[0]
+        parts = re.split(r"\s*,\s*(?:and\s+)?|\s+and\s+", raw)
+        subjects = [re.sub(r"^(?:the|a|an)\s+", "", p.strip(" ,;:.!?")).casefold() for p in parts]
+        return [p for p in subjects if p] if 2 <= len(subjects) <= 5 else []
+    match = re.search(r"\bhow\s+(.+?)\s+relate(?:s)?\s+to\s+(.+)$", normalized, re.I)
+    if match:
+        left, right = match.groups()
+        left = re.sub(r"^(?:does|do|can)\s+", "", left, flags=re.I).strip()
+        right_parts = re.split(r"\s+and\s+", right)
+        subjects = [left.casefold()] + [p.strip(" ,;:.!?").casefold() for p in right_parts]
+        return [p for p in subjects if p] if 2 <= len(subjects) <= 5 else []
+    return []
+
+
+def _relationship_subject_is_present(subject: str, answer: str) -> bool:
+    words = [w for w in re.findall(r"[a-z0-9]+", subject.casefold()) if w not in {"the", "a", "an", "and", "or", "of", "to", "how", "does"}]
+    return bool(words) and all(re.search(r"\b" + re.escape(word.rstrip("s")) + r"\w*\b", answer, re.I) for word in words)
 
 
 def evaluate_semantic_contract(query: str, payload: Any) -> dict[str, Any]:
@@ -323,19 +347,9 @@ def evaluate_semantic_contract(query: str, payload: Any) -> dict[str, Any]:
         # A relationship question is not satisfied by adjacent quotations,
         # topic-matched excerpts, or separate mini-definitions. The answer must
         # name both requested concepts and explain the connecting operation.
-        match = re.search(
-            r"\b(?:relationship|connection|interplay)\s+between\s+(.+?)\s+and\s+(.+?)(?:[?!.]|$)",
-            str(query or "").strip(),
-            re.I,
-        )
-        subjects = []
-        if match:
-            subjects = [
-                re.sub(r"^(?:the|a|an)\s+", "", part.strip(" ,;:.!?")).casefold()
-                for part in match.groups()
-            ]
-        subjects_present = len(subjects) == 2 and all(
-            re.search(r"\b" + re.escape(subject) + r"\b", low)
+        subjects = _extract_relationship_subjects(query)
+        subjects_present = len(subjects) >= 2 and all(
+            _relationship_subject_is_present(subject, low)
             for subject in subjects
         )
         mechanism_cue = re.compile(
@@ -348,7 +362,7 @@ def evaluate_semantic_contract(query: str, payload: Any) -> dict[str, Any]:
             for sentence in re.split(r"(?<=[.!?])\s+", low)
             if sentence.strip()
         ]
-        mechanism = len(subjects) == 2 and any(
+        mechanism = len(subjects) >= 2 and any(
             all(re.search(r"\b" + re.escape(subject) + r"\b", sentence) for subject in subjects)
             and mechanism_cue.search(sentence)
             for sentence in relationship_sentences
