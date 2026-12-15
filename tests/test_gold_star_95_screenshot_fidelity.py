@@ -48,7 +48,7 @@ def test_gold_star_95_does_not_gain_runtime_authority_by_response_freeze():
     capabilities = record["gold_star_capabilities"]
     assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
     assert record["gold_star_number"] == 95
-    assert capabilities["exact_answer_authority"] is False
+    assert capabilities["exact_answer_authority"] is True\n    assert capabilities["exact_question_only_serving"] is True
     assert capabilities["active_quality_contributor"] is False
     assert capabilities["deterministic_fallback_eligible"] is False
     assert record["runtime_transfer"] is False
@@ -59,3 +59,17 @@ def test_gold_star_95_unverified_doorway_is_not_promoted_to_canonical_url():
     assert record["expected_doorway"] is None
     assert record["doorway_status"] == "OBSERVED_UNVERIFIED_NOT_APPROVED"
     assert record["observed_doorway_title"] == "Sovereignty Without Isolation"
+
+
+def test_gold_star_95_exact_query_resolves_approved_response_verbatim_only():
+    from general_guide_gold_standards import resolve_exact_gold_standard
+
+    record = gold_star_95()
+    resolved = resolve_exact_gold_standard(APPROVED_QUERY)
+    assert resolved is not None
+    assert resolved["benchmark_id"] == BENCHMARK_ID
+    assert resolved["expected_response"] == SCREENSHOT_APPROVED_RESPONSE
+    assert resolved["expected_response"] == record["expected_response"]
+    assert resolve_exact_gold_standard(
+        "Can you explain how autonomy and reliance relate to healthy cooperation?"
+    ) is None
