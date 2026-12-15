@@ -346,9 +346,20 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
             }
             and _has_personal_healing_systemic_change_relationship_explanation(answer)
         )
+        # The autonomy/dependence/interdependence answer has an explicit,
+        # source-independent bounded contract and its own classifier/content
+        # assertions. Admit only that exact contract response through semantic
+        # shadow review; do not allow generic answers in this family to bypass
+        # the floor. Integrity, envelope, evidence, and contrast checks above
+        # remain mandatory.
+        registered_autonomy_interdependence_recovery = (
+            requires_autonomy_dependence_interdependence_recovery(query)
+            and answer == autonomy_dependence_interdependence_recovery_response()
+        )
         semantic_failed = (
             not registered_event_pattern_recovery
             and not registered_healing_systemic_recovery
+            and not registered_autonomy_interdependence_recovery
             and (
                 (semantic.get("status") != "pass" and not bounded_recovery_review)
                 or qtype not in SEMANTIC_ENFORCED_QUESTION_TYPES
