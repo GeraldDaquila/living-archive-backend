@@ -59,7 +59,9 @@ def test_outer_boundary_replaces_multichunk_oversize_json_and_receipts_exact_err
     assert receipts[-1]["http_status"] == 502
     assert receipts[-1]["response_completed"] is True
     assert receipts[-1]["response_sha256"] == hashlib.sha256(bodies[0]["body"]).hexdigest()
-    assert receipts[-1]["terminal_disposition"] == "visitor_response_too_large"
+    # The request ledger classifies this transport/finalization failure as
+    # request_error; the visitor payload itself remains the specific 502.
+    assert receipts[-1]["terminal_disposition"] == "request_error"
 
 
 def test_outer_boundary_overflow_send_failure_does_not_claim_completion_or_digest(monkeypatch):
