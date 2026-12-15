@@ -20818,6 +20818,8 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
     _gold_star_response_completed = False
     _gold_star_terminal_payload = None
     _gold_star_terminal_status = None
+    _gold_star_terminal_payload_sha256 = None
+    _gold_star_body_read_outcome = "complete" if raw_body is not None else "unknown"
     captured_start = None
     captured_chunks = []
 
@@ -21379,6 +21381,7 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 encoded = json.dumps(
                     safe_payload, ensure_ascii=False, separators=(",", ":")
                 ).encode("utf-8")
+                _gold_star_terminal_payload_sha256 = hashlib.sha256(encoded).hexdigest()
                 headers = [
                     (key, value)
                     for key, value in (captured_start.get("headers") or [])
@@ -21397,6 +21400,7 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                     "more_body": False,
                 })
             else:
+                _gold_star_terminal_payload_sha256 = hashlib.sha256(raw_response).hexdigest()
                 await send(captured_start)
                 await send({
                     "type": "http.response.body",
@@ -21450,6 +21454,31 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 eligibility_disposition=_eligibility_disposition,
                 terminal_state=_ledger_terminal_state,
             )
+            # Content-free persistence, independent of ordinary stdout telemetry.
+            try:
+                from guide_terminal_receipt_store import persist_terminal_receipt
+                _receipt_result = persist_terminal_receipt(
+                    request_id=str(_ledger_state.get("request_id") or ""),
+                    body_read_outcome=_gold_star_body_read_outcome,
+                    http_status=_gold_star_terminal_status,
+                    response_completed=_gold_star_response_completed,
+                    terminal_disposition=_eligibility_disposition,
+                    counters=_ledger_state,
+                    response_sha256=_gold_star_terminal_payload_sha256,
+                )
+                _emit_guide_outcome(
+                    "gold_star_request_terminal_receipt",
+                    request_id=_ledger_state.get("request_id"),
+                    receipt_state=_receipt_result.get("state"),
+                    durability=_receipt_result.get("durability"),
+                )
+            except Exception as _receipt_exc:
+                _emit_guide_outcome(
+                    "gold_star_request_terminal_receipt",
+                    request_id=_ledger_state.get("request_id"),
+                    receipt_state="failed_" + type(_receipt_exc).__name__,
+                    durability="none",
+                )
         except Exception:
             print("Gold Star request-terminal telemetry failed safely.")
         finally:
