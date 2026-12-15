@@ -4861,6 +4861,44 @@ def _conceptual_relationship_recovery(question: str) -> Optional[str]:
     """Provide bounded general-knowledge recovery for a recognized, well-established concept pair."""
     normalized = _normalize_space(question).casefold()
 
+    # Personal healing and systemic change are reciprocal, multi-level topics.
+    # Trigger only when healing and institutional/cultural change are both
+    # explicit and the question asks for their relationship; avoid turning
+    # ordinary healing or policy questions into this fixed synthesis.
+    asks_healing_systemic_relationship = bool(
+        re.search(r"\b(?:personal|individual|psychological|emotional) healing\b|\bhealing\b", normalized)
+        and re.search(r"\b(?:institutional|institution|systemic|structural|cultural|collective)\b", normalized)
+        and re.search(r"\b(?:change|transformation|reform|relationship|relate|connected|connection|influence|affect|interact)\b", normalized)
+        and re.search(r"\b(?:how|what|relationship|relate|connected|connection|influence|affect)\b", normalized)
+    )
+    if asks_healing_systemic_relationship:
+        return (
+            "Personal healing and institutional or cultural change are connected because the way people relate to themselves, "
+            "others, and their circumstances influences how they participate in collective life. Healing can change how a person "
+            "exercises judgment, establishes boundaries, responds to conflict, and contributes to relationships and institutions. "
+            "It may create greater capacity to speak honestly, listen, challenge harmful practices, and participate in change "
+            "without automatically reproducing patterns that caused harm. In this way, personal healing can contribute to cultural "
+            "change through the everyday interactions people bring into families, communities, organizations, and institutions.\n\n"
+            "The relationship also works in the other direction. Institutional and cultural conditions can support healing or make "
+            "it harder. Exclusion, chronic insecurity, humiliation, and unequal power can reinforce harm even when individuals are "
+            "doing meaningful personal work. Healing cannot be reduced to adapting oneself to conditions that remain damaging, "
+            "and an individual's growth alone cannot repair structural harms.\n\n"
+            "Durable change therefore involves movement across levels: people developing greater agency and capacity for "
+            "relationship; communities building healthier patterns of belonging and cooperation; and institutions changing "
+            "practices, structures, and distributions of responsibility that perpetuate harm. These levels influence one another, "
+            "but none guarantees the others.\n\n"
+            "This does not mean that a person who recognizes a systemic problem becomes responsible for fixing the entire system. "
+            "Healing may strengthen one's capacity to contribute, but contribution should remain proportionate to one's authority, "
+            "resources, and commitments. Institutional responsibility belongs to those who hold the authority and obligations to "
+            "change institutional conditions.\n\n"
+            "The relationship is reciprocal: healing can expand the capacity for collective change, while healthier collective "
+            "conditions can make healing more possible. The practical question is what your own healing can help change in how you "
+            "relate, participate, or exercise responsibility—and what wider conditions must also change for that healing to be "
+            "sustained. This is a bounded general conceptual synthesis, not a claim that the Living Archive states a formal doctrine "
+            "or that personal healing alone produces systemic transformation."
+        )
+
+
     # Reverence and credulity must not be collapsed into one another. Reverence
     # is a stance of respect; credulity is an epistemic readiness to accept claims
     # without proportionate scrutiny. This bounded answer is general conceptual
