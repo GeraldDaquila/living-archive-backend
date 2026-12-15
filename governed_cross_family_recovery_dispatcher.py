@@ -5,18 +5,22 @@ never canonical Living Archive attribution or Gold Star replay.
 """
 from __future__ import annotations
 import re
-from typing import Any\nfrom autonomy_dependence_interdependence_contract import (\n    requires_autonomy_dependence_interdependence_recovery,\n    autonomy_dependence_interdependence_recovery_response,\n)
+from typing import Any
+from autonomy_dependence_interdependence_contract import (
+    requires_autonomy_dependence_interdependence_recovery,
+    autonomy_dependence_interdependence_recovery_response,
+)
 
 VERSION = "1.0"
 
 
 def classify_recovery_query(query: str) -> str | None:
-    q = re.sub(r"\\s+", " ", str(query or "")).casefold()
-    healing = bool(re.search(r"\\b(?:personal healing|individual healing|healing process)\\b", q))
-    institutional = bool(re.search(r"\\b(?:institutional|institutions|institution)\\b", q))
-    cultural = bool(re.search(r"\\b(?:cultural|culture|cultures)\\b", q))
-    change = bool(re.search(r"\\bchange|changing|transformation|transforming\\b", q))
-    relation = bool(re.search(r"\\b(?:relate|relationship|connect|connection|influence|affect|shape)\\b", q))
+    q = re.sub(r"\s+", " ", str(query or "")).casefold()
+    healing = bool(re.search(r"\b(?:personal healing|individual healing|healing process)\b", q))
+    institutional = bool(re.search(r"\b(?:institutional|institutions|institution)\b", q))
+    cultural = bool(re.search(r"\b(?:cultural|culture|cultures)\b", q))
+    change = bool(re.search(r"\bchange|changing|transformation|transforming\b", q))
+    relation = bool(re.search(r"\b(?:relate|relationship|connect|connection|influence|affect|shape)\b", q))
     if healing and institutional and cultural and change and relation:
         return "personal_healing_institutional_cultural_change"
     if requires_autonomy_dependence_interdependence_recovery(query):
@@ -42,6 +46,8 @@ def recovery_answer(contract: str) -> str:
             "healing. This is a general interdisciplinary synthesis, not a claim that the Living Archive "
             "contains a canonical answer to this question."
         )
+    if contract == "autonomy_dependence_interdependence":
+        return autonomy_dependence_interdependence_recovery_response()
     return ""
 
 
