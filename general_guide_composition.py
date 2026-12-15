@@ -2249,6 +2249,22 @@ _GENERIC_NONANSWER_PATTERNS = (
 )
 
 
+def _has_healing_systemic_relationship_explanation(response: str) -> bool:
+    """Require reciprocal, cross-level healing/change reasoning and boundaries."""
+    text = _normalize_space(response).casefold()
+    requirements = (
+        r"\bpersonal healing\b",
+        r"\b(?:agency|judgment|boundaries|participat|relationship)\w*\b",
+        r"\b(?:institutional|cultural) conditions\b",
+        r"\b(?:support|obstruct|harder|reinforce)\w*\b",
+        r"\b(?:structural harms|structural harm)\b",
+        r"\b(?:communities|families|organizations|institutions)\b",
+        r"\b(?:reciprocal|other direction|works in the other direction)\b",
+        r"\b(?:authority|resources|commitments)\b",
+    )
+    return len(text.split()) >= 100 and all(re.search(pattern, text) for pattern in requirements)
+
+
 def enforce_final_response_quality_floor(query: str, candidate: Dict[str, Any]) -> Dict[str, Any]:
     """Reject generic process-template non-answers at the final composition boundary."""
     if not isinstance(candidate, dict):
@@ -2256,6 +2272,16 @@ def enforce_final_response_quality_floor(query: str, candidate: Dict[str, Any]) 
     response = str(candidate.get("response") or "").strip()
     if not response:
         raise ValueError("Final visitor response is empty.")
+
+    # Topic-specific relational quality gate: run at the final composition
+    # boundary, independent of generic classifiers or upstream quality labels.
+    # Dec 15 screenshot is retained as near-miss evidence in issue #2870.
+    healing_systemic_recovery = _conceptual_relationship_recovery(query)
+    if healing_systemic_recovery is not None and not _has_healing_systemic_relationship_explanation(response):
+        response = healing_systemic_recovery
+        candidate["response"] = response
+        candidate["response_shape"] = "explanatory"
+        candidate["quality_recovery"] = "personal_healing_systemic_change_relationship"
     if is_meta_answer_failure(response) or is_generic_nonanswer(query, response):
         raise ValueError(
             "Final visitor response failed the substantive-answer quality floor; "
