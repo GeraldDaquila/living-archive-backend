@@ -4893,10 +4893,10 @@ def _conceptual_relationship_recovery(question: str) -> Optional[str]:
     # autonomy or dependency questions. This is general conceptual orientation,
     # not a claim that the Living Archive states a formal doctrine.
     asks_autonomy_dependence_interdependence = bool(
-        re.search(r"\bautonom\\w*\b", normalized)
-        and re.search(r"\bdependen\\w*\b", normalized)
-        and re.search(r"\binterdependen\\w*\b", normalized)
-        and re.search(r"\b(?:matur\\w*|adult|healthy)\b", normalized)
+        re.search(r"\bautonom\w*\b", normalized)
+        and re.search(r"\bdependen\w*\b", normalized)
+        and re.search(r"\binterdependen\w*\b", normalized)
+        and re.search(r"\b(?:matur\w*|adult|healthy)\b", normalized)
         and re.search(
             r"\b(?:relationship|relation|relate|connected|connection|between|how|what)\b",
             normalized,
