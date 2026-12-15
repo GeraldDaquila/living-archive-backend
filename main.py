@@ -17661,6 +17661,25 @@ async def _use_request_body(receive):
             break
     return b"".join(chunks)
 
+async def _use_request_body_with_outcome(receive):
+    """Read the ASGI request body while preserving disconnect/error disposition."""
+    chunks = []
+    try:
+        while True:
+            message = await receive()
+            if message.get("type") == "http.disconnect":
+                return b"".join(chunks), "disconnect"
+            if message.get("type") != "http.request":
+                continue
+            body = message.get("body") or b""
+            if body:
+                chunks.append(body)
+            if not message.get("more_body", False):
+                return b"".join(chunks), "complete"
+    except Exception as exc:
+        # Return only the exception class, never its potentially sensitive text.
+        return b"".join(chunks), "error_" + type(exc).__name__
+
 
 def _use_replay_receive(body):
     sent = False
@@ -20797,7 +20816,7 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
         await _use_request_boundary(scope, receive, send)
         return
 
-    raw_body = await _use_request_body(receive)
+    raw_body, _gold_star_body_read_outcome = await _use_request_body_with_outcome(receive)
     try:
         request_payload = json.loads(raw_body.decode("utf-8")) if raw_body else {}
     except Exception:
@@ -20819,7 +20838,6 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
     _gold_star_terminal_payload = None
     _gold_star_terminal_status = None
     _gold_star_terminal_payload_sha256 = None
-    _gold_star_body_read_outcome = "complete" if raw_body is not None else "unknown"
     captured_start = None
     captured_chunks = []
 
