@@ -8,6 +8,8 @@ CREATE TABLE IF NOT EXISTS guide_request_terminal_receipts (
     http_status INTEGER,
     response_completed BOOLEAN NOT NULL,
     terminal_disposition TEXT NOT NULL,
+    classification_evidence_state TEXT NOT NULL,
+    counter_evidence_state TEXT NOT NULL,
     composition_attempt_count INTEGER NOT NULL,
     provider_route_count INTEGER NOT NULL,
     provider_attempt_count INTEGER NOT NULL,
