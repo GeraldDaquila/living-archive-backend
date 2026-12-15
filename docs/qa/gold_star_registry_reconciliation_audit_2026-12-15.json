@@ -3,7 +3,7 @@
   "audit_date": "2026-12-15",
   "canonical_authority": "docs/qa/gold_standard_registry.json",
   "secondary_inventory": "docs/qa/gold_star_registry.json",
-  "canonical_blob_sha": "ae400c29c5c72458a9a76f3ce321bf9a1cc28a3a",
+  "canonical_blob_sha": "fcbece0470914c4824dce651a8ad05a2315bf69b",
   "secondary_blob_sha": "3efdf087d44d702a53d663f88a41346b1840b5e9",
   "canonical_record_count": 289,
   "canonical_approved_count": 247,
