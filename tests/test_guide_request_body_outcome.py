@@ -233,3 +233,32 @@ def test_receipt_request_id_survives_ledger_context_read_failure():
     assert "_gold_star_request_id = secrets.token_hex(16)" in boundary
     assert "begin_request_context(_gold_star_request_id)" in boundary
     assert 'request_id=str(_ledger_state.get("request_id") or _gold_star_request_id)' in boundary
+
+
+def test_body_reader_rejects_over_limit_before_buffering_complete_body():
+    messages = iter([
+        {"type": "http.request", "body": b"x" * (main._GUIDE_MAX_QUERY_BODY_BYTES + 1), "more_body": True},
+    ])
+    body, outcome = asyncio.run(main._use_request_body_with_outcome(lambda: _next(messages)))
+    assert body == b""
+    assert outcome == "too_large"
+
+
+def test_outer_boundary_rejects_oversized_body_with_413_and_receipt(monkeypatch):
+    sent = []
+    receipts = []
+    async def receive():
+        return {"type": "http.request", "body": b"x" * (main._GUIDE_MAX_QUERY_BODY_BYTES + 1), "more_body": True}
+    async def send(message): sent.append(message)
+    monkeypatch.setattr(main, "_use_request_boundary",
+        lambda *args: (_ for _ in ()).throw(AssertionError("oversized body reached routing")))
+    import guide_terminal_receipt_store
+    monkeypatch.setattr(guide_terminal_receipt_store, "persist_terminal_receipt",
+        lambda **kwargs: receipts.append(kwargs) or {"state":"not_configured","durability":"none"})
+    asyncio.run(main._guide_outer_visitor_response_boundary(
+        {"type":"http","method":"POST","path":"/api/query"}, receive, send))
+    assert sent[0]["status"] == 413
+    assert b"request_body_too_large" in sent[1]["body"]
+    assert receipts[0]["body_read_outcome"] == "too_large"
+    assert receipts[0]["terminal_disposition"] == "request_body_too_large"
+    assert receipts[0]["response_completed"] is True
