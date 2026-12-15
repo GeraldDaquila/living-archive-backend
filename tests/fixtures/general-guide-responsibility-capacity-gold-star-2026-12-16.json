@@ -36,7 +36,7 @@
     "original_near_miss_fixture": "tests/fixtures/general-guide-responsibility-capacity-nearmiss-2026-12-16.json",
     "live_surface": "Living Archive Guide visitor-facing Search response",
     "review_assessment": "Assistant assessment: 9.6/10; not a user-assigned numerical score.",
-    "evidence_boundary": "The screenshot establishes the original visitor question, original answer, and visible continuation title. The revised response is a newly authored and user-authorized Gold Star response-quality exemplar, not a second screenshot-captured live answer. The continuation destination remains unverified. Provider invocation provenance, held-out transfer, active runtime contribution, exact-answer runtime authority, deterministic fallback eligibility, and measured visitor outcomes are not established.",
+    "evidence_boundary": "The screenshot establishes the original visitor question, original answer, and visible continuation title. The revised response is a newly authored, user-authorized candidate, not a second screenshot-captured live answer. The continuation destination was independently verified as published WordPress page ID 75729 with its non-suffixed canonical permalink; doorway authority remains unapproved pending the independent Gold Star review. Provider invocation provenance, held-out transfer, active quality contribution, exact-answer runtime authority, deterministic fallback eligibility, and measured visitor outcomes are not established.",
     "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED",
     "canonical_destination_verification": {
       "status": "publish",
@@ -63,7 +63,7 @@
   },
   "reasoning_family": "developmental_capacity_for_proportionate_shared_responsibility",
   "transferable_lesson": "Responsibility becomes a developed capacity when people can recognize consequences, distinguish obligation from accountability, act proportionately within their real influence, repair harm, revise unsustainable commitments, and coordinate with others where responsibility is shared.",
-  "transfer_boundary": "Transfer the structural discipline only to questions genuinely about developing responsibility, human maturity, stewardship, and the relationship between personal contribution and shared accountability. Do not transfer exact wording, examples, or the unverified continuation title to unrelated questions. Standalone response-quality exemplar only.",
+  "transfer_boundary": "Transfer the structural discipline only to questions genuinely about developing responsibility, human maturity, stewardship, and the relationship between personal contribution and shared accountability. Do not transfer exact wording or the continuation link to unrelated questions. Standalone response-quality candidate only; no runtime authority.",
   "runtime_transfer": false,
   "gold_star_number": null,
   "numbering_status": "UNASSIGNED",
@@ -77,7 +77,8 @@
     "rationale": "This is a distinct question about developing the capacity to carry responsibility, with no matching approved exact-query response; it is a standalone quality candidate rather than a runtime successor.",
     "related_benchmark_ids": []
   },
-  "user_approved_at": "2026-12-16",
+  "user_approved_at": null,
   "doorway_approval_evidence": "Published destination independently verified through WordPress page ID 75729 and its non-suffixed permalink. This verifies the destination but does not claim a separate user approval of Gold Star doorway authority.",
-  "independent_quality_review_status": "PENDING"
+  "independent_quality_review_status": "PENDING",
+  "owner_authorized_at": "2026-12-16"
 }
