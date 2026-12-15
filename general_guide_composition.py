@@ -8652,6 +8652,31 @@ def compose(
     return candidate
 
 
+# Provider-free regression probes for the autonomy/interdependence recovery.
+_AUTONOMY_INTERDEPENDENCE_PROBE = _conceptual_relationship_recovery(
+    "What is the relationship between autonomy, dependence, and mature interdependence?"
+)
+if (
+    not _AUTONOMY_INTERDEPENDENCE_PROBE
+    or "Autonomy is the capacity" not in _AUTONOMY_INTERDEPENDENCE_PROBE
+    or "Dependence is reliance" not in _AUTONOMY_INTERDEPENDENCE_PROBE
+    or "Mature interdependence is a reciprocal form" not in _AUTONOMY_INTERDEPENDENCE_PROBE
+    or "does not require isolation" not in _AUTONOMY_INTERDEPENDENCE_PROBE
+    or "coercive, one-sided" not in _AUTONOMY_INTERDEPENDENCE_PROBE
+):
+    raise RuntimeError(
+        "Guide conceptual recovery invariant failed: autonomy/dependence/interdependence."
+    )
+if _conceptual_relationship_recovery("How can I develop more autonomy?") is not None:
+    raise RuntimeError(
+        "Guide conceptual recovery invariant failed: autonomy-only query triggered relationship recovery."
+    )
+if _conceptual_relationship_recovery("What are autonomy and dependence?") is not None:
+    raise RuntimeError(
+        "Guide conceptual recovery invariant failed: incomplete relationship query triggered recovery."
+    )
+
+
 def contract_snapshot() -> Dict[str, Any]:
     return {
         "contract_version": CONTRACT_VERSION,
