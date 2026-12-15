@@ -59,6 +59,10 @@ class PersonalHealingInstitutionalChangeRecoveryTests(unittest.TestCase):
         self.assertTrue(_has_healing_systemic_relationship_explanation(repaired["response"]))
         self.assertIn("The relationship is reciprocal", repaired["response"])
 
+
+if __name__ == "__main__":
+    unittest.main()
+
     def test_substantive_reciprocal_answer_passes_topic_validator(self):
         answer = _conceptual_relationship_recovery(self.QUESTION)
         self.assertTrue(_has_healing_systemic_relationship_explanation(answer))
@@ -103,9 +107,6 @@ class PersonalHealingInstitutionalChangeRecoveryTests(unittest.TestCase):
         self.assertTrue(_requires_personal_healing_systemic_change_relationship(self.QUESTION))
         self.assertFalse(_requires_personal_healing_systemic_change_relationship("What is personal healing?"))
         self.assertFalse(_requires_personal_healing_systemic_change_relationship("How should institutions change culture?"))
-
-if ( __name__ == "__main__" ):
-    unittest.main()
 
     def test_recovery_is_reapplied_after_terminal_continuation_rewrites_answer(self):
         from general_guide_composition import apply_terminal_response_contract
