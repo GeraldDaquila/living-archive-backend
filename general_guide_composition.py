@@ -6181,6 +6181,42 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
 
     payload = _normalize_visitor_response_payload(payload)
 
+    # Preserve a validated four-dimension integration recovery across later
+    # generic composition contracts. The shared response floor has already
+    # validated its bounded task-fit requirements and explicitly marks it as
+    # non-canonical/non-semantic-certification recovery. Re-running generic
+    # language/continuation gates can otherwise flatten that substantive answer
+    # back into a disclaimer. This narrow receipt-based exception does not admit
+    # provider candidates, certify Archive canon, or alter exact Gold Star rules.
+    recovery_receipt = payload.get("visitor_transport_recovery")
+    recovery_provenance = payload.get("response_provenance")
+    if (
+        isinstance(recovery_receipt, dict)
+        and recovery_receipt.get("recovery_kind") == "four_dimension_integration_answer"
+        and recovery_receipt.get("answer_recovered") is True
+        and isinstance(recovery_provenance, dict)
+        and recovery_provenance.get("class") == "deterministic_recovery"
+        and recovery_provenance.get("provider") == "four_dimension_integration_contract"
+    ):
+        from four_dimension_integration_contract import (
+            requires_four_dimension_integration_contract,
+            evaluate_four_dimension_integration_response,
+        )
+        recovery_text = str(payload.get("response") or payload.get("answer") or "").strip()
+        recovery_report = evaluate_four_dimension_integration_response(recovery_text)
+        if (
+            requires_four_dimension_integration_contract(question)
+            and recovery_report.get("status") == "review_required"
+            and not recovery_report.get("failed_checks")
+        ):
+            payload["four_dimension_integration_terminal_preservation"] = {
+                "status": "preserved_validated_recovery",
+                "contract_version": recovery_report.get("version"),
+                "semantic_certification": False,
+                "canonical_attribution": False,
+            }
+            return payload
+
     # Run this independent integrity check even when navigation is suppressed.
     # A doorway decision must never bypass a promise made in visitor answer prose.
     terminal_response = str(payload.get("response") or payload.get("answer") or "").strip()
