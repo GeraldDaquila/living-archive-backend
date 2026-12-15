@@ -39,7 +39,7 @@ from social_mechanism_grounding_contract import (
     has_grounded_mechanism_example,
 )
 
-from question_contrast_resolution_contract import (
+from autonomy_dependence_interdependence_contract import (\n    requires_autonomy_dependence_interdependence_recovery,\n    autonomy_dependence_interdependence_recovery_response,\n)\n\nfrom question_contrast_resolution_contract import (
     evaluate_contrast_resolution,
     is_accountability_contrast_question,
     accountability_contrast_recovery_response,
@@ -546,7 +546,58 @@ def apply_response_floor_boundary(
                     "recovery_kind": "social_judgment_mechanism_answer",
                     "http_status_restored": final_status == 200,
                 }
-    # Narrow deterministic recovery for accountability developmental-vs-punitive contrast.
+    # Recover this narrowly defined conceptual relationship at the shared final
+    # response boundary. It covers empty/provider-failure payloads and the known
+    # visitor-facing standards-rejection shell; exact approved answers stay immutable.
+    if not exact_standard and requires_autonomy_dependence_interdependence_recovery(query):
+        candidate_text = " ".join(str(payload.get(key) or "").strip() for key in ANSWER_KEYS).casefold()
+        generic_standards_rejection = (
+            "could not provide an answer that met its response standards" in candidate_text
+            or "did not provide an answer that met its response standards" in candidate_text
+            or "please try rephrasing your question" in candidate_text
+        )
+        if generic_standards_rejection or floor_result.get("status") in {"fail", "not_applicable"} and (
+            final_status >= 400
+            or not any(str(payload.get(key) or "").strip() for key in ANSWER_KEYS)
+            or floor_result.get("status") == "fail"
+        ):
+            recovery_answer = autonomy_dependence_interdependence_recovery_response()
+            recovery_payload = dict(safe_payload)
+            recovery_payload["ok"] = True
+            recovery_payload["query"] = str(query or "")
+            recovery_payload["response"] = recovery_answer
+            if "answer" in recovery_payload:
+                recovery_payload["answer"] = recovery_answer
+            recovery_payload["error_type"] = None
+            recovery_payload["failure_kind"] = None
+            recovery_payload["retryable"] = False
+            recovery_payload["processing"] = "autonomy_dependence_interdependence_deterministic_recovery"
+            recovery_payload.pop("answer_basis", None)
+            recovery_payload.pop("evidence", None)
+            recovery_payload.pop("evidence_validation", None)
+            recovery_payload["response_provenance"] = {
+                "class": "deterministic_recovery",
+                "provider": "autonomy_dependence_interdependence_contract",
+                "model": "bounded-autonomy-dependence-interdependence-recovery-v1",
+                "llm_invoked": bool(payload.get("response") or payload.get("answer")),
+                "llm_candidate_admitted": False,
+                "quality_floor_policy": "gold-star-v2-autonomy-interdependence-final-boundary",
+            }
+            recovery_floor = evaluate_response_floor(
+                query, recovery_payload, exact_standard=False
+            )
+            if recovery_floor.get("status") == "pass":
+                safe_payload = recovery_payload
+                floor_result = recovery_floor
+                if final_status >= 400:
+                    final_status = 200
+                safe_payload["visitor_transport_recovery"] = {
+                    "status": "recovered",
+                    "answer_recovered": True,
+                    "recovery_kind": "autonomy_dependence_interdependence_answer",
+                    "http_status_restored": final_status == 200,
+                }
+# Narrow deterministic recovery for accountability developmental-vs-punitive contrast.
     # Exact Gold Star answers are immutable; ordinary recovery requires full revalidation.
     if not exact_standard and is_accountability_contrast_question(query):
         # A visitor-facing standards rejection may arrive as HTTP 200 with a
