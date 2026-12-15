@@ -20809,7 +20809,21 @@ def _guide_sync_power_responsibility_final_metadata(payload):
     return safe
 
 
-async def _guide_outer_visitor_response_boundary(scope, receive, send):
+async # Receipt persistence is telemetry, not visitor-path work. Bound the number of
+# concurrent blocking DB operations and run them outside the ASGI event loop.
+_GUIDE_RECEIPT_WORK_SLOTS = threading.BoundedSemaphore(8)
+
+async def _persist_guide_terminal_receipt_off_loop(**receipt_kwargs):
+    from guide_terminal_receipt_store import persist_terminal_receipt
+    if not _GUIDE_RECEIPT_WORK_SLOTS.acquire(blocking=False):
+        return {"state": "skipped_capacity", "durability": "none"}
+    try:
+        return await asyncio.to_thread(persist_terminal_receipt, **receipt_kwargs)
+    finally:
+        _GUIDE_RECEIPT_WORK_SLOTS.release()
+
+
+def _guide_outer_visitor_response_boundary(scope, receive, send):
     """Enforce visitor-response sanitation around every /api/query exit path.
 
     This boundary intentionally sits outside _use_request_boundary so early
@@ -20855,8 +20869,7 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
             # Even this pre-routing terminal path gets an opaque receipt. It has
             # no provider/query/answer fields and reports send completion honestly.
             try:
-                from guide_terminal_receipt_store import persist_terminal_receipt
-                persist_terminal_receipt(
+                await _persist_guide_terminal_receipt_off_loop(
                     request_id=_boundary_request_id,
                     body_read_outcome=_gold_star_body_read_outcome,
                     http_status=_boundary_status,
@@ -20899,8 +20912,7 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
             _boundary_response_completed = True
         finally:
             try:
-                from guide_terminal_receipt_store import persist_terminal_receipt
-                persist_terminal_receipt(
+                await _persist_guide_terminal_receipt_off_loop(
                     request_id=_boundary_request_id,
                     body_read_outcome=_gold_star_body_read_outcome,
                     http_status=400,
@@ -21587,8 +21599,7 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
             _gold_star_terminal_payload_sha256 = None
 
         try:
-            from guide_terminal_receipt_store import persist_terminal_receipt
-            _receipt_result = persist_terminal_receipt(
+            _receipt_result = await _persist_guide_terminal_receipt_off_loop(
                 request_id=str(_ledger_state.get("request_id") or _gold_star_request_id),
                 body_read_outcome=_gold_star_body_read_outcome,
                 http_status=_gold_star_terminal_status,
