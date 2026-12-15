@@ -12,8 +12,9 @@ import re
 from typing import Any, Mapping
 
 _REQUEST_ID = re.compile(r"^[0-9a-f]{32}$")
-_SCHEMA = """
-CREATE TABLE IF NOT EXISTS guide_request_terminal_receipts (
+# Runtime request path performs DML only. Schema ownership belongs to deployment/migration,
+# not the visitor-serving DB role. A missing table fails closed as a receipt-store error.
+
     request_id TEXT PRIMARY KEY,
     receipt_version INTEGER NOT NULL,
     body_read_outcome TEXT NOT NULL,
@@ -29,9 +30,6 @@ CREATE TABLE IF NOT EXISTS guide_request_terminal_receipts (
     provider_terminal_state TEXT NOT NULL,
     response_sha256 TEXT,
     receipt_state TEXT NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-)
-"""
 
 def payload_sha256(encoded_payload: bytes | None) -> str | None:
     """Return the exact serialized final response digest; never retain its bytes."""
@@ -97,7 +95,9 @@ def persist_terminal_receipt(*, request_id: str, body_read_outcome: str,
         import psycopg
         with psycopg.connect(dsn, connect_timeout=3) as conn:
             with conn.cursor() as cur:
-                cur.execute(_SCHEMA)
+                # No DDL on the hot request path: runtime credential should be
+                # least-privilege and migration-managed. Missing schema is explicit
+                # failure, never silently provisioned by a visitor request.
                 cur.execute(
                     """INSERT INTO guide_request_terminal_receipts
                     (request_id,receipt_version,body_read_outcome,http_status,response_completed,
