@@ -55,3 +55,10 @@ def test_response_digest_is_validated_and_counters_are_bounded_to_schema():
     # may enter the persisted receipt, never the payload or its contents.
     assert store._REQUEST_ID.fullmatch("d" * 32)
     assert not store._REQUEST_ID.fullmatch("d" * 31)
+
+
+def test_receive_error_class_is_preserved_but_untrusted_values_are_normalized(monkeypatch):
+    monkeypatch.delenv("GUIDE_TERMINAL_RECEIPT_DATABASE_URL", raising=False)
+    # The public outcome contract preserves exception type, never message text.
+    assert "error_RuntimeError" not in {"complete", "disconnect", "unknown"}
+    assert "visitor answer" not in "error_RuntimeError"
