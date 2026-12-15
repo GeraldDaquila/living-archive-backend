@@ -379,9 +379,9 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
 
 def _requires_personal_healing_systemic_change_relationship(query: str) -> bool:
     q = str(query or "").casefold()
-    healing = bool(re.search(r"\\b(?:personal|individual) healing\\b", q))
-    systemic = bool(re.search(r"\\b(?:institutional|cultural|systemic|structural)\\b", q))
-    change = bool(re.search(r"\\b(?:change|transformation|relate|relationship|influence)\\w*\\b", q))
+    healing = bool(re.search(r"\b(?:personal|individual) healing\\b", q))
+    systemic = bool(re.search(r"\b(?:institutional|cultural|systemic|structural)\\b", q))
+    change = bool(re.search(r"\b(?:change|transformation|relate|relationship|influence)\\w*\\b", q))
     return healing and systemic and change
 
 
@@ -393,12 +393,12 @@ def _personal_healing_systemic_change_recovery() -> str:
         "and relate to others with greater honesty and agency. Those changes can affect how people participate in families, "
         "communities, organizations, and public life: they may make room for dissent, repair, cooperation, and accountable action. "
         "This is not a claim that a healed individual automatically transforms a system; personal growth can increase capacity "
-        "to contribute, but it cannot by itself remove unequal power, harmful policy, exclusion, or structural harms.\\n\\n"
+        "to contribute, but it cannot by itself remove unequal power, harmful policy, exclusion, or structural harms.\n\n"
         "The relationship also works in the other direction. Institutional and cultural conditions can support healing through "
         "safety, fair treatment, trustworthy processes, access to care, and room to speak without retaliation. They can obstruct "
         "it through stigma, chronic insecurity, discrimination, coercion, or practices that repeatedly injure people. A person's "
         "distress should therefore not be treated only as an individual defect when the surrounding conditions are contributing "
-        "to it; nor should every institutional problem be reduced to individual wounds.\\n\\n"
+        "to it; nor should every institutional problem be reduced to individual wounds.\n\n"
         "Sustainable change grows through interaction between personal agency, relationships, organizational practices, and "
         "cultural norms. People can bring greater awareness and responsibility into collective work, while institutions can "
         "create conditions in which healing and participation are more possible. The practical boundary still matters: each "
@@ -411,10 +411,10 @@ def _personal_healing_systemic_change_recovery() -> str:
 def _has_personal_healing_systemic_change_relationship_explanation(response: str) -> bool:
     text = str(response or "").casefold()
     checks = (
-        r"\\bpersonal healing\\b", r"\\bjudgment\\b", r"\\bboundaries\\b",
-        r"\\binstitutional and cultural conditions\\b", r"\\bsupport healing\\b",
-        r"\\bobstruct it\\b", r"\\bstructural harms\\b", r"\\bthe relationship also works in the other direction\\b",
-        r"\\bproportionate to their authority\\b", r"\\bshared structural responsibility\\b",
+        r"\bpersonal healing\\b", r"\bjudgment\\b", r"\bboundaries\\b",
+        r"\binstitutional and cultural conditions\\b", r"\bsupport healing\\b",
+        r"\bobstruct it\\b", r"\bstructural harms\\b", r"\bthe relationship also works in the other direction\\b",
+        r"\bproportionate to their authority\\b", r"\bshared structural responsibility\\b",
     )
     return len(text.split()) >= 150 and all(re.search(p, text) for p in checks)
 
