@@ -20859,9 +20859,43 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
     try:
         request_payload = json.loads(raw_body.decode("utf-8")) if raw_body else {}
     except Exception:
-        request_payload = {}
+        request_payload = None
     if not isinstance(request_payload, dict):
-        request_payload = {}
+        _boundary_disposition = "malformed_request_json" if request_payload is None else "request_payload_not_object"
+        _boundary_error = json.dumps({
+            "ok": False,
+            "error": _boundary_disposition,
+            "message": "The request must contain a valid JSON object. Please correct it and retry.",
+        }, separators=(",", ":")).encode("utf-8")
+        _boundary_request_id = secrets.token_hex(16)
+        _boundary_response_completed = False
+        try:
+            await send({
+                "type": "http.response.start",
+                "status": 400,
+                "headers": [(b"content-type", b"application/json; charset=utf-8"),
+                            (b"content-length", str(len(_boundary_error)).encode("ascii"))],
+            })
+            await send({"type": "http.response.body", "body": _boundary_error})
+            _boundary_response_completed = True
+        finally:
+            try:
+                from guide_terminal_receipt_store import persist_terminal_receipt
+                persist_terminal_receipt(
+                    request_id=_boundary_request_id,
+                    body_read_outcome=_gold_star_body_read_outcome,
+                    http_status=400,
+                    response_completed=_boundary_response_completed,
+                    terminal_disposition=_boundary_disposition,
+                    counters={},
+                    response_sha256=(
+                        hashlib.sha256(_boundary_error).hexdigest()
+                        if _boundary_response_completed else None
+                    ),
+                )
+            except Exception:
+                print("Invalid request terminal receipt failed safely.")
+        return
     query = str(
         request_payload.get("query")
         or request_payload.get("user_query")
