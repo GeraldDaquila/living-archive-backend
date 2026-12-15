@@ -44,6 +44,8 @@ from autonomy_dependence_interdependence_contract import (
     autonomy_dependence_interdependence_recovery_response,
 )
 
+from governed_cross_family_recovery_dispatcher import dispatch_recovery
+
 from question_contrast_resolution_contract import (
     evaluate_contrast_resolution,
     is_accountability_contrast_question,
@@ -741,6 +743,24 @@ def apply_response_floor_boundary(
                     "recovery_kind": "accountability_contrast_answer",
                     "http_status_restored": final_status == 200,
                 }
+    # Shared governed dispatcher runs after legacy narrow contracts and before the
+    # final serialized floor. It is a general-synthesis recovery, never Gold Star replay.
+    governed_candidate = dispatch_recovery(
+        query, safe_payload, floor_result, final_status, exact_standard=exact_standard
+    )
+    if governed_candidate is not None:
+        governed_floor = evaluate_response_floor(query, governed_candidate, exact_standard=False)
+        if governed_floor.get("status") == "pass":
+            safe_payload = governed_candidate
+            floor_result = governed_floor
+            if final_status >= 400:
+                final_status = 200
+            safe_payload["visitor_transport_recovery"] = {
+                "status": "recovered", "answer_recovered": True,
+                "recovery_kind": "governed_cross_family_recovery",
+                "contract": safe_payload.get("response_provenance", {}).get("model"),
+                "http_status_restored": final_status == 200,
+            }
     safe_payload["gold_star_v2_quality_floor"] = floor_result
     recovery = safe_payload.get("visitor_transport_recovery")
     if (
