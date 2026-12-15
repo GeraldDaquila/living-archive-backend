@@ -5,7 +5,7 @@ never canonical Living Archive attribution or Gold Star replay.
 """
 from __future__ import annotations
 import re
-from typing import Any
+from typing import Any\nfrom autonomy_dependence_interdependence_contract import (\n    requires_autonomy_dependence_interdependence_recovery,\n    autonomy_dependence_interdependence_recovery_response,\n)
 
 VERSION = "1.0"
 
