@@ -21566,6 +21566,11 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
         except Exception:
             print("Gold Star terminal telemetry failed safely; receipt persistence continues.")
 
+        # A digest identifies the intended serialized payload, not bytes proven
+        # delivered. Suppress it whenever the ASGI send sequence did not finish.
+        if not _gold_star_response_completed:
+            _gold_star_terminal_payload_sha256 = None
+
         try:
             from guide_terminal_receipt_store import persist_terminal_receipt
             _receipt_result = persist_terminal_receipt(
@@ -21597,9 +21602,17 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
             except Exception:
                 print("Terminal receipt attempt failed safely.")
         finally:
-            _gold_star_ledger.end_request_context(_gold_star_request_context_token)
-            _GUIDE_CANONICAL_DOORWAY_SEARCH_ATTEMPTED.reset(_doorway_search_token)
-            _GUIDE_CANONICAL_RETRIEVAL_CACHE.reset(_retrieval_cache_token)
+            # Cleanup failures must not mask an upstream response-send exception
+            # or prevent the remaining request-local ContextVars from resetting.
+            for _cleanup_name, _cleanup in (
+                ("request_ledger", lambda: _gold_star_ledger.end_request_context(_gold_star_request_context_token)),
+                ("doorway_search", lambda: _GUIDE_CANONICAL_DOORWAY_SEARCH_ATTEMPTED.reset(_doorway_search_token)),
+                ("retrieval_cache", lambda: _GUIDE_CANONICAL_RETRIEVAL_CACHE.reset(_retrieval_cache_token)),
+            ):
+                try:
+                    _cleanup()
+                except Exception as _cleanup_exc:
+                    print(f"Guide request context cleanup failed safely: {_cleanup_name}/{type(_cleanup_exc).__name__}")
 
 
 app = streaming_entry(_guide_outer_visitor_response_boundary)
