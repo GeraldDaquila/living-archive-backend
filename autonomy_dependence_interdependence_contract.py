@@ -23,8 +23,12 @@ def requires_autonomy_dependence_interdependence_recovery(query: str) -> bool:
 def autonomy_dependence_interdependence_recovery_response() -> str:
     """Return a substantive general answer with clear distinctions and boundaries."""
     return (
-        "Autonomy, dependence, and mature interdependence are not mutually exclusive "
-        "states. They describe different aspects of how a person or group relates to "
+        "The relationship between autonomy, dependence, and mature interdependence is "
+        "that autonomy allows people to participate in reciprocal support without "
+        "surrendering their judgment, while dependence makes real needs and shared "
+        "capacities visible; mature interdependence connects these through mutual "
+        "responsibility. Autonomy, dependence, and mature interdependence are not "
+        "mutually exclusive states. They describe different aspects of how a person or group relates to "
         "its own agency and to others. Autonomy is the capacity to think, choose, act, "
         "and take responsibility rather than being controlled or having one's judgment "
         "substituted. Dependence is relying on another person, group, or resource for "
