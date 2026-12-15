@@ -20825,13 +20825,36 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
             "error": "request_body_incomplete",
             "message": "The request body was not received completely. Please retry.",
         }, separators=(",", ":")).encode("utf-8")
-        await send({
-            "type": "http.response.start",
-            "status": 400,
-            "headers": [(b"content-type", b"application/json; charset=utf-8"),
-                        (b"content-length", str(len(_boundary_error)).encode("ascii"))],
-        })
-        await send({"type": "http.response.body", "body": _boundary_error})
+        _boundary_request_id = secrets.token_hex(16)
+        _boundary_response_completed = False
+        try:
+            await send({
+                "type": "http.response.start",
+                "status": 400,
+                "headers": [(b"content-type", b"application/json; charset=utf-8"),
+                            (b"content-length", str(len(_boundary_error)).encode("ascii"))],
+            })
+            await send({"type": "http.response.body", "body": _boundary_error})
+            _boundary_response_completed = True
+        finally:
+            # Even this pre-routing terminal path gets an opaque receipt. It has
+            # no provider/query/answer fields and reports send completion honestly.
+            try:
+                from guide_terminal_receipt_store import persist_terminal_receipt
+                persist_terminal_receipt(
+                    request_id=_boundary_request_id,
+                    body_read_outcome=_gold_star_body_read_outcome,
+                    http_status=400,
+                    response_completed=_boundary_response_completed,
+                    terminal_disposition="request_body_incomplete",
+                    counters={},
+                    response_sha256=(
+                        hashlib.sha256(_boundary_error).hexdigest()
+                        if _boundary_response_completed else None
+                    ),
+                )
+            except Exception:
+                print("Incomplete request terminal receipt failed safely.")
         return
     try:
         request_payload = json.loads(raw_body.decode("utf-8")) if raw_body else {}
