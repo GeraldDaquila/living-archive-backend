@@ -20889,6 +20889,8 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                     http_status=_boundary_status,
                     response_completed=_boundary_response_completed,
                     terminal_disposition=_boundary_disposition,
+                    classification_evidence_state="not_applicable_pre_routing",
+                    counter_evidence_state="not_applicable_pre_routing",
                     counters={},
                     response_sha256=(
                         hashlib.sha256(_boundary_error).hexdigest()
