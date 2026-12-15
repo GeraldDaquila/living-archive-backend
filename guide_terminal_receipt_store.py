@@ -120,6 +120,8 @@ def persist_terminal_receipt(*, request_id: str, body_read_outcome: str,
                 # would silently accept a replay with altered body outcome/counters.
                 if tuple(existing) != values:
                     return {"state": "idempotency_conflict", "durability": "persisted"}
+        # psycopg connection context commits on clean exit; report durable success
+        # only after the transaction has completed successfully.
         return {"state": "persisted", "durability": "postgres"}
     except Exception as exc:
         # Exception text can contain DSN or SQL details: expose type only.
