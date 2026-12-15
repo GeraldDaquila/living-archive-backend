@@ -14540,6 +14540,105 @@
         "exact_response_sha256": "afc1b03d4f917acfd22fb3c104ca46370d8c21bd31b734f65c8b8b22d6608b4a",
         "authority_boundary": "Quality adjudication is preliminary pending independent review. Owner approval and this registry candidate do not independently grant production runtime transfer, active contribution, fallback, or serial authority."
       }
+    },
+    {
+      "benchmark_id": "general-guide-personal-healing-institutional-cultural-change-live-response-gold-star-2026-12-15",
+      "status": "USER_APPROVED_GOLD_STANDARD",
+      "subsystem": "general-purpose-guide",
+      "query": "How does personal healing relate to institutional and cultural change?",
+      "expected_response": "Personal healing and institutional or cultural change influence one another, but neither is a substitute for the other. Healing can help a person recognize inherited fear or shame, regulate reactions, exercise judgment, set boundaries, and relate to others with greater honesty and agency. Those changes can affect how people participate in families, communities, organizations, and public life: they may make room for dissent, repair, cooperation, and accountable action. This is not a claim that a healed individual automatically transforms a system; personal growth can increase capacity to contribute, but it cannot by itself remove unequal power, harmful policy, exclusion, or structural harm.\n\nThe relationship also works in the other direction. Institutional and cultural conditions can support healing through safety, fair treatment, trustworthy processes, access to care, and room to speak without retaliation. They can obstruct it through stigma, chronic insecurity, discrimination, coercion, or practices that repeatedly injure people. A person's distress should therefore not be treated only as an individual defect when the surrounding conditions are contributing to it; nor should every institutional problem be reduced to individual wounds.\n\nSustainable change grows through interaction between personal agency, relationships, organizational practices, and cultural norms. People can bring greater awareness and responsibility into collective work, while institutions can create conditions in which healing and participation are more possible. The practical boundary still matters: each person's contribution should be proportionate to their authority, resources, and commitments.\n\nOne can name harm, offer a repair, or help change a practice without carrying the whole system alone. Shared structural responsibility belongs to the people and institutions with the power and obligation to act.",
+      "expected_doorway": null,
+      "doorway_status": "NOT_APPROVED_URL_UNVERIFIED",
+      "observed_doorway_title": "ARK-002: The Babaylan Arc — Toward an Institutional Curriculum for Cultural Memory and Coherent Leadership",
+      "rating_out_of_10": 9,
+      "assistant_assessment_out_of_10": 9,
+      "approval_state": "USER APPROVED GOLD STAR — LIVE VISITOR RESPONSE-QUALITY EXEMPLAR; STAGE 2 APPROVAL; standalone exemplar only.",
+      "user_reviewed_response": true,
+      "explicit_user_elevation_approval": true,
+      "elevation_approval_evidence": "User supplied the live Guide screenshot showing this exact visitor question, complete answer, and ARK-002 continuation card, reviewed it, then explicitly instructed: “elevate to gold star. complete preflight gates, then merge to main” on 2026-12-15.",
+      "assertions": [
+        "Explains reciprocal influence between personal healing and institutional/cultural change without treating either as a substitute for the other.",
+        "Names concrete personal mechanisms: recognition of inherited fear or shame, regulation, judgment, boundaries, honesty, agency, and collective participation.",
+        "Explicitly preserves the limit that personal growth alone cannot remove unequal power, harmful policy, exclusion, or structural harm.",
+        "Explains how institutions and culture can support healing through safety, fair treatment, trustworthy processes, care access, and protected speech, or obstruct it through stigma, insecurity, discrimination, coercion, and repeated harm.",
+        "Rejects reducing distress solely to an individual defect where surrounding conditions contribute, and rejects reducing every institutional problem to individual wounds.",
+        "Connects sustainable change across agency, relationships, organizational practices, and cultural norms while keeping contribution proportionate to authority, resources, and commitments.",
+        "Preserves shared structural responsibility with the people and institutions holding the power and obligation to act.",
+        "Preserves the complete user-reviewed answer text as immutable; the visible continuation title is captured as screenshot evidence only and no canonical URL is invented."
+      ],
+      "provenance": {
+        "source": "User-provided live Guide screenshot reviewed and explicitly approved for Gold Star elevation.",
+        "source_ref": "Visitor-facing production response screenshot supplied in this conversation on 2026-12-15.",
+        "source_date": "2026-12-15",
+        "live_surface": "Living Archive Guide visitor-facing Search response",
+        "approval_evidence": "User instruction: “elevate to gold star. complete preflight gates, then merge to main.”",
+        "evidence_boundary": "Screenshot establishes displayed query, answer text, and ARK-002 continuation title/copy. It does not independently establish request correlation, provider/model provenance, canonical destination URL, held-out transfer, active runtime contribution, or measured visitor outcomes.",
+        "live_render_verification": {
+          "status": "USER_SUPPLIED_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+          "visitor_question": "How does personal healing relate to institutional and cultural change?",
+          "evidence": "User supplied screenshot shows substantive reciprocal answer and ARK-002 Continue Exploring card.",
+          "evidence_boundary": "Visitor-facing quality and displayed answer are visually supported; runtime branch/request provenance and canonical doorway URL remain unverified."
+        }
+      },
+      "freeze_policy": "Immutable user-approved live response-quality exemplar. Preserve exact answer and screenshot-observed continuation title; any substantive change requires separately documented owner approval.",
+      "runtime_transfer": false,
+      "exact_question_only_serving": false,
+      "numbering_status": "UNASSIGNED",
+      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
+      "numbering_unassigned_reason": "User authorized Gold Star elevation; no display serial allocation or exact-query runtime authority was requested.",
+      "gold_star_capabilities": {
+        "generation_class": "user_approved_live_exemplar",
+        "standalone_response_quality_exemplar": true,
+        "exact_answer_authority": false,
+        "active_quality_contributor": false,
+        "deterministic_fallback_eligible": false,
+        "reasoning_family": "personal_healing_reciprocal_institutional_cultural_change",
+        "transferable_discipline": "Explain personal and structural change as reciprocal: individual healing can strengthen agency and participation, institutions shape conditions for healing, and durable change requires interaction across personal, relational, organizational, and cultural levels while structural responsibility remains with actors holding authority and resources.",
+        "abstention_boundary": "Do not imply individual healing alone fixes structural harm, reduce systemic problems to individual wounds, treat the screenshot continuation title as a verified URL, or infer exact-answer serving, fallback, active quality contribution, or cross-question runtime transfer."
+      },
+      "reasoning_family": "personal_healing_reciprocal_institutional_cultural_change",
+      "transferable_lesson": "Personal healing can strengthen agency and collective participation, while institutional and cultural conditions can support or obstruct healing; sustainable change requires reciprocal interaction and proportionate, shared structural responsibility.",
+      "transfer_boundary": "Standalone response-quality exemplar only. No cross-question transfer, active quality contribution, deterministic fallback eligibility, exact-query runtime authority, or display serial.",
+      "question_family_review": {
+        "family_id": "qf-personal-healing-institutional-cultural-change-2026-12-15",
+        "classification": "STANDALONE_RESPONSE_QUALITY_EXEMPLAR",
+        "reviewed_by": "technical-director-review",
+        "reviewed_at": "2026-12-15",
+        "rationale": "Owner explicitly reviewed the live visitor screenshot and approved Stage 2 elevation. Admit the exact displayed answer as a standalone immutable response-quality exemplar only; do not infer runtime or doorway authority.",
+        "related_benchmark_ids": []
+      },
+      "quality_adjudication_v3": {
+        "status": "PRELIMINARY_PASS_PENDING_INDEPENDENT_REVIEW",
+        "rubric_version": "3.0",
+        "reviewed_by": "technical-director-review",
+        "reviewed_at": "2026-12-15",
+        "dimension_scores": {
+          "prose": 4.7,
+          "structure": 4.8,
+          "coherence": 4.8,
+          "question_fit_competence": 4.9,
+          "discernment_epistemic_integrity": 4.8,
+          "resolution_practical_utility": 4.7,
+          "continuity_developmental_value": 4.6,
+          "adaptive_learning_integrity": 4.8
+        },
+        "dimension_rationales": {
+          "prose": "Readable and specific, with a clear progression from personal mechanisms to reciprocal institutional conditions and shared responsibility.",
+          "structure": "Four coherent paragraphs: individual contribution, institutional reciprocal effect, sustainable cross-level interaction, and responsibility boundary.",
+          "coherence": "Maintains a reciprocal model throughout and avoids contradiction between individual agency and structural constraints.",
+          "question_fit_competence": "Directly explains how personal healing relates to institutional and cultural change, rather than merely listing benefits of healing.",
+          "discernment_epistemic_integrity": "Carefully avoids asserting that healing automatically transforms systems or that all institutional problems are individual wounds.",
+          "resolution_practical_utility": "Offers concrete mechanisms and a proportionate responsibility boundary useful to readers thinking about personal and institutional change.",
+          "continuity_developmental_value": "The screenshot contains a relevant further-reading card, but the canonical URL is not verified and is not promoted to doorway authority.",
+          "adaptive_learning_integrity": "Admission is explicitly bounded to a standalone exemplar; no cross-question transfer, active contribution, deterministic fallback, or runtime authority is granted."
+        },
+        "criterion_level_rationale": "Strong reciprocal multi-level explanation with mechanisms, constraints, and a clear structural-responsibility boundary. Its quality is established as a user-reviewed live visitor answer; independent reviewer adjudication remains a separate gate.",
+        "evidence_basis": "Exact answer transcribed from the user-provided production screenshot. No external empirical claims are independently certified in this admission.",
+        "question_fit_summary": "Answer resolves the relationship by showing how healing influences participation and how institutions/culture enable or obstruct healing, then identifies shared structural responsibility.",
+        "exact_question_sha256": "",
+        "exact_response_sha256": "",
+        "authority_boundary": "Owner approval and preliminary quality assessment admit a standalone response-quality exemplar only; they do not grant runtime transfer, active contribution, fallback, or serial authority."
+      }
     }
   ],
   "last_reconciliation_note": "Owner approved v3 response and explicitly requested it supersede the older same-question versions. Version supersession map designates v3 current/preferred while preserving older immutable records as historical. v3 remains standalone response-quality exemplar only; no exact-answer authority, deterministic fallback, active runtime contribution, runtime transfer, serial, or doorway granted.",
@@ -14808,7 +14907,7 @@
     "active_runtime_contributor_count": 139,
     "last_reconciled": "2026-12-10"
   },
-  "last_reconciled": "2026-12-13",
+  "last_reconciled": "2026-12-15",
   "approval_history": [
     {
       "benchmark_id": "general-guide-leader-dissent-systemic-blindspot-2026-12-07",
@@ -14868,7 +14967,7 @@
       "display_serial": "UNASSIGNED"
     }
   ],
-  "record_count": 257,
+  "record_count": 258,
   "version_supersession_map": [
     {
       "question": "Where am I confusing urgency, fear, ambition, or spiritual excitement with genuine soul direction?",
