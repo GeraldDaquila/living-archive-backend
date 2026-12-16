@@ -12,6 +12,8 @@ on:
       - "scripts/validate_gold_star_registry.py"
       - "scripts/validate_gold_star_runtime_authority.py"
       - "scripts/live_gold_star_query_smoke.py"
+      - "scripts/live_responsibility_stage1_smoke.py"
+      - "scripts/live_responsibility_stage1_smoke.py"
       - "docs/qa/GOLD_STAR_ELEVATION_SOP.md"
       - "docs/qa/owner_approval_packets/*.json"
       - "scripts/validate_two_stage_approval.py"
@@ -32,6 +34,7 @@ on:
       - "scripts/validate_gold_star_registry.py"
       - "scripts/validate_gold_star_runtime_authority.py"
       - "scripts/live_gold_star_query_smoke.py"
+      - "scripts/live_responsibility_stage1_smoke.py"
       - "docs/qa/GOLD_STAR_ELEVATION_SOP.md"
       - ".github/workflows/gold-star-elevation-orchestrator.yml"
   workflow_dispatch:
@@ -65,6 +68,8 @@ jobs:
           python-version: "3.12"
       - name: Install validation dependencies
         run: python -m pip install --upgrade pytest
+      - name: Compile responsibility Stage 1 live acceptance smoke
+        run: python -m py_compile scripts/live_responsibility_stage1_smoke.py
       - name: Validate canonical registry structure and authority
         run: python scripts/validate_gold_star_registry.py
       - name: Validate runtime authority boundaries
@@ -167,6 +172,12 @@ jobs:
                       print(f"{name} readiness attempt {attempt}/5 failed: {exc}; retry in {delay}s")
                       time.sleep(delay)
           PY
+      - name: Verify responsibility Stage 1 exact response on primary and mirror
+        env:
+          PRIMARY_URL: https://living-archive-backend.onrender.com
+          MIRROR_URL: https://living-archive-backend-mirror.onrender.com
+          EXPECTED_RUNTIME_SHA: ${{ github.sha }}
+        run: python scripts/live_responsibility_stage1_smoke.py
       - name: Verify live approved exact answers, related relevance, and unrelated separation
         env:
           PRIMARY_URL: https://living-archive-backend.onrender.com
