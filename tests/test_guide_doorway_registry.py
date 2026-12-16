@@ -46,3 +46,46 @@ def test_explicit_user_no_handoff_is_preserved():
 def test_safety_payload_is_not_given_a_doorway():
     payload = {"ok": True, "intent": "SAFETY_CONVERSATION", "response": "Supportive response"}
     assert apply_registered_query_doorway(payload, QUERY) == payload
+
+
+RESPONSIBILITY_QUERY = "What does it mean to become more capable of responsibility?"
+RESPONSIBILITY_TITLE = "How Do I Become Someone Capable of Serving Others Well?"
+RESPONSIBILITY_URL = "https://geralddaquila.com/how-do-i-become-someone-capable-of-serving-others-well/"
+
+
+def test_responsibility_stage1_gets_separately_registered_exact_query_doorway():
+    payload = {
+        "ok": True,
+        "response": "The approved Stage 1 answer remains unchanged.",
+        "recommendation": None,
+        "doorway_decision": "omit",
+        "doorway_selection_source": "stage1_answer_candidate_no_doorway_authority",
+    }
+    result = apply_registered_query_doorway(payload, RESPONSIBILITY_QUERY)
+    assert result["response"] == payload["response"]
+    assert result["recommendation"]["title"] == RESPONSIBILITY_TITLE
+    assert result["recommendation"]["url"] == RESPONSIBILITY_URL
+    assert result["canonical_doorway"] == result["recommendation"]
+    assert result["authoritative_doorway"] == result["recommendation"]
+    assert result["doorway_title"] == RESPONSIBILITY_TITLE
+    assert result["doorway_url"] == RESPONSIBILITY_URL
+    assert result["doorway_decision"] == "selected"
+    assert result["doorway_selection_source"] == "canonical_query_doorway_registry"
+    assert payload["recommendation"] is None
+
+
+def test_responsibility_doorway_is_exact_query_only():
+    payload = {"ok": True, "response": "Answer", "recommendation": None}
+    assert apply_registered_query_doorway(
+        payload, "How can I become more responsible?"
+    ) == payload
+
+
+def test_responsibility_exact_query_respects_explicit_no_handoff():
+    payload = {
+        "ok": True,
+        "response": "Answer",
+        "doorway_selection_source": "explicit_no_handoff",
+        "doorway_decision": "omit",
+    }
+    assert apply_registered_query_doorway(payload, RESPONSIBILITY_QUERY) == payload
