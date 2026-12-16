@@ -110,17 +110,22 @@ def test_complete_v3_pass_requires_user_elevation_and_rubric_evidence(tmp_path, 
     import json
     import gold_star_quality_admission as admission
     benchmark_id = "complete-v3-pass-canonical-identity"
-    adjudication = passed_v3()
+    query = "Reviewed readiness question"
+    answer = "Reviewed readiness answer"
+    adjudication = passed_v3(query, answer)
     approval = {"explicit_user_elevation_approval": True,
                 "elevation_approval_evidence": "Explicit user elevation recorded after answer review."}
-    canonical = {"records": [{"benchmark_id": benchmark_id,
+    canonical = {"records": [{"benchmark_id": benchmark_id, "query": query, "expected_response": answer,
         "status": "USER_APPROVED_GOLD_STANDARD", **approval,
         "quality_adjudication": adjudication}]}
     ledger = tmp_path / "canonical.json"
     ledger.write_text(json.dumps(canonical), encoding="utf-8")
+    packets = tmp_path / "owner_approval_packets"; packets.mkdir()
+    _write_valid_stage2_packet(packets, benchmark_id, query)
     monkeypatch.setattr(admission, "CANONICAL_REGISTRY_PATH", ledger)
-    record = {"benchmark_id": benchmark_id, "status":"USER_APPROVED_GOLD_STANDARD",
-              **approval, "quality_adjudication": adjudication}
+    monkeypatch.setattr(admission, "OWNER_APPROVAL_PACKET_DIR", packets)
+    record = {"benchmark_id": benchmark_id, "query": query, "expected_response": answer,
+              "status":"USER_APPROVED_GOLD_STANDARD", **approval, "quality_adjudication": adjudication}
     assert gold_star_quality_admitted(record)
     assert not record.get("runtime_transfer", False)
     assert not (record.get("gold_star_capabilities") or {}).get("exact_answer_authority", False)
