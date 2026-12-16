@@ -212,5 +212,5 @@ def test_readiness_failure_recovery_survives_the_shared_visitor_finalizer():
     assert finalized["response"].strip()
     assert "confidence is a feeling" in finalized["response"].casefold()
     assert finalized["response_provenance"]["class"] == "visitor_failure_recovery"
-    assert finalized["recommendation"] is None
-    assert finalized["canonical_doorway"] is None
+    assert finalized["recommendation"] is not None
+    assert finalized["canonical_doorway"] == finalized["recommendation"]
