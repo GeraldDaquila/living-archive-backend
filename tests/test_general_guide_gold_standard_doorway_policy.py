@@ -343,11 +343,14 @@ def test_stewardship_paternalism_family_does_not_capture_adjacent_stewardship_qu
 
 
 
-def test_responsibility_stage1_candidate_suppresses_generic_doorway_at_all_boundaries():
+def test_responsibility_gold_star_suppresses_generic_doorway_at_all_boundaries():
     query = "What does it mean to become more capable of responsibility?"
     standard = main._resolve_exact_guide_gold_standard(query)
     assert standard is not None
-    assert standard["status"] == "OWNER_AUTHORIZED_STAGE_1_RETEST"
+    assert standard["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert standard["gold_star_capabilities"]["exact_answer_authority"] is True
+    assert standard["gold_star_capabilities"]["exact_question_only_serving"] is True
+    assert standard["expected_doorway"] is None
     assert standard["forbids_doorway"] is True
     assert main._gold_star_doorway_omission_is_justified(standard)
 
