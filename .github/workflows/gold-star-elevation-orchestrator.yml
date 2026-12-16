@@ -19,6 +19,9 @@ on:
       - "scripts/validate_two_stage_approval.py"
       - "tests/test_two_stage_owner_approval.py"
       - "docs/qa/TWO_STAGE_OWNER_APPROVAL_PROTOCOL.md"
+      - "docs/qa/OWNER_CONTROLLED_TWO_STAGE_GOLD_STAR_PROCESS.md"
+      - "scripts/owner_controlled_process_contract.py"
+      - "tests/test_owner_controlled_process_contract.py"
       - ".github/workflows/gold-star-elevation-orchestrator.yml"
   push:
     branches: [main]
@@ -94,6 +97,8 @@ jobs:
           git cat-file -e "$BEFORE_SHA^{commit}"
           git show "$BEFORE_SHA:docs/qa/gold_standard_registry.json" > /tmp/base-registry.json
           python scripts/check_gold_star_candidate_packets.py /tmp/base-registry.json docs/qa/gold_standard_registry.json docs/qa/owner_approval_packets
+      - name: Enforce owner-controlled two-stage process invariants
+        run: python -m pytest -q tests/test_owner_controlled_process_contract.py
       - name: Test candidate packet admission against registry transitions
         run: python -m pytest -q tests/test_gold_star_candidate_packet_admission.py
       - name: Run focused Gold Star regression tests
