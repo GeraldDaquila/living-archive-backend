@@ -30,11 +30,11 @@ def test_revised_gold_star_closes_the_structural_gaps_without_runtime_authority(
     assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
     assert record["runtime_transfer"] is False
     for phrase in (
-        "obligation names a duty",
+        "an obligation identifies a duty",
         "accountability means being answerable",
         "proportionate repair",
-        "authority, knowledge, or resources",
-        "eight stewardship horizons: steward of self, family, team, organization, community, institution, place, and guardian stewardship",
+        "knowledge, authority, or resources",
+        "eight stewardship horizons: **steward of self, family, team, organization, community, institution, place, and guardian stewardship**",
         "responsible for everything",
     ):
         assert phrase in answer
