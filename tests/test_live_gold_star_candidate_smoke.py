@@ -145,7 +145,7 @@ def test_transient_transport_failure_gets_only_one_bounded_retry(monkeypatch):
     assert len(calls) == 2
 
 
-def test_stage1_live_candidate_requires_exact_question_only_and_limited_authority():
+def test_stage1_live_candidate_requires_exact_question_only_and_limited_authority(monkeypatch):
     current = registry(stage1=[record(
         "stage1",
         smoke.STAGE1,
@@ -159,7 +159,9 @@ def test_stage1_live_candidate_requires_exact_question_only_and_limited_authorit
             "doorway_authority": False,
         },
     )])
-    assert smoke.validate_candidate("stage1", current, "a" * 40) in {"pass", "not_applicable_no_exact_answer_authority"}
+    monkeypatch.setattr(smoke, "wait_for_deployment", lambda *_: {})
+    monkeypatch.setattr(smoke, "post_exact_query", lambda *_: {"response": "Answer"})
+    assert smoke.validate_candidate("stage1", current, "a" * 40) == "pass"
 
 
 def test_stage1_live_candidate_rejects_authority_expansion_before_network():
