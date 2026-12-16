@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 _REGISTRY_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_standard_registry.json"
-_CANONICAL_GOLD_STAR_REGISTRY_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_star_registry.json"
+_CANONICAL_GOLD_STAR_REGISTRY_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_standard_registry.json"
 _ELIGIBLE_STATUSES = {
     "USER_APPROVED_GOLD_STANDARD",
     # Explicit release candidates may be served only for exact-query live review.
