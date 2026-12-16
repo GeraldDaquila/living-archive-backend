@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Provider- and Pinecone-independent API acceptance for the power/responsibility QA."""
+from __future__ import annotations
+
 import json
 import os
 from pathlib import Path
+import socket
 import subprocess
 import sys
 import time
@@ -19,12 +22,34 @@ EXACT_QUESTION = "What is the relationship between power and responsibility?"
 ALTERNATE_QUESTION = "How are power and responsibility connected?"
 EXACT_PROCESSING = "final_visitor_boundary_exact_gold_standard"
 SYNTHESIS_PROCESSING = "final_visitor_boundary_power_responsibility_synthesis"
+SERVER_READY_TIMEOUT_SECONDS = 180
+REQUEST_TIMEOUT_SECONDS = 120
 
 
 def start_server():
     return subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "main:app", "--host", "127.0.0.1", "--port", str(PORT)],
         env=ENV,
+    )
+
+
+def wait_for_server(server):
+    deadline = time.monotonic() + SERVER_READY_TIMEOUT_SECONDS
+    last_error = None
+    while time.monotonic() < deadline:
+        if server.poll() is not None:
+            raise RuntimeError(
+                f"QA server exited before becoming ready: returncode={server.returncode}"
+            )
+        try:
+            with socket.create_connection(("127.0.0.1", PORT), timeout=1):
+                print("Registry API acceptance server ready", flush=True)
+                return
+        except OSError as exc:
+            last_error = exc
+            time.sleep(0.25)
+    raise TimeoutError(
+        f"QA server did not become ready within {SERVER_READY_TIMEOUT_SECONDS}s: {last_error!r}"
     )
 
 
@@ -36,24 +61,24 @@ def ask(question, server):
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    last_error = None
-    deadline = time.monotonic() + 60
-    while time.monotonic() < deadline:
-        try:
-            with urllib.request.urlopen(request, timeout=20) as response:
-                payload = json.loads(response.read().decode("utf-8"))
-                if response.status != 200:
-                    raise AssertionError(f"HTTP {response.status}: {payload}")
-                return payload
-        except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", errors="replace")
-            raise AssertionError(f"API returned HTTP {exc.code}: {detail[:1500]}") from exc
-        except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
-            last_error = exc
-            if server.poll() is not None:
-                raise RuntimeError(f"QA server exited before answering: {exc}") from exc
-            time.sleep(1)
-    raise TimeoutError(f"API did not become ready within 60 seconds: {last_error!r}")
+    started = time.monotonic()
+    try:
+        # One POST, one bounded wait. Never retry a timed-out request: the server
+        # may still be processing it, and duplicate submissions distort latency.
+        with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+            if response.status != 200:
+                raise AssertionError(f"HTTP {response.status}: {payload}")
+            payload["_qa_elapsed_seconds"] = round(time.monotonic() - started, 3)
+            return payload
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"API returned HTTP {exc.code}: {detail[:1500]}") from exc
+    except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+        raise RuntimeError(
+            f"Single API request failed after {time.monotonic() - started:.1f}s "
+            f"for {question!r}: {exc!r}"
+        ) from exc
 
 
 def canonical_exact_answer():
@@ -83,6 +108,7 @@ def main():
     server = start_server()
     try:
         print(f"Registry API acceptance server pid={server.pid}", flush=True)
+        wait_for_server(server)
 
         exact_result = ask(EXACT_QUESTION, server)
         exact_answer = str(exact_result.get("response") or "").strip()
@@ -96,7 +122,8 @@ def main():
                 "Exact approved answer differs from the canonical registry record"
             )
         print(
-            f"STANDALONE_QA_PASS: exact approved question [{exact_processing}]",
+            "STANDALONE_QA_PASS: exact approved question "
+            f"[{exact_processing}] [{exact_result['_qa_elapsed_seconds']}s]",
             flush=True,
         )
 
@@ -112,7 +139,8 @@ def main():
                 f"Alternate wording did not reach relational synthesis boundary: {alternate_processing!r}"
             )
         print(
-            f"STANDALONE_QA_PASS: alternate relational wording [{alternate_processing}]",
+            "STANDALONE_QA_PASS: alternate relational wording "
+            f"[{alternate_processing}] [{alternate_result['_qa_elapsed_seconds']}s]",
             flush=True,
         )
     finally:
