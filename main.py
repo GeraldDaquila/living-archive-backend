@@ -18231,6 +18231,12 @@ async def _use_send_json(send, payload, status_code=200):
                     payload["doorway_omission_exception_reason"] = None
                     payload["navigation_suppressed_by_task_contract"] = False
 
+    # A separately reviewed exact-query Archive destination may accompany a
+    # Stage 1 answer without granting the answer candidate general doorway authority.
+    # This runs after all generic selectors/suppressors, at the final visitor boundary.
+    if isinstance(payload, dict) and _boundary_query and not _boundary_safety:
+        payload = _apply_registered_query_doorway(payload, _boundary_query)
+
     body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     await send({"type": "http.response.start", "status": status_code,
                 "headers": [(b"content-type", b"application/json; charset=utf-8"),
