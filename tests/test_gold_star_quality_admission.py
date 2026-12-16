@@ -157,12 +157,12 @@ def test_quality_admission_is_independent_of_runtime_capability_flags(tmp_path, 
     assert not any(record["gold_star_capabilities"].values())
 
 
-def test_reviewed_at_rejects_impossible_calendar_date():
+def test_owner_adjudicated_at_rejects_impossible_calendar_date():
     record = {"status": "USER_APPROVED_GOLD_STANDARD",
         "explicit_user_elevation_approval": True,
         "elevation_approval_evidence": "Approval recorded separately.",
         "quality_adjudication": passed_v3()}
-    record["quality_adjudication"]["reviewed_at"] = "2026-99-99"
+    record["quality_adjudication"]["adjudicated_at"] = "2026-99-99"
     assert not gold_star_quality_admitted(record)
 
 
