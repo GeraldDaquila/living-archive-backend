@@ -73,8 +73,8 @@ def passed_v3():
     return {
         "status": "PASS_GOLD_STAR_QUALITY_REVIEW",
         "rubric_version": "GOLD_STAR_QUALITY_ADMISSION_RUBRIC_V3",
-        "reviewed_by": "independent_quality_review",
-        "reviewed_at": "2026-12-09",
+        "adjudicated_by": "Gerald Daquila",
+        "adjudicated_at": "2026-12-16",
         "criterion_level_rationale": "The answer states a clear thesis, develops a distinct mechanism, resolves the actual inquiry, identifies limitations, and exceeds generic treatment through grounded synthesis.",
         "dimension_scores": scores,
         "dimension_rationales": rationales,
@@ -227,4 +227,27 @@ def test_v3_rejects_missing_canonical_benchmark_identity():
         "elevation_approval_evidence": "Approval recorded separately.",
         "quality_adjudication": passed_v3(),
     }
+    assert not gold_star_quality_admitted(record)
+
+
+def test_v3_uses_owner_final_adjudication_not_independent_reviewer():
+    record = {
+        "status": "USER_APPROVED_GOLD_STANDARD",
+        "explicit_user_elevation_approval": True,
+        "elevation_approval_evidence": "Gerald explicitly instructed Gold Star elevation.",
+        "quality_adjudication": passed_v3(),
+    }
+    assert gold_star_quality_admitted(record)
+    record["quality_adjudication"]["adjudicated_by"] = "independent_quality_review"
+    assert not gold_star_quality_admitted(record)
+
+
+def test_v3_rejects_missing_or_invalid_owner_adjudication_date():
+    record = {
+        "status": "USER_APPROVED_GOLD_STANDARD",
+        "explicit_user_elevation_approval": True,
+        "elevation_approval_evidence": "Gerald explicitly instructed Gold Star elevation.",
+        "quality_adjudication": passed_v3(),
+    }
+    record["quality_adjudication"]["adjudicated_at"] = "2026-99-99"
     assert not gold_star_quality_admitted(record)
