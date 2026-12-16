@@ -1,0 +1,34 @@
+{
+  "protocol_version": "1.0",
+  "change_id": "general-guide-readiness-before-fully-ready-gold-star-2026-12-16",
+  "stage1_change_approval": {
+    "decision": "APPROVE_CHANGE",
+    "owner": "Gerald Daquila",
+    "timestamp": "2026-12-16T02:29:15Z",
+    "approved_artifact_sha": "71e4c25d7420c86619180ed918b927adb30b505f"
+  },
+  "bake": {
+    "application_sha": "71e4c25d7420c86619180ed918b927adb30b505f",
+    "build_id": "dep-dcgvev8u01pc738ohsf0",
+    "environment": "production-primary",
+    "visitor_query": "How can a person act wisely before they feel fully ready?",
+    "visitor_route": "POST /api/query — Living Archive Guide visitor-facing Search response",
+    "evidence_ref": "Gerald-supplied Stage 1 visitor-facing screenshot in the 2026-12-16 conversation; Stage 1 repair PR #2909; primary Render deployment dep-dcgvev8u01pc738ohsf0.",
+    "registry_source_sha": "7c935ad3a628b02a23308b54aaa2fb61b436dbed",
+    "projection_sha": "9b3aca069f563f04b7f9e52d6af0577e20fb1ee5"
+  },
+  "stage2_outcome_acceptance": {
+    "decision": "ELEVATE_TO_GOLD_STAR",
+    "owner": "Gerald Daquila",
+    "timestamp": "2026-12-16T10:52:56+08:00",
+    "accepted_application_sha": "71e4c25d7420c86619180ed918b927adb30b505f",
+    "accepted_build_id": "dep-dcgvev8u01pc738ohsf0",
+    "accepted_evidence_ref": "Gerald-supplied Stage 1 visitor-facing screenshot in the 2026-12-16 conversation; Stage 1 repair PR #2909; primary Render deployment dep-dcgvev8u01pc738ohsf0.",
+    "accepted_environment": "production-primary",
+    "accepted_visitor_query": "How can a person act wisely before they feel fully ready?",
+    "accepted_visitor_route": "POST /api/query — Living Archive Guide visitor-facing Search response",
+    "accepted_registry_source_sha": "7c935ad3a628b02a23308b54aaa2fb61b436dbed",
+    "accepted_projection_sha": "9b3aca069f563f04b7f9e52d6af0577e20fb1ee5",
+    "outcome_notes": "Gerald reviewed the exact Stage 1 visitor-facing screenshot and explicitly instructed “elevate to gold star” on 2026-12-16. Admission is limited to a standalone response-quality exemplar: no exact-answer authority, exact-question authority, active quality contribution, deterministic fallback eligibility, doorway authority, display serial, or cross-question runtime transfer. Stage 2 is bound to the captured Stage 1 visitor result and its verified primary deployment record; a later process-correction deployment superseded that application build, so this approval does not claim the Stage 1 build is the current production runtime."
+  }
+}
