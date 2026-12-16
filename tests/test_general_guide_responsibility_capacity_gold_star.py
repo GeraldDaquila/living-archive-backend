@@ -91,7 +91,7 @@ def test_corrected_candidate_calibrates_responsibility_and_makes_it_observable()
     answer = re.sub(r"[*_`]", "", record["expected_response"]).casefold()
     for phrase in (
         "not simply taking on more tasks",
-        "an **obligation** identifies a duty",
+        "an obligation identifies a duty",
         "accountability means being answerable",
         "proportionate repair",
         "authority, or resources",
