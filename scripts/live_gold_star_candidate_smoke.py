@@ -185,6 +185,12 @@ def validate_stage1_doorway(service: str, payload: dict, doorway: dict) -> None:
 def validate_candidate(benchmark_id: str, registry: dict, expected_sha: str) -> str:
     kind, record = candidate_for(registry, benchmark_id)
     capabilities = record.get("gold_star_capabilities") or {}
+    if kind == "stage1":
+        required_false = ("active_quality_contributor", "deterministic_fallback_eligible", "doorway_authority")
+        if capabilities.get("exact_answer_authority") is not True or capabilities.get("exact_question_only_serving") is not True:
+            raise ValueError(f"Stage 1 candidate {benchmark_id} must retain exact-question-only answer authority")
+        if any(capabilities.get(field) is not False for field in required_false):
+            raise ValueError(f"Stage 1 candidate {benchmark_id} exceeds its approved authority boundary")
     if kind == "gold_star" and capabilities.get("exact_answer_authority") is not True:
         print(
             f"{benchmark_id}: live exact-query acceptance NOT APPLICABLE; "
