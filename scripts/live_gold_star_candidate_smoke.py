@@ -79,7 +79,9 @@ def _json_request(url: str, *, payload: dict | None = None, timeout: int = 15) -
         with urllib.request.urlopen(request, timeout=timeout) as response:
             return response.status, json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
-        return exc.code, {}
+        status = exc.code
+        exc.close()
+        return status, {}
 
 
 def wait_for_deployment(service: str, base_url: str, expected_sha: str) -> dict:
