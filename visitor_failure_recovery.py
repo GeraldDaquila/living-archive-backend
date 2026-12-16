@@ -14,6 +14,26 @@ def compose_visitor_failure_recovery(query: str) -> dict[str, str]:
     question = re.sub(r"\s+", " ", str(query or "")).strip()
     normalized = question.casefold()
 
+    # If the ordinary provider path and its first recovery both fail, retain
+    # the already-reviewed question-fit recovery instead of degrading this
+    # recognized inquiry to the generic service-limited non-answer. This is a
+    # bounded fallback contract, not Gold Star exact-query or runtime authority.
+    from readiness_discernment_contract import (
+        is_readiness_before_ready_question,
+        readiness_before_ready_recovery,
+    )
+    if is_readiness_before_ready_question(question):
+        return {
+            "response": readiness_before_ready_recovery(),
+            "basis_explanation": (
+                "A bounded, provider-independent conceptual recovery for this "
+                "question. Live generation and canonical retrieval were unavailable, "
+                "so no Living Archive source attribution is claimed. This recovery "
+                "does not grant the standalone Gold Star exemplar exact-answer, "
+                "deterministic-registry, or cross-question runtime authority."
+            ),
+        }
+
     if (
         re.search(r"\btransform(?:ation|ing|ed)?\b", normalized)
         and re.search(r"\brebrand(?:ing|ed)?\b", normalized)
