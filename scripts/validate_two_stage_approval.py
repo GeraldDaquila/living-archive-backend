@@ -8,6 +8,7 @@ from pathlib import Path
 
 SHA = re.compile(r"^[0-9a-f]{40,64}$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}T.*$")
+OWNER = "Gerald Daquila"
 
 
 def valid_timestamp(value):
@@ -38,8 +39,8 @@ def validate(p):
     s2 = p.get("stage2_outcome_acceptance") or {}
     if s1.get("decision") != "APPROVE_CHANGE":
         errors.append("Stage 1 decision must APPROVE_CHANGE")
-    if not s1.get("owner"):
-        errors.append("Stage 1 owner required")
+    if s1.get("owner") != OWNER:
+        errors.append(f"Stage 1 owner must be {OWNER}")
     if not valid_timestamp(s1.get("timestamp")):
         errors.append("Stage 1 timestamp must be valid ISO-8601")
     approved_sha = str(s1.get("approved_artifact_sha") or "").lower()
@@ -59,12 +60,10 @@ def validate(p):
         value = str(bake.get(field) or "").lower()
         if not SHA.fullmatch(value):
             errors.append(f"bake.{field} must be present and a full git SHA")
-    if s2.get("decision") != "ACCEPT_OUTCOME":
-        errors.append("Stage 2 decision must ACCEPT_OUTCOME")
-    if not s2.get("owner"):
-        errors.append("Stage 2 owner required")
-    elif s2.get("owner") != s1.get("owner"):
-        errors.append("Stage 2 owner must match Stage 1 approving owner")
+    if s2.get("decision") != "ELEVATE_TO_GOLD_STAR":
+        errors.append("Stage 2 requires explicit ELEVATE_TO_GOLD_STAR owner approval")
+    if s2.get("owner") != OWNER:
+        errors.append(f"Stage 2 owner must be {OWNER}")
     if not valid_timestamp(s2.get("timestamp")):
         errors.append("Stage 2 timestamp must be valid ISO-8601")
     if s2.get("accepted_application_sha") != application_sha:
