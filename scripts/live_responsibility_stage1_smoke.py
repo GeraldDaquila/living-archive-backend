@@ -93,16 +93,26 @@ def post_exact_query(service: str, base_url: str) -> dict:
         for key in doorway_aliases
         if payload.get(key)
     }
+    expected_title = "How Do I Become Someone Capable of Serving Others Well?"
+    expected_url = "https://geralddaquila.com/how-do-i-become-someone-capable-of-serving-others-well/"
+    recommendation = payload.get("recommendation")
     if (
-        str(payload.get("doorway_title") or "").strip()
-        or str(payload.get("doorway_url") or "").strip()
+        not isinstance(recommendation, dict)
+        or recommendation.get("title") != expected_title
+        or recommendation.get("url") != expected_url
+        or payload.get("doorway_title") != expected_title
+        or payload.get("doorway_url") != expected_url
+        or payload.get("canonical_doorway") != recommendation
+        or payload.get("doorway_decision") != "selected"
+        or payload.get("doorway_selection_source") != "canonical_query_doorway_registry"
         or exposed
-        or payload.get("doorway_decision") != "omit"
     ):
         raise AssertionError(
-            f"{service} responsibility Stage 1 candidate exposed doorway state: "
-            f"title={payload.get('doorway_title')!r}; url={payload.get('doorway_url')!r}; "
-            f"aliases={list(exposed)}; decision={payload.get('doorway_decision')!r}"
+            f"{service} responsibility exact-query doorway mismatch: "
+            f"recommendation={recommendation!r}; title={payload.get('doorway_title')!r}; "
+            f"url={payload.get('doorway_url')!r}; aliases={list(exposed)}; "
+            f"decision={payload.get('doorway_decision')!r}; "
+            f"source={payload.get('doorway_selection_source')!r}"
         )
     if payload.get("route_source") != "guide_final_visitor_boundary":
         raise AssertionError(
@@ -112,7 +122,7 @@ def post_exact_query(service: str, base_url: str) -> dict:
     print(
         f"{service} responsibility Stage 1 exact-response PASS; chars={len(answer)}; "
         f"processing={payload.get('processing')}; route_source={payload.get('route_source')}; "
-        f"doorway=withheld"
+        f"doorway={payload.get('doorway_title')!r}"
     )
     return payload
 
@@ -145,8 +155,8 @@ def main() -> None:
         raise AssertionError("primary/mirror responsibility Stage 1 response parity failed")
     print(
         "Responsibility Stage 1 live acceptance PASS: exact corrected response delivered "
-        "on both production services; no doorway, Gold Star admission, or cross-question "
-        "authority was granted."
+        "on both production services with the separately registered exact-query doorway; "
+        "the answer candidate retains no general doorway or Gold Star authority."
     )
 
 
