@@ -13,17 +13,18 @@ def _synthetic_quality_pass():
     """Explicit passing review fixture for validator unit tests only."""
     return {
         "status": "PASS_GOLD_STAR_QUALITY_REVIEW",
-        "rubric_version": "GOLD_STAR_ADAPTIVE_INTELLIGENCE_STANDARD_V2",
-        "reviewed_by": "independent_quality_review",
-        "reviewed_at": "2026-11-28",
+        "rubric_version": "GOLD_STAR_QUALITY_ADMISSION_RUBRIC_V3",
+        "adjudicated_by": "Gerald Daquila",
+        "adjudicated_at": "2026-11-28",
+        "assessment_prepared_by": "ChatGPT assistant",
         "criterion_level_rationale": "Synthetic unit-test fixture demonstrating a complete criterion-level review record; it is not real quality evidence or an approval of any production response.",
         "dimension_scores": {
-            "prose": 4.5, "structure": 4.5, "coherence": 4.5,
-            "question_fit_and_competence": 4.5,
-            "discernment_and_epistemic_integrity": 4.5,
-            "resolution_and_practical_utility": 4.5,
-            "continuity_and_developmental_value": 4.5,
-            "adaptive_learning_integrity": 4.5,
+            "prose": 4.7, "structure": 4.7, "coherence": 4.7,
+            "question_fit_and_competence": 4.7,
+            "discernment_and_epistemic_integrity": 4.7,
+            "resolution_and_practical_utility": 4.7,
+            "continuity_and_developmental_value": 4.7,
+            "adaptive_learning_integrity": 4.7,
         },
     }
 
