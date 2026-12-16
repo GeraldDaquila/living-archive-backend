@@ -18,21 +18,20 @@ server = subprocess.Popen(
 )
 
 
-readiness_deadline = time.monotonic() + 180
-last_readiness_error = None
-while time.monotonic() < readiness_deadline:
-    if server.poll() is not None:
-        raise RuntimeError("Guide QA server exited before becoming ready")
-    try:
-        with socket.create_connection(("127.0.0.1", PORT), timeout=2):
-            break
-    except OSError as exc:
-        last_readiness_error = exc
-        time.sleep(1)
-else:
-    raise RuntimeError(
-        f"Guide QA server did not become ready within 180 seconds: {last_readiness_error!r}"
-    )
+def wait_for_server_ready() -> None:
+    deadline = time.monotonic() + 180
+    last_error = None
+    while time.monotonic() < deadline:
+        if server.poll() is not None:
+            raise RuntimeError(f"Guide QA server exited before readiness: {server.returncode}")
+        try:
+            with socket.create_connection(("127.0.0.1", PORT), timeout=1):
+                print("Guide QA smoke server ready", flush=True)
+                return
+        except OSError as exc:
+            last_error = exc
+            time.sleep(0.2)
+    raise RuntimeError(f"Guide QA server did not become ready within 30 seconds: {last_error!r}")
 
 
 def ask(question: str) -> dict:
@@ -43,20 +42,30 @@ def ask(question: str) -> dict:
         headers={"Content-Type": "application/json"},
         method="POST",
     )
+    started = time.monotonic()
     try:
+        # One POST, one bounded wait. Never retry a timed-out request: the server
+        # may still be processing it, and duplicate submissions distort latency.
         with urllib.request.urlopen(request, timeout=120) as response:
             payload = json.loads(response.read().decode("utf-8"))
-            if response.status != 200:
-                raise RuntimeError(f"Guide QA API returned HTTP {response.status}: {payload}")
+            assert response.status == 200
+            elapsed = time.monotonic() - started
+            print(f"RESPONSE seconds={elapsed:.3f}", flush=True)
             return payload
     except urllib.error.HTTPError as exc:
         body_text = exc.read().decode("utf-8", errors="replace")
         raise RuntimeError(
             f"Guide QA API returned HTTP {exc.code}: {body_text[:2000]}"
         ) from exc
+    except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+        raise RuntimeError(
+            f"Guide QA API request failed after {time.monotonic() - started:.3f}s: {exc!r}"
+        ) from exc
+
 
 try:
     print(f"Guide QA smoke server pid={server.pid}", flush=True)
+    wait_for_server_ready()
     questions = (
         "What kinds of boundaries should be drawn around a problem, and what do they exclude?",
         "How should I define the boundaries around a system problem, and what stays outside scope?",
