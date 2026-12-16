@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 
@@ -22,7 +23,7 @@ def test_original_responsibility_capacity_response_is_preserved_as_near_miss():
 
 def test_revised_gold_star_closes_the_structural_gaps_without_runtime_authority():
     record = _load(GOLD)
-    answer = record["expected_response"].casefold()
+    answer = re.sub(r"[*_`]", "", record["expected_response"]).casefold()
     assert record["status"] == "PENDING_GOLD_STAR_QUALITY_REVIEW"
     assert record["independent_quality_review_status"] == "PENDING"
     assert record["gold_star_capabilities"]["exact_answer_authority"] is False
