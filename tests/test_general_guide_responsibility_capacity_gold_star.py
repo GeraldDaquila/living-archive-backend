@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 
@@ -22,7 +23,7 @@ def test_original_responsibility_capacity_response_is_preserved_as_near_miss():
 
 def test_revised_gold_star_closes_the_structural_gaps_without_runtime_authority():
     record = _load(GOLD)
-    answer = record["expected_response"].casefold()
+    answer = re.sub(r"[*_`]", "", record["expected_response"]).casefold()
     assert record["status"] == "PENDING_GOLD_STAR_QUALITY_REVIEW"
     assert record["independent_quality_review_status"] == "PENDING"
     assert record["gold_star_capabilities"]["exact_answer_authority"] is False
@@ -30,10 +31,10 @@ def test_revised_gold_star_closes_the_structural_gaps_without_runtime_authority(
     assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
     assert record["runtime_transfer"] is False
     for phrase in (
-        "obligation names a duty",
+        "an obligation identifies a duty",
         "accountability means being answerable",
         "proportionate repair",
-        "authority, knowledge, or resources",
+        "knowledge, authority, or resources",
         "eight stewardship horizons: steward of self, family, team, organization, community, institution, place, and guardian stewardship",
         "responsible for everything",
     ):
@@ -48,9 +49,15 @@ def test_gold_star_fixture_links_to_immutable_near_miss_baseline():
     assert record["provenance"]["original_near_miss_fixture"] == (
         "tests/fixtures/general-guide-responsibility-capacity-nearmiss-2026-12-16.json"
     )
-    assert record["provenance"]["screenshot_sha256"] == (
+    original = _load(NEAR_MISS)
+    runtime = _load(RUNTIME_NEAR_MISS)
+    assert original["source"]["sha256"] == (
         "153e55107cd43ca92b1214fa417e340063e086035e2952abd21d4fea40986b20"
     )
+    assert record["provenance"]["additional_near_miss_fixture"] == (
+        "tests/fixtures/general-guide-responsibility-capacity-nearmiss-runtime-2026-12-16.json"
+    )
+    assert record["provenance"]["screenshot_sha256"] == runtime["source"]["sha256"]
 
 
 def test_canonical_registry_keeps_candidate_pending_and_non_runtime():
@@ -66,3 +73,34 @@ def test_canonical_registry_keeps_candidate_pending_and_non_runtime():
     assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
     assert record["runtime_transfer"] is False
     assert record["expected_doorway"]["title"] == "How Do I Become Someone Capable of Serving Others Well?"
+
+
+RUNTIME_NEAR_MISS = ROOT / "tests/fixtures/general-guide-responsibility-capacity-nearmiss-runtime-2026-12-16.json"
+
+
+def test_later_runtime_response_is_preserved_as_a_distinct_immutable_near_miss():
+    record = _load(RUNTIME_NEAR_MISS)
+    assert record["status"] == "PRESERVED_NEAR_MISS"
+    assert record["freeze_policy"] == "preserve_original_near_miss_unchanged"
+    assert record["source"]["sha256"] == "51fc56f432c191d7c0081fe7beb6413da605d602f68db7b1b18e8efb389f7e97"
+    assert "peeling away superficial attachments" in record["expected_response"]
+
+
+def test_corrected_candidate_calibrates_responsibility_and_makes_it_observable():
+    record = _load(GOLD)
+    answer = re.sub(r"[*_`]", "", record["expected_response"]).casefold()
+    for phrase in (
+        "not simply taking on more tasks",
+        "an obligation identifies a duty",
+        "accountability means being answerable",
+        "proportionate repair",
+        "authority, or resources",
+        "steward of self, family, team, organization, community, institution, place, and guardian stewardship",
+        "does not mean becoming responsible for everything",
+    ):
+        assert phrase in answer
+    assert record["status"] == "PENDING_GOLD_STAR_QUALITY_REVIEW"
+    assert record["independent_quality_review_status"] == "PENDING"
+    assert record["gold_star_capabilities"]["exact_answer_authority"] is False
+    assert record["gold_star_capabilities"]["active_quality_contributor"] is False
+    assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
