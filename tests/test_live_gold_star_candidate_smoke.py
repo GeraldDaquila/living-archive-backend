@@ -111,3 +111,35 @@ def test_stage1_doorway_contract_rejects_noncanonical_alias():
         assert "doorway/final-boundary mismatch" in str(exc)
     else:
         raise AssertionError("noncanonical doorway alias must fail closed")
+
+
+def test_deterministic_answer_mismatch_fails_without_retry(monkeypatch):
+    calls = []
+    def request(*args, **kwargs):
+        calls.append((args, kwargs))
+        return 200, {"ok": True, "response": "wrong response"}
+    monkeypatch.setattr(smoke, "_json_request", request)
+    monkeypatch.setattr(smoke.time, "sleep", lambda *_: None)
+    try:
+        smoke.post_exact_query("primary", "https://example.org", "question", "expected")
+    except AssertionError as exc:
+        assert "candidate answer mismatch" in str(exc)
+    else:
+        raise AssertionError("deterministic response mismatch must fail")
+    assert len(calls) == 1
+
+
+def test_transient_transport_failure_gets_only_one_bounded_retry(monkeypatch):
+    import urllib.error
+
+    calls = []
+    def request(*args, **kwargs):
+        calls.append((args, kwargs))
+        if len(calls) == 1:
+            raise urllib.error.URLError("temporary connection failure")
+        return 200, {"ok": True, "response": "expected"}
+    monkeypatch.setattr(smoke, "_json_request", request)
+    monkeypatch.setattr(smoke.time, "sleep", lambda *_: None)
+    result = smoke.post_exact_query("primary", "https://example.org", "question", "expected")
+    assert result["response"] == "expected"
+    assert len(calls) == 2
