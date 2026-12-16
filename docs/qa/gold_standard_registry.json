@@ -17770,14 +17770,10 @@
       "subsystem": "general-purpose-guide",
       "query": "What does it mean to become more capable of responsibility?",
       "expected_response": "Becoming more capable of responsibility means developing the judgment to recognize how your choices affect other people and shared conditions, to understand what is genuinely yours to answer for, and to act proportionately within the limits of your knowledge, authority, and resources. It is not simply taking on more tasks, accepting every burden, or feeling personally responsible for outcomes beyond your control. It is learning to see the consequences of your actions, the duties attached to your role, and the ways your choices contribute to conditions that others must also live with.\n\nThat capacity develops through three connected practices. **Awareness of impact** means looking beyond intention to the likely and actual effects of your choices, listening to people who experience those effects, and noticing relationships or dependencies your immediate position may conceal. **Enduring commitment** means remaining answerable to legitimate responsibilities after urgency, recognition, or immediate reward has passed; it also means renegotiating or ending a commitment when continuing it would be harmful, unjust, or impossible to carry responsibly. **Integration of knowledge and action** means bringing evidence, experience, and ethical judgment together, then distinguishing what you can responsibly influence from what requires another person's authority, additional resources, cooperation, or institutional change.\n\nResponsibility, obligation, and accountability are connected but distinct. An **obligation** identifies a duty; **accountability** means being answerable for how that duty is carried and for the consequences of one's conduct. Becoming more capable of responsibility means learning to understand, carry, share, and revise duties well. Its quality becomes observable in what you do: when your actions cause harm, you acknowledge the impact, listen to those affected, and make a proportionate repair rather than relying on good intentions as a defence. When a problem exceeds your authority or capacity, you name the limit, do what is properly yours to do, and involve people who have the knowledge, authority, or resources needed to act. Recognizing limits does not excuse avoidable neglect; it helps locate responsibility accurately.\n\nAs this capacity matures, its field of care can widen across the eight Stewardship Horizons: **Steward of Self, Family, Team, Organization, Community, Institution, Place, and Guardian Stewardship**. The scale changes, but the discipline remains: identify who and what is affected, understand your actual part, and strengthen the conditions through which responsibility can be carried together. Greater responsibility does not mean becoming responsible for everything or sacrificing yourself to every demand. It means becoming more trustworthy in what is yours to carry, more willing to repair what your actions affect, and more capable of coordinating with others where responsibility is shared.",
-      "expected_doorway": {
-        "title": "How Do I Become Someone Capable of Serving Others Well?",
-        "url": "https://geralddaquila.com/how-do-i-become-someone-capable-of-serving-others-well/",
-        "rationale": "Continue from developing the capacity to carry responsibility toward the closely related Archive inquiry: becoming capable of serving others well."
-      },
-      "doorway_status": "SEPARATELY_REGISTERED_EXACT_QUERY_DESTINATION",
+      "expected_doorway": null,
+      "doorway_status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
       "observed_doorway_title": "How Do I Become Someone Capable of Serving Others Well?",
-      "doorway_note": "The published canonical page title and permalink were verified for WordPress page ID 75729. The destination is attached by the separate exact-query doorway registry; the Stage 1 answer candidate itself retains doorway_authority=false.",
+      "doorway_note": "The destination permalink was verified, but the user has not approved doorway authority. Suppress the continuation link during this exact-query retest.",
       "assistant_assessment_out_of_10": 9.7,
       "rating_out_of_10": null,
       "approval_state": "Owner-authorized exact-query Stage 1 retest; not a Gold Star release approval.",
@@ -17813,7 +17809,7 @@
         "structural_learning_authority": false,
         "reasoning_family": "developmental_capacity_for_proportionate_shared_responsibility",
         "transferable_discipline": "",
-        "abstention_boundary": "Serve only the exact normalized question. Do not fuzzy-match related questions, reuse exact wording for unrelated questions, transfer this candidate into adaptive learning, activate deterministic fallback, or grant the answer candidate general doorway authority. The separately reviewed exact-query doorway registry may attach its independently verified destination."
+        "abstention_boundary": "Serve only the exact normalized question. Do not fuzzy-match related questions, reuse exact wording for unrelated questions, transfer this candidate into adaptive learning, activate deterministic fallback, or display an unapproved doorway."
       },
       "runtime_transfer": false,
       "exact_question_only_serving": true,
@@ -17821,9 +17817,9 @@
       "runtime_authority_scope": "Exact normalized question only; serve expected_response verbatim for Stage 1 retest. No semantic/fuzzy transfer, structural learning, adaptive contribution, deterministic fallback, serial allocation, or doorway authority.",
       "numbering_status": "NOT_APPLICABLE_RELEASE_CANDIDATE",
       "explicit_user_elevation_approval": false,
-      "forbids_doorway": false,
-      "doorway_omission_exception_reason": null,
-      "doorway_omission_reason": null
+      "forbids_doorway": true,
+      "doorway_omission_exception_reason": "This is an owner-authorized Stage 1 response retest only. No continuation doorway has been approved; suppress all generic and canonical doorway fallbacks until the owner separately approves one.",
+      "doorway_omission_reason": "This is an owner-authorized Stage 1 response retest only. No continuation doorway has been approved; suppress all generic and canonical doorway fallbacks until the owner separately approves one."
     }
   ],
   "approval_history": [
