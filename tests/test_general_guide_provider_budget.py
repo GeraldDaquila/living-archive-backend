@@ -609,15 +609,15 @@ def test_general_guide_reserves_the_next_half_open_composition_timeout(monkeypat
     )
 
     assert result is None
-    # A slow full composition receives the supported 5.25s timeout. The 18s
-    # arbitration window therefore admits three timed-out recovery candidates,
-    # rather than seven calls that cannot finish a substantive answer.
-    assert len(calls) == 3
+    # A slow full composition receives the supported 5.25s timeout. The 12s
+    # arbitration window admits two complete attempts and stops before starting
+    # a third candidate that cannot receive its supported minimum timeout.
+    assert len(calls) == 2
     assert all(
         timeout == provider_bank.GENERAL_GUIDE_HALF_OPEN_PROBE_TIMEOUT_SECONDS
         for _, timeout in calls
     )
-    assert clock.value == pytest.approx(15.75)
+    assert clock.value == pytest.approx(10.5)
 
 
 def _recovery_candidate(
@@ -908,17 +908,15 @@ def test_general_guide_skips_final_partial_window_below_supported_minimum(monkey
     )
 
     assert result is None
-    # The former 15-second window stranded the third provider after two
-    # ordinary five-second timeouts (10.04s elapsed, 4.96s left). The
-    # 18-second window admits one more independent candidate while retaining
-    # the six-second integrity-repair reserve in the shared 24-second budget.
-    assert [provider for provider, _ in calls] == ["gemini", "workers_ai", "groq"]
-    assert [timeout for _, timeout in calls] == pytest.approx([5.0, 5.0, 5.0])
-    assert clock.value == pytest.approx(15.06)
+    # The 12-second window admits two ordinary five-second attempts. It must
+    # stop before starting a third provider that cannot receive its 5s minimum.
+    assert [provider for provider, _ in calls] == ["gemini", "workers_ai"]
+    assert [timeout for _, timeout in calls] == pytest.approx([5.0, 5.0])
+    assert clock.value == pytest.approx(10.04)
     assert provider_bank.GENERAL_GUIDE_FAST_FAILURE_WINDOW_SECONDS == pytest.approx(12.0)
     output = capsys.readouterr().out
     assert "action=skip_candidate_below_minimum_timeout" in output
-    assert "candidate_timeout_seconds=2.94" in output
+    assert "candidate_timeout_seconds=1.96" in output
     assert "minimum_timeout_seconds=5.00" in output
     assert "reason=insufficient_remaining_time" in output
 
@@ -1341,11 +1339,15 @@ def test_half_open_nvidia_super_vl_timeout_preserves_a_proven_sibling_fallback_s
         operation="general_guide_composition",
     )
 
-    assert result is not None
-    assert result["provider"] == "nvidia"
-    assert result["model"] == "nvidia/nemotron-3.5-lightning-30b-a3b"
+    # The 12s window must not start a 6.75s sibling after the preceding
+    # 5.5s + 0.08s + 5.0s failures; only 1.42s remains, below its minimum.
+    assert result is None
+    assert [call[1] for call in calls] == [
+        "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "openai/gpt-oss-120b",
+        "@cf/google/gemma-4-26b-a4b-it",
+    ]
     assert calls[0][2] == pytest.approx(5.5)
-    assert calls[-1][1] == "nvidia/nemotron-3.5-lightning-30b-a3b"
 
 
 def test_transparency_trust_prompt_module_is_omitted_from_community_liberty_question():
