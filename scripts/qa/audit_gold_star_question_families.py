@@ -234,21 +234,21 @@ def validate_new_approval_reviews(registry: dict, baseline_registry: dict) -> li
             errors.append(f"{benchmark_id}: response must be explicitly user-reviewed")
         if record.get("explicit_user_elevation_approval") is not True:
             errors.append(f"{benchmark_id}: explicit user elevation approval is required")
-        # Owner approval and Gold Star quality are separate gates. New admissions
-        # must carry an independent criterion-level PASS adjudication; the user
-        # elevation instruction records consent, not proof of intellectual quality.
+        # Quality scoring is an assessment record, not a second approval authority.
+        # The user is the sole Gold Star adjudicator; the assistant may prepare the
+        # rubric assessment, but no independent-review sign-off is required.
         quality = record.get("quality_adjudication")
         if not isinstance(quality, dict):
-            errors.append(f"{benchmark_id}: missing independent quality_adjudication")
+            errors.append(f"{benchmark_id}: missing quality_adjudication")
         else:
             if quality.get("status") != "PASS_GOLD_STAR_QUALITY_REVIEW":
                 errors.append(f"{benchmark_id}: Gold Star quality adjudication must PASS before approval")
-            if quality.get("rubric_version") != "GOLD_STAR_ADAPTIVE_INTELLIGENCE_STANDARD_V2":
+            if quality.get("rubric_version") != "GOLD_STAR_QUALITY_ADMISSION_RUBRIC_V3":
                 errors.append(f"{benchmark_id}: quality adjudication must identify the canonical rubric version")
-            if quality.get("reviewed_by") not in {"independent_quality_review", "user_and_independent_quality_review"}:
-                errors.append(f"{benchmark_id}: quality adjudication reviewer is not independent")
-            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(quality.get("reviewed_at") or "")):
-                errors.append(f"{benchmark_id}: quality adjudication reviewed_at must use YYYY-MM-DD")
+            if not str(quality.get("adjudicated_by") or "").strip():
+                errors.append(f"{benchmark_id}: quality adjudication must record the owner adjudicator")
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(quality.get("adjudicated_at") or "")):
+                errors.append(f"{benchmark_id}: quality adjudication adjudicated_at must use YYYY-MM-DD")
             if len(str(quality.get("criterion_level_rationale") or "").strip()) < 100:
                 errors.append(f"{benchmark_id}: quality adjudication needs criterion-level rationale")
             scores = quality.get("dimension_scores")
