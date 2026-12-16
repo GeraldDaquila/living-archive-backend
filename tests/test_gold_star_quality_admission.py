@@ -84,6 +84,28 @@ def passed_v3(question="reviewed question", answer="reviewed answer"):
         "question_fit_summary": "The answer directly addresses the visitor's stated intent and delivers the requested explanatory resolution."
     }
 
+
+def _write_valid_stage2_packet(packet_dir, benchmark_id, query):
+    import json
+    sha = "a" * 40
+    evidence_ref = "owner-retest://fixture/stage1"
+    packet = {
+        "protocol_version": "1.0", "change_id": benchmark_id,
+        "stage1_change_approval": {"decision":"APPROVE_CHANGE","owner":"Gerald Daquila",
+            "timestamp":"2026-12-16T02:29:15Z","approved_artifact_sha":sha},
+        "bake": {"application_sha":sha,"build_id":"build-fixture","environment":"production-primary",
+            "visitor_query":query,"visitor_route":"POST /api/query","evidence_ref":evidence_ref,
+            "registry_source_sha":"b"*40,"projection_sha":"c"*40},
+        "stage2_outcome_acceptance": {"decision":"ELEVATE_TO_GOLD_STAR","owner":"Gerald Daquila",
+            "timestamp":"2026-12-16T10:52:56+08:00","accepted_application_sha":sha,
+            "accepted_build_id":"build-fixture","accepted_evidence_ref":evidence_ref,
+            "accepted_environment":"production-primary","accepted_visitor_query":query,
+            "accepted_visitor_route":"POST /api/query","accepted_registry_source_sha":"b"*40,
+            "accepted_projection_sha":"c"*40,"outcome_notes":"Owner explicitly approved after live retest."},
+    }
+    (packet_dir / f"{benchmark_id}.json").write_text(json.dumps(packet), encoding="utf-8")
+
+
 def test_complete_v3_pass_requires_user_elevation_and_rubric_evidence(tmp_path, monkeypatch):
     import json
     import gold_star_quality_admission as admission
