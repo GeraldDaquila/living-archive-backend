@@ -75,3 +75,39 @@ def test_non_runtime_gold_star_remains_a_valid_but_non_live_candidate():
     kind, candidate = smoke.candidate_for(current, "standalone")
     assert kind == "gold_star"
     assert candidate["gold_star_capabilities"]["exact_answer_authority"] is False
+
+
+def test_stage1_doorway_contract_requires_canonical_final_boundary():
+    expected = {"title": "Canonical Doorway", "url": "https://example.org/canonical"}
+    payload = {
+        "recommendation": expected,
+        "doorway_title": expected["title"],
+        "doorway_url": expected["url"],
+        "canonical_doorway": expected,
+        "authoritative_doorway": expected,
+        "doorway_decision": "selected",
+        "doorway_selection_source": "canonical_query_doorway_registry",
+        "route_source": "guide_final_visitor_boundary",
+    }
+    assert smoke.validate_stage1_doorway("primary", payload, expected) is None
+
+
+def test_stage1_doorway_contract_rejects_noncanonical_alias():
+    expected = {"title": "Canonical Doorway", "url": "https://example.org/canonical"}
+    payload = {
+        "recommendation": expected,
+        "doorway_title": expected["title"],
+        "doorway_url": expected["url"],
+        "canonical_doorway": expected,
+        "authoritative_doorway": expected,
+        "doorway_decision": "selected",
+        "doorway_selection_source": "canonical_query_doorway_registry",
+        "recommended_resources": [{"title": "Unexpected"}],
+        "route_source": "guide_final_visitor_boundary",
+    }
+    try:
+        smoke.validate_stage1_doorway("primary", payload, expected)
+    except AssertionError as exc:
+        assert "doorway/final-boundary mismatch" in str(exc)
+    else:
+        raise AssertionError("noncanonical doorway alias must fail closed")
