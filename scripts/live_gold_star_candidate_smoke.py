@@ -41,7 +41,7 @@ def records_by_id(registry: dict) -> dict[str, tuple[str, dict]]:
     return found
 
 
-def newly_eligible_candidates(base: dict, current: dict) -> list[str]:
+def candidates_for_push(base: dict, current: dict) -> list[str]:
     old = records_by_id(base)
     new = records_by_id(current)
     selected = []
@@ -50,7 +50,10 @@ def newly_eligible_candidates(base: dict, current: dict) -> list[str]:
         prior_status = old.get(benchmark_id, (None, {}))[1].get("status")
         eligible = status == APPROVED if kind == "gold_star" else status == STAGE1
         previously_eligible = prior_status == (APPROVED if kind == "gold_star" else STAGE1)
-        if eligible and not previously_eligible:
+        # Gold Star inventory is tested only on a new approval transition.
+        # A Stage 1 retest remains active until owner review, so every deployment
+        # while that retest is pending must be checked against its exact response.
+        if (kind == "gold_star" and eligible and not previously_eligible) or (kind == "stage1" and eligible):
             selected.append(benchmark_id)
     return sorted(selected)
 
@@ -195,7 +198,7 @@ def main() -> int:
         base_text = subprocess.check_output(
             ["git", "show", f"{args.base_sha}:{REGISTRY_PATH}"], text=True
         )
-        candidate_ids.extend(newly_eligible_candidates(json.loads(base_text), registry))
+        candidate_ids.extend(candidates_for_push(json.loads(base_text), registry))
     candidate_ids = sorted(set(candidate_ids))
     if not candidate_ids:
         print("No newly eligible Gold Star or Stage 1 candidate in this push; candidate live acceptance skipped.")
