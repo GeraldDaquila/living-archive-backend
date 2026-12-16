@@ -113,11 +113,12 @@ def test_owner_authorized_exact_query_release_serves_corrected_answer_without_go
         if item["benchmark_id"] == "general-guide-responsibility-capacity-exact-query-release-2026-12-16"
     )
     candidate = _load(GOLD)
-    assert release["status"] == "USER_APPROVED_RELEASE_CANDIDATE"
+    assert release["status"] == "OWNER_AUTHORIZED_STAGE_1_RETEST"
     assert release["query"] == candidate["query"]
     assert release["expected_response"] == candidate["expected_response"]
     assert release["user_authorized_for_stage_1_retest"] is True
     assert release["user_reviewed_response"] is False
+    assert release["explicit_user_elevation_approval"] is False
     capabilities = release["gold_star_capabilities"]
     assert capabilities["exact_answer_authority"] is True
     assert capabilities["exact_question_only_serving"] is True
@@ -140,7 +141,7 @@ def test_exact_responsibility_query_returns_corrected_release_before_provider(mo
     assert resolved["benchmark_id"] == (
         "general-guide-responsibility-capacity-exact-query-release-2026-12-16"
     )
-    assert resolved["status"] == "USER_APPROVED_RELEASE_CANDIDATE"
+    assert resolved["status"] == "OWNER_AUTHORIZED_STAGE_1_RETEST"
     assert resolved["expected_response"] == expected
 
     def provider_must_not_be_called(**kwargs):
