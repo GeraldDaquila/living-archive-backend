@@ -37,7 +37,7 @@ def test_readiness_gold_star_has_exact_question_only_authority_and_no_transfer()
     assert capabilities["doorway_authority"] is False
     assert record["numbering_status"] == "UNASSIGNED"
     assert record["expected_doorway"] is None
-    assert record["doorway_status"] in {"NOT_APPROVED_NO_CANONICAL_URL_VERIFIED", "OBSERVED_UNVERIFIED_NOT_APPROVED"}
+    assert record["doorway_status"] == "OBSERVED_UNVERIFIED_NOT_APPROVED"
 
 
 def test_readiness_gold_star_matches_the_single_canonical_record():
