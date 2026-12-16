@@ -156,6 +156,13 @@ jobs:
         run: |
           git fetch --no-tags origin "$BEFORE_SHA"
           git cat-file -e "$BEFORE_SHA^{commit}"
+      - name: Recheck newly approved registry transitions against their owner packets
+        if: github.event_name == 'push'
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          git show "$BEFORE_SHA:docs/qa/gold_standard_registry.json" > /tmp/base-registry.json
+          python scripts/check_gold_star_candidate_packets.py /tmp/base-registry.json docs/qa/gold_standard_registry.json docs/qa/owner_approval_packets
       - name: Run candidate-scoped primary/mirror acceptance
         env:
           PRIMARY_URL: https://living-archive-backend.onrender.com
