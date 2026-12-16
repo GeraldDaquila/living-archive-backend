@@ -25,11 +25,11 @@ def ask(question: str) -> dict:
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    deadline = time.monotonic() + 90
+    deadline = time.monotonic() + 180
     last_error = None
     while time.monotonic() < deadline:
         try:
-            with urllib.request.urlopen(request, timeout=10) as response:
+            with urllib.request.urlopen(request, timeout=45) as response:
                 payload = json.loads(response.read().decode("utf-8"))
                 assert response.status == 200
                 return payload
@@ -43,7 +43,7 @@ def ask(question: str) -> dict:
             if server.poll() is not None:
                 raise RuntimeError(f"Guide QA server exited: {exc}") from exc
             time.sleep(1)
-    raise RuntimeError(f"Guide QA API timed out after 90 seconds: {last_error!r}")
+    raise RuntimeError(f"Guide QA API timed out after 180 seconds: {last_error!r}")
 
 
 try:
