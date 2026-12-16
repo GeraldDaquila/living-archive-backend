@@ -128,3 +128,17 @@ def test_non_owner_cannot_authorize_gold_star_elevation():
     packet["stage2_outcome_acceptance"]["owner"] = "someone else"
     errors = validator.validate(packet)
     assert any("Stage 2 owner must be Gerald Daquila" in error for error in errors)
+
+
+def test_stage2_accept_outcome_alone_is_not_gold_star_elevation_approval():
+    packet = valid_packet()
+    packet["stage2_outcome_acceptance"]["decision"] = "ACCEPT_OUTCOME"
+    errors = validator.validate(packet)
+    assert any("explicit ELEVATE_TO_GOLD_STAR" in error for error in errors)
+
+
+def test_non_owner_cannot_authorize_gold_star_elevation():
+    packet = valid_packet()
+    packet["stage2_outcome_acceptance"]["owner"] = "someone else"
+    errors = validator.validate(packet)
+    assert any("Stage 2 owner must be Gerald Daquila" in error for error in errors)
