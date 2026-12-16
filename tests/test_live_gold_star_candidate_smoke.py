@@ -23,7 +23,7 @@ def test_selects_only_newly_approved_gold_star_records():
         record("new", smoke.APPROVED),
         record("pending", "PENDING_GOLD_STAR_QUALITY_REVIEW"),
     ])
-    assert smoke.newly_eligible_candidates(base, current) == ["new"]
+    assert smoke.candidates_for_push(base, current) == ["new"]
 
 
 def test_selects_new_stage1_retest_authorization():
@@ -33,12 +33,12 @@ def test_selects_new_stage1_retest_authorization():
         record("new-stage1", smoke.STAGE1),
         record("not-ready", "PENDING"),
     ])
-    assert smoke.newly_eligible_candidates(base, current) == ["new-stage1"]
+    assert smoke.candidates_for_push(base, current) == ["existing", "new-stage1"]
 
 
 def test_does_not_reselect_existing_approved_records():
     current = registry(records=[record("already-approved", smoke.APPROVED)])
-    assert smoke.newly_eligible_candidates(current, current) == []
+    assert smoke.candidates_for_push(current, current) == []
 
 
 def test_candidate_lookup_rejects_nonapproved_gold_star():
