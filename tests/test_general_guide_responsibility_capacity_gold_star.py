@@ -21,13 +21,14 @@ def test_original_responsibility_capacity_response_is_preserved_as_near_miss():
     assert "peeling away superficial attachments" in record["expected_response"]
 
 
-def test_revised_gold_star_closes_the_structural_gaps_without_runtime_authority():
+def test_revised_gold_star_closes_structural_gaps_with_exact_question_only_authority():
     record = _load(GOLD)
     answer = re.sub(r"[*_`]", "", record["expected_response"]).casefold()
     assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
     assert record["quality_adjudication"]["status"] == "PASS_GOLD_STAR_QUALITY_REVIEW"
     assert record["quality_adjudication"]["adjudicated_by"] == "Gerald Daquila"
-    assert record["gold_star_capabilities"]["exact_answer_authority"] is False
+    assert record["gold_star_capabilities"]["exact_answer_authority"] is True
+    assert record["gold_star_capabilities"]["exact_question_only_serving"] is True
     assert record["gold_star_capabilities"]["active_quality_contributor"] is False
     assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
     assert record["runtime_transfer"] is False
@@ -47,8 +48,9 @@ def test_revised_gold_star_closes_the_structural_gaps_without_runtime_authority(
         "responsible for everything",
     ):
         assert phrase in answer
-    assert record["doorway_status"] == "PUBLISHED_CANONICAL_VERIFIED_NOT_YET_GOLD_STAR_APPROVED"
-    assert record["expected_doorway"]["url"] == "https://geralddaquila.com/how-do-i-become-someone-capable-of-serving-others-well/"
+    assert record["doorway_status"] == "INTENTIONALLY_NONE_APPROVED"
+    assert record["expected_doorway"] is None
+    assert record["forbids_doorway"] is True
     assert record["gold_star_capabilities"]["doorway_authority"] is False
 
 
@@ -68,7 +70,7 @@ def test_gold_star_fixture_links_to_immutable_near_miss_baseline():
     assert record["provenance"]["screenshot_sha256"] == runtime["source"]["sha256"]
 
 
-def test_canonical_registry_keeps_candidate_pending_and_non_runtime():
+def test_canonical_registry_records_owner_approved_exact_question_gold_star():
     registry = json.loads((ROOT / "docs/qa/gold_standard_registry.json").read_text(encoding="utf-8"))
     record = next(
         item for item in registry["records"]
@@ -80,7 +82,8 @@ def test_canonical_registry_keeps_candidate_pending_and_non_runtime():
     assert record["gold_star_capabilities"]["active_quality_contributor"] is False
     assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
     assert record["runtime_transfer"] is False
-    assert record["expected_doorway"]["title"] == "How Do I Become Someone Capable of Serving Others Well?"
+    assert record["expected_doorway"] is None
+    assert record["doorway_status"] == "INTENTIONALLY_NONE_APPROVED"
 
 
 RUNTIME_NEAR_MISS = ROOT / "tests/fixtures/general-guide-responsibility-capacity-nearmiss-runtime-2026-12-16.json"
@@ -114,32 +117,23 @@ def test_corrected_candidate_calibrates_responsibility_and_makes_it_observable()
     assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
 
 
-def test_owner_authorized_exact_query_release_serves_corrected_answer_without_gold_star_admission():
+def test_stage1_release_candidate_is_replaced_by_exact_question_gold_star():
     registry = _load(ROOT / "docs/qa/gold_standard_registry.json")
-    release = next(
-        item for item in registry["exact_query_release_candidates"]
-        if item["benchmark_id"] == "general-guide-responsibility-capacity-exact-query-release-2026-12-16"
-    )
     candidate = _load(GOLD)
-    assert release["status"] == "OWNER_AUTHORIZED_STAGE_1_RETEST"
-    assert release["query"] == candidate["query"]
-    assert release["expected_response"] == candidate["expected_response"]
-    assert release["user_authorized_for_stage_1_retest"] is True
-    assert release["user_reviewed_response"] is False
-    assert release["explicit_user_elevation_approval"] is False
-    capabilities = release["gold_star_capabilities"]
-    assert capabilities["exact_answer_authority"] is True
-    assert capabilities["exact_question_only_serving"] is True
-    assert capabilities["active_quality_contributor"] is False
-    assert capabilities["deterministic_fallback_eligible"] is False
-    assert capabilities["doorway_authority"] is False
-    assert release["expected_doorway"] is None
-    # The quality candidate remains pending and is not silently admitted.
+    assert all(
+        item["benchmark_id"] != "general-guide-responsibility-capacity-gold-star-2026-12-16"
+        for item in registry["exact_query_release_candidates"]
+    )
     assert candidate["status"] == "USER_APPROVED_GOLD_STANDARD"
-    assert candidate["quality_adjudication"]["status"] == "PASS_GOLD_STAR_QUALITY_REVIEW"
+    assert candidate["gold_star_capabilities"]["exact_answer_authority"] is True
+    assert candidate["gold_star_capabilities"]["exact_question_only_serving"] is True
+    assert candidate["gold_star_capabilities"]["active_quality_contributor"] is False
+    assert candidate["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
+    assert candidate["expected_doorway"] is None
+    assert candidate["doorway_status"] == "INTENTIONALLY_NONE_APPROVED"
+    assert candidate["forbids_doorway"] is True
 
-
-def test_exact_responsibility_query_returns_corrected_release_before_provider(monkeypatch):
+def test_exact_responsibility_query_returns_gold_star_answer_before_provider(monkeypatch):
     from general_guide_gold_standards import resolve_exact_gold_standard
     import general_guide_composition as composition
 
@@ -150,7 +144,7 @@ def test_exact_responsibility_query_returns_corrected_release_before_provider(mo
     assert resolved["benchmark_id"] == (
         "general-guide-responsibility-capacity-exact-query-release-2026-12-16"
     )
-    assert resolved["status"] == "OWNER_AUTHORIZED_STAGE_1_RETEST"
+    assert resolved["status"] == "USER_APPROVED_GOLD_STANDARD"
     assert resolved["expected_response"] == expected
 
     def provider_must_not_be_called(**kwargs):
