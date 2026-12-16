@@ -108,11 +108,11 @@ HRN_RELATIONAL_MAX_COMPLETION_TOKENS = 700
 # General Guide gives each candidate a realistic but bounded inference timeout.
 # Quick failures may admit a bounded fallback; a slow failure stops the serial chain
 # so the WordPress bridge can use its remaining deadline for mirror recovery.
-# The Guide request has a 24-second absolute deadline and reserves six seconds
-# for one integrity repair. An 18-second provider arbitration window allows one
-# primary plus three bounded fallback candidates while preserving that repair
-# reserve and avoiding an unbounded serial walk across the whole model catalogue.
-GENERAL_GUIDE_FAST_FAILURE_WINDOW_SECONDS = 18.0
+# The Guide request has a 24-second absolute deadline. Cap provider arbitration
+# at 12 seconds so a failed bank cannot consume nearly the whole visitor turn;
+# this leaves at least 12 seconds for bounded recovery, integrity repair, and
+# final delivery. The route still admits a primary plus a deadline-fit fallback.
+GENERAL_GUIDE_FAST_FAILURE_WINDOW_SECONDS = 12.0
 # One primary plus up to six short, independent recovery probes. The shared
 # 18-second window and per-candidate timeout reservation remain authoritative.
 GENERAL_GUIDE_FAST_FALLBACK_MAX_CANDIDATES = 6
@@ -3881,14 +3881,20 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
                 # already too small for both configured ceilings, use it for
                 # this candidate instead of reserving time that will strand the
                 # final viable fallback without ever attempting it.
-                next_reservation = max(0.0, float(next_candidate_timeout or 0.0))
                 next_minimum_timeout = (
                     GENERAL_GUIDE_HALF_OPEN_PROBE_TIMEOUT_SECONDS
                     if str((next_candidate or {}).get("health_state") or "") == "half_open"
                     else GENERAL_GUIDE_MIN_CALL_TIMEOUT_SECONDS
                 )
-                # Do not reserve budget for a later candidate that cannot
-                # receive its own supported minimum timeout.
+                # Reserve only the next candidate's supported minimum, not its
+                # entire preferred timeout. Reserving the full ceiling needlessly
+                # shrank a healthy primary below its own proven minimum and could
+                # skip it before transport. The next candidate is independently
+                # rechecked against the remaining deadline before it is called.
+                next_reservation = min(
+                    max(0.0, float(next_candidate_timeout or 0.0)),
+                    next_minimum_timeout,
+                )
                 if next_reservation < next_minimum_timeout:
                     next_reservation = 0.0
                 if remaining_window >= candidate_timeout + next_reservation:
