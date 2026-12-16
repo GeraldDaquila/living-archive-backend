@@ -22,15 +22,16 @@ If a pre-merge check fails, resolve it and repeat the preflight. If a deployment
 Stage 2 begins **only after Gerald explicitly approves the Stage 1 visitor-facing result and directs Gold Star elevation** (for example, “elevate to Gold Star”).
 
 1. Bind the approval to the exact commit and visitor-facing evidence Gerald reviewed.
-2. Run Gold Star registry/admission validation, exact-query and paraphrase-boundary checks, independent quality review, runtime authority checks, and required primary/mirror verification.
-3. Register/elevate only after every required Stage 2 gate passes.
-4. If a gate fails, keep the candidate unelevated, repair the defect, and report the evidence. Do not infer approval from a successful test, merge, deployment, or silence.
+2. Run automated admission checks: registry integrity, exact-question/family boundaries, provenance and response-hash integrity, rubric thresholds, and runtime-authority boundaries. These checks validate evidence and invariants; they do not create another decision-maker.
+3. The quality assessment is prepared against the published rubric and the exact frozen response. Gerald's explicit Stage 2 instruction is the sole final quality adjudication and approval. No separate independent reviewer, reviewer sign-off, or second human approval is required.
+4. Register/elevate only after the owner's approval and all applicable automated integrity/runtime gates pass.
+5. If an automated gate fails, repair the underlying evidence or implementation defect and rerun it. Do not create a new approval layer or require an unavailable independent reviewer.
 
 ## Non-negotiable invariants
 
 - Gerald is the sole final Gold Star adjudicator. Never ask who the adjudicator is.
 - Stage 1 is: **fix → validate/preflight → merge → deploy → verify → owner retest**.
-- Stage 2 is: **explicit owner approval → Gold Star admission/elevation gates → verified elevation**.
+- Stage 2 is: **explicit owner approval → automated evidence/admission checks → verified elevation**.
 - Never hold Stage 1 hostage to Stage 2.
 - Never start Stage 2 from a push, green CI, deployment, assistant recommendation, or inferred consent.
 - Never claim code is live or retestable until the exact commit is verified on both named services and the visitor path is confirmed.
@@ -39,4 +40,4 @@ Stage 2 begins **only after Gerald explicitly approves the Stage 1 visitor-facin
 
 ## Executable enforcement
 
-`scripts/owner_controlled_process_contract.py` defines the allowed state transitions and fail-closed evidence requirements. `tests/test_owner_controlled_process_contract.py` locks the ordering, Stage 1 independence, and explicit Stage 2 owner-approval boundary. These tests are part of the Gold Star Elevation Orchestrator preflight.
+`scripts/owner_controlled_process_contract.py` defines the allowed state transitions and fail-closed evidence requirements. `tests/test_owner_controlled_process_contract.py` locks the ordering, Stage 1 independence, owner-only final adjudication, and automated admission/runtime boundaries. These tests are part of the Gold Star Elevation Orchestrator preflight.
