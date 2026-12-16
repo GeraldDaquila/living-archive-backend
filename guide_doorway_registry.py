@@ -10,6 +10,18 @@ from typing import Any, Dict
 
 
 QUERY_DOORWAYS = {
+    "what does it mean to become more capable of responsibility?": {
+        "title": "How Do I Become Someone Capable of Serving Others Well?",
+        "url": "https://geralddaquila.com/how-do-i-become-someone-capable-of-serving-others-well/",
+        "rationale": (
+            "Continue from developing the capacity to carry responsibility toward the closely related Archive inquiry: becoming capable of serving others well."
+        ),
+        "destination_id": 75729,
+        "relevance_basis": (
+            "The published canonical page title and permalink were verified for WordPress page ID 75729; "
+            "the destination directly continues the visitor's question about developing responsibility."
+        ),
+    },
     "what are common signs of a system organized around the wrong purpose?": {
         "title": "Institutional Consciousness",
         "url": "https://geralddaquila.com/institutional-consciousness/",
