@@ -15,7 +15,8 @@ RUBRIC_V3 = "GOLD_STAR_QUALITY_ADMISSION_RUBRIC_V3"
 RUBRIC = RUBRIC_V2  # Existing v2 adjudications remain governed by their original contract.
 DIMENSIONS = frozenset({"prose","structure","coherence","question_fit_and_competence","discernment_and_epistemic_integrity","resolution_and_practical_utility","continuity_and_developmental_value","adaptive_learning_integrity"})
 CRITICAL_DIMENSIONS = frozenset({"question_fit_and_competence","discernment_and_epistemic_integrity","resolution_and_practical_utility"})
-REVIEWERS = frozenset({"independent_quality_review","user_and_independent_quality_review"})
+LEGACY_V2_REVIEWERS = frozenset({"independent_quality_review","user_and_independent_quality_review"})
+OWNER_FINAL_ADJUDICATOR = "Gerald Daquila"
 CANONICAL_REGISTRY_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_star_registry.json"
 
 def _canonical_record_for(benchmark_id: str) -> Mapping[str, Any] | None:
@@ -118,12 +119,20 @@ def gold_star_quality_admitted(record: Mapping[str, Any]) -> bool:
         return record.get("status") == "USER_APPROVED_GOLD_STANDARD"  # Legacy compatibility only.
     if not isinstance(adjudication, Mapping) or adjudication.get("status") != QUALITY_PASS:
         return False
-    if adjudication.get("reviewed_by") not in REVIEWERS:
-        return False
-    try:
-        date.fromisoformat(str(adjudication.get("reviewed_at") or ""))
-    except ValueError:
-        return False
+    if adjudication.get("rubric_version") == RUBRIC_V3:
+        if adjudication.get("adjudicated_by") != OWNER_FINAL_ADJUDICATOR:
+            return False
+        try:
+            date.fromisoformat(str(adjudication.get("adjudicated_at") or ""))
+        except ValueError:
+            return False
+    else:
+        if adjudication.get("reviewed_by") not in LEGACY_V2_REVIEWERS:
+            return False
+        try:
+            date.fromisoformat(str(adjudication.get("reviewed_at") or ""))
+        except ValueError:
+            return False
     if len(str(adjudication.get("criterion_level_rationale") or "").strip()) < 100:
         return False
     scores = adjudication.get("dimension_scores")
