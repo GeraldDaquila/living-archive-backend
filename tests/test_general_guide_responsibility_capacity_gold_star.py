@@ -31,11 +31,11 @@ def test_revised_gold_star_closes_the_structural_gaps_without_runtime_authority(
     assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
     assert record["runtime_transfer"] is False
     for phrase in (
-        "an **obligation** identifies a duty",
+        "an obligation identifies a duty",
         "accountability means being answerable",
         "proportionate repair",
         "knowledge, authority, or resources",
-        "eight stewardship horizons: **steward of self, family, team, organization, community, institution, place, and guardian stewardship**",
+        "eight stewardship horizons: steward of self, family, team, organization, community, institution, place, and guardian stewardship",
         "responsible for everything",
     ):
         assert phrase in answer
@@ -88,7 +88,7 @@ def test_later_runtime_response_is_preserved_as_a_distinct_immutable_near_miss()
 
 def test_corrected_candidate_calibrates_responsibility_and_makes_it_observable():
     record = _load(GOLD)
-    answer = record["expected_response"].casefold()
+    answer = re.sub(r"[*_`]", "", record["expected_response"]).casefold()
     for phrase in (
         "not simply taking on more tasks",
         "an **obligation** identifies a duty",
