@@ -44,33 +44,33 @@ def test_rejects_missing_supersession_target():
         validate_registry(data)
 
 
-def test_owner_approved_2810_exact_query_resolves_to_immutable_runtime_answer():
+def test_historical_secondary_2810_approval_does_not_grant_runtime_authority():
     from general_guide_gold_standards import resolve_exact_gold_standard
 
     query = "How do fear, identity, belonging, and status influence judgment?"
-    resolved = resolve_exact_gold_standard(query)
-    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
-    approved = next(
-        record for record in registry["records"]
+    secondary = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    canonical_path = REGISTRY.with_name("gold_standard_registry.json")
+    canonical = json.loads(canonical_path.read_text(encoding="utf-8"))
+
+    historical = next(
+        record for record in secondary["records"]
         if record["benchmark_id"] == "general-guide-fear-identity-belonging-status-judgment-gold-standard-2026-12-10"
     )
-
-    assert approved["runtime_exact_query_authority"] is True
-    assert approved["gold_star_capabilities"]["exact_answer_authority"] is True
-    assert approved["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
-    assert resolved is not None
-    assert resolved["benchmark_id"] == approved["benchmark_id"]
-    assert resolved["expected_response"] == approved["expected_response"]
-    assert resolved["query"] == query
-    assert resolved["doorway_url"] == ""
+    assert historical["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert not any(
+        record.get("benchmark_id") == historical["benchmark_id"]
+        for record in canonical["records"]
+    )
+    # The secondary registry is an immutable audit snapshot, not runtime authority.
+    assert resolve_exact_gold_standard(query) is None
 
 
-def test_2810_exact_runtime_authority_does_not_fuzzy_transfer_to_other_question():
+def test_historical_secondary_2810_record_cannot_fuzzy_transfer_or_enter_runtime():
     from general_guide_gold_standards import resolve_exact_gold_standard
 
     assert resolve_exact_gold_standard(
         "How do fear, identity, belonging, and status influence judgment?"
-    ) is not None
+    ) is None
     assert resolve_exact_gold_standard(
         "How do fear and social identity affect people's choices?"
     ) is None

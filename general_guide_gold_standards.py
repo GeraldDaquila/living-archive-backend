@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 _REGISTRY_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_standard_registry.json"
-_CANONICAL_GOLD_STAR_REGISTRY_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_star_registry.json"
+_CANONICAL_GOLD_STAR_REGISTRY_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_standard_registry.json"
 _ELIGIBLE_STATUSES = {
     "USER_APPROVED_GOLD_STANDARD",
     # Explicit release candidates may be served only for exact-query live review.
@@ -89,26 +89,9 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
         if not isinstance(canonical_record, dict):
             continue
         capabilities = canonical_record.get("gold_star_capabilities") or {}
-        # Standalone response-quality exemplars have a deliberately narrower
-        # authority contract: owner-approved exact-answer delivery only. They
-        # are not active quality contributors, deterministic fallbacks, or
-        # cross-question transfer sources, so they must not be blocked merely
-        # because their canonical exemplar record has no separate learning
-        # adjudication in the legacy quality-admission ledger.
-        standalone_exact_exemplar = bool(
-            capabilities.get("standalone_response_quality_exemplar") is True
-            and capabilities.get("exact_answer_authority") is True
-            and capabilities.get("active_quality_contributor") is False
-            and capabilities.get("deterministic_fallback_eligible") is False
-            and canonical_record.get("explicit_user_elevation_approval") is True
-            and str(canonical_record.get("elevation_approval_evidence") or "").strip()
-        )
         if (
             canonical_record.get("status") == "USER_APPROVED_GOLD_STANDARD"
-            and (
-                gold_star_quality_admitted(canonical_record)
-                or standalone_exact_exemplar
-            )
+            and gold_star_quality_admitted(canonical_record)
             and capabilities.get("exact_answer_authority") is True
             # Gold Star approval and exact-answer capability are the authority.
             # runtime_exact_query_authority was a second manually maintained
