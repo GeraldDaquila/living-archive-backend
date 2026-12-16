@@ -182,6 +182,21 @@ def validate_stage1_doorway(service: str, payload: dict, doorway: dict) -> None:
         )
 
 
+def validate_no_doorway(service: str, payload: dict, benchmark_id: str) -> None:
+    doorway_fields = (
+        "recommendation", "recommendations", "canonical_doorway", "authoritative_doorway",
+        "canonical_recommendation", "archive_doorway", "recommendation_canonical_primary",
+        "recommendation_canonical_secondary", "recommendation_canonical",
+        "recommended_resource", "recommended_resources", "continue_exploring", "related_resource",
+        "doorway_title", "doorway_url",
+    )
+    exposed = {key: payload.get(key) for key in doorway_fields if payload.get(key)}
+    if exposed:
+        raise AssertionError(
+            f"{service} candidate {benchmark_id} exposed an unapproved doorway: {sorted(exposed)}"
+        )
+
+
 def validate_candidate(benchmark_id: str, registry: dict, expected_sha: str) -> str:
     kind, record = candidate_for(registry, benchmark_id)
     capabilities = record.get("gold_star_capabilities") or {}
@@ -216,10 +231,25 @@ def validate_candidate(benchmark_id: str, registry: dict, expected_sha: str) -> 
     if answers["primary"]["response"] != answers["mirror"]["response"]:
         raise AssertionError(f"{benchmark_id}: primary/mirror candidate response parity failed")
 
+    expected_route = "guide_final_visitor_boundary" if kind == "stage1" else "final_visitor_boundary_exact_gold_standard"
+    for service, payload in answers.items():
+        if payload.get("route_source") != expected_route:
+            raise AssertionError(
+                f"{service} candidate {benchmark_id} used route_source={payload.get('route_source')!r}; "
+                f"expected {expected_route!r}"
+            )
+
     doorway = record.get("expected_doorway")
     if kind == "stage1" and isinstance(doorway, dict):
         for service, payload in answers.items():
             validate_stage1_doorway(service, payload, doorway)
+    elif kind == "gold_star":
+        if capabilities.get("doorway_authority") is True and isinstance(doorway, dict):
+            for service, payload in answers.items():
+                validate_stage1_doorway(service, payload, doorway)
+        else:
+            for service, payload in answers.items():
+                validate_no_doorway(service, payload, benchmark_id)
     print(f"{benchmark_id}: candidate-scoped primary/mirror acceptance PASS")
     return "pass"
 
