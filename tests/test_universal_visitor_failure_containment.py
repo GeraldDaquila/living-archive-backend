@@ -161,3 +161,55 @@ def test_transformation_rebranding_selector_does_not_capture_personal_or_brand_r
     assert main._select_verified_doorway_conceptual_family(
         "How should I rebrand a small business?"
     ) != "transformation_rebranding"
+
+
+def test_readiness_question_gets_substantive_provider_independent_failure_recovery():
+    question = "How can a person act wisely before they feel fully ready?"
+    result = compose_visitor_failure_recovery(question)
+    response = result["response"].casefold()
+
+    assert "confidence is a feeling" in response
+    assert "competence" in response
+    assert "authority" in response
+    assert "consent" in response
+    assert "smallest responsible step" in response
+    assert "remain accountable" in response
+    assert "not a substantive answer" not in response
+    assert "no Living Archive source attribution is claimed" in result["basis_explanation"]
+    assert "no cross-question runtime authority" not in result["basis_explanation"]
+    assert "cross-question runtime authority" in result["basis_explanation"]
+
+
+def test_readiness_failure_recovery_survives_the_shared_visitor_finalizer():
+    import main
+
+    question = "How can a person act wisely before they feel fully ready?"
+    recovery = compose_visitor_failure_recovery(question)
+    payload = {
+        "ok": True,
+        "query": question,
+        "intent": "TOPICAL_INQUIRY",
+        "response": recovery["response"],
+        "recommendation": None,
+        "canonical_doorway": None,
+        "answer_basis": {
+            "kind": "general_knowledge",
+            "label": "Bounded recovery orientation",
+            "explanation": recovery["basis_explanation"],
+        },
+        "response_provenance": {
+            "class": "visitor_failure_recovery",
+            "provider": "provider_independent_visitor_recovery",
+            "model": None,
+            "quality_adjusted_llm_eligible": False,
+            "llm_invoked": False,
+        },
+        "processing": "visitor_failure_containment",
+    }
+    finalized = main._guide_finalize_visitor_payload(payload, question)
+
+    assert finalized["response"].strip()
+    assert "confidence is a feeling" in finalized["response"].casefold()
+    assert finalized["response_provenance"]["class"] == "visitor_failure_recovery"
+    assert finalized["recommendation"] is not None
+    assert finalized["canonical_doorway"] == finalized["recommendation"]
