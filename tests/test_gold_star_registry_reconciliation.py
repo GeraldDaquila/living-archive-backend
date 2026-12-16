@@ -25,7 +25,7 @@ def test_source_derived_reconciliation_snapshot_passes():
     result = run_validator()
     assert result.returncode == 0, result.stdout + result.stderr
     assert "REGISTRY RECONCILIATION PASS" in result.stdout
-    assert "canonical-approved absent secondary: 42" in result.stdout
+    assert "canonical-approved absent secondary: 43" in result.stdout
     assert "secondary-approved absent canonical: 13" in result.stdout
 
 
@@ -73,6 +73,6 @@ def test_historical_snapshot_remains_immutable_while_current_canonical_inventory
     )
     assert snapshot["audit_date"] == "2026-12-15"
     assert snapshot["canonical_record_count"] == 289
-    assert len(canonical["records"]) == 290
+    assert len(canonical["records"]) == 291
     assert candidate["status"] == "PENDING_GOLD_STAR_QUALITY_REVIEW"
     assert candidate["independent_quality_review_status"] == "PENDING"
