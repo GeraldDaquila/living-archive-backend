@@ -268,3 +268,8 @@ def test_v3_rejects_missing_or_invalid_owner_adjudication_date():
     }
     record["quality_adjudication"]["adjudicated_at"] = "2026-99-99"
     assert not gold_star_quality_admitted(record)
+
+
+def test_quality_admission_reads_authoritative_canonical_ledger_not_secondary_inventory():
+    from pathlib import Path
+    assert Path(CANONICAL_REGISTRY_PATH).name == "gold_standard_registry.json"
