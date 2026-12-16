@@ -102,7 +102,7 @@ def main():
     if errors:
         print("TWO-STAGE APPROVAL HOLD:\\n- " + "\\n- ".join(errors))
         return 1
-    print("TWO-STAGE APPROVAL EVIDENCE PASS; independent review, CI, registry and release gates remain separate")
+    print("TWO-STAGE APPROVAL EVIDENCE PASS; owner adjudication and automated integrity/runtime gates remain distinct")
     return 0
 
 
