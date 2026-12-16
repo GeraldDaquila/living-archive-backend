@@ -1,0 +1,16 @@
+{
+  "benchmark_id": "general-guide-responsibility-capacity-nearmiss-runtime-2026-12-16",
+  "status": "PRESERVED_NEAR_MISS",
+  "purpose": "Immutable preservation of the later visitor-facing runtime response shown in the user-supplied screenshot. Kept distinct from the earlier Near-Miss baseline and from the revised candidate; not Gold Star and not runtime authority.",
+  "query": "What does it mean to become more capable of responsibility?",
+  "expected_response": "Becoming more capable of responsibility means expanding your ability to recognize, accept, and act on the consequences of your choices within the systems you inhabit. It is not merely about taking on more tasks or duties; it is a developmental shift in how you relate to the world.\n\nAt its core, this capability involves three interconnected dimensions:\n\n1. Awareness of Impact: Moving beyond self-centered concerns to perceive how your actions affect others, communities, and broader systems. This requires stepping outside your immediate role or identity to see the larger web of relationships and dependencies.\n\n2. Enduring Commitment: Shifting from reactive or temporary engagement to sustained stewardship. Responsibility becomes a stable orientation rather than a response to crisis. It involves maintaining care and contribution even when it is difficult, unglamorous, or when immediate rewards are absent.\n\n3. Integration of Knowledge and Action: Bridging the gap between understanding and doing. As expertise deepens, there is a risk of becoming so focused on specific details that the larger whole is lost. Becoming more responsible means retaining the ability to connect specialized knowledge to ethical character, institutional health, and human well-being.\n\nThis process is often triggered by disruptions or crises that challenge your existing identity and force you to confront what truly matters. Rather than viewing these moments as purely negative, they can serve as thresholds for growth, peeling away superficial attachments and revealing deeper commitments. The result is a gradual expansion of care, participation, and contribution, where your sense of self is no longer defined solely by personal achievement but by your role in sustaining life and community.",
+  "source": {
+    "filename": "image(20261216-000803).webp",
+    "sha256": "51fc56f432c191d7c0081fe7beb6413da605d602f68db7b1b18e8efb389f7e97",
+    "file_size_bytes": 28060,
+    "source_date": "2026-12-16",
+    "source_type": "user-supplied live visitor screenshot",
+    "visual_surface": "Living Archive Guide visitor-facing Search response"
+  },
+  "freeze_policy": "preserve_original_near_miss_unchanged"
+}
