@@ -144,7 +144,7 @@ def post_exact_query(service: str, base_url: str, query: str, expected: str) -> 
     raise RuntimeError(f"{service} candidate visitor query failed after {MAX_QUERY_ATTEMPTS} bounded attempts: {type(last_error).__name__}")
 
 
-def validate_stage1_doorway(service: str, payload: dict, doorway: dict) -> None:
+def validate_stage1_doorway(service: str, payload: dict, doorway: dict, expected_route: str = "guide_final_visitor_boundary") -> None:
     expected_title = str(doorway.get("title") or "").strip()
     expected_url = str(doorway.get("url") or "").strip()
     recommendation = payload.get("recommendation")
@@ -173,7 +173,7 @@ def validate_stage1_doorway(service: str, payload: dict, doorway: dict) -> None:
         or payload.get("doorway_decision") != "selected"
         or payload.get("doorway_selection_source") != "canonical_query_doorway_registry"
         or exposed
-        or payload.get("route_source") != "guide_final_visitor_boundary"
+        or payload.get("route_source") != expected_route
     ):
         raise AssertionError(
             f"{service} Stage 1 candidate doorway/final-boundary mismatch: "
@@ -246,7 +246,7 @@ def validate_candidate(benchmark_id: str, registry: dict, expected_sha: str) -> 
     elif kind == "gold_star":
         if capabilities.get("doorway_authority") is True and isinstance(doorway, dict):
             for service, payload in answers.items():
-                validate_stage1_doorway(service, payload, doorway)
+                validate_stage1_doorway(service, payload, doorway, expected_route)
         else:
             for service, payload in answers.items():
                 validate_no_doorway(service, payload, benchmark_id)
