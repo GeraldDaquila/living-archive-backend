@@ -17481,7 +17481,7 @@
       }
     }
   ],
-  "last_reconciliation_note": "Current registry inventory reconciled on 2026-12-16 from record-level fields: 249 approved; 141 runtime-transfer contributors; 107 approved response-quality exemplars; 105 standalone exemplars. Responsibility-capacity and readiness-before-ready admissions retain exact-question-only authority boundaries and grant no active quality contribution, deterministic fallback, doorway authority, or display serial. Historical audit snapshots remain preserved and are not overwritten with current counts.",
+  "last_reconciliation_note": "Current registry inventory reconciled on 2026-12-16 from record-level fields: 249 approved; 141 runtime-transfer contributors; 107 approved response-quality exemplars; 105 standalone exemplars. Responsibility-capacity and readiness-before-ready admissions retain exact-question-only authority boundaries and grant no active quality contribution, deterministic fallback, doorway authority, or display serial. Historical audit snapshots remain preserved and are not overwritten with current counts. The responsibility-capacity Stage 1 exact-query release candidate was retired when Stage 2 admission became the sole approved exact-question record.",
   "learning_contract": {
     "contract_id": "living-archive-guide-continuous-learning-loop",
     "contract_version": "1.0.0",
@@ -17918,63 +17918,6 @@
       "runtime_exact_query_authority_scope": "Exact normalized approved question only; serve expected_response verbatim; no fuzzy or cross-question transfer.",
       "replaces_exact_query_runtime_authority_of": "general-guide-decentralization-stewardship-accountability-gold-star-2026-12-07",
       "structural_learning_authority_source": "general-guide-decentralization-stewardship-accountability-gold-star-2026-12-07"
-    },
-    {
-      "benchmark_id": "general-guide-responsibility-capacity-exact-query-release-2026-12-16",
-      "status": "OWNER_AUTHORIZED_STAGE_1_RETEST",
-      "subsystem": "general-purpose-guide",
-      "query": "What does it mean to become more capable of responsibility?",
-      "expected_response": "Responsibility is proportionate answerability for the effects of your choices within the sphere you can meaningfully influence. Becoming more capable of responsibility means developing the judgment to recognize who and what may be affected, understand the duties attached to your role, and act within your knowledge, authority, and resources while remaining answerable for your contribution. It is not simply taking on more tasks, accepting every burden, or feeling personally responsible for outcomes beyond your control. Responsibility is therefore neither a claim to control everything nor a reason to retreat from what is genuinely yours: it is the capacity to see consequences, make considered choices, and work with others when the conditions or decisions exceed what one person can rightly carry.\n\nThat capacity grows through three connected practices. **Awareness of impact** means looking beyond intention to likely and actual effects, listening to people who experience those effects, and noticing relationships or dependencies that may be hidden from your position. **Enduring commitment** means staying answerable after urgency, recognition, or immediate reward has passed; it also means renegotiating or ending a commitment when continuing would be harmful, unjust, or impossible to carry responsibly. **Integration of knowledge and action** means bringing evidence, experience, and ethical judgment together, then translating what you learn into a proportionate response. These practices belong together: awareness without action remains observation, commitment without judgment can become rigid, and action without attention to consequences can reproduce harm.\n\nResponsibility becomes visible in a practical cycle. Before acting, ask: who may experience the consequences; what duty or promise is actually mine; what can I influence with the authority and resources available; whose knowledge or consent is needed; and what should be referred to someone else? While acting, explain relevant choices, listen to affected people, and revise the approach when evidence changes. After acting, examine the effects rather than relying on good intentions. If your conduct caused harm, acknowledge it, hear those affected, and make a proportionate repair. If the problem exceeds your role or capacity, state the limit, complete the part that is yours, and involve people with the knowledge, authority, or resources needed. Recognizing limits does not excuse avoidable neglect; it helps locate responsibility accurately.\n\nResponsibility, obligation, and accountability are related but distinct. An **obligation identifies a duty**; **accountability means being answerable** for how that duty is carried and for the consequences of one's conduct. Becoming more capable means learning to understand, carry, share, and revise duties well—not simply accepting more of them. As this capacity matures, its field of care can widen across the eight Stewardship Horizons: **Steward of Self, Family, Team, Organization, Community, Institution, Place, and Guardian Stewardship**. The scale changes, but the discipline remains: recognize who and what is affected, understand your actual part, and strengthen the conditions through which responsibility can be carried together. Greater responsibility does not mean becoming responsible for everything or sacrificing yourself to every demand. It means becoming more trustworthy in what is yours to carry, more willing to repair the effects of your actions, and more capable of coordinating with others where responsibility is shared.",
-      "expected_doorway": null,
-      "doorway_status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
-      "observed_doorway_title": "How Do I Become Someone Capable of Serving Others Well?",
-      "doorway_note": "The destination permalink was verified, but the user has not approved doorway authority. Suppress the continuation link during this exact-query retest.",
-      "assistant_assessment_out_of_10": 9.7,
-      "rating_out_of_10": null,
-      "approval_state": "Owner-authorized exact-query Stage 1 retest; not a Gold Star release approval.",
-      "user_reviewed_response": false,
-      "user_authorized_for_stage_1_retest": true,
-      "user_authorized_at": "2026-12-16",
-      "authorization_evidence": "User instruction: “Fix the runtime selection path so the answer we already corrected is the answer visitors actually receive.” This authorizes exact-query controlled serving for Stage 1 retest only.",
-      "assertions": [
-        "For the exact normalized question only, serve the structurally revised candidate response verbatim before provider generation.",
-        "Do not fuzzy-match paraphrases or transfer this answer to other questions.",
-        "Preserve the two original Near-Miss fixtures unchanged.",
-        "Do not grant Gold Star serial allocation, active quality contribution, structural learning, or deterministic fallback eligibility.",
-        "Keep doorway handling separate from this answer release; the answer candidate itself receives no doorway authority."
-      ],
-      "provenance": {
-        "source_type": "owner_authorized_exact_query_stage_1_release",
-        "candidate_fixture": "tests/fixtures/general-guide-responsibility-capacity-gold-star-2026-12-16.json",
-        "near_miss_fixtures": [
-          "tests/fixtures/general-guide-responsibility-capacity-nearmiss-2026-12-16.json",
-          "tests/fixtures/general-guide-responsibility-capacity-nearmiss-runtime-2026-12-16.json"
-        ],
-        "evidence_boundary": "This release is solely to place the corrected response in front of the owner for Stage 1 retest. It does not claim that the user has approved the corrected live rendering, granted Gold Star status, or approved doorway authority."
-      },
-      "freeze_policy": "immutable_exact_query_stage_1_release_candidate",
-      "gold_star_capabilities": {
-        "generation_class": "exact_query_release_candidate",
-        "standalone_response_quality_exemplar": false,
-        "exact_answer_authority": true,
-        "exact_question_only_serving": true,
-        "active_quality_contributor": false,
-        "deterministic_fallback_eligible": false,
-        "doorway_authority": false,
-        "structural_learning_authority": false,
-        "reasoning_family": "developmental_capacity_for_proportionate_shared_responsibility",
-        "transferable_discipline": "",
-        "abstention_boundary": "Serve only the exact normalized question. Do not fuzzy-match related questions, reuse exact wording for unrelated questions, transfer this candidate into adaptive learning, activate deterministic fallback, or display an unapproved doorway."
-      },
-      "runtime_transfer": false,
-      "exact_question_only_serving": true,
-      "runtime_exact_query_authority": true,
-      "runtime_authority_scope": "Exact normalized question only; serve expected_response verbatim for Stage 1 retest. No semantic/fuzzy transfer, structural learning, adaptive contribution, deterministic fallback, serial allocation, or doorway authority.",
-      "numbering_status": "NOT_APPLICABLE_RELEASE_CANDIDATE",
-      "explicit_user_elevation_approval": false,
-      "forbids_doorway": true,
-      "doorway_omission_exception_reason": "This is an owner-authorized Stage 1 response retest only. No continuation doorway has been approved; suppress all generic and canonical doorway fallbacks until the owner separately approves one.",
-      "doorway_omission_reason": "This is an owner-authorized Stage 1 response retest only. No continuation doorway has been approved; suppress all generic and canonical doorway fallbacks until the owner separately approves one."
     }
   ],
   "approval_history": [
