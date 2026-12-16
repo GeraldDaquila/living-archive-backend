@@ -18236,6 +18236,9 @@ async def _use_send_json(send, payload, status_code=200):
     # This runs after all generic selectors/suppressors, at the final visitor boundary.
     if isinstance(payload, dict) and _boundary_query and not _boundary_safety:
         payload = _apply_registered_query_doorway(payload, _boundary_query)
+        # Re-run the final identity gate over the trusted registry result so all
+        # browser-facing aliases remain canonical and mutually consistent.
+        payload = _enforce_final_doorway_identity(payload)
 
     body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     await send({"type": "http.response.start", "status": status_code,
