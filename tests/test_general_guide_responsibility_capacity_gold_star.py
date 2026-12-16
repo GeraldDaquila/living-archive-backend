@@ -24,8 +24,9 @@ def test_original_responsibility_capacity_response_is_preserved_as_near_miss():
 def test_revised_gold_star_closes_the_structural_gaps_without_runtime_authority():
     record = _load(GOLD)
     answer = re.sub(r"[*_`]", "", record["expected_response"]).casefold()
-    assert record["status"] == "PENDING_GOLD_STAR_QUALITY_REVIEW"
-    assert record["independent_quality_review_status"] == "PENDING"
+    assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert record["quality_adjudication"]["status"] == "PASS_GOLD_STAR_QUALITY_REVIEW"
+    assert record["quality_adjudication"]["adjudicated_by"] == "Gerald Daquila"
     assert record["gold_star_capabilities"]["exact_answer_authority"] is False
     assert record["gold_star_capabilities"]["active_quality_contributor"] is False
     assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
@@ -73,8 +74,8 @@ def test_canonical_registry_keeps_candidate_pending_and_non_runtime():
         item for item in registry["records"]
         if item["benchmark_id"] == "general-guide-responsibility-capacity-gold-star-2026-12-16"
     )
-    assert record["status"] == "PENDING_GOLD_STAR_QUALITY_REVIEW"
-    assert record["independent_quality_review_status"] == "PENDING"
+    assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert record["quality_adjudication"]["status"] == "PASS_GOLD_STAR_QUALITY_REVIEW"
     assert record["gold_star_capabilities"]["exact_answer_authority"] is False
     assert record["gold_star_capabilities"]["active_quality_contributor"] is False
     assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
@@ -106,8 +107,8 @@ def test_corrected_candidate_calibrates_responsibility_and_makes_it_observable()
         "does not mean becoming responsible for everything",
     ):
         assert phrase in answer
-    assert record["status"] == "PENDING_GOLD_STAR_QUALITY_REVIEW"
-    assert record["independent_quality_review_status"] == "PENDING"
+    assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert record["quality_adjudication"]["status"] == "PASS_GOLD_STAR_QUALITY_REVIEW"
     assert record["gold_star_capabilities"]["exact_answer_authority"] is False
     assert record["gold_star_capabilities"]["active_quality_contributor"] is False
     assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
@@ -134,7 +135,8 @@ def test_owner_authorized_exact_query_release_serves_corrected_answer_without_go
     assert capabilities["doorway_authority"] is False
     assert release["expected_doorway"] is None
     # The quality candidate remains pending and is not silently admitted.
-    assert candidate["status"] == "PENDING_GOLD_STAR_QUALITY_REVIEW"
+    assert candidate["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert candidate["quality_adjudication"]["status"] == "PASS_GOLD_STAR_QUALITY_REVIEW"
 
 
 def test_exact_responsibility_query_returns_corrected_release_before_provider(monkeypatch):
@@ -169,6 +171,6 @@ def test_candidate_opens_with_governing_principle_and_operational_cycle():
     assert answer.index("before acting, ask") < answer.index("while acting, explain") < answer.index("after acting, examine")
     assert "awareness without action remains observation" in answer
     assert "commitment without judgment can become rigid" in answer
-    assert record["status"] == "PENDING_GOLD_STAR_QUALITY_REVIEW"
-    assert record["independent_quality_review_status"] == "PENDING"
+    assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert record["quality_adjudication"]["status"] == "PASS_GOLD_STAR_QUALITY_REVIEW"
 
