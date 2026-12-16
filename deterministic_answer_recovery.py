@@ -2503,6 +2503,16 @@ def compose_recovery(question, *, underlying_question="", desired_movement=""):
     subject = _clean(underlying_question) or _subject(q)
     lower = q.casefold()
 
+    # Readiness is not reducible to a generic change-management checklist.
+    # Resolve the distinction between subjective confidence and actual capacity
+    # before broad procedural how-to recovery can capture the question.
+    from readiness_discernment_contract import (
+        is_readiness_before_ready_question,
+        readiness_before_ready_recovery,
+    )
+    if is_readiness_before_ready_question(q):
+        return readiness_before_ready_recovery()
+
     # Question-specific recovery for fear, identity, belonging, and status:
     # answer the mechanism inquiry directly rather than falling through to a
     # broad definition template when provider candidates are not trusted.
