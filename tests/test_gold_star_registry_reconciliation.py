@@ -25,7 +25,7 @@ def test_source_derived_reconciliation_snapshot_passes():
     result = run_validator()
     assert result.returncode == 0, result.stdout + result.stderr
     assert "REGISTRY RECONCILIATION PASS" in result.stdout
-    assert "canonical-approved absent secondary: 42" in result.stdout
+    assert "canonical-approved absent secondary: 43" in result.stdout
     assert "secondary-approved absent canonical: 13" in result.stdout
 
 
@@ -45,7 +45,7 @@ def test_validator_rejects_duplicate_ids_in_either_ledger():
         raise AssertionError("duplicate IDs must fail closed")
 
 
-def test_canonical_ledger_is_not_mutated_or_secondary_promoted():
+def test_canonical_ledger_remains_authoritative_and_secondary_historical_snapshot():
     canonical = json.loads((ROOT / "docs/qa/gold_standard_registry.json").read_text())
     secondary = json.loads((ROOT / "docs/qa/gold_star_registry.json").read_text())
     assert canonical["authority"].startswith("Version-controlled Git source")
@@ -74,5 +74,6 @@ def test_historical_snapshot_remains_immutable_while_current_canonical_inventory
     assert snapshot["audit_date"] == "2026-12-15"
     assert snapshot["canonical_record_count"] == 289
     assert len(canonical["records"]) == 290
-    assert candidate["status"] == "PENDING_GOLD_STAR_QUALITY_REVIEW"
-    assert candidate["independent_quality_review_status"] == "PENDING"
+    assert candidate["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert candidate["quality_adjudication"]["status"] == "PASS_GOLD_STAR_QUALITY_REVIEW"
+    assert "independent_quality_review_status" not in candidate
