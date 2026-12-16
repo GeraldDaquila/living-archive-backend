@@ -2273,6 +2273,20 @@ def enforce_final_response_quality_floor(query: str, candidate: Dict[str, Any]) 
     if not response:
         raise ValueError("Final visitor response is empty.")
 
+    # Final-boundary question-fit enforcement: a fluent provider response may
+    # still answer a neighboring generic task. Repair this inquiry before
+    # serialization whenever the readiness reasoning is absent.
+    from readiness_discernment_contract import (
+        evaluate_readiness_before_ready_response,
+        readiness_before_ready_recovery,
+    )
+    readiness_report = evaluate_readiness_before_ready_response(query, response)
+    if readiness_report.get("applies") and not readiness_report.get("passed"):
+        response = readiness_before_ready_recovery()
+        candidate["response"] = response
+        candidate["response_shape"] = "explanatory"
+        candidate["quality_recovery"] = "readiness_before_subjective_confidence"
+
     # Topic-specific relational quality gate: run at the final composition
     # boundary, independent of generic classifiers or upstream quality labels.
     # Dec 15 screenshot is retained as near-miss evidence in issue #2870.
