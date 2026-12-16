@@ -1,4 +1,4 @@
-from gold_star_quality_admission import gold_star_quality_admitted, DIMENSIONS
+from gold_star_quality_admission import gold_star_quality_admitted, DIMENSIONS, CANONICAL_REGISTRY_PATH
 
 def passed():
     return {"status":"PASS_GOLD_STAR_QUALITY_REVIEW","rubric_version":"GOLD_STAR_ADAPTIVE_INTELLIGENCE_STANDARD_V2","reviewed_by":"independent_quality_review","reviewed_at":"2026-12-09","criterion_level_rationale":"Independent criterion-level review confirms question fit, epistemic integrity, resolution, and adaptive integrity across all dimensions.","dimension_scores":{d:4.5 for d in DIMENSIONS}}
@@ -268,3 +268,8 @@ def test_v3_rejects_missing_or_invalid_owner_adjudication_date():
     }
     record["quality_adjudication"]["adjudicated_at"] = "2026-99-99"
     assert not gold_star_quality_admitted(record)
+
+
+def test_quality_admission_reads_authoritative_canonical_ledger_not_secondary_inventory():
+    from pathlib import Path
+    assert Path(CANONICAL_REGISTRY_PATH).name == "gold_standard_registry.json"

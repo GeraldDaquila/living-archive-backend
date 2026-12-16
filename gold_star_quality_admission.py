@@ -17,7 +17,7 @@ DIMENSIONS = frozenset({"prose","structure","coherence","question_fit_and_compet
 CRITICAL_DIMENSIONS = frozenset({"question_fit_and_competence","discernment_and_epistemic_integrity","resolution_and_practical_utility"})
 LEGACY_V2_REVIEWERS = frozenset({"independent_quality_review","user_and_independent_quality_review"})
 OWNER_FINAL_ADJUDICATOR = "Gerald Daquila"
-CANONICAL_REGISTRY_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_star_registry.json"
+CANONICAL_REGISTRY_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_standard_registry.json"
 
 def _canonical_record_for(benchmark_id: str) -> Mapping[str, Any] | None:
     if not benchmark_id:
