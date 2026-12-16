@@ -25,9 +25,6 @@ on:
     branches: [main]
     paths:
       - "docs/qa/owner_approval_packets/*.json"
-      - "scripts/validate_two_stage_approval.py"
-      - "tests/test_two_stage_owner_approval.py"
-      - "docs/qa/TWO_STAGE_OWNER_APPROVAL_PROTOCOL.md"
       - "docs/qa/OWNER_CONTROLLED_TWO_STAGE_GOLD_STAR_PROCESS.md"
       - "scripts/owner_controlled_process_contract.py"
       - "tests/test_owner_controlled_process_contract.py"
@@ -37,9 +34,7 @@ on:
       - "tests/test_*gold_star*.py"
       - "scripts/validate_gold_star_registry.py"
       - "scripts/validate_gold_star_runtime_authority.py"
-      - "scripts/live_gold_star_query_smoke.py"
       - "scripts/live_gold_star_candidate_smoke.py"
-      - "scripts/live_responsibility_stage1_smoke.py"
       - "docs/qa/GOLD_STAR_ELEVATION_SOP.md"
       - ".github/workflows/gold-star-elevation-orchestrator.yml"
   workflow_dispatch:
