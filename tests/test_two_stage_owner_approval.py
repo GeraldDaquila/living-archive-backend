@@ -14,7 +14,7 @@ def valid_packet():
         "protocol_version": "1.0",
         "change_id": "GS-TEST-01",
         "stage1_change_approval": {
-            "decision": "APPROVE_CHANGE", "owner": "owner",
+            "decision": "APPROVE_CHANGE", "owner": "Gerald Daquila",
             "timestamp": "2026-12-11T08:00:00Z", "approved_artifact_sha": sha,
         },
         "bake": {
@@ -24,7 +24,7 @@ def valid_packet():
             "registry_source_sha": sha, "projection_sha": sha,
         },
         "stage2_outcome_acceptance": {
-            "decision": "ACCEPT_OUTCOME", "owner": "owner",
+            "decision": "ELEVATE_TO_GOLD_STAR", "owner": "Gerald Daquila",
             "timestamp": "2026-12-11T08:30:00Z", "accepted_application_sha": sha,
             "accepted_build_id": "render-build-123",
             "accepted_evidence_ref": "evidence://capture/1",
@@ -52,10 +52,10 @@ def test_bake_must_match_stage1_approved_sha():
     assert any("baked SHA must equal" in e for e in validator.validate(packet))
 
 
-def test_stage2_owner_must_match_stage1_approving_owner():
+def test_stage2_requires_gerald_as_the_sole_final_adjudicator():
     packet = valid_packet()
     packet["stage2_outcome_acceptance"]["owner"] = "different-owner"
-    assert any("Stage 2 owner must match Stage 1" in e for e in validator.validate(packet))
+    assert any("Stage 2 owner must be Gerald Daquila" in e for e in validator.validate(packet))
 
 
 def test_stage2_must_bind_exact_bake_and_evidence():
@@ -114,3 +114,17 @@ def test_malformed_nested_sections_fail_closed_without_exception():
 
 def test_non_object_packet_fails_closed_without_exception():
     assert validator.validate(["not", "a", "packet"]) == ["packet must be object"]
+
+
+def test_stage2_accept_outcome_alone_is_not_gold_star_elevation_approval():
+    packet = valid_packet()
+    packet["stage2_outcome_acceptance"]["decision"] = "ACCEPT_OUTCOME"
+    errors = validator.validate(packet)
+    assert any("explicit ELEVATE_TO_GOLD_STAR" in error for error in errors)
+
+
+def test_non_owner_cannot_authorize_gold_star_elevation():
+    packet = valid_packet()
+    packet["stage2_outcome_acceptance"]["owner"] = "someone else"
+    errors = validator.validate(packet)
+    assert any("Stage 2 owner must be Gerald Daquila" in error for error in errors)
