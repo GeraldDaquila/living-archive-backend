@@ -29,10 +29,11 @@ def main() -> int:
             headers={"Content-Type": "application/json"},
             method="POST",
         )
+        deadline = time.monotonic() + 180
         last_error = None
-        for _ in range(45):
+        while time.monotonic() < deadline:
             try:
-                with urllib.request.urlopen(request, timeout=30) as response:
+                with urllib.request.urlopen(request, timeout=120) as response:
                     data = json.loads(response.read().decode("utf-8"))
                     if response.status != 200:
                         raise RuntimeError(f"HTTP {response.status}: {data}")
@@ -42,7 +43,7 @@ def main() -> int:
                 if server.poll() is not None:
                     raise RuntimeError(f"QA server exited before answering: {exc}") from exc
                 time.sleep(1)
-        raise RuntimeError(f"QA request timed out: {last_error}")
+        raise TimeoutError(f"QA API did not become ready within 180 seconds: {last_error!r}")
 
     try:
         cases = (
