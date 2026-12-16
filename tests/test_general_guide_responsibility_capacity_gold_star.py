@@ -67,7 +67,17 @@ def test_gold_star_fixture_links_to_immutable_near_miss_baseline():
     assert record["provenance"]["additional_near_miss_fixture"] == (
         "tests/fixtures/general-guide-responsibility-capacity-nearmiss-runtime-2026-12-16.json"
     )
-    assert record["provenance"]["screenshot_sha256"] == runtime["source"]["sha256"]
+    packet = _load(
+        ROOT / "docs/qa/owner_approval_packets/general-guide-responsibility-capacity-gold-star-2026-12-16.json"
+    )
+    approved_screenshot_sha = record["provenance"]["screenshot_sha256"]
+    assert approved_screenshot_sha == (
+        "f65561d7388fc7ccd099e49a84edcf3724a3c1b5b51ed1145cba1dcd60d485fc"
+    )
+    assert approved_screenshot_sha in packet["stage2_outcome_acceptance"]["accepted_evidence_ref"]
+    # The later runtime screenshot is a separate immutable near-miss artifact,
+    # not the Stage 1 screenshot that Gerald reviewed and approved.
+    assert approved_screenshot_sha != runtime["source"]["sha256"]
 
 
 def test_canonical_registry_records_owner_approved_exact_question_gold_star():
