@@ -5,7 +5,7 @@
 
 ## Governing distinction
 
-A visitor's explicit elevation instruction is authentic owner approval and must be preserved as provenance. Approval is not proof of quality: it is not, by itself, proof that the answer meets the project's intellectual Gold Star standard. The approval record, quality verdict, engineering admission, and runtime authority are separate axes.
+A visitor's explicit elevation instruction is authentic owner approval and must be preserved as provenance. Approval is not proof of quality by itself; the answer must still satisfy the published rubric and its evidence thresholds. Gerald is the sole final adjudicator. The rubric-grounded assessment, owner decision, engineering admission, and runtime authority remain distinct evidence axes, not separate approval authorities.
 
 Never erase or rewrite the fact that an owner approved a response. If later review establishes that the answer falls below the standard, preserve its historical approval and evidence, but revoke its present quality standing and all Gold Star-derived eligibility until it is rebuilt and reviewed.
 
@@ -31,15 +31,15 @@ Track at least these independent states:
 3. **Engineering admission:** preflight / validated / merged / deployed / live verified.
 4. **Runtime authority:** exact-answer / active contributor / deterministic fallback / transfer / standalone / none, each independently authorized.
 
-A response must not be described as Gold Star quality unless the current quality adjudication is PASS. Owner approval cannot auto-promote quality status. Engineering checks cannot certify intellectual quality. A doorway or screenshot proves presentation/provenance, not response excellence.
+A response must not be described as Gold Star quality unless the current rubric assessment passes and Gerald explicitly approves elevation. Automated checks validate the assessment's completeness, thresholds, hashes, provenance, and authority boundaries; they do not create a second decision-maker. Engineering checks cannot certify intellectual quality. A doorway or screenshot proves presentation/provenance, not response excellence.
 
 ## Fail-closed behavior
 
 - A failed quality adjudication disables Gold Star quality standing, answer/learning/fallback/transfer eligibility, and any rating presented as current.
 - Preserve frozen original answer, approval evidence, screenshot provenance, and doorway as historical evidence.
-- Do not quietly edit a frozen response. Rebuild as a separately versioned candidate; then run blind/independent quality review, task-fit and evidence review, canonical doorway review, negative/contamination controls, and user review of the replacement.
+- Do not quietly edit a frozen response. Rebuild as a separately versioned candidate; then prepare a fresh rubric-grounded quality assessment, obtain Gerald's explicit final adjudication, and run task-fit/evidence, canonical doorway, and negative/contamination controls.
 - Keep original benchmark identity and historical status visible. Use an explicit quality disposition rather than silently changing approval history.
-- Quality ratings must name reviewer, date, rubric version, evidence basis, and whether it is an assistant assessment or user score. A numeric score without criterion-level rationale is not a valid Gold Star verdict.
+- Quality assessments must identify the assessment preparer, owner adjudicator, adjudication date, rubric version, evidence basis, and whether a numeric rating is an assistant assessment or user score. A numeric score without criterion-level rationale is not a valid Gold Star verdict.
 
 ## Discernment-under-overload re-adjudication
 
