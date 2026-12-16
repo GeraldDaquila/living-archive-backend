@@ -17790,6 +17790,9 @@ async def _use_send_exact_gold_star_json(send, payload, standard):
     from gold_star_exact_answer_delivery import enforce_exact_gold_star_delivery
 
     safe = enforce_exact_gold_star_delivery(dict(payload), standard)
+    # Keep the public response/answer aliases coherent on the direct fast path.
+    if "response" in safe:
+        safe["answer"] = safe["response"]
     safe["deployment_commit_sha"] = os.environ.get("RENDER_GIT_COMMIT", "").strip()
     safe = _gold_star_attach_route_context(
         safe, str(safe.get("query") or ""), "guide_exact_gold_star_fast_path"
