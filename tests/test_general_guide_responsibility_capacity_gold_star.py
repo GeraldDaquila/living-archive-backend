@@ -31,6 +31,13 @@ def test_revised_gold_star_closes_the_structural_gaps_without_runtime_authority(
     assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
     assert record["runtime_transfer"] is False
     for phrase in (
+        "proportionate answerability for the effects of your choices",
+        "awareness of impact",
+        "enduring commitment",
+        "integration of knowledge and action",
+        "before acting, ask",
+        "while acting, explain relevant choices",
+        "after acting, examine the effects",
         "an obligation identifies a duty",
         "accountability means being answerable",
         "proportionate repair",
@@ -153,3 +160,15 @@ def test_exact_responsibility_query_returns_corrected_release_before_provider(mo
     assert result["provider"] == "gold_standard_registry"
     assert result["doorway_title"] == ""
     assert result["doorway_url"] == ""
+
+
+def test_candidate_opens_with_governing_principle_and_operational_cycle():
+    record = _load(GOLD)
+    answer = re.sub(r"[*_`]", "", record["expected_response"]).casefold()
+    assert answer.index("proportionate answerability") < answer.index("three connected practices")
+    assert answer.index("before acting, ask") < answer.index("while acting, explain") < answer.index("after acting, examine")
+    assert "awareness without action remains observation" in answer
+    assert "commitment without judgment can become rigid" in answer
+    assert record["status"] == "PENDING_GOLD_STAR_QUALITY_REVIEW"
+    assert record["independent_quality_review_status"] == "PENDING"
+
