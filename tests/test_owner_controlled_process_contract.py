@@ -85,23 +85,31 @@ def test_stage2_accepts_explicit_owner_approval_bound_to_retested_commit():
     ) == []
 
 
-def test_gold_star_elevation_requires_independent_admission_and_runtime_gates():
+def test_gold_star_elevation_requires_owner_adjudication_and_runtime_gates():
     errors = contract.validate_transition(
         "STAGE2_AUTHORIZED", "GOLD_STAR_ELEVATED",
         {"stage2_authorized": True},
     )
     assert any("registry admission" in error for error in errors)
-    assert any("independent quality review" in error for error in errors)
+    assert any("owner's final quality adjudication" in error for error in errors)
     assert any("runtime authority" in error for error in errors)
 
 
+def test_gold_star_elevation_passes_when_owner_adjudication_and_gates_pass():
+    assert contract.validate_transition(
+        "STAGE2_AUTHORIZED", "GOLD_STAR_ELEVATED",
+        {
+            "stage2_authorized": True,
+            "registry_admission_passed": True,
+            "owner_quality_adjudication_passed": True,
+            "runtime_authority_checks_passed": True,
+        },
+    ) == []
+
+
 def test_skipping_owner_retest_or_stage2_is_forbidden():
-    assert contract.validate_transition(
-        "STAGE1_MERGED", "STAGE2_AUTHORIZED", {}
-    )
-    assert contract.validate_transition(
-        "OWNER_RETEST_PENDING", "GOLD_STAR_ELEVATED", {}
-    )
+    assert contract.validate_transition("STAGE1_MERGED", "STAGE2_AUTHORIZED", {})
+    assert contract.validate_transition("OWNER_RETEST_PENDING", "GOLD_STAR_ELEVATED", {})
 
 
 def test_stage1_sequence_is_fixed_and_ordered():

@@ -1,9 +1,9 @@
-#!/usr/bin/env python3
 """Executable guardrails for the owner-controlled two-stage Gold Star process.
 
 Stage 1 is an engineering/retest lane: repair -> preflight -> merge -> deploy
-and verify -> owner retest. Stage 2 is a separate, explicitly owner-authorized
-Gold Star elevation lane. Stage 1 must never depend on Stage 2 approval.
+and verify -> owner retest. Stage 2 is the owner's explicit final adjudication
+plus evidence-based admission checks. There is no separate independent-review
+authority or approval hop.
 """
 from __future__ import annotations
 
@@ -89,8 +89,8 @@ def validate_transition(current: str, target: str, evidence: dict) -> list[str]:
             errors.append("Gold Star elevation requires completed Stage 2 owner authorization")
         if evidence.get("registry_admission_passed") is not True:
             errors.append("Gold Star elevation requires registry admission pass")
-        if evidence.get("independent_quality_review_passed") is not True:
-            errors.append("Gold Star elevation requires independent quality review")
+        if evidence.get("owner_quality_adjudication_passed") is not True:
+            errors.append("Gold Star elevation requires the owner's final quality adjudication")
         if evidence.get("runtime_authority_checks_passed") is not True:
             errors.append("Gold Star elevation requires runtime authority checks")
 

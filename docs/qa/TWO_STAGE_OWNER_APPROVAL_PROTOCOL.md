@@ -25,15 +25,15 @@ Stage 1 does not grant Gold Star number, general exact-answer authority, active 
 
 Stage 2 starts only after Gerald has reviewed the actual Stage 1 visitor-facing result and explicitly directs elevation (for example, “elevate to Gold Star”).
 
-The approval must be bound to the exact retested commit and visitor evidence. Only then may Gold Star admission proceed, subject to all existing independent quality, provenance, question-family, registry, runtime-authority, CI, and release gates.
+The approval is bound to the exact retested commit and visitor evidence. Automated admission checks validate registry integrity, response/question hashes, published rubric thresholds, provenance, question-family boundaries, and runtime-authority limits. Gerald's explicit Stage 2 instruction is the sole final quality adjudication and owner approval. There is no independent-review role, second reviewer sign-off, or additional human approval gate.
 
-If Gerald has not explicitly approved elevation, the candidate remains unelevated. Do not infer consent from any technical result.
+If an automated check identifies a concrete evidence or implementation defect, repair that defect and rerun the check. Do not turn a missing reviewer into a blocker or add a circular approval dependency.
 
 ## Executable enforcement
 
-`scripts/owner_controlled_process_contract.py` and `tests/test_owner_controlled_process_contract.py` encode and test the state ordering, Stage 1 independence, exact-deployment binding, and explicit Stage 2 owner-approval boundary. The Gold Star Elevation Orchestrator runs these tests during preflight.
+`scripts/owner_controlled_process_contract.py` and `tests/test_owner_controlled_process_contract.py` encode and test the state ordering, Stage 1 independence, exact-deployment binding, explicit Stage 2 owner approval, and automated evidence/runtime boundaries. The Gold Star Elevation Orchestrator runs these tests during preflight.
 
-The artifact-bound approval packet validator (`scripts/validate_two_stage_approval.py`) remains an admission-evidence validator for registry transitions. Its internal packet field names are schema labels, not permission to insert a new approval checkpoint into Stage 1 or to change the owner-controlled process above. It must never be used to block a Stage 1 code merge that is ready for owner retest.
+The artifact-bound approval packet validator (`scripts/validate_two_stage_approval.py`) remains an evidence validator for registry transitions. Its internal packet field names are schema labels, not permission to insert a new approval checkpoint into Stage 1 or to change the owner-controlled process above. It must never be used to block a Stage 1 code merge that is ready for owner retest.
 
 ## Non-negotiable rules
 
@@ -41,6 +41,6 @@ The artifact-bound approval packet validator (`scripts/validate_two_stage_approv
 2. Never hold Stage 1 hostage to Stage 2.
 3. Never start Stage 2 without Gerald's explicit approval after owner retest.
 4. Never skip the exact-deployment verification before calling a result retestable.
-5. Never elevate a candidate because CI is green, a PR is merged, a deployment is live, or the assistant recommends it.
+5. Never elevate a candidate because CI is green, a PR is merged, a deployment is live, or the assistant recommends it; only Gerald's explicit Stage 2 instruction authorizes elevation.
 6. Preserve approved Gold Stars, canonical exact-answer authority, deterministic fallback, and near-miss exemplars unless Gerald explicitly authorizes a change.
 7. Do not alter this process without Gerald's explicit approval.
