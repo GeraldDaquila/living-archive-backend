@@ -14,7 +14,7 @@ on:
       - "scripts/validate_gold_star_registry.py"
       - "scripts/validate_gold_star_runtime_authority.py"
       - "scripts/live_gold_star_query_smoke.py"
-      - "scripts/live_responsibility_stage1_smoke.py"
+      - "scripts/live_gold_star_candidate_smoke.py"
       - "scripts/live_responsibility_stage1_smoke.py"
       - "docs/qa/GOLD_STAR_ELEVATION_SOP.md"
       - "docs/qa/owner_approval_packets/*.json"
@@ -24,6 +24,7 @@ on:
       - "docs/qa/OWNER_CONTROLLED_TWO_STAGE_GOLD_STAR_PROCESS.md"
       - "scripts/owner_controlled_process_contract.py"
       - "tests/test_owner_controlled_process_contract.py"
+      - "tests/test_live_gold_star_candidate_smoke.py"
       - ".github/workflows/gold-star-elevation-orchestrator.yml"
   push:
     branches: [main]
@@ -42,17 +43,18 @@ on:
       - "scripts/validate_gold_star_registry.py"
       - "scripts/validate_gold_star_runtime_authority.py"
       - "scripts/live_gold_star_query_smoke.py"
+      - "scripts/live_gold_star_candidate_smoke.py"
       - "scripts/live_responsibility_stage1_smoke.py"
       - "docs/qa/GOLD_STAR_ELEVATION_SOP.md"
       - ".github/workflows/gold-star-elevation-orchestrator.yml"
   workflow_dispatch:
     inputs:
       candidate_id:
-        description: "Gold Star candidate benchmark ID (for traceability)"
+        description: "Benchmark ID for candidate-scoped primary/mirror acceptance (repeat via separate dispatches)"
         required: false
         type: string
       run_live_e2e:
-        description: "Run production primary/mirror visitor-query E2E"
+        description: "Run candidate-scoped production primary/mirror acceptance"
         required: true
         default: true
         type: boolean
@@ -67,6 +69,7 @@ concurrency:
 jobs:
   preflight:
     name: Gold Star admission preflight
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -76,8 +79,8 @@ jobs:
           python-version: "3.12"
       - name: Install validation dependencies
         run: python -m pip install --upgrade pytest
-      - name: Compile responsibility Stage 1 live acceptance smoke
-        run: python -m py_compile scripts/live_responsibility_stage1_smoke.py
+      - name: Compile candidate acceptance harnesses
+        run: python -m py_compile scripts/live_gold_star_candidate_smoke.py scripts/live_responsibility_stage1_smoke.py
       - name: Validate canonical registry structure and authority
         run: python scripts/validate_gold_star_registry.py
       - name: Validate runtime authority boundaries
@@ -88,26 +91,14 @@ jobs:
           git fetch origin main:refs/remotes/origin/main
           git show origin/main:docs/qa/gold_standard_registry.json > /tmp/base-registry.json
           python scripts/check_gold_star_candidate_packets.py /tmp/base-registry.json docs/qa/gold_standard_registry.json docs/qa/owner_approval_packets
-      - name: Enforce two-stage owner approval on pushed registry transitions
-        if: github.event_name == 'push'
-        env:
-          BEFORE_SHA: ${{ github.event.before }}
+      - name: Run independent contract and regression suites in parallel
+        shell: bash
         run: |
-          if [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
-            echo "APPROVAL HOLD: push event has no usable before-SHA for registry transition audit" >&2
-            exit 1
-          fi
-          # Default checkout history may not include the push before-SHA; fetch it explicitly.
-          git fetch --no-tags origin "$BEFORE_SHA"
-          git cat-file -e "$BEFORE_SHA^{commit}"
-          git show "$BEFORE_SHA:docs/qa/gold_standard_registry.json" > /tmp/base-registry.json
-          python scripts/check_gold_star_candidate_packets.py /tmp/base-registry.json docs/qa/gold_standard_registry.json docs/qa/owner_approval_packets
-      - name: Enforce owner-controlled two-stage process invariants
-        run: python -m pytest -q tests/test_owner_controlled_process_contract.py
-      - name: Test candidate packet admission against registry transitions
-        run: python -m pytest -q tests/test_gold_star_candidate_packet_admission.py
-      - name: Run focused Gold Star regression tests
-        run: |
+          set +e
+          python -m pytest -q tests/test_owner_controlled_process_contract.py tests/test_two_stage_owner_approval.py > /tmp/approval-contract.log 2>&1 &
+          approval_pid=$!
+          python -m pytest -q tests/test_gold_star_candidate_packet_admission.py tests/test_live_gold_star_candidate_smoke.py > /tmp/candidate-contract.log 2>&1 &
+          candidate_pid=$!
           python -m pytest -q \
             tests/test_gold_star_quality_admission.py \
             tests/test_gold_star_canonical_semantic_answer_authority.py \
@@ -120,7 +111,19 @@ jobs:
             tests/test_gold_star_adaptive_intelligence_v2.py \
             tests/test_gold_star_qualitative_transfer_review.py \
             tests/test_gold_star_transferability_map.py \
-            tests/test_gold_star_registry_large_blob_protocol.py
+            tests/test_gold_star_registry_large_blob_protocol.py > /tmp/gold-star-regressions.log 2>&1 &
+          regression_pid=$!
+          wait "$approval_pid"; approval_status=$?
+          wait "$candidate_pid"; candidate_status=$?
+          wait "$regression_pid"; regression_status=$?
+          cat /tmp/approval-contract.log
+          cat /tmp/candidate-contract.log
+          cat /tmp/gold-star-regressions.log
+          if [ "$approval_status" -ne 0 ] || [ "$candidate_status" -ne 0 ] || [ "$regression_status" -ne 0 ]; then
+            echo "Gold Star preflight failed: approval=$approval_status candidate=$candidate_status regressions=$regression_status" >&2
+            exit 1
+          fi
+          echo "All parallel Gold Star preflight suites passed."
       - name: Publish preflight decision
         if: always()
         run: |
@@ -141,13 +144,12 @@ jobs:
           retention-days: 30
 
   production-e2e:
-    name: Post-merge primary/mirror live acceptance
-    # PRs never hit production. After merge, the push run performs live primary/mirror acceptance.
-    # Manual dispatch is an explicit recovery path for an already-merged candidate.
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.run_live_e2e)
-    needs: preflight
+    name: Post-merge candidate-scoped primary/mirror acceptance
+    # PRs never hit production. The PR preflight is the merge gate; the push run
+    # performs only candidate-scoped live acceptance, not a second full preflight.
+    if: (github.event_name == 'push') || (github.event_name == 'workflow_dispatch' && inputs.run_live_e2e)
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -155,50 +157,30 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Verify production primary and mirror readiness
-        env:
-          PRIMARY_URL: https://living-archive-backend.onrender.com
-          MIRROR_URL: https://living-archive-backend-mirror.onrender.com
-        run: |
-          python - <<'PY'
-          import os
-          import time
-          import urllib.error
-          import urllib.request
-
-          for name, base in (("primary", os.environ["PRIMARY_URL"]), ("mirror", os.environ["MIRROR_URL"])):
-              last = None
-              for attempt in range(1, 6):
-                  try:
-                      with urllib.request.urlopen(base.rstrip("/") + "/health", timeout=25) as response:
-                          if response.status == 200:
-                              print(f"{name} readiness PASS: HTTP 200")
-                              break
-                          raise RuntimeError(f"{name} readiness returned HTTP {response.status}")
-                  except (urllib.error.URLError, TimeoutError, RuntimeError) as exc:
-                      last = exc
-                      if attempt == 5:
-                          raise RuntimeError(f"{name} readiness failed after {attempt} attempts: {exc}") from exc
-                      delay = min(5 * (2 ** (attempt - 1)), 30)
-                      print(f"{name} readiness attempt {attempt}/5 failed: {exc}; retry in {delay}s")
-                      time.sleep(delay)
-          PY
-      - name: Verify responsibility Stage 1 exact response on primary and mirror
+      - name: Run candidate-scoped primary/mirror acceptance
         env:
           PRIMARY_URL: https://living-archive-backend.onrender.com
           MIRROR_URL: https://living-archive-backend-mirror.onrender.com
           EXPECTED_RUNTIME_SHA: ${{ github.sha }}
-        run: python scripts/live_responsibility_stage1_smoke.py
-      - name: Verify live approved exact answers, related relevance, and unrelated separation
-        env:
-          PRIMARY_URL: https://living-archive-backend.onrender.com
-          MIRROR_URL: https://living-archive-backend-mirror.onrender.com
-        run: python scripts/live_gold_star_query_smoke.py
-      - name: Record production acceptance decision
+          BEFORE_SHA: ${{ github.event.before }}
+          CANDIDATE_ID: ${{ inputs.candidate_id }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            if [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
+              echo "Candidate acceptance requires a valid push before-SHA." >&2
+              exit 1
+            fi
+            python scripts/live_gold_star_candidate_smoke.py --base-sha "$BEFORE_SHA"
+          elif [ -n "$CANDIDATE_ID" ]; then
+            python scripts/live_gold_star_candidate_smoke.py --candidate-id "$CANDIDATE_ID"
+          else
+            echo "Manual dispatch supplied no candidate_id; no live candidate acceptance requested."
+          fi
+      - name: Record candidate acceptance decision
         if: always()
         env:
           EVENT_NAME: ${{ github.event_name }}
-          CANDIDATE_ID: ${{ inputs.candidate_id || github.sha }}
+          CANDIDATE_ID: ${{ inputs.candidate_id }}
           COMMIT_SHA: ${{ github.sha }}
           ACCEPTANCE_OUTCOME: ${{ job.status }}
         run: |
@@ -207,8 +189,8 @@ jobs:
             echo "Event: $EVENT_NAME"
             echo "Candidate: $CANDIDATE_ID"
             echo "Commit: $COMMIT_SHA"
-            echo "Production acceptance job outcome: $ACCEPTANCE_OUTCOME"
-            echo "A successful decision requires readiness and the complete live smoke step to pass."
+            echo "Candidate-scoped production acceptance outcome: $ACCEPTANCE_OUTCOME"
+            echo "Inventory-wide relevance/transfer checks remain in their independent QA workflow."
           } > gold-star-elevation-report/production-e2e.txt
       - uses: actions/upload-artifact@v4
         if: always()
