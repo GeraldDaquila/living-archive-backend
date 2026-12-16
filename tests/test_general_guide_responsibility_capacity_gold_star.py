@@ -127,3 +127,28 @@ def test_owner_authorized_exact_query_release_serves_corrected_answer_without_go
     assert release["expected_doorway"] is None
     # The quality candidate remains pending and is not silently admitted.
     assert candidate["status"] == "PENDING_GOLD_STAR_QUALITY_REVIEW"
+
+
+def test_exact_responsibility_query_returns_corrected_release_before_provider(monkeypatch):
+    from general_guide_gold_standards import resolve_exact_gold_standard
+    import general_guide_composition as composition
+
+    query = "What does it mean to become more capable of responsibility?"
+    expected = _load(GOLD)["expected_response"]
+    resolved = resolve_exact_gold_standard(query)
+    assert resolved is not None
+    assert resolved["benchmark_id"] == (
+        "general-guide-responsibility-capacity-exact-query-release-2026-12-16"
+    )
+    assert resolved["status"] == "USER_APPROVED_RELEASE_CANDIDATE"
+    assert resolved["expected_response"] == expected
+
+    def provider_must_not_be_called(**kwargs):
+        raise AssertionError("Provider generation must not replace the exact-query release.")
+
+    monkeypatch.setattr(composition, "route_with_model_bank", provider_must_not_be_called)
+    result = composition.compose(use_core=object(), query=query, context_data={})
+    assert result["response"] == expected
+    assert result["provider"] == "gold_standard_registry"
+    assert result["doorway_title"] == ""
+    assert result["doorway_url"] == ""
