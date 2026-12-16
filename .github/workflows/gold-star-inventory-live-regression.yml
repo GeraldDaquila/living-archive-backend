@@ -1,0 +1,29 @@
+name: Gold Star inventory-wide live regression
+
+on:
+  # Deliberate manual execution: this broad suite is diagnostic and must not
+  # become a gate on an individual candidate's two-stage elevation.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gold-star-inventory-live-regression
+  cancel-in-progress: false
+
+jobs:
+  inventory-live-regression:
+    name: Inventory-wide primary/mirror relevance and transfer regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run complete approved-answer and relevance inventory against primary and mirror
+        env:
+          PRIMARY_URL: https://living-archive-backend.onrender.com
+          MIRROR_URL: https://living-archive-backend-mirror.onrender.com
+        run: python scripts/live_gold_star_query_smoke.py
