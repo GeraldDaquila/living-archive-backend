@@ -790,8 +790,9 @@ def validate_exact_query_release_candidates(registry, records):
             and family_review.get("classification") == "NEW_QUESTION_FAMILY"
         )
 
+        is_stage1_retest = candidate.get("status") == "OWNER_AUTHORIZED_STAGE_1_RETEST"
         common_valid = (
-            candidate.get("status") == "USER_APPROVED_RELEASE_CANDIDATE"
+            candidate.get("status") in {"USER_APPROVED_RELEASE_CANDIDATE", "OWNER_AUTHORIZED_STAGE_1_RETEST"}
             and candidate.get("runtime_transfer") is False
             and capabilities.get("generation_class") == "exact_query_release_candidate"
             and capabilities.get("exact_answer_authority") is True
@@ -799,13 +800,41 @@ def validate_exact_query_release_candidates(registry, records):
             and capabilities.get("deterministic_fallback_eligible") is False
             and bool(str(candidate.get("expected_response") or "").strip())
             and bool(question)
-            and candidate.get("user_reviewed_response") is True
-            and candidate.get("explicit_user_elevation_approval") is True
-            and bool(str(candidate.get("elevation_approval_evidence") or "").strip())
-            and candidate.get("freeze_policy") == "immutable_exact_query_release_candidate"
+            and (
+                (
+                    candidate.get("status") == "USER_APPROVED_RELEASE_CANDIDATE"
+                    and candidate.get("user_reviewed_response") is True
+                    and candidate.get("explicit_user_elevation_approval") is True
+                    and bool(str(candidate.get("elevation_approval_evidence") or "").strip())
+                    and candidate.get("freeze_policy") == "immutable_exact_query_release_candidate"
+                )
+                or (
+                    is_stage1_retest
+                    and candidate.get("user_reviewed_response") is False
+                    and candidate.get("user_authorized_for_stage_1_retest") is True
+                    and bool(str(candidate.get("user_authorized_at") or "").strip())
+                    and bool(str(candidate.get("authorization_evidence") or "").strip())
+                    and candidate.get("explicit_user_elevation_approval") is False
+                    and candidate.get("freeze_policy") == "immutable_exact_query_stage_1_release_candidate"
+                    and capabilities.get("exact_question_only_serving") is True
+                    and capabilities.get("doorway_authority") is False
+                    and capabilities.get("structural_learning_authority") is False
+                )
+            )
         )
 
-        if is_new_family:
+        if is_stage1_retest:
+            stage1_valid = (
+                not predecessor_id
+                and not is_new_family
+                and question not in approved_questions
+                and candidate.get("expected_doorway") is None
+                and candidate.get("doorway_status") == "OBSERVED_UNVERIFIED_NOT_APPROVED"
+                and candidate.get("numbering_status") == "NOT_APPLICABLE_RELEASE_CANDIDATE"
+            )
+            if not common_valid or not stage1_valid:
+                fail(f"{benchmark_id} has invalid owner-authorized Stage 1 exact-query authority")
+        elif is_new_family:
             doorway = candidate.get("expected_doorway")
             provenance = candidate.get("provenance")
             verification = (
