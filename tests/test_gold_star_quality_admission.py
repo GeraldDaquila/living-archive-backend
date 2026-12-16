@@ -64,7 +64,7 @@ def test_missing_or_malformed_canonical_ledger_fails_closed_for_known_id(tmp_pat
         "status": "USER_APPROVED_GOLD_STANDARD",
     })
 
-def passed_v3():
+def passed_v3(question="reviewed question", answer="reviewed answer"):
     import hashlib
     scores = {d: 4.6 for d in DIMENSIONS}
     for d in ("question_fit_and_competence", "discernment_and_epistemic_integrity", "resolution_and_practical_utility"):
@@ -78,8 +78,8 @@ def passed_v3():
         "criterion_level_rationale": "The answer states a clear thesis, develops a distinct mechanism, resolves the actual inquiry, identifies limitations, and exceeds generic treatment through grounded synthesis.",
         "dimension_scores": scores,
         "dimension_rationales": rationales,
-        "response_sha256": hashlib.sha256(b"reviewed answer").hexdigest(),
-        "question_sha256": hashlib.sha256(b"reviewed question").hexdigest(),
+        "response_sha256": hashlib.sha256(answer.encode("utf-8")).hexdigest(),
+        "question_sha256": hashlib.sha256(question.encode("utf-8")).hexdigest(),
         "evidence_basis": "Claims are grounded in reviewed source material; interpretive claims are marked and bounded.",
         "question_fit_summary": "The answer directly addresses the visitor's stated intent and delivers the requested explanatory resolution."
     }
