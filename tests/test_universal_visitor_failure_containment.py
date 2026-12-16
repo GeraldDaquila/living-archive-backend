@@ -238,11 +238,12 @@ def test_exact_gold_star_is_served_before_retrieval_and_composition(monkeypatch)
     monkeypatch.setattr(main, "_use_request_boundary", forbidden_inner_boundary)
     delivered = {}
 
-    async def capture_sender(send, payload, status_code=200):
+    async def capture_sender(send, payload, exact_standard):
         delivered["payload"] = dict(payload)
-        delivered["status"] = status_code
+        delivered["standard"] = exact_standard
+        delivered["status"] = 200
         body = json.dumps(payload).encode("utf-8")
-        await send({"type": "http.response.start", "status": status_code, "headers": [(b"content-type", b"application/json")]})
+        await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"application/json")]})
         await send({"type": "http.response.body", "body": body, "more_body": False})
 
     monkeypatch.setattr(main, "_use_send_exact_gold_star_json", capture_sender)
