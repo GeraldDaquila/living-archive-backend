@@ -30,7 +30,7 @@ def test_revised_gold_star_closes_the_structural_gaps_without_runtime_authority(
     assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
     assert record["runtime_transfer"] is False
     for phrase in (
-        "an obligation identifies a duty",
+        "an **obligation** identifies a duty",
         "accountability means being answerable",
         "proportionate repair",
         "knowledge, authority, or resources",
@@ -48,9 +48,15 @@ def test_gold_star_fixture_links_to_immutable_near_miss_baseline():
     assert record["provenance"]["original_near_miss_fixture"] == (
         "tests/fixtures/general-guide-responsibility-capacity-nearmiss-2026-12-16.json"
     )
-    assert record["provenance"]["screenshot_sha256"] == (
+    original = _load(NEAR_MISS)
+    runtime = _load(RUNTIME_NEAR_MISS)
+    assert original["source"]["sha256"] == (
         "153e55107cd43ca92b1214fa417e340063e086035e2952abd21d4fea40986b20"
     )
+    assert record["provenance"]["additional_near_miss_fixture"] == (
+        "tests/fixtures/general-guide-responsibility-capacity-nearmiss-runtime-2026-12-16.json"
+    )
+    assert record["provenance"]["screenshot_sha256"] == runtime["source"]["sha256"]
 
 
 def test_canonical_registry_keeps_candidate_pending_and_non_runtime():
@@ -84,7 +90,7 @@ def test_corrected_candidate_calibrates_responsibility_and_makes_it_observable()
     answer = record["expected_response"].casefold()
     for phrase in (
         "not simply taking on more tasks",
-        "an obligation identifies a duty",
+        "an **obligation** identifies a duty",
         "accountability means being answerable",
         "proportionate repair",
         "authority, or resources",
