@@ -64,7 +64,7 @@ def test_missing_or_malformed_canonical_ledger_fails_closed_for_known_id(tmp_pat
         "status": "USER_APPROVED_GOLD_STANDARD",
     })
 
-def passed_v3():
+def passed_v3(question="reviewed question", answer="reviewed answer"):
     import hashlib
     scores = {d: 4.6 for d in DIMENSIONS}
     for d in ("question_fit_and_competence", "discernment_and_epistemic_integrity", "resolution_and_practical_utility"):
@@ -78,27 +78,54 @@ def passed_v3():
         "criterion_level_rationale": "The answer states a clear thesis, develops a distinct mechanism, resolves the actual inquiry, identifies limitations, and exceeds generic treatment through grounded synthesis.",
         "dimension_scores": scores,
         "dimension_rationales": rationales,
-        "response_sha256": hashlib.sha256(b"reviewed answer").hexdigest(),
-        "question_sha256": hashlib.sha256(b"reviewed question").hexdigest(),
+        "response_sha256": hashlib.sha256(answer.encode("utf-8")).hexdigest(),
+        "question_sha256": hashlib.sha256(question.encode("utf-8")).hexdigest(),
         "evidence_basis": "Claims are grounded in reviewed source material; interpretive claims are marked and bounded.",
         "question_fit_summary": "The answer directly addresses the visitor's stated intent and delivers the requested explanatory resolution."
     }
+
+
+def _write_valid_stage2_packet(packet_dir, benchmark_id, query):
+    import json
+    sha = "a" * 40
+    evidence_ref = "owner-retest://fixture/stage1"
+    packet = {
+        "protocol_version": "1.0", "change_id": benchmark_id,
+        "stage1_change_approval": {"decision":"APPROVE_CHANGE","owner":"Gerald Daquila",
+            "timestamp":"2026-12-16T02:29:15Z","approved_artifact_sha":sha},
+        "bake": {"application_sha":sha,"build_id":"build-fixture","environment":"production-primary",
+            "visitor_query":query,"visitor_route":"POST /api/query","evidence_ref":evidence_ref,
+            "registry_source_sha":"b"*40,"projection_sha":"c"*40},
+        "stage2_outcome_acceptance": {"decision":"ELEVATE_TO_GOLD_STAR","owner":"Gerald Daquila",
+            "timestamp":"2026-12-16T10:52:56+08:00","accepted_application_sha":sha,
+            "accepted_build_id":"build-fixture","accepted_evidence_ref":evidence_ref,
+            "accepted_environment":"production-primary","accepted_visitor_query":query,
+            "accepted_visitor_route":"POST /api/query","accepted_registry_source_sha":"b"*40,
+            "accepted_projection_sha":"c"*40,"outcome_notes":"Owner explicitly approved after live retest."},
+    }
+    (packet_dir / f"{benchmark_id}.json").write_text(json.dumps(packet), encoding="utf-8")
+
 
 def test_complete_v3_pass_requires_user_elevation_and_rubric_evidence(tmp_path, monkeypatch):
     import json
     import gold_star_quality_admission as admission
     benchmark_id = "complete-v3-pass-canonical-identity"
-    adjudication = passed_v3()
+    query = "Reviewed readiness question"
+    answer = "Reviewed readiness answer"
+    adjudication = passed_v3(query, answer)
     approval = {"explicit_user_elevation_approval": True,
                 "elevation_approval_evidence": "Explicit user elevation recorded after answer review."}
-    canonical = {"records": [{"benchmark_id": benchmark_id,
+    canonical = {"records": [{"benchmark_id": benchmark_id, "query": query, "expected_response": answer,
         "status": "USER_APPROVED_GOLD_STANDARD", **approval,
         "quality_adjudication": adjudication}]}
     ledger = tmp_path / "canonical.json"
     ledger.write_text(json.dumps(canonical), encoding="utf-8")
+    packets = tmp_path / "owner_approval_packets"; packets.mkdir()
+    _write_valid_stage2_packet(packets, benchmark_id, query)
     monkeypatch.setattr(admission, "CANONICAL_REGISTRY_PATH", ledger)
-    record = {"benchmark_id": benchmark_id, "status":"USER_APPROVED_GOLD_STANDARD",
-              **approval, "quality_adjudication": adjudication}
+    monkeypatch.setattr(admission, "OWNER_APPROVAL_PACKET_DIR", packets)
+    record = {"benchmark_id": benchmark_id, "query": query, "expected_response": answer,
+              "status":"USER_APPROVED_GOLD_STANDARD", **approval, "quality_adjudication": adjudication}
     assert gold_star_quality_admitted(record)
     assert not record.get("runtime_transfer", False)
     assert not (record.get("gold_star_capabilities") or {}).get("exact_answer_authority", False)
@@ -138,19 +165,25 @@ def test_quality_admission_is_independent_of_runtime_capability_flags(tmp_path, 
     import json
     import gold_star_quality_admission as admission
     benchmark_id = "quality-only-no-runtime-authority"
-    canonical = {"records": [{"benchmark_id": benchmark_id, "status": "USER_APPROVED_GOLD_STANDARD",
+    query = "Quality-only reviewed question"
+    answer = "Quality-only reviewed answer"
+    adjudication = passed_v3(query, answer)
+    canonical = {"records": [{"benchmark_id": benchmark_id, "query": query, "expected_response": answer, "status": "USER_APPROVED_GOLD_STANDARD",
         "explicit_user_elevation_approval": True,
         "elevation_approval_evidence": "Canonical user approval recorded separately.",
-        "quality_adjudication": passed_v3(), "gold_star_capabilities": {
+        "quality_adjudication": adjudication, "gold_star_capabilities": {
             "exact_answer_authority": False, "active_quality_contributor": False,
             "deterministic_fallback_eligible": False, "runtime_transfer": False}}]}
     ledger = tmp_path / "canonical.json"
     ledger.write_text(json.dumps(canonical), encoding="utf-8")
+    packets = tmp_path / "owner_approval_packets"; packets.mkdir()
+    _write_valid_stage2_packet(packets, benchmark_id, query)
     monkeypatch.setattr(admission, "CANONICAL_REGISTRY_PATH", ledger)
-    record = {"benchmark_id": benchmark_id, "status": "USER_APPROVED_GOLD_STANDARD",
+    monkeypatch.setattr(admission, "OWNER_APPROVAL_PACKET_DIR", packets)
+    record = {"benchmark_id": benchmark_id, "query": query, "expected_response": answer, "status": "USER_APPROVED_GOLD_STANDARD",
         "explicit_user_elevation_approval": True,
         "elevation_approval_evidence": "Approval recorded separately.",
-        "quality_adjudication": passed_v3(), "gold_star_capabilities": {
+        "quality_adjudication": adjudication, "gold_star_capabilities": {
             "exact_answer_authority": False, "active_quality_contributor": False,
             "deterministic_fallback_eligible": False, "runtime_transfer": False}}
     assert admission.gold_star_quality_admitted(record)
@@ -234,21 +267,26 @@ def test_v3_uses_owner_final_adjudication_not_independent_reviewer(tmp_path, mon
     import json
     import gold_star_quality_admission as admission
     benchmark_id = "owner-final-adjudication"
-    adjudication = passed_v3()
+    query = "Owner final reviewed question"
+    answer = "Owner final reviewed answer"
+    adjudication = passed_v3(query, answer)
     approval = {
         "explicit_user_elevation_approval": True,
         "elevation_approval_evidence": "Gerald explicitly instructed Gold Star elevation.",
     }
     ledger = tmp_path / "canonical.json"
     ledger.write_text(json.dumps({"records": [{
-        "benchmark_id": benchmark_id,
+        "benchmark_id": benchmark_id, "query": query, "expected_response": answer,
         "status": "USER_APPROVED_GOLD_STANDARD",
         **approval,
         "quality_adjudication": adjudication,
     }]}), encoding="utf-8")
+    packets = tmp_path / "owner_approval_packets"; packets.mkdir()
+    _write_valid_stage2_packet(packets, benchmark_id, query)
     monkeypatch.setattr(admission, "CANONICAL_REGISTRY_PATH", ledger)
+    monkeypatch.setattr(admission, "OWNER_APPROVAL_PACKET_DIR", packets)
     record = {
-        "benchmark_id": benchmark_id,
+        "benchmark_id": benchmark_id, "query": query, "expected_response": answer,
         "status": "USER_APPROVED_GOLD_STANDARD",
         **approval,
         "quality_adjudication": adjudication,
@@ -273,3 +311,114 @@ def test_v3_rejects_missing_or_invalid_owner_adjudication_date():
 def test_quality_admission_reads_authoritative_canonical_ledger_not_secondary_inventory():
     from pathlib import Path
     assert Path(CANONICAL_REGISTRY_PATH).name == "gold_standard_registry.json"
+
+
+def test_v3_runtime_requires_valid_stage2_packet_bound_to_exact_frozen_response(tmp_path, monkeypatch):
+    import hashlib
+    import json
+    import gold_star_quality_admission as admission
+
+    benchmark_id = "runtime-stage2-packet-bound"
+    query = "How can a person act wisely before they feel fully ready?"
+    answer = "A person should assess preparation, limits, proportionate action, and accountability."
+    adjudication = passed_v3()
+    adjudication["question_sha256"] = hashlib.sha256(query.encode("utf-8")).hexdigest()
+    adjudication["response_sha256"] = hashlib.sha256(answer.encode("utf-8")).hexdigest()
+    application_sha = "a" * 40
+    registry = {"records": [{
+        "benchmark_id": benchmark_id,
+        "query": query,
+        "expected_response": answer,
+        "status": "USER_APPROVED_GOLD_STANDARD",
+        "explicit_user_elevation_approval": True,
+        "elevation_approval_evidence": "Gerald explicitly directed Gold Star elevation after owner retest.",
+        "quality_adjudication": adjudication,
+    }]}
+    ledger = tmp_path / "gold_standard_registry.json"
+    ledger.write_text(json.dumps(registry), encoding="utf-8")
+    packets = tmp_path / "owner_approval_packets"
+    packets.mkdir()
+    monkeypatch.setattr(admission, "CANONICAL_REGISTRY_PATH", ledger)
+    monkeypatch.setattr(admission, "OWNER_APPROVAL_PACKET_DIR", packets)
+    record = registry["records"][0]
+
+    assert not admission.gold_star_quality_admitted(record)
+
+    evidence_ref = "owner-retest://stage1/screenshot-verified"
+    packet = {
+        "protocol_version": "1.0",
+        "change_id": benchmark_id,
+        "stage1_change_approval": {
+            "decision": "APPROVE_CHANGE",
+            "owner": "Gerald Daquila",
+            "timestamp": "2026-12-16T02:29:15Z",
+            "approved_artifact_sha": application_sha,
+        },
+        "bake": {
+            "application_sha": application_sha,
+            "build_id": "production-build-1",
+            "environment": "production-primary",
+            "visitor_query": query,
+            "visitor_route": "POST /api/query",
+            "evidence_ref": evidence_ref,
+            "registry_source_sha": "b" * 40,
+            "projection_sha": "c" * 40,
+        },
+        "stage2_outcome_acceptance": {
+            "decision": "ELEVATE_TO_GOLD_STAR",
+            "owner": "Gerald Daquila",
+            "timestamp": "2026-12-16T10:52:56+08:00",
+            "accepted_application_sha": application_sha,
+            "accepted_build_id": "production-build-1",
+            "accepted_evidence_ref": evidence_ref,
+            "accepted_environment": "production-primary",
+            "accepted_visitor_query": query,
+            "accepted_visitor_route": "POST /api/query",
+            "accepted_registry_source_sha": "b" * 40,
+            "accepted_projection_sha": "c" * 40,
+            "outcome_notes": "Owner explicitly reviewed the Stage 1 visitor result and directed elevation.",
+        },
+    }
+    (packets / f"{benchmark_id}.json").write_text(json.dumps(packet), encoding="utf-8")
+    assert admission.gold_star_quality_admitted(record)
+
+
+def test_v3_runtime_rejects_packet_for_different_question_or_unapproved_stage2(tmp_path, monkeypatch):
+    import hashlib
+    import json
+    import gold_star_quality_admission as admission
+
+    benchmark_id = "runtime-stage2-mismatch"
+    query = "Exact reviewed question"
+    answer = "Exact reviewed answer"
+    adjudication = passed_v3()
+    adjudication["question_sha256"] = hashlib.sha256(query.encode("utf-8")).hexdigest()
+    adjudication["response_sha256"] = hashlib.sha256(answer.encode("utf-8")).hexdigest()
+    sha = "d" * 40
+    evidence_ref = "owner-retest://evidence/2"
+    packet = {
+        "protocol_version": "1.0", "change_id": benchmark_id,
+        "stage1_change_approval": {"decision":"APPROVE_CHANGE","owner":"Gerald Daquila",
+            "timestamp":"2026-12-16T02:29:15Z","approved_artifact_sha":sha},
+        "bake": {"application_sha":sha,"build_id":"build-2","environment":"production-primary",
+            "visitor_query":"Different question","visitor_route":"POST /api/query",
+            "evidence_ref":evidence_ref,"registry_source_sha":"e"*40,"projection_sha":"f"*40},
+        "stage2_outcome_acceptance": {"decision":"HOLD","owner":"Gerald Daquila",
+            "timestamp":"2026-12-16T10:52:56+08:00","accepted_application_sha":sha,
+            "accepted_build_id":"build-2","accepted_evidence_ref":evidence_ref,
+            "accepted_environment":"production-primary","accepted_visitor_query":"Different question",
+            "accepted_visitor_route":"POST /api/query","accepted_registry_source_sha":"e"*40,
+            "accepted_projection_sha":"f"*40,"outcome_notes":"Not approved."},
+    }
+    packets = tmp_path / "owner_approval_packets"
+    packets.mkdir()
+    (packets / f"{benchmark_id}.json").write_text(json.dumps(packet), encoding="utf-8")
+    ledger = tmp_path / "gold_standard_registry.json"
+    record = {"benchmark_id":benchmark_id,"query":query,"expected_response":answer,
+        "status":"USER_APPROVED_GOLD_STANDARD","explicit_user_elevation_approval":True,
+        "elevation_approval_evidence":"An unstructured claim cannot replace the Stage 2 packet.",
+        "quality_adjudication":adjudication}
+    ledger.write_text(json.dumps({"records":[record]}), encoding="utf-8")
+    monkeypatch.setattr(admission,"CANONICAL_REGISTRY_PATH",ledger)
+    monkeypatch.setattr(admission,"OWNER_APPROVAL_PACKET_DIR",packets)
+    assert not admission.gold_star_quality_admitted(record)

@@ -83,6 +83,7 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
         if not isinstance(record, dict)
         or _normalize_question(record.get("query")) not in revoked_canonical_queries
     ]
+    from gold_star_quality_admission import gold_star_quality_admitted
     canonical_runtime_records = []
     for canonical_record in canonical_records:
         if not isinstance(canonical_record, dict):
@@ -90,6 +91,7 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
         capabilities = canonical_record.get("gold_star_capabilities") or {}
         if (
             canonical_record.get("status") == "USER_APPROVED_GOLD_STANDARD"
+            and gold_star_quality_admitted(canonical_record)
             and capabilities.get("exact_answer_authority") is True
             # Gold Star approval and exact-answer capability are the authority.
             # runtime_exact_query_authority was a second manually maintained

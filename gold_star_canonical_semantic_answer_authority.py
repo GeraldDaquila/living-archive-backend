@@ -29,40 +29,12 @@ QUALITY_BLOCKING_STATES = {
 
 
 def _current_quality_admitted(record: Dict[str, Any]) -> bool:
-    if record.get("status") in QUALITY_BLOCKING_STATES:
+    """Use the same canonical, artifact-bound admission contract as exact serving."""
+    try:
+        from gold_star_quality_admission import gold_star_quality_admitted
+        return bool(gold_star_quality_admitted(record))
+    except Exception:
         return False
-    adjudication = record.get("quality_adjudication")
-    if adjudication is None:
-        # Preserve pre-v2 canonical records during migration; they are not
-        # candidates for new admission. New approvals are independently gated
-        # by audit_gold_star_question_families.py.
-        return record.get("status") == "USER_APPROVED_GOLD_STANDARD"
-    if not isinstance(adjudication, dict):
-        return False
-    if adjudication.get("status") != "PASS_GOLD_STAR_QUALITY_REVIEW":
-        return False
-    if adjudication.get("rubric_version") != "GOLD_STAR_ADAPTIVE_INTELLIGENCE_STANDARD_V2":
-        return False
-    if adjudication.get("reviewed_by") not in {
-        "independent_quality_review",
-        "user_and_independent_quality_review",
-    }:
-        return False
-    if not __import__("re").fullmatch(r"\d{4}-\d{2}-\d{2}", str(adjudication.get("reviewed_at") or "")):
-        return False
-    if len(str(adjudication.get("criterion_level_rationale") or "").strip()) < 100:
-        return False
-    dimensions = {
-        "prose", "structure", "coherence", "question_fit_and_competence",
-        "discernment_and_epistemic_integrity", "resolution_and_practical_utility",
-        "continuity_and_developmental_value", "adaptive_learning_integrity",
-    }
-    scores = adjudication.get("dimension_scores")
-    if not isinstance(scores, dict) or set(scores) != dimensions:
-        return False
-    if any(type(score) not in (int, float) or score < 0 or score > 5 for score in scores.values()):
-        return False
-    return min(scores.values()) >= 3.5 and sum(scores.values()) / len(scores) >= 4.5
 
 
 def _eligible(record: Dict[str, Any]) -> bool:

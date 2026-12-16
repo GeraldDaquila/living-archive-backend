@@ -2,6 +2,7 @@
 from __future__ import annotations
 import re
 import math
+import hashlib
 from datetime import date
 from pathlib import Path
 import json
@@ -18,6 +19,7 @@ CRITICAL_DIMENSIONS = frozenset({"question_fit_and_competence","discernment_and_
 LEGACY_V2_REVIEWERS = frozenset({"independent_quality_review","user_and_independent_quality_review"})
 OWNER_FINAL_ADJUDICATOR = "Gerald Daquila"
 CANONICAL_REGISTRY_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_standard_registry.json"
+OWNER_APPROVAL_PACKET_DIR = Path(__file__).resolve().parent / "docs" / "qa" / "owner_approval_packets"
 
 def _canonical_record_for(benchmark_id: str) -> Mapping[str, Any] | None:
     if not benchmark_id:
@@ -62,6 +64,48 @@ def _valid_scores(scores: Any) -> bool:
         for value in scores.values()
     )
 
+def _v3_stage2_packet_passes(record: Mapping[str, Any], adjudication: Mapping[str, Any]) -> bool:
+    """Require the canonical, artifact-bound Stage 2 owner decision at runtime."""
+    benchmark_id = str(record.get("benchmark_id") or "").strip()
+    if not benchmark_id:
+        return False
+    packet_path = OWNER_APPROVAL_PACKET_DIR / f"{benchmark_id}.json"
+    try:
+        packet = json.loads(packet_path.read_text(encoding="utf-8"))
+        from scripts.validate_two_stage_approval import validate as validate_two_stage_packet
+        if validate_two_stage_packet(packet):
+            return False
+    except (OSError, ValueError, TypeError, ImportError):
+        return False
+    if not isinstance(packet, Mapping) or packet.get("change_id") != benchmark_id:
+        return False
+    stage1 = packet.get("stage1_change_approval")
+    bake = packet.get("bake")
+    stage2 = packet.get("stage2_outcome_acceptance")
+    if not all(isinstance(item, Mapping) for item in (stage1, bake, stage2)):
+        return False
+    if stage2.get("decision") != "ELEVATE_TO_GOLD_STAR" or stage2.get("owner") != OWNER_FINAL_ADJUDICATOR:
+        return False
+    if bake.get("visitor_query") != record.get("query"):
+        return False
+    if stage2.get("accepted_application_sha") != stage1.get("approved_artifact_sha"):
+        return False
+    if stage2.get("accepted_build_id") != bake.get("build_id"):
+        return False
+    if stage2.get("accepted_evidence_ref") != bake.get("evidence_ref"):
+        return False
+    if record.get("explicit_user_elevation_approval") is not True:
+        return False
+    if not str(record.get("elevation_approval_evidence") or "").strip():
+        return False
+    expected_question_hash = hashlib.sha256(str(record.get("query") or "").encode("utf-8")).hexdigest()
+    expected_response_hash = hashlib.sha256(str(record.get("expected_response") or "").encode("utf-8")).hexdigest()
+    return (
+        adjudication.get("question_sha256") == expected_question_hash
+        and adjudication.get("response_sha256") == expected_response_hash
+    )
+
+
 def _v3_adjudication_passes(record: Mapping[str, Any], adjudication: Mapping[str, Any]) -> bool:
     if adjudication.get("rubric_version") != RUBRIC_V3:
         return False
@@ -86,8 +130,11 @@ def _v3_adjudication_passes(record: Mapping[str, Any], adjudication: Mapping[str
             return False
         if canonical.get("explicit_user_elevation_approval") is not True or not str(canonical.get("elevation_approval_evidence") or "").strip():
             return False
-    if record.get("explicit_user_elevation_approval") is not True or not str(
-        record.get("elevation_approval_evidence") or "").strip():
+        if not _v3_stage2_packet_passes(canonical, canonical_adjudication):
+            return False
+    approval_record = _canonical_record_for(benchmark_id) or record
+    if approval_record.get("explicit_user_elevation_approval") is not True or not str(
+        approval_record.get("elevation_approval_evidence") or "").strip():
         return False
     for field in ("response_sha256", "question_sha256"):
         if not re.fullmatch(r"[0-9a-f]{64}", str(adjudication.get(field) or "")):

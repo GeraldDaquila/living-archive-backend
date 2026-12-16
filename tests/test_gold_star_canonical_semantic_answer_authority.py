@@ -1,6 +1,14 @@
+import pytest
+
 from gold_star_canonical_semantic_answer_authority import (
     resolve_canonical_gold_star_answer,
 )
+
+
+@pytest.fixture(autouse=True)
+def _canonical_fixture_records_are_authorized(monkeypatch):
+    import gold_star_quality_admission as admission
+    monkeypatch.setattr(admission, "_canonical_quality_blocks", lambda _benchmark_id: False)
 
 
 def _record(benchmark_id="approved-1", query="How does stewardship support systems?", answer="Frozen canonical answer"):
