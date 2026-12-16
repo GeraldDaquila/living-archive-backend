@@ -29,6 +29,6 @@
     "accepted_visitor_route": "POST /api/query — Living Archive Guide visitor-facing Search response",
     "accepted_registry_source_sha": "7c935ad3a628b02a23308b54aaa2fb61b436dbed",
     "accepted_projection_sha": "9b3aca069f563f04b7f9e52d6af0577e20fb1ee5",
-    "outcome_notes": "Gerald reviewed the exact Stage 1 visitor-facing screenshot and explicitly instructed “elevate to gold star” on 2026-12-16. Admission is limited to a standalone response-quality exemplar: no exact-answer authority, exact-question authority, active quality contribution, deterministic fallback eligibility, doorway authority, display serial, or cross-question runtime transfer."
+    "outcome_notes": "Gerald reviewed the exact Stage 1 visitor-facing screenshot and explicitly instructed “elevate to gold star” on 2026-12-16. Admission is limited to a standalone response-quality exemplar: no exact-answer authority, exact-question authority, active quality contribution, deterministic fallback eligibility, doorway authority, display serial, or cross-question runtime transfer. Stage 2 is bound to the captured Stage 1 visitor result and its verified primary deployment record; a later process-correction deployment superseded that application build, so this approval does not claim the Stage 1 build is the current production runtime."
   }
 }
