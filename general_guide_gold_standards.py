@@ -185,7 +185,7 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
             and str(record.get("doorway_note") or "").strip()
             and legacy_no_doorway_assertion
         )
-        no_handoff = intentionally_none or legacy_doorway_not_authorized or explicit_no_canonical_doorway_assertion or any(
+        no_handoff = bool(record.get("forbids_doorway")) or intentionally_none or legacy_doorway_not_authorized or explicit_no_canonical_doorway_assertion or any(
             "forbids direct page handoff" in str(assertion).casefold()
             for assertion in assertions
         ) or bool(re.search(r"\bdo not send me to another page\b", question))
