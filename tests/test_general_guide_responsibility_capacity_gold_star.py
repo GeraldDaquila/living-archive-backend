@@ -78,7 +78,8 @@ def test_canonical_registry_records_owner_approved_exact_question_gold_star():
     )
     assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
     assert record["quality_adjudication"]["status"] == "PASS_GOLD_STAR_QUALITY_REVIEW"
-    assert record["gold_star_capabilities"]["exact_answer_authority"] is False
+    assert record["gold_star_capabilities"]["exact_answer_authority"] is True
+    assert record["gold_star_capabilities"]["exact_question_only_serving"] is True
     assert record["gold_star_capabilities"]["active_quality_contributor"] is False
     assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
     assert record["runtime_transfer"] is False
@@ -112,7 +113,8 @@ def test_corrected_candidate_calibrates_responsibility_and_makes_it_observable()
         assert phrase in answer
     assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
     assert record["quality_adjudication"]["status"] == "PASS_GOLD_STAR_QUALITY_REVIEW"
-    assert record["gold_star_capabilities"]["exact_answer_authority"] is False
+    assert record["gold_star_capabilities"]["exact_answer_authority"] is True
+    assert record["gold_star_capabilities"]["exact_question_only_serving"] is True
     assert record["gold_star_capabilities"]["active_quality_contributor"] is False
     assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
 
@@ -121,7 +123,7 @@ def test_stage1_release_candidate_is_replaced_by_exact_question_gold_star():
     registry = _load(ROOT / "docs/qa/gold_standard_registry.json")
     candidate = _load(GOLD)
     assert all(
-        item["benchmark_id"] != "general-guide-responsibility-capacity-gold-star-2026-12-16"
+        item["benchmark_id"] != "general-guide-responsibility-capacity-exact-query-release-2026-12-16"
         for item in registry["exact_query_release_candidates"]
     )
     assert candidate["status"] == "USER_APPROVED_GOLD_STANDARD"
@@ -142,7 +144,7 @@ def test_exact_responsibility_query_returns_gold_star_answer_before_provider(mon
     resolved = resolve_exact_gold_standard(query)
     assert resolved is not None
     assert resolved["benchmark_id"] == (
-        "general-guide-responsibility-capacity-exact-query-release-2026-12-16"
+        "general-guide-responsibility-capacity-gold-star-2026-12-16"
     )
     assert resolved["status"] == "USER_APPROVED_GOLD_STANDARD"
     assert resolved["expected_response"] == expected
