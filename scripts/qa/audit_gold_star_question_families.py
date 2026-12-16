@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_REGISTRY = ROOT / "docs" / "qa" / "gold_standard_registry.json"
 APPROVED_STATUS = "USER_APPROVED_GOLD_STANDARD"
 QUALITY_CLASS = "user_approved_response_quality_exemplar"
+QUALITY_RUBRIC = "GOLD_STAR_QUALITY_ADMISSION_RUBRIC_V3"
+OWNER_ADJUDICATOR = "Gerald Daquila"
 
 
 def normalize_question(value: str | None) -> str:
@@ -234,19 +236,20 @@ def validate_new_approval_reviews(registry: dict, baseline_registry: dict) -> li
             errors.append(f"{benchmark_id}: response must be explicitly user-reviewed")
         if record.get("explicit_user_elevation_approval") is not True:
             errors.append(f"{benchmark_id}: explicit user elevation approval is required")
-        # Quality scoring is an assessment record, not a second approval authority.
-        # The user is the sole Gold Star adjudicator; the assistant may prepare the
-        # rubric assessment, but no independent-review sign-off is required.
+        # Owner approval and Gold Star quality evidence are separate fields.
+        # Gerald is the sole final adjudicator; there is no independent reviewer role.
         quality = record.get("quality_adjudication")
         if not isinstance(quality, dict):
-            errors.append(f"{benchmark_id}: missing quality_adjudication")
+            errors.append(f"{benchmark_id}: missing owner-final quality_adjudication")
         else:
             if quality.get("status") != "PASS_GOLD_STAR_QUALITY_REVIEW":
                 errors.append(f"{benchmark_id}: Gold Star quality adjudication must PASS before approval")
-            if quality.get("rubric_version") != "GOLD_STAR_QUALITY_ADMISSION_RUBRIC_V3":
+            if quality.get("rubric_version") != QUALITY_RUBRIC:
                 errors.append(f"{benchmark_id}: quality adjudication must identify the canonical rubric version")
-            if not str(quality.get("adjudicated_by") or "").strip():
-                errors.append(f"{benchmark_id}: quality adjudication must record the owner adjudicator")
+            if quality.get("adjudicated_by") != OWNER_ADJUDICATOR:
+                errors.append(f"{benchmark_id}: quality adjudication must be finalized by Gerald Daquila")
+            if not str(quality.get("assessment_prepared_by") or "").strip():
+                errors.append(f"{benchmark_id}: quality assessment preparer must be identified")
             if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(quality.get("adjudicated_at") or "")):
                 errors.append(f"{benchmark_id}: quality adjudication adjudicated_at must use YYYY-MM-DD")
             if len(str(quality.get("criterion_level_rationale") or "").strip()) < 100:
@@ -261,8 +264,16 @@ def validate_new_approval_reviews(registry: dict, baseline_registry: dict) -> li
                 errors.append(f"{benchmark_id}: quality adjudication must score all eight v2 dimensions")
             elif any(type(score) not in {int, float} or score < 0 or score > 5 for score in scores.values()):
                 errors.append(f"{benchmark_id}: quality dimension scores must be numeric 0-5")
-            elif min(scores.values()) < 3.5 or sum(scores.values()) / len(scores) < 4.5:
-                errors.append(f"{benchmark_id}: quality scores do not meet Gold Star threshold (min 3.5, mean 4.5)")
+            elif (
+                min(scores.values()) < 4.0
+                or sum(scores.values()) / len(scores) < 4.6
+                or any(scores[key] < 4.5 for key in (
+                    "question_fit_and_competence",
+                    "discernment_and_epistemic_integrity",
+                    "resolution_and_practical_utility",
+                ))
+            ):
+                errors.append(f"{benchmark_id}: quality scores do not meet rubric v3 thresholds (min 4.0, mean 4.6, critical dimensions 4.5)")
     return errors
 
 
