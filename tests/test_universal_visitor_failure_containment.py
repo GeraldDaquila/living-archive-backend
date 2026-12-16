@@ -211,8 +211,21 @@ def test_readiness_failure_recovery_survives_the_shared_visitor_finalizer():
     assert finalized["response"].strip()
     assert "confidence is a feeling" in finalized["response"].casefold()
     assert finalized["response_provenance"]["class"] == "visitor_failure_recovery"
-    assert finalized["recommendation"] is not None
+    # Recovery answer survival does not authorize an unverified doorway. The
+    # shared selector may select a fully verified destination or fail closed;
+    # both public aliases must remain coherent either way.
     assert finalized["canonical_doorway"] == finalized["recommendation"]
+    assert finalized["doorway_decision"] in {"selected", "omit"}
+    if finalized["recommendation"] is not None:
+        assert finalized["doorway_selection_status"] == "VERIFIED_RELEVANT_DESTINATION"
+        assert finalized["recommendation"]["url"].startswith("https://")
+        assert finalized["recommendation"]["rationale"]
+    else:
+        assert finalized["doorway_selection_status"] in {
+            "NO_RELEVANT_DESTINATION_AFTER_BOUNDED_SEARCH",
+            "RETRIEVAL_OR_VERIFICATION_FAILURE",
+            "NOT_EVALUATED",
+        }
 
 
 
