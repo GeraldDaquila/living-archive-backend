@@ -24,18 +24,20 @@ def test_readiness_response_is_frozen_verbatim_and_owner_approved():
     assert hashlib.sha256(record["expected_response"].encode()).hexdigest() == record["quality_adjudication"]["response_sha256"]
 
 
-def test_readiness_gold_star_is_standalone_and_grants_no_runtime_or_doorway_authority():
+def test_readiness_gold_star_has_exact_question_only_authority_and_no_transfer():
     record = _load(FIXTURE)
     capabilities = record["gold_star_capabilities"]
     assert record["runtime_transfer"] is False
     assert capabilities["standalone_response_quality_exemplar"] is True
-    assert capabilities["exact_answer_authority"] is False
+    assert capabilities["exact_answer_authority"] is True
+    assert capabilities["exact_question_authority"] is True
+    assert capabilities["exact_question_only_serving"] is True
     assert capabilities["active_quality_contributor"] is False
     assert capabilities["deterministic_fallback_eligible"] is False
     assert capabilities["doorway_authority"] is False
     assert record["numbering_status"] == "UNASSIGNED"
     assert record["expected_doorway"] is None
-    assert record["doorway_status"] == "NOT_APPROVED_NO_CANONICAL_URL_VERIFIED"
+    assert record["doorway_status"] in {"NOT_APPROVED_NO_CANONICAL_URL_VERIFIED", "OBSERVED_UNVERIFIED_NOT_APPROVED"}
 
 
 def test_readiness_gold_star_matches_the_single_canonical_record():
@@ -56,3 +58,20 @@ def test_readiness_answer_preserves_the_distinction_and_responsible_action_seque
         "remain accountable",
     ):
         assert phrase in answer
+
+
+def test_readiness_gold_star_is_in_runtime_projection_and_resolves_exact_only():
+    from general_guide_gold_standards import resolve_exact_gold_standard
+
+    question = "How can a person act wisely before they feel fully ready?"
+    standard = resolve_exact_gold_standard(question)
+    record = _load(FIXTURE)
+    projected = _load(ROOT / "docs/qa/gold_star_registry.json")
+    matches = [item for item in projected["records"] if item.get("benchmark_id") == BENCHMARK_ID]
+    assert len(matches) == 1
+    assert matches[0] == record
+    assert standard is not None
+    assert standard["benchmark_id"] == BENCHMARK_ID
+    assert standard["expected_response"] == record["expected_response"]
+    assert standard["gold_star_capabilities"]["exact_question_only_serving"] is True
+    assert resolve_exact_gold_standard("How can someone act wisely before feeling ready?") is None
