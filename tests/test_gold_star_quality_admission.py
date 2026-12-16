@@ -230,16 +230,33 @@ def test_v3_rejects_missing_canonical_benchmark_identity():
     assert not gold_star_quality_admitted(record)
 
 
-def test_v3_uses_owner_final_adjudication_not_independent_reviewer():
-    record = {
-        "status": "USER_APPROVED_GOLD_STANDARD",
+def test_v3_uses_owner_final_adjudication_not_independent_reviewer(tmp_path, monkeypatch):
+    import json
+    import gold_star_quality_admission as admission
+    benchmark_id = "owner-final-adjudication"
+    adjudication = passed_v3()
+    approval = {
         "explicit_user_elevation_approval": True,
         "elevation_approval_evidence": "Gerald explicitly instructed Gold Star elevation.",
-        "quality_adjudication": passed_v3(),
+    }
+    ledger = tmp_path / "canonical.json"
+    ledger.write_text(json.dumps({"records": [{
+        "benchmark_id": benchmark_id,
+        "status": "USER_APPROVED_GOLD_STANDARD",
+        **approval,
+        "quality_adjudication": adjudication,
+    }]}), encoding="utf-8")
+    monkeypatch.setattr(admission, "CANONICAL_REGISTRY_PATH", ledger)
+    record = {
+        "benchmark_id": benchmark_id,
+        "status": "USER_APPROVED_GOLD_STANDARD",
+        **approval,
+        "quality_adjudication": adjudication,
     }
     assert gold_star_quality_admitted(record)
-    record["quality_adjudication"]["adjudicated_by"] = "independent_quality_review"
-    assert not gold_star_quality_admitted(record)
+    rejected = json.loads(json.dumps(record))
+    rejected["quality_adjudication"]["adjudicated_by"] = "independent_quality_review"
+    assert not gold_star_quality_admitted(rejected)
 
 
 def test_v3_rejects_missing_or_invalid_owner_adjudication_date():
