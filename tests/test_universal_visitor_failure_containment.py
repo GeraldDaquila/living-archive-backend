@@ -245,7 +245,7 @@ def test_exact_gold_star_is_served_before_retrieval_and_composition(monkeypatch)
         await send({"type": "http.response.start", "status": status_code, "headers": [(b"content-type", b"application/json")]})
         await send({"type": "http.response.body", "body": body, "more_body": False})
 
-    monkeypatch.setattr(main, "_use_send_json", capture_sender)
+    monkeypatch.setattr(main, "_use_send_exact_gold_star_json", capture_sender)
     raw = json.dumps({"query": query, "history": []}).encode("utf-8")
     received = False
 
