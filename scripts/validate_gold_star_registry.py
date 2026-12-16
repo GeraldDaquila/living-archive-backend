@@ -830,6 +830,8 @@ def validate_exact_query_release_candidates(registry, records):
                 and question not in approved_questions
                 and candidate.get("expected_doorway") is None
                 and candidate.get("doorway_status") == "OBSERVED_UNVERIFIED_NOT_APPROVED"
+                and candidate.get("forbids_doorway") is True
+                and bool(str(candidate.get("doorway_omission_exception_reason") or "").strip())
                 and candidate.get("numbering_status") == "NOT_APPLICABLE_RELEASE_CANDIDATE"
             )
             if not common_valid or not stage1_valid:

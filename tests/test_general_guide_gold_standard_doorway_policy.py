@@ -340,3 +340,38 @@ def test_stewardship_paternalism_family_does_not_capture_adjacent_stewardship_qu
     assert main._select_verified_doorway_conceptual_family(
         "Can a family become paternalistic?"
     ) != "stewardship_paternalism_safeguards"
+
+
+
+def test_responsibility_stage1_candidate_suppresses_generic_doorway_at_all_boundaries():
+    query = "What does it mean to become more capable of responsibility?"
+    standard = main._resolve_exact_guide_gold_standard(query)
+    assert standard is not None
+    assert standard["status"] == "OWNER_AUTHORIZED_STAGE_1_RETEST"
+    assert standard["forbids_doorway"] is True
+    assert main._gold_star_doorway_omission_is_justified(standard)
+
+    generic = main._gold_star_default_doorway()
+    assert main._apply_registered_gold_standard_doorway(generic, standard) is None
+
+    payload = {
+        "query": query,
+        "response": standard["expected_response"],
+        "recommendation": generic,
+        "canonical_doorway": generic,
+        "doorway_title": generic["title"],
+        "doorway_url": generic["url"],
+        "doorway_rationale": generic["rationale"],
+    }
+    finalized = main._guide_finalize_visitor_payload(payload, query)
+    assert finalized["response"] == standard["expected_response"]
+    assert finalized["recommendation"] is None
+    assert finalized["canonical_doorway"] is None
+    assert finalized["doorway_title"] is None
+    assert finalized["doorway_url"] is None
+
+    restored = main._guide_restore_verified_doorway(finalized, query)
+    assert restored["recommendation"] is None
+    assert restored["canonical_doorway"] is None
+    assert restored["doorway_title"] is None
+    assert restored["doorway_url"] is None

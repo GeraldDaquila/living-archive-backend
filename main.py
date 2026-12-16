@@ -17301,7 +17301,10 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
         f"title={(authoritative_doorway or {}).get('title') or 'none'}"
     )
     _visitor_recommendation = _prepare_visitor_doorway(authoritative_doorway)
-    if not _visitor_recommendation:
+    if not _visitor_recommendation and not (
+        _final_gold_standard is not None
+        and _gold_star_doorway_omission_is_justified(_final_gold_standard)
+    ):
         try:
             _visitor_recommendation = _prepare_visitor_doorway(
                 _boundary_canonical_doorway({"recommendation": None}, query)

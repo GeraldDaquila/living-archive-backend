@@ -17816,7 +17816,10 @@
       "runtime_exact_query_authority": true,
       "runtime_authority_scope": "Exact normalized question only; serve expected_response verbatim for Stage 1 retest. No semantic/fuzzy transfer, structural learning, adaptive contribution, deterministic fallback, serial allocation, or doorway authority.",
       "numbering_status": "NOT_APPLICABLE_RELEASE_CANDIDATE",
-      "explicit_user_elevation_approval": false
+      "explicit_user_elevation_approval": false,
+      "forbids_doorway": true,
+      "doorway_omission_exception_reason": "This is an owner-authorized Stage 1 response retest only. No continuation doorway has been approved; suppress all generic and canonical doorway fallbacks until the owner separately approves one.",
+      "doorway_omission_reason": "This is an owner-authorized Stage 1 response retest only. No continuation doorway has been approved; suppress all generic and canonical doorway fallbacks until the owner separately approves one."
     }
   ],
   "approval_history": [
