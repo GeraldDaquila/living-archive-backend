@@ -170,3 +170,8 @@ def test_candidate_opens_with_governing_principle_and_operational_cycle():
     assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
     assert record["quality_adjudication"]["status"] == "PASS_GOLD_STAR_QUALITY_REVIEW"
 
+def test_exact_answer_loader_uses_canonical_registry_not_historical_snapshot():
+    import general_guide_gold_standards as loader
+
+    assert loader._CANONICAL_GOLD_STAR_REGISTRY_PATH == loader._REGISTRY_PATH
+    assert loader._CANONICAL_GOLD_STAR_REGISTRY_PATH.name == "gold_standard_registry.json"
