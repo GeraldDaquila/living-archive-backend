@@ -113,11 +113,11 @@ HRN_RELATIONAL_MAX_COMPLETION_TOKENS = 700
 # this leaves at least 12 seconds for bounded recovery, integrity repair, and
 # final delivery. The route still admits a primary plus a deadline-fit fallback.
 GENERAL_GUIDE_FAST_FAILURE_WINDOW_SECONDS = 12.0
-# One primary plus up to six short, independent recovery probes. The shared
-# 18-second window and per-candidate timeout reservation remain authoritative.
+# One primary plus up to six short, independent recovery probes. The 12-second
+# arbitration window and per-candidate minimum-timeout reservation are authoritative.
 GENERAL_GUIDE_FAST_FALLBACK_MAX_CANDIDATES = 6
 # Keep the primary and fallback transport ceilings distinct: quick failures
-# can admit additional candidates within the 18-second window.
+# can admit another candidate when its supported minimum fits within 12 seconds.
 # General Guide adaptive timeout experiment:
 # 4 seconds is a soft observation threshold, not an automatic cancellation point.
 # Each provider/model receives an evidence-informed hard ceiling, bounded at 8s.
