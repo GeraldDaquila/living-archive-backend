@@ -184,3 +184,41 @@ def test_stage1_live_candidate_rejects_authority_expansion_before_network():
         assert "authority boundary" in str(exc)
     else:
         raise AssertionError("Stage 1 candidate must not gain broader Gold Star authority")
+
+
+def test_unapproved_doorway_is_rejected_for_exact_answer_candidate():
+    try:
+        smoke.validate_no_doorway(
+            "primary",
+            {"doorway_title": "Unapproved", "doorway_url": "https://example.org"},
+            "candidate",
+        )
+    except AssertionError as exc:
+        assert "unapproved doorway" in str(exc)
+    else:
+        raise AssertionError("candidate without doorway authority must not expose a doorway")
+
+
+def test_no_doorway_candidate_accepts_empty_doorway_fields():
+    assert smoke.validate_no_doorway(
+        "primary",
+        {"doorway_title": "", "doorway_url": None, "recommendation": None},
+        "candidate",
+    ) is None
+
+
+def test_approved_gold_star_doorway_uses_gold_star_final_boundary_route():
+    expected = {"title": "Approved", "url": "https://example.org/approved"}
+    payload = {
+        "recommendation": expected,
+        "doorway_title": expected["title"],
+        "doorway_url": expected["url"],
+        "canonical_doorway": expected,
+        "authoritative_doorway": expected,
+        "doorway_decision": "selected",
+        "doorway_selection_source": "canonical_query_doorway_registry",
+        "route_source": "final_visitor_boundary_exact_gold_standard",
+    }
+    assert smoke.validate_stage1_doorway(
+        "primary", payload, expected, "final_visitor_boundary_exact_gold_standard"
+    ) is None
