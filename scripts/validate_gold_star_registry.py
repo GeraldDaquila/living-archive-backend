@@ -796,7 +796,6 @@ def validate_exact_query_release_candidates(registry, records):
             and candidate.get("runtime_transfer") is False
             and capabilities.get("generation_class") == "exact_query_release_candidate"
             and capabilities.get("exact_answer_authority") is True
-            and capabilities.get("exact_question_only_serving") is True
             and capabilities.get("active_quality_contributor") is False
             and capabilities.get("deterministic_fallback_eligible") is False
             and bool(str(candidate.get("expected_response") or "").strip())
@@ -817,6 +816,7 @@ def validate_exact_query_release_candidates(registry, records):
                     and bool(str(candidate.get("authorization_evidence") or "").strip())
                     and candidate.get("explicit_user_elevation_approval") is False
                     and candidate.get("freeze_policy") == "immutable_exact_query_stage_1_release_candidate"
+                    and capabilities.get("exact_question_only_serving") is True
                     and capabilities.get("doorway_authority") is False
                     and capabilities.get("structural_learning_authority") is False
                 )
