@@ -2529,8 +2529,8 @@ def test_user_approved_governance_response_quality_exemplar_is_registered_withou
     assert pending["gold_star_number"] == 95
     assert pending["numbering_status"] == "ASSIGNED"
     assert pending in approved_quality_exemplars
-    assert inventory["approved_gold_star_count"] == 247
-    assert inventory["approved_response_quality_exemplar_count"] == 105
+    assert inventory["approved_gold_star_count"] == 248
+    assert inventory["approved_response_quality_exemplar_count"] == 106
 
 
 def test_transparency_trust_relational_synthesis_gold_star_is_bounded_and_active():
