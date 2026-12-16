@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import socket
 import subprocess
 import sys
 import time
@@ -21,6 +22,22 @@ def main() -> int:
         env=env,
     )
 
+    readiness_deadline = time.monotonic() + 180
+    last_readiness_error = None
+    while time.monotonic() < readiness_deadline:
+        if server.poll() is not None:
+            raise RuntimeError("QA server exited before becoming ready")
+        try:
+            with socket.create_connection(("127.0.0.1", port), timeout=2):
+                break
+        except OSError as exc:
+            last_readiness_error = exc
+            time.sleep(1)
+    else:
+        raise RuntimeError(
+            f"QA server did not become ready within 180 seconds: {last_readiness_error}"
+        )
+
     def ask(question: str) -> dict:
         body = json.dumps({"query": question, "history": []}).encode("utf-8")
         request = urllib.request.Request(
@@ -29,20 +46,11 @@ def main() -> int:
             headers={"Content-Type": "application/json"},
             method="POST",
         )
-        last_error = None
-        for _ in range(45):
-            try:
-                with urllib.request.urlopen(request, timeout=30) as response:
-                    data = json.loads(response.read().decode("utf-8"))
-                    if response.status != 200:
-                        raise RuntimeError(f"HTTP {response.status}: {data}")
-                    return data
-            except Exception as exc:
-                last_error = exc
-                if server.poll() is not None:
-                    raise RuntimeError(f"QA server exited before answering: {exc}") from exc
-                time.sleep(1)
-        raise RuntimeError(f"QA request timed out: {last_error}")
+        with urllib.request.urlopen(request, timeout=120) as response:
+            data = json.loads(response.read().decode("utf-8"))
+            if response.status != 200:
+                raise RuntimeError(f"HTTP {response.status}: {data}")
+            return data
 
     try:
         cases = (
