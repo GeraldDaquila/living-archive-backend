@@ -1,29 +1,46 @@
 # Two-Stage Owner Approval Protocol
 
-Owner: Gerald Daquila. Scope: code/registry changes, Gold Star candidate preparation, visitor behavior, registry admission and production release.
+**Governing process:** `docs/qa/OWNER_CONTROLLED_TWO_STAGE_GOLD_STAR_PROCESS.md`  
+**Owner and sole final Gold Star adjudicator:** Gerald Daquila  
+**Change control:** This protocol is fixed and may not be changed without Gerald's explicit approval.
 
-## Principle
-Approval of intended change is not approval of realized behavior. Stage 1 authorizes implementation and isolated candidate bake only. Stage 2 is explicit owner acceptance of actual visitor-facing behavior from the pinned baked build. Neither stage substitutes for independent quality adjudication, registry/family review, CI, admission preflight, or production acceptance.
+This document is retained as the canonical protocol entry point. The owner-controlled process document above governs the exact sequence. The Stage 1 / Stage 2 names below refer to that workflow and must not be reinterpreted.
 
-## State flow
-PROPOSED → OWNER_CHANGE_APPROVED → BAKED_CANDIDATE → OWNER_OUTCOME_ACCEPTED → ADMISSION_PREFLIGHT_PASS → REGISTERED_ON_MAIN → PRODUCTION_ACCEPTED. Missing, stale, contradictory, or failed evidence enters HOLD. No skipped or implied approvals.
+## Stage 1 — engineering completion and owner retest
 
-## Stage 1 — Change authorization
-Review exact base/head or registry version, proposed diff/answer and provenance, problem, intended visitor behavior, acceptance criteria, scope/non-goals, authority implications, risks, rollback, tests, and outstanding human review. Record APPROVE_CHANGE / REVISE / REJECT, owner, timestamp, and artifact SHA. Any material change invalidates approval.
+**Structural repair → tests/CI/preflight → merge to main → verify exact deployment → owner retest.**
 
-## Bake
-Bake only the authorized change in a non-production candidate. Pin application commit/build, registry and projection identity, target environment(s), exact query/route/configuration, response and evidence capture, tests, limitations, and primary/mirror drift. Bake is not approval or release.
+- Repair the defect in code or update the existing implementation.
+- Preserve the original near-miss exemplars and regression fixtures.
+- Run relevant validation, CI, and pre-merge preflight.
+- Merge to `main` when Stage 1 pre-merge requirements pass.
+- Do not require Stage 2 approval, Gold Star registry admission, or post-merge production acceptance before the Stage 1 merge.
+- Verify the exact merge commit is live on Gerald's Workspace primary and USE2-Mirror.
+- Verify the visitor path and present the corrected result for Gerald's retest.
+- A merge, deployment, successful smoke test, or assistant assessment is not Gold Star approval.
 
-## Stage 2 — Visitor-outcome acceptance
-Show actual visitor UI output from that pinned build—not mock, local-only, stale, or unbaked output—with exact query/route and evidence. Record ACCEPT_OUTCOME / REVISE / REJECT bound to application SHA, build ID, environment, registry/projection, and evidence. Any changed artifact or visitor result requires re-bake and renewed Stage 2.
+Stage 1 does not grant Gold Star number, general exact-answer authority, active quality contribution, deterministic-fallback eligibility, or adaptive transfer. Preserve the candidate's declared authority limits.
 
-## Gold Star additional gates
-Stage 1 approves candidate preparation only. Bake exact-query behavior with authority boundaries. Stage 2 accepts the real baked visitor outcome. Only then may registry admission proceed, and only if existing provenance, question-family review, independent quality adjudication, validators, CI, and preflight pass. Owner approval never fabricates independent review or admission.
+## Stage 2 — explicit Gold Star elevation
 
-## Main/release gate
-Require matching Stage 1 and 2 artifacts; reproducible bake and visitor evidence; registry/projection parity and exact-query authority; genuine family dispositions and required independent reviews; full CI/preflight; pinned primary and USE2-Mirror acceptance when required; and recorded release/rollback decision. Otherwise HOLD; never label candidate approval as production live.
+Stage 2 starts only after Gerald has reviewed the actual Stage 1 visitor-facing result and explicitly directs elevation (for example, “elevate to Gold Star”).
 
-## Audit fields
-protocol_version, change_id, stage/decision, owner, timestamp, approved_artifact_sha, baked_application_sha, build_id, registry_source_sha, projection_sha, environment, visitor_query, visitor_route, evidence_ref, acceptance_criteria, outcome_notes, CI runs, independent review refs, admission_preflight, release_status.
+The approval must be bound to the exact retested commit and visitor evidence. Only then may Gold Star admission proceed, subject to all existing independent quality, provenance, question-family, registry, runtime-authority, CI, and release gates.
 
-Change approval ≠ visitor-outcome acceptance ≠ independent quality review ≠ registry admission ≠ merge/deploy. CI green ≠ owner acceptance. Evidence is valid only for the exact pinned build/environment it demonstrates.
+If Gerald has not explicitly approved elevation, the candidate remains unelevated. Do not infer consent from any technical result.
+
+## Executable enforcement
+
+`scripts/owner_controlled_process_contract.py` and `tests/test_owner_controlled_process_contract.py` encode and test the state ordering, Stage 1 independence, exact-deployment binding, and explicit Stage 2 owner-approval boundary. The Gold Star Elevation Orchestrator runs these tests during preflight.
+
+The artifact-bound approval packet validator (`scripts/validate_two_stage_approval.py`) remains an admission-evidence validator for registry transitions. Its internal packet field names are schema labels, not permission to insert a new approval checkpoint into Stage 1 or to change the owner-controlled process above. It must never be used to block a Stage 1 code merge that is ready for owner retest.
+
+## Non-negotiable rules
+
+1. Gerald is the sole final adjudicator. Never ask who the adjudicator is.
+2. Never hold Stage 1 hostage to Stage 2.
+3. Never start Stage 2 without Gerald's explicit approval after owner retest.
+4. Never skip the exact-deployment verification before calling a result retestable.
+5. Never elevate a candidate because CI is green, a PR is merged, a deployment is live, or the assistant recommends it.
+6. Preserve approved Gold Stars, canonical exact-answer authority, deterministic fallback, and near-miss exemplars unless Gerald explicitly authorizes a change.
+7. Do not alter this process without Gerald's explicit approval.
