@@ -82,9 +82,27 @@ def post_exact_query(service: str, base_url: str) -> dict:
             f"got {len(answer)} chars; expected {len(EXPECTED_RESPONSE)}; "
             f"processing={payload.get('processing')}; route_source={payload.get('route_source')}"
         )
-    if str(payload.get("doorway_title") or "").strip() or str(payload.get("doorway_url") or "").strip():
+    doorway_aliases = (
+        "recommendation", "recommendations", "canonical_doorway", "authoritative_doorway",
+        "canonical_recommendation", "archive_doorway", "recommendation_canonical_primary",
+        "recommendation_canonical_secondary", "recommendation_canonical",
+        "recommended_resource", "recommended_resources", "continue_exploring", "related_resource",
+    )
+    exposed = {
+        key: payload.get(key)
+        for key in doorway_aliases
+        if payload.get(key)
+    }
+    if (
+        str(payload.get("doorway_title") or "").strip()
+        or str(payload.get("doorway_url") or "").strip()
+        or exposed
+        or payload.get("doorway_decision") != "omit"
+    ):
         raise AssertionError(
-            f"{service} responsibility Stage 1 candidate exposed an unapproved doorway"
+            f"{service} responsibility Stage 1 candidate exposed doorway state: "
+            f"title={payload.get('doorway_title')!r}; url={payload.get('doorway_url')!r}; "
+            f"aliases={list(exposed)}; decision={payload.get('doorway_decision')!r}"
         )
     if payload.get("route_source") != "guide_final_visitor_boundary":
         raise AssertionError(
