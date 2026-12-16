@@ -79,6 +79,7 @@ from provider_bank import (
 )
 from guide_direct_attribute_evidence import direct_attribute_phrase as _direct_attribute_phrase, direct_attribute_supported as _direct_attribute_supported, direct_attribute_evidence_missing as _direct_attribute_evidence_missing, select_authoritative_doorway as _select_direct_attribute_doorway, archive_limitation_response as _archive_limitation_response
 import general_guide_composition
+from guide_doorway_registry import apply_registered_query_doorway as _apply_registered_query_doorway
 from visitor_trace_privacy import sanitize_visitor_payload as _sanitize_visitor_trace_payload
 from contextual_retrieval_subject import build_contextual_retrieval_query
 from reversible_experiment_contract import (
@@ -18230,6 +18231,15 @@ async def _use_send_json(send, payload, status_code=200):
                     payload["doorway_omission_reason"] = None
                     payload["doorway_omission_exception_reason"] = None
                     payload["navigation_suppressed_by_task_contract"] = False
+
+    # A separately reviewed exact-query Archive destination may accompany a
+    # Stage 1 answer without granting the answer candidate general doorway authority.
+    # This runs after all generic selectors/suppressors, at the final visitor boundary.
+    if isinstance(payload, dict) and _boundary_query and not _boundary_safety:
+        payload = _apply_registered_query_doorway(payload, _boundary_query)
+        # Re-run the final identity gate over the trusted registry result so all
+        # browser-facing aliases remain canonical and mutually consistent.
+        payload = _enforce_final_doorway_identity(payload)
 
     body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     await send({"type": "http.response.start", "status": status_code,
