@@ -5,12 +5,12 @@
   "query": "How can a person act wisely before they feel fully ready?",
   "expected_response": "A person can act wisely before feeling fully ready when the decision is grounded in sufficient preparation, a clear purpose, and an honest view of what remains uncertain. Confidence is a feeling, not a reliable test of competence; its absence does not automatically mean someone should wait, just as enthusiasm does not prove that they are prepared. The important distinction is between discomfort that accompanies growth and a real gap that makes the action unsafe, unfair, or beyond one's capacity.\n\nBefore proceeding, identify what the action actually requires. Check whether you have the necessary knowledge or skill, legitimate authority and consent where others are affected, adequate support and resources, and a way to recognize foreseeable harm. Separate gaps that can be addressed through advice, practice, or a small test from serious gaps in safety, essential competence, or irreversible consequences. Those serious gaps call for preparation or a different course, not a leap of faith.\n\nWhen the remaining uncertainty is manageable, choose the smallest responsible step that can teach you something without exposing others to disproportionate risk. State what you are not yet qualified or authorized to do, decide in advance what evidence would make you pause or change course, and set a point to review the effects with the people who will experience them. Readiness, in this sense, is not the feeling that nothing can go wrong; it is the capacity to act within your limits, remain accountable, and respond honestly to what happens.",
   "expected_doorway": null,
-  "doorway_status": "NOT_APPROVED_NO_CANONICAL_URL_VERIFIED",
+  "doorway_status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
   "observed_doorway_title": "Becoming Fully Human",
   "doorway_note": "The user-supplied live screenshot displays the Continue Exploring title “Becoming Fully Human.” Its canonical destination URL was not verified in this admission. Preserve the title as screenshot provenance only; no doorway authority is granted.",
   "rating": null,
   "assistant_assessment_out_of_10": 8.8,
-  "approval_state": "USER APPROVED GOLD STAR — EXACT STAGE 1 VISITOR RESPONSE; STANDALONE RESPONSE-QUALITY EXEMPLAR ONLY",
+  "approval_state": "USER APPROVED GOLD STAR — EXACT-QUESTION-ONLY VERBATIM SERVING; NO CROSS-QUESTION TRANSFER",
   "user_reviewed_response": true,
   "explicit_user_elevation_approval": true,
   "elevation_approval_evidence": "The user reviewed the Stage 1 visitor-facing screenshot and explicitly instructed “elevate to gold star” on 2026-12-16. The subsequent “continue” authorized completion of the already-approved Stage 2 admission workflow.",
@@ -23,7 +23,7 @@
     "Makes limits, pause/change-course evidence, and a review point with affected people explicit.",
     "Defines readiness as acting within limits, remaining accountable, and responding honestly to consequences rather than waiting for certainty.",
     "Preserves the observed Continue Exploring title without inventing or granting canonical doorway authority.",
-    "Admits this as a standalone response-quality exemplar only; no exact-answer, deterministic fallback, active contribution, or cross-question runtime transfer is authorized."
+    "Exact normalized question only: serve the frozen response verbatim; no fuzzy matching, semantic expansion, active quality contribution, deterministic fallback, doorway authority, or cross-question transfer."
   ],
   "provenance": {
     "source": "User-supplied screenshot of the Stage 1 live Guide visitor-facing response, reviewed and explicitly approved for Gold Star elevation.",
@@ -47,19 +47,19 @@
   "gold_star_capabilities": {
     "generation_class": "user_approved_response_quality_exemplar",
     "standalone_response_quality_exemplar": true,
-    "exact_answer_authority": false,
-    "exact_question_authority": false,
-    "exact_question_only_serving": false,
+    "exact_answer_authority": true,
+    "exact_question_authority": true,
+    "exact_question_only_serving": true,
     "active_quality_contributor": false,
     "deterministic_fallback_eligible": false,
     "doorway_authority": false,
     "reasoning_family": "readiness_without_subjective_confidence",
     "transferable_discipline": "For questions about acting before feeling ready, distinguish subjective confidence from demonstrated competence and preparation; assess actual requirements, authority and consent, support, foreseeable harm, and reversibility; distinguish remediable learning gaps from serious safety or competence gaps; and choose a proportionate, reviewable step only when remaining uncertainty is manageable.",
-    "abstention_boundary": "Do not equate confidence with competence, enthusiasm with preparation, or discomfort with proof of danger. Do not encourage action across serious safety, authority, consent, competence, or irreversible-consequence gaps. Preserve the person's responsibility to assess context and affected people. Standalone response-quality exemplar only: no exact-answer authority, deterministic fallback, active quality contribution, doorway authority, or cross-question runtime transfer."
+    "abstention_boundary": "Serve the immutable answer only for the exact normalized approved question. Do not fuzzy-match paraphrases, semantically expand the query, or transfer answer wording or framework to unrelated questions. No active quality contribution, deterministic fallback, doorway authority, display serial, or cross-question runtime transfer is granted."
   },
   "reasoning_family": "readiness_without_subjective_confidence",
   "transferable_lesson": "Readiness is not the feeling that nothing can go wrong; it is the capacity to act within actual limits, distinguish growth discomfort from material gaps, manage uncertainty proportionately, remain accountable, and respond honestly to consequences.",
-  "transfer_boundary": "Standalone response-quality exemplar only. Do not copy the exact response or transfer its full framework to unrelated questions. No exact-answer authority, deterministic fallback, active quality contribution, doorway authority, display serial, or runtime/adaptive transfer is granted.",
+  "transfer_boundary": "The frozen answer may be served verbatim only for the exact normalized approved question. Do not fuzzy-match paraphrases or transfer its wording, examples, or framework to unrelated questions. No active quality contribution, deterministic fallback, doorway authority, display serial, or cross-question runtime transfer is granted.",
   "related_question_variants": [
     "How do I know whether I am prepared enough to take the next step?",
     "How can I distinguish fear of growth from a genuine warning that I am not ready?",
@@ -70,7 +70,7 @@
   "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
   "numbering_unassigned_reason": "No display serial was requested or allocated. The stable benchmark_id identifies this standalone response-quality exemplar.",
   "question_family_review": {
-    "family_id": "qf-readiness-without-subjective-confidence-2026-12-16",
+    "family_id": "qf-03be5acc1b26b8fc",
     "classification": "NEW_QUESTION_FAMILY",
     "reviewed_by": "user",
     "reviewed_at": "2026-12-16",
@@ -108,6 +108,6 @@
     "criterion_level_rationale": "The answer's governing distinction is between subjective confidence and actual readiness. It makes that distinction operational through checks for competence, legitimate authority and consent, support, foreseeable harm, and the severity or reversibility of gaps. It then offers a proportionate learning step with explicit limits, pause evidence, and review. The answer is stronger than generic encouragement because it protects against both avoidant delay and reckless action while preserving accountability.",
     "evidence_basis": "Exact response transcribed from the user-supplied live visitor screenshot. Stage 1 structural repair is merged and the primary Render deployment was verified on application commit 71e4c25d7420c86619180ed918b927adb30b505f. No mirror acceptance or provider invocation provenance is claimed.",
     "question_fit_summary": "Directly answers the question by defining readiness in terms of preparation, limits, proportionate action, and accountability rather than subjective confidence.",
-    "boundary": "Standalone response-quality Gold Star only. No exact-answer authority, active quality contribution, deterministic fallback, doorway authority, display serial, or cross-question runtime transfer."
+    "boundary": "Exact-question-only verbatim serving. No active quality contribution, deterministic fallback, doorway authority, display serial, or cross-question runtime transfer."
   }
 }
