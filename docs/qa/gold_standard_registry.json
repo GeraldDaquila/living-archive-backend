@@ -17332,7 +17332,7 @@
       "query": "How can a person act wisely before they feel fully ready?",
       "expected_response": "A person can act wisely before feeling fully ready when the decision is grounded in sufficient preparation, a clear purpose, and an honest view of what remains uncertain. Confidence is a feeling, not a reliable test of competence; its absence does not automatically mean someone should wait, just as enthusiasm does not prove that they are prepared. The important distinction is between discomfort that accompanies growth and a real gap that makes the action unsafe, unfair, or beyond one's capacity.\n\nBefore proceeding, identify what the action actually requires. Check whether you have the necessary knowledge or skill, legitimate authority and consent where others are affected, adequate support and resources, and a way to recognize foreseeable harm. Separate gaps that can be addressed through advice, practice, or a small test from serious gaps in safety, essential competence, or irreversible consequences. Those serious gaps call for preparation or a different course, not a leap of faith.\n\nWhen the remaining uncertainty is manageable, choose the smallest responsible step that can teach you something without exposing others to disproportionate risk. State what you are not yet qualified or authorized to do, decide in advance what evidence would make you pause or change course, and set a point to review the effects with the people who will experience them. Readiness, in this sense, is not the feeling that nothing can go wrong; it is the capacity to act within your limits, remain accountable, and respond honestly to what happens.",
       "expected_doorway": null,
-      "doorway_status": "NOT_APPROVED_NO_CANONICAL_URL_VERIFIED",
+      "doorway_status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
       "observed_doorway_title": "Becoming Fully Human",
       "doorway_note": "The user-supplied live screenshot displays the Continue Exploring title “Becoming Fully Human.” Its canonical destination URL was not verified in this admission. Preserve the title as screenshot provenance only; no doorway authority is granted.",
       "rating": null,
@@ -17397,7 +17397,7 @@
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
       "numbering_unassigned_reason": "No display serial was requested or allocated. The stable benchmark_id identifies this standalone response-quality exemplar.",
       "question_family_review": {
-        "family_id": "qf-readiness-without-subjective-confidence-2026-12-16",
+        "family_id": "qf-03be5acc1b26b8fc",
         "classification": "NEW_QUESTION_FAMILY",
         "reviewed_by": "user",
         "reviewed_at": "2026-12-16",
