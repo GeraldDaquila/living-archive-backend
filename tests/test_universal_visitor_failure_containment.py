@@ -213,3 +213,62 @@ def test_readiness_failure_recovery_survives_the_shared_visitor_finalizer():
     assert finalized["response_provenance"]["class"] == "visitor_failure_recovery"
     assert finalized["recommendation"] is not None
     assert finalized["canonical_doorway"] == finalized["recommendation"]
+
+
+
+def test_exact_gold_star_is_served_before_retrieval_and_composition(monkeypatch):
+    import asyncio
+    import json
+    import main
+
+    query = "What does it mean to become more capable of responsibility?"
+    standard = main._final_exact_gold_standard_authority(query)
+    assert standard is not None
+    assert standard["gold_star_capabilities"]["exact_answer_authority"] is True
+
+    monkeypatch.setattr(main, "classify_safety", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(main, "verify_safety_session", lambda _token: None)
+    monkeypatch.setattr(main._base, "_inquiry_profile", lambda _query: {"risk": False})
+    monkeypatch.setattr(main, "_should_honor_protected_risk_profile", lambda *_args: False)
+    monkeypatch.setattr(main, "_hypothetical_safety_calibration_payload", lambda _query: None)
+
+    async def forbidden_inner_boundary(*_args, **_kwargs):
+        raise AssertionError("exact Gold Star request entered retrieval/composition boundary")
+
+    monkeypatch.setattr(main, "_use_request_boundary", forbidden_inner_boundary)
+    delivered = {}
+
+    async def capture_sender(send, payload, status_code=200):
+        delivered["payload"] = dict(payload)
+        delivered["status"] = status_code
+        body = json.dumps(payload).encode("utf-8")
+        await send({"type": "http.response.start", "status": status_code, "headers": [(b"content-type", b"application/json")]})
+        await send({"type": "http.response.body", "body": body, "more_body": False})
+
+    monkeypatch.setattr(main, "_use_send_json", capture_sender)
+    raw = json.dumps({"query": query, "history": []}).encode("utf-8")
+    received = False
+
+    async def receive():
+        nonlocal received
+        if not received:
+            received = True
+            return {"type": "http.request", "body": raw, "more_body": False}
+        return {"type": "http.disconnect"}
+
+    sent = []
+
+    async def send(message):
+        sent.append(message)
+
+    asyncio.run(main._guide_outer_visitor_response_boundary(
+        {"type": "http", "method": "POST", "path": "/api/query", "headers": []},
+        receive,
+        send,
+    ))
+
+    assert delivered["status"] == 200
+    assert delivered["payload"]["response"] == standard["expected_response"]
+    assert delivered["payload"]["processing"] == "final_visitor_boundary_exact_gold_standard"
+    assert delivered["payload"]["response_provenance"]["llm_invoked"] is False
+    assert sent[-1]["type"] == "http.response.body"
