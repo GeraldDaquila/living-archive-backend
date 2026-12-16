@@ -1,0 +1,68 @@
+import json
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+NEAR_MISS = ROOT / "tests/fixtures/general-guide-responsibility-capacity-nearmiss-2026-12-16.json"
+GOLD = ROOT / "tests/fixtures/general-guide-responsibility-capacity-gold-star-2026-12-16.json"
+
+
+def _load(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_original_responsibility_capacity_response_is_preserved_as_near_miss():
+    record = _load(NEAR_MISS)
+    assert record["status"] == "PRESERVED_NEAR_MISS"
+    assert record["freeze_policy"] == "preserve_original_near_miss_unchanged"
+    assert record["query"] == "What does it mean to become more capable of responsibility?"
+    assert "At its core, this capability involves three interconnected dimensions:" in record["expected_response"]
+    assert "peeling away superficial attachments" in record["expected_response"]
+
+
+def test_revised_gold_star_closes_the_structural_gaps_without_runtime_authority():
+    record = _load(GOLD)
+    answer = record["expected_response"].casefold()
+    assert record["status"] == "PENDING_GOLD_STAR_QUALITY_REVIEW"
+    assert record["independent_quality_review_status"] == "PENDING"
+    assert record["gold_star_capabilities"]["exact_answer_authority"] is False
+    assert record["gold_star_capabilities"]["active_quality_contributor"] is False
+    assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
+    assert record["runtime_transfer"] is False
+    for phrase in (
+        "obligation names a duty",
+        "accountability means being answerable",
+        "proportionate repair",
+        "authority, knowledge, or resources",
+        "eight stewardship horizons: steward of self, family, team, organization, community, institution, place, and guardian stewardship",
+        "responsible for everything",
+    ):
+        assert phrase in answer
+    assert record["doorway_status"] == "PUBLISHED_CANONICAL_VERIFIED_NOT_YET_GOLD_STAR_APPROVED"
+    assert record["expected_doorway"]["url"] == "https://geralddaquila.com/how-do-i-become-someone-capable-of-serving-others-well/"
+    assert record["gold_star_capabilities"]["doorway_authority"] is False
+
+
+def test_gold_star_fixture_links_to_immutable_near_miss_baseline():
+    record = _load(GOLD)
+    assert record["provenance"]["original_near_miss_fixture"] == (
+        "tests/fixtures/general-guide-responsibility-capacity-nearmiss-2026-12-16.json"
+    )
+    assert record["provenance"]["screenshot_sha256"] == (
+        "153e55107cd43ca92b1214fa417e340063e086035e2952abd21d4fea40986b20"
+    )
+
+
+def test_canonical_registry_keeps_candidate_pending_and_non_runtime():
+    registry = json.loads((ROOT / "docs/qa/gold_standard_registry.json").read_text(encoding="utf-8"))
+    record = next(
+        item for item in registry["records"]
+        if item["benchmark_id"] == "general-guide-responsibility-capacity-gold-star-2026-12-16"
+    )
+    assert record["status"] == "PENDING_GOLD_STAR_QUALITY_REVIEW"
+    assert record["independent_quality_review_status"] == "PENDING"
+    assert record["gold_star_capabilities"]["exact_answer_authority"] is False
+    assert record["gold_star_capabilities"]["active_quality_contributor"] is False
+    assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
+    assert record["runtime_transfer"] is False
+    assert record["expected_doorway"]["title"] == "How Do I Become Someone Capable of Serving Others Well?"

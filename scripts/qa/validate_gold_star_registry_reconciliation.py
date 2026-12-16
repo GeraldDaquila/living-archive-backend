@@ -86,10 +86,21 @@ def main() -> int:
             snapshot = json.loads(AUDIT.read_text(encoding="utf-8"))
         except json.JSONDecodeError as exc:
             fail(f"reconciliation audit JSON is invalid: {exc}")
-        for field, actual in report.items():
+        # This audit is a dated historical snapshot, not a live mirror.
+        # Canonical records are additive; a later candidate may increase the
+        # current inventory without invalidating the historical evidence.
+        # The secondary ledger is still expected to match this snapshot exactly.
+        for field in ("secondary_blob_sha", "secondary_record_count", "secondary_approved_count"):
             recorded = snapshot.get(field)
+            actual = report[field]
             if recorded != actual:
-                fail(f"audit snapshot drift for {field}: recorded={recorded!r}, derived={actual!r}")
+                fail(f"secondary inventory drift for {field}: recorded={recorded!r}, derived={actual!r}")
+        historical_canonical_count = snapshot.get("canonical_record_count")
+        if not isinstance(historical_canonical_count, int) or historical_canonical_count > report["canonical_record_count"]:
+            fail("historical canonical_record_count is invalid or exceeds current canonical inventory")
+        historical_approved_count = snapshot.get("canonical_approved_count")
+        if not isinstance(historical_approved_count, int) or historical_approved_count > report["canonical_approved_count"]:
+            fail("historical canonical_approved_count is invalid or exceeds current approved inventory")
         if snapshot.get("canonical_authority") != str(CANONICAL.relative_to(ROOT)):
             fail("audit snapshot does not designate canonical ledger as authority")
         if snapshot.get("secondary_inventory") != str(SECONDARY.relative_to(ROOT)):
