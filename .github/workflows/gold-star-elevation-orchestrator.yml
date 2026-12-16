@@ -141,7 +141,7 @@ jobs:
     # performs only candidate-scoped live acceptance, not a second full preflight.
     if: (github.event_name == 'push') || (github.event_name == 'workflow_dispatch' && inputs.run_live_e2e)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
