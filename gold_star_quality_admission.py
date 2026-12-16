@@ -132,8 +132,9 @@ def _v3_adjudication_passes(record: Mapping[str, Any], adjudication: Mapping[str
             return False
         if not _v3_stage2_packet_passes(canonical, canonical_adjudication):
             return False
-    if record.get("explicit_user_elevation_approval") is not True or not str(
-        record.get("elevation_approval_evidence") or "").strip():
+    approval_record = _canonical_record_for(benchmark_id) or record
+    if approval_record.get("explicit_user_elevation_approval") is not True or not str(
+        approval_record.get("elevation_approval_evidence") or "").strip():
         return False
     for field in ("response_sha256", "question_sha256"):
         if not re.fullmatch(r"[0-9a-f]{64}", str(adjudication.get(field) or "")):
