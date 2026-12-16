@@ -12,6 +12,7 @@ on:
       - "scripts/validate_gold_star_registry.py"
       - "scripts/validate_gold_star_runtime_authority.py"
       - "scripts/live_gold_star_query_smoke.py"
+      - "scripts/live_responsibility_stage1_smoke.py"
       - "docs/qa/GOLD_STAR_ELEVATION_SOP.md"
       - "docs/qa/owner_approval_packets/*.json"
       - "scripts/validate_two_stage_approval.py"
@@ -167,6 +168,12 @@ jobs:
                       print(f"{name} readiness attempt {attempt}/5 failed: {exc}; retry in {delay}s")
                       time.sleep(delay)
           PY
+      - name: Verify responsibility Stage 1 exact response on primary and mirror
+        env:
+          PRIMARY_URL: https://living-archive-backend.onrender.com
+          MIRROR_URL: https://living-archive-backend-mirror.onrender.com
+          EXPECTED_RUNTIME_SHA: ${{ github.sha }}
+        run: python scripts/live_responsibility_stage1_smoke.py
       - name: Verify live approved exact answers, related relevance, and unrelated separation
         env:
           PRIMARY_URL: https://living-archive-backend.onrender.com
