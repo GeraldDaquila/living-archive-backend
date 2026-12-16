@@ -348,7 +348,8 @@ def test_responsibility_gold_star_suppresses_generic_doorway_at_all_boundaries()
     standard = main._resolve_exact_guide_gold_standard(query)
     assert standard is not None
     assert standard["status"] == "USER_APPROVED_GOLD_STANDARD"
-    assert standard["runtime_exact_query_authority"] is True
+    assert standard["gold_star_capabilities"]["exact_answer_authority"] is True
+    assert standard["gold_star_capabilities"]["exact_question_only_serving"] is True
     assert standard["expected_doorway"] is None
     assert standard["forbids_doorway"] is True
     assert main._gold_star_doorway_omission_is_justified(standard)
