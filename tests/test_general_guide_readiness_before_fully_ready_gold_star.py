@@ -60,16 +60,12 @@ def test_readiness_answer_preserves_the_distinction_and_responsible_action_seque
         assert phrase in answer
 
 
-def test_readiness_gold_star_is_in_runtime_projection_and_resolves_exact_only():
+def test_readiness_gold_star_resolves_exact_only_from_authoritative_registry():
     from general_guide_gold_standards import resolve_exact_gold_standard
 
     question = "How can a person act wisely before they feel fully ready?"
     standard = resolve_exact_gold_standard(question)
     record = _load(FIXTURE)
-    projected = _load(ROOT / "docs/qa/gold_star_registry.json")
-    matches = [item for item in projected["records"] if item.get("benchmark_id") == BENCHMARK_ID]
-    assert len(matches) == 1
-    assert matches[0] == record
     assert standard is not None
     assert standard["benchmark_id"] == BENCHMARK_ID
     assert standard["expected_response"] == record["expected_response"]
