@@ -111,7 +111,7 @@ def test_exact_approved_answer_precedes_semantic_ranker(monkeypatch):
     assert result["match_type"] == "exact"
 
 
-def test_registered_philippines_parenting_wording_alias_resolves_frozen_answer():
+def test_unregistered_philippines_parenting_paraphrase_does_not_resolve_frozen_answer():
     from general_guide_gold_standards import resolve_exact_gold_standard
 
     canonical = resolve_exact_gold_standard(
@@ -121,9 +121,10 @@ def test_registered_philippines_parenting_wording_alias_resolves_frozen_answer()
         "Why would anyone choose to raise children in the Philippines when there are many societal problems (poverty, low-trust, high-power distance), as well as natural disasters (typhoons, earthquakes, volcanic eruptions)?"
     )
     assert canonical is not None
-    assert paraphrase is not None
-    assert paraphrase["benchmark_id"] == canonical["benchmark_id"]
-    assert paraphrase["expected_response"] == canonical["expected_response"]
+    # The approved record is explicitly exact-question-only and does not
+    # register this wording as an exact alias. A paraphrase must abstain.
+    assert canonical["gold_star_capabilities"]["exact_question_only_serving"] is True
+    assert paraphrase is None
 
 
 def test_exact_query_only_record_is_excluded_from_semantic_candidate_pool(monkeypatch):
