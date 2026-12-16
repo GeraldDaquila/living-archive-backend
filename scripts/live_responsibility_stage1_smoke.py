@@ -91,7 +91,8 @@ def post_exact_query(service: str, base_url: str) -> dict:
     exposed = {
         key: payload.get(key)
         for key in doorway_aliases
-        if payload.get(key)
+        if key not in {"recommendation", "canonical_doorway", "authoritative_doorway"}
+        and payload.get(key)
     }
     expected_title = "How Do I Become Someone Capable of Serving Others Well?"
     expected_url = "https://geralddaquila.com/how-do-i-become-someone-capable-of-serving-others-well/"
@@ -103,6 +104,7 @@ def post_exact_query(service: str, base_url: str) -> dict:
         or payload.get("doorway_title") != expected_title
         or payload.get("doorway_url") != expected_url
         or payload.get("canonical_doorway") != recommendation
+        or payload.get("authoritative_doorway") != recommendation
         or payload.get("doorway_decision") != "selected"
         or payload.get("doorway_selection_source") != "canonical_query_doorway_registry"
         or exposed
