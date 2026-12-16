@@ -8,16 +8,16 @@ import re
 
 
 def is_readiness_before_ready_question(question: str) -> bool:
-    q = re.sub(r"\\s+", " ", str(question or "")).strip().casefold()
+    q = re.sub(r"\s+", " ", str(question or "")).strip().casefold()
     readiness = bool(re.search(
-        r"\\b(?:ready|readiness|prepared|preparation)\\b", q
+        r"\b(?:ready|readiness|prepared|preparation)\b", q
     ))
     timing_or_feeling = bool(re.search(
-        r"\\b(?:before|until|even when|although|despite|feel|feeling|fully)\\b", q
+        r"\b(?:before|until|even when|although|despite|feel|feeling|fully)\b", q
     ))
     action_or_decision = bool(re.search(
-        r"\\b(?:act|acting|move forward|begin|start|take the step|decide|decision|"
-        r"proceed|wisely|responsibly)\\b", q
+        r"\b(?:act|acting|move forward|begin|start|take the step|decide|decision|"
+        r"proceed|wisely|responsibly)\b", q
     ))
     return readiness and timing_or_feeling and action_or_decision
 
@@ -51,15 +51,15 @@ def readiness_before_ready_recovery() -> str:
 
 
 def has_readiness_before_ready_reasoning(response: str) -> bool:
-    text = re.sub(r"\\s+", " ", str(response or "")).casefold()
+    text = re.sub(r"\s+", " ", str(response or "")).casefold()
     if len(text.split()) < 100:
         return False
     required_groups = (
-        (r"\\bconfidence\\b", r"\\bfeel(?:ing)?\\b"),
-        (r"\\bcompetence\\b", r"\\bpreparation\\b", r"\\bcapacity\\b"),
-        (r"\\b(?:authority|consent)\\b", r"\\b(?:safety|harm|risk)\\b"),
-        (r"\\b(?:smallest|small|limited|reversible)\\b", r"\\breview\\b"),
-        (r"\\b(?:accountab|correct|change course|pause)\\w*\\b",),
+        (r"\bconfidence\b", r"\bfeel(?:ing)?\b"),
+        (r"\bcompetence\b", r"\bpreparation\b", r"\bcapacity\b"),
+        (r"\b(?:authority|consent)\b", r"\b(?:safety|harm|risk)\b"),
+        (r"\b(?:smallest|small|limited|reversible)\b", r"\breview\b"),
+        (r"\b(?:accountab|correct|change course|pause)\w*\b",),
     )
     return all(any(re.search(pattern, text) for pattern in group) for group in required_groups)
 
