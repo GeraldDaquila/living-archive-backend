@@ -104,3 +104,26 @@ def test_corrected_candidate_calibrates_responsibility_and_makes_it_observable()
     assert record["gold_star_capabilities"]["exact_answer_authority"] is False
     assert record["gold_star_capabilities"]["active_quality_contributor"] is False
     assert record["gold_star_capabilities"]["deterministic_fallback_eligible"] is False
+
+
+def test_owner_authorized_exact_query_release_serves_corrected_answer_without_gold_star_admission():
+    registry = _load(ROOT / "docs/qa/gold_standard_registry.json")
+    release = next(
+        item for item in registry["exact_query_release_candidates"]
+        if item["benchmark_id"] == "general-guide-responsibility-capacity-exact-query-release-2026-12-16"
+    )
+    candidate = _load(GOLD)
+    assert release["status"] == "USER_APPROVED_RELEASE_CANDIDATE"
+    assert release["query"] == candidate["query"]
+    assert release["expected_response"] == candidate["expected_response"]
+    assert release["user_authorized_for_stage_1_retest"] is True
+    assert release["user_reviewed_response"] is False
+    capabilities = release["gold_star_capabilities"]
+    assert capabilities["exact_answer_authority"] is True
+    assert capabilities["exact_question_only_serving"] is True
+    assert capabilities["active_quality_contributor"] is False
+    assert capabilities["deterministic_fallback_eligible"] is False
+    assert capabilities["doorway_authority"] is False
+    assert release["expected_doorway"] is None
+    # The quality candidate remains pending and is not silently admitted.
+    assert candidate["status"] == "PENDING_GOLD_STAR_QUALITY_REVIEW"
