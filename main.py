@@ -17779,6 +17779,35 @@ def _gold_star_attach_route_context(payload, query, boundary=None):
     return safe
 
 
+async def _use_send_exact_gold_star_json(send, payload, standard):
+    """Serialize an already safety-cleared exact Gold Star without generic enrichment.
+
+    Exact approved answers are immutable. This path applies the dedicated answer /
+    doorway authority contract, deployment identity, route context, and visitor-trace
+    privacy sanitizer, but deliberately does not invoke retrieval, composition,
+    generic doorway discovery, or transformations intended for non-exact questions.
+    """
+    from gold_star_exact_answer_delivery import enforce_exact_gold_star_delivery
+
+    safe = enforce_exact_gold_star_delivery(dict(payload), standard)
+    safe["deployment_commit_sha"] = os.environ.get("RENDER_GIT_COMMIT", "").strip()
+    safe = _gold_star_attach_route_context(
+        safe, str(safe.get("query") or ""), "guide_exact_gold_star_fast_path"
+    )
+    safe = _sanitize_visitor_trace_payload(safe)
+    body = json.dumps(safe, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    await send({
+        "type": "http.response.start",
+        "status": 200,
+        "headers": [
+            (b"content-type", b"application/json; charset=utf-8"),
+            (b"content-length", str(len(body)).encode("ascii")),
+            (b"access-control-allow-origin", b"*"),
+        ],
+    })
+    await send({"type": "http.response.body", "body": body})
+
+
 async def _use_send_json(send, payload, status_code=200):
     # Stamp every visitor-facing JSON payload with the actual Render deployment
     # identity so E2E can reject responses served by a stale instance during rollout.
@@ -20825,6 +20854,115 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
         or request_payload.get("input")
         or ""
     ).strip()
+
+    # Exact approved Gold Stars are terminal query authority, not a reason to
+    # initialize retrieval, embeddings, or composition. Resolve them before the
+    # ordinary request boundary, but only after repeating its safety preflight.
+    # If safety context is active or cannot be evaluated, fall through to the
+    # ordinary safety-first path rather than allowing this optimization to bypass it.
+    if (
+        query
+        and str(request_payload.get("mode") or "").strip().casefold() != "safety_conversation"
+    ):
+        _fast_history = request_payload.get("history") or request_payload.get("conversation_history")
+        _fast_history_text = _history_text(_fast_history)
+        _fast_safety_clear = False
+        try:
+            _fast_safety_state = classify_safety(query, history=_fast_history_text)
+            _fast_safety_session = verify_safety_session(
+                str(request_payload.get("safety_session") or "")
+            )
+            if not _fast_safety_state and _fast_safety_session:
+                _fast_safety_state = str(
+                    _fast_safety_session.get("state") or "acute_followthrough"
+                ).strip().casefold()
+            if not _fast_safety_state and not _fast_safety_session:
+                _fast_risk_profile = _base._inquiry_profile(query)
+                if _should_honor_protected_risk_profile(query, _fast_risk_profile):
+                    _fast_safety_state = "current"
+            _fast_safety_clear = not bool(_fast_safety_state) and not bool(_fast_safety_session)
+            if _fast_safety_clear:
+                _fast_safety_clear = _hypothetical_safety_calibration_payload(query) is None
+        except Exception as _fast_safety_exc:
+            print(
+                "The Guide exact Gold Star fast path deferred to the ordinary safety boundary: "
+                f"preflight={type(_fast_safety_exc).__name__}"
+            )
+            _fast_safety_clear = False
+
+        if _fast_safety_clear:
+            _fast_exact_standard = _final_exact_gold_standard_authority(query)
+            _fast_capabilities = (
+                _fast_exact_standard.get("gold_star_capabilities") or {}
+                if isinstance(_fast_exact_standard, dict) else {}
+            )
+            if (
+                isinstance(_fast_exact_standard, dict)
+                and _fast_capabilities.get("exact_answer_authority") is True
+                and str(_fast_exact_standard.get("expected_response") or "").strip()
+            ):
+                _fast_request_context_token = _gold_star_ledger.begin_request_context(
+                    secrets.token_hex(16)
+                )
+                try:
+                    _fast_payload = {
+                        "ok": True,
+                        "version": APP_VERSION,
+                        "query": query,
+                        "intent": "TOPICAL_INQUIRY",
+                        "response": str(_fast_exact_standard["expected_response"]).strip(),
+                        "recommendation": None,
+                        "canonical_doorway": None,
+                        "answer_basis": {
+                            "kind": "approved_gold_standard",
+                            "label": "Approved exact-question answer",
+                            "explanation": (
+                                "This response is served from the canonical Gold Star registry "
+                                "for this exact question; no cross-question transfer is applied."
+                            ),
+                        },
+                        "response_provenance": {
+                            "class": "deterministic_by_design",
+                            "provider": "gold_standard_registry",
+                            "model": "approved-reference",
+                            "quality_adjusted_llm_eligible": False,
+                            "llm_invoked": False,
+                        },
+                        "processing": "final_visitor_boundary_exact_gold_standard",
+                        "route_source": "guide_final_visitor_boundary",
+                        "visitor_boundary_version": APP_VERSION,
+                    }
+                    _emit_guide_outcome(
+                        "gold_star_exact_query_fast_path",
+                        benchmark_id=_fast_exact_standard.get("benchmark_id"),
+                        exact_question_only=True,
+                        retrieval_started=False,
+                        embedding_started=False,
+                        composition_started=False,
+                    )
+                    await _use_send_exact_gold_star_json(
+                        send, _fast_payload, _fast_exact_standard
+                    )
+                    _emit_guide_outcome(
+                        "gold_star_request_terminal",
+                        request_id=(
+                            _gold_star_ledger.current_request_context() or {}
+                        ).get("request_id"),
+                        request_ledger_version=2,
+                        composition_attempt_count=0,
+                        provider_route_count=0,
+                        provider_attempt_count=0,
+                        provider_success_count=0,
+                        provider_failure_count=0,
+                        provider_admission_denied_count=0,
+                        provider_terminal_state="not_invoked",
+                        gold_star_seam_reached=True,
+                        eligibility_disposition="exact_gold_star_fast_path",
+                        terminal_state="fast_path_delivered",
+                    )
+                finally:
+                    _gold_star_ledger.end_request_context(_fast_request_context_token)
+                return
 
     # One opaque correlation token spans the full HTTP request, including retries.
     _gold_star_request_context_token = _gold_star_ledger.begin_request_context(secrets.token_hex(16))
