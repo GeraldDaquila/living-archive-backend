@@ -69,7 +69,7 @@ def test_missing_owner_or_evidence_fails_closed():
     packet["stage2_outcome_acceptance"]["owner"] = ""
     packet["bake"]["evidence_ref"] = ""
     errors = validator.validate(packet)
-    assert any("Stage 2 owner required" in e for e in errors)
+    assert any("Stage 2 owner must be Gerald Daquila" in e for e in errors)
     assert any("bake.evidence_ref required" in e for e in errors)
 
 
