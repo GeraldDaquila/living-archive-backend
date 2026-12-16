@@ -18,6 +18,7 @@ _ELIGIBLE_STATUSES = {
     # Explicit release candidates may be served only for exact-query live review.
     # They are deliberately excluded from Gold Star learning and count authority.
     "USER_APPROVED_RELEASE_CANDIDATE",
+    "OWNER_AUTHORIZED_STAGE_1_RETEST",
 }
 
 
