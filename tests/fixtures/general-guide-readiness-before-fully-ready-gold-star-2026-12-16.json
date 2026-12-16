@@ -39,14 +39,7 @@
       "url": null,
       "rationale": "The screenshot displays the title only; no canonical destination URL was verified during this admission."
     },
-    "live_render_verification": {
-      "status": "USER_SUPPLIED_LIVE_VISITOR_SCREENSHOT_REVIEWED",
-      "reviewed_at": "2026-12-16",
-      "evidence": "User-supplied screenshot shows the exact readiness question, complete response, and visible Continue Exploring title; the user reviewed it and explicitly instructed Gold Star elevation.",
-      "application_commit": "71e4c25d7420c86619180ed918b927adb30b505f",
-      "deployment_identity": "Primary Render deployment verified on the Stage 1 merge commit.",
-      "evidence_boundary": "The screenshot establishes the visitor-facing question and answer. The primary deployment was independently verified on the same Stage 1 commit, but the screenshot itself is not cryptographically bound to a request/build fingerprint. USE2-Mirror acceptance and provider invocation provenance are not claimed."
-    }
+    "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED"
   },
   "freeze_policy": "immutable_user_approved_gold_standard",
   "known_theme": "readiness; confidence; competence; preparation; uncertainty; responsible action; authority; consent; safety; capacity; accountability",
