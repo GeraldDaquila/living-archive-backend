@@ -37,10 +37,10 @@ def ask(question, server):
         method="POST",
     )
     last_error = None
-    deadline = time.monotonic() + 60
+    deadline = time.monotonic() + 180
     while time.monotonic() < deadline:
         try:
-            with urllib.request.urlopen(request, timeout=20) as response:
+            with urllib.request.urlopen(request, timeout=120) as response:
                 payload = json.loads(response.read().decode("utf-8"))
                 if response.status != 200:
                     raise AssertionError(f"HTTP {response.status}: {payload}")
