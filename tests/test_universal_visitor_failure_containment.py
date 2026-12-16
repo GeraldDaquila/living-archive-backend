@@ -225,6 +225,7 @@ def test_readiness_failure_recovery_survives_the_shared_visitor_finalizer():
             "NO_RELEVANT_DESTINATION_AFTER_BOUNDED_SEARCH",
             "RETRIEVAL_OR_VERIFICATION_FAILURE",
             "NOT_EVALUATED",
+            "APPROVED_EXACT_GOLD_STANDARD_NO_DOORWAY",
         }
 
 
