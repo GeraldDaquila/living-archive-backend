@@ -149,7 +149,7 @@ jobs:
     # performs only candidate-scoped live acceptance, not a second full preflight.
     if: (github.event_name == 'push') || (github.event_name == 'workflow_dispatch' && inputs.run_live_e2e)
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -157,15 +157,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Fetch push base for candidate transition detection
+        if: github.event_name == 'push'
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          git fetch --no-tags origin "$BEFORE_SHA"
+          git cat-file -e "$BEFORE_SHA^{commit}"
       - name: Run candidate-scoped primary/mirror acceptance
         env:
           PRIMARY_URL: https://living-archive-backend.onrender.com
           MIRROR_URL: https://living-archive-backend-mirror.onrender.com
           EXPECTED_RUNTIME_SHA: ${{ github.sha }}
           BEFORE_SHA: ${{ github.event.before }}
+          EVENT_NAME: ${{ github.event_name }}
           CANDIDATE_ID: ${{ inputs.candidate_id }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+          if [ "$EVENT_NAME" = "push" ]; then
             if [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
               echo "Candidate acceptance requires a valid push before-SHA." >&2
               exit 1
