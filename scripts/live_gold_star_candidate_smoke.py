@@ -144,6 +144,44 @@ def post_exact_query(service: str, base_url: str, query: str, expected: str) -> 
     raise RuntimeError(f"{service} candidate visitor query failed after {MAX_QUERY_ATTEMPTS} bounded attempts: {type(last_error).__name__}")
 
 
+def validate_stage1_doorway(service: str, payload: dict, doorway: dict) -> None:
+    expected_title = str(doorway.get("title") or "").strip()
+    expected_url = str(doorway.get("url") or "").strip()
+    recommendation = payload.get("recommendation")
+    aliases = (
+        "recommendation", "recommendations", "canonical_doorway", "authoritative_doorway",
+        "canonical_recommendation", "archive_doorway", "recommendation_canonical_primary",
+        "recommendation_canonical_secondary", "recommendation_canonical",
+        "recommended_resource", "recommended_resources", "continue_exploring", "related_resource",
+    )
+    exposed = {
+        key: payload.get(key)
+        for key in aliases
+        if key not in {"recommendation", "canonical_doorway", "authoritative_doorway"}
+        and payload.get(key)
+    }
+    if (
+        not expected_title
+        or not expected_url
+        or not isinstance(recommendation, dict)
+        or recommendation.get("title") != expected_title
+        or recommendation.get("url") != expected_url
+        or str(payload.get("doorway_title") or "").strip() != expected_title
+        or str(payload.get("doorway_url") or "").strip() != expected_url
+        or payload.get("canonical_doorway") != recommendation
+        or payload.get("authoritative_doorway") != recommendation
+        or payload.get("doorway_decision") != "selected"
+        or payload.get("doorway_selection_source") != "canonical_query_doorway_registry"
+        or exposed
+        or payload.get("route_source") != "guide_final_visitor_boundary"
+    ):
+        raise AssertionError(
+            f"{service} Stage 1 candidate doorway/final-boundary mismatch: "
+            f"title={payload.get('doorway_title')!r}; url={payload.get('doorway_url')!r}; "
+            f"aliases={list(exposed)}; route_source={payload.get('route_source')!r}"
+        )
+
+
 def validate_candidate(benchmark_id: str, registry: dict, expected_sha: str) -> str:
     kind, record = candidate_for(registry, benchmark_id)
     capabilities = record.get("gold_star_capabilities") or {}
@@ -174,14 +212,8 @@ def validate_candidate(benchmark_id: str, registry: dict, expected_sha: str) -> 
 
     doorway = record.get("expected_doorway")
     if kind == "stage1" and isinstance(doorway, dict):
-        expected_title = str(doorway.get("title") or "").strip()
-        expected_url = str(doorway.get("url") or "").strip()
         for service, payload in answers.items():
-            if (
-                str(payload.get("doorway_title") or "").strip() != expected_title
-                or str(payload.get("doorway_url") or "").strip() != expected_url
-            ):
-                raise AssertionError(f"{service} Stage 1 candidate doorway mismatch for {benchmark_id}")
+            validate_stage1_doorway(service, payload, doorway)
     print(f"{benchmark_id}: candidate-scoped primary/mirror acceptance PASS")
     return "pass"
 
