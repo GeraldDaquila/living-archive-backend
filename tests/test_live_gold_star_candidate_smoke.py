@@ -160,7 +160,7 @@ def test_stage1_live_candidate_requires_exact_question_only_and_limited_authorit
         },
     )])
     monkeypatch.setattr(smoke, "wait_for_deployment", lambda *_: {})
-    monkeypatch.setattr(smoke, "post_exact_query", lambda *_: {"response": "Answer"})
+    monkeypatch.setattr(smoke, "post_exact_query", lambda *_: {"response": "Answer", "route_source": "guide_final_visitor_boundary"})
     assert smoke.validate_candidate("stage1", current, "a" * 40) == "pass"
 
 
