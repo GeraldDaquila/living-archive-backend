@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 _REGISTRY_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_standard_registry.json"
-_CANONICAL_GOLD_STAR_REGISTRY_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_star_registry.json"
+_CANONICAL_GOLD_STAR_REGISTRY_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_standard_registry.json"
 _ELIGIBLE_STATUSES = {
     "USER_APPROVED_GOLD_STANDARD",
     # Explicit release candidates may be served only for exact-query live review.
@@ -62,9 +62,8 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
     canonical_records = canonical_payload.get("records")
     if not isinstance(canonical_records, list):
         raise ValueError("Canonical Gold Star registry records must be a list.")
-    # A current canonical quality revocation supersedes stale approval copies
-    # in the legacy General Guide registry. Otherwise that reduced legacy record
-    # could keep exact-answer delivery alive after its Gold Star was revoked.
+    # Read revocations and approved Gold Star records from the canonical ledger.
+    # The historical secondary registry is an audit snapshot, never runtime authority.
     revoked_canonical_queries = {
         _normalize_question(canonical_record.get("query"))
         for canonical_record in canonical_records
