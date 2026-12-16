@@ -143,3 +143,42 @@ def test_transient_transport_failure_gets_only_one_bounded_retry(monkeypatch):
     result = smoke.post_exact_query("primary", "https://example.org", "question", "expected")
     assert result["response"] == "expected"
     assert len(calls) == 2
+
+
+def test_stage1_live_candidate_requires_exact_question_only_and_limited_authority():
+    current = registry(stage1=[record(
+        "stage1",
+        smoke.STAGE1,
+        query="Question",
+        expected_response="Answer",
+        gold_star_capabilities={
+            "exact_answer_authority": True,
+            "exact_question_only_serving": True,
+            "active_quality_contributor": False,
+            "deterministic_fallback_eligible": False,
+            "doorway_authority": False,
+        },
+    )])
+    assert smoke.validate_candidate("stage1", current, "a" * 40) in {"pass", "not_applicable_no_exact_answer_authority"}
+
+
+def test_stage1_live_candidate_rejects_authority_expansion_before_network():
+    current = registry(stage1=[record(
+        "stage1",
+        smoke.STAGE1,
+        query="Question",
+        expected_response="Answer",
+        gold_star_capabilities={
+            "exact_answer_authority": True,
+            "exact_question_only_serving": True,
+            "active_quality_contributor": True,
+            "deterministic_fallback_eligible": False,
+            "doorway_authority": False,
+        },
+    )])
+    try:
+        smoke.validate_candidate("stage1", current, "a" * 40)
+    except ValueError as exc:
+        assert "authority boundary" in str(exc)
+    else:
+        raise AssertionError("Stage 1 candidate must not gain broader Gold Star authority")
