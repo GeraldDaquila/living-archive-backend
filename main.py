@@ -17779,6 +17779,35 @@ def _gold_star_attach_route_context(payload, query, boundary=None):
     return safe
 
 
+async def _use_send_exact_gold_star_json(send, payload, standard):
+    """Serialize an already safety-cleared exact Gold Star without generic enrichment.
+
+    Exact approved answers are immutable. This path applies the dedicated answer /
+    doorway authority contract, deployment identity, route context, and visitor-trace
+    privacy sanitizer, but deliberately does not invoke retrieval, composition,
+    generic doorway discovery, or transformations intended for non-exact questions.
+    """
+    from gold_star_exact_answer_delivery import enforce_exact_gold_star_delivery
+
+    safe = enforce_exact_gold_star_delivery(dict(payload), standard)
+    safe["deployment_commit_sha"] = os.environ.get("RENDER_GIT_COMMIT", "").strip()
+    safe = _gold_star_attach_route_context(
+        safe, str(safe.get("query") or ""), "guide_exact_gold_star_fast_path"
+    )
+    safe = _sanitize_visitor_trace_payload(safe)
+    body = json.dumps(safe, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    await send({
+        "type": "http.response.start",
+        "status": 200,
+        "headers": [
+            (b"content-type", b"application/json; charset=utf-8"),
+            (b"content-length", str(len(body)).encode("ascii")),
+            (b"access-control-allow-origin", b"*"),
+        ],
+    })
+    await send({"type": "http.response.body", "body": body})
+
+
 async def _use_send_json(send, payload, status_code=200):
     # Stamp every visitor-facing JSON payload with the actual Render deployment
     # identity so E2E can reject responses served by a stale instance during rollout.
@@ -20903,10 +20932,6 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                         "route_source": "guide_final_visitor_boundary",
                         "visitor_boundary_version": APP_VERSION,
                     }
-                    from gold_star_exact_answer_delivery import enforce_exact_gold_star_delivery
-                    _fast_payload = enforce_exact_gold_star_delivery(
-                        _fast_payload, _fast_exact_standard
-                    )
                     _emit_guide_outcome(
                         "gold_star_exact_query_fast_path",
                         benchmark_id=_fast_exact_standard.get("benchmark_id"),
@@ -20915,7 +20940,9 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                         embedding_started=False,
                         composition_started=False,
                     )
-                    await _use_send_json(send, _fast_payload, 200)
+                    await _use_send_exact_gold_star_json(
+                        send, _fast_payload, _fast_exact_standard
+                    )
                     _emit_guide_outcome(
                         "gold_star_request_terminal",
                         request_id=(
