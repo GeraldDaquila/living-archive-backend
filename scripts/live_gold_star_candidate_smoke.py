@@ -16,6 +16,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from guide_doorway_registry import QUERY_DOORWAYS
+
 REGISTRY_PATH = "docs/qa/gold_standard_registry.json"
 APPROVED = "USER_APPROVED_GOLD_STANDARD"
 STAGE1 = "OWNER_AUTHORIZED_STAGE_1_RETEST"
@@ -157,11 +159,10 @@ def validate_stage1_doorway(
     expected_url = str(doorway.get("url") or "").strip()
     expected_rationale = str(doorway.get("rationale") or "").strip()
     recommendation = payload.get("recommendation")
-    canonical_aliases = ["recommendation", "canonical_doorway", "authoritative_doorway"]
-    if expected_source == "canonical_gold_star_registry":
-        canonical_aliases.extend((
-            "continue_exploring", "continuation_resource", "follow_up_resource", "doorway",
-        ))
+    canonical_aliases = [
+        "recommendation", "canonical_doorway", "authoritative_doorway",
+        "continue_exploring", "continuation_resource", "follow_up_resource", "doorway",
+    ]
     optional_aliases = (
         "recommendations", "canonical_recommendation", "archive_doorway",
         "continue_exploring", "continuation_resource", "follow_up_resource", "doorway",
@@ -263,13 +264,22 @@ def validate_candidate(benchmark_id: str, registry: dict, expected_sha: str) -> 
             validate_stage1_doorway(service, payload, doorway)
     elif kind == "gold_star":
         if capabilities.get("doorway_authority") is True and isinstance(doorway, dict):
-            for service, payload in answers.items():
-                validate_stage1_doorway(
-                    service, payload, doorway, expected_route,
-                    expected_source="canonical_gold_star_registry",
-                )
+            approved_doorway = doorway
+            doorway_source = "canonical_gold_star_registry"
         else:
-            for service, payload in answers.items():
+            # A Gold Star answer's doorway_authority is deliberately independent
+            # of the exact-query doorway registry. A separately reviewed exact
+            # question/destination pair may still receive its own card without
+            # widening the answer record's authority.
+            approved_doorway = QUERY_DOORWAYS.get(query.strip().casefold())
+            doorway_source = "canonical_query_doorway_registry"
+        for service, payload in answers.items():
+            if isinstance(approved_doorway, dict):
+                validate_stage1_doorway(
+                    service, payload, approved_doorway, expected_route,
+                    expected_source=doorway_source,
+                )
+            else:
                 validate_no_doorway(service, payload, benchmark_id)
     print(f"{benchmark_id}: candidate-scoped primary/mirror acceptance PASS")
     return "pass"
