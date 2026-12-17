@@ -115,3 +115,17 @@ def test_visitor_failure_recovery_has_its_own_explicit_disposition():
         "response_provenance": {"class": "visitor_failure_recovery"},
         "processing": "visitor_failure_containment",
     }) == "visitor_failure_recovery"
+
+
+def test_exact_gold_star_fast_path_is_distinct_from_adjudication_seam():
+    payload = {
+        "ok": True,
+        "intent": "TOPICAL_INQUIRY",
+        "processing": "final_visitor_boundary_exact_gold_standard",
+        "answer_basis": {"kind": "approved_gold_standard"},
+        "response_provenance": {"class": "deterministic_by_design"},
+    }
+    assert _classify(payload, seam=False) == "exact_gold_star_fast_path"
+    assert "exact_gold_star_fast_path" in ledger.REQUEST_ELIGIBILITY_DISPOSITIONS
+    # A genuine adjudication seam remains the stronger observation if it ran.
+    assert _classify(payload, seam=True) == "gold_star_seam_reached"
