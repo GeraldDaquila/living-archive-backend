@@ -20064,7 +20064,7 @@ async def _use_request_boundary(scope, receive, send):
     # Intercept its ordinary JSON response at the shared outer boundary. This
     # covers legacy macro-routed Guide questions too, without modifying the
     # protected core or specialist-owned handoff responses above.
-    capture_json = str(scope.get("path") or "") == "/api/query" and str(scope.get("method") or "").upper() == "POST"
+    capture_json = str(scope.get("path") or "") in {"/api/query", "/"} and str(scope.get("method") or "").upper() == "POST"
     captured_start = None
     captured_chunks = []
 
@@ -20902,7 +20902,7 @@ def _guide_sync_power_responsibility_final_metadata(payload):
 
 
 async def _guide_outer_visitor_response_boundary(scope, receive, send):
-    """Enforce visitor-response sanitation around every /api/query exit path.
+    """Enforce visitor-response sanitation around /api/query and its root alias.
 
     This boundary intentionally sits outside _use_request_boundary so early
     specialist/handoff returns and the legacy-core fallback share the same
@@ -20911,7 +20911,7 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
     if (
         scope.get("type") != "http"
         or str(scope.get("method") or "").upper() != "POST"
-        or str(scope.get("path") or "") != "/api/query"
+        or str(scope.get("path") or "") not in {"/api/query", "/"}
     ):
         await _use_request_boundary(scope, receive, send)
         return
@@ -21020,6 +21020,13 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                     await _use_send_exact_gold_star_json(
                         send, _fast_payload, _fast_exact_standard
                     )
+                    _fast_disposition = _gold_star_ledger.classify_request_disposition(
+                        payload=_fast_payload,
+                        status_code=200,
+                        response_completed=True,
+                        has_query=bool(query),
+                        gold_star_seam_reached=False,
+                    )
                     _emit_guide_outcome(
                         "gold_star_request_terminal",
                         request_id=(
@@ -21033,8 +21040,8 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                         provider_failure_count=0,
                         provider_admission_denied_count=0,
                         provider_terminal_state="not_invoked",
-                        gold_star_seam_reached=True,
-                        eligibility_disposition="exact_gold_star_fast_path",
+                        gold_star_seam_reached=False,
+                        eligibility_disposition=_fast_disposition,
                         terminal_state="fast_path_delivered",
                     )
                 finally:
