@@ -157,12 +157,14 @@ def validate_stage1_doorway(
     expected_url = str(doorway.get("url") or "").strip()
     expected_rationale = str(doorway.get("rationale") or "").strip()
     recommendation = payload.get("recommendation")
-    canonical_aliases = (
-        "recommendation", "canonical_doorway", "authoritative_doorway",
-        "continue_exploring", "continuation_resource", "follow_up_resource", "doorway",
-    )
+    canonical_aliases = ["recommendation", "canonical_doorway", "authoritative_doorway"]
+    if expected_source == "canonical_gold_star_registry":
+        canonical_aliases.extend((
+            "continue_exploring", "continuation_resource", "follow_up_resource", "doorway",
+        ))
     optional_aliases = (
         "recommendations", "canonical_recommendation", "archive_doorway",
+        "continue_exploring", "continuation_resource", "follow_up_resource", "doorway",
         "recommendation_canonical_primary", "recommendation_canonical_secondary",
         "recommendation_canonical", "recommended_resource", "recommended_resources",
         "related_resource",
