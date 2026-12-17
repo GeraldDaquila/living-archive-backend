@@ -85,6 +85,10 @@ def test_stage1_doorway_contract_requires_canonical_final_boundary():
         "doorway_url": expected["url"],
         "canonical_doorway": expected,
         "authoritative_doorway": expected,
+        "doorway": expected,
+        "continue_exploring": expected,
+        "continuation_resource": expected,
+        "follow_up_resource": expected,
         "doorway_decision": "selected",
         "doorway_selection_source": "canonical_query_doorway_registry",
         "route_source": "guide_final_visitor_boundary",
@@ -268,3 +272,72 @@ def test_approved_gold_star_doorway_uses_gold_star_final_boundary_route():
         assert "doorway/final-boundary mismatch" in str(exc)
     else:
         raise AssertionError("visitor card must carry the approved rationale inside recommendation")
+
+
+def test_exact_gold_star_uses_separate_query_doorway_without_expanding_gold_star_authority(monkeypatch):
+    query = "What does it mean to become more capable of responsibility?"
+    doorway = smoke.QUERY_DOORWAYS[query.casefold()]
+    candidate = record(
+        "responsibility-capacity",
+        smoke.APPROVED,
+        query=query,
+        expected_response="Frozen exact answer.",
+        expected_doorway=None,
+        gold_star_capabilities={
+            "exact_answer_authority": True,
+            "exact_question_only_serving": True,
+            "doorway_authority": False,
+            "active_quality_contributor": False,
+            "deterministic_fallback_eligible": False,
+        },
+    )
+    current = registry(records=[candidate])
+    card = {
+        "title": doorway["title"],
+        "url": doorway["url"],
+        "rationale": doorway["rationale"],
+    }
+    payload = {
+        "ok": True,
+        "response": "Frozen exact answer.",
+        "route_source": "guide_final_visitor_boundary",
+        "recommendation": card,
+        "canonical_doorway": card,
+        "authoritative_doorway": card,
+        "doorway": card,
+        "continue_exploring": card,
+        "continuation_resource": card,
+        "follow_up_resource": card,
+        "doorway_title": card["title"],
+        "doorway_url": card["url"],
+        "doorway_decision": "selected",
+        "doorway_selection_source": "canonical_query_doorway_registry",
+    }
+    monkeypatch.setattr(smoke, "wait_for_deployment", lambda *_: {})
+    monkeypatch.setattr(smoke, "post_exact_query", lambda *_: payload)
+    assert smoke.validate_candidate("responsibility-capacity", current, "a" * 40) == "pass"
+    # The destination belongs to the exact-query doorway registry, not to the
+    # Gold Star record's own doorway-authority capability.
+    assert candidate["gold_star_capabilities"]["doorway_authority"] is False
+    assert candidate["expected_doorway"] is None
+
+
+def test_query_registered_doorway_requires_every_browser_continuation_alias():
+    expected = smoke.QUERY_DOORWAYS["what does it mean to become more capable of responsibility?"]
+    card = {"title": expected["title"], "url": expected["url"], "rationale": expected["rationale"]}
+    payload = {
+        "recommendation": card,
+        "canonical_doorway": card,
+        "authoritative_doorway": card,
+        "doorway_title": card["title"],
+        "doorway_url": card["url"],
+        "doorway_decision": "selected",
+        "doorway_selection_source": "canonical_query_doorway_registry",
+        "route_source": "guide_final_visitor_boundary",
+    }
+    try:
+        smoke.validate_stage1_doorway("primary", payload, expected)
+    except AssertionError as exc:
+        assert "alias_mismatches" in str(exc)
+    else:
+        raise AssertionError("query-registered doorway must expose every browser continuation alias")
