@@ -202,7 +202,8 @@ def validate_no_doorway(service: str, payload: dict, benchmark_id: str) -> None:
         "recommendation", "recommendations", "canonical_doorway", "authoritative_doorway",
         "canonical_recommendation", "archive_doorway", "recommendation_canonical_primary",
         "recommendation_canonical_secondary", "recommendation_canonical",
-        "recommended_resource", "recommended_resources", "continue_exploring", "related_resource",
+        "recommended_resource", "recommended_resources", "continue_exploring",
+        "continuation_resource", "follow_up_resource", "doorway", "related_resource",
         "doorway_title", "doorway_url",
     )
     exposed = {key: payload.get(key) for key in doorway_fields if payload.get(key)}
