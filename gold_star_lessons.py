@@ -446,7 +446,7 @@ def _load_lessons() -> List[Dict[str, Any]]:
                 return ""
             # Remove legacy administrative disclaimers from mixed lesson text;
             # they describe the obsolete capability flag, not the actual lesson.
-            sentences = re.split(r"(?<=[.!?])\\s+", text)
+            sentences = re.split(r"(?<=[.!?])\s+", text)
             retained = [
                 sentence.strip() for sentence in sentences
                 if sentence.strip()
