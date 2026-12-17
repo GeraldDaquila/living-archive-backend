@@ -36,25 +36,67 @@ def test_standalone_exemplar_may_have_explicitly_no_doorway_but_other_classes_ma
         lessons.validate_learning_integrity(bad_registry["records"], review["entries"])
 
 
-def test_standalone_approved_response_quality_exemplar_is_not_materialized_as_runtime_lesson():
+def test_every_approved_gold_star_is_a_structural_contributor_even_if_legacy_flags_say_standalone():
     target_id = "general-guide-hindsight-accountability-2026-10"
     query = (
         "If the group made the best decision it could with the information available at the time, "
         "how should it distinguish genuine accountability from unfairly blaming people in hindsight?"
     )
-    assert target_id not in {item["id"] for item in lessons._LESSONS}
+    item = next(record for record in lessons._LESSONS if record["id"] == target_id)
+    assert item["runtime_transfer"] is True
+    assert item["reasoning_family"] == "hindsight_accountability_fair_retrospective_decision_review"
+    assert item["transferable_discipline"]
     selected = lessons.select_lesson(query)
-    assert selected is None or selected.get("exact") is False
-    # Cross-question retrieval is a separate policy; this archival record must
-    # never be selected directly or materialized into a runtime candidate.
-    assert all(
-        item.get("benchmark_id") != target_id
-        for item in lessons.select_lesson_candidates(query)
+    assert selected and selected["exact"] is True
+    assert selected["benchmark_id"] == target_id
+    contribution = lessons.active_quality_contribution(query)
+    assert contribution and contribution["benchmark_id"] == target_id
+    assert contribution["authority_mode"] == "structural_guidance_only"
+    assert "expected_response" not in contribution
+    assert "doorway" not in contribution
+    # Structural learning does not imply deterministic fallback authority.
+    assert lessons.deterministic_fallback_contribution(query) is None
+
+
+def test_legacy_standalone_exemplar_with_admin_only_discipline_uses_its_reviewed_lesson():
+    item = next(
+        record for record in lessons._LESSONS
+        if record["id"] == "general-guide-digital-humanism-human-centered-ai-exemplar-2026-11-28"
     )
-    active = lessons.active_quality_contribution(query)
-    assert active is None or active.get("benchmark_id") != target_id
-    fallback = lessons.deterministic_fallback_contribution(query)
-    assert fallback is None or fallback.get("benchmark_id") != target_id
+    assert item["runtime_transfer"] is True
+    assert item["reasoning_family"] == "human_centered_ai_governance_and_archive_boundary"
+    assert "human-centered AI principles" in item["transferable_discipline"]
+    assert "not approved as an active runtime" not in item["transferable_discipline"].casefold()
+
+
+def test_registry_inventory_reconciles_all_quality_admitted_gold_stars_into_learning_pool():
+    import json
+    from pathlib import Path
+    from gold_star_quality_admission import gold_star_quality_admitted
+
+    registry = json.loads(
+        (Path(lessons.__file__).resolve().parent / "docs/qa/gold_standard_registry.json").read_text(encoding="utf-8")
+    )
+    expected = {
+        record["benchmark_id"] for record in registry["records"]
+        if record.get("status") == "USER_APPROVED_GOLD_STANDARD"
+        and gold_star_quality_admitted(record)
+    }
+    actual = {item["id"] for item in lessons._LESSONS}
+    assert actual == expected
+
+
+def test_structural_transfer_never_grants_exact_answer_or_deterministic_fallback_authority():
+    target = next(
+        item for item in lessons._LESSONS
+        if item["id"] == "general-guide-responsibility-capacity-gold-star-2026-12-16"
+    )
+    assert target["runtime_transfer"] is True
+    assert target["exact_answer_authority"] is True
+    assert target["deterministic_fallback_eligible"] is False
+    contribution = lessons.active_quality_contribution(target["query"])
+    assert contribution and contribution["authority_mode"] == "structural_guidance_only"
+    assert "expected_response" not in contribution and "doorway" not in contribution
 
 def test_exact_question_preserves_its_canonical_runtime_transfer_setting():
     result = lessons.select_lesson("What is institutional memory, and why does it matter?")
