@@ -69,6 +69,23 @@ def test_legacy_standalone_exemplar_with_admin_only_discipline_uses_its_reviewed
     assert "not approved as an active runtime" not in item["transferable_discipline"].casefold()
 
 
+def test_responsibility_capacity_gold_star_transfers_to_a_novel_same_family_question():
+    query = (
+        "How can people develop the capacity to take responsibility proportionately, "
+        "repair harm, and sustain shared commitments?"
+    )
+    selected = lessons.select_lesson(query)
+    assert selected is not None
+    assert selected["benchmark_id"] == "general-guide-responsibility-capacity-gold-star-2026-12-16"
+    assert selected["exact"] is False
+    contribution = lessons.active_quality_contribution(query)
+    assert contribution is not None
+    assert contribution["benchmark_id"] == selected["benchmark_id"]
+    assert contribution["authority_mode"] == "structural_guidance_only"
+    assert "recognize consequences" in contribution["discipline"]
+    assert "expected_response" not in contribution and "doorway" not in contribution
+
+
 def test_registry_inventory_reconciles_all_quality_admitted_gold_stars_into_learning_pool():
     import json
     from pathlib import Path
