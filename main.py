@@ -32,6 +32,7 @@ from gold_star_answer_envelope import build_route_context as _build_gold_star_ro
 from gold_star_evidence_validation import build_evidence_assessment as _build_gold_star_evidence_assessment
 from gold_star_bounded_repair import repair_eligibility as _gold_star_repair_eligibility, run_bounded_repair as _run_gold_star_bounded_repair
 from gold_star_route_capabilities import route_capability as _gold_star_route_capability, specialist_capability as _gold_star_specialist_capability
+from gold_star_lessons import active_quality_contribution as _active_gold_star_quality_contribution
 
 from hub_contracts import (
     build_hub_request,
@@ -6113,6 +6114,51 @@ def _guide_capability_route(query, history=None):
     return result
 
 
+def _gold_star_structural_guidance_context(query):
+    """Return only reviewed structural discipline for a specialist's reasoning context.
+
+    Frozen answer text, exemplar content, citations, and doorway authority are
+    deliberately excluded. This packet records availability, not application.
+    """
+    try:
+        contribution = _active_gold_star_quality_contribution(str(query or ""))
+    except Exception as exc:
+        print(
+            "USE Gold Star specialist guidance: state=unavailable, error="
+            + type(exc).__name__,
+            flush=True,
+        )
+        return {
+            "state": "unavailable",
+            "authority_mode": "structural_guidance_only",
+        }
+
+    if not isinstance(contribution, dict):
+        return {
+            "state": "no_eligible_contribution",
+            "authority_mode": "structural_guidance_only",
+        }
+
+    discipline = str(contribution.get("discipline") or "").strip()
+    boundary = str(contribution.get("abstention_boundary") or "").strip()
+    benchmark_id = str(contribution.get("benchmark_id") or "").strip()
+    reasoning_family = str(contribution.get("reasoning_family") or "").strip()
+    if not all((discipline, boundary, benchmark_id, reasoning_family)):
+        return {
+            "state": "invalid_contribution_withheld",
+            "authority_mode": "structural_guidance_only",
+        }
+
+    return {
+        "state": "available",
+        "authority_mode": "structural_guidance_only",
+        "benchmark_id": benchmark_id,
+        "reasoning_family": reasoning_family,
+        "discipline": discipline,
+        "abstention_boundary": boundary,
+    }
+
+
 def _philippine_systems_specialist_response(query, history, route, request_id):
     """Run the Philippine Systems Lens through the common specialist pipe."""
     interpretation = route.get("round1_interpretation") or {}
@@ -6126,6 +6172,7 @@ def _philippine_systems_specialist_response(query, history, route, request_id):
             "conversation": _history_text(history),
             "route_interpretation": interpretation,
             "gold_star_question_contract": _build_gold_star_question_contract(query),
+            "gold_star_structural_guidance": _gold_star_structural_guidance_context(query),
             "gold_star_route_capability": _gold_star_route_capability("deterministic-systems-preparation-entry"),
             "gold_star_specialist_capability": _gold_star_specialist_capability("systems_ph"),
         },
@@ -6165,6 +6212,7 @@ def _formation_specialist_response(query, history, route, request_id):
         "possibility": str(interpretation.get("desired_movement") or ""),
         "desired_movement": str(interpretation.get("desired_movement") or ""),
         "gold_star_question_contract": _build_gold_star_question_contract(query),
+        "gold_star_structural_guidance": _gold_star_structural_guidance_context(query),
         "gold_star_route_capability": _gold_star_route_capability("deterministic-formation-preparation-entry"),
         "gold_star_specialist_capability": _gold_star_specialist_capability("formation"),
     }
