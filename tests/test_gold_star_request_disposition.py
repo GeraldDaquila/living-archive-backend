@@ -183,6 +183,10 @@ def test_every_registered_post_route_is_accounted_for_by_the_visitor_boundary_or
         "/api/internal/gold-star-evaluation-pair": "_gold_star_evaluation_pair_route",
         "/api/active-active-guide-capability": "_active_active_guide_capability_route",
         "/api/formation-entrance": "_formation_entrance_route",
+        "/api/fsd/analyze": "fsd_analyze",
+        "/api/fsd/analyze-episode": "fsd_analyze_episode",
+        "/internal/safety/cross-instance-probe": "_primary_probe",
+        "/internal/safety/verify-probe": "_mirror_verify",
     }
     assert {
         path: endpoint.__name__ for path, endpoint in registered.items()
@@ -214,3 +218,18 @@ def test_every_registered_post_route_is_accounted_for_by_the_visitor_boundary_or
     assert "_gold_star_eval_runner.evaluation_route_authorized(" in inspect.getsource(
         registered["/api/internal/gold-star-evaluation-pair"]
     )
+
+    # FSD endpoints are service-to-service authenticated and rate-limited.
+    for path in ("/api/fsd/analyze", "/api/fsd/analyze-episode"):
+        source = inspect.getsource(registered[path])
+        assert "authorize_provider_gateway(" in source
+        assert "_check_rate_limit(" in source
+
+    # Internal cross-instance probes are protected by independent credentials:
+    # the primary requires a configured bearer trigger; the mirror verifies HMAC.
+    primary = inspect.getsource(registered["/internal/safety/cross-instance-probe"])
+    mirror = inspect.getsource(registered["/internal/safety/verify-probe"])
+    assert "_primary_configuration_status()" in primary
+    assert 'request.headers.get("authorization"' in primary
+    assert "x-safety-probe-signature" in mirror
+    assert "_signature(" in mirror
