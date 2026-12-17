@@ -21698,6 +21698,15 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 else "composition_attempted" if _ledger_attempts
                 else "no_composition_attempt"
             )
+            # The request ledger and adjudication trace are one request-local
+            # accounting system. Read the finalized attempt trace only after the
+            # inner visitor finalizer has reconciled it against the delivered
+            # response; composer entry alone is never application evidence.
+            _terminal_adjudication_trace = _gold_star_ledger.current_attempt_trace()
+            _terminal_adjudication_trace = (
+                _terminal_adjudication_trace
+                if isinstance(_terminal_adjudication_trace, dict) else {}
+            )
             _emit_guide_outcome(
                 "gold_star_request_terminal",
                 request_id=_ledger_state.get("request_id"),
@@ -21712,6 +21721,17 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 gold_star_seam_reached=_gold_star_seam_reached,
                 eligibility_disposition=_eligibility_disposition,
                 terminal_state=_ledger_terminal_state,
+                adjudication_trace_state=(
+                    "finalized" if _terminal_adjudication_trace else "not_initialized"
+                ),
+                gold_star_candidate_count=_terminal_adjudication_trace.get("candidate_count", 0),
+                gold_star_guidance_exposure=_terminal_adjudication_trace.get("guidance_exposure", "not_observed"),
+                gold_star_selection_state=_terminal_adjudication_trace.get("selection", "not_observed"),
+                gold_star_application_state=_terminal_adjudication_trace.get("application", "not_observed"),
+                gold_star_contribution_retained=_terminal_adjudication_trace.get("contribution_retained", "not_evaluated"),
+                gold_star_deterministic_contribution_retained=_terminal_adjudication_trace.get("deterministic_contribution_retained", "not_applicable"),
+                gold_star_final_delivery=_terminal_adjudication_trace.get("final_delivery", "not_observed"),
+                gold_star_final_provenance=_terminal_adjudication_trace.get("final_provenance", "not_observed"),
             )
         except Exception:
             print("Gold Star request-terminal telemetry failed safely.")
