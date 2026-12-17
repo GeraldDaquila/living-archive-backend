@@ -32,11 +32,17 @@ def test_exact_gold_star_replaces_generic_doorway_with_relevant_archive_path():
 
 
 def test_exact_gold_star_without_doorway_keeps_explicit_omission():
-    payload = {"response": "Canonical frozen answer", "recommendation": {"title": "generic"}}
+    payload = {
+        "response": "Canonical frozen answer",
+        "recommendation": {"title": "generic"},
+        "doorway": {"title": "stale"},
+        "authoritative_doorway": {"title": "stale"},
+    }
     standard = {"expected_doorway": None, "doorway_status": "INTENTIONALLY_NONE_APPROVED"}
     result = enforce_exact_gold_star_delivery(payload, standard)
     assert result["response"] == "Canonical frozen answer"
-    assert "recommendation" not in result
+    for field in ("recommendation", "doorway", "authoritative_doorway"):
+        assert field not in result
     assert result["doorway_decision"] == "INTENTIONALLY_NONE_APPROVED"
 
 
@@ -54,6 +60,8 @@ def test_observed_unverified_doorway_is_suppressed_at_exact_delivery():
         "doorway_title": "Observed link",
         "doorway_url": "https://example.invalid/",
         "continue_exploring": {"title": "Observed link"},
+        "doorway": {"title": "Observed link"},
+        "authoritative_doorway": {"title": "Observed link"},
     }
     standard = {
         "expected_response": "Frozen canonical answer",
@@ -62,10 +70,11 @@ def test_observed_unverified_doorway_is_suppressed_at_exact_delivery():
     }
     result = enforce_exact_gold_star_delivery(payload, standard)
     assert result["response"] == "Frozen canonical answer"
-    assert "recommendation" not in result
-    assert "canonical_doorway" not in result
-    assert "doorway_url" not in result
-    assert "continue_exploring" not in result
+    for field in (
+        "recommendation", "canonical_doorway", "doorway_url",
+        "continue_exploring", "doorway", "authoritative_doorway",
+    ):
+        assert field not in result
     assert result["doorway_selection_status"] == "exact_gold_star_unverified_doorway_suppressed"
 
 

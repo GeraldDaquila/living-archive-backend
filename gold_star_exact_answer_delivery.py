@@ -5,10 +5,11 @@ from typing import Any, Dict
 
 
 _DOORWAY_FIELDS = (
-    "recommendation", "canonical_doorway", "doorway_title", "doorway_url",
-    "doorway_rationale", "doorway_decision", "doorway_selection_status",
-    "doorway_selection_evaluated", "doorway_selection_source",
-    "continue_exploring", "continuation_resource", "follow_up_resource",
+    "recommendation", "canonical_doorway", "doorway", "authoritative_doorway",
+    "doorway_title", "doorway_url", "doorway_rationale", "doorway_decision",
+    "doorway_selection_status", "doorway_selection_evaluated",
+    "doorway_selection_source", "continue_exploring", "continuation_resource",
+    "follow_up_resource",
 )
 
 
@@ -40,9 +41,7 @@ def enforce_exact_gold_star_delivery(
         }
         result["recommendation"] = card
         result["canonical_doorway"] = card
-        # The visitor interface consumes continuation aliases independently
-        # from the backend's canonical recommendation fields. Restore every
-        # public alias after clearing stale/generic doorway metadata.
+        # Keep every public doorway alias coherent with the same approved card.
         result["continue_exploring"] = card
         result["continuation_resource"] = card
         result["follow_up_resource"] = card
