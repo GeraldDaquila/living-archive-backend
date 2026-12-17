@@ -71,7 +71,8 @@ def test_hypothetical_safety_calibration_remains_an_information_answer():
                "route_source": "guide_hypothetical_safety_calibration"}
     result, status = apply_response_floor_boundary(query, payload, 200)
     assert status == 200
-    assert result["gold_star_v2_quality_floor"]["status"] == "pass"
+    # Exact-query delivery terminates before composition and the v2 quality-floor seam.
+    assert "gold_star_v2_quality_floor" not in result
     assert result["gold_star_v2_quality_floor"]["answer_envelope"]["state"] == "completed_answer"
 
 
@@ -551,7 +552,7 @@ def test_final_visitor_boundary_reasserts_frozen_exact_answers_after_terminal_co
             assert result["answer"] == standard["expected_response"]
 
 
-def test_outer_visitor_boundary_restores_immutable_exact_gold_star_after_provider_composition(monkeypatch):
+def test_outer_visitor_boundary_uses_exact_gold_star_fast_path_without_v2_floor(monkeypatch):
     import main
     from general_guide_gold_standards import resolve_exact_gold_standard
 
