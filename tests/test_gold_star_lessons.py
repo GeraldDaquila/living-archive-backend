@@ -47,8 +47,13 @@ def test_every_approved_gold_star_is_a_structural_contributor_even_if_legacy_fla
     assert item["reasoning_family"] == "hindsight_accountability_fair_retrospective_decision_review"
     assert item["transferable_discipline"]
     selected = lessons.select_lesson(query)
-    assert selected and selected["exact"] is True
+    assert selected and selected["exact"] is False
+    assert selected["score"] == 0.94
+    assert selected["exact_answer_authority"] is False
     assert selected["benchmark_id"] == target_id
+    retrieved = lessons.select_lesson_candidates(query, limit=1)
+    assert retrieved and retrieved[0]["exact"] is True
+    assert retrieved[0]["exact_answer_authority"] is False
     contribution = lessons.active_quality_contribution(query)
     assert contribution and contribution["benchmark_id"] == target_id
     assert contribution["authority_mode"] == "structural_guidance_only"
@@ -77,7 +82,10 @@ def test_responsibility_capacity_gold_star_transfers_to_a_novel_same_family_ques
     selected = lessons.select_lesson(query)
     assert selected is not None
     assert selected["benchmark_id"] == "general-guide-responsibility-capacity-gold-star-2026-12-16"
-    assert selected["exact"] is True
+    # This is a novel same-family question: the approved record may guide
+    # composition, but exact-answer permission does not transfer to it.
+    assert selected["exact"] is False
+    assert selected["exact_answer_authority"] is True
     contribution = lessons.active_quality_contribution(query)
     assert contribution is not None
     assert contribution["benchmark_id"] == selected["benchmark_id"]
