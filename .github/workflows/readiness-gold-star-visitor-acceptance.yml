@@ -1,0 +1,72 @@
+name: Readiness Gold Star Visitor Acceptance
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "gold_star_exact_answer_delivery.py"
+      - "scripts/live_gold_star_candidate_smoke.py"
+      - "tests/test_gold_star_exact_answer_delivery.py"
+      - "tests/test_live_gold_star_candidate_smoke.py"
+      - ".github/workflows/readiness-gold-star-visitor-acceptance.yml"
+  push:
+    branches: [main]
+    paths:
+      - "gold_star_exact_answer_delivery.py"
+      - "scripts/live_gold_star_candidate_smoke.py"
+      - ".github/workflows/readiness-gold-star-visitor-acceptance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: readiness-gold-star-visitor-acceptance-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Exact Gold Star delivery and visitor-contract regressions
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pytest
+      - name: Compile exact delivery and live acceptance modules
+        run: |
+          python -m py_compile gold_star_exact_answer_delivery.py
+          python -m py_compile scripts/live_gold_star_candidate_smoke.py
+      - name: Test exact Gold Star delivery, canonical aliases, rationale, and omission controls
+        run: |
+          pytest -q tests/test_gold_star_exact_answer_delivery.py tests/test_live_gold_star_candidate_smoke.py
+
+  live-primary-mirror:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    name: Exact readiness doorway and no-doorway visitor acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Verify deployed exact readiness Gold Star and no-doorway control on primary and mirror
+        env:
+          PRIMARY_URL: https://living-archive-backend.onrender.com
+          MIRROR_URL: https://living-archive-backend-mirror.onrender.com
+          EXPECTED_RUNTIME_SHA: ${{ github.sha }}
+        run: |
+          python scripts/live_gold_star_candidate_smoke.py \
+            --candidate-id general-guide-readiness-before-fully-ready-gold-star-2026-12-16 \
+            --candidate-id general-guide-responsibility-capacity-gold-star-2026-12-16

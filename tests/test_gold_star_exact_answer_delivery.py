@@ -111,12 +111,19 @@ def test_owner_authorized_readiness_gold_star_restores_verified_original_doorway
     assert delivered["response"] == standard["expected_response"]
     assert delivered["recommendation"]["title"] == "Becoming Fully Human"
     assert delivered["recommendation"]["url"] == standard["expected_doorway"]["url"]
+    assert delivered["recommendation"]["rationale"] == standard["expected_doorway"]["rationale"]
     assert delivered["canonical_doorway"] == delivered["recommendation"]
     assert delivered["continue_exploring"] == delivered["recommendation"]
     assert delivered["continuation_resource"] == delivered["recommendation"]
     assert delivered["follow_up_resource"] == delivered["recommendation"]
     assert delivered["doorway"] == delivered["recommendation"]
     assert delivered["authoritative_doorway"] == delivered["recommendation"]
+    for alias in (
+        "recommendation", "canonical_doorway", "continue_exploring",
+        "continuation_resource", "follow_up_resource", "doorway",
+        "authoritative_doorway",
+    ):
+        assert delivered[alias]["rationale"] == standard["expected_doorway"]["rationale"]
     assert delivered["doorway_title"] == "Becoming Fully Human"
     assert delivered["doorway_url"] == standard["expected_doorway"]["url"]
     assert delivered["doorway_decision"] == "selected"

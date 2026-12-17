@@ -202,13 +202,30 @@ def test_unapproved_doorway_is_rejected_for_exact_answer_candidate():
 def test_no_doorway_candidate_accepts_empty_doorway_fields():
     assert smoke.validate_no_doorway(
         "primary",
-        {"doorway_title": "", "doorway_url": None, "recommendation": None},
+        {
+            "doorway_title": "", "doorway_url": None, "recommendation": None,
+            "continue_exploring": None, "continuation_resource": None,
+            "follow_up_resource": None, "doorway": None,
+        },
         "candidate",
     ) is None
 
+def test_no_doorway_candidate_rejects_every_canonical_exact_gold_star_alias():
+    for field in ("continue_exploring", "continuation_resource", "follow_up_resource", "doorway"):
+        try:
+            smoke.validate_no_doorway("primary", {field: {"title": "Unauthorized"}}, "candidate")
+        except AssertionError as exc:
+            assert "unapproved doorway" in str(exc)
+        else:
+            raise AssertionError(f"no-doorway Gold Star must reject alias {field}")
+
 
 def test_approved_gold_star_doorway_uses_gold_star_final_boundary_route():
-    expected = {"title": "Approved", "url": "https://example.org/approved"}
+    expected = {
+        "title": "Approved",
+        "url": "https://example.org/approved",
+        "rationale": "An approved continuation.",
+    }
     payload = {
         "recommendation": expected,
         "doorway_title": expected["title"],
@@ -216,9 +233,38 @@ def test_approved_gold_star_doorway_uses_gold_star_final_boundary_route():
         "canonical_doorway": expected,
         "authoritative_doorway": expected,
         "doorway_decision": "selected",
-        "doorway_selection_source": "canonical_query_doorway_registry",
+        "doorway_selection_source": "canonical_gold_star_registry",
+        "continue_exploring": expected,
+        "continuation_resource": expected,
+        "follow_up_resource": expected,
+        "doorway": expected,
         "route_source": "final_visitor_boundary_exact_gold_standard",
     }
     assert smoke.validate_stage1_doorway(
-        "primary", payload, expected, "final_visitor_boundary_exact_gold_standard"
+        "primary", payload, expected, "final_visitor_boundary_exact_gold_standard",
+        expected_source="canonical_gold_star_registry",
     ) is None
+
+    incomplete = dict(payload)
+    incomplete.pop("continue_exploring")
+    try:
+        smoke.validate_stage1_doorway(
+            "primary", incomplete, expected, "final_visitor_boundary_exact_gold_standard",
+            expected_source="canonical_gold_star_registry",
+        )
+    except AssertionError as exc:
+        assert "alias_mismatches" in str(exc)
+    else:
+        raise AssertionError("exact Gold Star delivery must expose every canonical visitor alias")
+
+    missing_rationale = dict(payload)
+    missing_rationale["recommendation"] = {"title": expected["title"], "url": expected["url"]}
+    try:
+        smoke.validate_stage1_doorway(
+            "primary", missing_rationale, expected, "final_visitor_boundary_exact_gold_standard",
+            expected_source="canonical_gold_star_registry",
+        )
+    except AssertionError as exc:
+        assert "doorway/final-boundary mismatch" in str(exc)
+    else:
+        raise AssertionError("visitor card must carry the approved rationale inside recommendation")

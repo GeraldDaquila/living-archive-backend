@@ -146,41 +146,54 @@ def post_exact_query(service: str, base_url: str, query: str, expected: str) -> 
     raise RuntimeError(f"{service} candidate visitor query failed after {MAX_QUERY_ATTEMPTS} bounded attempts: {type(last_error).__name__}")
 
 
-def validate_stage1_doorway(service: str, payload: dict, doorway: dict, expected_route: str = "guide_final_visitor_boundary") -> None:
+def validate_stage1_doorway(
+    service: str,
+    payload: dict,
+    doorway: dict,
+    expected_route: str = "guide_final_visitor_boundary",
+    expected_source: str = "canonical_query_doorway_registry",
+) -> None:
     expected_title = str(doorway.get("title") or "").strip()
     expected_url = str(doorway.get("url") or "").strip()
+    expected_rationale = str(doorway.get("rationale") or "").strip()
     recommendation = payload.get("recommendation")
-    aliases = (
-        "recommendation", "recommendations", "canonical_doorway", "authoritative_doorway",
-        "canonical_recommendation", "archive_doorway", "recommendation_canonical_primary",
-        "recommendation_canonical_secondary", "recommendation_canonical",
-        "recommended_resource", "recommended_resources", "continue_exploring", "related_resource",
+    canonical_aliases = ["recommendation", "canonical_doorway", "authoritative_doorway"]
+    if expected_source == "canonical_gold_star_registry":
+        canonical_aliases.extend((
+            "continue_exploring", "continuation_resource", "follow_up_resource", "doorway",
+        ))
+    optional_aliases = (
+        "recommendations", "canonical_recommendation", "archive_doorway",
+        "continue_exploring", "continuation_resource", "follow_up_resource", "doorway",
+        "recommendation_canonical_primary", "recommendation_canonical_secondary",
+        "recommendation_canonical", "recommended_resource", "recommended_resources",
+        "related_resource",
     )
-    exposed = {
-        key: payload.get(key)
-        for key in aliases
-        if key not in {"recommendation", "canonical_doorway", "authoritative_doorway"}
-        and payload.get(key)
-    }
+    exposed = {key: payload.get(key) for key in optional_aliases if key not in canonical_aliases and payload.get(key)}
+    alias_mismatches = [
+        key for key in canonical_aliases
+        if payload.get(key) != recommendation
+    ]
     if (
         not expected_title
         or not expected_url
         or not isinstance(recommendation, dict)
         or recommendation.get("title") != expected_title
         or recommendation.get("url") != expected_url
+        or (expected_rationale and recommendation.get("rationale") != expected_rationale)
         or str(payload.get("doorway_title") or "").strip() != expected_title
         or str(payload.get("doorway_url") or "").strip() != expected_url
-        or payload.get("canonical_doorway") != recommendation
-        or payload.get("authoritative_doorway") != recommendation
         or payload.get("doorway_decision") != "selected"
-        or payload.get("doorway_selection_source") != "canonical_query_doorway_registry"
+        or payload.get("doorway_selection_source") != expected_source
+        or alias_mismatches
         or exposed
         or payload.get("route_source") != expected_route
     ):
         raise AssertionError(
-            f"{service} Stage 1 candidate doorway/final-boundary mismatch: "
+            f"{service} candidate doorway/final-boundary mismatch: "
             f"title={payload.get('doorway_title')!r}; url={payload.get('doorway_url')!r}; "
-            f"aliases={list(exposed)}; route_source={payload.get('route_source')!r}"
+            f"alias_mismatches={alias_mismatches}; unexpected_aliases={list(exposed)}; "
+            f"route_source={payload.get('route_source')!r}; source={payload.get('doorway_selection_source')!r}"
         )
 
 
@@ -189,7 +202,8 @@ def validate_no_doorway(service: str, payload: dict, benchmark_id: str) -> None:
         "recommendation", "recommendations", "canonical_doorway", "authoritative_doorway",
         "canonical_recommendation", "archive_doorway", "recommendation_canonical_primary",
         "recommendation_canonical_secondary", "recommendation_canonical",
-        "recommended_resource", "recommended_resources", "continue_exploring", "related_resource",
+        "recommended_resource", "recommended_resources", "continue_exploring",
+        "continuation_resource", "follow_up_resource", "doorway", "related_resource",
         "doorway_title", "doorway_url",
     )
     exposed = {key: payload.get(key) for key in doorway_fields if payload.get(key)}
@@ -248,7 +262,10 @@ def validate_candidate(benchmark_id: str, registry: dict, expected_sha: str) -> 
     elif kind == "gold_star":
         if capabilities.get("doorway_authority") is True and isinstance(doorway, dict):
             for service, payload in answers.items():
-                validate_stage1_doorway(service, payload, doorway, expected_route)
+                validate_stage1_doorway(
+                    service, payload, doorway, expected_route,
+                    expected_source="canonical_gold_star_registry",
+                )
         else:
             for service, payload in answers.items():
                 validate_no_doorway(service, payload, benchmark_id)
