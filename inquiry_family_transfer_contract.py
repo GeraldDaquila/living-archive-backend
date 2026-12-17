@@ -149,6 +149,20 @@ def lesson_transfer_compatibility(
     inquiry = inquiry if inquiry is not None else classify_inquiry_family(query)
     family = inquiry["family"]
     reasoning_family = str((lesson or {}).get("reasoning_family") or "").strip()
+    if reasoning_family == "compassionate_epistemic_grounding_during_metaphysical_distress":
+        if family in {"epistemic_distress", "epistemic_distress_guidance"}:
+            return {
+                "compatible": True,
+                "reason": "approved_metaphysical_distress_structural_discipline",
+                "inquiry_family": family,
+            }
+        return {
+            "compatible": False,
+            "reason": "metaphysical_distress_scope_required",
+            "inquiry_family": family,
+            "lesson_family": reasoning_family,
+        }
+
     if family in {"epistemic_distress", "epistemic_distress_guidance"}:
         allowed = {"humane_orientation", "epistemic_humility_under_distress"}
         if reasoning_family in allowed:
