@@ -619,6 +619,10 @@ def test_root_post_alias_uses_the_same_outer_visitor_finalizer_and_terminal_ledg
     assert terminal[0]["eligibility_disposition"] == "deterministic_answer_bypass"
     assert terminal[0]["gold_star_seam_reached"] is False
     assert terminal[0]["terminal_state"] == "no_composition_attempt"
+    assert terminal[0]["adjudication_trace_state"] == "not_initialized"
+    assert terminal[0]["gold_star_guidance_exposure"] == "not_observed"
+    assert terminal[0]["gold_star_application_state"] == "not_observed"
+    assert terminal[0]["gold_star_final_delivery"] == "not_observed"
 
 
 def test_exact_gold_star_fast_path_terminal_event_does_not_claim_adjudication_seam(monkeypatch):
