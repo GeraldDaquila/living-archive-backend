@@ -39,6 +39,12 @@ def enforce_exact_gold_star_delivery(
             "title": doorway["title"],
             "url": doorway["url"],
         }
+        # The shared WordPress doorway renderer requires rationale inside the
+        # card object. A sibling doorway_rationale field is not consumed when
+        # recommendation{} is already present.
+        rationale = str(doorway.get("rationale") or "").strip()
+        if rationale:
+            card["rationale"] = rationale
         result["recommendation"] = card
         result["canonical_doorway"] = card
         # Keep every public doorway alias coherent with the same approved card.
