@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from guide_doorway_registry import apply_registered_query_doorway
 
 
@@ -108,7 +110,6 @@ def test_exact_gold_star_omission_does_not_veto_separately_registered_query_door
     """The answer Gold Star and exact-query doorway have independent authority."""
     from gold_star_exact_answer_delivery import enforce_exact_gold_star_delivery
     import json
-    from pathlib import Path
 
     registry = json.loads(
         (Path(__file__).resolve().parents[1] / "docs/qa/gold_standard_registry.json")
