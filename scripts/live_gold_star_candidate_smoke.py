@@ -16,6 +16,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from guide_doorway_registry import QUERY_DOORWAYS
+
 REGISTRY_PATH = "docs/qa/gold_standard_registry.json"
 APPROVED = "USER_APPROVED_GOLD_STANDARD"
 STAGE1 = "OWNER_AUTHORIZED_STAGE_1_RETEST"
