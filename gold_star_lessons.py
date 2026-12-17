@@ -917,7 +917,7 @@ def select_lesson_candidates(
             # Causal-structure vocabulary can connect unrelated subjects.
             # It describes how a system behaves, not which phenomenon the
             # visitor is asking about; require a substantive domain anchor.
-            "interact", "interaction", "caus", "condition", "explain",
+            "interact", "interaction", "caus", "cause", "condition", "explain",
         }
         substantive_subject = shared_subject - generic_subject_anchors
         # Semantic similarity supplies the paraphrase bridge, but the anchor
