@@ -42,6 +42,20 @@ _STOP_WORDS = frozenset({
     "impacts","important","significant","matter","matters","options","option"
 })
 
+# Generic causal/system vocabulary can describe the reasoning method without
+# identifying the visitor's subject. Apply the same subject-anchor rule to
+# lexical compatibility and semantic recovery.
+_GENERIC_SUBJECT_ANCHORS = frozenset({
+    "complex", "complexity", "interconnect", "system", "systems",
+    "predict", "prediction", "effect", "effects", "outcome", "outcomes",
+    "uncertain", "uncertainty", "consequential", "consequence",
+    "consequences", "decision", "decisions", "responsibility",
+    "responsibilities", "responsible", "action", "actions", "act",
+    "acting", "change", "changes", "changing", "impact", "impacts",
+    "model", "models", "future", "within",
+    "interact", "interaction", "caus", "cause", "condition", "explain",
+})
+
 def _tokens(value: Any) -> set[str]:
     return {w for w in re.findall(r"[a-z0-9]+", str(value or "").casefold())
             if len(w) > 2 and w not in _STOP_WORDS}
@@ -843,10 +857,12 @@ def select_lesson_candidates(
         shared_subject = normalized_query_terms & subject_terms
         shared_variant = normalized_query_terms & item.get("variant_terms", set())
         shared_family = normalized_query_terms & item.get("reasoning_terms", set())
-        # Reasoning-family vocabulary may improve ranking, but it cannot
-        # establish that a lesson is about the visitor's subject. Require at
-        # least one anchor in reviewed subject metadata before lexical transfer.
-        if len(shared_signature) < 2 or not shared_subject:
+        # Reasoning-family vocabulary and generic causal/system terms may
+        # improve semantic description, but cannot establish subject identity.
+        # Apply the same substantive-anchor rule used by semantic recovery;
+        # otherwise lexical ranking can bypass that safeguard entirely.
+        substantive_subject = shared_subject - _GENERIC_SUBJECT_ANCHORS
+        if len(shared_signature) < 2 or not substantive_subject:
             continue
         coverage = len(shared_signature) / max(1, len(normalized_query_terms))
         if coverage < 0.20:
@@ -906,20 +922,7 @@ def select_lesson_candidates(
         # Generic systems/uncertainty vocabulary is not a substantive subject
         # anchor. It occurs across unrelated queries and can let a semantically
         # nearby broad lesson through on one token (e.g. "complex" -> complexity).
-        generic_subject_anchors = {
-            "complex", "complexity", "interconnect", "system", "systems",
-            "predict", "prediction", "effect", "effects", "outcome", "outcomes",
-            "uncertain", "uncertainty", "consequential", "consequence",
-            "consequences", "decision", "decisions", "responsibility",
-            "responsibilities", "responsible", "action", "actions", "act",
-            "acting", "change", "changes", "changing", "impact", "impacts",
-            "model", "models", "future", "within",
-            # Causal-structure vocabulary can connect unrelated subjects.
-            # It describes how a system behaves, not which phenomenon the
-            # visitor is asking about; require a substantive domain anchor.
-            "interact", "interaction", "caus", "cause", "condition", "explain",
-        }
-        substantive_subject = shared_subject - generic_subject_anchors
+        substantive_subject = shared_subject - _GENERIC_SUBJECT_ANCHORS
         # Semantic similarity supplies the paraphrase bridge, but the anchor
         # must still be substantive reviewed subject metadata, never only
         # generic systems vocabulary or a broad reasoning-family label.
