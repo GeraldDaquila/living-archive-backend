@@ -90,6 +90,7 @@ jobs:
             tests/test_gold_star_remedy_selection.py \
             tests/test_guide_doorway_selection_evidence_state.py \
             tests/test_guide_doorway_registry.py \
+            tests/test_live_gold_star_candidate_smoke.py \
             tests/test_guide_terminal_doorway_omission.py \
             tests/test_general_guide_gold_standard_doorway_policy.py \
             tests/test_guide_epistemic_category_distinction.py \
