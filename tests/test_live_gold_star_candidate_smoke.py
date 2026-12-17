@@ -1,5 +1,7 @@
 """Tests for candidate-scoped Gold Star live acceptance selection and boundaries."""
 import importlib.util
+import subprocess
+import sys
 from pathlib import Path
 
 MODULE = Path(__file__).parents[1] / "scripts" / "live_gold_star_candidate_smoke.py"
@@ -341,3 +343,18 @@ def test_query_registered_doorway_requires_every_browser_continuation_alias():
         assert "alias_mismatches" in str(exc)
     else:
         raise AssertionError("query-registered doorway must expose every browser continuation alias")
+
+
+
+def test_live_acceptance_cli_resolves_backend_modules_outside_repo_working_directory(tmp_path):
+    """The production workflow invokes this file by path from the repository root."""
+    completed = subprocess.run(
+        [sys.executable, str(MODULE), "--help"],
+        cwd=tmp_path,
+        text=True,
+        capture_output=True,
+        timeout=15,
+        check=False,
+    )
+    assert completed.returncode == 0, completed.stderr
+    assert "--candidate-id" in completed.stdout
