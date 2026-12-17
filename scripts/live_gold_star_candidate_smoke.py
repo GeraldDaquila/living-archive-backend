@@ -16,6 +16,13 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+# Executed as `python scripts/...`, Python places this file's directory on
+# sys.path. Add the repository root so backend modules resolve consistently
+# both as a CLI script and when imported by pytest.
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+if str(REPOSITORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPOSITORY_ROOT))
+
 from guide_doorway_registry import QUERY_DOORWAYS
 
 REGISTRY_PATH = "docs/qa/gold_standard_registry.json"
