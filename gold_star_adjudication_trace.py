@@ -28,6 +28,7 @@ _REQUEST_ID_PATTERN = re.compile(r"^[0-9a-f]{32}$")
 
 
 REQUEST_ELIGIBILITY_DISPOSITIONS = {
+    "exact_gold_star_fast_path",
     "gold_star_seam_reached",
     "safety_bypass",
     "deterministic_answer_bypass",
@@ -63,6 +64,19 @@ def classify_request_disposition(
         return "invalid_or_empty_request"
     if not isinstance(payload, Mapping):
         return "unclassified"
+
+    answer_basis = payload.get("answer_basis")
+    provenance = payload.get("response_provenance")
+    if (
+        str(payload.get("processing") or "").strip()
+        == "final_visitor_boundary_exact_gold_standard"
+        and isinstance(answer_basis, Mapping)
+        and answer_basis.get("kind") == "approved_gold_standard"
+        and isinstance(provenance, Mapping)
+        and str(provenance.get("class") or "").strip().casefold()
+        == "deterministic_by_design"
+    ):
+        return "exact_gold_star_fast_path"
 
     intent = str(payload.get("intent") or "").strip().upper()
     if intent in {"SAFETY_INTERRUPT", "SAFETY_CONVERSATION"}:
