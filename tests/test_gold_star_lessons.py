@@ -491,6 +491,15 @@ def test_governance_balance_gold_star_is_active_bounded_structural_learning():
         "general-guide-governance-balance-consequence-aware-2026-11-24",
     }
     assert selected["exact"] is True
+    exact_candidates = lessons.select_lesson_candidates(query, limit=2)
+    assert len(exact_candidates) == 2
+    assert all(candidate["exact"] is True for candidate in exact_candidates)
+    assert {
+        candidate["benchmark_id"] for candidate in exact_candidates
+    } == {
+        "general-guide-governance-balance-structural-candidate-2026-11-24",
+        "general-guide-governance-balance-consequence-aware-2026-11-24",
+    }
     contribution = lessons.active_quality_contribution(query)
     assert contribution is not None
     assert contribution["benchmark_id"] == selected["benchmark_id"]
