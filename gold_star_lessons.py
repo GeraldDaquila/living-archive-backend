@@ -1,11 +1,9 @@
-"""Governed structural lessons derived from explicitly approved Gold Stars.
+"""Constitutional structural lessons derived from every owner-approved Gold Star.
 
-Approved Gold Stars contribute reviewed structural discipline to provider-composed
-answers and, when explicitly eligible, to deterministic recovery through a
-separate bounded adaptation adapter. Registry answers, factual claims, examples,
-citations, and doorways are never transferred across questions. Deterministic
-eligibility is explicit and never inferred from general adaptive activation.
-Exact approved questions retain their separate answer authority.
+Every admitted Gold Star contributes bounded structural discipline to novel
+same-theme/family answers. Exact-answer authority, doorway authority, and
+deterministic fallback remain separate capabilities. Frozen answers, factual
+claims, examples, citations, and doorways are never transferred across questions.
 """
 from __future__ import annotations
 
@@ -42,6 +40,20 @@ _STOP_WORDS = frozenset({
     "decisions","responsibility","responsibilities","responsible","change",
     "changes","changing","system","systems","outcome","outcomes","impact",
     "impacts","important","significant","matter","matters","options","option"
+})
+
+# Generic causal/system vocabulary can describe the reasoning method without
+# identifying the visitor's subject. Apply the same subject-anchor rule to
+# lexical compatibility and semantic recovery.
+_GENERIC_SUBJECT_ANCHORS = frozenset({
+    "complex", "complexity", "interconnect", "system", "systems",
+    "predict", "prediction", "effect", "effects", "outcome", "outcomes",
+    "uncertain", "uncertainty", "consequential", "consequence",
+    "consequences", "decision", "decisions", "responsibility",
+    "responsibilities", "responsible", "action", "actions", "act",
+    "acting", "change", "changes", "changing", "impact", "impacts",
+    "model", "models", "future", "within",
+    "interact", "interaction", "caus", "cause", "condition", "explain",
 })
 
 def _tokens(value: Any) -> set[str]:
@@ -401,19 +413,11 @@ def _load_lessons() -> List[Dict[str, Any]]:
         raise GoldStarRegistryIntegrityError(
             "Canonical Gold Star registry or qualitative review has an invalid top-level schema."
         )
-    # Runtime learning integrity applies only to records eligible to enter the
-    # lesson pool. Standalone response-quality exemplars remain governed by the
-    # canonical registry validator and their own approval/provenance contract.
-    runtime_records = [
-        record for record in records
-        if not (
-            isinstance(record, dict)
-            and isinstance(record.get("gold_star_capabilities"), dict)
-            and record["gold_star_capabilities"].get("generation_class") == "user_approved_response_quality_exemplar"
-            and record["gold_star_capabilities"].get("standalone_response_quality_exemplar") is True
-        )
-    ]
-    validate_learning_integrity(runtime_records, review_entries)
+    # The qualitative review ledger is a historical, more granular review
+    # overlay for the original runtime-transfer cohort. It is not a second
+    # admission authority and must never exclude an owner-approved Gold Star
+    # from the constitutional structural-learning pool.
+    validate_learning_integrity(records, review_entries)
     transfer_review = {
         str(entry.get("benchmark_id") or "").strip(): entry
         for entry in review_entries
@@ -436,17 +440,12 @@ def _load_lessons() -> List[Dict[str, Any]]:
         query = str(record.get("query") or "").strip()
         if not benchmark_id or not query or benchmark_id in seen:
             continue
-        # Standalone response-quality exemplars may carry exact-question
-        # authority when explicitly approved for that capability. They remain
-        # excluded from cross-question runtime transfer and semantic indexing;
-        # only their normalized exact query may be served.
-        capabilities = record.get("gold_star_capabilities") or {}
-        standalone_exemplar = (
-            capabilities.get("generation_class") == "user_approved_response_quality_exemplar"
-            and capabilities.get("standalone_response_quality_exemplar") is True
-        )
-        if standalone_exemplar and not capabilities.get("exact_answer_authority"):
-            continue
+        # Every owner-approved Gold Star is a structural-learning exemplar.
+        # Legacy flags such as standalone_response_quality_exemplar,
+        # active_quality_contributor=false, and runtime_transfer=false were
+        # island-era switches; they cannot revoke the defining capability of an
+        # approved Gold Star. Derive the lesson from reviewed registry metadata,
+        # using the older qualitative-review ledger as an enrichment overlay.
         variants = record.get("related_question_variants") or []
         if not isinstance(variants, list):
             variants = []
@@ -454,9 +453,90 @@ def _load_lessons() -> List[Dict[str, Any]]:
                       if isinstance(x, str) and str(x).strip()][:5]
         review = transfer_review.get(benchmark_id, {})
         capabilities = record.get("gold_star_capabilities") or {}
-        active_candidate = bool(capabilities.get("active_quality_contributor")) or review.get("activation") in {"active_quality_contributor", "shadow_candidate"}
+
+        def substantive(value: Any) -> str:
+            text = str(value or "").strip()
+            if not text:
+                return ""
+            # Remove legacy administrative disclaimers from mixed lesson text;
+            # they describe the obsolete capability flag, not the actual lesson.
+            sentences = re.split(r"(?<=[.!?])\s+", text)
+            retained = [
+                sentence.strip() for sentence in sentences
+                if sentence.strip()
+                and not re.search(
+                    r"standalone response-quality exemplar only|no active runtime/adaptive transfer is (?:approved|authorized)|no cross-question runtime transfer is (?:approved|authorized)|preserve the exact answer as a response-quality exemplar|not approved as an active runtime/adaptive lesson|not approved as a transferable runtime lesson",
+                    sentence,
+                    re.IGNORECASE,
+                )
+            ]
+            return " ".join(retained).strip()
+
+        reasoning_family = str(
+            review.get("reasoning_family")
+            or capabilities.get("reasoning_family")
+            or record.get("reasoning_family")
+            or ""
+        ).strip()
+        transferable_discipline = substantive(
+            review.get("transferable_discipline")
+            or capabilities.get("transferable_discipline")
+            or record.get("transferable_discipline")
+        )
+        if not transferable_discipline:
+            transferable_discipline = substantive(
+                record.get("transferable_lesson")
+                or capabilities.get("transferable_lesson")
+            )
+        if not transferable_discipline:
+            # The approved assertions are reviewed quality criteria. They are
+            # safe structural source material when no separate lesson sentence
+            # was captured; the frozen answer itself is never used as a prompt.
+            transferable_discipline = " ".join(
+                assertion for assertion in assertions
+                if not re.search(
+                    r"preserve the exact|immutable (?:response|answer)|standalone response-quality exemplar",
+                    assertion,
+                    re.IGNORECASE,
+                )
+            ).strip()
+        if not reasoning_family or not transferable_discipline:
+            raise GoldStarRegistryIntegrityError(
+                f"Approved Gold Star {benchmark_id} lacks a usable structural-learning family or discipline."
+            )
+        abstention_boundary = str(
+            review.get("abstention_boundary")
+            or capabilities.get("abstention_boundary")
+            or record.get("abstention_boundary")
+            or ""
+        ).strip()
+        if re.search(
+            r"exact (?:normalized )?question only|no (?:cross-question )?runtime/adaptive transfer is "
+            r"(?:approved|authorized)|no active quality contribution|do not apply this answer or its reasoning to another question",
+            abstention_boundary,
+            re.IGNORECASE,
+        ):
+            # Legacy exact-only wording was an island-era capability switch.
+            # Remove that prohibition while retaining substantive risk/context
+            # cautions that properly bound the structural lesson.
+            sentences = re.split(r"(?<=[.!?])\s+", abstention_boundary)
+            abstention_boundary = " ".join(
+                sentence.strip() for sentence in sentences
+                if sentence.strip() and not re.search(
+                    r"exact (?:normalized )?question only|no (?:cross-question )?runtime/adaptive transfer is "
+                    r"(?:approved|authorized)|no active quality contribution|do not apply this answer or its reasoning to another question",
+                    sentence,
+                    re.IGNORECASE,
+                )
+            ).strip()
+        if not abstention_boundary:
+            abstention_boundary = (
+                "Transfer only the demonstrated reasoning discipline. Never copy the "
+                "approved answer, factual claims, examples, citations, or doorway. Apply "
+                "only when the visitor's subject and inquiry-family evidence support it; "
+                "otherwise abstain."
+            )
         qualifying_context = str(review.get("qualifying_context") or "")
-        transferable_discipline = str(review.get("transferable_discipline") or "")
         lessons.append({
             "id": benchmark_id,
             "query": query,
@@ -464,15 +544,14 @@ def _load_lessons() -> List[Dict[str, Any]]:
             "assertions": assertions,
             "terms": _tokens(query + " " + str(record.get("known_theme") or "")
                              + " " + " ".join(str(v) for v in variants if isinstance(v, str))),
-            # Cross-question eligibility is governed by the qualitative review.
-            "runtime_transfer": bool(record.get("runtime_transfer")) or active_candidate,
-            # This is an explicit capability declaration, never inferred from
-            # general adaptive-learning activation. Deterministic recovery consumes
-            # it only through deterministic_fallback_contribution().
+            # Structural learning is intrinsic to every admitted Gold Star.
+            # Exact-answer, doorway, and deterministic-fallback rights remain
+            # independent and retain their existing explicit authority checks.
+            "runtime_transfer": True,
             "deterministic_fallback_eligible": bool(capabilities.get("deterministic_fallback_eligible")),
             "exact_answer_authority": bool(capabilities.get("exact_answer_authority")),
-            "reasoning_family": str(review.get("reasoning_family") or "").strip(),
-            "abstention_boundary": str(review.get("abstention_boundary") or "").strip(),
+            "reasoning_family": reasoning_family,
+            "abstention_boundary": abstention_boundary,
             "qualifying_context": qualifying_context,
             "transferable_discipline": transferable_discipline,
             "variants": [str(v).strip() for v in variants if isinstance(v, str) and str(v).strip()],
@@ -535,8 +614,16 @@ def select_lesson_candidates(
         x for x in _LESSONS
         if _normalized_phrase(x["query"]) == normalized and eligible(x)
     ]
-    if len(exact) == 1:
-        return [_lesson_candidate_payload(exact[0], 1.0, exact=True)]
+    if exact:
+        # "exact" describes a normalized-question retrieval match, not frozen
+        # answer delivery permission. The latter remains the independent
+        # exact_answer_authority capability carried in the candidate payload.
+        # Preserve the legacy selector's multi-record exact-query behavior.
+        exact.sort(key=lambda item: item["id"])
+        return [
+            _lesson_candidate_payload(item, 1.0, exact=True)
+            for item in exact[:limit]
+        ]
 
     # No fuzzy, semantic, family, or cross-question lesson may enter live
     # composition while ALE transfer is retired.
@@ -642,6 +729,40 @@ def select_lesson_candidates(
     candidates = compatible_candidates
     if not candidates:
         return []
+
+    # This approved response-quality exemplar has a reviewed, narrow
+    # epistemic-distress scope. Its classifier is deliberately three-signal:
+    # metaphysical/spiritual subject + certainty-seeking + credible distress or
+    # loss. Within that family, permit structural retrieval even when a natural
+    # bereavement paraphrase shares no literal subject tokens with the reviewed
+    # exemplar query. This is guidance-only retrieval: no frozen answer,
+    # deterministic fallback, or doorway authority is created.
+    distress_signals = set(inquiry.get("signals") or [])
+    required_distress_signals = {
+        "metaphysical_or_spiritual_claim",
+        "certainty_seeking",
+        "distress_or_vulnerability",
+    }
+    if (
+        inquiry.get("family") in {"epistemic_distress", "epistemic_distress_guidance"}
+        and required_distress_signals.issubset(distress_signals)
+    ):
+        scoped_distress = [
+            item for item in candidates
+            if item.get("reasoning_family")
+            == "compassionate_epistemic_grounding_during_metaphysical_distress"
+        ]
+        if len(scoped_distress) == 1:
+            payload = _lesson_candidate_payload(scoped_distress[0], None, exact=False)
+            payload["match_basis"] = "reviewed_epistemic_distress_family"
+            payload["role"] = "structural_guidance_only"
+            return [payload]
+        if len(scoped_distress) > 1:
+            _TELEMETRY_LOG.info(
+                "gold_star_epistemic_distress abstain=ambiguous candidates=%s",
+                len(scoped_distress),
+            )
+            return []
 
     # Personal lived/reflective questions require an explicit subject anchor
     # in reviewed question/theme/variant metadata before any governed policy
@@ -770,10 +891,12 @@ def select_lesson_candidates(
         shared_subject = normalized_query_terms & subject_terms
         shared_variant = normalized_query_terms & item.get("variant_terms", set())
         shared_family = normalized_query_terms & item.get("reasoning_terms", set())
-        # Reasoning-family vocabulary may improve ranking, but it cannot
-        # establish that a lesson is about the visitor's subject. Require at
-        # least one anchor in reviewed subject metadata before lexical transfer.
-        if len(shared_signature) < 2 or not shared_subject:
+        # Reasoning-family vocabulary and generic causal/system terms may
+        # improve semantic description, but cannot establish subject identity.
+        # Apply the same substantive-anchor rule used by semantic recovery;
+        # otherwise lexical ranking can bypass that safeguard entirely.
+        substantive_subject = shared_subject - _GENERIC_SUBJECT_ANCHORS
+        if len(shared_signature) < 2 or not substantive_subject:
             continue
         coverage = len(shared_signature) / max(1, len(normalized_query_terms))
         if coverage < 0.20:
@@ -833,16 +956,7 @@ def select_lesson_candidates(
         # Generic systems/uncertainty vocabulary is not a substantive subject
         # anchor. It occurs across unrelated queries and can let a semantically
         # nearby broad lesson through on one token (e.g. "complex" -> complexity).
-        generic_subject_anchors = {
-            "complex", "complexity", "interconnect", "system", "systems",
-            "predict", "prediction", "effect", "effects", "outcome", "outcomes",
-            "uncertain", "uncertainty", "consequential", "consequence",
-            "consequences", "decision", "decisions", "responsibility",
-            "responsibilities", "responsible", "action", "actions", "act",
-            "acting", "change", "changes", "changing", "impact", "impacts",
-            "model", "models", "future", "within",
-        }
-        substantive_subject = shared_subject - generic_subject_anchors
+        substantive_subject = shared_subject - _GENERIC_SUBJECT_ANCHORS
         # Semantic similarity supplies the paraphrase bridge, but the anchor
         # must still be substantive reviewed subject metadata, never only
         # generic systems vocabulary or a broad reasoning-family label.
@@ -880,11 +994,25 @@ def select_lesson(
     *,
     required_capability: Optional[str] = None,
 ) -> Optional[Dict[str, Any]]:
-    """Backward-compatible single-best selector; never implies multi-candidate approval."""
+    """Return one structural candidate without conflating retrieval with answer authority.
+
+    Candidate-level exact records a normalized-question retrieval match.
+    The legacy single-best interface exposes exact as permission to serve
+    the frozen answer, which is independently granted by exact_answer_authority.
+    Structural-only exact-query matches therefore remain guidance-only here.
+    Their legacy ranking score remains the fuzzy ceiling for compatibility.
+    """
     candidates = select_lesson_candidates(
         query, required_capability=required_capability, limit=1
     )
-    return candidates[0] if candidates else None
+    if not candidates:
+        return None
+    selected = dict(candidates[0])
+    if selected.get("exact") and not selected.get("exact_answer_authority"):
+        selected["exact"] = False
+        if selected.get("score") == 1.0:
+            selected["score"] = 0.94
+    return selected
 
 def shadow_observation(
     query: str,

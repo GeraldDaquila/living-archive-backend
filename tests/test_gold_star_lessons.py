@@ -36,25 +36,94 @@ def test_standalone_exemplar_may_have_explicitly_no_doorway_but_other_classes_ma
         lessons.validate_learning_integrity(bad_registry["records"], review["entries"])
 
 
-def test_standalone_approved_response_quality_exemplar_is_not_materialized_as_runtime_lesson():
+def test_every_approved_gold_star_is_a_structural_contributor_even_if_legacy_flags_say_standalone():
     target_id = "general-guide-hindsight-accountability-2026-10"
     query = (
         "If the group made the best decision it could with the information available at the time, "
         "how should it distinguish genuine accountability from unfairly blaming people in hindsight?"
     )
-    assert target_id not in {item["id"] for item in lessons._LESSONS}
+    item = next(record for record in lessons._LESSONS if record["id"] == target_id)
+    assert item["runtime_transfer"] is True
+    assert item["reasoning_family"] == "hindsight_accountability_fair_retrospective_decision_review"
+    assert item["transferable_discipline"]
     selected = lessons.select_lesson(query)
-    assert selected is None or selected.get("exact") is False
-    # Cross-question retrieval is a separate policy; this archival record must
-    # never be selected directly or materialized into a runtime candidate.
-    assert all(
-        item.get("benchmark_id") != target_id
-        for item in lessons.select_lesson_candidates(query)
+    assert selected and selected["exact"] is False
+    assert selected["score"] == 0.94
+    assert selected["exact_answer_authority"] is False
+    assert selected["benchmark_id"] == target_id
+    retrieved = lessons.select_lesson_candidates(query, limit=1)
+    assert retrieved and retrieved[0]["exact"] is True
+    assert retrieved[0]["exact_answer_authority"] is False
+    contribution = lessons.active_quality_contribution(query)
+    assert contribution and contribution["benchmark_id"] == target_id
+    assert contribution["authority_mode"] == "structural_guidance_only"
+    assert "expected_response" not in contribution
+    assert "doorway" not in contribution
+    # Structural learning does not imply deterministic fallback authority.
+    assert lessons.deterministic_fallback_contribution(query) is None
+
+
+def test_legacy_standalone_exemplar_with_admin_only_discipline_uses_its_reviewed_lesson():
+    item = next(
+        record for record in lessons._LESSONS
+        if record["id"] == "general-guide-digital-humanism-human-centered-ai-exemplar-2026-11-28"
     )
-    active = lessons.active_quality_contribution(query)
-    assert active is None or active.get("benchmark_id") != target_id
-    fallback = lessons.deterministic_fallback_contribution(query)
-    assert fallback is None or fallback.get("benchmark_id") != target_id
+    assert item["runtime_transfer"] is True
+    assert item["reasoning_family"] == "human_centered_ai_governance_and_archive_boundary"
+    assert "human-centered AI principles" in item["transferable_discipline"]
+    assert "not approved as an active runtime" not in item["transferable_discipline"].casefold()
+
+
+def test_responsibility_capacity_gold_star_transfers_to_a_novel_same_family_question():
+    query = (
+        "How can people develop the capacity to take responsibility proportionately, "
+        "repair harm, and sustain shared commitments?"
+    )
+    selected = lessons.select_lesson(query)
+    assert selected is not None
+    assert selected["benchmark_id"] == "general-guide-responsibility-capacity-gold-star-2026-12-16"
+    # This is a novel same-family question: the approved record may guide
+    # composition, but exact-answer permission does not transfer to it.
+    assert selected["exact"] is False
+    assert selected["exact_answer_authority"] is True
+    contribution = lessons.active_quality_contribution(query)
+    assert contribution is not None
+    assert contribution["benchmark_id"] == selected["benchmark_id"]
+    assert contribution["authority_mode"] == "structural_guidance_only"
+    assert "recognize consequences" in contribution["discipline"]
+    assert "expected_response" not in contribution and "doorway" not in contribution
+
+
+def test_registry_inventory_reconciles_all_quality_admitted_gold_stars_into_learning_pool():
+    import json
+    from pathlib import Path
+    from gold_star_quality_admission import gold_star_quality_admitted
+
+    registry = json.loads(
+        (Path(lessons.__file__).resolve().parent / "docs/qa/gold_standard_registry.json").read_text(encoding="utf-8")
+    )
+    expected = {
+        record["benchmark_id"] for record in registry["records"]
+        if record.get("status") == "USER_APPROVED_GOLD_STANDARD"
+        and gold_star_quality_admitted(record)
+    }
+    actual = {item["id"] for item in lessons._LESSONS}
+    assert actual == expected
+
+
+def test_structural_transfer_never_grants_exact_answer_or_deterministic_fallback_authority():
+    target = next(
+        item for item in lessons._LESSONS
+        if item["id"] == "general-guide-responsibility-capacity-gold-star-2026-12-16"
+    )
+    assert target["runtime_transfer"] is True
+    assert target["exact_answer_authority"] is True
+    assert target["deterministic_fallback_eligible"] is False
+    assert "recognize consequences" in target["transferable_discipline"]
+    assert "no cross-question runtime transfer" not in target["transferable_discipline"].casefold()
+    contribution = lessons.active_quality_contribution(target["query"])
+    assert contribution and contribution["authority_mode"] == "structural_guidance_only"
+    assert "expected_response" not in contribution and "doorway" not in contribution
 
 def test_exact_question_preserves_its_canonical_runtime_transfer_setting():
     result = lessons.select_lesson("What is institutional memory, and why does it matter?")
@@ -68,10 +137,19 @@ def test_unapproved_runtime_transfer_is_withheld_and_related_questions_abstain()
     )
     assert result is None
 
-    bounded = lessons.select_lesson(
+    bounded_query = (
         "How should I act within a complex interconnected system when I cannot predict its effects?"
     )
-    assert bounded is None
+    bounded = lessons.select_lesson(bounded_query)
+    assert bounded is not None
+    assert bounded["benchmark_id"] == "general-guide-act-responsibly-without-whole-system-model-2026-12-06"
+    assert bounded["exact"] is False
+    contribution = lessons.active_quality_contribution(bounded_query)
+    assert contribution and contribution["benchmark_id"] == bounded["benchmark_id"]
+    assert contribution["authority_mode"] == "structural_guidance_only"
+    assert "exact normalized question only" not in contribution["abstention_boundary"].casefold()
+    assert "foreseeable harm" in contribution["abstention_boundary"]
+    assert lessons.deterministic_fallback_contribution(bounded_query) is None
 
 
 def test_active_approved_gold_star_is_loaded_for_runtime_transfer():
@@ -159,19 +237,11 @@ def test_numbering_corruption_does_not_disable_adaptive_learning(tmp_path, monke
     monkeypatch.setattr(lessons, "_TRANSFER_REVIEW_PATH", review_copy_path)
 
     loaded = lessons._load_lessons()
-    # The canonical admission gate is authoritative over the legacy registry:
-    # approved archival exemplars with no active runtime capability must not be
-    # materialized as runtime lessons, even if older legacy records still list
-    # them as approved transfer candidates. Numbering corruption is independent.
+    # Every quality-admitted owner-approved Gold Star is a structural lesson;
+    # display numbering is independent of learning eligibility.
     from gold_star_quality_admission import gold_star_quality_admitted
     assert len(loaded) == sum(
         record.get("status") == "USER_APPROVED_GOLD_STANDARD"
-        and not (
-            isinstance(record.get("gold_star_capabilities"), dict)
-            and record["gold_star_capabilities"].get("generation_class") == "user_approved_response_quality_exemplar"
-            and record["gold_star_capabilities"].get("standalone_response_quality_exemplar") is True
-                and not record["gold_star_capabilities"].get("exact_answer_authority")
-        )
         and gold_star_quality_admitted(record)
         for record in registry["records"]
     )
@@ -394,7 +464,7 @@ def test_event_pattern_structure_gold_star_is_active_bounded_structural_learning
     selected = lessons.select_lesson(query)
     assert selected is not None
     assert selected["benchmark_id"] == "gs-2026-11-20-event-pattern-system-structure-answer-first"
-    assert selected["exact"] is True
+    assert selected["exact"] is False
     contribution = lessons.active_quality_contribution(query)
     assert contribution is not None
     assert contribution["benchmark_id"] == selected["benchmark_id"]
@@ -409,7 +479,7 @@ def test_event_pattern_structure_gold_star_is_active_bounded_structural_learning
 def test_community_freedom_shared_responsibility_gold_star_contributes_bounded_guidance():
     question = "When a community faces a difficult trade-off between individual freedom and shared responsibility, how should it make a decision that is both fair and workable?"
     selected = lessons.select_lesson(question)
-    assert selected and selected["exact"] is True
+    assert selected and selected["exact"] is False
     assert selected["benchmark_id"] == "gs-2026-11-22-community-freedom-shared-responsibility-decision"
     contribution = lessons.active_quality_contribution(question)
     assert contribution
@@ -424,8 +494,15 @@ def test_governance_balance_gold_star_is_active_bounded_structural_learning():
     query = "How should governance balance stability, participation, and responsiveness?"
     selected = lessons.select_lesson(query)
     assert selected is not None
-    assert selected["benchmark_id"] == "general-guide-governance-balance-structural-candidate-2026-11-24"
-    assert selected["exact"] is True
+    assert selected["benchmark_id"] in {
+        "general-guide-governance-balance-structural-candidate-2026-11-24",
+        "general-guide-governance-balance-consequence-aware-2026-11-24",
+    }
+    assert selected["exact"] is False
+    # Exact normalized-query retrieval is distinct from frozen-answer authority.
+    exact_candidates = lessons.select_lesson_candidates(query, limit=2)
+    assert len(exact_candidates) == 2
+    assert all(candidate["exact"] is True for candidate in exact_candidates)
     contribution = lessons.active_quality_contribution(query)
     assert contribution is not None
     assert contribution["benchmark_id"] == selected["benchmark_id"]
@@ -462,8 +539,11 @@ def test_relational_synthesis_gold_star_transfers_to_held_out_concept_pair():
     )
     assert result["exact"] is False
 
-def test_generic_complexity_and_system_vocabulary_cannot_anchor_unrelated_transfer():
+def test_bounded_action_gold_star_transfers_its_discipline_to_a_close_paraphrase():
     query = "How should I act within a complex interconnected system when I cannot predict its effects?"
     selected = lessons.select_lesson_candidates(query)
-    assert selected == []
+    assert selected
+    assert selected[0]["benchmark_id"] == "general-guide-act-responsibly-without-whole-system-model-2026-12-06"
+    assert selected[0]["exact"] is False
+    assert "reversible experiments" in selected[0]["transferable_discipline"]
 

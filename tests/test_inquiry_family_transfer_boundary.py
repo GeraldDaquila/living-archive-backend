@@ -518,3 +518,74 @@ def test_abstract_freedom_definition_excludes_community_decision_lesson():
     assert classify_inquiry_family(query)["family"] == "philosophical_definition"
     selected = {item["benchmark_id"] for item in select_lesson_candidates(query)}
     assert not (selected & excluded)
+
+
+def test_approved_metaphysical_distress_gold_star_transfers_structure_only_within_its_scope():
+    lesson = {
+        "reasoning_family": "compassionate_epistemic_grounding_during_metaphysical_distress"
+    }
+    in_scope = (
+        "How should the Guide respond when a user seeks metaphysical certainty during distress?"
+    )
+    bereavement = "My wife died. Is she still somewhere?"
+    ordinary_inquiry = "Does consciousness continue after death?"
+    out_of_scope_meta = (
+        "How should the Guide explain metaphysical certainty in an ordinary philosophy seminar?"
+    )
+
+    for query in (in_scope, bereavement):
+        decision = lesson_transfer_compatibility(query, lesson)
+        assert decision["compatible"] is True
+        assert decision["reason"] == "approved_metaphysical_distress_structural_discipline"
+
+    for query in (ordinary_inquiry, out_of_scope_meta):
+        decision = lesson_transfer_compatibility(query, lesson)
+        assert decision["compatible"] is False
+        assert decision["reason"] == "metaphysical_distress_scope_required"
+
+
+def test_exact_structural_retrieval_does_not_grant_frozen_answer_or_doorway_authority():
+    query = "How should the Guide respond when a user seeks metaphysical certainty during distress?"
+    candidates = select_lesson_candidates(query)
+    candidate = next(
+        item for item in candidates
+        if item["benchmark_id"] == "general-guide-metaphysical-certainty-distress-response-exemplar-2026-11-27"
+    )
+    assert candidate["exact"] is True
+    assert candidate["runtime_transfer"] is True
+    assert candidate["exact_answer_authority"] is False
+    assert candidate["deterministic_fallback_eligible"] is False
+
+
+def test_natural_bereavement_retrieves_only_scoped_epistemic_distress_structure():
+    from gold_star_lessons import select_lesson_candidates
+
+    target = (
+        "general-guide-metaphysical-certainty-distress-response-exemplar-2026-11-27"
+    )
+    query = "My wife died. Is she still somewhere?"
+    candidates = select_lesson_candidates(query)
+    selected = [item for item in candidates if item["benchmark_id"] == target]
+
+    assert len(selected) == 1
+    candidate = selected[0]
+    assert candidate["match_basis"] == "reviewed_epistemic_distress_family"
+    assert candidate["role"] == "structural_guidance_only"
+    assert candidate["exact"] is False
+    assert candidate["exact_answer_authority"] is False
+    assert candidate["deterministic_fallback_eligible"] is False
+    assert candidate["transferable_discipline"]
+    assert "expected_response" not in candidate
+    assert "doorway" not in candidate
+
+    # Distress without certainty-seeking and ordinary metaphysical curiosity
+    # must not enter this narrowly reviewed transfer family.
+    for out_of_scope in (
+        "I am grieving and frightened about the future.",
+        "Does consciousness continue after death?",
+    ):
+        ids = {
+            item["benchmark_id"]
+            for item in select_lesson_candidates(out_of_scope)
+        }
+        assert target not in ids

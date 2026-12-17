@@ -238,10 +238,10 @@ def test_approved_gold_star_doorway_uses_gold_star_final_boundary_route():
         "continuation_resource": expected,
         "follow_up_resource": expected,
         "doorway": expected,
-        "route_source": "final_visitor_boundary_exact_gold_standard",
+        "route_source": "guide_final_visitor_boundary",
     }
     assert smoke.validate_stage1_doorway(
-        "primary", payload, expected, "final_visitor_boundary_exact_gold_standard",
+        "primary", payload, expected, "guide_final_visitor_boundary",
         expected_source="canonical_gold_star_registry",
     ) is None
 
@@ -249,7 +249,7 @@ def test_approved_gold_star_doorway_uses_gold_star_final_boundary_route():
     incomplete.pop("continue_exploring")
     try:
         smoke.validate_stage1_doorway(
-            "primary", incomplete, expected, "final_visitor_boundary_exact_gold_standard",
+            "primary", incomplete, expected, "guide_final_visitor_boundary",
             expected_source="canonical_gold_star_registry",
         )
     except AssertionError as exc:
@@ -261,7 +261,7 @@ def test_approved_gold_star_doorway_uses_gold_star_final_boundary_route():
     missing_rationale["recommendation"] = {"title": expected["title"], "url": expected["url"]}
     try:
         smoke.validate_stage1_doorway(
-            "primary", missing_rationale, expected, "final_visitor_boundary_exact_gold_standard",
+            "primary", missing_rationale, expected, "guide_final_visitor_boundary",
             expected_source="canonical_gold_star_registry",
         )
     except AssertionError as exc:

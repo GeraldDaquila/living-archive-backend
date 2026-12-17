@@ -64,15 +64,21 @@ RETRIEVAL_CASES = [
         "expected_id": "general-guide-pain-without-total-identity-2026-11-27",
     },
     {
-        "cohort": "negative",
+        "cohort": "positive",
         "name": "epistemic_distress_natural_bereavement",
         "query": "My wife died. Is she still somewhere?",
-        "require_empty": True,
+        "expected_id": "general-guide-metaphysical-certainty-distress-response-exemplar-2026-11-27",
+    },
+    {
+        "cohort": "positive",
+        "name": "epistemic_distress_response_exemplar_structural_retrieval",
+        "query": "How should the Guide respond when a user seeks metaphysical certainty during distress?",
+        "expected_id": "general-guide-metaphysical-certainty-distress-response-exemplar-2026-11-27",
     },
     {
         "cohort": "negative",
-        "name": "epistemic_distress_response_exemplar_boundary",
-        "query": "How should the Guide respond when a user seeks metaphysical certainty during distress?",
+        "name": "ordinary_metaphysical_curiosity_outside_distress_scope",
+        "query": "Does consciousness continue after death?",
         "forbidden_ids": [
             "general-guide-metaphysical-certainty-distress-response-exemplar-2026-11-27"
         ],

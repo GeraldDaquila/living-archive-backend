@@ -17,9 +17,15 @@ def _legacy_select_lesson(query):
         item for item in lessons._LESSONS
         if lessons._normalized_phrase(item["query"]) == normalized and eligible(item)
     ]
-    if len(exact) == 1:
+    if exact:
+        # Exact retrieval is not frozen-answer authority. The single-best
+        # selector exposes exact-answer permission only for an explicitly
+        # authorized registry record; structural-only exact matches retain
+        # the legacy fuzzy ceiling score.
+        exact.sort(key=lambda item: item["id"])
         item = exact[0]
-        return item["id"], 1.0, True
+        authorized = bool(item.get("exact_answer_authority"))
+        return item["id"], (1.0 if authorized else 0.94), authorized
 
     candidates = [item for item in lessons._LESSONS if item["runtime_transfer"]]
     query_terms = lessons._tokens(query)
@@ -63,8 +69,8 @@ def test_precomputed_selector_preserves_real_registry_rankings():
     """All real approved queries and their variants retain identical outcomes."""
     queries = set()
     for item in lessons._LESSONS:
-        # Frozen response-quality exemplars are not runtime selector candidates;
-        # adding one must not expand the selector's legacy ranking population.
+        # Every quality-admitted Gold Star now contributes structural guidance;
+        # exact-answer authority remains a separate selector permission.
         if not (item.get("runtime_transfer") or item.get("exact_answer_authority")):
             continue
         queries.add(item["query"])
