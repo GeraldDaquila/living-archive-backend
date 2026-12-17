@@ -202,9 +202,22 @@ def test_unapproved_doorway_is_rejected_for_exact_answer_candidate():
 def test_no_doorway_candidate_accepts_empty_doorway_fields():
     assert smoke.validate_no_doorway(
         "primary",
-        {"doorway_title": "", "doorway_url": None, "recommendation": None},
+        {
+            "doorway_title": "", "doorway_url": None, "recommendation": None,
+            "continue_exploring": None, "continuation_resource": None,
+            "follow_up_resource": None, "doorway": None,
+        },
         "candidate",
     ) is None
+
+def test_no_doorway_candidate_rejects_every_canonical_exact_gold_star_alias():
+    for field in ("continue_exploring", "continuation_resource", "follow_up_resource", "doorway"):
+        try:
+            smoke.validate_no_doorway("primary", {field: {"title": "Unauthorized"}}, "candidate")
+        except AssertionError as exc:
+            assert "unapproved doorway" in str(exc)
+        else:
+            raise AssertionError(f"no-doorway Gold Star must reject alias {field}")
 
 
 def test_approved_gold_star_doorway_uses_gold_star_final_boundary_route():
