@@ -7293,6 +7293,12 @@ def compose(
     )
     if guide_conversational_continuity_architecture_recovery is not None:
         _emit_guide_outcome(
+            "gold_star_structural_guidance_disposition",
+            state="route_exempt",
+            reason="deterministic_source_bounded_response_not_generatively_composed",
+            route="guide_conversational_continuity_architecture",
+        )
+        _emit_guide_outcome(
             "deterministic_boundary",
             source="guide_conversational_continuity_architecture",
             semantic_status="direct_architecture_answer_and_source_boundary",
@@ -7304,6 +7310,12 @@ def compose(
     # fluent generic answer cannot replace the requested causal distinction.
     feedback_loop_recovery = feedback_loop_distinction_recovery(question)
     if feedback_loop_recovery is not None:
+        _emit_guide_outcome(
+            "gold_star_structural_guidance_disposition",
+            state="route_exempt",
+            reason="deterministic_source_bounded_response_not_generatively_composed",
+            route="verified_archive_feedback_loop_recovery",
+        )
         _emit_guide_outcome(
             "deterministic_boundary",
             source="verified_archive_feedback_loop_recovery",
