@@ -47,7 +47,7 @@ def test_every_approved_gold_star_is_a_structural_contributor_even_if_legacy_fla
     assert item["reasoning_family"] == "hindsight_accountability_fair_retrospective_decision_review"
     assert item["transferable_discipline"]
     selected = lessons.select_lesson(query)
-    assert selected and selected["exact"] is True
+    assert selected and selected["exact"] is False
     assert selected["benchmark_id"] == target_id
     contribution = lessons.active_quality_contribution(query)
     assert contribution and contribution["benchmark_id"] == target_id
@@ -456,7 +456,7 @@ def test_event_pattern_structure_gold_star_is_active_bounded_structural_learning
     selected = lessons.select_lesson(query)
     assert selected is not None
     assert selected["benchmark_id"] == "gs-2026-11-20-event-pattern-system-structure-answer-first"
-    assert selected["exact"] is True
+    assert selected["exact"] is False
     contribution = lessons.active_quality_contribution(query)
     assert contribution is not None
     assert contribution["benchmark_id"] == selected["benchmark_id"]
@@ -490,16 +490,11 @@ def test_governance_balance_gold_star_is_active_bounded_structural_learning():
         "general-guide-governance-balance-structural-candidate-2026-11-24",
         "general-guide-governance-balance-consequence-aware-2026-11-24",
     }
-    assert selected["exact"] is True
+    assert selected["exact"] is False
+    # Neither approved record grants exact-answer authority; both remain
+    # structural-learning contributors without expanding the exact-answer path.
     exact_candidates = lessons.select_lesson_candidates(query, limit=2)
-    assert len(exact_candidates) == 2
-    assert all(candidate["exact"] is True for candidate in exact_candidates)
-    assert {
-        candidate["benchmark_id"] for candidate in exact_candidates
-    } == {
-        "general-guide-governance-balance-structural-candidate-2026-11-24",
-        "general-guide-governance-balance-consequence-aware-2026-11-24",
-    }
+    assert exact_candidates == []
     contribution = lessons.active_quality_contribution(query)
     assert contribution is not None
     assert contribution["benchmark_id"] == selected["benchmark_id"]
