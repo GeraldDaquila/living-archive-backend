@@ -40,6 +40,14 @@ def enforce_exact_gold_star_delivery(
         }
         result["recommendation"] = card
         result["canonical_doorway"] = card
+        # The visitor interface consumes continuation aliases independently
+        # from the backend's canonical recommendation fields. Restore every
+        # public alias after clearing stale/generic doorway metadata.
+        result["continue_exploring"] = card
+        result["continuation_resource"] = card
+        result["follow_up_resource"] = card
+        result["doorway"] = card
+        result["authoritative_doorway"] = card
         result["doorway_title"] = card["title"]
         result["doorway_url"] = card["url"]
         result["doorway_rationale"] = str(doorway.get("rationale") or "").strip()
