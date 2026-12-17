@@ -169,7 +169,7 @@ def validate_stage1_doorway(
         "recommendation_canonical", "recommended_resource", "recommended_resources",
         "related_resource",
     )
-    exposed = {key: payload.get(key) for key in optional_aliases if payload.get(key)}
+    exposed = {key: payload.get(key) for key in optional_aliases if key not in canonical_aliases and payload.get(key)}
     alias_mismatches = [
         key for key in canonical_aliases
         if payload.get(key) != recommendation
