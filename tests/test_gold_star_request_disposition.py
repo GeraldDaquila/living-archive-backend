@@ -160,79 +160,57 @@ def test_known_early_deterministic_visitor_routes_publish_explicit_provenance():
 
 
 def test_every_registered_post_route_is_accounted_for_by_the_visitor_boundary_or_auth_contract():
-    """Fail closed when a new POST route appears without an explicit route class."""
-    import ast
-    from pathlib import Path
+    """Inspect FastAPI's effective route table, not only decorator syntax."""
+    import inspect
+    import main
+    from fastapi.routing import APIRoute
 
-    root = Path(__file__).resolve().parents[1]
+    # main.use_core.app is the FastAPI application to which both use_core and
+    # main register endpoints. main.app is subsequently wrapped as ASGI, so
+    # inspect the underlying FastAPI route table after all registrations.
+    registered = {}
+    for route in main.use_core.app.routes:
+        if not isinstance(route, APIRoute):
+            continue
+        if "POST" not in (route.methods or set()):
+            continue
+        registered[route.path] = route.endpoint
 
-    def post_routes(source):
-        tree = ast.parse(source)
-        routes = {}
-        for node in tree.body:
-            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                continue
-            for decorator in node.decorator_list:
-                if not (
-                    isinstance(decorator, ast.Call)
-                    and isinstance(decorator.func, ast.Attribute)
-                    and isinstance(decorator.func.value, ast.Name)
-                    and decorator.func.value.id == "app"
-                    and decorator.func.attr == "post"
-                    and decorator.args
-                ):
-                    continue
-                route_path = ast.literal_eval(decorator.args[0])
-                routes[route_path] = node.name
-        return tree, routes
-
-    core_source = (root / "use_core.py").read_text(encoding="utf-8")
-    main_source = (root / "main.py").read_text(encoding="utf-8")
-    core_tree, core_routes = post_routes(core_source)
-    main_tree, main_routes = post_routes(main_source)
-
-    assert core_routes == {
+    expected_paths = {
         "/api/query": "handle_query",
         "/": "handle_query",
-    }
-    assert main_routes == {
         "/api/provider-capability": "_provider_capability_route",
         "/api/internal/gold-star-evaluation-pair": "_gold_star_evaluation_pair_route",
         "/api/active-active-guide-capability": "_active_active_guide_capability_route",
         "/api/formation-entrance": "_formation_entrance_route",
     }
-
-    def function_source(source, tree, name):
-        node = next(
-            item for item in tree.body
-            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
-            and item.name == name
-        )
-        return ast.get_source_segment(source, node) or ""
+    assert {
+        path: endpoint.__name__ for path, endpoint in registered.items()
+    } == expected_paths
 
     # Both public visitor-question aliases must be covered by the same outer
-    # finalizer and inner request boundary; all ordinary generative work must
-    # enter the provider-neutral General Guide composer.
-    outer = function_source(main_source, main_tree, "_guide_outer_visitor_response_boundary")
-    inner = function_source(main_source, main_tree, "_use_request_boundary")
-    basic = function_source(main_source, main_tree, "_basic_inquiry_response")
+    # finalizer and inner request boundary; ordinary generative work must enter
+    # the provider-neutral General Guide composer.
+    outer = inspect.getsource(main._guide_outer_visitor_response_boundary)
+    inner = inspect.getsource(main._use_request_boundary)
+    basic = inspect.getsource(main._basic_inquiry_response)
     assert 'not in {"/api/query", "/"}' in outer
     assert 'path not in {"/api/query", "/"}' in inner
     assert 'in {"/api/query", "/"}' in inner
     assert "general_guide_composition.compose(" in basic
-    assert "streaming_entry(_guide_outer_visitor_response_boundary)" in main_source
+    assert "streaming_entry(_guide_outer_visitor_response_boundary)" in inspect.getsource(main)
 
-    # Every additional POST endpoint is explicitly non-public and authenticated.
-    assert "authorize_provider_gateway(token)" in function_source(
-        main_source, main_tree, "_provider_capability_route"
+    # Every additional POST endpoint is explicitly service-to-service or
+    # mirror-only; verify the actual registered endpoint implementations.
+    assert "authorize_provider_gateway(token)" in inspect.getsource(
+        registered["/api/provider-capability"]
     )
-    assert "authorize_provider_gateway(request.headers.get" in function_source(
-        main_source, main_tree, "_active_active_guide_capability_route"
+    assert "authorize_provider_gateway(request.headers.get" in inspect.getsource(
+        registered["/api/active-active-guide-capability"]
     )
-    assert "authorize_provider_gateway(request.headers.get" in function_source(
-        main_source, main_tree, "_formation_entrance_route"
+    assert "authorize_provider_gateway(request.headers.get" in inspect.getsource(
+        registered["/api/formation-entrance"]
     )
-    evaluation = function_source(
-        main_source, main_tree, "_gold_star_evaluation_pair_route"
+    assert "_gold_star_eval_runner.evaluation_route_authorized(" in inspect.getsource(
+        registered["/api/internal/gold-star-evaluation-pair"]
     )
-    assert "_gold_star_eval_runner.evaluation_route_authorized(" in evaluation
