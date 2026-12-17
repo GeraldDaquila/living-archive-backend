@@ -247,7 +247,9 @@ def validate_candidate(benchmark_id: str, registry: dict, expected_sha: str) -> 
     if answers["primary"]["response"] != answers["mirror"]["response"]:
         raise AssertionError(f"{benchmark_id}: primary/mirror candidate response parity failed")
 
-    expected_route = "guide_final_visitor_boundary" if kind == "stage1" else "final_visitor_boundary_exact_gold_standard"
+    # Exact Gold Star answers are serialized by the Guide's outer visitor
+    # boundary too; processing identifies exact-standard delivery separately.
+    expected_route = "guide_final_visitor_boundary"
     for service, payload in answers.items():
         if payload.get("route_source") != expected_route:
             raise AssertionError(
