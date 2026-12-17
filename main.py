@@ -17790,6 +17790,16 @@ async def _use_send_exact_gold_star_json(send, payload, standard):
     from gold_star_exact_answer_delivery import enforce_exact_gold_star_delivery
 
     safe = enforce_exact_gold_star_delivery(dict(payload), standard)
+    # The exact-answer fast path returns before the ordinary outer response
+    # finalizer. Apply the independent exact-query doorway registry here, after
+    # frozen-answer enforcement and before serialization, so a separately
+    # reviewed question/resource pair is not skipped by this terminal route.
+    from guide_doorway_registry import apply_registered_query_doorway
+
+    safe = apply_registered_query_doorway(
+        safe,
+        str(safe.get("query") or standard.get("query") or ""),
+    )
     # Keep the public response/answer aliases coherent on the direct fast path.
     if "response" in safe:
         safe["answer"] = safe["response"]
