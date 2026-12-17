@@ -3,6 +3,7 @@
 # USE Relationship specialist failed safely: exception={type(exc).__name__}
 # Isolated candidate patch: direct-attribute evidence boundary
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
 from contextvars import ContextVar
 import hashlib
@@ -17665,6 +17666,34 @@ async def _use_request_body(receive):
             break
     return b"".join(chunks)
 
+_GUIDE_MAX_QUERY_BODY_BYTES = 2 * 1024 * 1024
+_GUIDE_MAX_VISITOR_RESPONSE_CAPTURE_BYTES = 2 * 1024 * 1024
+
+async def _use_request_body_with_outcome(receive):
+    """Bound ASGI body buffering and preserve disconnect/error disposition."""
+    chunks = []
+    total_bytes = 0
+    try:
+        while True:
+            message = await receive()
+            if message.get("type") == "http.disconnect":
+                return b"".join(chunks), "disconnect"
+            if message.get("type") != "http.request":
+                continue
+            body = message.get("body") or b""
+            if body:
+                total_bytes += len(body)
+                if total_bytes > _GUIDE_MAX_QUERY_BODY_BYTES:
+                    # Stop buffering immediately; caller rejects before JSON parsing
+                    # or routing, so an oversized payload cannot exhaust memory.
+                    return b"", "too_large"
+                chunks.append(body)
+            if not message.get("more_body", False):
+                return b"".join(chunks), "complete"
+    except Exception as exc:
+        # Return only the exception class, never its potentially sensitive text.
+        return b"".join(chunks), "error_" + type(exc).__name__
+
 
 def _use_replay_receive(body):
     sent = False
@@ -20003,9 +20032,12 @@ async def _use_request_boundary(scope, receive, send):
     capture_json = str(scope.get("path") or "") == "/api/query" and str(scope.get("method") or "").upper() == "POST"
     captured_start = None
     captured_chunks = []
+    captured_response_bytes = 0
+    captured_response_overflow = False
 
     async def _send_with_final_visitor_boundary(message):
         nonlocal captured_start, captured_chunks, capture_json
+        nonlocal captured_response_bytes, captured_response_overflow
         message_type = message.get("type")
         if message_type == "http.response.start" and capture_json:
             headers = message.get("headers") or []
@@ -20016,13 +20048,36 @@ async def _use_request_boundary(scope, receive, send):
             if b"application/json" in content_type:
                 captured_start = message
                 captured_chunks = []
+                captured_response_bytes = 0
+                captured_response_overflow = False
                 return
             await send(message)
             return
 
         if message_type == "http.response.body" and captured_start is not None:
-            captured_chunks.append(message.get("body") or b"")
+            chunk = message.get("body") or b""
+            if not captured_response_overflow:
+                if captured_response_bytes + len(chunk) > _GUIDE_MAX_VISITOR_RESPONSE_CAPTURE_BYTES:
+                    captured_response_overflow = True
+                    captured_chunks = []
+                else:
+                    captured_chunks.append(chunk)
+                    captured_response_bytes += len(chunk)
             if message.get("more_body", False):
+                return
+            if captured_response_overflow:
+                bounded_error = b'{"ok":false,"error":"visitor_response_too_large","message":"The response exceeded the safe response limit. Please retry."}'
+                headers = [(b"content-type", b"application/json; charset=utf-8"), (b"content-length", str(len(bounded_error)).encode("ascii"))]
+                start = dict(captured_start)
+                start["status"] = 502
+                start["headers"] = headers
+                await send(start)
+                await send({"type": "http.response.body", "body": bounded_error, "more_body": False})
+                captured_start = None
+                captured_chunks = []
+                captured_response_bytes = 0
+                captured_response_overflow = False
+                capture_json = False
                 return
 
             raw_response = b"".join(captured_chunks)
@@ -20837,6 +20892,33 @@ def _guide_sync_power_responsibility_final_metadata(payload):
     return safe
 
 
+# Receipt persistence is telemetry, not visitor-path work. Bound the number of
+# concurrent blocking DB operations and run them outside the ASGI event loop.
+# Release capacity from the underlying concurrent future's completion callback,
+# not the awaiting coroutine: cancellation must not free a slot while its DB
+# worker is still running.
+_GUIDE_RECEIPT_WORK_SLOTS = threading.BoundedSemaphore(8)
+_GUIDE_RECEIPT_EXECUTOR = ThreadPoolExecutor(
+    max_workers=8, thread_name_prefix="guide-terminal-receipt"
+)
+
+async def _persist_guide_terminal_receipt_off_loop(**receipt_kwargs):
+    from guide_terminal_receipt_store import persist_terminal_receipt
+    if not _GUIDE_RECEIPT_WORK_SLOTS.acquire(blocking=False):
+        return {"state": "skipped_capacity", "durability": "none"}
+    try:
+        worker_future = _GUIDE_RECEIPT_EXECUTOR.submit(
+            persist_terminal_receipt, **receipt_kwargs
+        )
+    except Exception:
+        _GUIDE_RECEIPT_WORK_SLOTS.release()
+        raise
+    worker_future.add_done_callback(
+        lambda _completed: _GUIDE_RECEIPT_WORK_SLOTS.release()
+    )
+    return await asyncio.wrap_future(worker_future)
+
+
 async def _guide_outer_visitor_response_boundary(scope, receive, send):
     """Enforce visitor-response sanitation around every /api/query exit path.
 
@@ -20852,13 +20934,97 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
         await _use_request_boundary(scope, receive, send)
         return
 
-    raw_body = await _use_request_body(receive)
+    raw_body, _gold_star_body_read_outcome = await _use_request_body_with_outcome(receive)
+    if _gold_star_body_read_outcome != "complete":
+        # Partial/disconnected and oversized bodies fail closed before JSON
+        # parsing, routing, provider calls, or downstream app entry.
+        _body_too_large = _gold_star_body_read_outcome == "too_large"
+        _boundary_status = 413 if _body_too_large else 400
+        _boundary_disposition = "request_body_too_large" if _body_too_large else "request_body_incomplete"
+        _boundary_error = json.dumps({
+            "ok": False,
+            "error": _boundary_disposition,
+            "message": (
+                "The request body exceeds the allowed size. Please shorten it and retry."
+                if _body_too_large else
+                "The request body was not received completely. Please retry."
+            ),
+        }, separators=(",", ":")).encode("utf-8")
+        _boundary_request_id = secrets.token_hex(16)
+        _boundary_response_completed = False
+        try:
+            await send({
+                "type": "http.response.start",
+                "status": _boundary_status,
+                "headers": [(b"content-type", b"application/json; charset=utf-8"),
+                            (b"content-length", str(len(_boundary_error)).encode("ascii"))],
+            })
+            await send({"type": "http.response.body", "body": _boundary_error})
+            _boundary_response_completed = True
+        finally:
+            # Even this pre-routing terminal path gets an opaque receipt. It has
+            # no provider/query/answer fields and reports send completion honestly.
+            try:
+                await _persist_guide_terminal_receipt_off_loop(
+                    request_id=_boundary_request_id,
+                    body_read_outcome=_gold_star_body_read_outcome,
+                    http_status=_boundary_status,
+                    response_completed=_boundary_response_completed,
+                    terminal_disposition=_boundary_disposition,
+                    classification_evidence_state="not_applicable_pre_routing",
+                    counter_evidence_state="not_applicable_pre_routing",
+                    counters={},
+                    response_sha256=(
+                        hashlib.sha256(_boundary_error).hexdigest()
+                        if _boundary_response_completed else None
+                    ),
+                )
+            except Exception:
+                print("Incomplete request terminal receipt failed safely.")
+        return
     try:
-        request_payload = json.loads(raw_body.decode("utf-8")) if raw_body else {}
+        request_payload = json.loads(raw_body.decode("utf-8")) if raw_body else None
     except Exception:
-        request_payload = {}
+        request_payload = None
     if not isinstance(request_payload, dict):
-        request_payload = {}
+        _boundary_disposition = (
+            "empty_request_body" if not raw_body else
+            "malformed_request_json" if request_payload is None else
+            "request_payload_not_object"
+        )
+        _boundary_error = json.dumps({
+            "ok": False,
+            "error": _boundary_disposition,
+            "message": "The request must contain a valid JSON object. Please correct it and retry.",
+        }, separators=(",", ":")).encode("utf-8")
+        _boundary_request_id = secrets.token_hex(16)
+        _boundary_response_completed = False
+        try:
+            await send({
+                "type": "http.response.start",
+                "status": 400,
+                "headers": [(b"content-type", b"application/json; charset=utf-8"),
+                            (b"content-length", str(len(_boundary_error)).encode("ascii"))],
+            })
+            await send({"type": "http.response.body", "body": _boundary_error})
+            _boundary_response_completed = True
+        finally:
+            try:
+                await _persist_guide_terminal_receipt_off_loop(
+                    request_id=_boundary_request_id,
+                    body_read_outcome=_gold_star_body_read_outcome,
+                    http_status=400,
+                    response_completed=_boundary_response_completed,
+                    terminal_disposition=_boundary_disposition,
+                    counters={},
+                    response_sha256=(
+                        hashlib.sha256(_boundary_error).hexdigest()
+                        if _boundary_response_completed else None
+                    ),
+                )
+            except Exception:
+                print("Invalid request terminal receipt failed safely.")
+        return
     query = str(
         request_payload.get("query")
         or request_payload.get("user_query")
@@ -20978,16 +21144,23 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 return
 
     # One opaque correlation token spans the full HTTP request, including retries.
-    _gold_star_request_context_token = _gold_star_ledger.begin_request_context(secrets.token_hex(16))
+    # Keep the correlation identity outside the ledger so a ledger read/classification
+    # fault cannot turn the terminal receipt into an invalid-ID/no-op attempt.
+    _gold_star_request_id = secrets.token_hex(16)
+    _gold_star_request_context_token = _gold_star_ledger.begin_request_context(_gold_star_request_id)
     _gold_star_response_completed = False
     _gold_star_terminal_payload = None
     _gold_star_terminal_status = None
+    _gold_star_terminal_payload_sha256 = None
     captured_start = None
     captured_chunks = []
+    captured_response_bytes = 0
+    captured_response_overflow = False
 
     async def _capture_json_response(message):
-        nonlocal captured_start, captured_chunks, _gold_star_response_completed
-        nonlocal _gold_star_terminal_payload, _gold_star_terminal_status
+        nonlocal captured_start, captured_chunks, captured_response_bytes, captured_response_overflow
+        nonlocal _gold_star_response_completed
+        nonlocal _gold_star_terminal_payload, _gold_star_terminal_status, _gold_star_terminal_payload_sha256
         message_type = message.get("type")
         if message_type == "http.response.start":
             headers = message.get("headers") or []
@@ -20998,13 +21171,40 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
             if b"application/json" in content_type:
                 captured_start = message
                 captured_chunks = []
+                captured_response_bytes = 0
+                captured_response_overflow = False
                 return
             await send(message)
             return
 
         if message_type == "http.response.body" and captured_start is not None:
-            captured_chunks.append(message.get("body") or b"")
+            chunk = message.get("body") or b""
+            if not captured_response_overflow:
+                if captured_response_bytes + len(chunk) > _GUIDE_MAX_VISITOR_RESPONSE_CAPTURE_BYTES:
+                    captured_response_overflow = True
+                    captured_chunks = []
+                else:
+                    captured_chunks.append(chunk)
+                    captured_response_bytes += len(chunk)
             if message.get("more_body", False):
+                return
+            if captured_response_overflow:
+                bounded_error = b'{"ok":false,"error":"visitor_response_too_large","message":"The response exceeded the safe response limit. Please retry."}'
+                _outer_status = 502
+                _gold_star_terminal_status = _outer_status
+                _gold_star_terminal_payload = {"ok": False, "error": "visitor_response_too_large"}
+                _gold_star_terminal_payload_sha256 = hashlib.sha256(bounded_error).hexdigest()
+                headers = [(b"content-type", b"application/json; charset=utf-8"), (b"content-length", str(len(bounded_error)).encode("ascii"))]
+                start = dict(captured_start)
+                start["status"] = _outer_status
+                start["headers"] = headers
+                await send(start)
+                await send({"type": "http.response.body", "body": bounded_error, "more_body": False})
+                _gold_star_response_completed = True
+                captured_start = None
+                captured_chunks = []
+                captured_response_bytes = 0
+                captured_response_overflow = False
                 return
             raw_response = b"".join(captured_chunks)
             try:
@@ -21543,6 +21743,7 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 encoded = json.dumps(
                     safe_payload, ensure_ascii=False, separators=(",", ":")
                 ).encode("utf-8")
+                _gold_star_terminal_payload_sha256 = hashlib.sha256(encoded).hexdigest()
                 headers = [
                     (key, value)
                     for key, value in (captured_start.get("headers") or [])
@@ -21561,6 +21762,7 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                     "more_body": False,
                 })
             else:
+                _gold_star_terminal_payload_sha256 = hashlib.sha256(raw_response).hexdigest()
                 await send(captured_start)
                 await send({
                     "type": "http.response.body",
@@ -21583,8 +21785,18 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
             scope, _use_replay_receive(raw_body), _capture_json_response
         )
     finally:
+        # Receipt persistence must survive telemetry and disposition-classification faults.
+        _ledger_state = {}
+        _ledger_attempts = 0
+        _gold_star_seam_reached = False
+        _eligibility_disposition = "classification_unavailable"
+        _ledger_terminal_state = "boundary_incomplete" if not _gold_star_response_completed else "no_composition_attempt"
+        _classification_evidence_state = "unavailable"
+        _counter_evidence_state = "unavailable"
         try:
-            _ledger_state = _gold_star_ledger.current_request_context()
+            _ledger_state = _gold_star_ledger.current_request_context() or {}
+            _classification_evidence_state = "available"
+            _counter_evidence_state = "available"
             _ledger_attempts = int(_ledger_state.get("composition_attempt_count") or 0)
             _gold_star_seam_reached = bool(_ledger_state.get("gold_star_seam_reached"))
             _eligibility_disposition = _gold_star_ledger.classify_request_disposition(
@@ -21599,6 +21811,11 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 else "composition_attempted" if _ledger_attempts
                 else "no_composition_attempt"
             )
+        except Exception as _classification_exc:
+            _eligibility_disposition = "classification_error_" + type(_classification_exc).__name__
+            print("Gold Star terminal classification failed safely; receipt persistence continues.")
+
+        try:
             _emit_guide_outcome(
                 "gold_star_request_terminal",
                 request_id=_ledger_state.get("request_id"),
@@ -21615,11 +21832,56 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 terminal_state=_ledger_terminal_state,
             )
         except Exception:
-            print("Gold Star request-terminal telemetry failed safely.")
+            print("Gold Star terminal telemetry failed safely; receipt persistence continues.")
+
+        # A digest identifies the intended serialized payload, not bytes proven
+        # delivered. Suppress it whenever the ASGI send sequence did not finish.
+        if not _gold_star_response_completed:
+            _gold_star_terminal_payload_sha256 = None
+
+        try:
+            _receipt_result = await _persist_guide_terminal_receipt_off_loop(
+                request_id=str(_ledger_state.get("request_id") or _gold_star_request_id),
+                body_read_outcome=_gold_star_body_read_outcome,
+                http_status=_gold_star_terminal_status,
+                response_completed=_gold_star_response_completed,
+                terminal_disposition=_eligibility_disposition,
+                classification_evidence_state=_classification_evidence_state,
+                counter_evidence_state=_counter_evidence_state,
+                counters=_ledger_state,
+                response_sha256=_gold_star_terminal_payload_sha256,
+            )
+            try:
+                _emit_guide_outcome(
+                    "gold_star_request_terminal_receipt",
+                    request_id=_ledger_state.get("request_id"),
+                    receipt_state=_receipt_result.get("state"),
+                    durability=_receipt_result.get("durability"),
+                )
+            except Exception:
+                print("Terminal receipt status telemetry failed safely.")
+        except Exception as _receipt_exc:
+            try:
+                _emit_guide_outcome(
+                    "gold_star_request_terminal_receipt",
+                    request_id=_ledger_state.get("request_id"),
+                    receipt_state="failed_" + type(_receipt_exc).__name__,
+                    durability="none",
+                )
+            except Exception:
+                print("Terminal receipt attempt failed safely.")
         finally:
-            _gold_star_ledger.end_request_context(_gold_star_request_context_token)
-            _GUIDE_CANONICAL_DOORWAY_SEARCH_ATTEMPTED.reset(_doorway_search_token)
-            _GUIDE_CANONICAL_RETRIEVAL_CACHE.reset(_retrieval_cache_token)
+            # Cleanup failures must not mask an upstream response-send exception
+            # or prevent the remaining request-local ContextVars from resetting.
+            for _cleanup_name, _cleanup in (
+                ("request_ledger", lambda: _gold_star_ledger.end_request_context(_gold_star_request_context_token)),
+                ("doorway_search", lambda: _GUIDE_CANONICAL_DOORWAY_SEARCH_ATTEMPTED.reset(_doorway_search_token)),
+                ("retrieval_cache", lambda: _GUIDE_CANONICAL_RETRIEVAL_CACHE.reset(_retrieval_cache_token)),
+            ):
+                try:
+                    _cleanup()
+                except Exception as _cleanup_exc:
+                    print(f"Guide request context cleanup failed safely: {_cleanup_name}/{type(_cleanup_exc).__name__}")
 
 
 app = streaming_entry(_guide_outer_visitor_response_boundary)

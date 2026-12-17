@@ -216,7 +216,7 @@ async def test_terminal_telemetry_emitter_failure_does_not_block_visitor_respons
     assert payload["response"] == "Visitor answer must remain deliverable."
     assert any(message.get("type") == "http.response.start" for message in sent)
     diagnostic = capsys.readouterr().out
-    assert "Gold Star request-terminal telemetry failed safely." in diagnostic
+    assert "Gold Star terminal telemetry failed safely; receipt persistence continues." in diagnostic
     assert "DO_NOT_LOG_QUERY_OR_ANSWER_SECRET" not in diagnostic
     assert "PRIVATE_QUERY_SECRET" not in diagnostic
     assert "Visitor answer must remain deliverable." not in diagnostic

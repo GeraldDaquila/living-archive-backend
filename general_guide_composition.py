@@ -4901,6 +4901,38 @@ def _conceptual_relationship_recovery(question: str) -> Optional[str]:
     """Provide bounded general-knowledge recovery for a recognized, well-established concept pair."""
     normalized = _normalize_space(question).casefold()
 
+    # Autonomy, dependence, and mature interdependence form a common conceptual
+    # relationship question. Keep this recovery bounded to explicit mention of
+    # all three ideas plus a relational framing; do not trigger it for isolated
+    # autonomy or dependency questions. This is general conceptual orientation,
+    # not a claim that the Living Archive states a formal doctrine.
+    asks_autonomy_dependence_interdependence = bool(
+        re.search(r"\bautonom\w*\b", normalized)
+        and re.search(r"\bdependen\w*\b", normalized)
+        and re.search(r"\binterdependen\w*\b", normalized)
+        and re.search(r"\b(?:matur\w*|adult|healthy)\b", normalized)
+        and re.search(
+            r"\b(?:relationship|relation|relate|connected|connection|between|how|what)\b",
+            normalized,
+        )
+    )
+    if asks_autonomy_dependence_interdependence:
+        return (
+            "Autonomy, dependence, and mature interdependence describe different but connected aspects of human agency and relationship. "
+            "Autonomy is the capacity to exercise judgment, make meaningful choices, and act with some self-direction. "
+            "Dependence is reliance on other people, relationships, resources, or conditions beyond one's own control; it is a normal part of human life and does not by itself mean incapacity. "
+            "Mature interdependence is a reciprocal form of reliance in which people recognize their needs and responsibilities while preserving one another's agency.\n\n"
+            "Autonomy does not require isolation. A person can make meaningful choices while receiving care, learning from others, or relying on shared systems. "
+            "Likewise, dependence need not erase agency: support can enable a person to act, recover, develop, or participate more fully. "
+            "The difficulty arises when reliance becomes coercive, one-sided, or organized so that one party loses the ability to question, choose, or leave.\n\n"
+            "Mature interdependence brings autonomy and dependence into a more balanced relationship. People can ask for help without surrendering judgment, offer support without controlling the recipient, and accept mutual obligations without treating every need as an unlimited claim on others. "
+            "For example, members of a team may rely on one another's different skills while retaining clear responsibility for their own decisions and making it safe to raise disagreement. "
+            "The relationship is reciprocal, but not necessarily identical at every moment: needs, capacities, and responsibilities can differ and change over time.\n\n"
+            "A useful test is whether the relationship strengthens or diminishes each person's capacity to participate and exercise judgment. "
+            "Autonomy without recognition of dependence can become isolation or denial of shared responsibility; dependence without autonomy can become control or helplessness; mature interdependence seeks support, reciprocity, boundaries, and accountable choice together. "
+            "This is a general conceptual explanation, not a claim that the Living Archive states a formal doctrine in exactly these terms."
+        )
+
     # Personal healing and systemic change are reciprocal, multi-level topics.
     # Trigger only when healing and institutional/cultural change are both
     # explicit and the question asks for their relationship; avoid turning
@@ -8632,6 +8664,31 @@ def compose(
 
 
     return candidate
+
+
+# Provider-free regression probes for the autonomy/interdependence recovery.
+_AUTONOMY_INTERDEPENDENCE_PROBE = _conceptual_relationship_recovery(
+    "What is the relationship between autonomy, dependence, and mature interdependence?"
+)
+if (
+    not _AUTONOMY_INTERDEPENDENCE_PROBE
+    or "Autonomy is the capacity" not in _AUTONOMY_INTERDEPENDENCE_PROBE
+    or "Dependence is reliance" not in _AUTONOMY_INTERDEPENDENCE_PROBE
+    or "Mature interdependence is a reciprocal form" not in _AUTONOMY_INTERDEPENDENCE_PROBE
+    or "does not require isolation" not in _AUTONOMY_INTERDEPENDENCE_PROBE
+    or "coercive, one-sided" not in _AUTONOMY_INTERDEPENDENCE_PROBE
+):
+    raise RuntimeError(
+        "Guide conceptual recovery invariant failed: autonomy/dependence/interdependence."
+    )
+if _conceptual_relationship_recovery("How can I develop more autonomy?") is not None:
+    raise RuntimeError(
+        "Guide conceptual recovery invariant failed: autonomy-only query triggered relationship recovery."
+    )
+if _conceptual_relationship_recovery("What are autonomy and dependence?") is not None:
+    raise RuntimeError(
+        "Guide conceptual recovery invariant failed: incomplete relationship query triggered recovery."
+    )
 
 
 def contract_snapshot() -> Dict[str, Any]:
