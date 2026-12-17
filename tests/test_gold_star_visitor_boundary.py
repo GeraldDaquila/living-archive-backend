@@ -478,6 +478,10 @@ def test_outer_boundary_terminal_disposition_uses_actual_adjudication_seam(monke
     assert terminal[0]["gold_star_candidate_count"] == 0
     assert terminal[0]["gold_star_guidance_exposure"] == "not_applicable"
     assert terminal[0]["gold_star_application_state"] == "not_observed"
+    assert terminal[0]["gold_star_application_evidence_present"] is False
+    assert terminal[0]["gold_star_application_evidence_candidate_ids"] == []
+    assert terminal[0]["gold_star_provider_adjudication_status"] == "not_observed"
+    assert terminal[0]["gold_star_composition_state"] == "not_observed"
     assert terminal[0]["gold_star_final_delivery"] == "deterministic_or_unresolved_replacement"
     assert terminal[0]["gold_star_final_provenance"] == "deterministic_recovery"
 
