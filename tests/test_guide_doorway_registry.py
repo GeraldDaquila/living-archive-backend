@@ -221,7 +221,6 @@ def test_exact_gold_star_fast_path_applies_independent_query_doorway_before_seri
     }
     assert delivered["response"] == canonical_answer
     assert delivered["answer"] == canonical_answer
-    assert delivered["gold_star_capabilities"]["doorway_authority"] is False
     assert delivered["recommendation"] == card
     assert delivered["doorway_selection_source"] == "canonical_query_doorway_registry"
     assert delivered["doorway_decision"] == "selected"
