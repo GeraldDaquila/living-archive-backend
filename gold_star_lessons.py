@@ -495,12 +495,33 @@ def _load_lessons() -> List[Dict[str, Any]]:
             or capabilities.get("abstention_boundary")
             or record.get("abstention_boundary")
             or ""
-        ).strip() or (
-            "Transfer only the demonstrated reasoning discipline. Never copy the "
-            "approved answer, factual claims, examples, citations, or doorway. Apply "
-            "only when the visitor's subject and inquiry-family evidence support it; "
-            "otherwise abstain."
-        )
+        ).strip()
+        if re.search(
+            r"exact (?:normalized )?question only|no (?:cross-question )?runtime/adaptive transfer is "
+            r"(?:approved|authorized)|no active quality contribution|do not apply this answer or its reasoning to another question",
+            abstention_boundary,
+            re.IGNORECASE,
+        ):
+            # Legacy exact-only wording was an island-era capability switch.
+            # Remove that prohibition while retaining substantive risk/context
+            # cautions that properly bound the structural lesson.
+            sentences = re.split(r"(?<=[.!?])\\s+", abstention_boundary)
+            abstention_boundary = " ".join(
+                sentence.strip() for sentence in sentences
+                if sentence.strip() and not re.search(
+                    r"exact (?:normalized )?question only|no (?:cross-question )?runtime/adaptive transfer is "
+                    r"(?:approved|authorized)|no active quality contribution|do not apply this answer or its reasoning to another question",
+                    sentence,
+                    re.IGNORECASE,
+                )
+            ).strip()
+        if not abstention_boundary:
+            abstention_boundary = (
+                "Transfer only the demonstrated reasoning discipline. Never copy the "
+                "approved answer, factual claims, examples, citations, or doorway. Apply "
+                "only when the visitor's subject and inquiry-family evidence support it; "
+                "otherwise abstain."
+            )
         qualifying_context = str(review.get("qualifying_context") or "")
         lessons.append({
             "id": benchmark_id,
