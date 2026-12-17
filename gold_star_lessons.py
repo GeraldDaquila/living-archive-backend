@@ -1,11 +1,9 @@
-"""Governed structural lessons derived from explicitly approved Gold Stars.
+"""Constitutional structural lessons derived from every owner-approved Gold Star.
 
-Approved Gold Stars contribute reviewed structural discipline to provider-composed
-answers and, when explicitly eligible, to deterministic recovery through a
-separate bounded adaptation adapter. Registry answers, factual claims, examples,
-citations, and doorways are never transferred across questions. Deterministic
-eligibility is explicit and never inferred from general adaptive activation.
-Exact approved questions retain their separate answer authority.
+Every admitted Gold Star contributes bounded structural discipline to novel
+same-theme/family answers. Exact-answer authority, doorway authority, and
+deterministic fallback remain separate capabilities. Frozen answers, factual
+claims, examples, citations, and doorways are never transferred across questions.
 """
 from __future__ import annotations
 
@@ -401,19 +399,11 @@ def _load_lessons() -> List[Dict[str, Any]]:
         raise GoldStarRegistryIntegrityError(
             "Canonical Gold Star registry or qualitative review has an invalid top-level schema."
         )
-    # Runtime learning integrity applies only to records eligible to enter the
-    # lesson pool. Standalone response-quality exemplars remain governed by the
-    # canonical registry validator and their own approval/provenance contract.
-    runtime_records = [
-        record for record in records
-        if not (
-            isinstance(record, dict)
-            and isinstance(record.get("gold_star_capabilities"), dict)
-            and record["gold_star_capabilities"].get("generation_class") == "user_approved_response_quality_exemplar"
-            and record["gold_star_capabilities"].get("standalone_response_quality_exemplar") is True
-        )
-    ]
-    validate_learning_integrity(runtime_records, review_entries)
+    # The qualitative review ledger is a historical, more granular review
+    # overlay for the original runtime-transfer cohort. It is not a second
+    # admission authority and must never exclude an owner-approved Gold Star
+    # from the constitutional structural-learning pool.
+    validate_learning_integrity(records, review_entries)
     transfer_review = {
         str(entry.get("benchmark_id") or "").strip(): entry
         for entry in review_entries
@@ -436,17 +426,12 @@ def _load_lessons() -> List[Dict[str, Any]]:
         query = str(record.get("query") or "").strip()
         if not benchmark_id or not query or benchmark_id in seen:
             continue
-        # Standalone response-quality exemplars may carry exact-question
-        # authority when explicitly approved for that capability. They remain
-        # excluded from cross-question runtime transfer and semantic indexing;
-        # only their normalized exact query may be served.
-        capabilities = record.get("gold_star_capabilities") or {}
-        standalone_exemplar = (
-            capabilities.get("generation_class") == "user_approved_response_quality_exemplar"
-            and capabilities.get("standalone_response_quality_exemplar") is True
-        )
-        if standalone_exemplar and not capabilities.get("exact_answer_authority"):
-            continue
+        # Every owner-approved Gold Star is a structural-learning exemplar.
+        # Legacy flags such as standalone_response_quality_exemplar,
+        # active_quality_contributor=false, and runtime_transfer=false were
+        # island-era switches; they cannot revoke the defining capability of an
+        # approved Gold Star. Derive the lesson from reviewed registry metadata,
+        # using the older qualitative-review ledger as an enrichment overlay.
         variants = record.get("related_question_variants") or []
         if not isinstance(variants, list):
             variants = []
@@ -454,9 +439,69 @@ def _load_lessons() -> List[Dict[str, Any]]:
                       if isinstance(x, str) and str(x).strip()][:5]
         review = transfer_review.get(benchmark_id, {})
         capabilities = record.get("gold_star_capabilities") or {}
-        active_candidate = bool(capabilities.get("active_quality_contributor")) or review.get("activation") in {"active_quality_contributor", "shadow_candidate"}
+
+        def substantive(value: Any) -> str:
+            text = str(value or "").strip()
+            if not text:
+                return ""
+            # Remove legacy administrative disclaimers from mixed lesson text;
+            # they describe the obsolete capability flag, not the actual lesson.
+            sentences = re.split(r"(?<=[.!?])\\s+", text)
+            retained = [
+                sentence.strip() for sentence in sentences
+                if sentence.strip()
+                and not re.search(
+                    r"standalone response-quality exemplar only|no active runtime/adaptive transfer is (?:approved|authorized)|not approved as an active runtime/adaptive lesson|not approved as a transferable runtime lesson",
+                    sentence,
+                    re.IGNORECASE,
+                )
+            ]
+            return " ".join(retained).strip()
+
+        reasoning_family = str(
+            review.get("reasoning_family")
+            or capabilities.get("reasoning_family")
+            or record.get("reasoning_family")
+            or ""
+        ).strip()
+        transferable_discipline = substantive(
+            review.get("transferable_discipline")
+            or capabilities.get("transferable_discipline")
+            or record.get("transferable_discipline")
+        )
+        if not transferable_discipline:
+            transferable_discipline = substantive(
+                record.get("transferable_lesson")
+                or capabilities.get("transferable_lesson")
+            )
+        if not transferable_discipline:
+            # The approved assertions are reviewed quality criteria. They are
+            # safe structural source material when no separate lesson sentence
+            # was captured; the frozen answer itself is never used as a prompt.
+            transferable_discipline = " ".join(
+                assertion for assertion in assertions
+                if not re.search(
+                    r"preserve the exact|immutable (?:response|answer)|standalone response-quality exemplar",
+                    assertion,
+                    re.IGNORECASE,
+                )
+            ).strip()
+        if not reasoning_family or not transferable_discipline:
+            raise GoldStarRegistryIntegrityError(
+                f"Approved Gold Star {benchmark_id} lacks a usable structural-learning family or discipline."
+            )
+        abstention_boundary = str(
+            review.get("abstention_boundary")
+            or capabilities.get("abstention_boundary")
+            or record.get("abstention_boundary")
+            or ""
+        ).strip() or (
+            "Transfer only the demonstrated reasoning discipline. Never copy the "
+            "approved answer, factual claims, examples, citations, or doorway. Apply "
+            "only when the visitor's subject and inquiry-family evidence support it; "
+            "otherwise abstain."
+        )
         qualifying_context = str(review.get("qualifying_context") or "")
-        transferable_discipline = str(review.get("transferable_discipline") or "")
         lessons.append({
             "id": benchmark_id,
             "query": query,
@@ -464,15 +509,14 @@ def _load_lessons() -> List[Dict[str, Any]]:
             "assertions": assertions,
             "terms": _tokens(query + " " + str(record.get("known_theme") or "")
                              + " " + " ".join(str(v) for v in variants if isinstance(v, str))),
-            # Cross-question eligibility is governed by the qualitative review.
-            "runtime_transfer": bool(record.get("runtime_transfer")) or active_candidate,
-            # This is an explicit capability declaration, never inferred from
-            # general adaptive-learning activation. Deterministic recovery consumes
-            # it only through deterministic_fallback_contribution().
+            # Structural learning is intrinsic to every admitted Gold Star.
+            # Exact-answer, doorway, and deterministic-fallback rights remain
+            # independent and retain their existing explicit authority checks.
+            "runtime_transfer": True,
             "deterministic_fallback_eligible": bool(capabilities.get("deterministic_fallback_eligible")),
             "exact_answer_authority": bool(capabilities.get("exact_answer_authority")),
-            "reasoning_family": str(review.get("reasoning_family") or "").strip(),
-            "abstention_boundary": str(review.get("abstention_boundary") or "").strip(),
+            "reasoning_family": reasoning_family,
+            "abstention_boundary": abstention_boundary,
             "qualifying_context": qualifying_context,
             "transferable_discipline": transferable_discipline,
             "variants": [str(v).strip() for v in variants if isinstance(v, str) and str(v).strip()],
