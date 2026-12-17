@@ -231,3 +231,27 @@ def test_approved_gold_star_doorway_uses_gold_star_final_boundary_route():
         "primary", payload, expected, "final_visitor_boundary_exact_gold_standard",
         expected_source="canonical_gold_star_registry",
     ) is None
+
+    incomplete = dict(payload)
+    incomplete.pop("continue_exploring")
+    try:
+        smoke.validate_stage1_doorway(
+            "primary", incomplete, expected, "final_visitor_boundary_exact_gold_standard",
+            expected_source="canonical_gold_star_registry",
+        )
+    except AssertionError as exc:
+        assert "alias_mismatches" in str(exc)
+    else:
+        raise AssertionError("exact Gold Star delivery must expose every canonical visitor alias")
+
+    missing_rationale = dict(payload)
+    missing_rationale["recommendation"] = {"title": expected["title"], "url": expected["url"]}
+    try:
+        smoke.validate_stage1_doorway(
+            "primary", missing_rationale, expected, "final_visitor_boundary_exact_gold_standard",
+            expected_source="canonical_gold_star_registry",
+        )
+    except AssertionError as exc:
+        assert "doorway/final-boundary mismatch" in str(exc)
+    else:
+        raise AssertionError("visitor card must carry the approved rationale inside recommendation")
