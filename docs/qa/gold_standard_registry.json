@@ -17373,10 +17373,14 @@
       "subsystem": "general-purpose-guide",
       "query": "How can a person act wisely before they feel fully ready?",
       "expected_response": "A person can act wisely before feeling fully ready when the decision is grounded in sufficient preparation, a clear purpose, and an honest view of what remains uncertain. Confidence is a feeling, not a reliable test of competence; its absence does not automatically mean someone should wait, just as enthusiasm does not prove that they are prepared. The important distinction is between discomfort that accompanies growth and a real gap that makes the action unsafe, unfair, or beyond one's capacity.\n\nBefore proceeding, identify what the action actually requires. Check whether you have the necessary knowledge or skill, legitimate authority and consent where others are affected, adequate support and resources, and a way to recognize foreseeable harm. Separate gaps that can be addressed through advice, practice, or a small test from serious gaps in safety, essential competence, or irreversible consequences. Those serious gaps call for preparation or a different course, not a leap of faith.\n\nWhen the remaining uncertainty is manageable, choose the smallest responsible step that can teach you something without exposing others to disproportionate risk. State what you are not yet qualified or authorized to do, decide in advance what evidence would make you pause or change course, and set a point to review the effects with the people who will experience them. Readiness, in this sense, is not the feeling that nothing can go wrong; it is the capacity to act within your limits, remain accountable, and respond honestly to what happens.",
-      "expected_doorway": null,
-      "doorway_status": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+      "expected_doorway": {
+        "title": "Becoming Fully Human",
+        "url": "https://geralddaquila.com/2026/10/05/the-architecture-of-human-development/",
+        "rationale": "Continue into the Living Archive's cornerstone exploration of human development as an integrated process of maturity, capability, and responsible stewardship."
+      },
+      "doorway_status": "VERIFIED_CANONICAL_DESTINATION",
       "observed_doorway_title": "Becoming Fully Human",
-      "doorway_note": "The user-supplied live screenshot displays the Continue Exploring title “Becoming Fully Human.” Its canonical destination URL was not verified in this admission. Preserve the title as screenshot provenance only; no doorway authority is granted.",
+      "doorway_note": "The title was preserved from the user-reviewed Stage 1 screenshot. After owner authorization on 2026-12-17, the canonical published destination was independently verified on the Living Archive WordPress site; the canonical link resolves to the published article titled “Becoming Fully Human.”",
       "rating": null,
       "assistant_assessment_out_of_10": 8.8,
       "approval_state": "USER APPROVED GOLD STAR — EXACT-QUESTION-ONLY VERBATIM SERVING; NO CROSS-QUESTION TRANSFER",
@@ -17391,7 +17395,7 @@
         "For manageable uncertainty, recommends the smallest responsible learning step that does not expose others to disproportionate risk.",
         "Makes limits, pause/change-course evidence, and a review point with affected people explicit.",
         "Defines readiness as acting within limits, remaining accountable, and responding honestly to consequences rather than waiting for certainty.",
-        "Preserves the observed Continue Exploring title without inventing or granting canonical doorway authority.",
+        "Preserves the observed “Becoming Fully Human” continuation and grants doorway authority only after owner authorization and independent canonical-destination verification.",
         "Exact normalized question only: serve the frozen response verbatim; no fuzzy matching, semantic expansion, active quality contribution, deterministic fallback, doorway authority, or cross-question transfer."
       ],
       "provenance": {
@@ -17403,10 +17407,14 @@
         "evidence_boundary": "The screenshot establishes the exact visitor-facing question, complete answer, visible continuation title, and owner review. The primary Render deployment was verified on the Stage 1 merge commit. No USE2-Mirror acceptance, corrected-answer screenshot independently bound to a deployment fingerprint, provider invocation provenance, held-out transfer, or measured visitor outcome is claimed.",
         "review_assessment": "Assistant assessment: 8.8/10, not a user-assigned score.",
         "doorway_verification": {
-          "status": "NOT_VERIFIED",
+          "status": "OWNER_AUTHORIZED_CANONICAL_DESTINATION_VERIFIED",
           "title": "Becoming Fully Human",
-          "url": null,
-          "rationale": "The screenshot displays the title only; no canonical destination URL was verified during this admission."
+          "url": "https://geralddaquila.com/2026/10/05/the-architecture-of-human-development/",
+          "verified_at": "2026-12-17",
+          "verification_method": "Retrieved the published WordPress post by exact title and inspected the live page's canonical link, page title, and published status.",
+          "canonical_page_status": "publish",
+          "canonical_title": "✨ Becoming Fully Human",
+          "owner_authorization": "User explicitly authorized restoration of the previously observed doorway on 2026-12-17."
         },
         "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED"
       },
@@ -17421,14 +17429,14 @@
         "exact_question_only_serving": true,
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
-        "doorway_authority": false,
+        "doorway_authority": true,
         "reasoning_family": "readiness_without_subjective_confidence",
         "transferable_discipline": "For questions about acting before feeling ready, distinguish subjective confidence from demonstrated competence and preparation; assess actual requirements, authority and consent, support, foreseeable harm, and reversibility; distinguish remediable learning gaps from serious safety or competence gaps; and choose a proportionate, reviewable step only when remaining uncertainty is manageable.",
-        "abstention_boundary": "Serve the immutable answer only for the exact normalized approved question. Do not fuzzy-match paraphrases, semantically expand the query, or transfer answer wording or framework to unrelated questions. No active quality contribution, deterministic fallback, doorway authority, display serial, or cross-question runtime transfer is granted."
+        "abstention_boundary": "Serve the immutable answer only for the exact normalized approved question. Do not fuzzy-match paraphrases, semantically expand the query, or transfer answer wording or framework to unrelated questions. No active quality contribution, deterministic fallback, display serial, or cross-question runtime transfer is granted. The specifically owner-authorized and independently verified doorway is permitted only as the continuation attached to this exact Gold Star."
       },
       "reasoning_family": "readiness_without_subjective_confidence",
       "transferable_lesson": "Readiness is not the feeling that nothing can go wrong; it is the capacity to act within actual limits, distinguish growth discomfort from material gaps, manage uncertainty proportionately, remain accountable, and respond honestly to consequences.",
-      "transfer_boundary": "The frozen answer may be served verbatim only for the exact normalized approved question. Do not fuzzy-match paraphrases or transfer its wording, examples, or framework to unrelated questions. No active quality contribution, deterministic fallback, doorway authority, display serial, or cross-question runtime transfer is granted.",
+      "transfer_boundary": "The frozen answer may be served verbatim only for the exact normalized approved question. Do not fuzzy-match paraphrases or transfer its wording, examples, or framework to unrelated questions. No active quality contribution, deterministic fallback, display serial, or cross-question runtime transfer is granted. The owner-authorized verified doorway is attached only to this exact-question visitor artifact.",
       "related_question_variants": [
         "How do I know whether I am prepared enough to take the next step?",
         "How can I distinguish fear of growth from a genuine warning that I am not ready?",
@@ -17478,6 +17486,24 @@
         "evidence_basis": "Exact response transcribed from the user-supplied live visitor screenshot. Stage 1 structural repair is merged and the primary Render deployment was verified on application commit 71e4c25d7420c86619180ed918b927adb30b505f. No mirror acceptance or provider invocation provenance is claimed.",
         "question_fit_summary": "Directly answers the question by defining readiness in terms of preparation, limits, proportionate action, and accountability rather than subjective confidence.",
         "boundary": "Exact-question-only verbatim serving. No active quality contribution, deterministic fallback, doorway authority, display serial, or cross-question runtime transfer."
+      },
+      "doorway_authority": true,
+      "doorway_recovery": {
+        "status": "OWNER_AUTHORIZED_METADATA_RECOVERY",
+        "recovered_at": "2026-12-17",
+        "preserved_fields": [
+          "expected_response",
+          "benchmark_id",
+          "status",
+          "user_approved_at",
+          "quality_adjudication",
+          "assistant_assessment_out_of_10",
+          "rating"
+        ],
+        "source_title": "Becoming Fully Human",
+        "verified_destination": "https://geralddaquila.com/2026/10/05/the-architecture-of-human-development/",
+        "authorization": "User explicitly authorized restoration of the previously observed doorway after forensic explanation.",
+        "scope": "Restore exact-question doorway metadata only. No answer rewrite, new Gold Star admission, serial allocation, rating change, or cross-question authority."
       }
     }
   ],

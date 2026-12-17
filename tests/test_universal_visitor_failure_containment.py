@@ -211,9 +211,59 @@ def test_readiness_failure_recovery_survives_the_shared_visitor_finalizer():
     assert finalized["response"].strip()
     assert "confidence is a feeling" in finalized["response"].casefold()
     assert finalized["response_provenance"]["class"] == "visitor_failure_recovery"
-    assert finalized["recommendation"] is not None
+    # Recovery answer survival does not authorize an unverified doorway. The
+    # shared selector may select a fully verified destination or fail closed;
+    # both public aliases must remain coherent either way.
     assert finalized["canonical_doorway"] == finalized["recommendation"]
+    assert finalized["doorway_decision"] in {"selected", "omit"}
+    if finalized["recommendation"] is not None:
+        # An owner-approved exact Gold Star doorway has its own authority status;
+        # ordinary recovered recommendations still require verified relevance.
+        assert finalized["doorway_selection_status"] in {
+            "VERIFIED_RELEVANT_DESTINATION",
+            "APPROVED_EXACT_GOLD_STANDARD",
+        }
+        assert finalized["recommendation"]["url"].startswith("https://")
+        assert finalized["recommendation"]["rationale"]
+    else:
+        assert finalized["doorway_selection_status"] in {
+            "NO_RELEVANT_DESTINATION_AFTER_BOUNDED_SEARCH",
+            "RETRIEVAL_OR_VERIFICATION_FAILURE",
+            "NOT_EVALUATED",
+            "APPROVED_EXACT_GOLD_STANDARD_NO_DOORWAY",
+        }
 
+
+
+def test_exact_gold_star_fast_path_emits_matching_response_and_answer_aliases(monkeypatch):
+    import asyncio
+    import json
+    import main
+
+    query = "What does it mean to become more capable of responsibility?"
+    standard = main._final_exact_gold_standard_authority(query)
+    assert standard is not None
+    monkeypatch.setattr(main, "_gold_star_attach_route_context", lambda payload, *_args: payload)
+    monkeypatch.setattr(main, "_sanitize_visitor_trace_payload", lambda payload: payload)
+
+    sent = []
+
+    async def send(message):
+        sent.append(message)
+
+    payload = {
+        "ok": True,
+        "query": query,
+        "response": "stale or transformed response",
+        "answer": "stale alias",
+    }
+    asyncio.run(main._use_send_exact_gold_star_json(send, payload, standard))
+
+    body = next(message["body"] for message in sent if message["type"] == "http.response.body")
+    delivered = json.loads(body)
+    assert delivered["response"] == standard["expected_response"]
+    assert delivered["answer"] == standard["expected_response"]
+    assert delivered["answer"] == delivered["response"]
 
 
 def test_exact_gold_star_is_served_before_retrieval_and_composition(monkeypatch):

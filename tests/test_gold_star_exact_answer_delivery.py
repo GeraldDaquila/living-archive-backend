@@ -67,3 +67,41 @@ def test_observed_unverified_doorway_is_suppressed_at_exact_delivery():
     assert "doorway_url" not in result
     assert "continue_exploring" not in result
     assert result["doorway_selection_status"] == "exact_gold_star_unverified_doorway_suppressed"
+
+
+def test_owner_authorized_readiness_gold_star_restores_verified_original_doorway_without_mutating_answer():
+    import hashlib
+    import json
+    from pathlib import Path
+
+    registry_path = Path(__file__).resolve().parents[1] / "docs/qa/gold_standard_registry.json"
+    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    standard = next(
+        record for record in registry["records"]
+        if record["query"] == "How can a person act wisely before they feel fully ready?"
+    )
+    expected_digest = "74e14b1ad9a20ec69695c359247db7720b61383f1c264e2faccf23e100e4427e"
+    assert hashlib.sha256(standard["expected_response"].encode("utf-8")).hexdigest() == expected_digest
+    assert standard["status"] == "USER_APPROVED_GOLD_STANDARD"
+    assert standard["assistant_assessment_out_of_10"] == 8.8
+    assert standard["rating"] is None
+    assert standard["numbering_status"] == "UNASSIGNED"
+    assert standard["expected_doorway"] == {
+        "title": "Becoming Fully Human",
+        "url": "https://geralddaquila.com/2026/10/05/the-architecture-of-human-development/",
+        "rationale": "Continue into the Living Archive's cornerstone exploration of human development as an integrated process of maturity, capability, and responsible stewardship.",
+    }
+    assert standard["doorway_status"] == "VERIFIED_CANONICAL_DESTINATION"
+    assert standard["doorway_authority"] is True
+    assert standard["doorway_recovery"]["status"] == "OWNER_AUTHORIZED_METADATA_RECOVERY"
+
+    delivered = enforce_exact_gold_star_delivery(
+        {"response": "not canonical", "recommendation": {"title": "generic"}},
+        standard,
+    )
+    assert delivered["response"] == standard["expected_response"]
+    assert delivered["recommendation"]["title"] == "Becoming Fully Human"
+    assert delivered["recommendation"]["url"] == standard["expected_doorway"]["url"]
+    assert delivered["canonical_doorway"] == delivered["recommendation"]
+    assert delivered["doorway_decision"] == "selected"
+    assert delivered["doorway_selection_source"] == "canonical_gold_star_registry"
