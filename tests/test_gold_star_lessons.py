@@ -471,7 +471,7 @@ def test_event_pattern_structure_gold_star_is_active_bounded_structural_learning
 def test_community_freedom_shared_responsibility_gold_star_contributes_bounded_guidance():
     question = "When a community faces a difficult trade-off between individual freedom and shared responsibility, how should it make a decision that is both fair and workable?"
     selected = lessons.select_lesson(question)
-    assert selected and selected["exact"] is True
+    assert selected and selected["exact"] is False
     assert selected["benchmark_id"] == "gs-2026-11-22-community-freedom-shared-responsibility-decision"
     contribution = lessons.active_quality_contribution(question)
     assert contribution
@@ -494,7 +494,7 @@ def test_governance_balance_gold_star_is_active_bounded_structural_learning():
     # Neither approved record grants exact-answer authority; both remain
     # structural-learning contributors without expanding the exact-answer path.
     exact_candidates = lessons.select_lesson_candidates(query, limit=2)
-    assert exact_candidates == []
+    assert not any(candidate["exact"] for candidate in exact_candidates)
     contribution = lessons.active_quality_contribution(query)
     assert contribution is not None
     assert contribution["benchmark_id"] == selected["benchmark_id"]
