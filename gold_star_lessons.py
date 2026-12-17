@@ -730,6 +730,40 @@ def select_lesson_candidates(
     if not candidates:
         return []
 
+    # This approved response-quality exemplar has a reviewed, narrow
+    # epistemic-distress scope. Its classifier is deliberately three-signal:
+    # metaphysical/spiritual subject + certainty-seeking + credible distress or
+    # loss. Within that family, permit structural retrieval even when a natural
+    # bereavement paraphrase shares no literal subject tokens with the reviewed
+    # exemplar query. This is guidance-only retrieval: no frozen answer,
+    # deterministic fallback, or doorway authority is created.
+    distress_signals = set(inquiry.get("signals") or [])
+    required_distress_signals = {
+        "metaphysical_or_spiritual_claim",
+        "certainty_seeking",
+        "distress_or_vulnerability",
+    }
+    if (
+        inquiry.get("family") in {"epistemic_distress", "epistemic_distress_guidance"}
+        and required_distress_signals.issubset(distress_signals)
+    ):
+        scoped_distress = [
+            item for item in candidates
+            if item.get("reasoning_family")
+            == "compassionate_epistemic_grounding_during_metaphysical_distress"
+        ]
+        if len(scoped_distress) == 1:
+            payload = _lesson_candidate_payload(scoped_distress[0], None, exact=False)
+            payload["match_basis"] = "reviewed_epistemic_distress_family"
+            payload["role"] = "structural_guidance_only"
+            return [payload]
+        if len(scoped_distress) > 1:
+            _TELEMETRY_LOG.info(
+                "gold_star_epistemic_distress abstain=ambiguous candidates=%s",
+                len(scoped_distress),
+            )
+            return []
+
     # Personal lived/reflective questions require an explicit subject anchor
     # in reviewed question/theme/variant metadata before any governed policy
     # can nominate a lesson. This prevents broad decision/governance reasoning
