@@ -217,7 +217,12 @@ def test_readiness_failure_recovery_survives_the_shared_visitor_finalizer():
     assert finalized["canonical_doorway"] == finalized["recommendation"]
     assert finalized["doorway_decision"] in {"selected", "omit"}
     if finalized["recommendation"] is not None:
-        assert finalized["doorway_selection_status"] == "VERIFIED_RELEVANT_DESTINATION"
+        # An owner-approved exact Gold Star doorway has its own authority status;
+        # ordinary recovered recommendations still require verified relevance.
+        assert finalized["doorway_selection_status"] in {
+            "VERIFIED_RELEVANT_DESTINATION",
+            "APPROVED_EXACT_GOLD_STANDARD",
+        }
         assert finalized["recommendation"]["url"].startswith("https://")
         assert finalized["recommendation"]["rationale"]
     else:
