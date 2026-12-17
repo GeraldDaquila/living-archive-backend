@@ -451,7 +451,7 @@ def _load_lessons() -> List[Dict[str, Any]]:
                 sentence.strip() for sentence in sentences
                 if sentence.strip()
                 and not re.search(
-                    r"standalone response-quality exemplar only|no active runtime/adaptive transfer is (?:approved|authorized)|not approved as an active runtime/adaptive lesson|not approved as a transferable runtime lesson",
+                    r"standalone response-quality exemplar only|no active runtime/adaptive transfer is (?:approved|authorized)|no cross-question runtime transfer is (?:approved|authorized)|preserve the exact answer as a response-quality exemplar|not approved as an active runtime/adaptive lesson|not approved as a transferable runtime lesson",
                     sentence,
                     re.IGNORECASE,
                 )
