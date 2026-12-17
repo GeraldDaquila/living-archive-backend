@@ -208,7 +208,11 @@ def test_no_doorway_candidate_accepts_empty_doorway_fields():
 
 
 def test_approved_gold_star_doorway_uses_gold_star_final_boundary_route():
-    expected = {"title": "Approved", "url": "https://example.org/approved"}
+    expected = {
+        "title": "Approved",
+        "url": "https://example.org/approved",
+        "rationale": "An approved continuation.",
+    }
     payload = {
         "recommendation": expected,
         "doorway_title": expected["title"],
@@ -216,9 +220,14 @@ def test_approved_gold_star_doorway_uses_gold_star_final_boundary_route():
         "canonical_doorway": expected,
         "authoritative_doorway": expected,
         "doorway_decision": "selected",
-        "doorway_selection_source": "canonical_query_doorway_registry",
+        "doorway_selection_source": "canonical_gold_star_registry",
+        "continue_exploring": expected,
+        "continuation_resource": expected,
+        "follow_up_resource": expected,
+        "doorway": expected,
         "route_source": "final_visitor_boundary_exact_gold_standard",
     }
     assert smoke.validate_stage1_doorway(
-        "primary", payload, expected, "final_visitor_boundary_exact_gold_standard"
+        "primary", payload, expected, "final_visitor_boundary_exact_gold_standard",
+        expected_source="canonical_gold_star_registry",
     ) is None
