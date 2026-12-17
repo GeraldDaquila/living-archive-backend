@@ -6160,7 +6160,16 @@ def _gold_star_structural_guidance_context(query):
 
 
 def _philippine_systems_specialist_response(query, history, route, request_id):
-    """Run the Philippine Systems Lens through the common specialist pipe."""
+    """Run the deterministic Philippine Systems Lens through the common specialist pipe."""
+    # This adapter is a deterministic, source-bounded orientation contribution.
+    # It does not compose a novel answer, so prompt guidance cannot be consumed
+    # here. Record an explicit exemption rather than claiming structural transfer.
+    _emit_guide_outcome(
+        "gold_star_structural_guidance_disposition",
+        state="route_exempt",
+        reason="deterministic_specialist_contribution_not_generatively_composed",
+        route="philippine_systems_specialist",
+    )
     interpretation = route.get("round1_interpretation") or {}
     hub_request = build_hub_request(
         request_id=request_id,
@@ -6172,7 +6181,6 @@ def _philippine_systems_specialist_response(query, history, route, request_id):
             "conversation": _history_text(history),
             "route_interpretation": interpretation,
             "gold_star_question_contract": _build_gold_star_question_contract(query),
-            "gold_star_structural_guidance": _gold_star_structural_guidance_context(query),
             "gold_star_route_capability": _gold_star_route_capability("deterministic-systems-preparation-entry"),
             "gold_star_specialist_capability": _gold_star_specialist_capability("systems_ph"),
         },
@@ -6204,7 +6212,16 @@ def _philippine_systems_specialist_response(query, history, route, request_id):
 
 
 def _formation_specialist_response(query, history, route, request_id):
-    """Run Formation through the common specialist pipe and integrate it into Guide output."""
+    """Run deterministic Formation through the common specialist pipe and integrate it into Guide output."""
+    # Formation returns a deterministic pathway and canonical resource set;
+    # it does not generate a novel answer. Mark it exempt until a governed
+    # generative formation path exists and can prove actual lesson application.
+    _emit_guide_outcome(
+        "gold_star_structural_guidance_disposition",
+        state="route_exempt",
+        reason="deterministic_specialist_contribution_not_generatively_composed",
+        route="formation_specialist",
+    )
     interpretation = route.get("round1_interpretation") or {}
     context = {
         "conversation": _history_text(history),
@@ -6212,7 +6229,6 @@ def _formation_specialist_response(query, history, route, request_id):
         "possibility": str(interpretation.get("desired_movement") or ""),
         "desired_movement": str(interpretation.get("desired_movement") or ""),
         "gold_star_question_contract": _build_gold_star_question_contract(query),
-        "gold_star_structural_guidance": _gold_star_structural_guidance_context(query),
         "gold_star_route_capability": _gold_star_route_capability("deterministic-formation-preparation-entry"),
         "gold_star_specialist_capability": _gold_star_specialist_capability("formation"),
     }
