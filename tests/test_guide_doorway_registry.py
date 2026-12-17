@@ -148,3 +148,24 @@ def test_exact_gold_star_omission_does_not_veto_separately_registered_query_door
         "follow_up_resource",
     ):
         assert delivered[alias] == delivered["recommendation"]
+
+
+def test_other_exact_guide_question_keeps_its_existing_doorway_path_untouched():
+    """The ordinary readiness answer shown in the comparison screenshot is not re-routed."""
+    payload = {
+        "ok": True,
+        "response": "The ordinary Guide answer remains unchanged.",
+        "recommendation": {
+            "title": "Becoming Fully Human",
+            "url": "https://geralddaquila.com/2026/10/05/the-architecture-of-human-development/",
+        },
+        "continue_exploring": {
+            "title": "Becoming Fully Human",
+            "url": "https://geralddaquila.com/2026/10/05/the-architecture-of-human-development/",
+        },
+        "doorway_selection_source": "ordinary_guide_canonical_selector",
+    }
+    result = apply_registered_query_doorway(
+        payload, "How can a person act wisely before they feel fully ready?"
+    )
+    assert result == payload
