@@ -21733,7 +21733,7 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 gold_star_application_state=_terminal_adjudication_trace.get("application", "not_observed"),
                 gold_star_application_evidence_present=_terminal_adjudication_trace.get("application_evidence_present", False),
                 gold_star_application_evidence_candidate_ids=_terminal_adjudication_trace.get("application_evidence_candidate_ids", []),
-                gold_star_composition_state=_terminal_adjudication_trace.get("composition", "not_observed"),
+                gold_star_provider_terminal_state=str(_ledger_state.get("provider_terminal_state") or "not_observed"),
                 gold_star_contribution_retained=_terminal_adjudication_trace.get("contribution_retained", "not_evaluated"),
                 gold_star_deterministic_contribution_retained=_terminal_adjudication_trace.get("deterministic_contribution_retained", "not_applicable"),
                 gold_star_final_delivery=_terminal_adjudication_trace.get("final_delivery", "not_observed"),
