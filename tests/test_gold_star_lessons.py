@@ -94,6 +94,8 @@ def test_structural_transfer_never_grants_exact_answer_or_deterministic_fallback
     assert target["runtime_transfer"] is True
     assert target["exact_answer_authority"] is True
     assert target["deterministic_fallback_eligible"] is False
+    assert "recognize consequences" in target["transferable_discipline"]
+    assert "no cross-question runtime transfer" not in target["transferable_discipline"].casefold()
     contribution = lessons.active_quality_contribution(target["query"])
     assert contribution and contribution["authority_mode"] == "structural_guidance_only"
     assert "expected_response" not in contribution and "doorway" not in contribution
