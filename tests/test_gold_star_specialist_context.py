@@ -106,11 +106,14 @@ def test_specialist_guidance_packet_is_bounded_and_excludes_answer_and_doorway_a
     assert "candidates" not in packet
 
 
-def test_specialist_paths_receive_the_same_gold_star_structural_guidance_packet():
+def test_deterministic_specialist_routes_are_explicitly_exempt_from_generative_transfer():
     from pathlib import Path
 
     source = Path(__file__).resolve().parents[1].joinpath("main.py").read_text(encoding="utf-8")
-    assert source.count('"gold_star_structural_guidance": _gold_star_structural_guidance_context(query)') == 2
+    assert '"gold_star_structural_guidance": _gold_star_structural_guidance_context(query)' not in source
+    assert source.count('reason="deterministic_specialist_contribution_not_generatively_composed"') == 2
+    assert 'route="philippine_systems_specialist"' in source
+    assert 'route="formation_specialist"' in source
     assert 'specialist_id="systems_ph"' in source
     assert 'specialist_id="formation"' in source
 
