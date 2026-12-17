@@ -358,3 +358,13 @@ def test_transition_scenario_forecast_is_approved_standalone_gold_star():
     assert registry["integrity_audit"]["approved_response_quality_exemplar_count"] == sum(1 for item in registry["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD" and item.get("gold_star_capabilities", {}).get("generation_class") == "user_approved_response_quality_exemplar")
     assert registry["integrity_audit"]["standalone_response_quality_exemplar_count"] == sum(1 for item in registry["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD" and item.get("gold_star_capabilities", {}).get("standalone_response_quality_exemplar") is True)
 
+
+
+
+def test_deterministic_composer_early_returns_emit_explicit_gold_star_route_exemption():
+    source = (ROOT / "general_guide_composition.py").read_text(encoding="utf-8")
+    assert source.count('"gold_star_structural_guidance_disposition"') >= 2
+    assert source.count('state="route_exempt"') >= 2
+    assert source.count('reason="deterministic_source_bounded_response_not_generatively_composed"') >= 2
+    assert '"guide_conversational_continuity_architecture"' in source
+    assert '"verified_archive_feedback_loop_recovery"' in source
