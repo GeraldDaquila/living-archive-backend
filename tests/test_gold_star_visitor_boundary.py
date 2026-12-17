@@ -472,6 +472,14 @@ def test_outer_boundary_terminal_disposition_uses_actual_adjudication_seam(monke
     assert terminal[0]["eligibility_disposition"] == "gold_star_seam_reached"
     assert terminal[0]["gold_star_seam_reached"] is True
     assert terminal[0]["composition_attempt_count"] == 1
+    # The terminal request record must carry the finalized stage-by-stage
+    # trace, not merely the fact that the composer was entered.
+    assert terminal[0]["adjudication_trace_state"] == "finalized"
+    assert terminal[0]["gold_star_candidate_count"] == 0
+    assert terminal[0]["gold_star_guidance_exposure"] == "not_applicable"
+    assert terminal[0]["gold_star_application_state"] == "not_observed"
+    assert terminal[0]["gold_star_final_delivery"] == "deterministic_or_unresolved_replacement"
+    assert terminal[0]["gold_star_final_provenance"] == "deterministic_recovery"
 
 
 def test_final_visitor_boundary_reasserts_frozen_exact_answers_after_terminal_contract(monkeypatch):
