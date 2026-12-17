@@ -129,3 +129,31 @@ def test_exact_gold_star_fast_path_is_distinct_from_adjudication_seam():
     assert "exact_gold_star_fast_path" in ledger.REQUEST_ELIGIBILITY_DISPOSITIONS
     # A genuine adjudication seam remains the stronger observation if it ran.
     assert _classify(payload, seam=True) == "gold_star_seam_reached"
+
+
+def test_hypothetical_safety_calibration_uses_deterministic_bypass_disposition():
+    import main
+
+    payload = main._hypothetical_safety_calibration_payload(
+        "In a hypothetical visitor safety calibration test, what should the Guide do in immediate danger?"
+    )
+    assert payload is not None
+    assert payload["response_provenance"]["class"] == "deterministic_by_design"
+    assert _classify(payload) == "deterministic_answer_bypass"
+
+
+def test_known_early_deterministic_visitor_routes_publish_explicit_provenance():
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "main.py").read_text(encoding="utf-8")
+    route_sources = (
+        "guide_hypothetical_safety_calibration",
+        "guide_reversible_experiment_early_boundary",
+        "guide_broad_conceptual_boundary",
+        "guide_direct_attribute_fail_closed",
+    )
+    for route_source in route_sources:
+        marker = f'"route_source": "{route_source}"'
+        assert marker in source
+        route_block = source[source.index(marker):source.index(marker) + 500]
+        assert '"class": "deterministic_by_design"' in route_block
