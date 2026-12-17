@@ -122,7 +122,7 @@ def test_safety_interventions_are_excluded_from_generic_doorway_restoration():
 
 
 
-def _run_outer_visitor_boundary(monkeypatch, payload, *, exact_standard=None):
+def _run_outer_visitor_boundary(monkeypatch, payload, *, exact_standard=None, path="/api/query"):
     import asyncio
     import json
     import main
@@ -166,7 +166,7 @@ def _run_outer_visitor_boundary(monkeypatch, payload, *, exact_standard=None):
     async def send(message):
         sent.append(message)
 
-    scope = {"type": "http", "method": "POST", "path": "/api/query"}
+    scope = {"type": "http", "method": "POST", "path": path}
     asyncio.run(main._guide_outer_visitor_response_boundary(scope, receive, send))
     raw = next(item["body"] for item in sent if item["type"] == "http.response.body")
     status = next(item["status"] for item in sent if item["type"] == "http.response.start")
@@ -579,3 +579,35 @@ def test_outer_visitor_boundary_uses_exact_gold_star_fast_path_without_v2_floor(
     # Exact-query Gold Star delivery terminates before composition and the v2
     # quality-floor seam; the frozen response is authoritative without it.
     assert "gold_star_v2_quality_floor" not in result
+
+
+def test_root_post_alias_uses_the_same_outer_visitor_finalizer_and_terminal_ledger(monkeypatch):
+    import main
+
+    query = "What is a bounded deterministic answer?"
+    payload = {
+        "ok": True,
+        "query": query,
+        "intent": "TOPICAL_INQUIRY",
+        "response": "A bounded deterministic answer follows predefined rules.",
+        "route_source": "guide_early_deterministic_boundary",
+        "response_provenance": {"class": "deterministic_recovery"},
+    }
+    events = []
+    monkeypatch.setattr(
+        main, "_emit_guide_outcome",
+        lambda event, **fields: events.append((event, fields)),
+    )
+
+    result, status = _run_outer_visitor_boundary(monkeypatch, payload, path="/")
+
+    assert status == 200
+    assert result["gold_star_v2_quality_floor"]["status"] == "pass"
+    terminal = [
+        fields for event, fields in events
+        if event == "gold_star_request_terminal"
+    ]
+    assert len(terminal) == 1
+    assert terminal[0]["eligibility_disposition"] == "deterministic_answer_bypass"
+    assert terminal[0]["gold_star_seam_reached"] is False
+    assert terminal[0]["terminal_state"] == "no_composition_attempt"
