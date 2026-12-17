@@ -71,9 +71,11 @@ def test_hypothetical_safety_calibration_remains_an_information_answer():
                "route_source": "guide_hypothetical_safety_calibration"}
     result, status = apply_response_floor_boundary(query, payload, 200)
     assert status == 200
-    # Exact-query delivery terminates before composition and the v2 quality-floor seam.
-    assert "gold_star_v2_quality_floor" not in result
-    assert result["gold_star_v2_quality_floor"]["answer_envelope"]["state"] == "completed_answer"
+    # Hypothetical safety-calibration information is an ordinary completed
+    # information answer, not an exact-query Gold Star fast-path delivery.
+    floor = result["gold_star_v2_quality_floor"]
+    assert floor["status"] == "pass"
+    assert floor["answer_envelope"]["state"] == "completed_answer"
 
 
 def test_ordinary_deterministic_integrity_failure_is_withheld_at_shared_boundary():
@@ -574,4 +576,6 @@ def test_outer_visitor_boundary_uses_exact_gold_star_fast_path_without_v2_floor(
     assert result["response"] == expected
     assert result["answer"] == expected
     assert result["response"] != provider_composed
-    assert result["gold_star_v2_quality_floor"]["status"] == "pass"
+    # Exact-query Gold Star delivery terminates before composition and the v2
+    # quality-floor seam; the frozen response is authoritative without it.
+    assert "gold_star_v2_quality_floor" not in result
