@@ -505,7 +505,7 @@ def _load_lessons() -> List[Dict[str, Any]]:
             # Legacy exact-only wording was an island-era capability switch.
             # Remove that prohibition while retaining substantive risk/context
             # cautions that properly bound the structural lesson.
-            sentences = re.split(r"(?<=[.!?])\\s+", abstention_boundary)
+            sentences = re.split(r"(?<=[.!?])\s+", abstention_boundary)
             abstention_boundary = " ".join(
                 sentence.strip() for sentence in sentences
                 if sentence.strip() and not re.search(
@@ -598,13 +598,16 @@ def select_lesson_candidates(
 
     exact = [
         x for x in _LESSONS
-        if _normalized_phrase(x["query"]) == normalized and eligible(x)
+        if _normalized_phrase(x["query"]) == normalized
+        and bool(x.get("exact_answer_authority"))
+        and (not required_capability or bool(x.get(required_capability)))
     ]
     if exact:
-        # Multiple owner-approved Gold Stars can legitimately address the same
-        # canonical question from distinct disciplines. Preserve all as exact
-        # exemplars for bounded multi-candidate adjudication; never demote them
-        # into fuzzy matches merely because the registry has grown.
+        # Exact-answer authority is an independent owner-approved capability.
+        # Structural-learning eligibility alone must never turn a related or
+        # newly admitted Gold Star into an exact-answer record. Multiple
+        # separately approved exact records for one normalized question remain
+        # available to bounded multi-candidate adjudication.
         exact.sort(key=lambda item: item["id"])
         return [
             _lesson_candidate_payload(item, 1.0, exact=True)
