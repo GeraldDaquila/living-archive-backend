@@ -169,3 +169,68 @@ def test_other_exact_guide_question_keeps_its_existing_doorway_path_untouched():
         payload, "How can a person act wisely before they feel fully ready?"
     )
     assert result == payload
+
+
+def test_exact_gold_star_fast_path_applies_independent_query_doorway_before_serialization():
+    """The terminal exact-answer shortcut must not bypass the query-doorway registry."""
+    import asyncio
+    import json
+    import main
+
+    registry = json.loads(
+        (Path(__file__).resolve().parents[1] / "docs/qa/gold_standard_registry.json")
+        .read_text(encoding="utf-8")
+    )
+    standard = next(
+        record for record in registry["records"]
+        if record["query"] == RESPONSIBILITY_QUERY
+    )
+    canonical_answer = standard["expected_response"]
+    assert standard["expected_doorway"] is None
+    assert standard["gold_star_capabilities"]["doorway_authority"] is False
+
+    messages = []
+
+    async def capture(message):
+        messages.append(message)
+
+    asyncio.run(
+        main._use_send_exact_gold_star_json(
+            capture,
+            {
+                "ok": True,
+                "query": RESPONSIBILITY_QUERY,
+                "intent": "TOPICAL_INQUIRY",
+                "response": "intermediate answer must be replaced",
+                "route_source": "guide_final_visitor_boundary",
+            },
+            standard,
+        )
+    )
+    body = next(
+        message["body"] for message in messages
+        if message.get("type") == "http.response.body"
+    )
+    delivered = json.loads(body.decode("utf-8"))
+    card = {
+        "title": RESPONSIBILITY_TITLE,
+        "url": RESPONSIBILITY_URL,
+        "rationale": (
+            "Continue from developing the capacity to carry responsibility toward the closely related Archive inquiry: becoming capable of serving others well."
+        ),
+    }
+    assert delivered["response"] == canonical_answer
+    assert delivered["answer"] == canonical_answer
+    assert delivered["gold_star_capabilities"]["doorway_authority"] is False
+    assert delivered["recommendation"] == card
+    assert delivered["doorway_selection_source"] == "canonical_query_doorway_registry"
+    assert delivered["doorway_decision"] == "selected"
+    for alias in (
+        "canonical_doorway",
+        "authoritative_doorway",
+        "doorway",
+        "continue_exploring",
+        "continuation_resource",
+        "follow_up_resource",
+    ):
+        assert delivered[alias] == card
