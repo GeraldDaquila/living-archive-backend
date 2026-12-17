@@ -44,6 +44,10 @@ _DOORWAY_FIELDS = (
     "recommendation",
     "canonical_doorway",
     "authoritative_doorway",
+    "doorway",
+    "continue_exploring",
+    "continuation_resource",
+    "follow_up_resource",
     "doorway_title",
     "doorway_url",
     "doorway_rationale",
@@ -94,6 +98,15 @@ def apply_registered_query_doorway(
     result["recommendation"] = card
     result["canonical_doorway"] = card
     result["authoritative_doorway"] = card
+    # The browser's shared Guide renderer and its resilience controller read
+    # the continuation aliases as well as recommendation/canonical_doorway.
+    # Publish one identical, registry-authorized card through every adapter
+    # field; otherwise the backend reports a selected doorway that the visitor
+    # surface cannot render.
+    result["doorway"] = card
+    result["continue_exploring"] = card
+    result["continuation_resource"] = card
+    result["follow_up_resource"] = card
     result["doorway_title"] = card["title"]
     result["doorway_url"] = card["url"]
     result["doorway_rationale"] = card["rationale"]
