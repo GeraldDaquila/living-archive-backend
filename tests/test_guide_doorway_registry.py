@@ -67,6 +67,18 @@ def test_responsibility_stage1_gets_separately_registered_exact_query_doorway():
     assert result["recommendation"]["url"] == RESPONSIBILITY_URL
     assert result["canonical_doorway"] == result["recommendation"]
     assert result["authoritative_doorway"] == result["recommendation"]
+    # The production browser controller consumes these compatibility aliases;
+    # every one must carry the exact same canonical card at the final seam.
+    for alias in (
+        "doorway",
+        "continue_exploring",
+        "continuation_resource",
+        "follow_up_resource",
+    ):
+        assert result[alias] == result["recommendation"]
+    assert result["recommendation"]["rationale"] == (
+        "Continue from developing the capacity to carry responsibility toward the closely related Archive inquiry: becoming capable of serving others well."
+    )
     assert result["doorway_title"] == RESPONSIBILITY_TITLE
     assert result["doorway_url"] == RESPONSIBILITY_URL
     assert result["doorway_decision"] == "selected"
@@ -89,3 +101,50 @@ def test_responsibility_exact_query_respects_explicit_no_handoff():
         "doorway_decision": "omit",
     }
     assert apply_registered_query_doorway(payload, RESPONSIBILITY_QUERY) == payload
+
+
+
+def test_exact_gold_star_omission_does_not_veto_separately_registered_query_doorway():
+    """The answer Gold Star and exact-query doorway have independent authority."""
+    from gold_star_exact_answer_delivery import enforce_exact_gold_star_delivery
+    import json
+    from pathlib import Path
+
+    registry = json.loads(
+        (Path(__file__).resolve().parents[1] / "docs/qa/gold_standard_registry.json")
+        .read_text(encoding="utf-8")
+    )
+    standard = next(
+        record for record in registry["records"]
+        if record["query"] == RESPONSIBILITY_QUERY
+    )
+    canonical_answer = standard["expected_response"]
+    assert standard["expected_doorway"] is None
+    assert standard["forbids_doorway"] is True
+    assert standard["gold_star_capabilities"]["doorway_authority"] is False
+
+    # Match the actual outer visitor-boundary ordering: exact-answer enforcement
+    # first, then the independent exact-query doorway registry at serialization.
+    payload = enforce_exact_gold_star_delivery(
+        {"ok": True, "response": "intermediate answer"},
+        standard,
+    )
+    assert payload["response"] == canonical_answer
+    assert payload["doorway_decision"] == "INTENTIONALLY_NONE_APPROVED"
+
+    delivered = apply_registered_query_doorway(payload, RESPONSIBILITY_QUERY)
+    assert delivered["response"] == canonical_answer
+    assert delivered["doorway_selection_source"] == "canonical_query_doorway_registry"
+    assert delivered["doorway_decision"] == "selected"
+    assert delivered["recommendation"]["title"] == RESPONSIBILITY_TITLE
+    assert delivered["recommendation"]["url"] == RESPONSIBILITY_URL
+    for alias in (
+        "recommendation",
+        "canonical_doorway",
+        "authoritative_doorway",
+        "doorway",
+        "continue_exploring",
+        "continuation_resource",
+        "follow_up_resource",
+    ):
+        assert delivered[alias] == delivered["recommendation"]
