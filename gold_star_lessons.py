@@ -953,11 +953,25 @@ def select_lesson(
     *,
     required_capability: Optional[str] = None,
 ) -> Optional[Dict[str, Any]]:
-    """Backward-compatible single-best selector; never implies multi-candidate approval."""
+    """Return one structural candidate without conflating retrieval with answer authority.
+
+    Candidate-level exact records a normalized-question retrieval match.
+    The legacy single-best interface exposes exact as permission to serve
+    the frozen answer, which is independently granted by exact_answer_authority.
+    Structural-only exact-query matches therefore remain guidance-only here.
+    Their legacy ranking score remains the fuzzy ceiling for compatibility.
+    """
     candidates = select_lesson_candidates(
         query, required_capability=required_capability, limit=1
     )
-    return candidates[0] if candidates else None
+    if not candidates:
+        return None
+    selected = dict(candidates[0])
+    if selected.get("exact") and not selected.get("exact_answer_authority"):
+        selected["exact"] = False
+        if selected.get("score") == 1.0:
+            selected["score"] = 0.94
+    return selected
 
 def shadow_observation(
     query: str,
