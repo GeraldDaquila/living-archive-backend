@@ -600,8 +600,16 @@ def select_lesson_candidates(
         x for x in _LESSONS
         if _normalized_phrase(x["query"]) == normalized and eligible(x)
     ]
-    if len(exact) == 1:
-        return [_lesson_candidate_payload(exact[0], 1.0, exact=True)]
+    if exact:
+        # Multiple owner-approved Gold Stars can legitimately address the same
+        # canonical question from distinct disciplines. Preserve all as exact
+        # exemplars for bounded multi-candidate adjudication; never demote them
+        # into fuzzy matches merely because the registry has grown.
+        exact.sort(key=lambda item: item["id"])
+        return [
+            _lesson_candidate_payload(item, 1.0, exact=True)
+            for item in exact[:limit]
+        ]
 
     # No fuzzy, semantic, family, or cross-question lesson may enter live
     # composition while ALE transfer is retired.
