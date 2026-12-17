@@ -598,16 +598,13 @@ def select_lesson_candidates(
 
     exact = [
         x for x in _LESSONS
-        if _normalized_phrase(x["query"]) == normalized
-        and bool(x.get("exact_answer_authority"))
-        and (not required_capability or bool(x.get(required_capability)))
+        if _normalized_phrase(x["query"]) == normalized and eligible(x)
     ]
     if exact:
-        # Exact-answer authority is an independent owner-approved capability.
-        # Structural-learning eligibility alone must never turn a related or
-        # newly admitted Gold Star into an exact-answer record. Multiple
-        # separately approved exact records for one normalized question remain
-        # available to bounded multi-candidate adjudication.
+        # "exact" describes a normalized-question retrieval match, not frozen
+        # answer delivery permission. The latter remains the independent
+        # exact_answer_authority capability carried in the candidate payload.
+        # Preserve the legacy selector's multi-record exact-query behavior.
         exact.sort(key=lambda item: item["id"])
         return [
             _lesson_candidate_payload(item, 1.0, exact=True)
