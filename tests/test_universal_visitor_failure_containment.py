@@ -230,6 +230,37 @@ def test_readiness_failure_recovery_survives_the_shared_visitor_finalizer():
 
 
 
+def test_exact_gold_star_fast_path_emits_matching_response_and_answer_aliases(monkeypatch):
+    import asyncio
+    import json
+    import main
+
+    query = "What does it mean to become more capable of responsibility?"
+    standard = main._final_exact_gold_standard_authority(query)
+    assert standard is not None
+    monkeypatch.setattr(main, "_gold_star_attach_route_context", lambda payload, *_args: payload)
+    monkeypatch.setattr(main, "_sanitize_visitor_trace_payload", lambda payload: payload)
+
+    sent = []
+
+    async def send(message):
+        sent.append(message)
+
+    payload = {
+        "ok": True,
+        "query": query,
+        "response": "stale or transformed response",
+        "answer": "stale alias",
+    }
+    asyncio.run(main._use_send_exact_gold_star_json(send, payload, standard))
+
+    body = next(message["body"] for message in sent if message["type"] == "http.response.body")
+    delivered = json.loads(body)
+    assert delivered["response"] == standard["expected_response"]
+    assert delivered["answer"] == standard["expected_response"]
+    assert delivered["answer"] == delivered["response"]
+
+
 def test_exact_gold_star_is_served_before_retrieval_and_composition(monkeypatch):
     import asyncio
     import json
