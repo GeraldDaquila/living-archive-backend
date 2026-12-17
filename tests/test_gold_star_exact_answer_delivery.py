@@ -103,5 +103,12 @@ def test_owner_authorized_readiness_gold_star_restores_verified_original_doorway
     assert delivered["recommendation"]["title"] == "Becoming Fully Human"
     assert delivered["recommendation"]["url"] == standard["expected_doorway"]["url"]
     assert delivered["canonical_doorway"] == delivered["recommendation"]
+    assert delivered["continue_exploring"] == delivered["recommendation"]
+    assert delivered["continuation_resource"] == delivered["recommendation"]
+    assert delivered["follow_up_resource"] == delivered["recommendation"]
+    assert delivered["doorway"] == delivered["recommendation"]
+    assert delivered["authoritative_doorway"] == delivered["recommendation"]
+    assert delivered["doorway_title"] == "Becoming Fully Human"
+    assert delivered["doorway_url"] == standard["expected_doorway"]["url"]
     assert delivered["doorway_decision"] == "selected"
     assert delivered["doorway_selection_source"] == "canonical_gold_star_registry"
