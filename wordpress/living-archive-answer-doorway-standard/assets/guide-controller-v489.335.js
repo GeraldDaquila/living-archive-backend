@@ -1845,6 +1845,7 @@ async function submitOrdinaryFollowup(panel, input, button, status) {
 var guideLoadingInterludeTimer = null;
 var guideLoadingInterludeTransitionTimer = null;
 var guideLoadingInterludeActive = false;
+var guideLoadingInterludeOperation = null;
 var GUIDE_LOADING_INTERLUDE_MESSAGES = [
   'Giving this question a little more room…',
   'Some questions are clearer when they are not hurried.',
@@ -1862,9 +1863,9 @@ function guidePrefersReducedMotion() {
   );
 }
 
-function showGuideLoadingInterludeMessage(index) {
+function showGuideLoadingInterludeMessage(index, operation) {
   var interlude = document.getElementById('archive-waiting-interlude');
-  if (!guideLoadingInterludeActive || !interlude) return;
+  if (!guideLoadingInterludeActive || !ownsGuideOperation(operation) || guideLoadingInterludeOperation !== operation || !interlude) return;
 
   if (guideLoadingInterludeTransitionTimer) {
     window.clearTimeout(guideLoadingInterludeTransitionTimer);
@@ -1876,10 +1877,10 @@ function showGuideLoadingInterludeMessage(index) {
     // back in. The interlude never translates or scrolls vertically.
     interlude.classList.add('is-fading');
     guideLoadingInterludeTransitionTimer = window.setTimeout(function () {
-      if (!guideLoadingInterludeActive) return;
+      if (!guideLoadingInterludeActive || !ownsGuideOperation(operation) || guideLoadingInterludeOperation !== operation) return;
       interlude.textContent = GUIDE_LOADING_INTERLUDE_MESSAGES[index];
       window.requestAnimationFrame(function () {
-        if (!guideLoadingInterludeActive) return;
+        if (!guideLoadingInterludeActive || !ownsGuideOperation(operation) || guideLoadingInterludeOperation !== operation) return;
         interlude.classList.remove('is-fading');
         guideLoadingInterludeTransitionTimer = null;
       });
@@ -1890,8 +1891,8 @@ function showGuideLoadingInterludeMessage(index) {
   }
 }
 
-function startGuideLoadingInterlude(responseText) {
-  if (!responseText) return;
+function startGuideLoadingInterlude(responseText, operation) {
+  if (!responseText || !ownsGuideOperation(operation)) return;
 
   // The loading region is a required part of the in-flight state. Recover it
   // structurally if a stale/partial WordPress fragment omitted the markup;
@@ -1917,6 +1918,7 @@ function startGuideLoadingInterlude(responseText) {
   }
 
   guideLoadingInterludeActive = true;
+  guideLoadingInterludeOperation = operation;
   var index = 0;
   responseText.style.display = 'none';
   interlude.textContent = '';
@@ -1925,19 +1927,21 @@ function startGuideLoadingInterlude(responseText) {
   interlude.setAttribute('aria-live', 'polite');
   interlude.setAttribute('aria-atomic', 'true');
   interlude.setAttribute('aria-hidden', 'false');
-  showGuideLoadingInterludeMessage(index);
+  showGuideLoadingInterludeMessage(index, operation);
 
   // Preserve the original reflective sequence and cadence. These are
   // contemplative prompts, not claims about retrieval or backend progress.
   guideLoadingInterludeTimer = window.setInterval(function () {
-    if (!guideLoadingInterludeActive) return;
+    if (!guideLoadingInterludeActive || !ownsGuideOperation(operation) || guideLoadingInterludeOperation !== operation) return;
     index = (index + 1) % GUIDE_LOADING_INTERLUDE_MESSAGES.length;
-    showGuideLoadingInterludeMessage(index);
+    showGuideLoadingInterludeMessage(index, operation);
   }, 2800);
 }
 
-function stopGuideLoadingInterlude(responseText) {
+function stopGuideLoadingInterlude(responseText, operation) {
+  if (operation && guideLoadingInterludeOperation !== operation) return;
   guideLoadingInterludeActive = false;
+  guideLoadingInterludeOperation = null;
   if (guideLoadingInterludeTimer) {
     window.clearInterval(guideLoadingInterludeTimer);
     guideLoadingInterludeTimer = null;
@@ -2089,7 +2093,7 @@ async function useGuideSubmit(event) {
 
   if (responseText) {
     responseText.textContent = '';
-    startGuideLoadingInterlude(responseText);
+    startGuideLoadingInterlude(responseText, mainOperation);
   }
 
   try {
@@ -2442,7 +2446,7 @@ async function useGuideSubmit(event) {
   } finally {
 
     if (ownsGuideOperation(mainOperation)) {
-      stopGuideLoadingInterlude(responseText);
+      stopGuideLoadingInterlude(responseText, mainOperation);
       submitBtn.disabled = false;
       submitBtn.classList.remove('is-loading');
       submitBtn.removeAttribute('aria-busy');
