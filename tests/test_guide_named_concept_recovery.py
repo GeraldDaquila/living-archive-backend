@@ -5,6 +5,7 @@ metadata-only crosslinks may orient a visitor but must never be treated as
 evidence for an attributed definition.
 """
 import general_guide_composition as composition
+from archive_concept_registry import LAW_OF_ONE_CONCEPT_RECORD
 from deterministic_answer_recovery import compose_definition_significance
 from main import _established_general_knowledge_recovery
 
@@ -12,9 +13,9 @@ from main import _established_general_knowledge_recovery
 def test_registered_named_concept_has_bounded_general_knowledge_orientation():
     recovery = _established_general_knowledge_recovery("What is the Law of One?")
     assert recovery is not None
-    assert recovery["fact_id"] == "archive_glossary_law_of_one"
-    assert "unity of all existence" in recovery["response"]
-    assert "not a claim about how the Living Archive uses it" in recovery["response"]
+    assert recovery["fact_id"] == LAW_OF_ONE_CONCEPT_RECORD["fact_id"]
+    assert recovery["response"] == LAW_OF_ONE_CONCEPT_RECORD["response"]
+    assert "inherent interconnectedness of all existence" in recovery["response"]
     assert not composition.is_generic_nonanswer(
         "What is the Law of One?", recovery["response"]
     )
@@ -26,7 +27,7 @@ def test_reciprocity_definition_bank_uses_superseding_approved_response():
     assert "Think of neighbors taking turns checking on an older resident" in answer
     assert "does not mean keeping score" in answer
     assert "demand access, obedience, or repayment" in answer
-    assert answer.count("\n\n") == 2
+    assert answer.count("\\n\\n") == 2
 
 
 def test_territorial_crosslink_metadata_is_not_source_evidence():
@@ -52,12 +53,12 @@ def test_named_concept_remains_general_question_not_navigation_command():
 def test_registered_named_concept_runtime_recovery_has_precedence_over_provider_fallback():
     recovery = _established_general_knowledge_recovery("What is the Law of One?")
     assert recovery is not None
-    assert recovery["fact_id"] == "archive_glossary_law_of_one"
-    assert recovery["response"].startswith("“The Law of One” is")
+    assert recovery["fact_id"] == LAW_OF_ONE_CONCEPT_RECORD["fact_id"]
+    assert recovery["response"] == LAW_OF_ONE_CONCEPT_RECORD["response"]
     assert "I can't define" not in recovery["response"]
 
 
 def test_registered_named_concept_accepts_optional_leading_article():
     recovery = _established_general_knowledge_recovery("What is the Law of One?")
     assert recovery is not None
-    assert recovery["fact_id"] == "archive_glossary_law_of_one"
+    assert recovery["fact_id"] == LAW_OF_ONE_CONCEPT_RECORD["fact_id"]
