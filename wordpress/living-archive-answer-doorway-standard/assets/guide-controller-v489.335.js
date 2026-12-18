@@ -1981,9 +1981,6 @@ async function useGuideSubmit(event) {
     return;
   }
 
-  var requestToken = ++guideRequestSequence;
-  guideActiveRequestToken = requestToken;
-
   if (guideSafetyActive) {
 
     var safetyInput =
@@ -1997,6 +1994,11 @@ async function useGuideSubmit(event) {
 
     return;
   }
+
+  var conversationGeneration = beginGuideConversation();
+  var mainOperation = beginGuideOperation('main-submit', 'main-submit');
+  var requestToken = ++guideRequestSequence;
+  guideActiveRequestToken = requestToken;
 
   resetGuideConversationHistory();
   guideLastRecommendation = null;
@@ -2046,6 +2048,8 @@ async function useGuideSubmit(event) {
     });
   }
 
+  if (!ownsGuideOperation(mainOperation)) return;
+
   if (responseControls) {
     responseControls.style.display =
       'none';
@@ -2071,6 +2075,8 @@ async function useGuideSubmit(event) {
         'guide-submit'
       );
 
+    if (!ownsGuideOperation(mainOperation)) return;
+
     if (!res.ok) {
 
       throw new Error(
@@ -2081,6 +2087,8 @@ async function useGuideSubmit(event) {
 
     var data =
       await res.json();
+
+    if (!ownsGuideOperation(mainOperation)) return;
 
     if (guideActiveRequestToken !== requestToken) {
       console.info('The Guide ignored a stale response.', {
@@ -2415,7 +2423,7 @@ async function useGuideSubmit(event) {
 
   } finally {
 
-    if (guideActiveRequestToken === requestToken) {
+    if (ownsGuideOperation(mainOperation) && guideActiveRequestToken === requestToken) {
       stopGuideLoadingInterlude(responseText);
       submitBtn.disabled = false;
       submitBtn.classList.remove('is-loading');
@@ -2423,6 +2431,7 @@ async function useGuideSubmit(event) {
       submitBtn.setAttribute('aria-label', 'Search');
       if (submitLabel) submitLabel.textContent = 'Search';
     }
+    releaseGuideOperation(mainOperation);
   }
 }
 
@@ -2451,20 +2460,15 @@ function installGuideSubmitController() {
   form.setAttribute('data-use-frontend-build', USE_FRONTEND_BUILD);
   form.dataset.useGuideControllerInstalled = USE_FRONTEND_BUILD;
 
-  var submitInFlight = false;
   function submitFromWoody(event) {
     if (event) {
       event.preventDefault();
       event.stopPropagation();
       if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
     }
-    if (submitInFlight) return;
-    submitInFlight = true;
     Promise.resolve(useGuideSubmit({
       preventDefault: function () {}
-    })).finally(function () {
-      submitInFlight = false;
-    });
+    }));
   }
 
   button.addEventListener('click', function (event) {
@@ -2516,7 +2520,8 @@ if (
 
 function resetArchiveSearch() {
 
-  // A reset invalidates any in-flight response and owns loading-state cleanup.
+  // Revoke every conversation-bound child synchronously before clearing UI.
+  invalidateGuideConversation();
   guideActiveRequestToken = ++guideRequestSequence;
   stopGuideLoadingInterlude(
     document.getElementById('archive-response-text')
