@@ -78,6 +78,73 @@ var guideRequestSequence = 0;
 var guideActiveRequestToken = 0;
 
 /* ================================================================
+   CONVERSATION / OPERATION OWNERSHIP
+   One parent generation governs every conversation-bound child operation.
+   A reset or new main inquiry revokes the parent synchronously. Completion
+   releases only the exact operation instance that acquired a slot.
+   ================================================================ */
+
+var guideConversationGeneration = 0;
+var guideOperationSequence = 0;
+var guideOperations = Object.create(null);
+var guideOperationSlots = Object.create(null);
+
+function invalidateGuideConversation() {
+  guideConversationGeneration += 1;
+  Object.keys(guideOperations).forEach(function (id) {
+    guideOperations[id].active = false;
+    delete guideOperations[id];
+  });
+  Object.keys(guideOperationSlots).forEach(function (slot) {
+    delete guideOperationSlots[slot];
+  });
+  return guideConversationGeneration;
+}
+
+function beginGuideConversation() {
+  return invalidateGuideConversation();
+}
+
+function beginGuideOperation(kind, slot) {
+  var slotName = slot ? String(slot) : '';
+  if (slotName && guideOperationSlots[slotName]) {
+    var previous = guideOperationSlots[slotName];
+    previous.active = false;
+    delete guideOperations[String(previous.id)];
+    delete guideOperationSlots[slotName];
+  }
+
+  var operation = {
+    id: ++guideOperationSequence,
+    generation: guideConversationGeneration,
+    kind: String(kind || 'operation'),
+    slot: slotName,
+    active: true
+  };
+  guideOperations[String(operation.id)] = operation;
+  if (slotName) guideOperationSlots[slotName] = operation;
+  return operation;
+}
+
+function ownsGuideOperation(operation) {
+  if (!operation || operation.active !== true) return false;
+  if (operation.generation !== guideConversationGeneration) return false;
+  if (guideOperations[String(operation.id)] !== operation) return false;
+  if (operation.slot && guideOperationSlots[operation.slot] !== operation) return false;
+  return true;
+}
+
+function releaseGuideOperation(operation) {
+  if (!operation || guideOperations[String(operation.id)] !== operation) return false;
+  operation.active = false;
+  delete guideOperations[String(operation.id)];
+  if (operation.slot && guideOperationSlots[operation.slot] === operation) {
+    delete guideOperationSlots[operation.slot];
+  }
+  return true;
+}
+
+/* ================================================================
    QUERY FIELD PRESENTATION + AUTO-GROW
    ================================================================
    This controller owns only the main Guide query field. It reinforces the
