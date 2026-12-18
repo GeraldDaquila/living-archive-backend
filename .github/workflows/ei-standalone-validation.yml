@@ -19,6 +19,9 @@ on:
   pull_request:
     paths:
       - 'plugins/living-archive-emergency-intelligence/**'
+      - 'scripts/ei-release-snapshot.php'
+      - 'tests/php/test_ei_release_snapshot.php'
+      - 'docs/release/EI_0_1_3_REGISTRY_MIGRATION_GATE_2026-12-18.md'
       - 'tests/php/test_ei_registry_provenance_and_expiry.php'
       - 'tests/php/test_ei_update_manager_fail_closed.php'
       - '.github/workflows/ei-standalone-validation.yml'
@@ -44,6 +47,8 @@ jobs:
         shell: bash
         run: |
           find plugins/living-archive-emergency-intelligence -name '*.php' -print0 | xargs -0 -n1 php -l
+          php -l scripts/ei-release-snapshot.php
+          php -l tests/php/test_ei_release_snapshot.php
           php -l tests/php/test_ei_registry_provenance_and_expiry.php
           php -l tests/php/test_ei_update_manager_fail_closed.php
           php -l tests/php/test_ei_location_resolution.php
