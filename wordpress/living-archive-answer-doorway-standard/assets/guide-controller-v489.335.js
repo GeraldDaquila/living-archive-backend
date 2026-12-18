@@ -2853,7 +2853,7 @@ function resetArchiveSearch() {
     guideSafetyQuestion = data.safety_question || 'Have you moved away from anything you could use to hurt yourself?';
     guideSafetyState = data.safety_state || 'acute';
     var text = String(data.safety_message || data.response || '')
-      .replace(/\\s*I don[\\'’]t yet have a verified local hotline[\\s\\S]*?appropriate local resource\\.?/i, '').trim();
+      .replace(/\s*I don[\'’]t yet have a verified local hotline[\s\S]*?appropriate local resource\.?/i, '').trim();
     var responseText = document.getElementById('archive-response-text');
     var box = document.getElementById('archive-response-box');
     var controls = document.getElementById('archive-response-controls');
