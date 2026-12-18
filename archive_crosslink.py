@@ -932,7 +932,8 @@ def select_crosslinks(
                 if _normalize_url(item[1].get("url")) != _normalize_url(exact.get("url"))
             ]
             ranked.insert(0, (max(10.0, ranked[0][0] + 0.01 if ranked else 10.0), exact))
-    return [asset for _, asset in ranked[:max(0, min(int(limit), 8))]]
+    # Crosslinks are a narrow connective layer, not a second retrieval corpus.
+    return [asset for _, asset in ranked[:max(0, min(int(limit), 3))]]
 
 
 def search_wordpress_canonical_assets(
