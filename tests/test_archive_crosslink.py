@@ -789,3 +789,28 @@ def test_bridge_provenance_marks_local_body_truncation(monkeypatch):
     assert len(docs[0]["text"]) <= 12000
     assert docs[0]["source_truncated"] is True
     assert docs[0]["evidence_provenance"]["truncated"] is True
+
+
+def test_crosslink_selection_caps_context_expansion_at_three_even_when_limit_is_higher():
+    assets = [
+        {
+            "title": f"Institutional Correctability {letter}",
+            "url": f"https://geralddaquila.com/institutional-correctability-{letter.casefold()}/",
+            "tier": "T1",
+            "access_class": "public",
+            "resource_type": "page",
+            "summary": "Institutional correctability and accountability.",
+        }
+        for letter in ("Alpha", "Bravo", "Charlie", "Delta", "Echo")
+    ]
+    snapshot = {"crosslink_ready": True, "assets": assets}
+
+    selected = select_crosslinks(
+        "institutional correctability",
+        [],
+        snapshot,
+        limit=8,
+    )
+
+    assert len(selected) == 3
+    assert len({asset["url"] for asset in selected}) == 3

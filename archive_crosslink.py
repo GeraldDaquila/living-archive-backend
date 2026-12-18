@@ -932,7 +932,8 @@ def select_crosslinks(
                 if _normalize_url(item[1].get("url")) != _normalize_url(exact.get("url"))
             ]
             ranked.insert(0, (max(10.0, ranked[0][0] + 0.01 if ranked else 10.0), exact))
-    return [asset for _, asset in ranked[:max(0, min(int(limit), 8))]]
+    # Crosslinks are a narrow connective layer, not a second retrieval corpus.
+    return [asset for _, asset in ranked[:max(0, min(int(limit), 3))]]
 
 
 def search_wordpress_canonical_assets(
@@ -1222,6 +1223,16 @@ def expand_context_result(
         _log(f"USE archive meta-crosslink WordPress search: verified_snapshot_candidates={len(assets)}")
     else:
         assets = select_crosslinks(query, seed_documents, snapshot)
+    # Privacy-safe selector evidence: count only, never emit the visitor query,
+    # titles, URLs, source text, or selected asset identifiers.
+    _log(
+        "USE archive meta-crosslink selection: "
+        f"snapshot_contract={snapshot.get('contract')}, "
+        f"assets_available={len(snapshot.get('assets') or [])}, "
+        f"seed_documents={len(seed_documents or [])}, "
+        f"query_token_count={len(re.findall(r'[a-z0-9]+', str(query or '').casefold()))}, "
+        f"selected={len(assets)}, mode=territorial_navigation"
+    )
     if not assets:
         _log("USE archive meta-crosslink: no_canonical_candidates=true")
         return {

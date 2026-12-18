@@ -99,3 +99,75 @@ def test_legacy_refresh_is_disabled_by_default_even_when_forced(monkeypatch):
     )
 
     assert result is False
+
+
+def test_v2_crosslink_selection_emits_privacy_safe_runtime_counts(monkeypatch, capsys):
+    archive_crosslink._SNAPSHOT = {
+        "contract": "archive-crosslink-inventory-v2",
+        "crosslink_ready": True,
+        "source": "wordpress-canonical-registry",
+        "assets": [
+            {
+                "title": "Stewardship Governance Architecture",
+                "url": "https://geralddaquila.com/stewardship-governance-architecture",
+                "resource_type": "page",
+                "tier": "public",
+                "access_class": "public",
+                "summary": "",
+            }
+        ],
+    }
+    monkeypatch.setattr(archive_crosslink, "search_wordpress_canonical_assets", lambda *args: [])
+    monkeypatch.setattr(archive_crosslink, "fetch_wordpress_source_documents", lambda *args: [])
+
+    result = archive_crosslink.expand_context(
+        "stewardship governance",
+        [],
+        None,
+        object(),
+    )
+    output = capsys.readouterr().out
+
+    assert len(result) == 1
+    assert "USE archive meta-crosslink selection:" in output
+    assert "snapshot_contract=archive-crosslink-inventory-v2" in output
+    assert "assets_available=1" in output
+    assert "seed_documents=0" in output
+    assert "query_token_count=2" in output
+    assert "selected=1" in output
+    assert "stewardship governance" not in output
+    assert "Stewardship Governance Architecture" not in output
+
+
+def test_v2_crosslink_zero_match_is_observable_without_query_content(monkeypatch, capsys):
+    archive_crosslink._SNAPSHOT = {
+        "contract": "archive-crosslink-inventory-v2",
+        "crosslink_ready": True,
+        "source": "wordpress-canonical-registry",
+        "assets": [
+            {
+                "title": "Stewardship Governance Architecture",
+                "url": "https://geralddaquila.com/stewardship-governance-architecture",
+                "resource_type": "page",
+                "tier": "public",
+                "access_class": "public",
+                "summary": "",
+            }
+        ],
+    }
+    monkeypatch.setattr(archive_crosslink, "search_wordpress_canonical_assets", lambda *args: [])
+    monkeypatch.setattr(archive_crosslink, "fetch_wordpress_source_documents", lambda *args: [])
+
+    result = archive_crosslink.expand_context(
+        "xylophone astronomy",
+        [],
+        None,
+        object(),
+    )
+    output = capsys.readouterr().out
+
+    assert len(result) == 0
+    assert "assets_available=1" in output
+    assert "query_token_count=2" in output
+    assert "selected=0" in output
+    assert "xylophone astronomy" not in output
