@@ -690,3 +690,29 @@ def test_exact_gold_star_fast_path_terminal_event_does_not_claim_adjudication_se
     assert terminal[0]["gold_star_seam_reached"] is False
     assert terminal[0]["composition_attempt_count"] == 0
     assert terminal[0]["terminal_state"] == "fast_path_delivered"
+
+
+def test_outer_visitor_boundary_stamps_actual_runtime_identity(monkeypatch):
+    import main
+
+    monkeypatch.setattr(main, "RUNTIME_SOURCE_SHA256", "runtime-manifest-sha")
+    monkeypatch.setattr(main, "DEPLOYMENT_FINGERPRINT", "USE-v489.315-source-derived")
+    monkeypatch.setattr(main.use_core, "RUNTIME_BOOT_ID", "boot-instance-456")
+    monkeypatch.setenv("RENDER_GIT_COMMIT", "commit-456")
+
+    query = "What is a deterministic route?"
+    payload = {
+        "ok": True,
+        "query": query,
+        "intent": "TOPICAL_INQUIRY",
+        "response": "A deterministic route follows predefined, bounded rules.",
+        "response_provenance": {"class": "deterministic_recovery"},
+    }
+    result, status = _run_outer_visitor_boundary(monkeypatch, payload)
+
+    assert status == 200
+    assert result["deployment_commit_sha"] == "commit-456"
+    assert result["fingerprint"] == "USE-v489.315-source-derived"
+    assert result["source_sha256"] == "runtime-manifest-sha"
+    assert result["boot_id"] == "boot-instance-456"
+    assert len(result["request_id"]) == 32
