@@ -62,12 +62,16 @@ console.log("PASS: v489.335 visitor acceptance source contract");
 const markup = readFileSync("wordpress/guide/woody-snippet-76926-universal.html", "utf8");
 const exemplar = readFileSync("tests/fixtures/feedback_loop_distinction_gold_star.md", "utf8").toLowerCase();
 
-assert.match(source, /function startGuideLoadingInterlude\(responseText\)/);
+assert.match(source, /function startGuideLoadingInterlude\(responseText, operation\)/);
 assert.match(source, /function stopGuideLoadingInterlude\(responseText\)/);
 assert.match(source, /GUIDE_LOADING_INTERLUDE_MESSAGES/);
 assert.match(source, /prefers-reduced-motion: reduce/);
-assert.match(source, /startGuideLoadingInterlude\(responseText\);/);
+assert.match(source, /startGuideLoadingInterlude\(responseText, mainOperation\);/);
 assert.match(source, /stopGuideLoadingInterlude\(responseText\);/);
+assert.match(source, /function showGuideLoadingInterludeMessage\(index, operation\)/);
+assert.match(source, /guideLoadingInterludeOperation !== operation/);
+assert.match(source, /stopGuideLoadingInterlude\(responseText, mainOperation\)/,
+  "main cleanup must stop only the loading interlude owned by its operation");
 assert.match(markup, /guide-controller-v489\.335\.js\?ver=489337/);
 assert.doesNotMatch(markup, /guide-controller-v489\.329\.js/);
 assert.doesNotMatch(markup, /Guide waiting interlude: quality-first latency communication/);
