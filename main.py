@@ -17868,6 +17868,15 @@ async def _use_send_exact_gold_star_json(send, payload, standard):
     if "response" in safe:
         safe["answer"] = safe["response"]
     safe["deployment_commit_sha"] = os.environ.get("RENDER_GIT_COMMIT", "").strip()
+    # The exact fast path returns before use_core's ordinary request middleware.
+    # Stamp the same runtime identity fields here so exact approved answers are
+    # as auditable as generated and deterministic-composer responses.
+    safe["fingerprint"] = DEPLOYMENT_FINGERPRINT
+    safe["source_sha256"] = RUNTIME_SOURCE_SHA256
+    safe["boot_id"] = str(getattr(use_core, "RUNTIME_BOOT_ID", "") or "")
+    _request_context = _gold_star_ledger.current_request_context()
+    if isinstance(_request_context, dict) and _request_context.get("request_id"):
+        safe.setdefault("request_id", str(_request_context["request_id"]))
     safe = _gold_star_attach_route_context(
         safe, str(safe.get("query") or ""), "guide_exact_gold_star_fast_path"
     )
@@ -21634,6 +21643,28 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 # provenance, build identity, and visitor-safe outcome fields remain.
                 safe_payload = _sanitize_visitor_trace_payload(safe_payload)
 
+                # Every ordinary visitor JSON response carries the same actual
+                # process/deployment identity as the exact Gold Star fast path.
+                # This final boundary covers early deterministic and specialist
+                # returns that do not pass through the ordinary JSON sender.
+                if isinstance(safe_payload, dict):
+                    safe_payload["deployment_commit_sha"] = os.environ.get(
+                        "RENDER_GIT_COMMIT", ""
+                    ).strip()
+                    safe_payload["fingerprint"] = DEPLOYMENT_FINGERPRINT
+                    safe_payload["source_sha256"] = RUNTIME_SOURCE_SHA256
+                    safe_payload["boot_id"] = str(
+                        getattr(use_core, "RUNTIME_BOOT_ID", "") or ""
+                    )
+                    _runtime_request_context = _gold_star_ledger.current_request_context()
+                    if (
+                        isinstance(_runtime_request_context, dict)
+                        and _runtime_request_context.get("request_id")
+                    ):
+                        safe_payload.setdefault(
+                            "request_id", str(_runtime_request_context["request_id"])
+                        )
+
                 # Preserve the terminal visitor payload/status after the privacy
                 # boundary, so the request ledger classifies the actual delivered
                 # envelope rather than an internal pre-redaction candidate.
@@ -21898,6 +21929,7 @@ def ecosystem_integration_audit():
         # so production E2E can distinguish same-version patch deployments.
         "deployment_commit_sha": os.environ.get("RENDER_GIT_COMMIT", "").strip(),
         "source_sha256": RUNTIME_SOURCE_SHA256,
+        "boot_id": str(getattr(use_core, "RUNTIME_BOOT_ID", "") or ""),
         "capability_registry": capabilities,
         "runtime_adapters": adapter_ids,
         "direct_handoffs": direct_handoffs,

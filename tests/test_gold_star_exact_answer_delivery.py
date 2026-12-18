@@ -128,3 +128,73 @@ def test_owner_authorized_readiness_gold_star_restores_verified_original_doorway
     assert delivered["doorway_url"] == standard["expected_doorway"]["url"]
     assert delivered["doorway_decision"] == "selected"
     assert delivered["doorway_selection_source"] == "canonical_gold_star_registry"
+
+
+def test_exact_gold_star_fast_path_serializes_complete_runtime_identity(monkeypatch):
+    import asyncio
+    import json
+    import main
+    import guide_doorway_registry
+
+    monkeypatch.setattr(
+        guide_doorway_registry,
+        "apply_registered_query_doorway",
+        lambda payload, query: payload,
+    )
+    monkeypatch.setattr(main, "_gold_star_attach_route_context", lambda payload, query, route: payload)
+    monkeypatch.setattr(main, "RUNTIME_SOURCE_SHA256", "runtime-manifest-sha")
+    monkeypatch.setattr(main, "DEPLOYMENT_FINGERPRINT", "USE-v489.315-source-derived")
+    monkeypatch.setattr(main.use_core, "RUNTIME_BOOT_ID", "boot-instance-123")
+    monkeypatch.setenv("RENDER_GIT_COMMIT", "commit-123")
+
+    token = main._gold_star_ledger.begin_request_context("a" * 32)
+    sent = []
+
+    async def send(message):
+        sent.append(message)
+
+    try:
+        asyncio.run(
+            main._use_send_exact_gold_star_json(
+                send,
+                {
+                    "ok": True,
+                    "version": "v489.315",
+                    "query": "What is a leverage point?",
+                    "intent": "TOPICAL_INQUIRY",
+                    "response": "Canonical frozen answer",
+                },
+                {
+                    "expected_response": "Canonical frozen answer",
+                    "expected_doorway": None,
+                    "doorway_status": "INTENTIONALLY_NONE_APPROVED",
+                },
+            )
+        )
+    finally:
+        main._gold_star_ledger.end_request_context(token)
+
+    body = next(item["body"] for item in sent if item["type"] == "http.response.body")
+    payload = json.loads(body)
+    assert payload["response"] == "Canonical frozen answer"
+    assert payload["fingerprint"] == "USE-v489.315-source-derived"
+    assert payload["source_sha256"] == "runtime-manifest-sha"
+    assert payload["boot_id"] == "boot-instance-123"
+    assert payload["deployment_commit_sha"] == "commit-123"
+    assert payload["request_id"] == "a" * 32
+
+
+def test_integration_audit_exposes_the_same_runtime_identity(monkeypatch):
+    import main
+
+    monkeypatch.setattr(main, "RUNTIME_SOURCE_SHA256", "runtime-manifest-sha")
+    monkeypatch.setattr(main, "DEPLOYMENT_FINGERPRINT", "USE-v489.315-source-derived")
+    monkeypatch.setattr(main.use_core, "RUNTIME_BOOT_ID", "boot-instance-123")
+    monkeypatch.setenv("RENDER_GIT_COMMIT", "commit-123")
+
+    audit = main.ecosystem_integration_audit()
+
+    assert audit["source_sha256"] == "runtime-manifest-sha"
+    assert audit["fingerprint"] == "USE-v489.315-source-derived"
+    assert audit["boot_id"] == "boot-instance-123"
+    assert audit["deployment_commit_sha"] == "commit-123"
