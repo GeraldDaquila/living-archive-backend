@@ -356,6 +356,7 @@ try {
       const index = qaQuestions.indexOf(query);
       const isWaitingProbe = query === qaWaitingProbe;
       const isPendingReset = query === qaPendingReset;
+      const isPendingAfterReset = query === qaQuestions[0];
       const answer = query === qaFollowup
         ? "In simpler terms, stewardship means looking after what you and others depend on, without assuming you must control everything."
         : (isWaitingProbe ? "Delayed QA response for the rolling loading interlude." : (isPendingReset ? "STALE RESPONSE MUST NEVER REPLACE THE POST-RESET ANSWER." : qaAnswers[index]));
@@ -391,6 +392,7 @@ try {
       });
       if (isWaitingProbe) return new Promise(resolve => window.setTimeout(() => resolve(makeResponse()), 7200));
       if (isPendingReset) return new Promise(resolve => { window.__releaseGuideA01Pending = () => resolve(makeResponse()); });
+      if (isPendingAfterReset) return new Promise(resolve => { window.__releaseGuideA01PostResetPending = () => resolve(makeResponse()); });
       return Promise.resolve(makeResponse());
     };
   });
@@ -487,15 +489,38 @@ try {
   await postResetRequestObserved;
   const newInquiryAdmittedBeforeOldResponse = true;
   await page.waitForFunction(
-    ({ selector, expected }) => (document.querySelector(selector)?.innerText || "").includes(expected),
-    { selector: ROOT + " #archive-response-text", expected: "Stewardship means caring responsibly" },
-    { timeout: 15_000 }
+    selector => document.querySelector(selector)?.disabled === true,
+    ROOT + " #archive-submit-btn",
+    { timeout: 5_000 }
   );
   await page.evaluate(() => {
     if (typeof window.__releaseGuideA01Pending !== "function") throw new Error("A-01 pending response release hook was not installed.");
     window.__releaseGuideA01Pending();
   });
   await page.waitForTimeout(150);
+  const staleReleaseState = await page.evaluate(() => {
+    const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
+    const button = root && root.querySelector("#archive-submit-btn");
+    const interlude = root && root.querySelector("#archive-waiting-interlude");
+    const answer = root && root.querySelector("#archive-response-text");
+    return {
+      submitStillDisabled: Boolean(button && button.disabled),
+      interludeStillActive: Boolean(interlude && !interlude.hidden),
+      staleAnswerVisible: Boolean(answer && answer.innerText.includes("STALE RESPONSE MUST NEVER"))
+    };
+  });
+  if (!staleReleaseState.submitStillDisabled || !staleReleaseState.interludeStillActive || staleReleaseState.staleAnswerVisible) {
+    throw new Error("Stale request A altered request B's in-flight UI ownership: " + JSON.stringify(staleReleaseState));
+  }
+  await page.evaluate(() => {
+    if (typeof window.__releaseGuideA01PostResetPending !== "function") throw new Error("A-01 post-reset pending response release hook was not installed.");
+    window.__releaseGuideA01PostResetPending();
+  });
+  await page.waitForFunction(
+    ({ selector, expected }) => (document.querySelector(selector)?.innerText || "").includes(expected),
+    { selector: ROOT + " #archive-response-text", expected: "Stewardship means caring responsibly" },
+    { timeout: 15_000 }
+  );
   const postResetAnswer = await answer.innerText();
   if (!postResetAnswer.includes("Stewardship means caring responsibly") ||
       postResetAnswer.includes("STALE RESPONSE MUST NEVER")) {
