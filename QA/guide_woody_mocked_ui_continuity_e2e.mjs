@@ -34,6 +34,7 @@ const ASSISTANT_ANSWERS = [
 ];
 const FOLLOWUP = "Can you explain your previous answer in simpler terms?";
 const A01_PENDING_QUERY = "A-01 QA pending request that must lose authority after reset.";
+const A01_SAFETY_RESET_QUERY = "A-01 QA safety session whose deferred emergency prompt must be invalidated by reset.";
 const mark = (stage, details = {}) => console.log(JSON.stringify({ stage, ...details }));
 
 const browser = await chromium.launch({ headless: true });
@@ -346,6 +347,7 @@ try {
     const qaFollowup = "Can you explain your previous answer in simpler terms?";
     const qaWaitingProbe = "QA-only delayed response used to verify the rolling loading interlude.";
     const qaPendingReset = "A-01 QA pending request that must lose authority after reset.";
+    const qaSafetyReset = "A-01 QA safety session whose deferred emergency prompt must be invalidated by reset.";
     const originalFetch = window.fetch.bind(window);
     window.fetch = function(...args) {
       const url = String(args[0]?.url || args[0] || "");
@@ -357,9 +359,10 @@ try {
       const isWaitingProbe = query === qaWaitingProbe;
       const isPendingReset = query === qaPendingReset;
       const isPendingAfterReset = query === qaQuestions[0];
+      const isSafetyReset = query === qaSafetyReset;
       const answer = query === qaFollowup
         ? "In simpler terms, stewardship means looking after what you and others depend on, without assuming you must control everything."
-        : (isWaitingProbe ? "Delayed QA response for the rolling loading interlude." : (isPendingReset ? "STALE RESPONSE MUST NEVER REPLACE THE POST-RESET ANSWER." : qaAnswers[index]));
+        : (isWaitingProbe ? "Delayed QA response for the rolling loading interlude." : (isPendingReset ? "STALE RESPONSE MUST NEVER REPLACE THE POST-RESET ANSWER." : (isSafetyReset ? "Thank you for telling me. I want to take what you just said seriously." : qaAnswers[index])));
       const request = { body, postData: JSON.stringify(body), url };
       window.__guideApiRequests.push(request);
       console.log("[Guide QA API] " + JSON.stringify(request));
@@ -375,6 +378,7 @@ try {
         doorway_selection_status: selectedDoorway ? "VERIFIED_RELEVANT_DESTINATION" : "NO_RELEVANT_DESTINATION_AFTER_BOUNDED_SEARCH",
         doorway_selection_evaluated: true,
         doorway_selection_source: selectedDoorway ? "reviewed_conceptual_family" : "bounded_search",
+        ...(isSafetyReset ? { intent: "SAFETY_INTERRUPT", safety_message: answer, safety_question: "Are you in immediate danger right now?", safety_state: "acute", safety_release_ready: false } : {}),
         answer_basis: { kind: "general_knowledge", label: "General knowledge", explanation: "QA fixture response only." },
         processing: "qa_mock", route_source: "qa_ui_contract", visitor_boundary_version: "qa"
       } : { ok: false, error: "Unexpected QA query" };
@@ -532,6 +536,45 @@ try {
     staleResponseReleasedAfterNewAnswer: true,
     postResetAnswerPreserved: true
   });
+
+  // The persistent safety session and its delayed emergency prompt must also
+  // become inert when reset closes that conversation.
+  await input.fill(A01_SAFETY_RESET_QUERY);
+  const safetyRequestObserved = page.waitForFunction(
+    query => (window.__guideApiRequests || []).some(
+      request => String(request?.body?.query || "").trim() === query
+    ),
+    A01_SAFETY_RESET_QUERY,
+    { timeout: 10_000 }
+  );
+  await submit.click({ noWaitAfter: true });
+  await safetyRequestObserved;
+  await page.waitForFunction(
+    selector => getComputedStyle(document.querySelector(selector)).display !== "none",
+    ROOT + " #archive-safety-followup",
+    { timeout: 5_000 }
+  );
+  const safetyResetDispatched = await page.evaluate(() => {
+    const reset = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody'] #archive-response-controls .reset-btn");
+    if (!reset) throw new Error("A-01 safety reset control is missing.");
+    reset.click();
+    return true;
+  });
+  if (!safetyResetDispatched) throw new Error("A-01 safety reset did not dispatch.");
+  await page.waitForTimeout(650);
+  const safetyResetState = await page.evaluate(() => {
+    const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
+    const panel = root && root.querySelector("#archive-safety-followup");
+    const promptButtons = root && root.querySelectorAll("#archive-safety-yes, #archive-safety-no");
+    return {
+      safetyPanelHidden: !panel || getComputedStyle(panel).display === "none",
+      deferredPromptAbsent: !promptButtons || promptButtons.length === 0
+    };
+  });
+  if (!safetyResetState.safetyPanelHidden || !safetyResetState.deferredPromptAbsent) {
+    throw new Error("A stale emergency prompt resurfaced after safety reset: " + JSON.stringify(safetyResetState));
+  }
+  mark("a01_safety_session_and_emergency_prompt_revoked_by_reset", safetyResetState);
 
   for (let i = 1; i < QUESTIONS.length; i++) {
     const before = await answer.innerText().catch(() => "");
@@ -804,7 +847,7 @@ try {
   const answerBeforeReply = await answer.innerText();
   await panelInput.fill(FOLLOWUP);
   const replyResponsePromise = page.waitForFunction(
-    () => (window.__guideApiRequests || []).length >= 9,
+    () => (window.__guideApiRequests || []).length >= 10,
     null,
     { timeout: 12_000 }
   );
