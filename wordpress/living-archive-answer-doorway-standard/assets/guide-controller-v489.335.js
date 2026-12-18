@@ -73,8 +73,6 @@ var guideSafetyLocationRequired = false;
 var guideSafetyCountry = '';
 var guideSafetyLocationRefused = false;
 
-var guideRequestSequence = 0;
-var guideActiveRequestToken = 0;
 
 /* ================================================================
    CONVERSATION / OPERATION OWNERSHIP
@@ -2027,8 +2025,7 @@ async function useGuideSubmit(event) {
   beginGuideConversation();
   stopGuideLoadingInterlude(responseText);
   var mainOperation = beginGuideOperation('main-submit', 'main-submit');
-  var requestToken = ++guideRequestSequence;
-  guideActiveRequestToken = requestToken;
+  var requestToken = mainOperation.id;
 
   resetGuideConversationHistory();
   guideLastRecommendation = null;
@@ -2119,15 +2116,6 @@ async function useGuideSubmit(event) {
       await res.json();
 
     if (!ownsGuideOperation(mainOperation)) return;
-
-    if (guideActiveRequestToken !== requestToken) {
-      console.info('The Guide ignored a stale response.', {
-        build: USE_FRONTEND_BUILD,
-        requestToken: requestToken,
-        activeRequestToken: guideActiveRequestToken
-      });
-      return;
-    }
 
     /* ============================================================
        SITEWIDE SAFETY BOUNDARY
@@ -2398,7 +2386,7 @@ async function useGuideSubmit(event) {
        * any of them must never erase a valid backend answer or be mislabeled
        * as a service connection failure.
        */
-      if (guideActiveRequestToken === requestToken) {
+      if (ownsGuideOperation(mainOperation)) {
         renderGuideAnswerContent(responseText, data.response);
         responseText.dataset.guideRequestToken = String(requestToken);
         responseText.dataset.guideResponseQuery = query;
@@ -2438,7 +2426,7 @@ async function useGuideSubmit(event) {
 
     console.error('The Guide request failed before a complete answer could be rendered.', error);
 
-    if (ownsGuideOperation(mainOperation) && guideActiveRequestToken === requestToken && responseText) {
+    if (ownsGuideOperation(mainOperation) && responseText) {
       var isApplicationRejection = error && error.name === 'GuideApplicationContractError';
       var visitorMessage = isApplicationRejection
         ? 'The Guide could not provide an answer that met its response standards. Please try rephrasing your question.'
@@ -2453,7 +2441,7 @@ async function useGuideSubmit(event) {
 
   } finally {
 
-    if (ownsGuideOperation(mainOperation) && guideActiveRequestToken === requestToken) {
+    if (ownsGuideOperation(mainOperation)) {
       stopGuideLoadingInterlude(responseText);
       submitBtn.disabled = false;
       submitBtn.classList.remove('is-loading');
@@ -2552,7 +2540,6 @@ function resetArchiveSearch() {
 
   // Revoke every conversation-bound child synchronously before clearing UI.
   invalidateGuideConversation();
-  guideActiveRequestToken = ++guideRequestSequence;
   stopGuideLoadingInterlude(
     document.getElementById('archive-response-text')
   );
