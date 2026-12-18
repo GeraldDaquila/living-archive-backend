@@ -90,6 +90,11 @@ const resetEnd = source.indexOf("\nfunction ", resetStart + 10);
 const resetBlock = source.slice(resetStart, resetEnd > resetStart ? resetEnd : undefined);
 assert.match(resetBlock, /guideActiveRequestToken\s*=\s*\+\+guideRequestSequence/);
 assert.match(resetBlock, /stopGuideLoadingInterlude\(/);
+assert.match(resetBlock, /invalidateGuideConversation\(\)/, "reset must synchronously invalidate the parent before clearing UI");
+assert.ok(resetBlock.indexOf("invalidateGuideConversation()") < resetBlock.indexOf("resetGuideConversationHistory()"),
+  "conversation invalidation must precede history and UI reset");
+assert.match(source, /beginGuideConversation\(\);\s*stopGuideLoadingInterlude\(responseText\)/,
+  "a new inquiry must retire the previous request's loading interlude before starting its own");
 assert.match(source, /removeAttribute\('aria-busy'\)/);
 
 assert.match(source, /interlude\.hidden = false/);
