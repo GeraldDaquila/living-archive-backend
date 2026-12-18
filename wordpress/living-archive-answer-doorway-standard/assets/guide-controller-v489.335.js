@@ -2022,6 +2022,7 @@ async function useGuideSubmit(event) {
   }
 
   beginGuideConversation();
+  stopGuideLoadingInterlude(responseText);
   var mainOperation = beginGuideOperation('main-submit', 'main-submit');
   var requestToken = ++guideRequestSequence;
   guideActiveRequestToken = requestToken;
