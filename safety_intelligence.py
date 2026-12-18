@@ -929,6 +929,22 @@ def _initial_deterministic_safety_response(
     return normalized
 
 
+_NON_ACUTE_RESOURCE_STATES = frozenset({"current", "plan", "support", "recovery", "release"})
+
+
+def _service_need_for_safety_state(safety_state: str, explicit_service_need: str = "") -> str:
+    """Choose a resource category without weakening acute/follow-through routing.
+
+    Explicit caller intent wins. Only known non-acute states use crisis support;
+    acute, near-term, follow-through, and unknown states retain emergency routing.
+    """
+    explicit = str(explicit_service_need or "").strip().casefold()
+    if explicit:
+        return explicit
+    state = str(safety_state or "").strip().casefold()
+    return "crisis_support" if state in _NON_ACUTE_RESOURCE_STATES else "general_emergency"
+
+
 def resolve_safety(
     *,
     query: str,
@@ -938,7 +954,7 @@ def resolve_safety(
     safety_question: str = "",
     unit_turns: int = 0,
     location: Mapping[str, Any] | None = None,
-    service_need: str = "general_emergency",
+    service_need: str = "",
     emergency_endpoint: str | None = None,
 ) -> dict[str, Any]:
     """Resolve a safety turn locally; EI is called only for verified resources."""
@@ -952,6 +968,7 @@ def resolve_safety(
     previous_question = safety_question or _last_safety_question(history)
     presence = _presence_signal(query)
     stage = _safety_stage_from_history(history, previous_question, safety_state)
+    resolved_service_need = _service_need_for_safety_state(stage, service_need)
 
     initial_safety_fast_path = (
         not str(history or "").strip()
@@ -964,7 +981,7 @@ def resolve_safety(
         timeout = 1.2 if initial_safety_fast_path else 3.0
         emergency_resolution = _request_emergency_intelligence(
             endpoint=emergency_endpoint_url,
-            service_need=service_need,
+            service_need=resolved_service_need,
             safety_state=stage,
             location=location_input,
             timeout=timeout,
