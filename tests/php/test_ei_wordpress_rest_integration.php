@@ -33,6 +33,19 @@ ei_wp_assert(($data['registry_version'] ?? '') === '2026.11.09.001', 'REST respo
 ei_wp_assert(($data['selection']['selection_status'] ?? '') === 'SELECTED', 'verified Philippines emergency resource is selected');
 ei_wp_assert(($data['presentation']['actions'][0]['value'] ?? '') === '911', 'verified Philippines emergency resource produces its telephone action');
 
+$crisis_support = new WP_REST_Request('POST', $resolve_route);
+$crisis_support->set_param('service_need', 'crisis_support');
+$crisis_support->set_param('safety_state', 'amber');
+$crisis_support->set_param('location', ['explicit_country' => 'PH']);
+$crisis_response = rest_do_request($crisis_support);
+ei_wp_assert(!is_wp_error($crisis_response), 'non-acute crisis-support request is accepted by the real EI REST boundary');
+ei_wp_assert($crisis_response->get_status() === 200, 'non-acute crisis-support request returns HTTP 200');
+$crisis_data = $crisis_response->get_data();
+ei_wp_assert(($crisis_data['selection']['selection_status'] ?? '') === 'SELECTED', 'verified Philippines crisis-support resource is selected');
+ei_wp_assert(($crisis_data['selection']['primary']['resource_id'] ?? '') === 'PH-NCMH-CRISIS-24-7', 'crisis-support selection resolves to the verified NCMH resource');
+ei_wp_assert(($crisis_data['safety_state'] ?? '') === 'amber', 'EI preserves the contract-level amber safety state');
+
+
 $unknown = new WP_REST_Request('POST', $resolve_route);
 $unknown->set_param('service_need', 'general_emergency');
 $unknown->set_param('safety_state', 'acute');
