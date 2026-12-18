@@ -7,7 +7,11 @@ on:
       - safety/standalone-deterministic-20261109
     paths:
       - 'plugins/living-archive-emergency-intelligence/**'
+      - 'scripts/ei-release-snapshot.php'
+      - 'tests/php/test_ei_release_snapshot.php'
+      - 'docs/release/EI_0_1_3_REGISTRY_MIGRATION_GATE_2026-12-18.md'
       - 'tests/php/test_ei_registry_provenance_and_expiry.php'
+      - 'tests/php/test_ei_release_snapshot.php'
       - 'tests/php/test_ei_update_manager_fail_closed.php'
       - 'tests/php/test_ei_location_resolution.php'
       - 'tests/php/test_ei_wordpress_rest_integration.php'
@@ -33,6 +37,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
+          extensions: zip
           coverage: none
 
       - name: PHP syntax validation
@@ -50,6 +55,9 @@ jobs:
 
       - name: EI provenance and expiry contract
         run: php tests/php/test_ei_registry_provenance_and_expiry.php
+
+      - name: EI-only byte-verifiable release snapshot
+        run: php tests/php/test_ei_release_snapshot.php
 
       - name: EI remote-update fail-closed contract
         run: php tests/php/test_ei_update_manager_fail_closed.php
