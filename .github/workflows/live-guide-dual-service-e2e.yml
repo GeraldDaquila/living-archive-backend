@@ -163,8 +163,11 @@ jobs:
                   raise SystemExit(f"{name}: exact Gold Star response commit mismatch")
               if visitor.get("source_sha256") != expected_identity["source_sha256"]:
                   raise SystemExit(f"{name}: exact Gold Star response source hash mismatch")
-              if not visitor.get("boot_id"):
-                  raise SystemExit(f"{name}: exact Gold Star response omitted its process identity")
+              if visitor.get("boot_id") != expected_identity["boot_id"]:
+                  raise SystemExit(
+                      f"{name}: exact Gold Star response process identity differs from "
+                      "the stable integration-audit observation"
+                  )
               if visitor.get("response") != expected_response:
                   raise SystemExit(f"{name}: exact Gold Star response differs from the owner-approved registry text")
 
