@@ -59,12 +59,11 @@ jobs:
               )
           observations = {}
 
-          # This release smoke test intentionally uses only the inexpensive
-          # integration-audit GET endpoint. It does not call /api/query,
-          # /api/query-stream, LLM providers, or Pinecone. Registry/selector
-          # correctness is covered by offline PR checks; this confirms both
-          # deployed instances have reached the expected commit and share
-          # the same runtime source fingerprint.
+          # This release smoke test uses inexpensive identity reads plus one
+          # exact, owner-approved Gold Star query per service. The exact-query
+          # path must not call LLM providers or Pinecone. This verifies both
+          # deployed instances and their visitor-facing frozen-answer/doorway
+          # delivery without turning the release smoke into a generative test.
           for name, base_url in services.items():
               last = None
               stable_reads = 0
@@ -84,6 +83,7 @@ jobs:
                           "fingerprint": payload.get("fingerprint"),
                           "deployment_commit_sha": payload.get("deployment_commit_sha"),
                           "source_sha256": payload.get("source_sha256"),
+                          "boot_id": payload.get("boot_id"),
                       }
                       if (
                           status == 200
@@ -91,6 +91,7 @@ jobs:
                           and state["deployment_commit_sha"] == expected_commit
                           and str(state["fingerprint"] or "").startswith(f"USE-{expected_version}-")
                           and state["source_sha256"]
+                          and state["boot_id"]
                       ):
                           stable_reads = stable_reads + 1 if last == state else 1
                           last = state
@@ -128,5 +129,59 @@ jobs:
               print(
                   "Primary-only runtime identity PASS; mirror verification deferred "
                   f"until {mirror_available_after.isoformat()}"
+              )
+
+          registry = json.loads(
+              Path("docs/qa/gold_standard_registry.json").read_text(encoding="utf-8")
+          )
+          exact_query = "What is a leverage point, and why can it be misused?"
+          standard = next(
+              record for record in registry["records"]
+              if record.get("query") == exact_query
+              and record.get("status") == "USER_APPROVED_GOLD_STANDARD"
+          )
+          expected_response = standard["expected_response"]
+          expected_doorway = standard.get("expected_doorway")
+
+          for name, base_url in services.items():
+              request = urllib.request.Request(
+                  base_url + "/api/query",
+                  data=json.dumps({"query": exact_query}).encode("utf-8"),
+                  headers={"Content-Type": "application/json", "Accept": "application/json"},
+                  method="POST",
+              )
+              with urllib.request.urlopen(request, timeout=60) as response:
+                  status = response.status
+                  visitor = json.loads(response.read().decode("utf-8"))
+
+              expected_identity = observations[name]
+              if status != 200:
+                  raise SystemExit(f"{name}: exact Gold Star visitor query failed: HTTP {status}")
+              if visitor.get("version") != expected_version:
+                  raise SystemExit(f"{name}: exact Gold Star response version mismatch")
+              if visitor.get("deployment_commit_sha") != expected_commit:
+                  raise SystemExit(f"{name}: exact Gold Star response commit mismatch")
+              if visitor.get("source_sha256") != expected_identity["source_sha256"]:
+                  raise SystemExit(f"{name}: exact Gold Star response source hash mismatch")
+              if visitor.get("boot_id") != expected_identity["boot_id"]:
+                  raise SystemExit(
+                      f"{name}: exact Gold Star response process identity differs from "
+                      "the stable integration-audit observation"
+                  )
+              if visitor.get("response") != expected_response:
+                  raise SystemExit(f"{name}: exact Gold Star response differs from the owner-approved registry text")
+
+              if expected_doorway:
+                  delivered = visitor.get("recommendation") or visitor.get("canonical_doorway") or {}
+                  if (
+                      delivered.get("title") != expected_doorway.get("title")
+                      or delivered.get("url") != expected_doorway.get("url")
+                  ):
+                      raise SystemExit(f"{name}: exact Gold Star doorway differs from the owner-approved registry record")
+
+              print(
+                  f"{name}: exact Gold Star visitor delivery PASS; "
+                  f"commit={expected_commit}; source_sha256={expected_identity['source_sha256']}; "
+                  f"boot_id={expected_identity['boot_id']}; doorway={'approved' if expected_doorway else 'none'}"
               )
           PY
