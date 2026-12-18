@@ -87,6 +87,7 @@ jobs:
             tests/test_guide_power_responsibility_synthesis.py \
             tests/test_gold_star_adaptive_intelligence_v2.py \
             tests/test_gold_star_request_disposition.py \
+            tests/test_gold_star_exact_answer_delivery.py \
             tests/test_gold_star_visitor_boundary.py \
             tests/test_gold_star_transferability_map.py \
             tests/test_gold_star_remedy_selection.py \
