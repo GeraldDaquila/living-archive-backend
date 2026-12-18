@@ -97,6 +97,7 @@ _emit_guide_outcome = general_guide_composition._emit_guide_outcome
 import gold_star_adjudication_trace as _gold_star_ledger
 import comparative_traditions_contract
 import archive_crosslink
+from archive_concept_registry import LAW_OF_ONE_CONCEPT_RECORD
 from guide_reflexive_critique import build_reflexive_critique_plan as _build_reflexive_critique_plan, build_reflexive_critique_answer as _build_reflexive_critique_answer
 from guide_power_responsibility import compose_power_responsibility_relationship as _compose_power_responsibility_relationship
 from guide_critique_evidence_integrity import filter_critique_evidence as _filter_critique_evidence
@@ -13170,29 +13171,7 @@ def _established_general_knowledge_recovery(query):
     # They are explicitly general knowledge, never Archive attribution. New
     # concepts must be registered with a precise phrase and reviewed response;
     # fuzzy title matches are not permitted to manufacture definitions.
-    public_concepts = {
-        "law of one": {
-            "fact_id": "public_concept_law_of_one",
-            # The public concept answer is not a navigation bypass. This exact
-            # subject is also used for canonical Archive retrieval so a glossary
-            # record or relevant essay can still become a qualified doorway.
-            "subject": "Law of One",
-            # A reviewed canonical doorway belongs to the concept record itself.
-            # This keeps recognized concepts navigable even when vector retrieval
-            # is temporarily unavailable (for example, an index quota outage).
-            "doorway": {
-                "title": "Law of One — Living Glossary",
-                "url": "https://geralddaquila.com/glossary/",
-            },
-            "response": (
-                "“The Law of One” is a spiritual and philosophical idea centered on the unity of all existence. "
-                "The phrase is especially associated with *The Law of One* (the Ra Material), where reality is described as ultimately one, with apparent differences understood within a larger unity.\n\n"
-                "That is a general orientation to the term, not a claim about how the Living Archive uses it. "
-                "Different traditions may give the idea different meanings, so the specific source or tradition matters when a more precise interpretation is needed."
-            ),
-        },
-    }
-    named_concept = re.match(
+    public_concepts = {"law of one": LAW_OF_ONE_CONCEPT_RECORD}    named_concept = re.match(
         r"^(?:(?:can|could)\s+you\s+|please\s+)?"
         r"(?:what\s+is|what\s+does|define|explain|meaning\s+of)\s+"
         r"(?:the\s+)?(.+?)(?:\s+mean)?\??$",
