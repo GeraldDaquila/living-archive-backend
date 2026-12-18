@@ -2408,7 +2408,7 @@ async function useGuideSubmit(event) {
 
     console.error('The Guide request failed before a complete answer could be rendered.', error);
 
-    if (guideActiveRequestToken === requestToken && responseText) {
+    if (ownsGuideOperation(mainOperation) && guideActiveRequestToken === requestToken && responseText) {
       var isApplicationRejection = error && error.name === 'GuideApplicationContractError';
       var visitorMessage = isApplicationRejection
         ? 'The Guide could not provide an answer that met its response standards. Please try rephrasing your question.'
