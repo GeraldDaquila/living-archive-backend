@@ -1995,7 +1995,7 @@ async function useGuideSubmit(event) {
     return;
   }
 
-  var conversationGeneration = beginGuideConversation();
+  beginGuideConversation();
   var mainOperation = beginGuideOperation('main-submit', 'main-submit');
   var requestToken = ++guideRequestSequence;
   guideActiveRequestToken = requestToken;
