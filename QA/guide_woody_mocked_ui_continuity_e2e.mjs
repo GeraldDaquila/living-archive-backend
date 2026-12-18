@@ -33,6 +33,7 @@ const ASSISTANT_ANSWERS = [
 "Because acknowledging a failure and changing the conditions that produced it are two different things. Public acknowledgment names a problem, but does not prove the organization learned or changed.\n\n## Why failures recur\n\nFailures may recur because procedures remain unchanged, incentives still reward old behavior, responsibility lacks authority or resources, assumptions go unchallenged, or lessons never become institutional memory. These conditions can allow an organization to describe a failure while continuing to reproduce it.\n\n## What learning requires\n\nLearning requires experience to change both understanding and practice. An organization must examine what happened, preserve the lesson, assign responsibility for acting on it, and revise the relevant routines or decisions.\n\n## A practical test\n\nAsk who owns the correction, what authority and resources they have, which procedures or incentives changed, and what outcomes will be reviewed. Look for evidence that the change happened and is being sustained.\n\nThese are common mechanisms, not a diagnosis; identifying the cause in a specific organization requires evidence. Acknowledgment is a beginning, not proof of institutional learning. The consequential experience must change how the organization operates. Would you like to explore what helps an organization turn that lesson into lasting change?"
 ];
 const FOLLOWUP = "Can you explain your previous answer in simpler terms?";
+const A01_PENDING_QUERY = "A-01 QA pending request that must lose authority after reset.";
 const mark = (stage, details = {}) => console.log(JSON.stringify({ stage, ...details }));
 
 const browser = await chromium.launch({ headless: true });
@@ -344,6 +345,7 @@ try {
     const knowledgeDoorway = { title: "Knowledge Stewardship in the AI Era", url: "https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/", rationale: "This related Living Archive resource offers a further point of exploration for the subject raised in your question. It is a separate reading pathway, not a claim that the page is the source of every statement in the answer." };
     const qaFollowup = "Can you explain your previous answer in simpler terms?";
     const qaWaitingProbe = "QA-only delayed response used to verify the rolling loading interlude.";
+    const qaPendingReset = "A-01 QA pending request that must lose authority after reset.";
     const originalFetch = window.fetch.bind(window);
     window.fetch = function(...args) {
       const url = String(args[0]?.url || args[0] || "");
@@ -353,9 +355,10 @@ try {
       const query = String(body.query || "");
       const index = qaQuestions.indexOf(query);
       const isWaitingProbe = query === qaWaitingProbe;
+      const isPendingReset = query === qaPendingReset;
       const answer = query === qaFollowup
         ? "In simpler terms, stewardship means looking after what you and others depend on, without assuming you must control everything."
-        : (isWaitingProbe ? "Delayed QA response for the rolling loading interlude." : qaAnswers[index]);
+        : (isWaitingProbe ? "Delayed QA response for the rolling loading interlude." : (isPendingReset ? "STALE RESPONSE MUST NEVER REPLACE THE POST-RESET ANSWER." : qaAnswers[index]));
       const request = { body, postData: JSON.stringify(body), url };
       window.__guideApiRequests.push(request);
       console.log("[Guide QA API] " + JSON.stringify(request));
@@ -386,9 +389,9 @@ try {
         json: () => Promise.resolve(payload),
         clone: () => makeResponse()
       });
-      return isWaitingProbe
-        ? new Promise(resolve => window.setTimeout(() => resolve(makeResponse()), 7200))
-        : Promise.resolve(makeResponse());
+      if (isWaitingProbe) return new Promise(resolve => window.setTimeout(() => resolve(makeResponse()), 7200));
+      if (isPendingReset) return new Promise(resolve => { window.__releaseGuideA01Pending = () => resolve(makeResponse()); });
+      return Promise.resolve(makeResponse());
     };
   });
   mark("submit_trace_installed", { note: "Capture click, form-submit, fetch and XHR before first interaction." });
@@ -438,7 +441,59 @@ try {
     hiddenAfterResponse: await interlude.evaluate(node => node.hidden)
   });
 
-  for (let i = 0; i < QUESTIONS.length; i++) {
+  // A pending main request must lose authority synchronously on reset.
+  // The next main inquiry must be admitted while the first network promise is
+  // still unresolved; releasing the stale response afterward must not publish.
+  await input.fill(A01_PENDING_QUERY);
+  const pendingRequestObserved = page.waitForFunction(
+    query => (window.__guideApiRequests || []).some(
+      request => String(request?.body?.query || "").trim() === query
+    ),
+    A01_PENDING_QUERY,
+    { timeout: 10_000 }
+  );
+  await submit.click({ noWaitAfter: true });
+  await pendingRequestObserved;
+  const resetDispatched = await page.evaluate(() => {
+    const reset = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody'] #archive-response-controls .reset-btn");
+    if (!reset) throw new Error("A-01 reset control is missing from the Guide response controls.");
+    reset.click();
+    return true;
+  });
+  if (!resetDispatched) throw new Error("A-01 reset control did not dispatch.");
+  await input.fill(QUESTIONS[0]);
+  const postResetRequestObserved = page.waitForFunction(
+    query => (window.__guideApiRequests || []).some(
+      request => String(request?.body?.query || "").trim() === query
+    ),
+    QUESTIONS[0],
+    { timeout: 10_000 }
+  );
+  await submit.click({ noWaitAfter: true });
+  await postResetRequestObserved;
+  await page.waitForFunction(
+    ({ selector, expected }) => (document.querySelector(selector)?.innerText || "").includes(expected),
+    { selector: ROOT + " #archive-response-text", expected: "Stewardship means caring responsibly" },
+    { timeout: 15_000 }
+  );
+  await page.evaluate(() => {
+    if (typeof window.__releaseGuideA01Pending !== "function") throw new Error("A-01 pending response release hook was not installed.");
+    window.__releaseGuideA01Pending();
+  });
+  await page.waitForTimeout(150);
+  const postResetAnswer = await answer.innerText();
+  if (!postResetAnswer.includes("Stewardship means caring responsibly") ||
+      postResetAnswer.includes("STALE RESPONSE MUST NEVER")) {
+    throw new Error("A stale pre-reset response altered the post-reset visitor answer: " + postResetAnswer);
+  }
+  mark("a01_pending_main_request_revoked_by_reset", {
+    resetDispatched,
+    newInquiryAdmittedBeforeOldResponse,
+    staleResponseReleasedAfterNewAnswer: true,
+    postResetAnswerPreserved: true
+  });
+
+  for (let i = 1; i < QUESTIONS.length; i++) {
     const before = await answer.innerText().catch(() => "");
     await input.fill(QUESTIONS[i]);
     // Install the request observer before the click, but use the controller's
@@ -709,7 +764,7 @@ try {
   const answerBeforeReply = await answer.innerText();
   await panelInput.fill(FOLLOWUP);
   const replyResponsePromise = page.waitForFunction(
-    () => (window.__guideApiRequests || []).length >= 8,
+    () => (window.__guideApiRequests || []).length >= 9,
     null,
     { timeout: 12_000 }
   );
@@ -763,7 +818,7 @@ try {
     note: "API responses were intercepted and mocked; this verifies the live WordPress controller UI contract only, not backend behavior."
   });
 
-  if (pageApiRequests.length !== 8) throw new Error("Expected exactly 8 intercepted API requests, got " + pageApiRequests.length);
+  if (pageApiRequests.length !== 9) throw new Error("Expected exactly 9 intercepted API requests, got " + pageApiRequests.length);
   if (!continuityPassed) throw new Error("Ordinary Reply request did not carry the expected prior conversation history.");
   if (guideControllerErrors.length) throw new Error("Guide controller browser errors: " + JSON.stringify(guideControllerErrors));
   if (pageErrors.length) throw new Error("Uncaught browser errors: " + JSON.stringify(pageErrors));
