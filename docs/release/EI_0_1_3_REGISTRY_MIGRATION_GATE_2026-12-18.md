@@ -34,8 +34,8 @@ All 59 live v0.1 verification records currently lack both required fields. The 5
 
 1. Capture a byte-verifiable snapshot of the live EI plugin tree and live registry outside the WordPress root.
 2. Preserve the complete 95-resource / 59-verification live registry as the migration source; do not overwrite it with the 10-resource repository fixture.
-3. Map every verification record to its exact resource IDs.
-4. Independently recover and verify HTTPS source URLs for each record.
+3. Derive each record's exact `resource_ids` mapping by grouping the live resources on their existing `verification_id`; validate the one-to-many mapping and ensure no resource is orphaned or multiply misassigned.
+4. Independently recover and verify HTTPS source URLs for each record. The source-name/evidence-type fields are not a substitute for a retrievable, resource-relevant HTTPS source.
 5. Preserve the live registry's newer 2026.11.10.004 data and reconcile it into the v0.2 schema; do not regress to 2026.11.09.001.
 6. Run the v0.2 registry validator against the complete migrated registry and prove all 95 resources are retained or explicitly retired with documented reasons.
 7. Review the consequences of any resource that cannot yet satisfy the new provenance contract. Do not silently make it callable.
