@@ -983,7 +983,7 @@ def resolve_safety(
     safety_question: str = "",
     unit_turns: int = 0,
     location: Mapping[str, Any] | None = None,
-    service_need: str = "general_emergency",
+    service_need: str = "",
     emergency_endpoint: str | None = None,
 ) -> dict[str, Any]:
     """Resolve a safety turn locally; EI is called only for verified resources."""
