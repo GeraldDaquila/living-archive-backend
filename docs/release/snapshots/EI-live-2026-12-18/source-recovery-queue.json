@@ -1,0 +1,1000 @@
+{
+  "format": "living-archive-ei-v0.2-source-recovery-queue",
+  "format_version": 1,
+  "generated_from": {
+    "wordpress_path": "wp-content/plugins/living-archive-emergency-intelligence/data/emergency-registry.json",
+    "registry_version": "2026.11.10.004",
+    "schema_version": "0.1",
+    "sha256": "765e7a801f68a1f5745b7ee4d70970c40eb8184fb43147f34f461763827cc75f"
+  },
+  "mapping_method": "Exact equality join on existing resource.verification_id and verification_record.verification_id; no fuzzy matching.",
+  "counts": {
+    "resources": 95,
+    "verification_records": 59,
+    "mapped_records": 59,
+    "orphan_records": 0,
+    "records_with_verified_https_sources": 0
+  },
+  "records": [
+    {
+      "verification_id": "VER-PH-911-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "national_government",
+      "verification_scope": "national",
+      "verified_at": "2026-09-29",
+      "review_due": "2027-03-29",
+      "legacy_source_description": "DILG",
+      "evidence_type": "official_government_publication",
+      "resource_ids": [
+        "PH-911-GENERAL"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "VER-US-911-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "national_government",
+      "verification_scope": "national",
+      "verified_at": "2026-09-29",
+      "review_due": "2027-03-29",
+      "legacy_source_description": "National 911 Program",
+      "evidence_type": "official_government_publication",
+      "resource_ids": [
+        "US-911-GENERAL"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "VER-DE-112-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "national_government",
+      "verification_scope": "national",
+      "verified_at": "2026-09-29",
+      "review_due": "2027-03-29",
+      "legacy_source_description": "gesund.bund.de",
+      "evidence_type": "official_government_publication",
+      "resource_ids": [
+        "DE-112-EMERGENCY"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "VER-CN-110-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "national_government",
+      "verification_scope": "national",
+      "verified_at": "2026-09-29",
+      "review_due": "2027-03-29",
+      "legacy_source_description": "Chinese government sources",
+      "evidence_type": "official_government_publication",
+      "resource_ids": [
+        "CN-110-POLICE"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "VER-CN-119-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "national_government",
+      "verification_scope": "national",
+      "verified_at": "2026-09-29",
+      "review_due": "2027-03-29",
+      "legacy_source_description": "Chinese government sources",
+      "evidence_type": "official_government_publication",
+      "resource_ids": [
+        "CN-119-FIRE"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "VER-CN-120-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "national_government",
+      "verification_scope": "national",
+      "verified_at": "2026-09-29",
+      "review_due": "2027-03-29",
+      "legacy_source_description": "Chinese government sources",
+      "evidence_type": "official_government_publication",
+      "resource_ids": [
+        "CN-120-MEDICAL"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "VER-CN-122-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "national_government",
+      "verification_scope": "national",
+      "verified_at": "2026-09-29",
+      "review_due": "2027-03-29",
+      "legacy_source_description": "Chinese government sources",
+      "evidence_type": "official_government_publication",
+      "resource_ids": [
+        "CN-122-TRAFFIC"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "VER-GB-999-112-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "national_government",
+      "verification_scope": "national",
+      "verified_at": "2026-09-29",
+      "review_due": "2027-03-29",
+      "legacy_source_description": "GOV.UK",
+      "evidence_type": "official_government_publication",
+      "resource_ids": [
+        "GB-999-EMERGENCY",
+        "GB-112-EMERGENCY"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "VER-PH-NCMH-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "national_government",
+      "verification_scope": "national",
+      "verified_at": "2026-10-13",
+      "review_due": "2027-04-13",
+      "legacy_source_description": "https://ehotlines.e.gov.ph/ ; https://ekwentomo.dswd.gov.ph/faqs/",
+      "evidence_type": "official_government_publication",
+      "resource_ids": [
+        "PH-NCMH-CRISIS-24-7"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "VER-CA-911-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "national_government",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-05-10",
+      "legacy_source_description": "Government of Canada — Mental health support: Get help",
+      "evidence_type": "official_government_publication",
+      "resource_ids": [
+        "CA-911-GENERAL"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "VER-CA-988-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "national_government",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-05-10",
+      "legacy_source_description": "Government of Canada — 9-8-8 Suicide Crisis Helpline",
+      "evidence_type": "official_government_publication",
+      "resource_ids": [
+        "CA-988-SUICIDE-CRISIS"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "AU-EM-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_government_or_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-05-10",
+      "legacy_source_description": "Australian Government Department of Health / ACMA official emergency and crisis support information",
+      "evidence_type": "official_publication_or_service",
+      "resource_ids": [
+        "AU-000-EMERGENCY",
+        "AU-LIFELINE"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "SG-EM-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_government_or_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-05-10",
+      "legacy_source_description": "Singapore Ministry of Health / official government helpline guidance",
+      "evidence_type": "official_publication_or_service",
+      "resource_ids": [
+        "SG-999-EMERGENCY",
+        "SG-995-MEDICAL",
+        "SG-MINDLINE-1771",
+        "SG-SOS-1767"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "HK-EM-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_government_or_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-05-10",
+      "legacy_source_description": "Hong Kong Centre for Health Protection official emergency helplines",
+      "evidence_type": "official_publication_or_service",
+      "resource_ids": [
+        "HK-999-EMERGENCY",
+        "HK-MH-18111",
+        "HK-SPS-23820000"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "NL-EM-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_government_or_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-05-10",
+      "legacy_source_description": "Netherlands Ministry of Health crisis guidance / 113 Suicide Prevention",
+      "evidence_type": "official_publication_or_service",
+      "resource_ids": [
+        "NL-112-EMERGENCY",
+        "NL-113-CRISIS",
+        "NL-0800-0113"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "MX-EM-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_government_or_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-05-10",
+      "legacy_source_description": "Government of Mexico 911 / CONASAMA Línea de la Vida",
+      "evidence_type": "official_publication_or_service",
+      "resource_ids": [
+        "MX-911-EMERGENCY",
+        "MX-LINEA-VIDA"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "FR-EM-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_government_or_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-05-10",
+      "legacy_source_description": "French Ministry of Health / Service-Public emergency and suicide prevention guidance",
+      "evidence_type": "official_publication_or_service",
+      "resource_ids": [
+        "FR-112-EMERGENCY",
+        "FR-3114-SUICIDE"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "ES-EM-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_government_or_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-05-10",
+      "legacy_source_description": "Government of Spain national emergency guidance",
+      "evidence_type": "official_publication_or_service",
+      "resource_ids": [
+        "ES-112-EMERGENCY",
+        "ES-024-SUICIDE"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "RO-EM-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_government_or_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-05-10",
+      "legacy_source_description": "Romanian Government public emergency service information",
+      "evidence_type": "official_publication_or_service",
+      "resource_ids": [
+        "RO-112-EMERGENCY"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "US-CRISIS-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_government_or_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-05-10",
+      "legacy_source_description": "988 Suicide & Crisis Lifeline official service",
+      "evidence_type": "official_publication_or_service",
+      "resource_ids": [
+        "US-988-SUICIDE-CRISIS"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "GB-CRISIS-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_government_or_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-05-10",
+      "legacy_source_description": "Samaritans official contact service",
+      "evidence_type": "official_publication_or_service",
+      "resource_ids": [
+        "GB-SAMARITANS-116123"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "DE-CRISIS-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_government_or_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-05-10",
+      "legacy_source_description": "TelefonSeelsorge Deutschland official service",
+      "evidence_type": "official_publication_or_service",
+      "resource_ids": [
+        "DE-TELEFONSEELSORGE-116123"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "ZA-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory",
+      "resource_ids": [
+        "ZA-EMERGENCY",
+        "ZA-CRISIS"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "IN-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory",
+      "resource_ids": [
+        "IN-EMERGENCY",
+        "IN-CRISIS"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "BE-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory",
+      "resource_ids": [
+        "BE-EMERGENCY",
+        "BE-CRISIS"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "BR-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory",
+      "resource_ids": [
+        "BR-EMERGENCY",
+        "BR-CRISIS"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "SE-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory",
+      "resource_ids": [
+        "SE-EMERGENCY",
+        "SE-CRISIS"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "JP-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory",
+      "resource_ids": [
+        "JP-EMERGENCY",
+        "JP-CRISIS"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "IT-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory",
+      "resource_ids": [
+        "IT-EMERGENCY",
+        "IT-CRISIS"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "PK-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "secondary_source_pending_official_confirmation",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "UK FCDO Pakistan travel advice: 1122 ambulance/fire; 15 police (verified 2026-11-10).",
+      "evidence_type": "public_service_directory",
+      "resource_ids": [
+        "PK-EMERGENCY"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "IL-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory",
+      "resource_ids": [
+        "IL-EMERGENCY",
+        "IL-CRISIS"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "ID-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory",
+      "resource_ids": [
+        "ID-EMERGENCY",
+        "ID-CRISIS"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "DK-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory",
+      "resource_ids": [
+        "DK-EMERGENCY",
+        "DK-CRISIS"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "TH-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory",
+      "resource_ids": [
+        "TH-EMERGENCY",
+        "TH-CRISIS"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "VN-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "secondary_source_pending_official_confirmation",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Vietnam government national emergency 112 plus established police 113, fire 114, ambulance 115 (verified 2026-11-10).",
+      "evidence_type": "public_service_directory",
+      "resource_ids": [
+        "VN-EMERGENCY"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "PL-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory",
+      "resource_ids": [
+        "PL-EMERGENCY",
+        "PL-CRISIS"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "IE-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory",
+      "resource_ids": [
+        "IE-EMERGENCY",
+        "IE-CRISIS"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "CH-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory",
+      "resource_ids": [
+        "CH-EMERGENCY",
+        "CH-CRISIS"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "NG-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "secondary_source_pending_official_confirmation",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Federal Ministry of Humanitarian Affairs Nigeria: national emergency 112 (verified 2026-11-10).",
+      "evidence_type": "public_service_directory",
+      "resource_ids": [
+        "NG-EMERGENCY"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "AT-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Top-50 Emergency Intelligence expansion pass; emergency services and established crisis routes require periodic official revalidation",
+      "evidence_type": "emergency_or_crisis_service",
+      "resource_ids": [
+        "AT-EMERGENCY",
+        "AT-CRISIS"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "NZ-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Top-50 Emergency Intelligence expansion pass; emergency services and established crisis routes require periodic official revalidation",
+      "evidence_type": "emergency_or_crisis_service",
+      "resource_ids": [
+        "NZ-EMERGENCY",
+        "NZ-CRISIS"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "PT-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Top-50 Emergency Intelligence expansion pass; emergency services and established crisis routes require periodic official revalidation",
+      "evidence_type": "emergency_or_crisis_service",
+      "resource_ids": [
+        "PT-EMERGENCY",
+        "PT-CRISIS"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "KE-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Communications Authority of Kenya national numbering plan: 112 and 999 operational national emergency numbers (verified 2026-11-10).",
+      "evidence_type": "emergency_or_crisis_service",
+      "resource_ids": [
+        "KE-EMERGENCY"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "AE-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Official UAE government emergency guidance: police 999, ambulance 998, fire 997 (verified 2026-11-10).",
+      "evidence_type": "emergency_or_crisis_service",
+      "resource_ids": [
+        "AE-EMERGENCY"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "FI-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Top-50 Emergency Intelligence expansion pass; emergency services and established crisis routes require periodic official revalidation",
+      "evidence_type": "emergency_or_crisis_service",
+      "resource_ids": [
+        "FI-EMERGENCY",
+        "FI-CRISIS"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "MY-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Top-50 Emergency Intelligence expansion pass; emergency services and established crisis routes require periodic official revalidation",
+      "evidence_type": "emergency_or_crisis_service",
+      "resource_ids": [
+        "MY-EMERGENCY",
+        "MY-CRISIS"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "CO-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Top-50 Emergency Intelligence expansion pass; emergency services and established crisis routes require periodic official revalidation",
+      "evidence_type": "emergency_or_crisis_service",
+      "resource_ids": [
+        "CO-EMERGENCY",
+        "CO-CRISIS"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "UG-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Uganda Police Force FAQ: in an emergency dial 999 or 112 (verified 2026-11-10).",
+      "evidence_type": "emergency_or_crisis_service",
+      "resource_ids": [
+        "UG-EMERGENCY"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "BJ-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Benin Ministry of Health: SAMU national medical emergency number 112; police 117; firefighters 118 (verified 2026-11-10).",
+      "evidence_type": "emergency_or_crisis_service",
+      "resource_ids": [
+        "BJ-EMERGENCY"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "NO-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Top-50 Emergency Intelligence expansion pass; emergency services and established crisis routes require periodic official revalidation",
+      "evidence_type": "emergency_or_crisis_service",
+      "resource_ids": [
+        "NO-EMERGENCY",
+        "NO-CRISIS"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "RU-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "UK FCDO Russia emergency guidance: 112 for ambulance, fire and police (verified 2026-11-10).",
+      "evidence_type": "emergency_or_crisis_service",
+      "resource_ids": [
+        "RU-EMERGENCY"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "AR-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Top-50 Emergency Intelligence expansion pass; emergency services and established crisis routes require periodic official revalidation",
+      "evidence_type": "emergency_or_crisis_service",
+      "resource_ids": [
+        "AR-EMERGENCY",
+        "AR-CRISIS"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "TR-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Republic of Türkiye Ministry of Foreign Affairs: 112 emergency health service, toll-free and nationwide (verified 2026-11-10).",
+      "evidence_type": "emergency_or_crisis_service",
+      "resource_ids": [
+        "TR-EMERGENCY"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "SI-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Top-50 Emergency Intelligence expansion pass; emergency services and established crisis routes require periodic official revalidation",
+      "evidence_type": "emergency_or_crisis_service",
+      "resource_ids": [
+        "SI-EMERGENCY",
+        "SI-CRISIS"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "RS-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "UK FCDO Serbia emergency guidance: 112 all emergencies; 192 police; 193 fire; 194 ambulance (verified 2026-11-10).",
+      "evidence_type": "emergency_or_crisis_service",
+      "resource_ids": [
+        "RS-EMERGENCY"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "PE-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Top-50 Emergency Intelligence expansion pass; emergency services and established crisis routes require periodic official revalidation",
+      "evidence_type": "emergency_or_crisis_service",
+      "resource_ids": [
+        "PE-EMERGENCY",
+        "PE-CRISIS"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "GH-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Ghana Ministry of the Interior emergency directory: 112 general emergency, 191 police, 192 fire, 193 ambulance (verified 2026-11-10).",
+      "evidence_type": "emergency_or_crisis_service",
+      "resource_ids": [
+        "GH-EMERGENCY"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "EC-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Servicio Integrado de Seguridad ECU 911: national single emergency number 9-1-1 (verified 2026-11-10).",
+      "evidence_type": "emergency_or_crisis_service",
+      "resource_ids": [
+        "EC-EMERGENCY"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    },
+    {
+      "verification_id": "TT-EI-2026",
+      "legacy_status": "verified",
+      "legacy_authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "legacy_source_description": "Trinidad and Tobago Ministry of Health/ODPM: 811 ambulance, 999 police, 990 fire (verified 2026-11-10).",
+      "evidence_type": "emergency_or_crisis_service",
+      "resource_ids": [
+        "TT-EMERGENCY"
+      ],
+      "source_urls": [],
+      "reconciliation_status": "pending_independent_https_source_recovery",
+      "notes": "resource_ids are derived only by exact equality between resources[].verification_id and verification_records[].verification_id; no source URL or provenance claim is inferred."
+    }
+  ]
+}
