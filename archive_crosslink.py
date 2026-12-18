@@ -1223,6 +1223,16 @@ def expand_context_result(
         _log(f"USE archive meta-crosslink WordPress search: verified_snapshot_candidates={len(assets)}")
     else:
         assets = select_crosslinks(query, seed_documents, snapshot)
+    # Privacy-safe selector evidence: count only, never emit the visitor query,
+    # titles, URLs, source text, or selected asset identifiers.
+    _log(
+        "USE archive meta-crosslink selection: "
+        f"snapshot_contract={snapshot.get('contract')}, "
+        f"assets_available={len(snapshot.get('assets') or [])}, "
+        f"seed_documents={len(seed_documents or [])}, "
+        f"query_token_count={len(re.findall(r'[a-z0-9]+', str(query or '').casefold()))}, "
+        f"selected={len(assets)}, mode=territorial_navigation"
+    )
     if not assets:
         _log("USE archive meta-crosslink: no_canonical_candidates=true")
         return {
