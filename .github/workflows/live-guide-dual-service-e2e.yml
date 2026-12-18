@@ -91,7 +91,7 @@ jobs:
                           and state["deployment_commit_sha"] == expected_commit
                           and str(state["fingerprint"] or "").startswith(f"USE-{expected_version}-")
                           and state["source_sha256"]
-                  and state["boot_id"]
+                          and state["boot_id"]
                       ):
                           stable_reads = stable_reads + 1 if last == state else 1
                           last = state
