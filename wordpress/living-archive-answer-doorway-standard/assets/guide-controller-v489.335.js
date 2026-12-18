@@ -65,7 +65,6 @@ var guideHintIndex = 0;
 var guideHintTimer = null;
 var guideConversationHistory = [];
 var guideLastRecommendation = null;
-var guideOrdinaryFollowupInFlight = false;
 var guideSafetyActive = false;
 var guideSafetyQuestion = '';
 var guideSafetyState = '';
@@ -1720,11 +1719,10 @@ function renderOrdinaryFollowupPanel(response) {
 }
 
 async function submitOrdinaryFollowup(panel, input, button, status) {
-  if (guideOrdinaryFollowupInFlight) return;
   var answer = String(input.value || '').trim();
   if (!answer) { input.focus(); return; }
 
-  guideOrdinaryFollowupInFlight = true;
+  var ordinaryOperation = beginGuideOperation('ordinary-followup', 'ordinary-followup');
   button.disabled = true;
   button.textContent = 'Sending…';
   status.textContent = 'The Guide is considering your reply…';
@@ -1737,8 +1735,10 @@ async function submitOrdinaryFollowup(panel, input, button, status) {
       conversation_continuation: true
     }, 'guide-followup');
 
+    if (!ownsGuideOperation(ordinaryOperation)) return;
     if (!res.ok) throw new Error('HTTP status ' + res.status);
     var data = await res.json();
+    if (!ownsGuideOperation(ordinaryOperation)) return;
 
     if (hasAuthoritativeSafetyPayload(data)) {
       guideConversationHistory.push({
@@ -1796,15 +1796,17 @@ async function submitOrdinaryFollowup(panel, input, button, status) {
       turns: guideConversationHistory.length
     });
   } catch (error) {
-    guideConversationHistory.pop();
-    status.textContent = 'Your reply could not be sent just now. Please try again.';
-    console.error('The Guide ordinary follow-up failed.', error);
+    if (ownsGuideOperation(ordinaryOperation)) {
+      guideConversationHistory.pop();
+      status.textContent = 'Your reply could not be sent just now. Please try again.';
+      console.error('The Guide ordinary follow-up failed.', error);
+    }
   } finally {
-    guideOrdinaryFollowupInFlight = false;
-    if (button.isConnected) {
+    if (ownsGuideOperation(ordinaryOperation) && button.isConnected) {
       button.disabled = false;
       button.textContent = 'Reply';
     }
+    releaseGuideOperation(ordinaryOperation);
   }
 }
 
