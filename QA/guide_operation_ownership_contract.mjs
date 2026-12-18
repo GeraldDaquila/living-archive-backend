@@ -40,6 +40,15 @@ assert.equal(api.ownsGuideOperation(main), false);
 assert.equal(api.ownsGuideOperation(safetySession), true);
 assert.equal(api.generation(), parent);
 
+// A terminal safety response may close the session before the child request's
+// finally runs. The child retains authority for its own cleanup, but not for
+// any session-bound focus or emergency callback.
+const safetySubmission = api.beginGuideOperation("safety-followup", "safety-followup");
+assert.equal(api.releaseGuideOperation(safetySession), true);
+assert.equal(api.ownsGuideOperation(safetySession), false);
+assert.equal(api.ownsGuideOperation(safetySubmission), true);
+assert.equal(api.releaseGuideOperation(safetySubmission), true);
+
 // Replacing a slot revokes only its former owner.
 const first = api.beginGuideOperation("ordinary-followup", "ordinary-followup");
 const replacement = api.beginGuideOperation("ordinary-followup", "ordinary-followup");
