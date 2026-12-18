@@ -142,7 +142,6 @@ def test_exact_gold_star_fast_path_serializes_complete_runtime_identity(monkeypa
         lambda payload, query: payload,
     )
     monkeypatch.setattr(main, "_gold_star_attach_route_context", lambda payload, query, route: payload)
-    monkeypatch.setattr(main, "_sanitize_visitor_trace_payload", lambda payload: payload)
     monkeypatch.setattr(main, "RUNTIME_SOURCE_SHA256", "runtime-manifest-sha")
     monkeypatch.setattr(main, "DEPLOYMENT_FINGERPRINT", "USE-v489.315-source-derived")
     monkeypatch.setattr(main.use_core, "RUNTIME_BOOT_ID", "boot-instance-123")
