@@ -18,14 +18,10 @@ on:
       - 'scripts/guide_power_responsibility_api_smoke.py'
       - '.github/workflows/github-qa-consolidation.yml'
   push:
+    # Feature-branch validation is owned by pull_request. Restrict push-triggered
+    # consolidated QA to main to avoid running the same suite twice per PR update.
     branches:
       - main
-      - 'infra/**'
-      - 'fix/**'
-      - 'feat/**'
-      - 'safety/**'
-      - 'stewardship/**'
-      - 'goldstar/**'
     paths:
       - 'main.py'
       - 'use_core.py'
