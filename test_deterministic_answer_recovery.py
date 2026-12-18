@@ -494,3 +494,30 @@ def test_human_development_comparison_is_not_an_exact_wording_only_match():
     assert is_human_development_comparison_question(query)
     answer = compose_recovery(query)
     assert "Growth, adaptation, maturity, and integration" in answer
+
+
+def test_decline_without_romanticizing_recovery_handles_natural_wording_variants():
+    from deterministic_answer_recovery import compose_recovery
+
+    variants = [
+        "How should the Guide discuss decline without romanticizing it?",
+        "How can we discuss social decline without romanticising the past?",
+        "How do we understand decline without becoming nostalgic?",
+        "How should we frame declining communities without romanticising their past?",
+        "How can the Guide describe decline without turning memory into nostalgia?",
+    ]
+    for question in variants:
+        answer = compose_recovery(question)
+        lowered = answer.casefold()
+        assert "lost golden age" in lowered
+        assert "nostalgia" in lowered
+        assert "what changed" in lowered
+        assert "what changed that" in lowered
+        assert not answer.startswith("For a question like")
+
+
+def test_generic_decline_question_does_not_trigger_reflective_recovery():
+    from deterministic_answer_recovery import compose_recovery
+
+    answer = compose_recovery("What causes economic decline in a company?")
+    assert "lost golden age" not in answer.casefold()
