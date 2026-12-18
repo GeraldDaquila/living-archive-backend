@@ -17876,7 +17876,7 @@ async def _use_send_exact_gold_star_json(send, payload, standard):
     safe["boot_id"] = str(getattr(use_core, "RUNTIME_BOOT_ID", "") or "")
     _request_context = _gold_star_ledger.current_request_context()
     if isinstance(_request_context, dict) and _request_context.get("request_id"):
-        safe["request_id"] = str(_request_context["request_id"])
+        safe.setdefault("request_id", str(_request_context["request_id"]))
     safe = _gold_star_attach_route_context(
         safe, str(safe.get("query") or ""), "guide_exact_gold_star_fast_path"
     )
@@ -21661,8 +21661,8 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                         isinstance(_runtime_request_context, dict)
                         and _runtime_request_context.get("request_id")
                     ):
-                        safe_payload["request_id"] = str(
-                            _runtime_request_context["request_id"]
+                        safe_payload.setdefault(
+                            "request_id", str(_runtime_request_context["request_id"])
                         )
 
                 # Preserve the terminal visitor payload/status after the privacy
