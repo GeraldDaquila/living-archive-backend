@@ -824,6 +824,10 @@ function setSafetyFollowupVisible(
     return;
   }
 
+  if (guideOperationSlots['safety-input-focus']) {
+    releaseGuideOperation(guideOperationSlots['safety-input-focus']);
+  }
+
   if (
     !enabled ||
     !String(question || '').trim()
@@ -866,9 +870,11 @@ function setSafetyFollowupVisible(
   }
 
   var focusSession = guideSafetySessionOperation;
+  var focusOperation = beginGuideOperation('safety-input-focus', 'safety-input-focus');
   window.setTimeout(function () {
-    if (!ownsGuideOperation(focusSession)) return;
+    if (!ownsGuideOperation(focusSession) || !ownsGuideOperation(focusOperation)) return;
     if (input && input.isConnected) input.focus();
+    releaseGuideOperation(focusOperation);
   }, 100);
 }
 
@@ -1207,6 +1213,7 @@ async function submitSafetyFollowup() {
     );
 
   if (!input || !button) return;
+  if (ownsGuideOperation(guideOperationSlots['safety-followup'])) return;
   var safetySession = guideSafetySessionOperation;
   if (!ownsGuideOperation(safetySession)) return;
 
@@ -1218,6 +1225,7 @@ async function submitSafetyFollowup() {
     return;
   }
 
+  if (guideOperationSlots['safety-input-focus']) releaseGuideOperation(guideOperationSlots['safety-input-focus']);
   var safetyOperation = beginGuideOperation('safety-followup', 'safety-followup');
   button.disabled = true;
 
@@ -1325,6 +1333,10 @@ async function submitSafetyFollowup() {
     }
 
     guideSafetyActive = false;
+    if (guideSafetySessionOperation) {
+      releaseGuideOperation(guideSafetySessionOperation);
+      guideSafetySessionOperation = null;
+    }
 
     setSafetyFollowupVisible(
       '',
@@ -1363,7 +1375,7 @@ async function submitSafetyFollowup() {
       button.disabled = false;
       button.classList.remove('is-loading');
       if (guideSafetyActive) {
-        var focusOperation = beginGuideOperation('safety-followup-focus', 'safety-focus');
+        var focusOperation = beginGuideOperation('safety-followup-focus', 'safety-input-focus');
         window.setTimeout(function () {
           if (!ownsGuideOperation(safetySession) || !ownsGuideOperation(focusOperation)) return;
           var currentInput = document.getElementById('archive-safety-input');
@@ -1730,6 +1742,7 @@ function renderOrdinaryFollowupPanel(response) {
 }
 
 async function submitOrdinaryFollowup(panel, input, button, status) {
+  if (ownsGuideOperation(guideOperationSlots['ordinary-followup'])) return;
   var answer = String(input.value || '').trim();
   if (!answer) { input.focus(); return; }
 
