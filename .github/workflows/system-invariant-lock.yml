@@ -1,0 +1,47 @@
+name: System Invariant Lock
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: system-invariant-lock-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  invariant-lock:
+    name: Protected core and committed-diff integrity
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check out candidate and base history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Reject changes to protected USE core
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          changed_files="$(git diff --name-only "${BASE_SHA}...${HEAD_SHA}")"
+          if grep -Fxq 'use_core.py' <<< "${changed_files}"; then
+            echo "::error::use_core.py is protected from ordinary pull requests. A separately authorized constitutional change process is required."
+            exit 1
+          fi
+          echo "Protected core unchanged."
+
+      - name: Check committed candidate diff for whitespace and conflict markers
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          git diff --check "${BASE_SHA}...${HEAD_SHA}"
+          echo "Committed candidate diff is clean."
