@@ -1,8 +1,8 @@
 # Provider Evidence Contract — Current-Main Freeze
 
-**Status:** specification-only; implementation not authorized by this document  
-**Baseline:** `main` at `ae3df67b62ef1af720a9bbb9f985cc9bf26b7023`  
-**Scope:** Provider Bank transport, candidate arbitration, gateway propagation, visitor response delivery  
+**Status:** specification-only; implementation not authorized by this document
+**Baseline:** `main` at `ae3df67b62ef1af720a9bbb9f985cc9bf26b7023`
+**Scope:** Provider Bank transport, candidate arbitration, gateway propagation, visitor response delivery
 **Explicit exclusions:** frontend, WordPress, Gold Star authority, deterministic fallback behavior, provider selection policy, production configuration, deployment
 
 ## 1. Purpose and acceptance principle
