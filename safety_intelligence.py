@@ -930,6 +930,26 @@ def _initial_deterministic_safety_response(
 
 
 _NON_ACUTE_RESOURCE_STATES = frozenset({"current", "plan", "support", "recovery", "release"})
+_ACUTE_RESOURCE_STATES = frozenset({
+    "acute",
+    "immediacy",
+    "acute_followthrough",
+    "acute_connection",
+    "acute_contact",
+    "acute_barrier",
+    "acute_hold",
+})
+
+
+def _emergency_intelligence_state_for_safety_state(safety_state: str) -> str:
+    """Translate internal Guide stages to the narrower EI REST contract."""
+    state = str(safety_state or "").strip().casefold()
+    if state in _ACUTE_RESOURCE_STATES:
+        return "acute"
+    if state in _NON_ACUTE_RESOURCE_STATES:
+        return "amber"
+    return "unknown"
+
 
 
 def _service_need_for_safety_state(safety_state: str, explicit_service_need: str = "") -> str:
@@ -969,6 +989,7 @@ def resolve_safety(
     presence = _presence_signal(query)
     stage = _safety_stage_from_history(history, previous_question, safety_state)
     resolved_service_need = _service_need_for_safety_state(stage, service_need)
+    emergency_intelligence_state = _emergency_intelligence_state_for_safety_state(stage)
 
     initial_safety_fast_path = (
         not str(history or "").strip()
@@ -982,7 +1003,7 @@ def resolve_safety(
         emergency_resolution = _request_emergency_intelligence(
             endpoint=emergency_endpoint_url,
             service_need=resolved_service_need,
-            safety_state=stage,
+            safety_state=emergency_intelligence_state,
             location=location_input,
             timeout=timeout,
         )
