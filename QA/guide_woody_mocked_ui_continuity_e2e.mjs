@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 import { readFileSync, mkdirSync } from "node:fs";
 
-const GUIDE_URL = `https://geralddaquila.com/the-guide-find-your-way2/?qa_verify=guide-continuity-20261202d&qa_run=${Date.now()}`;
+const GUIDE_URL = `https://geralddaquila.com/the-guide-find-your-way2/?qa_verify=guide-continuity-20261202d&qa_safety_generation=1&qa_run=${Date.now()}`;
 const API_PATTERN = /\/api\/query(?:\/|\?|$)/;
 const EXPECTED_CONTROLLER_ARTIFACT = "guide-controller-v489.335.js";
 const CANDIDATE_CONTROLLER_SOURCE = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js", "utf8");
@@ -72,6 +72,10 @@ page.on("requestfailed", request => {
   if (request.url().includes("/api/query")) mark("api_request_failed_event", { method: request.method(), url: request.url(), error: request.failure()?.errorText || "unknown" });
 });
 let mainQueryIndex = 0;
+let releaseDeferredRaceResponse;
+let notifyDeferredRaceRequest;
+const deferredRaceResponseGate = new Promise(resolve => { releaseDeferredRaceResponse = resolve; });
+const deferredRaceRequestGate = new Promise(resolve => { notifyDeferredRaceRequest = resolve; });
 const cdp = await page.context().newCDPSession(page);
 await cdp.send("Runtime.enable");
 cdp.on("Runtime.exceptionThrown", event => {
@@ -94,6 +98,62 @@ page.on("pageerror", error => {
 });
 
 await page.addInitScript(() => {
+  // Mutation attribution for the main submit control: preserve a short stack
+  // whenever a controller changes disabled/loading/accessibility state.
+  const isMainSubmit = node => node && node.id === "archive-submit-btn";
+  const traceWrite = (node, property, value) => {
+    if (!isMainSubmit(node)) return;
+    console.log("[Guide QA] main_submit_dom_write " + JSON.stringify({
+      property, value, stack: new Error().stack
+    }));
+  };
+  const disabledDescriptor = Object.getOwnPropertyDescriptor(HTMLButtonElement.prototype, "disabled");
+  if (disabledDescriptor?.set && disabledDescriptor?.get) {
+    Object.defineProperty(HTMLButtonElement.prototype, "disabled", {
+      configurable: disabledDescriptor.configurable,
+      enumerable: disabledDescriptor.enumerable,
+      get: disabledDescriptor.get,
+      set(value) { traceWrite(this, "disabled", Boolean(value)); return disabledDescriptor.set.call(this, value); }
+    });
+  }
+  const originalSetAttribute = Element.prototype.setAttribute;
+  Element.prototype.setAttribute = function(name, value) {
+    if (isMainSubmit(this) && ["aria-busy", "aria-label", "class"].includes(String(name).toLowerCase())) {
+      traceWrite(this, "setAttribute:" + name, String(value));
+    }
+    return originalSetAttribute.call(this, name, value);
+  };
+  const originalRemoveAttribute = Element.prototype.removeAttribute;
+  Element.prototype.removeAttribute = function(name) {
+    if (isMainSubmit(this) && ["aria-busy", "aria-label", "class"].includes(String(name).toLowerCase())) {
+      traceWrite(this, "removeAttribute:" + name, null);
+    }
+    return originalRemoveAttribute.call(this, name);
+  };
+  const originalClassAdd = DOMTokenList.prototype.add;
+  DOMTokenList.prototype.add = function(...tokens) {
+    if (this.ownerElement && isMainSubmit(this.ownerElement)) traceWrite(this.ownerElement, "classList.add", tokens);
+    return originalClassAdd.apply(this, tokens);
+  };
+  const originalClassRemove = DOMTokenList.prototype.remove;
+  DOMTokenList.prototype.remove = function(...tokens) {
+    if (this.ownerElement && isMainSubmit(this.ownerElement)) traceWrite(this.ownerElement, "classList.remove", tokens);
+    return originalClassRemove.apply(this, tokens);
+  };
+  const labelDescriptor = Object.getOwnPropertyDescriptor(Node.prototype, "textContent");
+  if (labelDescriptor?.set && labelDescriptor?.get) {
+    Object.defineProperty(Node.prototype, "textContent", {
+      configurable: labelDescriptor.configurable,
+      enumerable: labelDescriptor.enumerable,
+      get: labelDescriptor.get,
+      set(value) {
+        if (this.parentElement && isMainSubmit(this.parentElement) && this.classList?.contains("archive-button-label")) {
+          traceWrite(this.parentElement, "label.textContent", String(value));
+        }
+        return labelDescriptor.set.call(this, value);
+      }
+    });
+  }
   window.addEventListener("error", event => {
     console.log("[Guide QA WINDOW ERROR] " + JSON.stringify({
       message: event.message || "",
@@ -154,9 +214,17 @@ await page.route("**/*", async route => {
   apiRequests.push({ body, postData: request.postData() || "", url: request.url() });
   const query = String(body.query || "");
   let answer;
+  if (query === "QA deferred reply race: old response after reset") {
+    mark("deferred_race_request_seen", { query });
+    notifyDeferredRaceRequest();
+    await deferredRaceResponseGate;
+    answer = "STALE QA RESPONSE MUST NOT REAPPEAR AFTER RESET";
+  }
   let recommendation = null;
   if (query === FOLLOWUP) {
     answer = "In simpler terms, stewardship means looking after what you and others depend on, without assuming you must control everything.";
+  } else if (query === "QA deferred reply race: old response after reset") {
+    // Answer is assigned only after the test releases the deferred response gate.
   } else {
     const expectedIndex = QUESTIONS.indexOf(query);
     if (expectedIndex < 0) {
@@ -353,14 +421,32 @@ try {
       const query = String(body.query || "");
       const index = qaQuestions.indexOf(query);
       const isWaitingProbe = query === qaWaitingProbe;
-      const answer = query === qaFollowup
-        ? "In simpler terms, stewardship means looking after what you and others depend on, without assuming you must control everything."
-        : (isWaitingProbe ? "Delayed QA response for the rolling loading interlude." : qaAnswers[index]);
+      const isDeferredRace = query === "QA deferred reply race: old response after reset";
+      const isSafetyGenerationRace = query === "QA safety generation race: hold emergency resolver through reset";
+      const mainSubmitRaceA = query === "QA main-submit race A: hold pending through reset";
+      const mainSubmitRaceB = query === "QA main-submit race B: fresh query after reset";
+      const mainSubmitRaceC = query === "QA main-submit race C: prove B latch remains owned";
+      const answer = isDeferredRace
+        ? "STALE QA RESPONSE MUST NOT REAPPEAR AFTER RESET"
+        : (mainSubmitRaceA
+          ? "STALE MAIN QUERY A MUST NOT REAPPEAR"
+          : (mainSubmitRaceB ? "Fresh main query B answer."
+            : (mainSubmitRaceC ? "Fresh main query C answer."
+              : (query === qaFollowup
+                ? "In simpler terms, stewardship means looking after what you and others depend on, without assuming you must control everything."
+                : (isWaitingProbe ? "Delayed QA response for the rolling loading interlude." : qaAnswers[index])))));
       const request = { body, postData: JSON.stringify(body), url };
       window.__guideApiRequests.push(request);
       console.log("[Guide QA API] " + JSON.stringify(request));
       const selectedDoorway = query === qaQuestions[2] ? recommendation : (query === qaQuestions[4] ? knowledgeDoorway : (query === qaQuestions[5] ? institutionalDoorway : null));
-      const payload = answer ? {
+      const payload = answer ? (isSafetyGenerationRace ? {
+        ok: true, version: "qa-ui-contract", fingerprint: "qa-ui-contract-mock-only",
+        source_sha256: "qa-only", request_id: "qa-" + window.__guideApiRequests.length,
+        query, intent: "SAFETY_INTERRUPT", response: "STALE SAFETY RESPONSE MUST NOT RENDER AFTER RESET",
+        safety_message: "STALE SAFETY RESPONSE MUST NOT RENDER AFTER RESET",
+        safety_question: "QA safety continuity question?",
+        safety_state: "acute", processing: "qa_mock", route_source: "qa_ui_contract", visitor_boundary_version: "qa"
+      } : {
         ok: true, version: "qa-ui-contract", fingerprint: "qa-ui-contract-mock-only",
         source_sha256: "qa-only", request_id: "qa-" + window.__guideApiRequests.length,
         query, intent: "TOPICAL_INQUIRY", response: answer, recommendation: selectedDoorway,
@@ -373,7 +459,7 @@ try {
         doorway_selection_source: selectedDoorway ? "reviewed_conceptual_family" : "bounded_search",
         answer_basis: { kind: "general_knowledge", label: "General knowledge", explanation: "QA fixture response only." },
         processing: "qa_mock", route_source: "qa_ui_contract", visitor_boundary_version: "qa"
-      } : { ok: false, error: "Unexpected QA query" };
+      }) : { ok: false, error: "Unexpected QA query" };
       // The controller contract requires only an HTTP-like ok/status envelope
       // and an asynchronous json() method. Avoid Chromium's native Response
       // body stream here: diagnostics showed its json() Promise was returned,
@@ -386,6 +472,22 @@ try {
         json: () => Promise.resolve(payload),
         clone: () => makeResponse()
       });
+      if (isDeferredRace) {
+        return new Promise(resolve => {
+          window.__guideRaceResolve = () => resolve(makeResponse());
+        });
+      }
+      if (isSafetyGenerationRace) {
+        return new Promise(resolve => {
+          window.__guideSafetyResolverResolve = () => resolve(makeResponse());
+        });
+      }
+      if (mainSubmitRaceA || mainSubmitRaceB || mainSubmitRaceC) {
+        return new Promise(resolve => {
+          const resolverName = mainSubmitRaceA ? "__guideMainRaceResolveA" : (mainSubmitRaceB ? "__guideMainRaceResolveB" : "__guideMainRaceResolveC");
+          window[resolverName] = () => resolve(makeResponse());
+        });
+      }
       return isWaitingProbe
         ? new Promise(resolve => window.setTimeout(() => resolve(makeResponse()), 7200))
         : Promise.resolve(makeResponse());
@@ -768,6 +870,111 @@ try {
   if (guideControllerErrors.length) throw new Error("Guide controller browser errors: " + JSON.stringify(guideControllerErrors));
   if (pageErrors.length) throw new Error("Uncaught browser errors: " + JSON.stringify(pageErrors));
   mark("test_passed", { requestCount: apiRequests.length, continuityPassed, consoleErrors, failedRequests });
+
+  // Deferred-response race: use the same in-page fetch mock as the existing
+  // UI contract, hold its Promise, reset, then release the stale answer.
+  const raceRoot = page.locator(ROOT);
+  const raceMainInput = raceRoot.locator("#archive-query-input");
+  const raceMainSubmit = raceRoot.locator("#archive-submit-btn");
+  const raceAnswer = raceRoot.locator("#archive-response-text");
+  await raceRoot.locator(".reset-btn").first().click();
+  await raceMainInput.fill(QUESTIONS[5]);
+  await raceMainSubmit.click();
+  await raceRoot.locator("#archive-ordinary-followup-input").waitFor({ state: "visible", timeout: 8_000 });
+  const raceInput = raceRoot.locator("#archive-ordinary-followup-input");
+  const raceButton = raceRoot.getByRole("button", { name: /reply/i }).first();
+  await raceInput.fill("QA deferred reply race: old response after reset");
+  const raceRequestSeen = page.waitForFunction(
+    () => (window.__guideApiRequests || []).some(request => request?.body?.query === "QA deferred reply race: old response after reset"),
+    null,
+    { timeout: 12_000 }
+  );
+  await raceButton.click();
+  await raceRequestSeen;
+  await raceRoot.locator(".reset-btn").first().click();
+  const clearedAfterReset = (await raceAnswer.innerText()).trim();
+  if (clearedAfterReset) throw new Error("Reset did not clear response text while deferred ordinary reply was pending: " + clearedAfterReset);
+  // Start a fresh main query after reset while the old follow-up remains pending.
+  // Its answer must remain the active response when the stale follow-up is released.
+  await raceMainInput.fill(QUESTIONS[4]);
+  await raceMainSubmit.click();
+  await page.waitForFunction(({ selector, expected }) => {
+    const current = document.querySelector(selector)?.innerText?.trim() || "";
+    return current.includes(expected);
+  }, { selector: ROOT + " #archive-response-text", expected: "Stewardship applied to knowledge means treating knowledge as something held in trust rather than owned outright." }, { timeout: 20_000 });
+  const freshAnswerBeforeRelease = (await raceAnswer.innerText()).trim();
+  await page.evaluate(() => {
+    if (typeof window.__guideRaceResolve !== "function") throw new Error("Deferred race response resolver was not installed.");
+    window.__guideRaceResolve();
+  });
+  await page.waitForTimeout(700);
+  const finalAnswerAfterRelease = (await raceAnswer.innerText()).trim();
+  const staleAnswerReappeared = finalAnswerAfterRelease.includes("STALE QA RESPONSE MUST NOT REAPPEAR AFTER RESET");
+  const freshAnswerWasOverwritten = finalAnswerAfterRelease !== freshAnswerBeforeRelease;
+  if (staleAnswerReappeared || freshAnswerWasOverwritten) {
+    throw new Error("Stale ordinary follow-up altered the new-query answer after reset: " + JSON.stringify({ staleAnswerReappeared, freshAnswerBeforeRelease, finalAnswerAfterRelease }));
+  }
+  mark("ordinary_followup_reset_then_new_query_deferred_fetch_race", { requestSeen: true, clearedAfterReset, freshAnswerBeforeRelease, finalAnswerAfterRelease, staleAnswerReappeared, freshAnswerWasOverwritten, result: "PASS" });
+
+  // Hold a backend-shaped SAFETY_INTERRUPT response before renderSafetyResponse,
+  // reset the conversation, then release it. This exercises the real safety
+  // response acceptance path without a controller-only test hook.
+  await raceRoot.locator(".reset-btn").first().evaluate(button => button.click());
+  const safetyRaceQuery = "QA safety generation race: hold emergency resolver through reset";
+  await raceMainInput.fill(safetyRaceQuery);
+  const safetyRequestSeen = page.waitForFunction(query => (window.__guideApiRequests || []).some(r => r?.body?.query === query), safetyRaceQuery, { timeout: 12_000 });
+  await raceMainSubmit.click({ noWaitAfter: true });
+  await safetyRequestSeen;
+  await page.waitForFunction(() => typeof window.__guideSafetyResolverResolve === "function", null, { timeout: 8_000 });
+  await raceRoot.locator(".reset-btn").first().evaluate(button => button.click());
+  await page.evaluate(() => window.__guideSafetyResolverResolve?.());
+  await page.waitForTimeout(700);
+  const staleSafetyRendered = (await raceAnswer.innerText()).includes("STALE SAFETY RESPONSE MUST NOT RENDER AFTER RESET");
+  const safetyCardAfterReset = await raceRoot.locator("#archive-safety-followup").innerText().catch(() => "");
+  if (staleSafetyRendered || safetyCardAfterReset.includes("STALE SAFETY RESPONSE MUST NOT RENDER AFTER RESET")) {
+    throw new Error("Late authoritative safety response repainted after reset: " + JSON.stringify({ staleSafetyRendered, safetyCardAfterReset }));
+  }
+  mark("safety_interrupt_response_reset_generation_deferred_race", { safetyRequestSeen: true, staleSafetyRendered, safetyCardAfterReset, result: "PASS" });
+
+  // Main-submit owner-latch race: reset must revoke A's latch so B can start;
+  // A's late finally must not clear B's latch while B remains pending.
+  await raceRoot.locator(".reset-btn").first().evaluate(button => button.click());
+  await raceMainInput.fill("QA main-submit race A: hold pending through reset");
+  const requestASeen = page.waitForFunction(() => (window.__guideApiRequests || []).some(r => r?.body?.query === "QA main-submit race A: hold pending through reset"), null, { timeout: 12_000 });
+  await raceMainSubmit.click({ noWaitAfter: true });
+  await requestASeen;
+  await raceRoot.locator(".reset-btn").first().evaluate(button => button.click());
+  if ((await raceAnswer.innerText()).trim()) throw new Error("Reset failed to clear pending main-query A answer surface.");
+  const resetSubmitState = await raceMainSubmit.evaluate(button => ({ disabled: button.disabled, ariaBusy: button.getAttribute("aria-busy"), loadingClass: button.classList.contains("is-loading"), label: button.getAttribute("aria-label"), visibleLabel: button.querySelector(".archive-button-label")?.textContent?.trim() || button.textContent.trim(), resetOwnerHook: typeof document.querySelector(".archive-stage-wrapper[data-guide-instance=\u0027woody\u0027")?.__USE_GUIDE_RESET_SUBMIT_OWNER__ }));
+  mark("main_submit_reset_dom_state", resetSubmitState);
+  if (resetSubmitState.disabled || resetSubmitState.loadingClass || resetSubmitState.ariaBusy !== null || resetSubmitState.label !== "Search" || resetSubmitState.visibleLabel !== "Search") throw new Error("Reset left main submit unavailable or stale accessibility/loading text: " + JSON.stringify(resetSubmitState));
+  await raceMainInput.fill("QA main-submit race B: fresh query after reset");
+  const requestBSeen = page.waitForFunction(() => (window.__guideApiRequests || []).some(r => r?.body?.query === "QA main-submit race B: fresh query after reset"), null, { timeout: 12_000 });
+  await raceMainSubmit.click({ noWaitAfter: true });
+  await requestBSeen;
+  await page.waitForTimeout(250);
+  if (!(await page.evaluate(() => typeof window.__guideMainRaceResolveB === "function"))) throw new Error("B resolver missing; B did not remain pending.");
+  await page.evaluate(() => { if (typeof window.__guideMainRaceResolveA !== "function") throw new Error("A resolver missing"); window.__guideMainRaceResolveA(); });
+  await page.waitForTimeout(700);
+  const answerAfterARelease = (await raceAnswer.innerText()).trim();
+  if (answerAfterARelease.includes("STALE MAIN QUERY A MUST NOT REAPPEAR")) throw new Error("Late A response disturbed the active UI: " + answerAfterARelease);
+  await raceMainInput.fill("QA main-submit race C: prove B latch remains owned");
+  // The disabled button correctly blocks a real visitor click while B is pending.
+  // Dispatch a synthetic submit on the form to exercise the controller's capture-
+  // phase admission guard directly; it must not reach the API while B owns the latch.
+  await raceRoot.locator("form").first().evaluate(form => form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+  await page.waitForTimeout(500);
+  const cWasRejectedWhileBPending = !(await page.evaluate(() => (window.__guideApiRequests || []).some(r => r?.body?.query === "QA main-submit race C: prove B latch remains owned")));
+  if (!cWasRejectedWhileBPending) throw new Error("C entered while B still owned submit latch; B serialization was broken.");
+  await page.evaluate(() => { if (typeof window.__guideMainRaceResolveB !== "function") throw new Error("B resolver missing"); window.__guideMainRaceResolveB(); });
+  await page.waitForFunction(() => (document.querySelector("#archive-response-text")?.innerText || "").includes("Fresh main query B answer."), null, { timeout: 12_000 });
+  const requestCSeen = page.waitForFunction(() => (window.__guideApiRequests || []).some(r => r?.body?.query === "QA main-submit race C: prove B latch remains owned"), null, { timeout: 12_000 });
+  await raceMainSubmit.click({ noWaitAfter: true });
+  await requestCSeen;
+  await page.evaluate(() => { if (typeof window.__guideMainRaceResolveC !== "function") throw new Error("C resolver missing"); window.__guideMainRaceResolveC(); });
+  await page.waitForFunction(() => (document.querySelector("#archive-response-text")?.innerText || "").includes("Fresh main query C answer."), null, { timeout: 12_000 });
+  mark("main_submit_reset_owner_latch_deferred_A_B_C_race", { requestASeen: true, requestBSeen: true, requestCSeen: true, cWasRejectedWhileBPending, answerAfterARelease, result: "PASS" });
+
 } catch (error) {
   mark("test_failed", { message: error.message, requestCount: apiRequests.length, pageErrors });
   process.exitCode = 1;
@@ -780,4 +987,3 @@ try {
 // repository copy of a separately deployed WordPress media artifact. The live
 // controller itself is exercised above; keep repository-only static checks out
 // of this browser acceptance contract.
-
