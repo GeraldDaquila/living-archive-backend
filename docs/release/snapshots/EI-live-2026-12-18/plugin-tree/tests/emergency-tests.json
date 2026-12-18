@@ -1,0 +1,481 @@
+{
+  "test_version": "0.3.0",
+  "generated_at": "2026-11-10T14:30:00Z",
+  "scope": "Top traffic country emergency routing regression",
+  "tests": [
+    {
+      "id": "PH-GENERAL-REGRESSION",
+      "country": "PH",
+      "service_need": "general_emergency",
+      "expected": [
+        "911"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "US-GENERAL-REGRESSION",
+      "country": "US",
+      "service_need": "general_emergency",
+      "expected": [
+        "911"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "DE-GENERAL-REGRESSION",
+      "country": "DE",
+      "service_need": "general_emergency",
+      "expected": [
+        "112"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "GB-GENERAL-REGRESSION",
+      "country": "GB",
+      "service_need": "general_emergency",
+      "expected": [
+        "999"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "CA-GENERAL-REGRESSION",
+      "country": "CA",
+      "service_need": "general_emergency",
+      "expected": [
+        "911"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "AU-GENERAL-REGRESSION",
+      "country": "AU",
+      "service_need": "general_emergency",
+      "expected": [
+        "000"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "SG-GENERAL-REGRESSION",
+      "country": "SG",
+      "service_need": "general_emergency",
+      "expected": [
+        "999"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "HK-GENERAL-REGRESSION",
+      "country": "HK",
+      "service_need": "general_emergency",
+      "expected": [
+        "999"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "NL-GENERAL-REGRESSION",
+      "country": "NL",
+      "service_need": "general_emergency",
+      "expected": [
+        "112"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "MX-GENERAL-REGRESSION",
+      "country": "MX",
+      "service_need": "general_emergency",
+      "expected": [
+        "911"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "FR-GENERAL-REGRESSION",
+      "country": "FR",
+      "service_need": "general_emergency",
+      "expected": [
+        "112"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "ES-GENERAL-REGRESSION",
+      "country": "ES",
+      "service_need": "general_emergency",
+      "expected": [
+        "112"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "RO-GENERAL-REGRESSION",
+      "country": "RO",
+      "service_need": "general_emergency",
+      "expected": [
+        "112"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "ZA-GENERAL-REGRESSION",
+      "country": "ZA",
+      "service_need": "general_emergency",
+      "expected": [
+        "112"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "IN-GENERAL-REGRESSION",
+      "country": "IN",
+      "service_need": "general_emergency",
+      "expected": [
+        "112"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "BE-GENERAL-REGRESSION",
+      "country": "BE",
+      "service_need": "general_emergency",
+      "expected": [
+        "112"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "BR-GENERAL-REGRESSION",
+      "country": "BR",
+      "service_need": "general_emergency",
+      "expected": [
+        "190 / 192"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "SE-GENERAL-REGRESSION",
+      "country": "SE",
+      "service_need": "general_emergency",
+      "expected": [
+        "112"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "JP-GENERAL-REGRESSION",
+      "country": "JP",
+      "service_need": "general_emergency",
+      "expected": [
+        "110 / 119"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "IT-GENERAL-REGRESSION",
+      "country": "IT",
+      "service_need": "general_emergency",
+      "expected": [
+        "112"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "PK-GENERAL-REGRESSION",
+      "country": "PK",
+      "service_need": "general_emergency",
+      "expected": [
+        "15 / 1122"
+      ],
+      "expected_verification": "needs_review"
+    },
+    {
+      "id": "IL-GENERAL-REGRESSION",
+      "country": "IL",
+      "service_need": "general_emergency",
+      "expected": [
+        "100 / 101"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "ID-GENERAL-REGRESSION",
+      "country": "ID",
+      "service_need": "general_emergency",
+      "expected": [
+        "112 / 119"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "DK-GENERAL-REGRESSION",
+      "country": "DK",
+      "service_need": "general_emergency",
+      "expected": [
+        "112"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "TH-GENERAL-REGRESSION",
+      "country": "TH",
+      "service_need": "general_emergency",
+      "expected": [
+        "191 / 1669"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "VN-GENERAL-REGRESSION",
+      "country": "VN",
+      "service_need": "general_emergency",
+      "expected": [
+        "113 / 115"
+      ],
+      "expected_verification": "needs_review"
+    },
+    {
+      "id": "PL-GENERAL-REGRESSION",
+      "country": "PL",
+      "service_need": "general_emergency",
+      "expected": [
+        "112"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "IE-GENERAL-REGRESSION",
+      "country": "IE",
+      "service_need": "general_emergency",
+      "expected": [
+        "112 / 999"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "CH-GENERAL-REGRESSION",
+      "country": "CH",
+      "service_need": "general_emergency",
+      "expected": [
+        "112 / 144"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "NG-GENERAL-REGRESSION",
+      "country": "NG",
+      "service_need": "general_emergency",
+      "expected": [
+        "112"
+      ],
+      "expected_verification": "needs_review"
+    },
+    {
+      "id": "AT-GENERAL-REGRESSION",
+      "country": "AT",
+      "service_need": "general_emergency",
+      "expected": [
+        "112 / 144"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "NZ-GENERAL-REGRESSION",
+      "country": "NZ",
+      "service_need": "general_emergency",
+      "expected": [
+        "111"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "PT-GENERAL-REGRESSION",
+      "country": "PT",
+      "service_need": "general_emergency",
+      "expected": [
+        "112"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "KE-GENERAL-REGRESSION",
+      "country": "KE",
+      "service_need": "general_emergency",
+      "expected": [
+        "999 / 112"
+      ],
+      "expected_verification": "needs_review"
+    },
+    {
+      "id": "AE-GENERAL-REGRESSION",
+      "country": "AE",
+      "service_need": "general_emergency",
+      "expected": [
+        "999 / 998"
+      ],
+      "expected_verification": "needs_review"
+    },
+    {
+      "id": "FI-GENERAL-REGRESSION",
+      "country": "FI",
+      "service_need": "general_emergency",
+      "expected": [
+        "112"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "MY-GENERAL-REGRESSION",
+      "country": "MY",
+      "service_need": "general_emergency",
+      "expected": [
+        "999"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "CO-GENERAL-REGRESSION",
+      "country": "CO",
+      "service_need": "general_emergency",
+      "expected": [
+        "123"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "UG-GENERAL-REGRESSION",
+      "country": "UG",
+      "service_need": "general_emergency",
+      "expected": [
+        "999 / 112"
+      ],
+      "expected_verification": "needs_review"
+    },
+    {
+      "id": "BJ-GENERAL-REGRESSION",
+      "country": "BJ",
+      "service_need": "general_emergency",
+      "expected": [
+        "117 / 118 / 112"
+      ],
+      "expected_verification": "needs_review"
+    },
+    {
+      "id": "NO-GENERAL-REGRESSION",
+      "country": "NO",
+      "service_need": "general_emergency",
+      "expected": [
+        "113 / 112"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "RU-GENERAL-REGRESSION",
+      "country": "RU",
+      "service_need": "general_emergency",
+      "expected": [
+        "112"
+      ],
+      "expected_verification": "needs_review"
+    },
+    {
+      "id": "AR-GENERAL-REGRESSION",
+      "country": "AR",
+      "service_need": "general_emergency",
+      "expected": [
+        "911 / 107"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "TR-GENERAL-REGRESSION",
+      "country": "TR",
+      "service_need": "general_emergency",
+      "expected": [
+        "112"
+      ],
+      "expected_verification": "needs_review"
+    },
+    {
+      "id": "SI-GENERAL-REGRESSION",
+      "country": "SI",
+      "service_need": "general_emergency",
+      "expected": [
+        "112"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "RS-GENERAL-REGRESSION",
+      "country": "RS",
+      "service_need": "general_emergency",
+      "expected": [
+        "192 / 194"
+      ],
+      "expected_verification": "needs_review"
+    },
+    {
+      "id": "PE-GENERAL-REGRESSION",
+      "country": "PE",
+      "service_need": "general_emergency",
+      "expected": [
+        "105 / 116"
+      ],
+      "expected_verification": "verified"
+    },
+    {
+      "id": "GH-GENERAL-REGRESSION",
+      "country": "GH",
+      "service_need": "general_emergency",
+      "expected": [
+        "112"
+      ],
+      "expected_verification": "needs_review"
+    },
+    {
+      "id": "EC-GENERAL-REGRESSION",
+      "country": "EC",
+      "service_need": "general_emergency",
+      "expected": [
+        "911"
+      ],
+      "expected_verification": "needs_review"
+    },
+    {
+      "id": "TT-GENERAL-REGRESSION",
+      "country": "TT",
+      "service_need": "general_emergency",
+      "expected": [
+        "999 / 811"
+      ],
+      "expected_verification": "needs_review"
+    },
+    {
+      "id": "UNKNOWN-GENERAL-REGRESSION",
+      "country": null,
+      "service_need": "general_emergency",
+      "expected_status": "LOCATION_REQUIRED"
+    },
+    {
+      "id": "REFUSED-GENERAL-REGRESSION",
+      "country": null,
+      "service_need": "general_emergency",
+      "refused": true,
+      "expected_status": "FALLBACK_GENERAL_EMERGENCY"
+    }
+  ],
+  "presentation_policy": {
+    "immediate_emergency": [
+      "prefer unified emergency number",
+      "otherwise prefer medical or ambulance route",
+      "do not present police/fire alternatives by default"
+    ],
+    "crisis_support": [
+      "present separately when a verified national crisis resource exists",
+      "one primary route at a time"
+    ]
+  }
+}

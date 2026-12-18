@@ -1,0 +1,4112 @@
+{
+  "registry_version": "2026.11.10.004",
+  "schema_version": "0.1",
+  "published_at": "2026-11-10T14:00:00Z",
+  "signature_required": false,
+  "countries": [
+    {
+      "country_id": "PH",
+      "iso2": "PH",
+      "name": "Philippines",
+      "emergency_architecture_id": "PH-INTEGRATED-911",
+      "status": "active",
+      "aliases": [
+        "PH",
+        "PHILIPPINES",
+        "REPUBLIC OF THE PHILIPPINES"
+      ]
+    },
+    {
+      "country_id": "US",
+      "iso2": "US",
+      "name": "United States",
+      "emergency_architecture_id": "US-DECENTRALIZED-911",
+      "status": "active",
+      "aliases": [
+        "US",
+        "USA",
+        "UNITED STATES",
+        "UNITED STATES OF AMERICA"
+      ]
+    },
+    {
+      "country_id": "DE",
+      "iso2": "DE",
+      "name": "Germany",
+      "emergency_architecture_id": "DE-INTEGRATED-112",
+      "status": "active",
+      "aliases": [
+        "DE",
+        "GERMANY",
+        "FEDERAL REPUBLIC OF GERMANY"
+      ]
+    },
+    {
+      "country_id": "CN",
+      "iso2": "CN",
+      "name": "China",
+      "emergency_architecture_id": "CN-MULTI-NUMBER",
+      "status": "active",
+      "aliases": [
+        "CN",
+        "CHINA",
+        "PEOPLE'S REPUBLIC OF CHINA",
+        "PRC"
+      ]
+    },
+    {
+      "country_id": "GB",
+      "iso2": "GB",
+      "name": "United Kingdom",
+      "emergency_architecture_id": "GB-HYBRID-999-112",
+      "status": "active",
+      "aliases": [
+        "GB",
+        "UK",
+        "UNITED KINGDOM",
+        "GREAT BRITAIN",
+        "UNITED KINGDOM OF GREAT BRITAIN AND NORTHERN IRELAND"
+      ]
+    },
+    {
+      "country_id": "CA",
+      "iso2": "CA",
+      "name": "Canada",
+      "emergency_architecture_id": "CA-INTEGRATED-911-988",
+      "status": "active",
+      "aliases": [
+        "CA",
+        "CANADA"
+      ]
+    },
+    {
+      "country_id": "AU",
+      "iso2": "AU",
+      "name": "Australia",
+      "emergency_architecture_id": "AU-DUAL",
+      "status": "active",
+      "aliases": [
+        "AU",
+        "Australia",
+        "Australia"
+      ]
+    },
+    {
+      "country_id": "SG",
+      "iso2": "SG",
+      "name": "Singapore",
+      "emergency_architecture_id": "SG-DUAL",
+      "status": "active",
+      "aliases": [
+        "SG",
+        "Singapore",
+        "Singapore"
+      ]
+    },
+    {
+      "country_id": "HK",
+      "iso2": "HK",
+      "name": "Hong Kong SAR China",
+      "emergency_architecture_id": "HK-DUAL",
+      "status": "active",
+      "aliases": [
+        "HK",
+        "Hong Kong SAR China",
+        "Hong Kong",
+        "Hong Kong SAR"
+      ]
+    },
+    {
+      "country_id": "NL",
+      "iso2": "NL",
+      "name": "Netherlands",
+      "emergency_architecture_id": "NL-DUAL",
+      "status": "active",
+      "aliases": [
+        "NL",
+        "Netherlands",
+        "Netherlands",
+        "The Netherlands"
+      ]
+    },
+    {
+      "country_id": "MX",
+      "iso2": "MX",
+      "name": "Mexico",
+      "emergency_architecture_id": "MX-DUAL",
+      "status": "active",
+      "aliases": [
+        "MX",
+        "Mexico",
+        "Mexico",
+        "México"
+      ]
+    },
+    {
+      "country_id": "FR",
+      "iso2": "FR",
+      "name": "France",
+      "emergency_architecture_id": "FR-DUAL",
+      "status": "active",
+      "aliases": [
+        "FR",
+        "France",
+        "France"
+      ]
+    },
+    {
+      "country_id": "ES",
+      "iso2": "ES",
+      "name": "Spain",
+      "emergency_architecture_id": "ES-DUAL",
+      "status": "active",
+      "aliases": [
+        "ES",
+        "Spain",
+        "Spain",
+        "España"
+      ]
+    },
+    {
+      "country_id": "RO",
+      "iso2": "RO",
+      "name": "Romania",
+      "emergency_architecture_id": "RO-EMERGENCY",
+      "status": "active",
+      "aliases": [
+        "RO",
+        "Romania",
+        "Romania"
+      ]
+    },
+    {
+      "country_id": "ZA",
+      "iso2": "ZA",
+      "name": "South Africa",
+      "emergency_architecture_id": "ZA-MULTI",
+      "status": "active",
+      "aliases": [
+        "ZA",
+        "South Africa"
+      ]
+    },
+    {
+      "country_id": "IN",
+      "iso2": "IN",
+      "name": "India",
+      "emergency_architecture_id": "IN-MULTI",
+      "status": "active",
+      "aliases": [
+        "IN",
+        "India"
+      ]
+    },
+    {
+      "country_id": "BE",
+      "iso2": "BE",
+      "name": "Belgium",
+      "emergency_architecture_id": "BE-MULTI",
+      "status": "active",
+      "aliases": [
+        "BE",
+        "Belgium"
+      ]
+    },
+    {
+      "country_id": "BR",
+      "iso2": "BR",
+      "name": "Brazil",
+      "emergency_architecture_id": "BR-MULTI",
+      "status": "active",
+      "aliases": [
+        "BR",
+        "Brazil"
+      ]
+    },
+    {
+      "country_id": "SE",
+      "iso2": "SE",
+      "name": "Sweden",
+      "emergency_architecture_id": "SE-MULTI",
+      "status": "active",
+      "aliases": [
+        "SE",
+        "Sweden"
+      ]
+    },
+    {
+      "country_id": "JP",
+      "iso2": "JP",
+      "name": "Japan",
+      "emergency_architecture_id": "JP-MULTI",
+      "status": "active",
+      "aliases": [
+        "JP",
+        "Japan"
+      ]
+    },
+    {
+      "country_id": "IT",
+      "iso2": "IT",
+      "name": "Italy",
+      "emergency_architecture_id": "IT-MULTI",
+      "status": "active",
+      "aliases": [
+        "IT",
+        "Italy"
+      ]
+    },
+    {
+      "country_id": "PK",
+      "iso2": "PK",
+      "name": "Pakistan",
+      "emergency_architecture_id": "PK-MULTI",
+      "status": "active",
+      "aliases": [
+        "PK",
+        "Pakistan"
+      ]
+    },
+    {
+      "country_id": "IL",
+      "iso2": "IL",
+      "name": "Israel",
+      "emergency_architecture_id": "IL-MULTI",
+      "status": "active",
+      "aliases": [
+        "IL",
+        "Israel"
+      ]
+    },
+    {
+      "country_id": "ID",
+      "iso2": "ID",
+      "name": "Indonesia",
+      "emergency_architecture_id": "ID-MULTI",
+      "status": "active",
+      "aliases": [
+        "ID",
+        "Indonesia"
+      ]
+    },
+    {
+      "country_id": "DK",
+      "iso2": "DK",
+      "name": "Denmark",
+      "emergency_architecture_id": "DK-MULTI",
+      "status": "active",
+      "aliases": [
+        "DK",
+        "Denmark"
+      ]
+    },
+    {
+      "country_id": "TH",
+      "iso2": "TH",
+      "name": "Thailand",
+      "emergency_architecture_id": "TH-MULTI",
+      "status": "active",
+      "aliases": [
+        "TH",
+        "Thailand"
+      ]
+    },
+    {
+      "country_id": "VN",
+      "iso2": "VN",
+      "name": "Vietnam",
+      "emergency_architecture_id": "VN-MULTI",
+      "status": "active",
+      "aliases": [
+        "VN",
+        "Vietnam"
+      ]
+    },
+    {
+      "country_id": "PL",
+      "iso2": "PL",
+      "name": "Poland",
+      "emergency_architecture_id": "PL-MULTI",
+      "status": "active",
+      "aliases": [
+        "PL",
+        "Poland"
+      ]
+    },
+    {
+      "country_id": "IE",
+      "iso2": "IE",
+      "name": "Ireland",
+      "emergency_architecture_id": "IE-MULTI",
+      "status": "active",
+      "aliases": [
+        "IE",
+        "Ireland"
+      ]
+    },
+    {
+      "country_id": "CH",
+      "iso2": "CH",
+      "name": "Switzerland",
+      "emergency_architecture_id": "CH-MULTI",
+      "status": "active",
+      "aliases": [
+        "CH",
+        "Switzerland"
+      ]
+    },
+    {
+      "country_id": "NG",
+      "iso2": "NG",
+      "name": "Nigeria",
+      "emergency_architecture_id": "NG-MULTI",
+      "status": "active",
+      "aliases": [
+        "NG",
+        "Nigeria"
+      ]
+    },
+    {
+      "country_id": "AT",
+      "iso2": "AT",
+      "name": "Austria",
+      "emergency_architecture_id": "AT-MULTI",
+      "status": "active",
+      "aliases": [
+        "AT",
+        "Austria"
+      ]
+    },
+    {
+      "country_id": "NZ",
+      "iso2": "NZ",
+      "name": "New Zealand",
+      "emergency_architecture_id": "NZ-MULTI",
+      "status": "active",
+      "aliases": [
+        "NZ",
+        "New Zealand"
+      ]
+    },
+    {
+      "country_id": "PT",
+      "iso2": "PT",
+      "name": "Portugal",
+      "emergency_architecture_id": "PT-MULTI",
+      "status": "active",
+      "aliases": [
+        "PT",
+        "Portugal"
+      ]
+    },
+    {
+      "country_id": "KE",
+      "iso2": "KE",
+      "name": "Kenya",
+      "emergency_architecture_id": "KE-MULTI",
+      "status": "active",
+      "aliases": [
+        "KE",
+        "Kenya"
+      ]
+    },
+    {
+      "country_id": "AE",
+      "iso2": "AE",
+      "name": "United Arab Emirates",
+      "emergency_architecture_id": "AE-MULTI",
+      "status": "active",
+      "aliases": [
+        "AE",
+        "United Arab Emirates"
+      ]
+    },
+    {
+      "country_id": "FI",
+      "iso2": "FI",
+      "name": "Finland",
+      "emergency_architecture_id": "FI-MULTI",
+      "status": "active",
+      "aliases": [
+        "FI",
+        "Finland"
+      ]
+    },
+    {
+      "country_id": "MY",
+      "iso2": "MY",
+      "name": "Malaysia",
+      "emergency_architecture_id": "MY-MULTI",
+      "status": "active",
+      "aliases": [
+        "MY",
+        "Malaysia"
+      ]
+    },
+    {
+      "country_id": "CO",
+      "iso2": "CO",
+      "name": "Colombia",
+      "emergency_architecture_id": "CO-MULTI",
+      "status": "active",
+      "aliases": [
+        "CO",
+        "Colombia"
+      ]
+    },
+    {
+      "country_id": "UG",
+      "iso2": "UG",
+      "name": "Uganda",
+      "emergency_architecture_id": "UG-MULTI",
+      "status": "active",
+      "aliases": [
+        "UG",
+        "Uganda"
+      ]
+    },
+    {
+      "country_id": "BJ",
+      "iso2": "BJ",
+      "name": "Benin",
+      "emergency_architecture_id": "BJ-MULTI",
+      "status": "active",
+      "aliases": [
+        "BJ",
+        "Benin"
+      ]
+    },
+    {
+      "country_id": "NO",
+      "iso2": "NO",
+      "name": "Norway",
+      "emergency_architecture_id": "NO-MULTI",
+      "status": "active",
+      "aliases": [
+        "NO",
+        "Norway"
+      ]
+    },
+    {
+      "country_id": "RU",
+      "iso2": "RU",
+      "name": "Russia",
+      "emergency_architecture_id": "RU-MULTI",
+      "status": "active",
+      "aliases": [
+        "RU",
+        "Russia"
+      ]
+    },
+    {
+      "country_id": "AR",
+      "iso2": "AR",
+      "name": "Argentina",
+      "emergency_architecture_id": "AR-MULTI",
+      "status": "active",
+      "aliases": [
+        "AR",
+        "Argentina"
+      ]
+    },
+    {
+      "country_id": "TR",
+      "iso2": "TR",
+      "name": "Türkiye",
+      "emergency_architecture_id": "TR-MULTI",
+      "status": "active",
+      "aliases": [
+        "TR",
+        "Türkiye",
+        "Turkey",
+        "Türkiye"
+      ]
+    },
+    {
+      "country_id": "SI",
+      "iso2": "SI",
+      "name": "Slovenia",
+      "emergency_architecture_id": "SI-MULTI",
+      "status": "active",
+      "aliases": [
+        "SI",
+        "Slovenia"
+      ]
+    },
+    {
+      "country_id": "RS",
+      "iso2": "RS",
+      "name": "Serbia",
+      "emergency_architecture_id": "RS-MULTI",
+      "status": "active",
+      "aliases": [
+        "RS",
+        "Serbia"
+      ]
+    },
+    {
+      "country_id": "PE",
+      "iso2": "PE",
+      "name": "Peru",
+      "emergency_architecture_id": "PE-MULTI",
+      "status": "active",
+      "aliases": [
+        "PE",
+        "Peru"
+      ]
+    },
+    {
+      "country_id": "GH",
+      "iso2": "GH",
+      "name": "Ghana",
+      "emergency_architecture_id": "GH-MULTI",
+      "status": "active",
+      "aliases": [
+        "GH",
+        "Ghana"
+      ]
+    },
+    {
+      "country_id": "EC",
+      "iso2": "EC",
+      "name": "Ecuador",
+      "emergency_architecture_id": "EC-MULTI",
+      "status": "active",
+      "aliases": [
+        "EC",
+        "Ecuador"
+      ]
+    },
+    {
+      "country_id": "TT",
+      "iso2": "TT",
+      "name": "Trinidad and Tobago",
+      "emergency_architecture_id": "TT-MULTI",
+      "status": "active",
+      "aliases": [
+        "TT",
+        "Trinidad and Tobago"
+      ]
+    }
+  ],
+  "architectures": [
+    {
+      "architecture_id": "PH-INTEGRATED-911",
+      "architecture_type": "integrated",
+      "centralization": "national_with_regional_operations",
+      "service_selection": "central_dispatch",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ]
+    },
+    {
+      "architecture_id": "US-DECENTRALIZED-911",
+      "architecture_type": "decentralized",
+      "centralization": "decentralized",
+      "service_selection": "operator_selects_service",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical"
+      ]
+    },
+    {
+      "architecture_id": "DE-INTEGRATED-112",
+      "architecture_type": "integrated",
+      "centralization": "national_with_regional_operations",
+      "service_selection": "central_dispatch",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "medical",
+        "fire"
+      ]
+    },
+    {
+      "architecture_id": "CN-MULTI-NUMBER",
+      "architecture_type": "multi_number",
+      "centralization": "mixed",
+      "service_selection": "caller_selects_service",
+      "supports_multiple_services": false,
+      "services": [
+        "police",
+        "fire",
+        "medical",
+        "traffic"
+      ]
+    },
+    {
+      "architecture_id": "GB-HYBRID-999-112",
+      "architecture_type": "hybrid",
+      "centralization": "national_with_regional_operations",
+      "service_selection": "operator_selects_service",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ]
+    },
+    {
+      "architecture_id": "CA-INTEGRATED-911-988",
+      "architecture_type": "integrated_dual_service",
+      "centralization": "national_with_provincial_territorial_context",
+      "service_selection": "911_immediate_danger_988_suicide_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue",
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis"
+      ]
+    },
+    {
+      "architecture_id": "AU-DUAL",
+      "architecture_type": "integrated_dual_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue",
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ]
+    },
+    {
+      "architecture_id": "SG-DUAL",
+      "architecture_type": "integrated_dual_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue",
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ]
+    },
+    {
+      "architecture_id": "HK-DUAL",
+      "architecture_type": "integrated_dual_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue",
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ]
+    },
+    {
+      "architecture_id": "NL-DUAL",
+      "architecture_type": "integrated_dual_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue",
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ]
+    },
+    {
+      "architecture_id": "MX-DUAL",
+      "architecture_type": "integrated_dual_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue",
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ]
+    },
+    {
+      "architecture_id": "FR-DUAL",
+      "architecture_type": "integrated_dual_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue",
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ]
+    },
+    {
+      "architecture_id": "ES-DUAL",
+      "architecture_type": "integrated_dual_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue",
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ]
+    },
+    {
+      "architecture_id": "RO-EMERGENCY",
+      "architecture_type": "integrated_dual_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ]
+    },
+    {
+      "architecture_id": "ZA-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "IN-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "BE-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "BR-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "SE-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "JP-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "IT-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "PK-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "IL-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "ID-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "DK-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "TH-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "VN-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "PL-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "IE-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "CH-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "NG-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "AT-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "NZ-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "PT-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "KE-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "AE-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "FI-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "MY-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "CO-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "UG-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "BJ-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "NO-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "RU-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "AR-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "TR-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "SI-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "RS-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "PE-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "GH-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "EC-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    },
+    {
+      "architecture_id": "TT-MULTI",
+      "architecture_type": "national_multi_service",
+      "centralization": "national",
+      "service_selection": "emergency_and_crisis",
+      "supports_multiple_services": true,
+      "services": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "crisis_support",
+        "mental_health_support"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "resource_id": "PH-911-GENERAL",
+      "country_id": "PH",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Unified 911 Emergency Hotline",
+      "number": "911",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "central_dispatch",
+      "verification_id": "VER-PH-911-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "US-911-GENERAL",
+      "country_id": "US",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical"
+      ],
+      "display_name": "911 Emergency Services",
+      "number": "911",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "regional_dispatch",
+      "verification_id": "VER-US-911-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "DE-112-EMERGENCY",
+      "country_id": "DE",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "medical",
+        "fire"
+      ],
+      "display_name": "Emergency Services",
+      "number": "112",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "central_dispatch",
+      "verification_id": "VER-DE-112-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "CN-110-POLICE",
+      "country_id": "CN",
+      "region_id": null,
+      "service_types": [
+        "police"
+      ],
+      "display_name": "Police Emergency",
+      "number": "110",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "regional_dispatch",
+      "verification_id": "VER-CN-110-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "CN-119-FIRE",
+      "country_id": "CN",
+      "region_id": null,
+      "service_types": [
+        "fire",
+        "rescue"
+      ],
+      "display_name": "Fire and Rescue",
+      "number": "119",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "regional_dispatch",
+      "verification_id": "VER-CN-119-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "CN-120-MEDICAL",
+      "country_id": "CN",
+      "region_id": null,
+      "service_types": [
+        "medical"
+      ],
+      "display_name": "Emergency Medical Rescue",
+      "number": "120",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "regional_dispatch",
+      "verification_id": "VER-CN-120-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "CN-122-TRAFFIC",
+      "country_id": "CN",
+      "region_id": null,
+      "service_types": [
+        "traffic"
+      ],
+      "display_name": "Traffic Accident Police",
+      "number": "122",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "regional_dispatch",
+      "verification_id": "VER-CN-122-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "GB-999-EMERGENCY",
+      "country_id": "GB",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "999",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "equivalent",
+      "equivalence_group": "GB-EMERGENCY",
+      "routing_model": "central_dispatch",
+      "verification_id": "VER-GB-999-112-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "GB-112-EMERGENCY",
+      "country_id": "GB",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "112",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "equivalent",
+      "equivalence_group": "GB-EMERGENCY",
+      "routing_model": "central_dispatch",
+      "verification_id": "VER-GB-999-112-2026",
+      "presentation_priority": 90,
+      "status": "active"
+    },
+    {
+      "resource_id": "PH-NCMH-CRISIS-24-7",
+      "country_id": "PH",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "National Center for Mental Health Crisis Hotline",
+      "number": "0917-899-8727",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "direct_support",
+      "verification_id": "VER-PH-NCMH-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "CA-911-GENERAL",
+      "country_id": "CA",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "911 Emergency Services",
+      "number": "911",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "regional_dispatch",
+      "verification_id": "VER-CA-911-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "CA-988-SUICIDE-CRISIS",
+      "country_id": "CA",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "9-8-8 Suicide Crisis Helpline",
+      "number": "988",
+      "access_method": "telephone_and_text",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_crisis_support",
+      "verification_id": "VER-CA-988-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "AU-000-EMERGENCY",
+      "country_id": "AU",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Triple Zero (000)",
+      "number": "000",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "AU-EM-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "AU-LIFELINE",
+      "country_id": "AU",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "Lifeline",
+      "number": "13 11 14",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "AU-EM-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "SG-999-EMERGENCY",
+      "country_id": "SG",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Police Emergency",
+      "number": "999",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "SG-EM-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "SG-995-MEDICAL",
+      "country_id": "SG",
+      "region_id": null,
+      "service_types": [
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Medical Services",
+      "number": "995",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "SG-EM-2026",
+      "presentation_priority": 99,
+      "status": "active"
+    },
+    {
+      "resource_id": "SG-MINDLINE-1771",
+      "country_id": "SG",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "national mindline",
+      "number": "1771",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "SG-EM-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "SG-SOS-1767",
+      "country_id": "SG",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "Samaritans of Singapore",
+      "number": "1767",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "SG-EM-2026",
+      "presentation_priority": 94,
+      "status": "active"
+    },
+    {
+      "resource_id": "HK-999-EMERGENCY",
+      "country_id": "HK",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "999",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "HK-EM-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "HK-MH-18111",
+      "country_id": "HK",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "Mental Health Support Hotline",
+      "number": "18111",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "HK-EM-2026",
+      "presentation_priority": 96,
+      "status": "active"
+    },
+    {
+      "resource_id": "HK-SPS-23820000",
+      "country_id": "HK",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "Suicide Prevention Services",
+      "number": "2382 0000",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "HK-EM-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "NL-112-EMERGENCY",
+      "country_id": "NL",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "112",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "NL-EM-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "NL-113-CRISIS",
+      "country_id": "NL",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "113 Suicide Prevention",
+      "number": "113",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "NL-EM-2026",
+      "presentation_priority": 96,
+      "status": "active"
+    },
+    {
+      "resource_id": "NL-0800-0113",
+      "country_id": "NL",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "113 Suicide Prevention (free)",
+      "number": "0800-0113",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "NL-EM-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "MX-911-EMERGENCY",
+      "country_id": "MX",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "911 Emergency Services",
+      "number": "911",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "MX-EM-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "MX-LINEA-VIDA",
+      "country_id": "MX",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "Línea de la Vida",
+      "number": "800-911-2000",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "MX-EM-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "FR-112-EMERGENCY",
+      "country_id": "FR",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "European Emergency Number",
+      "number": "112",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "FR-EM-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "FR-3114-SUICIDE",
+      "country_id": "FR",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "National Suicide Prevention Number",
+      "number": "3114",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "FR-EM-2026",
+      "presentation_priority": 96,
+      "status": "active"
+    },
+    {
+      "resource_id": "ES-112-EMERGENCY",
+      "country_id": "ES",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "112",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "ES-EM-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "ES-024-SUICIDE",
+      "country_id": "ES",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "024 Suicide Behaviour Support Line",
+      "number": "024",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "ES-EM-2026",
+      "presentation_priority": 96,
+      "status": "active"
+    },
+    {
+      "resource_id": "RO-112-EMERGENCY",
+      "country_id": "RO",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Service",
+      "number": "112",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "RO-EM-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "US-988-SUICIDE-CRISIS",
+      "country_id": "US",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "988 Suicide & Crisis Lifeline",
+      "number": "988",
+      "access_method": "telephone_and_text",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "US-CRISIS-2026",
+      "presentation_priority": 96,
+      "status": "active"
+    },
+    {
+      "resource_id": "GB-SAMARITANS-116123",
+      "country_id": "GB",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "Samaritans",
+      "number": "116 123",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "GB-CRISIS-2026",
+      "presentation_priority": 96,
+      "status": "active"
+    },
+    {
+      "resource_id": "DE-TELEFONSEELSORGE-116123",
+      "country_id": "DE",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "TelefonSeelsorge",
+      "number": "116 123",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "DE-CRISIS-2026",
+      "presentation_priority": 96,
+      "status": "active"
+    },
+    {
+      "resource_id": "ZA-EMERGENCY",
+      "country_id": "ZA",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "112",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "ZA-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "ZA-CRISIS",
+      "country_id": "ZA",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "SADAG Suicide Crisis Helpline",
+      "number": "0800 567 567",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "ZA-EI-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "IN-EMERGENCY",
+      "country_id": "IN",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "112",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "IN-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "IN-CRISIS",
+      "country_id": "IN",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "Tele-MANAS",
+      "number": "14416",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "IN-EI-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "BE-EMERGENCY",
+      "country_id": "BE",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "112",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "BE-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "BE-CRISIS",
+      "country_id": "BE",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "Suicide prevention helpline",
+      "number": "1813",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "BE-EI-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "BR-EMERGENCY",
+      "country_id": "BR",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "190 / 192",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "BR-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "BR-CRISIS",
+      "country_id": "BR",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "CVV",
+      "number": "188",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "BR-EI-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "SE-EMERGENCY",
+      "country_id": "SE",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "112",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "SE-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "SE-CRISIS",
+      "country_id": "SE",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "Mind Självmordslinjen",
+      "number": "90101",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "SE-EI-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "JP-EMERGENCY",
+      "country_id": "JP",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "110 / 119",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "JP-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "JP-CRISIS",
+      "country_id": "JP",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "Inochi SOS",
+      "number": "0120-061-338",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "JP-EI-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "IT-EMERGENCY",
+      "country_id": "IT",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "112",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "IT-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "IT-CRISIS",
+      "country_id": "IT",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "Telefono Amico Italia",
+      "number": "02 99777",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "IT-EI-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "PK-EMERGENCY",
+      "country_id": "PK",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "15 / 1122",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "PK-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "IL-EMERGENCY",
+      "country_id": "IL",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "100 / 101",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "IL-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "IL-CRISIS",
+      "country_id": "IL",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "ERAN Emotional First Aid",
+      "number": "1201",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "IL-EI-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "ID-EMERGENCY",
+      "country_id": "ID",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "112 / 119",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "ID-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "ID-CRISIS",
+      "country_id": "ID",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "Healing119.id",
+      "number": "119 ext. 8",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "ID-EI-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "DK-EMERGENCY",
+      "country_id": "DK",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "112",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "DK-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "DK-CRISIS",
+      "country_id": "DK",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "Livslinien",
+      "number": "70 201 201",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "DK-EI-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "TH-EMERGENCY",
+      "country_id": "TH",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "191 / 1669",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "TH-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "TH-CRISIS",
+      "country_id": "TH",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "Mental Health Hotline",
+      "number": "1323",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "TH-EI-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "VN-EMERGENCY",
+      "country_id": "VN",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "112 / 113 / 114 / 115",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "VN-EI-2026",
+      "presentation_priority": 100,
+      "status": "active",
+      "name": "National Emergency and Emergency Services"
+    },
+    {
+      "resource_id": "PL-EMERGENCY",
+      "country_id": "PL",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "112",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "PL-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "PL-CRISIS",
+      "country_id": "PL",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "Crisis support line",
+      "number": "116 123",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "PL-EI-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "IE-EMERGENCY",
+      "country_id": "IE",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "112 / 999",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "IE-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "IE-CRISIS",
+      "country_id": "IE",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "Samaritans Ireland",
+      "number": "116 123",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "IE-EI-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "CH-EMERGENCY",
+      "country_id": "CH",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "112 / 144",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "CH-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "CH-CRISIS",
+      "country_id": "CH",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "Die Dargebotene Hand",
+      "number": "143",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "CH-EI-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "NG-EMERGENCY",
+      "country_id": "NG",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "112",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "NG-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "AT-EMERGENCY",
+      "country_id": "AT",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "112 / 144",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "AT-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "AT-CRISIS",
+      "country_id": "AT",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "Telephone Counselling Service",
+      "number": "142",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "AT-EI-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "NZ-EMERGENCY",
+      "country_id": "NZ",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "111",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "NZ-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "NZ-CRISIS",
+      "country_id": "NZ",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "Need to Talk?",
+      "number": "1737",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "NZ-EI-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "PT-EMERGENCY",
+      "country_id": "PT",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "112",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "PT-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "PT-CRISIS",
+      "country_id": "PT",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "SNS 24 psychological support",
+      "number": "808 24 24 24",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "PT-EI-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "KE-EMERGENCY",
+      "country_id": "KE",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "999 / 112",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "KE-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "AE-EMERGENCY",
+      "country_id": "AE",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "999 / 998 / 997",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "AE-EI-2026",
+      "presentation_priority": 100,
+      "status": "active",
+      "name": "Emergency Services"
+    },
+    {
+      "resource_id": "FI-EMERGENCY",
+      "country_id": "FI",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "112",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "FI-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "FI-CRISIS",
+      "country_id": "FI",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "MIELI Crisis Helpline",
+      "number": "09 2525 0111",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "FI-EI-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "MY-EMERGENCY",
+      "country_id": "MY",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "999",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "MY-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "MY-CRISIS",
+      "country_id": "MY",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "Talian HEAL",
+      "number": "15555",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "MY-EI-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "CO-EMERGENCY",
+      "country_id": "CO",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "123",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "CO-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "CO-CRISIS",
+      "country_id": "CO",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "Línea 106",
+      "number": "106",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "CO-EI-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "UG-EMERGENCY",
+      "country_id": "UG",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "999 / 112",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "UG-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "BJ-EMERGENCY",
+      "country_id": "BJ",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "112 (medical/SAMU) / 117 (police) / 118 (fire and rescue)",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "BJ-EI-2026",
+      "presentation_priority": 100,
+      "status": "active",
+      "name": "Emergency Services"
+    },
+    {
+      "resource_id": "NO-EMERGENCY",
+      "country_id": "NO",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "113 / 112",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "NO-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "NO-CRISIS",
+      "country_id": "NO",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "Mental Helse Help Line",
+      "number": "116 123",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "NO-EI-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "RU-EMERGENCY",
+      "country_id": "RU",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "112",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "RU-EI-2026",
+      "presentation_priority": 100,
+      "status": "active",
+      "name": "Unified Emergency Service"
+    },
+    {
+      "resource_id": "AR-EMERGENCY",
+      "country_id": "AR",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "911 / 107",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "AR-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "AR-CRISIS",
+      "country_id": "AR",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "Suicide Prevention Centre",
+      "number": "135",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "AR-EI-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "TR-EMERGENCY",
+      "country_id": "TR",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "112",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "TR-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "SI-EMERGENCY",
+      "country_id": "SI",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "112",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "SI-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "SI-CRISIS",
+      "country_id": "SI",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "Samarijan",
+      "number": "116 123",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "SI-EI-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "RS-EMERGENCY",
+      "country_id": "RS",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "112 (all emergencies) / 192 (police) / 193 (fire) / 194 (ambulance)",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "RS-EI-2026",
+      "presentation_priority": 100,
+      "status": "active",
+      "name": "Emergency Services"
+    },
+    {
+      "resource_id": "PE-EMERGENCY",
+      "country_id": "PE",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "105 / 116",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "PE-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "PE-CRISIS",
+      "country_id": "PE",
+      "region_id": null,
+      "service_types": [
+        "crisis_support",
+        "mental_health_support",
+        "suicidal_crisis",
+        "emotional_distress"
+      ],
+      "display_name": "Mental Health Line",
+      "number": "113 option 5",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "PE-EI-2026",
+      "presentation_priority": 95,
+      "status": "active"
+    },
+    {
+      "resource_id": "GH-EMERGENCY",
+      "country_id": "GH",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "112 (general) / 191 (police) / 192 (fire) / 193 (ambulance)",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "GH-EI-2026",
+      "presentation_priority": 100,
+      "status": "active",
+      "name": "National Emergency Services"
+    },
+    {
+      "resource_id": "EC-EMERGENCY",
+      "country_id": "EC",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "911",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "EC-EI-2026",
+      "presentation_priority": 100,
+      "status": "active"
+    },
+    {
+      "resource_id": "TT-EMERGENCY",
+      "country_id": "TT",
+      "region_id": null,
+      "service_types": [
+        "general_emergency",
+        "police",
+        "fire",
+        "medical",
+        "rescue"
+      ],
+      "display_name": "Emergency Services",
+      "number": "999 (police) / 811 (ambulance) / 990 (fire)",
+      "access_method": "telephone",
+      "coverage": "national",
+      "availability": "24_7",
+      "resource_relationship": "primary",
+      "equivalence_group": null,
+      "routing_model": "national_or_regional_dispatch",
+      "verification_id": "TT-EI-2026",
+      "presentation_priority": 100,
+      "status": "active",
+      "name": "Emergency Services"
+    }
+  ],
+  "verification_records": [
+    {
+      "verification_id": "VER-PH-911-2026",
+      "status": "verified",
+      "authority_level": "national_government",
+      "verification_scope": "national",
+      "verified_at": "2026-09-29",
+      "review_due": "2027-03-29",
+      "source": "DILG",
+      "evidence_type": "official_government_publication"
+    },
+    {
+      "verification_id": "VER-US-911-2026",
+      "status": "verified",
+      "authority_level": "national_government",
+      "verification_scope": "national",
+      "verified_at": "2026-09-29",
+      "review_due": "2027-03-29",
+      "source": "National 911 Program",
+      "evidence_type": "official_government_publication"
+    },
+    {
+      "verification_id": "VER-DE-112-2026",
+      "status": "verified",
+      "authority_level": "national_government",
+      "verification_scope": "national",
+      "verified_at": "2026-09-29",
+      "review_due": "2027-03-29",
+      "source": "gesund.bund.de",
+      "evidence_type": "official_government_publication"
+    },
+    {
+      "verification_id": "VER-CN-110-2026",
+      "status": "verified",
+      "authority_level": "national_government",
+      "verification_scope": "national",
+      "verified_at": "2026-09-29",
+      "review_due": "2027-03-29",
+      "source": "Chinese government sources",
+      "evidence_type": "official_government_publication"
+    },
+    {
+      "verification_id": "VER-CN-119-2026",
+      "status": "verified",
+      "authority_level": "national_government",
+      "verification_scope": "national",
+      "verified_at": "2026-09-29",
+      "review_due": "2027-03-29",
+      "source": "Chinese government sources",
+      "evidence_type": "official_government_publication"
+    },
+    {
+      "verification_id": "VER-CN-120-2026",
+      "status": "verified",
+      "authority_level": "national_government",
+      "verification_scope": "national",
+      "verified_at": "2026-09-29",
+      "review_due": "2027-03-29",
+      "source": "Chinese government sources",
+      "evidence_type": "official_government_publication"
+    },
+    {
+      "verification_id": "VER-CN-122-2026",
+      "status": "verified",
+      "authority_level": "national_government",
+      "verification_scope": "national",
+      "verified_at": "2026-09-29",
+      "review_due": "2027-03-29",
+      "source": "Chinese government sources",
+      "evidence_type": "official_government_publication"
+    },
+    {
+      "verification_id": "VER-GB-999-112-2026",
+      "status": "verified",
+      "authority_level": "national_government",
+      "verification_scope": "national",
+      "verified_at": "2026-09-29",
+      "review_due": "2027-03-29",
+      "source": "GOV.UK",
+      "evidence_type": "official_government_publication"
+    },
+    {
+      "verification_id": "VER-PH-NCMH-2026",
+      "status": "verified",
+      "authority_level": "national_government",
+      "verification_scope": "national",
+      "verified_at": "2026-10-13",
+      "review_due": "2027-04-13",
+      "source": "https://ehotlines.e.gov.ph/ ; https://ekwentomo.dswd.gov.ph/faqs/",
+      "evidence_type": "official_government_publication"
+    },
+    {
+      "verification_id": "VER-CA-911-2026",
+      "status": "verified",
+      "authority_level": "national_government",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-05-10",
+      "source": "Government of Canada — Mental health support: Get help",
+      "evidence_type": "official_government_publication"
+    },
+    {
+      "verification_id": "VER-CA-988-2026",
+      "status": "verified",
+      "authority_level": "national_government",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-05-10",
+      "source": "Government of Canada — 9-8-8 Suicide Crisis Helpline",
+      "evidence_type": "official_government_publication"
+    },
+    {
+      "verification_id": "AU-EM-2026",
+      "status": "verified",
+      "authority_level": "official_government_or_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-05-10",
+      "source": "Australian Government Department of Health / ACMA official emergency and crisis support information",
+      "evidence_type": "official_publication_or_service"
+    },
+    {
+      "verification_id": "SG-EM-2026",
+      "status": "verified",
+      "authority_level": "official_government_or_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-05-10",
+      "source": "Singapore Ministry of Health / official government helpline guidance",
+      "evidence_type": "official_publication_or_service"
+    },
+    {
+      "verification_id": "HK-EM-2026",
+      "status": "verified",
+      "authority_level": "official_government_or_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-05-10",
+      "source": "Hong Kong Centre for Health Protection official emergency helplines",
+      "evidence_type": "official_publication_or_service"
+    },
+    {
+      "verification_id": "NL-EM-2026",
+      "status": "verified",
+      "authority_level": "official_government_or_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-05-10",
+      "source": "Netherlands Ministry of Health crisis guidance / 113 Suicide Prevention",
+      "evidence_type": "official_publication_or_service"
+    },
+    {
+      "verification_id": "MX-EM-2026",
+      "status": "verified",
+      "authority_level": "official_government_or_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-05-10",
+      "source": "Government of Mexico 911 / CONASAMA Línea de la Vida",
+      "evidence_type": "official_publication_or_service"
+    },
+    {
+      "verification_id": "FR-EM-2026",
+      "status": "verified",
+      "authority_level": "official_government_or_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-05-10",
+      "source": "French Ministry of Health / Service-Public emergency and suicide prevention guidance",
+      "evidence_type": "official_publication_or_service"
+    },
+    {
+      "verification_id": "ES-EM-2026",
+      "status": "verified",
+      "authority_level": "official_government_or_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-05-10",
+      "source": "Government of Spain national emergency guidance",
+      "evidence_type": "official_publication_or_service"
+    },
+    {
+      "verification_id": "RO-EM-2026",
+      "status": "verified",
+      "authority_level": "official_government_or_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-05-10",
+      "source": "Romanian Government public emergency service information",
+      "evidence_type": "official_publication_or_service"
+    },
+    {
+      "verification_id": "US-CRISIS-2026",
+      "status": "verified",
+      "authority_level": "official_government_or_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-05-10",
+      "source": "988 Suicide & Crisis Lifeline official service",
+      "evidence_type": "official_publication_or_service"
+    },
+    {
+      "verification_id": "GB-CRISIS-2026",
+      "status": "verified",
+      "authority_level": "official_government_or_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-05-10",
+      "source": "Samaritans official contact service",
+      "evidence_type": "official_publication_or_service"
+    },
+    {
+      "verification_id": "DE-CRISIS-2026",
+      "status": "verified",
+      "authority_level": "official_government_or_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-05-10",
+      "source": "TelefonSeelsorge Deutschland official service",
+      "evidence_type": "official_publication_or_service"
+    },
+    {
+      "verification_id": "ZA-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory"
+    },
+    {
+      "verification_id": "IN-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory"
+    },
+    {
+      "verification_id": "BE-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory"
+    },
+    {
+      "verification_id": "BR-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory"
+    },
+    {
+      "verification_id": "SE-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory"
+    },
+    {
+      "verification_id": "JP-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory"
+    },
+    {
+      "verification_id": "IT-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory"
+    },
+    {
+      "verification_id": "PK-EI-2026",
+      "status": "verified",
+      "authority_level": "secondary_source_pending_official_confirmation",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "UK FCDO Pakistan travel advice: 1122 ambulance/fire; 15 police (verified 2026-11-10).",
+      "evidence_type": "public_service_directory",
+      "last_verified": "2026-11-10"
+    },
+    {
+      "verification_id": "IL-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory"
+    },
+    {
+      "verification_id": "ID-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory"
+    },
+    {
+      "verification_id": "DK-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory"
+    },
+    {
+      "verification_id": "TH-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory"
+    },
+    {
+      "verification_id": "VN-EI-2026",
+      "status": "verified",
+      "authority_level": "secondary_source_pending_official_confirmation",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Vietnam government national emergency 112 plus established police 113, fire 114, ambulance 115 (verified 2026-11-10).",
+      "evidence_type": "public_service_directory",
+      "last_verified": "2026-11-10"
+    },
+    {
+      "verification_id": "PL-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory"
+    },
+    {
+      "verification_id": "IE-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory"
+    },
+    {
+      "verification_id": "CH-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Emergency Intelligence expansion pass; public emergency/crisis directory evidence; official-source revalidation required where noted",
+      "evidence_type": "public_service_directory"
+    },
+    {
+      "verification_id": "NG-EI-2026",
+      "status": "verified",
+      "authority_level": "secondary_source_pending_official_confirmation",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Federal Ministry of Humanitarian Affairs Nigeria: national emergency 112 (verified 2026-11-10).",
+      "evidence_type": "public_service_directory",
+      "last_verified": "2026-11-10"
+    },
+    {
+      "verification_id": "AT-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Top-50 Emergency Intelligence expansion pass; emergency services and established crisis routes require periodic official revalidation",
+      "evidence_type": "emergency_or_crisis_service"
+    },
+    {
+      "verification_id": "NZ-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Top-50 Emergency Intelligence expansion pass; emergency services and established crisis routes require periodic official revalidation",
+      "evidence_type": "emergency_or_crisis_service"
+    },
+    {
+      "verification_id": "PT-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Top-50 Emergency Intelligence expansion pass; emergency services and established crisis routes require periodic official revalidation",
+      "evidence_type": "emergency_or_crisis_service"
+    },
+    {
+      "verification_id": "KE-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Communications Authority of Kenya national numbering plan: 112 and 999 operational national emergency numbers (verified 2026-11-10).",
+      "evidence_type": "emergency_or_crisis_service",
+      "last_verified": "2026-11-10"
+    },
+    {
+      "verification_id": "AE-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Official UAE government emergency guidance: police 999, ambulance 998, fire 997 (verified 2026-11-10).",
+      "evidence_type": "emergency_or_crisis_service",
+      "last_verified": "2026-11-10"
+    },
+    {
+      "verification_id": "FI-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Top-50 Emergency Intelligence expansion pass; emergency services and established crisis routes require periodic official revalidation",
+      "evidence_type": "emergency_or_crisis_service"
+    },
+    {
+      "verification_id": "MY-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Top-50 Emergency Intelligence expansion pass; emergency services and established crisis routes require periodic official revalidation",
+      "evidence_type": "emergency_or_crisis_service"
+    },
+    {
+      "verification_id": "CO-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Top-50 Emergency Intelligence expansion pass; emergency services and established crisis routes require periodic official revalidation",
+      "evidence_type": "emergency_or_crisis_service"
+    },
+    {
+      "verification_id": "UG-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Uganda Police Force FAQ: in an emergency dial 999 or 112 (verified 2026-11-10).",
+      "evidence_type": "emergency_or_crisis_service",
+      "last_verified": "2026-11-10"
+    },
+    {
+      "verification_id": "BJ-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Benin Ministry of Health: SAMU national medical emergency number 112; police 117; firefighters 118 (verified 2026-11-10).",
+      "evidence_type": "emergency_or_crisis_service",
+      "last_verified": "2026-11-10"
+    },
+    {
+      "verification_id": "NO-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Top-50 Emergency Intelligence expansion pass; emergency services and established crisis routes require periodic official revalidation",
+      "evidence_type": "emergency_or_crisis_service"
+    },
+    {
+      "verification_id": "RU-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "UK FCDO Russia emergency guidance: 112 for ambulance, fire and police (verified 2026-11-10).",
+      "evidence_type": "emergency_or_crisis_service",
+      "last_verified": "2026-11-10"
+    },
+    {
+      "verification_id": "AR-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Top-50 Emergency Intelligence expansion pass; emergency services and established crisis routes require periodic official revalidation",
+      "evidence_type": "emergency_or_crisis_service"
+    },
+    {
+      "verification_id": "TR-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Republic of Türkiye Ministry of Foreign Affairs: 112 emergency health service, toll-free and nationwide (verified 2026-11-10).",
+      "evidence_type": "emergency_or_crisis_service",
+      "last_verified": "2026-11-10"
+    },
+    {
+      "verification_id": "SI-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Top-50 Emergency Intelligence expansion pass; emergency services and established crisis routes require periodic official revalidation",
+      "evidence_type": "emergency_or_crisis_service"
+    },
+    {
+      "verification_id": "RS-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "UK FCDO Serbia emergency guidance: 112 all emergencies; 192 police; 193 fire; 194 ambulance (verified 2026-11-10).",
+      "evidence_type": "emergency_or_crisis_service",
+      "last_verified": "2026-11-10"
+    },
+    {
+      "verification_id": "PE-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Top-50 Emergency Intelligence expansion pass; emergency services and established crisis routes require periodic official revalidation",
+      "evidence_type": "emergency_or_crisis_service"
+    },
+    {
+      "verification_id": "GH-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Ghana Ministry of the Interior emergency directory: 112 general emergency, 191 police, 192 fire, 193 ambulance (verified 2026-11-10).",
+      "evidence_type": "emergency_or_crisis_service",
+      "last_verified": "2026-11-10"
+    },
+    {
+      "verification_id": "EC-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Servicio Integrado de Seguridad ECU 911: national single emergency number 9-1-1 (verified 2026-11-10).",
+      "evidence_type": "emergency_or_crisis_service",
+      "last_verified": "2026-11-10"
+    },
+    {
+      "verification_id": "TT-EI-2026",
+      "status": "verified",
+      "authority_level": "official_or_established_service",
+      "verification_scope": "national",
+      "verified_at": "2026-11-10",
+      "review_due": "2027-02-10",
+      "source": "Trinidad and Tobago Ministry of Health/ODPM: 811 ambulance, 999 police, 990 fire (verified 2026-11-10).",
+      "evidence_type": "emergency_or_crisis_service",
+      "last_verified": "2026-11-10"
+    }
+  ],
+  "regional_overrides": []
+}
