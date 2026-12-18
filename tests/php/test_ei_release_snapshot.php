@@ -15,7 +15,7 @@ function remove_tree(string $path): void {
     }
     rmdir($path);
 }
-$root = sys_get_temp_dir() . '/ei-hrn-snapshot-test-' . bin2hex(random_bytes(5));
+$root = sys_get_temp_dir() . '/ei-snapshot-test-' . bin2hex(random_bytes(5));
 $wp = $root . '/wordpress';
 $out = $root . '/private-recovery';
 $restore = $root . '/restored';
