@@ -461,6 +461,20 @@ try {
     return true;
   });
   if (!resetDispatched) throw new Error("A-01 reset control did not dispatch.");
+  const resetState = await page.evaluate(() => {
+    const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
+    const query = root && root.querySelector("#archive-query-input");
+    const responseBox = root && root.querySelector("#archive-response-box");
+    const interlude = root && root.querySelector("#archive-waiting-interlude");
+    return {
+      queryValue: query && query.value,
+      responseBoxDisplay: responseBox && getComputedStyle(responseBox).display,
+      interludeHidden: interlude && interlude.hidden
+    };
+  });
+  if (resetState.queryValue !== "" || resetState.responseBoxDisplay !== "none" || resetState.interludeHidden !== true) {
+    throw new Error("A-01 reset did not clear the active Guide UI state: " + JSON.stringify(resetState));
+  }
   await input.fill(QUESTIONS[0]);
   const postResetRequestObserved = page.waitForFunction(
     query => (window.__guideApiRequests || []).some(
