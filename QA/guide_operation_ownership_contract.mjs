@@ -56,12 +56,16 @@ assert.equal(api.ownsGuideOperation(first), false);
 assert.equal(api.ownsGuideOperation(replacement), true);
 assert.equal(api.releaseGuideOperation(first), false, "stale finally must not release replacement slot");
 assert.equal(api.ownsGuideOperation(replacement), true);
+const activeSafetySession = api.beginGuideOperation("safety-session", "safety-session");
+const activeSafetyChild = api.beginGuideOperation("safety-followup", "safety-followup");
 
 // Reset invalidates every child synchronously, including the safety session.
 const beforeReset = api.generation();
 const nextGeneration = api.invalidateGuideConversation();
 assert.equal(nextGeneration, beforeReset + 1);
 assert.equal(api.ownsGuideOperation(safetySession), false);
+assert.equal(api.ownsGuideOperation(activeSafetySession), false);
+assert.equal(api.ownsGuideOperation(activeSafetyChild), false);
 assert.equal(api.ownsGuideOperation(replacement), false);
 assert.equal(api.releaseGuideOperation(replacement), false);
 
