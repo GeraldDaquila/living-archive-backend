@@ -37,7 +37,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if find . -maxdepth 3 -type f \( -name 'test_*.py' -o -name '*_test.py' \) -not -path './.git/*' | grep -q .; then
+          test_files="$(find . -maxdepth 3 -type f \( -name 'test_*.py' -o -name '*_test.py' \) -not -path './.git/*' -print -quit)"
+          if [[ -n "$test_files" ]]; then
             python -m pytest -q
           else
             echo "::warning::No Python test files discovered; syntax/dependency checks passed, regression suite not available."

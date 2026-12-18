@@ -17,6 +17,46 @@ import provider_bank
 import provider_gateway_service
 
 
+
+def _synthetic_transport_evidence(parsed, raw, attempt_id):
+    """Construct internally consistent transport provenance for gateway unit fixtures."""
+    import hashlib
+    import json
+
+    digest = lambda value: hashlib.sha256(value).hexdigest()
+    canonical_payload = json.dumps(
+        parsed, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    ).encode("utf-8")
+    raw_output = str(raw).encode("utf-8")
+    body = json.dumps(
+        {"provider_response": str(raw)}, separators=(",", ":"), ensure_ascii=False
+    ).encode("utf-8")
+    candidate_digest = digest(raw_output)
+    return {
+        "evidence_version": "provider-attempt-transport-v1",
+        "selected_attempt_id": attempt_id,
+        "provider": "synthetic",
+        "model": "offline-fake",
+        "candidate_output_sha256": candidate_digest,
+        "accepted_payload_sha256": digest(canonical_payload),
+        "selection_stage": "provider_bank_parse_normalize_validate",
+        "evidence_complete": True,
+        "evidence_records": [{
+            "evidence_class": "raw_http_response_body",
+            "provider": "synthetic",
+            "model": "offline-fake",
+            "http_status": 200,
+            "body_bytes": len(body),
+            "body_sha256": digest(body),
+            "body_complete": True,
+            "response_received": True,
+            "logical_attempt_id": attempt_id,
+            "physical_response_id": "physical-" + attempt_id,
+            "candidate_output_sha256": candidate_digest,
+        }],
+    }
+
+
 class ProviderHealthStoreTests(unittest.TestCase):
     def test_hrn_voice_repair_gateway_explicitly_uses_text_mode(self):
         response = {
@@ -25,6 +65,10 @@ class ProviderHealthStoreTests(unittest.TestCase):
             "provider": "groq",
             "model": "openai/gpt-oss-20b",
             "preference_order": ["groq:openai/gpt-oss-20b"],
+            "_provider_invocation_id": "health-text-attempt",
+            "provider_transport_evidence": _synthetic_transport_evidence(
+                {"text": "bridge-ok"}, "bridge-ok", "health-text-attempt"
+            ),
         }
         with patch.object(provider_gateway_service, "provider_bank_route", return_value=response) as route:
             result = provider_gateway_service.execute(
@@ -221,6 +265,12 @@ class ProviderHealthStoreTests(unittest.TestCase):
                 "provider": "workers_ai",
                 "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
                 "preference_order": [],
+                "_provider_invocation_id": "health-json-attempt",
+                "provider_transport_evidence": _synthetic_transport_evidence(
+                    {"response": "A complete response."},
+                    '```json\n{"response":"A complete response."}\n```',
+                    "health-json-attempt",
+                ),
             }
 
         with patch.object(provider_gateway_service, "provider_bank_route", side_effect=fake_route):

@@ -9,6 +9,47 @@ from unittest.mock import patch
 import pytest
 
 import provider_gateway_service as gateway
+
+
+def _synthetic_transport_evidence(parsed, raw, attempt_id):
+    """Construct internally consistent transport provenance for gateway unit fixtures."""
+    import hashlib
+    import json
+
+    digest = lambda value: hashlib.sha256(value).hexdigest()
+    canonical_payload = json.dumps(
+        parsed, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    ).encode("utf-8")
+    raw_output = str(raw).encode("utf-8")
+    body = json.dumps(
+        {"provider_response": str(raw)}, separators=(",", ":"), ensure_ascii=False
+    ).encode("utf-8")
+    candidate_digest = digest(raw_output)
+    return {
+        "evidence_version": "provider-attempt-transport-v1",
+        "selected_attempt_id": attempt_id,
+        "provider": "synthetic",
+        "model": "offline-fake",
+        "candidate_output_sha256": candidate_digest,
+        "accepted_payload_sha256": digest(canonical_payload),
+        "selection_stage": "provider_bank_parse_normalize_validate",
+        "evidence_complete": True,
+        "evidence_records": [{
+            "evidence_class": "raw_http_response_body",
+            "provider": "synthetic",
+            "model": "offline-fake",
+            "http_status": 200,
+            "body_bytes": len(body),
+            "body_sha256": digest(body),
+            "body_complete": True,
+            "response_received": True,
+            "logical_attempt_id": attempt_id,
+            "physical_response_id": "physical-" + attempt_id,
+            "candidate_output_sha256": candidate_digest,
+        }],
+    }
+
+
 from specialist_adapters import (
     SpecialistAdapterRegistry,
     SpecialistAdapterError,
@@ -156,11 +197,16 @@ def test_gateway_executes_each_exposed_operation_through_bank_dispatch(operation
             else json.dumps({"synthetic": True, "operation": operation})
         )
         parsed = kwargs["parse"](raw)
+        attempt_id = "boundary-" + operation
         return {
             "parsed": parsed,
             "provider": "synthetic",
             "model": "offline-fake",
             "preference_order": ["synthetic:offline-fake"],
+            "_provider_invocation_id": attempt_id,
+            "provider_transport_evidence": _synthetic_transport_evidence(
+                parsed, raw, attempt_id
+            ),
         }
 
     messages = [{"role": "user", "content": "Synthetic execution probe"}]
