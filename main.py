@@ -13147,6 +13147,17 @@ def _guide_discovery_doorway_is_evidence_backed(doorway, evidence):
     )
 
 
+def _guide_discovery_doorway_should_be_suppressed(
+    discovery_subject, concept_subject, doorway, evidence
+):
+    """Preserve reviewed concept crosslinks; ordinary discovery still needs body evidence."""
+    return (
+        bool(discovery_subject)
+        and not bool(concept_subject)
+        and not _guide_discovery_doorway_is_evidence_backed(doorway, evidence)
+    )
+
+
 def _guide_subject_discovery_answer(response, subject, doorway, evidence):
     """Use a page-grounded direct/related answer or fall back without a false match."""
     if not isinstance(doorway, dict) or not str(doorway.get("title") or "").strip():
@@ -14777,8 +14788,11 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
     # retrieval recommendation is not sufficient: the final selected canonical
     # page body must support the exact doorway being returned. This also keeps
     # answer_basis from claiming Archive support when discovery fell back.
-    if discovery_subject and not _guide_discovery_doorway_is_evidence_backed(
-        authoritative_doorway, discovery_selected_evidence
+    if _guide_discovery_doorway_should_be_suppressed(
+        discovery_subject,
+        concept_subject,
+        authoritative_doorway,
+        discovery_selected_evidence,
     ):
         authoritative_doorway = None
         composition_context.pop("authoritative_doorway", None)
