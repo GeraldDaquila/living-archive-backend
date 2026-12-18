@@ -27,7 +27,7 @@ def test_reciprocity_definition_bank_uses_superseding_approved_response():
     assert "Think of neighbors taking turns checking on an older resident" in answer
     assert "does not mean keeping score" in answer
     assert "demand access, obedience, or repayment" in answer
-    assert answer.count("\\n\\n") == 2
+    assert answer.count("\n\n") == 2
 
 
 def test_territorial_crosslink_metadata_is_not_source_evidence():
