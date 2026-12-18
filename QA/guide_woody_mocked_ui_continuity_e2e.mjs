@@ -72,6 +72,10 @@ page.on("requestfailed", request => {
   if (request.url().includes("/api/query")) mark("api_request_failed_event", { method: request.method(), url: request.url(), error: request.failure()?.errorText || "unknown" });
 });
 let mainQueryIndex = 0;
+let releaseDeferredRaceResponse;
+let notifyDeferredRaceRequest;
+const deferredRaceResponseGate = new Promise(resolve => { releaseDeferredRaceResponse = resolve; });
+const deferredRaceRequestGate = new Promise(resolve => { notifyDeferredRaceRequest = resolve; });
 const cdp = await page.context().newCDPSession(page);
 await cdp.send("Runtime.enable");
 cdp.on("Runtime.exceptionThrown", event => {
@@ -154,9 +158,17 @@ await page.route("**/*", async route => {
   apiRequests.push({ body, postData: request.postData() || "", url: request.url() });
   const query = String(body.query || "");
   let answer;
+  if (query === "QA deferred reply race: old response after reset") {
+    mark("deferred_race_request_seen", { query });
+    notifyDeferredRaceRequest();
+    await deferredRaceResponseGate;
+    answer = "STALE QA RESPONSE MUST NOT REAPPEAR AFTER RESET";
+  }
   let recommendation = null;
   if (query === FOLLOWUP) {
     answer = "In simpler terms, stewardship means looking after what you and others depend on, without assuming you must control everything.";
+  } else if (query === "QA deferred reply race: old response after reset") {
+    // Answer is assigned only after the test releases the deferred response gate.
   } else {
     const expectedIndex = QUESTIONS.indexOf(query);
     if (expectedIndex < 0) {
@@ -353,9 +365,12 @@ try {
       const query = String(body.query || "");
       const index = qaQuestions.indexOf(query);
       const isWaitingProbe = query === qaWaitingProbe;
-      const answer = query === qaFollowup
-        ? "In simpler terms, stewardship means looking after what you and others depend on, without assuming you must control everything."
-        : (isWaitingProbe ? "Delayed QA response for the rolling loading interlude." : qaAnswers[index]);
+      const isDeferredRace = query === "QA deferred reply race: old response after reset";
+      const answer = isDeferredRace
+        ? "STALE QA RESPONSE MUST NOT REAPPEAR AFTER RESET"
+        : (query === qaFollowup
+          ? "In simpler terms, stewardship means looking after what you and others depend on, without assuming you must control everything."
+          : (isWaitingProbe ? "Delayed QA response for the rolling loading interlude." : qaAnswers[index]));
       const request = { body, postData: JSON.stringify(body), url };
       window.__guideApiRequests.push(request);
       console.log("[Guide QA API] " + JSON.stringify(request));
@@ -386,6 +401,11 @@ try {
         json: () => Promise.resolve(payload),
         clone: () => makeResponse()
       });
+      if (isDeferredRace) {
+        return new Promise(resolve => {
+          window.__guideRaceResolve = () => resolve(makeResponse());
+        });
+      }
       return isWaitingProbe
         ? new Promise(resolve => window.setTimeout(() => resolve(makeResponse()), 7200))
         : Promise.resolve(makeResponse());
@@ -768,6 +788,52 @@ try {
   if (guideControllerErrors.length) throw new Error("Guide controller browser errors: " + JSON.stringify(guideControllerErrors));
   if (pageErrors.length) throw new Error("Uncaught browser errors: " + JSON.stringify(pageErrors));
   mark("test_passed", { requestCount: apiRequests.length, continuityPassed, consoleErrors, failedRequests });
+
+  // Deferred-response race: use the same in-page fetch mock as the existing
+  // UI contract, hold its Promise, reset, then release the stale answer.
+  const raceRoot = page.locator(ROOT);
+  const raceMainInput = raceRoot.locator("#archive-query-input");
+  const raceMainSubmit = raceRoot.locator("#archive-submit-btn");
+  const raceAnswer = raceRoot.locator("#archive-response-text");
+  await raceRoot.locator(".reset-btn").first().click();
+  await raceMainInput.fill(QUESTIONS[5]);
+  await raceMainSubmit.click();
+  await raceRoot.locator("#archive-ordinary-followup-input").waitFor({ state: "visible", timeout: 8_000 });
+  const raceInput = raceRoot.locator("#archive-ordinary-followup-input");
+  const raceButton = raceRoot.getByRole("button", { name: /reply/i }).first();
+  await raceInput.fill("QA deferred reply race: old response after reset");
+  const raceRequestSeen = page.waitForFunction(
+    () => (window.__guideApiRequests || []).some(request => request?.body?.query === "QA deferred reply race: old response after reset"),
+    null,
+    { timeout: 12_000 }
+  );
+  await raceButton.click();
+  await raceRequestSeen;
+  await raceRoot.locator(".reset-btn").first().click();
+  const clearedAfterReset = (await raceAnswer.innerText()).trim();
+  if (clearedAfterReset) throw new Error("Reset did not clear response text while deferred ordinary reply was pending: " + clearedAfterReset);
+  // Start a fresh main query after reset while the old follow-up remains pending.
+  // Its answer must remain the active response when the stale follow-up is released.
+  await raceMainInput.fill(QUESTIONS[4]);
+  await raceMainSubmit.click();
+  await page.waitForFunction(({ selector, expected }) => {
+    const current = document.querySelector(selector)?.innerText?.trim() || "";
+    return current.includes(expected);
+  }, { selector: ROOT + " #archive-response-text", expected: "Stewardship applied to knowledge means treating knowledge as something held in trust rather than owned outright." }, { timeout: 20_000 });
+  const freshAnswerBeforeRelease = (await raceAnswer.innerText()).trim();
+  await page.evaluate(() => {
+    if (typeof window.__guideRaceResolve !== "function") throw new Error("Deferred race response resolver was not installed.");
+    window.__guideRaceResolve();
+  });
+  await page.waitForTimeout(700);
+  const finalAnswerAfterRelease = (await raceAnswer.innerText()).trim();
+  const staleAnswerReappeared = finalAnswerAfterRelease.includes("STALE QA RESPONSE MUST NOT REAPPEAR AFTER RESET");
+  const freshAnswerWasOverwritten = finalAnswerAfterRelease !== freshAnswerBeforeRelease;
+  if (staleAnswerReappeared || freshAnswerWasOverwritten) {
+    throw new Error("Stale ordinary follow-up altered the new-query answer after reset: " + JSON.stringify({ staleAnswerReappeared, freshAnswerBeforeRelease, finalAnswerAfterRelease }));
+  }
+  mark("ordinary_followup_reset_then_new_query_deferred_fetch_race", { requestSeen: true, clearedAfterReset, freshAnswerBeforeRelease, finalAnswerAfterRelease, staleAnswerReappeared, freshAnswerWasOverwritten, result: "PASS" });
+
 } catch (error) {
   mark("test_failed", { message: error.message, requestCount: apiRequests.length, pageErrors });
   process.exitCode = 1;
@@ -780,4 +846,3 @@ try {
 // repository copy of a separately deployed WordPress media artifact. The live
 // controller itself is exercised above; keep repository-only static checks out
 // of this browser acceptance contract.
-
