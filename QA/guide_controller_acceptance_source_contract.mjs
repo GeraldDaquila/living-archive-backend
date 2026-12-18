@@ -29,6 +29,10 @@ assert.match(source, /beginGuideOperation\('emergency-prompt', 'emergency-resolv
 assert.match(source, /beginGuideOperation\('emergency-location-step', 'emergency-resolver'\)/);
 assert.match(source, /beginGuideOperation\('emergency-resolve', 'emergency-resolver'\)/);
 assert.doesNotMatch(source, /guideOrdinaryFollowupInFlight|guideSafetySubmissionInFlight/, "legacy follow-up booleans must not remain independent authorities");
+assert.match(source, /if \(ownsGuideOperation\(safetyOperation\)\) \{\s*button\.disabled = false;/,
+  "safety child cleanup must still run when a terminal response has already released its parent session");
+assert.match(source, /function resetGuideConversationHistory\(\)[\s\S]*?guideSafetyActive = false;[\s\S]*?guideSafetyLocationRequired = false;/,
+  "reset must clear safety-lane state so a new main inquiry can be admitted");
 assert.match(source, /RELATIONAL_HANDOFF/);
 assert.match(source, /GuideApplicationContractError/);
 assert.match(source, /GuideTransportError/);
