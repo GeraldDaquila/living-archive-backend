@@ -100,6 +100,13 @@ assert.match(resetBlock, /stopGuideLoadingInterlude\(/);
 assert.match(resetBlock, /invalidateGuideConversation\(\)/, "reset must synchronously invalidate the parent before clearing UI");
 assert.ok(resetBlock.indexOf("invalidateGuideConversation()") < resetBlock.indexOf("resetGuideConversationHistory()"),
   "conversation invalidation must precede history and UI reset");
+const historyResetStart = source.indexOf("function resetGuideConversationHistory()");
+const historyResetEnd = source.indexOf("\nfunction ", historyResetStart + 10);
+const historyResetBlock = source.slice(historyResetStart, historyResetEnd > historyResetStart ? historyResetEnd : undefined);
+assert.match(historyResetBlock, /guideSafetyActive = false/);
+assert.match(historyResetBlock, /guideSafetyLocationRequired = false/);
+assert.match(historyResetBlock, /guideSafetyCountry = ''/);
+assert.match(historyResetBlock, /guideSafetyLocationRefused = false/);
 assert.match(source, /beginGuideConversation\(\);\s*stopGuideLoadingInterlude\(responseText\)/,
   "a new inquiry must retire the previous request's loading interlude before starting its own");
 assert.match(source, /removeAttribute\('aria-busy'\)/);
