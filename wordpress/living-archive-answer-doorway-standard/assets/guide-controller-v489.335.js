@@ -1371,10 +1371,13 @@ async function submitSafetyFollowup() {
 
   } finally {
 
-    if (ownsGuideOperation(safetySession) && ownsGuideOperation(safetyOperation)) {
+    // The authoritative safety response may deliberately release its session
+    // before this request's finally runs. The child submission still owns its
+    // own button cleanup; reset, by contrast, invalidates both identities.
+    if (ownsGuideOperation(safetyOperation)) {
       button.disabled = false;
       button.classList.remove('is-loading');
-      if (guideSafetyActive) {
+      if (ownsGuideOperation(safetySession) && guideSafetyActive) {
         var focusOperation = beginGuideOperation('safety-followup-focus', 'safety-input-focus');
         window.setTimeout(function () {
           if (!ownsGuideOperation(safetySession) || !ownsGuideOperation(focusOperation)) return;
