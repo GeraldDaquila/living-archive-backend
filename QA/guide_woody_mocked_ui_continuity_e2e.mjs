@@ -471,6 +471,7 @@ try {
   );
   await submit.click({ noWaitAfter: true });
   await postResetRequestObserved;
+  const newInquiryAdmittedBeforeOldResponse = true;
   await page.waitForFunction(
     ({ selector, expected }) => (document.querySelector(selector)?.innerText || "").includes(expected),
     { selector: ROOT + " #archive-response-text", expected: "Stewardship means caring responsibly" },
