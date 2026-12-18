@@ -309,7 +309,7 @@ Passing A does not imply B; B does not imply C; C does not imply D. All four gat
 
 ## 11. Historical work disposition
 
-PRs #2807 and #2809 remain open drafts. Their current descriptions and historical branches are not current-main acceptance evidence. In particular, #2807's description references a December 9 baseline and a queued workflow state; current main has since advanced substantially. Do not merge either PR wholesale.
+PRs #2807 and #2809 remain open drafts. Their current descriptions and historical branches are not current-main acceptance evidence. A fresh comparison of `feat/provider-evidence-rebase-main-20261209` against current `main` reports **19 commits ahead and 270 behind**, with merge base `b0fb85a00658f29a776b54b8755e551e74d8de14`; the branch touches `main.py`, `provider_bank.py`, `provider_gateway_service.py`, `general_guide_composition.py`, and tests. This is a stale, divergent integration candidate, not a small clean rebase. PR #2809 supplies synthetic gateway fixtures and explicitly does not prove raw transport capture; it depends conceptually on the production evidence shape from #2807 but cannot independently qualify the transport chain. Do not merge either PR wholesale. Extract individual ideas and tests only after a fresh current-main implementation establishes the contract and function seams.
 
 Recover concepts selectively only after rebasing individual changes onto the baseline in this document. Existing evaluation-only receipt documentation is useful background but must not be confused with this end-to-end production evidence contract.
 
