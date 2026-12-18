@@ -121,4 +121,7 @@ def execute(*, operation: str, messages: list[dict[str, str]], max_tokens: int, 
         "provider": str(result.get("provider") or ""),
         "model": str(result.get("model") or ""),
         "preference_order": list(result.get("preference_order") or []),
+        "provider_attempt": dict(result.get("_provider_attempt_identity") or {}),
+        "provider_receipt": dict(result.get("_provider_receipt") or {}),
+        "provider_output_lineage": dict(result.get("_provider_output_lineage") or {}),
     }
