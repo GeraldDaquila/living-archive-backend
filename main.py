@@ -21643,6 +21643,28 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 # provenance, build identity, and visitor-safe outcome fields remain.
                 safe_payload = _sanitize_visitor_trace_payload(safe_payload)
 
+                # Every ordinary visitor JSON response carries the same actual
+                # process/deployment identity as the exact Gold Star fast path.
+                # This final boundary covers early deterministic and specialist
+                # returns that do not pass through the ordinary JSON sender.
+                if isinstance(safe_payload, dict):
+                    safe_payload["deployment_commit_sha"] = os.environ.get(
+                        "RENDER_GIT_COMMIT", ""
+                    ).strip()
+                    safe_payload["fingerprint"] = DEPLOYMENT_FINGERPRINT
+                    safe_payload["source_sha256"] = RUNTIME_SOURCE_SHA256
+                    safe_payload["boot_id"] = str(
+                        getattr(use_core, "RUNTIME_BOOT_ID", "") or ""
+                    )
+                    _runtime_request_context = _gold_star_ledger.current_request_context()
+                    if (
+                        isinstance(_runtime_request_context, dict)
+                        and _runtime_request_context.get("request_id")
+                    ):
+                        safe_payload["request_id"] = str(
+                            _runtime_request_context["request_id"]
+                        )
+
                 # Preserve the terminal visitor payload/status after the privacy
                 # boundary, so the request ledger classifies the actual delivered
                 # envelope rather than an internal pre-redaction candidate.
