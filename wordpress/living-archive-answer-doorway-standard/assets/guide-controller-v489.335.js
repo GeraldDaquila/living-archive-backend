@@ -66,9 +66,9 @@ var guideHintTimer = null;
 var guideConversationHistory = [];
 var guideLastRecommendation = null;
 var guideSafetyActive = false;
+var guideSafetySessionOperation = null;
 var guideSafetyQuestion = '';
 var guideSafetyState = '';
-var guideSafetySubmissionInFlight = false;
 var guideSafetyLocationRequired = false;
 var guideSafetyCountry = '';
 var guideSafetyLocationRefused = false;
@@ -97,6 +97,7 @@ function invalidateGuideConversation() {
   Object.keys(guideOperationSlots).forEach(function (slot) {
     delete guideOperationSlots[slot];
   });
+  guideSafetySessionOperation = null;
   return guideConversationGeneration;
 }
 
@@ -141,6 +142,12 @@ function releaseGuideOperation(operation) {
     delete guideOperationSlots[operation.slot];
   }
   return true;
+}
+
+function ensureGuideSafetySession() {
+  if (ownsGuideOperation(guideSafetySessionOperation)) return guideSafetySessionOperation;
+  guideSafetySessionOperation = beginGuideOperation('safety-session', 'safety-session');
+  return guideSafetySessionOperation;
 }
 
 /* ================================================================
@@ -858,8 +865,10 @@ function setSafetyFollowupVisible(
     controls.style.display = 'none';
   }
 
+  var focusSession = guideSafetySessionOperation;
   window.setTimeout(function () {
-    input.focus();
+    if (!ownsGuideOperation(focusSession)) return;
+    if (input && input.isConnected) input.focus();
   }, 100);
 }
 
@@ -1038,6 +1047,13 @@ function renderSafetyResponse(data) {
     data.safety_release_ready
   );
 
+  if (hasAuthoritativeSafetyPayload(data) && !safetyReleaseReady) {
+    ensureGuideSafetySession();
+  } else if (safetyReleaseReady && guideSafetySessionOperation) {
+    releaseGuideOperation(guideSafetySessionOperation);
+    guideSafetySessionOperation = null;
+  }
+
   if (
     hasAuthoritativeSafetyPayload(data) &&
     !safetyReleaseReady &&
@@ -1191,7 +1207,8 @@ async function submitSafetyFollowup() {
     );
 
   if (!input || !button) return;
-  if (guideSafetySubmissionInFlight) return;
+  var safetySession = guideSafetySessionOperation;
+  if (!ownsGuideOperation(safetySession)) return;
 
   var answer =
     input.value.trim();
@@ -1201,7 +1218,7 @@ async function submitSafetyFollowup() {
     return;
   }
 
-  guideSafetySubmissionInFlight = true;
+  var safetyOperation = beginGuideOperation('safety-followup', 'safety-followup');
   button.disabled = true;
 
   button.classList.add(
@@ -1237,6 +1254,8 @@ async function submitSafetyFollowup() {
         'safety-followup'
       );
 
+    if (!ownsGuideOperation(safetySession) || !ownsGuideOperation(safetyOperation)) return;
+
     if (!res.ok) {
       throw new Error(
         'HTTP status ' +
@@ -1246,6 +1265,8 @@ async function submitSafetyFollowup() {
 
     var data =
       await res.json();
+
+    if (!ownsGuideOperation(safetySession) || !ownsGuideOperation(safetyOperation)) return;
 
     /*
      * Safety follow-ups have their own serialized in-flight guard.
@@ -1324,9 +1345,11 @@ async function submitSafetyFollowup() {
 
   } catch (error) {
 
-    guideConversationHistory.pop();
+    if (ownsGuideOperation(safetySession) && ownsGuideOperation(safetyOperation)) {
+      guideConversationHistory.pop();
+    }
 
-    if (responseText) {
+    if (ownsGuideOperation(safetySession) && ownsGuideOperation(safetyOperation) && responseText) {
 
       responseText.innerHTML =
         "<p style='color: #b91c1c;'>" +
@@ -1336,31 +1359,20 @@ async function submitSafetyFollowup() {
 
   } finally {
 
-    guideSafetySubmissionInFlight = false;
-    button.disabled = false;
-
-    button.classList.remove(
-      'is-loading'
-    );
-
-    if (guideSafetyActive) {
-
-      window.setTimeout(
-        function () {
-
-          var currentInput =
-            document.getElementById(
-              'archive-safety-input'
-            );
-
-          if (currentInput) {
-            currentInput.focus();
-          }
-
-        },
-        50
-      );
+    if (ownsGuideOperation(safetySession) && ownsGuideOperation(safetyOperation)) {
+      button.disabled = false;
+      button.classList.remove('is-loading');
+      if (guideSafetyActive) {
+        var focusOperation = beginGuideOperation('safety-followup-focus', 'safety-focus');
+        window.setTimeout(function () {
+          if (!ownsGuideOperation(safetySession) || !ownsGuideOperation(focusOperation)) return;
+          var currentInput = document.getElementById('archive-safety-input');
+          if (currentInput && currentInput.isConnected) currentInput.focus();
+          releaseGuideOperation(focusOperation);
+        }, 50);
+      }
     }
+    releaseGuideOperation(safetyOperation);
   }
 }
 
@@ -1625,7 +1637,6 @@ function resetGuideConversationHistory() {
   guideSafetyActive = false;
   guideSafetyQuestion = '';
   guideSafetyState = '';
-  guideSafetySubmissionInFlight = false;
   guideSafetyLocationRequired = false;
   guideSafetyCountry = '';
   guideSafetyLocationRefused = false;
