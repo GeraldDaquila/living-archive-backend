@@ -80,4 +80,12 @@ def test_gold_star_branch_family_runs_consolidated_github_qa():
     workflow = (
         ROOT / ".github" / "workflows" / "github-qa-consolidation.yml"
     ).read_text(encoding="utf-8")
-    assert "'goldstar/**'" in workflow
+
+    pull_request_block = workflow.split("  pull_request:\n", 1)[1].split(
+        "  push:\n", 1
+    )[0]
+
+    # Gold Star changes must be covered by PR validation. Push-trigger policy
+    # is maintained on main and is intentionally outside this test's contract.
+    assert "'gold_star_*.py'" in pull_request_block
+    assert "'tests/**'" in pull_request_block
