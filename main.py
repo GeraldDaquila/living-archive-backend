@@ -13171,7 +13171,8 @@ def _established_general_knowledge_recovery(query):
     # They are explicitly general knowledge, never Archive attribution. New
     # concepts must be registered with a precise phrase and reviewed response;
     # fuzzy title matches are not permitted to manufacture definitions.
-    public_concepts = {"law of one": LAW_OF_ONE_CONCEPT_RECORD}    named_concept = re.match(
+    public_concepts = {"law of one": LAW_OF_ONE_CONCEPT_RECORD}
+    named_concept = re.match(
         r"^(?:(?:can|could)\s+you\s+|please\s+)?"
         r"(?:what\s+is|what\s+does|define|explain|meaning\s+of)\s+"
         r"(?:the\s+)?(.+?)(?:\s+mean)?\??$",
