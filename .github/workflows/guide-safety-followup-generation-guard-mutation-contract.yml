@@ -1,0 +1,30 @@
+name: Safety Follow-up Generation Guard Mutation Contract
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js"
+      - "QA/guide_safety_followup_generation_guard_mutation_contract.mjs"
+      - ".github/workflows/guide-safety-followup-generation-guard-mutation-contract.yml"
+  push:
+    branches: [qa/safety-followup-submit-reset-generation-race]
+    paths:
+      - "wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js"
+      - "QA/guide_safety_followup_generation_guard_mutation_contract.mjs"
+      - ".github/workflows/guide-safety-followup-generation-guard-mutation-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  guard-mutation-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Assert independent post-fetch and post-JSON guard sensitivity
+        run: node QA/guide_safety_followup_generation_guard_mutation_contract.mjs
