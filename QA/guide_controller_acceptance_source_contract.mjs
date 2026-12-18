@@ -95,7 +95,7 @@ console.log("PASS: feedback-loop distinction and request-owned loading interlude
 const resetStart = source.indexOf("function resetArchiveSearch()");
 const resetEnd = source.indexOf("\nfunction ", resetStart + 10);
 const resetBlock = source.slice(resetStart, resetEnd > resetStart ? resetEnd : undefined);
-assert.match(resetBlock, /guideActiveRequestToken\s*=\s*\+\+guideRequestSequence/);
+assert.doesNotMatch(source, /guideRequestSequence|guideActiveRequestToken/, "operation identity must be the sole main-request authority");
 assert.match(resetBlock, /stopGuideLoadingInterlude\(/);
 assert.match(resetBlock, /invalidateGuideConversation\(\)/, "reset must synchronously invalidate the parent before clearing UI");
 assert.ok(resetBlock.indexOf("invalidateGuideConversation()") < resetBlock.indexOf("resetGuideConversationHistory()"),
