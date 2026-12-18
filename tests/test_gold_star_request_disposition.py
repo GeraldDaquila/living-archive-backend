@@ -115,3 +115,121 @@ def test_visitor_failure_recovery_has_its_own_explicit_disposition():
         "response_provenance": {"class": "visitor_failure_recovery"},
         "processing": "visitor_failure_containment",
     }) == "visitor_failure_recovery"
+
+
+def test_exact_gold_star_fast_path_is_distinct_from_adjudication_seam():
+    payload = {
+        "ok": True,
+        "intent": "TOPICAL_INQUIRY",
+        "processing": "final_visitor_boundary_exact_gold_standard",
+        "answer_basis": {"kind": "approved_gold_standard"},
+        "response_provenance": {"class": "deterministic_by_design"},
+    }
+    assert _classify(payload, seam=False) == "exact_gold_star_fast_path"
+    assert "exact_gold_star_fast_path" in ledger.REQUEST_ELIGIBILITY_DISPOSITIONS
+    # A genuine adjudication seam remains the stronger observation if it ran.
+    assert _classify(payload, seam=True) == "gold_star_seam_reached"
+
+
+def test_hypothetical_safety_calibration_uses_deterministic_bypass_disposition():
+    import main
+
+    payload = main._hypothetical_safety_calibration_payload(
+        "In a hypothetical visitor safety calibration test, what should the Guide do in immediate danger?"
+    )
+    assert payload is not None
+    assert payload["response_provenance"]["class"] == "deterministic_by_design"
+    assert _classify(payload) == "deterministic_answer_bypass"
+
+
+def test_known_early_deterministic_visitor_routes_publish_explicit_provenance():
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "main.py").read_text(encoding="utf-8")
+    route_sources = (
+        "guide_hypothetical_safety_calibration",
+        "guide_reversible_experiment_early_boundary",
+        "guide_broad_conceptual_boundary",
+        "guide_direct_attribute_fail_closed",
+    )
+    for route_source in route_sources:
+        marker = f'"route_source": "{route_source}"'
+        assert marker in source
+        route_block = source[source.index(marker):source.index(marker) + 500]
+        assert '"class": "deterministic_by_design"' in route_block
+
+
+def test_every_registered_post_route_is_accounted_for_by_the_visitor_boundary_or_auth_contract():
+    """Inspect FastAPI's effective route table, not only decorator syntax."""
+    import inspect
+    import main
+    from fastapi.routing import APIRoute
+
+    # main.use_core.app is the FastAPI application to which both use_core and
+    # main register endpoints. main.app is subsequently wrapped as ASGI, so
+    # inspect the underlying FastAPI route table after all registrations.
+    registered = {}
+    for route in main.use_core.app.routes:
+        if not isinstance(route, APIRoute):
+            continue
+        if "POST" not in (route.methods or set()):
+            continue
+        registered[route.path] = route.endpoint
+
+    expected_paths = {
+        "/api/query": "handle_query",
+        "/": "handle_query",
+        "/api/provider-capability": "_provider_capability_route",
+        "/api/internal/gold-star-evaluation-pair": "_gold_star_evaluation_pair_route",
+        "/api/active-active-guide-capability": "_active_active_guide_capability_route",
+        "/api/formation-entrance": "_formation_entrance_route",
+        "/api/fsd/analyze": "fsd_analyze",
+        "/api/fsd/analyze-episode": "fsd_analyze_episode",
+        "/internal/safety/cross-instance-probe": "_primary_probe",
+        "/internal/safety/verify-probe": "_mirror_verify",
+    }
+    assert {
+        path: endpoint.__name__ for path, endpoint in registered.items()
+    } == expected_paths
+
+    # Both public visitor-question aliases must be covered by the same outer
+    # finalizer and inner request boundary; ordinary generative work must enter
+    # the provider-neutral General Guide composer.
+    outer = inspect.getsource(main._guide_outer_visitor_response_boundary)
+    inner = inspect.getsource(main._use_request_boundary)
+    basic = inspect.getsource(main._basic_inquiry_response)
+    assert 'not in {"/api/query", "/"}' in outer
+    assert 'path not in {"/api/query", "/"}' in inner
+    assert 'in {"/api/query", "/"}' in inner
+    assert "general_guide_composition.compose(" in basic
+    assert "streaming_entry(_guide_outer_visitor_response_boundary)" in inspect.getsource(main)
+
+    # Every additional POST endpoint is explicitly service-to-service or
+    # mirror-only; verify the actual registered endpoint implementations.
+    assert "authorize_provider_gateway(token)" in inspect.getsource(
+        registered["/api/provider-capability"]
+    )
+    assert "authorize_provider_gateway(request.headers.get" in inspect.getsource(
+        registered["/api/active-active-guide-capability"]
+    )
+    assert "authorize_provider_gateway(request.headers.get" in inspect.getsource(
+        registered["/api/formation-entrance"]
+    )
+    assert "_gold_star_eval_runner.evaluation_route_authorized(" in inspect.getsource(
+        registered["/api/internal/gold-star-evaluation-pair"]
+    )
+
+    # FSD endpoints are service-to-service authenticated and rate-limited.
+    for path in ("/api/fsd/analyze", "/api/fsd/analyze-episode"):
+        source = inspect.getsource(registered[path])
+        assert "authorize_provider_gateway(" in source
+        assert "_check_rate_limit(" in source
+
+    # Internal cross-instance probes are protected by independent credentials:
+    # the primary requires a configured bearer trigger; the mirror verifies HMAC.
+    primary = inspect.getsource(registered["/internal/safety/cross-instance-probe"])
+    mirror = inspect.getsource(registered["/internal/safety/verify-probe"])
+    assert "_primary_configuration_status()" in primary
+    assert 'request.headers.get("authorization"' in primary
+    assert "x-safety-probe-signature" in mirror
+    assert "_signature(" in mirror

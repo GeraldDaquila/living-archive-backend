@@ -32,6 +32,7 @@ from gold_star_answer_envelope import build_route_context as _build_gold_star_ro
 from gold_star_evidence_validation import build_evidence_assessment as _build_gold_star_evidence_assessment
 from gold_star_bounded_repair import repair_eligibility as _gold_star_repair_eligibility, run_bounded_repair as _run_gold_star_bounded_repair
 from gold_star_route_capabilities import route_capability as _gold_star_route_capability, specialist_capability as _gold_star_specialist_capability
+from gold_star_lessons import active_quality_contribution as _active_gold_star_quality_contribution
 
 from hub_contracts import (
     build_hub_request,
@@ -6113,8 +6114,62 @@ def _guide_capability_route(query, history=None):
     return result
 
 
+def _gold_star_structural_guidance_context(query):
+    """Return only reviewed structural discipline for a specialist's reasoning context.
+
+    Frozen answer text, exemplar content, citations, and doorway authority are
+    deliberately excluded. This packet records availability, not application.
+    """
+    try:
+        contribution = _active_gold_star_quality_contribution(str(query or ""))
+    except Exception as exc:
+        print(
+            "USE Gold Star specialist guidance: state=unavailable, error="
+            + type(exc).__name__,
+            flush=True,
+        )
+        return {
+            "state": "unavailable",
+            "authority_mode": "structural_guidance_only",
+        }
+
+    if not isinstance(contribution, dict):
+        return {
+            "state": "no_eligible_contribution",
+            "authority_mode": "structural_guidance_only",
+        }
+
+    discipline = str(contribution.get("discipline") or "").strip()
+    boundary = str(contribution.get("abstention_boundary") or "").strip()
+    benchmark_id = str(contribution.get("benchmark_id") or "").strip()
+    reasoning_family = str(contribution.get("reasoning_family") or "").strip()
+    if not all((discipline, boundary, benchmark_id, reasoning_family)):
+        return {
+            "state": "invalid_contribution_withheld",
+            "authority_mode": "structural_guidance_only",
+        }
+
+    return {
+        "state": "available",
+        "authority_mode": "structural_guidance_only",
+        "benchmark_id": benchmark_id,
+        "reasoning_family": reasoning_family,
+        "discipline": discipline,
+        "abstention_boundary": boundary,
+    }
+
+
 def _philippine_systems_specialist_response(query, history, route, request_id):
-    """Run the Philippine Systems Lens through the common specialist pipe."""
+    """Run the deterministic Philippine Systems Lens through the common specialist pipe."""
+    # This adapter is a deterministic, source-bounded orientation contribution.
+    # It does not compose a novel answer, so prompt guidance cannot be consumed
+    # here. Record an explicit exemption rather than claiming structural transfer.
+    _emit_guide_outcome(
+        "gold_star_structural_guidance_disposition",
+        state="route_exempt",
+        reason="deterministic_specialist_contribution_not_generatively_composed",
+        route="philippine_systems_specialist",
+    )
     interpretation = route.get("round1_interpretation") or {}
     hub_request = build_hub_request(
         request_id=request_id,
@@ -6157,7 +6212,16 @@ def _philippine_systems_specialist_response(query, history, route, request_id):
 
 
 def _formation_specialist_response(query, history, route, request_id):
-    """Run Formation through the common specialist pipe and integrate it into Guide output."""
+    """Run deterministic Formation through the common specialist pipe and integrate it into Guide output."""
+    # Formation returns a deterministic pathway and canonical resource set;
+    # it does not generate a novel answer. Mark it exempt until a governed
+    # generative formation path exists and can prove actual lesson application.
+    _emit_guide_outcome(
+        "gold_star_structural_guidance_disposition",
+        state="route_exempt",
+        reason="deterministic_specialist_contribution_not_generatively_composed",
+        route="formation_specialist",
+    )
     interpretation = route.get("round1_interpretation") or {}
     context = {
         "conversation": _history_text(history),
@@ -18735,6 +18799,13 @@ def _hypothetical_safety_calibration_payload(query):
         ),
         "processing": "safety_calibration_boundary",
         "route_source": "guide_hypothetical_safety_calibration",
+        "response_provenance": {
+            "class": "deterministic_by_design",
+            "provider": "deterministic_safety_calibration",
+            "model": None,
+            "quality_adjusted_llm_eligible": False,
+            "llm_invoked": False,
+        },
         "handoff": None,
         "handoff_mode": "informational",
         "handoff_pending": False,
@@ -19039,6 +19110,13 @@ async def _use_request_boundary(scope, receive, send):
             "doorway_decision": "omit",
             "processing": "reversible_experiment_early_boundary",
             "route_source": "guide_reversible_experiment_early_boundary",
+            "response_provenance": {
+                "class": "deterministic_by_design",
+                "provider": "deterministic_reversible_experiment_boundary",
+                "model": None,
+                "quality_adjusted_llm_eligible": False,
+                "llm_invoked": False,
+            },
             "visitor_boundary_version": APP_VERSION,
             "bypasses_retrieval": True,
             "bypasses_provider_composition": True,
@@ -19082,6 +19160,13 @@ async def _use_request_boundary(scope, receive, send):
             },
             "processing": "broad_conceptual_definition_boundary",
             "route_source": "guide_broad_conceptual_boundary",
+            "response_provenance": {
+                "class": "deterministic_by_design",
+                "provider": "deterministic_broad_conceptual_boundary",
+                "model": None,
+                "quality_adjusted_llm_eligible": False,
+                "llm_invoked": False,
+            },
             "visitor_boundary_version": APP_VERSION,
             "bypasses_retrieval": True,
             "bypasses_provider_composition": True,
@@ -19501,6 +19586,13 @@ async def _use_request_boundary(scope, receive, send):
                     },
                     "processing": "basic_inquiry_recovery",
                     "route_source": "guide_direct_attribute_fail_closed",
+                    "response_provenance": {
+                        "class": "deterministic_by_design",
+                        "provider": "archive_evidence_fail_closed",
+                        "model": None,
+                        "quality_adjusted_llm_eligible": False,
+                        "llm_invoked": False,
+                    },
                     "visitor_boundary_version": APP_VERSION,
                 })
             try:
@@ -20000,7 +20092,7 @@ async def _use_request_boundary(scope, receive, send):
     # Intercept its ordinary JSON response at the shared outer boundary. This
     # covers legacy macro-routed Guide questions too, without modifying the
     # protected core or specialist-owned handoff responses above.
-    capture_json = str(scope.get("path") or "") == "/api/query" and str(scope.get("method") or "").upper() == "POST"
+    capture_json = str(scope.get("path") or "") in {"/api/query", "/"} and str(scope.get("method") or "").upper() == "POST"
     captured_start = None
     captured_chunks = []
 
@@ -20838,7 +20930,7 @@ def _guide_sync_power_responsibility_final_metadata(payload):
 
 
 async def _guide_outer_visitor_response_boundary(scope, receive, send):
-    """Enforce visitor-response sanitation around every /api/query exit path.
+    """Enforce visitor-response sanitation around /api/query and its root alias.
 
     This boundary intentionally sits outside _use_request_boundary so early
     specialist/handoff returns and the legacy-core fallback share the same
@@ -20847,7 +20939,7 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
     if (
         scope.get("type") != "http"
         or str(scope.get("method") or "").upper() != "POST"
-        or str(scope.get("path") or "") != "/api/query"
+        or str(scope.get("path") or "") not in {"/api/query", "/"}
     ):
         await _use_request_boundary(scope, receive, send)
         return
@@ -20956,6 +21048,13 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                     await _use_send_exact_gold_star_json(
                         send, _fast_payload, _fast_exact_standard
                     )
+                    _fast_disposition = _gold_star_ledger.classify_request_disposition(
+                        payload=_fast_payload,
+                        status_code=200,
+                        response_completed=True,
+                        has_query=bool(query),
+                        gold_star_seam_reached=False,
+                    )
                     _emit_guide_outcome(
                         "gold_star_request_terminal",
                         request_id=(
@@ -20969,8 +21068,8 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                         provider_failure_count=0,
                         provider_admission_denied_count=0,
                         provider_terminal_state="not_invoked",
-                        gold_star_seam_reached=True,
-                        eligibility_disposition="exact_gold_star_fast_path",
+                        gold_star_seam_reached=False,
+                        eligibility_disposition=_fast_disposition,
                         terminal_state="fast_path_delivered",
                     )
                 finally:
@@ -21599,6 +21698,15 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 else "composition_attempted" if _ledger_attempts
                 else "no_composition_attempt"
             )
+            # The request ledger and adjudication trace are one request-local
+            # accounting system. Read the finalized attempt trace only after the
+            # inner visitor finalizer has reconciled it against the delivered
+            # response; composer entry alone is never application evidence.
+            _terminal_adjudication_trace = _gold_star_ledger.current_attempt_trace()
+            _terminal_adjudication_trace = (
+                _terminal_adjudication_trace
+                if isinstance(_terminal_adjudication_trace, dict) else {}
+            )
             _emit_guide_outcome(
                 "gold_star_request_terminal",
                 request_id=_ledger_state.get("request_id"),
@@ -21613,6 +21721,23 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 gold_star_seam_reached=_gold_star_seam_reached,
                 eligibility_disposition=_eligibility_disposition,
                 terminal_state=_ledger_terminal_state,
+                adjudication_trace_state=(
+                    "finalized" if _terminal_adjudication_trace else "not_initialized"
+                ),
+                gold_star_candidate_count=_terminal_adjudication_trace.get("candidate_count", 0),
+                gold_star_guidance_exposure=_terminal_adjudication_trace.get("guidance_exposure", "not_observed"),
+                gold_star_selection_state=_terminal_adjudication_trace.get("selection", "not_observed"),
+                gold_star_selected_candidate_ids=_terminal_adjudication_trace.get("selected_candidate_ids", []),
+                gold_star_reasoning_discipline_ids=_terminal_adjudication_trace.get("reasoning_discipline_ids", []),
+                gold_star_provider_adjudication_status=_terminal_adjudication_trace.get("provider_adjudication_status", "not_observed"),
+                gold_star_application_state=_terminal_adjudication_trace.get("application", "not_observed"),
+                gold_star_application_evidence_present=_terminal_adjudication_trace.get("application_evidence_present", False),
+                gold_star_application_evidence_candidate_ids=_terminal_adjudication_trace.get("application_evidence_candidate_ids", []),
+                gold_star_provider_terminal_state=str(_ledger_state.get("provider_terminal_state") or "not_observed"),
+                gold_star_contribution_retained=_terminal_adjudication_trace.get("contribution_retained", "not_evaluated"),
+                gold_star_deterministic_contribution_retained=_terminal_adjudication_trace.get("deterministic_contribution_retained", "not_applicable"),
+                gold_star_final_delivery=_terminal_adjudication_trace.get("final_delivery", "not_observed"),
+                gold_star_final_provenance=_terminal_adjudication_trace.get("final_provenance", "not_observed"),
             )
         except Exception:
             print("Gold Star request-terminal telemetry failed safely.")

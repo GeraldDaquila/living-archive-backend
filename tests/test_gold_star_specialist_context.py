@@ -71,3 +71,68 @@ def test_guide_runtime_supplies_contracts_to_both_active_specialist_hub_paths():
     assert '_build_gold_star_question_contract(query)' in source
     assert '"route_source": "deterministic-systems-preparation-entry"' in source
     assert '"route_source": "deterministic-formation-preparation-entry"' in source
+
+
+
+def test_specialist_guidance_packet_is_bounded_and_excludes_answer_and_doorway_authority(monkeypatch):
+    import main as runtime
+
+    monkeypatch.setattr(
+        runtime,
+        "_active_gold_star_quality_contribution",
+        lambda _query: {
+            "benchmark_id": "approved-example",
+            "reasoning_family": "shared_responsibility",
+            "discipline": "Distinguish responsibility from authority.",
+            "abstention_boundary": "Do not infer consent or authority.",
+            "expected_response": "FROZEN ANSWER MUST NOT CROSS",
+            "doorway": {"url": "https://example.invalid/"},
+            "candidates": [{"query": "private exemplar text"}],
+        },
+    )
+
+    packet = runtime._gold_star_structural_guidance_context("A novel related question")
+
+    assert packet == {
+        "state": "available",
+        "authority_mode": "structural_guidance_only",
+        "benchmark_id": "approved-example",
+        "reasoning_family": "shared_responsibility",
+        "discipline": "Distinguish responsibility from authority.",
+        "abstention_boundary": "Do not infer consent or authority.",
+    }
+    assert "expected_response" not in packet
+    assert "doorway" not in packet
+    assert "candidates" not in packet
+
+
+def test_deterministic_specialist_routes_are_explicitly_exempt_from_generative_transfer():
+    from pathlib import Path
+
+    source = Path(__file__).resolve().parents[1].joinpath("main.py").read_text(encoding="utf-8")
+    assert '"gold_star_structural_guidance": _gold_star_structural_guidance_context(query)' not in source
+    assert source.count('reason="deterministic_specialist_contribution_not_generatively_composed"') == 2
+    assert 'route="philippine_systems_specialist"' in source
+    assert 'route="formation_specialist"' in source
+    assert 'specialist_id="systems_ph"' in source
+    assert 'specialist_id="formation"' in source
+
+
+def test_missing_or_invalid_structural_guidance_is_explicitly_withheld(monkeypatch):
+    import main as runtime
+
+    monkeypatch.setattr(runtime, "_active_gold_star_quality_contribution", lambda _query: None)
+    assert runtime._gold_star_structural_guidance_context("unrelated question") == {
+        "state": "no_eligible_contribution",
+        "authority_mode": "structural_guidance_only",
+    }
+
+    monkeypatch.setattr(
+        runtime,
+        "_active_gold_star_quality_contribution",
+        lambda _query: {"benchmark_id": "incomplete"},
+    )
+    assert runtime._gold_star_structural_guidance_context("question") == {
+        "state": "invalid_contribution_withheld",
+        "authority_mode": "structural_guidance_only",
+    }

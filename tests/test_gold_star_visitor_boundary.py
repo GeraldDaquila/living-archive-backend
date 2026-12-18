@@ -122,7 +122,7 @@ def test_safety_interventions_are_excluded_from_generic_doorway_restoration():
 
 
 
-def _run_outer_visitor_boundary(monkeypatch, payload, *, exact_standard=None):
+def _run_outer_visitor_boundary(monkeypatch, payload, *, exact_standard=None, path="/api/query"):
     import asyncio
     import json
     import main
@@ -166,7 +166,7 @@ def _run_outer_visitor_boundary(monkeypatch, payload, *, exact_standard=None):
     async def send(message):
         sent.append(message)
 
-    scope = {"type": "http", "method": "POST", "path": "/api/query"}
+    scope = {"type": "http", "method": "POST", "path": path}
     asyncio.run(main._guide_outer_visitor_response_boundary(scope, receive, send))
     raw = next(item["body"] for item in sent if item["type"] == "http.response.body")
     status = next(item["status"] for item in sent if item["type"] == "http.response.start")
@@ -472,6 +472,18 @@ def test_outer_boundary_terminal_disposition_uses_actual_adjudication_seam(monke
     assert terminal[0]["eligibility_disposition"] == "gold_star_seam_reached"
     assert terminal[0]["gold_star_seam_reached"] is True
     assert terminal[0]["composition_attempt_count"] == 1
+    # The terminal request record must carry the finalized stage-by-stage
+    # trace, not merely the fact that the composer was entered.
+    assert terminal[0]["adjudication_trace_state"] == "finalized"
+    assert terminal[0]["gold_star_candidate_count"] == 0
+    assert terminal[0]["gold_star_guidance_exposure"] == "not_applicable"
+    assert terminal[0]["gold_star_application_state"] == "not_observed"
+    assert terminal[0]["gold_star_application_evidence_present"] is False
+    assert terminal[0]["gold_star_application_evidence_candidate_ids"] == []
+    assert terminal[0]["gold_star_provider_adjudication_status"] == "not_observed"
+    assert terminal[0]["gold_star_provider_terminal_state"] == "not_observed"
+    assert terminal[0]["gold_star_final_delivery"] == "deterministic_or_unresolved_replacement"
+    assert terminal[0]["gold_star_final_provenance"] == "deterministic_recovery"
 
 
 def test_final_visitor_boundary_reasserts_frozen_exact_answers_after_terminal_contract(monkeypatch):
@@ -579,3 +591,102 @@ def test_outer_visitor_boundary_uses_exact_gold_star_fast_path_without_v2_floor(
     # Exact-query Gold Star delivery terminates before composition and the v2
     # quality-floor seam; the frozen response is authoritative without it.
     assert "gold_star_v2_quality_floor" not in result
+
+
+def test_root_post_alias_uses_the_same_outer_visitor_finalizer_and_terminal_ledger(monkeypatch):
+    import main
+
+    query = "What is a bounded deterministic answer?"
+    payload = {
+        "ok": True,
+        "query": query,
+        "intent": "TOPICAL_INQUIRY",
+        "response": "A bounded deterministic answer follows predefined rules.",
+        "route_source": "guide_early_deterministic_boundary",
+        "response_provenance": {"class": "deterministic_recovery"},
+    }
+    events = []
+    monkeypatch.setattr(
+        main, "_emit_guide_outcome",
+        lambda event, **fields: events.append((event, fields)),
+    )
+
+    result, status = _run_outer_visitor_boundary(monkeypatch, payload, path="/")
+
+    assert status == 200
+    assert result["gold_star_v2_quality_floor"]["status"] == "pass"
+    terminal = [
+        fields for event, fields in events
+        if event == "gold_star_request_terminal"
+    ]
+    assert len(terminal) == 1
+    assert terminal[0]["eligibility_disposition"] == "deterministic_answer_bypass"
+    assert terminal[0]["gold_star_seam_reached"] is False
+    assert terminal[0]["terminal_state"] == "no_composition_attempt"
+    assert terminal[0]["adjudication_trace_state"] == "not_initialized"
+    assert terminal[0]["gold_star_guidance_exposure"] == "not_observed"
+    assert terminal[0]["gold_star_application_state"] == "not_observed"
+    assert terminal[0]["gold_star_final_delivery"] == "not_observed"
+
+
+def test_exact_gold_star_fast_path_terminal_event_does_not_claim_adjudication_seam(monkeypatch):
+    import asyncio
+    import json
+    import main
+
+    standard = {
+        "benchmark_id": "held-exact-001",
+        "expected_response": "The approved frozen answer.",
+        "gold_star_capabilities": {"exact_answer_authority": True},
+    }
+    monkeypatch.setattr(main, "classify_safety", lambda query, history="": None)
+    monkeypatch.setattr(main, "verify_safety_session", lambda token: None)
+    monkeypatch.setattr(main._base, "_inquiry_profile", lambda query: {"risk": False})
+    monkeypatch.setattr(main, "_should_honor_protected_risk_profile", lambda query, profile: False)
+    monkeypatch.setattr(main, "_hypothetical_safety_calibration_payload", lambda query: None)
+    monkeypatch.setattr(main, "_final_exact_gold_standard_authority", lambda query: standard)
+
+    events = []
+    monkeypatch.setattr(
+        main, "_emit_guide_outcome",
+        lambda event, **fields: events.append((event, fields)),
+    )
+
+    async def send_exact(send, payload, selected_standard):
+        body = json.dumps(payload).encode("utf-8")
+        await send({
+            "type": "http.response.start",
+            "status": 200,
+            "headers": [(b"content-type", b"application/json")],
+        })
+        await send({"type": "http.response.body", "body": body, "more_body": False})
+
+    monkeypatch.setattr(main, "_use_send_exact_gold_star_json", send_exact)
+
+    request_body = json.dumps({"query": "What is the exact approved question?"}).encode("utf-8")
+    received = False
+
+    async def receive():
+        nonlocal received
+        if received:
+            return {"type": "http.disconnect"}
+        received = True
+        return {"type": "http.request", "body": request_body, "more_body": False}
+
+    sent = []
+
+    async def send(message):
+        sent.append(message)
+
+    scope = {"type": "http", "method": "POST", "path": "/api/query"}
+    asyncio.run(main._guide_outer_visitor_response_boundary(scope, receive, send))
+
+    terminal = [
+        fields for event, fields in events
+        if event == "gold_star_request_terminal"
+    ]
+    assert len(terminal) == 1
+    assert terminal[0]["eligibility_disposition"] == "exact_gold_star_fast_path"
+    assert terminal[0]["gold_star_seam_reached"] is False
+    assert terminal[0]["composition_attempt_count"] == 0
+    assert terminal[0]["terminal_state"] == "fast_path_delivered"

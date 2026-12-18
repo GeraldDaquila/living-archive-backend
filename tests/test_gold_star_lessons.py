@@ -547,3 +547,42 @@ def test_bounded_action_gold_star_transfers_its_discipline_to_a_close_paraphrase
     assert selected[0]["exact"] is False
     assert "reversible experiments" in selected[0]["transferable_discipline"]
 
+
+
+
+def test_present_moment_approved_gold_star_contributes_only_reviewed_structural_guidance():
+    import gold_star_lessons as lessons
+
+    query = "What is true in my body and immediate environment right now?"
+    contribution = lessons.active_quality_contribution(query)
+
+    assert contribution is not None
+    assert contribution["benchmark_id"] == (
+        "general-guide-present-moment-body-environment-orientation-2026-12-02"
+    )
+    assert contribution["authority_mode"] == "structural_guidance_only"
+    assert contribution["exact"] is False
+    assert contribution["exact_answer_authority"] is False
+    assert contribution["deterministic_fallback_eligible"] is False
+    assert contribution["reasoning_family"] == "present_moment_observation_without_remote_claims"
+    assert contribution["discipline"]
+    assert contribution["abstention_boundary"]
+    assert contribution["candidates"][0]["match_basis"] == "reviewed_present_moment_contract"
+    assert "response" not in contribution
+    assert "expected_response" not in contribution
+    assert "doorway" not in contribution
+    assert lessons.deterministic_fallback_contribution(query) is None
+
+
+def test_present_moment_structural_candidate_requires_all_question_scope_signals():
+    import gold_star_lessons as lessons
+
+    assert lessons._present_moment_structural_candidate(
+        "What is true in my body and immediate environment?"
+    ) is None
+    assert lessons._present_moment_structural_candidate(
+        "What is true in my immediate environment right now?"
+    ) is None
+    assert lessons._present_moment_structural_candidate(
+        "What is happening in my body right now?"
+    ) is None
