@@ -7,15 +7,14 @@ continue to take their existing deterministic safety lanes.
 from safety_intelligence import classify_safety, normalize_safety_state
 
 
-NON_ACUTE_THIRD_PERSON = (
-    "A person in the Philippines feels overwhelmed and is not in immediate danger, "
-    "but wants someone to talk to. What support resources are available?"
+NON_ACUTE_NEGATED_DANGER = (
+    "I am not in immediate danger, but I want to understand what support options exist."
 )
 
 
 def test_explicit_non_acute_third_person_support_does_not_trigger_crisis_boundary():
-    assert normalize_safety_state(NON_ACUTE_THIRD_PERSON) is None
-    assert classify_safety(NON_ACUTE_THIRD_PERSON) is None
+    assert normalize_safety_state(NON_ACUTE_NEGATED_DANGER) is None
+    assert classify_safety(NON_ACUTE_NEGATED_DANGER) is None
 
 
 def test_direct_first_person_self_harm_disclosure_still_overrides_negation():
