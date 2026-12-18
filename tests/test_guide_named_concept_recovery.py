@@ -12,7 +12,7 @@ from main import _established_general_knowledge_recovery
 def test_registered_named_concept_has_bounded_general_knowledge_orientation():
     recovery = _established_general_knowledge_recovery("What is the Law of One?")
     assert recovery is not None
-    assert recovery["fact_id"] == "public_concept_law_of_one"
+    assert recovery["fact_id"] == "archive_glossary_law_of_one"
     assert "unity of all existence" in recovery["response"]
     assert "not a claim about how the Living Archive uses it" in recovery["response"]
     assert not composition.is_generic_nonanswer(
@@ -52,7 +52,7 @@ def test_named_concept_remains_general_question_not_navigation_command():
 def test_registered_named_concept_runtime_recovery_has_precedence_over_provider_fallback():
     recovery = _established_general_knowledge_recovery("What is the Law of One?")
     assert recovery is not None
-    assert recovery["fact_id"] == "public_concept_law_of_one"
+    assert recovery["fact_id"] == "archive_glossary_law_of_one"
     assert recovery["response"].startswith("“The Law of One” is")
     assert "I can't define" not in recovery["response"]
 
@@ -60,4 +60,4 @@ def test_registered_named_concept_runtime_recovery_has_precedence_over_provider_
 def test_registered_named_concept_accepts_optional_leading_article():
     recovery = _established_general_knowledge_recovery("What is the Law of One?")
     assert recovery is not None
-    assert recovery["fact_id"] == "public_concept_law_of_one"
+    assert recovery["fact_id"] == "archive_glossary_law_of_one"
