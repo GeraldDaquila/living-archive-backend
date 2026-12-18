@@ -2499,9 +2499,9 @@ def _decline_without_nostalgia_recovery(question):
     """Return the reviewed reflective-decline answer for matching wording, else None."""
     lower = _clean(question).casefold()
     if not (
-        re.search(r"\\b(?:discuss|understand|talk about|speak about|frame|describe)\\b", lower)
-        and re.search(r"\\bdeclin\\w*\\b", lower)
-        and re.search(r"\\b(?:romantic(?:iz|is)\\w*|nostalg\\w*)\\b", lower)
+        re.search(r"\b(?:discuss|understand|talk about|speak about|frame|describe)\b", lower)
+        and re.search(r"\bdeclin\w*\b", lower)
+        and re.search(r"\b(?:romantic(?:iz|is)\w*|nostalg\w*)\b", lower)
     ):
         return None
     return (
