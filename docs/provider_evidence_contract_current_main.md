@@ -158,7 +158,7 @@ This table distinguishes existing functions from proposed additions. Proposed fu
 
 | Concern | Current source seam | Required contract responsibility |
 |---|---|---|
-| Request identity | ASGI ingress/request context in `main.py` (exact creation point must be traced before patch) | Create and propagate `request_id` before route/provider work |
+| Request identity | `main.py`: `_guide_outer_visitor_response_boundary()` → `_use_request_boundary()`; no request-wide ID assignment at ingress identified | Add one ingress-created `request_id` to ASGI scope/context before body parsing and propagate unchanged through every route/provider operation |
 | Operation identity | `provider_bank.route()` | Create operation record and ordinal before candidate arbitration |
 | Candidate identity | `provider_bank.route()` candidate loop | Create candidate record before invoking `_quota_guarded_call()` |
 | Admission/no-call outcome | `provider_bank._quota_guarded_call()` | Distinguish quota denial from an actual physical transmission |
@@ -184,6 +184,7 @@ This table distinguishes existing functions from proposed additions. Proposed fu
 - `provider_bank.route()` owns candidate arbitration and contains a bounded same-model correction path. The correction must not be merged into the original candidate's evidence record.
 - `provider_gateway_service.execute()` currently returns parsed result plus provider/model/preference order; it does not validate an attempt-bound receipt chain.
 - `_use_send_json()` serializes with `json.dumps(..., ensure_ascii=False, separators=(",", ":"))` and awaits ASGI response-start and response-body sends. The final digest must be computed over the exact `body` variable passed to the body-send message.
+- The inspected request wrapper stack is `streaming_entry(_guide_outer_visitor_response_boundary)` inside `PineconeRequestBudgetMiddleware`; `_guide_outer_visitor_response_boundary()` delegates to `_use_request_boundary()` for `/api/query` and `/`. Neither boundary assigns a request-wide ID before request-body parsing. `_use_request_boundary()` instead creates IDs in particular route branches (for example, safety paths) and other response paths derive IDs from query/history content. These are not a substitute for a unique per-ingress request ID and can collide across repeated identical requests. This is a confirmed implementation gap, not a statement that the proposed ingress ID already exists.
 
 ## 5. Proposed module API
 
