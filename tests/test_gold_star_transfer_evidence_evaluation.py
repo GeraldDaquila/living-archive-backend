@@ -80,4 +80,17 @@ def test_gold_star_branch_family_runs_consolidated_github_qa():
     workflow = (
         ROOT / ".github" / "workflows" / "github-qa-consolidation.yml"
     ).read_text(encoding="utf-8")
-    assert "'goldstar/**'" in workflow
+
+    pull_request_block = workflow.split("  pull_request:\\n", 1)[1].split(
+        "  push:\\n", 1
+    )[0]
+    push_block = workflow.split("  push:\\n", 1)[1].split(
+        "\\npermissions:", 1
+    )[0]
+
+    # Gold Star changes are validated on pull_request. The push trigger is
+    # intentionally main-only so feature branches do not run consolidated QA twice.
+    assert "'gold_star_*.py'" in pull_request_block
+    assert "'tests/**'" in pull_request_block
+    assert "branches:\\n      - main" in push_block
+    assert "'goldstar/**'" not in push_block
