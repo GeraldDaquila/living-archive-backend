@@ -1241,6 +1241,8 @@ async function submitSafetyFollowup() {
     ? { refused: true }
     : (countryValue ? { explicit_country: countryValue } : {});
 
+  try {
+
     var res =
       await fetchUSE(
         {
