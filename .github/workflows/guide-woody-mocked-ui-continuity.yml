@@ -4,7 +4,7 @@ on:
   push:
     branches: [fix/institutional-learning-transport-recovery-20261121, fix/a01-ei-03-restore-original-controller]
   pull_request:
-    branches: [main]
+    branches: [main, feat/guide-a01-conversation-operation-ownership]
 
 permissions:
   contents: read
