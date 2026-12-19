@@ -1,6 +1,10 @@
 (function (window, nativeDocument) {
   'use strict';
 
+  // Suppress the obsolete standalone EI state-machine plugin, which otherwise
+  // races this controller and overwrites the original visitor-facing controls.
+  window.__LAEI_V489324 = true;
+
   function bootGuideWoodyController() {
     var guideRoot = nativeDocument.querySelector('.archive-stage-wrapper[data-guide-instance="woody"]');
     if (!guideRoot) return false;
