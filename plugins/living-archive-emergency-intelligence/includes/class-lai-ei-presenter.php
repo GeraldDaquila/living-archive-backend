@@ -46,7 +46,7 @@ class LAEI_Presenter {
                     return self::safe_fallback();
                 }
                 $number = sanitize_text_field($resource['number'] ?? '');
-                $normalized = preg_replace('/[^0-9+]/', '', $number);
+                $normalized = preg_replace('/[\\s().-]/', '', $number);
                 if ($number === '' || !preg_match('/^\\+?[0-9]+$/', $normalized) || isset($destinations[$normalized])) {
                     return self::safe_fallback();
                 }
