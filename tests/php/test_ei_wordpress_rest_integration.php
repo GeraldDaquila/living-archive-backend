@@ -124,6 +124,24 @@ $relationship_data = $relationship_response->get_data();
 ei_wp_assert(($relationship_data['selection']['selection_status'] ?? '') !== 'MULTIPLE_EQUIVALENT', 'implicit equivalence cannot resolve through REST');
 ei_wp_assert(empty($relationship_data['presentation']['actions']), 'implicit equivalence produces no callable REST actions');
 
+// A scalar service_types value must fail closed without a PHP type error.
+$service_type_registry = $ei_registry_data;
+foreach ($service_type_registry['resources'] as &$resource) {
+    if (($resource['resource_id'] ?? '') === 'GB-112-EMERGENCY') $resource['service_types'] = 'general_emergency';
+}
+unset($resource);
+file_put_contents(LAEI_REGISTRY_FILE, json_encode($service_type_registry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+ei_wp_assert(LAEI_Registry::load(true) === null, 'registry loader rejects scalar service type collections safely');
+
+$service_type_gb = new WP_REST_Request('POST', $resolve_route);
+$service_type_gb->set_param('service_need', 'general_emergency');
+$service_type_gb->set_param('safety_state', 'acute');
+$service_type_gb->set_param('location', ['explicit_country' => 'GB']);
+$service_type_response = rest_do_request($service_type_gb);
+$service_type_data = $service_type_response->get_data();
+ei_wp_assert(($service_type_data['selection']['selection_status'] ?? '') !== 'MULTIPLE_EQUIVALENT', 'malformed service type collection cannot resolve as equivalent through REST');
+ei_wp_assert(empty($service_type_data['presentation']['actions']), 'malformed service type collection produces no callable REST actions');
+
 // Restore the disposable registry before the remaining positive controls.
 file_put_contents(LAEI_REGISTRY_FILE, $ei_registry_original);
 ei_wp_assert(is_array(LAEI_Registry::load(true)), 'canonical disposable registry is restored after malformed-group REST test');
