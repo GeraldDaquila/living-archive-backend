@@ -2998,7 +2998,7 @@ function resetArchiveSearch() {
       if (!ownsSafety(session, operation)) return;
       if (reply) guideConversationHistory.push({ role: 'assistant', content: reply });
       var rendered = reply
-        ? '<div class="laei-reply">' + escapeHtml(reply).replace(/\\n/g, '<br>') + '</div>'
+        ? '<div class="laei-reply">' + escapeHtml(reply).replace(/\n/g, '<br>') + '</div>'
         : fallback(text);
       stage(supportBox(activeCountry || 'your location') + rendered +
         '<div class="laei-actions"><button class="laei-cta" id="laei-more">Keep talking</button>' +
