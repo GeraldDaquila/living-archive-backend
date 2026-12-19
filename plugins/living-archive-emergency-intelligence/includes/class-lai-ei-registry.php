@@ -351,7 +351,7 @@ class LAEI_Registry {
             foreach ($record['resource_ids'] as $resource_id) {
                 if (!is_string($resource_id) || trim($resource_id) === '') return ['valid' => false, 'error' => 'Verification record has an invalid resource ID mapping.'];
             }
-            if (!self::source_urls_valid($record['source_urls'])) return ['valid' => false, 'error' => 'Verification record must contain valid HTTPS source URLs.'];
+            if ($record['status'] === 'verified' && !self::source_urls_valid($record['source_urls'])) return ['valid' => false, 'error' => 'Verified record must contain valid HTTPS source URLs.'];
             $verification_ids[$record['verification_id']] = true;
             $verification_records[$record['verification_id']] = $record;
         }
