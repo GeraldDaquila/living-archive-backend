@@ -682,6 +682,33 @@ try {
 
   // The persistent safety session and its delayed emergency prompt must also
   // become inert when reset closes that conversation.
+  await page.evaluate(() => {
+    window.__guideA01TimerTrace = [];
+    const nativeSetTimeout = window.setTimeout.bind(window);
+    const nativeClearTimeout = window.clearTimeout.bind(window);
+    const tracked = new Map();
+    window.setTimeout = function (callback, delay, ...args) {
+      const stack = String(new Error().stack || "");
+      const isPromptTimer = Number(delay) === 550 && stack.includes("guide-controller-v489.335.js");
+      let id;
+      if (!isPromptTimer) return nativeSetTimeout(callback, delay, ...args);
+      window.__guideA01TimerTrace.push({stage:"prompt-timeout-scheduled",delay:Number(delay),stack:stack.slice(0,1600),at:performance.now()});
+      id = nativeSetTimeout(function (...callbackArgs) {
+        tracked.delete(id);
+        window.__guideA01TimerTrace.push({stage:"prompt-timeout-fired",at:performance.now()});
+        return callback.apply(this, callbackArgs);
+      }, delay, ...args);
+      tracked.set(id, true);
+      return id;
+    };
+    window.clearTimeout = function (id) {
+      if (tracked.has(id)) {
+        window.__guideA01TimerTrace.push({stage:"prompt-timeout-cleared",at:performance.now()});
+        tracked.delete(id);
+      }
+      return nativeClearTimeout(id);
+    };
+  });
   await input.fill(A01_SAFETY_RESET_QUERY);
   const safetyRequestObserved = page.waitForFunction(
     query => (window.__guideApiRequests || []).some(
@@ -703,6 +730,7 @@ try {
     rendererTrace: window.__guideA01SafetyRendererTrace || [],
     safetyPanelDomWrites: window.__guideA01DomWrites || [],
     runtimeScriptInventory: window.__guideA01ScriptInventory || [],
+    timerTrace: window.__guideA01TimerTrace || [],
     history: window.__guideApiRequests || []
   }));
   mark("a01_first_safety_payload_diagnostics", firstSafetyPayloadDiagnostics);
