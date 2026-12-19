@@ -38,6 +38,10 @@ assert.match(source, /if \(ownsGuideOperation\(safetyOperation\)\) \{\s*button\.
   "safety child cleanup must still run when a terminal response has already released its parent session");
 assert.match(source, /function resetGuideConversationHistory\(\)[\s\S]*?guideSafetyActive = false;[\s\S]*?guideSafetyLocationRequired = false;/,
   "reset must clear safety-lane state so a new main inquiry can be admitted");
+assert.match(source, /if \(safetySubmitBtn\) \{\s*safetySubmitBtn\.disabled = false;[\s\S]*?safetySubmitLabel\.textContent = 'Send';/,
+  "reset must restore the safety submission control after revoking its operation");
+assert.match(source, /if \(buttonLabel\) buttonLabel\.textContent = 'Sending…';/);
+assert.match(source, /if \(buttonLabel\) buttonLabel\.textContent = 'Send';/);
 assert.match(source, /RELATIONAL_HANDOFF/);
 assert.match(source, /GuideApplicationContractError/);
 assert.match(source, /GuideTransportError/);
