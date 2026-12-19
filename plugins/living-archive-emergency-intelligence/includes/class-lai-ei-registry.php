@@ -187,7 +187,7 @@ class LAEI_Registry {
                     return ['valid' => false, 'error' => 'Equivalence group uses an unsupported destination method: ' . $group_id];
                 }
                 $number = trim((string)($member['number'] ?? ''));
-                $normalized = preg_replace('/[^0-9+]/', '', $number);
+                $normalized = preg_replace('/[\\s().-]/', '', $number);
                 if ($normalized === '' || !preg_match('/^\\+?[0-9]+$/', $normalized)) {
                     return ['valid' => false, 'error' => 'Equivalence group has an invalid telephone destination: ' . $group_id];
                 }
