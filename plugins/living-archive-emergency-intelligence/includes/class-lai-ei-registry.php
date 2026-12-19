@@ -129,7 +129,6 @@ class LAEI_Registry {
      */
     public static function validate_equivalence_groups($data) {
         $groups = [];
-        $resources_by_id = [];
         $verification_by_id = [];
         foreach (($data['verification_records'] ?? []) as $record) {
             if (is_array($record) && isset($record['verification_id'])) {
@@ -138,7 +137,6 @@ class LAEI_Registry {
         }
         foreach (($data['resources'] ?? []) as $resource) {
             if (!is_array($resource) || empty($resource['resource_id'])) continue;
-            $resources_by_id[$resource['resource_id']] = $resource;
             $group = trim((string)($resource['equivalence_group'] ?? ''));
             if ($group !== '') $groups[$group][] = $resource;
         }
@@ -162,6 +160,9 @@ class LAEI_Registry {
                     return ['valid' => false, 'error' => 'Equivalence group contains duplicate or empty resource IDs: ' . $group_id];
                 }
                 $member_ids[$resource_id] = true;
+                if ((string)($member['resource_relationship'] ?? '') !== 'equivalent') {
+                    return ['valid' => false, 'error' => 'Equivalence group member must explicitly declare an equivalent relationship: ' . $group_id];
+                }
                 if (strtoupper((string)($member['country_id'] ?? '')) !== $country) {
                     return ['valid' => false, 'error' => 'Equivalence group crosses country boundaries: ' . $group_id];
                 }
