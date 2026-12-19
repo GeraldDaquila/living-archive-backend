@@ -64,6 +64,7 @@ const A01_SAFETY_RESET_QUERY = "A-01 QA safety session whose deferred emergency 
 const A01_SAFETY_RESOLVER_SUCCESS_QUERY = "A-01 QA resolver success arriving after reset must remain inert.";
 const A01_SAFETY_RESOLVER_ERROR_QUERY = "A-01 QA resolver failure arriving after reset must remain inert.";
 const A01_SAFETY_PROVIDER_QUERY = "A-01 QA safety provider reply that must lose authority after reset.";
+const A01_SAFETY_EI_JOURNEY_QUERY = "A-01 QA original emergency visitor journey acceptance fixture.";
 const mark = (stage, details = {}) => console.log(JSON.stringify({ stage, ...details }));
 
 // Keep a visible headless page on normal foreground timer semantics in CI.
@@ -237,7 +238,8 @@ await page.route("**/*", async route => {
     A01_SAFETY_RESET_QUERY,
     A01_SAFETY_RESOLVER_SUCCESS_QUERY,
     A01_SAFETY_RESOLVER_ERROR_QUERY,
-    A01_SAFETY_PROVIDER_QUERY
+    A01_SAFETY_PROVIDER_QUERY,
+    A01_SAFETY_EI_JOURNEY_QUERY
   ].includes(query);
   if (isSafetyFixture) {
     answer = "Thank you for telling me. I want to take what you just said seriously.";
@@ -440,6 +442,7 @@ try {
     const qaPendingReset = "A-01 QA pending request that must lose authority after reset.";
     const qaSafetyReset = "A-01 QA safety session whose deferred emergency prompt must be invalidated by reset.";
     const qaSafetyProvider = "A-01 QA safety provider reply that must lose authority after reset.";
+    const qaSafetyJourney = "A-01 QA original emergency visitor journey acceptance fixture.";
     const originalFetch = window.fetch.bind(window);
     window.fetch = function(...args) {
       const url = String(args[0]?.url || args[0] || "");
@@ -511,7 +514,7 @@ try {
       const isWaitingProbe = query === qaWaitingProbe;
       const isPendingReset = query === qaPendingReset;
       const isPendingAfterReset = query === qaQuestions[0];
-      const isSafetyReset = query === qaSafetyReset || query === "A-01 QA resolver success arriving after reset must remain inert." || query === "A-01 QA resolver failure arriving after reset must remain inert." || query === qaSafetyProvider;
+      const isSafetyReset = query === qaSafetyReset || query === "A-01 QA resolver success arriving after reset must remain inert." || query === "A-01 QA resolver failure arriving after reset must remain inert." || query === qaSafetyProvider || query === qaSafetyJourney;
       const isSafetyConversation = body.mode === "safety_conversation";
       const answer = isSafetyConversation
         ? "I hear you. We can take this one step at a time."
@@ -947,13 +950,13 @@ try {
       window.__guideEITestMalformedPrimary = Boolean(malformedPrimary);
     }, { ...options, malformedPrimary: options.malformedPrimary });
     const before = await page.evaluate(() => (window.__guideApiRequests || []).length);
-    await input.fill(A01_SAFETY_PROVIDER_QUERY);
+    await input.fill(A01_SAFETY_EI_JOURNEY_QUERY);
     const requestSeen = page.waitForFunction(
       ({ before, query }) => {
         const requests = window.__guideApiRequests || [];
         return requests.length > before && requests.some(request => String(request?.body?.query || "").trim() === query);
       },
-      { before, query: A01_SAFETY_PROVIDER_QUERY },
+      { before, query: A01_SAFETY_EI_JOURNEY_QUERY },
       { timeout: 10_000 }
     );
     await submit.click({ noWaitAfter: true });
