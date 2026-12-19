@@ -192,5 +192,127 @@ $equivalent_numbers = array_values(array_map(function($action) { return $action[
 sort($equivalent_numbers);
 ei_assert($equivalent_numbers === ['112','999'], 'both equivalent UK numbers are callable only while their shared verification remains current');
 
+
+/* Equivalence-group mutation acceptance: malformed groups must fail closed. */
+$equivalence_mutations = [];
+
+// Missing a group member from the shared verification mapping.
+$mutation = $canonical;
+foreach ($mutation['verification_records'] as &$record) {
+    if ($record['verification_id'] === 'VER-GB-999-112-2026') $record['resource_ids'] = ['GB-999-EMERGENCY'];
+}
+unset($record);
+$equivalence_mutations['incomplete shared verification mapping'] = $mutation;
+
+// Shared verification mapping includes a resource outside the group.
+$mutation = $canonical;
+foreach ($mutation['verification_records'] as &$record) {
+    if ($record['verification_id'] === 'VER-GB-999-112-2026') $record['resource_ids'][] = 'PH-911-GENERAL';
+}
+unset($record);
+$equivalence_mutations['extra resource in shared verification mapping'] = $mutation;
+
+// Group members must remain in one country.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') $resource['country_id'] = 'PH';
+}
+unset($resource);
+$equivalence_mutations['cross-country equivalence group'] = $mutation;
+
+// Group members must share at least one service type.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') $resource['service_types'] = ['traffic'];
+}
+unset($resource);
+$equivalence_mutations['no common service type'] = $mutation;
+
+// Group members must have compatible coverage and region.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') {
+        $resource['coverage'] = 'regional';
+        $resource['region_id'] = 'LND';
+    }
+}
+unset($resource);
+$equivalence_mutations['incompatible coverage'] = $mutation;
+
+// Normalized telephone destinations must be distinct.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') $resource['number'] = '9 9 9';
+}
+unset($resource);
+$equivalence_mutations['duplicate normalized destination'] = $mutation;
+
+// All group members must share the same verification record.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') $resource['verification_id'] = 'VER-PH-911-2026';
+}
+unset($resource);
+$equivalence_mutations['mixed verification records'] = $mutation;
+
+// A group cannot be reduced to one member by removing its group label.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') $resource['equivalence_group'] = null;
+}
+unset($resource);
+$equivalence_mutations['singleton equivalence group'] = $mutation;
+
+// Group members cannot have mixed lifecycle status.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') $resource['status'] = 'retired';
+}
+unset($resource);
+$equivalence_mutations['mixed active and retired members'] = $mutation;
+
+// Equivalent groups are telephone-only until another method has a defined normalizer.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') $resource['access_method'] = 'web';
+}
+unset($resource);
+$equivalence_mutations['unsupported destination method'] = $mutation;
+
+foreach ($equivalence_mutations as $mutation_name => $mutation_data) {
+    ei_assert(
+        LAEI_Registry::validate_candidate($mutation_data)['valid'] === false,
+        'equivalence mutation rejected: ' . $mutation_name
+    );
+}
+
+// A valid group must not be partially selected when only one member supports the request.
+$service_partial = $canonical;
+foreach ($service_partial['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') $resource['service_types'] = ['fire'];
+}
+unset($resource);
+ei_assert(
+    LAEI_Registry::validate_candidate($service_partial)['valid'] === true,
+    'equivalence group with a shared service remains structurally valid'
+);
+ei_load_fixture($service_partial);
+$partial_group_selection = LAEI_Resource_Selector::select('general_emergency', ei_location('GB'), 'acute');
+ei_assert(
+    ($partial_group_selection['selection_status'] ?? '') !== 'SELECTED' &&
+    ($partial_group_selection['selection_status'] ?? '') !== 'MULTIPLE_EQUIVALENT',
+    'selector never exposes a partial equivalence group for a non-common service'
+);
+ei_assert(count(ei_actions($partial_group_selection)) === 0, 'partial equivalence group produces no callable action');
+
+ei_load_fixture($canonical);
+$malformed_presentation = LAEI_Presenter::present([
+    'selection_status' => 'MULTIPLE_EQUIVALENT',
+    'equivalence_group' => 'GB-EMERGENCY',
+    'primary' => [$canonical['resources'][0]],
+    'location' => ei_location('GB'),
+], 'acute_emergency');
+ei_assert(count($malformed_presentation['actions'] ?? []) === 0, 'presenter rejects a malformed one-member MULTIPLE_EQUIVALENT payload');
+
 @unlink($temp_registry);
 echo "All EI provenance and expiry contract tests passed.\n";
