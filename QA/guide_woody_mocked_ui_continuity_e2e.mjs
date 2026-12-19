@@ -857,6 +857,8 @@ try {
   await providerSafetyRequest;
   await page.locator(ROOT + " #laei-safe").waitFor({ state: "visible", timeout: 5_000 });
   await page.locator(ROOT + " #laei-safe").click();
+  await page.locator(ROOT + " #laei-yes").waitFor({ state: "visible", timeout: 5_000 });
+  await page.locator(ROOT + " #laei-yes").click();
   await page.locator(ROOT + " #laei-dn").waitFor({ state: "visible", timeout: 5_000 });
   await page.locator(ROOT + " #laei-dn").click();
   await page.locator(ROOT + " #laei-talk").fill("I feel overwhelmed and need to talk.");
