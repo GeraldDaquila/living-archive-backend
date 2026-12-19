@@ -559,6 +559,34 @@ try {
     reset.click();
   });
 
+  // Capture which renderer owns the safety payload before the prompt assertion.
+  // The live page also loads its Emergency Intelligence presentation layer;
+  // this trace distinguishes candidate-renderer execution from a later overlay.
+  const safetyRendererSetup = await page.evaluate(() => {
+    const renderer = window.renderSafetyResponse;
+    window.__guideA01SafetyRendererTrace = [];
+    if (typeof renderer === "function") {
+      window.renderSafetyResponse = function (data) {
+        const history = window.guideConversationHistory;
+        window.__guideA01SafetyRendererTrace.push({
+          intent: data && data.intent || null,
+          hasSafetyMessage: Boolean(data && data.safety_message),
+          visitorTurnCount: Array.isArray(history)
+            ? history.filter(item => item && item.role === "visitor").length
+            : null,
+          rendererSource: String(renderer).slice(0, 1200)
+        });
+        return renderer.apply(this, arguments);
+      };
+    }
+    return {
+      rendererAvailable: typeof renderer === "function",
+      rendererSource: typeof renderer === "function" ? String(renderer).slice(0, 1200) : null,
+      historyAvailable: Array.isArray(window.guideConversationHistory)
+    };
+  });
+  mark("a01_safety_renderer_instrumented", safetyRendererSetup);
+
   // The persistent safety session and its delayed emergency prompt must also
   // become inert when reset closes that conversation.
   await input.fill(A01_SAFETY_RESET_QUERY);
@@ -601,7 +629,15 @@ try {
           query: request?.body?.query,
           intent: request?.body?.intent,
           safety_state: request?.body?.safety_state
-        }))
+        })),
+        safetyRendererTrace: window.__guideA01SafetyRendererTrace || [],
+        rendererAvailable: typeof window.renderSafetyResponse === "function",
+        rendererSource: typeof window.renderSafetyResponse === "function"
+          ? String(window.renderSafetyResponse).slice(0, 1600)
+          : null,
+        visitorHistory: Array.isArray(window.guideConversationHistory)
+          ? window.guideConversationHistory.map(item => ({ role: item.role, content: String(item.content || "").slice(0, 120) }))
+          : null
       };
     });
     mark("a01_safety_prompt_failure_diagnostics", safetyPromptDiagnostics);
