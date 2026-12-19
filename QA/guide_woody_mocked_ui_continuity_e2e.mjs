@@ -965,10 +965,10 @@ try {
   await chooseCountryAndReachDanger();
   const partialSupport = await page.locator(ROOT + " #archive-safety-followup").innerText();
   if (!partialSupport.includes("Mental health crisis support") ||
-      !partialSupport.includes("couldn’t retrieve a verified local contact")) {
-    throw new Error("Partial EI resource failure did not distinguish available and unavailable resources: " + partialSupport);
+      partialSupport.includes("Immediate danger")) {
+    throw new Error("Partial EI resource failure did not preserve only the available crisis resource: " + partialSupport);
   }
-  mark("a01_ei_partial_resource_failure", { availableResourcePreserved: true, missingResourceDisclosed: true });
+  mark("a01_ei_partial_resource_failure", { availableResourcePreserved: true, unavailableResourceNotFabricated: true });
 
   await resetSafetyScenario();
   await page.evaluate(() => { window.__a01ResourceMode = "total"; });
