@@ -142,6 +142,146 @@ $service_type_data = $service_type_response->get_data();
 ei_wp_assert(($service_type_data['selection']['selection_status'] ?? '') !== 'MULTIPLE_EQUIVALENT', 'malformed service type collection cannot resolve as equivalent through REST');
 ei_wp_assert(empty($service_type_data['presentation']['actions']), 'malformed service type collection produces no callable REST actions');
 
+// Complete the remaining equivalence mutation acceptance cases through REST dispatch.
+function ei_wp_assert_equivalence_rest_closed($registry_data, $case_name, $registry_must_reject = true) {
+    file_put_contents(LAEI_REGISTRY_FILE, json_encode($registry_data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+    $loaded = LAEI_Registry::load(true);
+    if ($registry_must_reject) {
+        ei_wp_assert($loaded === null, $case_name . ': registry validator rejects malformed group');
+    } else {
+        ei_wp_assert(is_array($loaded), $case_name . ': structurally valid but ineligible group remains represented');
+    }
+    $request = new WP_REST_Request('POST', '/living-archive/emergency/v1/resolve');
+    $request->set_param('service_need', 'general_emergency');
+    $request->set_param('safety_state', 'acute');
+    $request->set_param('location', ['explicit_country' => 'GB']);
+    $response = rest_do_request($request);
+    $data = $response->get_data();
+    ei_wp_assert(($data['selection']['selection_status'] ?? '') !== 'MULTIPLE_EQUIVALENT', $case_name . ': malformed or ineligible group is not selected as equivalent');
+    ei_wp_assert(empty($data['presentation']['actions']), $case_name . ': malformed or ineligible group exposes no callable REST actions');
+}
+
+$mutation = $ei_registry_data;
+foreach ($mutation['resources'] as &$resource) {
+    if (($resource['resource_id'] ?? '') === 'GB-112-EMERGENCY') $resource['verification_id'] = 'VER-PH-911-2026';
+}
+unset($resource);
+ei_wp_assert_equivalence_rest_closed($mutation, 'mixed verification IDs');
+
+$mutation = $ei_registry_data;
+foreach ($mutation['resources'] as &$resource) {
+    if (($resource['resource_id'] ?? '') === 'GB-112-EMERGENCY') $resource['country_id'] = 'PH';
+}
+unset($resource);
+ei_wp_assert_equivalence_rest_closed($mutation, 'cross-country membership');
+
+$mutation = $ei_registry_data;
+foreach ($mutation['resources'] as &$resource) {
+    if (($resource['resource_id'] ?? '') === 'GB-112-EMERGENCY') $resource['service_types'] = ['traffic'];
+}
+unset($resource);
+ei_wp_assert_equivalence_rest_closed($mutation, 'no common service');
+
+$mutation = $ei_registry_data;
+foreach ($mutation['resources'] as &$resource) {
+    if (($resource['resource_id'] ?? '') === 'GB-112-EMERGENCY') {
+        $resource['coverage'] = 'regional';
+        $resource['region_id'] = 'LND';
+    }
+}
+unset($resource);
+ei_wp_assert_equivalence_rest_closed($mutation, 'incompatible coverage');
+
+$mutation = $ei_registry_data;
+foreach ($mutation['resources'] as &$resource) {
+    if (in_array(($resource['resource_id'] ?? ''), ['GB-999-EMERGENCY', 'GB-112-EMERGENCY'], true)) {
+        $resource['coverage'] = 'regional';
+        $resource['region_id'] = ($resource['resource_id'] === 'GB-999-EMERGENCY') ? 'LND' : 'MAN';
+    }
+}
+unset($resource);
+ei_wp_assert_equivalence_rest_closed($mutation, 'incompatible regional identifiers');
+
+$mutation = $ei_registry_data;
+foreach ($mutation['resources'] as &$resource) {
+    if (($resource['resource_id'] ?? '') === 'GB-112-EMERGENCY') $resource['resource_id'] = 'GB-999-EMERGENCY';
+}
+unset($resource);
+ei_wp_assert_equivalence_rest_closed($mutation, 'duplicate resource ID');
+
+$mutation = $ei_registry_data;
+foreach ($mutation['resources'] as &$resource) {
+    if (($resource['resource_id'] ?? '') === 'GB-112-EMERGENCY') $resource['access_method'] = 'web';
+}
+unset($resource);
+ei_wp_assert_equivalence_rest_closed($mutation, 'unsupported destination method');
+
+$mutation = $ei_registry_data;
+foreach ($mutation['resources'] as &$resource) {
+    if (($resource['resource_id'] ?? '') === 'GB-112-EMERGENCY') $resource['status'] = 'retired';
+}
+unset($resource);
+ei_wp_assert_equivalence_rest_closed($mutation, 'retired group member');
+
+$mutation = $ei_registry_data;
+foreach ($mutation['resources'] as &$resource) {
+    if (($resource['resource_id'] ?? '') === 'GB-112-EMERGENCY') $resource['equivalence_group'] = null;
+}
+unset($resource);
+ei_wp_assert_equivalence_rest_closed($mutation, 'orphaned group membership');
+
+$mutation = $ei_registry_data;
+$third = null;
+foreach ($mutation['resources'] as $resource) {
+    if (($resource['resource_id'] ?? '') === 'GB-112-EMERGENCY') {
+        $third = $resource;
+        break;
+    }
+}
+$third['resource_id'] = 'GB-123-EMERGENCY';
+$third['number'] = '9-99';
+$mutation['resources'][] = $third;
+foreach ($mutation['verification_records'] as &$record) {
+    if (($record['verification_id'] ?? '') === 'VER-GB-999-112-2026') $record['resource_ids'][] = 'GB-123-EMERGENCY';
+}
+unset($record);
+ei_wp_assert_equivalence_rest_closed($mutation, 'third member duplicate normalized destination');
+
+$mutation = $ei_registry_data;
+foreach ($mutation['verification_records'] as &$record) {
+    if (($record['verification_id'] ?? '') === 'VER-GB-999-112-2026') $record['resource_ids'][] = 'PH-911-GENERAL';
+}
+unset($record);
+ei_wp_assert_equivalence_rest_closed($mutation, 'unrelated resource in shared evidence mapping');
+
+$mutation = $ei_registry_data;
+foreach ($mutation['verification_records'] as &$record) {
+    if (($record['verification_id'] ?? '') === 'VER-GB-999-112-2026') $record['review_due'] = '2026-10-01';
+}
+unset($record);
+ei_wp_assert_equivalence_rest_closed($mutation, 'expired shared evidence', false);
+
+$mutation = $ei_registry_data;
+foreach ($mutation['verification_records'] as &$record) {
+    if (($record['verification_id'] ?? '') === 'VER-GB-999-112-2026') $record['verified_at'] = '2027-01-01';
+}
+unset($record);
+ei_wp_assert_equivalence_rest_closed($mutation, 'future-dated shared evidence', false);
+
+$mutation = $ei_registry_data;
+foreach ($mutation['verification_records'] as &$record) {
+    if (($record['verification_id'] ?? '') === 'VER-GB-999-112-2026') $record['status'] = 'unverified';
+}
+unset($record);
+ei_wp_assert_equivalence_rest_closed($mutation, 'unverified shared evidence', false);
+
+$mutation = $ei_registry_data;
+foreach ($mutation['verification_records'] as &$record) {
+    if (($record['verification_id'] ?? '') === 'VER-GB-999-112-2026') $record['source_urls'] = [];
+}
+unset($record);
+ei_wp_assert_equivalence_rest_closed($mutation, 'provenance-incomplete shared evidence');
+
 // Restore the disposable registry before the remaining positive controls.
 file_put_contents(LAEI_REGISTRY_FILE, $ei_registry_original);
 ei_wp_assert(is_array(LAEI_Registry::load(true)), 'canonical disposable registry is restored after malformed-group REST test');
