@@ -1025,8 +1025,9 @@ try {
     throw new Error("EI-04 multiple-equivalent presentation mismatch: " + JSON.stringify({ equivalentSelection, equivalentLinks }));
   }
   const manualResolutionRequest = await page.evaluate(() => (window.__guideEITestResolverCalls || []).slice(-1)[0] || null);
-  if (!manualResolutionRequest?.location?.explicit_country || manualResolutionRequest.location.browser_country) {
-    throw new Error("Manual country entry was not submitted as explicit-country evidence: " + JSON.stringify(manualResolutionRequest));
+  if (!manualResolutionRequest?.location?.explicit_country || manualResolutionRequest.location.browser_country ||
+      manualResolutionRequest.service_need !== "general_emergency") {
+    throw new Error("Manual country entry was not submitted as explicit-country/general-emergency evidence: " + JSON.stringify(manualResolutionRequest));
   }
   mark("ei04_great_britain_equivalent_resources", { text: equivalentSelection, links: equivalentLinks });
   await resetEIJourney();
