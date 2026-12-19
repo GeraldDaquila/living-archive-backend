@@ -109,14 +109,33 @@ page.on("pageerror", error => {
 });
 
 await page.addInitScript(() => {
+  window.__guideA01DomWrites = [];
+  window.__guideA01ScriptInventory = [];
+  const isSafetyPanel = node => node && node.nodeType === 1 && (node.id === "archive-safety-followup" || Boolean(node.closest && node.closest("#archive-safety-followup")));
+  const recordWrite = (method, node, value) => {
+    if (!isSafetyPanel(node)) return;
+    window.__guideA01DomWrites.push({ method, target: node.id || node.tagName, value: String(value == null ? "" : value).slice(0, 1200), stack: String(new Error().stack || "").slice(0, 2200), at: performance.now() });
+  };
+  const descriptor = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
+  if (descriptor && descriptor.set && descriptor.get) Object.defineProperty(Element.prototype, "innerHTML", { configurable: descriptor.configurable, enumerable: descriptor.enumerable, get: descriptor.get, set(value) { recordWrite("innerHTML", this, value); return descriptor.set.call(this, value); } });
+  for (const method of ["insertAdjacentHTML", "replaceChildren", "append", "prepend", "appendChild", "replaceChild"]) {
+    const original = Element.prototype[method];
+    if (typeof original !== "function") continue;
+    Element.prototype[method] = function (...args) { recordWrite(method, this, args.map(x => typeof x === "string" ? x : x && (x.outerHTML || x.textContent) || "").join("\\n")); return original.apply(this, args); };
+  }
+  const recordScript = script => {
+    if (!script || script.tagName !== "SCRIPT") return;
+    const src = script.src || "";
+    const body = script.textContent || "";
+    const lower = body.toLowerCase();
+    const terms = ["laei", "archive-safety", "i’m glad you told me", "im glad you told me"];
+    const matches = terms.filter(term => lower.includes(term));
+    if (src || matches.length) window.__guideA01ScriptInventory.push({ src, matches, excerpt: matches.length ? body.slice(Math.max(0, lower.indexOf(matches[0]) - 250), lower.indexOf(matches[0]) + 1000) : "" });
+  };
+  new MutationObserver(records => { for (const record of records) for (const node of record.addedNodes || []) { if (node.nodeType !== 1) continue; if (node.tagName === "SCRIPT") recordScript(node); if (node.querySelectorAll) node.querySelectorAll("script").forEach(recordScript); } }).observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("script").forEach(recordScript), { once: true });
   window.addEventListener("error", event => {
-    console.log("[Guide QA WINDOW ERROR] " + JSON.stringify({
-      message: event.message || "",
-      filename: event.filename || "",
-      line: event.lineno || null,
-      column: event.colno || null,
-      target: event.target && event.target.src ? event.target.src : ""
-    }));
+    console.log("[Guide QA WINDOW ERROR] " + JSON.stringify({ message: event.message || "", filename: event.filename || "", line: event.lineno || null, column: event.colno || null, target: event.target && event.target.src ? event.target.src : "" }));
   }, true);
 });
 
