@@ -377,7 +377,7 @@ ei_assert(($unverified_selection['selection_status'] ?? '') === 'VERIFICATION_UN
 // Expired shared evidence cannot make any member of the group callable.
 $expired_group = $canonical;
 foreach ($expired_group['verification_records'] as &$record) {
-    if ($record['verification_id'] === 'VER-GB-999-112-2026') $record['review_due'] = '2020-01-01';
+    if ($record['verification_id'] === 'VER-GB-999-112-2026') $record['review_due'] = '2026-10-01';
 }
 unset($record);
 ei_assert(LAEI_Registry::validate_candidate($expired_group)['valid'] === true, 'expired group evidence remains structurally represented');
