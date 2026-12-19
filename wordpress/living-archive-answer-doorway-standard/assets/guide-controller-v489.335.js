@@ -1205,6 +1205,10 @@ async function submitSafetyFollowup() {
       'archive-safety-submit-btn'
     );
 
+  var buttonLabel = button
+    ? button.querySelector('.safety-submit-label')
+    : null;
+
   var responseText =
     document.getElementById(
       'archive-response-text'
@@ -1230,6 +1234,8 @@ async function submitSafetyFollowup() {
   button.classList.add(
     'is-loading'
   );
+
+  if (buttonLabel) buttonLabel.textContent = 'Sending…';
 
   guideConversationHistory.push({
     role: 'visitor',
@@ -1375,6 +1381,7 @@ async function submitSafetyFollowup() {
     if (ownsGuideOperation(safetyOperation)) {
       button.disabled = false;
       button.classList.remove('is-loading');
+      if (buttonLabel) buttonLabel.textContent = 'Send';
       if (ownsGuideOperation(safetySession) && guideSafetyActive) {
         var focusOperation = beginGuideOperation('safety-followup-focus', 'safety-input-focus');
         window.setTimeout(function () {
@@ -2558,6 +2565,11 @@ function resetArchiveSearch() {
       'archive-safety-input'
     );
 
+  var safetySubmitBtn =
+    document.getElementById(
+      'archive-safety-submit-btn'
+    );
+
   var safetyFollowup =
     document.getElementById(
       'archive-safety-followup'
@@ -2591,6 +2603,13 @@ function resetArchiveSearch() {
     safetyInput.value = '';
 
     safetyInput.disabled = false;
+  }
+
+  if (safetySubmitBtn) {
+    safetySubmitBtn.disabled = false;
+    safetySubmitBtn.classList.remove('is-loading');
+    var safetySubmitLabel = safetySubmitBtn.querySelector('.safety-submit-label');
+    if (safetySubmitLabel) safetySubmitLabel.textContent = 'Send';
   }
 
   if (safetyFollowup) {
