@@ -487,6 +487,8 @@ try {
       // but the browser stopped processing all tasks before that Promise settled.
       // This mock tests the controller/UI continuity without testing the browser's
       // ReadableStream implementation.
+      window.__guideLastResponsePayload = payload;
+      window.__guideLastSafetyFixture = { query, isSafetyReset, isSafetyConversation, answer };
       const makeResponse = () => ({
         ok: Boolean(answer),
         status: answer ? 200 : 400,
@@ -680,6 +682,13 @@ try {
     ROOT + " #archive-safety-followup",
     { timeout: 5_000 }
   );
+  const firstSafetyPayloadDiagnostics = await page.evaluate(() => ({
+    fixture: window.__guideLastSafetyFixture || null,
+    payload: window.__guideLastResponsePayload || null,
+    rendererTrace: window.__guideA01SafetyRendererTrace || [],
+    history: window.__guideApiRequests || []
+  }));
+  mark("a01_first_safety_payload_diagnostics", firstSafetyPayloadDiagnostics);
   await page.locator(ROOT + " #archive-safety-yes").waitFor({ state: "visible", timeout: 5_000 });
   const safetyOwnership = await page.evaluate(() => {
     const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
