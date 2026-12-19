@@ -13,7 +13,7 @@ function instrumentCandidateController(source) {
   const wrapperTrace = "    window.__guideA01SafetyRendererTrace = window.__guideA01SafetyRendererTrace || [];\n    window.__guideA01SafetyRendererTrace.push({ stage: \"candidate-wrapper-entry\", intent: data && data.intent || null, authoritative: hasAuthoritativeSafetyPayload(data), at: performance.now() });";
   source = source.replace(originalAnchor, originalAnchor + "\n" + originalTrace);
   source = source.replace(wrapperAnchor, wrapperAnchor + "\n" + wrapperTrace);
-  return "window.__guideA01CandidateEvaluated = { at: performance.now(), instrumented: true };\n" + source;
+  return source + "\nwindow.__guideA01CandidateEvaluated = { at: performance.now(), instrumented: true, legacyGuardSet: window.__LAEI_V489324 === true };";
 }
 const INSTRUMENTED_CANDIDATE_CONTROLLER_SOURCE = instrumentCandidateController(CANDIDATE_CONTROLLER_SOURCE);
 const CANDIDATE_ANSWER_CSS = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css", "utf8");
@@ -408,7 +408,7 @@ try {
           window.__releaseGuideA01ResolverSuccess = () => resolve({
             ok: true,
             status: 200,
-            json: () => Promise.resolve({ location: { country: { value: "PH" } } })
+            json: () => Promise.resolve({ location: { location: { country: { value: "PH" } } } })
           });
           window.__rejectGuideA01ResolverError = () => reject(new Error("QA-only delayed resolver failure"));
         });
@@ -639,13 +639,13 @@ try {
   // resetting; otherwise an absent button would make the stale-callback test
   // pass vacuously.
   try {
-    await page.locator(ROOT + " #archive-safety-yes").waitFor({ state: "visible", timeout: 5_000 });
+    await page.locator(ROOT + " #laei-safe").waitFor({ state: "visible", timeout: 5_000 });
   } catch (error) {
     const safetyPromptDiagnostics = await page.evaluate(() => {
       const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
       const panel = root && root.querySelector("#archive-safety-followup");
       const answer = root && root.querySelector("#archive-response-text");
-      const buttons = root ? Array.from(root.querySelectorAll("#archive-safety-yes, #archive-safety-no")).map(button => ({
+      const buttons = root ? Array.from(root.querySelectorAll("#laei-safe, #laei-yes, #laei-no")).map(button => ({
         id: button.id, visible: getComputedStyle(button).display !== "none",
         disabled: button.disabled, text: button.innerText
       })) : [];
@@ -682,7 +682,7 @@ try {
   const safetyResetState = await page.evaluate(() => {
     const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
     const panel = root && root.querySelector("#archive-safety-followup");
-    const promptButtons = root && root.querySelectorAll("#archive-safety-yes, #archive-safety-no");
+    const promptButtons = root && root.querySelectorAll("#laei-safe, #laei-yes, #laei-no");
     return {
       safetyPanelHidden: !panel || getComputedStyle(panel).display === "none",
       deferredPromptAbsent: !promptButtons || promptButtons.length === 0
@@ -710,8 +710,8 @@ try {
     ROOT + " #archive-safety-followup",
     { timeout: 5_000 }
   );
-  await page.locator(ROOT + " #archive-safety-yes").waitFor({ state: "visible", timeout: 5_000 });
-  await page.locator(ROOT + " #archive-safety-yes").click();
+  await page.locator(ROOT + " #laei-safe").waitFor({ state: "visible", timeout: 5_000 });
+  await page.locator(ROOT + " #laei-safe").click();
   await page.waitForFunction(
     () => typeof window.__releaseGuideA01ResolverSuccess === "function",
     { timeout: 5_000 }
@@ -757,8 +757,8 @@ try {
     ROOT + " #archive-safety-followup",
     { timeout: 5_000 }
   );
-  await page.locator(ROOT + " #archive-safety-yes").waitFor({ state: "visible", timeout: 5_000 });
-  await page.locator(ROOT + " #archive-safety-yes").click();
+  await page.locator(ROOT + " #laei-safe").waitFor({ state: "visible", timeout: 5_000 });
+  await page.locator(ROOT + " #laei-safe").click();
   await page.waitForFunction(
     () => typeof window.__rejectGuideA01ResolverError === "function",
     { timeout: 5_000 }
@@ -776,10 +776,10 @@ try {
     const answer = root && root.querySelector("#archive-response-text");
     return {
       safetyPanelHidden: !panel || getComputedStyle(panel).display === "none",
-      fallbackCardAbsent: !answer || !answer.innerText.includes("Please contact your local emergency service or go to the nearest emergency department now.")
+      countryPromptAbsent: !panel || !panel.innerText.includes("What country are you in?")
     };
   });
-  if (!staleResolverErrorState.safetyPanelHidden || !staleResolverErrorState.fallbackCardAbsent) {
+  if (!staleResolverErrorState.safetyPanelHidden || !staleResolverErrorState.countryPromptAbsent) {
     throw new Error("A stale emergency resolver failure republished fallback safety UI after reset: " + JSON.stringify(staleResolverErrorState));
   }
   mark("a01_stale_emergency_resolver_error_revoked_by_reset", staleResolverErrorState);
