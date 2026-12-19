@@ -26,6 +26,8 @@ jobs:
         run: |
           node --check wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js
           node QA/guide_controller_acceptance_source_contract.mjs
+      - name: Verify isolated A-01 conversation and operation ownership contract
+        run: node QA/guide_operation_ownership_contract.mjs
       - name: Verify visitor acceptance and transport failover behavior
         run: node QA/guide_controller_acceptance_behavior.mjs
       - name: Verify inline numbered-list normalization
