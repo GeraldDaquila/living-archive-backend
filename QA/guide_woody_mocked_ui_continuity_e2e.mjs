@@ -940,7 +940,7 @@ try {
   // EI-04: exercise the restored visitor controls against mocked resolver responses.
   // Each case starts a fresh safety conversation and uses the real country buttons/input.
   async function beginEIJourney(options = {}) {
-    await page.evaluate(({ status, inferenceFailure, resolverFailure }) => {
+    await page.evaluate(({ status, inferenceFailure, resolverFailure, malformedPrimary }) => {
       window.__guideEITestSelectionStatus = status || "SELECTED";
       window.__guideEITestInferenceFailure = Boolean(inferenceFailure);
       window.__guideEITestResolverFailure = Boolean(resolverFailure);
