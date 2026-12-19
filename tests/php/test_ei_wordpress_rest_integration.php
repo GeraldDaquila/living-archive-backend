@@ -50,6 +50,38 @@ ei_wp_assert($gb_numbers === ['112', '999'], 'REST presentation includes every v
 // Mutate only the disposable test registry to prove malformed equivalence data cannot be called.
 $ei_registry_original = file_get_contents(LAEI_REGISTRY_FILE);
 $ei_registry_data = json_decode($ei_registry_original, true);
+$historical_unverified_registry = $ei_registry_data;
+foreach ($historical_unverified_registry['verification_records'] as &$record) {
+    if (($record['verification_id'] ?? '') === 'VER-PH-911-2026') {
+        $record['status'] = 'unverified';
+        $record['source_urls'] = [];
+    }
+}
+unset($record);
+file_put_contents(LAEI_REGISTRY_FILE, json_encode($historical_unverified_registry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+ei_wp_assert(is_array(LAEI_Registry::load(true)), 'REST runtime retains structurally valid historical non-verified record without source URLs');
+$historical_ph = new WP_REST_Request('POST', $resolve_route);
+$historical_ph->set_param('service_need', 'general_emergency');
+$historical_ph->set_param('safety_state', 'acute');
+$historical_ph->set_param('location', ['explicit_country' => 'PH']);
+$historical_ph_response = rest_do_request($historical_ph);
+$historical_ph_data = $historical_ph_response->get_data();
+ei_wp_assert(($historical_ph_data['selection']['selection_status'] ?? '') === 'VERIFICATION_UNVERIFIED', 'historical non-verified record remains ineligible through REST selection');
+ei_wp_assert(empty($historical_ph_data['presentation']['actions']), 'historical non-verified record exposes no callable REST action');
+
+$malformed_row_registry = $ei_registry_data;
+$malformed_row_registry['resources'][0] = null;
+file_put_contents(LAEI_REGISTRY_FILE, json_encode($malformed_row_registry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+ei_wp_assert(LAEI_Registry::load(true) === null, 'REST runtime rejects null resource collection row without a PHP type error');
+$malformed_row_ph = new WP_REST_Request('POST', $resolve_route);
+$malformed_row_ph->set_param('service_need', 'general_emergency');
+$malformed_row_ph->set_param('safety_state', 'acute');
+$malformed_row_ph->set_param('location', ['explicit_country' => 'PH']);
+$malformed_row_response = rest_do_request($malformed_row_ph);
+$malformed_row_data = $malformed_row_response->get_data();
+ei_wp_assert(empty($malformed_row_data['presentation']['actions']), 'malformed collection row cannot expose callable REST actions');
+
+
 $duplicate_destination_registry = $ei_registry_data;
 foreach ($duplicate_destination_registry['resources'] as &$resource) {
     if (($resource['resource_id'] ?? '') === 'GB-112-EMERGENCY') $resource['number'] = '9 9 9';
