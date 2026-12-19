@@ -150,7 +150,16 @@ class LAEI_Registry {
             $coverage = (string)($members[0]['coverage'] ?? '');
             $region = strtoupper((string)($members[0]['region_id'] ?? ''));
             $status = (string)($members[0]['status'] ?? '');
-            $common_services = array_values(array_unique($members[0]['service_types'] ?? []));
+            $initial_services = $members[0]['service_types'] ?? null;
+            if (!is_array($initial_services) || empty($initial_services)) {
+                return ['valid' => false, 'error' => 'Equivalence group member has no valid service type list: ' . $group_id];
+            }
+            foreach ($initial_services as $service) {
+                if (!is_string($service) || trim($service) === '') {
+                    return ['valid' => false, 'error' => 'Equivalence group contains an invalid service type: ' . $group_id];
+                }
+            }
+            $common_services = array_values(array_unique($initial_services));
             $member_ids = [];
             $destinations = [];
 
@@ -179,6 +188,11 @@ class LAEI_Registry {
                 $services = $member['service_types'] ?? null;
                 if (!is_array($services) || empty($services)) {
                     return ['valid' => false, 'error' => 'Equivalence group member has no service types: ' . $group_id];
+                }
+                foreach ($services as $service) {
+                    if (!is_string($service) || trim($service) === '') {
+                        return ['valid' => false, 'error' => 'Equivalence group contains an invalid service type: ' . $group_id];
+                    }
                 }
                 $common_services = array_values(array_intersect($common_services, $services));
 
