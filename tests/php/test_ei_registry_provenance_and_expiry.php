@@ -308,6 +308,14 @@ foreach ($mutation['resources'] as &$resource) {
 unset($resource);
 $equivalence_mutations['unsupported destination method'] = $mutation;
 
+// A group label alone cannot establish an equivalent resource relationship.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') $resource['resource_relationship'] = 'alternative';
+}
+unset($resource);
+$equivalence_mutations['implicit equivalence from group label only'] = $mutation;
+
 foreach ($equivalence_mutations as $mutation_name => $mutation_data) {
     ei_assert(
         LAEI_Registry::validate_candidate($mutation_data)['valid'] === false,
