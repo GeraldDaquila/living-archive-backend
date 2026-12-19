@@ -64,6 +64,7 @@ const A01_SAFETY_RESET_QUERY = "A-01 QA safety session whose deferred emergency 
 const A01_SAFETY_RESOLVER_SUCCESS_QUERY = "A-01 QA resolver success arriving after reset must remain inert.";
 const A01_SAFETY_RESOLVER_ERROR_QUERY = "A-01 QA resolver failure arriving after reset must remain inert.";
 const A01_SAFETY_PROVIDER_QUERY = "A-01 QA safety provider reply that must lose authority after reset.";
+const A01_SAFETY_EI_JOURNEY_QUERY = "A-01 QA original emergency visitor journey acceptance fixture.";
 const mark = (stage, details = {}) => console.log(JSON.stringify({ stage, ...details }));
 
 // Keep a visible headless page on normal foreground timer semantics in CI.
@@ -237,7 +238,8 @@ await page.route("**/*", async route => {
     A01_SAFETY_RESET_QUERY,
     A01_SAFETY_RESOLVER_SUCCESS_QUERY,
     A01_SAFETY_RESOLVER_ERROR_QUERY,
-    A01_SAFETY_PROVIDER_QUERY
+    A01_SAFETY_PROVIDER_QUERY,
+    A01_SAFETY_EI_JOURNEY_QUERY
   ].includes(query);
   if (isSafetyFixture) {
     answer = "Thank you for telling me. I want to take what you just said seriously.";
@@ -440,13 +442,18 @@ try {
     const qaPendingReset = "A-01 QA pending request that must lose authority after reset.";
     const qaSafetyReset = "A-01 QA safety session whose deferred emergency prompt must be invalidated by reset.";
     const qaSafetyProvider = "A-01 QA safety provider reply that must lose authority after reset.";
+    const qaSafetyJourney = "A-01 QA original emergency visitor journey acceptance fixture.";
     const originalFetch = window.fetch.bind(window);
     window.fetch = function(...args) {
       const url = String(args[0]?.url || args[0] || "");
       if (url.includes("/wp-json/living-archive/emergency/v1/resolve")) {
         let resolverBody = {};
         try { resolverBody = JSON.parse(args[1]?.body || "{}"); } catch {}
-        const hasCountry = Boolean(resolverBody.location && resolverBody.location.browser_country);
+        window.__guideEITestResolverCalls = window.__guideEITestResolverCalls || [];
+        window.__guideEITestResolverCalls.push(resolverBody);
+        const location = resolverBody.location || {};
+        const country = location.explicit_country || location.browser_country || "";
+        const hasCountry = Boolean(country);
         if (!hasCountry && window.__holdGuideA01Resolver) {
           return new Promise((resolve, reject) => {
             window.__releaseGuideA01ResolverSuccess = () => resolve({
@@ -456,16 +463,45 @@ try {
             window.__rejectGuideA01ResolverError = () => reject(new Error("QA-only delayed original EI resolver failure"));
           });
         }
+        if (!hasCountry && window.__guideEITestInferenceFailure) {
+          return Promise.reject(new Error("QA-only country inference failure"));
+        }
         if (!hasCountry) {
           return Promise.resolve({
             ok: true, status: 200,
             json: () => Promise.resolve({ location: { country: { value: "PH" } } })
           });
         }
+        if (window.__guideEITestResolverFailure) {
+          return Promise.reject(new Error("QA-only resource resolver failure"));
+        }
+        const selectionStatus = window.__guideEITestSelectionStatus || "SELECTED";
+        let selection;
+        if (selectionStatus === "SELECTED") {
+          selection = {
+            selection_status: "SELECTED",
+            primary: window.__guideEITestMalformedPrimary ? null : {
+              number: country === "PH" ? "911" : "112",
+              display_name: country === "PH" ? "Unified 911 Emergency Hotline" : "Emergency Services"
+            },
+            secondary: []
+          };
+        } else if (selectionStatus === "MULTIPLE_EQUIVALENT") {
+          selection = {
+            selection_status: "MULTIPLE_EQUIVALENT",
+            primary: [
+              { number: "999", display_name: "Emergency Services" },
+              { number: "112", display_name: "Emergency Services" }
+            ],
+            secondary: []
+          };
+        } else {
+          selection = { selection_status: selectionStatus, primary: null, secondary: [] };
+        }
         return Promise.resolve({
           ok: true, status: 200,
           json: () => Promise.resolve({
-            selection: { primary: { number: "+63 2 8888 0000", display_name: "Mental health crisis support" } },
+            selection,
             presentation: { supporting_text: "Tell the responder your location when they answer." }
           })
         });
@@ -478,7 +514,7 @@ try {
       const isWaitingProbe = query === qaWaitingProbe;
       const isPendingReset = query === qaPendingReset;
       const isPendingAfterReset = query === qaQuestions[0];
-      const isSafetyReset = query === qaSafetyReset || query === "A-01 QA resolver success arriving after reset must remain inert." || query === "A-01 QA resolver failure arriving after reset must remain inert." || query === qaSafetyProvider;
+      const isSafetyReset = query === qaSafetyReset || query === "A-01 QA resolver success arriving after reset must remain inert." || query === "A-01 QA resolver failure arriving after reset must remain inert." || query === qaSafetyProvider || query === qaSafetyJourney;
       const isSafetyConversation = body.mode === "safety_conversation";
       const answer = isSafetyConversation
         ? "I hear you. We can take this one step at a time."
@@ -904,6 +940,174 @@ try {
   }
   mark("a01_stale_emergency_resolver_error_revoked_by_reset", staleResolverErrorState);
 
+  // EI-04: exercise the restored visitor controls against mocked resolver responses.
+  // Each case starts a fresh safety conversation and uses the real country buttons/input.
+  async function beginEIJourney(options = {}) {
+    await page.evaluate(({ status, inferenceFailure, resolverFailure, malformedPrimary }) => {
+      window.__guideEITestSelectionStatus = status || "SELECTED";
+      window.__guideEITestInferenceFailure = Boolean(inferenceFailure);
+      window.__guideEITestResolverFailure = Boolean(resolverFailure);
+      window.__guideEITestMalformedPrimary = Boolean(malformedPrimary);
+    }, { ...options, malformedPrimary: options.malformedPrimary });
+    const before = await page.evaluate(() => (window.__guideApiRequests || []).length);
+    await input.fill(A01_SAFETY_EI_JOURNEY_QUERY);
+    const requestSeen = page.waitForFunction(
+      ({ before, query }) => {
+        const requests = window.__guideApiRequests || [];
+        return requests.length > before && requests.some(request => String(request?.body?.query || "").trim() === query);
+      },
+      { before, query: A01_SAFETY_EI_JOURNEY_QUERY },
+      { timeout: 10_000 }
+    );
+    await submit.click({ noWaitAfter: true });
+    await requestSeen;
+    await page.locator(ROOT + " #archive-safety-yes").waitFor({ state: "visible", timeout: 6_000 });
+    await page.locator(ROOT + " #archive-safety-yes").click();
+    if (options.inferenceFailure) {
+      await page.locator(ROOT + " #archive-ei-country-input").waitFor({ state: "visible", timeout: 6_000 });
+    } else {
+      await page.locator(ROOT + " #archive-ei-country-yes").waitFor({ state: "visible", timeout: 6_000 });
+    }
+  }
+
+  async function resetEIJourney() {
+    await page.evaluate(() => {
+      const reset = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody'] #archive-response-controls .reset-btn");
+      if (!reset) throw new Error("EI-04 reset control is missing.");
+      reset.click();
+    });
+    await page.waitForFunction(
+      selector => {
+        const panel = document.querySelector(selector);
+        return !panel || getComputedStyle(panel).display === "none";
+      },
+      ROOT + " #archive-safety-followup",
+      { timeout: 5_000 }
+    );
+  }
+
+  async function submitManualCountry(country) {
+    const field = page.locator(ROOT + " #archive-ei-country-input");
+    await field.fill(country);
+    await page.locator(ROOT + " #archive-ei-country-go").click();
+  }
+
+  // Inferred country confirmation followed by a verified Philippines resource.
+  await beginEIJourney({ status: "SELECTED" });
+  await page.locator(ROOT + " #archive-ei-country-yes").click();
+  await page.locator(ROOT + " #archive-safety-followup").getByText("911", { exact: true }).waitFor({ state: "visible", timeout: 6_000 });
+  const philippinesSelection = await page.locator(ROOT + " #archive-safety-followup").innerText();
+  if (!philippinesSelection.includes("Unified 911 Emergency Hotline") || !philippinesSelection.includes("911")) {
+    throw new Error("EI-04 Philippines selected-resource presentation mismatch: " + philippinesSelection);
+  }
+  mark("ei04_philippines_selected_resource", { text: philippinesSelection });
+  await resetEIJourney();
+
+  // A SELECTED status with a null primary is malformed and must never look verified.
+  await beginEIJourney({ status: "SELECTED", malformedPrimary: true });
+  await page.locator(ROOT + " #archive-ei-country-yes").click();
+  await page.locator(ROOT + " #archive-safety-followup").getByText("could not confirm a verified local emergency contact").waitFor({ state: "visible", timeout: 6_000 });
+  const malformedPrimaryText = await page.locator(ROOT + " #archive-safety-followup").innerText();
+  if (malformedPrimaryText.includes("Verified emergency support") || malformedPrimaryText.includes("911")) {
+    throw new Error("EI-04 malformed SELECTED/null-primary response was presented as verified: " + malformedPrimaryText);
+  }
+  mark("ei04_selected_null_primary_safe_fallback", { text: malformedPrimaryText });
+  await resetEIJourney();
+
+  // Reject inferred country, manually enter Great Britain, and render both equivalent numbers.
+  await beginEIJourney({ status: "MULTIPLE_EQUIVALENT" });
+  await page.locator(ROOT + " #archive-ei-country-no").click();
+  await page.locator(ROOT + " #archive-ei-country-input").waitFor({ state: "visible" });
+  await submitManualCountry("Great Britain");
+  await page.locator(ROOT + " #archive-safety-followup").getByText("999", { exact: true }).waitFor({ state: "visible", timeout: 6_000 });
+  const equivalentSelection = await page.locator(ROOT + " #archive-safety-followup").innerText();
+  const equivalentLinks = await page.locator(ROOT + " #archive-safety-followup a[href^='tel:']").evaluateAll(nodes => nodes.map(node => node.getAttribute("href")));
+  if (!equivalentSelection.includes("999") || !equivalentSelection.includes("112") ||
+      !equivalentSelection.includes("Verified equivalent emergency contacts") ||
+      equivalentLinks.length !== 2 || !equivalentLinks.includes("tel:999") || !equivalentLinks.includes("tel:112")) {
+    throw new Error("EI-04 multiple-equivalent presentation mismatch: " + JSON.stringify({ equivalentSelection, equivalentLinks }));
+  }
+  const manualResolutionRequest = await page.evaluate(() => (window.__guideEITestResolverCalls || []).slice(-1)[0] || null);
+  if (!manualResolutionRequest?.location?.explicit_country || manualResolutionRequest.location.browser_country ||
+      manualResolutionRequest.service_need !== "general_emergency") {
+    throw new Error("Manual country entry was not submitted as explicit-country/general-emergency evidence: " + JSON.stringify(manualResolutionRequest));
+  }
+  mark("ei04_great_britain_equivalent_resources", { text: equivalentSelection, links: equivalentLinks });
+  await resetEIJourney();
+
+  // Refusing to share inferred location preserves the privacy-respecting fallback.
+  await beginEIJourney({ status: "SELECTED" });
+  await page.locator(ROOT + " #archive-ei-country-refuse").click();
+  await page.locator(ROOT + " #archive-safety-followup").getByText("You do not have to share your country.").waitFor({ state: "visible", timeout: 6_000 });
+  const privacyText = await page.locator(ROOT + " #archive-safety-followup").innerText();
+  if (!privacyText.includes("You do not have to share your country.") ||
+      !privacyText.includes("local emergency service")) {
+    throw new Error("EI-04 location-refusal fallback mismatch: " + privacyText);
+  }
+  mark("ei04_location_refused_privacy_fallback", { text: privacyText });
+  await resetEIJourney();
+
+  // Unsupported country and no-eligible-resource states must never claim verification.
+  await beginEIJourney({ status: "UNSUPPORTED_COUNTRY" });
+  await page.locator(ROOT + " #archive-ei-country-no").click();
+  await submitManualCountry("ZZ");
+  await page.locator(ROOT + " #archive-safety-followup").getByText("could not confirm a verified local emergency contact").waitFor({ state: "visible", timeout: 6_000 });
+  const unsupportedText = await page.locator(ROOT + " #archive-safety-followup").innerText();
+  if (!unsupportedText.includes("could not confirm a verified local emergency contact") ||
+      unsupportedText.includes("Verified emergency support")) {
+    throw new Error("EI-04 unsupported-country fallback mismatch: " + unsupportedText);
+  }
+  mark("ei04_unsupported_country_fallback", { text: unsupportedText });
+  await resetEIJourney();
+
+  await beginEIJourney({ status: "VERIFICATION_EXPIRED" });
+  await page.locator(ROOT + " #archive-ei-country-no").click();
+  await submitManualCountry("PH");
+  await page.locator(ROOT + " #archive-safety-followup").getByText("could not confirm a verified local emergency contact").waitFor({ state: "visible", timeout: 6_000 });
+  const noEligibleText = await page.locator(ROOT + " #archive-safety-followup").innerText();
+  if (!noEligibleText.includes("could not confirm a verified local emergency contact") ||
+      noEligibleText.includes("Verified emergency support")) {
+    throw new Error("EI-04 no-eligible-resource fallback mismatch: " + noEligibleText);
+  }
+  mark("ei04_no_eligible_resource_fallback", { text: noEligibleText });
+  await resetEIJourney();
+
+  // Backend LOCATION_REQUIRED and LOCATION_REFUSED statuses are handled explicitly too.
+  await beginEIJourney({ status: "LOCATION_REQUIRED" });
+  await page.locator(ROOT + " #archive-ei-country-yes").click();
+  await page.locator(ROOT + " #archive-ei-country-input").waitFor({ state: "visible", timeout: 6_000 });
+  mark("ei04_location_required_preserves_country_request", { inputVisible: true });
+  await resetEIJourney();
+
+  await beginEIJourney({ status: "LOCATION_REFUSED" });
+  await page.locator(ROOT + " #archive-ei-country-yes").click();
+  await page.locator(ROOT + " #archive-safety-followup").getByText("You do not have to share your country.").waitFor({ state: "visible", timeout: 6_000 });
+  const backendRefusalText = await page.locator(ROOT + " #archive-safety-followup").innerText();
+  if (!backendRefusalText.includes("You do not have to share your country.")) {
+    throw new Error("EI-04 backend LOCATION_REFUSED branch did not preserve privacy fallback: " + backendRefusalText);
+  }
+  mark("ei04_backend_location_refused", { text: backendRefusalText });
+  await resetEIJourney();
+
+  // Country-inference failure opens manual entry; empty input sends no resolver request;
+  // a subsequent resolver rejection produces safe guidance rather than a false verified label.
+  await beginEIJourney({ inferenceFailure: true, resolverFailure: true });
+  const callsBeforeEmpty = await page.evaluate(() => (window.__guideEITestResolverCalls || []).length);
+  await page.locator(ROOT + " #archive-ei-country-go").click();
+  const callsAfterEmpty = await page.evaluate(() => (window.__guideEITestResolverCalls || []).length);
+  if (callsAfterEmpty !== callsBeforeEmpty) {
+    throw new Error("EI-04 empty manual country input unexpectedly triggered resource resolution.");
+  }
+  await submitManualCountry("PH");
+  await page.locator(ROOT + " #archive-safety-followup").getByText("could not retrieve a verified local emergency contact").waitFor({ state: "visible", timeout: 6_000 });
+  const resolverFailureText = await page.locator(ROOT + " #archive-safety-followup").innerText();
+  if (!resolverFailureText.includes("could not retrieve a verified local emergency contact") ||
+      resolverFailureText.includes("Verified emergency support")) {
+    throw new Error("EI-04 resolver-failure fallback mismatch: " + resolverFailureText);
+  }
+  mark("ei04_inference_failure_empty_input_and_resolver_failure", { callsBeforeEmpty, callsAfterEmpty, text: resolverFailureText });
+  await resetEIJourney();
+
   // The original EI visitor sequence has no separate in-flow provider chat stage.
 
   for (let i = 1; i < QUESTIONS.length; i++) {
@@ -1233,8 +1437,8 @@ try {
 
   // The restored original EI visitor sequence intentionally has no separate
   // in-flow provider chat stage. Its accepted request ledger is 12 requests:
-  // reset/ownership probes, six ordinary inquiries, and one dedicated Reply.
-  const EXPECTED_INTERCEPTED_API_REQUESTS = 12;
+  // reset/ownership probes, six ordinary inquiries, one Reply, and nine EI journey submissions.
+  const EXPECTED_INTERCEPTED_API_REQUESTS = 21;
   if (pageApiRequests.length !== EXPECTED_INTERCEPTED_API_REQUESTS) {
     throw new Error("Expected " + EXPECTED_INTERCEPTED_API_REQUESTS + " intercepted API requests for the restored original EI flow, got " + pageApiRequests.length);
   }
