@@ -2797,35 +2797,101 @@ function resetArchiveSearch() {
     showCard('<div class="archive-safety-stage"><strong>You do not have to share your country.</strong><p>Please contact your local emergency service or go to the nearest emergency department now. If possible, stay with someone you trust and ask them to help you reach support.</p></div>', 0, session, operation);
   }
 
-  async function resolveEI(country, session) {
+  function presentEISelection(data, session, operation) {
+    if (!ownsEI(session, operation)) return;
+    var selection = data && data.selection && typeof data.selection === 'object' ? data.selection : {};
+    var status = String(selection.selection_status || '');
+    var presentation = data && data.presentation && typeof data.presentation === 'object' ? data.presentation : {};
+    var supportingText = typeof presentation.supporting_text === 'string' && presentation.supporting_text.trim()
+      ? presentation.supporting_text.trim()
+      : 'If possible, tell the responder your location when they answer.';
+
+    function emergencyFallback() {
+      showCard('<div class="archive-safety-stage"><strong>Please contact your local emergency service now or go to the nearest emergency department.</strong><p>If possible, ask someone you trust to stay with you. I could not confirm a verified local emergency contact.</p></div>', 250, session, operation);
+    }
+
+    if (status === 'SELECTED') {
+      var resource = selection.primary;
+      if (!resource || typeof resource !== 'object' || Array.isArray(resource)) {
+        emergencyFallback();
+        return;
+      }
+      var number = typeof resource.number === 'string' || typeof resource.number === 'number'
+        ? String(resource.number).trim()
+        : '';
+      if (!number) {
+        emergencyFallback();
+        return;
+      }
+      var name = typeof resource.display_name === 'string' && resource.display_name.trim()
+        ? resource.display_name.trim()
+        : 'Emergency service';
+      showCard('<div class="archive-safety-stage"><strong>' + escapeHtml(name) + '</strong><div style="margin-top:10px;font-size:1.05em"><a href="tel:' + encodeURIComponent(number) + '" style="font-weight:700">' + escapeHtml(number) + '</a></div><p style="margin:10px 0 0">' + escapeHtml(supportingText) + '</p></div>', 250, session, operation);
+      return;
+    }
+
+    if (status === 'MULTIPLE_EQUIVALENT') {
+      if (!Array.isArray(selection.primary)) {
+        emergencyFallback();
+        return;
+      }
+      var alternatives = selection.primary.filter(function (resource) {
+        return resource && typeof resource === 'object' && !Array.isArray(resource) &&
+          (typeof resource.number === 'string' || typeof resource.number === 'number') &&
+          String(resource.number).trim() !== '';
+      });
+      if (!alternatives.length) {
+        emergencyFallback();
+        return;
+      }
+      var alternativeMarkup = alternatives.map(function (resource) {
+        var number = String(resource.number).trim();
+        var name = typeof resource.display_name === 'string' && resource.display_name.trim()
+          ? resource.display_name.trim()
+          : 'Emergency service';
+        return '<div style="margin-top:10px"><strong>' + escapeHtml(name) + '</strong><br><a href="tel:' + encodeURIComponent(number) + '" style="font-weight:700">' + escapeHtml(number) + '</a></div>';
+      }).join('');
+      showCard('<div class="archive-safety-stage"><strong>Verified equivalent emergency contacts</strong>' + alternativeMarkup + '<p style="margin:10px 0 0">' + escapeHtml(supportingText) + '</p></div>', 250, session, operation);
+      return;
+    }
+
+    if (status === 'LOCATION_REQUIRED') {
+      manualCountry(session, operation);
+      return;
+    }
+
+    if (status === 'LOCATION_REFUSED') {
+      privacyCountry(session, operation);
+      return;
+    }
+
+    emergencyFallback();
+  }
+
+  async function resolveEI(country, session, isManualCountry) {
     if (!ownsGuideOperation(session)) return;
     var operation = beginGuideOperation('emergency-resource-resolution', 'emergency-resolver');
     showCard('<div class="archive-safety-stage"><strong>Finding a verified local emergency contact…</strong></div>', 0, session, operation);
     try {
+      var location = { user_confirmation: true };
+      location[isManualCountry ? 'explicit_country' : 'browser_country'] = country;
       var res = await fetch('/wp-json/living-archive/emergency/v1/resolve', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           service_need: 'suicidal_crisis',
           safety_state: 'acute',
-          location: { browser_country: country, user_confirmation: true }
+          location: location
         })
       });
       if (!ownsEI(session, operation)) return;
       if (!res.ok) throw new Error('EI unavailable');
       var data = await res.json();
       if (!ownsEI(session, operation)) return;
-      var p = data.presentation || {};
-      var sel = data.selection || {};
-      var primary = sel.primary || {};
-      var number = primary.number || '';
-      var name = primary.display_name || 'Verified emergency support';
-      showCard('<div class="archive-safety-stage"><strong>' + escapeHtml(name) + '</strong><div style="margin-top:10px;font-size:1.05em">' +
-        (number ? '<a href="tel:' + encodeURIComponent(number) + '" style="font-weight:700">' + escapeHtml(number) + '</a>' : 'Please contact your local emergency service.') +
-        '</div><p style="margin:10px 0 0">' + escapeHtml(p.supporting_text || 'If you can, tell them your location when they answer.') + '</p></div>', 250, session, operation);
+      presentEISelection(data, session, operation);
     } catch (error) {
       if (!ownsEI(session, operation)) return;
-      showCard('<div class="archive-safety-stage"><strong>Please contact your local emergency service or go to the nearest emergency department now.</strong></div>', 250, session, operation);
+      showCard('<div class="archive-safety-stage"><strong>Please contact your local emergency service now or go to the nearest emergency department.</strong><p>I could not retrieve a verified local emergency contact. If possible, ask someone you trust to stay with you.</p></div>', 250, session, operation);
     }
   }
 
@@ -2854,7 +2920,7 @@ function resetArchiveSearch() {
       showCard('<div class="archive-safety-stage"><p style="margin:0 0 16px">It looks like you may be in ' + escapeHtml(name) + '. Is that right?</p><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" id="archive-ei-country-yes" style="font-size:.9em;padding:7px 12px">Yes</button><button type="button" id="archive-ei-country-no" style="font-size:.9em;padding:7px 12px">No</button><button type="button" id="archive-ei-country-refuse" style="font-size:.9em;padding:7px 12px">I would rather not share</button></div></div>', 0, session, operation);
       window.setTimeout(function () {
         if (!ownsEI(session, operation)) return;
-        bindEI('archive-ei-country-yes', function () { resolveEI(code, session); }, session, operation);
+        bindEI('archive-ei-country-yes', function () { resolveEI(code, session, false); }, session, operation);
         bindEI('archive-ei-country-no', function () {
           var next = beginGuideOperation('emergency-manual-country', 'emergency-resolver');
           manualCountry(session, next);
@@ -2875,7 +2941,7 @@ function resetArchiveSearch() {
       bindEI('archive-ei-country-go', function () {
         var input = document.getElementById('archive-ei-country-input');
         var value = input && input.value.trim();
-        if (value) resolveEI(value, session);
+        if (value) resolveEI(value, session, true);
       }, session, operation);
       bindEI('archive-ei-country-refuse', function () { privacyCountry(session, operation); }, session, operation);
     }, 20);
