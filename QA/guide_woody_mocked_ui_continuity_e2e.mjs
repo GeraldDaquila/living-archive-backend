@@ -72,9 +72,23 @@ page.on("console", message => {
 page.on("request", request => {
   if (request.url().includes("/api/query")) mark("api_request_event", { method: request.method(), url: request.url(), resourceType: request.resourceType() });
 });
-page.on("response", response => {
+page.on("response", async response => {
   if (response.url().includes("/api/query")) mark("api_response_event", { status: response.status(), url: response.url(), method: response.request().method() });
   if (response.status() >= 400) mark("http_resource_error", { status: response.status(), url: response.url(), resourceType: response.request().resourceType() });
+  if (response.url().includes("/wp-content/litespeed/js/")) {
+    try {
+      const source = await response.text();
+      const needles = ["laei-stage-shell", "I’m glad you told me", "function stage", "function protect", "MutationObserver", "sourceMappingURL"];
+      const excerpts = [];
+      for (const needle of needles) {
+        const index = source.indexOf(needle);
+        if (index >= 0) excerpts.push({ needle, index, excerpt: source.slice(Math.max(0, index - 700), Math.min(source.length, index + 1800)) });
+      }
+      mark("litespeed_bundle_source_attribution", { url: response.url(), status: response.status(), bytes: source.length, excerpts });
+    } catch (error) {
+      mark("litespeed_bundle_source_capture_error", { url: response.url(), message: String(error) });
+    }
+  }
 });
 page.on("requestfinished", request => {
   if (request.url().includes("/api/query")) mark("api_request_finished_event", { method: request.method(), url: request.url() });
@@ -132,8 +146,14 @@ await page.addInitScript(() => {
     const matches = terms.filter(term => lower.includes(term));
     if (src || matches.length) window.__guideA01ScriptInventory.push({ src, matches, excerpt: matches.length ? body.slice(Math.max(0, lower.indexOf(matches[0]) - 250), lower.indexOf(matches[0]) + 1000) : "" });
   };
-  new MutationObserver(records => { for (const record of records) for (const node of record.addedNodes || []) { if (node.nodeType !== 1) continue; if (node.tagName === "SCRIPT") recordScript(node); if (node.querySelectorAll) node.querySelectorAll("script").forEach(recordScript); } }).observe(document.documentElement, { childList: true, subtree: true });
-  document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("script").forEach(recordScript), { once: true });
+  const observeScripts = () => {
+    const root = document.documentElement;
+    if (!root) return;
+    new MutationObserver(records => { for (const record of records) for (const node of record.addedNodes || []) { if (node.nodeType !== 1) continue; if (node.tagName === "SCRIPT") recordScript(node); if (node.querySelectorAll) node.querySelectorAll("script").forEach(recordScript); } }).observe(root, { childList: true, subtree: true });
+    document.querySelectorAll("script").forEach(recordScript);
+  };
+  if (document.documentElement) observeScripts();
+  else document.addEventListener("DOMContentLoaded", observeScripts, { once: true });
   window.addEventListener("error", event => {
     console.log("[Guide QA WINDOW ERROR] " + JSON.stringify({ message: event.message || "", filename: event.filename || "", line: event.lineno || null, column: event.colno || null, target: event.target && event.target.src ? event.target.src : "" }));
   }, true);
