@@ -116,6 +116,9 @@ class LAEI_Resource_Selector {
                     break;
                 }
             }
+            if ($reason === 'no_eligible_resource' && isset($verification_failures['equivalence_group_invalid'])) {
+                $reason = 'equivalence_group_invalid';
+            }
             return self::fallback($status, $reason);
         }
 
