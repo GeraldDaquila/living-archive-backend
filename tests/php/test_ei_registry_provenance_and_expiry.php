@@ -193,6 +193,35 @@ sort($equivalent_numbers);
 ei_assert($equivalent_numbers === ['112','999'], 'both equivalent UK numbers are callable only while their shared verification remains current');
 
 
+// A validated group larger than two members must survive selection and presentation intact.
+$three_member_group = $canonical;
+$third_equivalent = $three_member_group['resources'][7];
+$third_equivalent['resource_id'] = 'GB-123-EMERGENCY';
+$third_equivalent['number'] = '123';
+$third_equivalent['display_name'] = 'Emergency Services';
+$third_equivalent['verification_id'] = 'VER-GB-999-112-2026';
+$third_equivalent['equivalence_group'] = 'GB-EMERGENCY';
+$third_equivalent['resource_relationship'] = 'equivalent';
+$third_equivalent['status'] = 'active';
+$third_equivalent['service_types'] = ['general_emergency', 'police', 'fire', 'medical', 'rescue'];
+$third_equivalent['coverage'] = 'national';
+$third_equivalent['region_id'] = null;
+$third_member_id = $third_equivalent['resource_id'];
+$three_member_group['resources'][] = $third_equivalent;
+foreach ($three_member_group['verification_records'] as &$record) {
+    if ($record['verification_id'] === 'VER-GB-999-112-2026') $record['resource_ids'][] = $third_member_id;
+}
+unset($record);
+ei_assert(LAEI_Registry::validate_candidate($three_member_group)['valid'] === true, 'three-member equivalence group with exact shared evidence is valid');
+ei_load_fixture($three_member_group);
+$three_member_selection = LAEI_Resource_Selector::select('general_emergency', ei_location('GB'), 'acute');
+ei_assert(($three_member_selection['selection_status'] ?? '') === 'MULTIPLE_EQUIVALENT', 'three-member equivalence group is selected as a complete group');
+ei_assert(count($three_member_selection['primary'] ?? []) === 3, 'selector does not truncate a valid equivalence group to two resources');
+$three_member_presentation = LAEI_Presenter::present($three_member_selection, 'acute_emergency');
+ei_assert(count($three_member_presentation['actions'] ?? []) === 3, 'presenter preserves all three validated equivalence actions');
+
+ei_load_fixture($canonical);
+
 /* Equivalence-group mutation acceptance: malformed groups must fail closed. */
 $equivalence_mutations = [];
 
