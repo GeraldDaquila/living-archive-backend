@@ -395,5 +395,16 @@ $malformed_presentation = LAEI_Presenter::present([
 ], 'acute_emergency');
 ei_assert(count($malformed_presentation['actions'] ?? []) === 0, 'presenter rejects a malformed one-member MULTIPLE_EQUIVALENT payload');
 
+$malformed_relationship_presentation = LAEI_Presenter::present([
+    'selection_status' => 'MULTIPLE_EQUIVALENT',
+    'equivalence_group' => 'GB-EMERGENCY',
+    'primary' => [
+        $canonical['resources'][0],
+        array_merge($canonical['resources'][1], ['resource_relationship' => 'alternative']),
+    ],
+    'location' => ei_location('GB'),
+], 'acute_emergency');
+ei_assert(count($malformed_relationship_presentation['actions'] ?? []) === 0, 'presenter rejects a group member without explicit equivalent relationship');
+
 @unlink($temp_registry);
 echo "All EI provenance and expiry contract tests passed.\n";
