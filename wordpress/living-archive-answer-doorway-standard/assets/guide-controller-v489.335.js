@@ -1241,8 +1241,6 @@ async function submitSafetyFollowup() {
     ? { refused: true }
     : (countryValue ? { explicit_country: countryValue } : {});
 
-  try {
-
     var res =
       await fetchUSE(
         {
@@ -2064,14 +2062,16 @@ async function useGuideSubmit(event) {
     submitLabel.textContent = 'Searching…';
   }
 
-  /*
-   * Give the browser one paint opportunity before the network request.
-   * This makes the loading state visible even when USE returns or redirects
-   * very quickly, rather than leaving the visitor wondering whether the click
-   * registered.
-   */
-  if (
-    typeof requestAnimationFrame ===
+  try {
+
+    /*
+     * Give the browser one paint opportunity before the network request.
+     * This makes the loading state visible even when USE returns or redirects
+     * very quickly, rather than leaving the visitor wondering whether the click
+     * registered.
+     */
+    if (
+      typeof requestAnimationFrame ===
     'function'
   ) {
     await new Promise(function (resolve) {
