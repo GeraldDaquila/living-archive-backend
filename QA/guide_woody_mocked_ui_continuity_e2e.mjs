@@ -35,6 +35,8 @@ const ASSISTANT_ANSWERS = [
 const FOLLOWUP = "Can you explain your previous answer in simpler terms?";
 const A01_PENDING_QUERY = "A-01 QA pending request that must lose authority after reset.";
 const A01_SAFETY_RESET_QUERY = "A-01 QA safety session whose deferred emergency prompt must be invalidated by reset.";
+const A01_SAFETY_RESOLVER_SUCCESS_QUERY = "A-01 QA resolver success arriving after reset must remain inert.";
+const A01_SAFETY_RESOLVER_ERROR_QUERY = "A-01 QA resolver failure arriving after reset must remain inert.";
 const mark = (stage, details = {}) => console.log(JSON.stringify({ stage, ...details }));
 
 const browser = await chromium.launch({ headless: true });
@@ -351,6 +353,16 @@ try {
     const originalFetch = window.fetch.bind(window);
     window.fetch = function(...args) {
       const url = String(args[0]?.url || args[0] || "");
+      if (url.includes("/wp-json/living-archive/emergency/v1/resolve")) {
+        return new Promise((resolve, reject) => {
+          window.__releaseGuideA01ResolverSuccess = () => resolve({
+            ok: true,
+            status: 200,
+            json: () => Promise.resolve({ location: { country: { value: "PH" } } })
+          });
+          window.__rejectGuideA01ResolverError = () => reject(new Error("QA-only delayed resolver failure"));
+        });
+      }
       if (!url.includes("/api/query")) return originalFetch(...args);
       let body = {};
       try { body = JSON.parse(args[1]?.body || "{}"); } catch {}
@@ -359,7 +371,7 @@ try {
       const isWaitingProbe = query === qaWaitingProbe;
       const isPendingReset = query === qaPendingReset;
       const isPendingAfterReset = query === qaQuestions[0];
-      const isSafetyReset = query === qaSafetyReset;
+      const isSafetyReset = query === qaSafetyReset || query === "A-01 QA resolver success arriving after reset must remain inert." || query === "A-01 QA resolver failure arriving after reset must remain inert.";
       const answer = query === qaFollowup
         ? "In simpler terms, stewardship means looking after what you and others depend on, without assuming you must control everything."
         : (isWaitingProbe ? "Delayed QA response for the rolling loading interlude." : (isPendingReset ? "STALE RESPONSE MUST NEVER REPLACE THE POST-RESET ANSWER." : (isSafetyReset ? "Thank you for telling me. I want to take what you just said seriously." : qaAnswers[index])));
@@ -575,6 +587,97 @@ try {
     throw new Error("A stale emergency prompt resurfaced after safety reset: " + JSON.stringify(safetyResetState));
   }
   mark("a01_safety_session_and_emergency_prompt_revoked_by_reset", safetyResetState);
+
+  // Hold the actual emergency-location resolver request across reset. Its
+  // successful late response must not restore the country-confirmation card.
+  await input.fill(A01_SAFETY_RESOLVER_SUCCESS_QUERY);
+  const resolverSuccessSafetyRequest = page.waitForFunction(
+    query => (window.__guideApiRequests || []).some(
+      request => String(request?.body?.query || "").trim() === query
+    ),
+    A01_SAFETY_RESOLVER_SUCCESS_QUERY,
+    { timeout: 10_000 }
+  );
+  await submit.click({ noWaitAfter: true });
+  await resolverSuccessSafetyRequest;
+  await page.waitForFunction(
+    selector => getComputedStyle(document.querySelector(selector)).display !== "none",
+    ROOT + " #archive-safety-followup",
+    { timeout: 5_000 }
+  );
+  await page.locator(ROOT + " #archive-safety-yes").waitFor({ state: "visible", timeout: 5_000 });
+  await page.locator(ROOT + " #archive-safety-yes").click();
+  await page.waitForFunction(
+    () => typeof window.__releaseGuideA01ResolverSuccess === "function",
+    { timeout: 5_000 }
+  );
+  await page.evaluate(() => {
+    const reset = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody'] #archive-response-controls .reset-btn");
+    if (!reset) throw new Error("A-01 resolver-success reset control is missing.");
+    reset.click();
+  });
+  await page.evaluate(() => window.__releaseGuideA01ResolverSuccess());
+  await page.waitForTimeout(150);
+  const staleResolverSuccessState = await page.evaluate(() => {
+    const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
+    const panel = root && root.querySelector("#archive-safety-followup");
+    const answer = root && root.querySelector("#archive-response-text");
+    return {
+      safetyPanelHidden: !panel || getComputedStyle(panel).display === "none",
+      countryConfirmationAbsent: !answer || !answer.innerText.includes("Is that right?"),
+      emergencyCardAbsent: !answer || !answer.innerText.includes("Verified emergency support")
+    };
+  });
+  if (!staleResolverSuccessState.safetyPanelHidden ||
+      !staleResolverSuccessState.countryConfirmationAbsent ||
+      !staleResolverSuccessState.emergencyCardAbsent) {
+    throw new Error("A stale successful emergency resolver response republished safety UI after reset: " + JSON.stringify(staleResolverSuccessState));
+  }
+  mark("a01_stale_emergency_resolver_success_revoked_by_reset", staleResolverSuccessState);
+
+  // Repeat with a late rejected resolver request. The catch/fallback path must
+  // also remain silent once reset has revoked the safety session.
+  await input.fill(A01_SAFETY_RESOLVER_ERROR_QUERY);
+  const resolverErrorSafetyRequest = page.waitForFunction(
+    query => (window.__guideApiRequests || []).some(
+      request => String(request?.body?.query || "").trim() === query
+    ),
+    A01_SAFETY_RESOLVER_ERROR_QUERY,
+    { timeout: 10_000 }
+  );
+  await submit.click({ noWaitAfter: true });
+  await resolverErrorSafetyRequest;
+  await page.waitForFunction(
+    selector => getComputedStyle(document.querySelector(selector)).display !== "none",
+    ROOT + " #archive-safety-followup",
+    { timeout: 5_000 }
+  );
+  await page.locator(ROOT + " #archive-safety-yes").waitFor({ state: "visible", timeout: 5_000 });
+  await page.locator(ROOT + " #archive-safety-yes").click();
+  await page.waitForFunction(
+    () => typeof window.__rejectGuideA01ResolverError === "function",
+    { timeout: 5_000 }
+  );
+  await page.evaluate(() => {
+    const reset = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody'] #archive-response-controls .reset-btn");
+    if (!reset) throw new Error("A-01 resolver-error reset control is missing.");
+    reset.click();
+  });
+  await page.evaluate(() => window.__rejectGuideA01ResolverError());
+  await page.waitForTimeout(150);
+  const staleResolverErrorState = await page.evaluate(() => {
+    const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
+    const panel = root && root.querySelector("#archive-safety-followup");
+    const answer = root && root.querySelector("#archive-response-text");
+    return {
+      safetyPanelHidden: !panel || getComputedStyle(panel).display === "none",
+      fallbackCardAbsent: !answer || !answer.innerText.includes("Please contact your local emergency service or go to the nearest emergency department now.")
+    };
+  });
+  if (!staleResolverErrorState.safetyPanelHidden || !staleResolverErrorState.fallbackCardAbsent) {
+    throw new Error("A stale emergency resolver failure republished fallback safety UI after reset: " + JSON.stringify(staleResolverErrorState));
+  }
+  mark("a01_stale_emergency_resolver_error_revoked_by_reset", staleResolverErrorState);
 
   for (let i = 1; i < QUESTIONS.length; i++) {
     const before = await answer.innerText().catch(() => "");
