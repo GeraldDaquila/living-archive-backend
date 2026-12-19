@@ -579,7 +579,34 @@ try {
   // Prove that the delayed emergency prompt was actually scheduled before
   // resetting; otherwise an absent button would make the stale-callback test
   // pass vacuously.
-  await page.locator(ROOT + " #archive-safety-yes").waitFor({ state: "visible", timeout: 5_000 });
+  try {
+    await page.locator(ROOT + " #archive-safety-yes").waitFor({ state: "visible", timeout: 5_000 });
+  } catch (error) {
+    const safetyPromptDiagnostics = await page.evaluate(() => {
+      const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
+      const panel = root && root.querySelector("#archive-safety-followup");
+      const answer = root && root.querySelector("#archive-response-text");
+      const buttons = root ? Array.from(root.querySelectorAll("#archive-safety-yes, #archive-safety-no")).map(button => ({
+        id: button.id, visible: getComputedStyle(button).display !== "none",
+        disabled: button.disabled, text: button.innerText
+      })) : [];
+      return {
+        panelExists: Boolean(panel),
+        panelDisplay: panel ? getComputedStyle(panel).display : null,
+        panelText: panel ? panel.innerText : null,
+        panelHtml: panel ? panel.innerHTML : null,
+        answerText: answer ? answer.innerText : null,
+        buttons,
+        visitorRequests: (window.__guideApiRequests || []).map(request => ({
+          query: request?.body?.query,
+          intent: request?.body?.intent,
+          safety_state: request?.body?.safety_state
+        }))
+      };
+    });
+    mark("a01_safety_prompt_failure_diagnostics", safetyPromptDiagnostics);
+    throw new Error(error.message + " | safety diagnostics: " + JSON.stringify(safetyPromptDiagnostics));
+  }
   const safetyResetDispatched = await page.evaluate(() => {
     const reset = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody'] #archive-response-controls .reset-btn");
     if (!reset) throw new Error("A-01 safety reset control is missing.");
