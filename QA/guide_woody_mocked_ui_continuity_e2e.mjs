@@ -400,17 +400,36 @@ try {
     const qaWaitingProbe = "QA-only delayed response used to verify the rolling loading interlude.";
     const qaPendingReset = "A-01 QA pending request that must lose authority after reset.";
     const qaSafetyReset = "A-01 QA safety session whose deferred emergency prompt must be invalidated by reset.";
+    const qaSafetyProvider = "A-01 QA safety provider reply that must lose authority after reset.";
     const originalFetch = window.fetch.bind(window);
     window.fetch = function(...args) {
       const url = String(args[0]?.url || args[0] || "");
       if (url.includes("/wp-json/living-archive/emergency/v1/resolve")) {
-        return new Promise((resolve, reject) => {
-          window.__releaseGuideA01ResolverSuccess = () => resolve({
-            ok: true,
-            status: 200,
+        let resolverBody = {};
+        try { resolverBody = JSON.parse(args[1]?.body || "{}"); } catch {}
+        if (resolverBody.service_need === "general_emergency" && window.__holdGuideA01Resolver) {
+          return new Promise((resolve, reject) => {
+            window.__releaseGuideA01ResolverSuccess = () => resolve({
+              ok: true,
+              status: 200,
+              json: () => Promise.resolve({ location: { location: { country: { value: "PH" } } } })
+            });
+            window.__rejectGuideA01ResolverError = () => reject(new Error("QA-only delayed resolver failure"));
+          });
+        }
+        if (resolverBody.service_need === "general_emergency") {
+          return Promise.resolve({
+            ok: true, status: 200,
             json: () => Promise.resolve({ location: { location: { country: { value: "PH" } } } })
           });
-          window.__rejectGuideA01ResolverError = () => reject(new Error("QA-only delayed resolver failure"));
+        }
+        const label = resolverBody.service_need === "emergency" ? "Emergency support" : "Mental health crisis support";
+        return Promise.resolve({
+          ok: true, status: 200,
+          json: () => Promise.resolve({
+            selection: { primary: { number: "+63 2 8888 0000", display_name: label } },
+            presentation: { title: label }
+          })
         });
       }
       if (!url.includes("/api/query")) return originalFetch(...args);
@@ -421,10 +440,13 @@ try {
       const isWaitingProbe = query === qaWaitingProbe;
       const isPendingReset = query === qaPendingReset;
       const isPendingAfterReset = query === qaQuestions[0];
-      const isSafetyReset = query === qaSafetyReset || query === "A-01 QA resolver success arriving after reset must remain inert." || query === "A-01 QA resolver failure arriving after reset must remain inert.";
-      const answer = query === qaFollowup
-        ? "In simpler terms, stewardship means looking after what you and others depend on, without assuming you must control everything."
-        : (isWaitingProbe ? "Delayed QA response for the rolling loading interlude." : (isPendingReset ? "STALE RESPONSE MUST NEVER REPLACE THE POST-RESET ANSWER." : (isSafetyReset ? "Thank you for telling me. I want to take what you just said seriously." : qaAnswers[index])));
+      const isSafetyReset = query === qaSafetyReset || query === "A-01 QA resolver success arriving after reset must remain inert." || query === "A-01 QA resolver failure arriving after reset must remain inert." || query === qaSafetyProvider;
+      const isSafetyConversation = body.mode === "safety_conversation";
+      const answer = isSafetyConversation
+        ? "I hear you. We can take this one step at a time."
+        : (query === qaFollowup
+          ? "In simpler terms, stewardship means looking after what you and others depend on, without assuming you must control everything."
+          : (isWaitingProbe ? "Delayed QA response for the rolling loading interlude." : (isPendingReset ? "STALE RESPONSE MUST NEVER REPLACE THE POST-RESET ANSWER." : (isSafetyReset ? "Thank you for telling me. I want to take what you just said seriously." : qaAnswers[index]))));
       const request = { body, postData: JSON.stringify(body), url };
       window.__guideApiRequests.push(request);
       console.log("[Guide QA API] " + JSON.stringify(request));
@@ -459,6 +481,9 @@ try {
       if (isWaitingProbe) return new Promise(resolve => window.setTimeout(() => resolve(makeResponse()), 7200));
       if (isPendingReset) return new Promise(resolve => { window.__releaseGuideA01Pending = () => resolve(makeResponse()); });
       if (isPendingAfterReset) return new Promise(resolve => { window.__releaseGuideA01PostResetPending = () => resolve(makeResponse()); });
+      if (isSafetyConversation && window.__holdGuideA01ProviderReply) {
+        return new Promise(resolve => { window.__releaseGuideA01ProviderReply = () => resolve(makeResponse()); });
+      }
       return Promise.resolve(makeResponse());
     };
   });
@@ -738,6 +763,7 @@ try {
     { timeout: 5_000 }
   );
   await page.locator(ROOT + " #laei-safe").waitFor({ state: "visible", timeout: 5_000 });
+  await page.evaluate(() => { window.__holdGuideA01Resolver = true; });
   await page.locator(ROOT + " #laei-safe").click();
   await page.waitForFunction(
     () => typeof window.__releaseGuideA01ResolverSuccess === "function",
@@ -748,7 +774,7 @@ try {
     if (!reset) throw new Error("A-01 resolver-success reset control is missing.");
     reset.click();
   });
-  await page.evaluate(() => window.__releaseGuideA01ResolverSuccess());
+  await page.evaluate(() => { window.__releaseGuideA01Resolver = false; window.__releaseGuideA01ResolverSuccess(); });
   await page.waitForTimeout(150);
   const staleResolverSuccessState = await page.evaluate(() => {
     const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
@@ -785,6 +811,7 @@ try {
     { timeout: 5_000 }
   );
   await page.locator(ROOT + " #laei-safe").waitFor({ state: "visible", timeout: 5_000 });
+  await page.evaluate(() => { window.__holdGuideA01Resolver = true; });
   await page.locator(ROOT + " #laei-safe").click();
   await page.waitForFunction(
     () => typeof window.__rejectGuideA01ResolverError === "function",
@@ -795,7 +822,7 @@ try {
     if (!reset) throw new Error("A-01 resolver-error reset control is missing.");
     reset.click();
   });
-  await page.evaluate(() => window.__rejectGuideA01ResolverError());
+  await page.evaluate(() => { window.__holdGuideA01Resolver = false; window.__rejectGuideA01ResolverError(); });
   await page.waitForTimeout(150);
   const staleResolverErrorState = await page.evaluate(() => {
     const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
@@ -810,6 +837,55 @@ try {
     throw new Error("A stale emergency resolver failure republished fallback safety UI after reset: " + JSON.stringify(staleResolverErrorState));
   }
   mark("a01_stale_emergency_resolver_error_revoked_by_reset", staleResolverErrorState);
+
+  // The legacy EI provider-reply path must also be subordinate to A-01. Hold
+  // its response, reset the parent conversation, then release the stale reply.
+  await page.evaluate(() => {
+    window.__holdGuideA01Resolver = false;
+    window.__holdGuideA01ProviderReply = true;
+  });
+  await input.fill(A01_SAFETY_PROVIDER_QUERY);
+  const providerSafetyRequest = page.waitForFunction(
+    query => (window.__guideApiRequests || []).some(
+      request => String(request?.body?.query || "").trim() === query
+    ),
+    A01_SAFETY_PROVIDER_QUERY,
+    { timeout: 10_000 }
+  );
+  await submit.click({ noWaitAfter: true });
+  await providerSafetyRequest;
+  await page.locator(ROOT + " #laei-safe").waitFor({ state: "visible", timeout: 5_000 });
+  await page.locator(ROOT + " #laei-safe").click();
+  await page.locator(ROOT + " #laei-dn").waitFor({ state: "visible", timeout: 5_000 });
+  await page.locator(ROOT + " #laei-dn").click();
+  await page.locator(ROOT + " #laei-talk").fill("I feel overwhelmed and need to talk.");
+  await page.locator(ROOT + " #laei-send").click();
+  await page.waitForFunction(
+    () => typeof window.__releaseGuideA01ProviderReply === "function",
+    { timeout: 5_000 }
+  );
+  await page.evaluate(() => {
+    const reset = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody'] #archive-response-controls .reset-btn");
+    if (!reset) throw new Error("A-01 provider-reply reset control is missing.");
+    reset.click();
+  });
+  await page.evaluate(() => {
+    window.__holdGuideA01ProviderReply = false;
+    window.__releaseGuideA01ProviderReply();
+  });
+  await page.waitForTimeout(150);
+  const staleProviderReplyState = await page.evaluate(() => {
+    const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
+    const panel = root && root.querySelector("#archive-safety-followup");
+    return {
+      safetyPanelHidden: !panel || getComputedStyle(panel).display === "none",
+      staleReplyAbsent: !panel || !panel.innerText.includes("I hear you. We can take this one step at a time.")
+    };
+  });
+  if (!staleProviderReplyState.safetyPanelHidden || !staleProviderReplyState.staleReplyAbsent) {
+    throw new Error("A stale EI provider reply republished safety UI after reset: " + JSON.stringify(staleProviderReplyState));
+  }
+  mark("a01_stale_ei_provider_reply_revoked_by_reset", staleProviderReplyState);
 
   for (let i = 1; i < QUESTIONS.length; i++) {
     const before = await answer.innerText().catch(() => "");
@@ -1136,7 +1212,7 @@ try {
     note: "API responses were intercepted and mocked; this verifies the live WordPress controller UI contract only, not backend behavior."
   });
 
-  if (pageApiRequests.length !== 10) throw new Error("Expected exactly 10 intercepted API requests, got " + pageApiRequests.length);
+  if (pageApiRequests.length !== 13) throw new Error("Expected exactly 13 intercepted API requests, got " + pageApiRequests.length);
   if (!continuityPassed) throw new Error("Ordinary Reply request did not carry the expected prior conversation history.");
   if (guideControllerErrors.length) throw new Error("Guide controller browser errors: " + JSON.stringify(guideControllerErrors));
   if (pageErrors.length) throw new Error("Uncaught browser errors: " + JSON.stringify(pageErrors));
