@@ -414,5 +414,16 @@ $malformed_relationship_presentation = LAEI_Presenter::present([
 ], 'acute_emergency');
 ei_assert(count($malformed_relationship_presentation['actions'] ?? []) === 0, 'presenter rejects a group member without explicit equivalent relationship');
 
+$duplicate_member_presentation = LAEI_Presenter::present([
+    'selection_status' => 'MULTIPLE_EQUIVALENT',
+    'equivalence_group' => 'GB-EMERGENCY',
+    'primary' => [
+        $canonical['resources'][0],
+        array_merge($canonical['resources'][1], ['resource_id' => $canonical['resources'][0]['resource_id']]),
+    ],
+    'location' => ei_location('GB'),
+], 'acute_emergency');
+ei_assert(count($duplicate_member_presentation['actions'] ?? []) === 0, 'presenter rejects duplicate resource IDs in a purported equivalence group');
+
 @unlink($temp_registry);
 echo "All EI provenance and expiry contract tests passed.\n";
