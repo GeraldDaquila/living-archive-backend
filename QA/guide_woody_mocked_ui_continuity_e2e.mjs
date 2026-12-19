@@ -617,6 +617,11 @@ try {
     historyGlobalAvailable: Array.isArray(window.guideConversationHistory)
   }));
   mark("a01_safety_renderer_instrumented", safetyRendererSetup);
+  if (!safetyRendererSetup.candidateEvaluated?.legacyGuardSet) {
+    throw new Error("A-01 did not claim the legacy EI startup guard before the combined legacy script.");
+  }
+  mark("a01_legacy_ei_guard_claimed", { legacyGuardSet: true, candidateEvaluated: safetyRendererSetup.candidateEvaluated });
+
 
   // The persistent safety session and its delayed emergency prompt must also
   // become inert when reset closes that conversation.
@@ -635,6 +640,28 @@ try {
     ROOT + " #archive-safety-followup",
     { timeout: 5_000 }
   );
+  const safetyOwnership = await page.evaluate(() => {
+    const scripts = Array.from(document.scripts).map(script => script.src || "");
+    const candidateIndex = scripts.findIndex(src => src.includes("guide-controller-v489.335.js"));
+    const legacyIndex = scripts.findIndex(src => src.includes("aad587b11fbd3aecc91847453596b2b3.js"));
+    const writes = window.__guideA01DomWrites || [];
+    const legacyWrites = writes.filter(write =>
+      String(write.stack || "").includes("aad587b11fbd3aecc91847453596b2b3.js") &&
+      String(write.value || "").includes("laei-stage-shell")
+    );
+    return {
+      legacyGuardSet: window.__LAEI_V489324 === true,
+      candidateBeforeLegacyBundle: candidateIndex >= 0 && legacyIndex >= 0 && candidateIndex < legacyIndex,
+      legacyStageWrites: legacyWrites.length
+    };
+  });
+  if (!safetyOwnership.legacyGuardSet ||
+      !safetyOwnership.candidateBeforeLegacyBundle ||
+      safetyOwnership.legacyStageWrites !== 0) {
+    throw new Error("A-01 did not establish exclusive EI controller ownership: " + JSON.stringify(safetyOwnership));
+  }
+  mark("a01_exclusive_ei_controller_ownership", safetyOwnership);
+
   // Prove that the delayed emergency prompt was actually scheduled before
   // resetting; otherwise an absent button would make the stale-callback test
   // pass vacuously.
