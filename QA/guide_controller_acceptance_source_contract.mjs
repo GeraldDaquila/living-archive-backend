@@ -34,15 +34,22 @@ assert.match(source, /ownsGuideOperation\(focusSession\)/, "deferred safety inpu
 assert.match(source, /if \(!ownsGuideOperation\(session\)\) return;/, "emergency location callbacks must fail closed after reset");
 assert.match(source, /beginGuideOperation\('emergency-protective-prompt', 'emergency-resolver'\)/);
 assert.match(source, /beginGuideOperation\('emergency-location-inference', 'emergency-resolver'\)/);
-assert.ok(source.includes("window.__LAEI_V489324 = true"), "A-01 must prevent the autonomous legacy EI controller from starting");
-assert.ok(source.includes("function ownsSafety(session, operation)"));
-assert.ok(source.includes("function fetchResource(country, need, session, operation)"));
-assert.ok(source.includes("fetchUSE({ query: text, mode: 'safety_conversation' }, 'safety-conversation')"),
-  "EI provider replies must use the A-01-owned Guide transport");
-assert.ok(source.includes("beginGuideOperation('emergency-provider-reply', 'emergency-provider-reply')"));
-assert.ok(source.includes("ownsSafety(session, operation)"), "EI callbacks must verify parent and child operation ownership");
-assert.doesNotMatch(source, /var endpoints\s*=\s*\[/, "legacy autonomous provider endpoint loop must not return");
-assert.match(source, /beginGuideOperation\('emergency-resource-resolution', 'emergency-resolver'\)/);
+const eiStart = source.indexOf("/* v489.318 SAFETY EDGE-LOCATION CONTROLLER — original visitor sequence with A-01 ownership guards. */");
+const eiEnd = source.indexOf(String.fromCharCode(10, 10) + "    return true;", eiStart);
+assert.ok(eiStart >= 0 && eiEnd > eiStart, "original EI controller must remain an isolated, reviewable block");
+const eiSource = source.slice(eiStart, eiEnd);
+assert.match(source, /window\.__LAEI_V489324 = true;/, "A-01 must suppress the obsolete standalone EI controller before it can race the original flow");
+assert.doesNotMatch(eiSource, /laei-safe|laei-stage-shell/,
+  "A-01 must retain the original EI visitor sequence without re-homing its UI");
+assert.match(eiSource, /function ownsEI\(session, operation\)/);
+assert.match(eiSource, /beginGuideOperation\('emergency-resource-resolution', 'emergency-resolver'\)/);
+assert.match(eiSource, /beginGuideOperation\('emergency-location-inference', 'emergency-resolver'\)/);
+assert.ok(eiSource.includes("await fetch('/wp-json/living-archive/emergency/v1/resolve'"));
+assert.ok(eiSource.includes("if (!ownsEI(session, operation)) return;"));
+assert.doesNotMatch(eiSource, /fetchUSE|safety_conversation/,
+  "EI resolver/provider architecture must remain the original WordPress flow");
+assert.ok(eiSource.includes("archive-ei-country-yes") && eiSource.includes("archive-safety-yes"),
+  "original country-confirmation and immediate-safety controls must remain active");
 assert.doesNotMatch(source, /guideOrdinaryFollowupInFlight|guideSafetySubmissionInFlight/, "legacy follow-up booleans must not remain independent authorities");
 assert.match(source, /if \(ownsGuideOperation\(safetyOperation\)\) \{\s*button\.disabled = false;/,
   "safety child cleanup must still run when a terminal response has already released its parent session");

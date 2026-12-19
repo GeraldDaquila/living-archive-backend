@@ -2,9 +2,9 @@ name: Guide Woody Mocked UI Continuity Contract
 
 on:
   push:
-    branches: [fix/institutional-learning-transport-recovery-20261121]
+    branches: [fix/institutional-learning-transport-recovery-20261121, fix/a01-ei-03-restore-original-controller]
   pull_request:
-    branches: [main]
+    branches: [main, feat/guide-a01-conversation-operation-ownership]
 
 permissions:
   contents: read
@@ -26,6 +26,7 @@ jobs:
         run: |
           node --check wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js
           node QA/guide_controller_acceptance_source_contract.mjs
+          node QA/guide_ei_original_controller_ownership_contract.mjs
       - name: Verify visitor acceptance and transport failover behavior
         run: node QA/guide_controller_acceptance_behavior.mjs
       - name: Verify inline numbered-list normalization

@@ -1,6 +1,8 @@
 (function (window, nativeDocument) {
   'use strict';
-  // Prevent the older autonomous EI state machine from starting; its full visitor flow is owned below.
+
+  // Suppress the obsolete standalone EI state-machine plugin, which otherwise
+  // races this controller and overwrites the original visitor-facing controls.
   window.__LAEI_V489324 = true;
 
   function bootGuideWoodyController() {
@@ -2748,284 +2750,135 @@ function resetArchiveSearch() {
     });
   }
 
-  /* SAFETY / EMERGENCY INTELLIGENCE — one A-01-owned conversation lifecycle. */
+  /* v489.318 SAFETY EDGE-LOCATION CONTROLLER — original visitor sequence with A-01 ownership guards. */
 (function () {
   if (typeof renderSafetyResponse !== 'function') return;
   var originalRenderSafetyResponse = renderSafetyResponse;
-  var lastEmergency = null;
-  var lastCrisis = null;
-  var activeCountry = '';
 
-  function ownsSafety(session, operation) {
+  function ownsEI(session, operation) {
     return ownsGuideOperation(session) && (!operation || ownsGuideOperation(operation));
   }
 
-  function stage(html, session, operation) {
-    if (!ownsSafety(session, operation)) return false;
+  function showCard(html, delay, session, operation) {
+    if (!ownsEI(session, operation)) return false;
     var wrap = document.getElementById('archive-safety-followup');
     if (!wrap) return false;
-    wrap.innerHTML = html;
-    wrap.style.display = 'block';
-    wrap.style.opacity = '0';
-    wrap.style.transition = 'opacity .35s ease';
-    requestAnimationFrame(function () {
-      if (!ownsSafety(session, operation)) return;
+    wrap.style.display = 'none';
+    window.setTimeout(function () {
+      if (!ownsEI(session, operation)) return;
       var current = document.getElementById('archive-safety-followup');
-      if (current) current.style.opacity = '1';
-    });
+      if (!current || current !== wrap) return;
+      current.innerHTML = html;
+      current.style.display = 'block';
+      current.style.opacity = '0';
+      current.style.transition = 'opacity .35s ease';
+      requestAnimationFrame(function () {
+        if (!ownsEI(session, operation)) return;
+        var active = document.getElementById('archive-safety-followup');
+        if (active === current) active.style.opacity = '1';
+      });
+    }, delay || 0);
     return true;
   }
 
-  function bind(id, callback, session, operation) {
+  function bindEI(id, callback, session, operation) {
+    if (!ownsEI(session, operation)) return;
     var element = document.getElementById(id);
     if (!element) return;
     element.addEventListener('click', function (event) {
-      if (!ownsSafety(session, operation)) return;
+      if (!ownsEI(session, operation)) return;
       callback(event);
     }, { once: true });
   }
 
-  function suppressLegacy() {
-    var response = document.getElementById('archive-response-text');
-    if (response) {
-      response.innerHTML = '';
-      response.style.display = 'none';
-    }
-    var resources = document.getElementById('archive-safety-resources');
-    if (resources) {
-      resources.innerHTML = '';
-      resources.style.display = 'none';
-    }
+  function privacyCountry(session, priorOperation) {
+    var operation = beginGuideOperation('emergency-location-privacy', 'emergency-resolver');
+    if (!ownsEI(session, operation)) return;
+    showCard('<div class="archive-safety-stage"><strong>You do not have to share your country.</strong><p>Please contact your local emergency service or go to the nearest emergency department now. If possible, stay with someone you trust and ask them to help you reach support.</p></div>', 0, session, operation);
   }
 
-  function displayCountry(country) {
-    var value = String(country || '').trim();
-    if (!/^[A-Za-z]{2}$/.test(value)) return value;
-    var code = value.toUpperCase();
-    try {
-      if (window.Intl && Intl.DisplayNames) {
-        var name = new Intl.DisplayNames(['en'], { type: 'region' }).of(code);
-        if (name) return name;
-      }
-    } catch (error) {}
-    return { AT: 'Austria', PH: 'Philippines', CA: 'Canada', US: 'United States' }[code] || code;
-  }
-
-  async function inferredCountry(session, operation) {
-    try {
-      var response = await fetch('/wp-json/living-archive/emergency/v1/resolve', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ service_need: 'general_emergency', safety_state: 'current', location: {} })
-      });
-      if (!ownsSafety(session, operation)) return '';
-      if (response.ok) {
-        var data = await response.json();
-        if (!ownsSafety(session, operation)) return '';
-        var code = data && data.location && data.location.location &&
-          data.location.location.country && data.location.location.country.value;
-        if (code) return displayCountry(code);
-      }
-    } catch (error) {
-      if (!ownsSafety(session, operation)) return '';
-    }
-    return '';
-  }
-
-  function protect(session, operation) {
-    stage('<p><strong>I’m glad you told me. You don’t have to handle this moment alone.</strong></p>' +
-      '<p>For right now, please move away from anything you could use to hurt yourself. If you can, bring another person into this with you.</p>' +
-      '<button class="laei-cta" id="laei-safe">I have moved away</button>', session, operation);
-    bind('laei-safe', function () { locate(session); }, session, operation);
-  }
-
-  function privacy(session, operation) {
-    stage('<p><strong>You do not have to share your location.</strong></p>' +
-      '<p>If you are in immediate danger, contact your local emergency service or go to the nearest emergency department.</p>' +
-      '<button class="laei-cta" id="laei-next">Keep talking</button>', session, operation);
-    bind('laei-next', function () { talk(session, operation); }, session, operation);
-  }
-
-  function manual(session, operation) {
-    stage('<label for="laei-country"><strong>What country are you in?</strong></label>' +
-      '<input id="laei-country" autocomplete="country-name" placeholder="Country">' +
-      '<div class="laei-actions"><button class="laei-cta" id="laei-go">Continue</button>' +
-      '<button class="laei-cta laei-secondary" id="laei-private">I would rather not share</button></div>', session, operation);
-    bind('laei-go', function () {
-      var input = document.getElementById('laei-country');
-      var value = input && input.value.trim();
-      if (value) resolve(value, session);
-    }, session, operation);
-    bind('laei-private', function () { privacy(session, operation); }, session, operation);
-  }
-
-  async function locate(session) {
+  async function resolveEI(country, session) {
     if (!ownsGuideOperation(session)) return;
-    var operation = beginGuideOperation('emergency-location-inference', 'emergency-resolver');
-    stage('<p aria-live="polite"><strong>Checking your location…</strong></p>', session, operation);
-    var country = await inferredCountry(session, operation);
-    if (!ownsSafety(session, operation)) return;
-    if (country) confirmCountry(country, session, operation);
-    else manual(session, operation);
-  }
-
-  function confirmCountry(country, session, operation) {
-    stage('<p><strong>It looks like you may be in ' + escapeHtml(country) + '. Is that right?</strong></p>' +
-      '<div class="laei-actions"><button class="laei-cta" id="laei-yes">Yes</button>' +
-      '<button class="laei-cta laei-secondary" id="laei-no">No</button>' +
-      '<button class="laei-cta laei-secondary" id="laei-private">I would rather not share</button></div>', session, operation);
-    bind('laei-yes', function () { resolve(country, session); }, session, operation);
-    bind('laei-no', function () { manual(session, operation); }, session, operation);
-    bind('laei-private', function () { privacy(session, operation); }, session, operation);
-  }
-
-  async function fetchResource(country, need, session, operation) {
+    var operation = beginGuideOperation('emergency-resource-resolution', 'emergency-resolver');
+    showCard('<div class="archive-safety-stage"><strong>Finding a verified local emergency contact…</strong></div>', 0, session, operation);
     try {
-      var response = await fetch('/wp-json/living-archive/emergency/v1/resolve', {
+      var res = await fetch('/wp-json/living-archive/emergency/v1/resolve', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          service_need: need,
+          service_need: 'suicidal_crisis',
           safety_state: 'acute',
           location: { browser_country: country, user_confirmation: true }
         })
       });
-      if (!ownsSafety(session, operation) || !response.ok) return null;
-      var data = await response.json();
-      if (!ownsSafety(session, operation)) return null;
-      var primary = (data.selection || {}).primary || {};
-      var presentation = data.presentation || {};
-      var number = String(primary.number || '').trim();
-      return number ? {
-        name: String(primary.display_name || presentation.title || ''),
-        number: number
-      } : null;
+      if (!ownsEI(session, operation)) return;
+      if (!res.ok) throw new Error('EI unavailable');
+      var data = await res.json();
+      if (!ownsEI(session, operation)) return;
+      var p = data.presentation || {};
+      var sel = data.selection || {};
+      var primary = sel.primary || {};
+      var number = primary.number || '';
+      var name = primary.display_name || 'Verified emergency support';
+      showCard('<div class="archive-safety-stage"><strong>' + escapeHtml(name) + '</strong><div style="margin-top:10px;font-size:1.05em">' +
+        (number ? '<a href="tel:' + encodeURIComponent(number) + '" style="font-weight:700">' + escapeHtml(number) + '</a>' : 'Please contact your local emergency service.') +
+        '</div><p style="margin:10px 0 0">' + escapeHtml(p.supporting_text || 'If you can, tell them your location when they answer.') + '</p></div>', 250, session, operation);
     } catch (error) {
-      return null;
+      if (!ownsEI(session, operation)) return;
+      showCard('<div class="archive-safety-stage"><strong>Please contact your local emergency service or go to the nearest emergency department now.</strong></div>', 250, session, operation);
     }
   }
 
-  async function resolve(country, session) {
+  async function locationStep(session) {
     if (!ownsGuideOperation(session)) return;
-    var operation = beginGuideOperation('emergency-resource-resolution', 'emergency-resolver');
-    stage('<p aria-live="polite"><strong>Finding verified emergency information…</strong></p>', session, operation);
-    var resources = await Promise.all([
-      fetchResource(country, 'emergency', session, operation),
-      fetchResource(country, 'suicidal_crisis', session, operation)
-    ]);
-    if (!ownsSafety(session, operation)) return;
-    activeCountry = country;
-    lastEmergency = resources[0];
-    lastCrisis = resources[1];
-    supportDecision(country, session, operation);
-  }
-
-  function supportLine(kind, resource) {
-    return resource
-      ? '<div class="laei-support-line"><span class="laei-support-kind">' + kind + '</span><strong>' +
-        escapeHtml(resource.name) + '</strong><a class="safety-resource-phone" href="tel:' +
-        encodeURIComponent(resource.number) + '">' + escapeHtml(resource.number) + '</a></div>'
-      : '';
-  }
-
-  function supportBox(country) {
-    var content = supportLine('Immediate danger', lastEmergency) +
-      supportLine('Mental health crisis', lastCrisis);
-    if (!content) {
-      content = '<p><strong>I couldn’t retrieve a verified local contact for ' +
-        escapeHtml(country || 'your location') + '.</strong></p>' +
-        '<p>If you are in immediate danger, contact your local emergency service or go to the nearest emergency department.</p>';
-    }
-    return '<div class="laei-support-box" role="region" aria-label="Emergency and crisis support">' +
-      '<p><strong>Support is available right now.</strong></p>' + content + '</div>';
-  }
-
-  function talk(session, operation) {
-    if (!ownsSafety(session, operation)) return;
-    stage(supportBox('your location') +
-      '<label for="laei-talk"><strong>Take your time. What is happening right now?</strong></label>' +
-      '<textarea id="laei-talk" rows="4" placeholder="You can say as much or as little as you want."></textarea>' +
-      '<button class="laei-cta" id="laei-send">Share this with me</button>', session, operation);
-    bind('laei-send', function () { submitTalk(session, operation); }, session, operation);
-  }
-
-  function supportDecision(country, session, operation) {
-    stage(supportBox(country) +
-      '<p class="laei-danger-question"><strong>Are you in immediate danger right now?</strong></p>' +
-      '<div class="laei-actions"><button class="laei-cta" id="laei-dy">Yes</button>' +
-      '<button class="laei-cta laei-secondary" id="laei-dn">No</button></div>', session, operation);
-    bind('laei-dy', function () {
-      stage(supportBox(country) +
-        '<p><strong>Please contact emergency services now, or go to the nearest emergency department.</strong></p>' +
-        '<button class="laei-cta" id="laei-stay">I am staying here</button>', session, operation);
-      bind('laei-stay', function () { talk(session, operation); }, session, operation);
-    }, session, operation);
-    bind('laei-dn', function () { talk(session, operation); }, session, operation);
-  }
-
-  function fallback(text) {
-    var withPerson = /someone is with me|not alone|with me/i.test(text);
-    return '<p><strong>' +
-      (withPerson
-        ? 'I’m glad someone is with you. If you can, stay connected with them for now.'
-        : 'Thank you for saying what is happening. You do not have to solve everything at once.') +
-      '</strong></p><p>You remain in charge of your next step. Stay with what helps you feel safer, and use the support above if things become harder to manage.</p>';
-  }
-
-  function acceptableReply(value) {
-    if (!value || value.length > 900) return false;
-    return !/a practical way to approach|compare a small number of realistic options|finally, act on the best-supported option|decision clearer than jumping immediately/i.test(value);
-  }
-
-  async function submitTalk(session, parentOperation) {
-    var input = document.getElementById('laei-talk');
-    var text = input && input.value.trim();
-    if (!text || !ownsSafety(session, parentOperation)) return;
-    var operation = beginGuideOperation('emergency-provider-reply', 'emergency-provider-reply');
-    guideConversationHistory.push({ role: 'visitor', content: text });
-    stage(supportBox(activeCountry || 'your location') +
-      '<p aria-live="polite"><strong>I’m listening…</strong></p>', session, operation);
-    var reply = '';
+    var operation = beginGuideOperation('emergency-location-inference', 'emergency-resolver');
+    showCard('<div class="archive-safety-stage"><strong>Finding the right local support…</strong></div>', 0, session, operation);
     try {
-      var response = await fetchUSE({ query: text, mode: 'safety_conversation' }, 'safety-conversation');
-      if (!ownsSafety(session, operation)) return;
-      if (response.ok) {
-        var data = await response.json();
-        if (!ownsSafety(session, operation)) return;
-        var candidate = data && typeof data.response === 'string' ? data.response.trim() : '';
-        if (acceptableReply(candidate)) reply = candidate;
-      }
-      if (!ownsSafety(session, operation)) return;
-      if (reply) guideConversationHistory.push({ role: 'assistant', content: reply });
-      var rendered = reply
-        ? '<div class="laei-reply">' + escapeHtml(reply).replace(/\n/g, '<br>') + '</div>'
-        : fallback(text);
-      stage(supportBox(activeCountry || 'your location') + rendered +
-        '<div class="laei-actions"><button class="laei-cta" id="laei-more">Keep talking</button>' +
-        '<button class="laei-cta laei-secondary" id="laei-pause">I’m okay for now</button></div>', session, parentOperation);
-      bind('laei-more', function () { talk(session, parentOperation); }, session, parentOperation);
-      bind('laei-pause', function () {
-        stage(supportBox(activeCountry || 'your location') +
-          '<p><strong>You’ve taken an important step by saying what is happening.</strong></p>' +
-          '<p>You remain in charge of what happens next. If things become unsafe or harder to manage, use the support above. If someone is with you, stay connected with them if you can.</p>',
-          session, parentOperation);
-      }, session, parentOperation);
+      var res = await fetch('/wp-json/living-archive/emergency/v1/resolve', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ service_need: 'suicidal_crisis', safety_state: 'acute', location: {} })
+      });
+      if (!ownsEI(session, operation)) return;
+      if (!res.ok) throw new Error('EI unavailable');
+      var data = await res.json();
+      if (!ownsEI(session, operation)) return;
+      var code = data && data.location && data.location.country && data.location.country.value;
+      if (!code) return manualCountry(session, operation);
+      var name = code;
+      try {
+        if (window.Intl && Intl.DisplayNames) {
+          name = new Intl.DisplayNames([navigator.language || 'en'], { type: 'region' }).of(String(code).toUpperCase()) || code;
+        }
+      } catch (error) {}
+      showCard('<div class="archive-safety-stage"><p style="margin:0 0 16px">It looks like you may be in ' + escapeHtml(name) + '. Is that right?</p><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" id="archive-ei-country-yes" style="font-size:.9em;padding:7px 12px">Yes</button><button type="button" id="archive-ei-country-no" style="font-size:.9em;padding:7px 12px">No</button><button type="button" id="archive-ei-country-refuse" style="font-size:.9em;padding:7px 12px">I would rather not share</button></div></div>', 0, session, operation);
+      window.setTimeout(function () {
+        if (!ownsEI(session, operation)) return;
+        bindEI('archive-ei-country-yes', function () { resolveEI(code, session); }, session, operation);
+        bindEI('archive-ei-country-no', function () {
+          var next = beginGuideOperation('emergency-manual-country', 'emergency-resolver');
+          manualCountry(session, next);
+        }, session, operation);
+        bindEI('archive-ei-country-refuse', function () { privacyCountry(session, operation); }, session, operation);
+      }, 20);
     } catch (error) {
-      if (ownsSafety(session, operation)) {
-        stage(supportBox(activeCountry || 'your location') + fallback(text) +
-          '<div class="laei-actions"><button class="laei-cta" id="laei-more">Keep talking</button>' +
-          '<button class="laei-cta laei-secondary" id="laei-pause">I’m okay for now</button></div>', session, parentOperation);
-        bind('laei-more', function () { talk(session, parentOperation); }, session, parentOperation);
-        bind('laei-pause', function () {
-          stage(supportBox(activeCountry || 'your location') +
-            '<p><strong>You’ve taken an important step by saying what is happening.</strong></p>' +
-            '<p>You remain in charge of what happens next. If things become unsafe or harder to manage, use the support above. If someone is with you, stay connected with them if you can.</p>',
-            session, parentOperation);
-        }, session, parentOperation);
-      }
-    } finally {
-      releaseGuideOperation(operation);
+      if (!ownsEI(session, operation)) return;
+      manualCountry(session, operation);
     }
+  }
+
+  function manualCountry(session, operation) {
+    if (!ownsEI(session, operation)) return;
+    showCard('<div class="archive-safety-stage"><label style="display:block;font-weight:600;margin-bottom:8px">To find a verified local emergency contact, what country are you in?</label><input id="archive-ei-country-input" type="text" autocomplete="country-name" style="width:100%;box-sizing:border-box;padding:9px" placeholder="Country (optional)"><div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><button type="button" id="archive-ei-country-go" style="font-size:.9em;padding:7px 12px">Continue</button><button type="button" id="archive-ei-country-refuse" style="font-size:.9em;padding:7px 12px">I would rather not share</button></div></div>', 0, session, operation);
+    window.setTimeout(function () {
+      if (!ownsEI(session, operation)) return;
+      bindEI('archive-ei-country-go', function () {
+        var input = document.getElementById('archive-ei-country-input');
+        var value = input && input.value.trim();
+        if (value) resolveEI(value, session);
+      }, session, operation);
+      bindEI('archive-ei-country-refuse', function () { privacyCountry(session, operation); }, session, operation);
+    }, 20);
   }
 
   renderSafetyResponse = function (data) {
@@ -3036,25 +2889,33 @@ function resetArchiveSearch() {
       return originalRenderSafetyResponse(data);
     }
 
-    lastEmergency = null;
-    lastCrisis = null;
-    activeCountry = '';
     var safetySession = ensureGuideSafetySession();
     var promptOperation = beginGuideOperation('emergency-protective-prompt', 'emergency-resolver');
     guideSafetyActive = true;
     guideSafetyQuestion = data.safety_question || 'Have you moved away from anything you could use to hurt yourself?';
     guideSafetyState = data.safety_state || 'acute';
-    guideSafetyLocationRequired = true;
-    var mainInput = document.getElementById('archive-query-input');
-    var submitButton = document.getElementById('archive-submit-btn');
-    var responseBox = document.getElementById('archive-response-box');
-    var responseControls = document.getElementById('archive-response-controls');
-    if (responseBox) responseBox.style.display = 'block';
-    if (responseControls) responseControls.style.display = 'none';
-    if (mainInput) mainInput.disabled = true;
-    if (submitButton) submitButton.disabled = true;
-    suppressLegacy();
-    protect(safetySession, promptOperation);
+
+    var text = String(data.safety_message || data.response || '').replace(/\s*I don[\'’]t yet have a verified local hotline[\s\S]*?appropriate local resource\.?/i, '').trim();
+    var responseText = document.getElementById('archive-response-text');
+    var box = document.getElementById('archive-response-box');
+    var controls = document.getElementById('archive-response-controls');
+    if (responseText) responseText.innerHTML = '<p>' + escapeHtml(text) + '</p>';
+    if (box) box.style.display = 'block';
+    if (controls) controls.style.display = 'none';
+
+    showCard('', 0, safetySession, promptOperation);
+    window.setTimeout(function () {
+      if (!ownsEI(safetySession, promptOperation)) return;
+      showCard('<div class="archive-safety-stage"><strong>' + escapeHtml(guideSafetyQuestion) + '</strong><div style="margin-top:10px"><button type="button" id="archive-safety-yes" style="font-size:.9em;padding:5px 12px">Yes</button> <button type="button" id="archive-safety-no" style="font-size:.9em;padding:5px 12px">No</button></div></div>', 0, safetySession, promptOperation);
+      window.setTimeout(function () {
+        if (!ownsEI(safetySession, promptOperation)) return;
+        ['yes', 'no'].forEach(function (choice) {
+          bindEI('archive-safety-' + choice, function () {
+            locationStep(safetySession);
+          }, safetySession, promptOperation);
+        });
+      }, 20);
+    }, 550);
   };
 }());
 
