@@ -85,6 +85,51 @@ $unverified_selection = LAEI_Resource_Selector::select('general_emergency', ei_l
 ei_assert(($unverified_selection['selection_status'] ?? '') === 'VERIFICATION_UNVERIFIED', 'unverified resource is explicitly rejected');
 ei_assert(count(ei_actions($unverified_selection)) === 0, 'unverified resource cannot generate a telephone action');
 
+// Structurally valid historical non-verified records may retain an empty source list,
+// but they must remain non-callable and must not be upgraded by structural acceptance.
+$historical_unverified = $canonical;
+foreach ($historical_unverified['verification_records'] as &$record) {
+    if ($record['verification_id'] === 'VER-PH-911-2026') {
+        $record['status'] = 'unverified';
+        $record['source_urls'] = [];
+    }
+}
+unset($record);
+ei_assert(LAEI_Registry::validate_candidate($historical_unverified)['valid'] === true, 'non-verified historical record with empty source URLs remains structurally valid');
+ei_load_fixture($historical_unverified);
+$historical_selection = LAEI_Resource_Selector::select('general_emergency', ei_location('PH'), 'acute');
+ei_assert(($historical_selection['selection_status'] ?? '') === 'VERIFICATION_UNVERIFIED', 'structurally retained historical record remains non-callable');
+ei_assert(count(ei_actions($historical_selection)) === 0, 'empty-source historical record cannot generate a callable action');
+
+$malformed_rows = [];
+$mutation = $canonical;
+$mutation['countries'][0] = null;
+$malformed_rows['null country row'] = $mutation;
+$mutation = $canonical;
+$mutation['architectures'][0] = 'not-an-object';
+$malformed_rows['scalar architecture row'] = $mutation;
+$mutation = $canonical;
+$mutation['resources'][0] = null;
+$malformed_rows['null resource row'] = $mutation;
+$mutation = $canonical;
+$mutation['verification_records'][0] = false;
+$malformed_rows['scalar verification row'] = $mutation;
+$mutation = $canonical;
+$mutation['countries'][0]['aliases'] = 'not-an-array';
+$malformed_rows['scalar country aliases'] = $mutation;
+$mutation = $canonical;
+$mutation['architectures'][0]['services'] = ['medical', []];
+$malformed_rows['malformed architecture service member'] = $mutation;
+$mutation = $canonical;
+$mutation['resources'][0]['service_types'] = 'general_emergency';
+$malformed_rows['scalar resource service collection'] = $mutation;
+$mutation = $canonical;
+$mutation['verification_records'][0]['resource_ids'] = 'PH-911-GENERAL';
+$malformed_rows['scalar verification resource mapping'] = $mutation;
+foreach ($malformed_rows as $mutation_name => $mutation_data) {
+    ei_assert(LAEI_Registry::validate_candidate($mutation_data)['valid'] === false, 'structural mutation rejected: ' . $mutation_name);
+}
+
 $no_sources = $canonical;
 foreach ($no_sources['verification_records'] as &$record) {
     if ($record['verification_id'] === 'VER-PH-911-2026') $record['source_urls'] = [];
@@ -191,6 +236,255 @@ $equivalent_actions = ei_actions($equivalent);
 $equivalent_numbers = array_values(array_map(function($action) { return $action['value'] ?? ''; }, $equivalent_actions));
 sort($equivalent_numbers);
 ei_assert($equivalent_numbers === ['112','999'], 'both equivalent UK numbers are callable only while their shared verification remains current');
+
+
+// A validated group larger than two members must survive selection and presentation intact.
+$three_member_group = $canonical;
+$third_equivalent = $three_member_group['resources'][7];
+$third_equivalent['resource_id'] = 'GB-123-EMERGENCY';
+$third_equivalent['number'] = '123';
+$third_equivalent['display_name'] = 'Emergency Services';
+$third_equivalent['verification_id'] = 'VER-GB-999-112-2026';
+$third_equivalent['equivalence_group'] = 'GB-EMERGENCY';
+$third_equivalent['resource_relationship'] = 'equivalent';
+$third_equivalent['status'] = 'active';
+$third_equivalent['service_types'] = ['general_emergency', 'police', 'fire', 'medical', 'rescue'];
+$third_equivalent['coverage'] = 'national';
+$third_equivalent['region_id'] = null;
+$third_member_id = $third_equivalent['resource_id'];
+$three_member_group['resources'][] = $third_equivalent;
+foreach ($three_member_group['verification_records'] as &$record) {
+    if ($record['verification_id'] === 'VER-GB-999-112-2026') $record['resource_ids'][] = $third_member_id;
+}
+unset($record);
+ei_assert(LAEI_Registry::validate_candidate($three_member_group)['valid'] === true, 'three-member equivalence group with exact shared evidence is valid');
+ei_load_fixture($three_member_group);
+$three_member_selection = LAEI_Resource_Selector::select('general_emergency', ei_location('GB'), 'acute');
+ei_assert(($three_member_selection['selection_status'] ?? '') === 'MULTIPLE_EQUIVALENT', 'three-member equivalence group is selected as a complete group');
+ei_assert(count($three_member_selection['primary'] ?? []) === 3, 'selector does not truncate a valid equivalence group to two resources');
+$three_member_presentation = LAEI_Presenter::present($three_member_selection, 'acute_emergency');
+ei_assert(count($three_member_presentation['actions'] ?? []) === 3, 'presenter preserves all three validated equivalence actions');
+
+ei_load_fixture($canonical);
+
+/* Equivalence-group mutation acceptance: malformed groups must fail closed. */
+$equivalence_mutations = [];
+
+// Missing a group member from the shared verification mapping.
+$mutation = $canonical;
+foreach ($mutation['verification_records'] as &$record) {
+    if ($record['verification_id'] === 'VER-GB-999-112-2026') $record['resource_ids'] = ['GB-999-EMERGENCY'];
+}
+unset($record);
+$equivalence_mutations['incomplete shared verification mapping'] = $mutation;
+
+// Shared verification mapping includes a resource outside the group.
+$mutation = $canonical;
+foreach ($mutation['verification_records'] as &$record) {
+    if ($record['verification_id'] === 'VER-GB-999-112-2026') $record['resource_ids'][] = 'PH-911-GENERAL';
+}
+unset($record);
+$equivalence_mutations['extra resource in shared verification mapping'] = $mutation;
+
+// Group members must remain in one country.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') $resource['country_id'] = 'PH';
+}
+unset($resource);
+$equivalence_mutations['cross-country equivalence group'] = $mutation;
+
+// Group members must share at least one service type.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') $resource['service_types'] = ['traffic'];
+}
+unset($resource);
+$equivalence_mutations['no common service type'] = $mutation;
+
+// Service type collections must be arrays of non-empty strings.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') $resource['service_types'] = 'general_emergency';
+}
+unset($resource);
+$equivalence_mutations['scalar service type collection'] = $mutation;
+
+// Service type arrays cannot contain non-string or empty values.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') $resource['service_types'] = ['general_emergency', []];
+}
+unset($resource);
+$equivalence_mutations['malformed service type member'] = $mutation;
+
+// Group members must have compatible coverage and region.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') {
+        $resource['coverage'] = 'regional';
+        $resource['region_id'] = 'LND';
+    }
+}
+unset($resource);
+$equivalence_mutations['incompatible coverage'] = $mutation;
+
+// Regional members must share the same region identifier.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if (in_array($resource['resource_id'], ['GB-999-EMERGENCY', 'GB-112-EMERGENCY'], true)) {
+        $resource['coverage'] = 'regional';
+        $resource['region_id'] = $resource['resource_id'] === 'GB-999-EMERGENCY' ? 'LND' : 'MAN';
+    }
+}
+unset($resource);
+$equivalence_mutations['incompatible regional identifiers'] = $mutation;
+
+// Normalized telephone destinations must be distinct.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') $resource['number'] = '9 9 9';
+}
+unset($resource);
+$equivalence_mutations['duplicate normalized destination'] = $mutation;
+
+// Alphabetic characters are not presentation separators and must not be silently stripped.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') $resource['number'] = '9x99';
+}
+unset($resource);
+$equivalence_mutations['alphabetic telephone destination'] = $mutation;
+
+// All group members must share the same verification record.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') $resource['verification_id'] = 'VER-PH-911-2026';
+}
+unset($resource);
+$equivalence_mutations['mixed verification records'] = $mutation;
+
+// A group cannot be reduced to one member by removing its group label.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') $resource['equivalence_group'] = null;
+}
+unset($resource);
+$equivalence_mutations['singleton equivalence group'] = $mutation;
+
+// Group members cannot have mixed lifecycle status.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') $resource['status'] = 'retired';
+}
+unset($resource);
+$equivalence_mutations['mixed active and retired members'] = $mutation;
+
+// Equivalent groups are telephone-only until another method has a defined normalizer.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') $resource['access_method'] = 'web';
+}
+unset($resource);
+$equivalence_mutations['unsupported destination method'] = $mutation;
+
+// A group label alone cannot establish an equivalent resource relationship.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') $resource['resource_relationship'] = 'alternative';
+}
+unset($resource);
+$equivalence_mutations['implicit equivalence from group label only'] = $mutation;
+
+// Resource IDs remain globally unique even when one duplicate appears in a group.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') $resource['resource_id'] = 'GB-999-EMERGENCY';
+}
+unset($resource);
+$equivalence_mutations['duplicate resource ID'] = $mutation;
+
+foreach ($equivalence_mutations as $mutation_name => $mutation_data) {
+    ei_assert(
+        LAEI_Registry::validate_candidate($mutation_data)['valid'] === false,
+        'equivalence mutation rejected: ' . $mutation_name
+    );
+}
+
+// A valid group must not be partially selected when only one member supports the request.
+$service_partial = $canonical;
+foreach ($service_partial['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') $resource['service_types'] = ['fire'];
+}
+unset($resource);
+ei_assert(
+    LAEI_Registry::validate_candidate($service_partial)['valid'] === true,
+    'equivalence group with a shared service remains structurally valid'
+);
+ei_load_fixture($service_partial);
+$partial_group_selection = LAEI_Resource_Selector::select('general_emergency', ei_location('GB'), 'acute');
+ei_assert(
+    ($partial_group_selection['selection_status'] ?? '') !== 'SELECTED' &&
+    ($partial_group_selection['selection_status'] ?? '') !== 'MULTIPLE_EQUIVALENT',
+    'selector never exposes a partial equivalence group for a non-common service'
+);
+ei_assert(count(ei_actions($partial_group_selection)) === 0, 'partial equivalence group produces no callable action');
+ei_assert(($partial_group_selection['selection_status'] ?? '') === 'EQUIVALENCE_GROUP_INVALID', 'partial equivalence group has an explicit invalid-group fallback status');
+
+// A shared group whose evidence becomes unverified remains structurally preserved but non-callable.
+$unverified_group = $canonical;
+foreach ($unverified_group['verification_records'] as &$record) {
+    if ($record['verification_id'] === 'VER-GB-999-112-2026') $record['status'] = 'unverified';
+}
+unset($record);
+ei_assert(LAEI_Registry::validate_candidate($unverified_group)['valid'] === true, 'unverified group remains structurally represented');
+ei_load_fixture($unverified_group);
+$unverified_selection = LAEI_Resource_Selector::select('general_emergency', ei_location('GB'), 'acute');
+ei_assert(count(ei_actions($unverified_selection)) === 0, 'unverified equivalence group produces no callable actions');
+ei_assert(($unverified_selection['selection_status'] ?? '') === 'VERIFICATION_UNVERIFIED', 'unverified equivalence group exposes explicit verification fallback');
+
+// Expired shared evidence cannot make any member of the group callable.
+$expired_group = $canonical;
+foreach ($expired_group['verification_records'] as &$record) {
+    if ($record['verification_id'] === 'VER-GB-999-112-2026') $record['review_due'] = '2026-10-01';
+}
+unset($record);
+ei_assert(LAEI_Registry::validate_candidate($expired_group)['valid'] === true, 'expired group evidence remains structurally represented');
+ei_load_fixture($expired_group);
+$expired_selection = LAEI_Resource_Selector::select('general_emergency', ei_location('GB'), 'acute');
+ei_assert(count(ei_actions($expired_selection)) === 0, 'expired equivalence group produces no callable actions');
+ei_assert(($expired_selection['selection_status'] ?? '') === 'VERIFICATION_EXPIRED', 'expired equivalence group exposes explicit verification fallback');
+
+ei_load_fixture($canonical);
+$malformed_presentation = LAEI_Presenter::present([
+    'selection_status' => 'MULTIPLE_EQUIVALENT',
+    'equivalence_group' => 'GB-EMERGENCY',
+    'primary' => [$canonical['resources'][0]],
+    'location' => ei_location('GB'),
+], 'acute_emergency');
+ei_assert(count($malformed_presentation['actions'] ?? []) === 0, 'presenter rejects a malformed one-member MULTIPLE_EQUIVALENT payload');
+
+$malformed_relationship_presentation = LAEI_Presenter::present([
+    'selection_status' => 'MULTIPLE_EQUIVALENT',
+    'equivalence_group' => 'GB-EMERGENCY',
+    'primary' => [
+        $canonical['resources'][0],
+        array_merge($canonical['resources'][1], ['resource_relationship' => 'alternative']),
+    ],
+    'location' => ei_location('GB'),
+], 'acute_emergency');
+ei_assert(count($malformed_relationship_presentation['actions'] ?? []) === 0, 'presenter rejects a group member without explicit equivalent relationship');
+
+$duplicate_member_presentation = LAEI_Presenter::present([
+    'selection_status' => 'MULTIPLE_EQUIVALENT',
+    'equivalence_group' => 'GB-EMERGENCY',
+    'primary' => [
+        $canonical['resources'][0],
+        array_merge($canonical['resources'][1], ['resource_id' => $canonical['resources'][0]['resource_id']]),
+    ],
+    'location' => ei_location('GB'),
+], 'acute_emergency');
+ei_assert(count($duplicate_member_presentation['actions'] ?? []) === 0, 'presenter rejects duplicate resource IDs in a purported equivalence group');
 
 @unlink($temp_registry);
 echo "All EI provenance and expiry contract tests passed.\n";

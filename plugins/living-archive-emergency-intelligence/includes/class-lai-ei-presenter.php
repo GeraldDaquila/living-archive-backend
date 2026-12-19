@@ -31,11 +31,32 @@ class LAEI_Presenter {
             ];
         }
         if ($status === 'MULTIPLE_EQUIVALENT') {
+            $members = $selection['primary'] ?? null;
+            $group_id = trim((string)($selection['equivalence_group'] ?? ''));
+            if (!is_array($members) || count($members) < 2 || $group_id === '') {
+                return self::safe_fallback();
+            }
             $parts = [];
             $actions = [];
-            foreach (($selection['primary'] ?? []) as $r) {
-                $n = sanitize_text_field($r['number'] ?? '');
-                if ($n) { $parts[] = $n; $actions[] = ['type' => 'tel', 'value' => $n, 'label' => 'Call ' . $n]; }
+            $destinations = [];
+            $resource_ids = [];
+            foreach ($members as $resource) {
+                if (!is_array($resource) || (string)($resource['equivalence_group'] ?? '') !== $group_id ||
+                    (string)($resource['resource_relationship'] ?? '') !== 'equivalent' ||
+                    (string)($resource['access_method'] ?? '') !== 'telephone') {
+                    return self::safe_fallback();
+                }
+                $resource_id = trim((string)($resource['resource_id'] ?? ''));
+                $number = sanitize_text_field($resource['number'] ?? '');
+                $normalized = preg_replace('/[\\s().-]/', '', $number);
+                if ($resource_id === '' || isset($resource_ids[$resource_id]) || $number === '' ||
+                    !preg_match('/^\\+?[0-9]+$/', $normalized) || isset($destinations[$normalized])) {
+                    return self::safe_fallback();
+                }
+                $resource_ids[$resource_id] = true;
+                $destinations[$normalized] = true;
+                $parts[] = $number;
+                $actions[] = ['type' => 'tel', 'value' => $number, 'label' => 'Call ' . $number];
             }
             $numbers = implode(' or ', $parts);
             return [
@@ -57,6 +78,17 @@ class LAEI_Presenter {
                 'actions' => [],
             ];
         }
+        return [
+            'title' => 'Emergency assistance',
+            'primary_action' => '',
+            'secondary' => [],
+            'location_text' => '',
+            'supporting_text' => 'If you may be in immediate danger, please contact your local emergency service now or go to the nearest emergency department.',
+            'actions' => [],
+        ];
+    }
+
+    private static function safe_fallback() {
         return [
             'title' => 'Emergency assistance',
             'primary_action' => '',
