@@ -477,7 +477,7 @@ try {
         if (selectionStatus === "SELECTED") {
           selection = {
             selection_status: "SELECTED",
-            primary: {
+            primary: window.__guideEITestMalformedPrimary ? null : {
               number: country === "PH" ? "911" : "112",
               display_name: country === "PH" ? "Unified 911 Emergency Hotline" : "Emergency Services"
             },
@@ -944,7 +944,8 @@ try {
       window.__guideEITestSelectionStatus = status || "SELECTED";
       window.__guideEITestInferenceFailure = Boolean(inferenceFailure);
       window.__guideEITestResolverFailure = Boolean(resolverFailure);
-    }, options);
+      window.__guideEITestMalformedPrimary = Boolean(malformedPrimary);
+    }, { ...options, malformedPrimary: options.malformedPrimary });
     const before = await page.evaluate(() => (window.__guideApiRequests || []).length);
     await input.fill(A01_SAFETY_PROVIDER_QUERY);
     const requestSeen = page.waitForFunction(
@@ -999,6 +1000,17 @@ try {
   mark("ei04_philippines_selected_resource", { text: philippinesSelection });
   await resetEIJourney();
 
+  // A SELECTED status with a null primary is malformed and must never look verified.
+  await beginEIJourney({ status: "SELECTED", malformedPrimary: true });
+  await page.locator(ROOT + " #archive-ei-country-yes").click();
+  await page.locator(ROOT + " #archive-safety-followup").getByText("could not confirm a verified local emergency contact").waitFor({ state: "visible", timeout: 6_000 });
+  const malformedPrimaryText = await page.locator(ROOT + " #archive-safety-followup").innerText();
+  if (malformedPrimaryText.includes("Verified emergency support") || malformedPrimaryText.includes("911")) {
+    throw new Error("EI-04 malformed SELECTED/null-primary response was presented as verified: " + malformedPrimaryText);
+  }
+  mark("ei04_selected_null_primary_safe_fallback", { text: malformedPrimaryText });
+  await resetEIJourney();
+
   // Reject inferred country, manually enter Great Britain, and render both equivalent numbers.
   await beginEIJourney({ status: "MULTIPLE_EQUIVALENT" });
   await page.locator(ROOT + " #archive-ei-country-no").click();
@@ -1022,6 +1034,7 @@ try {
   // Refusing to share inferred location preserves the privacy-respecting fallback.
   await beginEIJourney({ status: "SELECTED" });
   await page.locator(ROOT + " #archive-ei-country-refuse").click();
+  await page.locator(ROOT + " #archive-safety-followup").getByText("You do not have to share your country.").waitFor({ state: "visible", timeout: 6_000 });
   const privacyText = await page.locator(ROOT + " #archive-safety-followup").innerText();
   if (!privacyText.includes("You do not have to share your country.") ||
       !privacyText.includes("local emergency service")) {
@@ -1034,6 +1047,7 @@ try {
   await beginEIJourney({ status: "UNSUPPORTED_COUNTRY" });
   await page.locator(ROOT + " #archive-ei-country-no").click();
   await submitManualCountry("ZZ");
+  await page.locator(ROOT + " #archive-safety-followup").getByText("could not confirm a verified local emergency contact").waitFor({ state: "visible", timeout: 6_000 });
   const unsupportedText = await page.locator(ROOT + " #archive-safety-followup").innerText();
   if (!unsupportedText.includes("could not confirm a verified local emergency contact") ||
       unsupportedText.includes("Verified emergency support")) {
@@ -1045,6 +1059,7 @@ try {
   await beginEIJourney({ status: "VERIFICATION_EXPIRED" });
   await page.locator(ROOT + " #archive-ei-country-no").click();
   await submitManualCountry("PH");
+  await page.locator(ROOT + " #archive-safety-followup").getByText("could not confirm a verified local emergency contact").waitFor({ state: "visible", timeout: 6_000 });
   const noEligibleText = await page.locator(ROOT + " #archive-safety-followup").innerText();
   if (!noEligibleText.includes("could not confirm a verified local emergency contact") ||
       noEligibleText.includes("Verified emergency support")) {
@@ -1062,6 +1077,7 @@ try {
 
   await beginEIJourney({ status: "LOCATION_REFUSED" });
   await page.locator(ROOT + " #archive-ei-country-yes").click();
+  await page.locator(ROOT + " #archive-safety-followup").getByText("You do not have to share your country.").waitFor({ state: "visible", timeout: 6_000 });
   const backendRefusalText = await page.locator(ROOT + " #archive-safety-followup").innerText();
   if (!backendRefusalText.includes("You do not have to share your country.")) {
     throw new Error("EI-04 backend LOCATION_REFUSED branch did not preserve privacy fallback: " + backendRefusalText);
@@ -1079,6 +1095,7 @@ try {
     throw new Error("EI-04 empty manual country input unexpectedly triggered resource resolution.");
   }
   await submitManualCountry("PH");
+  await page.locator(ROOT + " #archive-safety-followup").getByText("could not retrieve a verified local emergency contact").waitFor({ state: "visible", timeout: 6_000 });
   const resolverFailureText = await page.locator(ROOT + " #archive-safety-followup").innerText();
   if (!resolverFailureText.includes("could not retrieve a verified local emergency contact") ||
       resolverFailureText.includes("Verified emergency support")) {
@@ -1416,8 +1433,8 @@ try {
 
   // The restored original EI visitor sequence intentionally has no separate
   // in-flow provider chat stage. Its accepted request ledger is 12 requests:
-  // reset/ownership probes, six ordinary inquiries, and one dedicated Reply.
-  const EXPECTED_INTERCEPTED_API_REQUESTS = 20;
+  // reset/ownership probes, six ordinary inquiries, one Reply, and nine EI journey submissions.
+  const EXPECTED_INTERCEPTED_API_REQUESTS = 21;
   if (pageApiRequests.length !== EXPECTED_INTERCEPTED_API_REQUESTS) {
     throw new Error("Expected " + EXPECTED_INTERCEPTED_API_REQUESTS + " intercepted API requests for the restored original EI flow, got " + pageApiRequests.length);
   }
