@@ -777,6 +777,7 @@ try {
         candidateEvaluated: window.__guideA01CandidateEvaluated || null,
         safetyRendererTrace: window.__guideA01SafetyRendererTrace || [],
         safetyDomWrites: window.__guideA01DomWrites || [],
+        legacyEiBundleWrites: (window.__guideA01DomWrites || []).filter(write => String(write.value || "").includes("laei-stage-shell") && String(write.stack || "").includes("/wp-content/litespeed/js/")),
         scriptInventory: window.__guideA01ScriptInventory || [],
         timerTrace: window.__guideA01TimerTrace || [],
         documentVisibility: document.visibilityState,
