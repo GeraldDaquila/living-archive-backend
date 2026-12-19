@@ -35,6 +35,8 @@ for (const status of ["SELECTED", "MULTIPLE_EQUIVALENT", "LOCATION_REQUIRED", "L
 }
 assert.ok(ei.includes("Array.isArray(selection.primary)"), "equivalent resources must be validated as an array");
 assert.ok(ei.includes("Array.isArray(resource)"), "resource entries must be validated as objects");
+assert.ok(ei.includes("}, { once: once !== false });"), "manual country submission must support retry after empty input");
+assert.ok(ei.includes("}, session, operation, false);"), "manual country Continue must remain bound after an empty submission");
 assert.ok(!ei.includes("Verified emergency support"), "frontend must not synthesize a verified-resource label");
 
 assert.match(ei, /window\.setTimeout\(function \(\) \{\s*if \(!ownsEI\(session, operation\)\) return;/);
