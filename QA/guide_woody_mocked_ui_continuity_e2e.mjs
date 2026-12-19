@@ -665,6 +665,7 @@ try {
     ROOT + " #archive-safety-followup",
     { timeout: 5_000 }
   );
+  await page.locator(ROOT + " #archive-safety-yes").waitFor({ state: "visible", timeout: 5_000 });
   const safetyOwnership = await page.evaluate(() => {
     const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
     return {
