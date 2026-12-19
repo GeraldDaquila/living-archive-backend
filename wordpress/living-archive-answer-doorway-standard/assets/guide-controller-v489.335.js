@@ -2879,7 +2879,7 @@ function resetArchiveSearch() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          service_need: 'suicidal_crisis',
+          service_need: 'general_emergency',
           safety_state: 'acute',
           location: location
         })
@@ -2903,7 +2903,7 @@ function resetArchiveSearch() {
       var res = await fetch('/wp-json/living-archive/emergency/v1/resolve', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ service_need: 'suicidal_crisis', safety_state: 'acute', location: {} })
+        body: JSON.stringify({ service_need: 'general_emergency', safety_state: 'acute', location: {} })
       });
       if (!ownsEI(session, operation)) return;
       if (!res.ok) throw new Error('EI unavailable');
