@@ -38,8 +38,9 @@ const eiStart = source.indexOf("/* v489.318 SAFETY EDGE-LOCATION CONTROLLER — 
 const eiEnd = source.indexOf(String.fromCharCode(10, 10) + "    return true;", eiStart);
 assert.ok(eiStart >= 0 && eiEnd > eiStart, "original EI controller must remain an isolated, reviewable block");
 const eiSource = source.slice(eiStart, eiEnd);
-assert.doesNotMatch(source, /__LAEI_V489324|laei-safe|laei-stage-shell/,
-  "A-01 must not suppress or replace the original EI visitor sequence");
+assert.match(source, /window\.__LAEI_V489324 = true;/, "A-01 must suppress the obsolete standalone EI controller before it can race the original flow");
+assert.doesNotMatch(eiSource, /laei-safe|laei-stage-shell/,
+  "A-01 must retain the original EI visitor sequence without re-homing its UI");
 assert.match(eiSource, /function ownsEI\(session, operation\)/);
 assert.match(eiSource, /beginGuideOperation\('emergency-resource-resolution', 'emergency-resolver'\)/);
 assert.match(eiSource, /beginGuideOperation\('emergency-location-inference', 'emergency-resolver'\)/);
