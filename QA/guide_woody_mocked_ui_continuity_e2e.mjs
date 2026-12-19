@@ -5,6 +5,17 @@ const GUIDE_URL = `https://geralddaquila.com/the-guide-find-your-way2/?qa_verify
 const API_PATTERN = /\/api\/query(?:\/|\?|$)/;
 const EXPECTED_CONTROLLER_ARTIFACT = "guide-controller-v489.335.js";
 const CANDIDATE_CONTROLLER_SOURCE = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js", "utf8");
+function instrumentCandidateController(source) {
+  const originalAnchor = "function renderSafetyResponse(data) {";
+  const wrapperAnchor = "renderSafetyResponse = function (data) {";
+  if (source.split(originalAnchor).length !== 2 || source.split(wrapperAnchor).length !== 2) throw new Error("A-01 renderer instrumentation anchors were not unique.");
+  const originalTrace = "  window.__guideA01SafetyRendererTrace = window.__guideA01SafetyRendererTrace || [];\\n  window.__guideA01SafetyRendererTrace.push({ stage: \"original-renderer-entry\", intent: data && data.intent || null, hasSafetyMessage: Boolean(data && data.safety_message), at: performance.now() });";
+  const wrapperTrace = "    window.__guideA01SafetyRendererTrace = window.__guideA01SafetyRendererTrace || [];\\n    window.__guideA01SafetyRendererTrace.push({ stage: \"candidate-wrapper-entry\", intent: data && data.intent || null, authoritative: hasAuthoritativeSafetyPayload(data), at: performance.now() });";
+  source = source.replace(originalAnchor, originalAnchor + "\\n" + originalTrace);
+  source = source.replace(wrapperAnchor, wrapperAnchor + "\\n" + wrapperTrace);
+  return "window.__guideA01CandidateEvaluated = { at: performance.now(), instrumented: true };\\n" + source;
+}
+const INSTRUMENTED_CANDIDATE_CONTROLLER_SOURCE = instrumentCandidateController(CANDIDATE_CONTROLLER_SOURCE);
 const CANDIDATE_ANSWER_CSS = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css", "utf8");
 const CANDIDATE_DOORWAY_HELPER_SOURCE = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.js", "utf8");
 const CANDIDATE_GUIDE_MARKUP = readFileSync("wordpress/guide/woody-snippet-76926-universal.html", "utf8");
@@ -233,8 +244,8 @@ await page.route("**/*", async route => {
   const url = route.request().url();
   if (/guide-controller-v489\.\d+\.js(?:\?|$)/.test(url)) {
     candidateControllerServed = true;
-    mark("candidate_controller_injected", { requestedUrl: url, candidate: EXPECTED_CONTROLLER_ARTIFACT, bytes: CANDIDATE_CONTROLLER_SOURCE.length });
-    await route.fulfill({ status: 200, contentType: "application/javascript; charset=utf-8", body: CANDIDATE_CONTROLLER_SOURCE });
+    mark("candidate_controller_injected", { requestedUrl: url, candidate: EXPECTED_CONTROLLER_ARTIFACT, bytes: INSTRUMENTED_CANDIDATE_CONTROLLER_SOURCE.length, instrumented: true });
+    await route.fulfill({ status: 200, contentType: "application/javascript; charset=utf-8", body: INSTRUMENTED_CANDIDATE_CONTROLLER_SOURCE });
     return;
   }
   await route.continue();
@@ -559,32 +570,13 @@ try {
     reset.click();
   });
 
-  // Capture which renderer owns the safety payload before the prompt assertion.
-  // The live page also loads its Emergency Intelligence presentation layer;
-  // this trace distinguishes candidate-renderer execution from a later overlay.
-  const safetyRendererSetup = await page.evaluate(() => {
-    const renderer = window.renderSafetyResponse;
-    window.__guideA01SafetyRendererTrace = [];
-    if (typeof renderer === "function") {
-      window.renderSafetyResponse = function (data) {
-        const history = window.guideConversationHistory;
-        window.__guideA01SafetyRendererTrace.push({
-          intent: data && data.intent || null,
-          hasSafetyMessage: Boolean(data && data.safety_message),
-          visitorTurnCount: Array.isArray(history)
-            ? history.filter(item => item && item.role === "visitor").length
-            : null,
-          rendererSource: String(renderer).slice(0, 1200)
-        });
-        return renderer.apply(this, arguments);
-      };
-    }
-    return {
-      rendererAvailable: typeof renderer === "function",
-      rendererSource: typeof renderer === "function" ? String(renderer).slice(0, 1200) : null,
-      historyAvailable: Array.isArray(window.guideConversationHistory)
-    };
-  });
+  // The renderer and history are private to the controller IIFE. Trace the
+  // candidate source at its lexical function boundaries before it executes.
+  const safetyRendererSetup = await page.evaluate(() => ({
+    candidateEvaluated: window.__guideA01CandidateEvaluated || null,
+    rendererTrace: window.__guideA01SafetyRendererTrace || [],
+    historyGlobalAvailable: Array.isArray(window.guideConversationHistory)
+  }));
   mark("a01_safety_renderer_instrumented", safetyRendererSetup);
 
   // The persistent safety session and its delayed emergency prompt must also
@@ -630,14 +622,9 @@ try {
           intent: request?.body?.intent,
           safety_state: request?.body?.safety_state
         })),
+        candidateEvaluated: window.__guideA01CandidateEvaluated || null,
         safetyRendererTrace: window.__guideA01SafetyRendererTrace || [],
-        rendererAvailable: typeof window.renderSafetyResponse === "function",
-        rendererSource: typeof window.renderSafetyResponse === "function"
-          ? String(window.renderSafetyResponse).slice(0, 1600)
-          : null,
-        visitorHistory: Array.isArray(window.guideConversationHistory)
-          ? window.guideConversationHistory.map(item => ({ role: item.role, content: String(item.content || "").slice(0, 120) }))
-          : null
+        visitorHistoryGlobalAvailable: Array.isArray(window.guideConversationHistory)
       };
     });
     mark("a01_safety_prompt_failure_diagnostics", safetyPromptDiagnostics);
