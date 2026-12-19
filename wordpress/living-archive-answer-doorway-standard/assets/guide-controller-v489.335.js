@@ -2096,8 +2096,6 @@ async function useGuideSubmit(event) {
     startGuideLoadingInterlude(responseText, mainOperation);
   }
 
-  try {
-
     var res =
       await fetchUSE(
         {
