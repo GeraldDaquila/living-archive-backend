@@ -2033,6 +2033,10 @@ async function useGuideSubmit(event) {
     return;
   }
 
+  // Preserve single-submit behavior without a second Boolean latch. Reset
+  // revokes this exact operation slot, so a fresh inquiry is then admissible.
+  if (ownsGuideOperation(guideOperationSlots['main-submit'])) return;
+
   beginGuideConversation();
   stopGuideLoadingInterlude(responseText);
   var mainOperation = beginGuideOperation('main-submit', 'main-submit');
