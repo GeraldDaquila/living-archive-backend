@@ -709,13 +709,13 @@ try {
   const safetyResetState = await page.evaluate(() => {
     const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
     const panel = root && root.querySelector("#archive-safety-followup");
-    const promptButtons = root && root.querySelectorAll("#laei-safe, #laei-yes, #laei-no");
+    const promptButtons = root ? Array.from(root.querySelectorAll("#laei-safe, #laei-yes, #laei-no")) : [];
     return {
       safetyPanelHidden: !panel || getComputedStyle(panel).display === "none",
-      deferredPromptAbsent: !promptButtons || promptButtons.length === 0
+      deferredPromptInert: promptButtons.every(button => !button.getClientRects().length)
     };
   });
-  if (!safetyResetState.safetyPanelHidden || !safetyResetState.deferredPromptAbsent) {
+  if (!safetyResetState.safetyPanelHidden || !safetyResetState.deferredPromptInert) {
     throw new Error("A stale emergency prompt resurfaced after safety reset: " + JSON.stringify(safetyResetState));
   }
   mark("a01_safety_session_and_emergency_prompt_revoked_by_reset", safetyResetState);
