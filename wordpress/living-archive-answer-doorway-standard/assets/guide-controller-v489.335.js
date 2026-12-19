@@ -2754,6 +2754,7 @@ function resetArchiveSearch() {
   var originalRenderSafetyResponse = renderSafetyResponse;
   var lastEmergency = null;
   var lastCrisis = null;
+  var activeCountry = '';
 
   function ownsSafety(session, operation) {
     return ownsGuideOperation(session) && (!operation || ownsGuideOperation(operation));
@@ -2913,6 +2914,7 @@ function resetArchiveSearch() {
       fetchResource(country, 'suicidal_crisis', session, operation)
     ]);
     if (!ownsSafety(session, operation)) return;
+    activeCountry = country;
     lastEmergency = resources[0];
     lastCrisis = resources[1];
     supportDecision(country, session, operation);
@@ -2981,7 +2983,7 @@ function resetArchiveSearch() {
     if (!text || !ownsSafety(session, parentOperation)) return;
     var operation = beginGuideOperation('emergency-provider-reply', 'emergency-provider-reply');
     guideConversationHistory.push({ role: 'visitor', content: text });
-    stage(supportBox('your location') +
+    stage(supportBox(activeCountry || 'your location') +
       '<p aria-live="polite"><strong>I’m listening…</strong></p>', session, operation);
     var reply = '';
     try {
@@ -2996,30 +2998,30 @@ function resetArchiveSearch() {
       if (!ownsSafety(session, operation)) return;
       if (reply) guideConversationHistory.push({ role: 'assistant', content: reply });
       var rendered = reply
-        ? '<div class="laei-reply">' + escapeHtml(reply).replace(/\n/g, '<br>') + '</div>'
+        ? '<div class="laei-reply">' + escapeHtml(reply).replace(/\\n/g, '<br>') + '</div>'
         : fallback(text);
-      stage(supportBox('your location') + rendered +
+      stage(supportBox(activeCountry || 'your location') + rendered +
         '<div class="laei-actions"><button class="laei-cta" id="laei-more">Keep talking</button>' +
-        '<button class="laei-cta laei-secondary" id="laei-pause">I’m okay for now</button></div>', session, operation);
-      bind('laei-more', function () { talk(session, parentOperation); }, session, operation);
+        '<button class="laei-cta laei-secondary" id="laei-pause">I’m okay for now</button></div>', session, parentOperation);
+      bind('laei-more', function () { talk(session, parentOperation); }, session, parentOperation);
       bind('laei-pause', function () {
-        stage(supportBox('your location') +
+        stage(supportBox(activeCountry || 'your location') +
           '<p><strong>You’ve taken an important step by saying what is happening.</strong></p>' +
           '<p>You remain in charge of what happens next. If things become unsafe or harder to manage, use the support above. If someone is with you, stay connected with them if you can.</p>',
-          session, operation);
-      }, session, operation);
+          session, parentOperation);
+      }, session, parentOperation);
     } catch (error) {
       if (ownsSafety(session, operation)) {
-        stage(supportBox('your location') + fallback(text) +
+        stage(supportBox(activeCountry || 'your location') + fallback(text) +
           '<div class="laei-actions"><button class="laei-cta" id="laei-more">Keep talking</button>' +
-          '<button class="laei-cta laei-secondary" id="laei-pause">I’m okay for now</button></div>', session, operation);
-        bind('laei-more', function () { talk(session, parentOperation); }, session, operation);
+          '<button class="laei-cta laei-secondary" id="laei-pause">I’m okay for now</button></div>', session, parentOperation);
+        bind('laei-more', function () { talk(session, parentOperation); }, session, parentOperation);
         bind('laei-pause', function () {
-          stage(supportBox('your location') +
+          stage(supportBox(activeCountry || 'your location') +
             '<p><strong>You’ve taken an important step by saying what is happening.</strong></p>' +
             '<p>You remain in charge of what happens next. If things become unsafe or harder to manage, use the support above. If someone is with you, stay connected with them if you can.</p>',
-            session, operation);
-        }, session, operation);
+            session, parentOperation);
+        }, session, parentOperation);
       }
     } finally {
       releaseGuideOperation(operation);
