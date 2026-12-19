@@ -268,6 +268,17 @@ foreach ($mutation['resources'] as &$resource) {
 unset($resource);
 $equivalence_mutations['incompatible coverage'] = $mutation;
 
+// Regional members must share the same region identifier.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if (in_array($resource['resource_id'], ['GB-999-EMERGENCY', 'GB-112-EMERGENCY'], true)) {
+        $resource['coverage'] = 'regional';
+        $resource['region_id'] = $resource['resource_id'] === 'GB-999-EMERGENCY' ? 'LND' : 'MAN';
+    }
+}
+unset($resource);
+$equivalence_mutations['incompatible regional identifiers'] = $mutation;
+
 // Normalized telephone destinations must be distinct.
 $mutation = $canonical;
 foreach ($mutation['resources'] as &$resource) {
@@ -341,6 +352,19 @@ ei_assert(
     'selector never exposes a partial equivalence group for a non-common service'
 );
 ei_assert(count(ei_actions($partial_group_selection)) === 0, 'partial equivalence group produces no callable action');
+ei_assert(($partial_group_selection['selection_status'] ?? '') === 'EQUIVALENCE_GROUP_INVALID', 'partial equivalence group has an explicit invalid-group fallback status');
+
+// A shared group whose evidence becomes unverified remains structurally preserved but non-callable.
+$unverified_group = $canonical;
+foreach ($unverified_group['verification_records'] as &$record) {
+    if ($record['verification_id'] === 'VER-GB-999-112-2026') $record['status'] = 'unverified';
+}
+unset($record);
+ei_assert(LAEI_Registry::validate_candidate($unverified_group)['valid'] === true, 'unverified group remains structurally represented');
+ei_load_fixture($unverified_group);
+$unverified_selection = LAEI_Resource_Selector::select('general_emergency', ei_location('GB'), 'acute');
+ei_assert(count(ei_actions($unverified_selection)) === 0, 'unverified equivalence group produces no callable actions');
+ei_assert(($unverified_selection['selection_status'] ?? '') === 'VERIFICATION_UNVERIFIED', 'unverified equivalence group exposes explicit verification fallback');
 
 ei_load_fixture($canonical);
 $malformed_presentation = LAEI_Presenter::present([
