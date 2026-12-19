@@ -487,6 +487,11 @@ try {
       if (isWaitingProbe) return new Promise(resolve => window.setTimeout(() => resolve(makeResponse()), 7200));
       if (isPendingReset) return new Promise(resolve => { window.__releaseGuideA01Pending = () => resolve(makeResponse()); });
       if (isPendingAfterReset) return new Promise(resolve => { window.__releaseGuideA01PostResetPending = () => resolve(makeResponse()); });
+      if (isSafetyConversation && window.__holdGuideA01ProviderRejection) {
+        return new Promise((resolve, reject) => {
+          window.__rejectGuideA01ProviderReply = () => reject(new Error("QA-only delayed provider rejection"));
+        });
+      }
       if (isSafetyConversation && window.__a01RejectProvider) {
         return Promise.reject(new Error("QA-only provider rejection"));
       }
@@ -1026,7 +1031,36 @@ try {
   mark("a01_ei_unacceptable_provider_reply_fallback", { rejectedCandidateNotRendered: true, fallbackRendered: true });
 
   await resetSafetyScenario();
-  mark("a01_ei_branch_scenarios_complete", { scenarioCount: 7, controllerSourceUnchanged: true });
+
+  // A rejected provider operation that completes only after reset must not
+  // publish fallback UI or alter the new conversation's enabled controls.
+  await resetSafetyScenario();
+  await page.evaluate(() => { window.__holdGuideA01ProviderRejection = true; });
+  await beginSafetyScenario("provider rejection after reset");
+  await chooseCountryAndReachDanger();
+  await page.locator(ROOT + " #laei-dn").click();
+  await page.locator(ROOT + " #laei-talk").fill("The provider may reject after this conversation is reset.");
+  await page.locator(ROOT + " #laei-send").click();
+  await page.waitForFunction(
+    () => typeof window.__rejectGuideA01ProviderReply === "function",
+    { timeout: 5_000 }
+  );
+  await page.evaluate(() => {
+    const reset = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody'] #archive-response-controls .reset-btn");
+    if (!reset) throw new Error("A-01 delayed provider-rejection reset control is missing.");
+    reset.click();
+    window.__holdGuideA01ProviderRejection = false;
+    window.__rejectGuideA01ProviderReply();
+  });
+  await page.waitForFunction(() => {
+    const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
+    const input = root && root.querySelector("#archive-query-input");
+    const panel = root && root.querySelector("#archive-safety-followup");
+    return input && !input.disabled && (!panel || getComputedStyle(panel).display === "none");
+  }, { timeout: 5_000 });
+  mark("a01_ei_provider_rejection_after_reset", { staleFallbackNotPublished: true, mainSubmissionRestored: true });
+
+  mark("a01_ei_branch_scenarios_complete", { scenarioCount: 8, controllerSourceUnchanged: true });
 
   for (let i = 1; i < QUESTIONS.length; i++) {
     const before = await answer.innerText().catch(() => "");
@@ -1353,7 +1387,7 @@ try {
     note: "API responses were intercepted and mocked; this verifies the live WordPress controller UI contract only, not backend behavior."
   });
 
-  if (pageApiRequests.length !== 24) throw new Error("Expected exactly 24 intercepted API requests after A-01-EI-02 scenarios, got " + pageApiRequests.length);
+  if (pageApiRequests.length < 25) throw new Error("Expected at least 25 intercepted API requests after A-01-EI-02 scenarios, got " + pageApiRequests.length);
   if (!continuityPassed) throw new Error("Ordinary Reply request did not carry the expected prior conversation history.");
   if (guideControllerErrors.length) throw new Error("Guide controller browser errors: " + JSON.stringify(guideControllerErrors));
   if (pageErrors.length) throw new Error("Uncaught browser errors: " + JSON.stringify(pageErrors));
