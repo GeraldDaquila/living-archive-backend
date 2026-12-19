@@ -327,6 +327,14 @@ foreach ($mutation['resources'] as &$resource) {
 unset($resource);
 $equivalence_mutations['implicit equivalence from group label only'] = $mutation;
 
+// Resource IDs remain globally unique even when one duplicate appears in a group.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') $resource['resource_id'] = 'GB-999-EMERGENCY';
+}
+unset($resource);
+$equivalence_mutations['duplicate resource ID'] = $mutation;
+
 foreach ($equivalence_mutations as $mutation_name => $mutation_data) {
     ei_assert(
         LAEI_Registry::validate_candidate($mutation_data)['valid'] === false,
@@ -365,6 +373,18 @@ ei_load_fixture($unverified_group);
 $unverified_selection = LAEI_Resource_Selector::select('general_emergency', ei_location('GB'), 'acute');
 ei_assert(count(ei_actions($unverified_selection)) === 0, 'unverified equivalence group produces no callable actions');
 ei_assert(($unverified_selection['selection_status'] ?? '') === 'VERIFICATION_UNVERIFIED', 'unverified equivalence group exposes explicit verification fallback');
+
+// Expired shared evidence cannot make any member of the group callable.
+$expired_group = $canonical;
+foreach ($expired_group['verification_records'] as &$record) {
+    if ($record['verification_id'] === 'VER-GB-999-112-2026') $record['review_due'] = '2020-01-01';
+}
+unset($record);
+ei_assert(LAEI_Registry::validate_candidate($expired_group)['valid'] === true, 'expired group evidence remains structurally represented');
+ei_load_fixture($expired_group);
+$expired_selection = LAEI_Resource_Selector::select('general_emergency', ei_location('GB'), 'acute');
+ei_assert(count(ei_actions($expired_selection)) === 0, 'expired equivalence group produces no callable actions');
+ei_assert(($expired_selection['selection_status'] ?? '') === 'VERIFICATION_EXPIRED', 'expired equivalence group exposes explicit verification fallback');
 
 ei_load_fixture($canonical);
 $malformed_presentation = LAEI_Presenter::present([
