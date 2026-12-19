@@ -39,17 +39,21 @@ class LAEI_Presenter {
             $parts = [];
             $actions = [];
             $destinations = [];
+            $resource_ids = [];
             foreach ($members as $resource) {
                 if (!is_array($resource) || (string)($resource['equivalence_group'] ?? '') !== $group_id ||
                     (string)($resource['resource_relationship'] ?? '') !== 'equivalent' ||
                     (string)($resource['access_method'] ?? '') !== 'telephone') {
                     return self::safe_fallback();
                 }
+                $resource_id = trim((string)($resource['resource_id'] ?? ''));
                 $number = sanitize_text_field($resource['number'] ?? '');
                 $normalized = preg_replace('/[\\s().-]/', '', $number);
-                if ($number === '' || !preg_match('/^\\+?[0-9]+$/', $normalized) || isset($destinations[$normalized])) {
+                if ($resource_id === '' || isset($resource_ids[$resource_id]) || $number === '' ||
+                    !preg_match('/^\\+?[0-9]+$/', $normalized) || isset($destinations[$normalized])) {
                     return self::safe_fallback();
                 }
+                $resource_ids[$resource_id] = true;
                 $destinations[$normalized] = true;
                 $parts[] = $number;
                 $actions[] = ['type' => 'tel', 'value' => $number, 'label' => 'Call ' . $number];
