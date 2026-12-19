@@ -31,7 +31,15 @@ class LAEI_Resource_Selector {
             return self::fallback($status, 'unsupported_country');
         }
 
-        $candidates = LAEI_Registry::get_resources($country, $service_need);
+        $country_resources = LAEI_Registry::get_resources($country, null);
+        $group_members = [];
+        foreach ($country_resources as $country_resource) {
+            $group_id = trim((string)($country_resource['equivalence_group'] ?? ''));
+            if ($group_id !== '') $group_members[$group_id][] = $country_resource;
+        }
+        $candidates = array_values(array_filter($country_resources, function($resource) use ($service_need) {
+            return in_array($service_need, $resource['service_types'] ?? [], true);
+        }));
         if (!$candidates) {
             return self::fallback($status, 'no_matching_service');
         }
@@ -49,6 +57,48 @@ class LAEI_Resource_Selector {
             if (!self::coverage_applies($resource, $location)) continue;
             $resource['_verification'] = $verification;
             $eligible[] = $resource;
+        }
+
+        // Equivalence is atomic: never expose a surviving subset of a registry group.
+        $eligible_by_id = [];
+        foreach ($eligible as $resource) {
+            $eligible_by_id[$resource['resource_id']] = true;
+        }
+        foreach ($group_members as $group_id => $members) {
+            $group_touches_service = false;
+            foreach ($members as $member) {
+                if (in_array($service_need, $member['service_types'] ?? [], true)) {
+                    $group_touches_service = true;
+                    break;
+                }
+            }
+            if (!$group_touches_service) continue;
+
+            $group_is_eligible = count($members) >= 2;
+            foreach ($members as $member) {
+                $member_id = $member['resource_id'] ?? '';
+                $member_verification = LAEI_Registry::get_verification($member['verification_id'] ?? '');
+                $member_state = self::verification_state($member_verification, $member_id);
+                if (!in_array($service_need, $member['service_types'] ?? [], true) ||
+                    ($member['status'] ?? '') !== 'active' ||
+                    !self::coverage_applies($member, $location) ||
+                    empty($eligible_by_id[$member_id]) ||
+                    !$member_state['current']) {
+                    $group_is_eligible = false;
+                    if (!$member_state['current'] && !empty($member_state['reason'])) {
+                        $verification_failures[$member_state['reason']] = true;
+                    }
+                }
+            }
+            if (!$group_is_eligible) {
+                $member_ids = array_fill_keys(array_map(function($member) {
+                    return (string)($member['resource_id'] ?? '');
+                }, $members), true);
+                $eligible = array_values(array_filter($eligible, function($resource) use ($member_ids) {
+                    return !isset($member_ids[(string)($resource['resource_id'] ?? '')]);
+                }));
+                $verification_failures['equivalence_group_invalid'] = true;
+            }
         }
 
         if (!$eligible) {
@@ -83,7 +133,7 @@ class LAEI_Resource_Selector {
                 if (count($resources) > 1) {
                     return [
                         'selection_status' => 'MULTIPLE_EQUIVALENT',
-                        'primary' => array_slice($resources, 0, 2),
+                        'primary' => $resources,
                         'secondary' => [],
                         'equivalence_group' => $group,
                         'location' => $location,
@@ -153,6 +203,7 @@ class LAEI_Resource_Selector {
         if ($reason === 'verification_unverified') $selection_status = 'VERIFICATION_UNVERIFIED';
         if ($reason === 'verification_missing') $selection_status = 'VERIFICATION_MISSING';
         if ($reason === 'invalid_service_need') $selection_status = 'INVALID_SERVICE_NEED';
+        if ($reason === 'equivalence_group_invalid') $selection_status = 'EQUIVALENCE_GROUP_INVALID';
 
         return [
             'selection_status' => $selection_status,
