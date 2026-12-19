@@ -701,6 +701,8 @@ try {
     fixture: window.__guideLastSafetyFixture || null,
     payload: window.__guideLastResponsePayload || null,
     rendererTrace: window.__guideA01SafetyRendererTrace || [],
+    safetyPanelDomWrites: window.__guideA01DomWrites || [],
+    runtimeScriptInventory: window.__guideA01ScriptInventory || [],
     history: window.__guideApiRequests || []
   }));
   mark("a01_first_safety_payload_diagnostics", firstSafetyPayloadDiagnostics);
