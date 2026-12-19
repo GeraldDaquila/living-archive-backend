@@ -2781,14 +2781,14 @@ function resetArchiveSearch() {
     return true;
   }
 
-  function bindEI(id, callback, session, operation) {
+  function bindEI(id, callback, session, operation, once) {
     if (!ownsEI(session, operation)) return;
     var element = document.getElementById(id);
     if (!element) return;
     element.addEventListener('click', function (event) {
       if (!ownsEI(session, operation)) return;
       callback(event);
-    }, { once: true });
+    }, { once: once !== false });
   }
 
   function privacyCountry(session, priorOperation) {
@@ -2942,7 +2942,7 @@ function resetArchiveSearch() {
         var input = document.getElementById('archive-ei-country-input');
         var value = input && input.value.trim();
         if (value) resolveEI(value, session, true);
-      }, session, operation);
+      }, session, operation, false);
       bindEI('archive-ei-country-refuse', function () { privacyCountry(session, operation); }, session, operation);
     }, 20);
   }
