@@ -257,6 +257,22 @@ foreach ($mutation['resources'] as &$resource) {
 unset($resource);
 $equivalence_mutations['no common service type'] = $mutation;
 
+// Service type collections must be arrays of non-empty strings.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') $resource['service_types'] = 'general_emergency';
+}
+unset($resource);
+$equivalence_mutations['scalar service type collection'] = $mutation;
+
+// Service type arrays cannot contain non-string or empty values.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') $resource['service_types'] = ['general_emergency', []];
+}
+unset($resource);
+$equivalence_mutations['malformed service type member'] = $mutation;
+
 // Group members must have compatible coverage and region.
 $mutation = $canonical;
 foreach ($mutation['resources'] as &$resource) {
