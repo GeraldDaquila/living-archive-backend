@@ -35,7 +35,7 @@ assert.match(source, /if \(!ownsGuideOperation\(session\)\) return;/, "emergency
 assert.match(source, /beginGuideOperation\('emergency-protective-prompt', 'emergency-resolver'\)/);
 assert.match(source, /beginGuideOperation\('emergency-location-inference', 'emergency-resolver'\)/);
 const eiStart = source.indexOf("/* v489.318 SAFETY EDGE-LOCATION CONTROLLER — original visitor sequence with A-01 ownership guards. */");
-const eiEnd = source.indexOf("\\n\\n    return true;", eiStart);
+const eiEnd = source.indexOf("    return true;", eiStart);
 assert.ok(eiStart >= 0 && eiEnd > eiStart, "original EI controller must remain an isolated, reviewable block");
 const eiSource = source.slice(eiStart, eiEnd);
 assert.doesNotMatch(source, /__LAEI_V489324|laei-safe|laei-stage-shell/,
@@ -43,8 +43,8 @@ assert.doesNotMatch(source, /__LAEI_V489324|laei-safe|laei-stage-shell/,
 assert.match(eiSource, /function ownsEI\(session, operation\)/);
 assert.match(eiSource, /beginGuideOperation\('emergency-resource-resolution', 'emergency-resolver'\)/);
 assert.match(eiSource, /beginGuideOperation\('emergency-location-inference', 'emergency-resolver'\)/);
-assert.match(eiSource, /await fetch\\('\/wp-json\/living-archive\/emergency\/v1\/resolve'/);
-assert.match(eiSource, /if \\(!ownsEI\\(session, operation\\)\\) return;/);
+assert.ok(eiSource.includes("await fetch('/wp-json/living-archive/emergency/v1/resolve'"));
+assert.ok(eiSource.includes("if (!ownsEI(session, operation)) return;"));
 assert.doesNotMatch(eiSource, /fetchUSE|safety_conversation/,
   "EI resolver/provider architecture must remain the original WordPress flow");
 assert.ok(eiSource.includes("archive-ei-country-yes") && eiSource.includes("archive-safety-yes"),
