@@ -643,6 +643,8 @@ try {
         })),
         candidateEvaluated: window.__guideA01CandidateEvaluated || null,
         safetyRendererTrace: window.__guideA01SafetyRendererTrace || [],
+        safetyDomWrites: window.__guideA01DomWrites || [],
+        scriptInventory: window.__guideA01ScriptInventory || []
         visitorHistoryGlobalAvailable: Array.isArray(window.guideConversationHistory)
       };
     });
