@@ -687,21 +687,27 @@ try {
     const nativeSetTimeout = window.setTimeout.bind(window);
     const nativeClearTimeout = window.clearTimeout.bind(window);
     const tracked = new Map();
+    window.addEventListener("pagehide", () => window.__guideA01TimerTrace.push({stage:"pagehide",at:performance.now()}));
+    window.addEventListener("beforeunload", () => window.__guideA01TimerTrace.push({stage:"beforeunload",at:performance.now()}));
+    document.addEventListener("visibilitychange", () => window.__guideA01TimerTrace.push({stage:"visibilitychange",state:document.visibilityState,at:performance.now()}));
+    nativeSetTimeout(() => window.__guideA01TimerTrace.push({stage:"independent-1200ms-watchdog-fired",visibility:document.visibilityState,hidden:document.hidden,at:performance.now()}), 1200);
     window.setTimeout = function (callback, delay, ...args) {
       const stack = String(new Error().stack || "");
       const isPromptTimer = Number(delay) === 550 && stack.includes("guide-controller-v489.335.js");
       let id;
       if (!isPromptTimer) return nativeSetTimeout(callback, delay, ...args);
-      window.__guideA01TimerTrace.push({stage:"prompt-timeout-scheduled",delay:Number(delay),stack:stack.slice(0,1600),at:performance.now()});
+      window.__guideA01TimerTrace.push({stage:"prompt-timeout-scheduled",delay:Number(delay),visibility:document.visibilityState,hidden:document.hidden,stack:stack.slice(0,1600),at:performance.now()});
       id = nativeSetTimeout(function (...callbackArgs) {
         tracked.delete(id);
         window.__guideA01TimerTrace.push({stage:"prompt-timeout-fired",at:performance.now()});
         return callback.apply(this, callbackArgs);
       }, delay, ...args);
       tracked.set(id, true);
+      window.__guideA01TimerTrace.push({stage:"prompt-timeout-id-issued",id:String(id),at:performance.now()});
       return id;
     };
     window.clearTimeout = function (id) {
+      window.__guideA01TimerTrace.push({stage:"clear-timeout-called",id:String(id),tracked:tracked.has(id),at:performance.now()});
       if (tracked.has(id)) {
         window.__guideA01TimerTrace.push({stage:"prompt-timeout-cleared",at:performance.now()});
         tracked.delete(id);
