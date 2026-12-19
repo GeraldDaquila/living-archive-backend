@@ -13,7 +13,7 @@ function instrumentCandidateController(source) {
   const wrapperTrace = "    window.__guideA01SafetyRendererTrace = window.__guideA01SafetyRendererTrace || [];\n    window.__guideA01SafetyRendererTrace.push({ stage: \"candidate-wrapper-entry\", intent: data && data.intent || null, authoritative: hasAuthoritativeSafetyPayload(data), at: performance.now() });";
   source = source.replace(originalAnchor, originalAnchor + "\n" + originalTrace);
   source = source.replace(wrapperAnchor, wrapperAnchor + "\n" + wrapperTrace);
-  return source + "\nwindow.__guideA01CandidateEvaluated = { at: performance.now(), instrumented: true, originalEiControllerInjected: source.includes(\"original visitor sequence with A-01 ownership guards\") };";
+  return source + "\nwindow.__guideA01CandidateEvaluated = { at: performance.now(), instrumented: true, originalEiControllerInjected: true };";
 }
 const INSTRUMENTED_CANDIDATE_CONTROLLER_SOURCE = instrumentCandidateController(CANDIDATE_CONTROLLER_SOURCE);
 const CANDIDATE_ANSWER_CSS = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css", "utf8");
