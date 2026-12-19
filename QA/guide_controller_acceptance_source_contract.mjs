@@ -34,13 +34,14 @@ assert.match(source, /ownsGuideOperation\(focusSession\)/, "deferred safety inpu
 assert.match(source, /if \(!ownsGuideOperation\(owner\)\) return;/, "emergency location callbacks must fail closed after reset");
 assert.match(source, /beginGuideOperation\('emergency-prompt', 'emergency-resolver'\)/);
 assert.match(source, /beginGuideOperation\('emergency-location-step', 'emergency-resolver'\)/);
-assert.match(source, /window\\.__LAEI_V489324 = true/, "A-01 must prevent the autonomous legacy EI controller from starting");
-assert.match(source, /function ownsSafety\\(session, operation\\)/);
-assert.match(source, /function fetchResource\\(country, need, session, operation\\)/);
-assert.match(source, /fetchUSE\\(\\{ query: text, mode: 'safety_conversation' \\}, 'safety-conversation'\\)/, "EI provider replies must use the A-01-owned Guide transport");
-assert.match(source, /beginGuideOperation\\('emergency-provider-reply', 'emergency-provider-reply'\\)/);
-assert.match(source, /ownsSafety\\(session, operation\\)/, "EI callbacks must verify parent and child operation ownership");
-assert.doesNotMatch(source, /var endpoints=\\['https:\\/\\/living-archive-backend\\.onrender\\.com\\/api\\/query'/, "legacy autonomous provider endpoint loop must not return");
+assert.ok(source.includes("window.__LAEI_V489324 = true"), "A-01 must prevent the autonomous legacy EI controller from starting");
+assert.ok(source.includes("function ownsSafety(session, operation)"));
+assert.ok(source.includes("function fetchResource(country, need, session, operation)"));
+assert.ok(source.includes("fetchUSE({ query: text, mode: 'safety_conversation' }, 'safety-conversation')"),
+  "EI provider replies must use the A-01-owned Guide transport");
+assert.ok(source.includes("beginGuideOperation('emergency-provider-reply', 'emergency-provider-reply')"));
+assert.ok(source.includes("ownsSafety(session, operation)"), "EI callbacks must verify parent and child operation ownership");
+assert.doesNotMatch(source, /var endpoints\s*=\s*\[/, "legacy autonomous provider endpoint loop must not return");
 assert.match(source, /beginGuideOperation\('emergency-resolve', 'emergency-resolver'\)/);
 assert.doesNotMatch(source, /guideOrdinaryFollowupInFlight|guideSafetySubmissionInFlight/, "legacy follow-up booleans must not remain independent authorities");
 assert.match(source, /if \(ownsGuideOperation\(safetyOperation\)\) \{\s*button\.disabled = false;/,
