@@ -3036,6 +3036,9 @@ function resetArchiveSearch() {
       return originalRenderSafetyResponse(data);
     }
 
+    lastEmergency = null;
+    lastCrisis = null;
+    activeCountry = '';
     var safetySession = ensureGuideSafetySession();
     var promptOperation = beginGuideOperation('emergency-protective-prompt', 'emergency-resolver');
     guideSafetyActive = true;
