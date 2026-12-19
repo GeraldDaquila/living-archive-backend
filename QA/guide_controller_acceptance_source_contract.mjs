@@ -31,9 +31,9 @@ assert.match(source, /var safetyOperation = beginGuideOperation\('safety-followu
 assert.match(source, /function ensureGuideSafetySession\(/);
 assert.match(source, /guideSafetySessionOperation = beginGuideOperation\('safety-session', 'safety-session'\)/);
 assert.match(source, /ownsGuideOperation\(focusSession\)/, "deferred safety input focus must be session-owned");
-assert.match(source, /if \(!ownsGuideOperation\(owner\)\) return;/, "emergency location callbacks must fail closed after reset");
-assert.match(source, /beginGuideOperation\('emergency-prompt', 'emergency-resolver'\)/);
-assert.match(source, /beginGuideOperation\('emergency-location-step', 'emergency-resolver'\)/);
+assert.match(source, /if \(!ownsGuideOperation\(session\)\) return;/, "emergency location callbacks must fail closed after reset");
+assert.match(source, /beginGuideOperation\('emergency-protective-prompt', 'emergency-resolver'\)/);
+assert.match(source, /beginGuideOperation\('emergency-location-inference', 'emergency-resolver'\)/);
 assert.ok(source.includes("window.__LAEI_V489324 = true"), "A-01 must prevent the autonomous legacy EI controller from starting");
 assert.ok(source.includes("function ownsSafety(session, operation)"));
 assert.ok(source.includes("function fetchResource(country, need, session, operation)"));
@@ -42,7 +42,7 @@ assert.ok(source.includes("fetchUSE({ query: text, mode: 'safety_conversation' }
 assert.ok(source.includes("beginGuideOperation('emergency-provider-reply', 'emergency-provider-reply')"));
 assert.ok(source.includes("ownsSafety(session, operation)"), "EI callbacks must verify parent and child operation ownership");
 assert.doesNotMatch(source, /var endpoints\s*=\s*\[/, "legacy autonomous provider endpoint loop must not return");
-assert.match(source, /beginGuideOperation\('emergency-resolve', 'emergency-resolver'\)/);
+assert.match(source, /beginGuideOperation\('emergency-resource-resolution', 'emergency-resolver'\)/);
 assert.doesNotMatch(source, /guideOrdinaryFollowupInFlight|guideSafetySubmissionInFlight/, "legacy follow-up booleans must not remain independent authorities");
 assert.match(source, /if \(ownsGuideOperation\(safetyOperation\)\) \{\s*button\.disabled = false;/,
   "safety child cleanup must still run when a terminal response has already released its parent session");
