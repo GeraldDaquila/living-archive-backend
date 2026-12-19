@@ -30,7 +30,7 @@ A resource with no equivalence group remains an ordinary standalone resource and
 The presenter must branch on the explicit selection status and must not reconstruct or repair equivalence membership. For `MULTIPLE_EQUIVALENT`, it must render every validated alternative and preserve the group identity. For malformed, missing, or unknown selection states, it must return safe fallback guidance with no callable actions.
 The disposable WordPress REST integration must exercise the real plugin bootstrap, route registration, request dispatch, selector, and presenter. A direct unit invocation is not a substitute for the REST test.
 ## 5. Required mutation acceptance matrix
-Start from the valid GB 999/112 shared-verification fixture and mutate one invariant at a time. Each malformed fixture must fail registry validation and must not produce callable resource actions through the REST response.
+Start from the valid GB 999/112 shared-verification fixture and mutate one invariant at a time. The complete matrix below is the required acceptance target; it is not a claim that every row already has unit and REST coverage. Current candidate tests cover the explicitly listed mutation cases in `test_ei_registry_provenance_and_expiry.php`, while the disposable REST test currently exercises duplicate normalized destinations and incomplete shared-evidence mapping. Remaining rows require test coverage before steward acceptance. Every malformed fixture must fail registry validation and must not produce callable resource actions through the REST response.
 | Mutation | Required rejection |
 |---|---|
 | Remove one resource from the verification mapping | Incomplete shared evidence coverage |
