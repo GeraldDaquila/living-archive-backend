@@ -28,7 +28,7 @@ function instrumentCandidateController(source) {
     "if (!ownsEI(safetySession, promptOperation)) return;\n      showCard('<div class=\"archive-safety-stage\"><strong>'",
     "window.__guideA01SafetyRendererTrace.push({stage:'prompt-timer',sessionOwned:ownsGuideOperation(safetySession),operationOwned:ownsGuideOperation(promptOperation),activeSlot:guideOperationSlots['emergency-resolver'] && guideOperationSlots['emergency-resolver'].id,at:performance.now()});\n      if (!ownsEI(safetySession, promptOperation)) return;\n      showCard('<div class=\"archive-safety-stage\"><strong>'"
   );
-  return source + "\nwindow.__guideA01CandidateEvaluated = { at: performance.now(), instrumented: true, originalEiControllerInjected: true };";
+  return source + "\nwindow.__guideA01CandidateEvaluated = { at: performance.now(), instrumented: true, originalEiControllerInjected: true, legacyEiGuardSet: window.__LAEI_V489324 === true };";
 }
 const INSTRUMENTED_CANDIDATE_CONTROLLER_SOURCE = instrumentCandidateController(CANDIDATE_CONTROLLER_SOURCE);
 const CANDIDATE_ANSWER_CSS = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css", "utf8");
@@ -682,8 +682,8 @@ try {
     historyGlobalAvailable: Array.isArray(window.guideConversationHistory)
   }));
   mark("a01_safety_renderer_instrumented", safetyRendererSetup);
-  if (!safetyRendererSetup.candidateEvaluated?.originalEiControllerInjected) {
-    throw new Error("The original EI visitor sequence was not injected into the mocked browser.");
+  if (!safetyRendererSetup.candidateEvaluated?.originalEiControllerInjected || !safetyRendererSetup.candidateEvaluated?.legacyEiGuardSet) {
+    throw new Error("The original EI visitor sequence or early legacy-controller guard was not injected into the mocked browser.");
   }
   mark("a01_original_ei_controller_injected", safetyRendererSetup.candidateEvaluated);
 
