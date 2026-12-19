@@ -792,6 +792,10 @@ try {
         safetyRendererTrace: window.__guideA01SafetyRendererTrace || [],
         safetyDomWrites: window.__guideA01DomWrites || [],
         scriptInventory: window.__guideA01ScriptInventory || [],
+        timerTrace: window.__guideA01TimerTrace || [],
+        documentVisibility: document.visibilityState,
+        documentHidden: document.hidden,
+        documentReadyState: document.readyState,
         visitorHistoryGlobalAvailable: Array.isArray(window.guideConversationHistory)
       };
     });
