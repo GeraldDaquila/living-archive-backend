@@ -35,7 +35,7 @@ assert.match(source, /if \(!ownsGuideOperation\(session\)\) return;/, "emergency
 assert.match(source, /beginGuideOperation\('emergency-protective-prompt', 'emergency-resolver'\)/);
 assert.match(source, /beginGuideOperation\('emergency-location-inference', 'emergency-resolver'\)/);
 const eiStart = source.indexOf("/* v489.318 SAFETY EDGE-LOCATION CONTROLLER — original visitor sequence with A-01 ownership guards. */");
-const eiEnd = source.indexOf("    return true;", eiStart);
+const eiEnd = source.indexOf(String.fromCharCode(10, 10) + "    return true;", eiStart);
 assert.ok(eiStart >= 0 && eiEnd > eiStart, "original EI controller must remain an isolated, reviewable block");
 const eiSource = source.slice(eiStart, eiEnd);
 assert.doesNotMatch(source, /__LAEI_V489324|laei-safe|laei-stage-shell/,
