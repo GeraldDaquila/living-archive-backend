@@ -63,7 +63,7 @@ const markup = readFileSync("wordpress/guide/woody-snippet-76926-universal.html"
 const exemplar = readFileSync("tests/fixtures/feedback_loop_distinction_gold_star.md", "utf8").toLowerCase();
 
 assert.match(source, /function startGuideLoadingInterlude\(responseText, operation\)/);
-assert.match(source, /function stopGuideLoadingInterlude\(responseText\)/);
+assert.match(source, /function stopGuideLoadingInterlude\(responseText, operation\)/);
 assert.match(source, /GUIDE_LOADING_INTERLUDE_MESSAGES/);
 assert.match(source, /prefers-reduced-motion: reduce/);
 assert.match(source, /startGuideLoadingInterlude\(responseText, mainOperation\);/);
