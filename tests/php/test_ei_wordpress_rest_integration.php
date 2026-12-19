@@ -33,6 +33,45 @@ ei_wp_assert(($data['registry_version'] ?? '') === '2026.11.09.001', 'REST respo
 ei_wp_assert(($data['selection']['selection_status'] ?? '') === 'SELECTED', 'verified Philippines emergency resource is selected');
 ei_wp_assert(($data['presentation']['actions'][0]['value'] ?? '') === '911', 'verified Philippines emergency resource produces its telephone action');
 
+// Valid equivalence selection is exercised through real WordPress REST dispatch.
+$gb = new WP_REST_Request('POST', $resolve_route);
+$gb->set_param('service_need', 'general_emergency');
+$gb->set_param('safety_state', 'acute');
+$gb->set_param('location', ['explicit_country' => 'GB']);
+$gb_response = rest_do_request($gb);
+$gb_data = $gb_response->get_data();
+ei_wp_assert($gb_response->get_status() === 200, 'valid GB equivalence request returns HTTP 200');
+ei_wp_assert(($gb_data['selection']['selection_status'] ?? '') === 'MULTIPLE_EQUIVALENT', 'valid GB 999/112 group resolves as MULTIPLE_EQUIVALENT');
+$gb_actions = $gb_data['presentation']['actions'] ?? [];
+$gb_numbers = array_values(array_map(function($action) { return $action['value'] ?? ''; }, $gb_actions));
+sort($gb_numbers);
+ei_wp_assert($gb_numbers === ['112', '999'], 'REST presentation includes every validated GB equivalent destination');
+
+// Mutate only the disposable test registry to prove malformed equivalence data cannot be called.
+$ei_registry_original = file_get_contents(LAEI_REGISTRY_FILE);
+$ei_registry_data = json_decode($ei_registry_original, true);
+$duplicate_destination_registry = $ei_registry_data;
+foreach ($duplicate_destination_registry['resources'] as &$resource) {
+    if (($resource['resource_id'] ?? '') === 'GB-112-EMERGENCY') $resource['number'] = '9 9 9';
+}
+unset($resource);
+file_put_contents(LAEI_REGISTRY_FILE, json_encode($duplicate_destination_registry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+ei_wp_assert(LAEI_Registry::load(true) === null, 'registry loader rejects duplicate normalized destinations in an equivalence group');
+
+$malformed_gb = new WP_REST_Request('POST', $resolve_route);
+$malformed_gb->set_param('service_need', 'general_emergency');
+$malformed_gb->set_param('safety_state', 'acute');
+$malformed_gb->set_param('location', ['explicit_country' => 'GB']);
+$malformed_gb_response = rest_do_request($malformed_gb);
+$malformed_gb_data = $malformed_gb_response->get_data();
+ei_wp_assert($malformed_gb_response->get_status() === 200, 'malformed registry is handled safely at the REST boundary');
+ei_wp_assert(($malformed_gb_data['selection']['selection_status'] ?? '') !== 'MULTIPLE_EQUIVALENT', 'malformed GB group cannot produce MULTIPLE_EQUIVALENT');
+ei_wp_assert(empty($malformed_gb_data['presentation']['actions']), 'malformed GB group produces no callable REST actions');
+
+// Restore the disposable registry before the remaining positive controls.
+file_put_contents(LAEI_REGISTRY_FILE, $ei_registry_original);
+ei_wp_assert(is_array(LAEI_Registry::load(true)), 'canonical disposable registry is restored after malformed-group REST test');
+
 $unknown = new WP_REST_Request('POST', $resolve_route);
 $unknown->set_param('service_need', 'general_emergency');
 $unknown->set_param('safety_state', 'acute');
