@@ -48,6 +48,7 @@ const A01_PENDING_QUERY = "A-01 QA pending request that must lose authority afte
 const A01_SAFETY_RESET_QUERY = "A-01 QA safety session whose deferred emergency prompt must be invalidated by reset.";
 const A01_SAFETY_RESOLVER_SUCCESS_QUERY = "A-01 QA resolver success arriving after reset must remain inert.";
 const A01_SAFETY_RESOLVER_ERROR_QUERY = "A-01 QA resolver failure arriving after reset must remain inert.";
+const A01_SAFETY_PROVIDER_QUERY = "A-01 QA safety provider reply that must lose authority after reset.";
 const mark = (stage, details = {}) => console.log(JSON.stringify({ stage, ...details }));
 
 const browser = await chromium.launch({ headless: true });
