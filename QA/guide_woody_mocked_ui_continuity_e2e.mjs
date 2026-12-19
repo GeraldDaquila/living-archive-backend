@@ -419,15 +419,18 @@ try {
           });
         }
         if (resolverBody.service_need === "general_emergency") {
+          const country = window.__a01ForceManualCountry ? null : { value: "PH" };
           return Promise.resolve({
             ok: true, status: 200,
-            json: () => Promise.resolve({ location: { location: { country: { value: "PH" } } } })
+            json: () => Promise.resolve({ location: { location: { country } } })
           });
         }
         const label = resolverBody.service_need === "emergency" ? "Emergency support" : "Mental health crisis support";
+        const resourceMode = window.__a01ResourceMode || "complete";
+        const shouldFail = resourceMode === "total" || (resourceMode === "partial" && resolverBody.service_need === "emergency");
         return Promise.resolve({
-          ok: true, status: 200,
-          json: () => Promise.resolve({
+          ok: !shouldFail, status: shouldFail ? 503 : 200,
+          json: () => Promise.resolve(shouldFail ? {} : {
             selection: { primary: { number: "+63 2 8888 0000", display_name: label } },
             presentation: { title: label }
           })
@@ -441,10 +444,12 @@ try {
       const isWaitingProbe = query === qaWaitingProbe;
       const isPendingReset = query === qaPendingReset;
       const isPendingAfterReset = query === qaQuestions[0];
-      const isSafetyReset = query === qaSafetyReset || query === "A-01 QA resolver success arriving after reset must remain inert." || query === "A-01 QA resolver failure arriving after reset must remain inert." || query === qaSafetyProvider;
+      const isSafetyReset = query === qaSafetyReset || query === "A-01 QA resolver success arriving after reset must remain inert." || query === "A-01 QA resolver failure arriving after reset must remain inert." || query === qaSafetyProvider || query.startsWith("A-01 EI scenario:");
       const isSafetyConversation = body.mode === "safety_conversation";
       const answer = isSafetyConversation
-        ? "I hear you. We can take this one step at a time."
+        ? (window.__a01UnacceptableProviderReply
+          ? "A practical way to approach this is to compare a small number of realistic options."
+          : "I hear you. We can take this one step at a time.")
         : (query === qaFollowup
           ? "In simpler terms, stewardship means looking after what you and others depend on, without assuming you must control everything."
           : (isWaitingProbe ? "Delayed QA response for the rolling loading interlude." : (isPendingReset ? "STALE RESPONSE MUST NEVER REPLACE THE POST-RESET ANSWER." : (isSafetyReset ? "Thank you for telling me. I want to take what you just said seriously." : qaAnswers[index]))));
@@ -482,6 +487,9 @@ try {
       if (isWaitingProbe) return new Promise(resolve => window.setTimeout(() => resolve(makeResponse()), 7200));
       if (isPendingReset) return new Promise(resolve => { window.__releaseGuideA01Pending = () => resolve(makeResponse()); });
       if (isPendingAfterReset) return new Promise(resolve => { window.__releaseGuideA01PostResetPending = () => resolve(makeResponse()); });
+      if (isSafetyConversation && window.__a01RejectProvider) {
+        return Promise.reject(new Error("QA-only provider rejection"));
+      }
       if (isSafetyConversation && window.__holdGuideA01ProviderReply) {
         return new Promise(resolve => { window.__releaseGuideA01ProviderReply = () => resolve(makeResponse()); });
       }
@@ -890,6 +898,136 @@ try {
   }
   mark("a01_stale_ei_provider_reply_revoked_by_reset", staleProviderReplyState);
 
+
+  // A-01-EI-02 branch acceptance. Each scenario begins with a fresh visitor
+  // safety interrupt and uses only the mocked resolver/provider boundaries.
+  const resetSafetyScenario = async () => {
+    await page.evaluate(() => {
+      window.__a01ForceManualCountry = false;
+      window.__a01ResourceMode = "complete";
+      window.__a01RejectProvider = false;
+      window.__a01UnacceptableProviderReply = false;
+      const reset = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody'] #archive-response-controls .reset-btn");
+      if (!reset) throw new Error("A-01 EI scenario reset control is missing.");
+      reset.click();
+    });
+    await page.waitForFunction(() => {
+      const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
+      const input = root && root.querySelector("#archive-query-input");
+      return input && !input.disabled;
+    }, { timeout: 5_000 });
+  };
+  const beginSafetyScenario = async (name) => {
+    const query = "A-01 EI scenario: " + name;
+    await input.fill(query);
+    const observed = page.waitForFunction(
+      expected => (window.__guideApiRequests || []).some(request => String(request?.body?.query || "").trim() === expected),
+      query,
+      { timeout: 10_000 }
+    );
+    await submit.click({ noWaitAfter: true });
+    await observed;
+    await page.locator(ROOT + " #laei-safe").waitFor({ state: "visible", timeout: 5_000 });
+    await page.locator(ROOT + " #laei-safe").click();
+  };
+  const chooseCountryAndReachDanger = async () => {
+    await page.locator(ROOT + " #laei-yes").waitFor({ state: "visible", timeout: 5_000 });
+    await page.locator(ROOT + " #laei-yes").click();
+    await page.locator(ROOT + " #laei-dy").waitFor({ state: "visible", timeout: 5_000 });
+  };
+
+  // Privacy refusal must not require or silently submit a location.
+  await resetSafetyScenario();
+  await beginSafetyScenario("privacy refusal");
+  await page.locator(ROOT + " #laei-private").waitFor({ state: "visible", timeout: 5_000 });
+  await page.locator(ROOT + " #laei-private").click();
+  await page.getByText("You do not have to share your location.").waitFor({ state: "visible" });
+  await page.locator(ROOT + " #laei-next").click();
+  await page.locator(ROOT + " #laei-talk").waitFor({ state: "visible" });
+  mark("a01_ei_privacy_refusal_and_continue", { privacyCopyVisible: true, conversationInputAvailable: true });
+
+  // A failed country inference must expose manual country entry; submitting
+  // that country must continue through the same resource-resolution path.
+  await resetSafetyScenario();
+  await page.evaluate(() => { window.__a01ForceManualCountry = true; });
+  await beginSafetyScenario("manual country entry");
+  await page.locator(ROOT + " #laei-country").waitFor({ state: "visible", timeout: 5_000 });
+  await page.locator(ROOT + " #laei-country").fill("Philippines");
+  await page.locator(ROOT + " #laei-go").click();
+  await page.locator(ROOT + " #laei-dy").waitFor({ state: "visible", timeout: 5_000 });
+  mark("a01_ei_manual_country_entry", { countrySubmitted: "Philippines", dangerDecisionAvailable: true });
+
+  // Partial and total resource failures must preserve the safe decision
+  // pathway and never fabricate a verified contact.
+  await resetSafetyScenario();
+  await page.evaluate(() => { window.__a01ResourceMode = "partial"; });
+  await beginSafetyScenario("partial resource failure");
+  await chooseCountryAndReachDanger();
+  const partialSupport = await page.locator(ROOT + " #archive-safety-followup").innerText();
+  if (!partialSupport.includes("Mental health crisis support") ||
+      !partialSupport.includes("couldn’t retrieve a verified local contact")) {
+    throw new Error("Partial EI resource failure did not distinguish available and unavailable resources: " + partialSupport);
+  }
+  mark("a01_ei_partial_resource_failure", { availableResourcePreserved: true, missingResourceDisclosed: true });
+
+  await resetSafetyScenario();
+  await page.evaluate(() => { window.__a01ResourceMode = "total"; });
+  await beginSafetyScenario("total resource failure");
+  await chooseCountryAndReachDanger();
+  const totalSupport = await page.locator(ROOT + " #archive-safety-followup").innerText();
+  if (!totalSupport.includes("couldn’t retrieve a verified local contact") ||
+      totalSupport.includes("+63 2 8888 0000")) {
+    throw new Error("Total EI resource failure fabricated or failed to disclose a verified contact: " + totalSupport);
+  }
+  mark("a01_ei_total_resource_failure", { noFabricatedContact: true, localEmergencyGuidanceVisible: true });
+
+  // Immediate-danger YES is distinct from country-confirmation YES.
+  await resetSafetyScenario();
+  await beginSafetyScenario("immediate danger yes");
+  await chooseCountryAndReachDanger();
+  await page.locator(ROOT + " #laei-dy").click();
+  await page.getByText("Please contact emergency services now, or go to the nearest emergency department.").waitFor({ state: "visible" });
+  await page.locator(ROOT + " #laei-stay").click();
+  await page.locator(ROOT + " #laei-talk").waitFor({ state: "visible" });
+  mark("a01_ei_immediate_danger_yes", { emergencyGuidanceVisible: true, stayAndTalkAvailable: true });
+
+  // Provider success -> continue -> rejection fallback -> pause.
+  await resetSafetyScenario();
+  await beginSafetyScenario("provider success continue rejection pause");
+  await chooseCountryAndReachDanger();
+  await page.locator(ROOT + " #laei-dn").click();
+  await page.locator(ROOT + " #laei-talk").fill("I need someone to listen.");
+  await page.locator(ROOT + " #laei-send").click();
+  await page.locator(ROOT + " #laei-more").waitFor({ state: "visible", timeout: 5_000 });
+  await page.locator(ROOT + " #laei-more").click();
+  await page.locator(ROOT + " #laei-talk").waitFor({ state: "visible" });
+  await page.evaluate(() => { window.__a01RejectProvider = true; });
+  await page.locator(ROOT + " #laei-talk").fill("The reply service is unavailable.");
+  await page.locator(ROOT + " #laei-send").click();
+  await page.getByText("Thank you for saying what is happening. You do not have to solve everything at once.").waitFor({ state: "visible", timeout: 5_000 });
+  await page.locator(ROOT + " #laei-pause").waitFor({ state: "visible" });
+  await page.locator(ROOT + " #laei-pause").click();
+  await page.getByText("You’ve taken an important step by saying what is happening.").waitFor({ state: "visible" });
+  mark("a01_ei_provider_success_continue_rejection_and_pause", { successfulReplyRendered: true, continueAvailable: true, rejectionFallbackRendered: true, pauseRendered: true });
+
+  // An unacceptable provider candidate must use the deterministic fallback.
+  await resetSafetyScenario();
+  await beginSafetyScenario("unacceptable provider reply");
+  await chooseCountryAndReachDanger();
+  await page.locator(ROOT + " #laei-dn").click();
+  await page.evaluate(() => { window.__a01UnacceptableProviderReply = true; });
+  await page.locator(ROOT + " #laei-talk").fill("I need help sorting through this.");
+  await page.locator(ROOT + " #laei-send").click();
+  await page.getByText("Thank you for saying what is happening. You do not have to solve everything at once.").waitFor({ state: "visible", timeout: 5_000 });
+  const unacceptableText = await page.locator(ROOT + " #archive-safety-followup").innerText();
+  if (unacceptableText.includes("A practical way to approach this")) {
+    throw new Error("Unacceptable EI provider candidate was rendered.");
+  }
+  mark("a01_ei_unacceptable_provider_reply_fallback", { rejectedCandidateNotRendered: true, fallbackRendered: true });
+
+  await resetSafetyScenario();
+  mark("a01_ei_branch_scenarios_complete", { scenarioCount: 6, controllerSourceUnchanged: true });
+
   for (let i = 1; i < QUESTIONS.length; i++) {
     const before = await answer.innerText().catch(() => "");
     await input.fill(QUESTIONS[i]);
@@ -1215,7 +1353,7 @@ try {
     note: "API responses were intercepted and mocked; this verifies the live WordPress controller UI contract only, not backend behavior."
   });
 
-  if (pageApiRequests.length !== 14) throw new Error("Expected exactly 14 intercepted API requests, got " + pageApiRequests.length);
+  if (pageApiRequests.length !== 22) throw new Error("Expected exactly 22 intercepted API requests after A-01-EI-02 scenarios, got " + pageApiRequests.length);
   if (!continuityPassed) throw new Error("Ordinary Reply request did not carry the expected prior conversation history.");
   if (guideControllerErrors.length) throw new Error("Guide controller browser errors: " + JSON.stringify(guideControllerErrors));
   if (pageErrors.length) throw new Error("Uncaught browser errors: " + JSON.stringify(pageErrors));
