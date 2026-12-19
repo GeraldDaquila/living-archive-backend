@@ -66,7 +66,15 @@ const A01_SAFETY_RESOLVER_ERROR_QUERY = "A-01 QA resolver failure arriving after
 const A01_SAFETY_PROVIDER_QUERY = "A-01 QA safety provider reply that must lose authority after reset.";
 const mark = (stage, details = {}) => console.log(JSON.stringify({ stage, ...details }));
 
-const browser = await chromium.launch({ headless: true });
+// Keep a visible headless page on normal foreground timer semantics in CI.
+const browser = await chromium.launch({
+  headless: true,
+  args: [
+    "--disable-background-timer-throttling",
+    "--disable-renderer-backgrounding",
+    "--disable-backgrounding-occluded-windows"
+  ]
+});
 const context = await browser.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 const page = await context.newPage();
 page.setDefaultTimeout(8_000);
