@@ -8,6 +8,7 @@ on:
     paths:
       - 'plugins/living-archive-emergency-intelligence/**'
       - 'tests/php/test_ei_registry_provenance_and_expiry.php'
+      - 'tests/php/test_ei_wordpress_rest_integration.php'
       - 'tests/php/test_ei_update_manager_fail_closed.php'
       - 'tests/php/test_ei_location_resolution.php'
       - 'tests/php/test_ei_wordpress_rest_integration.php'
