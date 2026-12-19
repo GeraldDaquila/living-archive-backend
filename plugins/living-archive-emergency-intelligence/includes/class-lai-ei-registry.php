@@ -119,7 +119,66 @@ class LAEI_Registry {
         foreach (['registry_version','schema_version','countries','architectures','resources','verification_records'] as $key) {
             if (!array_key_exists($key, $data)) return false;
         }
-        if (!is_array($data['countries']) || !is_array($data['architectures']) || !is_array($data['resources']) || !is_array($data['verification_records'])) return false;
+        if (!is_string($data['registry_version']) || trim($data['registry_version']) === '' ||
+            !is_string($data['schema_version']) || trim($data['schema_version']) === '') return false;
+        foreach (['countries','architectures','resources','verification_records'] as $collection) {
+            if (!is_array($data[$collection])) return false;
+            foreach ($data[$collection] as $row) {
+                if (!is_array($row)) return false;
+            }
+        }
+
+        foreach ($data['countries'] as $country) {
+            foreach (['country_id','iso2','name','emergency_architecture_id','status'] as $key) {
+                if (!isset($country[$key]) || !is_string($country[$key]) || trim($country[$key]) === '') return false;
+            }
+            if (isset($country['aliases'])) {
+                if (!is_array($country['aliases'])) return false;
+                foreach ($country['aliases'] as $alias) {
+                    if (!is_string($alias) || trim($alias) === '') return false;
+                }
+            }
+        }
+
+        foreach ($data['architectures'] as $architecture) {
+            foreach (['architecture_id','architecture_type'] as $key) {
+                if (!isset($architecture[$key]) || !is_string($architecture[$key]) || trim($architecture[$key]) === '') return false;
+            }
+            if (!isset($architecture['services']) || !is_array($architecture['services']) || empty($architecture['services'])) return false;
+            foreach ($architecture['services'] as $service) {
+                if (!is_string($service) || trim($service) === '') return false;
+            }
+        }
+
+        foreach ($data['verification_records'] as $record) {
+            foreach (['verification_id','status','authority_level','verification_scope','verified_at','review_due','source','evidence_type'] as $key) {
+                if (!isset($record[$key]) || !is_string($record[$key]) || trim($record[$key]) === '') return false;
+            }
+            if (!isset($record['resource_ids']) || !is_array($record['resource_ids']) || empty($record['resource_ids'])) return false;
+            foreach ($record['resource_ids'] as $resource_id) {
+                if (!is_string($resource_id) || trim($resource_id) === '') return false;
+            }
+            if (!isset($record['source_urls']) || !is_array($record['source_urls'])) return false;
+            foreach ($record['source_urls'] as $source_url) {
+                if (!is_string($source_url) || trim($source_url) === '') return false;
+            }
+            if (($record['status'] ?? '') === 'verified' && empty($record['source_urls'])) return false;
+            if (!in_array(($record['status'] ?? ''), ['verified','unverified','rejected'], true)) return false;
+        }
+
+        foreach ($data['resources'] as $resource) {
+            foreach (['resource_id','country_id','number','display_name','verification_id','status','coverage'] as $key) {
+                if (!isset($resource[$key]) || !is_string($resource[$key]) || trim($resource[$key]) === '') return false;
+            }
+            if (!isset($resource['service_types']) || !is_array($resource['service_types']) || empty($resource['service_types'])) return false;
+            foreach ($resource['service_types'] as $service) {
+                if (!is_string($service) || trim($service) === '') return false;
+            }
+            foreach (['region_id','equivalence_group','resource_relationship','access_method'] as $key) {
+                if (array_key_exists($key, $resource) && $resource[$key] !== null &&
+                    (!is_string($resource[$key]) || trim($resource[$key]) === '')) return false;
+            }
+        }
         return true;
     }
 
@@ -307,17 +366,35 @@ class LAEI_Registry {
             if (!isset($country_ids[strtoupper((string)$resource['country_id'])])) return ['valid' => false, 'error' => 'Resource references unknown country.'];
             if (!is_array($resource['service_types'] ?? null) || empty($resource['service_types'])) return ['valid' => false, 'error' => 'Resource has no service types.'];
             if (!isset($verification_ids[$resource['verification_id']])) return ['valid' => false, 'error' => 'Resource has no verification record.'];
-            if (!self::verification_provenance_valid($verification_records[$resource['verification_id']], $resource['resource_id'])) {
-                return ['valid' => false, 'error' => 'Resource is not explicitly mapped to its verification sources.'];
+            $resource_verification = $verification_records[$resource['verification_id']];
+            if (!in_array((string)$resource['resource_id'], $resource_verification['resource_ids'], true)) {
+                return ['valid' => false, 'error' => 'Resource is not explicitly mapped to its verification record.'];
+            }
+            if (($resource_verification['status'] ?? '') === 'verified' &&
+                !self::verification_provenance_valid($resource_verification, $resource['resource_id'])) {
+                return ['valid' => false, 'error' => 'Verified resource is not explicitly mapped to qualifying provenance.'];
             }
             if (!in_array($resource['status'], ['active','retired'], true)) return ['valid' => false, 'error' => 'Resource has invalid status.'];
             if (!in_array($resource['coverage'], ['national','regional','local'], true)) return ['valid' => false, 'error' => 'Resource has invalid coverage.'];
             if (($resource['coverage'] !== 'national') && empty($resource['region_id'])) return ['valid' => false, 'error' => 'Regional or local resource missing region ID.'];
         }
 
-        foreach ($verification_records as $record) {
+        foreach ($verification_records as $verification_id => $record) {
+            $mapped_ids = [];
             foreach ($record['resource_ids'] as $mapped_resource_id) {
                 if (!isset($resource_ids[$mapped_resource_id])) return ['valid' => false, 'error' => 'Verification record references an unknown resource.'];
+                if (isset($mapped_ids[$mapped_resource_id])) return ['valid' => false, 'error' => 'Verification record contains a duplicate resource mapping.'];
+                $mapped_ids[$mapped_resource_id] = true;
+                $mapped_resource = null;
+                foreach ($data['resources'] as $candidate_resource) {
+                    if (($candidate_resource['resource_id'] ?? null) === $mapped_resource_id) {
+                        $mapped_resource = $candidate_resource;
+                        break;
+                    }
+                }
+                if (!is_array($mapped_resource) || ($mapped_resource['verification_id'] ?? null) !== $verification_id) {
+                    return ['valid' => false, 'error' => 'Verification mapping does not match the resource verification reference.'];
+                }
             }
         }
 
