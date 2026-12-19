@@ -21,7 +21,8 @@ for (const text of [
   "Please contact your local emergency service or go to the nearest emergency department now."
 ]) assert.ok(ei.includes(text), "original EI copy missing: " + text);
 
-assert.ok(!source.includes("__LAEI_V489324"), "legacy suppression flag must not be set");
+assert.match(source, /window\.__LAEI_V489324 = true;/, "the current controller must suppress the obsolete standalone EI controller before it loads");
+assert.ok(source.indexOf("window.__LAEI_V489324 = true;") < source.indexOf("function bootGuideWoodyController()"), "legacy EI guard must be established before controller boot");
 assert.ok(!ei.includes("laei-"), "re-homed laei-* interface must not replace original UI");
 assert.ok(!ei.includes("fetchUSE"), "EI provider architecture must remain unchanged");
 assert.ok(ei.includes("service_need: 'suicidal_crisis'"));
