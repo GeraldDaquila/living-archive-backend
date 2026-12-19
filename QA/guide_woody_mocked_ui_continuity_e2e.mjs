@@ -666,26 +666,17 @@ try {
     { timeout: 5_000 }
   );
   const safetyOwnership = await page.evaluate(() => {
-    const scripts = Array.from(document.scripts).map(script => script.src || "");
-    const candidateIndex = scripts.findIndex(src => src.includes("guide-controller-v489.335.js"));
-    const legacyIndex = scripts.findIndex(src => src.includes("aad587b11fbd3aecc91847453596b2b3.js"));
-    const writes = window.__guideA01DomWrites || [];
-    const legacyWrites = writes.filter(write =>
-      String(write.stack || "").includes("aad587b11fbd3aecc91847453596b2b3.js") &&
-      String(write.value || "").includes("laei-stage-shell")
-    );
+    const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
     return {
-      legacyGuardSet: window.__LAEI_V489324 === true,
-      candidateBeforeLegacyBundle: candidateIndex >= 0 && legacyIndex >= 0 && candidateIndex < legacyIndex,
-      legacyStageWrites: legacyWrites.length
+      originalYesPresent: Boolean(root && root.querySelector("#archive-safety-yes")),
+      originalNoPresent: Boolean(root && root.querySelector("#archive-safety-no")),
+      replacementUiAbsent: !root || !root.querySelector("[id^='laei-']")
     };
   });
-  if (!safetyOwnership.legacyGuardSet ||
-      !safetyOwnership.candidateBeforeLegacyBundle ||
-      safetyOwnership.legacyStageWrites !== 0) {
-    throw new Error("A-01 did not establish exclusive EI controller ownership: " + JSON.stringify(safetyOwnership));
+  if (!safetyOwnership.originalYesPresent || !safetyOwnership.originalNoPresent || !safetyOwnership.replacementUiAbsent) {
+    throw new Error("Original EI controls were not restored: " + JSON.stringify(safetyOwnership));
   }
-  mark("a01_exclusive_ei_controller_ownership", safetyOwnership);
+  mark("a01_original_ei_controls_restored", safetyOwnership);
 
   // Prove that the delayed emergency prompt was actually scheduled before
   // resetting; otherwise an absent button would make the stale-callback test
