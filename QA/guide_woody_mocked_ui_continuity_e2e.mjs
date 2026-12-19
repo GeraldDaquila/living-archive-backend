@@ -10,7 +10,7 @@ function instrumentCandidateController(source) {
   const wrapperAnchor = "renderSafetyResponse = function (data) {";
   if (source.split(originalAnchor).length !== 2 || source.split(wrapperAnchor).length !== 2) throw new Error("A-01 renderer instrumentation anchors were not unique.");
   const originalTrace = "  window.__guideA01SafetyRendererTrace = window.__guideA01SafetyRendererTrace || [];\n  window.__guideA01SafetyRendererTrace.push({ stage: \"original-renderer-entry\", intent: data && data.intent || null, hasSafetyMessage: Boolean(data && data.safety_message), at: performance.now() });";
-  const wrapperTrace = "    window.__guideA01SafetyRendererTrace = window.__guideA01SafetyRendererTrace || [];\n    window.__guideA01SafetyRendererTrace.push({ stage: \"candidate-wrapper-entry\", intent: data && data.intent || null, authoritative: hasAuthoritativeSafetyPayload(data), at: performance.now() });";
+  const wrapperTrace = "    window.__guideA01SafetyRendererTrace = window.__guideA01SafetyRendererTrace || [];\n    window.__guideA01SafetyRendererTrace.push({ stage: \"candidate-wrapper-entry\", intent: data && data.intent || null, authoritative: hasAuthoritativeSafetyPayload(data), visitorCount: guideConversationHistory.filter(function(item){return item && item.role === 'visitor';}).length, followupExists: Boolean(document.getElementById('archive-safety-followup')), generation: guideConversationGeneration, at: performance.now() });";
   source = source.replace(originalAnchor, originalAnchor + "\n" + originalTrace);
   source = source.replace(wrapperAnchor, wrapperAnchor + "\n" + wrapperTrace);
   return source + "\nwindow.__guideA01CandidateEvaluated = { at: performance.now(), instrumented: true, originalEiControllerInjected: true };";
