@@ -549,6 +549,16 @@ try {
     postResetAnswerPreserved: true
   });
 
+  // Start from an explicitly clean conversation. The emergency prompt
+  // wrapper is intentionally limited to the first visitor turn, so this
+  // reset also makes the test exercise the delayed prompt rather than the
+  // original renderer's multi-turn safety path.
+  await page.evaluate(() => {
+    const reset = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody'] #archive-response-controls .reset-btn");
+    if (!reset) throw new Error("A-01 pre-safety reset control is missing.");
+    reset.click();
+  });
+
   // The persistent safety session and its delayed emergency prompt must also
   // become inert when reset closes that conversation.
   await input.fill(A01_SAFETY_RESET_QUERY);
@@ -566,6 +576,10 @@ try {
     ROOT + " #archive-safety-followup",
     { timeout: 5_000 }
   );
+  // Prove that the delayed emergency prompt was actually scheduled before
+  // resetting; otherwise an absent button would make the stale-callback test
+  // pass vacuously.
+  await page.locator(ROOT + " #archive-safety-yes").waitFor({ state: "visible", timeout: 5_000 });
   const safetyResetDispatched = await page.evaluate(() => {
     const reset = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody'] #archive-response-controls .reset-btn");
     if (!reset) throw new Error("A-01 safety reset control is missing.");
