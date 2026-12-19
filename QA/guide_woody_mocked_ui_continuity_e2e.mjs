@@ -249,7 +249,7 @@ await page.route("**/*", async route => {
     }
   }
 
-  mark("api_route_fulfilling_post", { query, requestCount: apiRequests.length });
+  mark("api_route_fulfilling_post", { query, requestCount: apiRequests.length, isSafetyFixture, intent: isSafetyFixture ? "SAFETY_INTERRUPT" : "TOPICAL_INQUIRY" });
   mark("api_route_fulfill_call", { query, requestCount: apiRequests.length });
   await route.fulfill({
     status: 200,
