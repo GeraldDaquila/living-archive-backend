@@ -5,7 +5,6 @@ on:
     branches:
       - ei/standalone-provenance-20261109
       - safety/standalone-deterministic-20261109
-      - feat/ei-schema-0-3-equivalence-integrity-20261219
     paths:
       - 'plugins/living-archive-emergency-intelligence/**'
       - 'tests/php/test_ei_registry_provenance_and_expiry.php'
