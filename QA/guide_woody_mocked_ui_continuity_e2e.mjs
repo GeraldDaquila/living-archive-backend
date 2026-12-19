@@ -1026,7 +1026,7 @@ try {
   mark("a01_ei_unacceptable_provider_reply_fallback", { rejectedCandidateNotRendered: true, fallbackRendered: true });
 
   await resetSafetyScenario();
-  mark("a01_ei_branch_scenarios_complete", { scenarioCount: 6, controllerSourceUnchanged: true });
+  mark("a01_ei_branch_scenarios_complete", { scenarioCount: 7, controllerSourceUnchanged: true });
 
   for (let i = 1; i < QUESTIONS.length; i++) {
     const before = await answer.innerText().catch(() => "");
@@ -1353,7 +1353,7 @@ try {
     note: "API responses were intercepted and mocked; this verifies the live WordPress controller UI contract only, not backend behavior."
   });
 
-  if (pageApiRequests.length !== 22) throw new Error("Expected exactly 22 intercepted API requests after A-01-EI-02 scenarios, got " + pageApiRequests.length);
+  if (pageApiRequests.length !== 24) throw new Error("Expected exactly 24 intercepted API requests after A-01-EI-02 scenarios, got " + pageApiRequests.length);
   if (!continuityPassed) throw new Error("Ordinary Reply request did not carry the expected prior conversation history.");
   if (guideControllerErrors.length) throw new Error("Guide controller browser errors: " + JSON.stringify(guideControllerErrors));
   if (pageErrors.length) throw new Error("Uncaught browser errors: " + JSON.stringify(pageErrors));
