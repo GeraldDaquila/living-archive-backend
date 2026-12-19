@@ -10,14 +10,15 @@ The existing schema 0.2 implementation validates resource-to-verification refere
 A non-null, non-empty `equivalence_group` is valid only when all of the following hold:
 1. **Group cardinality:** the complete registry contains at least two distinct resource IDs for the group.
 2. **Unique membership:** a resource ID occurs once in the registry and once in the group's membership set.
-3. **Country coherence:** all members resolve to the same canonical country ID.
-4. **Service coherence:** all members have a non-empty service-type set and share at least one service type. A selection may include a member only for a requested service supported by that member.
-5. **Coverage coherence:** members have compatible coverage semantics. National members may be equivalent only to national members. Regional/local members must share the same coverage class and region identifier.
-6. **Verification coherence:** all members reference the same verification record; that record explicitly maps every group member. No member may be absent from the record's `resource_ids`.
-7. **Exact group-to-evidence correspondence:** the verification record's resource mapping for an equivalence group must equal the complete group membership set. A group cannot borrow evidence from an unrelated resource.
-8. **Distinct normalized destinations:** no two members may resolve to the same normalized destination. For telephone resources, normalization removes presentation separators and formatting while preserving a leading international `+` where present. For non-telephone methods, normalization is method-specific and must be deterministic; unsupported methods cannot be declared equivalent.
-9. **Active eligibility:** only active resources with current, valid provenance may participate in a visitor selection. Retired or otherwise ineligible members cannot be silently omitted to make a malformed group appear valid.
-10. **Complete presentation:** the selector and presenter must preserve every eligible member of a validated group. No fixed two-item truncation is permitted.
+3. **Explicit relationship:** every member must declare `resource_relationship: equivalent`; a shared group label alone does not establish semantic equivalence.
+4. **Country coherence:** all members resolve to the same canonical country ID.
+5. **Service coherence:** all members have a non-empty service-type set and share at least one service type. A selection may include a member only for a requested service supported by that member.
+6. **Coverage coherence:** members have compatible coverage semantics. National members may be equivalent only to national members. Regional/local members must share the same coverage class and region identifier.
+7. **Verification coherence:** all members reference the same verification record; that record explicitly maps every group member. No member may be absent from the record's `resource_ids`.
+8. **Exact group-to-evidence correspondence:** the verification record's resource mapping for an equivalence group must equal the complete group membership set. A group cannot borrow evidence from an unrelated resource.
+9. **Distinct normalized destinations:** no two members may resolve to the same normalized destination. For telephone resources, normalization removes presentation separators and formatting while preserving a leading international `+` where present. For non-telephone methods, normalization is method-specific and must be deterministic; unsupported methods cannot be declared equivalent.
+10. **Active eligibility:** only active resources with current, valid provenance may participate in a visitor selection. Retired or otherwise ineligible members cannot be silently omitted to make a malformed group appear valid.
+11. **Complete presentation:** the selector and presenter must preserve every eligible member of a validated group. No fixed two-item truncation is permitted.
 A resource with no equivalence group remains an ordinary standalone resource and is not subject to group cardinality checks.
 ## 3. Selector contract
 - Validate the full registry group before selecting from it.
@@ -40,6 +41,7 @@ Start from the valid GB 999/112 shared-verification fixture and mutate one invar
 | Change one member's coverage class | Incompatible coverage |
 | Change a regional member's region ID | Incompatible geographic scope |
 | Duplicate a resource ID | Duplicate membership |
+| Remove `resource_relationship: equivalent` from a member | Group label alone cannot establish equivalence |
 | Add a third member with a duplicate normalized telephone destination | Duplicate normalized destination |
 | Use malformed or unsupported destination method | No deterministic normalization |
 | Retire one member while leaving the group active | Partial/incomplete group cannot be selected |
