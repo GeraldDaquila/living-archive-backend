@@ -68,6 +68,26 @@ ei_wp_assert($malformed_gb_response->get_status() === 200, 'malformed registry i
 ei_wp_assert(($malformed_gb_data['selection']['selection_status'] ?? '') !== 'MULTIPLE_EQUIVALENT', 'malformed GB group cannot produce MULTIPLE_EQUIVALENT');
 ei_wp_assert(empty($malformed_gb_data['presentation']['actions']), 'malformed GB group produces no callable REST actions');
 
+// Missing a group member from its shared evidence mapping is also rejected at REST time.
+$incomplete_mapping_registry = $ei_registry_data;
+foreach ($incomplete_mapping_registry['verification_records'] as &$record) {
+    if (($record['verification_id'] ?? '') === 'VER-GB-999-112-2026') {
+        $record['resource_ids'] = ['GB-999-EMERGENCY'];
+    }
+}
+unset($record);
+file_put_contents(LAEI_REGISTRY_FILE, json_encode($incomplete_mapping_registry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+ei_wp_assert(LAEI_Registry::load(true) === null, 'registry loader rejects incomplete shared evidence mapping');
+
+$incomplete_gb = new WP_REST_Request('POST', $resolve_route);
+$incomplete_gb->set_param('service_need', 'general_emergency');
+$incomplete_gb->set_param('safety_state', 'acute');
+$incomplete_gb->set_param('location', ['explicit_country' => 'GB']);
+$incomplete_gb_response = rest_do_request($incomplete_gb);
+$incomplete_gb_data = $incomplete_gb_response->get_data();
+ei_wp_assert(($incomplete_gb_data['selection']['selection_status'] ?? '') !== 'MULTIPLE_EQUIVALENT', 'incomplete evidence group cannot resolve as equivalent through REST');
+ei_wp_assert(empty($incomplete_gb_data['presentation']['actions']), 'incomplete evidence group produces no callable REST actions');
+
 // Restore the disposable registry before the remaining positive controls.
 file_put_contents(LAEI_REGISTRY_FILE, $ei_registry_original);
 ei_wp_assert(is_array(LAEI_Registry::load(true)), 'canonical disposable registry is restored after malformed-group REST test');
