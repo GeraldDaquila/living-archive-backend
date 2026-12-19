@@ -1231,7 +1231,19 @@ try {
     note: "API responses were intercepted and mocked; this verifies the live WordPress controller UI contract only, not backend behavior."
   });
 
-  if (pageApiRequests.length !== 14) throw new Error("Expected exactly 14 intercepted API requests, got " + pageApiRequests.length);
+  // The restored original EI visitor sequence intentionally has no separate
+  // in-flow provider chat stage. Its accepted request ledger is 12 requests:
+  // reset/ownership probes, six ordinary inquiries, and one dedicated Reply.
+  const EXPECTED_INTERCEPTED_API_REQUESTS = 12;
+  if (pageApiRequests.length !== EXPECTED_INTERCEPTED_API_REQUESTS) {
+    throw new Error("Expected " + EXPECTED_INTERCEPTED_API_REQUESTS + " intercepted API requests for the restored original EI flow, got " + pageApiRequests.length);
+  }
+  const removedProviderStageRequests = pageApiRequests.filter(request =>
+    String(request?.body?.query || "").trim() === A01_SAFETY_PROVIDER_QUERY
+  );
+  if (removedProviderStageRequests.length !== 0) {
+    throw new Error("The removed in-flow provider stage unexpectedly reappeared in the original EI request ledger.");
+  }
   if (!continuityPassed) throw new Error("Ordinary Reply request did not carry the expected prior conversation history.");
   if (guideControllerErrors.length) throw new Error("Guide controller browser errors: " + JSON.stringify(guideControllerErrors));
   if (pageErrors.length) throw new Error("Uncaught browser errors: " + JSON.stringify(pageErrors));
