@@ -123,6 +123,105 @@ class LAEI_Registry {
         return true;
     }
 
+    /**
+     * Validate equivalence groups as complete registry-level units.
+     * A group cannot be made callable by selecting only a surviving subset.
+     */
+    public static function validate_equivalence_groups($data) {
+        $groups = [];
+        $resources_by_id = [];
+        $verification_by_id = [];
+        foreach (($data['verification_records'] ?? []) as $record) {
+            if (is_array($record) && isset($record['verification_id'])) {
+                $verification_by_id[$record['verification_id']] = $record;
+            }
+        }
+        foreach (($data['resources'] ?? []) as $resource) {
+            if (!is_array($resource) || empty($resource['resource_id'])) continue;
+            $resources_by_id[$resource['resource_id']] = $resource;
+            $group = trim((string)($resource['equivalence_group'] ?? ''));
+            if ($group !== '') $groups[$group][] = $resource;
+        }
+
+        foreach ($groups as $group_id => $members) {
+            if (count($members) < 2) {
+                return ['valid' => false, 'error' => 'Equivalence group must contain at least two resources: ' . $group_id];
+            }
+            $country = strtoupper((string)($members[0]['country_id'] ?? ''));
+            $verification_id = (string)($members[0]['verification_id'] ?? '');
+            $coverage = (string)($members[0]['coverage'] ?? '');
+            $region = strtoupper((string)($members[0]['region_id'] ?? ''));
+            $status = (string)($members[0]['status'] ?? '');
+            $common_services = array_values(array_unique($members[0]['service_types'] ?? []));
+            $member_ids = [];
+            $destinations = [];
+
+            foreach ($members as $member) {
+                $resource_id = (string)($member['resource_id'] ?? '');
+                if ($resource_id === '' || isset($member_ids[$resource_id])) {
+                    return ['valid' => false, 'error' => 'Equivalence group contains duplicate or empty resource IDs: ' . $group_id];
+                }
+                $member_ids[$resource_id] = true;
+                if (strtoupper((string)($member['country_id'] ?? '')) !== $country) {
+                    return ['valid' => false, 'error' => 'Equivalence group crosses country boundaries: ' . $group_id];
+                }
+                if ((string)($member['verification_id'] ?? '') !== $verification_id) {
+                    return ['valid' => false, 'error' => 'Equivalence group must share one verification record: ' . $group_id];
+                }
+                if ((string)($member['coverage'] ?? '') !== $coverage ||
+                    strtoupper((string)($member['region_id'] ?? '')) !== $region) {
+                    return ['valid' => false, 'error' => 'Equivalence group has incompatible geographic coverage: ' . $group_id];
+                }
+                if ((string)($member['status'] ?? '') !== $status) {
+                    return ['valid' => false, 'error' => 'Equivalence group has mixed resource status: ' . $group_id];
+                }
+                $services = $member['service_types'] ?? null;
+                if (!is_array($services) || empty($services)) {
+                    return ['valid' => false, 'error' => 'Equivalence group member has no service types: ' . $group_id];
+                }
+                $common_services = array_values(array_intersect($common_services, $services));
+
+                $method = (string)($member['access_method'] ?? '');
+                if ($method !== 'telephone') {
+                    return ['valid' => false, 'error' => 'Equivalence group uses an unsupported destination method: ' . $group_id];
+                }
+                $number = trim((string)($member['number'] ?? ''));
+                $normalized = preg_replace('/[^0-9+]/', '', $number);
+                if ($normalized === '' || !preg_match('/^\\+?[0-9]+$/', $normalized)) {
+                    return ['valid' => false, 'error' => 'Equivalence group has an invalid telephone destination: ' . $group_id];
+                }
+                if (isset($destinations[$normalized])) {
+                    return ['valid' => false, 'error' => 'Equivalence group contains duplicate normalized destinations: ' . $group_id];
+                }
+                $destinations[$normalized] = true;
+            }
+
+            if (empty($common_services)) {
+                return ['valid' => false, 'error' => 'Equivalence group has no common service type: ' . $group_id];
+            }
+            if ($verification_id === '' || !isset($verification_by_id[$verification_id])) {
+                return ['valid' => false, 'error' => 'Equivalence group has no shared verification record: ' . $group_id];
+            }
+
+            $mapped = $verification_by_id[$verification_id]['resource_ids'] ?? null;
+            if (!is_array($mapped) || count($mapped) !== count($member_ids)) {
+                return ['valid' => false, 'error' => 'Equivalence group verification mapping is not the complete group membership: ' . $group_id];
+            }
+            $mapped_ids = [];
+            foreach ($mapped as $mapped_id) {
+                if (!is_string($mapped_id) || isset($mapped_ids[$mapped_id]) || !isset($member_ids[$mapped_id])) {
+                    return ['valid' => false, 'error' => 'Equivalence group verification mapping contains an invalid member: ' . $group_id];
+                }
+                $mapped_ids[$mapped_id] = true;
+            }
+            if (count($mapped_ids) !== count($member_ids)) {
+                return ['valid' => false, 'error' => 'Equivalence group verification mapping omits a member: ' . $group_id];
+            }
+        }
+
+        return ['valid' => true, 'error' => null];
+    }
+
     public static function validate_candidate($data) {
         if (!self::validate_structure($data)) return ['valid' => false, 'error' => 'Invalid registry structure.'];
         if (($data['schema_version'] ?? '') !== '0.2') return ['valid' => false, 'error' => 'Unsupported schema version.'];
@@ -206,6 +305,9 @@ class LAEI_Registry {
                 if (!isset($resource_ids[$mapped_resource_id])) return ['valid' => false, 'error' => 'Verification record references an unknown resource.'];
             }
         }
+
+        $equivalence_validation = self::validate_equivalence_groups($data);
+        if (empty($equivalence_validation['valid'])) return $equivalence_validation;
 
         return ['valid' => true, 'error' => null];
     }
