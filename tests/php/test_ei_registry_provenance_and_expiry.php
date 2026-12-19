@@ -85,6 +85,51 @@ $unverified_selection = LAEI_Resource_Selector::select('general_emergency', ei_l
 ei_assert(($unverified_selection['selection_status'] ?? '') === 'VERIFICATION_UNVERIFIED', 'unverified resource is explicitly rejected');
 ei_assert(count(ei_actions($unverified_selection)) === 0, 'unverified resource cannot generate a telephone action');
 
+// Structurally valid historical non-verified records may retain an empty source list,
+// but they must remain non-callable and must not be upgraded by structural acceptance.
+$historical_unverified = $canonical;
+foreach ($historical_unverified['verification_records'] as &$record) {
+    if ($record['verification_id'] === 'VER-PH-911-2026') {
+        $record['status'] = 'unverified';
+        $record['source_urls'] = [];
+    }
+}
+unset($record);
+ei_assert(LAEI_Registry::validate_candidate($historical_unverified)['valid'] === true, 'non-verified historical record with empty source URLs remains structurally valid');
+ei_load_fixture($historical_unverified);
+$historical_selection = LAEI_Resource_Selector::select('general_emergency', ei_location('PH'), 'acute');
+ei_assert(($historical_selection['selection_status'] ?? '') === 'VERIFICATION_UNVERIFIED', 'structurally retained historical record remains non-callable');
+ei_assert(count(ei_actions($historical_selection)) === 0, 'empty-source historical record cannot generate a callable action');
+
+$malformed_rows = [];
+$mutation = $canonical;
+$mutation['countries'][0] = null;
+$malformed_rows['null country row'] = $mutation;
+$mutation = $canonical;
+$mutation['architectures'][0] = 'not-an-object';
+$malformed_rows['scalar architecture row'] = $mutation;
+$mutation = $canonical;
+$mutation['resources'][0] = null;
+$malformed_rows['null resource row'] = $mutation;
+$mutation = $canonical;
+$mutation['verification_records'][0] = false;
+$malformed_rows['scalar verification row'] = $mutation;
+$mutation = $canonical;
+$mutation['countries'][0]['aliases'] = 'not-an-array';
+$malformed_rows['scalar country aliases'] = $mutation;
+$mutation = $canonical;
+$mutation['architectures'][0]['services'] = ['medical', []];
+$malformed_rows['malformed architecture service member'] = $mutation;
+$mutation = $canonical;
+$mutation['resources'][0]['service_types'] = 'general_emergency';
+$malformed_rows['scalar resource service collection'] = $mutation;
+$mutation = $canonical;
+$mutation['verification_records'][0]['resource_ids'] = 'PH-911-GENERAL';
+$malformed_rows['scalar verification resource mapping'] = $mutation;
+foreach ($malformed_rows as $mutation_name => $mutation_data) {
+    ei_assert(LAEI_Registry::validate_candidate($mutation_data)['valid'] === false, 'structural mutation rejected: ' . $mutation_name);
+}
+
 $no_sources = $canonical;
 foreach ($no_sources['verification_records'] as &$record) {
     if ($record['verification_id'] === 'VER-PH-911-2026') $record['source_urls'] = [];
