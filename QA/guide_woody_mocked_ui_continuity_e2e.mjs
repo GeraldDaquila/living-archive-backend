@@ -13,6 +13,18 @@ function instrumentCandidateController(source) {
   const wrapperTrace = "    window.__guideA01SafetyRendererTrace = window.__guideA01SafetyRendererTrace || [];\n    window.__guideA01SafetyRendererTrace.push({ stage: \"candidate-wrapper-entry\", intent: data && data.intent || null, authoritative: hasAuthoritativeSafetyPayload(data), visitorCount: guideConversationHistory.filter(function(item){return item && item.role === 'visitor';}).length, followupExists: Boolean(document.getElementById('archive-safety-followup')), generation: guideConversationGeneration, at: performance.now() });";
   source = source.replace(originalAnchor, originalAnchor + "\n" + originalTrace);
   source = source.replace(wrapperAnchor, wrapperAnchor + "\n" + wrapperTrace);
+  source = source.replace(
+    "var safetySession = ensureGuideSafetySession();",
+    "var safetySession = ensureGuideSafetySession(); window.__guideA01SafetyRendererTrace.push({stage:'session-created',sessionOwned:ownsGuideOperation(safetySession),sessionGeneration:safetySession && safetySession.generation,at:performance.now()});"
+  );
+  source = source.replace(
+    "var promptOperation = beginGuideOperation('emergency-protective-prompt', 'emergency-resolver');",
+    "var promptOperation = beginGuideOperation('emergency-protective-prompt', 'emergency-resolver'); window.__guideA01SafetyRendererTrace.push({stage:'prompt-created',sessionOwned:ownsGuideOperation(safetySession),operationOwned:ownsGuideOperation(promptOperation),activeSlot:guideOperationSlots['emergency-resolver'] && guideOperationSlots['emergency-resolver'].id,at:performance.now()});"
+  );
+  source = source.replace(
+    "if (!ownsEI(safetySession, promptOperation)) return;\n      showCard('<div class=\"archive-safety-stage\"><strong>'",
+    "window.__guideA01SafetyRendererTrace.push({stage:'prompt-timer',sessionOwned:ownsGuideOperation(safetySession),operationOwned:ownsGuideOperation(promptOperation),activeSlot:guideOperationSlots['emergency-resolver'] && guideOperationSlots['emergency-resolver'].id,at:performance.now()});\n      if (!ownsEI(safetySession, promptOperation)) return;\n      showCard('<div class=\"archive-safety-stage\"><strong>'"
+  );
   return source + "\nwindow.__guideA01CandidateEvaluated = { at: performance.now(), instrumented: true, originalEiControllerInjected: true };";
 }
 const INSTRUMENTED_CANDIDATE_CONTROLLER_SOURCE = instrumentCandidateController(CANDIDATE_CONTROLLER_SOURCE);
