@@ -41,6 +41,7 @@ class LAEI_Presenter {
             $destinations = [];
             foreach ($members as $resource) {
                 if (!is_array($resource) || (string)($resource['equivalence_group'] ?? '') !== $group_id ||
+                    (string)($resource['resource_relationship'] ?? '') !== 'equivalent' ||
                     (string)($resource['access_method'] ?? '') !== 'telephone') {
                     return self::safe_fallback();
                 }
