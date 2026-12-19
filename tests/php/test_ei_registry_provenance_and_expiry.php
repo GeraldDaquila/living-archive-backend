@@ -287,6 +287,14 @@ foreach ($mutation['resources'] as &$resource) {
 unset($resource);
 $equivalence_mutations['duplicate normalized destination'] = $mutation;
 
+// Alphabetic characters are not presentation separators and must not be silently stripped.
+$mutation = $canonical;
+foreach ($mutation['resources'] as &$resource) {
+    if ($resource['resource_id'] === 'GB-112-EMERGENCY') $resource['number'] = '9x99';
+}
+unset($resource);
+$equivalence_mutations['alphabetic telephone destination'] = $mutation;
+
 // All group members must share the same verification record.
 $mutation = $canonical;
 foreach ($mutation['resources'] as &$resource) {
