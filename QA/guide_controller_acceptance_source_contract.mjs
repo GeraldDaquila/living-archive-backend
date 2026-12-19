@@ -23,6 +23,8 @@ const mainSubmitBlock = source.slice(mainSubmitStart, mainSubmitEnd);
 assert.ok(mainSubmitBlock.indexOf("try {") < mainSubmitBlock.indexOf("await new Promise(function (resolve)"),
   "the initial animation-frame wait must be inside the operation's try/finally boundary");
 assert.doesNotMatch(source, /var submitInFlight = false/, "the closure-local submit latch must not remain an independent owner");
+assert.match(source, /if \(ownsGuideOperation\(guideOperationSlots\['main-submit'\]\)\) return;/,
+  "main submission must remain serialized by the authoritative operation slot");
 assert.match(source, /var ordinaryOperation = beginGuideOperation\('ordinary-followup', 'ordinary-followup'\)/);
 assert.match(source, /var safetySession = guideSafetySessionOperation/);
 assert.match(source, /var safetyOperation = beginGuideOperation\('safety-followup', 'safety-followup'\)/);
