@@ -2,7 +2,7 @@ name: Guide Woody Mocked UI Continuity Contract
 
 on:
   push:
-    branches: [fix/institutional-learning-transport-recovery-20261121, fix/a01-ei-03-restore-original-controller, fix/a01-ei-03b-browser-acceptance]
+    branches: [fix/institutional-learning-transport-recovery-20261121, fix/a01-ei-03-restore-original-controller]
   pull_request:
     branches: [main, feat/guide-a01-conversation-operation-ownership, fix/a01-ei-03-restore-original-controller]
 
