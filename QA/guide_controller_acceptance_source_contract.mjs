@@ -17,6 +17,11 @@ assert.match(source, /function ownsGuideOperation\(/);
 assert.match(source, /function releaseGuideOperation\(/);
 assert.match(source, /beginGuideConversation\(\);/, "each new main inquiry must establish a fresh parent generation");
 assert.match(source, /ownsGuideOperation\(mainOperation\)/, "main response publication and cleanup must require operation ownership");
+const mainSubmitStart = source.indexOf("async function useGuideSubmit(event)");
+const mainSubmitEnd = source.indexOf("function installGuideSubmitController", mainSubmitStart);
+const mainSubmitBlock = source.slice(mainSubmitStart, mainSubmitEnd);
+assert.ok(mainSubmitBlock.indexOf("try {") < mainSubmitBlock.indexOf("await new Promise(function (resolve)"),
+  "the initial animation-frame wait must be inside the operation's try/finally boundary");
 assert.doesNotMatch(source, /var submitInFlight = false/, "the closure-local submit latch must not remain an independent owner");
 assert.match(source, /var ordinaryOperation = beginGuideOperation\('ordinary-followup', 'ordinary-followup'\)/);
 assert.match(source, /var safetySession = guideSafetySessionOperation/);
