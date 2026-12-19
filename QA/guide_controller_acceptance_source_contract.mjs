@@ -11,6 +11,47 @@ assert.match(source, /error\.retryable\s*=\s*false/);
 assert.match(source, /data\.visitor_acceptance_contract/);
 assert.match(source, /function validateGuideApplicationPayload\(/);
 assert.match(source, /function hasAuthoritativeSafetyPayload\(/);
+assert.match(source, /function invalidateGuideConversation\(/, "reset must revoke the authoritative parent generation");
+assert.match(source, /function beginGuideOperation\(/);
+assert.match(source, /function ownsGuideOperation\(/);
+assert.match(source, /function releaseGuideOperation\(/);
+assert.match(source, /beginGuideConversation\(\);/, "each new main inquiry must establish a fresh parent generation");
+assert.match(source, /ownsGuideOperation\(mainOperation\)/, "main response publication and cleanup must require operation ownership");
+const mainSubmitStart = source.indexOf("async function useGuideSubmit(event)");
+const mainSubmitEnd = source.indexOf("function installGuideSubmitController", mainSubmitStart);
+const mainSubmitBlock = source.slice(mainSubmitStart, mainSubmitEnd);
+assert.ok(mainSubmitBlock.indexOf("try {") < mainSubmitBlock.indexOf("await new Promise(function (resolve)"),
+  "the initial animation-frame wait must be inside the operation's try/finally boundary");
+assert.doesNotMatch(source, /var submitInFlight = false/, "the closure-local submit latch must not remain an independent owner");
+assert.match(source, /if \(ownsGuideOperation\(guideOperationSlots\['main-submit'\]\)\) return;/,
+  "main submission must remain serialized by the authoritative operation slot");
+assert.match(source, /var ordinaryOperation = beginGuideOperation\('ordinary-followup', 'ordinary-followup'\)/);
+assert.match(source, /var safetySession = guideSafetySessionOperation/);
+assert.match(source, /var safetyOperation = beginGuideOperation\('safety-followup', 'safety-followup'\)/);
+assert.match(source, /function ensureGuideSafetySession\(/);
+assert.match(source, /guideSafetySessionOperation = beginGuideOperation\('safety-session', 'safety-session'\)/);
+assert.match(source, /ownsGuideOperation\(focusSession\)/, "deferred safety input focus must be session-owned");
+assert.match(source, /if \(!ownsGuideOperation\(session\)\) return;/, "emergency location callbacks must fail closed after reset");
+assert.match(source, /beginGuideOperation\('emergency-protective-prompt', 'emergency-resolver'\)/);
+assert.match(source, /beginGuideOperation\('emergency-location-inference', 'emergency-resolver'\)/);
+assert.ok(source.includes("window.__LAEI_V489324 = true"), "A-01 must prevent the autonomous legacy EI controller from starting");
+assert.ok(source.includes("function ownsSafety(session, operation)"));
+assert.ok(source.includes("function fetchResource(country, need, session, operation)"));
+assert.ok(source.includes("fetchUSE({ query: text, mode: 'safety_conversation' }, 'safety-conversation')"),
+  "EI provider replies must use the A-01-owned Guide transport");
+assert.ok(source.includes("beginGuideOperation('emergency-provider-reply', 'emergency-provider-reply')"));
+assert.ok(source.includes("ownsSafety(session, operation)"), "EI callbacks must verify parent and child operation ownership");
+assert.doesNotMatch(source, /var endpoints\s*=\s*\[/, "legacy autonomous provider endpoint loop must not return");
+assert.match(source, /beginGuideOperation\('emergency-resource-resolution', 'emergency-resolver'\)/);
+assert.doesNotMatch(source, /guideOrdinaryFollowupInFlight|guideSafetySubmissionInFlight/, "legacy follow-up booleans must not remain independent authorities");
+assert.match(source, /if \(ownsGuideOperation\(safetyOperation\)\) \{\s*button\.disabled = false;/,
+  "safety child cleanup must still run when a terminal response has already released its parent session");
+assert.match(source, /function resetGuideConversationHistory\(\)[\s\S]*?guideSafetyActive = false;[\s\S]*?guideSafetyLocationRequired = false;/,
+  "reset must clear safety-lane state so a new main inquiry can be admitted");
+assert.match(source, /if \(safetySubmitBtn\) \{\s*safetySubmitBtn\.disabled = false;[\s\S]*?safetySubmitLabel\.textContent = 'Send';/,
+  "reset must restore the safety submission control after revoking its operation");
+assert.match(source, /if \(buttonLabel\) buttonLabel\.textContent = 'Sending…';/);
+assert.match(source, /if \(buttonLabel\) buttonLabel\.textContent = 'Send';/);
 assert.match(source, /RELATIONAL_HANDOFF/);
 assert.match(source, /GuideApplicationContractError/);
 assert.match(source, /GuideTransportError/);
@@ -40,12 +81,16 @@ console.log("PASS: v489.335 visitor acceptance source contract");
 const markup = readFileSync("wordpress/guide/woody-snippet-76926-universal.html", "utf8");
 const exemplar = readFileSync("tests/fixtures/feedback_loop_distinction_gold_star.md", "utf8").toLowerCase();
 
-assert.match(source, /function startGuideLoadingInterlude\(responseText\)/);
-assert.match(source, /function stopGuideLoadingInterlude\(responseText\)/);
+assert.match(source, /function startGuideLoadingInterlude\(responseText, operation\)/);
+assert.match(source, /function stopGuideLoadingInterlude\(responseText, operation\)/);
 assert.match(source, /GUIDE_LOADING_INTERLUDE_MESSAGES/);
 assert.match(source, /prefers-reduced-motion: reduce/);
-assert.match(source, /startGuideLoadingInterlude\(responseText\);/);
+assert.match(source, /startGuideLoadingInterlude\(responseText, mainOperation\);/);
 assert.match(source, /stopGuideLoadingInterlude\(responseText\);/);
+assert.match(source, /function showGuideLoadingInterludeMessage\(index, operation\)/);
+assert.match(source, /guideLoadingInterludeOperation !== operation/);
+assert.match(source, /stopGuideLoadingInterlude\(responseText, mainOperation\)/,
+  "main cleanup must stop only the loading interlude owned by its operation");
 assert.match(markup, /guide-controller-v489\.335\.js\?ver=489337/);
 assert.doesNotMatch(markup, /guide-controller-v489\.329\.js/);
 assert.doesNotMatch(markup, /Guide waiting interlude: quality-first latency communication/);
@@ -73,8 +118,20 @@ console.log("PASS: feedback-loop distinction and request-owned loading interlude
 const resetStart = source.indexOf("function resetArchiveSearch()");
 const resetEnd = source.indexOf("\nfunction ", resetStart + 10);
 const resetBlock = source.slice(resetStart, resetEnd > resetStart ? resetEnd : undefined);
-assert.match(resetBlock, /guideActiveRequestToken\s*=\s*\+\+guideRequestSequence/);
+assert.doesNotMatch(source, /guideRequestSequence|guideActiveRequestToken/, "operation identity must be the sole main-request authority");
 assert.match(resetBlock, /stopGuideLoadingInterlude\(/);
+assert.match(resetBlock, /invalidateGuideConversation\(\)/, "reset must synchronously invalidate the parent before clearing UI");
+assert.ok(resetBlock.indexOf("invalidateGuideConversation()") < resetBlock.indexOf("resetGuideConversationHistory()"),
+  "conversation invalidation must precede history and UI reset");
+const historyResetStart = source.indexOf("function resetGuideConversationHistory()");
+const historyResetEnd = source.indexOf("\nfunction ", historyResetStart + 10);
+const historyResetBlock = source.slice(historyResetStart, historyResetEnd > historyResetStart ? historyResetEnd : undefined);
+assert.match(historyResetBlock, /guideSafetyActive = false/);
+assert.match(historyResetBlock, /guideSafetyLocationRequired = false/);
+assert.match(historyResetBlock, /guideSafetyCountry = ''/);
+assert.match(historyResetBlock, /guideSafetyLocationRefused = false/);
+assert.match(source, /beginGuideConversation\(\);\s*stopGuideLoadingInterlude\(responseText\)/,
+  "a new inquiry must retire the previous request's loading interlude before starting its own");
 assert.match(source, /removeAttribute\('aria-busy'\)/);
 
 assert.match(source, /interlude\.hidden = false/);

@@ -5,6 +5,17 @@ const GUIDE_URL = `https://geralddaquila.com/the-guide-find-your-way2/?qa_verify
 const API_PATTERN = /\/api\/query(?:\/|\?|$)/;
 const EXPECTED_CONTROLLER_ARTIFACT = "guide-controller-v489.335.js";
 const CANDIDATE_CONTROLLER_SOURCE = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js", "utf8");
+function instrumentCandidateController(source) {
+  const originalAnchor = "function renderSafetyResponse(data) {";
+  const wrapperAnchor = "renderSafetyResponse = function (data) {";
+  if (source.split(originalAnchor).length !== 2 || source.split(wrapperAnchor).length !== 2) throw new Error("A-01 renderer instrumentation anchors were not unique.");
+  const originalTrace = "  window.__guideA01SafetyRendererTrace = window.__guideA01SafetyRendererTrace || [];\n  window.__guideA01SafetyRendererTrace.push({ stage: \"original-renderer-entry\", intent: data && data.intent || null, hasSafetyMessage: Boolean(data && data.safety_message), at: performance.now() });";
+  const wrapperTrace = "    window.__guideA01SafetyRendererTrace = window.__guideA01SafetyRendererTrace || [];\n    window.__guideA01SafetyRendererTrace.push({ stage: \"candidate-wrapper-entry\", intent: data && data.intent || null, authoritative: hasAuthoritativeSafetyPayload(data), at: performance.now() });";
+  source = source.replace(originalAnchor, originalAnchor + "\n" + originalTrace);
+  source = source.replace(wrapperAnchor, wrapperAnchor + "\n" + wrapperTrace);
+  return source + "\nwindow.__guideA01CandidateEvaluated = { at: performance.now(), instrumented: true, legacyGuardSet: window.__LAEI_V489324 === true };";
+}
+const INSTRUMENTED_CANDIDATE_CONTROLLER_SOURCE = instrumentCandidateController(CANDIDATE_CONTROLLER_SOURCE);
 const CANDIDATE_ANSWER_CSS = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.css", "utf8");
 const CANDIDATE_DOORWAY_HELPER_SOURCE = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.js", "utf8");
 const CANDIDATE_GUIDE_MARKUP = readFileSync("wordpress/guide/woody-snippet-76926-universal.html", "utf8");
@@ -33,6 +44,11 @@ const ASSISTANT_ANSWERS = [
 "Because acknowledging a failure and changing the conditions that produced it are two different things. Public acknowledgment names a problem, but does not prove the organization learned or changed.\n\n## Why failures recur\n\nFailures may recur because procedures remain unchanged, incentives still reward old behavior, responsibility lacks authority or resources, assumptions go unchallenged, or lessons never become institutional memory. These conditions can allow an organization to describe a failure while continuing to reproduce it.\n\n## What learning requires\n\nLearning requires experience to change both understanding and practice. An organization must examine what happened, preserve the lesson, assign responsibility for acting on it, and revise the relevant routines or decisions.\n\n## A practical test\n\nAsk who owns the correction, what authority and resources they have, which procedures or incentives changed, and what outcomes will be reviewed. Look for evidence that the change happened and is being sustained.\n\nThese are common mechanisms, not a diagnosis; identifying the cause in a specific organization requires evidence. Acknowledgment is a beginning, not proof of institutional learning. The consequential experience must change how the organization operates. Would you like to explore what helps an organization turn that lesson into lasting change?"
 ];
 const FOLLOWUP = "Can you explain your previous answer in simpler terms?";
+const A01_PENDING_QUERY = "A-01 QA pending request that must lose authority after reset.";
+const A01_SAFETY_RESET_QUERY = "A-01 QA safety session whose deferred emergency prompt must be invalidated by reset.";
+const A01_SAFETY_RESOLVER_SUCCESS_QUERY = "A-01 QA resolver success arriving after reset must remain inert.";
+const A01_SAFETY_RESOLVER_ERROR_QUERY = "A-01 QA resolver failure arriving after reset must remain inert.";
+const A01_SAFETY_PROVIDER_QUERY = "A-01 QA safety provider reply that must lose authority after reset.";
 const mark = (stage, details = {}) => console.log(JSON.stringify({ stage, ...details }));
 
 const browser = await chromium.launch({ headless: true });
@@ -57,9 +73,23 @@ page.on("console", message => {
 page.on("request", request => {
   if (request.url().includes("/api/query")) mark("api_request_event", { method: request.method(), url: request.url(), resourceType: request.resourceType() });
 });
-page.on("response", response => {
+page.on("response", async response => {
   if (response.url().includes("/api/query")) mark("api_response_event", { status: response.status(), url: response.url(), method: response.request().method() });
   if (response.status() >= 400) mark("http_resource_error", { status: response.status(), url: response.url(), resourceType: response.request().resourceType() });
+  if (response.url().includes("/wp-content/litespeed/js/")) {
+    try {
+      const source = await response.text();
+      const needles = ["laei-stage-shell", "I’m glad you told me", "function stage", "function protect", "MutationObserver", "sourceMappingURL"];
+      const excerpts = [];
+      for (const needle of needles) {
+        const index = source.indexOf(needle);
+        if (index >= 0) excerpts.push({ needle, index, excerpt: source.slice(Math.max(0, index - 700), Math.min(source.length, index + 1800)) });
+      }
+      mark("litespeed_bundle_source_attribution", { url: response.url(), status: response.status(), bytes: source.length, excerpts });
+    } catch (error) {
+      mark("litespeed_bundle_source_capture_error", { url: response.url(), message: String(error) });
+    }
+  }
 });
 page.on("requestfinished", request => {
   if (request.url().includes("/api/query")) mark("api_request_finished_event", { method: request.method(), url: request.url() });
@@ -94,14 +124,39 @@ page.on("pageerror", error => {
 });
 
 await page.addInitScript(() => {
+  window.__guideA01DomWrites = [];
+  window.__guideA01ScriptInventory = [];
+  const isSafetyPanel = node => node && node.nodeType === 1 && (node.id === "archive-safety-followup" || Boolean(node.closest && node.closest("#archive-safety-followup")));
+  const recordWrite = (method, node, value) => {
+    if (!isSafetyPanel(node)) return;
+    window.__guideA01DomWrites.push({ method, target: node.id || node.tagName, value: String(value == null ? "" : value).slice(0, 1200), stack: String(new Error().stack || "").slice(0, 2200), at: performance.now() });
+  };
+  const descriptor = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
+  if (descriptor && descriptor.set && descriptor.get) Object.defineProperty(Element.prototype, "innerHTML", { configurable: descriptor.configurable, enumerable: descriptor.enumerable, get: descriptor.get, set(value) { recordWrite("innerHTML", this, value); return descriptor.set.call(this, value); } });
+  for (const method of ["insertAdjacentHTML", "replaceChildren", "append", "prepend", "appendChild", "replaceChild"]) {
+    const original = Element.prototype[method];
+    if (typeof original !== "function") continue;
+    Element.prototype[method] = function (...args) { recordWrite(method, this, args.map(x => typeof x === "string" ? x : x && (x.outerHTML || x.textContent) || "").join("\\n")); return original.apply(this, args); };
+  }
+  const recordScript = script => {
+    if (!script || script.tagName !== "SCRIPT") return;
+    const src = script.src || "";
+    const body = script.textContent || "";
+    const lower = body.toLowerCase();
+    const terms = ["laei", "archive-safety", "i’m glad you told me", "im glad you told me"];
+    const matches = terms.filter(term => lower.includes(term));
+    if (src || matches.length) window.__guideA01ScriptInventory.push({ src, matches, excerpt: matches.length ? body.slice(Math.max(0, lower.indexOf(matches[0]) - 250), lower.indexOf(matches[0]) + 1000) : "" });
+  };
+  const observeScripts = () => {
+    const root = document.documentElement;
+    if (!root) return;
+    new MutationObserver(records => { for (const record of records) for (const node of record.addedNodes || []) { if (node.nodeType !== 1) continue; if (node.tagName === "SCRIPT") recordScript(node); if (node.querySelectorAll) node.querySelectorAll("script").forEach(recordScript); } }).observe(root, { childList: true, subtree: true });
+    document.querySelectorAll("script").forEach(recordScript);
+  };
+  if (document.documentElement) observeScripts();
+  else document.addEventListener("DOMContentLoaded", observeScripts, { once: true });
   window.addEventListener("error", event => {
-    console.log("[Guide QA WINDOW ERROR] " + JSON.stringify({
-      message: event.message || "",
-      filename: event.filename || "",
-      line: event.lineno || null,
-      column: event.colno || null,
-      target: event.target && event.target.src ? event.target.src : ""
-    }));
+    console.log("[Guide QA WINDOW ERROR] " + JSON.stringify({ message: event.message || "", filename: event.filename || "", line: event.lineno || null, column: event.colno || null, target: event.target && event.target.src ? event.target.src : "" }));
   }, true);
 });
 
@@ -229,8 +284,8 @@ await page.route("**/*", async route => {
   const url = route.request().url();
   if (/guide-controller-v489\.\d+\.js(?:\?|$)/.test(url)) {
     candidateControllerServed = true;
-    mark("candidate_controller_injected", { requestedUrl: url, candidate: EXPECTED_CONTROLLER_ARTIFACT, bytes: CANDIDATE_CONTROLLER_SOURCE.length });
-    await route.fulfill({ status: 200, contentType: "application/javascript; charset=utf-8", body: CANDIDATE_CONTROLLER_SOURCE });
+    mark("candidate_controller_injected", { requestedUrl: url, candidate: EXPECTED_CONTROLLER_ARTIFACT, bytes: INSTRUMENTED_CANDIDATE_CONTROLLER_SOURCE.length, instrumented: true });
+    await route.fulfill({ status: 200, contentType: "application/javascript; charset=utf-8", body: INSTRUMENTED_CANDIDATE_CONTROLLER_SOURCE });
     return;
   }
   await route.continue();
@@ -302,7 +357,7 @@ try {
     submitVisible: await submit.isVisible().catch(() => false),
     submitDisabled: await submit.isDisabled().catch(() => null),
     answerCount: await answer.count(),
-    controllerScripts: await page.locator("script[src*='living-archive-guide']").evaluateAll(nodes => nodes.map(n => n.src)),
+    controllerScripts: await page.locator("script[src*='guide-controller-v489.335.js']").evaluateAll(nodes => nodes.map(n => n.src)),
     fetchFunctionSource: await page.evaluate(() => String(window.fetch).slice(0, 500)),
     fetchFunctionName: await page.evaluate(() => window.fetch?.name || null),
     pageUrl: page.url(),
@@ -337,25 +392,62 @@ try {
   "A healthy community is one where people can participate, raise concerns, work through differences, and have a meaningful say in decisions that affect them. Look at whose voices are heard, how responsibility is shared, whether people can disagree safely, and what happens when someone is excluded or harmed. You do not need the Archive's vocabulary to start. A useful place to continue is the article below.",
   "A neighborhood can practice stewardship by maintaining a shared garden or common space together. That makes care visible, distributes responsibility, and gives neighbors a reason to cooperate. What shared place in your neighborhood could benefit from that kind of care?",
   "Stewardship applied to knowledge means treating knowledge as something held in trust rather than owned outright. A knowledge steward is accountable for how knowledge is preserved, interpreted, shared, and used—and for the effects those choices have on the people and systems that rely on it.\n\n## Three connected responsibilities\n\n**Preserve integrity.** Protect knowledge from loss, corruption, and distortion; correct errors when they are discovered; and retain provenance so people can understand where information came from and how it has changed.\n\n**Enable responsible access.** Make knowledge understandable and available to those who need it, while respecting legitimate limits such as privacy, safety, confidentiality, and intellectual-property rights. Access should be designed rather than assumed.\n\n**Interpret and transmit honestly.** Distinguish established evidence from inference, assumption, and unresolved questions. Communicate uncertainty clearly, credit original contributors, preserve context, and guard against uses that mislead, exploit, or harm.\n\n## What stewardship asks in practice\n\nA knowledge steward asks: Who is entrusted with this knowledge? Who may be affected by it? What context must travel with it? Who can access it, under what conditions, and who is answerable when it is misrepresented or misused?\n\n## A concrete example\n\nConsider a community archive preserving oral histories. Stewardship means recording each speaker’s consent and the context of the testimony, preserving the original account, making appropriate versions accessible, protecting sensitive details when necessary, and distinguishing the speaker’s words from later interpretation. The aim is neither unrestricted disclosure nor control for its own sake, but faithful preservation with responsible access.\n\nThe precise duties depend on the knowledge, its provenance, the people affected, and the risks of disclosure or use. A public scientific dataset, a community oral history, and a confidential institutional record should not automatically follow the same access rules.\n\nKnowledge stewardship therefore treats knowledge as a shared trust: something to preserve with care, make usable with discernment, and transmit with honesty. It supports learning and collective decision-making while protecting the integrity of the record and the dignity of the people connected to it.\n\nThis is a general explanation rather than a determination about any particular archive, speaker, or community. Actual access decisions should follow the permissions, context, and wishes of the people connected to the material.",
-  "Because acknowledging a failure and changing the conditions that produced it are two different things. Public acknowledgment names a problem, but does not prove the organization learned or changed.\\n\\n## Why failures recur\\n\\nFailures may recur because procedures remain unchanged, incentives still reward old behavior, responsibility lacks authority or resources, assumptions go unchallenged, or lessons never become institutional memory. These conditions can allow an organization to describe a failure while continuing to reproduce it.\\n\\n## What learning requires\\n\\nLearning requires experience to change both understanding and practice. An organization must examine what happened, preserve the lesson, assign responsibility for acting on it, and revise the relevant routines or decisions.\\n\\n## A practical test\\n\\nAsk who owns the correction, what authority and resources they have, which procedures or incentives changed, and what outcomes will be reviewed. Look for evidence that the change happened and is being sustained.\\n\\nThese are common mechanisms, not a diagnosis; identifying the cause in a specific organization requires evidence. Acknowledgment is a beginning, not proof of institutional learning. The consequential experience must change how the organization operates. Would you like to explore what helps an organization turn that lesson into lasting change?",
+  "Because acknowledging a failure and changing the conditions that produced it are two different things. Public acknowledgment names a problem, but does not prove the organization learned or changed.\n\n## Why failures recur\n\nFailures may recur because procedures remain unchanged, incentives still reward old behavior, responsibility lacks authority or resources, assumptions go unchallenged, or lessons never become institutional memory. These conditions can allow an organization to describe a failure while continuing to reproduce it.\n\n## What learning requires\n\nLearning requires experience to change both understanding and practice. An organization must examine what happened, preserve the lesson, assign responsibility for acting on it, and revise the relevant routines or decisions.\n\n## A practical test\n\nAsk who owns the correction, what authority and resources they have, which procedures or incentives changed, and what outcomes will be reviewed. Look for evidence that the change happened and is being sustained.\n\nThese are common mechanisms, not a diagnosis; identifying the cause in a specific organization requires evidence. Acknowledgment is a beginning, not proof of institutional learning. The consequential experience must change how the organization operates. Would you like to explore what helps an organization turn that lesson into lasting change?",
 ];
     const recommendation = { title: "What Healthy Communities Actually Look Like", url: "https://geralddaquila.com/2025/10/07/t4-codex-overflow-communities-governance-by-resonance/", rationale: "This article explores how community health depends on shared participation, meaningful voice, and the conditions that let people work through differences." };
     const institutionalDoorway = { title: "When Experience Can Change Us: The Two Capacities of a Living System", url: "https://geralddaquila.com/when-experience-can-change-us-the-two-capacities-of-a-living-system/", rationale: "This Living Archive essay examines how consequential experience can change an institution's understanding, and how that understanding can or cannot change the way it operates. It is a deeper continuation, not the evidence source for this general explanation." };
     const knowledgeDoorway = { title: "Knowledge Stewardship in the AI Era", url: "https://geralddaquila.com/knowledge-stewardship-in-the-ai-era/", rationale: "This related Living Archive resource offers a further point of exploration for the subject raised in your question. It is a separate reading pathway, not a claim that the page is the source of every statement in the answer." };
     const qaFollowup = "Can you explain your previous answer in simpler terms?";
     const qaWaitingProbe = "QA-only delayed response used to verify the rolling loading interlude.";
+    const qaPendingReset = "A-01 QA pending request that must lose authority after reset.";
+    const qaSafetyReset = "A-01 QA safety session whose deferred emergency prompt must be invalidated by reset.";
+    const qaSafetyProvider = "A-01 QA safety provider reply that must lose authority after reset.";
     const originalFetch = window.fetch.bind(window);
     window.fetch = function(...args) {
       const url = String(args[0]?.url || args[0] || "");
+      if (url.includes("/wp-json/living-archive/emergency/v1/resolve")) {
+        let resolverBody = {};
+        try { resolverBody = JSON.parse(args[1]?.body || "{}"); } catch {}
+        if (resolverBody.service_need === "general_emergency" && window.__holdGuideA01Resolver) {
+          return new Promise((resolve, reject) => {
+            window.__releaseGuideA01ResolverSuccess = () => resolve({
+              ok: true,
+              status: 200,
+              json: () => Promise.resolve({ location: { location: { country: { value: "PH" } } } })
+            });
+            window.__rejectGuideA01ResolverError = () => reject(new Error("QA-only delayed resolver failure"));
+          });
+        }
+        if (resolverBody.service_need === "general_emergency") {
+          return Promise.resolve({
+            ok: true, status: 200,
+            json: () => Promise.resolve({ location: { location: { country: { value: "PH" } } } })
+          });
+        }
+        const label = resolverBody.service_need === "emergency" ? "Emergency support" : "Mental health crisis support";
+        return Promise.resolve({
+          ok: true, status: 200,
+          json: () => Promise.resolve({
+            selection: { primary: { number: "+63 2 8888 0000", display_name: label } },
+            presentation: { title: label }
+          })
+        });
+      }
       if (!url.includes("/api/query")) return originalFetch(...args);
       let body = {};
       try { body = JSON.parse(args[1]?.body || "{}"); } catch {}
       const query = String(body.query || "");
       const index = qaQuestions.indexOf(query);
       const isWaitingProbe = query === qaWaitingProbe;
-      const answer = query === qaFollowup
-        ? "In simpler terms, stewardship means looking after what you and others depend on, without assuming you must control everything."
-        : (isWaitingProbe ? "Delayed QA response for the rolling loading interlude." : qaAnswers[index]);
+      const isPendingReset = query === qaPendingReset;
+      const isPendingAfterReset = query === qaQuestions[0];
+      const isSafetyReset = query === qaSafetyReset || query === "A-01 QA resolver success arriving after reset must remain inert." || query === "A-01 QA resolver failure arriving after reset must remain inert." || query === qaSafetyProvider;
+      const isSafetyConversation = body.mode === "safety_conversation";
+      const answer = isSafetyConversation
+        ? "I hear you. We can take this one step at a time."
+        : (query === qaFollowup
+          ? "In simpler terms, stewardship means looking after what you and others depend on, without assuming you must control everything."
+          : (isWaitingProbe ? "Delayed QA response for the rolling loading interlude." : (isPendingReset ? "STALE RESPONSE MUST NEVER REPLACE THE POST-RESET ANSWER." : (isSafetyReset ? "Thank you for telling me. I want to take what you just said seriously." : qaAnswers[index]))));
       const request = { body, postData: JSON.stringify(body), url };
       window.__guideApiRequests.push(request);
       console.log("[Guide QA API] " + JSON.stringify(request));
@@ -371,6 +463,7 @@ try {
         doorway_selection_status: selectedDoorway ? "VERIFIED_RELEVANT_DESTINATION" : "NO_RELEVANT_DESTINATION_AFTER_BOUNDED_SEARCH",
         doorway_selection_evaluated: true,
         doorway_selection_source: selectedDoorway ? "reviewed_conceptual_family" : "bounded_search",
+        ...(isSafetyReset ? { intent: "SAFETY_INTERRUPT", safety_message: answer, safety_question: "Are you in immediate danger right now?", safety_state: "acute", safety_release_ready: false } : {}),
         answer_basis: { kind: "general_knowledge", label: "General knowledge", explanation: "QA fixture response only." },
         processing: "qa_mock", route_source: "qa_ui_contract", visitor_boundary_version: "qa"
       } : { ok: false, error: "Unexpected QA query" };
@@ -386,9 +479,13 @@ try {
         json: () => Promise.resolve(payload),
         clone: () => makeResponse()
       });
-      return isWaitingProbe
-        ? new Promise(resolve => window.setTimeout(() => resolve(makeResponse()), 7200))
-        : Promise.resolve(makeResponse());
+      if (isWaitingProbe) return new Promise(resolve => window.setTimeout(() => resolve(makeResponse()), 7200));
+      if (isPendingReset) return new Promise(resolve => { window.__releaseGuideA01Pending = () => resolve(makeResponse()); });
+      if (isPendingAfterReset) return new Promise(resolve => { window.__releaseGuideA01PostResetPending = () => resolve(makeResponse()); });
+      if (isSafetyConversation && window.__holdGuideA01ProviderReply) {
+        return new Promise(resolve => { window.__releaseGuideA01ProviderReply = () => resolve(makeResponse()); });
+      }
+      return Promise.resolve(makeResponse());
     };
   });
   mark("submit_trace_installed", { note: "Capture click, form-submit, fetch and XHR before first interaction." });
@@ -438,7 +535,362 @@ try {
     hiddenAfterResponse: await interlude.evaluate(node => node.hidden)
   });
 
-  for (let i = 0; i < QUESTIONS.length; i++) {
+  // A pending main request must lose authority synchronously on reset.
+  // The next main inquiry must be admitted while the first network promise is
+  // still unresolved; releasing the stale response afterward must not publish.
+  await input.fill(A01_PENDING_QUERY);
+  const pendingRequestObserved = page.waitForFunction(
+    query => (window.__guideApiRequests || []).some(
+      request => String(request?.body?.query || "").trim() === query
+    ),
+    A01_PENDING_QUERY,
+    { timeout: 10_000 }
+  );
+  await submit.click({ noWaitAfter: true });
+  await pendingRequestObserved;
+  const resetDispatched = await page.evaluate(() => {
+    const reset = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody'] #archive-response-controls .reset-btn");
+    if (!reset) throw new Error("A-01 reset control is missing from the Guide response controls.");
+    reset.click();
+    return true;
+  });
+  if (!resetDispatched) throw new Error("A-01 reset control did not dispatch.");
+  const resetState = await page.evaluate(() => {
+    const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
+    const query = root && root.querySelector("#archive-query-input");
+    const responseBox = root && root.querySelector("#archive-response-box");
+    const interlude = root && root.querySelector("#archive-waiting-interlude");
+    return {
+      queryValue: query && query.value,
+      responseBoxDisplay: responseBox && getComputedStyle(responseBox).display,
+      interludeHidden: interlude && interlude.hidden
+    };
+  });
+  if (resetState.queryValue !== "" || resetState.responseBoxDisplay !== "none" || resetState.interludeHidden !== true) {
+    throw new Error("A-01 reset did not clear the active Guide UI state: " + JSON.stringify(resetState));
+  }
+  await input.fill(QUESTIONS[0]);
+  const postResetRequestObserved = page.waitForFunction(
+    query => (window.__guideApiRequests || []).some(
+      request => String(request?.body?.query || "").trim() === query
+    ),
+    QUESTIONS[0],
+    { timeout: 10_000 }
+  );
+  await submit.click({ noWaitAfter: true });
+  await postResetRequestObserved;
+  const newInquiryAdmittedBeforeOldResponse = true;
+  await page.waitForFunction(
+    selector => document.querySelector(selector)?.disabled === true,
+    ROOT + " #archive-submit-btn",
+    { timeout: 5_000 }
+  );
+  await page.evaluate(() => {
+    if (typeof window.__releaseGuideA01Pending !== "function") throw new Error("A-01 pending response release hook was not installed.");
+    window.__releaseGuideA01Pending();
+  });
+  await page.waitForTimeout(150);
+  const staleReleaseState = await page.evaluate(() => {
+    const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
+    const button = root && root.querySelector("#archive-submit-btn");
+    const interlude = root && root.querySelector("#archive-waiting-interlude");
+    const answer = root && root.querySelector("#archive-response-text");
+    return {
+      submitStillDisabled: Boolean(button && button.disabled),
+      interludeStillActive: Boolean(interlude && !interlude.hidden),
+      staleAnswerVisible: Boolean(answer && answer.innerText.includes("STALE RESPONSE MUST NEVER"))
+    };
+  });
+  if (!staleReleaseState.submitStillDisabled || !staleReleaseState.interludeStillActive || staleReleaseState.staleAnswerVisible) {
+    throw new Error("Stale request A altered request B's in-flight UI ownership: " + JSON.stringify(staleReleaseState));
+  }
+  await page.evaluate(() => {
+    if (typeof window.__releaseGuideA01PostResetPending !== "function") throw new Error("A-01 post-reset pending response release hook was not installed.");
+    window.__releaseGuideA01PostResetPending();
+  });
+  await page.waitForFunction(
+    ({ selector, expected }) => (document.querySelector(selector)?.innerText || "").includes(expected),
+    { selector: ROOT + " #archive-response-text", expected: "Stewardship means caring responsibly" },
+    { timeout: 15_000 }
+  );
+  const postResetAnswer = await answer.innerText();
+  if (!postResetAnswer.includes("Stewardship means caring responsibly") ||
+      postResetAnswer.includes("STALE RESPONSE MUST NEVER")) {
+    throw new Error("A stale pre-reset response altered the post-reset visitor answer: " + postResetAnswer);
+  }
+  mark("a01_pending_main_request_revoked_by_reset", {
+    resetDispatched,
+    newInquiryAdmittedBeforeOldResponse,
+    staleResponseReleasedAfterNewAnswer: true,
+    postResetAnswerPreserved: true
+  });
+
+  // Start from an explicitly clean conversation. The emergency prompt
+  // wrapper is intentionally limited to the first visitor turn, so this
+  // reset also makes the test exercise the delayed prompt rather than the
+  // original renderer's multi-turn safety path.
+  await page.evaluate(() => {
+    const reset = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody'] #archive-response-controls .reset-btn");
+    if (!reset) throw new Error("A-01 pre-safety reset control is missing.");
+    reset.click();
+  });
+
+  // The renderer and history are private to the controller IIFE. Trace the
+  // candidate source at its lexical function boundaries before it executes.
+  const safetyRendererSetup = await page.evaluate(() => ({
+    candidateEvaluated: window.__guideA01CandidateEvaluated || null,
+    rendererTrace: window.__guideA01SafetyRendererTrace || [],
+    historyGlobalAvailable: Array.isArray(window.guideConversationHistory)
+  }));
+  mark("a01_safety_renderer_instrumented", safetyRendererSetup);
+  if (!safetyRendererSetup.candidateEvaluated?.legacyGuardSet) {
+    throw new Error("A-01 did not claim the legacy EI startup guard before the combined legacy script.");
+  }
+  mark("a01_legacy_ei_guard_claimed", { legacyGuardSet: true, candidateEvaluated: safetyRendererSetup.candidateEvaluated });
+
+
+  // The persistent safety session and its delayed emergency prompt must also
+  // become inert when reset closes that conversation.
+  await input.fill(A01_SAFETY_RESET_QUERY);
+  const safetyRequestObserved = page.waitForFunction(
+    query => (window.__guideApiRequests || []).some(
+      request => String(request?.body?.query || "").trim() === query
+    ),
+    A01_SAFETY_RESET_QUERY,
+    { timeout: 10_000 }
+  );
+  await submit.click({ noWaitAfter: true });
+  await safetyRequestObserved;
+  await page.waitForFunction(
+    selector => getComputedStyle(document.querySelector(selector)).display !== "none",
+    ROOT + " #archive-safety-followup",
+    { timeout: 5_000 }
+  );
+  const safetyOwnership = await page.evaluate(() => {
+    const scripts = Array.from(document.scripts).map(script => script.src || "");
+    const candidateIndex = scripts.findIndex(src => src.includes("guide-controller-v489.335.js"));
+    const legacyIndex = scripts.findIndex(src => src.includes("aad587b11fbd3aecc91847453596b2b3.js"));
+    const writes = window.__guideA01DomWrites || [];
+    const legacyWrites = writes.filter(write =>
+      String(write.stack || "").includes("aad587b11fbd3aecc91847453596b2b3.js") &&
+      String(write.value || "").includes("laei-stage-shell")
+    );
+    return {
+      legacyGuardSet: window.__LAEI_V489324 === true,
+      candidateBeforeLegacyBundle: candidateIndex >= 0 && legacyIndex >= 0 && candidateIndex < legacyIndex,
+      legacyStageWrites: legacyWrites.length
+    };
+  });
+  if (!safetyOwnership.legacyGuardSet ||
+      !safetyOwnership.candidateBeforeLegacyBundle ||
+      safetyOwnership.legacyStageWrites !== 0) {
+    throw new Error("A-01 did not establish exclusive EI controller ownership: " + JSON.stringify(safetyOwnership));
+  }
+  mark("a01_exclusive_ei_controller_ownership", safetyOwnership);
+
+  // Prove that the delayed emergency prompt was actually scheduled before
+  // resetting; otherwise an absent button would make the stale-callback test
+  // pass vacuously.
+  try {
+    await page.locator(ROOT + " #laei-safe").waitFor({ state: "visible", timeout: 5_000 });
+  } catch (error) {
+    const safetyPromptDiagnostics = await page.evaluate(() => {
+      const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
+      const panel = root && root.querySelector("#archive-safety-followup");
+      const answer = root && root.querySelector("#archive-response-text");
+      const buttons = root ? Array.from(root.querySelectorAll("#laei-safe, #laei-yes, #laei-no")).map(button => ({
+        id: button.id, visible: getComputedStyle(button).display !== "none",
+        disabled: button.disabled, text: button.innerText
+      })) : [];
+      return {
+        panelExists: Boolean(panel),
+        panelDisplay: panel ? getComputedStyle(panel).display : null,
+        panelText: panel ? panel.innerText : null,
+        panelHtml: panel ? panel.innerHTML : null,
+        answerText: answer ? answer.innerText : null,
+        buttons,
+        visitorRequests: (window.__guideApiRequests || []).map(request => ({
+          query: request?.body?.query,
+          intent: request?.body?.intent,
+          safety_state: request?.body?.safety_state
+        })),
+        candidateEvaluated: window.__guideA01CandidateEvaluated || null,
+        safetyRendererTrace: window.__guideA01SafetyRendererTrace || [],
+        safetyDomWrites: window.__guideA01DomWrites || [],
+        scriptInventory: window.__guideA01ScriptInventory || [],
+        visitorHistoryGlobalAvailable: Array.isArray(window.guideConversationHistory)
+      };
+    });
+    mark("a01_safety_prompt_failure_diagnostics", safetyPromptDiagnostics);
+    throw new Error(error.message + " | safety diagnostics: " + JSON.stringify(safetyPromptDiagnostics));
+  }
+  const safetyResetDispatched = await page.evaluate(() => {
+    const reset = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody'] #archive-response-controls .reset-btn");
+    if (!reset) throw new Error("A-01 safety reset control is missing.");
+    reset.click();
+    return true;
+  });
+  if (!safetyResetDispatched) throw new Error("A-01 safety reset did not dispatch.");
+  await page.waitForTimeout(650);
+  const safetyResetState = await page.evaluate(() => {
+    const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
+    const panel = root && root.querySelector("#archive-safety-followup");
+    const promptButtons = root ? Array.from(root.querySelectorAll("#laei-safe, #laei-yes, #laei-no")) : [];
+    return {
+      safetyPanelHidden: !panel || getComputedStyle(panel).display === "none",
+      deferredPromptInert: promptButtons.every(button => !button.getClientRects().length)
+    };
+  });
+  if (!safetyResetState.safetyPanelHidden || !safetyResetState.deferredPromptInert) {
+    throw new Error("A stale emergency prompt resurfaced after safety reset: " + JSON.stringify(safetyResetState));
+  }
+  mark("a01_safety_session_and_emergency_prompt_revoked_by_reset", safetyResetState);
+
+  // Hold the actual emergency-location resolver request across reset. Its
+  // successful late response must not restore the country-confirmation card.
+  await input.fill(A01_SAFETY_RESOLVER_SUCCESS_QUERY);
+  const resolverSuccessSafetyRequest = page.waitForFunction(
+    query => (window.__guideApiRequests || []).some(
+      request => String(request?.body?.query || "").trim() === query
+    ),
+    A01_SAFETY_RESOLVER_SUCCESS_QUERY,
+    { timeout: 10_000 }
+  );
+  await submit.click({ noWaitAfter: true });
+  await resolverSuccessSafetyRequest;
+  await page.waitForFunction(
+    selector => getComputedStyle(document.querySelector(selector)).display !== "none",
+    ROOT + " #archive-safety-followup",
+    { timeout: 5_000 }
+  );
+  await page.locator(ROOT + " #laei-safe").waitFor({ state: "visible", timeout: 5_000 });
+  await page.evaluate(() => { window.__holdGuideA01Resolver = true; });
+  await page.locator(ROOT + " #laei-safe").click();
+  await page.waitForFunction(
+    () => typeof window.__releaseGuideA01ResolverSuccess === "function",
+    { timeout: 5_000 }
+  );
+  await page.evaluate(() => {
+    const reset = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody'] #archive-response-controls .reset-btn");
+    if (!reset) throw new Error("A-01 resolver-success reset control is missing.");
+    reset.click();
+  });
+  await page.evaluate(() => { window.__releaseGuideA01Resolver = false; window.__releaseGuideA01ResolverSuccess(); });
+  await page.waitForTimeout(150);
+  const staleResolverSuccessState = await page.evaluate(() => {
+    const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
+    const panel = root && root.querySelector("#archive-safety-followup");
+    const answer = root && root.querySelector("#archive-response-text");
+    return {
+      safetyPanelHidden: !panel || getComputedStyle(panel).display === "none",
+      countryConfirmationAbsent: !answer || !answer.innerText.includes("Is that right?"),
+      emergencyCardAbsent: !answer || !answer.innerText.includes("Verified emergency support")
+    };
+  });
+  if (!staleResolverSuccessState.safetyPanelHidden ||
+      !staleResolverSuccessState.countryConfirmationAbsent ||
+      !staleResolverSuccessState.emergencyCardAbsent) {
+    throw new Error("A stale successful emergency resolver response republished safety UI after reset: " + JSON.stringify(staleResolverSuccessState));
+  }
+  mark("a01_stale_emergency_resolver_success_revoked_by_reset", staleResolverSuccessState);
+
+  // Repeat with a late rejected resolver request. The catch/fallback path must
+  // also remain silent once reset has revoked the safety session.
+  await input.fill(A01_SAFETY_RESOLVER_ERROR_QUERY);
+  const resolverErrorSafetyRequest = page.waitForFunction(
+    query => (window.__guideApiRequests || []).some(
+      request => String(request?.body?.query || "").trim() === query
+    ),
+    A01_SAFETY_RESOLVER_ERROR_QUERY,
+    { timeout: 10_000 }
+  );
+  await submit.click({ noWaitAfter: true });
+  await resolverErrorSafetyRequest;
+  await page.waitForFunction(
+    selector => getComputedStyle(document.querySelector(selector)).display !== "none",
+    ROOT + " #archive-safety-followup",
+    { timeout: 5_000 }
+  );
+  await page.locator(ROOT + " #laei-safe").waitFor({ state: "visible", timeout: 5_000 });
+  await page.evaluate(() => { window.__holdGuideA01Resolver = true; });
+  await page.locator(ROOT + " #laei-safe").click();
+  await page.waitForFunction(
+    () => typeof window.__rejectGuideA01ResolverError === "function",
+    { timeout: 5_000 }
+  );
+  await page.evaluate(() => {
+    const reset = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody'] #archive-response-controls .reset-btn");
+    if (!reset) throw new Error("A-01 resolver-error reset control is missing.");
+    reset.click();
+  });
+  await page.evaluate(() => { window.__holdGuideA01Resolver = false; window.__rejectGuideA01ResolverError(); });
+  await page.waitForTimeout(150);
+  const staleResolverErrorState = await page.evaluate(() => {
+    const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
+    const panel = root && root.querySelector("#archive-safety-followup");
+    const answer = root && root.querySelector("#archive-response-text");
+    return {
+      safetyPanelHidden: !panel || getComputedStyle(panel).display === "none",
+      countryPromptAbsent: !panel || !panel.innerText.includes("What country are you in?")
+    };
+  });
+  if (!staleResolverErrorState.safetyPanelHidden || !staleResolverErrorState.countryPromptAbsent) {
+    throw new Error("A stale emergency resolver failure republished fallback safety UI after reset: " + JSON.stringify(staleResolverErrorState));
+  }
+  mark("a01_stale_emergency_resolver_error_revoked_by_reset", staleResolverErrorState);
+
+  // The legacy EI provider-reply path must also be subordinate to A-01. Hold
+  // its response, reset the parent conversation, then release the stale reply.
+  await page.evaluate(() => {
+    window.__holdGuideA01Resolver = false;
+    window.__holdGuideA01ProviderReply = true;
+  });
+  await input.fill(A01_SAFETY_PROVIDER_QUERY);
+  const providerSafetyRequest = page.waitForFunction(
+    query => (window.__guideApiRequests || []).some(
+      request => String(request?.body?.query || "").trim() === query
+    ),
+    A01_SAFETY_PROVIDER_QUERY,
+    { timeout: 10_000 }
+  );
+  await submit.click({ noWaitAfter: true });
+  await providerSafetyRequest;
+  await page.locator(ROOT + " #laei-safe").waitFor({ state: "visible", timeout: 5_000 });
+  await page.locator(ROOT + " #laei-safe").click();
+  await page.locator(ROOT + " #laei-yes").waitFor({ state: "visible", timeout: 5_000 });
+  await page.locator(ROOT + " #laei-yes").click();
+  await page.locator(ROOT + " #laei-dn").waitFor({ state: "visible", timeout: 5_000 });
+  await page.locator(ROOT + " #laei-dn").click();
+  await page.locator(ROOT + " #laei-talk").fill("I feel overwhelmed and need to talk.");
+  await page.locator(ROOT + " #laei-send").click();
+  await page.waitForFunction(
+    () => typeof window.__releaseGuideA01ProviderReply === "function",
+    { timeout: 5_000 }
+  );
+  await page.evaluate(() => {
+    const reset = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody'] #archive-response-controls .reset-btn");
+    if (!reset) throw new Error("A-01 provider-reply reset control is missing.");
+    reset.click();
+  });
+  await page.evaluate(() => {
+    window.__holdGuideA01ProviderReply = false;
+    window.__releaseGuideA01ProviderReply();
+  });
+  await page.waitForTimeout(150);
+  const staleProviderReplyState = await page.evaluate(() => {
+    const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
+    const panel = root && root.querySelector("#archive-safety-followup");
+    return {
+      safetyPanelHidden: !panel || getComputedStyle(panel).display === "none",
+      staleReplyAbsent: !panel || !panel.innerText.includes("I hear you. We can take this one step at a time.")
+    };
+  });
+  if (!staleProviderReplyState.safetyPanelHidden || !staleProviderReplyState.staleReplyAbsent) {
+    throw new Error("A stale EI provider reply republished safety UI after reset: " + JSON.stringify(staleProviderReplyState));
+  }
+  mark("a01_stale_ei_provider_reply_revoked_by_reset", staleProviderReplyState);
+
+  for (let i = 1; i < QUESTIONS.length; i++) {
     const before = await answer.innerText().catch(() => "");
     await input.fill(QUESTIONS[i]);
     // Install the request observer before the click, but use the controller's
@@ -709,7 +1161,7 @@ try {
   const answerBeforeReply = await answer.innerText();
   await panelInput.fill(FOLLOWUP);
   const replyResponsePromise = page.waitForFunction(
-    () => (window.__guideApiRequests || []).length >= 8,
+    () => (window.__guideApiRequests || []).length >= 10,
     null,
     { timeout: 12_000 }
   );
@@ -735,7 +1187,7 @@ try {
   // Compare structured content directly: JSON.stringify escapes paragraph newlines.
   const expectedHistoryItems = [QUESTIONS[5], ASSISTANT_ANSWERS[5]];
   const foundHistoryItems = expectedHistoryItems.filter(item =>
-    historyEntries.some(entry => entry && (entry.content === item || entry.content.replace(/\\n/g, "\n") === item))
+    historyEntries.some(entry => entry && (entry.content === item || entry.content.replace(/\n/g, "\n") === item))
   );
   const historyFieldPresent = Array.isArray(replyRequest?.body?.history);
   const historyRoles = historyEntries.map(entry => entry && entry.role);
@@ -763,7 +1215,7 @@ try {
     note: "API responses were intercepted and mocked; this verifies the live WordPress controller UI contract only, not backend behavior."
   });
 
-  if (pageApiRequests.length !== 8) throw new Error("Expected exactly 8 intercepted API requests, got " + pageApiRequests.length);
+  if (pageApiRequests.length !== 14) throw new Error("Expected exactly 14 intercepted API requests, got " + pageApiRequests.length);
   if (!continuityPassed) throw new Error("Ordinary Reply request did not carry the expected prior conversation history.");
   if (guideControllerErrors.length) throw new Error("Guide controller browser errors: " + JSON.stringify(guideControllerErrors));
   if (pageErrors.length) throw new Error("Uncaught browser errors: " + JSON.stringify(pageErrors));

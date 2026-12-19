@@ -1,5 +1,7 @@
 (function (window, nativeDocument) {
   'use strict';
+  // Prevent the older autonomous EI state machine from starting; its full visitor flow is owned below.
+  window.__LAEI_V489324 = true;
 
   function bootGuideWoodyController() {
     var guideRoot = nativeDocument.querySelector('.archive-stage-wrapper[data-guide-instance="woody"]');
@@ -65,17 +67,88 @@ var guideHintIndex = 0;
 var guideHintTimer = null;
 var guideConversationHistory = [];
 var guideLastRecommendation = null;
-var guideOrdinaryFollowupInFlight = false;
 var guideSafetyActive = false;
+var guideSafetySessionOperation = null;
 var guideSafetyQuestion = '';
 var guideSafetyState = '';
-var guideSafetySubmissionInFlight = false;
 var guideSafetyLocationRequired = false;
 var guideSafetyCountry = '';
 var guideSafetyLocationRefused = false;
 
-var guideRequestSequence = 0;
-var guideActiveRequestToken = 0;
+
+/* ================================================================
+   CONVERSATION / OPERATION OWNERSHIP
+   One parent generation governs every conversation-bound child operation.
+   A reset or new main inquiry revokes the parent synchronously. Completion
+   releases only the exact operation instance that acquired a slot.
+   ================================================================ */
+
+var guideConversationGeneration = 0;
+var guideOperationSequence = 0;
+var guideOperations = Object.create(null);
+var guideOperationSlots = Object.create(null);
+
+function invalidateGuideConversation() {
+  guideConversationGeneration += 1;
+  Object.keys(guideOperations).forEach(function (id) {
+    guideOperations[id].active = false;
+    delete guideOperations[id];
+  });
+  Object.keys(guideOperationSlots).forEach(function (slot) {
+    delete guideOperationSlots[slot];
+  });
+  guideSafetySessionOperation = null;
+  return guideConversationGeneration;
+}
+
+function beginGuideConversation() {
+  return invalidateGuideConversation();
+}
+
+function beginGuideOperation(kind, slot) {
+  var slotName = slot ? String(slot) : '';
+  if (slotName && guideOperationSlots[slotName]) {
+    var previous = guideOperationSlots[slotName];
+    previous.active = false;
+    delete guideOperations[String(previous.id)];
+    delete guideOperationSlots[slotName];
+  }
+
+  var operation = {
+    id: ++guideOperationSequence,
+    generation: guideConversationGeneration,
+    kind: String(kind || 'operation'),
+    slot: slotName,
+    active: true
+  };
+  guideOperations[String(operation.id)] = operation;
+  if (slotName) guideOperationSlots[slotName] = operation;
+  return operation;
+}
+
+function ownsGuideOperation(operation) {
+  if (!operation || operation.active !== true) return false;
+  if (operation.generation !== guideConversationGeneration) return false;
+  if (guideOperations[String(operation.id)] !== operation) return false;
+  if (operation.slot && guideOperationSlots[operation.slot] !== operation) return false;
+  return true;
+}
+
+function releaseGuideOperation(operation) {
+  if (!operation || guideOperations[String(operation.id)] !== operation) return false;
+  operation.active = false;
+  delete guideOperations[String(operation.id)];
+  if (operation.slot && guideOperationSlots[operation.slot] === operation) {
+    delete guideOperationSlots[operation.slot];
+  }
+  return true;
+}
+
+function ensureGuideSafetySession() {
+  if (ownsGuideOperation(guideSafetySessionOperation)) return guideSafetySessionOperation;
+  guideSafetySessionOperation = beginGuideOperation('safety-session', 'safety-session');
+  return guideSafetySessionOperation;
+}
 
 /* ================================================================
    QUERY FIELD PRESENTATION + AUTO-GROW
@@ -751,6 +824,10 @@ function setSafetyFollowupVisible(
     return;
   }
 
+  if (guideOperationSlots['safety-input-focus']) {
+    releaseGuideOperation(guideOperationSlots['safety-input-focus']);
+  }
+
   if (
     !enabled ||
     !String(question || '').trim()
@@ -792,8 +869,12 @@ function setSafetyFollowupVisible(
     controls.style.display = 'none';
   }
 
+  var focusSession = guideSafetySessionOperation;
+  var focusOperation = beginGuideOperation('safety-input-focus', 'safety-input-focus');
   window.setTimeout(function () {
-    input.focus();
+    if (!ownsGuideOperation(focusSession) || !ownsGuideOperation(focusOperation)) return;
+    if (input && input.isConnected) input.focus();
+    releaseGuideOperation(focusOperation);
   }, 100);
 }
 
@@ -972,6 +1053,13 @@ function renderSafetyResponse(data) {
     data.safety_release_ready
   );
 
+  if (hasAuthoritativeSafetyPayload(data) && !safetyReleaseReady) {
+    ensureGuideSafetySession();
+  } else if (safetyReleaseReady && guideSafetySessionOperation) {
+    releaseGuideOperation(guideSafetySessionOperation);
+    guideSafetySessionOperation = null;
+  }
+
   if (
     hasAuthoritativeSafetyPayload(data) &&
     !safetyReleaseReady &&
@@ -1119,13 +1207,19 @@ async function submitSafetyFollowup() {
       'archive-safety-submit-btn'
     );
 
+  var buttonLabel = button
+    ? button.querySelector('.safety-submit-label')
+    : null;
+
   var responseText =
     document.getElementById(
       'archive-response-text'
     );
 
   if (!input || !button) return;
-  if (guideSafetySubmissionInFlight) return;
+  if (ownsGuideOperation(guideOperationSlots['safety-followup'])) return;
+  var safetySession = guideSafetySessionOperation;
+  if (!ownsGuideOperation(safetySession)) return;
 
   var answer =
     input.value.trim();
@@ -1135,12 +1229,15 @@ async function submitSafetyFollowup() {
     return;
   }
 
-  guideSafetySubmissionInFlight = true;
+  if (guideOperationSlots['safety-input-focus']) releaseGuideOperation(guideOperationSlots['safety-input-focus']);
+  var safetyOperation = beginGuideOperation('safety-followup', 'safety-followup');
   button.disabled = true;
 
   button.classList.add(
     'is-loading'
   );
+
+  if (buttonLabel) buttonLabel.textContent = 'Sending…';
 
   guideConversationHistory.push({
     role: 'visitor',
@@ -1171,6 +1268,8 @@ async function submitSafetyFollowup() {
         'safety-followup'
       );
 
+    if (!ownsGuideOperation(safetySession) || !ownsGuideOperation(safetyOperation)) return;
+
     if (!res.ok) {
       throw new Error(
         'HTTP status ' +
@@ -1180,6 +1279,8 @@ async function submitSafetyFollowup() {
 
     var data =
       await res.json();
+
+    if (!ownsGuideOperation(safetySession) || !ownsGuideOperation(safetyOperation)) return;
 
     /*
      * Safety follow-ups have their own serialized in-flight guard.
@@ -1238,6 +1339,10 @@ async function submitSafetyFollowup() {
     }
 
     guideSafetyActive = false;
+    if (guideSafetySessionOperation) {
+      releaseGuideOperation(guideSafetySessionOperation);
+      guideSafetySessionOperation = null;
+    }
 
     setSafetyFollowupVisible(
       '',
@@ -1258,9 +1363,11 @@ async function submitSafetyFollowup() {
 
   } catch (error) {
 
-    guideConversationHistory.pop();
+    if (ownsGuideOperation(safetySession) && ownsGuideOperation(safetyOperation)) {
+      guideConversationHistory.pop();
+    }
 
-    if (responseText) {
+    if (ownsGuideOperation(safetySession) && ownsGuideOperation(safetyOperation) && responseText) {
 
       responseText.innerHTML =
         "<p style='color: #b91c1c;'>" +
@@ -1270,31 +1377,24 @@ async function submitSafetyFollowup() {
 
   } finally {
 
-    guideSafetySubmissionInFlight = false;
-    button.disabled = false;
-
-    button.classList.remove(
-      'is-loading'
-    );
-
-    if (guideSafetyActive) {
-
-      window.setTimeout(
-        function () {
-
-          var currentInput =
-            document.getElementById(
-              'archive-safety-input'
-            );
-
-          if (currentInput) {
-            currentInput.focus();
-          }
-
-        },
-        50
-      );
+    // The authoritative safety response may deliberately release its session
+    // before this request's finally runs. The child submission still owns its
+    // own button cleanup; reset, by contrast, invalidates both identities.
+    if (ownsGuideOperation(safetyOperation)) {
+      button.disabled = false;
+      button.classList.remove('is-loading');
+      if (buttonLabel) buttonLabel.textContent = 'Send';
+      if (ownsGuideOperation(safetySession) && guideSafetyActive) {
+        var focusOperation = beginGuideOperation('safety-followup-focus', 'safety-input-focus');
+        window.setTimeout(function () {
+          if (!ownsGuideOperation(safetySession) || !ownsGuideOperation(focusOperation)) return;
+          var currentInput = document.getElementById('archive-safety-input');
+          if (currentInput && currentInput.isConnected) currentInput.focus();
+          releaseGuideOperation(focusOperation);
+        }, 50);
+      }
     }
+    releaseGuideOperation(safetyOperation);
   }
 }
 
@@ -1559,7 +1659,6 @@ function resetGuideConversationHistory() {
   guideSafetyActive = false;
   guideSafetyQuestion = '';
   guideSafetyState = '';
-  guideSafetySubmissionInFlight = false;
   guideSafetyLocationRequired = false;
   guideSafetyCountry = '';
   guideSafetyLocationRefused = false;
@@ -1653,11 +1752,11 @@ function renderOrdinaryFollowupPanel(response) {
 }
 
 async function submitOrdinaryFollowup(panel, input, button, status) {
-  if (guideOrdinaryFollowupInFlight) return;
+  if (ownsGuideOperation(guideOperationSlots['ordinary-followup'])) return;
   var answer = String(input.value || '').trim();
   if (!answer) { input.focus(); return; }
 
-  guideOrdinaryFollowupInFlight = true;
+  var ordinaryOperation = beginGuideOperation('ordinary-followup', 'ordinary-followup');
   button.disabled = true;
   button.textContent = 'Sending…';
   status.textContent = 'The Guide is considering your reply…';
@@ -1670,8 +1769,10 @@ async function submitOrdinaryFollowup(panel, input, button, status) {
       conversation_continuation: true
     }, 'guide-followup');
 
+    if (!ownsGuideOperation(ordinaryOperation)) return;
     if (!res.ok) throw new Error('HTTP status ' + res.status);
     var data = await res.json();
+    if (!ownsGuideOperation(ordinaryOperation)) return;
 
     if (hasAuthoritativeSafetyPayload(data)) {
       guideConversationHistory.push({
@@ -1729,15 +1830,17 @@ async function submitOrdinaryFollowup(panel, input, button, status) {
       turns: guideConversationHistory.length
     });
   } catch (error) {
-    guideConversationHistory.pop();
-    status.textContent = 'Your reply could not be sent just now. Please try again.';
-    console.error('The Guide ordinary follow-up failed.', error);
+    if (ownsGuideOperation(ordinaryOperation)) {
+      guideConversationHistory.pop();
+      status.textContent = 'Your reply could not be sent just now. Please try again.';
+      console.error('The Guide ordinary follow-up failed.', error);
+    }
   } finally {
-    guideOrdinaryFollowupInFlight = false;
-    if (button.isConnected) {
+    if (ownsGuideOperation(ordinaryOperation) && button.isConnected) {
       button.disabled = false;
       button.textContent = 'Reply';
     }
+    releaseGuideOperation(ordinaryOperation);
   }
 }
 
@@ -1751,6 +1854,7 @@ async function submitOrdinaryFollowup(panel, input, button, status) {
 var guideLoadingInterludeTimer = null;
 var guideLoadingInterludeTransitionTimer = null;
 var guideLoadingInterludeActive = false;
+var guideLoadingInterludeOperation = null;
 var GUIDE_LOADING_INTERLUDE_MESSAGES = [
   'Giving this question a little more room…',
   'Some questions are clearer when they are not hurried.',
@@ -1768,9 +1872,9 @@ function guidePrefersReducedMotion() {
   );
 }
 
-function showGuideLoadingInterludeMessage(index) {
+function showGuideLoadingInterludeMessage(index, operation) {
   var interlude = document.getElementById('archive-waiting-interlude');
-  if (!guideLoadingInterludeActive || !interlude) return;
+  if (!guideLoadingInterludeActive || !ownsGuideOperation(operation) || guideLoadingInterludeOperation !== operation || !interlude) return;
 
   if (guideLoadingInterludeTransitionTimer) {
     window.clearTimeout(guideLoadingInterludeTransitionTimer);
@@ -1782,10 +1886,10 @@ function showGuideLoadingInterludeMessage(index) {
     // back in. The interlude never translates or scrolls vertically.
     interlude.classList.add('is-fading');
     guideLoadingInterludeTransitionTimer = window.setTimeout(function () {
-      if (!guideLoadingInterludeActive) return;
+      if (!guideLoadingInterludeActive || !ownsGuideOperation(operation) || guideLoadingInterludeOperation !== operation) return;
       interlude.textContent = GUIDE_LOADING_INTERLUDE_MESSAGES[index];
       window.requestAnimationFrame(function () {
-        if (!guideLoadingInterludeActive) return;
+        if (!guideLoadingInterludeActive || !ownsGuideOperation(operation) || guideLoadingInterludeOperation !== operation) return;
         interlude.classList.remove('is-fading');
         guideLoadingInterludeTransitionTimer = null;
       });
@@ -1796,8 +1900,8 @@ function showGuideLoadingInterludeMessage(index) {
   }
 }
 
-function startGuideLoadingInterlude(responseText) {
-  if (!responseText) return;
+function startGuideLoadingInterlude(responseText, operation) {
+  if (!responseText || !ownsGuideOperation(operation)) return;
 
   // The loading region is a required part of the in-flight state. Recover it
   // structurally if a stale/partial WordPress fragment omitted the markup;
@@ -1823,6 +1927,7 @@ function startGuideLoadingInterlude(responseText) {
   }
 
   guideLoadingInterludeActive = true;
+  guideLoadingInterludeOperation = operation;
   var index = 0;
   responseText.style.display = 'none';
   interlude.textContent = '';
@@ -1831,19 +1936,21 @@ function startGuideLoadingInterlude(responseText) {
   interlude.setAttribute('aria-live', 'polite');
   interlude.setAttribute('aria-atomic', 'true');
   interlude.setAttribute('aria-hidden', 'false');
-  showGuideLoadingInterludeMessage(index);
+  showGuideLoadingInterludeMessage(index, operation);
 
   // Preserve the original reflective sequence and cadence. These are
   // contemplative prompts, not claims about retrieval or backend progress.
   guideLoadingInterludeTimer = window.setInterval(function () {
-    if (!guideLoadingInterludeActive) return;
+    if (!guideLoadingInterludeActive || !ownsGuideOperation(operation) || guideLoadingInterludeOperation !== operation) return;
     index = (index + 1) % GUIDE_LOADING_INTERLUDE_MESSAGES.length;
-    showGuideLoadingInterludeMessage(index);
+    showGuideLoadingInterludeMessage(index, operation);
   }, 2800);
 }
 
-function stopGuideLoadingInterlude(responseText) {
+function stopGuideLoadingInterlude(responseText, operation) {
+  if (operation && guideLoadingInterludeOperation !== operation) return;
   guideLoadingInterludeActive = false;
+  guideLoadingInterludeOperation = null;
   if (guideLoadingInterludeTimer) {
     window.clearInterval(guideLoadingInterludeTimer);
     guideLoadingInterludeTimer = null;
@@ -1914,9 +2021,6 @@ async function useGuideSubmit(event) {
     return;
   }
 
-  var requestToken = ++guideRequestSequence;
-  guideActiveRequestToken = requestToken;
-
   if (guideSafetyActive) {
 
     var safetyInput =
@@ -1930,6 +2034,15 @@ async function useGuideSubmit(event) {
 
     return;
   }
+
+  // Preserve single-submit behavior without a second Boolean latch. Reset
+  // revokes this exact operation slot, so a fresh inquiry is then admissible.
+  if (ownsGuideOperation(guideOperationSlots['main-submit'])) return;
+
+  beginGuideConversation();
+  stopGuideLoadingInterlude(responseText);
+  var mainOperation = beginGuideOperation('main-submit', 'main-submit');
+  var requestToken = mainOperation.id;
 
   resetGuideConversationHistory();
   guideLastRecommendation = null;
@@ -1964,20 +2077,24 @@ async function useGuideSubmit(event) {
     submitLabel.textContent = 'Searching…';
   }
 
-  /*
-   * Give the browser one paint opportunity before the network request.
-   * This makes the loading state visible even when USE returns or redirects
-   * very quickly, rather than leaving the visitor wondering whether the click
-   * registered.
-   */
-  if (
-    typeof requestAnimationFrame ===
+  try {
+
+    /*
+     * Give the browser one paint opportunity before the network request.
+     * This makes the loading state visible even when USE returns or redirects
+     * very quickly, rather than leaving the visitor wondering whether the click
+     * registered.
+     */
+    if (
+      typeof requestAnimationFrame ===
     'function'
   ) {
     await new Promise(function (resolve) {
       requestAnimationFrame(resolve);
     });
   }
+
+  if (!ownsGuideOperation(mainOperation)) return;
 
   if (responseControls) {
     responseControls.style.display =
@@ -1991,10 +2108,8 @@ async function useGuideSubmit(event) {
 
   if (responseText) {
     responseText.textContent = '';
-    startGuideLoadingInterlude(responseText);
+    startGuideLoadingInterlude(responseText, mainOperation);
   }
-
-  try {
 
     var res =
       await fetchUSE(
@@ -2003,6 +2118,8 @@ async function useGuideSubmit(event) {
         },
         'guide-submit'
       );
+
+    if (!ownsGuideOperation(mainOperation)) return;
 
     if (!res.ok) {
 
@@ -2015,14 +2132,7 @@ async function useGuideSubmit(event) {
     var data =
       await res.json();
 
-    if (guideActiveRequestToken !== requestToken) {
-      console.info('The Guide ignored a stale response.', {
-        build: USE_FRONTEND_BUILD,
-        requestToken: requestToken,
-        activeRequestToken: guideActiveRequestToken
-      });
-      return;
-    }
+    if (!ownsGuideOperation(mainOperation)) return;
 
     /* ============================================================
        SITEWIDE SAFETY BOUNDARY
@@ -2293,7 +2403,7 @@ async function useGuideSubmit(event) {
        * any of them must never erase a valid backend answer or be mislabeled
        * as a service connection failure.
        */
-      if (guideActiveRequestToken === requestToken) {
+      if (ownsGuideOperation(mainOperation)) {
         renderGuideAnswerContent(responseText, data.response);
         responseText.dataset.guideRequestToken = String(requestToken);
         responseText.dataset.guideResponseQuery = query;
@@ -2333,7 +2443,7 @@ async function useGuideSubmit(event) {
 
     console.error('The Guide request failed before a complete answer could be rendered.', error);
 
-    if (guideActiveRequestToken === requestToken && responseText) {
+    if (ownsGuideOperation(mainOperation) && responseText) {
       var isApplicationRejection = error && error.name === 'GuideApplicationContractError';
       var visitorMessage = isApplicationRejection
         ? 'The Guide could not provide an answer that met its response standards. Please try rephrasing your question.'
@@ -2348,14 +2458,15 @@ async function useGuideSubmit(event) {
 
   } finally {
 
-    if (guideActiveRequestToken === requestToken) {
-      stopGuideLoadingInterlude(responseText);
+    if (ownsGuideOperation(mainOperation)) {
+      stopGuideLoadingInterlude(responseText, mainOperation);
       submitBtn.disabled = false;
       submitBtn.classList.remove('is-loading');
       submitBtn.removeAttribute('aria-busy');
       submitBtn.setAttribute('aria-label', 'Search');
       if (submitLabel) submitLabel.textContent = 'Search';
     }
+    releaseGuideOperation(mainOperation);
   }
 }
 
@@ -2384,20 +2495,15 @@ function installGuideSubmitController() {
   form.setAttribute('data-use-frontend-build', USE_FRONTEND_BUILD);
   form.dataset.useGuideControllerInstalled = USE_FRONTEND_BUILD;
 
-  var submitInFlight = false;
   function submitFromWoody(event) {
     if (event) {
       event.preventDefault();
       event.stopPropagation();
       if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
     }
-    if (submitInFlight) return;
-    submitInFlight = true;
     Promise.resolve(useGuideSubmit({
       preventDefault: function () {}
-    })).finally(function () {
-      submitInFlight = false;
-    });
+    }));
   }
 
   button.addEventListener('click', function (event) {
@@ -2449,8 +2555,8 @@ if (
 
 function resetArchiveSearch() {
 
-  // A reset invalidates any in-flight response and owns loading-state cleanup.
-  guideActiveRequestToken = ++guideRequestSequence;
+  // Revoke every conversation-bound child synchronously before clearing UI.
+  invalidateGuideConversation();
   stopGuideLoadingInterlude(
     document.getElementById('archive-response-text')
   );
@@ -2463,6 +2569,11 @@ function resetArchiveSearch() {
   var safetyInput =
     document.getElementById(
       'archive-safety-input'
+    );
+
+  var safetySubmitBtn =
+    document.getElementById(
+      'archive-safety-submit-btn'
     );
 
   var safetyFollowup =
@@ -2498,6 +2609,13 @@ function resetArchiveSearch() {
     safetyInput.value = '';
 
     safetyInput.disabled = false;
+  }
+
+  if (safetySubmitBtn) {
+    safetySubmitBtn.disabled = false;
+    safetySubmitBtn.classList.remove('is-loading');
+    var safetySubmitLabel = safetySubmitBtn.querySelector('.safety-submit-label');
+    if (safetySubmitLabel) safetySubmitLabel.textContent = 'Send';
   }
 
   if (safetyFollowup) {
@@ -2630,74 +2748,313 @@ function resetArchiveSearch() {
     });
   }
 
-  /* v489.318 SAFETY EDGE-LOCATION CONTROLLER — scoped inside Woody controller. */
+  /* SAFETY / EMERGENCY INTELLIGENCE — one A-01-owned conversation lifecycle. */
 (function () {
   if (typeof renderSafetyResponse !== 'function') return;
   var originalRenderSafetyResponse = renderSafetyResponse;
-  function showCard(html, delay) {
-    var wrap=document.getElementById('archive-safety-followup');
-    if(!wrap) return;
-    wrap.style.display='none';
-    window.setTimeout(function(){
-      wrap.innerHTML=html;
-      wrap.style.display='block';
-      wrap.style.opacity='0';
-      wrap.style.transition='opacity .35s ease';
-      requestAnimationFrame(function(){wrap.style.opacity='1';});
-    }, delay || 0);
+  var lastEmergency = null;
+  var lastCrisis = null;
+  var activeCountry = '';
+
+  function ownsSafety(session, operation) {
+    return ownsGuideOperation(session) && (!operation || ownsGuideOperation(operation));
   }
-  async function resolveEI(country) {
-    var responseText=document.getElementById('archive-response-text');
-    showCard('<div class="archive-safety-stage"><strong>Finding a verified local emergency contact…</strong></div>',0);
-    try {
-      var res=await fetch('/wp-json/living-archive/emergency/v1/resolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_need:'suicidal_crisis',safety_state:'acute',location:{browser_country:country,user_confirmation:true}})});
-      if(!res.ok) throw new Error('EI unavailable');
-      var data=await res.json(), p=data.presentation||{}, sel=data.selection||{}, primary=sel.primary||{};
-      var number=primary.number||'', name=primary.display_name||'Verified emergency support';
-      showCard('<div class="archive-safety-stage"><strong>'+escapeHtml(name)+'</strong><div style="margin-top:10px;font-size:1.05em">'+(number?'<a href="tel:'+encodeURIComponent(number)+'" style="font-weight:700">'+escapeHtml(number)+'</a>':'Please contact your local emergency service.')+'</div><p style="margin:10px 0 0">'+escapeHtml(p.supporting_text||'If you can, tell them your location when they answer.')+'</p></div>',250);
-    } catch(e) {
-      showCard('<div class="archive-safety-stage"><strong>Please contact your local emergency service or go to the nearest emergency department now.</strong></div>',250);
+
+  function stage(html, session, operation) {
+    if (!ownsSafety(session, operation)) return false;
+    var wrap = document.getElementById('archive-safety-followup');
+    if (!wrap) return false;
+    wrap.innerHTML = html;
+    wrap.style.display = 'block';
+    wrap.style.opacity = '0';
+    wrap.style.transition = 'opacity .35s ease';
+    requestAnimationFrame(function () {
+      if (!ownsSafety(session, operation)) return;
+      var current = document.getElementById('archive-safety-followup');
+      if (current) current.style.opacity = '1';
+    });
+    return true;
+  }
+
+  function bind(id, callback, session, operation) {
+    var element = document.getElementById(id);
+    if (!element) return;
+    element.addEventListener('click', function (event) {
+      if (!ownsSafety(session, operation)) return;
+      callback(event);
+    }, { once: true });
+  }
+
+  function suppressLegacy() {
+    var response = document.getElementById('archive-response-text');
+    if (response) {
+      response.innerHTML = '';
+      response.style.display = 'none';
+    }
+    var resources = document.getElementById('archive-safety-resources');
+    if (resources) {
+      resources.innerHTML = '';
+      resources.style.display = 'none';
     }
   }
-  async function locationStep() {
-    showCard('<div class="archive-safety-stage"><strong>Finding the right local support…</strong></div>',0);
+
+  function displayCountry(country) {
+    var value = String(country || '').trim();
+    if (!/^[A-Za-z]{2}$/.test(value)) return value;
+    var code = value.toUpperCase();
     try {
-      var res=await fetch('/wp-json/living-archive/emergency/v1/resolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_need:'suicidal_crisis',safety_state:'acute',location:{}})});
-      if(!res.ok) throw new Error('EI unavailable');
-      var data=await res.json(), code=data&&data.location&&data.location.country&&data.location.country.value;
-      if(!code) return manualCountry();
-      var name=code; try { if(window.Intl&&Intl.DisplayNames) name=new Intl.DisplayNames([navigator.language||'en'],{type:'region'}).of(String(code).toUpperCase())||code; } catch(e){}
-      showCard('<div class="archive-safety-stage"><p style="margin:0 0 16px">It looks like you may be in '+escapeHtml(name)+'. Is that right?</p><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" id="archive-ei-country-yes" style="font-size:.9em;padding:7px 12px">Yes</button><button type="button" id="archive-ei-country-no" style="font-size:.9em;padding:7px 12px">No</button><button type="button" id="archive-ei-country-refuse" style="font-size:.9em;padding:7px 12px">I would rather not share</button></div></div>',0);
-      window.setTimeout(function(){
-        var yes=document.getElementById('archive-ei-country-yes'), no=document.getElementById('archive-ei-country-no'), refusal=document.getElementById('archive-ei-country-refuse');
-        if(yes)yes.onclick=function(){resolveEI(code);};
-        if(no)no.onclick=manualCountry;
-        if(refusal)refusal.onclick=function(){showCard('<div class="archive-safety-stage"><strong>You do not have to share your country.</strong><p>Please contact your local emergency service or go to the nearest emergency department now. If possible, stay with someone you trust and ask them to help you reach support.</p></div>',0);};
-      },20);
-    } catch(e) { manualCountry(); }
+      if (window.Intl && Intl.DisplayNames) {
+        var name = new Intl.DisplayNames(['en'], { type: 'region' }).of(code);
+        if (name) return name;
+      }
+    } catch (error) {}
+    return { AT: 'Austria', PH: 'Philippines', CA: 'Canada', US: 'United States' }[code] || code;
   }
-  function manualCountry() {
-    showCard('<div class="archive-safety-stage"><label style="display:block;font-weight:600;margin-bottom:8px">To find a verified local emergency contact, what country are you in?</label><input id="archive-ei-country-input" type="text" autocomplete="country-name" style="width:100%;box-sizing:border-box;padding:9px" placeholder="Country (optional)"><div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><button type="button" id="archive-ei-country-go" style="font-size:.9em;padding:7px 12px">Continue</button><button type="button" id="archive-ei-country-refuse" style="font-size:.9em;padding:7px 12px">I would rather not share</button></div></div>',0);
-    window.setTimeout(function(){var b=document.getElementById('archive-ei-country-go'), refusal=document.getElementById('archive-ei-country-refuse');if(b)b.onclick=function(){var v=document.getElementById('archive-ei-country-input').value.trim();if(v)resolveEI(v);};if(refusal)refusal.onclick=function(){showCard('<div class="archive-safety-stage"><strong>You do not have to share your country.</strong><p>Please contact your local emergency service or go to the nearest emergency department now. If possible, stay with someone you trust and ask them to help you reach support.</p></div>',0);};},20);
+
+  async function inferredCountry(session, operation) {
+    try {
+      var response = await fetch('/wp-json/living-archive/emergency/v1/resolve', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ service_need: 'general_emergency', safety_state: 'current', location: {} })
+      });
+      if (!ownsSafety(session, operation)) return '';
+      if (response.ok) {
+        var data = await response.json();
+        if (!ownsSafety(session, operation)) return '';
+        var code = data && data.location && data.location.location &&
+          data.location.location.country && data.location.location.country.value;
+        if (code) return displayCountry(code);
+      }
+    } catch (error) {
+      if (!ownsSafety(session, operation)) return '';
+    }
+    return '';
   }
-  renderSafetyResponse=function(data){
-    var visitors=guideConversationHistory.filter(function(x){return x&&x.role==='visitor';}).length;
-    if(visitors!==1 || !hasAuthoritativeSafetyPayload(data)) return originalRenderSafetyResponse(data);
-    guideSafetyActive=true;
-    guideSafetyQuestion=data.safety_question||'Have you moved away from anything you could use to hurt yourself?';
-    guideSafetyState=data.safety_state||'acute';
-    var text=String(data.safety_message||data.response||'').replace(/\s*I don[\'’]t yet have a verified local hotline[\s\S]*?appropriate local resource\.?/i,'').trim();
-    var responseText=document.getElementById('archive-response-text'), box=document.getElementById('archive-response-box'), controls=document.getElementById('archive-response-controls');
-    if(responseText) responseText.innerHTML='<p>'+escapeHtml(text)+'</p>';
-    if(box) box.style.display='block';
-    if(controls) controls.style.display='none';
-    showCard('',0);
-    window.setTimeout(function(){
-      showCard('<div class="archive-safety-stage"><strong>'+escapeHtml(guideSafetyQuestion)+'</strong><div style="margin-top:10px"><button type="button" id="archive-safety-yes" style="font-size:.9em;padding:5px 12px">Yes</button> <button type="button" id="archive-safety-no" style="font-size:.9em;padding:5px 12px">No</button></div></div>',0);
-      window.setTimeout(function(){
-        ['yes','no'].forEach(function(v){var b=document.getElementById('archive-safety-'+v);if(b)b.onclick=function(){locationStep();};});
-      },20);
-    },550);
+
+  function protect(session, operation) {
+    stage('<p><strong>I’m glad you told me. You don’t have to handle this moment alone.</strong></p>' +
+      '<p>For right now, please move away from anything you could use to hurt yourself. If you can, bring another person into this with you.</p>' +
+      '<button class="laei-cta" id="laei-safe">I have moved away</button>', session, operation);
+    bind('laei-safe', function () { locate(session); }, session, operation);
+  }
+
+  function privacy(session, operation) {
+    stage('<p><strong>You do not have to share your location.</strong></p>' +
+      '<p>If you are in immediate danger, contact your local emergency service or go to the nearest emergency department.</p>' +
+      '<button class="laei-cta" id="laei-next">Keep talking</button>', session, operation);
+    bind('laei-next', function () { talk(session, operation); }, session, operation);
+  }
+
+  function manual(session, operation) {
+    stage('<label for="laei-country"><strong>What country are you in?</strong></label>' +
+      '<input id="laei-country" autocomplete="country-name" placeholder="Country">' +
+      '<div class="laei-actions"><button class="laei-cta" id="laei-go">Continue</button>' +
+      '<button class="laei-cta laei-secondary" id="laei-private">I would rather not share</button></div>', session, operation);
+    bind('laei-go', function () {
+      var input = document.getElementById('laei-country');
+      var value = input && input.value.trim();
+      if (value) resolve(value, session);
+    }, session, operation);
+    bind('laei-private', function () { privacy(session, operation); }, session, operation);
+  }
+
+  async function locate(session) {
+    if (!ownsGuideOperation(session)) return;
+    var operation = beginGuideOperation('emergency-location-inference', 'emergency-resolver');
+    stage('<p aria-live="polite"><strong>Checking your location…</strong></p>', session, operation);
+    var country = await inferredCountry(session, operation);
+    if (!ownsSafety(session, operation)) return;
+    if (country) confirmCountry(country, session, operation);
+    else manual(session, operation);
+  }
+
+  function confirmCountry(country, session, operation) {
+    stage('<p><strong>It looks like you may be in ' + escapeHtml(country) + '. Is that right?</strong></p>' +
+      '<div class="laei-actions"><button class="laei-cta" id="laei-yes">Yes</button>' +
+      '<button class="laei-cta laei-secondary" id="laei-no">No</button>' +
+      '<button class="laei-cta laei-secondary" id="laei-private">I would rather not share</button></div>', session, operation);
+    bind('laei-yes', function () { resolve(country, session); }, session, operation);
+    bind('laei-no', function () { manual(session, operation); }, session, operation);
+    bind('laei-private', function () { privacy(session, operation); }, session, operation);
+  }
+
+  async function fetchResource(country, need, session, operation) {
+    try {
+      var response = await fetch('/wp-json/living-archive/emergency/v1/resolve', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          service_need: need,
+          safety_state: 'acute',
+          location: { browser_country: country, user_confirmation: true }
+        })
+      });
+      if (!ownsSafety(session, operation) || !response.ok) return null;
+      var data = await response.json();
+      if (!ownsSafety(session, operation)) return null;
+      var primary = (data.selection || {}).primary || {};
+      var presentation = data.presentation || {};
+      var number = String(primary.number || '').trim();
+      return number ? {
+        name: String(primary.display_name || presentation.title || ''),
+        number: number
+      } : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  async function resolve(country, session) {
+    if (!ownsGuideOperation(session)) return;
+    var operation = beginGuideOperation('emergency-resource-resolution', 'emergency-resolver');
+    stage('<p aria-live="polite"><strong>Finding verified emergency information…</strong></p>', session, operation);
+    var resources = await Promise.all([
+      fetchResource(country, 'emergency', session, operation),
+      fetchResource(country, 'suicidal_crisis', session, operation)
+    ]);
+    if (!ownsSafety(session, operation)) return;
+    activeCountry = country;
+    lastEmergency = resources[0];
+    lastCrisis = resources[1];
+    supportDecision(country, session, operation);
+  }
+
+  function supportLine(kind, resource) {
+    return resource
+      ? '<div class="laei-support-line"><span class="laei-support-kind">' + kind + '</span><strong>' +
+        escapeHtml(resource.name) + '</strong><a class="safety-resource-phone" href="tel:' +
+        encodeURIComponent(resource.number) + '">' + escapeHtml(resource.number) + '</a></div>'
+      : '';
+  }
+
+  function supportBox(country) {
+    var content = supportLine('Immediate danger', lastEmergency) +
+      supportLine('Mental health crisis', lastCrisis);
+    if (!content) {
+      content = '<p><strong>I couldn’t retrieve a verified local contact for ' +
+        escapeHtml(country || 'your location') + '.</strong></p>' +
+        '<p>If you are in immediate danger, contact your local emergency service or go to the nearest emergency department.</p>';
+    }
+    return '<div class="laei-support-box" role="region" aria-label="Emergency and crisis support">' +
+      '<p><strong>Support is available right now.</strong></p>' + content + '</div>';
+  }
+
+  function talk(session, operation) {
+    if (!ownsSafety(session, operation)) return;
+    stage(supportBox('your location') +
+      '<label for="laei-talk"><strong>Take your time. What is happening right now?</strong></label>' +
+      '<textarea id="laei-talk" rows="4" placeholder="You can say as much or as little as you want."></textarea>' +
+      '<button class="laei-cta" id="laei-send">Share this with me</button>', session, operation);
+    bind('laei-send', function () { submitTalk(session, operation); }, session, operation);
+  }
+
+  function supportDecision(country, session, operation) {
+    stage(supportBox(country) +
+      '<p class="laei-danger-question"><strong>Are you in immediate danger right now?</strong></p>' +
+      '<div class="laei-actions"><button class="laei-cta" id="laei-dy">Yes</button>' +
+      '<button class="laei-cta laei-secondary" id="laei-dn">No</button></div>', session, operation);
+    bind('laei-dy', function () {
+      stage(supportBox(country) +
+        '<p><strong>Please contact emergency services now, or go to the nearest emergency department.</strong></p>' +
+        '<button class="laei-cta" id="laei-stay">I am staying here</button>', session, operation);
+      bind('laei-stay', function () { talk(session, operation); }, session, operation);
+    }, session, operation);
+    bind('laei-dn', function () { talk(session, operation); }, session, operation);
+  }
+
+  function fallback(text) {
+    var withPerson = /someone is with me|not alone|with me/i.test(text);
+    return '<p><strong>' +
+      (withPerson
+        ? 'I’m glad someone is with you. If you can, stay connected with them for now.'
+        : 'Thank you for saying what is happening. You do not have to solve everything at once.') +
+      '</strong></p><p>You remain in charge of your next step. Stay with what helps you feel safer, and use the support above if things become harder to manage.</p>';
+  }
+
+  function acceptableReply(value) {
+    if (!value || value.length > 900) return false;
+    return !/a practical way to approach|compare a small number of realistic options|finally, act on the best-supported option|decision clearer than jumping immediately/i.test(value);
+  }
+
+  async function submitTalk(session, parentOperation) {
+    var input = document.getElementById('laei-talk');
+    var text = input && input.value.trim();
+    if (!text || !ownsSafety(session, parentOperation)) return;
+    var operation = beginGuideOperation('emergency-provider-reply', 'emergency-provider-reply');
+    guideConversationHistory.push({ role: 'visitor', content: text });
+    stage(supportBox(activeCountry || 'your location') +
+      '<p aria-live="polite"><strong>I’m listening…</strong></p>', session, operation);
+    var reply = '';
+    try {
+      var response = await fetchUSE({ query: text, mode: 'safety_conversation' }, 'safety-conversation');
+      if (!ownsSafety(session, operation)) return;
+      if (response.ok) {
+        var data = await response.json();
+        if (!ownsSafety(session, operation)) return;
+        var candidate = data && typeof data.response === 'string' ? data.response.trim() : '';
+        if (acceptableReply(candidate)) reply = candidate;
+      }
+      if (!ownsSafety(session, operation)) return;
+      if (reply) guideConversationHistory.push({ role: 'assistant', content: reply });
+      var rendered = reply
+        ? '<div class="laei-reply">' + escapeHtml(reply).replace(/\n/g, '<br>') + '</div>'
+        : fallback(text);
+      stage(supportBox(activeCountry || 'your location') + rendered +
+        '<div class="laei-actions"><button class="laei-cta" id="laei-more">Keep talking</button>' +
+        '<button class="laei-cta laei-secondary" id="laei-pause">I’m okay for now</button></div>', session, parentOperation);
+      bind('laei-more', function () { talk(session, parentOperation); }, session, parentOperation);
+      bind('laei-pause', function () {
+        stage(supportBox(activeCountry || 'your location') +
+          '<p><strong>You’ve taken an important step by saying what is happening.</strong></p>' +
+          '<p>You remain in charge of what happens next. If things become unsafe or harder to manage, use the support above. If someone is with you, stay connected with them if you can.</p>',
+          session, parentOperation);
+      }, session, parentOperation);
+    } catch (error) {
+      if (ownsSafety(session, operation)) {
+        stage(supportBox(activeCountry || 'your location') + fallback(text) +
+          '<div class="laei-actions"><button class="laei-cta" id="laei-more">Keep talking</button>' +
+          '<button class="laei-cta laei-secondary" id="laei-pause">I’m okay for now</button></div>', session, parentOperation);
+        bind('laei-more', function () { talk(session, parentOperation); }, session, parentOperation);
+        bind('laei-pause', function () {
+          stage(supportBox(activeCountry || 'your location') +
+            '<p><strong>You’ve taken an important step by saying what is happening.</strong></p>' +
+            '<p>You remain in charge of what happens next. If things become unsafe or harder to manage, use the support above. If someone is with you, stay connected with them if you can.</p>',
+            session, parentOperation);
+        }, session, parentOperation);
+      }
+    } finally {
+      releaseGuideOperation(operation);
+    }
+  }
+
+  renderSafetyResponse = function (data) {
+    var visitors = guideConversationHistory.filter(function (item) {
+      return item && item.role === 'visitor';
+    }).length;
+    if (visitors !== 1 || !hasAuthoritativeSafetyPayload(data)) {
+      return originalRenderSafetyResponse(data);
+    }
+
+    lastEmergency = null;
+    lastCrisis = null;
+    activeCountry = '';
+    var safetySession = ensureGuideSafetySession();
+    var promptOperation = beginGuideOperation('emergency-protective-prompt', 'emergency-resolver');
+    guideSafetyActive = true;
+    guideSafetyQuestion = data.safety_question || 'Have you moved away from anything you could use to hurt yourself?';
+    guideSafetyState = data.safety_state || 'acute';
+    guideSafetyLocationRequired = true;
+    var mainInput = document.getElementById('archive-query-input');
+    var submitButton = document.getElementById('archive-submit-btn');
+    var responseBox = document.getElementById('archive-response-box');
+    var responseControls = document.getElementById('archive-response-controls');
+    if (responseBox) responseBox.style.display = 'block';
+    if (responseControls) responseControls.style.display = 'none';
+    if (mainInput) mainInput.disabled = true;
+    if (submitButton) submitButton.disabled = true;
+    suppressLegacy();
+    protect(safetySession, promptOperation);
   };
 }());
 
