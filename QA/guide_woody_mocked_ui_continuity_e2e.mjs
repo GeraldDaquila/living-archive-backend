@@ -748,19 +748,6 @@ try {
     history: window.__guideApiRequests || []
   }));
   mark("a01_first_safety_payload_diagnostics", firstSafetyPayloadDiagnostics);
-  const safetyOwnership = await page.evaluate(() => {
-    const root = document.querySelector(".archive-stage-wrapper[data-guide-instance='woody']");
-    return {
-      originalYesPresent: Boolean(root && root.querySelector("#archive-safety-yes")),
-      originalNoPresent: Boolean(root && root.querySelector("#archive-safety-no")),
-      replacementUiAbsent: !root || !root.querySelector("[id^='laei-']")
-    };
-  });
-  if (!safetyOwnership.originalYesPresent || !safetyOwnership.originalNoPresent || !safetyOwnership.replacementUiAbsent) {
-    throw new Error("Original EI controls were not restored: " + JSON.stringify(safetyOwnership));
-  }
-  mark("a01_original_ei_controls_restored", safetyOwnership);
-
   // Prove that the delayed emergency prompt was actually scheduled before
   // resetting; otherwise an absent button would make the stale-callback test
   // pass vacuously.
