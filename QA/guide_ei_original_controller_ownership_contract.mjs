@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 const path = "wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js";
 const source = readFileSync(path, "utf8");
 const start = source.indexOf("/* v489.318 SAFETY EDGE-LOCATION CONTROLLER — original visitor sequence with A-01 ownership guards. */");
-const end = source.indexOf("\n\n    return true;", start);
+const end = source.indexOf(String.fromCharCode(10, 10) + "    return true;", start);
 assert.ok(start >= 0 && end > start, "restored original EI controller block must be isolated");
 const ei = source.slice(start, end);
 
