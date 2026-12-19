@@ -88,6 +88,42 @@ $incomplete_gb_data = $incomplete_gb_response->get_data();
 ei_wp_assert(($incomplete_gb_data['selection']['selection_status'] ?? '') !== 'MULTIPLE_EQUIVALENT', 'incomplete evidence group cannot resolve as equivalent through REST');
 ei_wp_assert(empty($incomplete_gb_data['presentation']['actions']), 'incomplete evidence group produces no callable REST actions');
 
+// Alphabetic telephone content is not a removable presentation separator.
+$alphabetic_registry = $ei_registry_data;
+foreach ($alphabetic_registry['resources'] as &$resource) {
+    if (($resource['resource_id'] ?? '') === 'GB-112-EMERGENCY') $resource['number'] = '9x99';
+}
+unset($resource);
+file_put_contents(LAEI_REGISTRY_FILE, json_encode($alphabetic_registry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+ei_wp_assert(LAEI_Registry::load(true) === null, 'registry loader rejects alphabetic telephone destination content');
+
+$alphabetic_gb = new WP_REST_Request('POST', $resolve_route);
+$alphabetic_gb->set_param('service_need', 'general_emergency');
+$alphabetic_gb->set_param('safety_state', 'acute');
+$alphabetic_gb->set_param('location', ['explicit_country' => 'GB']);
+$alphabetic_response = rest_do_request($alphabetic_gb);
+$alphabetic_data = $alphabetic_response->get_data();
+ei_wp_assert(($alphabetic_data['selection']['selection_status'] ?? '') !== 'MULTIPLE_EQUIVALENT', 'alphabetic telephone content cannot resolve as equivalent through REST');
+ei_wp_assert(empty($alphabetic_data['presentation']['actions']), 'alphabetic telephone content produces no callable REST actions');
+
+// A group label without an explicit equivalent relationship is invalid at REST time.
+$relationship_registry = $ei_registry_data;
+foreach ($relationship_registry['resources'] as &$resource) {
+    if (($resource['resource_id'] ?? '') === 'GB-112-EMERGENCY') $resource['resource_relationship'] = 'alternative';
+}
+unset($resource);
+file_put_contents(LAEI_REGISTRY_FILE, json_encode($relationship_registry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+ei_wp_assert(LAEI_Registry::load(true) === null, 'registry loader rejects implicit equivalence based on group label alone');
+
+$relationship_gb = new WP_REST_Request('POST', $resolve_route);
+$relationship_gb->set_param('service_need', 'general_emergency');
+$relationship_gb->set_param('safety_state', 'acute');
+$relationship_gb->set_param('location', ['explicit_country' => 'GB']);
+$relationship_response = rest_do_request($relationship_gb);
+$relationship_data = $relationship_response->get_data();
+ei_wp_assert(($relationship_data['selection']['selection_status'] ?? '') !== 'MULTIPLE_EQUIVALENT', 'implicit equivalence cannot resolve through REST');
+ei_wp_assert(empty($relationship_data['presentation']['actions']), 'implicit equivalence produces no callable REST actions');
+
 // Restore the disposable registry before the remaining positive controls.
 file_put_contents(LAEI_REGISTRY_FILE, $ei_registry_original);
 ei_wp_assert(is_array(LAEI_Registry::load(true)), 'canonical disposable registry is restored after malformed-group REST test');
