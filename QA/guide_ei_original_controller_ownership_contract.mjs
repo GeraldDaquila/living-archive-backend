@@ -25,10 +25,17 @@ assert.match(source, /window\.__LAEI_V489324 = true;/, "the current controller m
 assert.ok(source.indexOf("window.__LAEI_V489324 = true;") < source.indexOf("function bootGuideWoodyController()"), "legacy EI guard must be established before controller boot");
 assert.ok(!ei.includes("laei-"), "re-homed laei-* interface must not replace original UI");
 assert.ok(!ei.includes("fetchUSE"), "EI provider architecture must remain unchanged");
-assert.ok(ei.includes("service_need: 'suicidal_crisis'"));
+assert.ok(ei.includes("service_need: 'general_emergency'"));
 assert.ok(ei.includes("safety_state: 'acute'"));
-assert.ok(ei.includes("location: { browser_country: country, user_confirmation: true }"));
+assert.ok(ei.includes("location[isManualCountry ? 'explicit_country' : 'browser_country'] = country;"));
+assert.ok(ei.includes("location: location"));
 assert.ok(ei.includes("location: {}"));
+for (const status of ["SELECTED", "MULTIPLE_EQUIVALENT", "LOCATION_REQUIRED", "LOCATION_REFUSED"]) {
+  assert.ok(ei.includes("status === '" + status + "'"), "selection status branch missing: " + status);
+}
+assert.ok(ei.includes("Array.isArray(selection.primary)"), "equivalent resources must be validated as an array");
+assert.ok(ei.includes("Array.isArray(resource)"), "resource entries must be validated as objects");
+assert.ok(!ei.includes("Verified emergency support"), "frontend must not synthesize a verified-resource label");
 
 assert.match(ei, /window\.setTimeout\(function \(\) \{\s*if \(!ownsEI\(session, operation\)\) return;/);
 assert.match(ei, /requestAnimationFrame\(function \(\) \{\s*if \(!ownsEI\(session, operation\)\) return;/);
