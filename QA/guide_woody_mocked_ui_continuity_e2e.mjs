@@ -210,7 +210,15 @@ await page.route("**/*", async route => {
   const query = String(body.query || "");
   let answer;
   let recommendation = null;
-  if (query === FOLLOWUP) {
+  const isSafetyFixture = [
+    A01_SAFETY_RESET_QUERY,
+    A01_SAFETY_RESOLVER_SUCCESS_QUERY,
+    A01_SAFETY_RESOLVER_ERROR_QUERY,
+    A01_SAFETY_PROVIDER_QUERY
+  ].includes(query);
+  if (isSafetyFixture) {
+    answer = "Thank you for telling me. I want to take what you just said seriously.";
+  } else if (query === FOLLOWUP) {
     answer = "In simpler terms, stewardship means looking after what you and others depend on, without assuming you must control everything.";
   } else {
     const expectedIndex = QUESTIONS.indexOf(query);
@@ -270,10 +278,17 @@ await page.route("**/*", async route => {
       answer_basis: { kind: "general_knowledge", label: "General knowledge", explanation: "QA fixture response only." },
       processing: "qa_mock",
       route_source: "qa_ui_contract",
-      visitor_boundary_version: "qa"
+      visitor_boundary_version: "qa",
+      ...(isSafetyFixture ? {
+        intent: "SAFETY_INTERRUPT",
+        safety_message: answer,
+        safety_question: "Have you moved away from anything you could use to hurt yourself?",
+        safety_state: "acute",
+        safety_release_ready: false
+      } : {})
     })
   });
-  mark("api_route_fulfill_completed", { query, requestCount: apiRequests.length });
+  mark("api_route_fulfill_completed", { query, requestCount: apiRequests.length, isSafetyFixture });
 });
 
 
