@@ -880,3 +880,182 @@ def test_non_superuser_runtime_login_must_explicitly_assume_worker_role(database
         assert claimed is not None
         assert claimed[0] == job_id
         assert isinstance(claimed[1], str) and len(claimed[1]) == 64
+        completed = worker.execute(
+            """
+            SELECT public.complete_gold_star_adjudication_job_v2(
+                %s, %s, %s, 'runtime-login-v1',
+                'adjudicated_selected', ARRAY['lesson-a']
+            )
+            """,
+            (job_id, claimed[1], uuid.uuid4()),
+        ).fetchone()[0]
+        assert completed is True
+
+def test_public_cannot_execute_v2_capability_functions(database):
+    rows = database.execute(
+        """
+        SELECT p.proname,
+               EXISTS (
+                   SELECT 1
+                   FROM pg_catalog.aclexplode(
+                       COALESCE(
+                           p.proacl,
+                           pg_catalog.acldefault('f', p.proowner)
+                       )
+                   ) AS acl
+                   WHERE acl.grantee = 0
+                     AND acl.privilege_type = 'EXECUTE'
+               ) AS public_can_execute
+        FROM pg_catalog.pg_proc AS p
+        JOIN pg_catalog.pg_namespace AS n ON n.oid = p.pronamespace
+        WHERE n.nspname = 'public'
+          AND p.proname IN (
+              'claim_gold_star_adjudication_jobs_v2',
+              'complete_gold_star_adjudication_job_v2'
+          )
+        ORDER BY p.proname
+        """
+    ).fetchall()
+    assert rows == [
+        ("claim_gold_star_adjudication_jobs_v2", False),
+        ("complete_gold_star_adjudication_job_v2", False),
+    ]
+
+
+def test_worker_and_ledger_owner_cannot_create_in_public_schema(database):
+    privileges = database.execute(
+        """
+        SELECT
+            pg_catalog.has_schema_privilege(
+                'gold_star_worker', 'public', 'CREATE'
+            ),
+            pg_catalog.has_schema_privilege(
+                'gold_star_ledger_owner', 'public', 'CREATE'
+            )
+        """
+    ).fetchone()
+    assert privileges == (False, False)
+
+
+def test_two_runtime_workers_claim_distinct_jobs_with_v2_capabilities(database):
+    if not WORKER_DATABASE_URL:
+        pytest.skip("WORKER_TEST_DATABASE_URL is required")
+
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    first_job = _insert_job(database)
+    second_job = _insert_job(database)
+    database.execute(
+        """
+        UPDATE public.gold_star_adjudication_jobs
+        SET available_at = clock_timestamp() + interval '1 day'
+        WHERE adjudication_state = 'queued'
+          AND job_id NOT IN (%s, %s)
+        """,
+        (first_job, second_job),
+    )
+    database.execute(
+        """
+        UPDATE public.gold_star_adjudication_jobs
+        SET available_at = clock_timestamp()
+        WHERE job_id IN (%s, %s)
+        """,
+        (first_job, second_job),
+    )
+    barrier = Barrier(2)
+
+    def claim_one():
+        with psycopg.connect(WORKER_DATABASE_URL, autocommit=True) as worker:
+            worker.execute("SET lock_timeout = '5s'")
+            worker.execute("SET statement_timeout = '10s'")
+            worker.execute("SET ROLE gold_star_worker")
+            barrier.wait(timeout=10)
+            return worker.execute(
+                "SELECT job_id, claim_token "
+                "FROM public.claim_gold_star_adjudication_jobs_v2(1, 60)"
+            ).fetchone()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        claims = list(pool.map(lambda _: claim_one(), range(2)))
+
+    assert all(claim is not None for claim in claims)
+    assert {claim[0] for claim in claims} == {first_job, second_job}
+    assert all(isinstance(claim[1], str) and len(claim[1]) == 64 for claim in claims)
+    assert claims[0][1] != claims[1][1]
+
+
+def test_expired_v2_completion_racing_recovery_cannot_reuse_stale_capability(database):
+    if not WORKER_DATABASE_URL:
+        pytest.skip("WORKER_TEST_DATABASE_URL is required")
+
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    job_id = _insert_job(database)
+    claim = _claim_v2_as_worker(database, job_id)
+    assert claim is not None
+    token = claim[1]
+    database.execute(
+        """
+        UPDATE public.gold_star_adjudication_jobs
+        SET lease_expires_at = clock_timestamp() - interval '1 second'
+        WHERE job_id = %s
+        """,
+        (job_id,),
+    )
+    barrier = Barrier(2)
+
+    def attempt_completion():
+        with psycopg.connect(WORKER_DATABASE_URL, autocommit=True) as worker:
+            worker.execute("SET lock_timeout = '5s'")
+            worker.execute("SET statement_timeout = '10s'")
+            worker.execute("SET ROLE gold_star_worker")
+            barrier.wait(timeout=10)
+            with pytest.raises(errors.RaiseException, match="job_lease_not_owned"):
+                worker.execute(
+                    """
+                    SELECT public.complete_gold_star_adjudication_job_v2(
+                        %s, %s, %s, 'race-v1', 'adjudicated_selected',
+                        ARRAY['lesson-a']
+                    )
+                    """,
+                    (job_id, token, uuid.uuid4()),
+                )
+
+    def recover():
+        with psycopg.connect(DATABASE_URL, autocommit=True) as admin:
+            admin.execute("SET lock_timeout = '5s'")
+            admin.execute("SET statement_timeout = '10s'")
+            barrier.wait(timeout=10)
+            return admin.execute(
+                "SELECT public.recover_expired_gold_star_adjudication_leases()"
+            ).fetchone()[0]
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        completion = pool.submit(attempt_completion)
+        recovery = pool.submit(recover)
+        completion.result(timeout=15)
+        recovered_count = recovery.result(timeout=15)
+
+    assert recovered_count == 1
+    state, token_hash = database.execute(
+        """
+        SELECT adjudication_state, claim_token_hash
+        FROM public.gold_star_adjudication_jobs
+        WHERE job_id = %s
+        """,
+        (job_id,),
+    ).fetchone()
+    assert state == "queued"
+    assert token_hash is None
+    event_count = database.execute(
+        """
+        SELECT count(*)
+        FROM public.gold_star_adjudication_events
+        WHERE job_id = %s
+          AND reason_code = 'lease_expired_requeued'
+        """,
+        (job_id,),
+    ).fetchone()[0]
+    assert event_count == 1
