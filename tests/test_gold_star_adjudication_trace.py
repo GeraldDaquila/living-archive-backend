@@ -145,6 +145,24 @@ def test_deterministic_renderer_rejects_missing_duplicate_and_mismatched_span_id
         assert trace.validate_trace(rejected)["valid"]
 
 
+def test_registered_evidence_verification_rejects_forged_spans_and_unknown_plans():
+    from gold_star_deterministic_composition import validate_registered_evidence_reference
+
+    spans, span_ids = _registered_spans()
+    assert validate_registered_evidence_reference(
+        "stakeholder_tradeoffs_v1", "1", span_ids, spans
+    )
+    assert not validate_registered_evidence_reference(
+        "stakeholder_tradeoffs_v1", "1", span_ids, ["Forged evidence."] * len(spans)
+    )
+    assert not validate_registered_evidence_reference(
+        "unregistered_plan_v1", "1", span_ids, spans
+    )
+    assert not validate_registered_evidence_reference(
+        "stakeholder_tradeoffs_v2", "2", span_ids, spans
+    )
+
+
 def test_deterministic_renderer_application_fails_closed_without_candidate_or_spans():
     initial = trace.build_adjudication_trace(_contribution())
     missing_candidate = trace.mark_deterministic_application(initial, {
