@@ -855,7 +855,7 @@ def test_non_superuser_runtime_login_must_explicitly_assume_worker_role(database
         (job_id,),
     )
 
-    with psycopg.connect(WORKER_DATABASE_URL) as worker:
+    with psycopg.connect(WORKER_DATABASE_URL, autocommit=True) as worker:
         identity = worker.execute(
             "SELECT session_user, current_user, "
             "pg_catalog.current_setting('is_superuser')"
