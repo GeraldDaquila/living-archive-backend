@@ -143,7 +143,7 @@ RETURNS TABLE (
 )
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = pg_catalog, public
+SET search_path = pg_catalog
 AS $claim$
 BEGIN
     IF p_limit IS NULL OR p_limit < 1 OR p_limit > 8 THEN
@@ -228,7 +228,7 @@ CREATE OR REPLACE FUNCTION public.complete_gold_star_adjudication_job_v2(
 RETURNS BOOLEAN
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = pg_catalog, public
+SET search_path = pg_catalog
 AS $complete$
 DECLARE
     current_job public.gold_star_adjudication_jobs%ROWTYPE;
@@ -340,7 +340,13 @@ $complete$;
 -- SECURITY DEFINER routines run as a dedicated NOLOGIN, non-superuser owner.
 -- Its table rights are limited to the queue and append-only result/event writes.
 GRANT USAGE ON SCHEMA public TO gold_star_ledger_owner;
-GRANT SELECT, UPDATE ON TABLE public.gold_star_adjudication_jobs
+GRANT SELECT ON TABLE public.gold_star_adjudication_jobs
+    TO gold_star_ledger_owner;
+GRANT UPDATE (
+    adjudication_state, attempt_count, available_at, claimed_at,
+    lease_expires_at, worker_id, claim_token_hash, completed_at,
+    updated_at, last_error_class
+) ON TABLE public.gold_star_adjudication_jobs
     TO gold_star_ledger_owner;
 GRANT INSERT ON TABLE
     public.gold_star_adjudication_results,
