@@ -42,6 +42,10 @@ def test_deterministic_plan_applies_discipline_and_abstention_boundary_without_c
     assert result["plan_id"] == "ethical_tradeoff_v1"
     assert result["abstention_boundary_applied"] is True
     assert len(result["application_evidence_spans"]) == 2
+    assert result["plan_version"] == "1"
+    assert result["application_evidence_span_ids"] == [
+        "ethical_tradeoff_v1.span_01", "ethical_tradeoff_v1.span_02"
+    ]
     assert "false consensus" in result["response"]
     assert "least power" in result["response"]
     assert ETHICAL["discipline"] not in result["response"]
@@ -102,6 +106,10 @@ def test_provider_exhaustion_deterministic_application_updates_request_adjudicat
             applied["deterministic_application_candidate_id"]
         ]
         assert applied["deterministic_application_span_count"] == 2
+        assert applied["deterministic_application_plan_version"] == "1"
+        assert applied["deterministic_application_evidence_span_ids"] == [
+            "stakeholder_tradeoffs_v1.span_01", "stakeholder_tradeoffs_v1.span_02"
+        ]
         assert trace.validate_trace(applied)["valid"]
 
         final = trace.mark_final_delivery(
