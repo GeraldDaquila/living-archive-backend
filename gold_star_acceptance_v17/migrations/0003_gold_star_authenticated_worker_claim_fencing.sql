@@ -52,6 +52,11 @@ BEGIN
     ) THEN
         RAISE EXCEPTION 'schema_owner_requires_temporary_database_create';
     END IF;
+    IF NOT pg_catalog.has_database_privilege(
+        session_user, pg_catalog.current_database(), 'CREATE'
+    ) THEN
+        RAISE EXCEPTION 'migration_executor_requires_temporary_database_create';
+    END IF;
 
     SELECT oid INTO admin_oid FROM pg_catalog.pg_roles
      WHERE rolname = 'gold_star_ledger_admin' AND NOT rolcanlogin
