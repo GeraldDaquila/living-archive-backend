@@ -7,6 +7,12 @@ on:
       - "migrations/**"
       - "tests/test_gold_star_ledger_schema.py"
       - ".github/workflows/gold-star-ledger-schema.yml"
+  push:
+    branches: [main]
+    paths:
+      - "migrations/**"
+      - "tests/test_gold_star_ledger_schema.py"
+      - ".github/workflows/gold-star-ledger-schema.yml"
   workflow_dispatch:
 
 permissions:
