@@ -61,7 +61,7 @@ BEGIN
     END IF;
     FOREACH span_id IN ARRAY p_span_ids LOOP
         IF span_id IS NULL
-           OR pg_catalog.left(span_id, pg_catalog.length(p_plan_id) + 6) <> p_plan_id || '.span_'
+           OR pg_catalog.left(span_id, pg_catalog.length(p_plan_id) + 6) <> (p_plan_id || '.span_')
            OR pg_catalog.substring(span_id FROM pg_catalog.length(p_plan_id) + 7) !~ '^[0-9]{2}
         END IF;
         seen := pg_catalog.array_append(seen, span_id);
