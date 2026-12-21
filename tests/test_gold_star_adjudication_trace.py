@@ -512,6 +512,17 @@ def test_final_visitor_boundary_emits_deterministic_application_from_request_loc
         )
         assert result["response"] == "First span. Second span."
         assert "_gold_star_deterministic_application_spans" not in result
+        integrity_events = [
+            fields for event, fields in events
+            if event == "gold_star_final_delivery_content_integrity"
+        ]
+        assert len(integrity_events) == 1
+        assert integrity_events[0]["pre_boundary_chars"] > 0
+        assert integrity_events[0]["final_chars"] > 0
+        assert integrity_events[0]["finalizer_changed_response"] is True
+        assert "pre_boundary_sha256" not in integrity_events[0]
+        assert "final_sha256" not in integrity_events[0]
+
         final_events = [fields for event, fields in events if event == "gold_star_adjudication_final_delivery"]
         assert len(final_events) == 1
         assert final_events[0]["application"] == "deterministic_renderer_applied"
