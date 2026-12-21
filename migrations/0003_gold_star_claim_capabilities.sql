@@ -47,6 +47,15 @@ ALTER TABLE public.gold_star_adjudication_jobs
     ADD CONSTRAINT gold_star_claim_token_hash_length
     CHECK (claim_token_hash IS NULL OR octet_length(claim_token_hash) = 32);
 
+ALTER TABLE public.gold_star_adjudication_jobs
+    DROP CONSTRAINT IF EXISTS gold_star_claim_token_state_consistency;
+
+ALTER TABLE public.gold_star_adjudication_jobs
+    ADD CONSTRAINT gold_star_claim_token_state_consistency
+    CHECK (
+        (adjudication_state = 'claimed') = (claim_token_hash IS NOT NULL)
+    );
+
 -- The legacy caller-supplied UUID protocol is disabled. Runtime access is
 -- reintroduced only through the capability-based v2 functions below.
 REVOKE ALL ON FUNCTION public.claim_gold_star_adjudication_jobs(UUID, INTEGER, INTEGER) FROM PUBLIC;
@@ -276,6 +285,11 @@ BEGIN
            OR pg_catalog.cardinality(COALESCE(p_abstained_candidate_ids, '{}')) = 0
        ) THEN
         RAISE EXCEPTION 'abstention_requires_insufficient_evidence';
+    END IF;
+
+    -- Recheck at the write boundary as well as after row-lock acquisition.
+    IF current_job.lease_expires_at <= pg_catalog.clock_timestamp() THEN
+        RAISE EXCEPTION 'job_lease_not_owned';
     END IF;
 
     INSERT INTO public.gold_star_adjudication_results (
