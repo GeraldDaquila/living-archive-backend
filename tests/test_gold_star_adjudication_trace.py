@@ -65,7 +65,9 @@ def test_deterministic_renderer_application_is_distinct_from_provider_adjudicati
         "benchmark_id": "lesson-one",
         "reasoning_family": "stakeholder_tradeoffs",
         "plan_id": "stakeholder_tradeoffs_v1",
+        "plan_version": "1",
         "application_evidence_spans": ["First structural span.", "Second structural span."],
+        "application_evidence_span_ids": ["stakeholder_tradeoffs_v1.span_01", "stakeholder_tradeoffs_v1.span_02"],
         "abstention_boundary_applied": True,
     }
     applied = trace.mark_deterministic_application(initial, application)
@@ -77,6 +79,10 @@ def test_deterministic_renderer_application_is_distinct_from_provider_adjudicati
     assert applied["application_evidence_candidate_ids"] == ["lesson-one"]
     assert applied["deterministic_application_candidate_id"] == "lesson-one"
     assert applied["deterministic_application_plan_id"] == "stakeholder_tradeoffs_v1"
+    assert applied["deterministic_application_plan_version"] == "1"
+    assert applied["deterministic_application_evidence_span_ids"] == [
+        "stakeholder_tradeoffs_v1.span_01", "stakeholder_tradeoffs_v1.span_02"
+    ]
     assert applied["deterministic_application_span_count"] == 2
     assert applied["deterministic_contribution_retained"] == "not_verified"
     assert trace.validate_trace(applied)["valid"]
@@ -97,6 +103,30 @@ def test_deterministic_renderer_application_is_distinct_from_provider_adjudicati
     assert delivered["contribution_retained"] == "not_applicable"
     assert delivered["deterministic_contribution_retained"] == "not_verified"
     assert trace.validate_trace(delivered)["valid"]
+
+
+def test_deterministic_renderer_rejects_missing_duplicate_and_mismatched_span_ids():
+    initial = trace.build_adjudication_trace(_contribution())
+    base = {
+        "benchmark_id": "lesson-one",
+        "plan_id": "stakeholder_tradeoffs_v1",
+        "plan_version": "1",
+        "application_evidence_spans": ["First span.", "Second span."],
+        "abstention_boundary_applied": True,
+    }
+    for span_ids in (
+        None,
+        ["stakeholder_tradeoffs_v1.span_01"],
+        ["stakeholder_tradeoffs_v1.span_01", "stakeholder_tradeoffs_v1.span_01"],
+        ["ethical_tradeoff_v1.span_01", "ethical_tradeoff_v1.span_02"],
+        ["stakeholder_tradeoffs_v1.span_01", "unregistered.span_02"],
+    ):
+        rejected = trace.mark_deterministic_application(
+            initial, {**base, "application_evidence_span_ids": span_ids}
+        )
+        assert rejected["application"] == "not_observed"
+        assert rejected["selection"] == "not_observed"
+        assert trace.validate_trace(rejected)["valid"]
 
 
 def test_deterministic_renderer_application_fails_closed_without_candidate_or_spans():
@@ -194,7 +224,9 @@ def test_trace_validation_rejects_deterministic_retention_without_matching_appli
         "benchmark_id": "lesson-one",
         "reasoning_family": "stakeholder_tradeoffs",
         "plan_id": "stakeholder_tradeoffs_v1",
+        "plan_version": "1",
         "application_evidence_spans": ["A structural span."],
+        "application_evidence_span_ids": ["stakeholder_tradeoffs_v1.span_01"],
         "abstention_boundary_applied": True,
     })
     invalid_without_disposition = {
@@ -486,7 +518,9 @@ def test_final_visitor_boundary_emits_deterministic_application_from_request_loc
             "benchmark_id": "lesson-one",
             "reasoning_family": "stakeholder_tradeoffs",
             "plan_id": "stakeholder_tradeoffs_v1",
+            "plan_version": "1",
             "application_evidence_spans": ["First span.", "Second span."],
+            "application_evidence_span_ids": ["stakeholder_tradeoffs_v1.span_01", "stakeholder_tradeoffs_v1.span_02"],
             "abstention_boundary_applied": True,
         })
         monkeypatch.setattr(
