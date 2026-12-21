@@ -19,6 +19,18 @@ def url(name: str) -> str:
     return value
 
 
+@pytest.fixture(autouse=True)
+def isolate_preexisting_queued_jobs():
+    # Each test owns the jobs it inserts. Park queued rows left by earlier
+    # tests so claim selection cannot consume another test's fixture.
+    with psycopg.connect(url("MIGRATION_DATABASE_URL"), autocommit=True) as conn:
+        conn.execute(
+            "UPDATE public.gold_star_adjudication_jobs "
+            "SET available_at = 'infinity' "
+            "WHERE adjudication_state = 'queued'"
+        )
+
+
 def insert_job(conn, request_id: str | None = None) -> uuid.UUID:
     job_id = uuid.uuid4()
     conn.execute(
