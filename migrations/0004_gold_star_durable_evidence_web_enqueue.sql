@@ -62,7 +62,7 @@ BEGIN
     FOREACH span_id IN ARRAY p_span_ids LOOP
         IF span_id IS NULL
            OR pg_catalog.left(span_id, pg_catalog.length(p_plan_id) + 6) <> (p_plan_id || '.span_')
-           OR pg_catalog.substring(span_id FROM pg_catalog.length(p_plan_id) + 7)
+           OR pg_catalog.substr(span_id, pg_catalog.length(p_plan_id) + 7)
                 NOT IN ('01','02','03','04','05','06','07','08',
                         '09','10','11','12','13','14','15','16') THEN
             RETURN FALSE;
