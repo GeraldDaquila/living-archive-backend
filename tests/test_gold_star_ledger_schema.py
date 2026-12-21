@@ -11,6 +11,7 @@ from psycopg import errors
 
 DATABASE_URL = os.getenv("TEST_DATABASE_URL")
 LEGACY_DATABASE_URL = os.getenv("LEGACY_TEST_DATABASE_URL")
+WORKER_DATABASE_URL = os.getenv("WORKER_TEST_DATABASE_URL")
 pytestmark = pytest.mark.skipif(not DATABASE_URL, reason="TEST_DATABASE_URL is required")
 
 
@@ -830,3 +831,52 @@ def test_claim_token_hash_must_match_claimed_state(database):
             """,
             (uuid.uuid4(), job_id),
         )
+
+
+def test_non_superuser_runtime_login_must_explicitly_assume_worker_role(database):
+    if not WORKER_DATABASE_URL:
+        pytest.skip("WORKER_TEST_DATABASE_URL is required")
+
+    job_id = _insert_job(database)
+    database.execute(
+        """
+        UPDATE public.gold_star_adjudication_jobs
+        SET available_at = clock_timestamp() + interval '1 day'
+        WHERE adjudication_state = 'queued' AND job_id <> %s
+        """,
+        (job_id,),
+    )
+    database.execute(
+        """
+        UPDATE public.gold_star_adjudication_jobs
+        SET available_at = clock_timestamp()
+        WHERE job_id = %s
+        """,
+        (job_id,),
+    )
+
+    with psycopg.connect(WORKER_DATABASE_URL) as worker:
+        identity = worker.execute(
+            "SELECT session_user, current_user, "
+            "pg_catalog.current_setting('is_superuser')"
+        ).fetchone()
+        assert identity == ("gold_star_worker_runtime", "gold_star_worker_runtime", "off")
+
+        with pytest.raises(errors.InsufficientPrivilege):
+            worker.execute(
+                "SELECT * FROM public.claim_gold_star_adjudication_jobs_v2(1, 60)"
+            ).fetchall()
+        with pytest.raises(errors.InsufficientPrivilege):
+            worker.execute(
+                "SELECT job_id FROM public.gold_star_adjudication_jobs LIMIT 1"
+            ).fetchall()
+
+        worker.execute("SET ROLE gold_star_worker")
+        assert worker.execute("SELECT current_user").fetchone()[0] == "gold_star_worker"
+        claimed = worker.execute(
+            "SELECT job_id, claim_token "
+            "FROM public.claim_gold_star_adjudication_jobs_v2(1, 60)"
+        ).fetchone()
+        assert claimed is not None
+        assert claimed[0] == job_id
+        assert isinstance(claimed[1], str) and len(claimed[1]) == 64
