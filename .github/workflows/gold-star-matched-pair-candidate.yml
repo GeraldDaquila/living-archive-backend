@@ -4,6 +4,10 @@ name: Gold Star candidate-local matched-pair evaluation
 on:
   pull_request:
     types: [opened, synchronize, reopened]
+    paths-ignore:
+      - "migrations/**"
+      - "tests/test_gold_star_ledger_schema.py"
+      - ".github/workflows/gold-star-ledger-schema.yml"
   workflow_dispatch:
     inputs:
       run_provider_capture:
