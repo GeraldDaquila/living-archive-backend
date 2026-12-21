@@ -467,24 +467,17 @@ def mark_deterministic_application(trace: Any, application: Any) -> dict[str, An
     spans = application.get("application_evidence_spans")
     plan_version = str(application.get("plan_version") or "").strip()
     span_ids = application.get("application_evidence_span_ids")
+    try:
+        from gold_star_deterministic_composition import validate_registered_evidence_reference
+        registered_reference_valid = validate_registered_evidence_reference(
+            plan_id, plan_version, span_ids, spans
+        )
+    except Exception:
+        registered_reference_valid = False
     if (
         not benchmark_id
-        or not plan_id
-        or not re.fullmatch(r"[a-z0-9_]+_v[1-9][0-9]*", plan_id)
-        or not plan_version
-        or not re.fullmatch(r"[1-9][0-9]*", plan_version)
         or application.get("abstention_boundary_applied") is not True
-        or not isinstance(spans, list)
-        or not spans
-        or not all(isinstance(span, str) and span.strip() for span in spans)
-        or not isinstance(span_ids, list)
-        or len(span_ids) != len(spans)
-        or not all(
-            isinstance(span_id, str)
-            and re.fullmatch(re.escape(plan_id) + r"\.span_[0-9]{2}", span_id)
-            for span_id in span_ids
-        )
-        or len(set(span_ids)) != len(span_ids)
+        or not registered_reference_valid
     ):
         return _store_current_trace(dict(trace))
     result = dict(trace)
