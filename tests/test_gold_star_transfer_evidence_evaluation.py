@@ -80,4 +80,7 @@ def test_gold_star_branch_family_runs_consolidated_github_qa():
     workflow = (
         ROOT / ".github" / "workflows" / "github-qa-consolidation.yml"
     ).read_text(encoding="utf-8")
-    assert "'goldstar/**'" in workflow
+    # This repository uses top-level gold_star_*.py modules, not a goldstar/ package.
+    # Both those modules and their tests must trigger consolidated QA.
+    assert "'gold_star_*.py'" in workflow
+    assert "'tests/**'" in workflow
