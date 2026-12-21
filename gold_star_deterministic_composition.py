@@ -81,8 +81,16 @@ def compose_deterministic_gold_star_response(
         "benchmark_id": benchmark_id,
         "reasoning_family": family,
         "plan_id": plan["plan_id"],
+        "plan_version": plan["plan_version"],
         "application_evidence_spans": [
             span for span in plan["response"].split("\n\n") if span.strip()
+        ],
+        "application_evidence_span_ids": [
+            f"{plan['plan_id']}.span_{index:02d}"
+            for index, span in enumerate(
+                (span for span in plan["response"].split("\n\n") if span.strip()),
+                start=1,
+            )
         ],
         "abstention_boundary_applied": True,
     }
