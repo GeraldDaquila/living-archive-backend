@@ -13,6 +13,7 @@ from typing import Any, Dict, Optional
 _PLANS = {
     "ethical_tradeoff_and_conflicting_harms": {
         "plan_id": "ethical_tradeoff_v1",
+        "plan_version": "1",
         "discipline_terms": (
             "competing claims", "power", "irreversible harms",
             "defensible criteria", "acknowledge sacrifice", "burdens",
@@ -30,6 +31,7 @@ _PLANS = {
     },
     "stakeholder_tradeoffs": {
         "plan_id": "stakeholder_tradeoffs_v1",
+        "plan_version": "1",
         "discipline_terms": (
             "obligations", "rights", "burdens", "power asymmetries", "trade-offs", "review",
         ),
