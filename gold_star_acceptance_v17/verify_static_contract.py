@@ -54,6 +54,7 @@ required_tests = {
     "legacy named-role ACL residue regression": "test_legacy_named_role_acl_residue_is_removed" in TESTS,
     "post-registration role-membership mutation regression": "test_post_registration_role_membership_invalidates_worker_authentication" in TESTS,
     "column ACL mutation uses DBA fixture connection": 'url("BOOTSTRAP_DATABASE_URL")' in TESTS,
+    "test fixtures isolate preexisting queued jobs": "def isolate_preexisting_queued_jobs()" in TESTS and "SET available_at = 'infinity'" in TESTS,
     "disable-versus-completion concurrency regression": "test_disable_waits_for_inflight_completion" in TESTS,
     "concurrency test verifies exact PostgreSQL blocker": "pg_blocking_pids(activity.pid)" in TESTS and "worker_pid in wait_state[1]" in TESTS and "observed_expected_blocker" in TESTS,
     "concurrency failure path releases worker transaction": "finally:\n                # Always release the worker" in TESTS and "worker_conn.commit()" in TESTS,
