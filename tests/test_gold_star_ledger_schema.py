@@ -183,7 +183,7 @@ def test_two_concurrent_workers_never_claim_the_same_job(legacy_database):
     barrier = Barrier(2)
 
     def claim(worker_id):
-        with psycopg.connect(DATABASE_URL) as connection:
+        with psycopg.connect(LEGACY_DATABASE_URL) as connection:
             barrier.wait(timeout=10)
             return connection.execute(
                 "SELECT job_id FROM claim_gold_star_adjudication_jobs(%s, 1, 60)",
@@ -502,7 +502,7 @@ def test_concurrent_capacity_reservations_cannot_exceed_shared_limit(legacy_data
 
     def reserve(item):
         reservation_id, operation_class = item
-        with psycopg.connect(DATABASE_URL) as connection:
+        with psycopg.connect(LEGACY_DATABASE_URL) as connection:
             barrier.wait(timeout=10)
             return connection.execute(
                 """
