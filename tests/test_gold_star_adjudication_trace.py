@@ -548,22 +548,26 @@ def test_final_visitor_boundary_emits_deterministic_application_from_request_loc
     try:
         trace.begin_composition_attempt()
         initial = trace.build_adjudication_trace(_contribution())
-        trace.mark_deterministic_application(initial, {
-            "benchmark_id": "lesson-one",
-            "reasoning_family": "stakeholder_tradeoffs",
-            "plan_id": "stakeholder_tradeoffs_v1",
-            "plan_version": "1",
-            "application_evidence_spans": ["First span.", "Second span."],
-            "application_evidence_span_ids": ["stakeholder_tradeoffs_v1.span_01", "stakeholder_tradeoffs_v1.span_02"],
-            "abstention_boundary_applied": True,
-        })
+        from gold_star_deterministic_composition import compose_deterministic_gold_star_response
+        application = compose_deterministic_gold_star_response(
+            "A held-out stakeholder question?",
+            {
+                "benchmark_id": "lesson-one",
+                "reasoning_family": "stakeholder_tradeoffs",
+                "discipline": "obligations rights burdens power asymmetries trade-offs review",
+                "abstention_boundary": "equal consideration equal outcomes",
+                "authority_mode": "deterministic_structural_guidance_only",
+            },
+        )
+        assert application is not None
+        trace.mark_deterministic_application(initial, application)
         monkeypatch.setattr(
             main, "_guide_finalize_visitor_payload_inner",
             lambda payload, _query: {
                 **dict(payload),
-                "response": "First span. Second span.",
+                "response": application["response"],
                 "intent": "SAFETY_INTERRUPT",
-                "_gold_star_deterministic_application_spans": ["First span.", "Second span."],
+                "_gold_star_deterministic_application_spans": application["application_evidence_spans"],
             },
         )
         monkeypatch.setattr(
