@@ -21,6 +21,10 @@ BEGIN
     ) THEN
         RAISE EXCEPTION 'required_role_missing_or_unsafe: gold_star_ledger_owner';
     END IF;
+    IF pg_catalog.has_schema_privilege('gold_star_worker', 'public', 'CREATE')
+       OR pg_catalog.has_schema_privilege('gold_star_ledger_owner', 'public', 'CREATE') THEN
+        RAISE EXCEPTION 'worker_and_ledger_owner_must_not_have_public_schema_create';
+    END IF;
     IF NOT pg_catalog.pg_has_role(current_user, 'gold_star_ledger_owner', 'MEMBER') THEN
         RAISE EXCEPTION 'migration_principal_must_be_member_of_gold_star_ledger_owner';
     END IF;
