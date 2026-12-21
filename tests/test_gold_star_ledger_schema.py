@@ -523,8 +523,23 @@ def test_capacity_reservation_rejects_conflicting_id_reuse(database):
 
 def _claim_v2_as_worker(connection, job_id=None):
     if job_id is not None:
-        # The job is prepared by the migration-owner test connection.
-        pass
+        # Isolate this claim from queued fixtures left by earlier contract tests.
+        connection.execute(
+            """
+            UPDATE public.gold_star_adjudication_jobs
+            SET available_at = clock_timestamp() + interval '1 day'
+            WHERE adjudication_state = 'queued' AND job_id <> %s
+            """,
+            (job_id,),
+        )
+        connection.execute(
+            """
+            UPDATE public.gold_star_adjudication_jobs
+            SET available_at = clock_timestamp()
+            WHERE job_id = %s AND adjudication_state = 'queued'
+            """,
+            (job_id,),
+        )
     connection.execute("SET ROLE gold_star_worker")
     try:
         row = connection.execute(
