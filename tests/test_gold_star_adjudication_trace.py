@@ -597,6 +597,59 @@ def test_final_visitor_boundary_emits_deterministic_application_from_request_loc
         trace.end_request_context(token)
 
 
+
+def test_final_safety_replacement_does_not_retain_deterministic_application(monkeypatch):
+    import main
+    from gold_star_deterministic_composition import compose_deterministic_gold_star_response
+
+    token = trace.begin_request_context("99999999999999999999999999999999")
+    events = []
+    try:
+        trace.begin_composition_attempt()
+        initial = trace.build_adjudication_trace(_contribution())
+        application = compose_deterministic_gold_star_response(
+            "A held-out stakeholder question?",
+            {
+                "benchmark_id": "lesson-one",
+                "reasoning_family": "stakeholder_tradeoffs",
+                "discipline": "obligations rights burdens power asymmetries trade-offs review",
+                "abstention_boundary": "equal consideration equal outcomes",
+                "authority_mode": "deterministic_structural_guidance_only",
+            },
+        )
+        assert application is not None
+        trace.mark_deterministic_application(initial, application)
+        monkeypatch.setattr(
+            main, "_guide_finalize_visitor_payload_inner",
+            lambda payload, _query: {
+                **dict(payload),
+                "response": "I cannot help with that request.",
+                "intent": "SAFETY_INTERRUPT",
+                "_gold_star_deterministic_application_spans": application["application_evidence_spans"],
+            },
+        )
+        monkeypatch.setattr(
+            main, "_emit_guide_outcome",
+            lambda event, **fields: events.append((event, fields)),
+        )
+        result = main._guide_finalize_visitor_payload(
+            {
+                "response": application["response"],
+                "response_provenance": {"class": "deterministic_recovery"},
+            },
+            "A held-out stakeholder question?",
+        )
+        assert result["response"] == "I cannot help with that request."
+        final_events = [
+            fields for event, fields in events
+            if event == "gold_star_adjudication_final_delivery"
+        ]
+        assert len(final_events) == 1
+        assert final_events[0]["deterministic_contribution_retained"] == "not_retained"
+    finally:
+        trace.end_request_context(token)
+
+
 def test_final_visitor_boundary_recovers_request_local_trace_when_payload_omits_it():
     source = (Path(__file__).resolve().parents[1] / "main.py").read_text(encoding="utf-8")
     module = ast.parse(source)
