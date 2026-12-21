@@ -1192,10 +1192,15 @@ def test_public_and_worker_cannot_enqueue_v2(database):
     denied = database.execute(
         """
         SELECT
-            has_function_privilege(
-                'public',
-                'public.enqueue_gold_star_adjudication_job_v2(uuid,character,smallint,character,text[],text,text,text,text,text,text[],text)',
-                'EXECUTE'
+            NOT EXISTS (
+                SELECT 1
+                FROM pg_catalog.pg_proc p,
+                     LATERAL pg_catalog.aclexplode(
+                         COALESCE(p.proacl, pg_catalog.acldefault('f', p.proowner))
+                     ) AS acl
+                WHERE p.oid = 'public.enqueue_gold_star_adjudication_job_v2(uuid,character,smallint,character,text[],text,text,text,text,text,text[],text)'::regprocedure
+                  AND acl.grantee = 0
+                  AND acl.privilege_type = 'EXECUTE'
             ),
             has_function_privilege(
                 'gold_star_worker',
