@@ -202,6 +202,16 @@ BEGIN
 END;
 $claim$;
 
+-- DROP/CREATE resets ownership and ACLs; restore the restricted definer owner explicitly.
+GRANT CREATE ON SCHEMA public TO gold_star_ledger_owner;
+ALTER FUNCTION public.claim_gold_star_adjudication_jobs_v2(INTEGER, INTEGER)
+    OWNER TO gold_star_ledger_owner;
+REVOKE CREATE ON SCHEMA public FROM gold_star_ledger_owner;
+REVOKE ALL ON FUNCTION public.claim_gold_star_adjudication_jobs_v2(INTEGER, INTEGER)
+    FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.claim_gold_star_adjudication_jobs_v2(INTEGER, INTEGER)
+    TO gold_star_worker;
+
 GRANT USAGE ON SCHEMA public TO gold_star_enqueue_owner, gold_star_web_enqueue;
 GRANT CREATE ON SCHEMA public TO gold_star_enqueue_owner;
 GRANT INSERT ON TABLE public.gold_star_adjudication_jobs
