@@ -52,6 +52,8 @@ The durable record should contain only privacy-minimized operational metadata:
 
 Payload sufficient to adjudicate must be reconstructed from trusted, versioned, privacy-safe source records. If the current system cannot reconstruct the original question/answer and candidate evidence without storing content, the job must be marked not_eligible or insufficient_evidence; do not quietly store raw visitor text to make the workflow convenient. A separate consent/privacy review is required before retaining visitor content.
 
+For deterministic renderer applications, the trace must identify the registered plan ID, plan version, and stable evidence-span IDs (for example, `stakeholder_tradeoffs_v1.span_01`). Span IDs are references into the versioned renderer plan, not copied response text. The IDs must be unique, match the plan/version, and be validated against the actual registered plan before enqueue. A span count alone is not reconstructable evidence.
+
 ## 5. Idempotency and lifecycle
 
 Enqueue must be idempotent on (request_id, attempt_ordinal, adjudication_kind). A unique constraint prevents duplicate work for the same request attempt.
