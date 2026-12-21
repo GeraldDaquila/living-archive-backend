@@ -120,6 +120,18 @@ def test_exact_question_preserves_its_canonical_runtime_transfer_setting():
     assert result["runtime_transfer"] is True
 
 
+def test_exact_only_gold_star_retains_exact_answer_authority_without_structural_transfer():
+    target_id = "general-guide-responsibility-capacity-gold-star-2026-12-16"
+    target = next(item for item in lessons._LESSONS if item["id"] == target_id)
+    exact = lessons.select_lesson(target["query"])
+    assert exact is not None
+    assert exact["benchmark_id"] == target_id
+    assert exact["exact"] is True
+    assert exact["exact_answer_authority"] is True
+    assert exact["runtime_transfer"] is False
+    assert lessons.active_quality_contribution(target["query"]) is None
+
+
 def test_unapproved_runtime_transfer_is_withheld_and_related_questions_abstain():
     result = lessons.select_lesson(
         "How do local choices relate to wider institutional and social circumstances?"
