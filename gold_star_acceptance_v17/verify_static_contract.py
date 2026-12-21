@@ -56,7 +56,7 @@ required_tests = {
     "column ACL mutation uses DBA fixture connection": 'url("BOOTSTRAP_DATABASE_URL")' in TESTS,
     "test fixtures isolate preexisting queued jobs": "def isolate_preexisting_queued_jobs()" in TESTS and "SET available_at = 'infinity'" in TESTS,
     "disable-versus-completion concurrency regression": "test_disable_waits_for_inflight_completion" in TESTS,
-    "concurrency test verifies exact PostgreSQL blocker": "pg_blocking_pids(activity.pid)" in TESTS and "worker_pid in wait_state[1]" in TESTS and "observed_expected_blocker" in TESTS,
+    "concurrency test verifies exact PostgreSQL blocker": "pg_blocking_pids(activity.pid)" in TESTS and "worker_pid in wait_state[3]" in TESTS and "observed_expected_blocker" in TESTS,
     "concurrency failure path releases worker transaction": "finally:\n                # Always release the worker" in TESTS and "worker_conn.commit()" in TESTS,
 }
 required_bootstrap = {
