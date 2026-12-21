@@ -214,12 +214,22 @@ GRANT EXECUTE ON FUNCTION public.claim_gold_star_adjudication_jobs_v2(INTEGER, I
 
 GRANT USAGE ON SCHEMA public TO gold_star_enqueue_owner, gold_star_web_enqueue;
 GRANT CREATE ON SCHEMA public TO gold_star_enqueue_owner;
-GRANT INSERT ON TABLE public.gold_star_adjudication_jobs
-    TO gold_star_enqueue_owner;
-GRANT SELECT ON TABLE public.gold_star_adjudication_jobs
-    TO gold_star_enqueue_owner;
-GRANT INSERT ON TABLE public.gold_star_adjudication_events
-    TO gold_star_enqueue_owner;
+GRANT INSERT (
+    job_id, request_id, attempt_ordinal, candidate_set_fingerprint,
+    candidate_ids, delivered_answer_provenance, composition_state,
+    evidence_reference_kind, deterministic_plan_id, deterministic_plan_version,
+    deterministic_evidence_span_ids, deterministic_contribution_retained,
+    adjudication_state
+) ON TABLE public.gold_star_adjudication_jobs TO gold_star_enqueue_owner;
+GRANT SELECT (
+    job_id, request_id, attempt_ordinal, candidate_set_fingerprint,
+    candidate_ids, delivered_answer_provenance, composition_state,
+    evidence_reference_kind, deterministic_plan_id, deterministic_plan_version,
+    deterministic_evidence_span_ids, deterministic_contribution_retained
+) ON TABLE public.gold_star_adjudication_jobs TO gold_star_enqueue_owner;
+GRANT INSERT (
+    event_id, job_id, previous_state, new_state, reason_code, occurred_at
+) ON TABLE public.gold_star_adjudication_events TO gold_star_enqueue_owner;
 GRANT SELECT (job_id) ON TABLE public.gold_star_adjudication_events
     TO gold_star_enqueue_owner;
 
@@ -243,7 +253,16 @@ SECURITY DEFINER
 SET search_path = pg_catalog
 AS $enqueue$
 DECLARE
-    stored_job public.gold_star_adjudication_jobs%ROWTYPE;
+    stored_job_id UUID;
+    stored_fingerprint CHAR(64);
+    stored_candidate_ids TEXT[];
+    stored_provenance TEXT;
+    stored_composition_state TEXT;
+    stored_evidence_kind TEXT;
+    stored_plan_id TEXT;
+    stored_plan_version TEXT;
+    stored_span_ids TEXT[];
+    stored_retention TEXT;
 BEGIN
     IF p_job_id IS NULL THEN
         RAISE EXCEPTION 'job_id_required';
@@ -272,36 +291,43 @@ BEGIN
         p_deterministic_contribution_retained, 'queued'
     )
     ON CONFLICT (request_id, attempt_ordinal, adjudication_kind) DO NOTHING
-    RETURNING * INTO stored_job;
+    RETURNING job_id INTO stored_job_id;
 
     IF FOUND THEN
         INSERT INTO public.gold_star_adjudication_events (
             event_id, job_id, previous_state, new_state, reason_code, occurred_at
         ) VALUES (
-            pg_catalog.gen_random_uuid(), stored_job.job_id, NULL, 'queued',
+            pg_catalog.gen_random_uuid(), stored_job_id, NULL, 'queued',
             'job_enqueued', pg_catalog.clock_timestamp()
         );
-        RETURN stored_job.job_id;
+        RETURN stored_job_id;
     END IF;
 
-    SELECT * INTO stored_job
+    SELECT job_id, candidate_set_fingerprint, candidate_ids,
+           delivered_answer_provenance, composition_state,
+           evidence_reference_kind, deterministic_plan_id,
+           deterministic_plan_version, deterministic_evidence_span_ids,
+           deterministic_contribution_retained
+    INTO stored_job_id, stored_fingerprint, stored_candidate_ids,
+         stored_provenance, stored_composition_state, stored_evidence_kind,
+         stored_plan_id, stored_plan_version, stored_span_ids, stored_retention
     FROM public.gold_star_adjudication_jobs
     WHERE request_id = p_request_id
       AND attempt_ordinal = p_attempt_ordinal
       AND adjudication_kind = 'gold_star_candidate';
 
-    IF stored_job.candidate_set_fingerprint IS DISTINCT FROM p_candidate_set_fingerprint
-       OR stored_job.candidate_ids IS DISTINCT FROM p_candidate_ids
-       OR stored_job.delivered_answer_provenance IS DISTINCT FROM p_delivered_answer_provenance
-       OR stored_job.composition_state IS DISTINCT FROM p_composition_state
-       OR stored_job.evidence_reference_kind IS DISTINCT FROM p_evidence_reference_kind
-       OR stored_job.deterministic_plan_id IS DISTINCT FROM p_deterministic_plan_id
-       OR stored_job.deterministic_plan_version IS DISTINCT FROM p_deterministic_plan_version
-       OR stored_job.deterministic_evidence_span_ids IS DISTINCT FROM COALESCE(p_deterministic_evidence_span_ids, '{}')
-       OR stored_job.deterministic_contribution_retained IS DISTINCT FROM p_deterministic_contribution_retained THEN
+    IF stored_fingerprint IS DISTINCT FROM p_candidate_set_fingerprint
+       OR stored_candidate_ids IS DISTINCT FROM p_candidate_ids
+       OR stored_provenance IS DISTINCT FROM p_delivered_answer_provenance
+       OR stored_composition_state IS DISTINCT FROM p_composition_state
+       OR stored_evidence_kind IS DISTINCT FROM p_evidence_reference_kind
+       OR stored_plan_id IS DISTINCT FROM p_deterministic_plan_id
+       OR stored_plan_version IS DISTINCT FROM p_deterministic_plan_version
+       OR stored_span_ids IS DISTINCT FROM COALESCE(p_deterministic_evidence_span_ids, '{}')
+       OR stored_retention IS DISTINCT FROM p_deterministic_contribution_retained THEN
         RAISE EXCEPTION 'idempotency_key_payload_conflict';
     END IF;
-    RETURN stored_job.job_id;
+    RETURN stored_job_id;
 END;
 $enqueue$;
 
