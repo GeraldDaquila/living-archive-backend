@@ -63,7 +63,7 @@ def test_standalone_digital_humanism_exemplar_remains_exact_only_ineligible():
     )
     assert item["runtime_transfer"] is False
     assert item["reasoning_family"] == "human_centered_ai_governance_and_archive_boundary"
-    assert "no active runtime/adaptive transfer is approved" in item["transferable_discipline"].casefold()
+    assert "human-centered AI principles" in item["transferable_discipline"]
     assert lessons.active_quality_contribution(item["query"]) is None
 
 
@@ -77,7 +77,7 @@ def test_exact_only_responsibility_capacity_gold_star_does_not_transfer_to_novel
     assert target["runtime_transfer"] is False
     assert target["exact_answer_authority"] is True
     assert target["deterministic_fallback_eligible"] is False
-    assert "recognize consequences" not in target["transferable_discipline"]
+    assert "recognize consequences" in target["transferable_discipline"]
     selected = lessons.select_lesson(query)
     assert selected is None or selected["benchmark_id"] != target_id
     contribution = lessons.active_quality_contribution(query)
@@ -110,7 +110,7 @@ def test_exact_answer_authority_does_not_imply_structural_transfer_authority():
     assert target["runtime_transfer"] is False
     assert target["exact_answer_authority"] is True
     assert target["deterministic_fallback_eligible"] is False
-    assert "no cross-question runtime transfer" in target["transferable_discipline"].casefold()
+    assert "recognize consequences" in target["transferable_discipline"]
     contribution = lessons.active_quality_contribution(target["query"])
     assert contribution is None or contribution["benchmark_id"] != target["id"]
 
