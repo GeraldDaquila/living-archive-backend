@@ -639,7 +639,8 @@ def validate_trace(trace: Any) -> dict[str, Any]:
         "rejection_reason_codes", "reasoning_discipline_ids", "application_evidence_present",
         "application_evidence_candidate_ids", "contribution_retained", "composition",
         "deterministic_application_candidate_id", "deterministic_application_plan_id",
-        "deterministic_application_span_count", "deterministic_contribution_retained",
+        "deterministic_application_span_count", "deterministic_application_plan_version",
+        "deterministic_application_evidence_span_ids", "deterministic_contribution_retained",
         "final_delivery", "final_provenance", "request_id", "attempt_ordinal"
     }
     unexpected = sorted(set(trace) - allowed)
