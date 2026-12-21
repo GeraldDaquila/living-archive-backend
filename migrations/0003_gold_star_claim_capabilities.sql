@@ -21,6 +21,9 @@ BEGIN
     ) THEN
         RAISE EXCEPTION 'required_role_missing_or_unsafe: gold_star_ledger_owner';
     END IF;
+    IF NOT pg_catalog.pg_has_role(current_user, 'gold_star_ledger_owner', 'MEMBER') THEN
+        RAISE EXCEPTION 'migration_principal_must_be_member_of_gold_star_ledger_owner';
+    END IF;
 END;
 $role_check$;
 
