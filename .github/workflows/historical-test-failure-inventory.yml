@@ -28,7 +28,7 @@ jobs:
   full-suite-inventory:
     name: Full-suite diagnostic (non-blocking inventory)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     steps:
       - name: Checkout
         uses: actions/checkout@v4
