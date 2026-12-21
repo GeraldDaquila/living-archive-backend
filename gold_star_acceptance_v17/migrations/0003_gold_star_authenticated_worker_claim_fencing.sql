@@ -228,7 +228,7 @@ GRANT USAGE ON SCHEMA public TO gold_star_ledger_owner WITH GRANT OPTION;
 GRANT CREATE ON SCHEMA public TO gold_star_ledger_owner;
 GRANT SELECT, INSERT, UPDATE ON TABLE public.gold_star_worker_principals TO gold_star_ledger_owner;
 GRANT SELECT, UPDATE ON TABLE public.gold_star_adjudication_jobs TO gold_star_ledger_owner;
-GRANT INSERT ON TABLE public.gold_star_adjudication_events TO gold_star_ledger_owner;
+GRANT SELECT, INSERT ON TABLE public.gold_star_adjudication_events TO gold_star_ledger_owner;
 GRANT INSERT ON TABLE public.gold_star_adjudication_results TO gold_star_ledger_owner;
 
 -- A worker login must be a direct, non-inheriting login principal. This prevents
