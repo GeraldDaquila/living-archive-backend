@@ -217,14 +217,14 @@ BEGIN
         SELECT pg_catalog.gen_random_uuid(), c.job_id, 'queued', 'claimed',
                'worker_claimed', c.worker_id, pg_catalog.clock_timestamp()
         FROM claimed AS c
-        RETURNING job_id
+        RETURNING gold_star_adjudication_events.job_id
     )
     SELECT c.job_id, c.request_id, c.candidate_ids,
            c.delivered_answer_provenance, c.composition_state,
            c.attempt_count, c.lease_expires_at, t.raw_token
     FROM claimed AS c
-    JOIN tokenized AS t USING (job_id)
-    JOIN logged AS l USING (job_id);
+    JOIN tokenized AS t ON t.job_id = c.job_id
+    JOIN logged AS l ON l.job_id = c.job_id;
 END;
 $claim$;
 
