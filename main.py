@@ -9346,20 +9346,11 @@ def _guide_finalize_visitor_payload(payload, query):
         final_response = _sanitize_basic_inquiry_response(
             str(result.get("response") or result.get("answer") or "")
         )
-        import hashlib as _delivery_hashlib
-        _pre_boundary_sha256 = _delivery_hashlib.sha256(
-            pre_boundary_response.encode("utf-8")
-        ).hexdigest() if pre_boundary_response else ""
-        _final_delivery_sha256 = _delivery_hashlib.sha256(
-            final_response.encode("utf-8")
-        ).hexdigest() if final_response else ""
         _emit_guide_outcome(
             "gold_star_final_delivery_content_integrity",
             request_id=(adjudication_trace.get("request_id") if isinstance(adjudication_trace, dict) else None),
             pre_boundary_chars=len(pre_boundary_response),
             final_chars=len(final_response),
-            pre_boundary_sha256=_pre_boundary_sha256,
-            final_sha256=_final_delivery_sha256,
             finalizer_changed_response=bool(final_response != pre_boundary_response),
             provider_candidate_matches_payload=provider_candidate_matches_payload,
             provenance_before_finalizer=(str((safe_input.get("response_provenance") or {}).get("class") or "") if isinstance(safe_input, dict) and isinstance(safe_input.get("response_provenance"), dict) else "unavailable"),
