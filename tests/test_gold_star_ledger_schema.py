@@ -567,14 +567,73 @@ def _claim_v2_as_worker(connection, job_id=None):
 
 
 def test_worker_role_has_no_direct_table_access(database):
-    database.execute("SET ROLE gold_star_worker")
-    try:
-        with pytest.raises(errors.InsufficientPrivilege):
-            database.execute(
-                "SELECT count(*) FROM public.gold_star_adjudication_jobs"
-            ).fetchone()
-    finally:
-        database.execute("RESET ROLE")
+    rows = database.execute(
+        """
+        SELECT table_name,
+               has_table_privilege('gold_star_worker',
+                   format('public.%I', table_name), 'SELECT'),
+               has_table_privilege('gold_star_worker',
+                   format('public.%I', table_name), 'INSERT'),
+               has_table_privilege('gold_star_worker',
+                   format('public.%I', table_name), 'UPDATE'),
+               has_table_privilege('gold_star_worker',
+                   format('public.%I', table_name), 'DELETE')
+        FROM (VALUES
+            ('gold_star_adjudication_jobs'),
+            ('gold_star_adjudication_results'),
+            ('provider_capacity_reservations'),
+            ('gold_star_adjudication_events')
+        ) AS tables(table_name)
+        """
+    ).fetchall()
+    assert len(rows) == 4
+    assert all(not any(row[1:]) for row in rows)
+
+
+def test_worker_role_can_execute_only_capability_queue_functions(database):
+    allowed = database.execute(
+        """
+        SELECT
+            has_function_privilege(
+                'gold_star_worker',
+                'public.claim_gold_star_adjudication_jobs_v2(integer,integer)',
+                'EXECUTE'
+            ),
+            has_function_privilege(
+                'gold_star_worker',
+                'public.complete_gold_star_adjudication_job_v2(uuid,text,uuid,text,text,text[],text[],text[],jsonb,text[],text[],text[],boolean,text,text)',
+                'EXECUTE'
+            )
+        """
+    ).fetchone()
+    assert allowed == (True, True)
+
+    denied = database.execute(
+        """
+        SELECT
+            has_function_privilege(
+                'gold_star_worker',
+                'public.enqueue_gold_star_adjudication_job(uuid,character,smallint,character,text[],text,text)',
+                'EXECUTE'
+            ),
+            has_function_privilege(
+                'gold_star_worker',
+                'public.claim_gold_star_adjudication_jobs(uuid,integer,integer)',
+                'EXECUTE'
+            ),
+            has_function_privilege(
+                'gold_star_worker',
+                'public.complete_gold_star_adjudication_job(uuid,uuid,uuid,text,text,text[],text[],text[],jsonb,text[],text[],text[],boolean,text,text)',
+                'EXECUTE'
+            ),
+            has_function_privilege(
+                'gold_star_worker',
+                'public.recover_expired_gold_star_adjudication_leases()',
+                'EXECUTE'
+            )
+        """
+    ).fetchone()
+    assert denied == (False, False, False, False)
 
 
 def test_worker_role_cannot_call_legacy_caller_asserted_claim(database):
@@ -732,7 +791,8 @@ def test_v2_completion_accepts_current_unexpired_capability(database):
 def test_security_definer_functions_use_non_superuser_no_login_owner(database):
     rows = database.execute(
         """
-        SELECT p.proname, r.rolcanlogin, r.rolsuper, r.rolcreatedb,
+        SELECT p.proname, p.prosecdef, p.proconfig,
+               r.rolcanlogin, r.rolsuper, r.rolcreatedb,
                r.rolcreaterole, r.rolbypassrls
         FROM pg_catalog.pg_proc AS p
         JOIN pg_catalog.pg_namespace AS n ON n.oid = p.pronamespace
@@ -746,7 +806,9 @@ def test_security_definer_functions_use_non_superuser_no_login_owner(database):
         """
     ).fetchall()
     assert len(rows) == 3
-    for _name, can_login, is_superuser, can_createdb, can_createrole, bypass_rls in rows:
+    for _name, is_security_definer, config, can_login, is_superuser, can_createdb, can_createrole, bypass_rls in rows:
+        assert is_security_definer is True
+        assert config is not None and "search_path=pg_catalog" in config
         assert can_login is False
         assert is_superuser is False
         assert can_createdb is False
