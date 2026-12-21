@@ -566,13 +566,13 @@ def test_relational_synthesis_gold_star_transfers_to_held_out_concept_pair():
     )
     assert result["exact"] is False
 
-def test_bounded_action_gold_star_transfers_its_discipline_to_a_close_paraphrase():
+def test_exact_only_bounded_action_gold_star_does_not_transfer_to_a_paraphrase():
     query = "How should I act within a complex interconnected system when I cannot predict its effects?"
     selected = lessons.select_lesson_candidates(query)
-    assert selected
-    assert selected[0]["benchmark_id"] == "general-guide-act-responsibly-without-whole-system-model-2026-12-06"
-    assert selected[0]["exact"] is False
-    assert "reversible experiments" in selected[0]["transferable_discipline"]
+    benchmark_id = "general-guide-act-responsibly-without-whole-system-model-2026-12-06"
+    assert all(item["benchmark_id"] != benchmark_id for item in selected)
+    assert lessons.active_quality_contribution(query) is None
+    assert lessons.deterministic_fallback_contribution(query) is None
 
 
 
