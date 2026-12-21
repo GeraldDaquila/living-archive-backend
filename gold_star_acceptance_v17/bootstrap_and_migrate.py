@@ -87,7 +87,7 @@ def bootstrap() -> None:
         # PostgreSQL requires CREATE on the database to transfer schema
         # ownership. This is temporary and is revoked after candidate 0003.
         conn.execute(
-            f"GRANT CREATE ON DATABASE {quoted_database} TO gold_star_ledger_schema_owner"
+            f"GRANT CREATE ON DATABASE {quoted_database} TO gold_star_ledger_schema_owner, ledger_migration_executor"
         )
 
 
@@ -140,7 +140,7 @@ def finalize_role_membership() -> None:
         database_name = conn.execute("SELECT current_database()").fetchone()[0]
         quoted_database = '"' + database_name.replace('"', '""') + '"'
         conn.execute(
-            f"REVOKE CREATE ON DATABASE {quoted_database} FROM gold_star_ledger_schema_owner"
+            f"REVOKE CREATE ON DATABASE {quoted_database} FROM gold_star_ledger_schema_owner, ledger_migration_executor"
         )
         # Disposable test fixture access only: the executor is not an owner.
         conn.execute("GRANT USAGE ON SCHEMA public TO ledger_migration_executor")
@@ -198,10 +198,12 @@ def verify_migration() -> None:
                    WHERE n.nspname='public' AND c.relowner=(SELECT oid FROM pg_roles
                      WHERE rolname='ledger_migration_executor')),
                  pg_catalog.has_database_privilege('gold_star_ledger_schema_owner',
+                     pg_catalog.current_database(), 'CREATE'),
+                 pg_catalog.has_database_privilege('ledger_migration_executor',
                      pg_catalog.current_database(), 'CREATE')
             """
         ).fetchone()
-        if ownership != (True, 5, 0, False):
+        if ownership != (True, 5, 0, False, False):
             raise AssertionError(f"schema/table ownership transfer failed: {ownership!r}")
         function_owners = conn.execute(
             """SELECT count(*)
