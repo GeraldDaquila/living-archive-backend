@@ -1,0 +1,68 @@
+name: Gold Star v17 PostgreSQL 18 acceptance
+
+on:
+  push:
+    branches:
+      - audit/gold-star-v3-authenticated-worker-acceptance
+    paths:
+      - "gold_star_acceptance_v17/**"
+      - "migrations/**"
+      - ".github/workflows/gold-star-v17-acceptance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-18-acceptance:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: gold_star_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d gold_star_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      BOOTSTRAP_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/gold_star_test
+      MIGRATION_DATABASE_URL: postgresql://ledger_migration_executor:migration-password@localhost:5432/gold_star_test
+      WORKER_A_DATABASE_URL: postgresql://ledger_worker_a:worker-a-password@localhost:5432/gold_star_test
+      WORKER_B_DATABASE_URL: postgresql://ledger_worker_b:worker-b-password@localhost:5432/gold_star_test
+      ADMIN_DATABASE_URL: postgresql://ledger_admin_login:admin-password@localhost:5432/gold_star_test
+      RECOVERY_DATABASE_URL: postgresql://ledger_recovery_login:recovery-password@localhost:5432/gold_star_test
+      MIGRATION_PASSWORD: migration-password
+      WORKER_A_PASSWORD: worker-a-password
+      WORKER_B_PASSWORD: worker-b-password
+      ADMIN_PASSWORD: admin-password
+      RECOVERY_PASSWORD: recovery-password
+      REPOSITORY_MIGRATIONS_DIR: migrations
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependencies
+        run: python -m pip install "psycopg[binary]>=3.2,<4" pytest
+      - name: Provision isolated roles and apply canonical migrations 0001 and 0002
+        run: |
+          python -c "from gold_star_acceptance_v17.bootstrap_and_migrate import bootstrap, apply_baseline_migrations; bootstrap(); apply_baseline_migrations()"
+      - name: Run migration atomicity and legacy-claim preflight probes before 0003
+        run: python gold_star_acceptance_v17/test_migration_atomicity.py
+      - name: Apply candidate migration 0003
+        run: python -c "from gold_star_acceptance_v17.bootstrap_and_migrate import apply_candidate_migration; apply_candidate_migration()"
+      - name: Revoke temporary owner memberships and verify ownership boundaries
+        run: python -c "from gold_star_acceptance_v17.bootstrap_and_migrate import finalize_role_membership, verify_migration; finalize_role_membership(); verify_migration()"
+      - name: Run static contract verifier
+        run: python gold_star_acceptance_v17/verify_static_contract.py
+      - name: Run independent-login worker protocol suite
+        run: pytest -q gold_star_acceptance_v17/test_worker_protocol.py
+
