@@ -1222,3 +1222,9 @@ def test_enqueue_definer_has_only_column_scoped_ledger_privileges(database):
         """
     ).fetchone()
     assert privileges == (False, False, True, True, False, False)
+
+
+def test_enqueue_v2_rejects_unavailable_evidence_before_queueing(database):
+    with pytest.raises(errors.RaiseException, match="evidence_reference_not_enqueue_eligible"):
+        _enqueue_v2(database, evidence_kind="unavailable",
+                    plan_id=None, plan_version=None, span_ids=[], retention="not_applicable")
