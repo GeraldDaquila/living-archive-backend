@@ -108,6 +108,24 @@ ALTER TABLE public.gold_star_adjudication_jobs
         )
     );
 
+-- Existing rows without reconstructable references are terminally ineligible;
+-- do not let the worker spend provider capacity on evidence that cannot be rebuilt.
+WITH ineligible AS (
+    UPDATE public.gold_star_adjudication_jobs
+    SET adjudication_state = 'not_eligible',
+        completed_at = pg_catalog.clock_timestamp(),
+        updated_at = pg_catalog.clock_timestamp()
+    WHERE evidence_reference_kind = 'unavailable'
+      AND adjudication_state = 'queued'
+    RETURNING job_id
+)
+INSERT INTO public.gold_star_adjudication_events (
+    event_id, job_id, previous_state, new_state, reason_code, occurred_at
+)
+SELECT pg_catalog.gen_random_uuid(), job_id, 'queued', 'not_eligible',
+       'durable_evidence_unavailable', pg_catalog.clock_timestamp()
+FROM ineligible;
+
 -- Replace the v2 claim signature so workers receive the exact persisted evidence package.
 DROP FUNCTION public.claim_gold_star_adjudication_jobs_v2(INTEGER, INTEGER);
 CREATE FUNCTION public.claim_gold_star_adjudication_jobs_v2(
@@ -148,6 +166,7 @@ BEGIN
         SELECT j.job_id
         FROM public.gold_star_adjudication_jobs AS j
         WHERE j.adjudication_state = 'queued'
+          AND j.evidence_reference_kind <> 'unavailable'
           AND j.available_at <= pg_catalog.clock_timestamp()
           AND j.attempt_count < 3
         ORDER BY j.available_at, j.created_at, j.job_id
@@ -268,9 +287,9 @@ BEGIN
         RAISE EXCEPTION 'job_id_required';
     END IF;
     IF p_evidence_reference_kind IS NULL OR p_evidence_reference_kind NOT IN (
-        'provider_delivered', 'deterministic_registered', 'unavailable'
+        'provider_delivered', 'deterministic_registered'
     ) THEN
-        RAISE EXCEPTION 'invalid_evidence_reference_kind';
+        RAISE EXCEPTION 'evidence_reference_not_enqueue_eligible';
     END IF;
     IF p_evidence_reference_kind = 'deterministic_registered'
        AND p_deterministic_contribution_retained <> 'retained' THEN
