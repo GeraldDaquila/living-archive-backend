@@ -545,7 +545,7 @@ BEGIN
                        ELSE NULL
                    END,
                    updated_at = clock_timestamp(),
-                   last_error_class = 'worker_disabled'
+                   last_error_class = NULL
              WHERE job.worker_id = disabled_worker_id
                AND job.adjudication_state = 'claimed'
             RETURNING job.job_id, job.adjudication_state
