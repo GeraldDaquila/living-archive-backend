@@ -481,7 +481,7 @@ def mark_deterministic_application(trace: Any, application: Any) -> dict[str, An
         or len(span_ids) != len(spans)
         or not all(
             isinstance(span_id, str)
-            and re.fullmatch(re.escape(plan_id) + r"\\.span_[0-9]{2}", span_id)
+            and re.fullmatch(re.escape(plan_id) + r"\.span_[0-9]{2}", span_id)
             for span_id in span_ids
         )
         or len(set(span_ids)) != len(span_ids)
@@ -752,7 +752,7 @@ def validate_trace(trace: Any) -> dict[str, Any]:
             or len(set(trace["deterministic_application_evidence_span_ids"])) != len(trace["deterministic_application_evidence_span_ids"])
             or any(
                 not isinstance(span_id, str)
-                or not re.fullmatch(re.escape(deterministic_plan_id) + r"\\.span_[0-9]{2}", span_id)
+                or not re.fullmatch(re.escape(deterministic_plan_id) + r"\.span_[0-9]{2}", span_id)
                 for span_id in trace["deterministic_application_evidence_span_ids"]
             )
             or len(trace["deterministic_application_evidence_span_ids"]) != trace.get("deterministic_application_span_count")
