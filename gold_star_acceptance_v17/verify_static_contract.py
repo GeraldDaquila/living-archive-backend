@@ -34,6 +34,7 @@ required_sql = {
     "auth helper serializes against disable": "FOR SHARE" in SQL,
     "worker receives schema usage": "GRANT USAGE ON SCHEMA public TO %I" in SQL,
     "definer can grant schema usage": "GRANT USAGE ON SCHEMA public TO gold_star_ledger_owner WITH GRANT OPTION" in SQL,
+    "definer can read inserted event keys": "GRANT SELECT, INSERT ON TABLE public.gold_star_adjudication_events TO gold_star_ledger_owner" in SQL,
     "function owner and schema owner separated": "ALTER FUNCTION public.claim_gold_star_adjudication_jobs(INTEGER, INTEGER) OWNER TO gold_star_ledger_owner" in SQL and "ALTER SCHEMA public OWNER TO gold_star_ledger_schema_owner" in SQL,
     "all five protected tables transferred": all(f"OWNER TO gold_star_ledger_schema_owner" in SQL for f in ["gold_star_adjudication_jobs", "gold_star_adjudication_events", "gold_star_adjudication_results", "provider_capacity_reservations", "gold_star_worker_principals"]),
     "security definer search paths exclude writable public schema": "SET search_path = pg_catalog, public" not in SQL and SQL.count("SET search_path = pg_catalog") == 6,
