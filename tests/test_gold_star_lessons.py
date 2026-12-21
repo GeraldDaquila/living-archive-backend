@@ -331,9 +331,11 @@ def test_cross_question_gold_star_contribution_abstains_on_unreviewed_scale_rela
 
 def test_deterministic_fallback_contribution_requires_explicit_capability():
     import copy
+    from gold_star_deterministic_composition import supported_reasoning_families
     target = next(
         item for item in lessons._LESSONS
         if item["runtime_transfer"] and item.get("deterministic_fallback_eligible")
+        and item.get("reasoning_family") in supported_reasoning_families()
     )
     eligible = copy.deepcopy(target)
     ineligible = copy.deepcopy(target)
