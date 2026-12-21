@@ -641,6 +641,15 @@ def test_recovery_invalidates_old_claim_capability(database):
     assert database.execute(
         "SELECT public.recover_expired_gold_star_adjudication_leases()"
     ).fetchone()[0] == 1
+    # Recovery applies bounded backoff; advance this isolated test job to readiness.
+    database.execute(
+        """
+        UPDATE public.gold_star_adjudication_jobs
+        SET available_at = clock_timestamp()
+        WHERE job_id = %s
+        """,
+        (job_id,),
+    )
     second_claim = _claim_v2_as_worker(database, job_id)
     assert second_claim is not None
     new_token = second_claim[1]
