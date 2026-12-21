@@ -55,6 +55,7 @@ required_tests = {
     "column ACL mutation uses DBA fixture connection": 'url("BOOTSTRAP_DATABASE_URL")' in TESTS,
     "disable-versus-completion concurrency regression": "test_disable_waits_for_inflight_completion" in TESTS,
     "concurrency test verifies exact PostgreSQL blocker": "pg_blocking_pids(activity.pid)" in TESTS and "worker_pid in wait_state[1]" in TESTS and "observed_expected_blocker" in TESTS,
+    "concurrency failure path releases worker transaction": "finally:\n                # Always release the worker" in TESTS and "worker_conn.commit()" in TESTS,
 }
 required_bootstrap = {
     "uses canonical 0001 and 0002": '"0001_gold_star_adjudication_ledger.sql"' in BOOTSTRAP and '"0002_gold_star_queue_operations.sql"' in BOOTSTRAP,
