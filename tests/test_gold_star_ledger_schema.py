@@ -519,3 +519,171 @@ def test_capacity_reservation_rejects_conflicting_id_reuse(database):
         "SELECT finalize_provider_capacity_reservation(%s, 'released')",
         (reservation_id,),
     )
+
+
+def _claim_v2_as_worker(connection, job_id=None):
+    if job_id is not None:
+        # The job is prepared by the migration-owner test connection.
+        pass
+    connection.execute("SET ROLE gold_star_worker")
+    try:
+        row = connection.execute(
+            "SELECT job_id, claim_token FROM public.claim_gold_star_adjudication_jobs_v2(1, 60)"
+        ).fetchone()
+        return row
+    finally:
+        connection.execute("RESET ROLE")
+
+
+def test_worker_role_has_no_direct_table_access(database):
+    database.execute("SET ROLE gold_star_worker")
+    try:
+        with pytest.raises(errors.InsufficientPrivilege):
+            database.execute(
+                "SELECT count(*) FROM public.gold_star_adjudication_jobs"
+            ).fetchone()
+    finally:
+        database.execute("RESET ROLE")
+
+
+def test_worker_role_cannot_call_legacy_caller_asserted_claim(database):
+    database.execute("SET ROLE gold_star_worker")
+    try:
+        with pytest.raises(errors.InsufficientPrivilege):
+            database.execute(
+                "SELECT * FROM public.claim_gold_star_adjudication_jobs(%s, 1, 60)",
+                (uuid.uuid4(),),
+            ).fetchall()
+    finally:
+        database.execute("RESET ROLE")
+
+
+def test_v2_claim_returns_random_capability_and_stores_only_hash(database):
+    job_id = _insert_job(database)
+    row = _claim_v2_as_worker(database, job_id)
+    assert row is not None
+    assert row[0] == job_id
+    token = row[1]
+    assert isinstance(token, str) and len(token) == 64
+    stored_hash = database.execute(
+        "SELECT claim_token_hash FROM public.gold_star_adjudication_jobs WHERE job_id = %s",
+        (job_id,),
+    ).fetchone()[0]
+    assert stored_hash is not None
+    assert bytes(stored_hash) != token.encode("utf-8")
+    matches = database.execute(
+        "SELECT public.digest(convert_to(%s, 'UTF8'), 'sha256') = %s",
+        (token, stored_hash),
+    ).fetchone()[0]
+    assert matches is True
+
+
+def test_v2_completion_rejects_forged_claim_token(database):
+    job_id = _insert_job(database)
+    row = _claim_v2_as_worker(database, job_id)
+    assert row is not None
+    database.execute("SET ROLE gold_star_worker")
+    try:
+        with pytest.raises(errors.RaiseException, match="job_lease_not_owned"):
+            database.execute(
+                """
+                SELECT public.complete_gold_star_adjudication_job_v2(
+                    %s, %s, %s, 'v1', 'adjudicated_selected', ARRAY['lesson-a']
+                )
+                """,
+                (job_id, "0" * 64, uuid.uuid4()),
+            )
+    finally:
+        database.execute("RESET ROLE")
+
+
+def test_v2_completion_rejects_expired_lease(database):
+    job_id = _insert_job(database)
+    row = _claim_v2_as_worker(database, job_id)
+    assert row is not None
+    token = row[1]
+    database.execute(
+        """
+        UPDATE public.gold_star_adjudication_jobs
+        SET lease_expires_at = clock_timestamp() - interval '1 second'
+        WHERE job_id = %s
+        """,
+        (job_id,),
+    )
+    database.execute("SET ROLE gold_star_worker")
+    try:
+        with pytest.raises(errors.RaiseException, match="job_lease_not_owned"):
+            database.execute(
+                """
+                SELECT public.complete_gold_star_adjudication_job_v2(
+                    %s, %s, %s, 'v1', 'adjudicated_selected', ARRAY['lesson-a']
+                )
+                """,
+                (job_id, token, uuid.uuid4()),
+            )
+    finally:
+        database.execute("RESET ROLE")
+
+
+def test_recovery_invalidates_old_claim_capability(database):
+    job_id = _insert_job(database)
+    first_claim = _claim_v2_as_worker(database, job_id)
+    assert first_claim is not None
+    old_token = first_claim[1]
+    database.execute(
+        """
+        UPDATE public.gold_star_adjudication_jobs
+        SET lease_expires_at = clock_timestamp() - interval '1 second'
+        WHERE job_id = %s
+        """,
+        (job_id,),
+    )
+    assert database.execute(
+        "SELECT public.recover_expired_gold_star_adjudication_leases()"
+    ).fetchone()[0] == 1
+    second_claim = _claim_v2_as_worker(database, job_id)
+    assert second_claim is not None
+    new_token = second_claim[1]
+    assert new_token != old_token
+    database.execute("SET ROLE gold_star_worker")
+    try:
+        with pytest.raises(errors.RaiseException, match="job_lease_not_owned"):
+            database.execute(
+                """
+                SELECT public.complete_gold_star_adjudication_job_v2(
+                    %s, %s, %s, 'v1', 'adjudicated_selected', ARRAY['lesson-a']
+                )
+                """,
+                (job_id, old_token, uuid.uuid4()),
+            )
+    finally:
+        database.execute("RESET ROLE")
+
+
+def test_v2_completion_accepts_current_unexpired_capability(database):
+    job_id = _insert_job(database)
+    row = _claim_v2_as_worker(database, job_id)
+    assert row is not None
+    token = row[1]
+    database.execute("SET ROLE gold_star_worker")
+    try:
+        completed = database.execute(
+            """
+            SELECT public.complete_gold_star_adjudication_job_v2(
+                %s, %s, %s, 'v1', 'adjudicated_selected', ARRAY['lesson-a']
+            )
+            """,
+            (job_id, token, uuid.uuid4()),
+        ).fetchone()[0]
+        assert completed is True
+    finally:
+        database.execute("RESET ROLE")
+    state, token_hash = database.execute(
+        """
+        SELECT adjudication_state, claim_token_hash
+        FROM public.gold_star_adjudication_jobs WHERE job_id = %s
+        """,
+        (job_id,),
+    ).fetchone()
+    assert state == "adjudicated_selected"
+    assert token_hash is None
