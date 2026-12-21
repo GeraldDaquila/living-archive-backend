@@ -1,9 +1,10 @@
-"""Constitutional structural lessons derived from every owner-approved Gold Star.
+"""Constitutional structural lessons derived from capability-authorized Gold Stars.
 
-Every admitted Gold Star contributes bounded structural discipline to novel
-same-theme/family answers. Exact-answer authority, doorway authority, and
-deterministic fallback remain separate capabilities. Frozen answers, factual
-claims, examples, citations, and doorways are never transferred across questions.
+Only records explicitly authorized as active quality contributors may inform
+novel same-theme/family answers. Exact-answer authority, active contribution,
+doorway authority, and deterministic fallback remain separate capabilities.
+Frozen answers, factual claims, examples, citations, and doorways are never
+transferred across questions.
 """
 from __future__ import annotations
 
@@ -196,6 +197,15 @@ def validate_learning_integrity(
         if not isinstance(record.get("runtime_transfer"), bool):
             raise GoldStarRegistryIntegrityError(
                 f"Approved Gold Star {benchmark_id} must explicitly declare runtime_transfer."
+            )
+        capabilities = record.get("gold_star_capabilities")
+        if (
+            not isinstance(capabilities, dict)
+            or not isinstance(capabilities.get("active_quality_contributor"), bool)
+            or capabilities["active_quality_contributor"] is not record.get("runtime_transfer")
+        ):
+            raise GoldStarRegistryIntegrityError(
+                f"Approved Gold Star {benchmark_id} has inconsistent active-contribution authority."
             )
         legacy = record.get("legacy_approval_grandfathered") is True
         if not legacy:
@@ -434,18 +444,16 @@ def _load_lessons() -> List[Dict[str, Any]]:
         if not gold_star_quality_admitted(record):
             continue
         # All explicitly approved Gold Stars belong to the one constitutional
-        # inventory. Relevance and abstention rules, not subsystem labels,
-        # govern whether a lesson contributes to a particular visitor question.
+        # inventory. The explicit active_quality_contributor/runtime_transfer
+        # capability pair governs whether a record may contribute across questions.
         benchmark_id = str(record.get("benchmark_id") or "").strip()
         query = str(record.get("query") or "").strip()
         if not benchmark_id or not query or benchmark_id in seen:
             continue
-        # Every owner-approved Gold Star is a structural-learning exemplar.
-        # Legacy flags such as standalone_response_quality_exemplar,
-        # active_quality_contributor=false, and runtime_transfer=false were
-        # island-era switches; they cannot revoke the defining capability of an
-        # approved Gold Star. Derive the lesson from reviewed registry metadata,
-        # using the older qualitative-review ledger as an enrichment overlay.
+        # Approval places a record in the canonical inventory; it does not
+        # grant cross-question contribution. Preserve the explicit capability
+        # pair from the canonical registry. The older qualitative-review ledger
+        # is an enrichment overlay, never a substitute for that authorization.
         variants = record.get("related_question_variants") or []
         if not isinstance(variants, list):
             variants = []
@@ -544,10 +552,13 @@ def _load_lessons() -> List[Dict[str, Any]]:
             "assertions": assertions,
             "terms": _tokens(query + " " + str(record.get("known_theme") or "")
                              + " " + " ".join(str(v) for v in variants if isinstance(v, str))),
-            # Structural learning is intrinsic to every admitted Gold Star.
-            # Exact-answer, doorway, and deterministic-fallback rights remain
-            # independent and retain their existing explicit authority checks.
-            "runtime_transfer": True,
+            # Cross-question transfer requires explicit, consistent registry
+            # authorization. Exact-only records remain loadable for exact lookup
+            # through exact_answer_authority, but cannot enter transfer pools.
+            "runtime_transfer": (
+                record.get("runtime_transfer") is True
+                and capabilities.get("active_quality_contributor") is True
+            ),
             "deterministic_fallback_eligible": bool(capabilities.get("deterministic_fallback_eligible")),
             "exact_answer_authority": bool(capabilities.get("exact_answer_authority")),
             "reasoning_family": reasoning_family,
