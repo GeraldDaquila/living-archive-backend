@@ -47,6 +47,11 @@ BEGIN
     IF schema_owner_oid IS NULL THEN
         RAISE EXCEPTION 'dba_preprovisioned_schema_owner_role_missing_or_invalid';
     END IF;
+    IF NOT pg_catalog.has_database_privilege(
+        'gold_star_ledger_schema_owner', pg_catalog.current_database(), 'CREATE'
+    ) THEN
+        RAISE EXCEPTION 'schema_owner_requires_temporary_database_create';
+    END IF;
 
     SELECT oid INTO admin_oid FROM pg_catalog.pg_roles
      WHERE rolname = 'gold_star_ledger_admin' AND NOT rolcanlogin
