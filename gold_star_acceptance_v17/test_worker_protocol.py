@@ -395,24 +395,23 @@ def test_disable_waits_for_inflight_completion_and_then_preserves_terminal_resul
 
                 deadline = time.monotonic() + 10
                 observed_expected_blocker = False
+                last_wait_state = None
                 with psycopg.connect(url("MIGRATION_DATABASE_URL"), autocommit=True) as observer:
                     while time.monotonic() < deadline:
                         wait_state = observer.execute(
-                            """SELECT activity.wait_event_type,
+                            """SELECT activity.state,
+                                      activity.wait_event_type,
+                                      activity.pid,
                                       pg_catalog.pg_blocking_pids(activity.pid)
                                  FROM pg_catalog.pg_stat_activity AS activity
                                 WHERE activity.application_name = %s
                                   AND activity.usename = 'ledger_admin_login'
-                                  AND activity.state = 'active'
                                 ORDER BY activity.query_start DESC
                                 LIMIT 1""",
                             (disable_application_name,),
                         ).fetchone()
-                        if (
-                            wait_state
-                            and wait_state[0] == "Lock"
-                            and worker_pid in wait_state[1]
-                        ):
+                        last_wait_state = wait_state
+                        if wait_state and worker_pid in wait_state[3]:
                             observed_expected_blocker = True
                             break
                         time.sleep(0.05)
@@ -423,7 +422,8 @@ def test_disable_waits_for_inflight_completion_and_then_preserves_terminal_resul
                 worker_conn.commit()
 
             assert observed_expected_blocker, (
-                "disablement was not observed waiting on the worker completion transaction"
+                "disablement was not observed blocked by the worker completion transaction; "
+                f"worker_pid={worker_pid}, last_wait_state={last_wait_state!r}"
             )
             assert future.result(timeout=10) is True
     finally:
