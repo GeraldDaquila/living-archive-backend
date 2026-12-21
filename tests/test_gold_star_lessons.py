@@ -352,6 +352,31 @@ def test_deterministic_fallback_contribution_requires_explicit_capability():
         lessons._LESSONS = original
 
 
+
+def test_deterministic_fallback_abstains_on_unsupported_exact_family_without_fuzzy_substitution():
+    import copy
+    from gold_star_deterministic_composition import supported_reasoning_families
+
+    unsupported = next(
+        item for item in lessons._LESSONS
+        if item.get("deterministic_fallback_eligible")
+        and item.get("reasoning_family") not in supported_reasoning_families()
+    )
+    supported = next(
+        item for item in lessons._LESSONS
+        if item.get("deterministic_fallback_eligible")
+        and item.get("reasoning_family") in supported_reasoning_families()
+    )
+    exact_unsupported = copy.deepcopy(unsupported)
+    fuzzy_supported = copy.deepcopy(supported)
+    fuzzy_supported["query"] = "A deliberately different question that must not replace an exact match."
+    original = lessons._LESSONS
+    try:
+        lessons._LESSONS = [exact_unsupported, fuzzy_supported]
+        assert lessons.deterministic_fallback_contribution(unsupported["query"]) is None
+    finally:
+        lessons._LESSONS = original
+
 def test_deterministic_fallback_guidance_never_appends_lesson_text_to_the_conclusion():
     target = next(
         item for item in lessons._LESSONS

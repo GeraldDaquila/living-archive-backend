@@ -16,6 +16,23 @@ ETHICAL = {
 }
 
 
+
+def test_deterministic_renderer_families_are_explicitly_registered():
+    from gold_star_deterministic_composition import supported_reasoning_families
+    from gold_star_lessons import _LESSONS
+
+    supported = supported_reasoning_families()
+    eligible_families = {
+        item["reasoning_family"] for item in _LESSONS
+        if item.get("deterministic_fallback_eligible")
+    }
+    assert supported
+    assert supported <= eligible_families
+    assert supported == {
+        "ethical_tradeoff_and_conflicting_harms",
+        "stakeholder_tradeoffs",
+    }
+
 def test_deterministic_plan_applies_discipline_and_abstention_boundary_without_copying_lesson():
     result = compose_deterministic_gold_star_response(
         "A neighborhood group must choose between two options that protect different interests. How should it decide?",
