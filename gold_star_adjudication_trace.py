@@ -15,7 +15,7 @@ from typing import Any, Mapping
 import re
 from contextvars import ContextVar
 
-VERSION = "1.2"
+VERSION = "1.3"
 REQUEST_LEDGER_VERSION = "2"
 MAX_CANDIDATES = 4
 _SELECTION_STATES = {"not_applicable", "not_observed", "provider_reported_selected", "provider_reported_rejected_all", "deterministic_renderer_selected", "human_reviewed_selected", "human_reviewed_rejected"}
@@ -750,12 +750,13 @@ def validate_trace(trace: Any) -> dict[str, Any]:
             or not isinstance(trace.get("deterministic_application_evidence_span_ids"), list)
             or not trace["deterministic_application_evidence_span_ids"]
             or len(trace["deterministic_application_evidence_span_ids"]) > 16
-            or len(set(trace["deterministic_application_evidence_span_ids"])) != len(trace["deterministic_application_evidence_span_ids"])
-            or any(
-                not isinstance(span_id, str)
-                or not re.fullmatch(re.escape(deterministic_plan_id) + r"\.span_[0-9]{2}", span_id)
+            or not all(
+                isinstance(span_id, str)
+                and re.fullmatch(re.escape(deterministic_plan_id) + r"\.span_[0-9]{2}", span_id)
                 for span_id in trace["deterministic_application_evidence_span_ids"]
             )
+            or len(set(trace["deterministic_application_evidence_span_ids"])) != len(trace["deterministic_application_evidence_span_ids"])
+            or deterministic_plan_id.rsplit("_v", 1)[-1] != trace["deterministic_application_plan_version"]
             or len(trace["deterministic_application_evidence_span_ids"]) != trace.get("deterministic_application_span_count")
             or evidence_ids != [deterministic_candidate_id]
             or type(trace.get("deterministic_application_span_count")) is not int
