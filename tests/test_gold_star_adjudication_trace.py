@@ -22,6 +22,22 @@ def _contribution():
     }
 
 
+def _registered_spans():
+    from gold_star_deterministic_composition import compose_deterministic_gold_star_response
+    application = compose_deterministic_gold_star_response(
+        "How should stakeholders handle conflicting obligations?",
+        {
+            "benchmark_id": "lesson-one",
+            "reasoning_family": "stakeholder_tradeoffs",
+            "discipline": "obligations rights burdens power asymmetries trade-offs review",
+            "abstention_boundary": "equal consideration equal outcomes",
+            "authority_mode": "deterministic_structural_guidance_only",
+        },
+    )
+    assert application is not None
+    return application["application_evidence_spans"], application["application_evidence_span_ids"]
+
+
 def test_candidate_retrieval_is_not_reported_as_selection_or_application():
     result = trace.build_adjudication_trace(_contribution())
     assert result["state"] == "candidates_supplied"
@@ -66,8 +82,8 @@ def test_deterministic_renderer_application_is_distinct_from_provider_adjudicati
         "reasoning_family": "stakeholder_tradeoffs",
         "plan_id": "stakeholder_tradeoffs_v1",
         "plan_version": "1",
-        "application_evidence_spans": ["First structural span.", "Second structural span."],
-        "application_evidence_span_ids": ["stakeholder_tradeoffs_v1.span_01", "stakeholder_tradeoffs_v1.span_02"],
+        "application_evidence_spans": _registered_spans()[0],
+        "application_evidence_span_ids": _registered_spans()[1],
         "abstention_boundary_applied": True,
     }
     applied = trace.mark_deterministic_application(initial, application)
@@ -111,7 +127,7 @@ def test_deterministic_renderer_rejects_missing_duplicate_and_mismatched_span_id
         "benchmark_id": "lesson-one",
         "plan_id": "stakeholder_tradeoffs_v1",
         "plan_version": "1",
-        "application_evidence_spans": ["First span.", "Second span."],
+        "application_evidence_spans": _registered_spans()[0],
         "abstention_boundary_applied": True,
     }
     for span_ids in (
@@ -134,7 +150,7 @@ def test_deterministic_renderer_application_fails_closed_without_candidate_or_sp
     missing_candidate = trace.mark_deterministic_application(initial, {
         "benchmark_id": "",
         "plan_id": "stakeholder_tradeoffs_v1",
-        "application_evidence_spans": ["A span."],
+        "application_evidence_spans": _registered_spans()[0],
         "abstention_boundary_applied": True,
     })
     assert missing_candidate["selection"] == "not_observed"
@@ -225,8 +241,8 @@ def test_trace_validation_rejects_deterministic_retention_without_matching_appli
         "reasoning_family": "stakeholder_tradeoffs",
         "plan_id": "stakeholder_tradeoffs_v1",
         "plan_version": "1",
-        "application_evidence_spans": ["A structural span."],
-        "application_evidence_span_ids": ["stakeholder_tradeoffs_v1.span_01"],
+        "application_evidence_spans": _registered_spans()[0],
+        "application_evidence_span_ids": _registered_spans()[1],
         "abstention_boundary_applied": True,
     })
     invalid_without_disposition = {
