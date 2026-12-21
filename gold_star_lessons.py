@@ -587,6 +587,7 @@ def select_lesson_candidates(
     query: str,
     *,
     required_capability: Optional[str] = None,
+    allowed_reasoning_families: Optional[set[str]] = None,
     limit: int = 3,
 ) -> List[Dict[str, Any]]:
     """Preserve proven lexical rankings; use semantic retrieval for missed paraphrases.
@@ -615,6 +616,16 @@ def select_lesson_candidates(
         if _normalized_phrase(x["query"]) == normalized and eligible(x)
     ]
     if exact:
+        # Deterministic callers may restrict the renderer families. Exact
+        # matches remain exclusive: if the exact approved record has no
+        # supported plan, abstain rather than substitute a fuzzy analogue.
+        if allowed_reasoning_families is not None:
+            exact = [
+                item for item in exact
+                if str(item.get("reasoning_family") or "") in allowed_reasoning_families
+            ]
+            if not exact:
+                return []
         # "exact" describes a normalized-question retrieval match, not frozen
         # answer delivery permission. The latter remains the independent
         # exact_answer_authority capability carried in the candidate payload.
@@ -631,6 +642,13 @@ def select_lesson_candidates(
         return []
 
     candidates = [x for x in _LESSONS if x["runtime_transfer"] and eligible(x)]
+    if allowed_reasoning_families is not None:
+        # Apply the deterministic renderer boundary before policy selection,
+        # lexical scoring, semantic recovery, and the final result limit.
+        candidates = [
+            item for item in candidates
+            if str(item.get("reasoning_family") or "") in allowed_reasoning_families
+        ]
 
     # Broad local-to-institutional/social relationship prompts are a distinct
     # cross-scale inquiry. Do not let a nearby stewardship or intergenerational
@@ -993,6 +1011,7 @@ def select_lesson(
     query: str,
     *,
     required_capability: Optional[str] = None,
+    allowed_reasoning_families: Optional[set[str]] = None,
 ) -> Optional[Dict[str, Any]]:
     """Return one structural candidate without conflating retrieval with answer authority.
 
@@ -1003,7 +1022,10 @@ def select_lesson(
     Their legacy ranking score remains the fuzzy ceiling for compatibility.
     """
     candidates = select_lesson_candidates(
-        query, required_capability=required_capability, limit=1
+        query,
+        required_capability=required_capability,
+        allowed_reasoning_families=allowed_reasoning_families,
+        limit=1,
     )
     if not candidates:
         return None
@@ -1256,7 +1278,15 @@ def deterministic_fallback_contribution(query: str) -> Optional[Dict[str, Any]]:
     if exact:
         if len(exact) != 1 or not exact[0].get("deterministic_fallback_eligible"):
             return None
-    selected = select_lesson(query, required_capability="deterministic_fallback_eligible")
+    # The deterministic selector may only nominate lessons for which this
+    # renderer has an explicitly reviewed composition plan. Ordinary Gold Star
+    # retrieval remains unrestricted and unchanged.
+    from gold_star_deterministic_composition import supported_reasoning_families
+    selected = select_lesson(
+        query,
+        required_capability="deterministic_fallback_eligible",
+        allowed_reasoning_families=supported_reasoning_families(),
+    )
     if not selected:
         return None
     score = float(selected.get("score") or 0.0)

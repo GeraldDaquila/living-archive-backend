@@ -47,6 +47,11 @@ _PLANS = {
 }
 
 
+def supported_reasoning_families() -> frozenset[str]:
+    """Return the exact reasoning families with registered deterministic plans."""
+    return frozenset(_PLANS)
+
+
 def compose_deterministic_gold_star_response(
     query: str,
     contribution: Any,
