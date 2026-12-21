@@ -54,9 +54,10 @@ def test_structural_change_gold_star_contributes_bounded_discipline_only():
     assert active is not None
     assert active["benchmark_id"] == BENCHMARK_ID
     assert active["authority_mode"] == "structural_guidance_only"
-    assert deterministic is not None
-    assert deterministic["benchmark_id"] == BENCHMARK_ID
-    assert deterministic["authority_mode"] == "deterministic_structural_guidance_only"
+    # The structural-change family has no registered deterministic renderer.
+    # Its exact/active structural contribution remains valid, but deterministic
+    # composition must abstain rather than borrow a different family's plan.
+    assert deterministic is None
 
 
 def test_frontend_renders_registry_authored_doorway_rationale():
