@@ -341,7 +341,7 @@ $complete$;
 
 -- SECURITY DEFINER routines run as a dedicated NOLOGIN, non-superuser owner.
 -- Its table rights are limited to the queue and append-only result/event writes.
-GRANT USAGE ON SCHEMA public TO gold_star_ledger_owner;
+GRANT USAGE ON SCHEMA public TO gold_star_ledger_owner, gold_star_worker;
 -- PostgreSQL requires the new function owner to have CREATE on the containing
 -- schema during ALTER FUNCTION OWNER. Remove this temporary privilege directly
 -- after ownership transfer.
