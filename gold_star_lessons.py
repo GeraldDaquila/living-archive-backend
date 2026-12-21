@@ -1225,7 +1225,10 @@ def active_quality_contribution(query: str) -> Optional[Dict[str, Any]]:
     present_moment = _present_moment_structural_candidate(query)
     if present_moment is not None:
         return present_moment
-    candidates = select_lesson_candidates(query, limit=4)
+    candidates = [
+        item for item in select_lesson_candidates(query, limit=4)
+        if item.get("runtime_transfer") is True
+    ]
     if not candidates:
         return None
     # Ordinary retrieval retains its three-candidate compatibility budget.
