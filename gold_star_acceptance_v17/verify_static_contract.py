@@ -17,6 +17,7 @@ required_sql = {
     "executor role preflight": "migration_executor_must_own_public_schema" in SQL,
     "separate schema owner preflight": "gold_star_ledger_schema_owner" in SQL and "migration_executor_schema_owner_membership_not_least_privilege" in SQL,
     "schema owner database CREATE preflight": "schema_owner_requires_temporary_database_create" in SQL,
+    "executor database CREATE preflight": "migration_executor_requires_temporary_database_create" in SQL,
     "legacy claim function ownership preflight": "migration_executor_must_own_legacy_claim_function" in SQL,
     "legacy completion function ownership preflight": "migration_executor_must_own_legacy_completion_function" in SQL,
     "no unsupported pg_has_role privilege mode": "SET WITH ADMIN OPTION" not in SQL,
