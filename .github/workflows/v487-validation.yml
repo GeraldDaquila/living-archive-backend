@@ -9,6 +9,10 @@ on:
         default: false
         type: boolean
   pull_request:
+    paths-ignore:
+      - "migrations/**"
+      - "tests/test_gold_star_ledger_schema.py"
+      - ".github/workflows/gold-star-ledger-schema.yml"
   push:
     branches:
       - main

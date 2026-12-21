@@ -8,6 +8,10 @@ on:
   pull_request:
     branches:
       - main
+    paths-ignore:
+      - "migrations/**"
+      - "tests/test_gold_star_ledger_schema.py"
+      - ".github/workflows/gold-star-ledger-schema.yml"
 
 jobs:
   provider-health:

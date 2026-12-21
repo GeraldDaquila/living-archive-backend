@@ -5,6 +5,10 @@ on:
     branches: [fix/institutional-learning-transport-recovery-20261121]
   pull_request:
     branches: [main]
+    paths-ignore:
+      - "migrations/**"
+      - "tests/test_gold_star_ledger_schema.py"
+      - ".github/workflows/gold-star-ledger-schema.yml"
 
 permissions:
   contents: read
