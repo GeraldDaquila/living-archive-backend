@@ -54,6 +54,23 @@ def supported_reasoning_families() -> frozenset[str]:
     return frozenset(_PLANS)
 
 
+def validate_registered_evidence_reference(plan_id: Any, plan_version: Any, span_ids: Any, spans: Any) -> bool:
+    """Verify evidence identifiers and span text against the registered plan."""
+    if not isinstance(plan_id, str) or not isinstance(plan_version, str):
+        return False
+    if not isinstance(span_ids, list) or not isinstance(spans, list):
+        return False
+    matching = [
+        plan for plan in _PLANS.values()
+        if plan.get("plan_id") == plan_id and plan.get("plan_version") == plan_version
+    ]
+    if len(matching) != 1:
+        return False
+    registered_spans = [span for span in matching[0]["response"].split("\\n\\n") if span.strip()]
+    registered_ids = [f"{plan_id}.span_{index:02d}" for index in range(1, len(registered_spans) + 1)]
+    return bool(registered_spans) and span_ids == registered_ids and spans == registered_spans
+
+
 def compose_deterministic_gold_star_response(
     query: str,
     contribution: Any,
