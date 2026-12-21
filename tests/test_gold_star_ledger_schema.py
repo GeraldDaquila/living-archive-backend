@@ -711,3 +711,44 @@ def test_v2_completion_accepts_current_unexpired_capability(database):
     ).fetchone()
     assert state == "adjudicated_selected"
     assert token_hash is None
+
+
+def test_security_definer_functions_use_non_superuser_no_login_owner(database):
+    rows = database.execute(
+        """
+        SELECT p.proname, r.rolcanlogin, r.rolsuper, r.rolcreatedb,
+               r.rolcreaterole, r.rolbypassrls
+        FROM pg_catalog.pg_proc AS p
+        JOIN pg_catalog.pg_namespace AS n ON n.oid = p.pronamespace
+        JOIN pg_catalog.pg_roles AS r ON r.oid = p.proowner
+        WHERE n.nspname = 'public'
+          AND p.proname IN (
+              'recover_expired_gold_star_adjudication_leases',
+              'claim_gold_star_adjudication_jobs_v2',
+              'complete_gold_star_adjudication_job_v2'
+          )
+        """
+    ).fetchall()
+    assert len(rows) == 3
+    for _name, can_login, is_superuser, can_createdb, can_createrole, bypass_rls in rows:
+        assert can_login is False
+        assert is_superuser is False
+        assert can_createdb is False
+        assert can_createrole is False
+        assert bypass_rls is False
+
+
+def test_claim_token_hash_must_match_claimed_state(database):
+    job_id = _insert_job(database)
+    with pytest.raises(errors.CheckViolation):
+        database.execute(
+            """
+            UPDATE public.gold_star_adjudication_jobs
+            SET adjudication_state = 'claimed',
+                claimed_at = now(),
+                lease_expires_at = now() + interval '1 minute',
+                worker_id = %s
+            WHERE job_id = %s
+            """,
+            (uuid.uuid4(), job_id),
+        )
