@@ -372,6 +372,9 @@ GRANT INSERT ON TABLE
     public.gold_star_adjudication_results,
     public.gold_star_adjudication_events
     TO gold_star_ledger_owner;
+-- Data-modifying CTEs read the returned job_id from event inserts.
+GRANT SELECT (job_id) ON TABLE public.gold_star_adjudication_events
+    TO gold_star_ledger_owner;
 
 ALTER FUNCTION public.recover_expired_gold_star_adjudication_leases()
     OWNER TO gold_star_ledger_owner;
