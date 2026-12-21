@@ -31,6 +31,7 @@ required_sql = {
     "legacy worker identity overload removed": "DROP FUNCTION public.claim_gold_star_adjudication_jobs(UUID, INTEGER, INTEGER)" in SQL,
     "ACL normalization present": "normalize_function_acls" in SQL,
     "disable revokes active leases": "worker_disabled_claim_revoked" in SQL and "claim_token = NULL" in SQL,
+    "disable revocation preserves constrained error class": "last_error_class = NULL" in SQL and "last_error_class = 'worker_disabled'" not in SQL,
     "auth helper serializes against disable": "FOR SHARE" in SQL,
     "worker receives schema usage": "GRANT USAGE ON SCHEMA public TO %I" in SQL,
     "definer can grant schema usage": "GRANT USAGE ON SCHEMA public TO gold_star_ledger_owner WITH GRANT OPTION" in SQL,
