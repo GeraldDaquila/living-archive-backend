@@ -52,6 +52,20 @@ The durable record should contain only privacy-minimized operational metadata:
 
 Payload sufficient to adjudicate must be reconstructed from trusted, versioned, privacy-safe source records. If the current system cannot reconstruct the original question/answer and candidate evidence without storing content, the job must be marked not_eligible or insufficient_evidence; do not quietly store raw visitor text to make the workflow convenient. A separate consent/privacy review is required before retaining visitor content.
 
+For deterministic renderer applications, the trace must identify the registered plan ID, plan version, and stable evidence-span IDs (for example, `stakeholder_tradeoffs_v1.span_01`). Span IDs are references into the versioned renderer plan, not copied response text. The IDs must be unique, match the plan/version, and be validated against the actual registered plan before enqueue. A span count alone is not reconstructable evidence.
+
+The current migration 0001 job schema does not yet persist these deterministic reference fields, and the current enqueue function does not accept them. Therefore, validating them in request-local trace is not sufficient to make a deterministic application reconstructable after process restart. Before any enqueue integration, an additive migration must define a bounded, versioned evidence-reference package on the job record:
+
+- evidence_reference_kind: a closed enum distinguishing registered deterministic renderer evidence from provider-delivered or unavailable evidence;
+- deterministic_plan_id and deterministic_plan_version: nullable bounded identifiers, required only for the registered deterministic kind;
+- deterministic_evidence_span_ids: a bounded ordered array of unique stable IDs, required only for the registered deterministic kind;
+- deterministic_contribution_retained: a closed disposition (retained, not_retained, not_verified, or not_applicable), captured only after final visitor-boundary reconciliation.
+
+The database must enforce all-or-none consistency between kind, plan ID, version, span IDs, and retention disposition. A deterministic reference is enqueue-eligible only when the final visitor boundary confirms the registered renderer application and its evidence is retained in the delivered response. A safety replacement, unresolved recovery, missing span, altered span, or unknown plan must not be represented as retained. The enqueue function must independently validate field bounds and consistency; it must not trust a caller-provided boolean as proof of plan registration. The application-side renderer validator remains the source for exact registered plan membership, while the database enforces durable structural integrity.
+
+The enqueue API and idempotency comparison must include this evidence-reference package. A repeated idempotency key with different evidence-reference fields must fail as a payload conflict. No response text, visitor question, user/session identity, or content hash is required or permitted.
+
+
 ## 5. Idempotency and lifecycle
 
 Enqueue must be idempotent on (request_id, attempt_ordinal, adjudication_kind). A unique constraint prevents duplicate work for the same request attempt.
@@ -137,6 +151,10 @@ Use database constraints for state enums, candidate-count bounds, positive attem
 - Keep database access private to the Render region/network; do not open PostgreSQL to 0.0.0.0/0.
 - Store connection credentials only in Render-managed secret environment variables; never in Git, issue comments, logs, or tool output.
 - Use a least-privilege database role for the worker and a separate migration role where feasible.
+- Define a separate web-enqueue principal; it must not be the worker role, migration principal, table owner, or a superuser. It receives EXECUTE only on a narrowly scoped enqueue SECURITY DEFINER function and no direct ledger-table privileges. The enqueue function owner is a dedicated NOLOGIN role with only the column/table rights required to insert a job and its queued event, and a fixed pg_catalog-only search path with fully qualified application objects.
+- The worker role receives only the capability-based claim and completion functions. It must not receive enqueue, direct table, provider-capacity legacy-function, or migration privileges.
+- Do not grant enqueue EXECUTE until the actual Render web service database principal has been identified from approved configuration and its role attributes and memberships have been verified. Do not guess the role name or grant to PUBLIC.
+
 - Enable encrypted transport and verify TLS behavior.
 - Set bounded retention for job metadata and events; document deletion/retention policy.
 - Do not store raw prompts, answers, user identifiers, or provider secrets.

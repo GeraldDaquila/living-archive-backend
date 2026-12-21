@@ -1,9 +1,10 @@
-"""Constitutional structural lessons derived from every owner-approved Gold Star.
+"""Constitutional structural lessons derived from capability-authorized Gold Stars.
 
-Every admitted Gold Star contributes bounded structural discipline to novel
-same-theme/family answers. Exact-answer authority, doorway authority, and
-deterministic fallback remain separate capabilities. Frozen answers, factual
-claims, examples, citations, and doorways are never transferred across questions.
+Only records explicitly authorized as active quality contributors may inform
+novel same-theme/family answers. Exact-answer authority, active contribution,
+doorway authority, and deterministic fallback remain separate capabilities.
+Frozen answers, factual claims, examples, citations, and doorways are never
+transferred across questions.
 """
 from __future__ import annotations
 
@@ -196,6 +197,15 @@ def validate_learning_integrity(
         if not isinstance(record.get("runtime_transfer"), bool):
             raise GoldStarRegistryIntegrityError(
                 f"Approved Gold Star {benchmark_id} must explicitly declare runtime_transfer."
+            )
+        capabilities = record.get("gold_star_capabilities")
+        if (
+            not isinstance(capabilities, dict)
+            or not isinstance(capabilities.get("active_quality_contributor"), bool)
+            or capabilities["active_quality_contributor"] is not record.get("runtime_transfer")
+        ):
+            raise GoldStarRegistryIntegrityError(
+                f"Approved Gold Star {benchmark_id} has inconsistent active-contribution authority."
             )
         legacy = record.get("legacy_approval_grandfathered") is True
         if not legacy:
@@ -434,18 +444,16 @@ def _load_lessons() -> List[Dict[str, Any]]:
         if not gold_star_quality_admitted(record):
             continue
         # All explicitly approved Gold Stars belong to the one constitutional
-        # inventory. Relevance and abstention rules, not subsystem labels,
-        # govern whether a lesson contributes to a particular visitor question.
+        # inventory. The explicit active_quality_contributor/runtime_transfer
+        # capability pair governs whether a record may contribute across questions.
         benchmark_id = str(record.get("benchmark_id") or "").strip()
         query = str(record.get("query") or "").strip()
         if not benchmark_id or not query or benchmark_id in seen:
             continue
-        # Every owner-approved Gold Star is a structural-learning exemplar.
-        # Legacy flags such as standalone_response_quality_exemplar,
-        # active_quality_contributor=false, and runtime_transfer=false were
-        # island-era switches; they cannot revoke the defining capability of an
-        # approved Gold Star. Derive the lesson from reviewed registry metadata,
-        # using the older qualitative-review ledger as an enrichment overlay.
+        # Approval places a record in the canonical inventory; it does not
+        # grant cross-question contribution. Preserve the explicit capability
+        # pair from the canonical registry. The older qualitative-review ledger
+        # is an enrichment overlay, never a substitute for that authorization.
         variants = record.get("related_question_variants") or []
         if not isinstance(variants, list):
             variants = []
@@ -544,10 +552,13 @@ def _load_lessons() -> List[Dict[str, Any]]:
             "assertions": assertions,
             "terms": _tokens(query + " " + str(record.get("known_theme") or "")
                              + " " + " ".join(str(v) for v in variants if isinstance(v, str))),
-            # Structural learning is intrinsic to every admitted Gold Star.
-            # Exact-answer, doorway, and deterministic-fallback rights remain
-            # independent and retain their existing explicit authority checks.
-            "runtime_transfer": True,
+            # Cross-question transfer requires explicit, consistent registry
+            # authorization. Exact-only records remain loadable for exact lookup
+            # through exact_answer_authority, but cannot enter transfer pools.
+            "runtime_transfer": (
+                record.get("runtime_transfer") is True
+                and capabilities.get("active_quality_contributor") is True
+            ),
             "deterministic_fallback_eligible": bool(capabilities.get("deterministic_fallback_eligible")),
             "exact_answer_authority": bool(capabilities.get("exact_answer_authority")),
             "reasoning_family": reasoning_family,
@@ -587,6 +598,7 @@ def select_lesson_candidates(
     query: str,
     *,
     required_capability: Optional[str] = None,
+    allowed_reasoning_families: Optional[set[str]] = None,
     limit: int = 3,
 ) -> List[Dict[str, Any]]:
     """Preserve proven lexical rankings; use semantic retrieval for missed paraphrases.
@@ -615,6 +627,16 @@ def select_lesson_candidates(
         if _normalized_phrase(x["query"]) == normalized and eligible(x)
     ]
     if exact:
+        # Deterministic callers may restrict the renderer families. Exact
+        # matches remain exclusive: if the exact approved record has no
+        # supported plan, abstain rather than substitute a fuzzy analogue.
+        if allowed_reasoning_families is not None:
+            exact = [
+                item for item in exact
+                if str(item.get("reasoning_family") or "") in allowed_reasoning_families
+            ]
+            if not exact:
+                return []
         # "exact" describes a normalized-question retrieval match, not frozen
         # answer delivery permission. The latter remains the independent
         # exact_answer_authority capability carried in the candidate payload.
@@ -631,6 +653,13 @@ def select_lesson_candidates(
         return []
 
     candidates = [x for x in _LESSONS if x["runtime_transfer"] and eligible(x)]
+    if allowed_reasoning_families is not None:
+        # Apply the deterministic renderer boundary before policy selection,
+        # lexical scoring, semantic recovery, and the final result limit.
+        candidates = [
+            item for item in candidates
+            if str(item.get("reasoning_family") or "") in allowed_reasoning_families
+        ]
 
     # Broad local-to-institutional/social relationship prompts are a distinct
     # cross-scale inquiry. Do not let a nearby stewardship or intergenerational
@@ -993,6 +1022,7 @@ def select_lesson(
     query: str,
     *,
     required_capability: Optional[str] = None,
+    allowed_reasoning_families: Optional[set[str]] = None,
 ) -> Optional[Dict[str, Any]]:
     """Return one structural candidate without conflating retrieval with answer authority.
 
@@ -1003,7 +1033,10 @@ def select_lesson(
     Their legacy ranking score remains the fuzzy ceiling for compatibility.
     """
     candidates = select_lesson_candidates(
-        query, required_capability=required_capability, limit=1
+        query,
+        required_capability=required_capability,
+        allowed_reasoning_families=allowed_reasoning_families,
+        limit=1,
     )
     if not candidates:
         return None
@@ -1192,7 +1225,10 @@ def active_quality_contribution(query: str) -> Optional[Dict[str, Any]]:
     present_moment = _present_moment_structural_candidate(query)
     if present_moment is not None:
         return present_moment
-    candidates = select_lesson_candidates(query, limit=4)
+    candidates = [
+        item for item in select_lesson_candidates(query, limit=4)
+        if item.get("runtime_transfer") is True
+    ]
     if not candidates:
         return None
     # Ordinary retrieval retains its three-candidate compatibility budget.
@@ -1256,7 +1292,15 @@ def deterministic_fallback_contribution(query: str) -> Optional[Dict[str, Any]]:
     if exact:
         if len(exact) != 1 or not exact[0].get("deterministic_fallback_eligible"):
             return None
-    selected = select_lesson(query, required_capability="deterministic_fallback_eligible")
+    # The deterministic selector may only nominate lessons for which this
+    # renderer has an explicitly reviewed composition plan. Ordinary Gold Star
+    # retrieval remains unrestricted and unchanged.
+    from gold_star_deterministic_composition import supported_reasoning_families
+    selected = select_lesson(
+        query,
+        required_capability="deterministic_fallback_eligible",
+        allowed_reasoning_families=supported_reasoning_families(),
+    )
     if not selected:
         return None
     score = float(selected.get("score") or 0.0)

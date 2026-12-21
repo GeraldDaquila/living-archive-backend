@@ -13,6 +13,7 @@ from typing import Any, Dict, Optional
 _PLANS = {
     "ethical_tradeoff_and_conflicting_harms": {
         "plan_id": "ethical_tradeoff_v1",
+        "plan_version": "1",
         "discipline_terms": (
             "competing claims", "power", "irreversible harms",
             "defensible criteria", "acknowledge sacrifice", "burdens",
@@ -30,6 +31,7 @@ _PLANS = {
     },
     "stakeholder_tradeoffs": {
         "plan_id": "stakeholder_tradeoffs_v1",
+        "plan_version": "1",
         "discipline_terms": (
             "obligations", "rights", "burdens", "power asymmetries", "trade-offs", "review",
         ),
@@ -45,6 +47,28 @@ _PLANS = {
         ),
     },
 }
+
+
+def supported_reasoning_families() -> frozenset[str]:
+    """Return the exact reasoning families with registered deterministic plans."""
+    return frozenset(_PLANS)
+
+
+def validate_registered_evidence_reference(plan_id: Any, plan_version: Any, span_ids: Any, spans: Any) -> bool:
+    """Verify evidence identifiers and span text against the registered plan."""
+    if not isinstance(plan_id, str) or not isinstance(plan_version, str):
+        return False
+    if not isinstance(span_ids, list) or not isinstance(spans, list):
+        return False
+    matching = [
+        plan for plan in _PLANS.values()
+        if plan.get("plan_id") == plan_id and plan.get("plan_version") == plan_version
+    ]
+    if len(matching) != 1:
+        return False
+    registered_spans = [span for span in matching[0]["response"].split("\n\n") if span.strip()]
+    registered_ids = [f"{plan_id}.span_{index:02d}" for index in range(1, len(registered_spans) + 1)]
+    return bool(registered_spans) and span_ids == registered_ids and spans == registered_spans
 
 
 def compose_deterministic_gold_star_response(
@@ -74,8 +98,16 @@ def compose_deterministic_gold_star_response(
         "benchmark_id": benchmark_id,
         "reasoning_family": family,
         "plan_id": plan["plan_id"],
+        "plan_version": plan["plan_version"],
         "application_evidence_spans": [
             span for span in plan["response"].split("\n\n") if span.strip()
+        ],
+        "application_evidence_span_ids": [
+            f"{plan['plan_id']}.span_{index:02d}"
+            for index, span in enumerate(
+                (span for span in plan["response"].split("\n\n") if span.strip()),
+                start=1,
+            )
         ],
         "abstention_boundary_applied": True,
     }

@@ -56,7 +56,8 @@ def test_active_quality_contribution_exposes_candidate_comparison_fields_only(mo
     candidates = [
         {
             "benchmark_id": f"candidate-{i}", "score": 0.71 - i * 0.02,
-            "exact": False, "query": f"question {i}", "known_theme": f"theme {i}",
+            "exact": False, "runtime_transfer": True,
+            "query": f"question {i}", "known_theme": f"theme {i}",
             "reasoning_family": f"family {i}", "transferable_discipline": f"discipline {i}",
             "abstention_boundary": f"boundary {i}",
         }

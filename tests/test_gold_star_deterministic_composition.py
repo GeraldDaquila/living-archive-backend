@@ -16,6 +16,23 @@ ETHICAL = {
 }
 
 
+
+def test_deterministic_renderer_families_are_explicitly_registered():
+    from gold_star_deterministic_composition import supported_reasoning_families
+    from gold_star_lessons import _LESSONS
+
+    supported = supported_reasoning_families()
+    eligible_families = {
+        item["reasoning_family"] for item in _LESSONS
+        if item.get("deterministic_fallback_eligible")
+    }
+    assert supported
+    assert supported <= eligible_families
+    assert supported == {
+        "ethical_tradeoff_and_conflicting_harms",
+        "stakeholder_tradeoffs",
+    }
+
 def test_deterministic_plan_applies_discipline_and_abstention_boundary_without_copying_lesson():
     result = compose_deterministic_gold_star_response(
         "A neighborhood group must choose between two options that protect different interests. How should it decide?",
@@ -25,6 +42,10 @@ def test_deterministic_plan_applies_discipline_and_abstention_boundary_without_c
     assert result["plan_id"] == "ethical_tradeoff_v1"
     assert result["abstention_boundary_applied"] is True
     assert len(result["application_evidence_spans"]) == 2
+    assert result["plan_version"] == "1"
+    assert result["application_evidence_span_ids"] == [
+        "ethical_tradeoff_v1.span_01", "ethical_tradeoff_v1.span_02"
+    ]
     assert "false consensus" in result["response"]
     assert "least power" in result["response"]
     assert ETHICAL["discipline"] not in result["response"]
@@ -85,6 +106,10 @@ def test_provider_exhaustion_deterministic_application_updates_request_adjudicat
             applied["deterministic_application_candidate_id"]
         ]
         assert applied["deterministic_application_span_count"] == 2
+        assert applied["deterministic_application_plan_version"] == "1"
+        assert applied["deterministic_application_evidence_span_ids"] == [
+            "stakeholder_tradeoffs_v1.span_01", "stakeholder_tradeoffs_v1.span_02"
+        ]
         assert trace.validate_trace(applied)["valid"]
 
         final = trace.mark_final_delivery(

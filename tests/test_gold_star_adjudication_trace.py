@@ -22,6 +22,22 @@ def _contribution():
     }
 
 
+def _registered_spans():
+    from gold_star_deterministic_composition import compose_deterministic_gold_star_response
+    application = compose_deterministic_gold_star_response(
+        "How should stakeholders handle conflicting obligations?",
+        {
+            "benchmark_id": "lesson-one",
+            "reasoning_family": "stakeholder_tradeoffs",
+            "discipline": "obligations rights burdens power asymmetries trade-offs review",
+            "abstention_boundary": "equal consideration equal outcomes",
+            "authority_mode": "deterministic_structural_guidance_only",
+        },
+    )
+    assert application is not None
+    return application["application_evidence_spans"], application["application_evidence_span_ids"]
+
+
 def test_candidate_retrieval_is_not_reported_as_selection_or_application():
     result = trace.build_adjudication_trace(_contribution())
     assert result["state"] == "candidates_supplied"
@@ -65,7 +81,9 @@ def test_deterministic_renderer_application_is_distinct_from_provider_adjudicati
         "benchmark_id": "lesson-one",
         "reasoning_family": "stakeholder_tradeoffs",
         "plan_id": "stakeholder_tradeoffs_v1",
-        "application_evidence_spans": ["First structural span.", "Second structural span."],
+        "plan_version": "1",
+        "application_evidence_spans": _registered_spans()[0],
+        "application_evidence_span_ids": _registered_spans()[1],
         "abstention_boundary_applied": True,
     }
     applied = trace.mark_deterministic_application(initial, application)
@@ -77,6 +95,10 @@ def test_deterministic_renderer_application_is_distinct_from_provider_adjudicati
     assert applied["application_evidence_candidate_ids"] == ["lesson-one"]
     assert applied["deterministic_application_candidate_id"] == "lesson-one"
     assert applied["deterministic_application_plan_id"] == "stakeholder_tradeoffs_v1"
+    assert applied["deterministic_application_plan_version"] == "1"
+    assert applied["deterministic_application_evidence_span_ids"] == [
+        "stakeholder_tradeoffs_v1.span_01", "stakeholder_tradeoffs_v1.span_02"
+    ]
     assert applied["deterministic_application_span_count"] == 2
     assert applied["deterministic_contribution_retained"] == "not_verified"
     assert trace.validate_trace(applied)["valid"]
@@ -99,12 +121,54 @@ def test_deterministic_renderer_application_is_distinct_from_provider_adjudicati
     assert trace.validate_trace(delivered)["valid"]
 
 
+def test_deterministic_renderer_rejects_missing_duplicate_and_mismatched_span_ids():
+    initial = trace.build_adjudication_trace(_contribution())
+    base = {
+        "benchmark_id": "lesson-one",
+        "plan_id": "stakeholder_tradeoffs_v1",
+        "plan_version": "1",
+        "application_evidence_spans": _registered_spans()[0],
+        "abstention_boundary_applied": True,
+    }
+    for span_ids in (
+        None,
+        ["stakeholder_tradeoffs_v1.span_01"],
+        ["stakeholder_tradeoffs_v1.span_01", "stakeholder_tradeoffs_v1.span_01"],
+        ["ethical_tradeoff_v1.span_01", "ethical_tradeoff_v1.span_02"],
+        ["stakeholder_tradeoffs_v1.span_01", "unregistered.span_02"],
+    ):
+        rejected = trace.mark_deterministic_application(
+            initial, {**base, "application_evidence_span_ids": span_ids}
+        )
+        assert rejected["application"] == "not_observed"
+        assert rejected["selection"] == "not_observed"
+        assert trace.validate_trace(rejected)["valid"]
+
+
+def test_registered_evidence_verification_rejects_forged_spans_and_unknown_plans():
+    from gold_star_deterministic_composition import validate_registered_evidence_reference
+
+    spans, span_ids = _registered_spans()
+    assert validate_registered_evidence_reference(
+        "stakeholder_tradeoffs_v1", "1", span_ids, spans
+    )
+    assert not validate_registered_evidence_reference(
+        "stakeholder_tradeoffs_v1", "1", span_ids, ["Forged evidence."] * len(spans)
+    )
+    assert not validate_registered_evidence_reference(
+        "unregistered_plan_v1", "1", span_ids, spans
+    )
+    assert not validate_registered_evidence_reference(
+        "stakeholder_tradeoffs_v2", "2", span_ids, spans
+    )
+
+
 def test_deterministic_renderer_application_fails_closed_without_candidate_or_spans():
     initial = trace.build_adjudication_trace(_contribution())
     missing_candidate = trace.mark_deterministic_application(initial, {
         "benchmark_id": "",
         "plan_id": "stakeholder_tradeoffs_v1",
-        "application_evidence_spans": ["A span."],
+        "application_evidence_spans": _registered_spans()[0],
         "abstention_boundary_applied": True,
     })
     assert missing_candidate["selection"] == "not_observed"
@@ -194,7 +258,9 @@ def test_trace_validation_rejects_deterministic_retention_without_matching_appli
         "benchmark_id": "lesson-one",
         "reasoning_family": "stakeholder_tradeoffs",
         "plan_id": "stakeholder_tradeoffs_v1",
-        "application_evidence_spans": ["A structural span."],
+        "plan_version": "1",
+        "application_evidence_spans": _registered_spans()[0],
+        "application_evidence_span_ids": _registered_spans()[1],
         "abstention_boundary_applied": True,
     })
     invalid_without_disposition = {
@@ -482,20 +548,26 @@ def test_final_visitor_boundary_emits_deterministic_application_from_request_loc
     try:
         trace.begin_composition_attempt()
         initial = trace.build_adjudication_trace(_contribution())
-        trace.mark_deterministic_application(initial, {
-            "benchmark_id": "lesson-one",
-            "reasoning_family": "stakeholder_tradeoffs",
-            "plan_id": "stakeholder_tradeoffs_v1",
-            "application_evidence_spans": ["First span.", "Second span."],
-            "abstention_boundary_applied": True,
-        })
+        from gold_star_deterministic_composition import compose_deterministic_gold_star_response
+        application = compose_deterministic_gold_star_response(
+            "A held-out stakeholder question?",
+            {
+                "benchmark_id": "lesson-one",
+                "reasoning_family": "stakeholder_tradeoffs",
+                "discipline": "obligations rights burdens power asymmetries trade-offs review",
+                "abstention_boundary": "equal consideration equal outcomes",
+                "authority_mode": "deterministic_structural_guidance_only",
+            },
+        )
+        assert application is not None
+        trace.mark_deterministic_application(initial, application)
         monkeypatch.setattr(
             main, "_guide_finalize_visitor_payload_inner",
             lambda payload, _query: {
                 **dict(payload),
-                "response": "First span. Second span.",
-                "intent": "SAFETY_INTERRUPT",
-                "_gold_star_deterministic_application_spans": ["First span.", "Second span."],
+                "response": application["response"],
+                "intent": "GENERAL_GUIDE",
+                "_gold_star_deterministic_application_spans": application["application_evidence_spans"],
             },
         )
         monkeypatch.setattr(
@@ -510,7 +582,7 @@ def test_final_visitor_boundary_emits_deterministic_application_from_request_loc
             },
             "A held-out stakeholder question?",
         )
-        assert result["response"] == "First span. Second span."
+        assert result["response"] == application["response"]
         assert "_gold_star_deterministic_application_spans" not in result
         final_events = [fields for event, fields in events if event == "gold_star_adjudication_final_delivery"]
         assert len(final_events) == 1
@@ -521,6 +593,59 @@ def test_final_visitor_boundary_emits_deterministic_application_from_request_loc
         assert final_events[0]["contribution_retained"] == "not_applicable"
         assert final_events[0]["deterministic_contribution_retained"] == "retained"
         assert "_gold_star_deterministic_application_spans" not in final_events[0]
+    finally:
+        trace.end_request_context(token)
+
+
+
+def test_final_safety_replacement_does_not_retain_deterministic_application(monkeypatch):
+    import main
+    from gold_star_deterministic_composition import compose_deterministic_gold_star_response
+
+    token = trace.begin_request_context("99999999999999999999999999999999")
+    events = []
+    try:
+        trace.begin_composition_attempt()
+        initial = trace.build_adjudication_trace(_contribution())
+        application = compose_deterministic_gold_star_response(
+            "A held-out stakeholder question?",
+            {
+                "benchmark_id": "lesson-one",
+                "reasoning_family": "stakeholder_tradeoffs",
+                "discipline": "obligations rights burdens power asymmetries trade-offs review",
+                "abstention_boundary": "equal consideration equal outcomes",
+                "authority_mode": "deterministic_structural_guidance_only",
+            },
+        )
+        assert application is not None
+        trace.mark_deterministic_application(initial, application)
+        monkeypatch.setattr(
+            main, "_guide_finalize_visitor_payload_inner",
+            lambda payload, _query: {
+                **dict(payload),
+                "response": "I cannot help with that request.",
+                "intent": "SAFETY_INTERRUPT",
+                "_gold_star_deterministic_application_spans": application["application_evidence_spans"],
+            },
+        )
+        monkeypatch.setattr(
+            main, "_emit_guide_outcome",
+            lambda event, **fields: events.append((event, fields)),
+        )
+        result = main._guide_finalize_visitor_payload(
+            {
+                "response": application["response"],
+                "response_provenance": {"class": "deterministic_recovery"},
+            },
+            "A held-out stakeholder question?",
+        )
+        assert result["response"] == "I cannot help with that request."
+        final_events = [
+            fields for event, fields in events
+            if event == "gold_star_adjudication_final_delivery"
+        ]
+        assert len(final_events) == 1
+        assert final_events[0]["deterministic_contribution_retained"] == "not_retained"
     finally:
         trace.end_request_context(token)
 

@@ -15,7 +15,7 @@ from typing import Any, Mapping
 import re
 from contextvars import ContextVar
 
-VERSION = "1.2"
+VERSION = "1.3"
 REQUEST_LEDGER_VERSION = "2"
 MAX_CANDIDATES = 4
 _SELECTION_STATES = {"not_applicable", "not_observed", "provider_reported_selected", "provider_reported_rejected_all", "deterministic_renderer_selected", "human_reviewed_selected", "human_reviewed_rejected"}
@@ -465,13 +465,19 @@ def mark_deterministic_application(trace: Any, application: Any) -> dict[str, An
     benchmark_id = str(application.get("benchmark_id") or "").strip()
     plan_id = str(application.get("plan_id") or "").strip()
     spans = application.get("application_evidence_spans")
+    plan_version = str(application.get("plan_version") or "").strip()
+    span_ids = application.get("application_evidence_span_ids")
+    try:
+        from gold_star_deterministic_composition import validate_registered_evidence_reference
+        registered_reference_valid = validate_registered_evidence_reference(
+            plan_id, plan_version, span_ids, spans
+        )
+    except Exception:
+        registered_reference_valid = False
     if (
         not benchmark_id
-        or not plan_id
         or application.get("abstention_boundary_applied") is not True
-        or not isinstance(spans, list)
-        or not spans
-        or not all(isinstance(span, str) and span.strip() for span in spans)
+        or not registered_reference_valid
     ):
         return _store_current_trace(dict(trace))
     result = dict(trace)
@@ -481,6 +487,8 @@ def mark_deterministic_application(trace: Any, application: Any) -> dict[str, An
     result["application"] = "deterministic_renderer_applied"
     result["deterministic_application_candidate_id"] = benchmark_id
     result["deterministic_application_plan_id"] = plan_id
+    result["deterministic_application_plan_version"] = plan_version
+    result["deterministic_application_evidence_span_ids"] = list(span_ids)
     result["deterministic_application_span_count"] = len(spans)
     result["deterministic_contribution_retained"] = "not_verified"
     return _store_current_trace(result)
@@ -624,7 +632,8 @@ def validate_trace(trace: Any) -> dict[str, Any]:
         "rejection_reason_codes", "reasoning_discipline_ids", "application_evidence_present",
         "application_evidence_candidate_ids", "contribution_retained", "composition",
         "deterministic_application_candidate_id", "deterministic_application_plan_id",
-        "deterministic_application_span_count", "deterministic_contribution_retained",
+        "deterministic_application_span_count", "deterministic_application_plan_version",
+        "deterministic_application_evidence_span_ids", "deterministic_contribution_retained",
         "final_delivery", "final_provenance", "request_id", "attempt_ordinal"
     }
     unexpected = sorted(set(trace) - allowed)
@@ -728,7 +737,20 @@ def validate_trace(trace: Any) -> dict[str, Any]:
             or not isinstance(deterministic_candidate_id, str)
             or not deterministic_candidate_id
             or not isinstance(deterministic_plan_id, str)
-            or not deterministic_plan_id
+            or not re.fullmatch(r"[a-z0-9_]+_v[1-9][0-9]*", deterministic_plan_id)
+            or not isinstance(trace.get("deterministic_application_plan_version"), str)
+            or not re.fullmatch(r"[1-9][0-9]*", trace["deterministic_application_plan_version"])
+            or not isinstance(trace.get("deterministic_application_evidence_span_ids"), list)
+            or not trace["deterministic_application_evidence_span_ids"]
+            or len(trace["deterministic_application_evidence_span_ids"]) > 16
+            or not all(
+                isinstance(span_id, str)
+                and re.fullmatch(re.escape(deterministic_plan_id) + r"\.span_[0-9]{2}", span_id)
+                for span_id in trace["deterministic_application_evidence_span_ids"]
+            )
+            or len(set(trace["deterministic_application_evidence_span_ids"])) != len(trace["deterministic_application_evidence_span_ids"])
+            or deterministic_plan_id.rsplit("_v", 1)[-1] != trace["deterministic_application_plan_version"]
+            or len(trace["deterministic_application_evidence_span_ids"]) != trace.get("deterministic_application_span_count")
             or evidence_ids != [deterministic_candidate_id]
             or type(trace.get("deterministic_application_span_count")) is not int
             or trace["deterministic_application_span_count"] < 1
@@ -750,6 +772,8 @@ def validate_trace(trace: Any) -> dict[str, Any]:
             "deterministic_application_candidate_id",
             "deterministic_application_plan_id",
             "deterministic_application_span_count",
+            "deterministic_application_plan_version",
+            "deterministic_application_evidence_span_ids",
         )
     ):
         return {"valid": False, "reason": "deterministic_application_metadata_without_application"}
