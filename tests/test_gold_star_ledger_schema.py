@@ -560,7 +560,10 @@ def _claim_v2_as_worker(connection, job_id=None):
     connection.execute("SET ROLE gold_star_worker")
     try:
         row = connection.execute(
-            "SELECT job_id, claim_token FROM public.claim_gold_star_adjudication_jobs_v2(1, 60)"
+            "SELECT job_id, claim_token, evidence_reference_kind, deterministic_plan_id, "
+            "deterministic_plan_version, deterministic_evidence_span_ids, "
+            "deterministic_contribution_retained "
+            "FROM public.claim_gold_star_adjudication_jobs_v2(1, 60)"
         ).fetchone()
         return row
     finally:
@@ -1154,7 +1157,8 @@ def test_worker_claim_returns_persisted_evidence_package(database):
         """,
         (job_id,),
     ).fetchone()
-    assert row == (
+    assert row is not None
+    assert row[2:] == (
         "deterministic_registered", "stakeholder_tradeoffs_v1", "1",
         ["stakeholder_tradeoffs_v1.span_01", "stakeholder_tradeoffs_v1.span_03"],
         "retained",
