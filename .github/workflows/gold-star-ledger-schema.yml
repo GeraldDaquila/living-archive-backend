@@ -2,7 +2,7 @@ name: Gold Star ledger PostgreSQL schema contract
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, audit/gold-star-claim-capability-v2]
     paths:
       - "migrations/**"
       - "tests/test_gold_star_ledger_schema.py"
