@@ -70,6 +70,11 @@ BEGIN
 END;
 $validate$;
 
+REVOKE ALL ON FUNCTION public.gold_star_valid_deterministic_span_ids(TEXT, TEXT[])
+    FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.gold_star_valid_deterministic_span_ids(TEXT, TEXT[])
+    TO gold_star_enqueue_owner, gold_star_ledger_owner;
+
 ALTER TABLE public.gold_star_adjudication_jobs
     DROP CONSTRAINT IF EXISTS gold_star_evidence_reference_contract;
 ALTER TABLE public.gold_star_adjudication_jobs
