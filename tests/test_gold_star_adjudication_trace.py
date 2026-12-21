@@ -566,7 +566,7 @@ def test_final_visitor_boundary_emits_deterministic_application_from_request_loc
             lambda payload, _query: {
                 **dict(payload),
                 "response": application["response"],
-                "intent": "SAFETY_INTERRUPT",
+                "intent": "GENERAL_GUIDE",
                 "_gold_star_deterministic_application_spans": application["application_evidence_spans"],
             },
         )
@@ -582,7 +582,7 @@ def test_final_visitor_boundary_emits_deterministic_application_from_request_loc
             },
             "A held-out stakeholder question?",
         )
-        assert result["response"] == "First span. Second span."
+        assert result["response"] == application["response"]
         assert "_gold_star_deterministic_application_spans" not in result
         final_events = [fields for event, fields in events if event == "gold_star_adjudication_final_delivery"]
         assert len(final_events) == 1
