@@ -1158,7 +1158,7 @@ def test_worker_claim_returns_persisted_evidence_package(database):
         (job_id,),
     ).fetchone()
     assert row is not None
-    assert row[2:] == (
+    assert row == (
         "deterministic_registered", "stakeholder_tradeoffs_v1", "1",
         ["stakeholder_tradeoffs_v1.span_01", "stakeholder_tradeoffs_v1.span_03"],
         "retained",
