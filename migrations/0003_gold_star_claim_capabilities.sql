@@ -27,7 +27,21 @@ BEGIN
 END;
 $role_check$;
 
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public;
+
+DO $extension_schema$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_catalog.pg_extension e
+        JOIN pg_catalog.pg_namespace n ON n.oid = e.extnamespace
+        WHERE e.extname = 'pgcrypto'
+          AND n.nspname = 'public'
+    ) THEN
+        RAISE EXCEPTION 'pgcrypto_must_be_installed_in_public_schema';
+    END IF;
+END;
+$extension_schema$;
 
 DO $active_claims$
 BEGIN
