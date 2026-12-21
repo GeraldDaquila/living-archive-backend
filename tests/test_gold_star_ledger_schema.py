@@ -1201,3 +1201,24 @@ def test_public_and_worker_cannot_enqueue_v2(database):
         """
     ).fetchone()
     assert denied == (False, False)
+
+
+def test_enqueue_definer_has_only_column_scoped_ledger_privileges(database):
+    privileges = database.execute(
+        """
+        SELECT
+            has_table_privilege('gold_star_enqueue_owner',
+                'public.gold_star_adjudication_jobs', 'SELECT'),
+            has_table_privilege('gold_star_enqueue_owner',
+                'public.gold_star_adjudication_jobs', 'INSERT'),
+            has_column_privilege('gold_star_enqueue_owner',
+                'public.gold_star_adjudication_jobs', 'candidate_ids', 'SELECT'),
+            has_column_privilege('gold_star_enqueue_owner',
+                'public.gold_star_adjudication_jobs', 'candidate_ids', 'INSERT'),
+            has_column_privilege('gold_star_enqueue_owner',
+                'public.gold_star_adjudication_jobs', 'provider_name', 'SELECT'),
+            has_table_privilege('gold_star_enqueue_owner',
+                'public.gold_star_adjudication_events', 'INSERT')
+        """
+    ).fetchone()
+    assert privileges == (False, False, True, True, False, False)
