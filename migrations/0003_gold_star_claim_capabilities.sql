@@ -5,8 +5,21 @@ BEGIN;
 
 DO $role_check$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'gold_star_worker') THEN
-        RAISE EXCEPTION 'required_role_missing: gold_star_worker';
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_catalog.pg_roles
+        WHERE rolname = 'gold_star_worker'
+          AND NOT rolcanlogin AND NOT rolsuper AND NOT rolcreatedb
+          AND NOT rolcreaterole AND NOT rolbypassrls AND NOT rolinherit
+    ) THEN
+        RAISE EXCEPTION 'required_role_missing_or_unsafe: gold_star_worker';
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_catalog.pg_roles
+        WHERE rolname = 'gold_star_ledger_owner'
+          AND NOT rolcanlogin AND NOT rolsuper AND NOT rolcreatedb
+          AND NOT rolcreaterole AND NOT rolbypassrls AND NOT rolinherit
+    ) THEN
+        RAISE EXCEPTION 'required_role_missing_or_unsafe: gold_star_ledger_owner';
     END IF;
 END;
 $role_check$;
@@ -306,6 +319,25 @@ BEGIN
     RETURN TRUE;
 END;
 $complete$;
+
+-- SECURITY DEFINER routines run as a dedicated NOLOGIN, non-superuser owner.
+-- Its table rights are limited to the queue and append-only result/event writes.
+GRANT USAGE ON SCHEMA public TO gold_star_ledger_owner;
+GRANT SELECT, UPDATE ON TABLE public.gold_star_adjudication_jobs
+    TO gold_star_ledger_owner;
+GRANT INSERT ON TABLE
+    public.gold_star_adjudication_results,
+    public.gold_star_adjudication_events
+    TO gold_star_ledger_owner;
+
+ALTER FUNCTION public.recover_expired_gold_star_adjudication_leases()
+    OWNER TO gold_star_ledger_owner;
+ALTER FUNCTION public.claim_gold_star_adjudication_jobs_v2(INTEGER, INTEGER)
+    OWNER TO gold_star_ledger_owner;
+ALTER FUNCTION public.complete_gold_star_adjudication_job_v2(
+    UUID, TEXT, UUID, TEXT, TEXT, TEXT[], TEXT[], TEXT[], JSONB,
+    TEXT[], TEXT[], TEXT[], BOOLEAN, TEXT, TEXT
+) OWNER TO gold_star_ledger_owner;
 
 -- No runtime principal receives table access or the legacy caller-asserted API.
 REVOKE ALL ON TABLE
