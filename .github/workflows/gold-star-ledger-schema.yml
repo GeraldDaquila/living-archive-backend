@@ -1,6 +1,8 @@
 name: Gold Star ledger PostgreSQL schema contract
 
 on:
+  push:
+    branches: [audit/gold-star-durable-evidence-enqueue-v1]
   pull_request:
     branches: [main, audit/gold-star-claim-capability-v2]
     paths:
