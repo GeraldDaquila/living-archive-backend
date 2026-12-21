@@ -70,6 +70,8 @@ REVOKE ALL ON FUNCTION public.complete_gold_star_adjudication_job(
 CREATE OR REPLACE FUNCTION public.recover_expired_gold_star_adjudication_leases()
 RETURNS INTEGER
 LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog
 AS $recover$
 DECLARE
     recovered_count INTEGER;
