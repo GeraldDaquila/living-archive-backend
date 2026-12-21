@@ -87,13 +87,8 @@ ALTER TABLE public.gold_star_adjudication_jobs
                 AND deterministic_plan_version ~ '^[1-9][0-9]*$'
                 AND deterministic_plan_id ~ ('_v' || deterministic_plan_version || '$')
                 AND cardinality(deterministic_evidence_span_ids) BETWEEN 1 AND 16
-                AND array_position(deterministic_evidence_span_ids, NULL) IS NULL
-                AND array_position(deterministic_evidence_span_ids, '') IS NULL
-                AND cardinality(deterministic_evidence_span_ids) =
-                    (SELECT count(DISTINCT span_id) FROM unnest(deterministic_evidence_span_ids) AS span_id)
-                AND deterministic_evidence_span_ids <@ ARRAY(
-                    SELECT deterministic_plan_id || '.span_' || pg_catalog.lpad(n::TEXT, 2, '0')
-                    FROM pg_catalog.generate_series(1, 16) AS n
+                AND public.gold_star_valid_deterministic_span_ids(
+                    deterministic_plan_id, deterministic_evidence_span_ids
                 )
                 AND deterministic_contribution_retained IN ('retained', 'not_retained', 'not_verified')
             )
@@ -242,7 +237,7 @@ GRANT INSERT (
 ) ON TABLE public.gold_star_adjudication_jobs TO gold_star_enqueue_owner;
 GRANT SELECT (
     job_id, request_id, attempt_ordinal, candidate_set_fingerprint,
-    candidate_ids, delivered_answer_provenance, composition_state,
+    candidate_ids, delivered_answer_provenance, composition_state, adjudication_kind,
     evidence_reference_kind, deterministic_plan_id, deterministic_plan_version,
     deterministic_evidence_span_ids, deterministic_contribution_retained
 ) ON TABLE public.gold_star_adjudication_jobs TO gold_star_enqueue_owner;
