@@ -62,7 +62,7 @@ def _insert_job(connection, *, state="queued", candidate_ids=None, request_id=No
 
 
 def test_migration_creates_all_four_bounded_ledger_tables(legacy_database):
-    rows = database.execute(
+    rows = legacy_database.execute(
         """
         SELECT table_name
         FROM information_schema.tables
@@ -85,30 +85,30 @@ def test_migration_creates_all_four_bounded_ledger_tables(legacy_database):
 
 def test_enqueue_idempotency_is_enforced_by_database(legacy_database):
     request_id = uuid.uuid4().hex
-    _insert_job(database, request_id=request_id)
+    _insert_job(legacy_database, request_id=request_id)
     with pytest.raises(errors.UniqueViolation):
-        _insert_job(database, request_id=request_id)
+        _insert_job(legacy_database, request_id=request_id)
 
 
 def test_candidate_bound_is_enforced(legacy_database):
     with pytest.raises(errors.CheckViolation):
-        _insert_job(database, candidate_ids=["a", "b", "c", "d", "e"])
+        _insert_job(legacy_database, candidate_ids=["a", "b", "c", "d", "e"])
 
 
 def test_claimed_job_requires_complete_lease_metadata(legacy_database):
     with pytest.raises(errors.CheckViolation):
-        _insert_job(database, state="claimed")
+        _insert_job(legacy_database, state="claimed")
 
 
 def test_completed_terminal_job_requires_completion_timestamp(legacy_database):
     with pytest.raises(errors.CheckViolation):
-        _insert_job(database, state="adjudicated_rejected")
+        _insert_job(legacy_database, state="adjudicated_rejected")
 
 
 def test_result_records_are_append_only(legacy_database):
-    job_id = _insert_job(database)
+    job_id = _insert_job(legacy_database)
     result_id = uuid.uuid4()
-    database.execute(
+    legacy_database.execute(
         """
         INSERT INTO gold_star_adjudication_results (
             result_id, job_id, result_version, selected_candidate_ids,
@@ -118,16 +118,16 @@ def test_result_records_are_append_only(legacy_database):
         (result_id, job_id),
     )
     with pytest.raises(errors.RaiseException, match="gold_star_ledger_append_only"):
-        database.execute(
+        legacy_database.execute(
             "UPDATE gold_star_adjudication_results SET insufficient_evidence = TRUE WHERE result_id = %s",
             (result_id,),
         )
 
 
 def test_event_records_are_append_only(legacy_database):
-    job_id = _insert_job(database)
+    job_id = _insert_job(legacy_database)
     event_id = uuid.uuid4()
-    database.execute(
+    legacy_database.execute(
         """
         INSERT INTO gold_star_adjudication_events (
             event_id, job_id, previous_state, new_state, reason_code
@@ -136,16 +136,16 @@ def test_event_records_are_append_only(legacy_database):
         (event_id, job_id),
     )
     with pytest.raises(errors.RaiseException, match="gold_star_ledger_append_only"):
-        database.execute(
+        legacy_database.execute(
             "DELETE FROM gold_star_adjudication_events WHERE event_id = %s",
             (event_id,),
         )
 
 
 def test_claim_function_claims_only_bounded_queued_jobs(legacy_database):
-    _insert_job(database)
+    _insert_job(legacy_database)
     worker_id = uuid.uuid4()
-    rows = database.execute(
+    rows = legacy_database.execute(
         "SELECT job_id, adjudication_state, attempt_count, worker_id "
         "FROM claim_gold_star_adjudication_jobs(%s, 1, 30)",
         (worker_id,),
@@ -158,17 +158,17 @@ def test_claim_function_claims_only_bounded_queued_jobs(legacy_database):
 
 def test_claim_function_rejects_unbounded_worker_parameters(legacy_database):
     with pytest.raises(errors.RaiseException, match="claim_limit_out_of_range"):
-        database.execute(
+        legacy_database.execute(
             "SELECT * FROM claim_gold_star_adjudication_jobs(%s, 99, 30)",
             (uuid.uuid4(),),
         )
     with pytest.raises(errors.RaiseException, match="lease_seconds_out_of_range"):
-        database.execute(
+        legacy_database.execute(
             "SELECT * FROM claim_gold_star_adjudication_jobs(%s, 1, 1)",
             (uuid.uuid4(),),
         )
     with pytest.raises(errors.RaiseException, match="claim_limit_out_of_range"):
-        database.execute(
+        legacy_database.execute(
             "SELECT * FROM claim_gold_star_adjudication_jobs(%s, NULL, 30)",
             (uuid.uuid4(),),
         )
@@ -178,8 +178,8 @@ def test_two_concurrent_workers_never_claim_the_same_job(legacy_database):
     from concurrent.futures import ThreadPoolExecutor
     from threading import Barrier
 
-    _insert_job(database)
-    _insert_job(database)
+    _insert_job(legacy_database)
+    _insert_job(legacy_database)
     barrier = Barrier(2)
 
     def claim(worker_id):
@@ -197,9 +197,9 @@ def test_two_concurrent_workers_never_claim_the_same_job(legacy_database):
 
 
 def test_expired_lease_is_requeued_and_event_is_recorded(legacy_database):
-    job_id = _insert_job(database)
+    job_id = _insert_job(legacy_database)
     worker_id = uuid.uuid4()
-    database.execute(
+    legacy_database.execute(
         """
         UPDATE gold_star_adjudication_jobs
         SET adjudication_state = 'claimed', attempt_count = 1,
@@ -210,18 +210,18 @@ def test_expired_lease_is_requeued_and_event_is_recorded(legacy_database):
         """,
         (worker_id, job_id),
     )
-    recovered = database.execute(
+    recovered = legacy_database.execute(
         "SELECT recover_expired_gold_star_adjudication_leases()"
     ).fetchone()[0]
     assert recovered == 1
-    row = database.execute(
+    row = legacy_database.execute(
         "SELECT adjudication_state, claimed_at, lease_expires_at, worker_id, "
         "completed_at, last_error_class "
         "FROM gold_star_adjudication_jobs WHERE job_id = %s",
         (job_id,),
     ).fetchone()
     assert row == ("queued", None, None, None, None, "timeout")
-    event = database.execute(
+    event = legacy_database.execute(
         "SELECT previous_state, new_state, reason_code, worker_token "
         "FROM gold_star_adjudication_events WHERE job_id = %s "
         "ORDER BY occurred_at DESC LIMIT 1",
@@ -231,8 +231,8 @@ def test_expired_lease_is_requeued_and_event_is_recorded(legacy_database):
 
 
 def test_third_expired_lease_becomes_terminal_retry_exhausted(legacy_database):
-    job_id = _insert_job(database)
-    database.execute(
+    job_id = _insert_job(legacy_database)
+    legacy_database.execute(
         """
         UPDATE gold_star_adjudication_jobs
         SET adjudication_state = 'claimed', attempt_count = 3,
@@ -243,11 +243,11 @@ def test_third_expired_lease_becomes_terminal_retry_exhausted(legacy_database):
         """,
         (uuid.uuid4(), job_id),
     )
-    recovered = database.execute(
+    recovered = legacy_database.execute(
         "SELECT recover_expired_gold_star_adjudication_leases()"
     ).fetchone()[0]
     assert recovered == 1
-    row = database.execute(
+    row = legacy_database.execute(
         "SELECT adjudication_state, completed_at, worker_id "
         "FROM gold_star_adjudication_jobs WHERE job_id = %s",
         (job_id,),
@@ -279,10 +279,10 @@ def _enqueue_job(connection, *, request_id=None, candidate_ids=None, fingerprint
 
 def test_enqueue_is_idempotent_and_records_one_event(legacy_database):
     request_id = uuid.uuid4().hex
-    first = _enqueue_job(database, request_id=request_id)
-    second = _enqueue_job(database, request_id=request_id)
+    first = _enqueue_job(legacy_database, request_id=request_id)
+    second = _enqueue_job(legacy_database, request_id=request_id)
     assert first == second
-    count = database.execute(
+    count = legacy_database.execute(
         "SELECT count(*) FROM gold_star_adjudication_events "
         "WHERE job_id = %s AND reason_code = 'job_enqueued'",
         (first,),
@@ -292,10 +292,10 @@ def test_enqueue_is_idempotent_and_records_one_event(legacy_database):
 
 def test_enqueue_rejects_reuse_of_idempotency_key_with_different_payload(legacy_database):
     request_id = uuid.uuid4().hex
-    _enqueue_job(database, request_id=request_id)
+    _enqueue_job(legacy_database, request_id=request_id)
     with pytest.raises(errors.RaiseException, match="idempotency_key_payload_conflict"):
         _enqueue_job(
-            database,
+            legacy_database,
             request_id=request_id,
             candidate_ids=["different-lesson"],
             fingerprint="c" * 64,
@@ -317,11 +317,11 @@ def _mark_job_claimed(connection, job_id, worker_id):
 
 
 def test_completion_atomically_records_result_and_clears_lease(legacy_database):
-    job_id = _insert_job(database)
+    job_id = _insert_job(legacy_database)
     worker_id = uuid.uuid4()
-    _mark_job_claimed(database, job_id, worker_id)
+    _mark_job_claimed(legacy_database, job_id, worker_id)
     result_id = uuid.uuid4()
-    completed = database.execute(
+    completed = legacy_database.execute(
         """
         SELECT complete_gold_star_adjudication_job(
             %s::uuid, %s::uuid, %s::uuid, 'v1'::text,
@@ -334,7 +334,7 @@ def test_completion_atomically_records_result_and_clears_lease(legacy_database):
         (job_id, worker_id, result_id, ["lesson-a"]),
     ).fetchone()[0]
     assert completed is True
-    job = database.execute(
+    job = legacy_database.execute(
         "SELECT adjudication_state, completed_at, claimed_at, "
         "lease_expires_at, worker_id FROM gold_star_adjudication_jobs "
         "WHERE job_id = %s",
@@ -343,13 +343,13 @@ def test_completion_atomically_records_result_and_clears_lease(legacy_database):
     assert job[0] == "adjudicated_selected"
     assert job[1] is not None
     assert job[2:] == (None, None, None)
-    result = database.execute(
+    result = legacy_database.execute(
         "SELECT selected_candidate_ids, evidence_refs, adjudicator_provider "
         "FROM gold_star_adjudication_results WHERE result_id = %s",
         (result_id,),
     ).fetchone()
     assert result == (["lesson-a"], ["evidence-1"], "test-provider")
-    event = database.execute(
+    event = legacy_database.execute(
         "SELECT previous_state, new_state, reason_code "
         "FROM gold_star_adjudication_events WHERE job_id = %s "
         "ORDER BY occurred_at DESC LIMIT 1",
@@ -359,11 +359,11 @@ def test_completion_atomically_records_result_and_clears_lease(legacy_database):
 
 
 def test_completion_rejects_candidate_outside_claimed_job(legacy_database):
-    job_id = _insert_job(database)
+    job_id = _insert_job(legacy_database)
     worker_id = uuid.uuid4()
-    _mark_job_claimed(database, job_id, worker_id)
+    _mark_job_claimed(legacy_database, job_id, worker_id)
     with pytest.raises(errors.RaiseException, match="adjudication_candidate_not_in_job"):
-        database.execute(
+        legacy_database.execute(
             """
             SELECT complete_gold_star_adjudication_job(
                 %s::uuid, %s::uuid, %s::uuid, 'v1'::text,
@@ -375,7 +375,7 @@ def test_completion_rejects_candidate_outside_claimed_job(legacy_database):
             """,
             (job_id, worker_id, uuid.uuid4()),
         )
-    state = database.execute(
+    state = legacy_database.execute(
         "SELECT adjudication_state FROM gold_star_adjudication_jobs WHERE job_id = %s",
         (job_id,),
     ).fetchone()[0]
@@ -383,11 +383,11 @@ def test_completion_rejects_candidate_outside_claimed_job(legacy_database):
 
 
 def test_completion_rejects_non_owner_and_duplicate_completion(legacy_database):
-    job_id = _insert_job(database)
+    job_id = _insert_job(legacy_database)
     worker_id = uuid.uuid4()
-    _mark_job_claimed(database, job_id, worker_id)
+    _mark_job_claimed(legacy_database, job_id, worker_id)
     with pytest.raises(errors.RaiseException, match="job_lease_not_owned"):
-        database.execute(
+        legacy_database.execute(
             """
             SELECT complete_gold_star_adjudication_job(
                 %s::uuid, %s::uuid, %s::uuid, 'v1'::text,
@@ -399,7 +399,7 @@ def test_completion_rejects_non_owner_and_duplicate_completion(legacy_database):
             """,
             (job_id, uuid.uuid4(), uuid.uuid4()),
         )
-    database.execute(
+    legacy_database.execute(
         """
         SELECT complete_gold_star_adjudication_job(
             %s::uuid, %s::uuid, %s::uuid, 'v1'::text,
@@ -412,7 +412,7 @@ def test_completion_rejects_non_owner_and_duplicate_completion(legacy_database):
         (job_id, worker_id, uuid.uuid4()),
     )
     with pytest.raises(errors.RaiseException, match="job_lease_not_owned"):
-        database.execute(
+        legacy_database.execute(
             """
             SELECT complete_gold_star_adjudication_job(
                 %s::uuid, %s::uuid, %s::uuid, 'v2'::text,
@@ -429,10 +429,10 @@ def test_completion_rejects_non_owner_and_duplicate_completion(legacy_database):
 
 def test_enqueue_rejects_provenance_change_on_idempotent_retry(legacy_database):
     request_id = uuid.uuid4().hex
-    _enqueue_job(database, request_id=request_id)
+    _enqueue_job(legacy_database, request_id=request_id)
     with pytest.raises(errors.RaiseException, match="idempotency_key_payload_conflict"):
         _enqueue_job(
-            database,
+            legacy_database,
             request_id=request_id,
             provenance="deterministic_recovery",
             composition_state="deterministic_or_unresolved_replacement",
@@ -453,18 +453,18 @@ def _reserve_capacity(connection, reservation_id, operation_class, tokens, maxim
 
 def test_capacity_reservation_is_idempotent_and_finalizable(legacy_database):
     reservation_id = uuid.uuid4()
-    assert _reserve_capacity(database, reservation_id, "visitor_response", 30, 100)
-    assert _reserve_capacity(database, reservation_id, "visitor_response", 30, 100)
-    count = database.execute(
+    assert _reserve_capacity(legacy_database, reservation_id, "visitor_response", 30, 100)
+    assert _reserve_capacity(legacy_database, reservation_id, "visitor_response", 30, 100)
+    count = legacy_database.execute(
         "SELECT count(*) FROM provider_capacity_reservations WHERE reservation_id = %s",
         (reservation_id,),
     ).fetchone()[0]
     assert count == 1
-    assert database.execute(
+    assert legacy_database.execute(
         "SELECT finalize_provider_capacity_reservation(%s, 'consumed')",
         (reservation_id,),
     ).fetchone()[0] is True
-    assert database.execute(
+    assert legacy_database.execute(
         "SELECT finalize_provider_capacity_reservation(%s, 'consumed')",
         (reservation_id,),
     ).fetchone()[0] is True
@@ -473,18 +473,18 @@ def test_capacity_reservation_is_idempotent_and_finalizable(legacy_database):
 def test_capacity_is_shared_between_visitor_and_adjudication_work(legacy_database):
     visitor_reservation = uuid.uuid4()
     adjudication_reservation = uuid.uuid4()
-    assert _reserve_capacity(database, visitor_reservation, "visitor_response", 60, 100)
+    assert _reserve_capacity(legacy_database, visitor_reservation, "visitor_response", 60, 100)
     assert not _reserve_capacity(
-        database, adjudication_reservation, "gold_star_adjudication", 50, 100
+        legacy_database, adjudication_reservation, "gold_star_adjudication", 50, 100
     )
-    assert database.execute(
+    assert legacy_database.execute(
         "SELECT finalize_provider_capacity_reservation(%s, 'released')",
         (visitor_reservation,),
     ).fetchone()[0] is True
     assert _reserve_capacity(
-        database, adjudication_reservation, "gold_star_adjudication", 50, 100
+        legacy_database, adjudication_reservation, "gold_star_adjudication", 50, 100
     )
-    database.execute(
+    legacy_database.execute(
         "SELECT finalize_provider_capacity_reservation(%s, 'released')",
         (adjudication_reservation,),
     )
@@ -519,7 +519,7 @@ def test_concurrent_capacity_reservations_cannot_exceed_shared_limit(legacy_data
     assert outcomes.count(False) == 1
 
     for reservation_id, _ in reservations:
-        database.execute(
+        legacy_database.execute(
             "SELECT finalize_provider_capacity_reservation(%s, 'released') "
             "WHERE EXISTS (SELECT 1 FROM provider_capacity_reservations WHERE reservation_id = %s)",
             (reservation_id, reservation_id),
@@ -528,10 +528,10 @@ def test_concurrent_capacity_reservations_cannot_exceed_shared_limit(legacy_data
 
 def test_capacity_reservation_rejects_conflicting_id_reuse(legacy_database):
     reservation_id = uuid.uuid4()
-    assert _reserve_capacity(database, reservation_id, "visitor_response", 20, 100)
+    assert _reserve_capacity(legacy_database, reservation_id, "visitor_response", 20, 100)
     with pytest.raises(errors.RaiseException, match="reservation_id_payload_conflict"):
-        _reserve_capacity(database, reservation_id, "visitor_response", 21, 100)
-    database.execute(
+        _reserve_capacity(legacy_database, reservation_id, "visitor_response", 21, 100)
+    legacy_database.execute(
         "SELECT finalize_provider_capacity_reservation(%s, 'released')",
         (reservation_id,),
     )
