@@ -151,6 +151,10 @@ Use database constraints for state enums, candidate-count bounds, positive attem
 - Keep database access private to the Render region/network; do not open PostgreSQL to 0.0.0.0/0.
 - Store connection credentials only in Render-managed secret environment variables; never in Git, issue comments, logs, or tool output.
 - Use a least-privilege database role for the worker and a separate migration role where feasible.
+- Define a separate web-enqueue principal; it must not be the worker role, migration principal, table owner, or a superuser. It receives EXECUTE only on a narrowly scoped enqueue SECURITY DEFINER function and no direct ledger-table privileges. The enqueue function owner is a dedicated NOLOGIN role with only the column/table rights required to insert a job and its queued event, and a fixed pg_catalog-only search path with fully qualified application objects.
+- The worker role receives only the capability-based claim and completion functions. It must not receive enqueue, direct table, provider-capacity legacy-function, or migration privileges.
+- Do not grant enqueue EXECUTE until the actual Render web service database principal has been identified from approved configuration and its role attributes and memberships have been verified. Do not guess the role name or grant to PUBLIC.
+
 - Enable encrypted transport and verify TLS behavior.
 - Set bounded retention for job metadata and events; document deletion/retention policy.
 - Do not store raw prompts, answers, user identifiers, or provider secrets.
