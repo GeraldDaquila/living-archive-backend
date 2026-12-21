@@ -26,7 +26,7 @@ The first atomicity probe injects a division-by-zero immediately before COMMIT a
 ## Ownership model
 
 - `gold_star_ledger_owner` owns only the SECURITY DEFINER routines. It receives schema USAGE with grant option so registration can grant schema USAGE to worker logins. Its transient schema CREATE privilege is revoked by the migration.
-- `gold_star_ledger_schema_owner` owns the `public` schema and the five protected ledger tables. It is NOLOGIN, non-elevated and NOINHERIT.
+- `gold_star_ledger_schema_owner` owns the `public` schema and the five protected ledger tables. It is NOLOGIN, non-elevated and NOINHERIT. PostgreSQL requires temporary database CREATE privilege to transfer schema ownership; bootstrap grants it to this role and finalization revokes it.
 - `ledger_migration_executor` receives SET-only membership in both owner roles for the migration. The bootstrap revokes both memberships after migration and verifies that the executor owns neither the schema nor any protected table.
 - The executor receives limited fixture privileges after migration (SELECT on the protected tables, INSERT on jobs, and UPDATE only on `lease_expires_at` and `available_at`) so the disposable worker tests can seed and inspect jobs. The column-level ACL mutation regression uses the disposable bootstrap superuser rather than granting the executor ownership.
 - Worker, admin and recovery identities remain separate. Workers receive no direct ledger table access.
