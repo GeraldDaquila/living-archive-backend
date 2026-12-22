@@ -9,6 +9,7 @@ on:
       - "tests/test_openrouter_retry_accounting_characterization.py"
       - "tests/test_provider_sdk_and_asset_transport_characterization.py"
       - "tests/test_provider_diagnostic_loss_characterization.py"
+      - "tests/test_active_active_lineage_characterization.py"
       - "tests/test_gold_star_adjudication_trace.py"
       - "tests/test_provider_boundary_diagnostic_rebased.py"
       - "tests/test_active_active_server_routing.py"
@@ -61,6 +62,7 @@ jobs:
           tests/test_openrouter_retry_accounting_characterization.py
           tests/test_provider_sdk_and_asset_transport_characterization.py
           tests/test_provider_diagnostic_loss_characterization.py
+          tests/test_active_active_lineage_characterization.py
           tests/test_gold_star_adjudication_trace.py
           tests/test_provider_boundary_diagnostic_rebased.py
           tests/test_active_active_server_routing.py
