@@ -61,7 +61,7 @@ def test_groq_with_timeout_requests_zero_sdk_retries():
         schema={"mode": "text"}, timeout=2.5,
     )
 
-    assert result.text == "synthetic groq answer"
+    assert str(result) == "synthetic groq answer"
     assert calls[0] == {
         "kind": "with_options",
         "options": {"timeout": 2.5, "max_retries": 0},
