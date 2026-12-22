@@ -1085,16 +1085,16 @@ def _http_json(url, headers, payload, provider, model, timeout=None):
             )
             return parsed
     except urllib.error.HTTPError as exc:
-        raw_body = b""
+        raw_body = None
         try:
             raw_body = read_body_bounded(exc, max_bytes=400)
             body = raw_body.decode("utf-8", errors="replace")
         except (TimeoutError, OSError, AttributeError):
             body = ""
         _provider_evidence.record_transport(
-            status_code=exc.code, body=raw_body if raw_body else None,
-            body_complete=len(raw_body) < 400, outcome="http_error",
-            parse_outcome="not_applicable",
+            status_code=exc.code, body=raw_body,
+            body_complete=(raw_body is not None and len(raw_body) < 400),
+            outcome="http_error", parse_outcome="not_applicable",
             elapsed_seconds=time.perf_counter() - transport_started,
         )
         try: retry_after = float(exc.headers.get("Retry-After", ""))
