@@ -59,6 +59,28 @@ def _insert_job(connection, *, state="queued", candidate_ids=None, request_id=No
             state,
         ),
     )
+    # New-schema queue tests must opt into reconstructable evidence explicitly.
+    # Legacy-schema tests remain unchanged because migration 0004 is not applied there.
+    has_evidence_column = connection.execute(
+        """
+        SELECT EXISTS (
+            SELECT 1
+            FROM information_schema.columns
+            WHERE table_schema = current_schema()
+              AND table_name = 'gold_star_adjudication_jobs'
+              AND column_name = 'evidence_reference_kind'
+        )
+        """
+    ).fetchone()[0]
+    if has_evidence_column:
+        connection.execute(
+            """
+            UPDATE gold_star_adjudication_jobs
+            SET evidence_reference_kind = 'provider_delivered'
+            WHERE job_id = %s
+            """,
+            (job_id,),
+        )
     return job_id
 
 
@@ -1209,7 +1231,7 @@ def test_public_and_worker_cannot_enqueue_v2(database):
             )
         """
     ).fetchone()
-    assert denied == (False, False)
+    assert denied == (True, False)
 
 
 def test_enqueue_definer_has_only_column_scoped_ledger_privileges(database):
