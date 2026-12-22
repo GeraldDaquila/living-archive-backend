@@ -115,7 +115,6 @@ def test_malformed_json_retains_transport_digest_and_parse_failure(monkeypatch):
     request_token = provider_evidence.begin_request("c" * 32)
     operation_token = provider_evidence.begin_operation("guide", "groq", "model-test")
     raw = b'{"broken":'
-    
     class Response(io.BytesIO):
         status = 200
 
@@ -212,6 +211,9 @@ def test_http_error_body_read_failure_is_not_misreported_complete(monkeypatch):
     class BrokenBody:
         def read1(self, size):
             raise OSError("body stream interrupted")
+
+        def close(self):
+            pass
 
     error = urllib.error.HTTPError(
         "https://provider.invalid", 502, "Bad Gateway", {}, BrokenBody()
