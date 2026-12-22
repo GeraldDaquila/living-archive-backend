@@ -9,8 +9,6 @@ on:
       - "tests/test_openrouter_retry_accounting_characterization.py"
       - "tests/test_provider_sdk_and_asset_transport_characterization.py"
       - "tests/test_provider_diagnostic_loss_characterization.py"
-      - "tests/test_provider_sdk_and_asset_transport_characterization.py"
-      - "tests/test_provider_diagnostic_loss_characterization.py"
       - "tests/test_gold_star_adjudication_trace.py"
       - "tests/test_provider_boundary_diagnostic_rebased.py"
       - "tests/test_active_active_server_routing.py"
@@ -26,6 +24,8 @@ on:
     paths:
       - "tests/test_provider_evidence_acceptance.py"
       - "tests/test_openrouter_retry_accounting_characterization.py"
+      - "tests/test_provider_sdk_and_asset_transport_characterization.py"
+      - "tests/test_provider_diagnostic_loss_characterization.py"
       - "tests/test_gold_star_adjudication_trace.py"
       - "tests/test_provider_boundary_diagnostic_rebased.py"
       - "tests/test_active_active_server_routing.py"
