@@ -141,10 +141,13 @@ def test_physical_attempt_ids_are_unique_across_retry_and_logical_operation():
     first = http_receipt(b"retryable response")
     second = http_receipt(b"successful retry")
     assert first.physical_id != second.physical_id
-    assert operation_id != first.physical_id
-    assert (first.physical_id, second.physical_id) == (
-        first.physical_id, second.physical_id
+    assert operation_id not in {first.physical_id, second.physical_id}
+    candidate = qualify_candidate(
+        operation_id, (first, second), b"accepted", b"accepted", b"accepted", b"accepted"
     )
+    assert candidate.logical_operation_id == operation_id
+    assert candidate.receipt_ids == (first.physical_id, second.physical_id)
+    assert candidate.qualified is True
 
 
 def test_http_receipt_hashes_exact_bytes_and_marks_bounded_capture():
