@@ -45,7 +45,7 @@ def test_groq_without_timeout_does_not_explicitly_disable_sdk_retries():
         schema={"mode": "text"}, timeout=None,
     )
 
-    assert result.text == "synthetic groq answer"
+    assert str(result) == "synthetic groq answer"
     assert [call["kind"] for call in calls] == ["sdk_create"]
     assert calls[0]["options"] is None
 
@@ -123,7 +123,7 @@ def test_gemini_vision_asset_get_and_inference_post_are_separate(monkeypatch):
         timeout=3.0,
     )
 
-    assert result.text == "synthetic gemini answer"
+    assert str(result) == "synthetic gemini answer"
     assert [event[0] for event in events] == [
         "asset_get", "asset_read", "inference_post"
     ]
