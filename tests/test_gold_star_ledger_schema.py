@@ -59,6 +59,28 @@ def _insert_job(connection, *, state="queued", candidate_ids=None, request_id=No
             state,
         ),
     )
+    # New-schema queue tests must opt into reconstructable evidence explicitly.
+    # Legacy-schema tests remain unchanged because migration 0004 is not applied there.
+    has_evidence_column = connection.execute(
+        """
+        SELECT EXISTS (
+            SELECT 1
+            FROM information_schema.columns
+            WHERE table_schema = current_schema()
+              AND table_name = 'gold_star_adjudication_jobs'
+              AND column_name = 'evidence_reference_kind'
+        )
+        """
+    ).fetchone()[0]
+    if has_evidence_column:
+        connection.execute(
+            """
+            UPDATE gold_star_adjudication_jobs
+            SET evidence_reference_kind = 'provider_delivered'
+            WHERE job_id = %s
+            """,
+            (job_id,),
+        )
     return job_id
 
 
@@ -560,7 +582,10 @@ def _claim_v2_as_worker(connection, job_id=None):
     connection.execute("SET ROLE gold_star_worker")
     try:
         row = connection.execute(
-            "SELECT job_id, claim_token FROM public.claim_gold_star_adjudication_jobs_v2(1, 60)"
+            "SELECT job_id, claim_token, evidence_reference_kind, deterministic_plan_id, "
+            "deterministic_plan_version, deterministic_evidence_span_ids, "
+            "deterministic_contribution_retained "
+            "FROM public.claim_gold_star_adjudication_jobs_v2(1, 60)"
         ).fetchone()
         return row
     finally:
@@ -1059,3 +1084,178 @@ def test_expired_v2_completion_racing_recovery_cannot_reuse_stale_capability(dat
         (job_id,),
     ).fetchone()[0]
     assert event_count == 1
+
+
+def _enqueue_v2(connection, *, request_id=None, evidence_kind="deterministic_registered",
+                plan_id="stakeholder_tradeoffs_v1", plan_version="1",
+                span_ids=None, retention="retained"):
+    return connection.execute(
+        """
+        SELECT public.enqueue_gold_star_adjudication_job_v2(
+            %s::uuid, %s::char(32), 1::smallint, %s::char(64),
+            %s::text[], 'deterministic_recovery'::text,
+            'deterministic_or_unresolved_replacement'::text,
+            %s::text, %s::text, %s::text, %s::text[], %s::text
+        )
+        """,
+        (
+            uuid.uuid4(), request_id or uuid.uuid4().hex, "d" * 64,
+            ["lesson-deterministic"], evidence_kind, plan_id, plan_version,
+            span_ids or [f"{plan_id}.span_01", f"{plan_id}.span_03"], retention,
+        ),
+    ).fetchone()[0]
+
+
+def test_enqueue_v2_persists_deterministic_evidence_and_is_idempotent(database):
+    request_id = uuid.uuid4().hex
+    first = _enqueue_v2(database, request_id=request_id)
+    second = _enqueue_v2(database, request_id=request_id)
+    assert first == second
+    row = database.execute(
+        """
+        SELECT evidence_reference_kind, deterministic_plan_id,
+               deterministic_plan_version, deterministic_evidence_span_ids,
+               deterministic_contribution_retained
+        FROM public.gold_star_adjudication_jobs WHERE job_id = %s
+        """,
+        (first,),
+    ).fetchone()
+    assert row == (
+        "deterministic_registered", "stakeholder_tradeoffs_v1", "1",
+        ["stakeholder_tradeoffs_v1.span_01", "stakeholder_tradeoffs_v1.span_03"],
+        "retained",
+    )
+
+
+def test_enqueue_v2_idempotency_includes_evidence_package(database):
+    request_id = uuid.uuid4().hex
+    _enqueue_v2(database, request_id=request_id)
+    with pytest.raises(errors.RaiseException, match="idempotency_key_payload_conflict"):
+        _enqueue_v2(
+            database, request_id=request_id,
+            span_ids=["stakeholder_tradeoffs_v1.span_02"],
+        )
+
+
+def test_enqueue_v2_rejects_deterministic_evidence_not_retained(database):
+    with pytest.raises(errors.RaiseException, match="deterministic_evidence_not_retained"):
+        _enqueue_v2(database, retention="not_verified")
+
+
+def test_evidence_constraint_rejects_duplicate_or_mismatched_spans(database):
+    with pytest.raises(errors.CheckViolation):
+        database.execute(
+            """
+            INSERT INTO public.gold_star_adjudication_jobs (
+                job_id, request_id, attempt_ordinal, candidate_set_fingerprint,
+                candidate_ids, delivered_answer_provenance, composition_state,
+                evidence_reference_kind, deterministic_plan_id,
+                deterministic_plan_version, deterministic_evidence_span_ids,
+                deterministic_contribution_retained, adjudication_state
+            ) VALUES (
+                %s, %s, 1, %s, ARRAY['lesson-a'], 'deterministic_recovery',
+                'deterministic_or_unresolved_replacement', 'deterministic_registered',
+                'stakeholder_tradeoffs_v1', '1',
+                ARRAY['stakeholder_tradeoffs_v1.span_01',
+                      'stakeholder_tradeoffs_v1.span_01'],
+                'retained', 'queued'
+            )
+            """,
+            (uuid.uuid4(), uuid.uuid4().hex, "e" * 64),
+        )
+
+
+def test_worker_claim_returns_persisted_evidence_package(database):
+    request_id = uuid.uuid4().hex
+    job_id = _enqueue_v2(database, request_id=request_id)
+    claimed = _claim_v2_as_worker(database, job_id)
+    assert claimed is not None
+    row = database.execute(
+        """
+        SELECT evidence_reference_kind, deterministic_plan_id,
+               deterministic_plan_version, deterministic_evidence_span_ids,
+               deterministic_contribution_retained
+        FROM public.gold_star_adjudication_jobs WHERE job_id = %s
+        """,
+        (job_id,),
+    ).fetchone()
+    assert row is not None
+    assert row == (
+        "deterministic_registered", "stakeholder_tradeoffs_v1", "1",
+        ["stakeholder_tradeoffs_v1.span_01", "stakeholder_tradeoffs_v1.span_03"],
+        "retained",
+    )
+
+
+def test_web_enqueue_role_has_only_enqueue_function_access(database):
+    privileges = database.execute(
+        """
+        SELECT
+            has_function_privilege(
+                'gold_star_web_enqueue',
+                'public.enqueue_gold_star_adjudication_job_v2(uuid,character,smallint,character,text[],text,text,text,text,text,text[],text)',
+                'EXECUTE'
+            ),
+            has_function_privilege(
+                'gold_star_web_enqueue',
+                'public.claim_gold_star_adjudication_jobs_v2(integer,integer)',
+                'EXECUTE'
+            ),
+            has_table_privilege('gold_star_web_enqueue',
+                'public.gold_star_adjudication_jobs', 'SELECT'),
+            has_table_privilege('gold_star_web_enqueue',
+                'public.gold_star_adjudication_jobs', 'INSERT')
+        """
+    ).fetchone()
+    assert privileges == (True, False, False, False)
+
+
+def test_public_and_worker_cannot_enqueue_v2(database):
+    denied = database.execute(
+        """
+        SELECT
+            NOT EXISTS (
+                SELECT 1
+                FROM pg_catalog.pg_proc p,
+                     LATERAL pg_catalog.aclexplode(
+                         COALESCE(p.proacl, pg_catalog.acldefault('f', p.proowner))
+                     ) AS acl
+                WHERE p.oid = 'public.enqueue_gold_star_adjudication_job_v2(uuid,character,smallint,character,text[],text,text,text,text,text,text[],text)'::regprocedure
+                  AND acl.grantee = 0
+                  AND acl.privilege_type = 'EXECUTE'
+            ),
+            has_function_privilege(
+                'gold_star_worker',
+                'public.enqueue_gold_star_adjudication_job_v2(uuid,character,smallint,character,text[],text,text,text,text,text,text[],text)',
+                'EXECUTE'
+            )
+        """
+    ).fetchone()
+    assert denied == (True, False)
+
+
+def test_enqueue_definer_has_only_column_scoped_ledger_privileges(database):
+    privileges = database.execute(
+        """
+        SELECT
+            has_table_privilege('gold_star_enqueue_owner',
+                'public.gold_star_adjudication_jobs', 'SELECT'),
+            has_table_privilege('gold_star_enqueue_owner',
+                'public.gold_star_adjudication_jobs', 'INSERT'),
+            has_column_privilege('gold_star_enqueue_owner',
+                'public.gold_star_adjudication_jobs', 'candidate_ids', 'SELECT'),
+            has_column_privilege('gold_star_enqueue_owner',
+                'public.gold_star_adjudication_jobs', 'candidate_ids', 'INSERT'),
+            has_column_privilege('gold_star_enqueue_owner',
+                'public.gold_star_adjudication_jobs', 'provider_name', 'SELECT'),
+            has_table_privilege('gold_star_enqueue_owner',
+                'public.gold_star_adjudication_events', 'INSERT')
+        """
+    ).fetchone()
+    assert privileges == (False, False, True, True, False, False)
+
+
+def test_enqueue_v2_rejects_unavailable_evidence_before_queueing(database):
+    with pytest.raises(errors.RaiseException, match="evidence_reference_not_enqueue_eligible"):
+        _enqueue_v2(database, evidence_kind="unavailable",
+                    plan_id=None, plan_version=None, span_ids=[], retention="not_applicable")

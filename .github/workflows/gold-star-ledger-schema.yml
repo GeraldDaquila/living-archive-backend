@@ -1,8 +1,10 @@
 name: Gold Star ledger PostgreSQL schema contract
 
 on:
+  push:
+    branches: [audit/gold-star-durable-evidence-enqueue-v1]
   pull_request:
-    branches: [main]
+    branches: [main, audit/gold-star-claim-capability-v2]
     paths:
       - "migrations/**"
       - "tests/test_gold_star_ledger_schema.py"
@@ -45,7 +47,10 @@ jobs:
           psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE DATABASE goldstar_legacy_test"
           psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE gold_star_worker NOLOGIN NOINHERIT"
           psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE gold_star_ledger_owner NOLOGIN NOINHERIT"
+          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE gold_star_web_enqueue NOLOGIN NOINHERIT"
+          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE gold_star_enqueue_owner NOLOGIN NOINHERIT"
           psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -c "GRANT gold_star_ledger_owner TO postgres"
+          psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -c "GRANT gold_star_enqueue_owner TO postgres"
           psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE gold_star_worker_runtime LOGIN PASSWORD 'worker-test-only' NOINHERIT"
           psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -c "GRANT gold_star_worker TO gold_star_worker_runtime"
       - name: Install isolated test dependencies
