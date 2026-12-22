@@ -21007,7 +21007,7 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 and str(_fast_exact_standard.get("expected_response") or "").strip()
             ):
                 _fast_request_context_token = _gold_star_ledger.begin_request_context(
-                    secrets.token_hex(16)
+                    str(((scope.get("state") or {}).get("use_provider_evidence_request_id") if isinstance(scope.get("state"), dict) else "") or secrets.token_hex(16))
                 )
                 try:
                     _fast_payload = {
@@ -21077,7 +21077,9 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 return
 
     # One opaque correlation token spans the full HTTP request, including retries.
-    _gold_star_request_context_token = _gold_star_ledger.begin_request_context(secrets.token_hex(16))
+    _gold_star_request_context_token = _gold_star_ledger.begin_request_context(
+        str(((scope.get("state") or {}).get("use_provider_evidence_request_id") if isinstance(scope.get("state"), dict) else "") or secrets.token_hex(16))
+    )
     _gold_star_response_completed = False
     _gold_star_terminal_payload = None
     _gold_star_terminal_status = None
