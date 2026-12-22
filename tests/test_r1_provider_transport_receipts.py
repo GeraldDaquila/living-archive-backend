@@ -1,0 +1,172 @@
+"""R1 ingress identity and in-process transport receipt acceptance tests."""
+import asyncio
+import hashlib
+import io
+import urllib.error
+
+import provider_evidence
+import provider_bank
+from pinecone_retrieval_budget import PineconeRequestBudgetMiddleware
+
+
+def test_outer_asgi_ingress_identity_reaches_request_context():
+    observed = {}
+
+    async def app(scope, receive, send):
+        observed["scope_id"] = scope["state"]["use_provider_evidence_request_id"]
+        observed["context_id"] = provider_evidence.current_request_id()
+
+    middleware = PineconeRequestBudgetMiddleware(app)
+
+    async def run():
+        await middleware({"type": "http", "path": "/api/query", "state": {}}, None, None)
+
+    asyncio.run(run())
+    assert len(observed["scope_id"]) == 32
+    assert all(ch in "0123456789abcdef" for ch in observed["scope_id"])
+    assert observed["context_id"] == observed["scope_id"]
+    assert provider_evidence.current_request_id() is None
+
+
+def test_transport_receipt_binds_request_operation_and_physical_attempt(monkeypatch):
+    records = []
+    provider_evidence.set_observer(records.append)
+    request_token = provider_evidence.begin_request("a" * 32)
+    operation_token = provider_evidence.begin_operation(
+        "general_guide_composition", "groq", "model-test"
+    )
+    body = b'{"ok":true}'
+
+    class Response(io.BytesIO):
+        status = 200
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    monkeypatch.setattr(
+        provider_bank.urllib.request, "urlopen",
+        lambda request, timeout: Response(body),
+    )
+    try:
+        assert provider_bank._http_json(
+            "https://provider.invalid", {}, {}, "groq", "model-test", timeout=2
+        ) == {"ok": True}
+    finally:
+        provider_evidence.end_operation(operation_token)
+        provider_evidence.end_request(request_token)
+        provider_evidence.set_observer(None)
+
+    assert len(records) == 1
+    receipt = records[0]
+    assert receipt["request_id"] == "a" * 32
+    assert receipt["operation_id"]
+    assert receipt["transport_id"]
+    assert receipt["transport_id"] != receipt["operation_id"]
+    assert receipt["provider"] == "groq"
+    assert receipt["model"] == "model-test"
+    assert receipt["status_code"] == 200
+    assert receipt["body_bytes_captured"] == len(body)
+    assert receipt["body_sha256"] == hashlib.sha256(body).hexdigest()
+    assert receipt["body_complete"] is True
+    assert receipt["parse_outcome"] == "json_parse_succeeded"
+    assert "body" not in receipt
+
+
+def test_http_error_receipt_marks_bounded_prefix_incomplete(monkeypatch):
+    records = []
+    provider_evidence.set_observer(records.append)
+    request_token = provider_evidence.begin_request("b" * 32)
+    operation_token = provider_evidence.begin_operation("guide", "groq", "model-test")
+    raw = b"x" * 700
+    error = urllib.error.HTTPError(
+        "https://provider.invalid", 429, "Too Many Requests",
+        {"Retry-After": "3"}, io.BytesIO(raw),
+    )
+    monkeypatch.setattr(
+        provider_bank.urllib.request, "urlopen",
+        lambda request, timeout: (_ for _ in ()).throw(error),
+    )
+    try:
+        try:
+            provider_bank._http_json(
+                "https://provider.invalid", {}, {}, "groq", "model-test", timeout=2
+            )
+            assert False, "expected ProviderCallError"
+        except provider_bank.ProviderCallError as exc:
+            assert exc.status_code == 429
+    finally:
+        provider_evidence.end_operation(operation_token)
+        provider_evidence.end_request(request_token)
+        provider_evidence.set_observer(None)
+
+    receipt = records[0]
+    assert receipt["status_code"] == 429
+    assert receipt["body_bytes_captured"] == 400
+    assert receipt["body_complete"] is False
+    assert receipt["outcome"] == "http_error"
+
+
+def test_malformed_json_retains_transport_digest_and_parse_failure(monkeypatch):
+    records = []
+    provider_evidence.set_observer(records.append)
+    request_token = provider_evidence.begin_request("c" * 32)
+    operation_token = provider_evidence.begin_operation("guide", "groq", "model-test")
+    raw = b'{"broken":'
+    
+    class Response(io.BytesIO):
+        status = 200
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    monkeypatch.setattr(
+        provider_bank.urllib.request, "urlopen",
+        lambda request, timeout: Response(raw),
+    )
+    try:
+        try:
+            provider_bank._http_json(
+                "https://provider.invalid", {}, {}, "groq", "model-test", timeout=2
+            )
+            assert False, "expected JSONDecodeError"
+        except ValueError:
+            pass
+    finally:
+        provider_evidence.end_operation(operation_token)
+        provider_evidence.end_request(request_token)
+        provider_evidence.set_observer(None)
+
+    assert len(records) == 1
+    assert records[0]["body_sha256"] == hashlib.sha256(raw).hexdigest()
+    assert records[0]["body_complete"] is True
+    assert records[0]["parse_outcome"] == "json_parse_failed"
+
+
+def test_observer_failure_never_changes_transport_result(monkeypatch):
+    provider_evidence.set_observer(lambda record: (_ for _ in ()).throw(RuntimeError("observer")))
+    request_token = provider_evidence.begin_request("d" * 32)
+    operation_token = provider_evidence.begin_operation("guide", "groq", "model-test")
+    class Response(io.BytesIO):
+        status = 200
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+    monkeypatch.setattr(
+        provider_bank.urllib.request, "urlopen",
+        lambda request, timeout: Response(b'{"ok":true}'),
+    )
+    try:
+        assert provider_bank._http_json(
+            "https://provider.invalid", {}, {}, "groq", "model-test", timeout=2
+        ) == {"ok": True}
+    finally:
+        provider_evidence.end_operation(operation_token)
+        provider_evidence.end_request(request_token)
+        provider_evidence.set_observer(None)
