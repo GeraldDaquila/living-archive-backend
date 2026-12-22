@@ -55,7 +55,7 @@ def test_groq_sdk_retries_disabled_without_timeout_override():
 
     assert client.options == [{"max_retries": 0}]
     assert client.create_calls == 1
-    assert result.text == '{"accepted": true}'
+    assert str(result) == '{"accepted": true}'
     assert result.completion_tokens == 17
     assert len(records) == 1
     receipt = records[0]
