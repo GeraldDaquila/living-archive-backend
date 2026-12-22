@@ -170,3 +170,34 @@ def test_observer_failure_never_changes_transport_result(monkeypatch):
         provider_evidence.end_operation(operation_token)
         provider_evidence.end_request(request_token)
         provider_evidence.set_observer(None)
+
+
+def test_network_failure_receipt_is_structured_and_content_free(monkeypatch):
+    records = []
+    provider_evidence.set_observer(records.append)
+    request_token = provider_evidence.begin_request("e" * 32)
+    operation_token = provider_evidence.begin_operation("guide", "gemini", "model-test")
+    failure = urllib.error.URLError("connection refused")
+    monkeypatch.setattr(
+        provider_bank.urllib.request, "urlopen",
+        lambda request, timeout: (_ for _ in ()).throw(failure),
+    )
+    try:
+        try:
+            provider_bank._http_json(
+                "https://provider.invalid", {}, {}, "gemini", "model-test", timeout=2
+            )
+            assert False, "expected ProviderCallError"
+        except provider_bank.ProviderCallError as exc:
+            assert exc.category == "network_failure"
+    finally:
+        provider_evidence.end_operation(operation_token)
+        provider_evidence.end_request(request_token)
+        provider_evidence.set_observer(None)
+
+    assert len(records) == 1
+    assert records[0]["request_id"] == "e" * 32
+    assert records[0]["status_code"] is None
+    assert records[0]["body_bytes_captured"] == 0
+    assert records[0]["body_complete"] is False
+    assert records[0]["outcome"] == "network_failure"
