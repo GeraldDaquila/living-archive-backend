@@ -34,6 +34,11 @@ def end_request(token) -> None:
     _CONTEXT.reset(token)
 
 
+def current_request_id() -> str | None:
+    state = _CONTEXT.get()
+    return state.get("request_id") if isinstance(state, dict) else None
+
+
 def begin_operation(operation: str, provider: str, model: str):
     previous = _CONTEXT.get()
     state = dict(previous) if isinstance(previous, dict) else {}
