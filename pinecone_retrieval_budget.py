@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import contextvars
+import secrets
 import threading
+import provider_evidence
 import time
 from typing import Any
 
@@ -171,6 +173,14 @@ class PineconeRequestBudgetMiddleware:
             await self.app(scope, receive, send)
             return
 
+        request_id = secrets.token_hex(16)
+        scope_state = scope.get("state")
+        if not isinstance(scope_state, dict):
+            scope_state = {}
+            scope["state"] = scope_state
+        scope_state["use_provider_evidence_request_id"] = request_id
+        evidence_token = provider_evidence.begin_request(request_id)
+
         state = {
             "remaining": self.request_candidate_budget,
             "calls": 0,
@@ -200,6 +210,7 @@ class PineconeRequestBudgetMiddleware:
                     flush=True,
                 )
             _REQUEST_STATE.reset(token)
+            provider_evidence.end_request(evidence_token)
 
 
 def _self_audit() -> None:
