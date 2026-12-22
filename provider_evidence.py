@@ -68,11 +68,15 @@ def record_transport(
     outcome: str,
     parse_outcome: str = "not_applicable",
     elapsed_seconds: float | None = None,
+    transport_kind: str = "http",
+    retry_policy: str = "not_applicable",
 ) -> dict[str, Any]:
     state = _CONTEXT.get()
     raw = body if isinstance(body, bytes) else b""
     record = {
         "transport_id": uuid.uuid4().hex,
+        "transport_kind": str(transport_kind or "unknown")[:32],
+        "retry_policy": str(retry_policy or "unknown")[:48],
         "request_id": state.get("request_id") if isinstance(state, dict) else None,
         "operation_id": state.get("operation_id") if isinstance(state, dict) else None,
         "operation": state.get("operation") if isinstance(state, dict) else None,
