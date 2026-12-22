@@ -201,3 +201,39 @@ def test_network_failure_receipt_is_structured_and_content_free(monkeypatch):
     assert records[0]["body_bytes_captured"] == 0
     assert records[0]["body_complete"] is False
     assert records[0]["outcome"] == "network_failure"
+
+
+def test_http_error_body_read_failure_is_not_misreported_complete(monkeypatch):
+    records = []
+    provider_evidence.set_observer(records.append)
+    request_token = provider_evidence.begin_request("f" * 32)
+    operation_token = provider_evidence.begin_operation("guide", "groq", "model-test")
+
+    class BrokenBody:
+        def read1(self, size):
+            raise OSError("body stream interrupted")
+
+    error = urllib.error.HTTPError(
+        "https://provider.invalid", 502, "Bad Gateway", {}, BrokenBody()
+    )
+    monkeypatch.setattr(
+        provider_bank.urllib.request, "urlopen",
+        lambda request, timeout: (_ for _ in ()).throw(error),
+    )
+    try:
+        try:
+            provider_bank._http_json(
+                "https://provider.invalid", {}, {}, "groq", "model-test", timeout=2
+            )
+            assert False, "expected ProviderCallError"
+        except provider_bank.ProviderCallError as exc:
+            assert exc.status_code == 502
+    finally:
+        provider_evidence.end_operation(operation_token)
+        provider_evidence.end_request(request_token)
+        provider_evidence.set_observer(None)
+
+    assert len(records) == 1
+    assert records[0]["body_bytes_captured"] == 0
+    assert records[0]["body_sha256"] is None
+    assert records[0]["body_complete"] is False
