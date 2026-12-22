@@ -1176,17 +1176,41 @@ def _groq(use_core, model, messages, max_tokens, schema=None, timeout=None):
     elif model == "qwen/qwen3.8-27b":
         kwargs["reasoning_effort"] = "none"; kwargs["reasoning_format"] = "hidden"
     request_client = client
-    if timeout is not None and callable(getattr(client, "with_options", None)):
-        # The Groq SDK retries transient failures by default. Those hidden
-        # retries can make a nominal one-second Provider Bank attempt take
-        # 3–5 seconds, overrunning the operation's fallback/deadline budget.
-        # Provider Bank owns retries and failover, so a bounded provider call
-        # must make exactly one transport attempt.
-        request_client = client.with_options(
-            timeout=max(1.0, min(10.0, float(timeout))),
-            max_retries=0,
+    with_options = getattr(client, "with_options", None)
+    if callable(with_options):
+        # Provider Bank owns retry and failover accounting. Disable the Groq
+        # SDK's implicit retries for every call, including calls without an
+        # explicit timeout override, so one admitted candidate is one SDK
+        # invocation rather than an unreported retry sequence.
+        options = {"max_retries": 0}
+        if timeout is not None:
+            options["timeout"] = max(1.0, min(10.0, float(timeout)))
+        request_client = with_options(**options)
+    sdk_started = time.perf_counter()
+    try:
+        response = request_client.chat.completions.create(**kwargs)
+    except Exception as exc:
+        _provider_evidence.record_transport(
+            status_code=getattr(exc, "status_code", None),
+            body=None,
+            body_complete=False,
+            outcome="sdk_error",
+            parse_outcome="sdk_exception",
+            elapsed_seconds=time.perf_counter() - sdk_started,
+            transport_kind="groq_sdk",
+            retry_policy="sdk_retries_disabled" if callable(with_options) else "sdk_retry_policy_uncontrolled",
         )
-    response = request_client.chat.completions.create(**kwargs)
+        raise
+    _provider_evidence.record_transport(
+        status_code=getattr(response, "status_code", None),
+        body=None,
+        body_complete=False,
+        outcome="sdk_response_received",
+        parse_outcome="sdk_response_parsed",
+        elapsed_seconds=time.perf_counter() - sdk_started,
+        transport_kind="groq_sdk",
+        retry_policy="sdk_retries_disabled" if callable(with_options) else "sdk_retry_policy_uncontrolled",
+    )
     usage = getattr(response, "usage", None)
     completion_tokens = getattr(usage, "completion_tokens", None)
     choice = response.choices[0]
