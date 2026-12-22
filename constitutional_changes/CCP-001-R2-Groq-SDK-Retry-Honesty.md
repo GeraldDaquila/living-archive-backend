@@ -48,3 +48,26 @@ No merge, deployment, production configuration/secret access, database writes, l
 ## 6. Current state
 
 This branch is intentionally based on current `main` and contains this proposal record only. The prior R2 implementation remains isolated in draft PR #2961. No protected source has been changed on this constitutional branch yet.
+
+
+## 7. Dependency review — R1 is a prerequisite, not optional scope
+
+A source comparison against the current `main` baseline confirms that the prior R2 candidate is stacked on R1 and cannot be transplanted as an R2-only patch without its evidence contract:
+
+- R1 branch `6f81810e3ffdbcdab156bd407bef9f334774c702` is 13 commits ahead of current `main`.
+- R1 adds `provider_evidence.py`, which the R2 protected-core receipt wrapper imports and calls.
+- R1 also establishes the shared receipt schema and Provider Bank evidence integration that R2 extends with `transport_kind` and `retry_policy`.
+- R1 changes `provider_bank.py`, which R2 further modifies to disable SDK retries on every call and record SDK-level outcomes.
+- R1 changes `main.py` to bind request identity and transport evidence; R2 separately updates its protected-core source pin.
+- R1's exact-head dedicated workflow passed 9 focused tests and 237 protected visitor/provider regressions on its recorded candidate. Its PR-wide suite was not fully green at the last recorded snapshot, and PR #2960 remains open/draft/unmerged.
+
+**Consequence:** A fresh constitutional candidate based on current `main` must include the accepted R1 prerequisite slice plus R2, or the R2 receipt instrumentation will import a missing module and its Provider Bank changes will lack the shared evidence contract. The R1 prerequisite is therefore directly related dependency scope, not an unrelated addition.
+
+**Revised candidate shape (proposed, not yet implemented):**
+1. Port R1's six-file dependency slice from its reviewed branch.
+2. Port the R2 SDK retry and receipt changes.
+3. Update the canonical protected-core payload digest and both runtime/application blob pins.
+4. Update the stale safety QA expected-core pin while preserving the assertion.
+5. Add a dedicated CCP-001 acceptance workflow that runs R1, R2, protected visitor/provider regressions, and safety boundary QA against the exact fresh candidate SHA.
+
+**Approval boundary:** This dependency review changes the proposed candidate shape. No protected source modification has been made on the constitutional branch. The exact combined R1+R2 candidate diff must be reviewed and explicitly approved before implementation. Existing R1/R2 draft PRs remain unchanged.
