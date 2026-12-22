@@ -67,8 +67,8 @@ A source comparison against the current `main` baseline confirms that the prior 
 1. Port R1's six-file dependency slice from its reviewed branch.
 2. Port the R2 SDK retry and receipt changes.
 3. Update the canonical protected-core payload digest and both runtime/application blob pins.
-4. Update the stale safety QA expected-core pin while preserving the assertion.
-5. Add a dedicated CCP-001 acceptance workflow that runs R1, R2, protected visitor/provider regressions, and safety boundary QA against the exact fresh candidate SHA.
+4. Update both exact-core QA files (`QA/V487_94_SPECIALIST_PIPE_INTEGRITY_QA.py` and `QA/V488_SAFETY_BOUNDARY_QA.py`) while preserving all four existing blob/pin assertions.
+5. Reuse the existing R1 and R2 dedicated acceptance workflows; no additional acceptance workflow is currently justified.
 
 **Approval boundary:** This dependency review changes the proposed candidate shape. No protected source modification has been made on the constitutional branch. The exact combined R1+R2 candidate diff must be reviewed and explicitly approved before implementation. Existing R1/R2 draft PRs remain unchanged.
 
