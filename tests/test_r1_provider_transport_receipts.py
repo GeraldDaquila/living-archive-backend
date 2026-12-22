@@ -237,3 +237,66 @@ def test_http_error_body_read_failure_is_not_misreported_complete(monkeypatch):
     assert records[0]["body_bytes_captured"] == 0
     assert records[0]["body_sha256"] is None
     assert records[0]["body_complete"] is False
+
+
+def test_repeated_physical_calls_get_distinct_transport_ids(monkeypatch):
+    records = []
+    provider_evidence.set_observer(records.append)
+    request_token = provider_evidence.begin_request("1" * 32)
+    operation_token = provider_evidence.begin_operation("guide", "groq", "model-test")
+
+    class Response(io.BytesIO):
+        status = 200
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+
+    monkeypatch.setattr(
+        provider_bank.urllib.request, "urlopen",
+        lambda request, timeout: Response(b'{"ok":true}'),
+    )
+    try:
+        for _ in range(2):
+            assert provider_bank._http_json(
+                "https://provider.invalid", {}, {}, "groq", "model-test", timeout=2
+            ) == {"ok": True}
+    finally:
+        provider_evidence.end_operation(operation_token)
+        provider_evidence.end_request(request_token)
+        provider_evidence.set_observer(None)
+
+    assert len(records) == 2
+    assert records[0]["request_id"] == records[1]["request_id"] == "1" * 32
+    assert records[0]["operation_id"] == records[1]["operation_id"]
+    assert records[0]["transport_id"] != records[1]["transport_id"]
+
+
+def test_timeout_receipt_has_no_body_or_status(monkeypatch):
+    records = []
+    provider_evidence.set_observer(records.append)
+    request_token = provider_evidence.begin_request("2" * 32)
+    operation_token = provider_evidence.begin_operation("guide", "gemini", "model-test")
+    monkeypatch.setattr(
+        provider_bank.urllib.request, "urlopen",
+        lambda request, timeout: (_ for _ in ()).throw(TimeoutError("deadline")),
+    )
+    try:
+        try:
+            provider_bank._http_json(
+                "https://provider.invalid", {}, {}, "gemini", "model-test", timeout=2
+            )
+            assert False, "expected ProviderCallError"
+        except provider_bank.ProviderCallError as exc:
+            assert exc.category == "timeout"
+    finally:
+        provider_evidence.end_operation(operation_token)
+        provider_evidence.end_request(request_token)
+        provider_evidence.set_observer(None)
+
+    assert len(records) == 1
+    assert records[0]["request_id"] == "2" * 32
+    assert records[0]["status_code"] is None
+    assert records[0]["body_sha256"] is None
+    assert records[0]["body_complete"] is False
+    assert records[0]["outcome"] == "timeout"
