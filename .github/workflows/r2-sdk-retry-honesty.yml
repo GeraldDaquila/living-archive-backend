@@ -6,7 +6,7 @@ on:
       - remediation/r2-sdk-retry-honesty
   pull_request:
     branches:
-      - main
+      - remediation/r1-ingress-transport-receipts
 
 permissions:
   contents: read
