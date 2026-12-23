@@ -122,6 +122,29 @@ def _guide_fallback_health_priority(item):
     """Prefer proven healthy Guide fallback lanes before half-open probes."""
     state = str((item or {}).get("health_state") or "unknown").casefold()
     return 0 if state == "healthy" else 1 if state == "half_open" else 2
+
+
+def _guide_timeout_reserving_fallback(
+    current_timeout, next_timeout, next_health_state, remaining_window
+):
+    """Bound the current Guide call while preserving one viable fallback slot."""
+    try:
+        current = max(0.0, float(current_timeout or 0.0))
+        following = max(0.0, float(next_timeout or 0.0))
+        remaining = max(0.0, float(remaining_window or 0.0))
+    except (TypeError, ValueError):
+        return 0.0
+    next_minimum = (
+        GENERAL_GUIDE_HALF_OPEN_PROBE_TIMEOUT_SECONDS
+        if str(next_health_state or "").casefold() == "half_open"
+        else GENERAL_GUIDE_MIN_CALL_TIMEOUT_SECONDS
+    )
+    reservation = min(following, next_minimum)
+    if reservation < next_minimum:
+        reservation = 0.0
+    if reservation and remaining >= reservation:
+        return min(current, max(0.0, remaining - reservation))
+    return min(current, remaining)
 # Keep the primary and fallback transport ceilings distinct: quick failures
 # can admit another candidate when its supported minimum fits within 12 seconds.
 # General Guide adaptive timeout experiment:
@@ -4000,6 +4023,33 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
                 configured_timeout, deadline_monotonic,
                 now=time.monotonic() if deadline_monotonic is not None else None,
             )
+            # Apply the same shared arbitration budget to the first Guide
+            # provider call, not only to later fallback candidates. This leaves
+            # a real, deadline-fit slot for an independent recovery lane.
+            if operation == "general_guide_composition" and attempt_index <= base_max_attempts:
+                remaining_window = max(
+                    0.0,
+                    GENERAL_GUIDE_FAST_FAILURE_WINDOW_SECONDS
+                    - (time.monotonic() - route_started),
+                )
+                next_candidate = (
+                    attempt_pool[attempt_index]
+                    if attempt_index < len(attempt_pool) else None
+                )
+                next_timeout = (
+                    _provider_call_timeout(operation, next_candidate)
+                    if next_candidate is not None else 0.0
+                )
+                if next_candidate is not None and deadline_monotonic is not None:
+                    next_timeout = _bounded_request_provider_timeout(
+                        next_timeout, deadline_monotonic, now=time.monotonic()
+                    ) or 0.0
+                attempt_timeout = _guide_timeout_reserving_fallback(
+                    attempt_timeout,
+                    next_timeout,
+                    (next_candidate or {}).get("health_state"),
+                    remaining_window,
+                )
             # The arbitration calculation above is authoritative for Guide
             # fallbacks. Reuse its reduced timeout for the actual transport call;
             # recomputing only from the request deadline would silently discard
