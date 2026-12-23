@@ -1,0 +1,60 @@
+name: R2 SDK Retry Honesty Acceptance
+
+on:
+  push:
+    branches:
+      - remediation/r2-sdk-retry-honesty
+  pull_request:
+    branches:
+      - remediation/r1-ingress-transport-receipts
+
+permissions:
+  contents: read
+
+jobs:
+  r2-sdk-retry-honesty:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install pytest
+      - name: Compile R2 modules
+        run: python -m py_compile provider_bank.py provider_evidence.py use_core.py guide_runtime.py main.py
+      - name: Run R2 Groq SDK retry honesty tests
+        env:
+          PYTHONPATH: .
+        run: python -m pytest -q tests/test_r2_groq_sdk_retry_honesty.py tests/test_r2_legacy_groq_sdk_receipts.py
+      - name: Run R1 transport receipt regressions
+        env:
+          PYTHONPATH: .
+        run: python -m pytest -q tests/test_r1_provider_transport_receipts.py
+      - name: Run protected visitor and provider regressions
+        env:
+          PYTHONPATH: .
+        run: |
+          python -m pytest -q \
+            tests/test_visitor_trace_privacy_outer_asgi.py \
+            tests/test_general_guide_provider_budget.py \
+            tests/test_foundation_provider_exhaustion_recovery.py \
+            tests/test_provider_health_configuration_status.py \
+            tests/test_provider_quota_admission.py \
+            tests/test_provider_health_persistence_batching.py \
+            tests/test_hrn_provider_transport_health_priority.py \
+            tests/test_hrn_perception_fallback.py \
+            tests/test_v489_118_hrn_free_tier_recovery.py \
+            tests/test_v489_118_hrn_provider_budget_alignment.py \
+            tests/test_ecosystem_integration_audit.py \
+            tests/test_safety_first_turn_resource_handoff.py \
+            tests/test_safety_negated_immediate_danger.py \
+            tests/test_v489_85_relational_projection_routing.py \
+            tests/test_v489_89_relational_return_clustered_topic_evidence.py \
+            tests/test_developmental_capacities_gold_star_transfer.py \
+            tests/test_guide_fuzzy_shadow_vs_deterministic_selector.py

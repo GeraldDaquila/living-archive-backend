@@ -670,7 +670,7 @@ DEPLOYMENT_FINGERPRINT = "USE-v489.311-source-derived"
 
 # === CANONICAL BUILD IDENTITY (excluded from payload hash) ===
 CANONICAL_BUILD_ID = "USE-BUILD-v489.311-canonical"
-CANONICAL_BUILD_PAYLOAD_SHA256 = "3fa5b6558129119be949c360af2de54e64991a62fa20fb8a5ce0892e5d2d04a0"
+CANONICAL_BUILD_PAYLOAD_SHA256 = "f1a7e062061d4ee2ac9375cdbae2c9d98538420b2b4473d0cc56c2e87d7f0b87"
 # === END CANONICAL BUILD IDENTITY ===
 
 def _canonical_source_payload(source: str) -> str:
@@ -872,7 +872,47 @@ GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 
 pc = Pinecone(api_key=PINECONE_API_KEY) if PINECONE_API_KEY else None
 index = pc.Index(PINECONE_INDEX_NAME) if pc else None
-groq_client = Groq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None
+groq_client = Groq(api_key=GROQ_API_KEY, max_retries=0) if GROQ_API_KEY else None
+
+
+def _groq_sdk_call_with_receipt(invoke):
+    """Invoke one Groq SDK request with retries disabled and emit bounded metadata."""
+    started = time.perf_counter()
+    try:
+        response = invoke()
+    except Exception as exc:
+        try:
+            import provider_evidence
+            provider_evidence.record_transport(
+                status_code=getattr(exc, "status_code", None),
+                body=None,
+                body_complete=False,
+                outcome="sdk_error",
+                parse_outcome="sdk_exception",
+                elapsed_seconds=time.perf_counter() - started,
+                transport_kind="groq_sdk",
+                retry_policy="sdk_retries_disabled",
+            )
+        except Exception:
+            # Evidence must never alter the protected provider result.
+            pass
+        raise
+    try:
+        import provider_evidence
+        provider_evidence.record_transport(
+            status_code=getattr(response, "status_code", None),
+            body=None,
+            body_complete=False,
+            outcome="sdk_response_received",
+            parse_outcome="sdk_response_parsed",
+            elapsed_seconds=time.perf_counter() - started,
+            transport_kind="groq_sdk",
+            retry_policy="sdk_retries_disabled",
+        )
+    except Exception:
+        # Evidence must never alter the protected provider result.
+        pass
+    return response
 
 # The local ONNX embedding model is not needed by every request. In particular,
 # the Guide may temporarily use the canonical territorial mirror while Pinecone
@@ -1165,7 +1205,9 @@ def get_live_groq_models() -> List[str]:
         return []
 
     try:
-        response = groq_client.models.list()
+        response = _groq_sdk_call_with_receipt(
+            lambda: groq_client.models.list()
+        )
 
         discovered = [
             model.id
@@ -16556,7 +16598,9 @@ def _run_provider_completion_recovery(
         if reasoning_effort and model_id.startswith("openai/gpt-oss-"):
             provider_kwargs["reasoning_effort"] = reasoning_effort
         _v280_provider_started = time.perf_counter()
-        response = groq_client.chat.completions.create(**provider_kwargs)
+        response = _groq_sdk_call_with_receipt(
+            lambda: groq_client.chat.completions.create(**provider_kwargs)
+        )
         print(
             "USE v292 latency: "
             f"provider_call={time.perf_counter() - _v280_provider_started:.3f}s"
@@ -16752,7 +16796,9 @@ def _run_generation_attempt(
         }
         if reasoning_effort and model_id.startswith("openai/gpt-oss-"):
             provider_kwargs["reasoning_effort"] = reasoning_effort
-        response = groq_client.chat.completions.create(**provider_kwargs)
+        response = _groq_sdk_call_with_receipt(
+            lambda: groq_client.chat.completions.create(**provider_kwargs)
+        )
     except Exception as exc:
         _log_provider_exception_diagnostic(
             "compact" if compact else "primary",
