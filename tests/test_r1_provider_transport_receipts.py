@@ -421,3 +421,59 @@ def test_http_error_incomplete_read_still_emits_incomplete_receipt(monkeypatch):
     assert records[0]["body_sha256"] is None
     assert records[0]["body_complete"] is False
     assert records[0]["outcome"] == "http_error"
+
+
+def test_successful_response_incomplete_read_emits_incomplete_receipt(monkeypatch, capsys):
+    import json
+
+    partial = b'private-partial-provider-body'
+    provider_evidence.install_stdout_observer()
+    request_token = provider_evidence.begin_request("8" * 32)
+    operation_token = provider_evidence.begin_operation("guide", "groq", "model-test")
+
+    class BrokenBody:
+        status = 200
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read1(self, size):
+            raise http.client.IncompleteRead(partial, 700)
+
+    monkeypatch.setattr(
+        provider_bank.urllib.request, "urlopen",
+        lambda request, timeout: BrokenBody(),
+    )
+    try:
+        try:
+            provider_bank._http_json(
+                "https://provider.invalid", {}, {}, "groq", "model-test", timeout=2
+            )
+            assert False, "expected the original IncompleteRead to propagate"
+        except http.client.IncompleteRead as exc:
+            assert exc.partial == partial
+    finally:
+        provider_evidence.end_operation(operation_token)
+        provider_evidence.end_request(request_token)
+        provider_evidence.set_observer(None)
+
+    output = capsys.readouterr().out
+    prefix = "USE provider transport receipt: "
+    receipt_lines = [
+        line for line in output.splitlines() if line.startswith(prefix)
+    ]
+    assert len(receipt_lines) == 1
+    receipt = json.loads(receipt_lines[0][len(prefix):])
+    assert receipt["status_code"] == 200
+    assert receipt["body_bytes_captured"] == len(partial)
+    assert receipt["body_sha256"] == hashlib.sha256(partial).hexdigest()
+    assert receipt["body_complete"] is False
+    assert receipt["outcome"] == "response_read_failure"
+    assert receipt["parse_outcome"] == "not_applicable"
+    assert receipt["transport_id"]
+    assert receipt["operation_id"]
+    assert receipt["transport_id"] != receipt["operation_id"]
+    assert partial.decode("ascii") not in output
