@@ -547,9 +547,9 @@ def test_successful_response_real_httpresponse_truncated_content_length(monkeypa
     client, peer = socket.socketpair()
     try:
         peer.sendall(
-            b"HTTP/1.1 200 OK\\r\\n"
-            b"Content-Length: 700\\r\\n"
-            b"Connection: close\\r\\n\\r\\n" + partial
+            b"HTTP/1.1 200 OK\r\n"
+            b"Content-Length: 700\r\n"
+            b"Connection: close\r\n\r\n" + partial
         )
     finally:
         peer.close()
@@ -571,9 +571,9 @@ def test_successful_response_real_httpresponse_truncated_content_length(monkeypa
     client2, peer2 = socket.socketpair()
     try:
         peer2.sendall(
-            b"HTTP/1.1 200 OK\\r\\n"
-            b"Content-Length: 700\\r\\n"
-            b"Connection: close\\r\\n\\r\\n" + partial
+            b"HTTP/1.1 200 OK\r\n"
+            b"Content-Length: 700\r\n"
+            b"Connection: close\r\n\r\n" + partial
         )
     finally:
         peer2.close()
