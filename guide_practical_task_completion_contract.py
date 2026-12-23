@@ -127,10 +127,29 @@ def enforce_practical_task_completion(question: str, candidate: dict[str, Any]) 
     finalized["response"] = recovered
     if "answer" in finalized:
         finalized["answer"] = recovered
+    # This is a general deterministic answer, not a claim derived from retrieved
+    # Living Archive passages. Remove stale source-bound metadata from the rejected
+    # candidate so the Gold Star floor evaluates the recovery on its actual basis.
+    for key in ("answer_basis", "evidence", "evidence_validation", "claim_support"):
+        finalized.pop(key, None)
+    finalized["response_provenance"] = {
+        "class": "deterministic_recovery",
+        "provider": "guide_practical_task_completion_contract",
+        "model": f"bounded-practical-task-completion-{task}-v1",
+        "llm_invoked": bool(response),
+        "llm_candidate_admitted": False,
+        "quality_floor_policy": "gold-star-v2-practical-task-completion",
+    }
     finalized["practical_task_completion"] = {
         "status": "deterministic_task_fit_recovery",
         "task": task,
         "source_derived": False,
         "gold_star_certified": False,
+    }
+    finalized["visitor_transport_recovery"] = {
+        "status": "recovered",
+        "answer_recovered": True,
+        "recovery_kind": f"practical_task_completion_{task}",
+        "http_status_restored": False,
     }
     return finalized
