@@ -6323,6 +6323,15 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
         payload.get("response") or payload.get("answer") or ""
     ).strip()
 
+    # Enforce the requested work product at the shared terminal boundary.
+    # This catches coherent but non-responsive candidates from provider, cache,
+    # deterministic, and alternate routes without changing source certification.
+    from guide_practical_task_completion_contract import enforce_practical_task_completion
+    payload = enforce_practical_task_completion(question, payload)
+    terminal_response = str(
+        payload.get("response") or payload.get("answer") or ""
+    ).strip()
+
     # Supported overload-discernment questions must recover a substantive answer
     # at the final composition seam; failing the semantic floor must not collapse
     # the visitor experience into a generic 503/non-answer.
