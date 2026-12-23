@@ -349,3 +349,34 @@ def test_installed_stdout_observer_emits_only_allowlisted_transport_metadata(mon
         "model", "status_code", "body_bytes_captured", "body_sha256",
         "body_complete", "outcome", "parse_outcome", "elapsed_seconds",
     }
+
+def test_application_startup_installs_stdout_receipt_observer(monkeypatch, capsys):
+    import json
+    from fastapi.testclient import TestClient
+    import main
+
+    # Keep the unrelated provider-health warmup on its non-Render path.
+    monkeypatch.delenv("RENDER_SERVICE_ID", raising=False)
+    private_body = b"startup-private-provider-response"
+    with TestClient(main.app):
+        provider_evidence.record_transport(
+            status_code=200,
+            body=private_body,
+            body_complete=True,
+            outcome="response_received",
+        )
+
+    output = capsys.readouterr().out
+    prefix = "USE provider transport receipt: "
+    receipt_line = next(
+        line for line in output.splitlines() if line.startswith(prefix)
+    )
+    receipt = json.loads(receipt_line[len(prefix):])
+    assert receipt["status_code"] == 200
+    assert receipt["body_sha256"] == hashlib.sha256(private_body).hexdigest()
+    assert "startup-private-provider-response" not in output
+    assert set(receipt) == {
+        "transport_id", "request_id", "operation_id", "operation", "provider",
+        "model", "status_code", "body_bytes_captured", "body_sha256",
+        "body_complete", "outcome", "parse_outcome", "elapsed_seconds",
+    }
