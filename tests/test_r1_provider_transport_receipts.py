@@ -421,4 +421,3 @@ def test_http_error_incomplete_read_still_emits_incomplete_receipt(monkeypatch):
     assert records[0]["body_sha256"] is None
     assert records[0]["body_complete"] is False
     assert records[0]["outcome"] == "http_error"
-
