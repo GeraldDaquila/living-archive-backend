@@ -5476,6 +5476,32 @@ def has_organizational_accountability_mechanism_response(response: str) -> bool:
     return sum(bool(re.search(pattern, text, re.I)) for pattern in markers) >= 5
 
 
+def enforce_organizational_accountability_mechanism_candidate(
+    question: str, candidate: Dict[str, Any]
+) -> Dict[str, Any]:
+    """Apply the task-fit recovery to the response field without losing candidate metadata."""
+    if not isinstance(candidate, dict):
+        return candidate
+    if not is_organizational_accountability_mechanism_question(question):
+        return candidate
+    response = str(candidate.get("response") or "")
+    if has_organizational_accountability_mechanism_response(response):
+        return candidate
+    recovery = organizational_accountability_mechanism_recovery()
+    if not has_organizational_accountability_mechanism_response(recovery):
+        raise RuntimeError(
+            "Organizational accountability mechanism recovery failed its own contract."
+        )
+    finalized = dict(candidate)
+    finalized["response"] = recovery
+    finalized["response_shape"] = "explanatory"
+    _emit_guide_outcome(
+        "composition_quality_recovery",
+        recovery="organizational_accountability_mechanisms",
+    )
+    return finalized
+
+
 def organizational_accountability_mechanism_recovery() -> str:
     """Provide practical, auditable mechanisms when a provider answer stays generic."""
     return (
@@ -8605,19 +8631,9 @@ def compose(
         # the visitor can receive the answer first and the doorway separately.
 
 
-    if is_organizational_accountability_mechanism_question(question):
-        if not has_organizational_accountability_mechanism_response(candidate["response"]):
-            recovery = organizational_accountability_mechanism_recovery()
-            if not has_organizational_accountability_mechanism_response(recovery):
-                raise RuntimeError(
-                    "Organizational accountability mechanism recovery failed its own contract."
-                )
-            candidate["response"] = recovery
-            candidate["response_shape"] = "explanatory"
-            _emit_guide_outcome(
-                "composition_quality_recovery",
-                recovery="organizational_accountability_mechanisms",
-            )
+    candidate = enforce_organizational_accountability_mechanism_candidate(
+        question, candidate
+    )
 
     if is_practical_application_question(question):
         if not has_observable_practical_actions(candidate["response"]):
