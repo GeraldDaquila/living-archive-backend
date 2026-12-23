@@ -45,7 +45,7 @@ def main():
     parser.add_argument("--payload", default=os.environ.get("BENCHMARK_PAYLOAD", "{}"))
     parser.add_argument("--warmup", type=int, default=int(os.environ.get("WARMUP", "5")))
     parser.add_argument("--iterations", type=int, default=int(os.environ.get("ITERATIONS", "30")))
-    parser.add_argument("--timeout", type=float, default=30)
+    parser.add_argument("--timeout", type=float, default=float(os.environ.get("REQUEST_TIMEOUT_SECONDS", "120")))
     parser.add_argument("--output", default="pr2965-benchmark-results.json")
     args = parser.parse_args()
 
@@ -105,7 +105,8 @@ def main():
     }
     summary["configuration"] = {
         "path": args.path, "method": args.method, "warmup": args.warmup,
-        "iterations": args.iterations, "payload_bytes": len(args.payload.encode("utf-8")),
+        "iterations": args.iterations, "timeout_seconds": args.timeout,
+        "payload_bytes": len(args.payload.encode("utf-8")),
         "note": "Single-host paired HTTP timing; not a concurrency/load-capacity test."
     }
     with open(args.output, "w", encoding="utf-8") as stream:
