@@ -1089,7 +1089,10 @@ def _http_json(url, headers, payload, provider, model, timeout=None):
         try:
             raw_body = read_body_bounded(exc, max_bytes=400)
             body = raw_body.decode("utf-8", errors="replace")
-        except (TimeoutError, OSError, AttributeError):
+        except Exception:
+            # HTTP error bodies are diagnostic-only. A truncated or otherwise
+            # unreadable stream must not suppress the transport receipt or mask
+            # the original HTTP status; record the attempt with no body digest.
             body = ""
         _provider_evidence.record_transport(
             status_code=exc.code, body=raw_body,
