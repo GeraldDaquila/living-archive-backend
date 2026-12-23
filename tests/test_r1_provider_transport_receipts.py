@@ -1,5 +1,6 @@
 """R1 ingress identity and in-process transport receipt acceptance tests."""
 import asyncio
+import http.client
 import hashlib
 import io
 import urllib.error
@@ -380,3 +381,44 @@ def test_application_startup_installs_stdout_receipt_observer(monkeypatch, capsy
         "model", "status_code", "body_bytes_captured", "body_sha256",
         "body_complete", "outcome", "parse_outcome", "elapsed_seconds",
     }
+
+def test_http_error_incomplete_read_still_emits_incomplete_receipt(monkeypatch):
+    records = []
+    provider_evidence.set_observer(records.append)
+    request_token = provider_evidence.begin_request("7" * 32)
+    operation_token = provider_evidence.begin_operation("guide", "groq", "model-test")
+
+    class BrokenBody:
+        def read1(self, size):
+            raise http.client.IncompleteRead(b"partial", 700)
+
+        def close(self):
+            pass
+
+    error = urllib.error.HTTPError(
+        "https://provider.invalid", 503, "Service Unavailable", {}, BrokenBody()
+    )
+    monkeypatch.setattr(
+        provider_bank.urllib.request, "urlopen",
+        lambda request, timeout: (_ for _ in ()).throw(error),
+    )
+    try:
+        try:
+            provider_bank._http_json(
+                "https://provider.invalid", {}, {}, "groq", "model-test", timeout=2
+            )
+            assert False, "expected ProviderCallError"
+        except provider_bank.ProviderCallError as exc:
+            assert exc.status_code == 503
+    finally:
+        provider_evidence.end_operation(operation_token)
+        provider_evidence.end_request(request_token)
+        provider_evidence.set_observer(None)
+
+    assert len(records) == 1
+    assert records[0]["status_code"] == 503
+    assert records[0]["body_bytes_captured"] == 0
+    assert records[0]["body_sha256"] is None
+    assert records[0]["body_complete"] is False
+    assert records[0]["outcome"] == "http_error"
+
