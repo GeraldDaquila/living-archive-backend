@@ -80,4 +80,7 @@ def test_gold_star_branch_family_runs_consolidated_github_qa():
     workflow = (
         ROOT / ".github" / "workflows" / "github-qa-consolidation.yml"
     ).read_text(encoding="utf-8")
-    assert "'goldstar/**'" in workflow
+    # The repository's canonical module naming is gold_star_*.py (underscore),
+    # while the consolidated workflow also watches the complete tests tree.
+    assert "'gold_star_*.py'" in workflow
+    assert "'tests/**'" in workflow
