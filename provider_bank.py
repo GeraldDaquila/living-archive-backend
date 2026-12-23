@@ -4512,10 +4512,42 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
                     state["probe_in_flight"] = False
                     print("USE provider bank request budget: operation=" + str(operation) + ", action=skip_contract_repair")
                     break
-                recovered = parse(_quota_guarded_call(
-                    use_core, item, recovery_messages, effective_max_tokens, recovery_mode_schema,
-                    timeout_override=recovery_timeout
-                ))
+                try:
+                    recovery_raw_output = _quota_guarded_call(
+                        use_core, item, recovery_messages, effective_max_tokens, recovery_mode_schema,
+                        timeout_override=recovery_timeout
+                    )
+                except Exception as recovery_exc:
+                    # Exceptions raised inside this ValueError handler do not
+                    # reach the sibling provider-attempt exception handlers.
+                    # Contain repair transport failures here so an unavailable
+                    # same-model correction cannot abort the independent fallback
+                    # loop after the original candidate has already failed its
+                    # response contract.
+                    state["probe_in_flight"] = False
+                    _gold_star_trace.record_provider_candidate_outcome(operation, "failure")
+                    recovery_failure_category = _failure(
+                        recovery_exc, provider, model, operation=operation
+                    )
+                    last_error = _safe_provider_error_summary(
+                        recovery_exc, category=recovery_failure_category
+                    )
+                    if attempt_started is not None:
+                        _record_predictive_shadow(
+                            state,
+                            time.monotonic() - attempt_started,
+                            timed_out=(str(recovery_failure_category).casefold() == "timeout"),
+                        )
+                    print(
+                        "USE provider contract recovery failed: "
+                        + "operation=" + operation
+                        + ", provider=" + provider
+                        + ", model=" + model
+                        + ", category=" + str(recovery_failure_category)
+                        + ", action=continue_independent_fallback"
+                    )
+                    continue
+                recovered = parse(recovery_raw_output)
                 if not isinstance(recovered, dict):
                     raise ValueError("provider contract recovery returned a non-object")
                 if question_only_recovery:
