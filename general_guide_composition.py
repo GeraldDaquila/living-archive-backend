@@ -5452,10 +5452,10 @@ def is_organizational_accountability_mechanism_question(query: str) -> bool:
     """Recognize practical questions about making ethical commitments govern decisions."""
     question = _normalize_space(query).casefold()
     return bool(
-        re.search(r"\\b(?:ethic(?:al|s)?|values?|principles?|commitments?)\\b", question)
-        and re.search(r"\\b(?:accountab\\w*|responsib\\w*|decision(?:s|making)?)\\b", question)
+        re.search(r"\b(?:ethic(?:al|s)?|values?|principles?|commitments?)\b", question)
+        and re.search(r"\b(?:accountab\w*|responsib\w*|decision(?:s|making)?)\b", question)
         and re.search(
-            r"\\b(?:mechanism\\w*|process\\w*|practice\\w*|tool\\w*|safeguard\\w*|system\\w*)\\b",
+            r"\b(?:mechanism\w*|process\w*|practice\w*|tool\w*|safeguard\w*|system\w*)\b",
             question,
         )
     )
@@ -5465,13 +5465,13 @@ def has_organizational_accountability_mechanism_response(response: str) -> bool:
     """Require several observable governance mechanisms, not abstract ethical language."""
     text = _normalize_space(response).casefold()
     markers = (
-        r"\\bdecision (?:criteria|protocol|rule)\\b",
-        r"\\b(?:decision log|decision register|written decision record)\\b",
-        r"\\b(?:named|accountable) owner\\b|\\bassign(?:ed)? responsibility\\b",
-        r"\\bconflicts? of interest\\b|\\brecus(?:e|al)\\b",
-        r"\\b(?:affected people|affected parties|stakeholders)\\b",
-        r"\\b(?:review|audit|appeal|grievance)\\w*\\b",
-        r"\\b(?:corrective action|remed(?:y|ies)|remediat\\w*)\\b",
+        r"\bdecision (?:criteria|protocol|rule)\b",
+        r"\b(?:decision log|decision register|written decision record)\b",
+        r"\b(?:named|accountable) owner\b|\bassign(?:ed)? responsibility\b",
+        r"\bconflicts? of interest\b|\brecus(?:e|al)\b",
+        r"\b(?:affected people|affected parties|stakeholders)\b",
+        r"\b(?:review|audit|appeal|grievance)\w*\b",
+        r"\b(?:corrective action|remed(?:y|ies)|remediat\w*)\b",
     )
     return sum(bool(re.search(pattern, text, re.I)) for pattern in markers) >= 5
 
