@@ -1066,7 +1066,21 @@ def _http_json(url, headers, payload, provider, model, timeout=None):
 
     try:
         with urllib.request.urlopen(req, timeout=timeout) as response:
-            body = read_body_bounded(response)
+            try:
+                body = read_body_bounded(response)
+            except http.client.IncompleteRead as exc:
+                # A successful HTTP status does not make a truncated response
+                # body usable. Preserve only the partial bytes for a bounded
+                # digest receipt, then propagate the original read failure.
+                partial = exc.partial if isinstance(exc.partial, bytes) else None
+                _provider_evidence.record_transport(
+                    status_code=getattr(response, "status", 200),
+                    body=partial, body_complete=False,
+                    outcome="response_read_failure",
+                    parse_outcome="not_applicable",
+                    elapsed_seconds=time.perf_counter() - transport_started,
+                )
+                raise
             try:
                 parsed = json.loads(body.decode("utf-8", errors="replace"))
             except Exception:
