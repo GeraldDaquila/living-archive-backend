@@ -21,31 +21,56 @@ OWNER_FINAL_ADJUDICATOR = "Gerald Daquila"
 CANONICAL_REGISTRY_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_standard_registry.json"
 OWNER_APPROVAL_PACKET_DIR = Path(__file__).resolve().parent / "docs" / "qa" / "owner_approval_packets"
 
-def _canonical_record_for(benchmark_id: str) -> Mapping[str, Any] | None:
+def _index_canonical_records(records: Any) -> dict[str, list[Mapping[str, Any]]]:
+    """Index one already-loaded canonical registry snapshot without losing duplicates."""
+    indexed: dict[str, list[Mapping[str, Any]]] = {}
+    if not isinstance(records, list):
+        return indexed
+    for record in records:
+        if isinstance(record, Mapping):
+            benchmark_id = str(record.get("benchmark_id") or "")
+            if benchmark_id:
+                indexed.setdefault(benchmark_id, []).append(record)
+    return indexed
+
+
+def _canonical_record_for(
+    benchmark_id: str,
+    canonical_records_by_id: Mapping[str, list[Mapping[str, Any]]] | None = None,
+) -> Mapping[str, Any] | None:
     if not benchmark_id:
         return None
     try:
-        payload = json.loads(CANONICAL_REGISTRY_PATH.read_text(encoding="utf-8"))
-        records = payload.get("records")
-        if not isinstance(records, list):
-            return None
-        matches = [r for r in records if isinstance(r, Mapping) and r.get("benchmark_id") == benchmark_id]
+        if canonical_records_by_id is None:
+            payload = json.loads(CANONICAL_REGISTRY_PATH.read_text(encoding="utf-8"))
+            records = payload.get("records")
+            if not isinstance(records, list):
+                return None
+            indexed = _index_canonical_records(records)
+        else:
+            indexed = canonical_records_by_id
+        matches = indexed.get(benchmark_id, [])
         return matches[0] if len(matches) == 1 else None
     except (OSError, ValueError, TypeError, AttributeError):
         return None
 
-def _canonical_quality_blocks(benchmark_id: str) -> bool:
+
+def _canonical_quality_blocks(
+    benchmark_id: str,
+    canonical_records_by_id: Mapping[str, list[Mapping[str, Any]]] | None = None,
+) -> bool:
     """Canonical revocation is authoritative over any stale legacy projection."""
     try:
-        payload = json.loads(CANONICAL_REGISTRY_PATH.read_text(encoding="utf-8"))
-        records = payload.get("records")
-        if not isinstance(records, list):
-            return True
-        matches = [r for r in records if isinstance(r, Mapping)
-                   and str(r.get("benchmark_id") or "").strip() == benchmark_id]
-        if len(matches) > 1:
-            return True
-        if not matches:
+        if canonical_records_by_id is None:
+            payload = json.loads(CANONICAL_REGISTRY_PATH.read_text(encoding="utf-8"))
+            records = payload.get("records")
+            if not isinstance(records, list):
+                return True
+            indexed = _index_canonical_records(records)
+        else:
+            indexed = canonical_records_by_id
+        matches = indexed.get(benchmark_id, [])
+        if len(matches) != 1:
             return True
         canonical = matches[0]
         canonical_status = str(canonical.get("status") or "").strip()
@@ -106,7 +131,11 @@ def _v3_stage2_packet_passes(record: Mapping[str, Any], adjudication: Mapping[st
     )
 
 
-def _v3_adjudication_passes(record: Mapping[str, Any], adjudication: Mapping[str, Any]) -> bool:
+def _v3_adjudication_passes(
+    record: Mapping[str, Any],
+    adjudication: Mapping[str, Any],
+    canonical_records_by_id: Mapping[str, list[Mapping[str, Any]]] | None = None,
+) -> bool:
     if adjudication.get("rubric_version") != RUBRIC_V3:
         return False
     benchmark_id = str(record.get("benchmark_id") or "").strip()
@@ -114,7 +143,7 @@ def _v3_adjudication_passes(record: Mapping[str, Any], adjudication: Mapping[str
     # must never bypass the registry check merely because no ID was supplied.
     if not benchmark_id:
         return False
-    canonical = _canonical_record_for(benchmark_id)
+    canonical = _canonical_record_for(benchmark_id, canonical_records_by_id)
     if canonical is None:
         return False
     if canonical is not None:
@@ -132,7 +161,7 @@ def _v3_adjudication_passes(record: Mapping[str, Any], adjudication: Mapping[str
             return False
         if not _v3_stage2_packet_passes(canonical, canonical_adjudication):
             return False
-    approval_record = _canonical_record_for(benchmark_id) or record
+    approval_record = _canonical_record_for(benchmark_id, canonical_records_by_id) or record
     if approval_record.get("explicit_user_elevation_approval") is not True or not str(
         approval_record.get("elevation_approval_evidence") or "").strip():
         return False
@@ -154,12 +183,15 @@ def _v3_adjudication_passes(record: Mapping[str, Any], adjudication: Mapping[str
         return False
     return all(scores[d] >= 4.5 for d in CRITICAL_DIMENSIONS)
 
-def gold_star_quality_admitted(record: Mapping[str, Any]) -> bool:
+def gold_star_quality_admitted(
+    record: Mapping[str, Any],
+    canonical_records_by_id: Mapping[str, list[Mapping[str, Any]]] | None = None,
+) -> bool:
     """Quality admission only; this never grants owner approval or runtime authority."""
     if not isinstance(record, Mapping) or str(record.get("status") or "").strip() in QUALITY_BLOCKING_STATES:
         return False
     benchmark_id = str(record.get("benchmark_id") or "").strip()
-    if benchmark_id and _canonical_quality_blocks(benchmark_id):
+    if benchmark_id and _canonical_quality_blocks(benchmark_id, canonical_records_by_id):
         return False
     adjudication = record.get("quality_adjudication")
     if adjudication is None:
@@ -184,7 +216,7 @@ def gold_star_quality_admitted(record: Mapping[str, Any]) -> bool:
         return False
     scores = adjudication.get("dimension_scores")
     if adjudication.get("rubric_version") == RUBRIC_V3:
-        return _v3_adjudication_passes(record, adjudication)
+        return _v3_adjudication_passes(record, adjudication, canonical_records_by_id)
     if adjudication.get("rubric_version") != RUBRIC_V2 or not _valid_scores(scores):
         return False
     return min(scores.values()) >= 3.5 and sum(scores.values()) / len(scores) >= 4.5

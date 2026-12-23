@@ -422,3 +422,65 @@ def test_v3_runtime_rejects_packet_for_different_question_or_unapproved_stage2(t
     monkeypatch.setattr(admission,"CANONICAL_REGISTRY_PATH",ledger)
     monkeypatch.setattr(admission,"OWNER_APPROVAL_PACKET_DIR",packets)
     assert not admission.gold_star_quality_admitted(record)
+
+
+
+def test_canonical_snapshot_admission_does_not_read_registry_again(monkeypatch):
+    import gold_star_quality_admission as admission
+
+    class ForbiddenRead:
+        def read_text(self, **_kwargs):
+            raise AssertionError("snapshot-backed admission must not reread the registry")
+
+    monkeypatch.setattr(admission, "CANONICAL_REGISTRY_PATH", ForbiddenRead())
+    benchmark_id = "snapshot-approved"
+    snapshot = {
+        benchmark_id: [{
+            "benchmark_id": benchmark_id,
+            "status": "USER_APPROVED_GOLD_STANDARD",
+        }]
+    }
+    assert admission.gold_star_quality_admitted({
+        "benchmark_id": benchmark_id,
+        "status": "USER_APPROVED_GOLD_STANDARD",
+    }, snapshot)
+
+
+def test_canonical_snapshot_duplicate_ids_fail_closed():
+    import gold_star_quality_admission as admission
+
+    benchmark_id = "duplicate-snapshot-id"
+    snapshot = {
+        benchmark_id: [
+            {"benchmark_id": benchmark_id, "status": "USER_APPROVED_GOLD_STANDARD"},
+            {"benchmark_id": benchmark_id, "status": "USER_APPROVED_GOLD_STANDARD"},
+        ]
+    }
+    assert not admission.gold_star_quality_admitted({
+        "benchmark_id": benchmark_id,
+        "status": "USER_APPROVED_GOLD_STANDARD",
+    }, snapshot)
+
+
+def test_approved_standards_reuses_single_canonical_registry_read(monkeypatch):
+    import json
+    import general_guide_gold_standards as standards_module
+
+    class CountingRegistry:
+        def __init__(self):
+            self.read_count = 0
+
+        def read_text(self, encoding):
+            assert encoding == "utf-8"
+            self.read_count += 1
+            return json.dumps({"records": [], "exact_query_release_candidates": []})
+
+    registry = CountingRegistry()
+    monkeypatch.setattr(standards_module, "_REGISTRY_PATH", registry)
+    monkeypatch.setattr(standards_module, "_CANONICAL_GOLD_STAR_REGISTRY_PATH", registry)
+
+    loaded = standards_module.load_approved_standards()
+
+    assert loaded == {}
+    assert registry.read_count == 1
+    assert loaded.canonical_records_by_id == {}

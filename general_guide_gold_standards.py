@@ -13,6 +13,14 @@ from typing import Any, Dict, Optional
 
 _REGISTRY_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_standard_registry.json"
 _CANONICAL_GOLD_STAR_REGISTRY_PATH = _REGISTRY_PATH  # gold_standard_registry.json is the authoritative source; gold_star_registry.json is a secondary historical inventory.
+class _ApprovedStandards(dict):
+    """Approved answer map carrying the canonical snapshot used to validate it."""
+
+    def __init__(self, *args, canonical_records_by_id=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.canonical_records_by_id = canonical_records_by_id
+
+
 _ELIGIBLE_STATUSES = {
     "USER_APPROVED_GOLD_STANDARD",
     # Explicit release candidates may be served only for exact-query live review.
@@ -56,12 +64,23 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
     release_candidates = payload.get("exact_query_release_candidates") or []
     # Import only canonical Gold Star records explicitly granted exact-answer authority.
     # Standalone exemplars are never promoted implicitly; matching remains exact only.
-    canonical_payload = json.loads(
-        _CANONICAL_GOLD_STAR_REGISTRY_PATH.read_text(encoding="utf-8")
+    # Both paths currently identify the same authoritative file. Reuse the
+    # first parsed payload rather than reading and parsing the 2 MB registry twice.
+    canonical_payload = (
+        payload
+        if _CANONICAL_GOLD_STAR_REGISTRY_PATH == _REGISTRY_PATH
+        else json.loads(
+            _CANONICAL_GOLD_STAR_REGISTRY_PATH.read_text(encoding="utf-8")
+        )
     )
     canonical_records = canonical_payload.get("records")
     if not isinstance(canonical_records, list):
         raise ValueError("Canonical Gold Star registry records must be a list.")
+    from gold_star_quality_admission import (
+        _index_canonical_records,
+        gold_star_quality_admitted,
+    )
+    canonical_records_by_id = _index_canonical_records(canonical_records)
     # A current canonical quality revocation supersedes stale approval copies
     # in the legacy General Guide registry. Otherwise that reduced legacy record
     # could keep exact-answer delivery alive after its Gold Star was revoked.
@@ -83,7 +102,6 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
         if not isinstance(record, dict)
         or _normalize_question(record.get("query")) not in revoked_canonical_queries
     ]
-    from gold_star_quality_admission import gold_star_quality_admitted
     canonical_runtime_records = []
     for canonical_record in canonical_records:
         if not isinstance(canonical_record, dict):
@@ -106,7 +124,7 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
         if (
             canonical_record.get("status") == "USER_APPROVED_GOLD_STANDARD"
             and (
-                gold_star_quality_admitted(canonical_record)
+                gold_star_quality_admitted(canonical_record, canonical_records_by_id)
                 or standalone_exact_exemplar
             )
             and capabilities.get("exact_answer_authority") is True
@@ -134,7 +152,9 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
         for record in all_records
         if isinstance(record, dict)
     }
-    standards: Dict[str, Dict[str, str]] = {}
+    standards: Dict[str, Dict[str, str]] = _ApprovedStandards(
+        canonical_records_by_id=canonical_records_by_id
+    )
     for record in all_records:
         if not isinstance(record, dict) or record.get("status") not in _ELIGIBLE_STATUSES:
             continue

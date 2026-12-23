@@ -28,20 +28,23 @@ QUALITY_BLOCKING_STATES = {
 }
 
 
-def _current_quality_admitted(record: Dict[str, Any]) -> bool:
+def _current_quality_admitted(
+    record: Dict[str, Any],
+    canonical_records_by_id=None,
+) -> bool:
     """Use the same canonical, artifact-bound admission contract as exact serving."""
     try:
         from gold_star_quality_admission import gold_star_quality_admitted
-        return bool(gold_star_quality_admitted(record))
+        return bool(gold_star_quality_admitted(record, canonical_records_by_id))
     except Exception:
         return False
 
 
-def _eligible(record: Dict[str, Any]) -> bool:
+def _eligible(record: Dict[str, Any], canonical_records_by_id=None) -> bool:
     capabilities = record.get("gold_star_capabilities") or {}
     return bool(
         record.get("status") == "USER_APPROVED_GOLD_STANDARD"
-        and _current_quality_admitted(record)
+        and _current_quality_admitted(record, canonical_records_by_id)
         and capabilities.get("exact_answer_authority") is True
         and str(record.get("query") or "").strip()
         and str(record.get("expected_response") or "").strip()
@@ -71,9 +74,10 @@ def resolve_canonical_gold_star_answer(
         exact_resolver = resolve_exact_gold_standard
     except Exception:
         pass
+    canonical_records_by_id = getattr(standards, "canonical_records_by_id", None)
     if exact_resolver is not None:
         exact = exact_resolver(question)
-        if exact and _eligible(exact):
+        if exact and _eligible(exact, canonical_records_by_id):
             return _delivery(exact, "exact")
 
     # Records explicitly scoped to exact-query-only serving must not enter
@@ -82,7 +86,7 @@ def resolve_canonical_gold_star_answer(
     candidates = [
         record for record in standards.values()
         if isinstance(record, dict)
-        and _eligible(record)
+        and _eligible(record, canonical_records_by_id)
         and (record.get("gold_star_capabilities") or {}).get(
             "exact_question_only_serving"
         ) is not True
