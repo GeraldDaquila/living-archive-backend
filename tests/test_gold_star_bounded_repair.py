@@ -336,3 +336,56 @@ def test_accountability_contrast_failure_flows_through_directed_repair_and_full_
     assert outcome["status"] == "repaired"
     assert outcome["attempts"] == 1
     assert result["response"] == repaired
+
+
+def test_incomplete_answer_ending_is_eligible_for_one_bounded_repair():
+    result = repair_eligibility(
+        _floor("incomplete_answer_ending"),
+        "guide_basic_inquiry", "normal", True, False, 100.0, now=90.0,
+    )
+    assert result["eligible"] is True
+    assert result["failed_criterion"] == "incomplete_answer_ending"
+    assert result["max_attempts"] == 1
+
+
+def test_incomplete_answer_repair_must_pass_the_full_response_floor():
+    from gold_star_response_floor import evaluate_response_floor
+    from gold_star_bounded_repair import repair_eligibility, run_bounded_repair
+
+    question = "What practical mechanisms help organizations turn ethical commitments into accountable decisions?"
+    incomplete = (
+        "Organizations can make ethical commitments actionable through clear decision rights, "
+        "public criteria, documented reasons, independent review, and follow-up when"
+    )
+    floor = evaluate_response_floor(question, {"ok": True, "response": incomplete})
+    assert floor["status"] == "fail"
+    assert floor["reason"] == "incomplete_answer_ending"
+
+    decision = repair_eligibility(
+        floor, "guide_basic_inquiry", "normal", True, False, 100.0, now=90.0,
+    )
+    assert decision["eligible"] is True
+
+    repaired = (
+        "Organizations can make ethical commitments actionable by assigning decision rights, "
+        "publishing criteria, recording reasons, and requiring review when decisions affect "
+        "people or shared resources. A named owner should document how each commitment applies "
+        "to the decision, what evidence was considered, and who may challenge the outcome. "
+        "Independent review and an appeal route help detect conflicts of interest or unequal "
+        "treatment. Follow-up should check whether the decision produced the intended result, "
+        "and require correction when it did not."
+    )
+    calls = []
+    result, outcome = run_bounded_repair(
+        {"ok": True, "response": incomplete}, decision,
+        compose_once=lambda: calls.append("once") or {"response": repaired},
+        sanitize_response=lambda value: value,
+        validate_candidate=lambda payload: evaluate_response_floor(question, payload),
+        is_cross_question_leak=lambda value: False,
+        contains_unsafe_markup=lambda value: False,
+    )
+    assert calls == ["once"]
+    assert outcome["status"] == "repaired"
+    assert outcome["attempts"] == 1
+    assert evaluate_response_floor(question, result)["status"] == "pass"
+    assert result["response"] == repaired
