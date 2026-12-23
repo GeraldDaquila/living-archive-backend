@@ -11,28 +11,28 @@ from typing import Any
 
 
 def classify_practical_task(question: str) -> str | None:
-    q = re.sub(r"\\s+", " ", str(question or "")).casefold()
+    q = re.sub(r"\s+", " ", str(question or "")).casefold()
     if not q:
         return None
     if (
-        re.search(r"\\b(?:leader|manager|director|executive|board member)\\b", q)
-        and re.search(r"\\b(?:repeatedly|continues to|keeps|refuses|ignores|fails to)\\b", q)
-        and re.search(r"\\b(?:accountab|procedure|corrective action|follow through|comply|remedy)\\w*\\b", q)
+        re.search(r"\b(?:leader|manager|director|executive|board member)\b", q)
+        and re.search(r"\b(?:repeatedly|continues to|keeps|refuses|ignores|fails to)\b", q)
+        and re.search(r"\b(?:accountab|procedure|corrective action|follow through|comply|remedy)\w*\b", q)
     ):
         return "enforcement"
     if (
-        re.search(r"\\b(?:measure|metrics?|indicators?|evaluate|know whether|how would we know|working|effective)\\b", q)
-        and re.search(r"\\b(?:accountab|mechanism|process|organization|decision|governance)\\w*\\b", q)
+        re.search(r"\b(?:measure|metrics?|indicators?|evaluate|know whether|how would we know|working|effective)\b", q)
+        and re.search(r"\b(?:accountab|mechanism|process|organization|decision|governance)\w*\b", q)
     ):
         return "measurement"
     if (
-        re.search(r"\\b(?:framework|plan|roadmap|implement|put .* into practice)\\b", q)
-        and re.search(r"\\b(?:\\d+\\s*[- ]?day|weeks?|month|timeline|schedule|small organization|nonprofit|team)\\b", q)
+        re.search(r"\b(?:framework|plan|roadmap|implement|put .* into practice)\b", q)
+        and re.search(r"\b(?:\d+\s*[- ]?day|weeks?|month|timeline|schedule|small organization|nonprofit|team)\b", q)
     ):
         return "implementation_plan"
     if (
-        re.search(r"\\b(?:concrete example|give me an example|show me an example|for example)\\b", q)
-        and re.search(r"\\b(?:nonprofit|small organization|small team|organization|without .* bureaucracy)\\b", q)
+        re.search(r"\b(?:concrete example|give me an example|show me an example|for example)\b", q)
+        and re.search(r"\b(?:nonprofit|small organization|small team|organization|without .* bureaucracy)\b", q)
     ):
         return "concrete_example"
     return None
@@ -104,7 +104,7 @@ def task_completion_markers(task: str) -> tuple[str, ...]:
 
 
 def response_completes_task(task: str, response: str) -> bool:
-    text = re.sub(r"\\s+", " ", str(response or "")).casefold()
+    text = re.sub(r"\s+", " ", str(response or "")).casefold()
     markers = task_completion_markers(task)
     if not text or not markers:
         return False
