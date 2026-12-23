@@ -12,6 +12,10 @@ MAX_REPAIR_ATTEMPTS = 1
 REPAIRABLE_FAILURES = frozenset({
     "missing_answer",
     "generic_nonanswer",
+    # A visibly truncated answer is a composition defect, not a reason to
+    # abandon the visitor. Permit one budget-bounded repair and re-run the
+    # complete response floor; never release the incomplete original.
+    "incomplete_answer_ending",
     "answer_exceeds_contract_limit",
     "unsafe_markup",
     "supported_semantic_contract_failed",
