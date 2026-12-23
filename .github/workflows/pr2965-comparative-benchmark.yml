@@ -1,6 +1,9 @@
 name: PR 2965 isolated comparative HTTP benchmark
 
 on:
+  push:
+    branches:
+      - qa/pr2965-comparative-benchmark
   workflow_dispatch:
     inputs:
       path:
@@ -43,11 +46,11 @@ jobs:
         env:
           BASELINE_URL: https://living-archive-registry-baseline-qa-2965.onrender.com
           CANDIDATE_URL: https://living-archive-registry-perf-qa-2965.onrender.com
-          BENCHMARK_PATH: ${{ inputs.path }}
-          BENCHMARK_METHOD: ${{ inputs.method }}
-          BENCHMARK_PAYLOAD: ${{ inputs.payload_json }}
-          WARMUP: ${{ inputs.warmup }}
-          ITERATIONS: ${{ inputs.iterations }}
+          BENCHMARK_PATH: ${{ github.event_name == 'workflow_dispatch' && inputs.path || '/api/query' }}
+          BENCHMARK_METHOD: ${{ github.event_name == 'workflow_dispatch' && inputs.method || 'POST' }}
+          BENCHMARK_PAYLOAD: ${{ github.event_name == 'workflow_dispatch' && inputs.payload_json || '{"query":"What does it mean to become more capable of responsibility?"}' }}
+          WARMUP: ${{ github.event_name == 'workflow_dispatch' && inputs.warmup || '5' }}
+          ITERATIONS: ${{ github.event_name == 'workflow_dispatch' && inputs.iterations || '30' }}
         run: python scripts/qa/pr2965_comparative_benchmark.py
       - name: Upload benchmark report
         uses: actions/upload-artifact@v4
