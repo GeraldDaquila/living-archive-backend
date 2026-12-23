@@ -538,3 +538,75 @@ def test_successful_response_read1_eof_with_remaining_content_length_is_incomple
     assert receipt["outcome"] == "response_read_failure"
     assert receipt["parse_outcome"] == "not_applicable"
     assert partial.decode("ascii") not in output
+
+
+def test_successful_response_real_httpresponse_truncated_content_length(monkeypatch):
+    import socket
+
+    partial = b'private-real-httpresponse-truncation'
+    client, peer = socket.socketpair()
+    try:
+        peer.sendall(
+            b"HTTP/1.1 200 OK\\r\\n"
+            b"Content-Length: 700\\r\\n"
+            b"Connection: close\\r\\n\\r\\n" + partial
+        )
+    finally:
+        peer.close()
+
+    response = http.client.HTTPResponse(client)
+    response.begin()
+    assert response.status == 200
+    assert response.length == 700
+    # Confirm the stdlib's actual behavior: read1 returns the partial bytes,
+    # then EOF without raising while the declared body length remains positive.
+    assert response.read1(65536) == partial
+    assert response.length == 700 - len(partial)
+    assert response.read1(65536) == b""
+    assert response.length == 700 - len(partial)
+
+    # Recreate the same response for the provider-bank call, since the
+    # observations above consumed the first response body.
+    client.close()
+    client2, peer2 = socket.socketpair()
+    try:
+        peer2.sendall(
+            b"HTTP/1.1 200 OK\\r\\n"
+            b"Content-Length: 700\\r\\n"
+            b"Connection: close\\r\\n\\r\\n" + partial
+        )
+    finally:
+        peer2.close()
+    real_response = http.client.HTTPResponse(client2)
+    real_response.begin()
+    monkeypatch.setattr(
+        provider_bank.urllib.request, "urlopen",
+        lambda request, timeout: real_response,
+    )
+
+    records = []
+    provider_evidence.set_observer(records.append)
+    request_token = provider_evidence.begin_request("5" * 32)
+    operation_token = provider_evidence.begin_operation("guide", "groq", "model-test")
+    try:
+        try:
+            provider_bank._http_json(
+                "https://provider.invalid", {}, {}, "groq", "model-test", timeout=2
+            )
+            assert False, "expected real HTTPResponse truncation to raise IncompleteRead"
+        except http.client.IncompleteRead as exc:
+            assert exc.partial == partial
+            assert exc.expected == 700 - len(partial)
+    finally:
+        provider_evidence.end_operation(operation_token)
+        provider_evidence.end_request(request_token)
+        provider_evidence.set_observer(None)
+        client2.close()
+
+    assert len(records) == 1
+    assert records[0]["status_code"] == 200
+    assert records[0]["body_bytes_captured"] == len(partial)
+    assert records[0]["body_sha256"] == hashlib.sha256(partial).hexdigest()
+    assert records[0]["body_complete"] is False
+    assert records[0]["outcome"] == "response_read_failure"
+    assert records[0]["parse_outcome"] == "not_applicable"
