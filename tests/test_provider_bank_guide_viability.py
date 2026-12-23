@@ -529,3 +529,94 @@ def test_guide_primary_timeout_reserves_viable_fallback_window():
     assert provider_bank._guide_timeout_reserving_fallback(
         8.0, 7.0, "healthy", 5.0
     ) == 5.0
+
+
+
+def test_guide_repair_timeout_continues_to_independent_fallback(monkeypatch):
+    primary = {
+        "provider": "primary_provider", "model": "primary-model",
+        "health_state": "healthy", "quality_failures": 0,
+        "transport_failures": 0, "consecutive_failures": 0,
+        "last_success": 0, "capabilities": ["composition", "json_schema_strict"],
+    }
+    fallback = {
+        "provider": "fallback_provider", "model": "fallback-model",
+        "health_state": "healthy", "quality_failures": 0,
+        "transport_failures": 0, "consecutive_failures": 0,
+        "last_success": 0, "capabilities": ["composition", "json_schema_strict"],
+    }
+    state = {"state": "healthy", "probe_in_flight": False}
+    provider_calls = []
+    parser_calls = []
+    timeout_candidates = []
+
+    monkeypatch.setattr(provider_bank, "_active_active_primary_assignment", lambda *args: False)
+    monkeypatch.setattr(provider_bank, "_current_gold_star_evaluation_context", lambda: None)
+    monkeypatch.setattr(provider_bank, "_bounded_request_provider_timeout", lambda timeout, _deadline, **kwargs: timeout)
+    monkeypatch.setattr(provider_bank, "_active_active_role", lambda: "secondary")
+    monkeypatch.setattr(provider_bank, "refresh_server_capacity_state", lambda: None)
+    monkeypatch.setattr(provider_bank, "_sync_shared_state", lambda: None)
+    monkeypatch.setattr(provider_bank, "select", lambda *args, **kwargs: [primary, fallback])
+    monkeypatch.setattr(provider_bank, "provider_input_exceeds_tpm_budget", lambda *args, **kwargs: None)
+    monkeypatch.setattr(provider_bank, "_capacity_begin_request", lambda: None)
+    monkeypatch.setattr(provider_bank, "_capacity_end_request", lambda **kwargs: None)
+    monkeypatch.setattr(provider_bank, "_state", lambda *args: state)
+    monkeypatch.setattr(provider_bank, "_blocked_for_operation", lambda *args, **kwargs: False)
+    monkeypatch.setattr(provider_bank, "acquire_probe", lambda _state: True)
+
+    def provider_timeout(operation, item, *args, **kwargs):
+        timeout_candidates.append((item["provider"], kwargs.get("attempt_index")))
+        return 5.64
+
+    monkeypatch.setattr(provider_bank, "_provider_call_timeout", provider_timeout)
+    monkeypatch.setattr(provider_bank, "GENERAL_GUIDE_FAST_CONTRACT_REPAIR_ELIGIBLE_SECONDS", 0.0)
+    monkeypatch.setattr(provider_bank, "GENERAL_GUIDE_FAST_FAILURE_WINDOW_SECONDS", 12.0)
+    monkeypatch.setattr(provider_bank, "_capabilities", lambda *args, **kwargs: {"json_schema_strict"})
+    monkeypatch.setattr(provider_bank, "_normalize_operation_result", lambda operation, parsed, **kwargs: parsed)
+    monkeypatch.setattr(provider_bank, "_record_predictive_shadow", lambda *args, **kwargs: None)
+    monkeypatch.setattr(provider_bank, "_predictive_shadow_metrics", lambda *args, **kwargs: {
+        "ewma_latency_seconds": 1.0, "timeout_risk": 0.0, "deadline_fit": True,
+    })
+    monkeypatch.setattr(provider_bank, "_success", lambda *args, **kwargs: None)
+    monkeypatch.setattr(provider_bank, "_persist_shared_state", lambda: None)
+    monkeypatch.setattr(provider_bank, "_record_quality_rejection", lambda *args, **kwargs: None)
+    monkeypatch.setattr(provider_bank._gold_star_trace, "set_provider_route_candidate_count", lambda *args, **kwargs: None)
+    monkeypatch.setattr(provider_bank._gold_star_trace, "record_provider_candidate_outcome", lambda *args, **kwargs: None)
+    monkeypatch.setattr(provider_bank._gold_star_trace, "record_provider_candidate_event", lambda *args, **kwargs: None)
+
+    def provider_call(_core, item, _messages, *_args, **_kwargs):
+        provider_calls.append((item["provider"], item["model"]))
+        if item["provider"] == "primary_provider" and len(provider_calls) == 1:
+            return "incomplete-primary-output"
+        if item["provider"] == "primary_provider":
+            raise TimeoutError("simulated same-model repair timeout")
+        return "complete-fallback-output"
+
+    monkeypatch.setattr(provider_bank, "_quota_guarded_call", provider_call)
+
+    def parse(raw):
+        parser_calls.append(raw)
+        if raw == "incomplete-primary-output":
+            raise ValueError(
+                "humility/spiritual-maturity answer is incomplete: "
+                "humility_supports_learning_and_correction"
+            )
+        return {"response": "A complete answer from the independent provider."}
+
+    result = provider_bank.route(
+        use_core=object(),
+        messages=[{"role": "user", "content": "What is the relationship between humility and spiritual maturity?"}],
+        max_tokens=750,
+        parse=parse,
+        operation="general_guide_composition",
+    )
+
+    assert result["provider"] == "fallback_provider"
+    assert result["model"] == "fallback-model"
+    assert provider_calls == [
+        ("primary_provider", "primary-model"),
+        ("primary_provider", "primary-model"),
+        ("fallback_provider", "fallback-model"),
+    ]
+    assert parser_calls == ["incomplete-primary-output", "complete-fallback-output"]
+    assert ("fallback_provider", 2) in timeout_candidates
