@@ -302,3 +302,50 @@ def test_timeout_receipt_has_no_body_or_status(monkeypatch):
     assert records[0]["body_sha256"] is None
     assert records[0]["body_complete"] is False
     assert records[0]["outcome"] == "timeout"
+
+
+def test_installed_stdout_observer_emits_only_allowlisted_transport_metadata(monkeypatch, capsys):
+    provider_evidence.install_stdout_observer()
+    request_token = provider_evidence.begin_request("9" * 32)
+    operation_token = provider_evidence.begin_operation(
+        "general_guide_composition", "groq", "model-test"
+    )
+    body = b'{"private_response":"must_not_be_logged"}'
+
+    class Response(io.BytesIO):
+        status = 200
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    monkeypatch.setattr(
+        provider_bank.urllib.request, "urlopen",
+        lambda request, timeout: Response(body),
+    )
+    try:
+        assert provider_bank._http_json(
+            "https://provider.invalid", {}, {}, "groq", "model-test", timeout=2
+        ) == {"private_response": "must_not_be_logged"}
+    finally:
+        provider_evidence.end_operation(operation_token)
+        provider_evidence.end_request(request_token)
+        provider_evidence.set_observer(None)
+
+    output = capsys.readouterr().out
+    assert output.startswith("USE provider transport receipt: ")
+    import json
+    receipt = json.loads(output.split(": ", 1)[1])
+    assert receipt["request_id"] == "9" * 32
+    assert receipt["provider"] == "groq"
+    assert receipt["status_code"] == 200
+    assert receipt["body_sha256"] == hashlib.sha256(body).hexdigest()
+    assert "private_response" not in output
+    assert "must_not_be_logged" not in output
+    assert set(receipt) == {
+        "transport_id", "request_id", "operation_id", "operation", "provider",
+        "model", "status_code", "body_bytes_captured", "body_sha256",
+        "body_complete", "outcome", "parse_outcome", "elapsed_seconds",
+    }
