@@ -477,3 +477,64 @@ def test_successful_response_incomplete_read_emits_incomplete_receipt(monkeypatc
     assert receipt["operation_id"]
     assert receipt["transport_id"] != receipt["operation_id"]
     assert partial.decode("ascii") not in output
+
+
+def test_successful_response_read1_eof_with_remaining_content_length_is_incomplete(monkeypatch):
+    import json
+
+    partial = b'private-truncated-response'
+    provider_evidence.install_stdout_observer()
+    request_token = provider_evidence.begin_request("6" * 32)
+    operation_token = provider_evidence.begin_operation("guide", "groq", "model-test")
+
+    class TruncatedBody:
+        status = 200
+        # Mirrors HTTPResponse.length after the peer closes before the
+        # declared Content-Length has been received.
+        length = 700
+
+        def __init__(self):
+            self.read_count = 0
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read1(self, size):
+            self.read_count += 1
+            return partial if self.read_count == 1 else b""
+
+    monkeypatch.setattr(
+        provider_bank.urllib.request, "urlopen",
+        lambda request, timeout: TruncatedBody(),
+    )
+    try:
+        try:
+            provider_bank._http_json(
+                "https://provider.invalid", {}, {}, "groq", "model-test", timeout=2
+            )
+            assert False, "expected truncated Content-Length to raise IncompleteRead"
+        except http.client.IncompleteRead as exc:
+            assert exc.partial == partial
+            assert exc.expected == 700
+    finally:
+        provider_evidence.end_operation(operation_token)
+        provider_evidence.end_request(request_token)
+        provider_evidence.set_observer(None)
+
+    output = capsys.readouterr().out
+    prefix = "USE provider transport receipt: "
+    receipt_lines = [
+        line for line in output.splitlines() if line.startswith(prefix)
+    ]
+    assert len(receipt_lines) == 1
+    receipt = json.loads(receipt_lines[0][len(prefix):])
+    assert receipt["status_code"] == 200
+    assert receipt["body_bytes_captured"] == len(partial)
+    assert receipt["body_sha256"] == hashlib.sha256(partial).hexdigest()
+    assert receipt["body_complete"] is False
+    assert receipt["outcome"] == "response_read_failure"
+    assert receipt["parse_outcome"] == "not_applicable"
+    assert partial.decode("ascii") not in output
