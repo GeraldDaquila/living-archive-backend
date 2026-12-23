@@ -116,6 +116,45 @@ GENERAL_GUIDE_FAST_FAILURE_WINDOW_SECONDS = 12.0
 # One primary plus up to six short, independent recovery probes. The 12-second
 # arbitration window and per-candidate minimum-timeout reservation are authoritative.
 GENERAL_GUIDE_FAST_FALLBACK_MAX_CANDIDATES = 6
+
+
+def _guide_fallback_health_priority(item):
+    """Prefer proven healthy Guide fallback lanes before half-open probes."""
+    state = str((item or {}).get("health_state") or "unknown").casefold()
+    return 0 if state == "healthy" else 1 if state == "half_open" else 2
+
+
+def _guide_timeout_reserving_fallback(
+    current_timeout, next_timeout, next_health_state, remaining_window,
+    current_health_state=None,
+):
+    """Bound a Guide call without stranding either viable minimum-time lane."""
+    try:
+        current = max(0.0, float(current_timeout or 0.0))
+        following = max(0.0, float(next_timeout or 0.0))
+        remaining = max(0.0, float(remaining_window or 0.0))
+    except (TypeError, ValueError):
+        return 0.0
+    next_minimum = (
+        GENERAL_GUIDE_HALF_OPEN_PROBE_TIMEOUT_SECONDS
+        if str(next_health_state or "").casefold() == "half_open"
+        else GENERAL_GUIDE_MIN_CALL_TIMEOUT_SECONDS
+    )
+    current_minimum = (
+        GENERAL_GUIDE_HALF_OPEN_PROBE_TIMEOUT_SECONDS
+        if str(current_health_state or "").casefold() == "half_open"
+        else GENERAL_GUIDE_MIN_CALL_TIMEOUT_SECONDS
+    )
+    reservation = min(following, next_minimum)
+    if reservation < next_minimum:
+        reservation = 0.0
+    # Only split the window when both calls can receive their supported
+    # minimums. Otherwise allow the current call its available budget; a fast
+    # quality rejection can still leave time for the fallback, and a slow call
+    # cannot be made viable by starving it below its transport minimum.
+    if reservation and remaining >= current_minimum + reservation:
+        return min(current, max(0.0, remaining - reservation))
+    return min(current, remaining)
 # Keep the primary and fallback transport ceilings distinct: quick failures
 # can admit another candidate when its supported minimum fits within 12 seconds.
 # General Guide adaptive timeout experiment:
@@ -3729,6 +3768,11 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
             else GENERAL_GUIDE_FAST_FALLBACK_MAX_CANDIDATES
         )
         fallback_items = list(pool[base_max_attempts:])
+        if operation == "general_guide_composition":
+            # A slow half-open probe must not consume the only fallback slot while
+            # a proven healthy independent provider remains eligible. Keep the
+            # selector's relative order within each health tier.
+            fallback_items.sort(key=_guide_fallback_health_priority)
         if operation == "hrn_relational" and attempt_pool:
             primary_provider = str(attempt_pool[0].get("provider") or "")
             independent_already_admitted = any(
@@ -3989,6 +4033,50 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
                 configured_timeout, deadline_monotonic,
                 now=time.monotonic() if deadline_monotonic is not None else None,
             )
+            # Apply the same shared arbitration budget to the first Guide
+            # provider call, not only to later fallback candidates. This leaves
+            # a real, deadline-fit slot for an independent recovery lane.
+            if operation == "general_guide_composition" and attempt_index <= base_max_attempts:
+                remaining_window = max(
+                    0.0,
+                    GENERAL_GUIDE_FAST_FAILURE_WINDOW_SECONDS
+                    - (time.monotonic() - route_started),
+                )
+                next_candidate = (
+                    attempt_pool[attempt_index]
+                    if attempt_index < len(attempt_pool) else None
+                )
+                next_timeout = (
+                    _provider_call_timeout(operation, next_candidate)
+                    if next_candidate is not None else 0.0
+                )
+                if next_candidate is not None and deadline_monotonic is not None:
+                    next_timeout = _bounded_request_provider_timeout(
+                        next_timeout, deadline_monotonic, now=time.monotonic()
+                    ) or 0.0
+                attempt_timeout = _guide_timeout_reserving_fallback(
+                    attempt_timeout,
+                    next_timeout,
+                    (next_candidate or {}).get("health_state"),
+                    remaining_window,
+                    current_health_state=item.get("health_state"),
+                )
+                primary_minimum_timeout = (
+                    GENERAL_GUIDE_HALF_OPEN_PROBE_TIMEOUT_SECONDS
+                    if str(item.get("health_state") or "").casefold() == "half_open"
+                    else GENERAL_GUIDE_MIN_CALL_TIMEOUT_SECONDS
+                )
+                if attempt_timeout is None or attempt_timeout < primary_minimum_timeout:
+                    state["probe_in_flight"] = False
+                    print(
+                        "USE provider bank fast-failure fallback: "
+                        f"operation={operation}, action=skip_primary_below_minimum_timeout, "
+                        f"provider={candidate_provider}, model={candidate_model}, "
+                        f"candidate_timeout_seconds={float(attempt_timeout or 0.0):.2f}, "
+                        f"minimum_timeout_seconds={primary_minimum_timeout:.2f}, "
+                        "reason=preserve_viable_fallback_window"
+                    )
+                    continue
             # The arbitration calculation above is authoritative for Guide
             # fallbacks. Reuse its reduced timeout for the actual transport call;
             # recomputing only from the request deadline would silently discard

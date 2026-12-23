@@ -501,3 +501,31 @@ def test_fast_guide_contract_repair_fits_without_stranding_independent_fallback(
         8.73,
         minimum_repair_timeout=provider_bank.GENERAL_GUIDE_FAST_CONTRACT_REPAIR_TIMEOUT_SECONDS,
     ) == provider_bank.GENERAL_GUIDE_FAST_CONTRACT_REPAIR_TIMEOUT_SECONDS
+
+def test_guide_fallback_priority_tries_healthy_lanes_before_half_open_probes():
+    candidates = [
+        {"provider": "nvidia", "model": "slow-probe", "health_state": "half_open"},
+        {"provider": "groq", "model": "healthy-fallback", "health_state": "healthy"},
+        {"provider": "workers_ai", "model": "another-probe", "health_state": "half_open"},
+    ]
+    ordered = sorted(candidates, key=provider_bank._guide_fallback_health_priority)
+    assert [item["model"] for item in ordered] == [
+        "healthy-fallback", "slow-probe", "another-probe"
+    ]
+
+def test_guide_primary_timeout_reserves_viable_fallback_window():
+    assert provider_bank._guide_timeout_reserving_fallback(
+        8.0, 7.0, "healthy", 12.0
+    ) == 7.0
+    assert provider_bank._guide_timeout_reserving_fallback(
+        8.0, 7.0, "half_open", 12.0
+    ) == 6.75
+    # If the next lane cannot meet its supported minimum, do not reserve
+    # unusable time; let the current provider use the remaining window.
+    assert provider_bank._guide_timeout_reserving_fallback(
+        8.0, 4.0, "healthy", 8.0
+    ) == 8.0
+    # The helper never expands the current timeout or the arbitration budget.
+    assert provider_bank._guide_timeout_reserving_fallback(
+        8.0, 7.0, "healthy", 5.0
+    ) == 5.0
