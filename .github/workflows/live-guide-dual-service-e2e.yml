@@ -59,12 +59,11 @@ jobs:
               )
           observations = {}
 
-          # This release smoke test intentionally uses only the inexpensive
-          # integration-audit GET endpoint. It does not call /api/query,
-          # /api/query-stream, LLM providers, or Pinecone. Registry/selector
-          # correctness is covered by offline PR checks; this confirms both
-          # deployed instances have reached the expected commit and share
-          # the same runtime source fingerprint.
+          # First establish that both deployed instances run the exact expected
+          # source revision. Then exercise the real visitor /api/query path once
+          # per service with a fixed practical-accountability acceptance question.
+          # The visitor check uses a bounded 120-second timeout to accommodate
+          # cold embedding initialization and records the answer-fit evidence.
           for name, base_url in services.items():
               last = None
               stable_reads = 0
@@ -129,4 +128,88 @@ jobs:
                   "Primary-only runtime identity PASS; mirror verification deferred "
                   f"until {mirror_available_after.isoformat()}"
               )
+
+          visitor_query = (
+              "What practical mechanisms help organizations turn ethical commitments "
+              "into accountable decisions?"
+          )
+          required_markers = {
+              "decision_criteria": "decision criteria",
+              "decision_protocol": "decision protocol",
+              "decision_register": "decision register",
+              "accountability_owner": "who is responsible",
+              "conflict_disclosure": "conflicts of interest",
+              "affected_parties": "affected parties",
+              "appeal_channel": "appeal",
+              "audit": "audit",
+              "corrective_action": "corrective action",
+              "remedy": "remedy",
+          }
+          visitor_results = {}
+          for name, base_url in services.items():
+              payload = json.dumps({"query": visitor_query}, ensure_ascii=False).encode("utf-8")
+              request = urllib.request.Request(
+                  base_url + "/api/query",
+                  data=payload,
+                  headers={"Content-Type": "application/json", "Accept": "application/json"},
+                  method="POST",
+              )
+              try:
+                  with urllib.request.urlopen(request, timeout=120) as response:
+                      status = response.status
+                      answer_payload = json.loads(response.read().decode("utf-8"))
+              except Exception as exc:
+                  raise SystemExit(
+                      f"{name}: real visitor query failed: {type(exc).__name__}: {str(exc)[:240]}"
+                  )
+              answer = str(
+                  answer_payload.get("response") or answer_payload.get("answer") or ""
+              ).strip()
+              normalized_answer = answer.casefold()
+              checks = {
+                  key: marker in normalized_answer
+                  for key, marker in required_markers.items()
+              }
+              missing = [key for key, passed in checks.items() if not passed]
+              if status != 200 or answer_payload.get("ok") is not True or len(answer) < 500 or missing:
+                  raise SystemExit(
+                      f"{name}: visitor acceptance failed: "
+                      f"status={status}, ok={answer_payload.get('ok')!r}, "
+                      f"answer_chars={len(answer)}, missing={missing}, "
+                      f"response={answer[:1600]!r}"
+                  )
+              visitor_results[name] = {
+                  "status": status,
+                  "ok": answer_payload.get("ok"),
+                  "request_id": answer_payload.get("request_id"),
+                  "request_correlation_id": answer_payload.get("request_correlation_id"),
+                  "response_chars": len(answer),
+                  "checks": checks,
+                  "response": answer,
+              }
+              print(
+                  f"{name}: real visitor acceptance PASS: "
+                  f"chars={len(answer)}; checks={checks}"
+              )
+
+          evidence = {
+              "expected_commit": expected_commit,
+              "runtime_observations": observations,
+              "question": visitor_query,
+              "visitor_results": visitor_results,
+          }
+          Path("visitor-answer-acceptance.json").write_text(
+              json.dumps(evidence, ensure_ascii=False, indent=2),
+              encoding="utf-8",
+          )
+          print("DUAL-SERVICE REAL VISITOR ANSWER ACCEPTANCE PASSED")
           PY
+
+      - name: Upload real visitor answer acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visitor-answer-acceptance-${{ github.run_id }}
+          path: visitor-answer-acceptance.json
+          if-no-files-found: warn
+          retention-days: 30
