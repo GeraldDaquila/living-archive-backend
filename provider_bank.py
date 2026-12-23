@@ -116,6 +116,12 @@ GENERAL_GUIDE_FAST_FAILURE_WINDOW_SECONDS = 12.0
 # One primary plus up to six short, independent recovery probes. The 12-second
 # arbitration window and per-candidate minimum-timeout reservation are authoritative.
 GENERAL_GUIDE_FAST_FALLBACK_MAX_CANDIDATES = 6
+
+
+def _guide_fallback_health_priority(item):
+    """Prefer proven healthy Guide fallback lanes before half-open probes."""
+    state = str((item or {}).get("health_state") or "unknown").casefold()
+    return 0 if state == "healthy" else 1 if state == "half_open" else 2
 # Keep the primary and fallback transport ceilings distinct: quick failures
 # can admit another candidate when its supported minimum fits within 12 seconds.
 # General Guide adaptive timeout experiment:
@@ -3729,6 +3735,11 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
             else GENERAL_GUIDE_FAST_FALLBACK_MAX_CANDIDATES
         )
         fallback_items = list(pool[base_max_attempts:])
+        if operation == "general_guide_composition":
+            # A slow half-open probe must not consume the only fallback slot while
+            # a proven healthy independent provider remains eligible. Keep the
+            # selector's relative order within each health tier.
+            fallback_items.sort(key=_guide_fallback_health_priority)
         if operation == "hrn_relational" and attempt_pool:
             primary_provider = str(attempt_pool[0].get("provider") or "")
             independent_already_admitted = any(
