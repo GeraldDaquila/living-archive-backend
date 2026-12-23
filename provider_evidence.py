@@ -6,6 +6,7 @@ behavior dependencies. Observers are optional and failures are isolated.
 from __future__ import annotations
 
 from contextvars import ContextVar
+import json
 import hashlib
 import time
 import uuid
@@ -58,6 +59,27 @@ def end_operation(token) -> None:
 def set_observer(observer) -> None:
     global _OBSERVER
     _OBSERVER = observer if callable(observer) else None
+
+
+def emit_stdout_receipt(record: dict[str, Any]) -> None:
+    """Emit only the fixed, bounded receipt schema to operational stdout."""
+    allowed_fields = (
+        "transport_id", "request_id", "operation_id", "operation",
+        "provider", "model", "status_code", "body_bytes_captured",
+        "body_sha256", "body_complete", "outcome", "parse_outcome",
+        "elapsed_seconds",
+    )
+    safe_record = {key: record.get(key) for key in allowed_fields}
+    print(
+        "USE provider transport receipt: "
+        + json.dumps(safe_record, sort_keys=True, separators=(",", ":")),
+        flush=True,
+    )
+
+
+def install_stdout_observer() -> None:
+    """Install the process-local, privacy-minimized operational observer."""
+    set_observer(emit_stdout_receipt)
 
 
 def record_transport(
