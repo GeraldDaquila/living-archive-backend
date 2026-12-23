@@ -9755,6 +9755,34 @@ def _enforce_reflective_recovery_completion(query, response):
     return response
 
 
+def _normalize_basic_inquiry_recovery_result(result):
+    """Normalize optional deterministic recovery into the provider-exhaustion result contract.
+
+    A missing recovery is a valid absence, not a dictionary. Keep that absence
+    explicit so downstream quality and visitor-failure recovery can continue
+    instead of raising AttributeError while reading provenance fields.
+    """
+    if isinstance(result, dict):
+        return result
+    if isinstance(result, str) and result.strip():
+        return {
+            "response": result.strip(),
+            "doorway_title": "",
+            "recommendation": None,
+            "canonical_doorway": None,
+            "provider": "bounded_string_recovery_normalized",
+            "model": "",
+        }
+    return {
+        "response": "",
+        "doorway_title": "",
+        "recommendation": None,
+        "canonical_doorway": None,
+        "provider": "rejected_non_substantive_recovery",
+        "model": "recovery-contract-empty",
+    }
+
+
 def _basic_inquiry_provider_exhaustion_response(query, interpretation, context_data, *, recommendation_available=False):
     """Keep specialist recoveries; improve only the generic provider-exhaustion answer."""
     import general_guide_composition as _guide_composition
@@ -9805,9 +9833,11 @@ def _basic_inquiry_provider_exhaustion_response(query, interpretation, context_d
         _archive_contrast_recovery["model"] = "deterministic-evidence-boundary"
         return _archive_contrast_recovery
 
-    result = _basic_inquiry_round1_deterministic_response(
-        query, interpretation, _deterministic_context_data,
-        recommendation_available=recommendation_available,
+    result = _normalize_basic_inquiry_recovery_result(
+        _basic_inquiry_round1_deterministic_response(
+            query, interpretation, _deterministic_context_data,
+            recommendation_available=recommendation_available,
+        )
     )
     # A provider outage must not collapse this recognized symbolic/social
     # mechanism question into the generic three-paragraph recovery. Resolve it

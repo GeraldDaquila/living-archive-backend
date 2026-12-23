@@ -4462,6 +4462,7 @@ _PRACTICAL_APPLICATION_PATTERNS = (
     r"\bwhat .{0,60} look like (?:in practice|day to day|day-to-day)\b",
     r"\bhow .{0,60} live by (?:it|that value|those values|this principle)\b",
     r"\bwhat practical changes .{0,60} make\b",
+    r"\b(?:what|which) practical (?:mechanisms?|processes?|practices?|steps?|tools?|safeguards?|arrangements?|methods?)\b",
 )
 # Count only observable organizational behaviors. A reflection framework alone
 # must not satisfy the practical-answer contract.
@@ -5447,6 +5448,82 @@ def _archive_constitutional_recovery(
     }
 
 
+def is_organizational_accountability_mechanism_question(query: str) -> bool:
+    """Recognize practical questions about making ethical commitments govern decisions."""
+    question = _normalize_space(query).casefold()
+    return bool(
+        re.search(r"\b(?:ethic(?:al|s)?|values?|principles?|commitments?)\b", question)
+        and re.search(r"\b(?:accountab\w*|responsib\w*|decision(?:s|making)?)\b", question)
+        and re.search(
+            r"\b(?:mechanism\w*|process\w*|practice\w*|tool\w*|safeguard\w*|system\w*)\b",
+            question,
+        )
+    )
+
+
+def has_organizational_accountability_mechanism_response(response: str) -> bool:
+    """Require several observable governance mechanisms, not abstract ethical language."""
+    text = _normalize_space(response).casefold()
+    markers = (
+        r"\bdecision (?:criteria|protocol|rule)\b",
+        r"\b(?:decision log|decision register|written decision record)\b",
+        r"\b(?:named|accountable) owner\b|\bassign(?:ed)? responsibility\b",
+        r"\bconflicts? of interest\b|\brecus(?:e|al)\b",
+        r"\b(?:affected people|affected parties|stakeholders)\b",
+        r"\b(?:review|audit|appeal|grievance)\w*\b",
+        r"\b(?:corrective action|remed(?:y|ies)|remediat\w*)\b",
+    )
+    return sum(bool(re.search(pattern, text, re.I)) for pattern in markers) >= 5
+
+
+def enforce_organizational_accountability_mechanism_candidate(
+    question: str, candidate: Dict[str, Any]
+) -> Dict[str, Any]:
+    """Apply the task-fit recovery to the response field without losing candidate metadata."""
+    if not isinstance(candidate, dict):
+        return candidate
+    if not is_organizational_accountability_mechanism_question(question):
+        return candidate
+    response = str(candidate.get("response") or "")
+    if has_organizational_accountability_mechanism_response(response):
+        return candidate
+    recovery = organizational_accountability_mechanism_recovery()
+    if not has_organizational_accountability_mechanism_response(recovery):
+        raise RuntimeError(
+            "Organizational accountability mechanism recovery failed its own contract."
+        )
+    finalized = dict(candidate)
+    finalized["response"] = recovery
+    finalized["response_shape"] = "explanatory"
+    _emit_guide_outcome(
+        "composition_quality_recovery",
+        recovery="organizational_accountability_mechanisms",
+    )
+    return finalized
+
+
+def organizational_accountability_mechanism_recovery() -> str:
+    """Provide practical, auditable mechanisms when a provider answer stays generic."""
+    return (
+        "Organizations make ethical commitments accountable when they translate them into "
+        "decision criteria, named responsibilities, written records, and review. A values "
+        "statement alone cannot show whether a consequential decision actually followed it.\n\n"
+        "Use a short decision protocol: identify the commitment at stake; ask the people affected "
+        "and hear their perspectives; record the evidence and alternatives considered; disclose "
+        "conflicts of interest and require recusal where appropriate; explain the reasons for the "
+        "decision; name who is responsible for implementation; and set a deadline for follow-through.\n\n"
+        "For consequential decisions, keep a decision register recording the commitment, "
+        "evidence, affected parties, alternatives, reasons, owner, expected outcome, and review "
+        "date. Provide safe grievance and appeal channels, and use independent peer or ethics "
+        "review where the impact or conflict of interest warrants it.\n\n"
+        "Then check with the people affected whether the decision produced the intended result, "
+        "audit outcomes against the commitment, and require corrective action or a remedy when "
+        "practice falls short. Start with one recurring decision and test the protocol. If affected "
+        "people cannot challenge the decision, or nobody owns its follow-through, the commitment "
+        "is not yet accountable."
+    )
+
+
 def is_practical_application_question(query: str) -> bool:
     """Identify explicit requests for actionable practice, not conceptual questions."""
     question = _normalize_space(query).casefold()
@@ -6234,6 +6311,17 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     # Run this independent integrity check even when navigation is suppressed.
     # A doorway decision must never bypass a promise made in visitor answer prose.
     terminal_response = str(payload.get("response") or payload.get("answer") or "").strip()
+
+    # Enforce the organizational-accountability task contract at the shared
+    # terminal boundary as well as in normal provider composition. Cached,
+    # deterministic, and alternate routes can bypass compose(), so the response
+    # must be repaired here before any generic response-floor adjudication.
+    payload = enforce_organizational_accountability_mechanism_candidate(
+        question, payload
+    )
+    terminal_response = str(
+        payload.get("response") or payload.get("answer") or ""
+    ).strip()
 
     # Supported overload-discernment questions must recover a substantive answer
     # at the final composition seam; failing the semantic floor must not collapse
@@ -8553,6 +8641,10 @@ def compose(
         # _parse_factory already checks doorway metadata against retrieved sources;
         # the visitor can receive the answer first and the doorway separately.
 
+
+    candidate = enforce_organizational_accountability_mechanism_candidate(
+        question, candidate
+    )
 
     if is_practical_application_question(question):
         if not has_observable_practical_actions(candidate["response"]):
