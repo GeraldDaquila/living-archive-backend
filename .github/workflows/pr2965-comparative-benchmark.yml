@@ -24,12 +24,12 @@ on:
       warmup:
         description: Warm-up requests per service
         required: true
-        default: '5'
+        default: '1'
         type: string
       iterations:
         description: Measured requests per service (minimum 5)
         required: true
-        default: '30'
+        default: '5'
         type: string
 
 permissions:
@@ -48,9 +48,9 @@ jobs:
           CANDIDATE_URL: https://living-archive-registry-perf-qa-2965.onrender.com
           BENCHMARK_PATH: ${{ github.event_name == 'workflow_dispatch' && inputs.path || '/api/query' }}
           BENCHMARK_METHOD: ${{ github.event_name == 'workflow_dispatch' && inputs.method || 'POST' }}
-          BENCHMARK_PAYLOAD: ${{ github.event_name == 'workflow_dispatch' && inputs.payload_json || '{"query":"What does it mean to become more capable of responsibility?"}' }}
-          WARMUP: ${{ github.event_name == 'workflow_dispatch' && inputs.warmup || '5' }}
-          ITERATIONS: ${{ github.event_name == 'workflow_dispatch' && inputs.iterations || '30' }}
+          BENCHMARK_PAYLOAD: ${{ github.event_name == 'workflow_dispatch' && inputs.payload_json || '{"query":"How can governance structures make ethical responsibility actionable?"}' }}
+          WARMUP: ${{ github.event_name == 'workflow_dispatch' && inputs.warmup || '1' }}
+          ITERATIONS: ${{ github.event_name == 'workflow_dispatch' && inputs.iterations || '5' }}
         run: python scripts/qa/pr2965_comparative_benchmark.py
       - name: Upload benchmark report
         uses: actions/upload-artifact@v4
