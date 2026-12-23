@@ -3,6 +3,8 @@ from general_guide_composition import (
     _practical_application_recovery,
     enforce_response_contracts,
     has_observable_practical_actions,
+    has_organizational_accountability_mechanism_response,
+    is_organizational_accountability_mechanism_question,
     is_practical_application_question,
 )
 
@@ -63,8 +65,10 @@ def test_practical_mechanism_question_is_classified_and_receives_observable_acti
     )
 
     assert is_practical_application_question(question)
+    assert is_organizational_accountability_mechanism_question(question)
     response = enforce_response_contracts(question, generic_recovery)
 
+    assert has_organizational_accountability_mechanism_response(response)
     assert has_observable_practical_actions(response)
     assert "Ask the people affected" in response
     assert "Explain the reasons" in response
