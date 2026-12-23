@@ -1,0 +1,57 @@
+name: PR 2965 isolated comparative HTTP benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      path:
+        description: Exact visitor/API request path shared by both QA services
+        required: true
+        type: string
+      method:
+        description: HTTP method
+        required: true
+        default: GET
+        type: choice
+        options: [GET, POST]
+      payload_json:
+        description: JSON request body for POST (ignored for GET)
+        required: false
+        default: '{}'
+        type: string
+      warmup:
+        description: Warm-up requests per service
+        required: true
+        default: '5'
+        type: string
+      iterations:
+        description: Measured requests per service (minimum 5)
+        required: true
+        default: '30'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  paired-benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout isolated benchmark branch
+        uses: actions/checkout@v4
+      - name: Run paired benchmark against isolated QA services
+        env:
+          BASELINE_URL: https://living-archive-registry-baseline-qa-2965.onrender.com
+          CANDIDATE_URL: https://living-archive-registry-perf-qa-2965.onrender.com
+          BENCHMARK_PATH: ${{ inputs.path }}
+          BENCHMARK_METHOD: ${{ inputs.method }}
+          BENCHMARK_PAYLOAD: ${{ inputs.payload_json }}
+          WARMUP: ${{ inputs.warmup }}
+          ITERATIONS: ${{ inputs.iterations }}
+        run: python scripts/qa/pr2965_comparative_benchmark.py
+      - name: Upload benchmark report
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr2965-comparative-benchmark
+          path: pr2965-benchmark-results.json
+          if-no-files-found: error
