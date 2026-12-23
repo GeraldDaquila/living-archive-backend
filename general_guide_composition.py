@@ -4462,6 +4462,7 @@ _PRACTICAL_APPLICATION_PATTERNS = (
     r"\bwhat .{0,60} look like (?:in practice|day to day|day-to-day)\b",
     r"\bhow .{0,60} live by (?:it|that value|those values|this principle)\b",
     r"\bwhat practical changes .{0,60} make\b",
+    r"\b(?:what|which) practical (?:mechanisms?|processes?|practices?|steps?|tools?|safeguards?|arrangements?|methods?)\b",
 )
 # Count only observable organizational behaviors. A reflection framework alone
 # must not satisfy the practical-answer contract.
