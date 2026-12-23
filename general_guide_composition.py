@@ -6312,6 +6312,17 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     # A doorway decision must never bypass a promise made in visitor answer prose.
     terminal_response = str(payload.get("response") or payload.get("answer") or "").strip()
 
+    # Enforce the organizational-accountability task contract at the shared
+    # terminal boundary as well as in normal provider composition. Cached,
+    # deterministic, and alternate routes can bypass compose(), so the response
+    # must be repaired here before any generic response-floor adjudication.
+    payload = enforce_organizational_accountability_mechanism_candidate(
+        question, payload
+    )
+    terminal_response = str(
+        payload.get("response") or payload.get("answer") or ""
+    ).strip()
+
     # Supported overload-discernment questions must recover a substantive answer
     # at the final composition seam; failing the semantic floor must not collapse
     # the visitor experience into a generic 503/non-answer.
