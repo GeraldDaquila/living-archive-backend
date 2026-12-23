@@ -479,7 +479,7 @@ def test_successful_response_incomplete_read_emits_incomplete_receipt(monkeypatc
     assert partial.decode("ascii") not in output
 
 
-def test_successful_response_read1_eof_with_remaining_content_length_is_incomplete(monkeypatch):
+def test_successful_response_read1_eof_with_remaining_content_length_is_incomplete(monkeypatch, capsys):
     import json
 
     partial = b'private-truncated-response'
