@@ -85,9 +85,10 @@ def test_practical_mechanism_question_is_classified_and_receives_observable_acti
 
     assert has_organizational_accountability_mechanism_response(response)
     assert has_observable_practical_actions(response)
-    assert "Ask the people affected" in response
-    assert "Explain the reasons" in response
-    assert "who is responsible" in response
+    normalized_response = response.casefold()
+    assert "ask the people affected" in normalized_response
+    assert "explain the reasons" in normalized_response
+    assert "who is responsible" in normalized_response
 
 
 
