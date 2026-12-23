@@ -32,3 +32,20 @@ def test_dictionary_deterministic_recovery_is_preserved():
     assert result is original
     assert result["response"] == "A complete answer."
     assert result["provider"] == "registered_recovery"
+
+def test_provider_exhaustion_continues_when_deterministic_recovery_is_missing(monkeypatch):
+    monkeypatch.setattr(
+        main,
+        "_basic_inquiry_round1_deterministic_response",
+        lambda *args, **kwargs: None,
+    )
+
+    result = main._basic_inquiry_provider_exhaustion_response(
+        "What is a practical starting point for a difficult decision?",
+        {},
+        {"context_blocks": ""},
+    )
+
+    assert isinstance(result, dict)
+    assert result["provider"] == "rejected_non_substantive_recovery"
+    assert result["response"] == ""
