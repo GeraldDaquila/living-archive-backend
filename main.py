@@ -70,6 +70,7 @@ from guide_node_registry import (
     node_handoff_payload,
 )
 from provider_gateway_service import CONTRACT_VERSION as PROVIDER_GATEWAY_CONTRACT_VERSION, authorize as authorize_provider_gateway, validate_request as validate_provider_gateway_request, execute as execute_provider_gateway
+import provider_evidence
 from provider_bank import (
     CONTRACT_VERSION as PROVIDER_BANK_CONTRACT_VERSION,
     MODEL_CAPABILITIES as PROVIDER_MODEL_CAPABILITIES,
@@ -185,6 +186,8 @@ def _warm_provider_health_state_on_startup():
         return False
 
 
+# Register privacy-minimized transport receipt emission before any provider call.
+app.router.on_startup.append(provider_evidence.install_stdout_observer)
 app.router.on_startup.append(_warm_provider_health_state_on_startup)
 _original_guide_handle_query = use_core.handle_query
 # Load the durable territorial map first. Live services are read-only consumers:
