@@ -3,6 +3,7 @@ from general_guide_composition import (
     _practical_application_recovery,
     apply_terminal_response_contract,
     has_observable_practical_actions,
+    enforce_organizational_accountability_mechanism_candidate,
     has_organizational_accountability_mechanism_response,
     is_organizational_accountability_mechanism_question,
     is_practical_application_question,
@@ -86,3 +87,30 @@ def test_practical_mechanism_question_is_classified_and_receives_observable_acti
     assert "Ask the people affected" in response
     assert "Explain the reasons" in response
     assert "who is responsible" in response
+
+
+
+def test_accountability_recovery_updates_response_without_destroying_candidate_metadata():
+    question = (
+        "What practical mechanisms help organizations turn ethical commitments "
+        "into accountable decisions?"
+    )
+    candidate = {
+        "response": GENERIC_RESPONSE,
+        "doorway_title": "Verified governance resource",
+        "doorway_url": "https://geralddaquila.com/governance/",
+        "provider": "test-provider",
+        "model": "test-model",
+    }
+
+    result = enforce_organizational_accountability_mechanism_candidate(
+        question, candidate
+    )
+
+    assert result is not candidate
+    assert has_organizational_accountability_mechanism_response(result["response"])
+    assert result["response_shape"] == "explanatory"
+    assert result["doorway_title"] == candidate["doorway_title"]
+    assert result["doorway_url"] == candidate["doorway_url"]
+    assert result["provider"] == candidate["provider"]
+    assert candidate["response"] == GENERIC_RESPONSE
