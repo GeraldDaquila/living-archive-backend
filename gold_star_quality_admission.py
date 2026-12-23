@@ -28,7 +28,7 @@ def _index_canonical_records(records: Any) -> dict[str, list[Mapping[str, Any]]]
         return indexed
     for record in records:
         if isinstance(record, Mapping):
-            benchmark_id = str(record.get("benchmark_id") or "").strip()
+            benchmark_id = str(record.get("benchmark_id") or "")
             if benchmark_id:
                 indexed.setdefault(benchmark_id, []).append(record)
     return indexed
