@@ -28,7 +28,7 @@ jobs:
   full-suite-inventory:
     name: Full-suite diagnostic (non-blocking inventory)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -45,21 +45,21 @@ jobs:
           PYTHONPATH: .
         run: |
           python -m pytest -vv tests/test_visitor_request_correlation_id.py::test_terminal_telemetry_emitter_failure_does_not_block_visitor_response
-      - name: Run full pytest diagnostic
+      - name: Run full pytest diagnostic with per-test visibility
         id: pytest
         continue-on-error: true
         env:
           PYTHONPATH: .
         run: |
           mkdir -p artifacts
-          python -m pytest -q --junitxml=artifacts/pytest-junit.xml
+          python -m pytest -vv --tb=short --durations=25 --junitxml=artifacts/pytest-junit.xml
       - name: Build exact failure-node inventory
         if: always()
         run: |
           if [ -f artifacts/pytest-junit.xml ]; then
             python scripts/summarize_pytest_junit.py artifacts/pytest-junit.xml --output artifacts/failure-inventory.md
           else
-            printf '# Pytest diagnostic inventory\n\nNo JUnit report was produced; inspect the pytest step logs.\n' > artifacts/failure-inventory.md
+            printf '# Pytest diagnostic inventory\n\nNo JUnit report was produced; use the verbose per-test log above to identify completed failures.\n' > artifacts/failure-inventory.md
           fi
       - name: Upload diagnostic evidence
         if: always()
