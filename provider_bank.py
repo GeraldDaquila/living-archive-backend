@@ -4,9 +4,11 @@ from urllib.request import Request, urlopen
 from functools import wraps
 
 import gold_star_adjudication_trace as _gold_star_trace
+import provider_evidence as _provider_evidence
 from gold_star_evaluation_context import current_evaluation_context as _current_gold_star_evaluation_context
 from collections import OrderedDict
 import time
+import http.client
 
 from provider_quota_control import (
     QuotaAdmissionDenied,
@@ -994,6 +996,7 @@ def _provider_http_timeout():
 
 
 def _http_json(url, headers, payload, provider, model, timeout=None):
+    transport_started = time.perf_counter()
     if timeout is None:
         timeout = _provider_http_timeout()
     else:
@@ -1057,6 +1060,15 @@ def _http_json(url, headers, payload, provider, model, timeout=None):
                     "provider HTTP response exceeded total wall-clock timeout"
                 )
             if not chunk:
+                # HTTPResponse.read1() can return EOF without raising
+                # IncompleteRead when the peer closes before Content-Length.
+                # Its remaining length stays positive in that case, so
+                # synthesize the same failure with the bytes already captured.
+                remaining_length = getattr(response, "length", None)
+                if remaining_length is not None and remaining_length > 0:
+                    raise http.client.IncompleteRead(
+                        b"".join(chunks), remaining_length
+                    )
                 break
             chunks.append(chunk)
             total += len(chunk)
@@ -1064,15 +1076,54 @@ def _http_json(url, headers, payload, provider, model, timeout=None):
 
     try:
         with urllib.request.urlopen(req, timeout=timeout) as response:
-            body = read_body_bounded(response)
-            return json.loads(body.decode("utf-8", errors="replace"))
-    except urllib.error.HTTPError as exc:
-        try:
-            body = read_body_bounded(exc, max_bytes=400).decode(
-                "utf-8", errors="replace"
+            try:
+                body = read_body_bounded(response)
+            except http.client.IncompleteRead as exc:
+                # A successful HTTP status does not make a truncated response
+                # body usable. Preserve only the partial bytes for a bounded
+                # digest receipt, then propagate the original read failure.
+                partial = exc.partial if isinstance(exc.partial, bytes) else None
+                _provider_evidence.record_transport(
+                    status_code=getattr(response, "status", 200),
+                    body=partial, body_complete=False,
+                    outcome="response_read_failure",
+                    parse_outcome="not_applicable",
+                    elapsed_seconds=time.perf_counter() - transport_started,
+                )
+                raise
+            try:
+                parsed = json.loads(body.decode("utf-8", errors="replace"))
+            except Exception:
+                _provider_evidence.record_transport(
+                    status_code=getattr(response, "status", None),
+                    body=body, body_complete=True, outcome="response_received",
+                    parse_outcome="json_parse_failed",
+                    elapsed_seconds=time.perf_counter() - transport_started,
+                )
+                raise
+            _provider_evidence.record_transport(
+                status_code=getattr(response, "status", 200),
+                body=body, body_complete=True, outcome="response_received",
+                parse_outcome="json_parse_succeeded",
+                elapsed_seconds=time.perf_counter() - transport_started,
             )
-        except (TimeoutError, OSError, AttributeError):
+            return parsed
+    except urllib.error.HTTPError as exc:
+        raw_body = None
+        try:
+            raw_body = read_body_bounded(exc, max_bytes=400)
+            body = raw_body.decode("utf-8", errors="replace")
+        except Exception:
+            # HTTP error bodies are diagnostic-only. A truncated or otherwise
+            # unreadable stream must not suppress the transport receipt or mask
+            # the original HTTP status; record the attempt with no body digest.
             body = ""
+        _provider_evidence.record_transport(
+            status_code=exc.code, body=raw_body,
+            body_complete=(raw_body is not None and len(raw_body) < 400),
+            outcome="http_error", parse_outcome="not_applicable",
+            elapsed_seconds=time.perf_counter() - transport_started,
+        )
         try: retry_after = float(exc.headers.get("Retry-After", ""))
         except (TypeError, ValueError): retry_after = None
         raise ProviderCallError(
@@ -1080,16 +1131,28 @@ def _http_json(url, headers, payload, provider, model, timeout=None):
             provider, model, exc.code, retry_after, "http_error"
         ) from exc
     except TimeoutError as exc:
+        _provider_evidence.record_transport(
+            status_code=None, body=None, body_complete=False, outcome="timeout",
+            elapsed_seconds=time.perf_counter() - transport_started,
+        )
         raise ProviderCallError(
             provider + "/" + model + " exceeded total HTTP timeout: " + str(exc),
             provider, model, category="timeout"
         ) from exc
     except urllib.error.URLError as exc:
         if isinstance(getattr(exc, "reason", None), TimeoutError):
+            _provider_evidence.record_transport(
+                status_code=None, body=None, body_complete=False, outcome="timeout",
+                elapsed_seconds=time.perf_counter() - transport_started,
+            )
             raise ProviderCallError(
                 provider + "/" + model + " exceeded total HTTP timeout: " + str(exc),
                 provider, model, category="timeout"
             ) from exc
+        _provider_evidence.record_transport(
+            status_code=None, body=None, body_complete=False, outcome="network_failure",
+            elapsed_seconds=time.perf_counter() - transport_started,
+        )
         raise ProviderCallError(str(exc), provider, model, category="network_failure") from exc
 
 def _json_object(raw):
@@ -3077,10 +3140,16 @@ def _quota_guarded_call(use_core, item, messages, max_tokens, schema=None, timeo
         "operation": str(operation or "unknown"),
     })
     try:
-        result = _call(
-            use_core, item, messages, max_tokens, schema,
-            timeout_override=timeout_override,
+        _operation_evidence_token = _provider_evidence.begin_operation(
+            operation, provider, model
         )
+        try:
+            result = _call(
+                use_core, item, messages, max_tokens, schema,
+                timeout_override=timeout_override,
+            )
+        finally:
+            _provider_evidence.end_operation(_operation_evidence_token)
         reservation.settle_output(result)
         outcome = "ok"
         return result

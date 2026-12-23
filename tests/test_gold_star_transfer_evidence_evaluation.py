@@ -80,4 +80,14 @@ def test_gold_star_branch_family_runs_consolidated_github_qa():
     workflow = (
         ROOT / ".github" / "workflows" / "github-qa-consolidation.yml"
     ).read_text(encoding="utf-8")
-    assert "'goldstar/**'" in workflow
+    pull_request_block = workflow.split("  pull_request:", 1)[1].split(
+        "  push:", 1
+    )[0]
+    push_block = workflow.split("  push:", 1)[1].split(
+        "\npermissions:", 1
+    )[0]
+
+    assert "'gold_star_*.py'" in pull_request_block
+    assert "'tests/**'" in pull_request_block
+    assert "branches:\n      - main" in push_block
+    assert "'goldstar/**'" not in push_block

@@ -70,6 +70,7 @@ from guide_node_registry import (
     node_handoff_payload,
 )
 from provider_gateway_service import CONTRACT_VERSION as PROVIDER_GATEWAY_CONTRACT_VERSION, authorize as authorize_provider_gateway, validate_request as validate_provider_gateway_request, execute as execute_provider_gateway
+import provider_evidence
 from provider_bank import (
     CONTRACT_VERSION as PROVIDER_BANK_CONTRACT_VERSION,
     MODEL_CAPABILITIES as PROVIDER_MODEL_CAPABILITIES,
@@ -185,6 +186,8 @@ def _warm_provider_health_state_on_startup():
         return False
 
 
+# Register privacy-minimized transport receipt emission before any provider call.
+app.router.on_startup.append(provider_evidence.install_stdout_observer)
 app.router.on_startup.append(_warm_provider_health_state_on_startup)
 _original_guide_handle_query = use_core.handle_query
 # Load the durable territorial map first. Live services are read-only consumers:
@@ -21007,7 +21010,7 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 and str(_fast_exact_standard.get("expected_response") or "").strip()
             ):
                 _fast_request_context_token = _gold_star_ledger.begin_request_context(
-                    secrets.token_hex(16)
+                    str(((scope.get("state") or {}).get("use_provider_evidence_request_id") if isinstance(scope.get("state"), dict) else "") or secrets.token_hex(16))
                 )
                 try:
                     _fast_payload = {
@@ -21077,7 +21080,9 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 return
 
     # One opaque correlation token spans the full HTTP request, including retries.
-    _gold_star_request_context_token = _gold_star_ledger.begin_request_context(secrets.token_hex(16))
+    _gold_star_request_context_token = _gold_star_ledger.begin_request_context(
+        str(((scope.get("state") or {}).get("use_provider_evidence_request_id") if isinstance(scope.get("state"), dict) else "") or secrets.token_hex(16))
+    )
     _gold_star_response_completed = False
     _gold_star_terminal_payload = None
     _gold_star_terminal_status = None
