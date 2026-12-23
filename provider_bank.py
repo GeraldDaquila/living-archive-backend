@@ -4050,6 +4050,22 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
                     (next_candidate or {}).get("health_state"),
                     remaining_window,
                 )
+                primary_minimum_timeout = (
+                    GENERAL_GUIDE_HALF_OPEN_PROBE_TIMEOUT_SECONDS
+                    if str(item.get("health_state") or "").casefold() == "half_open"
+                    else GENERAL_GUIDE_MIN_CALL_TIMEOUT_SECONDS
+                )
+                if attempt_timeout is None or attempt_timeout < primary_minimum_timeout:
+                    state["probe_in_flight"] = False
+                    print(
+                        "USE provider bank fast-failure fallback: "
+                        f"operation={operation}, action=skip_primary_below_minimum_timeout, "
+                        f"provider={candidate_provider}, model={candidate_model}, "
+                        f"candidate_timeout_seconds={float(attempt_timeout or 0.0):.2f}, "
+                        f"minimum_timeout_seconds={primary_minimum_timeout:.2f}, "
+                        "reason=preserve_viable_fallback_window"
+                    )
+                    continue
             # The arbitration calculation above is authoritative for Guide
             # fallbacks. Reuse its reduced timeout for the actual transport call;
             # recomputing only from the request deadline would silently discard
