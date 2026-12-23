@@ -8,6 +8,7 @@ import provider_evidence as _provider_evidence
 from gold_star_evaluation_context import current_evaluation_context as _current_gold_star_evaluation_context
 from collections import OrderedDict
 import time
+import http.client
 
 from provider_quota_control import (
     QuotaAdmissionDenied,
