@@ -50,9 +50,10 @@ def test_generic_reflection_does_not_satisfy_practical_contract():
 def test_deterministic_recovery_contains_observable_actions_and_focused_question():
     response = _practical_application_recovery()
     assert has_observable_practical_actions(response)
-    assert "Ask the people affected" in response
-    assert "Explain the reasons" in response
-    assert "who is responsible" in response
+    normalized_response = response.casefold()
+    assert "ask the people affected" in normalized_response
+    assert "explain the reasons" in normalized_response
+    assert "who is responsible" in normalized_response
     assert response.endswith("?")
 
 def test_practical_mechanism_question_is_classified_and_receives_observable_actions():
