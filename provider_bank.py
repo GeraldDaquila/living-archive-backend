@@ -125,9 +125,10 @@ def _guide_fallback_health_priority(item):
 
 
 def _guide_timeout_reserving_fallback(
-    current_timeout, next_timeout, next_health_state, remaining_window
+    current_timeout, next_timeout, next_health_state, remaining_window,
+    current_health_state=None,
 ):
-    """Bound the current Guide call while preserving one viable fallback slot."""
+    """Bound a Guide call without stranding either viable minimum-time lane."""
     try:
         current = max(0.0, float(current_timeout or 0.0))
         following = max(0.0, float(next_timeout or 0.0))
@@ -139,10 +140,19 @@ def _guide_timeout_reserving_fallback(
         if str(next_health_state or "").casefold() == "half_open"
         else GENERAL_GUIDE_MIN_CALL_TIMEOUT_SECONDS
     )
+    current_minimum = (
+        GENERAL_GUIDE_HALF_OPEN_PROBE_TIMEOUT_SECONDS
+        if str(current_health_state or "").casefold() == "half_open"
+        else GENERAL_GUIDE_MIN_CALL_TIMEOUT_SECONDS
+    )
     reservation = min(following, next_minimum)
     if reservation < next_minimum:
         reservation = 0.0
-    if reservation and remaining >= reservation:
+    # Only split the window when both calls can receive their supported
+    # minimums. Otherwise allow the current call its available budget; a fast
+    # quality rejection can still leave time for the fallback, and a slow call
+    # cannot be made viable by starving it below its transport minimum.
+    if reservation and remaining >= current_minimum + reservation:
         return min(current, max(0.0, remaining - reservation))
     return min(current, remaining)
 # Keep the primary and fallback transport ceilings distinct: quick failures
@@ -4049,6 +4059,7 @@ def route(*, use_core, messages, max_tokens, parse, operation="generic", schema=
                     next_timeout,
                     (next_candidate or {}).get("health_state"),
                     remaining_window,
+                    current_health_state=item.get("health_state"),
                 )
                 primary_minimum_timeout = (
                     GENERAL_GUIDE_HALF_OPEN_PROBE_TIMEOUT_SECONDS
