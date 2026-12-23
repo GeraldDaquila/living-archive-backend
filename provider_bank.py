@@ -1060,6 +1060,15 @@ def _http_json(url, headers, payload, provider, model, timeout=None):
                     "provider HTTP response exceeded total wall-clock timeout"
                 )
             if not chunk:
+                # HTTPResponse.read1() can return EOF without raising
+                # IncompleteRead when the peer closes before Content-Length.
+                # Its remaining length stays positive in that case, so
+                # synthesize the same failure with the bytes already captured.
+                remaining_length = getattr(response, "length", None)
+                if remaining_length is not None and remaining_length > 0:
+                    raise http.client.IncompleteRead(
+                        b"".join(chunks), remaining_length
+                    )
                 break
             chunks.append(chunk)
             total += len(chunk)
