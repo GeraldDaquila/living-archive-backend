@@ -512,3 +512,20 @@ def test_guide_fallback_priority_tries_healthy_lanes_before_half_open_probes():
     assert [item["model"] for item in ordered] == [
         "healthy-fallback", "slow-probe", "another-probe"
     ]
+
+def test_guide_primary_timeout_reserves_viable_fallback_window():
+    assert provider_bank._guide_timeout_reserving_fallback(
+        8.0, 7.0, "healthy", 12.0
+    ) == 7.0
+    assert provider_bank._guide_timeout_reserving_fallback(
+        8.0, 7.0, "half_open", 12.0
+    ) == 6.75
+    # If the next lane cannot meet its supported minimum, do not reserve
+    # unusable time; let the current provider use the remaining window.
+    assert provider_bank._guide_timeout_reserving_fallback(
+        8.0, 4.0, "healthy", 8.0
+    ) == 8.0
+    # The helper never expands the current timeout or the arbitration budget.
+    assert provider_bank._guide_timeout_reserving_fallback(
+        8.0, 7.0, "healthy", 5.0
+    ) == 5.0
