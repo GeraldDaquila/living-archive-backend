@@ -5,6 +5,7 @@ from guide_practical_task_completion_contract import (
     response_completes_task,
 )
 from general_guide_composition import apply_terminal_response_contract
+from gold_star_response_floor import evaluate_response_floor
 
 
 GENERIC = (
@@ -84,3 +85,14 @@ def test_unrelated_questions_are_not_rewritten():
         {"response": GENERIC},
     )
     assert payload["response"] == GENERIC
+
+
+def test_recovered_answers_are_admissible_as_general_answers_without_source_claims():
+    for question, task in CASES:
+        candidate = enforce_practical_task_completion(question, {"ok": False, "response": ""})
+        floor = evaluate_response_floor(question, candidate, exact_standard=False)
+        assert floor["status"] == "pass", (task, floor)
+        assert candidate["response_provenance"]["class"] == "deterministic_recovery"
+        assert candidate["visitor_transport_recovery"]["status"] == "recovered"
+        assert candidate.get("answer_basis") is None
+        assert candidate.get("evidence") is None
