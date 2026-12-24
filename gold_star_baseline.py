@@ -62,6 +62,25 @@ def build_provider_independent_baseline(query: str) -> Optional[Dict[str, Any]]:
         return None
 
 
+def validate_baseline_preservation(baseline: str, candidate: str) -> Dict[str, Any]:
+    """Require enrichment to retain the complete baseline before adding value.
+
+    This conservative gate does not claim semantic equivalence. It admits a
+    candidate only when the full baseline text is preserved verbatim modulo
+    whitespace and case. Rewrites require separate semantic adjudication.
+    """
+    required = re.sub(r"\\s+", " ", str(baseline or "")).strip().casefold()
+    proposed = re.sub(r"\\s+", " ", str(candidate or "")).strip().casefold()
+    preserved = bool(required) and required in proposed
+    return {
+        "version": VERSION,
+        "status": "pass" if preserved else "fail",
+        "reason": "complete_baseline_preserved" if preserved else "baseline_content_not_preserved",
+        "method": "normalized_verbatim_containment",
+        "semantic_equivalence_claimed": False,
+    }
+
+
 def validate_enrichment_against_floor(query: str, response: str) -> Dict[str, Any]:
     """Apply the same shared integrity floor to an optional LLM candidate."""
     from gold_star_response_floor import evaluate_response_floor
