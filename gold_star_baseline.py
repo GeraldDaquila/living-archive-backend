@@ -102,7 +102,7 @@ def validate_enrichment_admission(baseline: str, candidate: str) -> Dict[str, An
     if not proposed.startswith(required):
         return {"version": VERSION, "status": "fail", "reason": "baseline_not_preserved_as_prefix", "method": "bounded_required_proposition_equivalence", "assessable": False}
 
-    suffix = proposed[len(required):].strip()
+    suffix = re.sub(r"^[.!?\\s]+", "", proposed[len(required):].strip())
     if not suffix:
         return {"version": VERSION, "status": "pass", "reason": "baseline_only_no_added_claims", "method": "bounded_required_proposition_equivalence", "assessable": True}
 
