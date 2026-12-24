@@ -6,6 +6,7 @@ from gold_star_baseline import (
     build_provider_independent_baseline,
     validate_enrichment_against_floor,
     validate_baseline_preservation,
+    enforce_final_delivery_floor,
 )
 
 
@@ -93,3 +94,66 @@ def test_composer_applies_baseline_preservation_to_live_and_cached_candidates():
     assert "_validate_gold_star_baseline_preservation(" in source
     assert "_cached_preservation.get(\"status\") != \"pass\"" in source
     assert "_candidate_preservation.get(\"status\") != \"pass\"" in source
+
+
+def test_final_delivery_boundary_restores_baseline_after_downstream_provider_rewrite(monkeypatch):
+    import gold_star_baseline
+
+    baseline = {
+        "response": "A valid baseline with the essential qualification retained.",
+        "provider": "gold_star_provider_independent_baseline",
+        "model": "deterministic-contract-recovery",
+    }
+    monkeypatch.setattr(
+        gold_star_baseline,
+        "build_provider_independent_baseline",
+        lambda query: baseline,
+    )
+    result = enforce_final_delivery_floor(
+        "Explain institutional responsibility.",
+        {
+            "ok": True,
+            "response": "A fluent provider answer that drops the essential qualification.",
+            "provider": "example_provider",
+            "model": "example-model",
+            "response_provenance": {"class": "llm", "llm_invoked": True},
+        },
+    )
+    assert result["state"] == "baseline_restored_final_delivery"
+    assert result["payload"]["response"] == baseline["response"]
+    assert result["payload"]["response_provenance"]["llm_candidate_admitted"] is False
+
+
+def test_final_delivery_boundary_keeps_provider_candidate_only_when_baseline_is_retained(monkeypatch):
+    import gold_star_baseline
+
+    baseline = {
+        "response": "A valid baseline with the essential qualification retained.",
+        "provider": "gold_star_provider_independent_baseline",
+        "model": "deterministic-contract-recovery",
+    }
+    monkeypatch.setattr(
+        gold_star_baseline,
+        "build_provider_independent_baseline",
+        lambda query: baseline,
+    )
+    result = enforce_final_delivery_floor(
+        "Explain institutional responsibility.",
+        {
+            "ok": True,
+            "response": baseline["response"] + " Additional explanation.",
+            "provider": "example_provider",
+            "model": "example-model",
+            "response_provenance": {"class": "llm", "llm_invoked": True},
+        },
+    )
+    assert result["state"] == "provider_candidate_preserved_baseline"
+    assert result["payload"]["provider"] == "example_provider"
+
+
+def test_main_applies_gold_star_floor_after_terminal_rewrites_and_before_serialization():
+    source = (ROOT / "main.py").read_text(encoding="utf-8")
+    floor_at = source.index("enforce_final_delivery_floor(query, safe_payload)")
+    trace_at = source.index("# Attach a fixed-schema provider trace", floor_at)
+    serialize_at = source.index("encoded = json.dumps(", trace_at)
+    assert floor_at < trace_at < serialize_at
