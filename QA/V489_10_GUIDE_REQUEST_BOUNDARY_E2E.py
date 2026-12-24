@@ -203,12 +203,11 @@ def test_compound_stewardship_question_completes_request_composition_and_recomme
     assert payload["recommendation"]["title"] == CANONICAL_TITLE
     assert payload["recommendation"]["url"] == CANONICAL_URL
     assert payload["recommendation"].get("rationale")
-    # The canonical doorway is a navigation contract, not proof that the
-    # answer itself is Archive-sourced. This route returns a bounded general-
-    # knowledge answer while retaining the independently verified recommendation.
-    assert payload["evidence"] == []
-    assert payload["evidence_validation"]["status"] == "not_applicable"
-    assert payload["gold_star_v2_quality_floor"]["evidence_validation"]["status"] == "not_applicable"
+    # Retrieved canonical sources may accompany the answer as evidence, but
+    # their presence does not change the answer's declared general-knowledge
+    # basis or imply that the provider response was Archive-derived.
+    assert payload["evidence"]
+    assert all(item["source_type"] == "canonical_archive" for item in payload["evidence"])
     assert payload["answer_basis"]["kind"] == "general_knowledge"
     assert "🏛️" not in payload["recommendation"]["title"]
     assert "&amp;" not in payload["recommendation"]["title"]
