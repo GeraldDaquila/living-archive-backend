@@ -49,3 +49,17 @@ def test_provider_exhaustion_continues_when_deterministic_recovery_is_missing(mo
     assert isinstance(result, dict)
     assert isinstance(result.get("response"), str)
     assert isinstance(result.get("provider"), str) and result["provider"]
+
+def test_deterministic_recovery_handles_available_recommendation_without_doorway():
+    result = main._basic_inquiry_round1_deterministic_response(
+        "What practical mechanisms can a small nonprofit use to implement accountability?",
+        {},
+        {"authoritative_doorway": None},
+        recommendation_available=True,
+    )
+
+    assert isinstance(result, dict)
+    assert isinstance(result.get("response"), str) and result["response"]
+    assert result["recommendation"] is None
+    assert result["doorway_url"] == ""
+
