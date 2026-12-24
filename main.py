@@ -21500,9 +21500,15 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                     )
                     if _outer_calibration_text and _outer_exact_standard is None and not _outer_semantic_authoritative:
                         _previous_provenance = safe_payload.get("response_provenance")
-                        _previous_llm_invoked = bool(
-                            isinstance(_previous_provenance, dict)
-                            and _previous_provenance.get("llm_invoked") is True
+                        _previous_llm_invoked = (
+                            safe_payload.get("llm_invoked")
+                            if isinstance(safe_payload.get("llm_invoked"), bool)
+                            else (
+                                _previous_provenance.get("llm_invoked")
+                                if isinstance(_previous_provenance, dict)
+                                and isinstance(_previous_provenance.get("llm_invoked"), bool)
+                                else None
+                            )
                         )
                         safe_payload = dict(safe_payload)
                         safe_payload.update({
