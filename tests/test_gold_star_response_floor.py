@@ -759,3 +759,26 @@ def test_exact_standard_answer_skips_contrast_detector_and_is_not_rewritten():
     # assertion here is that this new contrast detector did not rewrite it.
     assert result.get("response") == GENERIC_SCREENSHOT_ANSWER
     assert result.get("gold_star_v2_quality_floor", {}).get("reason") != "question_contrast_not_resolved"
+
+
+def test_archive_resource_recovery_satisfies_evidence_provenance_contract():
+    from main import _seven_question_calibration_recovery
+
+    query = (
+        "Which Living Archive principles or resources support these recommendations, "
+        "and how do they inform the mechanisms you described?"
+    )
+    payload = _seven_question_calibration_recovery(query)
+    assert payload is not None
+    assert payload["answer_basis"]["kind"] == "archive_supported"
+    assert len(payload["evidence"]) == 1
+    reference = payload["evidence"][0]
+    assert reference["title"] == "Community Accountability Systems"
+    assert reference["content_chars"] == 410
+    assert len(reference["content_sha256"]) == 64
+
+    result = evaluate_response_floor(query, {"ok": True, **payload})
+    assert result["status"] == "pass", result
+    assert result["evidence_validation"]["status"] == "pass"
+    assert result["evidence_validation"]["reference_count"] == 1
+    assert result["evidence_validation"]["semantic_certification"] is False

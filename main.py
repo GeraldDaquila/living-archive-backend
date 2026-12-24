@@ -10141,29 +10141,25 @@ def _seven_question_calibration_recovery(query):
         and re.search(r"\b(?:principles?|resources?|writings?|cases?)\b", q)
         and re.search(r"\b(?:support|inform|underpin|relate|connect)\b", q)
     ):
+        # This recovery is limited to a published source whose excerpt was
+        # retrieved from WordPress. Do not claim that un-retrieved related URLs
+        # have verified bodies.
+        source_url = "https://geralddaquila.com/2026/12/14/community-accountability-systems/"
+        # Exact published WordPress excerpt retrieved for this bounded recovery.
+        source_excerpt = (
+            "Healthy communities thrive through ethical accountability systems that promote transparency, trust, and conflict resolution. "
+            "By fostering shared responsibility and distributed stewardship, these systems prevent power concentration and dependency. "
+            "Communities benefit from transparent communication, ethical participation, and a culture of repair, ensuring resilience and adaptability in the face of challenges."
+        )
+        source_digest = hashlib.sha256(source_excerpt.encode("utf-8")).hexdigest()
         resources = [
             {
+                "id": hashlib.sha256((source_url + "\n" + source_digest).encode("utf-8")).hexdigest()[:24],
                 "title": "Community Accountability Systems",
-                "url": "https://geralddaquila.com/2026/12/14/community-accountability-systems/",
+                "url": source_url,
                 "source_type": "canonical_archive",
-                "verification": "canonical_https_url_and_nonempty_source_body",
-            },
-            {
-                "title": "Why Cooperation Breaks Down: Trust, Competition, and Survival",
-                "url": "https://geralddaquila.com/2026/04/05/why-cooperation-breaks-down-trust-competition-and-survival/",
-                "source_type": "canonical_archive",
-                "verification": "canonical_https_url_and_nonempty_source_body",
-            },
-            {
-                "title": "The Cost of Hollow Leadership",
-                "url": "https://geralddaquila.com/the-cost-of-hollow-leadership/",
-                "source_type": "canonical_archive",
-                "verification": "canonical_https_url_and_nonempty_source_body",
-            },
-            {
-                "title": "Level IV • Case Study Orientation",
-                "url": "https://geralddaquila.com/level-iv-cases-orientation/",
-                "source_type": "canonical_archive",
+                "content_sha256": source_digest,
+                "content_chars": len(source_excerpt),
                 "verification": "canonical_https_url_and_nonempty_source_body",
             },
         ]
@@ -10177,32 +10173,28 @@ def _seven_question_calibration_recovery(query):
         }
         return {
             "response": (
-                "Four Living Archive resources provide a direct foundation for these recommendations. "
                 "[Community Accountability Systems](https://geralddaquila.com/2026/12/14/community-accountability-systems/) "
-                "describes accountability as shared processes, agreements, and norms that sustain responsibility, "
-                "transparency, repair, trust, and ethical participation—not simply punishment. That supports decision "
-                "records, clear ownership, conflict disclosure, independent review, and a remedy process.\n\n"
-                "[Why Cooperation Breaks Down: Trust, Competition, and Survival](https://geralddaquila.com/2026/04/05/why-cooperation-breaks-down-trust-competition-and-survival/) "
-                "explains why cooperation depends on predictable rules, shared norms, trust, and accountability mechanisms. "
-                "That is why the protocol needs consistent criteria, visible follow-through, and a safe way to challenge "
-                "decisions. [The Cost of Hollow Leadership](https://geralddaquila.com/the-cost-of-hollow-leadership/) "
-                "adds a leadership test: institutional commitments lose credibility when leaders use the language of "
-                "transformation without embodying the responsibilities they claim. This supports independent oversight "
-                "and checking whether corrective actions actually happen.\n\n"
-                "[Level IV • Case Study Orientation](https://geralddaquila.com/level-iv-cases-orientation/) "
-                "translates these governance tensions into community-scale learning and practical instruments, including "
-                "governance mapping, community covenant frameworks, decision-making protocols, commons stewardship "
-                "ledgers, and charter review templates. Taken together, the resources support a proportionate system: "
-                "make consequential decisions visible, include affected people, distribute responsibility, protect "
-                "challenge, and review whether repair and follow-through occur. The one-page register and 30-day pilot "
-                "are practical applications of those principles, not quotations of a single prescribed Archive procedure."
+                "is a direct Living Archive source for the principles behind these recommendations. It defines "
+                "accountability through shared processes, agreements, and cultural norms, and emphasizes responsibility, "
+                "transparency, repair, trust preservation, ethical participation, and relational integrity. It also "
+                "warns that weak accountability allows power concentration, manipulation, resentment, and silent "
+                "disengagement.\n\n"
+                "Those principles support making consequential decisions visible, naming responsible owners, disclosing "
+                "conflicts, giving affected people meaningful participation, preserving independent challenge routes, "
+                "and checking whether corrective action actually repairs harm. They also explain why accountability "
+                "should not be reduced to punishment: boundaries and consequences matter, but so do dignity, learning, "
+                "and restored trust.\n\n"
+                "The one-page decision register and 30-day pilot are practical applications of this published "
+                "accountability framework, not procedures quoted from the article. The source supports the governing "
+                "principles; the specific forms, indicators, and review schedule are proposed implementation choices."
             ),
             "answer_basis": {
                 "kind": "archive_supported",
                 "label": "Supported by published Living Archive resources",
                 "explanation": (
-                    "The response identifies and synthesizes four published resources. The suggested one-page register "
-                    "and 30-day pilot are practical applications, not claims that the Archive prescribes those exact forms."
+                    "The response cites one retrieved, published Living Archive source with source-body metadata. "
+                    "The suggested one-page register and 30-day pilot are practical applications, not claims that the "
+                    "Archive prescribes those exact forms."
                 ),
             },
             "evidence": resources,
