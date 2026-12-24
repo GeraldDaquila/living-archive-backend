@@ -532,7 +532,10 @@ def test_non_substantive_social_recovery_is_rejected_at_real_outer_delivery_floo
     delivered = json.loads(body)
     assert start["status"] == 503
     assert delivered["ok"] is False
-    assert delivered["error_type"] == "gold_star_v2_quality_floor_rejected"
+    assert delivered["error_type"] == "visitor_answer_unavailable"
+    assert delivered["failure_kind"] == "provider_or_quality_floor_unavailable"
+    assert delivered["retryable"] is True
+    assert delivered["response"]
     assert delivered["gold_star_v2_quality_floor"]["reason"] == "social_mechanism_example_not_demonstrated"
     correlation_id = delivered["request_correlation_id"]
     assert re.fullmatch(r"[0-9a-f]{32}", correlation_id or "")

@@ -5,6 +5,7 @@ import argparse, hashlib, json, re, subprocess, sys, time, uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 from gold_star_semantic_contract import remove_question_echo as _remove_question_echo
 from community_rule_decision_contract import evaluate_community_rule_response
@@ -116,6 +117,24 @@ def verify_runtime_identity(base, expected_commit, timeout_seconds=300):
         if remaining <= 0:
             raise RuntimeError(f"Timed out waiting for primary runtime identity: {last_error}")
         time.sleep(min(10, remaining))
+
+
+def is_allowed_base_url(base):
+    """Allow the two named production services or a tightly scoped Render candidate origin."""
+    base = str(base or "").rstrip("/")
+    parsed = urlsplit(base)
+    is_known_service = base in ALLOWED
+    is_isolated_render_candidate = (
+        parsed.scheme == "https"
+        and bool(re.fullmatch(r"[a-z0-9-]+\.onrender\.com", parsed.hostname or ""))
+        and parsed.username is None
+        and parsed.password is None
+        and parsed.port is None
+        and parsed.path in ("", "/")
+        and parsed.query == ""
+        and parsed.fragment == ""
+    )
+    return bool(is_known_service or is_isolated_render_candidate)
 
 
 def check(name, ok, detail):
@@ -653,7 +672,8 @@ def main():
     parser.add_argument("--identity-wait-seconds",type=int,default=300)
     args=parser.parse_args()
     base=args.base_url.rstrip("/")
-    if base not in ALLOWED: parser.error("base URL must be the primary or mirror Render service")
+    if not is_allowed_base_url(base):
+        parser.error("base URL must be the primary/mirror service or an HTTPS Render onrender.com candidate URL")
     if args.max_gold_standards < 1: parser.error("--max-gold-standards must be at least 1")
     rb,sb,cb=REGISTRY.read_bytes(),SUITE.read_bytes(),CRITICAL_SUITE.read_bytes()
     registry,suite,critical_suite=json.loads(rb),json.loads(sb),json.loads(cb)

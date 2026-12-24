@@ -5,13 +5,19 @@ on:
   workflow_dispatch:
     inputs:
       target_service:
-        description: "Production service to evaluate"
+        description: "Service to evaluate"
         type: choice
         required: true
         default: primary
         options:
           - primary
           - mirror
+          - candidate
+      candidate_base_url:
+        description: "Required HTTPS Render URL when target_service is candidate"
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -33,12 +39,23 @@ jobs:
         timeout-minutes: 5
         env:
           TARGET_SERVICE: ${{ inputs.target_service || 'primary' }}
+          CANDIDATE_BASE_URL: ${{ inputs.candidate_base_url }}
         run: |
           if [ "$TARGET_SERVICE" = "mirror" ]; then
             BASE_URL="https://living-archive-backend-mirror.onrender.com"
+          elif [ "$TARGET_SERVICE" = "candidate" ]; then
+            BASE_URL="$CANDIDATE_BASE_URL"
+            python - "$BASE_URL" <<'PY'
+          import re, sys
+          from urllib.parse import urlsplit
+          parsed = urlsplit(sys.argv[1].rstrip("/"))
+          if not (parsed.scheme == "https" and re.fullmatch(r"[a-z0-9-]+\.onrender\.com", parsed.hostname or "") and parsed.username is None and parsed.password is None and parsed.port is None and parsed.path in ("", "/") and not parsed.query and not parsed.fragment):
+              raise SystemExit("Candidate URL must be an HTTPS *.onrender.com origin without credentials, path, query, or fragment.")
+          PY
           else
             BASE_URL="https://living-archive-backend.onrender.com"
           fi
+          if [ -z "$BASE_URL" ]; then echo "Candidate URL is required."; exit 1; fi
           expected_version="$(sed -n '1s/^# USE PRODUCTION VERSION: \([^ ]*\).*/\1/p' main.py)"
           expected_sha="$GITHUB_SHA"
           if [ -z "$expected_version" ] || [ -z "$expected_sha" ]; then
@@ -64,10 +81,13 @@ jobs:
         continue-on-error: true
         env:
           TARGET_SERVICE: ${{ inputs.target_service }}
+          CANDIDATE_BASE_URL: ${{ inputs.candidate_base_url }}
           PYTHONPATH: .
         run: |
           if [ "$TARGET_SERVICE" = "mirror" ]; then
             BASE_URL="https://living-archive-backend-mirror.onrender.com"
+          elif [ "$TARGET_SERVICE" = "candidate" ]; then
+            BASE_URL="$CANDIDATE_BASE_URL"
           else
             BASE_URL="https://living-archive-backend.onrender.com"
           fi
