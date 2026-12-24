@@ -1331,3 +1331,14 @@ def test_final_capture_integrity_binds_exact_answer_and_provenance():
     assert final_capture_integrity(changed_answer)["response_provenance_binding_sha256"] != captured["response_provenance_binding_sha256"]
     assert final_capture_integrity(changed_provenance)["response_provenance_binding_sha256"] != captured["response_provenance_binding_sha256"]
     assert final_capture_integrity(body)["response_provenance_binding_sha256"] == captured["response_provenance_binding_sha256"]
+
+
+def test_live_evaluator_accepts_only_named_production_or_safe_render_candidate_origins():
+    assert live_evaluation.is_allowed_base_url("https://living-archive-backend.onrender.com")
+    assert live_evaluation.is_allowed_base_url("https://living-archive-backend-mirror.onrender.com")
+    assert live_evaluation.is_allowed_base_url("https://isolated-guide-candidate.onrender.com/")
+    assert not live_evaluation.is_allowed_base_url("http://isolated-guide-candidate.onrender.com")
+    assert not live_evaluation.is_allowed_base_url("https://isolated-guide-candidate.onrender.com/path")
+    assert not live_evaluation.is_allowed_base_url("https://user:secret@isolated-guide-candidate.onrender.com")
+    assert not live_evaluation.is_allowed_base_url("https://isolated-guide-candidate.example.com")
+    assert not live_evaluation.is_allowed_base_url("https://onrender.com")
