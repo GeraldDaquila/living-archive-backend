@@ -5,6 +5,7 @@ import argparse, hashlib, json, re, subprocess, sys, time, uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 from gold_star_semantic_contract import remove_question_echo as _remove_question_echo
 from community_rule_decision_contract import evaluate_community_rule_response
@@ -653,7 +654,20 @@ def main():
     parser.add_argument("--identity-wait-seconds",type=int,default=300)
     args=parser.parse_args()
     base=args.base_url.rstrip("/")
-    if base not in ALLOWED: parser.error("base URL must be the primary or mirror Render service")
+    parsed_base = urlsplit(base)
+    is_known_service = base in ALLOWED
+    is_isolated_render_candidate = (
+        parsed_base.scheme == "https"
+        and bool(re.fullmatch(r"[a-z0-9-]+\\.onrender\\.com", parsed_base.hostname or ""))
+        and parsed_base.username is None
+        and parsed_base.password is None
+        and parsed_base.port is None
+        and parsed_base.path in ("", "/")
+        and parsed_base.query == ""
+        and parsed_base.fragment == ""
+    )
+    if not (is_known_service or is_isolated_render_candidate):
+        parser.error("base URL must be the primary/mirror service or an HTTPS Render onrender.com candidate URL")
     if args.max_gold_standards < 1: parser.error("--max-gold-standards must be at least 1")
     rb,sb,cb=REGISTRY.read_bytes(),SUITE.read_bytes(),CRITICAL_SUITE.read_bytes()
     registry,suite,critical_suite=json.loads(rb),json.loads(sb),json.loads(cb)
