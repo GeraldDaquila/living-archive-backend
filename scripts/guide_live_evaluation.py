@@ -658,7 +658,7 @@ def main():
     is_known_service = base in ALLOWED
     is_isolated_render_candidate = (
         parsed_base.scheme == "https"
-        and bool(re.fullmatch(r"[a-z0-9-]+\\.onrender\\.com", parsed_base.hostname or ""))
+        and bool(re.fullmatch(r"[a-z0-9-]+\.onrender\.com", parsed_base.hostname or ""))
         and parsed_base.username is None
         and parsed_base.password is None
         and parsed_base.port is None
