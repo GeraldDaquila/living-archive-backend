@@ -181,5 +181,11 @@ def enforce_final_delivery_floor(query: str, payload: Dict[str, Any]) -> Dict[st
         "floor_preserved": True,
     }
     result["processing"] = "gold_star_final_delivery_floor_enforcement"
-    result["_gold_star_baseline_state"] = "restored_at_final_delivery_boundary"\n    result["_gold_star_final_candidate_floor"] = {\n        "status": candidate_floor.get("status"),\n        "reason": candidate_floor.get("reason"),\n        "version": candidate_floor.get("version"),\n    }\n    result["_gold_star_baseline_preservation"] = preservation
+    result["_gold_star_baseline_state"] = "restored_at_final_delivery_boundary"
+    result["_gold_star_final_candidate_floor"] = {
+        "status": candidate_floor.get("status"),
+        "reason": candidate_floor.get("reason"),
+        "version": candidate_floor.get("version"),
+    }
+    result["_gold_star_baseline_preservation"] = preservation
     return {"payload": result, "state": "baseline_restored_final_delivery"}
