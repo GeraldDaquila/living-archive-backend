@@ -222,6 +222,7 @@ def enforce_final_delivery_floor(query: str, payload: Dict[str, Any]) -> Dict[st
         return {"payload": result, "state": "baseline_unavailable"}
     response = str(result.get("response") or result.get("answer") or "")
     preservation = validate_baseline_preservation(baseline["response"], response)
+    admission = validate_enrichment_admission(baseline["response"], response)
 
     # Re-run the shared integrity gate on the exact candidate that is about to
     # leave the visitor boundary. Earlier composition checks are insufficient:
@@ -235,9 +236,10 @@ def enforce_final_delivery_floor(query: str, payload: Dict[str, Any]) -> Dict[st
     candidate_floor = evaluate_response_floor(
         str(query or ""), candidate_for_floor, exact_standard=False
     )
-    if preservation.get("status") == "pass" and candidate_floor.get("status") == "pass":
+    if admission.get("status") == "pass" and preservation.get("status") == "pass" and candidate_floor.get("status") == "pass":
         result["_gold_star_baseline_state"] = "validated_at_final_delivery_boundary"
         result["_gold_star_baseline_preservation"] = preservation
+        result["_gold_star_enrichment_admission"] = admission
         result["_gold_star_final_candidate_floor"] = {
             "status": candidate_floor.get("status"),
             "reason": candidate_floor.get("reason"),
@@ -267,4 +269,5 @@ def enforce_final_delivery_floor(query: str, payload: Dict[str, Any]) -> Dict[st
         "version": candidate_floor.get("version"),
     }
     result["_gold_star_baseline_preservation"] = preservation
+    result["_gold_star_enrichment_admission"] = admission
     return {"payload": result, "state": "baseline_restored_final_delivery"}
