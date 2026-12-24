@@ -1075,3 +1075,30 @@ def test_wp3_path_capture_metadata_preserves_trace_and_correlation():
     assert metadata["request_correlation_id"] == body["request_correlation_id"]
     assert metadata["provider_route_trace"] == body["provider_route_trace"]
     assert metadata["request_id"] == "visitor-req-1"
+
+
+
+def test_recovery_composition_preserves_prior_trace_when_no_new_trace_is_created():
+    import general_guide_composition as composition
+
+    request_token = trace.begin_request_context("a" * 32)
+    try:
+        prior = trace.build_adjudication_trace(_contribution())
+        prior = trace.mark_guidance_exposure(
+            prior, included_in_provider_prompt=True
+        )
+
+        @composition._track_gold_star_composition_attempt
+        def deterministic_recovery():
+            return {"response": "A deterministic recovery answer."}
+
+        result = deterministic_recovery()
+        current = trace.current_attempt_trace()
+
+        assert current == prior
+        assert result["_gold_star_adjudication_trace"] == prior
+        assert current["candidate_ids"] == ["lesson-one", "lesson-two"]
+        assert current["guidance_exposure"] == "included_in_provider_prompt"
+        assert current["provider_adjudication_status"] == "not_observed"
+    finally:
+        trace.end_request_context(request_token)
