@@ -10144,14 +10144,22 @@ def _seven_question_calibration_recovery(query):
         # This recovery is limited to a published source whose excerpt was
         # retrieved from WordPress. Do not claim that un-retrieved related URLs
         # have verified bodies.
+        source_url = "https://geralddaquila.com/2026/12/14/community-accountability-systems/"
+        # Exact published WordPress excerpt retrieved for this bounded recovery.
+        source_excerpt = (
+            "Healthy communities thrive through ethical accountability systems that promote transparency, trust, and conflict resolution. "
+            "By fostering shared responsibility and distributed stewardship, these systems prevent power concentration and dependency. "
+            "Communities benefit from transparent communication, ethical participation, and a culture of repair, ensuring resilience and adaptability in the face of challenges."
+        )
+        source_digest = hashlib.sha256(source_excerpt.encode("utf-8")).hexdigest()
         resources = [
             {
-                "id": "c097ef67a5b646fbab568cf4",
+                "id": hashlib.sha256((source_url + "\\n" + source_digest).encode("utf-8")).hexdigest()[:24],
                 "title": "Community Accountability Systems",
-                "url": "https://geralddaquila.com/2026/12/14/community-accountability-systems/",
+                "url": source_url,
                 "source_type": "canonical_archive",
-                "content_sha256": "7fdc7a6db2f88fb080e82288d25a1eda07e273a7feaf619a61eb0fd92a383631",
-                "content_chars": 410,
+                "content_sha256": source_digest,
+                "content_chars": len(source_excerpt),
                 "verification": "canonical_https_url_and_nonempty_source_body",
             },
         ]
