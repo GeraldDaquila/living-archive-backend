@@ -12,12 +12,21 @@ from types import SimpleNamespace
 
 SOURCE = Path(__file__).with_name("main.py").read_text(encoding="utf-8")
 TREE = ast.parse(SOURCE)
+HELPER = next(
+    node for node in TREE.body
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    and node.name == "_seven_question_calibration_recovery"
+)
 FUNCTION = next(
     node for node in TREE.body
     if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
     and node.name == "_basic_inquiry_round1_deterministic_response"
 )
-COMPILED = compile(ast.Module(body=[FUNCTION], type_ignores=[]), "main.py", "exec")
+COMPILED = compile(
+    ast.Module(body=[HELPER, FUNCTION], type_ignores=[]),
+    "main.py",
+    "exec",
+)
 
 
 class GuideRelationalQuestionRecoveryTests(unittest.TestCase):
