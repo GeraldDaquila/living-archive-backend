@@ -202,9 +202,9 @@ def test_shared_sender_e2e_withholds_invalid_completed_answer(monkeypatch):
     asyncio.run(main._use_send_json(send, payload))
     body = json.loads(next(item["body"] for item in sent if item["type"] == "http.response.body"))
     assert next(item["status"] for item in sent if item["type"] == "http.response.start") == 503
-    assert body["error_type"] == "gold_star_v2_quality_floor_rejected"
-    assert body["failure_kind"] == "application_contract"
-    assert body["retryable"] is False
+    assert body["error_type"] == "visitor_answer_unavailable"
+    assert body["failure_kind"] == "provider_or_quality_floor_unavailable"
+    assert body["retryable"] is True
     assert body["visitor_acceptance_contract"] == "v1"
     assert body["gold_star_v2_quality_floor"]["reason"] == "missing_answer"
 
@@ -621,7 +621,9 @@ def test_shared_sender_withholds_structurally_complete_but_task_inadequate_cache
     status = next(item["status"] for item in sent if item["type"] == "http.response.start")
 
     assert status == 503
-    assert body["error_type"] == "gold_star_v2_quality_floor_rejected"
+    assert body["error_type"] == "visitor_answer_unavailable"
+    assert body["failure_kind"] == "provider_or_quality_floor_unavailable"
+    assert body["retryable"] is True
     assert body["gold_star_v2_quality_floor"]["reason"] == "supported_semantic_contract_failed"
 
 
@@ -689,7 +691,12 @@ def test_discernment_under_overload_final_boundary_withholds_generic_answer():
     )
     assert status == 503
     assert payload["ok"] is False
-    assert payload["response"] == ""
+    assert payload["response"] == (
+        "The Guide could not complete a reliable answer to this question just now. "
+        "No answer has been certified or substituted. Please try again shortly."
+    )
+    assert payload["error_type"] == "visitor_answer_unavailable"
+    assert payload["retryable"] is True
     assert payload["gold_star_v2_quality_floor"]["reason"] == "supported_semantic_contract_failed"
 
 
