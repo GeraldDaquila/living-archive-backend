@@ -69,8 +69,8 @@ def validate_baseline_preservation(baseline: str, candidate: str) -> Dict[str, A
     candidate only when the full baseline text is preserved verbatim modulo
     whitespace and case. Rewrites require separate semantic adjudication.
     """
-    required = re.sub(r"\\s+", " ", str(baseline or "")).strip().casefold()
-    proposed = re.sub(r"\\s+", " ", str(candidate or "")).strip().casefold()
+    required = re.sub(r"\s+", " ", str(baseline or "")).strip().casefold()
+    proposed = re.sub(r"\s+", " ", str(candidate or "")).strip().casefold()
     preserved = bool(required) and required in proposed
     return {
         "version": VERSION,
