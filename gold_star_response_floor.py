@@ -851,8 +851,15 @@ def apply_response_floor_boundary(
         and terminal_recovery.get("answer_recovered") is True
         and terminal_answer
     )
+    terminal_intent = str(safe_payload.get("intent") or "").strip().upper()
+    terminal_handoff = bool(
+        safe_payload.get("handoff_pending") is True
+        or (safe_payload.get("handoff") and not terminal_answer)
+        or terminal_intent == "GLOSSARY_HANDOFF"
+    )
     terminal_failure = bool(
         not terminal_recovered
+        and not (terminal_handoff and final_status < 500)
         and (
             not terminal_answer
             or floor_result.get("status") == "fail"
