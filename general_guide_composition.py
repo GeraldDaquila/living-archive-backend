@@ -7680,6 +7680,19 @@ def compose(
     # Canonical Glossary lookup is the first stop; Archive retrieval enriches it afterward.
     documents, glossary_authority_instruction = _retrieve_authoritative_context(
         question, use_core, context_data
+    )    # NON-NEGOTIABLE GOLD STAR FLOOR: construct a provider-independent baseline
+    # before optional LLM enrichment. This baseline is separate from cross-question
+    # structural lesson guidance and is admitted only by the shared response floor.
+    from gold_star_baseline import (
+        build_provider_independent_baseline as _build_gold_star_baseline,
+        validate_enrichment_against_floor as _validate_gold_star_enrichment,
+    )
+    gold_star_baseline = _build_gold_star_baseline(question)
+    _emit_guide_outcome(
+        "gold_star_baseline_construction",
+        state="validated" if gold_star_baseline else "unavailable",
+        source="provider_independent_deterministic_recovery" if gold_star_baseline else "no_admissible_baseline",
+        llm_invoked=False,
     )
     corrected_subject = correction_subject(question)
     effective_question = (
@@ -8562,6 +8575,27 @@ def compose(
                 "provider": "",
                 "model": "",
             }
+        # Final provider-independent baseline fallback. It was constructed and
+        # passed through the shared response floor before any LLM was invoked.
+        # Provider exhaustion must not erase a validated baseline.
+        if gold_star_baseline:
+            _emit_guide_outcome(
+                "gold_star_baseline_delivery",
+                state="delivered",
+                source="provider_independent_deterministic_recovery",
+                llm_invoked=False,
+            )
+            return {
+                "response": gold_star_baseline["response"],
+                "doorway_title": "",
+                "doorway_url": "",
+                "response_shape": "explanatory",
+                "provider": gold_star_baseline["provider"],
+                "model": gold_star_baseline["model"],
+                "_gold_star_baseline_state": "validated_and_delivered",
+                "_gold_star_baseline_version": gold_star_baseline["version"],
+                "_gold_star_baseline_integrity_floor": gold_star_baseline["integrity_floor"],
+            }
         return None
 
     # Provider-bank adapters may return the parsed candidate either under
@@ -8745,6 +8779,34 @@ def compose(
         )
 
     candidate = enforce_final_response_quality_floor(question, candidate)
+
+    # A provider candidate is optional enrichment, never the answer floor. If it
+    # fails the same integrity gate that admitted the deterministic baseline,
+    # restore the precomputed baseline instead of allowing a weak candidate to
+    # displace it. The baseline remains request-local and is not visitor content.
+    if gold_star_baseline:
+        _candidate_floor = _validate_gold_star_enrichment(
+            question, str(candidate.get("response") or "")
+        )
+        if _candidate_floor.get("status") != "pass":
+            candidate["response"] = gold_star_baseline["response"]
+            candidate["response_shape"] = "explanatory"
+            candidate["provider"] = gold_star_baseline["provider"]
+            candidate["model"] = gold_star_baseline["model"]
+            candidate["_provider_execution_verified"] = False
+            candidate["_provider_execution_modified"] = True
+            candidate["_gold_star_baseline_state"] = "validated_and_delivered_after_candidate_rejection"
+            _emit_guide_outcome(
+                "gold_star_baseline_delivery",
+                state="restored_after_candidate_rejection",
+                reason=str(_candidate_floor.get("reason") or "integrity_floor_failure"),
+                llm_invoked=True,
+            )
+        else:
+            candidate["_gold_star_baseline_state"] = "validated_baseline_retained_candidate_passed_integrity_floor"
+            candidate["_gold_star_baseline_version"] = gold_star_baseline["version"]
+            candidate["_gold_star_baseline_integrity_floor"] = gold_star_baseline["integrity_floor"]
+            candidate["_gold_star_enrichment_integrity_floor"] = _candidate_floor
 
     if evaluation is None and cross_scale_reconciliation_plan is None and not _requires_fresh_provider_composition(question):
         # Do not write here. The outermost visitor serializer must first certify
