@@ -272,7 +272,7 @@ def main():
     try:
         composed = composition.compose(
             use_core=FakeCore(),
-            query="What is stewardship and why is it important now more than ever?",
+            query="What does repair look like after a stewardship failure?",
             context_data={
                 "generation_authority_protected_docs": [
                     {
