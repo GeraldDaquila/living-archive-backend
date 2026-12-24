@@ -92,3 +92,23 @@ def test_valid_passed_substantive_recovery_is_not_replaced_by_notice():
     assert status == 200
     assert payload["ok"] is True
     assert payload["response"] == answer
+
+
+def test_explicit_structured_handoff_is_not_replaced_by_failure_notice():
+    payload, status = apply_response_floor_boundary(
+        QUERY,
+        {
+            "ok": True,
+            "query": QUERY,
+            "intent": "GLOSSARY_HANDOFF",
+            "handoff_pending": True,
+            "response": "",
+            "handoff": {"term": "stewardship"},
+        },
+        200,
+    )
+
+    assert status == 200
+    assert payload["ok"] is True
+    assert payload["handoff_pending"] is True
+    assert payload["response"] == ""
