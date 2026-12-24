@@ -143,10 +143,29 @@ def enforce_final_delivery_floor(query: str, payload: Dict[str, Any]) -> Dict[st
         return {"payload": result, "state": "baseline_unavailable"}
     response = str(result.get("response") or result.get("answer") or "")
     preservation = validate_baseline_preservation(baseline["response"], response)
-    if preservation.get("status") == "pass":
+
+    # Re-run the shared integrity gate on the exact candidate that is about to
+    # leave the visitor boundary. Earlier composition checks are insufficient:
+    # terminal recovery, doorway, or other downstream transformations may have
+    # changed the answer after those checks ran.
+    from gold_star_response_floor import evaluate_response_floor
+    candidate_for_floor = dict(result)
+    candidate_for_floor["ok"] = True
+    candidate_for_floor["query"] = str(query or "")
+    candidate_for_floor["response"] = response
+    candidate_floor = evaluate_response_floor(
+        str(query or ""), candidate_for_floor, exact_standard=False
+    )
+    if preservation.get("status") == "pass" and candidate_floor.get("status") == "pass":
         result["_gold_star_baseline_state"] = "validated_at_final_delivery_boundary"
         result["_gold_star_baseline_preservation"] = preservation
+        result["_gold_star_final_candidate_floor"] = {
+            "status": candidate_floor.get("status"),
+            "reason": candidate_floor.get("reason"),
+            "version": candidate_floor.get("version"),
+        }
         return {"payload": result, "state": "provider_candidate_preserved_baseline"}
+
     result["response"] = baseline["response"]
     if "answer" in result:
         result["answer"] = baseline["response"]
@@ -162,5 +181,5 @@ def enforce_final_delivery_floor(query: str, payload: Dict[str, Any]) -> Dict[st
         "floor_preserved": True,
     }
     result["processing"] = "gold_star_final_delivery_floor_enforcement"
-    result["_gold_star_baseline_state"] = "restored_at_final_delivery_boundary"
+    result["_gold_star_baseline_state"] = "restored_at_final_delivery_boundary"\n    result["_gold_star_final_candidate_floor"] = {\n        "status": candidate_floor.get("status"),\n        "reason": candidate_floor.get("reason"),\n        "version": candidate_floor.get("version"),\n    }\n    result["_gold_star_baseline_preservation"] = preservation
     return {"payload": result, "state": "baseline_restored_final_delivery"}
