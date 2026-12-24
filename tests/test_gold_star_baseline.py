@@ -320,3 +320,24 @@ def test_final_delivery_boundary_restores_baseline_for_unassessable_addition(mon
     assert result["state"] == "baseline_restored_final_delivery"
     assert result["payload"]["response"] == baseline["response"]
     assert result["payload"]["_gold_star_enrichment_admission"]["assessable"] is False
+
+def test_unregistered_question_cannot_be_promoted_to_provider_independent_floor(monkeypatch):
+    import deterministic_answer_recovery
+
+    monkeypatch.setattr(
+        deterministic_answer_recovery,
+        "has_registered_recovery",
+        lambda question: False,
+    )
+
+    def generic_fallback_must_not_run(question):
+        raise AssertionError("Unregistered questions must not receive generic fallback baselines")
+
+    monkeypatch.setattr(
+        deterministic_answer_recovery,
+        "compose_recovery",
+        generic_fallback_must_not_run,
+    )
+    assert build_provider_independent_baseline(
+        "A novel question with no registered deterministic recovery?"
+    ) is None
