@@ -231,7 +231,7 @@ def test_evaluation_marks_deterministic_response_rewrite_as_ineligible(monkeypat
     ):
         result = composition.compose(
             use_core=object(),
-            query="Explain a practical organizational distinction in plain language.",
+            query="Why do communities lose trust?",
             context_data={},
         )
 
