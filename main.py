@@ -10154,7 +10154,7 @@ def _seven_question_calibration_recovery(query):
         source_digest = hashlib.sha256(source_excerpt.encode("utf-8")).hexdigest()
         resources = [
             {
-                "id": hashlib.sha256((source_url + "\\n" + source_digest).encode("utf-8")).hexdigest()[:24],
+                "id": hashlib.sha256((source_url + "\n" + source_digest).encode("utf-8")).hexdigest()[:24],
                 "title": "Community Accountability Systems",
                 "url": source_url,
                 "source_type": "canonical_archive",
