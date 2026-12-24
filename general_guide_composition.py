@@ -7680,7 +7680,9 @@ def compose(
     # Canonical Glossary lookup is the first stop; Archive retrieval enriches it afterward.
     documents, glossary_authority_instruction = _retrieve_authoritative_context(
         question, use_core, context_data
-    )    # NON-NEGOTIABLE GOLD STAR FLOOR: construct a provider-independent baseline
+    )
+
+    # NON-NEGOTIABLE GOLD STAR FLOOR: construct a provider-independent baseline
     # before optional LLM enrichment. This baseline is separate from cross-question
     # structural lesson guidance and is admitted only by the shared response floor.
     from gold_star_baseline import (
