@@ -152,6 +152,35 @@ def test_final_delivery_boundary_keeps_provider_candidate_only_when_baseline_is_
     assert result["payload"]["provider"] == "example_provider"
 
 
+def test_final_delivery_boundary_respects_explicit_deterministic_provenance(monkeypatch):
+    import gold_star_baseline
+
+    def baseline_must_not_be_rebuilt(query):
+        raise AssertionError("deterministic response must not enter provider arbitration")
+
+    monkeypatch.setattr(
+        gold_star_baseline,
+        "build_provider_independent_baseline",
+        baseline_must_not_be_rebuilt,
+    )
+    for provenance_class in ("deterministic_recovery", "deterministic_by_design"):
+        result = enforce_final_delivery_floor(
+            "Explain institutional responsibility.",
+            {
+                "ok": True,
+                "response": "A valid deterministic response.",
+                "provider": "event_pattern_structure_contract",
+                "model": "bounded-event-pattern-structure-recovery-v1",
+                "response_provenance": {
+                    "class": provenance_class,
+                    "llm_invoked": False,
+                },
+            },
+        )
+        assert result["state"] == "not_applicable_non_provider"
+        assert result["payload"]["response"] == "A valid deterministic response."
+
+
 def test_main_applies_gold_star_floor_after_terminal_rewrites_and_before_serialization():
     source = (ROOT / "main.py").read_text(encoding="utf-8")
     floor_at = source.index("enforce_final_delivery_floor(query, safe_payload)")
