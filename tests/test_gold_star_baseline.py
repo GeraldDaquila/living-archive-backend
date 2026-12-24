@@ -53,3 +53,13 @@ def test_composer_builds_baseline_before_provider_route_and_restores_it_on_failu
     fallback_return_at = source.index('"_gold_star_baseline_state": "validated_and_delivered"', fallback_at)
     assert provider_at < fallback_at < fallback_return_at
     assert "restored_after_candidate_rejection" in source
+
+
+def test_cached_composition_reuse_is_rechecked_against_the_gold_star_floor():
+    source = (ROOT / "general_guide_composition.py").read_text(encoding="utf-8")
+    cache_at = source.index("cached_result = dict(cached_value)")
+    cache_floor_at = source.index("_cached_floor = _validate_gold_star_enrichment(", cache_at)
+    cache_return_at = source.index("return cached_result", cache_floor_at)
+    assert cache_at < cache_floor_at < cache_return_at
+    assert "validated_and_delivered_after_cache_rejection" in source
+    assert "restored_after_cache_rejection" in source
