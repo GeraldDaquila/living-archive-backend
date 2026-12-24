@@ -247,7 +247,7 @@ def test_actual_outer_visitor_boundary_rejects_question_and_archive_prefaces(mon
     assert result["failure_kind"] == "provider_or_quality_floor_unavailable"
     assert result["retryable"] is True
     assert result["response"]  # The terminal visitor boundary must never return an empty response.
-    assert result["gold_star_v2_quality_floor"]["reason"] == "question_echo_preface"}
+    assert result["gold_star_v2_quality_floor"]["reason"] == "question_echo_preface"
 
 
 def test_registered_deterministic_comparison_recovery_meets_shared_floor():
