@@ -9783,6 +9783,20 @@ def _normalize_basic_inquiry_recovery_result(result):
     }
 
 
+def _provider_exhaustion_unavailable_result():
+    """Return an explicit transport-safe notice when no substantive recovery exists."""
+    return {
+        "response": (
+            "The Guide could not produce a sufficiently reliable answer from the "
+            "available material and composition services. Please try again shortly."
+        ),
+        "doorway_title": "",
+        "recommendation": None,
+        "provider": "rejected_non_substantive_recovery",
+        "model": "quality-gate-rejection",
+    }
+
+
 def _basic_inquiry_provider_exhaustion_response(query, interpretation, context_data, *, recommendation_available=False):
     """Keep specialist recoveries; improve only the generic provider-exhaustion answer."""
     import general_guide_composition as _guide_composition
@@ -9906,13 +9920,7 @@ def _basic_inquiry_provider_exhaustion_response(query, interpretation, context_d
             if _shared_definition and not _guide_composition.is_generic_nonanswer(query, _shared_definition) and not _guide_composition.is_meta_answer_failure(_shared_definition):
                 result["response"] = _shared_definition
             else:
-                result = {
-                    "response": "",
-                    "doorway_title": "",
-                    "recommendation": None,
-                    "provider": "rejected_non_substantive_recovery",
-                    "model": "quality-gate-rejection",
-                }
+                result = _provider_exhaustion_unavailable_result()
         if is_harm_repair_question(query):
             # The generic first retrieved document is not evidence that its page
             # is a suitable continuation for a harm-repair adequacy question.
@@ -9960,13 +9968,7 @@ def _basic_inquiry_provider_exhaustion_response(query, interpretation, context_d
                 ) and not _guide_composition.is_meta_answer_failure(str(_bounded.get("response") or "")):
                     result = dict(_bounded)
                 else:
-                    result = {
-                        "response": "",
-                        "doorway_title": "",
-                        "recommendation": None,
-                        "provider": "rejected_non_substantive_recovery",
-                        "model": "quality-gate-rejection",
-                    }
+                    result = _provider_exhaustion_unavailable_result()
     # Provider-exhaustion responses must carry the same verified doorway
     # contract as successful provider responses. Preserve explicit no-doorway
     # safety/repair boundaries and the foundation answer's intentional restraint.

@@ -62,3 +62,14 @@ def test_deterministic_recovery_handles_available_recommendation_without_doorway
     assert isinstance(result.get("response"), str) and result["response"]
     assert result["recommendation"] is None
     assert result["doorway_url"] == ""
+
+
+
+def test_rejected_provider_exhaustion_returns_explicit_nonempty_visitor_notice():
+    result = main._provider_exhaustion_unavailable_result()
+
+    assert result["response"]
+    assert "could not produce a sufficiently reliable answer" in result["response"]
+    assert result["provider"] == "rejected_non_substantive_recovery"
+    assert result["model"] == "quality-gate-rejection"
+    assert result["recommendation"] is None
