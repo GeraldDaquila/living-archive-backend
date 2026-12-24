@@ -143,7 +143,10 @@ def test_v2_sender_fails_closed_if_supported_semantic_recovery_is_bypassed():
         200,
     )
     assert status == 503
-    assert payload["error_type"] == "gold_star_v2_quality_floor_rejected"
+    assert payload["error_type"] == "visitor_answer_unavailable"
+    assert payload["failure_kind"] == "provider_or_quality_floor_unavailable"
+    assert payload["retryable"] is True
+    assert payload["response"]
     assert payload["gold_star_v2_quality_floor"]["reason"] == "supported_semantic_contract_failed"
 
 
