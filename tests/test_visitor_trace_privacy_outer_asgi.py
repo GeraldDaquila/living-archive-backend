@@ -166,7 +166,7 @@ def test_outer_asgi_sse_http_error_emits_bounded_failure_event():
     assert response.status_code == 200
     assert b"event: stream_failed" in raw
     assert b'"status":503' in raw
-    assert b'"error_type":"synthetic_target_error"' in raw
+    assert b'"error_type":"visitor_answer_unavailable"' in raw
     assert b'"state_commit":"none"' in raw
     for secret in (b"private-adjudication", b"private-match", b"private-route"):
         assert secret not in raw
