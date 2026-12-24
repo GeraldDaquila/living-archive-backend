@@ -1,9 +1,28 @@
-"""Source-independent Gold Star v2.0 response-floor gate.
+"""Gold Star response-integrity gate — NOT the Gold Star quality baseline.
 
-This is a conservative release boundary, not a universal semantic grader. It
-enforces machine-verifiable minimums for every visitor answer and promotes only
-explicitly supported, task-specific semantic contracts into bounded enforcement.
-Unknown task types remain review-required. Frozen exact answers are never edited.
+===============================================================================
+NON-NEGOTIABLE ARCHITECTURAL INVARIANT: GOLD STAR IS THE FLOOR; LLMs ARE THE CEILING.
+===============================================================================
+
+The Gold Star system must independently provide a substantive, question-specific
+baseline answer before any LLM enrichment is considered. LLM output is optional
+enrichment: it may improve the baseline, but it must never replace, weaken, or
+become a prerequisite for the baseline. If enrichment fails, the validated Gold
+Star baseline is delivered. Provider exhaustion must not erase it.
+
+IMPORTANT ROLE DISTINCTION:
+This module is the shared response-INTEGRITY GATE. It checks whether a proposed
+answer meets machine-verifiable minimums. It is NOT, by itself, the substantive
+Gold Star baseline generator, and a passing integrity check does NOT prove that
+a Gold Star baseline was constructed or delivered. Never report this gate,
+candidate retrieval, prompt exposure, provider selection, or LLM success as proof
+that the Gold Star floor was applied.
+
+A successful visitor answer must be backed by a separately constructed,
+provider-independent Gold Star baseline. The orchestration layer must retain
+that baseline through enrichment and select it whenever the candidate answer
+fails integrity or baseline-preservation checks. Any route that cannot establish
+the baseline must not claim Gold Star compliance.
 
 Semantic observations remain non-certifying. For supported task families, hard
 contract violations can fail the shared answer floor; they never rewrite answer
@@ -53,6 +72,9 @@ from question_contrast_resolution_contract import (
 )
 
 VERSION = "2.3"
+QUALITY_ROLE = "integrity_gate_not_substantive_baseline"
+ARCHITECTURAL_INVARIANT = "GOLD_STAR_FLOOR_LLM_CEILING"
+BASELINE_REQUIRED_FOR_GOLD_STAR_COMPLIANCE = True
 SEMANTIC_SHADOW_VERSION = "1.2"
 SEMANTIC_ENFORCED_QUESTION_TYPES = frozenset({"institutional_learning_failure", "conceptual_relationship", "comparison", "lived_reflective_inquiry", "epistemic_distress", "epistemic_distress_guidance", "technical_cache_integrity", "discernment_under_overload"})
 ANSWER_KEYS = ("response", "answer")
