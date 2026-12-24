@@ -94,3 +94,64 @@ def validate_enrichment_against_floor(query: str, response: str) -> Dict[str, An
         },
     }
     return evaluate_response_floor(str(query or ""), payload, exact_standard=False)
+
+
+def enforce_final_delivery_floor(query: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+    """Recheck provider output at the last visitor-delivery boundary.
+
+    Only provider-authored candidates are arbitrated here. Existing exact
+    registry answers and deterministic recovery paths retain their own contracts.
+    When an admitted provider-independent baseline exists, a provider candidate
+    must preserve it verbatim (normalized whitespace/case); otherwise the
+    baseline replaces the candidate before serialization.
+    """
+    result = dict(payload) if isinstance(payload, dict) else {}
+    if result.get("ok", True) is not True:
+        return {"payload": result, "state": "not_applicable_non_success"}
+    provenance = result.get("response_provenance")
+    provenance_class = (
+        str(provenance.get("class") or "").strip().casefold()
+        if isinstance(provenance, dict) else ""
+    )
+    provider = str(result.get("provider") or "").strip().casefold()
+    model = str(result.get("model") or "").strip().casefold()
+    provider_candidate = provenance_class in {
+        "llm", "provider", "provider_composition", "llm_composition"
+    } or bool(
+        provider and model and provider not in {
+            "deterministic_recovery", "gold_star_registry",
+            "gold_standard_registry", "visitor_quality_floor_arbitration",
+            "gold_star_provider_independent_baseline",
+        } and model not in {
+            "deterministic-contract-recovery", "approved-reference",
+            "approved-semantic-reference",
+        }
+    )
+    if not provider_candidate:
+        return {"payload": result, "state": "not_applicable_non_provider"}
+    baseline = build_provider_independent_baseline(query)
+    if not baseline:
+        return {"payload": result, "state": "baseline_unavailable"}
+    response = str(result.get("response") or result.get("answer") or "")
+    preservation = validate_baseline_preservation(baseline["response"], response)
+    if preservation.get("status") == "pass":
+        result["_gold_star_baseline_state"] = "validated_at_final_delivery_boundary"
+        result["_gold_star_baseline_preservation"] = preservation
+        return {"payload": result, "state": "provider_candidate_preserved_baseline"}
+    result["response"] = baseline["response"]
+    if "answer" in result:
+        result["answer"] = baseline["response"]
+    result["provider"] = baseline["provider"]
+    result["model"] = baseline["model"]
+    result["response_provenance"] = {
+        "class": "deterministic_recovery",
+        "provider": baseline["provider"],
+        "model": baseline["model"],
+        "llm_invoked": True,
+        "llm_candidate_admitted": False,
+        "quality_floor_policy": INVARIANT,
+        "floor_preserved": True,
+    }
+    result["processing"] = "gold_star_final_delivery_floor_enforcement"
+    result["_gold_star_baseline_state"] = "restored_at_final_delivery_boundary"
+    return {"payload": result, "state": "baseline_restored_final_delivery"}
