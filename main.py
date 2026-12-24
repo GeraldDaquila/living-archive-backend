@@ -11148,8 +11148,8 @@ def _basic_inquiry_round1_deterministic_response(query, interpretation, context_
     _final_recommendation = dict(_raw_doorway) if isinstance(_raw_doorway, dict) else None
     _final_doorway_title = (
         (_final_recommendation.get("title") or title or "")
-        if recommendation_available
-        else ""
+        if recommendation_available and isinstance(_final_recommendation, dict)
+        else (title or "") if recommendation_available else ""
     )
     if _final_doorway_title:
         title = _final_doorway_title
