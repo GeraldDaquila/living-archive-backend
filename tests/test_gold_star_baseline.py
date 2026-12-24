@@ -68,8 +68,8 @@ def test_cached_composition_reuse_is_rechecked_against_the_gold_star_floor():
 
 
 def test_baseline_preservation_accepts_only_complete_baseline_retention():
-    baseline = "First essential distinction.\\n\\nSecond essential qualification."
-    candidate = "First essential distinction.  Second essential qualification.\\n\\nAdditional analysis."
+    baseline = "First essential distinction.\n\nSecond essential qualification."
+    candidate = "First essential distinction.  Second essential qualification.\n\nAdditional analysis."
     result = validate_baseline_preservation(baseline, candidate)
     assert result["status"] == "pass"
     assert result["semantic_equivalence_claimed"] is False
