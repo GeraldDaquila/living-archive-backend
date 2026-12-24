@@ -91,8 +91,8 @@ def validate_enrichment_admission(baseline: str, candidate: str) -> Dict[str, An
     proposition. Contradictory, weaker, novel, or structurally unassessable
     additions fail closed so the caller can deliver the independent baseline.
     """
-    required = re.sub(r"\\s+", " ", str(baseline or "")).strip().casefold()
-    proposed = re.sub(r"\\s+", " ", str(candidate or "")).strip().casefold()
+    required = re.sub(r"\s+", " ", str(baseline or "")).strip().casefold()
+    proposed = re.sub(r"\s+", " ", str(candidate or "")).strip().casefold()
     if not required or not proposed:
         return {"version": VERSION, "status": "fail", "reason": "empty_baseline_or_candidate", "method": "bounded_required_proposition_equivalence"}
 
@@ -102,40 +102,40 @@ def validate_enrichment_admission(baseline: str, candidate: str) -> Dict[str, An
     if not proposed.startswith(required):
         return {"version": VERSION, "status": "fail", "reason": "baseline_not_preserved_as_prefix", "method": "bounded_required_proposition_equivalence", "assessable": False}
 
-    suffix = re.sub(r"^[.!?\\s]+", "", proposed[len(required):].strip())
+    suffix = re.sub(r"^[.!?\s]+", "", proposed[len(required):].strip())
     if not suffix:
         return {"version": VERSION, "status": "pass", "reason": "baseline_only_no_added_claims", "method": "bounded_required_proposition_equivalence", "assessable": True}
 
     # Only this explicit, atomic baseline form is currently within the
     # admission domain. All other proposition structures remain unassessable.
     baseline_match = re.fullmatch(
-        r"(?P<subject>[a-z0-9][a-z0-9 ,'-]{1,100}?)\\s+requires\\s+(?P<object>[a-z0-9][a-z0-9 ,'-]{1,100}?)[.!?]",
+        r"(?P<subject>[a-z0-9][a-z0-9 ,'-]{1,100}?)\s+requires\s+(?P<object>[a-z0-9][a-z0-9 ,'-]{1,100}?)[.!?]",
         required,
     )
     if not baseline_match:
         return {"version": VERSION, "status": "fail", "reason": "baseline_proposition_outside_assessable_domain", "method": "bounded_required_proposition_equivalence", "assessable": False}
 
-    subject = re.sub(r"\\s+", " ", baseline_match.group("subject")).strip()
-    obj = re.sub(r"\\s+", " ", baseline_match.group("object")).strip()
+    subject = re.sub(r"\s+", " ", baseline_match.group("subject")).strip()
+    obj = re.sub(r"\s+", " ", baseline_match.group("object")).strip()
     # A candidate may add only controlled restatements of the same proposition.
     # Multiple sentences are checked independently; any unsupported claim rejects
     # the entire candidate. This intentionally sacrifices recall for safety.
-    sentences = [x.strip() for x in re.split(r"(?<=[.!?])\\s+", suffix) if x.strip()]
+    sentences = [x.strip() for x in re.split(r"(?<=[.!?])\s+", suffix) if x.strip()]
     if not sentences:
         return {"version": VERSION, "status": "fail", "reason": "no_assessable_enrichment_sentence", "method": "bounded_required_proposition_equivalence", "assessable": False}
 
     accepted = 0
     for sentence in sentences:
         contradiction = re.search(
-            r"\\b(?:not\\s+(?:be\\s+)?required|not\\s+necessary|unnecessary|isn't\\s+required|is\\s+not\\s+required|does\\s+not\\s+require)\\b",
+            r"\b(?:not\s+(?:be\s+)?required|not\s+necessary|unnecessary|isn't\s+required|is\s+not\s+required|does\s+not\s+require)\b",
             sentence,
         )
         if contradiction and (subject in sentence or obj in sentence):
             return {"version": VERSION, "status": "fail", "reason": "appended_claim_contradicts_baseline_requirement", "method": "bounded_required_proposition_equivalence", "assessable": True}
 
         weakening = re.search(
-            r"\\b(?:may|might|could|can|sometimes|occasionally|generally|usually|often|"
-            r"not\\s+necessarily|not\\s+always|optional|recommended|preferable)\\b",
+            r"\b(?:may|might|could|can|sometimes|occasionally|generally|usually|often|"
+            r"not\s+necessarily|not\s+always|optional|recommended|preferable)\b",
             sentence,
         )
         if weakening and (subject in sentence or obj in sentence):
