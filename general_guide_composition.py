@@ -7879,6 +7879,31 @@ def compose(
             if not _validate_gold_star_adjudication_trace(cached_trace).get("valid"):
                 raise RuntimeError("Gold Star cache-reuse trace failed validation.")
             cached_result["_gold_star_adjudication_trace"] = cached_trace
+            # Cache reuse is another composition path, not an exemption from the
+            # provider-independent Gold Star floor. Re-adjudicate cached text
+            # against the same integrity gate before it can reach the visitor.
+            if gold_star_baseline:
+                _cached_floor = _validate_gold_star_enrichment(
+                    question, str(cached_result.get("response") or "")
+                )
+                if _cached_floor.get("status") != "pass":
+                    cached_result["response"] = gold_star_baseline["response"]
+                    cached_result["response_shape"] = "explanatory"
+                    cached_result["provider"] = gold_star_baseline["provider"]
+                    cached_result["model"] = gold_star_baseline["model"]
+                    cached_result["_provider_execution_origin_verified"] = False
+                    cached_result["_provider_execution_origin_modified"] = True
+                    cached_result["_gold_star_baseline_state"] = "validated_and_delivered_after_cache_rejection"
+                    _emit_guide_outcome(
+                        "gold_star_baseline_delivery",
+                        state="restored_after_cache_rejection",
+                        reason=str(_cached_floor.get("reason") or "integrity_floor_failure"),
+                        llm_invoked=False,
+                    )
+                else:
+                    cached_result["_gold_star_baseline_state"] = "validated_baseline_retained_cached_candidate_passed_integrity_floor"
+                    cached_result["_gold_star_baseline_version"] = gold_star_baseline["version"]
+                    cached_result["_gold_star_enrichment_integrity_floor"] = _cached_floor
             _emit_guide_outcome(
                 "gold_star_adjudication_cache_reuse",
                 request_id=cached_trace.get("request_id"),
