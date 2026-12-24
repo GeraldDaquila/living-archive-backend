@@ -14,8 +14,10 @@ from gold_star_baseline import (
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_baseline_is_constructed_without_llm_for_supported_question():
-    baseline = build_provider_independent_baseline("Why do communities lose trust?")
+def test_baseline_is_constructed_without_llm_for_registered_supported_question():
+    # This question maps to the explicitly registered trust/community/stewardship
+    # recovery family. Generic questions must not be promoted into the floor.
+    baseline = build_provider_independent_baseline("What role does trust play in community stewardship?")
     assert baseline is not None
     assert baseline["status"] == "validated"
     assert baseline["llm_invoked"] is False
