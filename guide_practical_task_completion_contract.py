@@ -84,7 +84,7 @@ def _practical_mechanisms_answer() -> str:
         "2. **Conflict disclosure and recusal:** ask decision-makers to disclose financial, family, or other material interests; record when someone steps out of a decision.\n"
         "3. **Affected-person input:** before decisions that materially affect staff, volunteers, or service users, ask for input and briefly record how it was considered.\n"
         "4. **Named action owner:** every approved action gets one responsible person, a due date, and a simple completion check. Put overdue items on the next management or board agenda.\n"
-        "5. **Safe concern route:** identify one person outside the immediate chain of command who can receive concerns confidentially; prohibit retaliation and explain how concerns are acknowledged and reviewed.\n"
+        "5. **Safe reporting route:** identify one person outside the immediate chain of command who can receive concerns confidentially; prohibit retaliation and explain how concerns are acknowledged and reviewed.\n"
         "6. **Quarterly spot-check:** sample a small number of consequential decisions and check whether reasons, conflicts, input, ownership, and follow-through were documented. Fix recurring gaps.\n\n"
         "Start with decisions involving significant resources, people’s rights, or material service changes. This keeps the process proportionate while making important decisions visible and reviewable."
     )
