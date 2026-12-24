@@ -226,17 +226,48 @@ def test_evaluation_marks_deterministic_response_rewrite_as_ineligible(monkeypat
         },
     )
 
+    # This test isolates evaluation of a deterministic rewrite after a valid
+    # provider-independent floor has already been admitted. Baseline admission
+    # itself is covered by tests/test_gold_star_baseline.py; do not make this
+    # evaluation test depend on environment-sensitive semantic warmup.
+    import gold_star_baseline
+
+    admitted_floor = {
+        "status": "validated",
+        "provider": "deterministic",
+        "model": "gold_star_baseline",
+        "response": "A community sustains trust when decisions are visible, "
+        "responsibility is shared, and commitments are kept.",
+        "integrity_floor": {"status": "pass"},
+    }
+    monkeypatch.setattr(
+        gold_star_baseline,
+        "build_provider_independent_baseline",
+        lambda _question: admitted_floor,
+    )
+
     with evaluation_context(
         arm="control", provider="groq", model="openai/gpt-oss-120b"
     ):
         result = composition.compose(
             use_core=object(),
-            query="Explain a practical organizational distinction in plain language.",
+            query="Why do communities lose trust?",
             context_data={},
         )
 
     assert result is not None
-    assert result["response"] == "A deterministic recovery replaced the provider answer."
+    # The final Gold Star floor is authoritative even when a later deterministic
+    # composition repair proposes a different response. The evaluation must
+    # therefore record the rewrite while delivering the pre-provider baseline.
+    from gold_star_baseline import build_provider_independent_baseline
+
+    # Use the exact question submitted to compose. An unrelated, unregistered
+    # prompt cannot serve as the expected provider-independent floor.
+    expected_baseline = build_provider_independent_baseline(
+        "Why do communities lose trust?"
+    )
+    assert expected_baseline
+    assert result["response"] == expected_baseline["response"]
     assert result["_gold_star_evaluation_response_unchanged"] is False
     assert len(result["_gold_star_evaluation_base_prompt_fingerprint"]) == 64
     assert len(result["_gold_star_evaluation_schema_fingerprint"]) == 64

@@ -7681,6 +7681,22 @@ def compose(
     documents, glossary_authority_instruction = _retrieve_authoritative_context(
         question, use_core, context_data
     )
+
+    # NON-NEGOTIABLE GOLD STAR FLOOR: construct a provider-independent baseline
+    # before optional LLM enrichment. This baseline is separate from cross-question
+    # structural lesson guidance and is admitted only by the shared response floor.
+    from gold_star_baseline import (
+        build_provider_independent_baseline as _build_gold_star_baseline,
+        validate_enrichment_against_floor as _validate_gold_star_enrichment,
+        validate_enrichment_admission as _validate_gold_star_enrichment_admission,
+    )
+    gold_star_baseline = _build_gold_star_baseline(question)
+    _emit_guide_outcome(
+        "gold_star_baseline_construction",
+        state="validated" if gold_star_baseline else "unavailable",
+        source="provider_independent_deterministic_recovery" if gold_star_baseline else "no_admissible_baseline",
+        llm_invoked=False,
+    )
     corrected_subject = correction_subject(question)
     effective_question = (
         question if is_source_provenance_question(question) else (corrected_subject or question)
@@ -7864,6 +7880,39 @@ def compose(
             if not _validate_gold_star_adjudication_trace(cached_trace).get("valid"):
                 raise RuntimeError("Gold Star cache-reuse trace failed validation.")
             cached_result["_gold_star_adjudication_trace"] = cached_trace
+            # Cache reuse is another composition path, not an exemption from the
+            # provider-independent Gold Star floor. Re-adjudicate cached text
+            # against the same integrity gate before it can reach the visitor.
+            if gold_star_baseline:
+                _cached_floor = _validate_gold_star_enrichment(
+                    question, str(cached_result.get("response") or "")
+                )
+                _cached_admission = _validate_gold_star_enrichment_admission(
+                    gold_star_baseline["response"], str(cached_result.get("response") or "")
+                )
+                if _cached_floor.get("status") != "pass" or _cached_admission.get("status") != "pass":
+                    cached_result["response"] = gold_star_baseline["response"]
+                    cached_result["response_shape"] = "explanatory"
+                    cached_result["provider"] = gold_star_baseline["provider"]
+                    cached_result["model"] = gold_star_baseline["model"]
+                    cached_result["_provider_execution_origin_verified"] = False
+                    cached_result["_provider_execution_origin_modified"] = True
+                    cached_result["_gold_star_baseline_state"] = "validated_and_delivered_after_cache_rejection"
+                    _emit_guide_outcome(
+                        "gold_star_baseline_delivery",
+                        state="restored_after_cache_rejection",
+                        reason=(
+                            str(_cached_floor.get("reason") or "integrity_floor_failure")
+                            if _cached_floor.get("status") != "pass"
+                            else str(_cached_admission.get("reason") or "baseline_not_preserved")
+                        ),
+                        llm_invoked=False,
+                    )
+                else:
+                    cached_result["_gold_star_baseline_state"] = "validated_baseline_retained_cached_candidate_passed_integrity_floor"
+                    cached_result["_gold_star_baseline_version"] = gold_star_baseline["version"]
+                    cached_result["_gold_star_enrichment_integrity_floor"] = _cached_floor
+                    cached_result["_gold_star_enrichment_admission"] = _cached_admission
             _emit_guide_outcome(
                 "gold_star_adjudication_cache_reuse",
                 request_id=cached_trace.get("request_id"),
@@ -8562,6 +8611,27 @@ def compose(
                 "provider": "",
                 "model": "",
             }
+        # Final provider-independent baseline fallback. It was constructed and
+        # passed through the shared response floor before any LLM was invoked.
+        # Provider exhaustion must not erase a validated baseline.
+        if gold_star_baseline:
+            _emit_guide_outcome(
+                "gold_star_baseline_delivery",
+                state="delivered",
+                source="provider_independent_deterministic_recovery",
+                llm_invoked=False,
+            )
+            return {
+                "response": gold_star_baseline["response"],
+                "doorway_title": "",
+                "doorway_url": "",
+                "response_shape": "explanatory",
+                "provider": gold_star_baseline["provider"],
+                "model": gold_star_baseline["model"],
+                "_gold_star_baseline_state": "validated_and_delivered",
+                "_gold_star_baseline_version": gold_star_baseline["version"],
+                "_gold_star_baseline_integrity_floor": gold_star_baseline["integrity_floor"],
+            }
         return None
 
     # Provider-bank adapters may return the parsed candidate either under
@@ -8745,6 +8815,42 @@ def compose(
         )
 
     candidate = enforce_final_response_quality_floor(question, candidate)
+
+    # A provider candidate is optional enrichment, never the answer floor. If it
+    # fails the same integrity gate that admitted the deterministic baseline,
+    # restore the precomputed baseline instead of allowing a weak candidate to
+    # displace it. The baseline remains request-local and is not visitor content.
+    if gold_star_baseline:
+        _candidate_floor = _validate_gold_star_enrichment(
+            question, str(candidate.get("response") or "")
+        )
+        _candidate_admission = _validate_gold_star_enrichment_admission(
+            gold_star_baseline["response"], str(candidate.get("response") or "")
+        )
+        if _candidate_floor.get("status") != "pass" or _candidate_admission.get("status") != "pass":
+            candidate["response"] = gold_star_baseline["response"]
+            candidate["response_shape"] = "explanatory"
+            candidate["provider"] = gold_star_baseline["provider"]
+            candidate["model"] = gold_star_baseline["model"]
+            candidate["_provider_execution_verified"] = False
+            candidate["_provider_execution_modified"] = True
+            candidate["_gold_star_baseline_state"] = "validated_and_delivered_after_candidate_rejection"
+            _emit_guide_outcome(
+                "gold_star_baseline_delivery",
+                state="restored_after_candidate_rejection",
+                reason=(
+                    str(_candidate_floor.get("reason") or "integrity_floor_failure")
+                    if _candidate_floor.get("status") != "pass"
+                    else str(_candidate_admission.get("reason") or "baseline_not_preserved")
+                ),
+                llm_invoked=True,
+            )
+        else:
+            candidate["_gold_star_baseline_state"] = "validated_baseline_retained_candidate_passed_integrity_floor"
+            candidate["_gold_star_baseline_version"] = gold_star_baseline["version"]
+            candidate["_gold_star_baseline_integrity_floor"] = gold_star_baseline["integrity_floor"]
+            candidate["_gold_star_enrichment_integrity_floor"] = _candidate_floor
+            candidate["_gold_star_enrichment_admission"] = _candidate_admission
 
     if evaluation is None and cross_scale_reconciliation_plan is None and not _requires_fresh_provider_composition(question):
         # Do not write here. The outermost visitor serializer must first certify

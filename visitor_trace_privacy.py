@@ -11,6 +11,13 @@ from typing import Any
 INTERNAL_VISITOR_TRACE_FIELDS = (
     "_gold_star_adjudication_trace",
     "_gold_star_provider_candidate_matches_payload",
+    "_gold_star_baseline_state",
+    "_gold_star_baseline_version",
+    "_gold_star_baseline_integrity_floor",
+    "_gold_star_enrichment_integrity_floor",
+    "_gold_star_baseline_preservation",
+    "_gold_star_enrichment_admission",
+    "_gold_star_final_candidate_floor",
     "provider_route_trace",
 )
 
