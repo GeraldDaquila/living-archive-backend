@@ -5,6 +5,7 @@ from pathlib import Path
 from gold_star_baseline import (
     build_provider_independent_baseline,
     validate_enrichment_against_floor,
+    validate_baseline_preservation,
 )
 
 
@@ -63,3 +64,32 @@ def test_cached_composition_reuse_is_rechecked_against_the_gold_star_floor():
     assert cache_at < cache_floor_at < cache_return_at
     assert "validated_and_delivered_after_cache_rejection" in source
     assert "restored_after_cache_rejection" in source
+
+
+
+def test_baseline_preservation_accepts_only_complete_baseline_retention():
+    baseline = "First essential distinction.\\n\\nSecond essential qualification."
+    candidate = "First essential distinction.  Second essential qualification.\\n\\nAdditional analysis."
+    result = validate_baseline_preservation(baseline, candidate)
+    assert result["status"] == "pass"
+    assert result["semantic_equivalence_claimed"] is False
+
+
+def test_baseline_preservation_rejects_candidate_that_drops_a_qualification():
+    baseline = "Stewardship is responsibility. Consent limits legitimate participation."
+    candidate = "Stewardship is responsibility. Additional thoughts follow."
+    result = validate_baseline_preservation(baseline, candidate)
+    assert result["status"] == "fail"
+    assert result["reason"] == "baseline_content_not_preserved"
+
+
+def test_baseline_preservation_rejects_empty_baseline_or_candidate():
+    assert validate_baseline_preservation("", "Some candidate.")["status"] == "fail"
+    assert validate_baseline_preservation("Required baseline.", "")["status"] == "fail"
+
+
+def test_composer_applies_baseline_preservation_to_live_and_cached_candidates():
+    source = (ROOT / "general_guide_composition.py").read_text(encoding="utf-8")
+    assert "_validate_gold_star_baseline_preservation(" in source
+    assert "_cached_preservation.get(\"status\") != \"pass\"" in source
+    assert "_candidate_preservation.get(\"status\") != \"pass\"" in source
