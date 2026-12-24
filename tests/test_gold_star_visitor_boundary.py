@@ -243,12 +243,11 @@ def test_actual_outer_visitor_boundary_rejects_question_and_archive_prefaces(mon
 
     assert status == 503
     assert result["ok"] is False
-    assert result["error_type"] == "gold_star_v2_quality_floor_rejected"  # Shared answer floor rejects this preface first.
-    assert "answer_basis" not in result  # Quality-floor rejection occurs before answer-integrity metadata is attached.
-    assert "recommendation" not in result  # Quality-floor rejection occurs before optional doorway metadata.
-    assert "canonical_doorway" not in result
-    assert "doorway_decision" not in result  # Floor rejection is returned before terminal doorway disposition.
-    assert result["response"] == ""  # Shared floor rejection returns its error payload without prose.
+    assert result["error_type"] == "visitor_answer_unavailable"
+    assert result["failure_kind"] == "provider_or_quality_floor_unavailable"
+    assert result["retryable"] is True
+    assert result["response"]  # The terminal visitor boundary must never return an empty response.
+    assert result["gold_star_v2_quality_floor"]["reason"] == "question_echo_preface"}
 
 
 def test_registered_deterministic_comparison_recovery_meets_shared_floor():
