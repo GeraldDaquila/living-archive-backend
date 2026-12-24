@@ -820,8 +820,16 @@ def test_shared_json_sender_does_not_rewrite_unrelated_questions(monkeypatch):
     # This is an unrelated comparison family, not the registered four-concept
     # recovery. Its deliberately non-comparative answer must be withheld by the
     # shared semantic floor rather than passed through as a successful 200.
-    assert result["response"] == ""
-    assert result["error_type"] == "gold_star_v2_quality_floor_rejected"
+    # The shared semantic floor still withholds the non-comparative answer,
+    # but the public sender boundary now returns the standard nonempty retryable
+    # visitor notice rather than exposing an empty response or internal reason.
+    assert result["response"] == (
+        "The Guide could not complete a reliable answer to this question just now. "
+        "No answer has been certified or substituted. Please try again shortly."
+    )
+    assert result["error_type"] == "visitor_answer_unavailable"
+    assert result["failure_kind"] == "provider_or_quality_floor_unavailable"
+    assert result["retryable"] is True
     assert result["gold_star_v2_quality_floor"]["semantic_enforcement"]["question_type"] == "comparison"
     assert result.get("processing") != "sender_boundary_personal_decision_agency"
 
