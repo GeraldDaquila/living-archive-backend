@@ -126,7 +126,7 @@ def is_allowed_base_url(base):
     is_known_service = base in ALLOWED
     is_isolated_render_candidate = (
         parsed.scheme == "https"
-        and bool(re.fullmatch(r"[a-z0-9-]+\\.onrender\\.com", parsed.hostname or ""))
+        and bool(re.fullmatch(r"[a-z0-9-]+\.onrender\.com", parsed.hostname or ""))
         and parsed.username is None
         and parsed.password is None
         and parsed.port is None
