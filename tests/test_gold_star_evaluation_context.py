@@ -245,7 +245,7 @@ def test_evaluation_marks_deterministic_response_rewrite_as_ineligible(monkeypat
         "Explain a practical organizational distinction in plain language."
     )
     assert expected_baseline
-    assert result["response"] == expected_baseline
+    assert result["response"] == expected_baseline["response"]
     assert result["_gold_star_evaluation_response_unchanged"] is False
     assert len(result["_gold_star_evaluation_base_prompt_fingerprint"]) == 64
     assert len(result["_gold_star_evaluation_schema_fingerprint"]) == 64
