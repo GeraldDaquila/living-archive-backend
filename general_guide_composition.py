@@ -7688,7 +7688,7 @@ def compose(
     from gold_star_baseline import (
         build_provider_independent_baseline as _build_gold_star_baseline,
         validate_enrichment_against_floor as _validate_gold_star_enrichment,
-        validate_baseline_preservation as _validate_gold_star_baseline_preservation,
+        validate_enrichment_admission as _validate_gold_star_baseline_preservation,
     )
     gold_star_baseline = _build_gold_star_baseline(question)
     _emit_guide_outcome(
