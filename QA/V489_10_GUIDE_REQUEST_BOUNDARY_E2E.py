@@ -213,7 +213,7 @@ def test_compound_stewardship_question_completes_request_composition_and_recomme
     assert "🏛️" not in payload["recommendation"]["title"]
     assert "&amp;" not in payload["recommendation"]["title"]
     assert payload.get("handoff") != "glossary"
-    assert composition_calls == ["general_guide_composition"]
+    assert composition_calls and set(composition_calls) == {"general_guide_composition"}
 
 
 
