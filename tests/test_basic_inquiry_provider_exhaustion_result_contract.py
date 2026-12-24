@@ -1,5 +1,7 @@
 """Regression tests for the provider-exhaustion deterministic recovery contract."""
 
+import hashlib
+
 import main
 
 
@@ -104,11 +106,22 @@ def test_calibration_archive_resource_support_recovery_is_source_honest_and_link
 
     assert result is not None
     assert result["answer_basis"]["kind"] == "archive_supported"
-    assert len(result["evidence"]) == 4
-    assert all(item["url"].startswith("https://geralddaquila.com/") for item in result["evidence"])
-    assert "not quotations of a single prescribed Archive procedure" in result["response"]
+    # Recovery deliberately cites only the one published source whose body was
+    # retrieved and verified. Do not reintroduce unverified resource claims.
+    assert len(result["evidence"]) == 1
+    evidence = result["evidence"][0]
+    assert evidence["url"] == "https://geralddaquila.com/2026/12/14/community-accountability-systems/"
+    assert evidence["source_type"] == "canonical_archive"
+    assert len(evidence["content_sha256"]) == 64
+    assert all(char in "0123456789abcdef" for char in evidence["content_sha256"])
+    assert evidence["content_chars"] > 0
+    assert evidence["verification"] == "canonical_https_url_and_nonempty_source_body"
+    assert evidence["id"] == hashlib.sha256(
+        (evidence["url"] + "\n" + evidence["content_sha256"]).encode("utf-8")
+    ).hexdigest()[:24]
+    assert "not procedures quoted from the article" in result["response"]
     assert "Community Accountability Systems" in result["response"]
-    assert "Level IV" in result["response"]
+    assert "30-day pilot" in result["response"]
 
 
 def test_calibration_recovery_is_used_by_the_deterministic_last_resort_path():
