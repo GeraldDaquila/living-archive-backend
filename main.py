@@ -19628,6 +19628,8 @@ async def _use_request_boundary(scope, receive, send):
             try:
                 context_data = _fetch_terminal_recovery_context(query)
                 recovery_context = context_data if isinstance(context_data, dict) else {}
+                # All terminal recovery stages below consume this normalized mapping.
+                context_data = recovery_context
                 from deterministic_answer_recovery import (
                     compose_recovery as _terminal_compose_recovery,
                     has_registered_recovery as _terminal_has_registered_recovery,
