@@ -6,6 +6,7 @@ from gold_star_baseline import (
     build_provider_independent_baseline,
     validate_enrichment_against_floor,
     validate_baseline_preservation,
+    validate_enrichment_admission,
     enforce_final_delivery_floor,
 )
 
@@ -107,7 +108,7 @@ def test_final_delivery_boundary_restores_baseline_after_downstream_provider_rew
     )
 
     baseline = {
-        "response": "A valid baseline with the essential qualification retained.",
+        "response": "Participation requires informed consent.",
         "provider": "gold_star_provider_independent_baseline",
         "model": "deterministic-contract-recovery",
     }
@@ -143,7 +144,7 @@ def test_final_delivery_boundary_keeps_provider_candidate_only_when_baseline_is_
     )
 
     baseline = {
-        "response": "A valid baseline with the essential qualification retained.",
+        "response": "Participation requires informed consent.",
         "provider": "gold_star_provider_independent_baseline",
         "model": "deterministic-contract-recovery",
     }
@@ -156,7 +157,7 @@ def test_final_delivery_boundary_keeps_provider_candidate_only_when_baseline_is_
         "Explain institutional responsibility.",
         {
             "ok": True,
-            "response": baseline["response"] + " Additional explanation.",
+            "response": baseline["response"] + " In other words, informed consent is required for participation.",
             "provider": "example_provider",
             "model": "example-model",
             "response_provenance": {"class": "llm", "llm_invoked": True},
@@ -172,7 +173,7 @@ def test_final_delivery_boundary_restores_baseline_when_preserved_candidate_fail
     import gold_star_response_floor
 
     baseline = {
-        "response": "A valid baseline with the essential qualification retained.",
+        "response": "Participation requires informed consent.",
         "provider": "gold_star_provider_independent_baseline",
         "model": "deterministic-contract-recovery",
     }
@@ -243,3 +244,79 @@ def test_main_applies_gold_star_floor_after_terminal_rewrites_and_before_seriali
     trace_at = source.index("# Attach a fixed-schema provider trace", floor_at)
     serialize_at = source.index("encoded = json.dumps(", trace_at)
     assert floor_at < trace_at < serialize_at
+
+
+def test_enrichment_admission_rejects_preserved_baseline_plus_contradictory_claim():
+    baseline = "Participation requires informed consent."
+    candidate = baseline + " In other words, informed consent is not required for participation."
+    result = validate_enrichment_admission(baseline, candidate)
+    assert result["status"] == "fail"
+    assert result["reason"] == "appended_claim_contradicts_baseline_requirement"
+
+
+def test_enrichment_admission_rejects_materially_weakened_qualification():
+    baseline = "Participation requires informed consent."
+    candidate = baseline + " In other words, informed consent may be required for participation."
+    result = validate_enrichment_admission(baseline, candidate)
+    assert result["status"] == "fail"
+    assert result["reason"] == "appended_claim_weakens_baseline_requirement"
+
+
+def test_enrichment_admission_accepts_only_controlled_equivalent_restatement():
+    baseline = "Participation requires informed consent."
+    candidate = baseline + " In other words, informed consent is required for participation."
+    result = validate_enrichment_admission(baseline, candidate)
+    assert result["status"] == "pass"
+    assert result["assessable"] is True
+    assert result["accepted_restatements"] == 1
+
+
+def test_enrichment_admission_rejects_unassessable_addition_to_baseline():
+    baseline = "Participation requires informed consent."
+    candidate = baseline + " Communities should also build trust."
+    result = validate_enrichment_admission(baseline, candidate)
+    assert result["status"] == "fail"
+    assert result["reason"] == "appended_claim_outside_assessable_equivalence_templates"
+    assert result["assessable"] is False
+
+
+def test_final_delivery_boundary_restores_baseline_for_contradictory_appended_claim(monkeypatch):
+    import gold_star_baseline
+    import gold_star_response_floor
+
+    baseline = {
+        "response": "Participation requires informed consent.",
+        "provider": "gold_star_provider_independent_baseline",
+        "model": "deterministic-contract-recovery",
+    }
+    monkeypatch.setattr(gold_star_baseline, "build_provider_independent_baseline", lambda query: baseline)
+    monkeypatch.setattr(gold_star_response_floor, "evaluate_response_floor", lambda *args, **kwargs: {"status": "pass", "version": "test"})
+    candidate = baseline["response"] + " In other words, informed consent is not required for participation."
+    result = enforce_final_delivery_floor(
+        "Explain participation requirements.",
+        {"ok": True, "response": candidate, "provider": "example_provider", "model": "example-model", "response_provenance": {"class": "llm", "llm_invoked": True}},
+    )
+    assert result["state"] == "baseline_restored_final_delivery"
+    assert result["payload"]["response"] == baseline["response"]
+    assert result["payload"]["_gold_star_enrichment_admission"]["reason"] == "appended_claim_contradicts_baseline_requirement"
+
+
+def test_final_delivery_boundary_restores_baseline_for_unassessable_addition(monkeypatch):
+    import gold_star_baseline
+    import gold_star_response_floor
+
+    baseline = {
+        "response": "Participation requires informed consent.",
+        "provider": "gold_star_provider_independent_baseline",
+        "model": "deterministic-contract-recovery",
+    }
+    monkeypatch.setattr(gold_star_baseline, "build_provider_independent_baseline", lambda query: baseline)
+    monkeypatch.setattr(gold_star_response_floor, "evaluate_response_floor", lambda *args, **kwargs: {"status": "pass", "version": "test"})
+    candidate = baseline["response"] + " Communities should also build trust."
+    result = enforce_final_delivery_floor(
+        "Explain participation requirements.",
+        {"ok": True, "response": candidate, "provider": "example_provider", "model": "example-model", "response_provenance": {"class": "llm", "llm_invoked": True}},
+    )
+    assert result["state"] == "baseline_restored_final_delivery"
+    assert result["payload"]["response"] == baseline["response"]
+    assert result["payload"]["_gold_star_enrichment_admission"]["assessable"] is False
