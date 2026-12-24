@@ -19768,9 +19768,14 @@ async def _use_request_boundary(scope, receive, send):
                         "visitor_boundary_version": APP_VERSION,
                     })
             except Exception as recovery_exc:
+                import traceback as _recovery_traceback
                 print(
                     "The Guide Basic Inquiry deterministic recovery also failed: "
-                    f"{recovery_exc}"
+                    f"{type(recovery_exc).__name__}: {recovery_exc!r}"
+                )
+                print(
+                    "The Guide Basic Inquiry deterministic recovery traceback:\\n"
+                    + _recovery_traceback.format_exc()
                 )
             # Universal visitor failure containment: provider exhaustion and
             # empty deterministic recovery must not become a blank 503 panel.
