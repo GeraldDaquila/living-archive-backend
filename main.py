@@ -22056,6 +22056,14 @@ app = streaming_entry(_guide_outer_visitor_response_boundary)
 print(f"USE ACTIVE + FORMATION SPECIALIST v1: version={APP_VERSION}, fingerprint={DEPLOYMENT_FINGERPRINT}, core_sha={EXPECTED_CORE_BLOB_SHA}, source_sha256={RUNTIME_SOURCE_SHA256}, specialist_contract={SPECIALIST_PIPE_CONTRACT_VERSION}, adapter_contract={SPECIALIST_ADAPTER_CONTRACT_VERSION}, relationship_contract={RELATIONSHIP_CONTRIBUTION_CONTRACT_VERSION}, relationship_voice_policy={RELATIONSHIP_VOICE_POLICY}, formation_contract={FORMATION_CONTRIBUTION_CONTRACT_VERSION}, formation_voice_policy={FORMATION_VOICE_POLICY}, registered_specialists={len(SPECIALIST_CAPABILITY_REGISTRY)}, active_adapters={len(SPECIALIST_ADAPTER_REGISTRY.ids())}, provider_bank_contract={PROVIDER_BANK_CONTRACT_VERSION}, boundary_resilience={BOUNDARY_RESILIENCE_CONTRACT_VERSION}, guide_node_registry_state={guide_node_registry_state().get('state')}, capability_routing=provider_model_bank")
 print(f"USE SAFETY INTELLIGENCE: contract={SAFETY_INTELLIGENCE_CONTRACT_VERSION}, authority=Guide_Standalone_Deterministic_Safety_State_Machine_and_Emergency_Intelligence, resource_owner=Emergency Intelligence, resource_contract=living-archive/emergency/v1/resolve, sibling_link=relationship")
 
+# NON-NEGOTIABLE USE QUALITY INVARIANT: GOLD STAR IS THE FLOOR; LLMs ARE THE CEILING.
+# This startup guard makes the architectural contract visible in production boot logs.
+# It does not substitute for the runtime baseline-construction acceptance tests.
+from gold_star_response_floor import ARCHITECTURAL_INVARIANT as _GOLD_STAR_ARCHITECTURAL_INVARIANT
+if _GOLD_STAR_ARCHITECTURAL_INVARIANT != "GOLD_STAR_FLOOR_LLM_CEILING":
+    raise RuntimeError("USE quality invariant missing or changed: Gold Star must remain the independent quality floor.")
+print("USE QUALITY INVARIANT ACTIVE: Gold Star = mandatory provider-independent substantive floor; LLM = optional enrichment ceiling.")
+
 # v487.88 synthesis hardening invariant: shared synthesis packaging is bounded and consumed downstream.
 if SHARED_EVIDENCE_CONTRACT_VERSION != "v1":
     raise RuntimeError("USE v487.88 invariant failed: shared evidence contract drift.")
