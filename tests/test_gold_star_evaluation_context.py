@@ -236,7 +236,16 @@ def test_evaluation_marks_deterministic_response_rewrite_as_ineligible(monkeypat
         )
 
     assert result is not None
-    assert result["response"] == "A deterministic recovery replaced the provider answer."
+    # The final Gold Star floor is authoritative even when a later deterministic
+    # composition repair proposes a different response. The evaluation must
+    # therefore record the rewrite while delivering the pre-provider baseline.
+    from gold_star_baseline import build_provider_independent_baseline
+
+    expected_baseline = build_provider_independent_baseline(
+        "Explain a practical organizational distinction in plain language."
+    )
+    assert expected_baseline
+    assert result["response"] == expected_baseline
     assert result["_gold_star_evaluation_response_unchanged"] is False
     assert len(result["_gold_star_evaluation_base_prompt_fingerprint"]) == 64
     assert len(result["_gold_star_evaluation_schema_fingerprint"]) == 64
