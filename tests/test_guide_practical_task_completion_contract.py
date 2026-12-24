@@ -31,6 +31,10 @@ CASES = (
         "Can you turn all of this into a simple accountability framework that a 20-person organization could adopt and implement within 30 days?",
         "implementation_plan",
     ),
+    (
+        "What practical mechanisms can a small nonprofit use to implement an accountability protocol without excessive bureaucracy?",
+        "practical_mechanisms",
+    ),
 )
 
 
@@ -96,3 +100,24 @@ def test_recovered_answers_are_admissible_as_general_answers_without_source_clai
         assert candidate["visitor_transport_recovery"]["status"] == "recovered"
         assert candidate.get("answer_basis") is None
         assert candidate.get("evidence") is None
+
+
+
+def test_small_nonprofit_context_does_not_imply_a_timed_plan():
+    question = "What practical mechanisms can a small nonprofit use to implement an accountability protocol without excessive bureaucracy?"
+    assert classify_practical_task(question) == "practical_mechanisms"
+    assert classify_practical_task("Can you turn this into a 30-day accountability framework?") == "implementation_plan"
+
+
+def test_generic_text_cannot_pass_task_completion_by_keyword_overlap():
+    for _, task in CASES:
+        assert not response_completes_task(task, GENERIC)
+
+
+def test_practical_mechanisms_recovery_is_a_concrete_lightweight_toolkit():
+    question, task = CASES[-1]
+    payload = enforce_practical_task_completion(question, {"response": GENERIC})
+    assert payload["practical_task_completion"]["task"] == task
+    answer = payload["response"].casefold()
+    for required in ("decision record", "conflict", "input", "owner", "reporting", "spot-check"):
+        assert required in answer

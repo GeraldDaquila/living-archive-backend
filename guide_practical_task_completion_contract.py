@@ -25,9 +25,10 @@ def classify_practical_task(question: str) -> str | None:
         and re.search(r"\b(?:accountab|mechanism|process|organization|decision|governance)\w*\b", q)
     ):
         return "measurement"
+    # A timed plan requires an explicit time horizon AND a plan/framework request.
     if (
-        re.search(r"\b(?:framework|plan|roadmap|implement|put .* into practice)\b", q)
-        and re.search(r"\b(?:\d+\s*[- ]?day|weeks?|month|timeline|schedule|small organization|nonprofit|team)\b", q)
+        re.search(r"\b(?:\d+\s*[- ]?day|weeks?|months?|within \d+|by day \d+)\b", q)
+        and re.search(r"\b(?:framework|plan|roadmap|turn .* into|organize .* within|schedule)\b", q)
     ):
         return "implementation_plan"
     if (
@@ -35,8 +36,12 @@ def classify_practical_task(question: str) -> str | None:
         and re.search(r"\b(?:nonprofit|small organization|small team|organization|without .* bureaucracy)\b", q)
     ):
         return "concrete_example"
+    if (
+        re.search(r"\b(?:practical mechanisms?|mechanisms? can|what mechanisms?|practical ways?|simple safeguards?)\b", q)
+        and re.search(r"\b(?:nonprofit|small organization|small team|organization|bureaucracy|accountability protocol)\b", q)
+    ):
+        return "practical_mechanisms"
     return None
-
 
 def _enforcement_answer() -> str:
     return (
@@ -72,6 +77,19 @@ def _concrete_example_answer() -> str:
     )
 
 
+def _practical_mechanisms_answer() -> str:
+    return (
+        "A small nonprofit can make accountability practical with a few lightweight controls rather than a new department or a large policy manual:\n\n"
+        "1. **One-page decision record:** for consequential decisions, record the issue, options considered, reasons, people affected, conflicts disclosed, decision-maker, and review date. Keep routine low-impact choices informal.\n"
+        "2. **Conflict disclosure and recusal:** ask decision-makers to disclose financial, family, or other material interests; record when someone steps out of a decision.\n"
+        "3. **Affected-person input:** before decisions that materially affect staff, volunteers, or service users, ask for input and briefly record how it was considered.\n"
+        "4. **Named action owner:** every approved action gets one responsible person, a due date, and a simple completion check. Put overdue items on the next management or board agenda.\n"
+        "5. **Safe concern route:** identify one person outside the immediate chain of command who can receive concerns confidentially; prohibit retaliation and explain how concerns are acknowledged and reviewed.\n"
+        "6. **Quarterly spot-check:** sample a small number of consequential decisions and check whether reasons, conflicts, input, ownership, and follow-through were documented. Fix recurring gaps.\n\n"
+        "Start with decisions involving significant resources, people’s rights, or material service changes. This keeps the process proportionate while making important decisions visible and reviewable."
+    )
+
+
 def _implementation_plan_answer() -> str:
     return (
         "A 20-person organization can start with a lightweight 30-day framework. Use one shared decision register, one reporting route, and a named oversight owner rather than creating a new bureaucracy.\n\n"
@@ -87,6 +105,7 @@ _RECOVERIES = {
     "enforcement": _enforcement_answer,
     "measurement": _measurement_answer,
     "concrete_example": _concrete_example_answer,
+    "practical_mechanisms": _practical_mechanisms_answer,
     "implementation_plan": _implementation_plan_answer,
 }
 
@@ -98,6 +117,8 @@ def task_completion_markers(task: str) -> tuple[str, ...]:
         return ("baseline", "indicator", "owner", "review", "outcome")
     if task == "concrete_example":
         return ("nonprofit", "affected", "decision", "owner", "review")
+    if task == "practical_mechanisms":
+        return ("decision record", "conflict", "input", "owner", "reporting", "spot-check")
     if task == "implementation_plan":
         return ("days 1", "days 8", "days 15", "days 22", "deliverable", "owner")
     return ()
@@ -105,11 +126,27 @@ def task_completion_markers(task: str) -> tuple[str, ...]:
 
 def response_completes_task(task: str, response: str) -> bool:
     text = re.sub(r"\s+", " ", str(response or "")).casefold()
-    markers = task_completion_markers(task)
-    if not text or not markers:
+    if not text:
         return False
-    return sum(marker in text for marker in markers) >= (4 if task in {"enforcement", "measurement"} else 4)
-
+    if task == "implementation_plan":
+        phases = all(re.search(pattern, text) for pattern in (
+            r"days?\s*1\s*[-–]\s*7", r"days?\s*8\s*[-–]\s*14",
+            r"days?\s*15\s*[-–]\s*21", r"days?\s*22\s*[-–]\s*30",
+        ))
+        return phases and text.count("deliverable") >= 4 and "owner" in text
+    if task == "concrete_example":
+        requirements = ("nonprofit", "decision", "affected", "responsible", "review")
+        return all(term in text for term in requirements) and len(text.split()) >= 90
+    if task == "practical_mechanisms":
+        requirements = ("decision record", "conflict", "input", "owner", "reporting", "spot-check")
+        return all(term in text for term in requirements) and len(text.split()) >= 100
+    if task == "enforcement":
+        requirements = ("independent", "opportunity to respond", "conflict", "consequence", "appeal", "remedy")
+        return all(term in text for term in requirements) and len(text.split()) >= 100
+    if task == "measurement":
+        requirements = ("baseline", "percentage", "quarterly", "owner", "review", "outcome")
+        return all(term in text for term in requirements) and len(text.split()) >= 100
+    return False
 
 def enforce_practical_task_completion(question: str, candidate: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(candidate, dict):
