@@ -98,6 +98,13 @@ def test_composer_applies_baseline_preservation_to_live_and_cached_candidates():
 
 def test_final_delivery_boundary_restores_baseline_after_downstream_provider_rewrite(monkeypatch):
     import gold_star_baseline
+    import gold_star_response_floor
+
+    monkeypatch.setattr(
+        gold_star_response_floor,
+        "evaluate_response_floor",
+        lambda *args, **kwargs: {"status": "pass", "version": "test"},
+    )
 
     baseline = {
         "response": "A valid baseline with the essential qualification retained.",
@@ -127,6 +134,13 @@ def test_final_delivery_boundary_restores_baseline_after_downstream_provider_rew
 
 def test_final_delivery_boundary_keeps_provider_candidate_only_when_baseline_is_retained(monkeypatch):
     import gold_star_baseline
+    import gold_star_response_floor
+
+    monkeypatch.setattr(
+        gold_star_response_floor,
+        "evaluate_response_floor",
+        lambda *args, **kwargs: {"status": "pass", "version": "test"},
+    )
 
     baseline = {
         "response": "A valid baseline with the essential qualification retained.",
@@ -150,6 +164,48 @@ def test_final_delivery_boundary_keeps_provider_candidate_only_when_baseline_is_
     )
     assert result["state"] == "provider_candidate_preserved_baseline"
     assert result["payload"]["provider"] == "example_provider"
+
+
+
+def test_final_delivery_boundary_restores_baseline_when_preserved_candidate_fails_integrity(monkeypatch):
+    import gold_star_baseline
+    import gold_star_response_floor
+
+    baseline = {
+        "response": "A valid baseline with the essential qualification retained.",
+        "provider": "gold_star_provider_independent_baseline",
+        "model": "deterministic-contract-recovery",
+    }
+    monkeypatch.setattr(
+        gold_star_baseline,
+        "build_provider_independent_baseline",
+        lambda query: baseline,
+    )
+    observed = {}
+
+    def fail_candidate(query, payload, exact_standard=False):
+        observed["response"] = payload.get("response")
+        return {"status": "fail", "reason": "test_integrity_failure", "version": "test"}
+
+    monkeypatch.setattr(
+        gold_star_response_floor,
+        "evaluate_response_floor",
+        fail_candidate,
+    )
+    result = enforce_final_delivery_floor(
+        "Explain institutional responsibility.",
+        {
+            "ok": True,
+            "response": baseline["response"] + " I cannot answer that question.",
+            "provider": "example_provider",
+            "model": "example-model",
+            "response_provenance": {"class": "llm", "llm_invoked": True},
+        },
+    )
+    assert observed["response"] == baseline["response"] + " I cannot answer that question."
+    assert result["state"] == "baseline_restored_final_delivery"
+    assert result["payload"]["response"] == baseline["response"]
+    assert result["payload"]["_gold_star_final_candidate_floor"]["reason"] == "test_integrity_failure"
 
 
 def test_final_delivery_boundary_respects_explicit_deterministic_provenance(monkeypatch):
