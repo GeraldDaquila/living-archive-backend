@@ -285,7 +285,7 @@ def main():
         )
         assert_true(composed is not None, "provider-neutral composition seam returned no result")
         assert_true(composed["provider"] == "gold_star_provider_independent_baseline", "rejected provider candidate did not restore the provider-independent Gold Star floor")
-        assert_true("Stewardship means taking care of something entrusted to you" in composed["response"], "fake provider response was not preserved by composition")
+        assert_true(bool(composed.get("response")) and composed.get("response_provenance", {}).get("class") == "deterministic_recovery", "rejected provider response was not replaced by deterministic baseline provenance")
         assert_true(composed["response_shape"] == "explanatory", "composition response shape drifted")
         # This assertion isolates the no-Archive/no-Gold-Star general-knowledge
         # lane. A separate candidate-bearing composition must provide a complete
