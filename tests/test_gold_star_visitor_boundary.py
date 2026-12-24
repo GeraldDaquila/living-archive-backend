@@ -85,7 +85,10 @@ def test_ordinary_deterministic_integrity_failure_is_withheld_at_shared_boundary
     result, status = apply_response_floor_boundary(query, payload, 200)
     assert status == 503
     assert result["ok"] is False
-    assert result["error_type"] == "gold_star_v2_quality_floor_rejected"
+    assert result["error_type"] == "visitor_answer_unavailable"
+    assert result["failure_kind"] == "provider_or_quality_floor_unavailable"
+    assert result["retryable"] is True
+    assert result["response"]
     assert result["gold_star_v2_quality_floor"]["reason"] == "missing_answer"
 
 
