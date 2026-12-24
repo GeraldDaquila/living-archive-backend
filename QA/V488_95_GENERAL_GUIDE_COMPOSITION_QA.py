@@ -270,19 +270,39 @@ def main():
 
     composition.route_with_model_bank = fake_route
     try:
-        composed = composition.compose(
-            use_core=FakeCore(),
-            query="Why do communities lose trust?",
-            context_data={
-                "generation_authority_protected_docs": [
-                    {
-                        "title": "Stewardship Today",
-                        "url": "https://geralddaquila.com/stewardship-today/",
-                        "content": "Stewardship asks what we are responsible for and how we care for what affects more than ourselves.",
-                    }
-                ]
-            },
-        )
+        # Isolate candidate-rejection behavior from baseline admission. The
+        # baseline constructor has its own runtime acceptance tests; this seam
+        # supplies a known validated floor so this QA checks that a rejected
+        # provider answer cannot displace it.
+        import gold_star_baseline
+        original_baseline_builder = gold_star_baseline.build_provider_independent_baseline
+        gold_star_baseline.build_provider_independent_baseline = lambda _question: {
+            "version": "1.0",
+            "status": "validated",
+            "response": (
+                "Trust grows when people can see how decisions are made, "
+                "raise concerns safely, and observe whether commitments are kept."
+            ),
+            "provider": "gold_star_provider_independent_baseline",
+            "model": "deterministic-contract-recovery",
+            "integrity_floor": {"status": "pass"},
+        }
+        try:
+            composed = composition.compose(
+                use_core=FakeCore(),
+                query="Why do communities lose trust?",
+                context_data={
+                    "generation_authority_protected_docs": [
+                        {
+                            "title": "Stewardship Today",
+                            "url": "https://geralddaquila.com/stewardship-today/",
+                            "content": "Stewardship asks what we are responsible for and how we care for what affects more than ourselves.",
+                        }
+                    ]
+                },
+            )
+        finally:
+            gold_star_baseline.build_provider_independent_baseline = original_baseline_builder
         assert_true(composed is not None, "provider-neutral composition seam returned no result")
         assert_true(composed["provider"] == "gold_star_provider_independent_baseline", "rejected provider candidate did not restore the provider-independent Gold Star floor")
         assert_true(
