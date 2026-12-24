@@ -7239,10 +7239,18 @@ def _track_gold_star_composition_attempt(function):
             begin_composition_attempt as _begin_gold_star_attempt,
             current_attempt_trace as _current_gold_star_attempt_trace,
         )
+        # A later deterministic recovery attempt resets the current trace.
+        # Preserve the preceding attempt as fallback evidence only when the
+        # recovery attempt does not establish a replacement trace of its own.
+        import gold_star_adjudication_trace as _gold_star_trace_ledger
+        prior_trace_snapshot = _gold_star_trace_ledger.snapshot_request_context()
         _begin_gold_star_attempt()
         result = function(*args, **kwargs)
-        if isinstance(result, dict) and not isinstance(result.get("_gold_star_adjudication_trace"), dict):
+        attempt_trace = _current_gold_star_attempt_trace()
+        if not isinstance(attempt_trace, dict):
+            _gold_star_trace_ledger.restore_request_context(prior_trace_snapshot)
             attempt_trace = _current_gold_star_attempt_trace()
+        if isinstance(result, dict) and not isinstance(result.get("_gold_star_adjudication_trace"), dict):
             if isinstance(attempt_trace, dict):
                 result = dict(result)
                 result["_gold_star_adjudication_trace"] = attempt_trace
