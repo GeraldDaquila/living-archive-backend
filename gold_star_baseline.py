@@ -115,17 +115,26 @@ def enforce_final_delivery_floor(query: str, payload: Dict[str, Any]) -> Dict[st
     )
     provider = str(result.get("provider") or "").strip().casefold()
     model = str(result.get("model") or "").strip().casefold()
-    provider_candidate = provenance_class in {
-        "llm", "provider", "provider_composition", "llm_composition"
-    } or bool(
-        provider and model and provider not in {
-            "deterministic_recovery", "gold_star_registry",
-            "gold_standard_registry", "visitor_quality_floor_arbitration",
-            "gold_star_provider_independent_baseline",
-        } and model not in {
-            "deterministic-contract-recovery", "approved-reference",
-            "approved-semantic-reference",
+    # An explicit provenance class is authoritative. Deterministic recovery
+    # modules often carry provider/model labels for traceability; those labels
+    # must never override a deterministic class and misclassify the answer as
+    # an LLM candidate. Legacy metadata inference is used only when the class
+    # is absent.
+    provider_candidate = (
+        provenance_class in {
+            "llm", "provider", "provider_composition", "llm_composition"
         }
+        if provenance_class
+        else bool(
+            provider and model and provider not in {
+                "deterministic_recovery", "gold_star_registry",
+                "gold_standard_registry", "visitor_quality_floor_arbitration",
+                "gold_star_provider_independent_baseline",
+            } and model not in {
+                "deterministic-contract-recovery", "approved-reference",
+                "approved-semantic-reference",
+            }
+        )
     )
     if not provider_candidate:
         return {"payload": result, "state": "not_applicable_non_provider"}
