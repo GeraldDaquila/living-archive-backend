@@ -58,7 +58,7 @@ def test_composer_builds_baseline_before_provider_route_and_restores_it_on_failu
     assert "restored_after_candidate_rejection" in source
 
 
-def test_cached_composition_reuse_is_rechecked_against_the_gold_star_floor():
+def test_cached_composition_reuse_is_rechecked_against_enrichment_admission():
     source = (ROOT / "general_guide_composition.py").read_text(encoding="utf-8")
     cache_at = source.index("cached_result = dict(cached_value)")
     cache_floor_at = source.index("_cached_floor = _validate_gold_star_enrichment(", cache_at)
@@ -90,11 +90,11 @@ def test_baseline_preservation_rejects_empty_baseline_or_candidate():
     assert validate_baseline_preservation("Required baseline.", "")["status"] == "fail"
 
 
-def test_composer_applies_baseline_preservation_to_live_and_cached_candidates():
+def test_composer_applies_enrichment_admission_to_live_and_cached_candidates():
     source = (ROOT / "general_guide_composition.py").read_text(encoding="utf-8")
-    assert "_validate_gold_star_baseline_preservation(" in source
-    assert "_cached_preservation.get(\"status\") != \"pass\"" in source
-    assert "_candidate_preservation.get(\"status\") != \"pass\"" in source
+    assert "_validate_gold_star_enrichment_admission(" in source
+    assert "_cached_admission.get(\"status\") != \"pass\"" in source
+    assert "_candidate_admission.get(\"status\") != \"pass\"" in source
 
 
 def test_final_delivery_boundary_restores_baseline_after_downstream_provider_rewrite(monkeypatch):
