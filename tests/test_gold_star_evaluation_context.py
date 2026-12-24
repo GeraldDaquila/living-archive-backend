@@ -241,8 +241,10 @@ def test_evaluation_marks_deterministic_response_rewrite_as_ineligible(monkeypat
     # therefore record the rewrite while delivering the pre-provider baseline.
     from gold_star_baseline import build_provider_independent_baseline
 
+    # Use the exact question submitted to compose. An unrelated, unregistered
+    # prompt cannot serve as the expected provider-independent floor.
     expected_baseline = build_provider_independent_baseline(
-        "Explain a practical organizational distinction in plain language."
+        "Why do communities lose trust?"
     )
     assert expected_baseline
     assert result["response"] == expected_baseline["response"]
