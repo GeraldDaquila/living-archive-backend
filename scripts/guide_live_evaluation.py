@@ -119,6 +119,24 @@ def verify_runtime_identity(base, expected_commit, timeout_seconds=300):
         time.sleep(min(10, remaining))
 
 
+def is_allowed_base_url(base):
+    """Allow the two named production services or a tightly scoped Render candidate origin."""
+    base = str(base or "").rstrip("/")
+    parsed = urlsplit(base)
+    is_known_service = base in ALLOWED
+    is_isolated_render_candidate = (
+        parsed.scheme == "https"
+        and bool(re.fullmatch(r"[a-z0-9-]+\\.onrender\\.com", parsed.hostname or ""))
+        and parsed.username is None
+        and parsed.password is None
+        and parsed.port is None
+        and parsed.path in ("", "/")
+        and parsed.query == ""
+        and parsed.fragment == ""
+    )
+    return bool(is_known_service or is_isolated_render_candidate)
+
+
 def check(name, ok, detail):
     return {"name":name,"passed":bool(ok),"detail":detail}
 
@@ -654,19 +672,7 @@ def main():
     parser.add_argument("--identity-wait-seconds",type=int,default=300)
     args=parser.parse_args()
     base=args.base_url.rstrip("/")
-    parsed_base = urlsplit(base)
-    is_known_service = base in ALLOWED
-    is_isolated_render_candidate = (
-        parsed_base.scheme == "https"
-        and bool(re.fullmatch(r"[a-z0-9-]+\.onrender\.com", parsed_base.hostname or ""))
-        and parsed_base.username is None
-        and parsed_base.password is None
-        and parsed_base.port is None
-        and parsed_base.path in ("", "/")
-        and parsed_base.query == ""
-        and parsed_base.fragment == ""
-    )
-    if not (is_known_service or is_isolated_render_candidate):
+    if not is_allowed_base_url(base):
         parser.error("base URL must be the primary/mirror service or an HTTPS Render onrender.com candidate URL")
     if args.max_gold_standards < 1: parser.error("--max-gold-standards must be at least 1")
     rb,sb,cb=REGISTRY.read_bytes(),SUITE.read_bytes(),CRITICAL_SUITE.read_bytes()
