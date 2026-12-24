@@ -73,3 +73,50 @@ def test_rejected_provider_exhaustion_returns_explicit_nonempty_visitor_notice()
     assert result["provider"] == "rejected_non_substantive_recovery"
     assert result["model"] == "quality-gate-rejection"
     assert result["recommendation"] is None
+
+
+def test_calibration_leadership_disagreement_recovery_has_legitimate_authority_boundary():
+    result = main._seven_question_calibration_recovery(
+        "What happens when the organization's leadership disagrees with the people affected by a decision? Who should have the final say?"
+    )
+
+    assert result is not None
+    assert "governing documents" in result["response"]
+    assert "not simply by the most senior person" in result["response"]
+    assert result["provider"] == "bounded_leadership_affected_party_recovery"
+
+
+def test_calibration_anti_retaliation_recovery_protects_dissent_and_independent_review():
+    result = main._seven_question_calibration_recovery(
+        "How can an organization protect people who challenge leadership decisions from retaliation or exclusion?"
+    )
+
+    assert result is not None
+    assert "anti-retaliation" in result["response"]
+    assert "independent" in result["response"]
+    assert "appeal route" in result["response"]
+
+
+def test_calibration_archive_resource_support_recovery_is_source_honest_and_linked():
+    result = main._seven_question_calibration_recovery(
+        "Which Living Archive principles or resources support these recommendations, and how do they inform the practical mechanisms you described?"
+    )
+
+    assert result is not None
+    assert result["answer_basis"]["kind"] == "archive_supported"
+    assert len(result["evidence"]) == 4
+    assert all(item["url"].startswith("https://geralddaquila.com/") for item in result["evidence"])
+    assert "not quotations of a single prescribed Archive procedure" in result["response"]
+    assert "Community Accountability Systems" in result["response"]
+    assert "Level IV" in result["response"]
+
+
+def test_calibration_recovery_is_used_by_the_deterministic_last_resort_path():
+    result = main._basic_inquiry_round1_deterministic_response(
+        "Which Living Archive principles or resources support these recommendations, and how do they inform the practical mechanisms you described?",
+        {},
+        {"context_blocks": ""},
+    )
+
+    assert result["provider"] == "bounded_archive_resource_support_recovery"
+    assert result["response"]
