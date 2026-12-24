@@ -18089,6 +18089,8 @@ async def _use_send_exact_gold_star_json(send, payload, standard):
     if "response" in safe:
         safe["answer"] = safe["response"]
     safe["deployment_commit_sha"] = os.environ.get("RENDER_GIT_COMMIT", "").strip()
+    # Every visitor response carries the same runtime source identity as the audit.
+    safe["source_sha256"] = RUNTIME_SOURCE_SHA256
     safe = _gold_star_attach_route_context(
         safe, str(safe.get("query") or ""), "guide_exact_gold_star_fast_path"
     )
@@ -18122,6 +18124,9 @@ async def _use_send_json(send, payload, status_code=200):
         payload.setdefault(
             "deployment_commit_sha", os.environ.get("RENDER_GIT_COMMIT", "").strip()
         )
+        # Centralize provenance at the shared JSON exit so early deterministic,
+        # safety, and provider-recovery routes cannot omit the source fingerprint.
+        payload.setdefault("source_sha256", RUNTIME_SOURCE_SHA256)
     # Absolute visitor-facing boundary: all JSON routes pass through this sender,
     # including routes that bypass Basic Inquiry's local composer boundary.
     # A blank doorway field means "no doorway registered in this frozen answer,"
@@ -21925,6 +21930,10 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 # into the visitor-accessible /api/query response, even when the
                 # final answer itself is accepted. Request correlation, answer
                 # provenance, build identity, and visitor-safe outcome fields remain.
+                # The outer ASGI finalizer also covers response paths that bypass
+                # _use_send_json. Stamp runtime provenance before privacy redaction.
+                if isinstance(safe_payload, dict):
+                    safe_payload.setdefault("source_sha256", RUNTIME_SOURCE_SHA256)
                 safe_payload = _sanitize_visitor_trace_payload(safe_payload)
 
                 # Preserve the terminal visitor payload/status after the privacy
