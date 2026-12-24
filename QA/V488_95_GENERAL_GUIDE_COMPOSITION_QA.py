@@ -272,7 +272,7 @@ def main():
     try:
         composed = composition.compose(
             use_core=FakeCore(),
-            query="What does repair look like after a stewardship failure?",
+            query="Why do communities lose trust?",
             context_data={
                 "generation_authority_protected_docs": [
                     {
