@@ -28,3 +28,8 @@ This invariant is constitutional to USE's answer architecture. No refactor, prov
 ## Acceptance gate
 
 A change is not accepted as implementing this invariant until the runtime orchestration actually constructs, retains, validates, and delivers the independent baseline. Documentation or telemetry alone does not satisfy acceptance.
+## Runtime implementation status
+
+The current implementation adds `gold_star_baseline.py`, which constructs a provider-independent answer through the deterministic recovery bank and admits it only when the shared response-integrity floor passes. `general_guide_composition.py` constructs this baseline before provider routing, retains it during composition, restores it when the LLM candidate fails the same integrity floor, and delivers it when provider routing returns no candidate.
+
+This is a bounded implementation, not yet universal coverage. Source-specific, personal-reference, and any other query for which no deterministic answer passes the shared floor may still have no admitted baseline. A passing integrity check also does not prove that an LLM candidate is stronger than the baseline; comparative non-regression / improvement evidence remains required. Do not certify the invariant as universally satisfied until those cases are addressed and tested on both primary and mirror.
