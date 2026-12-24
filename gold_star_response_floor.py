@@ -829,18 +829,61 @@ def apply_response_floor_boundary(
         recovery = dict(recovery)
         recovery["http_status_restored"] = True
         safe_payload["visitor_transport_recovery"] = recovery
-    if floor_result.get("status") == "fail" and 200 <= final_status < 300:
+    # Absolute terminal transport contract: no unresolved visitor request may
+    # leave this boundary with an empty answer or an opaque provider/quality
+    # failure body. Substantive recovery is admitted only above after passing
+    # the same response floor; this notice is explicitly not represented as an
+    # answer, Gold Star application, or successful recovery.
+    terminal_answer = next(
+        (
+            str(safe_payload.get(key) or "").strip()
+            for key in ANSWER_KEYS
+            if str(safe_payload.get(key) or "").strip()
+        ),
+        "",
+    )
+    terminal_recovery = safe_payload.get("visitor_transport_recovery")
+    terminal_recovered = bool(
+        floor_result.get("status") == "pass"
+        and safe_payload.get("ok") is True
+        and isinstance(terminal_recovery, dict)
+        and terminal_recovery.get("status") == "recovered"
+        and terminal_recovery.get("answer_recovered") is True
+        and terminal_answer
+    )
+    terminal_failure = bool(
+        not terminal_recovered
+        and (
+            not terminal_answer
+            or floor_result.get("status") == "fail"
+            or final_status >= 500
+        )
+    )
+    if terminal_failure:
+        notice = (
+            "The Guide could not complete a reliable answer to this question just now. "
+            "No answer has been certified or substituted. Please try again shortly."
+        )
         safe_payload = {
             "ok": False,
             "version": safe_payload.get("version"),
             "query": str(query or ""),
-            "error_type": "gold_star_v2_quality_floor_rejected",
-            "failure_kind": "application_contract",
-            "retryable": False,
+            "error_type": "visitor_answer_unavailable",
+            "failure_kind": "provider_or_quality_floor_unavailable",
+            "retryable": True,
             "visitor_acceptance_contract": "v1",
-            "response": "",
+            "response": notice,
+            "message": notice,
             "gold_star_v2_quality_floor": floor_result,
-            "message": "The response did not pass the minimum integrity checks. Please try again.",
+            "answer_basis": {
+                "kind": "unavailable",
+                "label": "Answer temporarily unavailable",
+                "explanation": (
+                    "The Guide did not admit a substantive answer at its final "
+                    "integrity boundary. This notice is a transport fallback, "
+                    "not an Archive claim or Gold Star contribution."
+                ),
+            },
         }
         final_status = 503
     return safe_payload, final_status
