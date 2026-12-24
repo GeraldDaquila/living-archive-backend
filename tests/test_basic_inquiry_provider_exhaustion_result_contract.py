@@ -62,4 +62,3 @@ def test_deterministic_recovery_handles_available_recommendation_without_doorway
     assert isinstance(result.get("response"), str) and result["response"]
     assert result["recommendation"] is None
     assert result["doorway_url"] == ""
-
