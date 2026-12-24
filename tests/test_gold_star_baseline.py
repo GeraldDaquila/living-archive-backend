@@ -122,6 +122,8 @@ def test_final_delivery_boundary_restores_baseline_after_downstream_provider_rew
     assert result["state"] == "baseline_restored_final_delivery"
     assert result["payload"]["response"] == baseline["response"]
     assert result["payload"]["response_provenance"]["llm_candidate_admitted"] is False
+    assert result["payload"]["response_provenance"]["llm_invoked"] is False
+    assert result["payload"]["response_provenance"]["provider_candidate_rejected"] is True
 
 
 def test_final_delivery_boundary_keeps_provider_candidate_only_when_baseline_is_retained(monkeypatch):
