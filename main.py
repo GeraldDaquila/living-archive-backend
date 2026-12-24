@@ -10044,7 +10044,7 @@ def _seven_question_calibration_recovery(query):
 
     if (
         re.search(r"\bleadership\b", q)
-        and re.search(r"\b(?:disagree|disagreement|conflict)\b", q)
+        and re.search(r"\b(?:disagree(?:s|d|ing)?|disagreement|conflict)\b", q)
         and re.search(r"\b(?:affected|final say|who should decide|decision)\b", q)
     ):
         doorway = {
@@ -10062,11 +10062,11 @@ def _seven_question_calibration_recovery(query):
                 "Separate two questions: who has legitimate authority to make the decision, and whose knowledge, rights, "
                 "and interests must shape it. The organization's governing documents, delegated responsibilities, and "
                 "applicable law determine who is authorized to decide; that authority does not remove the duty to hear "
-                "affected people or explain the consequences.\\n\\n"
+                "affected people or explain the consequences.\n\n"
                 "Before deciding, identify who will carry the costs, which rights or safety interests cannot be traded away, "
                 "what evidence is available, and which options could reduce or share the harm. Invite affected people to "
                 "challenge assumptions, disclose conflicts of interest, record dissent, and use an independent review or "
-                "appeal route where the decision has serious or lasting consequences.\\n\\n"
+                "appeal route where the decision has serious or lasting consequences.\n\n"
                 "The final decision should be made by the body legitimately empowered to make it, within those legal and "
                 "ethical limits—not simply by the most senior person or the loudest group. That body must give reasons, "
                 "name an accountable owner, record how affected-party input was considered, and set a review or remedy "
@@ -10108,12 +10108,12 @@ def _seven_question_calibration_recovery(query):
                 "Protecting dissent requires more than asking leaders to be open to criticism. Establish a written "
                 "anti-retaliation rule that covers dismissal, demotion, exclusion from work or decisions, intimidation, "
                 "and other adverse treatment linked to raising a concern. Explain how people can report safely, what "
-                "protection the organization can offer, and how urgent risks will be handled.\\n\\n"
+                "protection the organization can offer, and how urgent risks will be handled.\n\n"
                 "Provide at least one reporting route outside the leadership chain being challenged, with a confidential "
                 "option where feasible. Assign an independent person or committee to assess the concern, preserve relevant "
                 "records, disclose conflicts, and give the people involved a fair opportunity to respond. Record subsequent "
                 "changes to a complainant's role or working conditions so that possible retaliation can be reviewed; do not "
-                "promise absolute confidentiality where a fair investigation or legal duty may require disclosure.\\n\\n"
+                "promise absolute confidentiality where a fair investigation or legal duty may require disclosure.\n\n"
                 "Give people a separate appeal route and require corrective action when retaliation is substantiated. "
                 "Review whether reports are acknowledged, investigated, resolved, and followed by effective remedies. "
                 "Do not treat a low number of complaints as proof of safety: it can also mean people no longer trust the "
@@ -10181,14 +10181,14 @@ def _seven_question_calibration_recovery(query):
                 "[Community Accountability Systems](https://geralddaquila.com/2026/12/14/community-accountability-systems/) "
                 "describes accountability as shared processes, agreements, and norms that sustain responsibility, "
                 "transparency, repair, trust, and ethical participation—not simply punishment. That supports decision "
-                "records, clear ownership, conflict disclosure, independent review, and a remedy process.\\n\\n"
+                "records, clear ownership, conflict disclosure, independent review, and a remedy process.\n\n"
                 "[Why Cooperation Breaks Down: Trust, Competition, and Survival](https://geralddaquila.com/2026/04/05/why-cooperation-breaks-down-trust-competition-and-survival/) "
                 "explains why cooperation depends on predictable rules, shared norms, trust, and accountability mechanisms. "
                 "That is why the protocol needs consistent criteria, visible follow-through, and a safe way to challenge "
                 "decisions. [The Cost of Hollow Leadership](https://geralddaquila.com/the-cost-of-hollow-leadership/) "
                 "adds a leadership test: institutional commitments lose credibility when leaders use the language of "
                 "transformation without embodying the responsibilities they claim. This supports independent oversight "
-                "and checking whether corrective actions actually happen.\\n\\n"
+                "and checking whether corrective actions actually happen.\n\n"
                 "[Level IV • Case Study Orientation](https://geralddaquila.com/level-iv-cases-orientation/) "
                 "translates these governance tensions into community-scale learning and practical instruments, including "
                 "governance mapping, community covenant frameworks, decision-making protocols, commons stewardship "
@@ -21536,16 +21536,15 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                     ):
                         from deterministic_answer_recovery import compose_recovery as _compose_quality_floor
                         from visitor_quality_floor_arbitration import choose_visitor_response as _choose_quality_floor
-                        _deterministic_floor = str(_compose_quality_floor(query) or "").strip()
-                        if not _deterministic_floor:
-                            _calibration_floor = _seven_question_calibration_recovery(query)
-                            if isinstance(_calibration_floor, dict):
-                                _deterministic_floor = str(_calibration_floor.get("response") or "").strip()
-                                if _deterministic_floor:
-                                    for _field in ("answer_basis", "evidence", "evidence_validation", "recommendation", "canonical_doorway", "doorway_title", "doorway_url", "doorway_rationale"):
-                                        if _field in _calibration_floor:
-                                            safe_payload[_field] = _calibration_floor[_field]
-                                    print("The Guide final delivery boundary: calibration-family deterministic recovery supplied a non-empty quality floor.")
+                        _calibration_floor = _seven_question_calibration_recovery(query)
+                        if isinstance(_calibration_floor, dict) and str(_calibration_floor.get("response") or "").strip():
+                            _deterministic_floor = str(_calibration_floor["response"]).strip()
+                            for _field in ("answer_basis", "evidence", "evidence_validation", "recommendation", "canonical_doorway", "doorway_title", "doorway_url", "doorway_rationale"):
+                                if _field in _calibration_floor:
+                                    safe_payload[_field] = _calibration_floor[_field]
+                            print("The Guide final delivery boundary: calibration-family recovery selected as the deterministic quality floor.")
+                        else:
+                            _deterministic_floor = str(_compose_quality_floor(query) or "").strip()
                         _provider_candidate = str(safe_payload.get("response") or safe_payload.get("answer") or "").strip()
                         _arbitration = _choose_quality_floor(
                             floor_response=_deterministic_floor,
