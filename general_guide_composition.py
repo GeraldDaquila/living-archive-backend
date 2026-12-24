@@ -7688,7 +7688,7 @@ def compose(
     from gold_star_baseline import (
         build_provider_independent_baseline as _build_gold_star_baseline,
         validate_enrichment_against_floor as _validate_gold_star_enrichment,
-        validate_enrichment_admission as _validate_gold_star_baseline_preservation,
+        validate_enrichment_admission as _validate_gold_star_enrichment_admission,
     )
     gold_star_baseline = _build_gold_star_baseline(question)
     _emit_guide_outcome(
@@ -7887,10 +7887,10 @@ def compose(
                 _cached_floor = _validate_gold_star_enrichment(
                     question, str(cached_result.get("response") or "")
                 )
-                _cached_preservation = _validate_gold_star_baseline_preservation(
+                _cached_admission = _validate_gold_star_enrichment_admission(
                     gold_star_baseline["response"], str(cached_result.get("response") or "")
                 )
-                if _cached_floor.get("status") != "pass" or _cached_preservation.get("status") != "pass":
+                if _cached_floor.get("status") != "pass" or _cached_admission.get("status") != "pass":
                     cached_result["response"] = gold_star_baseline["response"]
                     cached_result["response_shape"] = "explanatory"
                     cached_result["provider"] = gold_star_baseline["provider"]
@@ -7904,7 +7904,7 @@ def compose(
                         reason=(
                             str(_cached_floor.get("reason") or "integrity_floor_failure")
                             if _cached_floor.get("status") != "pass"
-                            else str(_cached_preservation.get("reason") or "baseline_not_preserved")
+                            else str(_cached_admission.get("reason") or "baseline_not_preserved")
                         ),
                         llm_invoked=False,
                     )
@@ -7912,7 +7912,7 @@ def compose(
                     cached_result["_gold_star_baseline_state"] = "validated_baseline_retained_cached_candidate_passed_integrity_floor"
                     cached_result["_gold_star_baseline_version"] = gold_star_baseline["version"]
                     cached_result["_gold_star_enrichment_integrity_floor"] = _cached_floor
-                    cached_result["_gold_star_baseline_preservation"] = _cached_preservation
+                    cached_result["_gold_star_enrichment_admission"] = _cached_admission
             _emit_guide_outcome(
                 "gold_star_adjudication_cache_reuse",
                 request_id=cached_trace.get("request_id"),
@@ -8824,10 +8824,10 @@ def compose(
         _candidate_floor = _validate_gold_star_enrichment(
             question, str(candidate.get("response") or "")
         )
-        _candidate_preservation = _validate_gold_star_baseline_preservation(
+        _candidate_admission = _validate_gold_star_enrichment_admission(
             gold_star_baseline["response"], str(candidate.get("response") or "")
         )
-        if _candidate_floor.get("status") != "pass" or _candidate_preservation.get("status") != "pass":
+        if _candidate_floor.get("status") != "pass" or _candidate_admission.get("status") != "pass":
             candidate["response"] = gold_star_baseline["response"]
             candidate["response_shape"] = "explanatory"
             candidate["provider"] = gold_star_baseline["provider"]
@@ -8841,7 +8841,7 @@ def compose(
                 reason=(
                     str(_candidate_floor.get("reason") or "integrity_floor_failure")
                     if _candidate_floor.get("status") != "pass"
-                    else str(_candidate_preservation.get("reason") or "baseline_not_preserved")
+                    else str(_candidate_admission.get("reason") or "baseline_not_preserved")
                 ),
                 llm_invoked=True,
             )
@@ -8850,7 +8850,7 @@ def compose(
             candidate["_gold_star_baseline_version"] = gold_star_baseline["version"]
             candidate["_gold_star_baseline_integrity_floor"] = gold_star_baseline["integrity_floor"]
             candidate["_gold_star_enrichment_integrity_floor"] = _candidate_floor
-            candidate["_gold_star_baseline_preservation"] = _candidate_preservation
+            candidate["_gold_star_enrichment_admission"] = _candidate_admission
 
     if evaluation is None and cross_scale_reconciliation_plan is None and not _requires_fresh_provider_composition(question):
         # Do not write here. The outermost visitor serializer must first certify
