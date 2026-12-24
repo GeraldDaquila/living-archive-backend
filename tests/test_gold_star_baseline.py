@@ -1,0 +1,55 @@
+"""Runtime acceptance tests for the provider-independent Gold Star baseline."""
+
+from pathlib import Path
+
+from gold_star_baseline import (
+    build_provider_independent_baseline,
+    validate_enrichment_against_floor,
+)
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_baseline_is_constructed_without_llm_for_supported_question():
+    baseline = build_provider_independent_baseline("Why do communities lose trust?")
+    assert baseline is not None
+    assert baseline["status"] == "validated"
+    assert baseline["llm_invoked"] is False
+    assert baseline["integrity_floor"]["status"] == "pass"
+    assert len(baseline["response"]) >= 80
+
+
+def test_archive_and_personal_reference_queries_do_not_receive_invented_general_baselines():
+    assert build_provider_independent_baseline("What is the Archive's official position on stewardship?") is None
+    assert build_provider_independent_baseline("What did I say in our previous conversation?") is None
+
+
+def test_generic_or_empty_recovery_is_not_admitted_as_a_baseline(monkeypatch):
+    import deterministic_answer_recovery
+
+    monkeypatch.setattr(
+        deterministic_answer_recovery,
+        "compose_recovery",
+        lambda question: "I cannot answer that question.",
+    )
+    assert build_provider_independent_baseline("Explain institutional responsibility.") is None
+
+
+def test_weak_llm_candidate_fails_the_same_floor_used_for_baseline_admission():
+    result = validate_enrichment_against_floor(
+        "Why do communities lose trust?",
+        "I cannot answer that question.",
+    )
+    assert result["status"] == "fail"
+
+
+def test_composer_builds_baseline_before_provider_route_and_restores_it_on_failure():
+    source = (ROOT / "general_guide_composition.py").read_text(encoding="utf-8")
+    baseline_at = source.index("gold_star_baseline = _build_gold_star_baseline(question)")
+    provider_at = source.index("result = route_with_model_bank(", baseline_at)
+    assert baseline_at < provider_at
+    fallback_at = source.index("Final provider-independent baseline fallback.", provider_at)
+    fallback_return_at = source.index('"_gold_star_baseline_state": "validated_and_delivered"', fallback_at)
+    assert provider_at < fallback_at < fallback_return_at
+    assert "restored_after_candidate_rejection" in source
