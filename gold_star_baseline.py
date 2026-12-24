@@ -21,8 +21,8 @@ def build_provider_independent_baseline(query: str) -> Optional[Dict[str, Any]]:
         return None
     if re.search(
         r"\b(?:archive|codex(?:es)?|constitutional register|constitutional law|"
-        r"official position|exact source|source passage|that source|this source|the source|current canonical source|" 
-        r"quote|quotation|citation|frame_neutral_evidence_unavailable|" 
+        r"official position|exact source|source passage|that source|this source|the source|current canonical source|"
+        r"quote|quotation|citation|frame_neutral_evidence_unavailable|"
         r"question_structure_evidence_unavailable|evidence_sufficiency_unavailable|"
         r"my previous|our previous|last time we|what did i say|what did we decide)\b",
         question,
