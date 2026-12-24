@@ -15,6 +15,7 @@ class VisitorTracePrivacyBehavior(unittest.TestCase):
             "_gold_star_baseline_integrity_floor",
             "_gold_star_enrichment_integrity_floor",
             "_gold_star_baseline_preservation",
+            "_gold_star_enrichment_admission",
             "_gold_star_final_candidate_floor",
             "provider_route_trace",
         )
