@@ -21872,6 +21872,20 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                     from guide_doorway_registry import apply_registered_query_doorway
                     safe_payload = apply_registered_query_doorway(safe_payload, query)
 
+                # Last-mile Gold Star floor enforcement: composition and all
+                # terminal recovery/doorway transformations have completed. A
+                # provider-authored answer must still retain the independent
+                # baseline at the exact visitor serialization boundary.
+                if isinstance(safe_payload, dict) and safe_payload.get("ok", True) is True:
+                    from gold_star_baseline import enforce_final_delivery_floor
+                    _final_floor_result = enforce_final_delivery_floor(query, safe_payload)
+                    safe_payload = _final_floor_result.get("payload", safe_payload)
+                    if _final_floor_result.get("state") == "baseline_restored_final_delivery":
+                        print(
+                            "The Guide final delivery boundary: provider candidate "
+                            "rejected; independent Gold Star baseline restored."
+                        )
+
                 # Attach a fixed-schema provider trace only to the matching Guide
                 # request. This is diagnostic telemetry, not a quality verdict.
                 _final_request_context = _gold_star_ledger.current_request_context()
