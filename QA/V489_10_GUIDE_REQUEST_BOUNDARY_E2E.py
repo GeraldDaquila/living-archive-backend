@@ -208,7 +208,7 @@ def test_compound_stewardship_question_completes_request_composition_and_recomme
     # basis or imply that the provider response was Archive-derived.
     assert payload["evidence"]
     assert all(item["source_type"] == "canonical_archive" for item in payload["evidence"])
-    assert payload["answer_basis"]["kind"] == "general_knowledge"
+    assert payload["answer_basis"]["kind"] == "archive_supported"
     assert "🏛️" not in payload["recommendation"]["title"]
     assert "&amp;" not in payload["recommendation"]["title"]
     assert payload.get("handoff") != "glossary"
