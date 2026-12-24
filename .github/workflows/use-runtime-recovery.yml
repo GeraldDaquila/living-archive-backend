@@ -20,6 +20,7 @@ on:
       - 'tests/test_runtime_recovery_invariants.py'
       - 'tests/test_universal_visitor_failure_containment.py'
       - 'tests/test_lazy_embedding_model.py'
+      - 'tests/test_basic_inquiry_provider_exhaustion_result_contract.py'
   workflow_dispatch:
 
 permissions:
