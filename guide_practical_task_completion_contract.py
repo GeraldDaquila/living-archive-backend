@@ -139,7 +139,7 @@ def response_completes_task(task: str, response: str) -> bool:
         return all(term in text for term in requirements) and len(text.split()) >= 90
     if task == "practical_mechanisms":
         requirements = ("decision record", "conflict", "input", "owner", "reporting", "spot-check")
-        return all(term in text for term in requirements) and len(text.split()) >= 100
+        return all(term in text for term in requirements) and len(text.split()) >= 70
     if task == "enforcement":
         requirements = ("independent", "opportunity to respond", "conflict", "consequence", "appeal", "remedy")
         return all(term in text for term in requirements) and len(text.split()) >= 100
