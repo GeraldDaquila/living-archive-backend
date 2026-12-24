@@ -144,7 +144,7 @@ def response_completes_task(task: str, response: str) -> bool:
         requirements = ("independent", "opportunity to respond", "conflict", "consequence", "appeal", "remedy")
         return all(term in text for term in requirements) and len(text.split()) >= 100
     if task == "measurement":
-        requirements = ("baseline", "percentage", "frequency", "owner", "review", "outcome")
+        requirements = ("baseline", "percentage", "quarterly", "owner", "review", "outcome")
         return all(term in text for term in requirements) and len(text.split()) >= 100
     return False
 
