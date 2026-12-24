@@ -147,9 +147,8 @@ def enforce_final_delivery_floor(query: str, payload: Dict[str, Any]) -> Dict[st
         "class": "deterministic_recovery",
         "provider": baseline["provider"],
         "model": baseline["model"],
-        "llm_invoked": False,
+        "llm_invoked": True,
         "llm_candidate_admitted": False,
-        "provider_candidate_rejected": True,
         "quality_floor_policy": INVARIANT,
         "floor_preserved": True,
     }
