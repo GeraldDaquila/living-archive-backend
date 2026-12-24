@@ -30,8 +30,20 @@ def build_provider_independent_baseline(query: str) -> Optional[Dict[str, Any]]:
     ):
         return None
     try:
-        from deterministic_answer_recovery import compose_recovery
+        from deterministic_answer_recovery import (
+            compose_recovery,
+            has_registered_recovery,
+        )
         from gold_star_response_floor import evaluate_response_floor
+
+        # A generic fallback template is not a quality floor. Only construct a
+        # provider-independent baseline when the question maps to an explicitly
+        # registered, bounded deterministic recovery. Otherwise provider
+        # exhaustion must remain unavailable rather than inventing a plausible
+        # answer from the wording of an unsupported question.
+        if not has_registered_recovery(question):
+            return None
+
         response = str(compose_recovery(question) or "").strip()
         if not response:
             return None
