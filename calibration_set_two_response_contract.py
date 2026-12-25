@@ -40,7 +40,7 @@ _FAMILIES = {
             (r"\bdesign\b", r"\bintended\b", r"\bpurpose\b", r"\bformal description\b"),
             (r"\bimplementation\b", r"\bapplied\b", r"\bpractice\b", r"\boperation\b"),
             (r"\boutcomes?\b", r"\bresults?\b", r"\bimpact\b", r"\beffectiveness\b"),
-            (r"\bevidence\b", r"\bobservations?\b", r"\bindicators?\b", r"\bmeasures?\b"),
+            (r"\bevidence\b", r"\bobservations?\b", r"\b(?:indicators?|measurable outcomes?)\b", r"\bmeasures?\b"),
         ),
     },
     "institutional_power_anti_capture": {
@@ -60,12 +60,12 @@ _FAMILIES = {
         "minimum": 700,
         "checks": (
             (r"\boutcomes?\b", r"\bresults?\b", r"\bgoals?\b"),
-            (r"\bsite conditions\b", r"\bland conditions\b", r"\becological conditions\b"),
-            (r"\baffected\b", r"\bpeople who will do the work\b", r"\bpeople who may bear\b", r"\bcommunity members\b"),
+            (r"\b(?:site|ecological|land) conditions\b", r"\bland conditions\b", r"\becological conditions\b"),
+            (r"\b(?:affected|bear its effects|impacted)\b", r"\bpeople who will do the work\b", r"\bpeople who may bear\b", r"\bcommunity members\b"),
             (r"\bresources?\b", r"\bcapacity\b", r"\btime and funds\b"),
-            (r"\bowner\b", r"\bresponsib(?:le|ility)\b", r"\bassigned\b"),
+            (r"\b(?:owner|assigned person responsible|person responsible)\b", r"\bresponsib(?:le|ility)\b", r"\bassigned\b"),
             (r"\bindicators?\b", r"\bmeasures?\b", r"\bmetrics?\b"),
-            (r"\breview\b", r"\bmonitor\b", r"\breassess\b"),
+            (r"\b(?:review|monitoring) (?:date|schedule|process)\b", r"\bmonitor\b", r"\breassess\b"),
         ),
     },
     "cross_scale_governance_principle_transfer": {
