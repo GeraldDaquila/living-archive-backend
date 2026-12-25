@@ -17,10 +17,11 @@ def test_all_seven_calibration_set_two_records_are_approved_and_bounded():
         assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
         assert record["query"] == expected["query"]
         assert record["expected_response"] == expected["expected_response"]
-        assert record["runtime_transfer"] is True
+        assert record["runtime_transfer"] is False
         caps = record["gold_star_capabilities"]
-        assert caps["structural_learning_authority"] is True
-        assert caps["bounded_same_theme_family_transfer"] is True
+        assert caps["generation_class"] == "user_approved_response_quality_exemplar"
+        assert caps["standalone_response_quality_exemplar"] is True
+        assert caps["active_quality_contributor"] is False
         assert caps["exact_answer_authority"] is False
         assert caps["deterministic_fallback_eligible"] is False
         assert caps["verbatim_cross_question_transfer"] is False
@@ -34,7 +35,7 @@ def test_registry_audit_totals_reconcile_after_seven_admissions():
     active = [r for r in approved if r.get("runtime_transfer") is True]
     assert len(registry["records"]) == 305
     assert len(approved) == 263
-    assert len(active) == 155
+    assert len(active) == 148
     assert registry["record_count"] == len(registry["records"])
     for key in ("integrity", "integrity_audit", "audit"):
         summary = registry[key]
