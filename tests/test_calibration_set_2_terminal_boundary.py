@@ -212,3 +212,24 @@ def test_calibration_set_two_remaining_contract_does_not_capture_unrelated_quest
     unrelated = "How can a community improve its governance?"
     assert not is_calibration_set_two_remaining_question(unrelated)
     assert enforce_calibration_set_two_remaining_response(unrelated, "A concise answer.") is None
+
+
+def test_terminal_boundary_preserves_complete_provider_answers_for_remaining_calibration_questions():
+    import json
+    from pathlib import Path
+    import general_guide_composition as guide
+
+    fixture_path = Path(__file__).resolve().parent / "fixtures" / (
+        "general-guide-calibration-set-two-gold-stars-2026-12-25.json"
+    )
+    records = json.loads(fixture_path.read_text(encoding="utf-8"))["records"]
+    for record in (records[2], records[3], records[4], records[6]):
+        question = record["query"]
+        complete = record["expected_response"]
+        assert guide.enforce_response_contracts(question, complete) == complete
+        terminal = guide.apply_terminal_response_contract(
+            question, {"intent": "TOPICAL_INQUIRY", "response": complete, "answer": complete}
+        )
+        assert terminal["response"] == complete
+        assert terminal["answer"] == complete
+        assert "calibration_set_two_terminal_gate" not in terminal
