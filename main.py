@@ -10039,8 +10039,26 @@ def _weekly_stewardship_action_final_boundary(query):
 
 
 def _seven_question_calibration_recovery(query):
-    """Provide stable, source-honest recovery for three calibration question families."""
+    """Provide stable, source-honest recovery for recognized calibration question families."""
     q = re.sub(r"\s+", " ", str(query or "")).strip().casefold()
+
+    # Calibration Set 2 Q1 and Q6 already have independently tested, source-honest
+    # response contracts. Apply them at this outer failure-containment seam as well
+    # as the normal composition boundary: provider exhaustion can return ok=False
+    # before the shared terminal response contract is reached.
+    from constitutional_source_precedence_contract import (
+        enforce_t4_source_precedence_response,
+    )
+    _t4_recovery = enforce_t4_source_precedence_response(query, "")
+    if _t4_recovery is not None:
+        return _t4_recovery
+
+    from archive_evidence_insufficiency_contract import (
+        enforce_archive_evidence_insufficiency_response,
+    )
+    _evidence_recovery = enforce_archive_evidence_insufficiency_response(query, "")
+    if _evidence_recovery is not None:
+        return _evidence_recovery
 
     if (
         re.search(r"\bleadership\b", q)

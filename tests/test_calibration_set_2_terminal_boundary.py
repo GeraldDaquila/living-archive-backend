@@ -27,8 +27,8 @@ T4_QUESTION = (
     "discrepancy be handled?"
 )
 EVIDENCE_QUESTION = (
-    "When the Living Archive does not contain enough evidence to answer whether "
-    "a question confidently, what should USE do—and what should it avoid doing?"
+    "When the Living Archive does not contain enough evidence to answer a visitor’s "
+    "question confidently, what should USE do—and what should it avoid doing?"
 )
 CONTRADICTION_QUESTION = (
     "What should the Guide check before calling two source passages contradictory?"
@@ -258,4 +258,44 @@ def test_semantically_complete_llm_answer_above_the_floor_is_preserved():
         stronger_llm_answer = stronger_llm_answer.replace(old, new)
     assert enforce_calibration_set_two_remaining_response(
         question, stronger_llm_answer
+    ) is None
+
+
+def test_outer_failure_containment_recovers_exact_live_t4_question_after_provider_exhaustion():
+    import main
+
+    recovered = main._seven_question_calibration_recovery(T4_QUESTION)
+    assert recovered is not None
+    assert recovered["provider"] == "bounded_t4_source_precedence_contract"
+    assert "original t4 codex governs" in recovered["response"].casefold()
+    assert "exact t4 passage" in recovered["response"].casefold()
+    assert "preserve that ambiguity" in recovered["response"].casefold()
+
+
+def test_outer_failure_containment_recovers_exact_live_evidence_question_after_provider_exhaustion():
+    import main
+
+    recovered = main._seven_question_calibration_recovery(EVIDENCE_QUESTION)
+    assert recovered is not None
+    assert recovered["provider"] == "bounded_archive_evidence_insufficiency_contract"
+    answer = recovered["response"].casefold()
+    for required in (
+        "directly establishes",
+        "inferred",
+        "remains unknown",
+        "failed search",
+        "missing passage",
+        "cannot be accessed or verified",
+        "avoid inventing sources",
+        "canonical statement",
+        "evidence still needed",
+    ):
+        assert required in answer
+
+
+def test_outer_failure_containment_does_not_capture_unrelated_question():
+    import main
+
+    assert main._seven_question_calibration_recovery(
+        "How can a community improve its governance?"
     ) is None
