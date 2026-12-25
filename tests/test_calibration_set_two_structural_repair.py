@@ -82,3 +82,27 @@ def test_both_repairs_are_wired_into_shared_composition_boundary():
     conflict_answer = guide.enforce_response_contracts(CONFLICT_QUESTION, conflict_failed)
     assert "counterevidence" in conflict_answer.casefold()
     assert "unresolved" in conflict_answer.casefold()
+
+def test_all_seven_repaired_calibration_answers_are_substantive_stage_one_fixtures():
+    import json
+    from pathlib import Path
+
+    fixture_path = (
+        Path(__file__).resolve().parent
+        / "fixtures"
+        / "general-guide-calibration-set-two-gold-stars-2026-12-25.json"
+    )
+    fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+    records = fixture["records"]
+    assert len(records) == 7
+    for record in records:
+        answer = record["expected_response"]
+        assert len(answer) >= 700
+        assert answer.strip()
+        assert "please ask me to continue" not in answer.casefold()
+        assert "please try rephrasing" not in answer.casefold()
+        assert record["query"].strip()
+        assert len(record["screenshot_sha256"]) == 64
+
+    # Stage 1 deliberately stops at test fixtures. The canonical Gold Star
+    # registry and transfer-authority ledgers are not modified in this PR.
