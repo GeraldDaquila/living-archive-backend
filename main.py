@@ -21709,6 +21709,15 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                             query, safe_payload, _outer_status, exact_standard=False
                         )
 
+                    # The response floor above can itself rebuild visitor prose.
+                    # Reassert the question-scoped baseline after that final mutation,
+                    # immediately before exact Gold Star immutability checks and JSON
+                    # serialization. This preserves the Gold Star floor while allowing
+                    # only enrichment that satisfies the complete task contract.
+                    safe_payload = general_guide_composition.apply_terminal_response_contract(
+                        query, safe_payload
+                    )
+
                     # Semantic Gold Star answers are also immutable: reassert the
                     # canonical response after every downstream transformation.
                     if (
