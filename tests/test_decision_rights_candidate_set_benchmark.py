@@ -147,6 +147,13 @@ def test_blinded_review_packet_preserves_its_pinned_historical_inventory_snapsho
         "general-guide-present-moment-body-environment-orientation-2026-12-02",
         "general-guide-act-responsibly-without-whole-system-model-2026-12-06",
         "general-guide-decentralization-stewardship-accountability-gold-star-2026-12-07",
+        "general-guide-nonprofit-accountability-protocol-20-person-2026-12-25",
+        "general-guide-leadership-disagreement-affected-people-final-authority-2026-12-25",
+        "general-guide-repeated-accountability-noncompliance-enforcement-2026-12-25",
+        "general-guide-protecting-dissent-from-leadership-retaliation-2026-12-25",
+        "general-guide-measuring-accountability-effectiveness-2026-12-25",
+        "general-guide-living-archive-accountability-source-grounding-2026-12-25",
+        "general-guide-30-day-accountability-framework-small-organization-2026-12-25",
     }
     active_at_snapshot = sorted(
         (
