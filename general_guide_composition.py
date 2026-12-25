@@ -6307,36 +6307,58 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
 
     payload = _normalize_visitor_response_payload(payload)
 
-    # T4 source precedence is a constitutional boundary. Apply its bounded
-    # deterministic recovery before unrelated terminal contracts can return
-    # early, so a failed upstream envelope cannot bypass the T4 answer floor.
-    # This does not certify canon or admit a Gold Star; it only restores the
-    # question-specific baseline when the current answer fails its validator.
-    if is_t4_source_precedence_question(question):
-        t4_terminal_text = str(payload.get("response") or payload.get("answer") or "").strip()
-        t4_terminal_repair = enforce_t4_source_precedence_response(
-            question, t4_terminal_text
-        )
-        if t4_terminal_repair is not None:
-            payload = dict(payload)
-            payload["response"] = t4_terminal_repair["response"]
-            if "answer" in payload:
-                payload["answer"] = t4_terminal_repair["response"]
-            payload["t4_source_precedence_terminal_gate"] = {
-                "status": "deterministic_baseline_restored",
-                "reason": t4_terminal_repair.get("reason"),
-                "provider_candidate_admitted": False,
-                "gold_star_admission": False,
-            }
-            provenance = payload.get("response_provenance")
-            provenance = dict(provenance) if isinstance(provenance, dict) else {}
-            provenance.update({
-                "class": "deterministic_recovery",
-                "provider": t4_terminal_repair.get("provider"),
-                "model": t4_terminal_repair.get("model"),
-            })
-            payload["response_provenance"] = provenance
-            return payload
+    # Calibration Set 2 families must receive their bounded terminal repair
+    # before unrelated contracts can return early. Each repair is question-scoped
+    # and independently validated by its own contract; this restores only the
+    # deterministic answer floor, never canonical or Gold Star authority.
+    terminal_recovery_families = (
+        (
+            is_t4_source_precedence_question,
+            enforce_t4_source_precedence_response,
+            "t4_source_precedence_terminal_gate",
+        ),
+        (
+            is_source_contradiction_method_question,
+            enforce_source_contradiction_response_contract,
+            "source_contradiction_terminal_gate",
+        ),
+        (
+            is_archive_evidence_insufficiency_question,
+            enforce_archive_evidence_insufficiency_response,
+            "archive_evidence_insufficiency_terminal_gate",
+        ),
+        (
+            is_calibration_set_two_remaining_question,
+            enforce_calibration_set_two_remaining_response,
+            "calibration_set_two_terminal_gate",
+        ),
+    )
+    for terminal_matcher, terminal_enforcer, terminal_gate_key in terminal_recovery_families:
+        if not terminal_matcher(question):
+            continue
+        terminal_text = str(payload.get("response") or payload.get("answer") or "").strip()
+        terminal_repair = terminal_enforcer(question, terminal_text)
+        if terminal_repair is None:
+            break
+        payload = dict(payload)
+        payload["response"] = terminal_repair["response"]
+        if "answer" in payload:
+            payload["answer"] = terminal_repair["response"]
+        payload[terminal_gate_key] = {
+            "status": "deterministic_baseline_restored",
+            "reason": terminal_repair.get("reason"),
+            "provider_candidate_admitted": False,
+            "gold_star_admission": False,
+        }
+        provenance = payload.get("response_provenance")
+        provenance = dict(provenance) if isinstance(provenance, dict) else {}
+        provenance.update({
+            "class": "deterministic_recovery",
+            "provider": terminal_repair.get("provider"),
+            "model": terminal_repair.get("model"),
+        })
+        payload["response_provenance"] = provenance
+        return payload
 
     # Preserve a validated four-dimension integration recovery across later
     # generic composition contracts. The shared response floor has already
