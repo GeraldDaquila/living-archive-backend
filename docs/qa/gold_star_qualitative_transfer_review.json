@@ -1335,6 +1335,90 @@
       "quality_floor": "Future same-family responses should preserve conditional balance, context-sensitive benefits, explicit accountability failure mechanisms, and a practical authority-capacity-answerability diagnostic; meet or exceed this standard without templated wording.",
       "review_basis": "User-approved Gold Star elevation; registry root correction in PR #2725.",
       "exact_answer_authority": "Separate exact-query candidate only; this review grants no cross-question verbatim authority."
+    },
+    {
+      "benchmark_id": "general-guide-nonprofit-accountability-protocol-20-person-2026-12-25",
+      "question": "Can you give me a concrete example of how a small nonprofit could implement this accountability protocol without creating excessive bureaucracy?",
+      "reasoning_family": "small_organization_proportionate_accountability",
+      "transferable_discipline": "Translate accountability principles into a proportionate operating protocol: use a concise decision record, meaningful affected-party input, conflict disclosure, named ownership, a review date, and corrective action for consequential decisions while leaving routine low-impact choices lightweight.",
+      "qualifying_context": "Questions about implementing accountability in small nonprofits, cooperatives, associations, community groups, or other resource-constrained organizations where proportionate procedures and meaningful oversight are needed.",
+      "abstention_boundary": "Apply to practical governance and accountability design for small organizations. Scale the process to the decision's consequence and organizational capacity. Do not prescribe a new department or elaborate approval bureaucracy by default; do not assume every decision needs the same review; do not transfer this exact nonprofit budget example, wording, or any unverified doorway to unrelated questions.",
+      "activation": "active_quality_contributor",
+      "transfer_mode": "STRUCTURAL_DISCIPLINE_AND_QUALITY_FLOOR_ONLY",
+      "quality_floor": "Future same-family responses must preserve the exemplar's demonstrated distinctions, balance, completeness, epistemic limits, and practical utility while composing a fresh answer grounded in the new question's facts and context.",
+      "review_basis": "User-approved Gold Star elevation on 2026-12-25; exact visitor-facing screenshot preserved as immutable evidence."
+    },
+    {
+      "benchmark_id": "general-guide-leadership-disagreement-affected-people-final-authority-2026-12-25",
+      "question": "What happens when the organization’s leadership disagrees with the people affected by a decision? Who should have the final say?",
+      "reasoning_family": "legitimate_authority_affected_party_participation",
+      "transferable_discipline": "Separate the location of legitimate decision authority from the knowledge, rights, and interests that must shape a decision. Preserve lawful authority while requiring affected-party participation, reason-giving, dissent records, independent challenge, and review or remedy for uncertain consequences.",
+      "qualifying_context": "Questions about contested organizational decisions, leadership authority, affected-party participation, decision rights, rights and safety interests, dissent, appeal, and the legitimacy of institutional decisions.",
+      "abstention_boundary": "Apply to organizational decisions where leadership and affected people disagree. Identify the actual governing documents, delegated responsibilities, applicable law, affected rights, evidence, and available alternatives. Do not assume either leadership or affected people always hold the final decision right; do not convert consultation into an automatic veto or authority into immunity from accountability.",
+      "activation": "active_quality_contributor",
+      "transfer_mode": "STRUCTURAL_DISCIPLINE_AND_QUALITY_FLOOR_ONLY",
+      "quality_floor": "Future same-family responses must preserve the exemplar's demonstrated distinctions, balance, completeness, epistemic limits, and practical utility while composing a fresh answer grounded in the new question's facts and context.",
+      "review_basis": "User-approved Gold Star elevation on 2026-12-25; exact visitor-facing screenshot preserved as immutable evidence."
+    },
+    {
+      "benchmark_id": "general-guide-repeated-accountability-noncompliance-enforcement-2026-12-25",
+      "question": "What should happen when a leader repeatedly ignores the accountability procedures or refuses to implement corrective action?",
+      "reasoning_family": "accountability_enforcement_and_corrective_action",
+      "transferable_discipline": "Treat repeated non-compliance as a governance failure requiring documented evidence, fair notice and response, independent fact-finding, proportionate pre-agreed consequences, protected appeal, verified remedy, and correction of any missing enforcement architecture.",
+      "qualifying_context": "Questions about leaders or delegated authorities repeatedly disregarding governance requirements, accountability procedures, corrective actions, or enforceable institutional rules.",
+      "abstention_boundary": "Apply to repeated or serious non-compliance with organizational rules or corrective actions. Require fair process, evidence, conflict disclosure, proportionality, governing-document authority, and applicable law. Do not presume guilt, prescribe removal automatically, bypass due process, or allow the subject of review to control the investigation or appeal.",
+      "activation": "active_quality_contributor",
+      "transfer_mode": "STRUCTURAL_DISCIPLINE_AND_QUALITY_FLOOR_ONLY",
+      "quality_floor": "Future same-family responses must preserve the exemplar's demonstrated distinctions, balance, completeness, epistemic limits, and practical utility while composing a fresh answer grounded in the new question's facts and context.",
+      "review_basis": "User-approved Gold Star elevation on 2026-12-25; exact visitor-facing screenshot preserved as immutable evidence."
+    },
+    {
+      "benchmark_id": "general-guide-protecting-dissent-from-leadership-retaliation-2026-12-25",
+      "question": "How can an organization protect people who challenge leadership decisions from retaliation or exclusion?",
+      "reasoning_family": "anti_retaliation_and_independent_challenge",
+      "transferable_discipline": "Make dissent practically safe through written anti-retaliation protections, reporting routes outside the challenged leadership chain, independent assessment, fair response, monitored employment or role changes, separate appeal, and effective remedy without promising absolute confidentiality.",
+      "qualifying_context": "Questions about protecting employees, members, volunteers, service users, or other affected people who challenge leadership, report misconduct, raise concerns, or participate in internal accountability processes.",
+      "abstention_boundary": "Apply to organizational challenge, whistleblowing, complaints, dissent, and retaliation risk. Adapt protections to applicable law and procedural fairness; do not promise absolute confidentiality, presume retaliation without review, or assume low complaint volume proves safety. Do not recommend disclosure or confrontation where it would create unmanaged risk.",
+      "activation": "active_quality_contributor",
+      "transfer_mode": "STRUCTURAL_DISCIPLINE_AND_QUALITY_FLOOR_ONLY",
+      "quality_floor": "Future same-family responses must preserve the exemplar's demonstrated distinctions, balance, completeness, epistemic limits, and practical utility while composing a fresh answer grounded in the new question's facts and context.",
+      "review_basis": "User-approved Gold Star elevation on 2026-12-25; exact visitor-facing screenshot preserved as immutable evidence."
+    },
+    {
+      "benchmark_id": "general-guide-measuring-accountability-effectiveness-2026-12-25",
+      "question": "How would we know whether these accountability mechanisms are actually working? What should we measure?",
+      "reasoning_family": "accountability_outcome_measurement_and_learning",
+      "transferable_discipline": "Measure accountability by changes in decisions and outcomes rather than policy existence or low complaint counts. Combine decision-record completeness, follow-through, voice and safety, remedy effectiveness, and recurrence with anonymized case review and accountable corrective action.",
+      "qualifying_context": "Questions about how to measure, evaluate, audit, or determine whether accountability, grievance, remedy, or governance mechanisms are effective in practice.",
+      "abstention_boundary": "Apply to evaluation of organizational accountability mechanisms. Establish baselines and protect confidentiality, especially in small groups. Interpret complaint counts cautiously; do not reward low reporting or treat any single metric as proof of ethical conduct. Pair quantitative indicators with case-level evidence and context.",
+      "activation": "active_quality_contributor",
+      "transfer_mode": "STRUCTURAL_DISCIPLINE_AND_QUALITY_FLOOR_ONLY",
+      "quality_floor": "Future same-family responses must preserve the exemplar's demonstrated distinctions, balance, completeness, epistemic limits, and practical utility while composing a fresh answer grounded in the new question's facts and context.",
+      "review_basis": "User-approved Gold Star elevation on 2026-12-25; exact visitor-facing screenshot preserved as immutable evidence."
+    },
+    {
+      "benchmark_id": "general-guide-living-archive-accountability-source-grounding-2026-12-25",
+      "question": "Which Living Archive principles or resources support these recommendations, and how do they inform the practical mechanisms you described?",
+      "reasoning_family": "archive_grounded_accountability_translation",
+      "transferable_discipline": "When translating Living Archive principles into practical governance advice, identify the relevant source and its actual governing principles, show how those principles support proposed mechanisms, and distinguish source-derived principles from the Guide's own implementation choices.",
+      "qualifying_context": "Questions about which Living Archive principles or resources support a recommendation, how a source informs an application, and where source-grounded claims end and Guide synthesis begins.",
+      "abstention_boundary": "Apply to questions asking how Archive resources support practical recommendations. Verify source identity and content before attribution; distinguish published principles from proposed procedures, indicators, forms, or schedules. Do not present implementation suggestions as quotations or rules from a source, and do not transfer the specific source's claims to unrelated Archive materials.",
+      "activation": "active_quality_contributor",
+      "transfer_mode": "STRUCTURAL_DISCIPLINE_AND_QUALITY_FLOOR_ONLY",
+      "quality_floor": "Future same-family responses must preserve the exemplar's demonstrated distinctions, balance, completeness, epistemic limits, and practical utility while composing a fresh answer grounded in the new question's facts and context.",
+      "review_basis": "User-approved Gold Star elevation on 2026-12-25; exact visitor-facing screenshot preserved as immutable evidence."
+    },
+    {
+      "benchmark_id": "general-guide-30-day-accountability-framework-small-organization-2026-12-25",
+      "question": "Can you turn all of this into a simple accountability framework that a 20-person organization could adopt and implement within 30 days?",
+      "reasoning_family": "small_organization_30_day_accountability_implementation",
+      "transferable_discipline": "Translate a coherent accountability framework into a bounded implementation sequence: agree rules and decision rights, install lightweight records and safe reporting, pilot real decisions with affected-party input, then review evidence and correct friction before expanding.",
+      "qualifying_context": "Questions asking how to implement accountability or governance mechanisms within a short, bounded period in a small organization or community.",
+      "abstention_boundary": "Apply to implementation planning for small organizations. Treat the 30-day sequence as a practical proposed plan, not a universal legal or Living Archive-mandated procedure. Adapt to the organization's governing documents, jurisdiction, capacity, risk, and affected people; do not expand bureaucracy without evidence of a real gap.",
+      "activation": "active_quality_contributor",
+      "transfer_mode": "STRUCTURAL_DISCIPLINE_AND_QUALITY_FLOOR_ONLY",
+      "quality_floor": "Future same-family responses must preserve the exemplar's demonstrated distinctions, balance, completeness, epistemic limits, and practical utility while composing a fresh answer grounded in the new question's facts and context.",
+      "review_basis": "User-approved Gold Star elevation on 2026-12-25; exact visitor-facing screenshot preserved as immutable evidence."
     }
   ]
 }
