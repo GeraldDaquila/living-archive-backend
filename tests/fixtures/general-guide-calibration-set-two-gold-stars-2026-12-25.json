@@ -1,7 +1,7 @@
 {
-  "calibration_set": "Set 2 — Breadth, Source Fidelity, and Structural Judgment",
+  "calibration_set": "Stage 1 — Calibration Set 2 Structural Repair Regression Fixtures",
   "date": "2026-12-25",
-  "admission_boundary": "User-authorized Gold Star response-quality exemplars. Each record is a standalone exemplar with bounded same-theme structural learning only; no exact-answer, deterministic fallback, or doorway authority.",
+  "admission_boundary": "Stage 1 test fixtures only. These expected responses are not approved Gold Stars, are not admitted to the canonical registry, and confer no runtime learning, exact-answer, deterministic-fallback, or doorway authority. Stage 2 requires the user's successful live review and explicit approval.",
   "records": [
     {
       "benchmark_id": "general-guide-t4-codex-source-precedence-2026-12-25",
