@@ -18108,7 +18108,7 @@
         "production_deployment": "dep-dcmfi3c9v7es73896t30",
         "mirror_deployment": "dep-dcmfi3c9v7es73896smg",
         "visitor_route": "POST /api/query — Living Archive Guide visitor-facing Search response",
-        "evidence_boundary": "The supplied screenshot establishes the exact visitor-facing question, answer, and visible continuation title. The continuation destination is not independently verified. The deployment identity is independently verified for primary and mirror, but the screenshot does not establish a request-correlated provider trace or prove which Gold Star lessons were selected and applied to this particular response.",
+        "evidence_boundary": "The supplied screenshot establishes the exact visitor-facing question, answer, and visible continuation title. The continuation destination is not independently verified. The deployment identity is independently verified for primary and mirror, but the screenshot does not establish a request-correlated provider trace or prove which Gold Star lessons were selected and applied to this particular response. The cited Community Accountability Systems article was independently retrieved from the canonical published WordPress post and its relevant definitions and principle lists were confirmed. This source is article-level Living Archive evidence, not T4 constitutional authority.",
         "live_render_verification": {
           "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
           "reviewed_at": "2026-12-25",
@@ -18120,6 +18120,15 @@
           "doorway_url": "",
           "doorway_verified_permalink": "",
           "evidence_boundary": "Screenshot supplied by the user before registry admission. It establishes the exact visitor question, displayed answer, and visible continuation title; it does not establish a canonical doorway URL or request-level Gold Star attribution."
+        },
+        "source_verification": {
+          "status": "VERIFIED_PUBLISHED_LIVING_ARCHIVE_ARTICLE",
+          "title": "Community Accountability Systems",
+          "canonical_url": "https://geralddaquila.com/2026/12/14/community-accountability-systems/",
+          "wordpress_post_id": 52630,
+          "verified_at": "2026-12-25",
+          "source_type": "Published Living Archive article",
+          "authority_boundary": "This article supports claims about its own published community-accountability principles. It is not a T4 Codex or a primary constitutional source and must not be represented as one. No T4 constitutional first-principle claim is made by this benchmark."
         }
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
@@ -18849,25 +18858,26 @@
     }
   ],
   "integrity": {
-    "last_audit_date": "2026-12-15",
-    "approved_gold_star_count": 247,
-    "registry_record_count": 289,
-    "review_reconciliation": "247 approved records: 141 active runtime-transfer contributors and 106 approved non-runtime records; includes one newly quality-adjudicated standalone exemplar with no runtime authority.",
+    "last_audit_date": "2026-12-25",
+    "approved_gold_star_count": 256,
+    "registry_record_count": 298,
+    "review_reconciliation": "256 approved records: 148 active runtime-transfer contributors and 108 approved non-runtime records.",
     "numbered_gold_star_record_count": 40,
     "highest_assigned_gold_star_number": 95,
-    "numbering_reconciliation": "247 approved records; 40 assigned display serials; 207 explicitly UNASSIGNED.",
-    "unassigned_approved_gold_star_count": 207,
+    "numbering_reconciliation": "256 approved records; 40 assigned display serials; 216 explicitly UNASSIGNED.",
+    "unassigned_approved_gold_star_count": 216,
     "documented_numbering_gap_count": 0,
-    "active_quality_contributor_count": 141,
+    "active_quality_contributor_count": 148,
     "exact_query_only_successor_count": 1,
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 0,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "Autonomy, dependence, and mature interdependence admitted as Gold Star #95 on 2026-12-15 after independent quality adjudication; standalone response-quality exemplar only.",
+    "last_approval": "Seven December 25, 2026 accountability exemplars reviewed and explicitly approved; admitted as bounded structural-learning contributors with no exact-answer or deterministic-fallback authority.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 105,
-    "standalone_response_quality_exemplar_count": 103,
-    "active_runtime_contributor_count": 141
+    "approved_response_quality_exemplar_count": 107,
+    "standalone_response_quality_exemplar_count": 105,
+    "active_runtime_contributor_count": 148,
+    "record_count": 298
   },
   "gold_star_learning_authority": {
     "contract_id": "gold-star-quality-floor-and-structural-transfer",
