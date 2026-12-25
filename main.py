@@ -21736,6 +21736,17 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                         query, safe_payload
                     )
 
+                    # A validated Calibration Set 2 answer can be restored after the
+                    # response floor, but the floor may have left the transport marked
+                    # failed (ok=false / HTTP 503). Restore transport success only when
+                    # the terminal question-family gate proves the final answer complete.
+                    from calibration_set_two_transport_recovery import (
+                        restore_calibration_set_two_transport,
+                    )
+                    safe_payload, _outer_status = restore_calibration_set_two_transport(
+                        query, safe_payload, _outer_status
+                    )
+
                     # Semantic Gold Star answers are also immutable: reassert the
                     # canonical response after every downstream transformation.
                     if (
