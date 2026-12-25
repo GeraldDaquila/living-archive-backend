@@ -1,0 +1,156 @@
+"""Terminal-boundary regressions for Calibration Set 2.
+
+These tests protect Stage 1 response integrity only. They do not register,
+elevate, or admit any calibration answer as a Gold Star.
+"""
+from archive_evidence_insufficiency_contract import (
+    build_archive_evidence_insufficiency_answer,
+    enforce_archive_evidence_insufficiency_response,
+    is_archive_evidence_insufficiency_question,
+)
+from constitutional_source_precedence_contract import (
+    build_t4_source_precedence_answer,
+    enforce_t4_source_precedence_response,
+    is_t4_source_precedence_question,
+)
+from source_contradiction_response_contract import (
+    build_source_contradiction_method_answer,
+    enforce_source_contradiction_response_contract,
+    is_source_contradiction_method_question,
+)
+from general_guide_composition import apply_terminal_response_contract
+
+
+T4_QUESTION = (
+    "If the Living Archive’s public explanation of a principle appears to differ "
+    "from the original T4 Codex, which source governs, and how should the "
+    "discrepancy be handled?"
+)
+EVIDENCE_QUESTION = (
+    "When the Living Archive does not contain enough evidence to answer whether "
+    "a question confidently, what should USE do—and what should it avoid doing?"
+)
+CONTRADICTION_QUESTION = (
+    "What should the Guide check before calling two source passages contradictory?"
+)
+GENERIC_FAILURE = (
+    "The Guide could not provide an answer that met its response standards. "
+    "Please try rephrasing your question."
+)
+
+
+def test_exact_live_t4_calibration_question_is_recognized_and_recovered():
+    assert is_t4_source_precedence_question(T4_QUESTION)
+    repaired = enforce_t4_source_precedence_response(T4_QUESTION, GENERIC_FAILURE)
+    assert repaired is not None
+    answer = repaired["response"].casefold()
+    for phrase in (
+        "original t4 codex governs",
+        "constitutional source text",
+        "translation layer",
+        "exact t4 passage",
+        "omitted qualification",
+        "substantive contradiction",
+        "correct the translation layer",
+        "traceable",
+        "preserve that ambiguity",
+    ):
+        assert phrase in answer
+
+
+def test_complete_t4_answer_is_preserved_without_replacement():
+    answer = build_t4_source_precedence_answer()
+    assert enforce_t4_source_precedence_response(T4_QUESTION, answer) is None
+
+
+def test_exact_live_evidence_insufficiency_question_is_recognized_and_recovered():
+    assert is_archive_evidence_insufficiency_question(EVIDENCE_QUESTION)
+    repaired = enforce_archive_evidence_insufficiency_response(
+        EVIDENCE_QUESTION, GENERIC_FAILURE
+    )
+    assert repaired is not None
+    answer = repaired["response"].casefold()
+    for phrase in (
+        "directly establishes",
+        "inferred",
+        "remains unknown",
+        "failed search",
+        "missing passage",
+        "cannot be accessed or verified",
+        "avoid inventing sources",
+        "canonical statement",
+        "evidence still needed",
+    ):
+        assert phrase in answer
+
+
+def test_complete_evidence_boundary_answer_is_preserved():
+    answer = build_archive_evidence_insufficiency_answer()
+    assert enforce_archive_evidence_insufficiency_response(
+        EVIDENCE_QUESTION, answer
+    ) is None
+
+
+def test_exact_source_contradiction_family_remains_recoverable():
+    assert is_source_contradiction_method_question(CONTRADICTION_QUESTION)
+    repaired = enforce_source_contradiction_response_contract(
+        CONTRADICTION_QUESTION, GENERIC_FAILURE
+    )
+    assert repaired is not None
+    assert "fair reconciliation" in repaired["response"].casefold()
+    assert "established contradiction" in repaired["response"].casefold()
+
+
+def test_complete_source_contradiction_answer_is_preserved():
+    answer = build_source_contradiction_method_answer()
+    assert enforce_source_contradiction_response_contract(
+        CONTRADICTION_QUESTION, answer
+    ) is None
+
+
+def test_unrelated_question_is_not_rewritten_by_archive_evidence_contract():
+    unrelated = "How can a community improve its governance?"
+    assert not is_archive_evidence_insufficiency_question(unrelated)
+    assert enforce_archive_evidence_insufficiency_response(
+        unrelated, GENERIC_FAILURE
+    ) is None
+
+
+
+def test_shared_terminal_boundary_repairs_t4_generic_failure_after_composition():
+    payload = {"response": GENERIC_FAILURE, "answer": GENERIC_FAILURE}
+    result = apply_terminal_response_contract(T4_QUESTION, payload)
+    assert "original t4 codex governs" in result["response"].casefold()
+    assert result["answer"] == result["response"]
+    # The terminal contract must preserve the substantive T4 baseline.
+    # A separate recovery receipt is only required when this boundary itself
+    # performs the repair; an earlier deterministic recovery need not be relabeled.
+    assert result.get("gold_star_admission") is not True
+
+
+def test_shared_terminal_boundary_repairs_evidence_generic_failure_after_composition():
+    payload = {"response": GENERIC_FAILURE, "answer": GENERIC_FAILURE}
+    result = apply_terminal_response_contract(EVIDENCE_QUESTION, payload)
+    answer = result["response"].casefold()
+    assert "directly establishes" in answer
+    assert "remains unknown" in answer
+    assert "failed search" in answer
+    assert result["answer"] == result["response"]
+    gate = result["archive_evidence_insufficiency_terminal_gate"]
+    assert gate["status"] == "deterministic_baseline_restored"
+    assert gate["gold_star_admission"] is False
+
+
+def test_shared_terminal_boundary_preserves_complete_t4_provider_answer():
+    answer = build_t4_source_precedence_answer()
+    result = apply_terminal_response_contract(
+        T4_QUESTION, {"response": answer, "answer": answer}
+    )
+    assert result["response"] == answer
+    assert "t4_source_precedence_terminal_gate" not in result
+
+
+def test_shared_terminal_boundary_does_not_touch_safety_interrupt():
+    payload = {"intent": "SAFETY_INTERRUPT", "response": GENERIC_FAILURE}
+    result = apply_terminal_response_contract(T4_QUESTION, payload)
+    assert result == payload

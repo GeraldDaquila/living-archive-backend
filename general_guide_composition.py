@@ -175,6 +175,14 @@ from source_contradiction_response_contract import (
 )
 from constitutional_source_precedence_contract import (
     enforce_t4_source_precedence_response,
+    is_t4_source_precedence_question,
+)
+from source_contradiction_response_contract import (
+    is_source_contradiction_method_question,
+)
+from archive_evidence_insufficiency_contract import (
+    is_archive_evidence_insufficiency_question,
+    enforce_archive_evidence_insufficiency_response,
 )
 from source_attribution_correction_contract import (
     is_source_attribution_correction_question,
@@ -5818,6 +5826,8 @@ def _append_archive_cosmology_evidence_continuation(
 def enforce_response_contracts(question: str, response: str) -> str:
     """Validate question-specific answer obligations at the final runtime boundary."""
     candidate = _sanitize_candidate(response)
+
+
     # Source-method and constitutional-source questions are answerable public tasks.
     # A retrieval/answerability miss must not degrade into a generic rephrase request.
     source_contradiction_repair = enforce_source_contradiction_response_contract(
@@ -6770,6 +6780,43 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
         finalized["doorway_omission_reason"] = (
             "no_independently_verified_source_attribution_correction_resource"
         )
+
+    # Calibration Set 2 answer floors run after all provider, cache, deterministic
+    # recovery, and generic response mutations. LLM enrichment survives only if
+    # it satisfies the complete task-specific floor.
+    terminal_text = str(finalized.get("response") or finalized.get("answer") or "")
+    terminal_repair = None
+    if is_t4_source_precedence_question(question):
+        terminal_repair = enforce_t4_source_precedence_response(question, terminal_text)
+        repair_key = "t4_source_precedence_terminal_gate"
+    elif is_source_contradiction_method_question(question):
+        terminal_repair = enforce_source_contradiction_response_contract(question, terminal_text)
+        repair_key = "source_contradiction_terminal_gate"
+    elif is_archive_evidence_insufficiency_question(question):
+        terminal_repair = enforce_archive_evidence_insufficiency_response(question, terminal_text)
+        repair_key = "archive_evidence_insufficiency_terminal_gate"
+    else:
+        repair_key = ""
+
+    if terminal_repair is not None:
+        finalized = dict(finalized)
+        finalized["response"] = terminal_repair["response"]
+        if "answer" in finalized:
+            finalized["answer"] = terminal_repair["response"]
+        finalized[repair_key] = {
+            "status": "deterministic_baseline_restored",
+            "reason": terminal_repair.get("reason"),
+            "provider_candidate_admitted": False,
+            "gold_star_admission": False,
+        }
+        provenance = finalized.get("response_provenance")
+        provenance = dict(provenance) if isinstance(provenance, dict) else {}
+        provenance.update({
+            "class": "deterministic_recovery",
+            "provider": terminal_repair.get("provider"),
+            "model": terminal_repair.get("model"),
+        })
+        finalized["response_provenance"] = provenance
 
     # Navigation-suppression flags affect only optional doorway rendering;
     # they do not alter or bypass the validated substantive answer.
