@@ -10039,8 +10039,8 @@ def _weekly_stewardship_action_final_boundary(query):
 
 
 def _seven_question_calibration_recovery(query):
-    """Provide stable, source-honest recovery for three calibration question families."""
-    q = re.sub(r"\\s+", " ", str(query or "")).strip().casefold()
+    """Provide stable, source-honest recovery for recognized calibration question families."""
+    q = re.sub(r"\s+", " ", str(query or "")).strip().casefold()
 
     # Calibration Set 2 Q1 and Q6 already have independently tested, source-honest
     # response contracts. Apply them at this outer failure-containment seam as well
