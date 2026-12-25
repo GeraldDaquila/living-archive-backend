@@ -14,7 +14,7 @@
     "visitor_query": "How can an organization protect people who challenge leadership decisions from retaliation or exclusion?",
     "visitor_route": "POST /api/query — Living Archive Guide visitor-facing Search response",
     "evidence_ref": "User-supplied production screenshot image(20261225-011132).webp (SHA-256 0a0224fec58490ecd17ea14ce17bbf42bd9269978061709541ed61e290610952); exact application commit 31f0ae4da76cff431c5f98b802e665e92bb6ab84; primary Render deployment dep-dcmfi3c9v7es73896t30; mirror Render deployment dep-dcmfi3c9v7es73896smg; POST /api/query.",
-    "registry_source_sha": "31f0ae4da76cff431c5f98b802e665e92bb6ab84",
+    "registry_source_sha": "78867a889bed5ff5572784ac29f34216068a3732",
     "projection_sha": "9b3aca069f563f04b7f9e52d6af0577e20fb1ee5"
   },
   "stage2_outcome_acceptance": {
@@ -27,7 +27,7 @@
     "accepted_environment": "production-primary",
     "accepted_visitor_query": "How can an organization protect people who challenge leadership decisions from retaliation or exclusion?",
     "accepted_visitor_route": "POST /api/query — Living Archive Guide visitor-facing Search response",
-    "accepted_registry_source_sha": "31f0ae4da76cff431c5f98b802e665e92bb6ab84",
+    "accepted_registry_source_sha": "78867a889bed5ff5572784ac29f34216068a3732",
     "accepted_projection_sha": "9b3aca069f563f04b7f9e52d6af0577e20fb1ee5",
     "outcome_notes": "Gerald explicitly authorized elevation of all seven responses on 2026-12-25 after reviewing the exact production visitor screenshots. The primary and USE2-Mirror deployments were independently verified on the same application commit. Admission grants bounded same-theme structural-learning authority only. It does not grant exact-answer authority, deterministic fallback, doorway authority, or a display serial. The screenshots do not establish request-correlated Gold Star selection/application telemetry; no such attribution is claimed."
   }
