@@ -75,9 +75,9 @@ def restore_calibration_set_two_transport(
     provenance = payload.get("response_provenance")
     expected_providers = {
         "t4_source_precedence_terminal_gate": "bounded_t4_source_precedence_contract",
-        "source_contradiction_terminal_gate": "bounded_source_contradiction_contract",
+        "source_contradiction_terminal_gate": "bounded_source_contradiction_method_contract",
         "archive_evidence_insufficiency_terminal_gate": "bounded_archive_evidence_insufficiency_contract",
-        "calibration_set_two_terminal_gate": "bounded_calibration_set_two_contract",
+        "calibration_set_two_terminal_gate": "calibration_set_two_bounded_response_contract",
     }
     provenance_confirms_recovery = (
         isinstance(provenance, dict)
