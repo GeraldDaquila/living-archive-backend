@@ -27,8 +27,8 @@ T4_QUESTION = (
     "discrepancy be handled?"
 )
 EVIDENCE_QUESTION = (
-    "When the Living Archive does not contain enough evidence to answer whether "
-    "a question confidently, what should USE do—and what should it avoid doing?"
+    "When the Living Archive does not contain enough evidence to answer a visitor’s "
+    "question confidently, what should USE do—and what should it avoid doing?"
 )
 CONTRADICTION_QUESTION = (
     "What should the Guide check before calling two source passages contradictory?"
