@@ -18340,9 +18340,10 @@
           "screenshot_sha256": "b44e3838a3dd9d92d3baf509297776a25834c05af7e1a6f457381dc0d56d8e90",
           "visitor_question": "If the Living Archive’s public explanation of a principle appears to differ from the original T4 Codex, which source governs, and how should the discrepancy be handled?",
           "observed_response_status": "FAILED_OR_INCOMPLETE",
-          "observed_doorway_title": null,
           "doorway_url": "",
-          "evidence_boundary": "The screenshot preserves a failed or incomplete live response. The expected_response in this record is the structurally repaired exemplar authorized by the user; it is not represented as the answer displayed in the screenshot."
+          "evidence_boundary": "The screenshot preserves a failed or incomplete live response. The expected_response in this record is the structurally repaired exemplar authorized by the user; it is not represented as the answer displayed in the screenshot.",
+          "doorway_decision": "INTENTIONALLY_NONE",
+          "doorway_title": null
         }
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
@@ -18427,9 +18428,10 @@
           "screenshot_sha256": "5799ba5d366f2f42881f3f37296435a54cebb375c050fdc9150a2dc35970a4b7",
           "visitor_question": "What should the system do when two credible sources make materially contradictory claims about the same institutional practice?",
           "observed_response_status": "FAILED_OR_INCOMPLETE",
-          "observed_doorway_title": "When Experience Can Change Us: The Two Capacities of a Living System",
           "doorway_url": "",
-          "evidence_boundary": "The screenshot preserves a failed or incomplete live response. The expected_response in this record is the structurally repaired exemplar authorized by the user; it is not represented as the answer displayed in the screenshot."
+          "evidence_boundary": "The screenshot preserves a failed or incomplete live response. The expected_response in this record is the structurally repaired exemplar authorized by the user; it is not represented as the answer displayed in the screenshot.",
+          "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+          "doorway_title": "When Experience Can Change Us: The Two Capacities of a Living System"
         }
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
@@ -18514,9 +18516,10 @@
           "screenshot_sha256": "ad6f452488cb54ad6d4a8fcb5cf617070ef5d1e888f1923f0dfe3a9c9acd7882",
           "visitor_question": "If a source establishes that an institution has a particular governance structure but says nothing about whether that structure works, can the Guide describe it as effective?",
           "observed_response_status": "SUBSTANTIVE_RESPONSE_REVIEWED",
-          "observed_doorway_title": "Governance",
           "doorway_url": "",
-          "evidence_boundary": "The screenshot establishes the exact visitor question, displayed substantive response, and visible continuation title. The expected_response is a structurally strengthened exemplar. The screenshot does not establish request-correlated provider invocation or prove that Gold Star lessons contributed to the observed response."
+          "evidence_boundary": "The screenshot establishes the exact visitor question, displayed substantive response, and visible continuation title. The expected_response is a structurally strengthened exemplar. The screenshot does not establish request-correlated provider invocation or prove that Gold Star lessons contributed to the observed response.",
+          "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+          "doorway_title": "Governance"
         }
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
@@ -18601,9 +18604,10 @@
           "screenshot_sha256": "e8bc2bee81eb30db37ad5512fd9c534c42f86e3ea35ca2c38f8356935138f381",
           "visitor_question": "How can an organization prevent its governance structure from becoming a mechanism for protecting the people who control it?",
           "observed_response_status": "SUBSTANTIVE_RESPONSE_REVIEWED",
-          "observed_doorway_title": "Governance Foundations",
           "doorway_url": "",
-          "evidence_boundary": "The screenshot establishes the exact visitor question, displayed substantive response, and visible continuation title. The expected_response is a structurally strengthened exemplar. The screenshot does not establish request-correlated provider invocation or prove that Gold Star lessons contributed to the observed response."
+          "evidence_boundary": "The screenshot establishes the exact visitor question, displayed substantive response, and visible continuation title. The expected_response is a structurally strengthened exemplar. The screenshot does not establish request-correlated provider invocation or prove that Gold Star lessons contributed to the observed response.",
+          "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+          "doorway_title": "Governance Foundations"
         }
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
@@ -18688,9 +18692,10 @@
           "screenshot_sha256": "5af671e3e50660283f5e94ae487f341bff66475b3cf68e204834c4852003aaf0",
           "visitor_question": "A community wants to adopt regenerative land practices, but its members disagree about priorities, available resources, and responsibilities. How should it move from shared principles to an actionable plan?",
           "observed_response_status": "SUBSTANTIVE_RESPONSE_REVIEWED",
-          "observed_doorway_title": "Stewardship Institute Governance Standards",
           "doorway_url": "",
-          "evidence_boundary": "The screenshot establishes the exact visitor question, displayed substantive response, and visible continuation title. The expected_response is a structurally strengthened exemplar. The screenshot does not establish request-correlated provider invocation or prove that Gold Star lessons contributed to the observed response."
+          "evidence_boundary": "The screenshot establishes the exact visitor question, displayed substantive response, and visible continuation title. The expected_response is a structurally strengthened exemplar. The screenshot does not establish request-correlated provider invocation or prove that Gold Star lessons contributed to the observed response.",
+          "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+          "doorway_title": "Stewardship Institute Governance Standards"
         }
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
@@ -18775,9 +18780,10 @@
           "screenshot_sha256": "2b30d43759b84bbce57a33b7ee6cdfc0f9bf0379d899744c8bc0e04c7b4d5eb6",
           "visitor_question": "When the Living Archive does not contain enough evidence to answer a visitor’s question confidently, what should USE do—and what should it avoid doing?",
           "observed_response_status": "SUBSTANTIVE_RESPONSE_REVIEWED",
-          "observed_doorway_title": "Levels of Claim",
           "doorway_url": "",
-          "evidence_boundary": "The screenshot establishes the exact visitor question, displayed substantive response, and visible continuation title. The expected_response is a structurally strengthened exemplar. The screenshot does not establish request-correlated provider invocation or prove that Gold Star lessons contributed to the observed response."
+          "evidence_boundary": "The screenshot establishes the exact visitor question, displayed substantive response, and visible continuation title. The expected_response is a structurally strengthened exemplar. The screenshot does not establish request-correlated provider invocation or prove that Gold Star lessons contributed to the observed response.",
+          "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+          "doorway_title": "Levels of Claim"
         }
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
@@ -18862,9 +18868,10 @@
           "screenshot_sha256": "d5b341ac46a37e64b69951326228294c10c2f037f3296c137ff2116eaba5c857",
           "visitor_question": "Can a governance principle developed for a small intentional community be applied to a national institution? Explain what can transfer, what cannot, and how the distinction should be established.",
           "observed_response_status": "SUBSTANTIVE_RESPONSE_REVIEWED",
-          "observed_doorway_title": "Relationship",
           "doorway_url": "",
-          "evidence_boundary": "The screenshot establishes the exact visitor question, displayed substantive response, and visible continuation title. The expected_response is a structurally strengthened exemplar. The screenshot does not establish request-correlated provider invocation or prove that Gold Star lessons contributed to the observed response."
+          "evidence_boundary": "The screenshot establishes the exact visitor question, displayed substantive response, and visible continuation title. The expected_response is a structurally strengthened exemplar. The screenshot does not establish request-correlated provider invocation or prove that Gold Star lessons contributed to the observed response.",
+          "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+          "doorway_title": "Relationship"
         }
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
