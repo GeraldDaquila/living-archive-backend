@@ -175,6 +175,14 @@ from source_contradiction_response_contract import (
 )
 from constitutional_source_precedence_contract import (
     enforce_t4_source_precedence_response,
+    is_t4_source_precedence_question,
+)
+from source_contradiction_response_contract import (
+    is_source_contradiction_method_question,
+)
+from archive_evidence_insufficiency_contract import (
+    is_archive_evidence_insufficiency_question,
+    enforce_archive_evidence_insufficiency_response,
 )
 from source_attribution_correction_contract import (
     is_source_attribution_correction_question,
@@ -5818,16 +5826,23 @@ def _append_archive_cosmology_evidence_continuation(
 def enforce_response_contracts(question: str, response: str) -> str:
     """Validate question-specific answer obligations at the final runtime boundary."""
     candidate = _sanitize_candidate(response)
-    # Source-method and constitutional-source questions are answerable public tasks.
-    # A retrieval/answerability miss must not degrade into a generic rephrase request.
-    source_contradiction_repair = enforce_source_contradiction_response_contract(
-        question, candidate
-    )
-    if source_contradiction_repair is not None:
-        candidate = _sanitize_candidate(source_contradiction_repair["response"])
-    t4_precedence_repair = enforce_t4_source_precedence_response(question, candidate)
-    if t4_precedence_repair is not None:
-        candidate = _sanitize_candidate(t4_precedence_repair["response"])
+
+    # These three calibration families have terminal, question-scoped answer
+    # contracts. Resolve them before unrelated downstream contracts can replace
+    # a valid answer or raise an unrelated failure. The LLM candidate is retained
+    # only when it meets the complete floor; otherwise the bounded baseline wins.
+    if is_t4_source_precedence_question(question):
+        repair = enforce_t4_source_precedence_response(question, candidate)
+        return _sanitize_candidate(repair["response"]) if repair is not None else candidate
+
+    if is_source_contradiction_method_question(question):
+        repair = enforce_source_contradiction_response_contract(question, candidate)
+        return _sanitize_candidate(repair["response"]) if repair is not None else candidate
+
+    if is_archive_evidence_insufficiency_question(question):
+        repair = enforce_archive_evidence_insufficiency_response(question, candidate)
+        return _sanitize_candidate(repair["response"]) if repair is not None else candidate
+
     reasoning_family_report = evaluate_reasoning_family_classification_response(question, candidate)
     if reasoning_family_report.get("applies") and not reasoning_family_report.get("passed"):
         candidate = build_reasoning_family_classification_recovery()
