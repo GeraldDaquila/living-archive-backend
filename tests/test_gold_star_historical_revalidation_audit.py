@@ -55,6 +55,13 @@ def test_historical_batch_audit_distinguishes_snapshot_from_current_registry():
     post_snapshot_activations = {
         "general-guide-act-responsibly-without-whole-system-model-2026-12-06",
         "general-guide-decentralization-stewardship-accountability-gold-star-2026-12-07",
+        "general-guide-nonprofit-accountability-protocol-20-person-2026-12-25",
+        "general-guide-leadership-disagreement-affected-people-final-authority-2026-12-25",
+        "general-guide-repeated-accountability-noncompliance-enforcement-2026-12-25",
+        "general-guide-protecting-dissent-from-leadership-retaliation-2026-12-25",
+        "general-guide-measuring-accountability-effectiveness-2026-12-25",
+        "general-guide-living-archive-accountability-source-grounding-2026-12-25",
+        "general-guide-30-day-accountability-framework-small-organization-2026-12-25",
     }
     general_purpose_runtime_transfer = [
         record for record in approved
