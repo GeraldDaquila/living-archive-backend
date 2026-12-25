@@ -1,0 +1,84 @@
+"""Regression tests for calibration-set-2 source authority and contradiction recovery."""
+from constitutional_source_precedence_contract import (
+    build_t4_source_precedence_answer,
+    enforce_t4_source_precedence_response,
+    is_t4_source_precedence_question,
+)
+from source_contradiction_response_contract import (
+    enforce_source_contradiction_response_contract,
+    is_source_contradiction_method_question,
+)
+import general_guide_composition as guide
+
+
+T4_QUESTION = (
+    "If the Living Archive’s public explanation of a principle appears to differ "
+    "from the original T4 Codex, which source governs, and how should the discrepancy be handled?"
+)
+CONFLICT_QUESTION = (
+    "What should the system do when two credible sources make materially "
+    "contradictory claims about the same institutional practice?"
+)
+
+
+def test_t4_precedence_question_is_recognized():
+    assert is_t4_source_precedence_question(T4_QUESTION)
+
+
+def test_t4_answer_states_source_hierarchy_and_traceable_correction():
+    answer = build_t4_source_precedence_answer()
+    assert "original T4 Codex governs" in answer
+    assert "translation layer" in answer
+    assert "exact T4 passage" in answer
+    assert "substantive contradiction" in answer
+    assert "record the change" in answer
+    assert enforce_t4_source_precedence_response(T4_QUESTION, answer) is None
+
+
+def test_t4_generic_abstention_is_repaired_at_output_contract():
+    failed = "The Guide could not provide an answer that met its response standards. Please try rephrasing your question."
+    repaired = enforce_t4_source_precedence_response(T4_QUESTION, failed)
+    assert repaired is not None
+    assert repaired["provider"] == "bounded_t4_source_precedence_contract"
+    assert "original T4 Codex governs" in repaired["response"]
+
+
+def test_t4_contract_does_not_capture_unrelated_questions():
+    assert enforce_t4_source_precedence_response(
+        "What is a codex?", "A codex is a book or manuscript."
+    ) is None
+
+
+def test_two_credible_sources_question_is_recognized():
+    assert is_source_contradiction_method_question(CONFLICT_QUESTION)
+
+
+def test_two_credible_sources_incomplete_response_is_repaired():
+    failed = (
+        "That response was incomplete: it announced an explanation or set of "
+        "distinctions without delivering enough of the promised content. "
+        "Please ask me to continue so I can provide the missing explanation."
+    )
+    repaired = enforce_source_contradiction_response_contract(CONFLICT_QUESTION, failed)
+    assert repaired is not None
+    answer = repaired["response"].casefold()
+    for required in (
+        "preserve", "provenance", "meaning", "scope", "counterevidence",
+        "alternative explanations", "fair reconciliation", "unresolved",
+        "what evidence", "general critical-reading checks",
+    ):
+        assert required in answer
+
+
+def test_both_repairs_are_wired_into_shared_composition_boundary():
+    t4_failed = "The Guide could not provide an answer that met its response standards."
+    t4_answer = guide.enforce_response_contracts(T4_QUESTION, t4_failed)
+    assert "original T4 Codex governs" in t4_answer
+
+    conflict_failed = (
+        "That response was incomplete: it announced an explanation or set of "
+        "distinctions without delivering enough of the promised content."
+    )
+    conflict_answer = guide.enforce_response_contracts(CONFLICT_QUESTION, conflict_failed)
+    assert "counterevidence" in conflict_answer.casefold()
+    assert "unresolved" in conflict_answer.casefold()
