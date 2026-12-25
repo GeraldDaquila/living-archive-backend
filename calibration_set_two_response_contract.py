@@ -1,7 +1,7 @@
 """Question-specific quality recovery for Calibration Set 2 questions 3–5 and 7.
 
 This is a Stage 1 response-integrity contract. It does not create Gold Star
-admission, exact-answer authority, registry membership, or transfer authority.
+admission, exact-answer authority, registry membership, Gold Star fallback eligibility, or transfer authority.
 A complete provider answer is preserved; only a failed/incomplete answer is
 replaced by the bounded response for its own calibration question.
 """
