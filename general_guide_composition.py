@@ -6307,6 +6307,37 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
 
     payload = _normalize_visitor_response_payload(payload)
 
+    # T4 source precedence is a constitutional boundary. Apply its bounded
+    # deterministic recovery before unrelated terminal contracts can return
+    # early, so a failed upstream envelope cannot bypass the T4 answer floor.
+    # This does not certify canon or admit a Gold Star; it only restores the
+    # question-specific baseline when the current answer fails its validator.
+    if is_t4_source_precedence_question(question):
+        t4_terminal_text = str(payload.get("response") or payload.get("answer") or "").strip()
+        t4_terminal_repair = enforce_t4_source_precedence_response(
+            question, t4_terminal_text
+        )
+        if t4_terminal_repair is not None:
+            payload = dict(payload)
+            payload["response"] = t4_terminal_repair["response"]
+            if "answer" in payload:
+                payload["answer"] = t4_terminal_repair["response"]
+            payload["t4_source_precedence_terminal_gate"] = {
+                "status": "deterministic_baseline_restored",
+                "reason": t4_terminal_repair.get("reason"),
+                "provider_candidate_admitted": False,
+                "gold_star_admission": False,
+            }
+            provenance = payload.get("response_provenance")
+            provenance = dict(provenance) if isinstance(provenance, dict) else {}
+            provenance.update({
+                "class": "deterministic_recovery",
+                "provider": t4_terminal_repair.get("provider"),
+                "model": t4_terminal_repair.get("model"),
+            })
+            payload["response_provenance"] = provenance
+            return payload
+
     # Preserve a validated four-dimension integration recovery across later
     # generic composition contracts. The shared response floor has already
     # validated its bounded task-fit requirements and explicitly marks it as
