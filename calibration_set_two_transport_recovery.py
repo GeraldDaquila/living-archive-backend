@@ -14,58 +14,78 @@ from typing import Any
 def restore_calibration_set_two_transport(
     question: Any, payload: Any, status_code: int
 ) -> tuple[Any, int]:
-    if not isinstance(payload, dict):
-        return payload, int(status_code)
+    """Restore a failed HTTP envelope only for a validated Set 2 question family.
 
-    gate_contracts = (
+    The question-family matcher is the authority for scope. The same family
+    validator either accepts the final text or supplies its deterministic
+    baseline; the supplied baseline is validated again before transport status
+    changes. A stale/missing intermediate receipt cannot suppress a valid
+    terminal repair, and no provider candidate or Gold Star admission is made.
+    """
+    try:
+        current_status = int(status_code)
+    except (TypeError, ValueError):
+        return payload, status_code
+    if not isinstance(payload, dict) or current_status < 400:
+        return payload, current_status
+
+    families = (
         (
             "t4_source_precedence_terminal_gate",
             "constitutional_source_precedence_contract",
+            "is_t4_source_precedence_question",
             "enforce_t4_source_precedence_response",
         ),
         (
             "source_contradiction_terminal_gate",
             "source_contradiction_response_contract",
+            "is_source_contradiction_method_question",
             "enforce_source_contradiction_response_contract",
         ),
         (
             "archive_evidence_insufficiency_terminal_gate",
             "archive_evidence_insufficiency_contract",
+            "is_archive_evidence_insufficiency_question",
             "enforce_archive_evidence_insufficiency_response",
         ),
         (
             "calibration_set_two_terminal_gate",
             "calibration_set_two_response_contract",
+            "is_calibration_set_two_remaining_question",
             "enforce_calibration_set_two_remaining_response",
         ),
     )
 
     selected = None
-    for gate_key, module_name, validator_name in gate_contracts:
-        gate = payload.get(gate_key)
-        if (
-            isinstance(gate, dict)
-            and gate.get("status") == "deterministic_baseline_restored"
-            and gate.get("provider_candidate_admitted") is False
-            and gate.get("gold_star_admission") is False
-        ):
-            selected = (gate_key, module_name, validator_name)
+    for gate_key, module_name, matcher_name, validator_name in families:
+        module = __import__(module_name, fromlist=[matcher_name, validator_name])
+        matcher = getattr(module, matcher_name)
+        if matcher(question):
+            selected = (gate_key, module, validator_name)
             break
-
     if selected is None:
-        return payload, int(status_code)
+        return payload, current_status
 
-    response = str(payload.get("response") or payload.get("answer") or "").strip()
-    if not response:
-        return payload, int(status_code)
-
-    gate_key, module_name, validator_name = selected
-    module = __import__(module_name, fromlist=[validator_name])
+    gate_key, module, validator_name = selected
     validator = getattr(module, validator_name)
-    # A terminal gate is not enough on its own: independently confirm that the
-    # final serialized text now passes the same question-specific contract.
-    if validator(question, response) is not None:
-        return payload, int(status_code)
+    response = str(payload.get("response") or payload.get("answer") or "").strip()
+    repair = validator(question, response)
+    if isinstance(repair, dict):
+        response = str(repair.get("response") or "").strip()
+        if not response:
+            return payload, current_status
+        # Validate the deterministic replacement independently, not merely the
+        # fact that the family contract offered a repair.
+        if validator(question, response) is not None:
+            return payload, current_status
+        recovery_source = "question_family_deterministic_baseline"
+    elif repair is None:
+        # The final answer already satisfies the family-specific contract.
+        if not response:
+            return payload, current_status
+        recovery_source = "question_family_validated_final_answer"
+    else:
+        return payload, current_status
 
     restored = dict(payload)
     restored["ok"] = True
@@ -80,7 +100,8 @@ def restore_calibration_set_two_transport(
         "status": "recovered",
         "answer_recovered": True,
         "recovery_kind": "calibration_set_two_answer",
-        "recovery_source": gate_key,
+        "recovery_source": recovery_source,
+        "question_family_gate": gate_key,
         "http_status_restored": True,
         "semantic_certification": False,
         "canonical_attribution": False,
