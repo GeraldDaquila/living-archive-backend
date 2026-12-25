@@ -67,7 +67,24 @@ def restore_calibration_set_two_transport(
 
     gate_key, module, validator_name = selected
     gate = payload.get(gate_key)
-    if not isinstance(gate, dict) or gate.get("status") != "deterministic_baseline_restored":
+    gate_confirms_recovery = (
+        isinstance(gate, dict)
+        and gate.get("status") == "deterministic_baseline_restored"
+        and gate.get("gold_star_admission") is False
+    )
+    provenance = payload.get("response_provenance")
+    expected_providers = {
+        "t4_source_precedence_terminal_gate": "bounded_t4_source_precedence_contract",
+        "source_contradiction_terminal_gate": "bounded_source_contradiction_contract",
+        "archive_evidence_insufficiency_terminal_gate": "bounded_archive_evidence_insufficiency_contract",
+        "calibration_set_two_terminal_gate": "bounded_calibration_set_two_contract",
+    }
+    provenance_confirms_recovery = (
+        isinstance(provenance, dict)
+        and provenance.get("class") == "deterministic_recovery"
+        and provenance.get("provider") == expected_providers.get(gate_key)
+    )
+    if not (gate_confirms_recovery or provenance_confirms_recovery):
         return payload, current_status
 
     validator = getattr(module, validator_name)
