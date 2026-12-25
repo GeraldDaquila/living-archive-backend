@@ -17617,7 +17617,7 @@
         "related_benchmark_ids": []
       },
       "numbering_status": "UNASSIGNED",
-      "numbering_unassigned_reason_code": "NO_DISPLAY_SERIAL_AUTHORIZED",
+      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
       "numbering_unassigned_reason": "The user authorized Gold Star elevation and registry admission but did not separately authorize allocation of a human-facing display serial. Gold Star identity is the benchmark_id; no serial is inferred."
     },
     {
@@ -17730,7 +17730,7 @@
         "related_benchmark_ids": []
       },
       "numbering_status": "UNASSIGNED",
-      "numbering_unassigned_reason_code": "NO_DISPLAY_SERIAL_AUTHORIZED",
+      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
       "numbering_unassigned_reason": "The user authorized Gold Star elevation and registry admission but did not separately authorize allocation of a human-facing display serial. Gold Star identity is the benchmark_id; no serial is inferred."
     },
     {
@@ -17844,7 +17844,7 @@
         "related_benchmark_ids": []
       },
       "numbering_status": "UNASSIGNED",
-      "numbering_unassigned_reason_code": "NO_DISPLAY_SERIAL_AUTHORIZED",
+      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
       "numbering_unassigned_reason": "The user authorized Gold Star elevation and registry admission but did not separately authorize allocation of a human-facing display serial. Gold Star identity is the benchmark_id; no serial is inferred."
     },
     {
@@ -17958,7 +17958,7 @@
         "related_benchmark_ids": []
       },
       "numbering_status": "UNASSIGNED",
-      "numbering_unassigned_reason_code": "NO_DISPLAY_SERIAL_AUTHORIZED",
+      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
       "numbering_unassigned_reason": "The user authorized Gold Star elevation and registry admission but did not separately authorize allocation of a human-facing display serial. Gold Star identity is the benchmark_id; no serial is inferred."
     },
     {
@@ -18072,7 +18072,7 @@
         "related_benchmark_ids": []
       },
       "numbering_status": "UNASSIGNED",
-      "numbering_unassigned_reason_code": "NO_DISPLAY_SERIAL_AUTHORIZED",
+      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
       "numbering_unassigned_reason": "The user authorized Gold Star elevation and registry admission but did not separately authorize allocation of a human-facing display serial. Gold Star identity is the benchmark_id; no serial is inferred."
     },
     {
@@ -18184,7 +18184,7 @@
         "related_benchmark_ids": []
       },
       "numbering_status": "UNASSIGNED",
-      "numbering_unassigned_reason_code": "NO_DISPLAY_SERIAL_AUTHORIZED",
+      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
       "numbering_unassigned_reason": "The user authorized Gold Star elevation and registry admission but did not separately authorize allocation of a human-facing display serial. Gold Star identity is the benchmark_id; no serial is inferred."
     },
     {
@@ -18298,7 +18298,7 @@
         "related_benchmark_ids": []
       },
       "numbering_status": "UNASSIGNED",
-      "numbering_unassigned_reason_code": "NO_DISPLAY_SERIAL_AUTHORIZED",
+      "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
       "numbering_unassigned_reason": "The user authorized Gold Star elevation and registry admission but did not separately authorize allocation of a human-facing display serial. Gold Star identity is the benchmark_id; no serial is inferred."
     }
   ],
