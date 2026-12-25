@@ -16,11 +16,10 @@ def restore_calibration_set_two_transport(
 ) -> tuple[Any, int]:
     """Restore a failed HTTP envelope only for a validated Set 2 question family.
 
-    The question-family matcher is the authority for scope. The same family
-    validator either accepts the final text or supplies its deterministic
-    baseline; the supplied baseline is validated again before transport status
-    changes. A stale/missing intermediate receipt cannot suppress a valid
-    terminal repair, and no provider candidate or Gold Star admission is made.
+    The question-family matcher is the authority for scope. The terminal gate
+    must explicitly record deterministic baseline restoration, and the final
+    text already present in the payload must independently pass the same family
+    validator. This function never invents or repairs answer text.
     """
     try:
         current_status = int(status_code)
@@ -67,25 +66,15 @@ def restore_calibration_set_two_transport(
         return payload, current_status
 
     gate_key, module, validator_name = selected
+    gate = payload.get(gate_key)
+    if not isinstance(gate, dict) or gate.get("status") != "deterministic_baseline_restored":
+        return payload, current_status
+
     validator = getattr(module, validator_name)
     response = str(payload.get("response") or payload.get("answer") or "").strip()
-    repair = validator(question, response)
-    if isinstance(repair, dict):
-        response = str(repair.get("response") or "").strip()
-        if not response:
-            return payload, current_status
-        # Validate the deterministic replacement independently, not merely the
-        # fact that the family contract offered a repair.
-        if validator(question, response) is not None:
-            return payload, current_status
-        recovery_source = "question_family_deterministic_baseline"
-    elif repair is None:
-        # The final answer already satisfies the family-specific contract.
-        if not response:
-            return payload, current_status
-        recovery_source = "question_family_validated_final_answer"
-    else:
+    if not response or validator(question, response) is not None:
         return payload, current_status
+    recovery_source = "question_family_validated_terminal_baseline"
 
     restored = dict(payload)
     restored["ok"] = True
