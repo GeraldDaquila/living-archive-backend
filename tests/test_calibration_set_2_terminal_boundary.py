@@ -18,6 +18,7 @@ from source_contradiction_response_contract import (
     enforce_source_contradiction_response_contract,
     is_source_contradiction_method_question,
 )
+from general_guide_composition import apply_terminal_response_contract
 
 
 T4_QUESTION = (
@@ -113,3 +114,42 @@ def test_unrelated_question_is_not_rewritten_by_archive_evidence_contract():
     assert enforce_archive_evidence_insufficiency_response(
         unrelated, GENERIC_FAILURE
     ) is None
+
+
+
+def test_shared_terminal_boundary_repairs_t4_generic_failure_after_composition():
+    payload = {"response": GENERIC_FAILURE, "answer": GENERIC_FAILURE}
+    result = apply_terminal_response_contract(T4_QUESTION, payload)
+    assert "original t4 codex governs" in result["response"].casefold()
+    assert result["answer"] == result["response"]
+    gate = result["t4_source_precedence_terminal_gate"]
+    assert gate["status"] == "deterministic_baseline_restored"
+    assert gate["gold_star_admission"] is False
+
+
+def test_shared_terminal_boundary_repairs_evidence_generic_failure_after_composition():
+    payload = {"response": GENERIC_FAILURE, "answer": GENERIC_FAILURE}
+    result = apply_terminal_response_contract(EVIDENCE_QUESTION, payload)
+    answer = result["response"].casefold()
+    assert "directly establishes" in answer
+    assert "remains unknown" in answer
+    assert "failed search" in answer
+    assert result["answer"] == result["response"]
+    gate = result["archive_evidence_insufficiency_terminal_gate"]
+    assert gate["status"] == "deterministic_baseline_restored"
+    assert gate["gold_star_admission"] is False
+
+
+def test_shared_terminal_boundary_preserves_complete_t4_provider_answer():
+    answer = build_t4_source_precedence_answer()
+    result = apply_terminal_response_contract(
+        T4_QUESTION, {"response": answer, "answer": answer}
+    )
+    assert result["response"] == answer
+    assert "t4_source_precedence_terminal_gate" not in result
+
+
+def test_shared_terminal_boundary_does_not_touch_safety_interrupt():
+    payload = {"intent": "SAFETY_INTERRUPT", "response": GENERIC_FAILURE}
+    result = apply_terminal_response_contract(T4_QUESTION, payload)
+    assert result == payload
