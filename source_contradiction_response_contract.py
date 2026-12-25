@@ -15,7 +15,7 @@ def is_source_contradiction_method_question(question: str) -> bool:
     """Recognize requests for checks before concluding that a source conflicts."""
     text = re.sub(r"\s+", " ", str(question or "")).strip().casefold()
     return bool(
-        re.search(r"\b(?:source|passage|document|text|claim|statement)\b", text)
+        re.search(r"\b(?:sources?|passages?|documents?|texts?|claims?|statements?)\b", text)
         and re.search(
             r"\b(?:contradict(?:ion|ory|s)?|inconsistent|inconsistency|conflict)\b",
             text,
