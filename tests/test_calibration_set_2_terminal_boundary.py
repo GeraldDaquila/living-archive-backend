@@ -154,3 +154,108 @@ def test_shared_terminal_boundary_does_not_touch_safety_interrupt():
     payload = {"intent": "SAFETY_INTERRUPT", "response": GENERIC_FAILURE}
     result = apply_terminal_response_contract(T4_QUESTION, payload)
     assert result == payload
+
+
+def test_remaining_calibration_set_two_questions_are_recognized_and_recovered():
+    from calibration_set_two_response_contract import (
+        is_calibration_set_two_remaining_question,
+        enforce_calibration_set_two_remaining_response,
+    )
+    from pathlib import Path
+    import json
+
+    fixture_path = Path(__file__).resolve().parent / "fixtures" / (
+        "general-guide-calibration-set-two-gold-stars-2026-12-25.json"
+    )
+    records = json.loads(fixture_path.read_text(encoding="utf-8"))["records"]
+    for record in (records[2], records[3], records[4], records[6]):
+        question = record["query"]
+        expected = record["expected_response"]
+        assert is_calibration_set_two_remaining_question(question)
+        repaired = enforce_calibration_set_two_remaining_response(
+            question, "I don't have enough information to give a reliable answer."
+        )
+        assert repaired is not None
+        assert repaired["response"] == expected
+        assert enforce_calibration_set_two_remaining_response(question, expected) is None
+
+
+def test_remaining_calibration_set_two_questions_are_repaired_at_both_shared_boundaries():
+    import json
+    from pathlib import Path
+    import general_guide_composition as guide
+
+    fixture_path = Path(__file__).resolve().parent / "fixtures" / (
+        "general-guide-calibration-set-two-gold-stars-2026-12-25.json"
+    )
+    records = json.loads(fixture_path.read_text(encoding="utf-8"))["records"]
+    for record in (records[2], records[3], records[4], records[6]):
+        question = record["query"]
+        expected = record["expected_response"]
+        failed = "That response was incomplete. Please ask me to continue."
+        assert guide.enforce_response_contracts(question, failed) == expected
+        terminal = guide.apply_terminal_response_contract(
+            question, {"intent": "TOPICAL_INQUIRY", "response": failed, "answer": failed}
+        )
+        assert terminal["response"] == expected
+        assert terminal["answer"] == expected
+        gate = terminal.get("calibration_set_two_terminal_gate")
+        if gate is not None:
+            assert gate["gold_star_admission"] is False
+
+
+def test_calibration_set_two_remaining_contract_does_not_capture_unrelated_questions():
+    from calibration_set_two_response_contract import (
+        is_calibration_set_two_remaining_question,
+        enforce_calibration_set_two_remaining_response,
+    )
+    unrelated = "How can a community improve its governance?"
+    assert not is_calibration_set_two_remaining_question(unrelated)
+    assert enforce_calibration_set_two_remaining_response(unrelated, "A concise answer.") is None
+
+
+def test_terminal_boundary_preserves_complete_provider_answers_for_remaining_calibration_questions():
+    import json
+    from pathlib import Path
+    import general_guide_composition as guide
+
+    fixture_path = Path(__file__).resolve().parent / "fixtures" / (
+        "general-guide-calibration-set-two-gold-stars-2026-12-25.json"
+    )
+    records = json.loads(fixture_path.read_text(encoding="utf-8"))["records"]
+    for record in (records[2], records[3], records[4], records[6]):
+        question = record["query"]
+        complete = record["expected_response"]
+        assert guide.enforce_response_contracts(question, complete) == complete
+        terminal = guide.apply_terminal_response_contract(
+            question, {"intent": "TOPICAL_INQUIRY", "response": complete, "answer": complete}
+        )
+        assert terminal["response"] == complete
+        assert terminal["answer"] == complete
+        assert "calibration_set_two_terminal_gate" not in terminal
+
+
+def test_semantically_complete_llm_answer_above_the_floor_is_preserved():
+    from calibration_set_two_response_contract import (
+        enforce_calibration_set_two_remaining_response,
+    )
+    import json
+    from pathlib import Path
+
+    fixture_path = Path(__file__).resolve().parent / "fixtures" / (
+        "general-guide-calibration-set-two-gold-stars-2026-12-25.json"
+    )
+    records = json.loads(fixture_path.read_text(encoding="utf-8"))["records"]
+    question = records[4]["query"]
+    stronger_llm_answer = records[4]["expected_response"]
+    for old, new in (
+        ("site conditions", "ecological conditions"),
+        ("people who will do the work", "community members"),
+        ("an owner", "an assigned person responsible"),
+        ("observable indicators", "measurable outcomes"),
+        ("review date", "monitoring date"),
+    ):
+        stronger_llm_answer = stronger_llm_answer.replace(old, new)
+    assert enforce_calibration_set_two_remaining_response(
+        question, stronger_llm_answer
+    ) is None

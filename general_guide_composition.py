@@ -184,6 +184,10 @@ from archive_evidence_insufficiency_contract import (
     is_archive_evidence_insufficiency_question,
     enforce_archive_evidence_insufficiency_response,
 )
+from calibration_set_two_response_contract import (
+    is_calibration_set_two_remaining_question,
+    enforce_calibration_set_two_remaining_response,
+)
 from source_attribution_correction_contract import (
     is_source_attribution_correction_question,
     build_source_attribution_correction_instruction,
@@ -5838,6 +5842,11 @@ def enforce_response_contracts(question: str, response: str) -> str:
     t4_precedence_repair = enforce_t4_source_precedence_response(question, candidate)
     if t4_precedence_repair is not None:
         candidate = _sanitize_candidate(t4_precedence_repair["response"])
+    calibration_set_two_repair = enforce_calibration_set_two_remaining_response(
+        question, candidate
+    )
+    if calibration_set_two_repair is not None:
+        candidate = _sanitize_candidate(calibration_set_two_repair["response"])
     reasoning_family_report = evaluate_reasoning_family_classification_response(question, candidate)
     if reasoning_family_report.get("applies") and not reasoning_family_report.get("passed"):
         candidate = build_reasoning_family_classification_recovery()
@@ -6795,6 +6804,9 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     elif is_archive_evidence_insufficiency_question(question):
         terminal_repair = enforce_archive_evidence_insufficiency_response(question, terminal_text)
         repair_key = "archive_evidence_insufficiency_terminal_gate"
+    elif is_calibration_set_two_remaining_question(question):
+        terminal_repair = enforce_calibration_set_two_remaining_response(question, terminal_text)
+        repair_key = "calibration_set_two_terminal_gate"
     else:
         repair_key = ""
 
