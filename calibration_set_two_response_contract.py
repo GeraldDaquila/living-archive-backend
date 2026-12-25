@@ -64,7 +64,7 @@ _FAMILIES = {
             (r"\b(?:affected|bear its effects|impacted)\b", r"\bpeople who will do the work\b", r"\bpeople who may bear\b", r"\bcommunity members\b"),
             (r"\bresources?\b", r"\bcapacity\b", r"\btime and funds\b"),
             (r"\b(?:owner|assigned person responsible|person responsible)\b", r"\bresponsib(?:le|ility)\b", r"\bassigned\b"),
-            (r"\bindicators?\b", r"\bmeasures?\b", r"\bmetrics?\b"),
+            (r"\bindicators?\b", r"\bmeasures?\b", r"\bmetrics?\b", r"\bmeasurable outcomes?\b"),
             (r"\b(?:review|monitoring) (?:date|schedule|process)\b", r"\bmonitor\b", r"\breassess\b"),
         ),
     },
