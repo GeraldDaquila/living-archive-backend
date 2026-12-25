@@ -61,6 +61,26 @@ def test_dec25_accountability_batch_has_seven_distinct_reviewed_admissions():
         ).hexdigest()
 
 
+def test_all_seven_are_loaded_as_structural_guidance_and_never_as_deterministic_fallback():
+    registry, _ = _canonical_packets()
+    records = {
+        item["benchmark_id"]: item
+        for item in registry["records"]
+        if item["benchmark_id"] in BATCH_IDS
+    }
+    loaded_ids = {item["id"] for item in lessons._LESSONS}
+    assert set(BATCH_IDS).issubset(loaded_ids)
+    for benchmark_id in BATCH_IDS:
+        record = records[benchmark_id]
+        contribution = lessons.active_quality_contribution(record["query"])
+        assert contribution is not None
+        assert contribution["benchmark_id"] == benchmark_id
+        assert contribution["authority_mode"] == "structural_guidance_only"
+        assert "expected_response" not in contribution
+        assert "doorway" not in contribution
+        assert lessons.deterministic_fallback_contribution(record["query"]) is None
+
+
 def test_living_archive_source_grounding_is_verified_at_article_level_not_promoted_to_t4_authority():
     registry, _ = _canonical_packets()
     record = next(
