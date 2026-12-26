@@ -18338,7 +18338,18 @@
         "source_ref": "image(20261226-031839).webp",
         "screenshot_sha256": "125860a3a980afc54a36f989668e358079d4b4e4efd6e10309f169deab77c2ab",
         "stage1_application_commit": "6a8a95c2860de43a71ad7a865ac90015db1650b6",
-        "evidence_boundary": "The screenshots establish the exact visitor questions, displayed answers, and visible Institutional Cornerstones continuation title. The canonical doorway URL is not independently verified. Screenshots do not establish request-correlated Gold Star selection/application telemetry."
+        "evidence_boundary": "The screenshots establish the exact visitor questions, displayed answers, and visible Institutional Cornerstones continuation title. The canonical doorway URL is not independently verified. Screenshots do not establish request-correlated Gold Star selection/application telemetry.",
+        "live_render_verification": {
+          "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+          "visitor_question": "Why does power change people, and what can institutions do to limit that effect?",
+          "screenshot_filename": "image(20261226-031839).webp",
+          "screenshot_sha256": "125860a3a980afc54a36f989668e358079d4b4e4efd6e10309f169deab77c2ab",
+          "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+          "doorway_title": "Institutional Cornerstones",
+          "doorway_url": "",
+          "doorway_verified_permalink": "",
+          "evidence_boundary": "User supplied the live visitor-facing Guide screenshot before Gold Star admission and explicitly approved this exact response. The screenshot establishes the visitor question, displayed answer, and visible continuation title. The canonical doorway URL is not independently verified. This evidence does not establish request-correlated Gold Star selection or application telemetry."
+        }
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
       "known_theme": "institutional power, accountability, safeguards, independent review",
@@ -18429,7 +18440,18 @@
         "source_ref": "image(20261226-031852).webp",
         "screenshot_sha256": "3d83f518779c6929d49265c9e959b6bda196a6a034df021c5e0a602eaa56e693",
         "stage1_application_commit": "6a8a95c2860de43a71ad7a865ac90015db1650b6",
-        "evidence_boundary": "The screenshots establish the exact visitor questions, displayed answers, and visible Institutional Cornerstones continuation title. The canonical doorway URL is not independently verified. Screenshots do not establish request-correlated Gold Star selection/application telemetry."
+        "evidence_boundary": "The screenshots establish the exact visitor questions, displayed answers, and visible Institutional Cornerstones continuation title. The canonical doorway URL is not independently verified. Screenshots do not establish request-correlated Gold Star selection/application telemetry.",
+        "live_render_verification": {
+          "status": "USER_SUPPLIED_PRE_ADMISSION_LIVE_VISITOR_SCREENSHOT_REVIEWED",
+          "visitor_question": "What safeguards can institutions use to constrain power?",
+          "screenshot_filename": "image(20261226-031852).webp",
+          "screenshot_sha256": "3d83f518779c6929d49265c9e959b6bda196a6a034df021c5e0a602eaa56e693",
+          "doorway_decision": "OBSERVED_UNVERIFIED_NOT_APPROVED",
+          "doorway_title": "Institutional Cornerstones",
+          "doorway_url": "",
+          "doorway_verified_permalink": "",
+          "evidence_boundary": "User supplied the live visitor-facing Guide screenshot before Gold Star admission and explicitly approved this exact response. The screenshot establishes the visitor question, displayed answer, and visible continuation title. The canonical doorway URL is not independently verified. This evidence does not establish request-correlated Gold Star selection or application telemetry."
+        }
       },
       "freeze_policy": "immutable_user_approved_gold_standard",
       "known_theme": "institutional power, accountability, safeguards, independent review",
@@ -18622,25 +18644,25 @@
     "gold_star_contract": "Gold Star means one thing only: a fully validated, frozen exemplar that actively contributes to adaptive learning. The canonical registry may retain non-Gold-Star evidence and candidate records, but they are excluded from the Gold Star count and runtime Gold Star authority."
   },
   "integrity_audit": {
-    "last_audit_date": "2026-12-25",
-    "approved_gold_star_count": 256,
-    "registry_record_count": 298,
-    "review_reconciliation": "256 approved records: 148 active runtime-transfer contributors and 108 approved non-runtime records; the seven December 25 accountability calibration Gold Stars are active bounded structural-learning contributors without exact-answer or deterministic-fallback authority.",
+    "last_audit_date": "2026-12-26",
+    "approved_gold_star_count": 258,
+    "registry_record_count": 300,
+    "review_reconciliation": "258 approved records: 150 active runtime-transfer contributors and 108 approved non-runtime records; the two December 26 institutional-power Gold Stars are bounded same-theme structural-learning contributors only, with no exact-answer authority, deterministic fallback, doorway authority, or display serial.",
     "numbered_gold_star_record_count": 40,
     "highest_assigned_gold_star_number": 95,
-    "numbering_reconciliation": "256 approved records; 40 assigned display serials; 216 explicitly UNASSIGNED.",
-    "unassigned_approved_gold_star_count": 216,
+    "numbering_reconciliation": "258 approved records; 40 assigned display serials; 218 explicitly UNASSIGNED.",
+    "unassigned_approved_gold_star_count": 218,
     "documented_numbering_gap_count": 0,
-    "active_quality_contributor_count": 148,
+    "active_quality_contributor_count": 150,
     "exact_query_only_successor_count": 1,
     "superseded_historical_reference_count": 1,
     "pending_approval_evidence_count": 0,
     "structural_candidates_pending_live_review": 0,
-    "last_approval": "Seven accountability calibration responses admitted on 2026-12-25 after owner review of exact production visitor screenshots and explicit Stage 2 elevation; bounded same-theme structural learning only; no exact-answer authority, deterministic fallback, doorway authority, or display serial.",
+    "last_approval": "Two institutional-power responses admitted on 2026-12-26 after owner review of exact production visitor screenshots and explicit Stage 2 elevation; bounded same-theme structural learning only; no exact-answer authority, deterministic fallback, doorway authority, or display serial.",
     "calibration_candidates_pending_user_review": 0,
     "approved_response_quality_exemplar_count": 107,
     "standalone_response_quality_exemplar_count": 105,
-    "active_runtime_contributor_count": 148
+    "active_runtime_contributor_count": 150
   },
   "numbering_policy": {
     "identity_key": "benchmark_id",
