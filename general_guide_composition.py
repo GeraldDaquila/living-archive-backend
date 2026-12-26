@@ -6404,6 +6404,12 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     # terminal boundary as well as in normal provider composition. Cached,
     # deterministic, and alternate routes can bypass compose(), so the response
     # must be repaired here before any generic response-floor adjudication.
+    from guide_institutional_power_task_contract import enforce_institutional_power_task_completion
+    payload = enforce_institutional_power_task_completion(question, payload)
+    terminal_response = str(
+        payload.get("response") or payload.get("answer") or ""
+    ).strip()
+
     payload = enforce_organizational_accountability_mechanism_candidate(
         question, payload
     )
