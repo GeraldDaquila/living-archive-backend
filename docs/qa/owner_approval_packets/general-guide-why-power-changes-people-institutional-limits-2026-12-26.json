@@ -23,7 +23,7 @@
     "timestamp": "2026-12-26T00:00:00Z",
     "accepted_application_sha": "6a8a95c2860de43a71ad7a865ac90015db1650b6",
     "accepted_build_id": "dep-dcnj1tvb9u1s73e0cp4g",
-    "accepted_evidence_ref": "User-reviewed screenshot image(20261226-031839).webp; SHA-256 125860a3a980afc54a36f989668e358079d4b4e4efd6e10309f169deab77c2ab.",
+    "accepted_evidence_ref": "User-supplied production screenshot image(20261226-031839).webp (SHA-256 125860a3a980afc54a36f989668e358079d4b4e4efd6e10309f169deab77c2ab); Stage 1 application commit 6a8a95c2860de43a71ad7a865ac90015db1650b6; primary and mirror Render deployments live on that commit.",
     "accepted_environment": "production-primary",
     "accepted_visitor_query": "Why does power change people, and what can institutions do to limit that effect?",
     "accepted_visitor_route": "POST /api/query — Living Archive Guide visitor-facing Search response",
