@@ -1419,6 +1419,30 @@
       "transfer_mode": "STRUCTURAL_DISCIPLINE_AND_QUALITY_FLOOR_ONLY",
       "quality_floor": "Future same-family responses must preserve the exemplar's demonstrated distinctions, balance, completeness, epistemic limits, and practical utility while composing a fresh answer grounded in the new question's facts and context.",
       "review_basis": "User-approved Gold Star elevation on 2026-12-25; exact visitor-facing screenshot preserved as immutable evidence."
+    },
+    {
+      "benchmark_id": "general-guide-why-power-changes-people-institutional-limits-2026-12-26",
+      "question": "Why does power change people, and what can institutions do to limit that effect?",
+      "reasoning_family": "power_effects_and_institutional_feedback",
+      "transferable_discipline": "Explain how authority changes incentives, dependence, and corrective feedback without treating abuse as inevitable; connect the diagnosis to safeguards that preserve challenge, traceability, and independent correction.",
+      "qualifying_context": "Questions about institutional power, leadership effects, dependence, feedback, safeguards, accountability, or how institutions can limit harmful effects of concentrated authority.",
+      "abstention_boundary": "Do not infer that power inevitably corrupts, present general safeguards as verified constitutional rules, or transfer the observed Institutional Cornerstones doorway without canonical URL verification. Do not transfer answer text or factual claims to a different question.",
+      "activation": "active_quality_contributor",
+      "transfer_mode": "STRUCTURAL_DISCIPLINE_AND_QUALITY_FLOOR_ONLY",
+      "quality_floor": "Future same-family responses must preserve the exemplar's demonstrated distinctions, balance, completeness, epistemic limits, and practical utility while composing a fresh answer grounded in the new question's facts and context.",
+      "review_basis": "User-approved Gold Star elevation on 2026-12-26; exact visitor-facing screenshot preserved as immutable evidence."
+    },
+    {
+      "benchmark_id": "general-guide-institutional-safeguards-constrain-power-2026-12-26",
+      "question": "What safeguards can institutions use to constrain power?",
+      "reasoning_family": "institutional_power_safeguards",
+      "transferable_discipline": "Constrain institutional power through proportionate limits, separated decision rights, recorded reasons, conflict controls, protected dissent, independent review, appeal, remedy, and practical tests of answerability.",
+      "qualifying_context": "Questions about institutional safeguards, delegated authority, separation of powers, conflict controls, protected dissent, independent review, appeal, remedy, or institutional answerability.",
+      "abstention_boundary": "Apply only to institutional-power and governance-safeguard reasoning. Adapt safeguards to context, impact, law, and institutional capacity. Do not present general recommendations as verified constitutional rules or transfer the observed doorway without canonical URL verification.",
+      "activation": "active_quality_contributor",
+      "transfer_mode": "STRUCTURAL_DISCIPLINE_AND_QUALITY_FLOOR_ONLY",
+      "quality_floor": "Future same-family responses must preserve the exemplar's demonstrated distinctions, balance, completeness, epistemic limits, and practical utility while composing a fresh answer grounded in the new question's facts and context.",
+      "review_basis": "User-approved Gold Star elevation on 2026-12-26; exact visitor-facing screenshot preserved as immutable evidence."
     }
   ]
 }
