@@ -6401,11 +6401,6 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     terminal_response = str(payload.get("response") or payload.get("answer") or "").strip()
 
     # Enforce the organizational-accountability task contract at the shared
-    # terminal boundary as well as in normal provider composition. Cached,
-    # deterministic, and alternate routes can bypass compose(), so the response
-    # must be repaired here before any generic response-floor adjudication.
-    from guide_institutional_power_task_contract import enforce_institutional_power_task_completion
-    payload = enforce_institutional_power_task_completion(question, payload)
     terminal_response = str(
         payload.get("response") or payload.get("answer") or ""
     ).strip()
@@ -6422,6 +6417,11 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     # deterministic, and alternate routes without changing source certification.
     from guide_practical_task_completion_contract import enforce_practical_task_completion
     payload = enforce_practical_task_completion(question, payload)
+    # Apply bounded institutional-power task fit last: the general practical
+    # completion contract can otherwise replace a specific recovery with a
+    # generic one. This remains a task-specific recovery, not Gold Star approval.
+    from guide_institutional_power_task_contract import enforce_institutional_power_task_completion
+    payload = enforce_institutional_power_task_completion(question, payload)
     terminal_response = str(
         payload.get("response") or payload.get("answer") or ""
     ).strip()
