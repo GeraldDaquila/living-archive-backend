@@ -6401,9 +6401,10 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     terminal_response = str(payload.get("response") or payload.get("answer") or "").strip()
 
     # Enforce the organizational-accountability task contract at the shared
-    # terminal boundary as well as in normal provider composition. Cached,
-    # deterministic, and alternate routes can bypass compose(), so the response
-    # must be repaired here before any generic response-floor adjudication.
+    terminal_response = str(
+        payload.get("response") or payload.get("answer") or ""
+    ).strip()
+
     payload = enforce_organizational_accountability_mechanism_candidate(
         question, payload
     )
@@ -6416,10 +6417,6 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     # deterministic, and alternate routes without changing source certification.
     from guide_practical_task_completion_contract import enforce_practical_task_completion
     payload = enforce_practical_task_completion(question, payload)
-    terminal_response = str(
-        payload.get("response") or payload.get("answer") or ""
-    ).strip()
-
     # Supported overload-discernment questions must recover a substantive answer
     # at the final composition seam; failing the semantic floor must not collapse
     # the visitor experience into a generic 503/non-answer.
@@ -6733,6 +6730,13 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
         finalized["response"] = contracted
         if "answer" in finalized:
             finalized["answer"] = contracted
+
+    # Re-apply bounded institutional-power task fit after generic response
+    # contracts. Those contracts can otherwise replace a valid specialist
+    # recovery with an unrelated generic answer. This is task-specific recovery,
+    # not semantic certification or Gold Star approval.
+    from guide_institutional_power_task_contract import enforce_institutional_power_task_completion
+    finalized = enforce_institutional_power_task_completion(question, finalized)
 
     # The asset-selection contract is re-enforced at this terminal seam. The
     # provider parser is not authoritative for cached, deterministic, specialist,
