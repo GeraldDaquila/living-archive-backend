@@ -18402,11 +18402,12 @@
         "evidence_basis": "Exact visitor-facing response transcribed from the user-supplied screenshot, with screenshot SHA-256 recorded in provenance."
       },
       "question_family_review": {
-        "family_id": "power_effects_and_institutional_feedback",
+        "family_id": "qf-7d7ae77ee72f350f",
         "classification": "NEW_QUESTION_FAMILY",
         "reviewed_by": "user",
         "reviewed_at": "2026-12-26",
-        "rationale": "Distinct exact visitor question admitted as a bounded institutional-power reasoning family."
+        "rationale": "Distinct exact visitor question admitted as a new question family. Its lesson is bounded to institutional power, corrective feedback, and safeguards; it does not duplicate an existing exact-question benchmark.",
+        "related_benchmark_ids": []
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
@@ -18504,11 +18505,12 @@
         "evidence_basis": "Exact visitor-facing response transcribed from the user-supplied screenshot, with screenshot SHA-256 recorded in provenance."
       },
       "question_family_review": {
-        "family_id": "institutional_power_safeguards",
+        "family_id": "qf-2e6199823875d684",
         "classification": "NEW_QUESTION_FAMILY",
         "reviewed_by": "user",
         "reviewed_at": "2026-12-26",
-        "rationale": "Distinct exact visitor question admitted as a bounded institutional-power reasoning family."
+        "rationale": "Distinct exact visitor question admitted as a new question family. Its lesson is bounded to practical institutional safeguards and answerability; it does not duplicate an existing exact-question benchmark.",
+        "related_benchmark_ids": []
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
