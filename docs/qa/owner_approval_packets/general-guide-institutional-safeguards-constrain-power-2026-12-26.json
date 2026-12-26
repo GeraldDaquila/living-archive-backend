@@ -23,7 +23,7 @@
     "timestamp": "2026-12-26T00:00:00Z",
     "accepted_application_sha": "6a8a95c2860de43a71ad7a865ac90015db1650b6",
     "accepted_build_id": "dep-dcnj1tvb9u1s73e0cp4g",
-    "accepted_evidence_ref": "User-reviewed screenshot image(20261226-031852).webp; SHA-256 3d83f518779c6929d49265c9e959b6bda196a6a034df021c5e0a602eaa56e693.",
+    "accepted_evidence_ref": "User-supplied production screenshot image(20261226-031852).webp (SHA-256 3d83f518779c6929d49265c9e959b6bda196a6a034df021c5e0a602eaa56e693); Stage 1 application commit 6a8a95c2860de43a71ad7a865ac90015db1650b6; primary and mirror Render deployments live on that commit.",
     "accepted_environment": "production-primary",
     "accepted_visitor_query": "What safeguards can institutions use to constrain power?",
     "accepted_visitor_route": "POST /api/query — Living Archive Guide visitor-facing Search response",
