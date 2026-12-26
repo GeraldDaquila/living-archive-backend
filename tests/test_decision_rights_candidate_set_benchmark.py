@@ -154,6 +154,8 @@ def test_blinded_review_packet_preserves_its_pinned_historical_inventory_snapsho
         "general-guide-measuring-accountability-effectiveness-2026-12-25",
         "general-guide-living-archive-accountability-source-grounding-2026-12-25",
         "general-guide-30-day-accountability-framework-small-organization-2026-12-25",
+        "general-guide-why-power-changes-people-institutional-limits-2026-12-26",
+        "general-guide-institutional-safeguards-constrain-power-2026-12-26",
     }
     active_at_snapshot = sorted(
         (
