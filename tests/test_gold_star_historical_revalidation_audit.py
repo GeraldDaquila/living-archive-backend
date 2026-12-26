@@ -62,6 +62,8 @@ def test_historical_batch_audit_distinguishes_snapshot_from_current_registry():
         "general-guide-measuring-accountability-effectiveness-2026-12-25",
         "general-guide-living-archive-accountability-source-grounding-2026-12-25",
         "general-guide-30-day-accountability-framework-small-organization-2026-12-25",
+        "general-guide-why-power-changes-people-institutional-limits-2026-12-26",
+        "general-guide-institutional-safeguards-constrain-power-2026-12-26",
     }
     general_purpose_runtime_transfer = [
         record for record in approved
