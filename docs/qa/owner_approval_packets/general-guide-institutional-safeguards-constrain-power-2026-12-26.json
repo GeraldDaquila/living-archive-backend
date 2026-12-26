@@ -1,0 +1,32 @@
+{
+  "protocol_version": "1.0",
+  "change_id": "general-guide-institutional-safeguards-constrain-power-2026-12-26",
+  "stage1_change_approval": {
+    "decision": "APPROVE_CHANGE",
+    "owner": "Gerald Daquila",
+    "timestamp": "2026-12-26",
+    "approved_artifact_sha": "6a8a95c2860de43a71ad7a865ac90015db1650b6"
+  },
+  "bake": {
+    "application_sha": "6a8a95c2860de43a71ad7a865ac90015db1650b6",
+    "build_id": "dep-dcnj1tvb9u1s73e0cp4g",
+    "environment": "production-primary",
+    "visitor_query": "What safeguards can institutions use to constrain power?",
+    "visitor_route": "POST /api/query — Living Archive Guide visitor-facing Search response",
+    "evidence_ref": "User-supplied production screenshot image(20261226-031852).webp (SHA-256 3d83f518779c6929d49265c9e959b6bda196a6a034df021c5e0a602eaa56e693); Stage 1 application commit 6a8a95c2860de43a71ad7a865ac90015db1650b6; primary and mirror Render deployments live on that commit.",
+    "registry_source_sha": "4444efde7d7b9056f942158a36a789e511b546d1"
+  },
+  "stage2_outcome_acceptance": {
+    "decision": "ELEVATE_TO_GOLD_STAR",
+    "owner": "Gerald Daquila",
+    "timestamp": "2026-12-26",
+    "accepted_application_sha": "6a8a95c2860de43a71ad7a865ac90015db1650b6",
+    "accepted_build_id": "dep-dcnj1tvb9u1s73e0cp4g",
+    "accepted_evidence_ref": "User-reviewed screenshot image(20261226-031852).webp; SHA-256 3d83f518779c6929d49265c9e959b6bda196a6a034df021c5e0a602eaa56e693.",
+    "accepted_environment": "production-primary",
+    "accepted_visitor_query": "What safeguards can institutions use to constrain power?",
+    "accepted_visitor_route": "POST /api/query — Living Archive Guide visitor-facing Search response",
+    "accepted_registry_source_sha": "4444efde7d7b9056f942158a36a789e511b546d1",
+    "outcome_notes": "Explicit owner approval binds to the exact screenshot response. The observed Institutional Cornerstones title is retained as unverified; no canonical doorway URL is asserted. No request-correlated Gold Star selection/application telemetry is claimed. Admission grants bounded same-theme structural-learning authority only; no exact-answer authority or deterministic fallback."
+  }
+}
