@@ -97,10 +97,20 @@ def test_friendship_final_reassertion_is_after_last_baseline_mutation():
 
 
 def test_quality_gate_exception_during_recovery_fails_closed(monkeypatch):
-    def unavailable(*args, **kwargs):
-        raise RuntimeError("quality gate unavailable")
+    original_evaluator = gold_star_response_floor.evaluate_response_floor
 
-    monkeypatch.setattr(gold_star_response_floor, "evaluate_response_floor", unavailable)
+    def unavailable_during_friendship_recovery(query, payload, **kwargs):
+        if isinstance(payload, dict) and payload.get("processing") == (
+            "native_friendship_boundary_final_floor_recovery"
+        ):
+            raise RuntimeError("quality gate unavailable")
+        return original_evaluator(query, payload, **kwargs)
+
+    monkeypatch.setattr(
+        gold_star_response_floor,
+        "evaluate_response_floor",
+        unavailable_during_friendship_recovery,
+    )
     failed = {
         "ok": False,
         "query": TARGET,
