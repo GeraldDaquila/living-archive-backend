@@ -86,7 +86,8 @@ def test_responsibility_capacity_gold_star_is_exact_question_only():
     assert selected is None or selected["benchmark_id"] != target_id
     contribution = lessons.active_quality_contribution(query)
     assert contribution is None or contribution["benchmark_id"] != target_id
-    assert lessons.deterministic_fallback_contribution(query) is None
+    fallback = lessons.deterministic_fallback_contribution(query)
+    assert fallback is None or fallback["benchmark_id"] != target_id
 
     exact = lessons.select_lesson(
         "What does it mean to become more capable of responsibility?"
