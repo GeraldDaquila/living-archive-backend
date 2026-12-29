@@ -585,7 +585,17 @@ def apply_response_floor_boundary(
                 "llm_candidate_admitted": False,
                 "quality_floor_policy": "gold-star-v2-native-friendship-boundary-final-floor",
             }
-            recovery_floor = evaluate_response_floor(query, recovery_payload, exact_standard=False)
+            try:
+                recovery_floor = evaluate_response_floor(
+                    query, recovery_payload, exact_standard=False
+                )
+            except Exception as exc:
+                recovery_floor = {
+                    "version": VERSION,
+                    "status": "fail",
+                    "reason": "quality_gate_unavailable_during_recovery",
+                    "failure_type": type(exc).__name__,
+                }
             if recovery_floor.get("status") == "pass":
                 safe_payload = recovery_payload
                 floor_result = recovery_floor
