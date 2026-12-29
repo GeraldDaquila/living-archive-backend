@@ -125,3 +125,18 @@ def test_pr_contract_job_runs_candidate_local_capture_validity_tests():
     assert "matched-pair-contract:" in workflow
     assert "matched-pair-local:" in workflow
     assert "inputs.run_provider_capture == true" in workflow
+
+
+def test_pinned_provider_capture_rejects_candidate_code_not_on_dispatched_main():
+    workflow = (
+        Path(__file__).resolve().parents[1]
+        / ".github/workflows/pinned-gold-star-candidate-capture.yml"
+    ).read_text(encoding="utf-8")
+    assert "github.ref == 'refs/heads/main'" in workflow
+    assert "inputs.authorize_provider_capture == true" in workflow
+    assert "CANDIDATE_COMMIT: ${{ inputs.candidate_commit }}" in workflow
+    assert "DISPATCHED_MAIN_SHA: ${{ github.sha }}" in workflow
+    assert '[[ "$CANDIDATE_COMMIT" == "$DISPATCHED_MAIN_SHA" ]]' in workflow
+    assert "Refusing candidate-controlled source" in workflow
+    assert "ref: ${{ github.sha }}" in workflow
+    assert "ref: ${{ inputs.candidate_commit }}" not in workflow
