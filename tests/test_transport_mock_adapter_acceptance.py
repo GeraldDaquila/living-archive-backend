@@ -1,9 +1,8 @@
-"""Mock adapter-to-acceptance integration contract tests.
+"""Offline mock adapter-to-acceptance contract tests.
 
-This suite is currently an aspirational mock harness: its supporting transport
-attestation/output-gate modules are not present in the repository. Skip the
-module transparently until that dependency set is implemented; never report
-these checks as passing or silently substitute weak local stubs.
+These tests validate declared lifecycle ordering and byte binding in a mock
+harness. They do not authenticate physical provider origin or production
+network-adapter behavior; those require separate live adapter instrumentation.
 """
 import unittest
 from dataclasses import replace
