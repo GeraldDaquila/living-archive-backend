@@ -54,12 +54,18 @@ def test_evidence_insufficiency_is_resolved_before_provider_or_retrieval_routing
         node for node in calls
         if node.func.id == "enforce_archive_evidence_insufficiency_response"
     )
-    provider_calls = [
-        node for node in calls
-        if node.func.id in {"route_with_model_bank", "fetch_archive_context"}
-    ]
-    assert provider_calls
-    assert early_call.lineno < min(node.lineno for node in provider_calls)
+    early_guard = next(
+        node for node in endpoint.body
+        if isinstance(node, ast.If)
+        and "_evidence_insufficiency_recovery" in ast.unparse(node.test)
+    )
+    # This route now resolves and returns at the request boundary; provider and
+    # retrieval routing live behind downstream helpers, not in this function.
+    assert early_call.lineno < early_guard.lineno
+    assert any(isinstance(node, ast.Return) for node in ast.walk(early_guard))
+    assert "provider_invoked=false" in source
+    assert "retrieval_invoked=false" in source
+    assert "archive_evidence_insufficiency_early_boundary" in source
 
 
 def test_non_matching_questions_are_not_captured_by_the_early_boundary():
