@@ -155,8 +155,27 @@ def test_pinned_provider_credentials_are_scoped_to_capture_step_only():
     capture_step = capture_and_after.split(
         "      - name: Upload blinded review package", maxsplit=1
     )[0]
-    assert "GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}" in capture_step
-    assert "OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}" in capture_step
-    assert "GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}" in capture_step
-    assert "MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}" in capture_step
-    assert "NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}" in capture_step
+    expected_secret_names = {
+        "PINECONE_API_KEY",
+        "PINECONE_INDEX_NAME",
+        "GROQ_API_KEY",
+        "OPENROUTER_API_KEY",
+        "GEMINI_API_KEY",
+        "GOOGLE_GEMINI_API_KEY",
+        "MISTRAL_API_KEY",
+        "NVIDIA_API_KEY",
+        "CLOUDFLARE_API_TOKEN",
+        "CLOUDFLARE_ACCOUNT_ID",
+    }
+    secret_names = {
+        line.split("${{ secrets.", 1)[1].split(" }}", 1)[0]
+        for line in workflow.splitlines()
+        if "${{ secrets." in line
+    }
+    capture_secret_names = {
+        line.split("${{ secrets.", 1)[1].split(" }}", 1)[0]
+        for line in capture_step.splitlines()
+        if "${{ secrets." in line
+    }
+    assert secret_names == expected_secret_names
+    assert capture_secret_names == expected_secret_names
