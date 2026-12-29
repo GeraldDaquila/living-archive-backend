@@ -3,6 +3,8 @@ import base64, contextvars, hashlib, json, mimetypes, os, re, threading, urllib.
 from urllib.request import Request, urlopen
 from functools import wraps
 
+from provider_transport_receipt import ProviderTransportReceipt
+
 import gold_star_adjudication_trace as _gold_star_trace
 from gold_star_evaluation_context import current_evaluation_context as _current_gold_star_evaluation_context
 from collections import OrderedDict
@@ -59,14 +61,28 @@ def recovery_contract(operation):
 class ProviderOutput(str):
     """String-compatible provider text with bounded generation metadata."""
 
-    def __new__(cls, value, completion_tokens=None, finish_reason=None):
+    def __new__(cls, value, completion_tokens=None, finish_reason=None,
+                transport_receipt=None):
         instance = super().__new__(cls, str(value or ""))
         try:
             instance.completion_tokens = int(completion_tokens) if completion_tokens is not None else None
         except (TypeError, ValueError):
             instance.completion_tokens = None
         instance.finish_reason = str(finish_reason or "").strip() or None
+        instance.transport_receipt = (
+            transport_receipt
+            if isinstance(transport_receipt, ProviderTransportReceipt)
+            else None
+        )
         return instance
+
+
+class _ProviderJSONResponse(dict):
+    """Dict-compatible decoded provider response with its observed HTTP receipt."""
+
+    def __init__(self, value, transport_receipt):
+        super().__init__(value)
+        self.transport_receipt = transport_receipt
 
 
 def _provider_output_was_truncated(output):
@@ -1106,7 +1122,23 @@ def _http_json(url, headers, payload, provider, model, timeout=None):
     try:
         with urllib.request.urlopen(req, timeout=timeout) as response:
             body = read_body_bounded(response)
-            return json.loads(body.decode("utf-8", errors="replace"))
+            decoded = json.loads(body.decode("utf-8", errors="replace"))
+            if not isinstance(decoded, dict):
+                raise ProviderCallError(
+                    provider + "/" + model + " returned a non-object JSON response",
+                    provider, model, category="invalid_provider_response"
+                )
+            observed_endpoint = response.geturl() if callable(getattr(response, "geturl", None)) else url
+            status = response.getcode() if callable(getattr(response, "getcode", None)) else getattr(response, "status", None)
+            receipt = ProviderTransportReceipt.capture(
+                invocation_id=str(uuid.uuid4()),
+                provider=provider,
+                model=model,
+                endpoint=observed_endpoint,
+                http_status=status,
+                response_bytes=body,
+            )
+            return _ProviderJSONResponse(decoded, receipt)
     except urllib.error.HTTPError as exc:
         try:
             body = read_body_bounded(exc, max_bytes=400).decode(
@@ -1265,7 +1297,11 @@ def _gemini(key, model, messages, max_tokens, schema=None, timeout=None):
     try:
         candidate = data["candidates"][0]
         text = str(candidate["content"]["parts"][0]["text"]).strip()
-        return ProviderOutput(text, finish_reason=candidate.get("finishReason"))
+        return ProviderOutput(
+            text,
+            finish_reason=candidate.get("finishReason"),
+            transport_receipt=getattr(data, "transport_receipt", None),
+        )
     except (KeyError, IndexError, TypeError) as exc:
         raise ProviderCallError("Gemini returned no text", "gemini", model, category="invalid_provider_response") from exc
 
@@ -1401,6 +1437,7 @@ def _openai_compatible(base_url, key, provider, model, messages, max_tokens, sch
             content,
             completion_tokens=usage.get("completion_tokens"),
             finish_reason=choice.get("finish_reason"),
+            transport_receipt=getattr(data, "transport_receipt", None),
         )
 
     try:
@@ -1579,7 +1616,9 @@ def _workers(key, account, model, messages, max_tokens, schema=None, timeout=12)
             model,
             category="invalid_provider_response",
         )
-    return text
+    return ProviderOutput(
+        text, transport_receipt=getattr(data, "transport_receipt", None)
+    )
 
 def _cloudflare_credentials():
     """Read canonical Cloudflare credentials without pasted whitespace."""
