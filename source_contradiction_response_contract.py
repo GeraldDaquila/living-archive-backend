@@ -44,6 +44,9 @@ def _has_response_requirements(response: str) -> bool:
 
     requirements = (
         r"\b(?:meaning|sense|referent)\b",
+        r"\bprovenance\b",
+        r"\bcounterevidence\b",
+        r"\balternative explanations?\b",
         r"\b(?:time|temporal)\b.{0,180}\b(?:scope|context|condition|population)\b|\b(?:scope|context|condition|population)\b.{0,180}\b(?:time|temporal)\b",
         r"\b(?:qualif(?:y|ies|ication)|limit(?:s|ation)?|exception|condition)\b",
         r"\b(?:within the source|internal(?:ly)?|external expectation|outside expectation|external standard)\b",
@@ -75,7 +78,15 @@ def build_source_contradiction_method_answer() -> str:
         "4. **Locate the conflict.** Ask whether the claims conflict with each other "
         "inside the source, or whether one claim merely conflicts with an external "
         "expectation, interpretation, or standard. Those are different judgments.\n\n"
-        "5. **Attempt a fair reconciliation.** Read both passages in their original "
+        "5. **Preserve provenance and test the evidence.** Keep each claim attached to "
+        "its exact source, author or issuing body, date, location in the source, "
+        "and the context in which it was made. Record what was directly stated, "
+        "what was inferred, and what remains unverified. Then look for counterevidence "
+        "that could weaken either interpretation, and consider alternative explanations "
+        "such as changed definitions, different populations, revised policy, or "
+        "different reporting conditions. Do not select only the evidence that supports "
+        "the preferred account.\n\n"
+        "6. **Attempt a fair reconciliation.** Read both passages in their original "
         "surrounding context. Test whether a reasonable interpretation preserves "
         "their wording and context while allowing both claims to be true. Do not "
         "invent qualifications that the source does not support.\n\n"
