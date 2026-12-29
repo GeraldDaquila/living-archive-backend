@@ -519,3 +519,36 @@ def test_capacity_reservation_rejects_conflicting_id_reuse(database):
         "SELECT finalize_provider_capacity_reservation(%s, 'released')",
         (reservation_id,),
     )
+
+
+
+def test_completion_rejects_expired_lease_before_recovery(database):
+    job_id = _insert_job(database)
+    worker_id = uuid.uuid4()
+    _mark_job_claimed(database, job_id, worker_id)
+    database.execute(
+        """
+        UPDATE gold_star_adjudication_jobs
+        SET lease_expires_at = now() - interval '1 second'
+        WHERE job_id = %s
+        """,
+        (job_id,),
+    )
+    with pytest.raises(errors.RaiseException, match="job_lease_not_owned"):
+        database.execute(
+            """
+            SELECT complete_gold_star_adjudication_job(
+                %s::uuid, %s::uuid, %s::uuid, 'v1'::text,
+                'adjudicated_selected'::text,
+                ARRAY['lesson-a']::text[], '{}'::text[], '{}'::text[],
+                '{}'::jsonb, '{}'::text[], '{}'::text[], '{}'::text[],
+                FALSE, 'test-provider'::text, 'test-model'::text
+            )
+            """,
+            (job_id, worker_id, uuid.uuid4()),
+        )
+    state = database.execute(
+        "SELECT adjudication_state FROM gold_star_adjudication_jobs WHERE job_id = %s",
+        (job_id,),
+    ).fetchone()[0]
+    assert state == "claimed"
