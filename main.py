@@ -80,6 +80,7 @@ from provider_bank import (
 )
 from guide_direct_attribute_evidence import direct_attribute_phrase as _direct_attribute_phrase, direct_attribute_supported as _direct_attribute_supported, direct_attribute_evidence_missing as _direct_attribute_evidence_missing, select_authoritative_doorway as _select_direct_attribute_doorway, archive_limitation_response as _archive_limitation_response
 import general_guide_composition
+from response_provenance_contract import build_deterministic_recovery_provenance
 from guide_doorway_registry import apply_registered_query_doorway as _apply_registered_query_doorway
 from visitor_trace_privacy import sanitize_visitor_payload as _sanitize_visitor_trace_payload
 from contextual_retrieval_subject import build_contextual_retrieval_query
@@ -7839,7 +7840,6 @@ def _guide_finalize_visitor_payload(payload, query):
             safe["response"] = recovery["response"]
             if "answer" in safe:
                 safe["answer"] = recovery["response"]
-            from response_provenance_contract import build_deterministic_recovery_provenance
             safe["response_provenance"] = build_deterministic_recovery_provenance(
                 payload,
                 provider="bounded_stewardship_under_incomplete_knowledge_recovery",
@@ -8941,7 +8941,6 @@ def _guide_finalize_visitor_payload(payload, query):
                     "resource is a related continuation, not evidence for every claim in the answer."
                 ),
             })
-            from response_provenance_contract import build_deterministic_recovery_provenance
             safe.setdefault("response_provenance", build_deterministic_recovery_provenance(
                 payload,
                 provider="registered_deterministic_recovery",
@@ -9008,7 +9007,6 @@ def _guide_finalize_visitor_payload(payload, query):
         # leak into the final response. Keep a separately verified canonical doorway,
         # but do not imply that retrieved excerpts certify this independently composed
         # explanation.
-        from response_provenance_contract import build_deterministic_recovery_provenance
         _final_response_provenance = build_deterministic_recovery_provenance(
             payload,
             provider="bounded_power_responsibility_relational_synthesis",
@@ -21144,7 +21142,6 @@ def _guide_sync_power_responsibility_final_metadata(payload):
         return payload
 
     safe = dict(payload)
-    from response_provenance_contract import build_deterministic_recovery_provenance
     provenance = build_deterministic_recovery_provenance(
         safe,
         provider="bounded_power_responsibility_relational_synthesis",
@@ -21932,7 +21929,6 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                                 ):
                                     if _field in _terminal_recovery:
                                         safe_payload[_field] = _terminal_recovery[_field]
-                                from response_provenance_contract import build_deterministic_recovery_provenance
                                 safe_payload["response_provenance"] = build_deterministic_recovery_provenance(
                                     safe_payload,
                                     provider="verified_archive_feedback_loop_recovery",
