@@ -21643,16 +21643,38 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                             safe_payload["response"] = _deterministic_floor
                             if "answer" in safe_payload:
                                 safe_payload["answer"] = _deterministic_floor
+                            # Keep the generic arbitration decision, but do not erase
+                            # the identity of a trusted, source-grounded specialist
+                            # recovery that supplied the selected floor.
+                            _specialist_floor_selected = (
+                                isinstance(_feedback_loop_floor, dict)
+                                and str(_feedback_loop_floor.get("response") or "").strip()
+                                == _deterministic_floor
+                            )
+                            _floor_provider = (
+                                str(_feedback_loop_floor.get("provider") or "").strip()
+                                if _specialist_floor_selected else ""
+                            )
+                            _floor_model = (
+                                str(_feedback_loop_floor.get("model") or "").strip()
+                                if _specialist_floor_selected else ""
+                            )
+                            _floor_processing = (
+                                str(_feedback_loop_floor.get("processing") or "").strip()
+                                if _specialist_floor_selected else ""
+                            )
                             safe_payload["response_provenance"] = {
                                 "class": "deterministic_recovery",
-                                "provider": "visitor_quality_floor_arbitration",
-                                "model": "deterministic-contract-recovery",
+                                "provider": _floor_provider or "visitor_quality_floor_arbitration",
+                                "model": _floor_model or "deterministic-contract-recovery",
                                 "llm_invoked": True,
                                 "llm_candidate_admitted": False,
                                 "quality_floor_policy": _arbitration.get("policy_version"),
                                 "floor_preserved": True,
                             }
-                            safe_payload["processing"] = "visitor_quality_floor_arbitration"
+                            safe_payload["processing"] = (
+                                _floor_processing or "visitor_quality_floor_arbitration"
+                            )
                             print("The Guide final delivery boundary: deterministic quality floor retained; LLM candidate lacked trusted improvement evidence.")
                         elif not _deterministic_floor:
                             safe_payload = dict(safe_payload)
