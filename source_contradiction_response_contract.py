@@ -85,7 +85,7 @@ def build_source_contradiction_method_answer() -> str:
         "that could weaken either interpretation, and consider alternative explanations "
         "such as changed definitions, different populations, revised policy, or "
         "different reporting conditions. Do not select only the evidence that supports "
-        "the preferred account.\n\n"
+        "the preferred account. Ask explicitly what evidence supports each claim, what evidence challenges it, and what additional evidence would resolve the disagreement.\n\n"
         "6. **Attempt a fair reconciliation.** Read both passages in their original "
         "surrounding context. Test whether a reasonable interpretation preserves "
         "their wording and context while allowing both claims to be true. Do not "
