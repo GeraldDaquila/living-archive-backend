@@ -10567,37 +10567,10 @@ def _basic_inquiry_round1_deterministic_response(query, interpretation, context_
     content = str((documents[0].get("content") or documents[0].get("text") or documents[0].get("excerpt") or "") if documents else "").strip()
     content = re.sub(r"\s+", " ", content)
 
-    # Lived friendship conflict is a native Guide answer contract. It must run
-    # before deterministic Gold Star application: an otherwise eligible broad
-    # structural contribution must not replace the visitor's specific question.
-    _friendship_boundary_query = bool(re.search(
-        r"\b(?:boundar(?:y|ies)|putting off|afraid .*conversation|difficult conversation|same argument|keep trying to explain|arguing about|feel heard|be understood)\b",
-        str(query or ""), re.I,
-    ))
-    _friendship_relationship_query = bool(re.search(
-        r"\b(?:friendship|friend|friends)\b|\bwe\s+(?:end up|keep|both)\b",
-        str(query or ""), re.I,
-    ))
-    if _friendship_boundary_query and _friendship_relationship_query:
-        return {
-            "response": (
-                "It makes sense to want both understanding and room to protect your own limits. "
-                "Those needs do not cancel each other out. A boundary is not a way to control your friend; "
-                "it is a clear statement of what you can participate in, what you cannot continue, and what "
-                "you will do if the situation does not change.\n\n"
-                "If you decide to talk, try keeping the conversation to one concrete moment and its effect on you: "
-                "When this happens, I feel ____. I want to understand how you see it, and I also need ____ "
-                "to be different going forward. Then make one specific request and listen for whether your "
-                "friend can engage with it. You do not have to settle the whole friendship in that conversation.\n\n"
-                "If the discussion repeatedly turns into an argument about whether you are allowed to feel hurt, "
-                "you can pause it and return only when both of you can discuss the impact without debating the "
-                "legitimacy of your feelings. What matters next is not guessing your friend's intentions, but "
-                "noticing whether the two of you can make room for each other's experience and respect a clear limit."
-            ),
-            "doorway_title": "",
-            "provider": "bounded_native_friendship_boundary_recovery",
-            "model": "deterministic-contract-recovery",
-        }
+    from friendship_boundary_contract import native_friendship_recovery as _native_friendship_recovery
+    _friendship_recovery = _native_friendship_recovery(query)
+    if _friendship_recovery is not None:
+        return _friendship_recovery
 
     relational_fractal = compose_relational_fractal(query)
     if relational_fractal is not None:
@@ -10677,37 +10650,10 @@ def _basic_inquiry_round1_deterministic_response(query, interpretation, context_
             flush=True,
         )
 
-    # Prioritize explicit lived friendship conflict before broad conceptual recovery.
-    # A generic conceptual matcher can otherwise capture the word "hurt" and return
-    # an unrelated reflection before the more specific visitor-boundary answer runs.
-    _friendship_boundary_query = bool(re.search(
-        r"\b(?:boundar(?:y|ies)|putting off|afraid .*conversation|difficult conversation|same argument|keep trying to explain|arguing about|feel heard|be understood)\b",
-        str(query or ""), re.I,
-    ))
-    _friendship_relationship_query = bool(re.search(
-        r"\b(?:friendship|friend|friends)\b|\bwe\s+(?:end up|keep|both)\b",
-        str(query or ""), re.I,
-    ))
-    if _friendship_boundary_query and _friendship_relationship_query:
-        return {
-            "response": (
-                "It makes sense to want both understanding and room to protect your own limits. "
-                "Those needs do not cancel each other out. A boundary is not a way to control your friend; "
-                "it is a clear statement of what you can participate in, what you cannot continue, and what "
-                "you will do if the situation does not change.\n\n"
-                "If you decide to talk, try keeping the conversation to one concrete moment and its effect on you: "
-                "When this happens, I feel ____. I want to understand how you see it, and I also need ____ "
-                "to be different going forward. Then make one specific request and listen for whether your "
-                "friend can engage with it. You do not have to settle the whole friendship in that conversation.\n\n"
-                "If the discussion repeatedly turns into an argument about whether you are allowed to feel hurt, "
-                "you can pause it and return only when both of you can discuss the impact without debating the "
-                "legitimacy of your feelings. What matters next is not guessing your friend's intentions, but "
-                "noticing whether the two of you can make room for each other's experience and respect a clear limit."
-            ),
-            "doorway_title": "",
-            "provider": "bounded_native_friendship_boundary_recovery",
-            "model": "deterministic-contract-recovery",
-        }
+    from friendship_boundary_contract import native_friendship_recovery as _native_friendship_recovery
+    _friendship_recovery = _native_friendship_recovery(query)
+    if _friendship_recovery is not None:
+        return _friendship_recovery
 
     _conceptual_recovery = _guide_composition._conceptual_relationship_recovery(query)
     # The shared composer and the last-resort API path must agree on the same
@@ -10883,43 +10829,11 @@ def _basic_inquiry_round1_deterministic_response(query, interpretation, context_
             "model": "",
         }
 
-    # Native friendship-boundary recovery. This is deliberately separate from
-    # the narrower "still caring" uncertainty response above: it answers a
-    # stated boundary/conversation/repeated-conflict concern without diagnosing
-    # either person, assigning motives, or prescribing whether the friendship
-    # should continue.
-    friendship_boundary_signal = bool(re.search(
-        r"\b(?:boundar(?:y|ies)|putting off|afraid .*conversation|difficult conversation|"
-        r"same argument|keep trying to explain|arguing about|feel heard|be understood)\b",
-        q,
-        re.I,
-    ))
-    friendship_relationship_signal = bool(re.search(
-        r"\b(?:friendship|friend|friends)\b|\bwe\s+(?:end up|keep|both)\b",
-        q,
-        re.I,
-    ))
-    if friendship_boundary_signal and friendship_relationship_signal:
-        response = (
-            "It makes sense to want both understanding and room to protect your own limits. "
-            "Those needs do not cancel each other out. A boundary is not a way to control your friend; "
-            "it is a clear statement of what you can participate in, what you cannot continue, and what "
-            "you will do if the situation does not change.\n\n"
-            "If you decide to talk, try keeping the conversation to one concrete moment and its effect on you: "
-            "When this happens, I feel ____. I want to understand how you see it, and I also need ____ "
-            "to be different going forward. Then make one specific request and listen for whether your "
-            "friend can engage with it. You do not have to settle the whole friendship in that conversation.\n\n"
-            "If the discussion repeatedly turns into an argument about whether you are allowed to feel hurt, "
-            "you can pause it and return only when both of you can discuss the impact without debating the "
-            "legitimacy of your feelings. What matters next is not guessing your friend's intentions, but "
-            "noticing whether the two of you can make room for each other's experience and respect a clear limit."
-        )
-        return {
-            "response": response,
-            "doorway_title": "",
-            "provider": "bounded_native_friendship_boundary_recovery",
-            "model": "deterministic-contract-recovery",
-        }
+    from friendship_boundary_contract import native_friendship_recovery as _native_friendship_recovery
+    _friendship_recovery = _native_friendship_recovery(q)
+    if _friendship_recovery is not None:
+        return _friendship_recovery
+
 
     # Relational burden / invisible-care recovery. This must run before the
     # generic retrieval fallback: when a visitor shares a lived relational
@@ -17665,70 +17579,35 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
             "method output contract; archive_attribution=none; doorway=omitted."
         )
 
-    # Final lived-friendship quality floor. The ordinary provider path may
-    # produce fluent reflection that passes broad answer checks while omitting
-    # the visitor's actual boundary/conversation need. Enforce the same bounded
-    # native answer contract after all composition rewrites and before provenance
-    # is finalized; this is a narrow family gate, not a global deterministic bypass.
-    _friendship_boundary_family = bool(
-        re.search(
-            r"\b(?:boundar(?:y|ies)|putting off|afraid .*conversation|difficult conversation|"
-            r"same argument|keep trying to explain|arguing about|feel heard|be understood)\b",
-            str(query or ""),
-            re.I,
-        )
-        and re.search(
-            r"\b(?:friendship|friend|friends)\b|\bwe\s+(?:end up|keep|both)\b",
-            str(query or ""),
-            re.I,
-        )
+    from friendship_boundary_contract import (
+        friendship_boundary_matches as _friendship_boundary_matches,
+        friendship_response_is_complete as _friendship_response_is_complete,
+        native_friendship_response_text as _native_friendship_response_text,
     )
-    if _friendship_boundary_family:
-        _friendship_required_phrases = (
-            "boundary",
-            "one specific request",
-            "pause it",
-            "guessing your friend's intentions",
-            "do not have to settle the whole friendship",
+    if _friendship_boundary_matches(query) and not _friendship_response_is_complete(response):
+        response = _native_friendship_response_text()
+        authoritative_doorway = None
+        composition_context.pop("authoritative_doorway", None)
+        composition_context.pop("authoritative_doorway_title", None)
+        deterministic_result = {
+            "response": response,
+            "provider": "bounded_native_friendship_boundary_recovery",
+            "model": "deterministic-contract-recovery",
+        }
+        composition_result = None
+        _provider_name = "bounded_native_friendship_boundary_recovery"
+        _model_name = "deterministic-contract-recovery"
+        _provider_invocation_id = ""
+        _llm_candidate_text = ""
+        _final_response_text = response
+        _llm_invoked = False
+        _provider_assisted_recovery = False
+        _cached_provider_composition = False
+        _deterministic_composition_recovery = False
+        print(
+            "The Guide final friendship boundary: replaced incomplete provider "
+            "composition with bounded native friendship recovery."
         )
-        _friendship_response_normalized = str(response or "").casefold()
-        if not all(
-            phrase in _friendship_response_normalized
-            for phrase in _friendship_required_phrases
-        ):
-            _friendship_recovery = _basic_inquiry_round1_deterministic_response(
-                query, {}, {"context_blocks": ""}, recommendation_available=False
-            )
-            _friendship_recovery_text = _sanitize_basic_inquiry_response(
-                str((_friendship_recovery or {}).get("response") or "").strip()
-            )
-            if all(
-                phrase in _friendship_recovery_text.casefold()
-                for phrase in _friendship_required_phrases
-            ):
-                response = _friendship_recovery_text
-                authoritative_doorway = None
-                composition_context.pop("authoritative_doorway", None)
-                composition_context.pop("authoritative_doorway_title", None)
-                deterministic_result = {
-                    "response": response,
-                    "provider": "bounded_native_friendship_boundary_recovery",
-                    "model": "deterministic-contract-recovery",
-                }
-                composition_result = None
-                _provider_name = "bounded_native_friendship_boundary_recovery"
-                _model_name = "deterministic-contract-recovery"
-                _provider_invocation_id = ""
-                _llm_candidate_text = ""
-                _final_response_text = response
-                _llm_invoked = False
-                _provider_assisted_recovery = False
-                _cached_provider_composition = False
-                _deterministic_composition_recovery = False
-                print(
-                    "The Guide final friendship boundary: replaced incomplete provider "
-                    "composition with bounded native friendship recovery."
-                )
 
     if _llm_invoked and _provider_name:
         _response_provenance = "llm"
@@ -18051,63 +17930,38 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
             and _sanitize_basic_inquiry_response(str(payload.get("response") or ""))
             == _llm_candidate_text
         )
-    # Reassert the lived-friendship answer floor after bounded Gold Star repair.
-    # The repair stage runs later than the first composition gate and may replace
-    # its response, so the visitor-facing payload must be checked at the true
-    # return boundary as well.
-    _friendship_floor_query = bool(
-        re.search(
-            r"\b(?:boundar(?:y|ies)|putting off|afraid .*conversation|difficult conversation|"
-            r"same argument|keep trying to explain|arguing about|feel heard|be understood)\b",
-            str(query or ""),
-            re.I,
-        )
-        and re.search(
-            r"\b(?:friendship|friend|friends)\b|\bwe\s+(?:end up|keep|both)\b",
-            str(query or ""),
-            re.I,
-        )
+    from friendship_boundary_contract import (
+        friendship_boundary_matches as _friendship_boundary_matches,
+        friendship_response_is_complete as _friendship_response_is_complete,
+        native_friendship_response_text as _native_friendship_response_text,
     )
-    if _friendship_floor_query:
-        _friendship_required_phrases = (
-            "boundary",
-            "one specific request",
-            "pause it",
-            "guessing your friend's intentions",
-            "do not have to settle the whole friendship",
-        )
-        _returned_response = str(payload.get("response") or "")
-        if not all(phrase in _returned_response.casefold() for phrase in _friendship_required_phrases):
-            _native_friendship = _basic_inquiry_round1_deterministic_response(
-                query, {}, {"context_blocks": ""}, recommendation_available=False
-            )
-            _native_friendship_text = _sanitize_basic_inquiry_response(
-                str((_native_friendship or {}).get("response") or "").strip()
-            )
-            if all(phrase in _native_friendship_text.casefold() for phrase in _friendship_required_phrases):
-                payload["response"] = _native_friendship_text
-                for _doorway_key in (
-                    "recommendation", "canonical_doorway", "doorway_title", "doorway_url",
-                    "doorway_rationale", "doorway_decision", "doorway_selection_source"
-                ):
-                    payload[_doorway_key] = None
-                payload["doorway_selection_status"] = "NOT_EVALUATED"
-                payload["doorway_selection_evaluated"] = False
-                _friendship_provenance = payload.setdefault("response_provenance", {})
-                if isinstance(_friendship_provenance, dict):
-                    _friendship_provenance.update({
-                        "class": "deterministic_contract_recovery",
-                        "provider": "bounded_native_friendship_boundary_recovery",
-                        "model": "deterministic-contract-recovery",
-                        "quality_adjusted_llm_eligible": False,
-                        "llm_invoked": False,
-                        "provider_invocation_id": None,
-                    })
-                response = _native_friendship_text
-                _provider_name = "bounded_native_friendship_boundary_recovery"
-                _model_name = "deterministic-contract-recovery"
-                _llm_invoked = False
-                print("The Guide final return boundary: reasserted native friendship answer floor after bounded repair.")
+    if _friendship_boundary_matches(query) and not _friendship_response_is_complete(
+        payload.get("response")
+    ):
+        _native_friendship_text = _native_friendship_response_text()
+        payload["response"] = _native_friendship_text
+        for _doorway_key in (
+            "recommendation", "canonical_doorway", "doorway_title", "doorway_url",
+            "doorway_rationale", "doorway_decision", "doorway_selection_source"
+        ):
+            payload[_doorway_key] = None
+        payload["doorway_selection_status"] = "NOT_EVALUATED"
+        payload["doorway_selection_evaluated"] = False
+        _friendship_provenance = payload.setdefault("response_provenance", {})
+        if isinstance(_friendship_provenance, dict):
+            _friendship_provenance.update({
+                "class": "deterministic_contract_recovery",
+                "provider": "bounded_native_friendship_boundary_recovery",
+                "model": "deterministic-contract-recovery",
+                "quality_adjusted_llm_eligible": False,
+                "llm_invoked": False,
+                "provider_invocation_id": None,
+            })
+        response = _native_friendship_text
+        _provider_name = "bounded_native_friendship_boundary_recovery"
+        _model_name = "deterministic-contract-recovery"
+        _llm_invoked = False
+        print("The Guide final return boundary: reasserted native friendship answer floor after bounded repair.")
 
     print("The Guide Basic Inquiry: " + f"request_id={request_id}, intent={payload['intent']}, response_chars={len(response)}, elapsed={time.perf_counter() - started:.3f}s, query_chars={len(query)}")
     return payload
