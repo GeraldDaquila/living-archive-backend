@@ -159,7 +159,7 @@ BEGIN
        OR current_job.adjudication_state <> 'claimed'
        OR current_job.worker_id IS DISTINCT FROM p_worker_id
        OR current_job.lease_expires_at IS NULL
-       OR current_job.lease_expires_at <= now() THEN
+       OR current_job.lease_expires_at <= clock_timestamp() THEN
         RAISE EXCEPTION 'job_lease_not_owned';
     END IF;
 
