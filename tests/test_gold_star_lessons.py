@@ -74,24 +74,25 @@ def test_legacy_standalone_exemplar_with_admin_only_discipline_uses_its_reviewed
     assert "not approved as an active runtime" not in item["transferable_discipline"].casefold()
 
 
-def test_responsibility_capacity_gold_star_transfers_to_a_novel_same_family_question():
+def test_responsibility_capacity_gold_star_is_exact_question_only():
     query = (
         "How can people develop the capacity to take responsibility proportionately, "
         "repair harm, and sustain shared commitments?"
     )
-    selected = lessons.select_lesson(query)
-    assert selected is not None
-    assert selected["benchmark_id"] == "general-guide-responsibility-capacity-gold-star-2026-12-16"
-    # This is a novel same-family question: the approved record may guide
-    # composition, but exact-answer permission does not transfer to it.
-    assert selected["exact"] is False
-    assert selected["exact_answer_authority"] is True
-    contribution = lessons.active_quality_contribution(query)
-    assert contribution is not None
-    assert contribution["benchmark_id"] == selected["benchmark_id"]
-    assert contribution["authority_mode"] == "structural_guidance_only"
-    assert "recognize consequences" in contribution["discipline"]
-    assert "expected_response" not in contribution and "doorway" not in contribution
+    # The canonical record is exact-question-only. A same-theme paraphrase
+    # must not receive structural guidance or exact-answer authority.
+    assert lessons.select_lesson(query) is None
+    assert lessons.active_quality_contribution(query) is None
+    assert lessons.deterministic_fallback_contribution(query) is None
+
+    exact = lessons.select_lesson(
+        "What does it mean to become more capable of responsibility?"
+    )
+    assert exact is not None
+    assert exact["benchmark_id"] == "general-guide-responsibility-capacity-gold-star-2026-12-16"
+    assert exact["exact"] is True
+    assert exact["exact_answer_authority"] is True
+    assert exact["runtime_transfer"] is False
 
 
 def test_registry_inventory_reconciles_all_quality_admitted_gold_stars_into_learning_pool():
@@ -111,19 +112,19 @@ def test_registry_inventory_reconciles_all_quality_admitted_gold_stars_into_lear
     assert actual == expected
 
 
-def test_structural_transfer_never_grants_exact_answer_or_deterministic_fallback_authority():
+def test_exact_only_gold_star_does_not_grant_structural_or_fallback_authority():
     target = next(
         item for item in lessons._LESSONS
         if item["id"] == "general-guide-responsibility-capacity-gold-star-2026-12-16"
     )
-    assert target["runtime_transfer"] is True
+    assert target["runtime_transfer"] is False
     assert target["exact_answer_authority"] is True
     assert target["deterministic_fallback_eligible"] is False
-    assert "recognize consequences" in target["transferable_discipline"]
-    assert "no cross-question runtime transfer" not in target["transferable_discipline"].casefold()
-    contribution = lessons.active_quality_contribution(target["query"])
-    assert contribution and contribution["authority_mode"] == "structural_guidance_only"
-    assert "expected_response" not in contribution and "doorway" not in contribution
+    assert "no cross-question runtime transfer" in target["transferable_discipline"].casefold()
+    assert lessons.active_quality_contribution(target["query"]) is None
+    assert lessons.deterministic_fallback_contribution(target["query"]) is None
+    exact = lessons.resolve_exact_gold_standard(target["query"])
+    assert exact and exact["benchmark_id"] == target["id"]
 
 def test_exact_question_preserves_its_canonical_runtime_transfer_setting():
     result = lessons.select_lesson("What is institutional memory, and why does it matter?")
