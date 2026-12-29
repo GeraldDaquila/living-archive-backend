@@ -125,3 +125,30 @@ def test_quality_gate_exception_during_recovery_fails_closed(monkeypatch):
     assert result["ok"] is False
     assert "visitor_transport_recovery" not in result
     assert result["gold_star_v2_quality_floor"]["status"] == "fail"
+
+def test_actual_outer_visitor_serialization_reasserts_friendship_answer(monkeypatch):
+    # Exercise the real ASGI outer visitor boundary, not just the shared floor
+    # helper or a static source-order assertion.
+    from test_gold_star_visitor_boundary import _run_outer_visitor_boundary
+
+    payload = {
+        "ok": True,
+        "query": TARGET,
+        "intent": "TOPICAL_INQUIRY",
+        "response": "You should communicate clearly with your friend.",
+        "response_provenance": {
+            "class": "llm",
+            "provider": "test-provider",
+            "model": "test-model",
+            "llm_invoked": True,
+        },
+    }
+
+    result, status = _run_outer_visitor_boundary(monkeypatch, payload)
+
+    assert status == 200
+    assert result["response"] == native_friendship_response_text()
+    assert friendship_response_is_complete(result["response"])
+    assert result["gold_star_v2_quality_floor"]["status"] == "pass"
+    assert result["response_provenance"]["class"] == "deterministic_contract_recovery"
+    assert result["response_provenance"]["llm_invoked"] is False
