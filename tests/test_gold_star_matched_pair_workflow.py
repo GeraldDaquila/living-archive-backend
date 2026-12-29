@@ -140,3 +140,23 @@ def test_pinned_provider_capture_rejects_candidate_code_not_on_dispatched_main()
     assert "Refusing candidate-controlled source" in workflow
     assert "ref: ${{ github.sha }}" in workflow
     assert "ref: ${{ inputs.candidate_commit }}" not in workflow
+
+
+def test_pinned_provider_credentials_are_scoped_to_capture_step_only():
+    workflow = (
+        Path(__file__).resolve().parents[1]
+        / ".github/workflows/pinned-gold-star-candidate-capture.yml"
+    ).read_text(encoding="utf-8")
+    before_capture, capture_and_after = workflow.split(
+        "      - name: Run bounded Provider Bank candidate-local matched capture",
+        maxsplit=1,
+    )
+    assert "secrets." not in before_capture
+    capture_step = capture_and_after.split(
+        "      - name: Upload blinded review package", maxsplit=1
+    )[0]
+    assert "GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}" in capture_step
+    assert "OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}" in capture_step
+    assert "GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}" in capture_step
+    assert "MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}" in capture_step
+    assert "NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}" in capture_step
