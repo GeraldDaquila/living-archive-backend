@@ -596,9 +596,12 @@ def apply_response_floor_boundary(
                     "reason": "quality_gate_unavailable_during_recovery",
                     "failure_type": type(exc).__name__,
                 }
+            # Preserve a failed recovery-gate result for the caller. Leaving
+            # the earlier not_applicable state in place would hide a real
+            # integrity-gate outage and make the terminal contract ambiguous.
+            floor_result = recovery_floor
             if recovery_floor.get("status") == "pass":
                 safe_payload = recovery_payload
-                floor_result = recovery_floor
                 if final_status >= 400:
                     final_status = 200
                 safe_payload["visitor_transport_recovery"] = {
