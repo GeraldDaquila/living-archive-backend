@@ -6446,14 +6446,32 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
             # receipt; the outer serialized response floor remains authoritative.
             finalized["ok"] = True
             finalized.pop("error_type", None)
-            finalized["response_provenance"] = {
+            upstream_provenance = finalized.get("response_provenance")
+            upstream_provenance = (
+                dict(upstream_provenance)
+                if isinstance(upstream_provenance, dict)
+                else {}
+            )
+            recovery_provenance = {
                 "class": "deterministic_recovery",
                 "provider": "discernment_under_overload_terminal_contract",
                 "model": "bounded-discernment-under-overload-v1",
-                "llm_invoked": False,
                 "llm_candidate_admitted": False,
                 "quality_floor_policy": "gold-star-v2-discernment-under-overload-terminal-contract",
             }
+            # This deterministic replacement says nothing about whether an
+            # upstream provider was invoked. Preserve an explicit upstream
+            # invocation fact; when it was not recorded, do not manufacture
+            # llm_invoked=False merely because the final answer is deterministic.
+            if isinstance(upstream_provenance.get("llm_invoked"), bool):
+                recovery_provenance["llm_invoked"] = upstream_provenance["llm_invoked"]
+            else:
+                recovery_provenance["llm_invocation_status"] = "not_recorded_upstream"
+            for field in ("class", "provider", "model"):
+                value = upstream_provenance.get(field)
+                if value not in (None, ""):
+                    recovery_provenance[f"upstream_{field}"] = value
+            finalized["response_provenance"] = recovery_provenance
             finalized["visitor_transport_recovery"] = {
                 "status": "recovered",
                 "answer_recovered": True,
