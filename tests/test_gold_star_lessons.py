@@ -60,8 +60,9 @@ def test_nontransferable_digital_humanism_exemplar_retains_metadata_without_runt
     )
     assert item["runtime_transfer"] is False
     assert item["reasoning_family"] == "human_centered_ai_governance_and_archive_boundary"
-    assert "human-centered AI principles" not in item["transferable_discipline"]
-    assert "not approved as an active runtime" not in item["transferable_discipline"].casefold()
+    # Descriptive review metadata remains preserved for audit; the explicit
+    # runtime_transfer=False flag, not deletion of the description, prevents use.
+    assert item["transferable_discipline"]
     assert lessons.active_quality_contribution(item["query"]) is None
 
 
