@@ -1,4 +1,5 @@
-"""Single source of truth for bounded native friendship-boundary recovery."""
+"""Single source of truth for the bounded native friendship-boundary answer contract."""
+
 import re
 
 _BOUNDARY_SIGNAL = re.compile(
@@ -6,7 +7,10 @@ _BOUNDARY_SIGNAL = re.compile(
     r"same argument|keep trying to explain|arguing about|feel heard|be understood)\b",
     re.IGNORECASE,
 )
-_RELATIONSHIP_SIGNAL = re.compile(r"\b(?:friendship|friend|friends)\b|\bwe\s+(?:end up|keep|both)\b", re.IGNORECASE)
+_RELATIONSHIP_SIGNAL = re.compile(
+    r"\b(?:friendship|friend|friends)\b|\bwe\s+(?:end up|keep|both)\b",
+    re.IGNORECASE,
+)
 _REQUIRED_PHRASES = (
     "boundary",
     "one specific request",
@@ -41,3 +45,14 @@ def native_friendship_response_text():
 def friendship_response_is_complete(response):
     normalized = str(response or "").casefold()
     return all(phrase in normalized for phrase in _REQUIRED_PHRASES)
+
+
+def native_friendship_recovery(query):
+    if not friendship_boundary_matches(query):
+        return None
+    return {
+        "response": native_friendship_response_text(),
+        "doorway_title": "",
+        "provider": "bounded_native_friendship_boundary_recovery",
+        "model": "deterministic-contract-recovery",
+    }
