@@ -10567,18 +10567,6 @@ def _basic_inquiry_round1_deterministic_response(query, interpretation, context_
     content = str((documents[0].get("content") or documents[0].get("text") or documents[0].get("excerpt") or "") if documents else "").strip()
     content = re.sub(r"\s+", " ", content)
 
-    relational_fractal = compose_relational_fractal(query)
-    if relational_fractal is not None:
-        return relational_fractal
-
-    # Conceptual relationship and distinction questions have a bounded
-    # general-knowledge recovery contract. This hook is intentionally shared
-    # rather than query-specific: provider exhaustion must not bypass a valid
-    # conceptual recovery that the composition layer already recognizes.
-    # Keep the legacy recovery identity stable for downstream observability.
-    # A registry-approved deterministic Gold Star must be considered before the
-    # broad conceptual relationship fallback. Otherwise a short generic recovery
-    # can intercept an eligible unseen question and be rejected at the visitor floor.
     # Lived friendship conflict is a native Guide answer contract. It must run
     # before deterministic Gold Star application: an otherwise eligible broad
     # structural contribution must not replace the visitor's specific question.
@@ -10610,6 +10598,19 @@ def _basic_inquiry_round1_deterministic_response(query, interpretation, context_
             "provider": "bounded_native_friendship_boundary_recovery",
             "model": "deterministic-contract-recovery",
         }
+
+    relational_fractal = compose_relational_fractal(query)
+    if relational_fractal is not None:
+        return relational_fractal
+
+    # Conceptual relationship and distinction questions have a bounded
+    # general-knowledge recovery contract. This hook is intentionally shared
+    # rather than query-specific: provider exhaustion must not bypass a valid
+    # conceptual recovery that the composition layer already recognizes.
+    # Keep the legacy recovery identity stable for downstream observability.
+    # A registry-approved deterministic Gold Star must be considered before the
+    # broad conceptual relationship fallback. Otherwise a short generic recovery
+    # can intercept an eligible unseen question and be rejected at the visitor floor.
 
     try:
         from gold_star_lessons import (
