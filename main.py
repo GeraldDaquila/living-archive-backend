@@ -17672,13 +17672,13 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
     # is finalized; this is a narrow family gate, not a global deterministic bypass.
     _friendship_boundary_family = bool(
         re.search(
-            r"\\b(?:boundar(?:y|ies)|putting off|afraid .*conversation|difficult conversation|"
+            r"\b(?:boundar(?:y|ies)|putting off|afraid .*conversation|difficult conversation|"
             r"same argument|keep trying to explain|arguing about|feel heard|be understood)\\b",
             str(query or ""),
             re.I,
         )
         and re.search(
-            r"\\b(?:friendship|friend|friends)\\b|\\bwe\\s+(?:end up|keep|both)\\b",
+            r"\b(?:friendship|friend|friends)\\b|\\bwe\\s+(?:end up|keep|both)\\b",
             str(query or ""),
             re.I,
         )
