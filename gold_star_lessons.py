@@ -1,9 +1,10 @@
 """Constitutional structural lessons derived from every owner-approved Gold Star.
 
-Every admitted Gold Star contributes bounded structural discipline to novel
-same-theme/family answers. Exact-answer authority, doorway authority, and
-deterministic fallback remain separate capabilities. Frozen answers, factual
-claims, examples, citations, and doorways are never transferred across questions.
+Only records explicitly authorized for runtime transfer contribute bounded
+structural discipline to novel same-theme/family answers. Exact-answer authority,
+doorway authority, and deterministic fallback remain separate capabilities.
+Frozen answers, factual claims, examples, citations, and doorways are never
+transferred across questions.
 """
 from __future__ import annotations
 
@@ -433,19 +434,18 @@ def _load_lessons() -> List[Dict[str, Any]]:
         # records before they can enter transfer, fallback, or lesson-selection pools.
         if not gold_star_quality_admitted(record):
             continue
-        # All explicitly approved Gold Stars belong to the one constitutional
-        # inventory. Relevance and abstention rules, not subsystem labels,
-        # govern whether a lesson contributes to a particular visitor question.
+        # Registry approval establishes inventory membership, not transfer
+        # permission. Preserve the record's explicit runtime_transfer decision;
+        # exact-answer-only exemplars remain available to exact-answer lookup
+        # without entering cross-question structural retrieval.
         benchmark_id = str(record.get("benchmark_id") or "").strip()
         query = str(record.get("query") or "").strip()
         if not benchmark_id or not query or benchmark_id in seen:
             continue
-        # Every owner-approved Gold Star is a structural-learning exemplar.
-        # Legacy flags such as standalone_response_quality_exemplar,
-        # active_quality_contributor=false, and runtime_transfer=false were
-        # island-era switches; they cannot revoke the defining capability of an
-        # approved Gold Star. Derive the lesson from reviewed registry metadata,
-        # using the older qualitative-review ledger as an enrichment overlay.
+        # Owner approval establishes Gold Star inventory membership. It does not
+        # override an explicit prohibition on runtime transfer. Derive each
+        # lesson's permissions from the canonical registry metadata, using the
+        # older qualitative-review ledger only as an enrichment overlay.
         variants = record.get("related_question_variants") or []
         if not isinstance(variants, list):
             variants = []
@@ -544,10 +544,9 @@ def _load_lessons() -> List[Dict[str, Any]]:
             "assertions": assertions,
             "terms": _tokens(query + " " + str(record.get("known_theme") or "")
                              + " " + " ".join(str(v) for v in variants if isinstance(v, str))),
-            # Structural learning is intrinsic to every admitted Gold Star.
-            # Exact-answer, doorway, and deterministic-fallback rights remain
-            # independent and retain their existing explicit authority checks.
-            "runtime_transfer": True,
+            # Cross-question structural transfer is an explicit registry right.
+            # Exact-answer authority does not imply permission to transfer.
+            "runtime_transfer": bool(record.get("runtime_transfer")),
             "deterministic_fallback_eligible": bool(capabilities.get("deterministic_fallback_eligible")),
             "exact_answer_authority": bool(capabilities.get("exact_answer_authority")),
             "reasoning_family": reasoning_family,
