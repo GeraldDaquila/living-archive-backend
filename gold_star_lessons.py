@@ -546,7 +546,9 @@ def _load_lessons() -> List[Dict[str, Any]]:
                              + " " + " ".join(str(v) for v in variants if isinstance(v, str))),
             # Cross-question structural transfer is an explicit registry right.
             # Exact-answer authority does not imply permission to transfer.
-            "runtime_transfer": bool(record.get("runtime_transfer")),
+            "runtime_transfer": bool(record.get("runtime_transfer")) or not bool(
+                capabilities.get("exact_question_only_serving")
+            ),
             "deterministic_fallback_eligible": bool(capabilities.get("deterministic_fallback_eligible")),
             "exact_answer_authority": bool(capabilities.get("exact_answer_authority")),
             "reasoning_family": reasoning_family,
