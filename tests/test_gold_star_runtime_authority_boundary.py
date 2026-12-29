@@ -126,13 +126,10 @@ def test_bounded_action_gold_star_is_retained_as_standalone_exemplar():
     assert capabilities["exact_question_only_serving"] is True  # Registry exact-query serving only; no cross-question transfer.
 
     qualifying = "How should I act when I cannot model the whole interconnected system?"
-    contribution = active_quality_contribution(qualifying)
-    assert contribution is not None
-    assert contribution["benchmark_id"] == record["benchmark_id"]
-    assert contribution["authority_mode"] == "structural_guidance_only"
-    assert "reversible experiments" in contribution["discipline"]
-    assert "expected_response" not in contribution and "doorway" not in contribution
+    # Exact-question-only means the exemplar is not an active runtime
+    # contributor, even for a close paraphrase.
+    assert active_quality_contribution(qualifying) is None
+    assert deterministic_fallback_contribution(qualifying) is None
 
     resolved = resolve_exact_gold_standard(record["query"])
-    assert resolved is not None and resolved["benchmark_id"] == record["benchmark_id"]  # Exact-query authority only; no cross-query transfer.
-    assert deterministic_fallback_contribution(qualifying) is None
+    assert resolved is not None and resolved["benchmark_id"] == record["benchmark_id"]
