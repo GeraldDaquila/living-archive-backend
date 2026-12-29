@@ -10664,7 +10664,7 @@ def _basic_inquiry_round1_deterministic_response(query, interpretation, context_
                 "you will do if the situation does not change.\n\n"
                 "If you decide to talk, try keeping the conversation to one concrete moment and its effect on you: "
                 "When this happens, I feel ____. I want to understand how you see it, and I also need ____ "
-                "to be different going forward.\\\\" Then make one specific request and listen for whether your "
+                "to be different going forward. Then make one specific request and listen for whether your "
                 "friend can engage with it. You do not have to settle the whole friendship in that conversation.\n\n"
                 "If the discussion repeatedly turns into an argument about whether you are allowed to feel hurt, "
                 "you can pause it and return only when both of you can discuss the impact without debating the "
