@@ -112,6 +112,8 @@ HRN_RELATIONAL_MAX_COMPLETION_TOKENS = 700
 # at 12 seconds so a failed bank cannot consume nearly the whole visitor turn;
 # this leaves at least 12 seconds for bounded recovery, integrity repair, and
 # final delivery. The route still admits a primary plus a deadline-fit fallback.
+# Keep provider arbitration narrower than the 24-second request deadline so
+# deterministic recovery, integrity repair, and final delivery retain headroom.
 GENERAL_GUIDE_FAST_FAILURE_WINDOW_SECONDS = 12.0
 # One primary plus up to six short, independent recovery probes. The 12-second
 # arbitration window and per-candidate minimum-timeout reservation are authoritative.
