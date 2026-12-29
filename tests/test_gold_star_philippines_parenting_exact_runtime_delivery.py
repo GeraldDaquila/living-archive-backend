@@ -101,14 +101,14 @@ def test_canonical_gold_star_alias_survives_duplicate_legacy_registry_record():
 
     fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
     live_smoke_alias = (
-        "Why would anyone choose to raise children in the Philippines when there "
-        "are many societal problems (poverty, low-trust, high-power distance), as "
-        "well as natural disasters (typhoons, earthquakes, volcanic eruptions)?"
-    )
-    no_article_alias = (
         "Why would anyone choose to raise children in Philippines when there are "
         "many societal problems (poverty, low-trust, high-power distance), as well "
         "as natural disasters (typhoons, earthquakes, volcanic eruptions)?"
+    )
+    unregistered_paraphrase = (
+        "Why would anyone choose to raise children in the Philippines when there "
+        "are many societal problems (poverty, low-trust, high-power distance), as "
+        "well as natural disasters (typhoons, earthquakes, volcanic eruptions)?"
     )
     standards = load_approved_standards()
     fixture_record = next(
@@ -116,13 +116,14 @@ def test_canonical_gold_star_alias_survives_duplicate_legacy_registry_record():
         if record.get("query") == fixture["query"]
     )
 
-    # The secondary inventory historically carries these explicit exact aliases.
-    # They are copied into the canonical runtime ledger, then preserved when the
-    # same normalized question is coalesced with the legacy approved-answer file.
-    for alias in (live_smoke_alias, no_article_alias):
-        assert alias in fixture_record["exact_query_aliases"]
-        resolved = resolve_exact_gold_standard(alias)
-        assert resolved is not None
-        assert resolved["benchmark_id"] == fixture["benchmark_id"]
-        assert resolved["expected_response"] == fixture["expected_response"]
-        assert resolved["gold_star_capabilities"]["exact_answer_authority"] is True
+    # Only the no-article wording is explicitly approved as an exact alias.
+    # The superficially similar "anyone ... in the Philippines" wording remains
+    # an unregistered paraphrase and must not inherit the frozen answer.
+    assert live_smoke_alias in fixture_record["exact_query_aliases"]
+    resolved = resolve_exact_gold_standard(live_smoke_alias)
+    assert resolved is not None
+    assert resolved["benchmark_id"] == fixture["benchmark_id"]
+    assert resolved["expected_response"] == fixture["expected_response"]
+    assert resolved["gold_star_capabilities"]["exact_answer_authority"] is True
+    assert unregistered_paraphrase not in fixture_record["exact_query_aliases"]
+    assert resolve_exact_gold_standard(unregistered_paraphrase) is None
