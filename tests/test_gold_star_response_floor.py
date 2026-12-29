@@ -782,3 +782,121 @@ def test_archive_resource_recovery_satisfies_evidence_provenance_contract():
     assert result["evidence_validation"]["status"] == "pass"
     assert result["evidence_validation"]["reference_count"] == 1
     assert result["evidence_validation"]["semantic_certification"] is False
+
+
+def test_calibration_set_two_questions_recover_at_final_transport_boundary():
+    from gold_star_response_floor import apply_response_floor_boundary
+    from calibration_set_two_response_contract import build_calibration_set_two_remaining_answer
+
+    questions = (
+        "If a source establishes that an institution has a particular governance structure but says nothing about whether that structure works, can the Guide describe it as effective?",
+        "How can an organization prevent its governance structure from becoming a mechanism for protecting the people who control it?",
+        "A community wants to adopt regenerative land practices, but its members disagree about priorities, available resources, and responsibilities. How should it move from shared principles to an actionable plan?",
+        "Can a governance principle developed for a small intentional community be applied to a national institution? Explain what can transfer, what cannot, and how the distinction should be established.",
+    )
+    for query in questions:
+        payload, status = apply_response_floor_boundary(
+            query,
+            {
+                "ok": False,
+                "query": query,
+                "response": "The Guide is temporarily unavailable. Please try again shortly.",
+                "error_type": "provider_exhausted",
+            },
+            503,
+        )
+        expected = build_calibration_set_two_remaining_answer(query)
+        assert expected
+        assert status == 200
+        assert payload["ok"] is True
+        assert payload["response"] == expected
+        assert payload["visitor_transport_recovery"]["status"] == "recovered"
+        assert payload["visitor_transport_recovery"]["recovery_kind"] == (
+            "calibration_set_two_question_specific_answer"
+        )
+        assert payload["gold_star_v2_quality_floor"]["status"] == "pass"
+
+
+def test_calibration_set_two_complete_provider_answer_is_preserved_at_final_boundary():
+    from gold_star_response_floor import apply_response_floor_boundary
+    from calibration_set_two_response_contract import build_calibration_set_two_remaining_answer
+
+    query = (
+        "How can an organization prevent its governance structure from becoming "
+        "a mechanism for protecting the people who control it?"
+    )
+    complete_answer = build_calibration_set_two_remaining_answer(query)
+    payload, status = apply_response_floor_boundary(
+        query,
+        {"ok": True, "query": query, "response": complete_answer},
+        200,
+    )
+    assert status == 200
+    assert payload["response"] == complete_answer
+    assert "visitor_transport_recovery" not in payload
+    assert payload["gold_star_v2_quality_floor"]["status"] == "pass"
+
+
+def test_calibration_set_two_q1_q2_and_q6_recover_at_final_transport_boundary():
+    from gold_star_response_floor import apply_response_floor_boundary
+    from constitutional_source_precedence_contract import build_t4_source_precedence_answer
+    from source_contradiction_response_contract import build_source_contradiction_method_answer
+    from archive_evidence_insufficiency_contract import build_archive_evidence_insufficiency_answer
+
+    cases = (
+        (
+            "If the Living Archive's public explanation of a principle appears to differ "
+            "from the original T4 Codex, which source governs, and how should the discrepancy be handled?",
+            build_t4_source_precedence_answer(),
+        ),
+        (
+            "What should the system do when two credible sources make materially contradictory "
+            "claims about the same institutional process?",
+            build_source_contradiction_method_answer(),
+        ),
+        (
+            "When the Living Archive does not contain enough evidence to answer a visitor's "
+            "question confidently, what should USE do—and what should it avoid doing?",
+            build_archive_evidence_insufficiency_answer(),
+        ),
+    )
+    from gold_star_response_floor import evaluate_response_floor
+    for query, expected in cases:
+        diagnostic_payload = {
+            "ok": True,
+            "query": query,
+            "response": expected,
+            "error_type": None,
+            "failure_kind": None,
+            "retryable": False,
+            "response_provenance": {
+                "class": "deterministic_recovery",
+                "provider": "calibration_set_two_response_contract",
+                "model": "bounded-calibration-set-two-recovery-v1",
+                "llm_invoked": False,
+                "llm_candidate_admitted": False,
+                "quality_floor_policy": "gold-star-v2-calibration-set-two-final-boundary",
+            },
+        }
+        diagnostic_floor = evaluate_response_floor(query, diagnostic_payload, exact_standard=False)
+        assert diagnostic_floor.get("status") == "pass", (
+            f"Calibration answer floor rejected {query!r}: {diagnostic_floor!r}"
+        )
+        payload, status = apply_response_floor_boundary(
+            query,
+            {
+                "ok": False,
+                "query": query,
+                "response": "The Guide is temporarily unavailable. Please try again shortly.",
+                "error_type": "provider_exhausted",
+            },
+            503,
+        )
+        assert status == 200, (
+            f"Calibration recovery failed for {query!r}: status={status}, "
+            f"payload={payload!r}"
+        )
+        assert payload["ok"] is True
+        assert payload["response"] == expected
+        assert payload["visitor_transport_recovery"]["status"] == "recovered"
+        assert payload["gold_star_v2_quality_floor"]["status"] == "pass"
