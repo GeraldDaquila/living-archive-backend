@@ -10818,6 +10818,44 @@ def _basic_inquiry_round1_deterministic_response(query, interpretation, context_
             "model": "",
         }
 
+    # Native friendship-boundary recovery. This is deliberately separate from
+    # the narrower "still caring" uncertainty response above: it answers a
+    # stated boundary/conversation/repeated-conflict concern without diagnosing
+    # either person, assigning motives, or prescribing whether the friendship
+    # should continue.
+    friendship_boundary_signal = bool(re.search(
+        r"\\b(?:boundar(?:y|ies)|putting off|afraid .*conversation|difficult conversation|"
+        r"same argument|keep trying to explain|arguing about|feel heard|be understood)\\b",
+        q,
+        re.I,
+    ))
+    friendship_relationship_signal = bool(re.search(
+        r"\\b(?:friendship|friend|friends)\\b",
+        q,
+        re.I,
+    ))
+    if friendship_boundary_signal and friendship_relationship_signal:
+        response = (
+            "It makes sense to want both understanding and room to protect your own limits. "
+            "Those needs do not cancel each other out. A boundary is not a way to control your friend; "
+            "it is a clear statement of what you can participate in, what you cannot continue, and what "
+            "you will do if the situation does not change.\n\n"
+            "If you decide to talk, try keeping the conversation to one concrete moment and its effect on you: "
+            "\\\"When this happens, I feel ____. I want to understand how you see it, and I also need ____ "
+            "to be different going forward.\\\" Then make one specific request and listen for whether your "
+            "friend can engage with it. You do not have to settle the whole friendship in that conversation.\n\n"
+            "If the discussion repeatedly turns into an argument about whether you are allowed to feel hurt, "
+            "you can pause it and return only when both of you can discuss the impact without debating the "
+            "legitimacy of your feelings. What matters next is not guessing your friend's intentions, but "
+            "noticing whether the two of you can make room for each other's experience and respect a clear limit."
+        )
+        return {
+            "response": response,
+            "doorway_title": "",
+            "provider": "bounded_native_friendship_boundary_recovery",
+            "model": "deterministic-contract-recovery",
+        }
+
     # Relational burden / invisible-care recovery. This must run before the
     # generic retrieval fallback: when a visitor shares a lived relational
     # concern, do not answer with a factual-evidence refusal or a broad asset.
