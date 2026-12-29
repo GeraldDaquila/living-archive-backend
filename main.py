@@ -10830,7 +10830,7 @@ def _basic_inquiry_round1_deterministic_response(query, interpretation, context_
         re.I,
     ))
     friendship_relationship_signal = bool(re.search(
-        r"\b(?:friendship|friend|friends)\b",
+        r"\b(?:friendship|friend|friends)\b|\bwe\s+(?:end up|keep|both)\b",
         q,
         re.I,
     ))
