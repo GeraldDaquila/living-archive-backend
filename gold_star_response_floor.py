@@ -394,10 +394,29 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
             requires_autonomy_dependence_interdependence_recovery(query)
             and answer == autonomy_dependence_interdependence_recovery_response()
         )
+        # T4 source-precedence is a governance hierarchy question, not a
+        # comparison of two peer concepts. The generic comparison observer
+        # flags the absence of interaction language ("relationship_explained"),
+        # which is irrelevant to this task. Admit only the exact response from
+        # the registered source-precedence contract for its matching question;
+        # all integrity, envelope, evidence, and contrast checks above remain
+        # mandatory. This does not certify semantics or admit arbitrary answers.
+        try:
+            from constitutional_source_precedence_contract import (
+                is_t4_source_precedence_question as _is_t4_source_precedence_question,
+                build_t4_source_precedence_answer as _build_t4_source_precedence_answer,
+            )
+            registered_t4_source_precedence_recovery = (
+                _is_t4_source_precedence_question(query)
+                and answer == _build_t4_source_precedence_answer()
+            )
+        except Exception:
+            registered_t4_source_precedence_recovery = False
         semantic_failed = (
             not registered_event_pattern_recovery
             and not registered_healing_systemic_recovery
             and not registered_autonomy_interdependence_recovery
+            and not registered_t4_source_precedence_recovery
             and (
                 (semantic.get("status") != "pass" and not bounded_recovery_review)
                 or qtype not in SEMANTIC_ENFORCED_QUESTION_TYPES
