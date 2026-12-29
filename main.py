@@ -10824,13 +10824,13 @@ def _basic_inquiry_round1_deterministic_response(query, interpretation, context_
     # either person, assigning motives, or prescribing whether the friendship
     # should continue.
     friendship_boundary_signal = bool(re.search(
-        r"\\b(?:boundar(?:y|ies)|putting off|afraid .*conversation|difficult conversation|"
-        r"same argument|keep trying to explain|arguing about|feel heard|be understood)\\b",
+        r"\b(?:boundar(?:y|ies)|putting off|afraid .*conversation|difficult conversation|"
+        r"same argument|keep trying to explain|arguing about|feel heard|be understood)\b",
         q,
         re.I,
     ))
     friendship_relationship_signal = bool(re.search(
-        r"\\b(?:friendship|friend|friends)\\b",
+        r"\b(?:friendship|friend|friends)\b",
         q,
         re.I,
     ))
