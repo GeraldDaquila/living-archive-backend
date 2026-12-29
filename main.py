@@ -21609,12 +21609,19 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                         from gold_star_baseline import build_provider_independent_baseline as _build_quality_floor
                         from visitor_quality_floor_arbitration import choose_visitor_response as _choose_quality_floor
                         _calibration_floor = _seven_question_calibration_recovery(query)
+                        _feedback_loop_floor = general_guide_composition.feedback_loop_distinction_recovery(query)
                         if isinstance(_calibration_floor, dict) and str(_calibration_floor.get("response") or "").strip():
                             _deterministic_floor = str(_calibration_floor["response"]).strip()
                             for _field in ("answer_basis", "evidence", "evidence_validation", "recommendation", "canonical_doorway", "doorway_title", "doorway_url", "doorway_rationale"):
                                 if _field in _calibration_floor:
                                     safe_payload[_field] = _calibration_floor[_field]
                             print("The Guide final delivery boundary: calibration-family recovery selected as the deterministic quality floor.")
+                        elif isinstance(_feedback_loop_floor, dict) and str(_feedback_loop_floor.get("response") or "").strip():
+                            _deterministic_floor = str(_feedback_loop_floor["response"]).strip()
+                            for _field in ("answer_basis", "evidence", "evidence_validation", "recommendation", "canonical_doorway", "doorway_title", "doorway_url", "doorway_rationale"):
+                                if _field in _feedback_loop_floor:
+                                    safe_payload[_field] = _feedback_loop_floor[_field]
+                            print("The Guide final delivery boundary: verified feedback-loop family recovery selected as the deterministic quality floor.")
                         else:
                             _validated_floor = _build_quality_floor(query)
                             _deterministic_floor = (
