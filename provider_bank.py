@@ -1128,7 +1128,13 @@ def _http_json(url, headers, payload, provider, model, timeout=None):
                     provider + "/" + model + " returned a non-object JSON response",
                     provider, model, category="invalid_provider_response"
                 )
-            observed_endpoint = response.geturl() if callable(getattr(response, "geturl", None)) else url
+            observed_url = response.geturl() if callable(getattr(response, "geturl", None)) else url
+            observed_parts = urllib.parse.urlsplit(observed_url)
+            # Provider URLs may carry API keys in query parameters (Gemini).
+            # Receipt identity intentionally excludes all query/fragment data.
+            observed_endpoint = urllib.parse.urlunsplit((
+                observed_parts.scheme, observed_parts.netloc, observed_parts.path, "", ""
+            ))
             status = response.getcode() if callable(getattr(response, "getcode", None)) else getattr(response, "status", None)
             receipt = ProviderTransportReceipt.capture(
                 invocation_id=str(uuid.uuid4()),
