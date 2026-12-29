@@ -782,3 +782,56 @@ def test_archive_resource_recovery_satisfies_evidence_provenance_contract():
     assert result["evidence_validation"]["status"] == "pass"
     assert result["evidence_validation"]["reference_count"] == 1
     assert result["evidence_validation"]["semantic_certification"] is False
+
+
+def test_calibration_set_two_questions_recover_at_final_transport_boundary():
+    from gold_star_response_floor import apply_response_floor_boundary
+    from calibration_set_two_response_contract import build_calibration_set_two_remaining_answer
+
+    questions = (
+        "If a source establishes that an institution has a particular governance structure but says nothing about whether that structure works, can the Guide describe it as effective?",
+        "How can an organization prevent its governance structure from becoming a mechanism for protecting the people who control it?",
+        "A community wants to adopt regenerative land practices, but its members disagree about priorities, available resources, and responsibilities. How should it move from shared principles to an actionable plan?",
+        "Can a governance principle developed for a small intentional community be applied to a national institution? Explain what can transfer, what cannot, and how the distinction should be established.",
+    )
+    for query in questions:
+        payload, status = apply_response_floor_boundary(
+            query,
+            {
+                "ok": False,
+                "query": query,
+                "response": "The Guide is temporarily unavailable. Please try again shortly.",
+                "error_type": "provider_exhausted",
+            },
+            503,
+        )
+        expected = build_calibration_set_two_remaining_answer(query)
+        assert expected
+        assert status == 200
+        assert payload["ok"] is True
+        assert payload["response"] == expected
+        assert payload["visitor_transport_recovery"]["status"] == "recovered"
+        assert payload["visitor_transport_recovery"]["recovery_kind"] == (
+            "calibration_set_two_question_specific_answer"
+        )
+        assert payload["gold_star_v2_quality_floor"]["status"] == "pass"
+
+
+def test_calibration_set_two_complete_provider_answer_is_preserved_at_final_boundary():
+    from gold_star_response_floor import apply_response_floor_boundary
+    from calibration_set_two_response_contract import build_calibration_set_two_remaining_answer
+
+    query = (
+        "How can an organization prevent its governance structure from becoming "
+        "a mechanism for protecting the people who control it?"
+    )
+    complete_answer = build_calibration_set_two_remaining_answer(query)
+    payload, status = apply_response_floor_boundary(
+        query,
+        {"ok": True, "query": query, "response": complete_answer},
+        200,
+    )
+    assert status == 200
+    assert payload["response"] == complete_answer
+    assert "visitor_transport_recovery" not in payload
+    assert payload["gold_star_v2_quality_floor"]["status"] == "pass"
