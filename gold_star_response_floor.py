@@ -68,6 +68,18 @@ from calibration_set_two_response_contract import (
     is_calibration_set_two_remaining_question,
     enforce_calibration_set_two_remaining_response,
 )
+from constitutional_source_precedence_contract import (
+    is_t4_source_precedence_question,
+    enforce_t4_source_precedence_response,
+)
+from source_contradiction_response_contract import (
+    is_source_contradiction_method_question,
+    enforce_source_contradiction_response_contract,
+)
+from archive_evidence_insufficiency_contract import (
+    is_archive_evidence_insufficiency_question,
+    enforce_archive_evidence_insufficiency_response,
+)
 
 from question_contrast_resolution_contract import (
     evaluate_contrast_resolution,
@@ -813,15 +825,26 @@ def apply_response_floor_boundary(
     # without this final repair the visitor receives an outage card even though
     # a reviewed, question-specific response is already registered. Exact
     # approved Gold Star answers remain immutable.
-    if not exact_standard and is_calibration_set_two_remaining_question(query):
+    if not exact_standard and (
+        is_t4_source_precedence_question(query)
+        or is_source_contradiction_method_question(query)
+        or is_archive_evidence_insufficiency_question(query)
+        or is_calibration_set_two_remaining_question(query)
+    ):
         current_answer = next(
             (str(safe_payload.get(key) or "").strip() for key in ANSWER_KEYS
              if str(safe_payload.get(key) or "").strip()),
             "",
         )
-        calibration_repair = enforce_calibration_set_two_remaining_response(
-            query, current_answer
-        )
+        calibration_repair = None
+        if is_t4_source_precedence_question(query):
+            calibration_repair = enforce_t4_source_precedence_response(query, current_answer)
+        elif is_source_contradiction_method_question(query):
+            calibration_repair = enforce_source_contradiction_response_contract(query, current_answer)
+        elif is_archive_evidence_insufficiency_question(query):
+            calibration_repair = enforce_archive_evidence_insufficiency_response(query, current_answer)
+        elif is_calibration_set_two_remaining_question(query):
+            calibration_repair = enforce_calibration_set_two_remaining_response(query, current_answer)
         if calibration_repair is not None:
             recovery_answer = str(calibration_repair.get("response") or "").strip()
             recovery_payload = dict(safe_payload)
