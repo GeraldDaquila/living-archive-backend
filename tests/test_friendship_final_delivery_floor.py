@@ -129,7 +129,16 @@ def test_quality_gate_exception_during_recovery_fails_closed(monkeypatch):
 def test_actual_outer_visitor_serialization_reasserts_friendship_answer(monkeypatch):
     # Exercise the real ASGI outer visitor boundary, not just the shared floor
     # helper or a static source-order assertion.
-    from test_gold_star_visitor_boundary import _run_outer_visitor_boundary
+    import importlib.util
+
+    helper_path = Path(__file__).resolve().parent / "test_gold_star_visitor_boundary.py"
+    helper_spec = importlib.util.spec_from_file_location(
+        "gold_star_visitor_boundary_test_helpers", helper_path
+    )
+    helper_module = importlib.util.module_from_spec(helper_spec)
+    assert helper_spec is not None and helper_spec.loader is not None
+    helper_spec.loader.exec_module(helper_module)
+    _run_outer_visitor_boundary = helper_module._run_outer_visitor_boundary
 
     payload = {
         "ok": True,
