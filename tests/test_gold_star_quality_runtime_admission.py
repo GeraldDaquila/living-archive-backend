@@ -28,8 +28,9 @@ def passed_quality(**overrides):
 
 
 def record(status="USER_APPROVED_GOLD_STANDARD", quality=None):
+    # These are deliberately unkeyed unit fixtures. A real benchmark_id must
+    # resolve uniquely in the canonical ledger, where revocation takes priority.
     item = {
-        "benchmark_id": "general-guide-discernment-under-overload-2026-12-08",
         "status": status,
         "query": QUERY,
         "expected_response": RESPONSE,
@@ -82,14 +83,14 @@ def test_unapproved_candidate_never_becomes_answer_authority():
     assert resolve_canonical_gold_star_answer(QUERY, {"candidate": candidate}) is None
 
 
-def test_current_independently_passed_quality_record_can_be_exactly_served():
+def test_currently_admitted_legacy_v2_quality_record_can_be_exactly_served():
     candidate = record(quality=passed_quality())
     assert _current_quality_admitted(candidate) is True
     assert _eligible(candidate) is True
 
 
 def test_legacy_approved_record_without_v2_adjudication_remains_migratable():
-    # Existing approved records predate v2 adjudication; preserve compatibility.
+    # Backward compatibility applies only to an unrevoked approved record.
     assert _eligible(record()) is True
 
 
