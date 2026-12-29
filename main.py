@@ -7839,13 +7839,13 @@ def _guide_finalize_visitor_payload(payload, query):
             safe["response"] = recovery["response"]
             if "answer" in safe:
                 safe["answer"] = recovery["response"]
-            safe["response_provenance"] = {
-                "class": "deterministic_recovery",
-                "provider": "bounded_stewardship_under_incomplete_knowledge_recovery",
-                "model": None,
-                "quality_adjusted_llm_eligible": False,
-                "llm_invoked": False,
-            }
+            from response_provenance_contract import build_deterministic_recovery_provenance
+            safe["response_provenance"] = build_deterministic_recovery_provenance(
+                payload,
+                provider="bounded_stewardship_under_incomplete_knowledge_recovery",
+                model=None,
+                quality_adjusted_llm_eligible=False,
+            )
             safe["provider"] = None
             safe["model"] = None
             safe["answer_basis"] = {
@@ -8941,13 +8941,13 @@ def _guide_finalize_visitor_payload(payload, query):
                     "resource is a related continuation, not evidence for every claim in the answer."
                 ),
             })
-            safe.setdefault("response_provenance", {
-                "class": "deterministic_recovery",
-                "provider": "registered_deterministic_recovery",
-                "model": None,
-                "quality_adjusted_llm_eligible": True,
-                "llm_invoked": False,
-            })
+            from response_provenance_contract import build_deterministic_recovery_provenance
+            safe.setdefault("response_provenance", build_deterministic_recovery_provenance(
+                payload,
+                provider="registered_deterministic_recovery",
+                model=None,
+                quality_adjusted_llm_eligible=True,
+            ))
             safe["processing"] = "outer_visitor_boundary_deterministic_registered_recovery"
             safe["route_source"] = "guide_outer_visitor_boundary"
             safe["visitor_boundary_version"] = APP_VERSION
@@ -9008,13 +9008,14 @@ def _guide_finalize_visitor_payload(payload, query):
         # leak into the final response. Keep a separately verified canonical doorway,
         # but do not imply that retrieved excerpts certify this independently composed
         # explanation.
-        _final_response_provenance = {
-            "class": "deterministic_by_design",
-            "provider": "bounded_power_responsibility_relational_synthesis",
-            "model": None,
-            "quality_adjusted_llm_eligible": False,
-            "llm_invoked": False,
-        }
+        from response_provenance_contract import build_deterministic_recovery_provenance
+        _final_response_provenance = build_deterministic_recovery_provenance(
+            payload,
+            provider="bounded_power_responsibility_relational_synthesis",
+            model=None,
+            provenance_class="deterministic_by_design",
+            quality_adjusted_llm_eligible=False,
+        )
         _final_answer_basis = {
             "kind": "general_knowledge",
             "label": "Deterministic conceptual synthesis",
@@ -21143,13 +21144,14 @@ def _guide_sync_power_responsibility_final_metadata(payload):
         return payload
 
     safe = dict(payload)
-    provenance = {
-        "class": "deterministic_by_design",
-        "provider": "bounded_power_responsibility_relational_synthesis",
-        "model": None,
-        "quality_adjusted_llm_eligible": False,
-        "llm_invoked": False,
-    }
+    from response_provenance_contract import build_deterministic_recovery_provenance
+    provenance = build_deterministic_recovery_provenance(
+        safe,
+        provider="bounded_power_responsibility_relational_synthesis",
+        model=None,
+        provenance_class="deterministic_by_design",
+        quality_adjusted_llm_eligible=False,
+    )
     answer_basis = {
         "kind": "general_knowledge",
         "label": "Deterministic conceptual synthesis",
@@ -21930,13 +21932,13 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                                 ):
                                     if _field in _terminal_recovery:
                                         safe_payload[_field] = _terminal_recovery[_field]
-                                safe_payload["response_provenance"] = {
-                                    "class": "deterministic_recovery",
-                                    "provider": "verified_archive_feedback_loop_recovery",
-                                    "model": "deterministic-source-grounded-contract",
-                                    "quality_adjusted_llm_eligible": False,
-                                    "llm_invoked": False,
-                                }
+                                from response_provenance_contract import build_deterministic_recovery_provenance
+                                safe_payload["response_provenance"] = build_deterministic_recovery_provenance(
+                                    safe_payload,
+                                    provider="verified_archive_feedback_loop_recovery",
+                                    model="deterministic-source-grounded-contract",
+                                    quality_adjusted_llm_eligible=False,
+                                )
                                 safe_payload["processing"] = "feedback_loop_final_delivery_recovery"
                                 safe_payload["route_source"] = "guide_final_visitor_delivery_boundary"
                                 safe_payload["semantic_contract"] = _terminal_recovery_semantics
@@ -21959,12 +21961,12 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                                     "doorway_title": None,
                                     "doorway_url": None,
                                     "doorway_decision": "omit",
-                                    "response_provenance": {
-                                        "class": "deterministic_recovery",
-                                        "provider": "honest_semantic_failure",
-                                        "model": None,
-                                        "llm_invoked": False,
-                                    },
+                                    "response_provenance": build_deterministic_recovery_provenance(
+                                        safe_payload,
+                                        provider="honest_semantic_failure",
+                                        model=None,
+                                        quality_adjusted_llm_eligible=False,
+                                    ),
                                 })
                                 _outer_status = 503
                                 print(
