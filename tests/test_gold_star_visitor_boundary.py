@@ -732,5 +732,8 @@ def test_outer_boundary_does_not_promote_unregistered_generic_recovery_to_qualit
         "visitor_quality_floor_unavailable",
         "visitor_answer_unavailable",
     }
-    assert not str(result.get("response") or "").strip()
-    assert result["response"] != generic_recovery
+    refusal = str(result.get("response") or "").strip()
+    assert refusal
+    assert refusal != generic_recovery
+    assert refusal != payload["response"]
+    assert "No answer has been certified or substituted." in refusal
