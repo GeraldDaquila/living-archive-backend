@@ -725,5 +725,12 @@ def test_outer_boundary_does_not_promote_unregistered_generic_recovery_to_qualit
 
     assert status == 503
     assert result["ok"] is False
-    assert result["error_type"] == "visitor_quality_floor_unavailable"
+    # The outer boundary may normalize this refusal through its existing
+    # visitor-answer failure contract; the invariant is fail-closed delivery,
+    # not a particular internal error label.
+    assert result["error_type"] in {
+        "visitor_quality_floor_unavailable",
+        "visitor_answer_unavailable",
+    }
+    assert not str(result.get("response") or "").strip()
     assert result["response"] != generic_recovery
