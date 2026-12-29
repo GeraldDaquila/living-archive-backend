@@ -21993,6 +21993,32 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                             "rejected; independent Gold Star baseline restored."
                         )
 
+                # Final friendship-boundary reassertion: this runs after the
+                # independent-baseline enforcement and every answer-changing
+                # continuation/doorway transform, immediately before telemetry.
+                # The shared floor validates the native answer before restoring
+                # a failed visitor transport; exact approved answers stay immutable.
+                if isinstance(safe_payload, dict):
+                    from friendship_boundary_contract import friendship_boundary_matches
+                    if friendship_boundary_matches(query):
+                        from gold_star_response_floor import apply_response_floor_boundary
+                        _final_semantic_match = safe_payload.get("gold_star_answer_match")
+                        _final_semantic_exact = bool(
+                            isinstance(_final_semantic_match, dict)
+                            and _final_semantic_match.get("answer_authority")
+                            == "USER_APPROVED_GOLD_STAR_EXACT_ANSWER_AUTHORITY"
+                            and _final_semantic_match.get("verbatim_required") is True
+                        )
+                        safe_payload, _outer_status = apply_response_floor_boundary(
+                            query,
+                            safe_payload,
+                            _outer_status,
+                            exact_standard=(
+                                _final_exact_gold_standard_authority(query) is not None
+                                or _final_semantic_exact
+                            ),
+                        )
+
                 # Attach a fixed-schema provider trace only to the matching Guide
                 # request. This is diagnostic telemetry, not a quality verdict.
                 _final_request_context = _gold_star_ledger.current_request_context()
