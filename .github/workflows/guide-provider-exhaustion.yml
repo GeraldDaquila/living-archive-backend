@@ -29,7 +29,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install test runner
-        run: python -m pip install --upgrade pytest fastapi
+        run: python -m pip install --upgrade pytest -r requirements.txt
       - name: Compile changed runtime module
         run: python -m py_compile main.py
       - name: Run provider-exhaustion regression tests
