@@ -31,6 +31,22 @@ class MockAdapterResult:
     adapter_binding: AdapterByteBinding
     extracted_bytes: bytes
 
+    def __post_init__(self):
+        # Dataclass construction/replacement is also a public acceptance edge.
+        # Revalidate exact returned bytes and the complete selected-attempt trace.
+        validate_selected_output_bytes(
+            self.events, self.selection, self.acceptance, self.output,
+            self.byte_evidence, self.extracted_bytes,
+        )
+        import hashlib
+        if hashlib.sha256(self.extracted_bytes).hexdigest() != self.adapter_binding.extracted_sha256:
+            raise ValueError("adapter byte binding does not match returned extraction")
+        if (self.selection.invocation_id, self.selection.provider, self.selection.model) != (
+            self.adapter_binding.invocation_id, self.adapter_binding.provider,
+            self.adapter_binding.model
+        ):
+            raise ValueError("adapter binding identity mismatch")
+
 def run_mock_adapter_acceptance(provider: str, model: str, response_bytes: bytes,
                                 *, extracted_bytes: bytes | None = None,
                                 bank_bytes: bytes | None = None,
