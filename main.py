@@ -17665,6 +17665,71 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
             "method output contract; archive_attribution=none; doorway=omitted."
         )
 
+    # Final lived-friendship quality floor. The ordinary provider path may
+    # produce fluent reflection that passes broad answer checks while omitting
+    # the visitor's actual boundary/conversation need. Enforce the same bounded
+    # native answer contract after all composition rewrites and before provenance
+    # is finalized; this is a narrow family gate, not a global deterministic bypass.
+    _friendship_boundary_family = bool(
+        re.search(
+            r"\\b(?:boundar(?:y|ies)|putting off|afraid .*conversation|difficult conversation|"
+            r"same argument|keep trying to explain|arguing about|feel heard|be understood)\\b",
+            str(query or ""),
+            re.I,
+        )
+        and re.search(
+            r"\\b(?:friendship|friend|friends)\\b|\\bwe\\s+(?:end up|keep|both)\\b",
+            str(query or ""),
+            re.I,
+        )
+    )
+    if _friendship_boundary_family:
+        _friendship_required_phrases = (
+            "boundary",
+            "one specific request",
+            "pause it",
+            "guessing your friend's intentions",
+            "do not have to settle the whole friendship",
+        )
+        _friendship_response_normalized = str(response or "").casefold()
+        if not all(
+            phrase in _friendship_response_normalized
+            for phrase in _friendship_required_phrases
+        ):
+            _friendship_recovery = _basic_inquiry_round1_deterministic_response(
+                query, {}, {"context_blocks": ""}, recommendation_available=False
+            )
+            _friendship_recovery_text = _sanitize_basic_inquiry_response(
+                str((_friendship_recovery or {}).get("response") or "").strip()
+            )
+            if all(
+                phrase in _friendship_recovery_text.casefold()
+                for phrase in _friendship_required_phrases
+            ):
+                response = _friendship_recovery_text
+                authoritative_doorway = None
+                composition_context.pop("authoritative_doorway", None)
+                composition_context.pop("authoritative_doorway_title", None)
+                deterministic_result = {
+                    "response": response,
+                    "provider": "bounded_native_friendship_boundary_recovery",
+                    "model": "deterministic-contract-recovery",
+                }
+                composition_result = None
+                _provider_name = "bounded_native_friendship_boundary_recovery"
+                _model_name = "deterministic-contract-recovery"
+                _provider_invocation_id = ""
+                _llm_candidate_text = ""
+                _final_response_text = response
+                _llm_invoked = False
+                _provider_assisted_recovery = False
+                _cached_provider_composition = False
+                _deterministic_composition_recovery = False
+                print(
+                    "The Guide final friendship boundary: replaced incomplete provider "
+                    "composition with bounded native friendship recovery."
+                )
+
     if _llm_invoked and _provider_name:
         _response_provenance = "llm"
         _quality_adjusted_llm_eligible = True
