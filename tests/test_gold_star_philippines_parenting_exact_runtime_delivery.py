@@ -101,7 +101,7 @@ def test_canonical_gold_star_alias_survives_duplicate_legacy_registry_record():
 
     fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
     live_smoke_alias = (
-        "Why would anyone choose to raise children in the Philippines when there "
+        "Why would anyone choose to raise children in Philippines when there "
         "are many societal problems (poverty, low-trust, high-power distance), as "
         "well as natural disasters (typhoons, earthquakes, volcanic eruptions)?"
     )
