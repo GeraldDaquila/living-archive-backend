@@ -1140,14 +1140,19 @@ def _http_json(url, headers, payload, provider, model, timeout=None):
                 observed_parts.scheme, observed_parts.netloc, observed_parts.path, "", ""
             ))
             status = response.getcode() if callable(getattr(response, "getcode", None)) else getattr(response, "status", None)
-            receipt = ProviderTransportReceipt.capture(
-                invocation_id=transport_invocation_id,
-                provider=provider,
-                model=model,
-                endpoint=observed_endpoint,
-                http_status=status,
-                response_bytes=body,
-            )
+            receipt = None
+            # Minimal legacy response adapters may not expose an HTTP status.
+            # Preserve their decoded-response contract, but fail closed on
+            # transport attestation rather than inventing a successful status.
+            if isinstance(status, int) and not isinstance(status, bool):
+                receipt = ProviderTransportReceipt.capture(
+                    invocation_id=transport_invocation_id,
+                    provider=provider,
+                    model=model,
+                    endpoint=observed_endpoint,
+                    http_status=status,
+                    response_bytes=body,
+                )
             return _ProviderJSONResponse(decoded, receipt)
     except urllib.error.HTTPError as exc:
         try:
