@@ -692,3 +692,38 @@ def test_exact_gold_star_fast_path_terminal_event_does_not_claim_adjudication_se
     assert terminal[0]["gold_star_seam_reached"] is False
     assert terminal[0]["composition_attempt_count"] == 0
     assert terminal[0]["terminal_state"] == "fast_path_delivered"
+
+
+def test_outer_boundary_does_not_promote_unregistered_generic_recovery_to_quality_floor(monkeypatch):
+    """An unregistered generic recovery is not an admissible deterministic floor."""
+    from deterministic_answer_recovery import compose_recovery
+    from gold_star_baseline import build_provider_independent_baseline
+
+    query = "Explain institutional responsibility."
+    assert build_provider_independent_baseline(query) is None
+    generic_recovery = compose_recovery(query)
+    assert generic_recovery  # The broad composer can still manufacture a response.
+
+    payload = {
+        "ok": True,
+        "query": query,
+        "intent": "TOPICAL_INQUIRY",
+        "response": (
+            "Institutional responsibility means an institution should answer for "
+            "its decisions and effects, and should correct preventable harm."
+        ),
+        "route_source": "general_guide_composition",
+        "response_provenance": {
+            "class": "llm",
+            "provider": "controlled-test-provider",
+            "model": "controlled-test-model",
+            "llm_invoked": True,
+        },
+    }
+
+    result, status = _run_outer_visitor_boundary(monkeypatch, payload)
+
+    assert status == 503
+    assert result["ok"] is False
+    assert result["error_type"] == "visitor_quality_floor_unavailable"
+    assert result["response"] != generic_recovery
