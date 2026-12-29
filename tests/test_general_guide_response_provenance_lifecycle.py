@@ -28,9 +28,9 @@ def test_basic_inquiry_preserves_composition_until_an_explicit_deterministic_ove
 
     composition_initializers = assignments["composition_result"]
     deterministic_initializers = assignments["deterministic_result"]
-    assert len(composition_initializers) == 2, (
-        "Composition may be initialized once and cleared only at the explicit "
-        "trust/community deterministic override."
+    assert len(composition_initializers) == 3, (
+        "Composition may be initialized once and cleared only at explicit "
+        "deterministic visitor-answer overrides."
     )
     assert len(deterministic_initializers) == 1, (
         "The deterministic result must be initialized once before routing."
@@ -50,16 +50,21 @@ def test_basic_inquiry_preserves_composition_until_an_explicit_deterministic_ove
         and bool(node.args)
         and "USE RESPONSE METRIC:" in (ast.get_source_segment(source, node.args[0]) or "")
     )
-    first_init, explicit_override_clear = sorted(composition_initializers)
-    assert first_init < first_compose < explicit_override_clear < metric_line
+    first_init, *explicit_override_clears = sorted(composition_initializers)
+    assert first_init < first_compose < min(explicit_override_clears)
+    assert max(explicit_override_clears) < metric_line
     assert deterministic_initializers[0] < first_compose
 
     source, _ = _basic_inquiry_ast()
     source_lines = source.splitlines()
-    assert any(
-        "deterministic_result = {" in line
-        for line in source_lines[max(0, explicit_override_clear - 16):explicit_override_clear - 1]
-    ), "The only late composition reset must follow an explicit deterministic result assignment."
+    for explicit_override_clear in explicit_override_clears:
+        assert any(
+            "deterministic_result = {" in line
+            for line in source_lines[max(0, explicit_override_clear - 16):explicit_override_clear - 1]
+        ), (
+            "Every late composition reset must follow an explicit deterministic "
+            "visitor-answer assignment."
+        )
 
 
 def test_llm_attribution_requires_the_final_answer_to_match_the_provider_candidate():
