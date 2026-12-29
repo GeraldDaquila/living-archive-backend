@@ -91,6 +91,25 @@ def _assert_native_guide_response(status, payload):
     assert provenance.get("llm_invoked") is False
 
 
+def test_shared_response_floor_recovers_friendship_after_upstream_failure():
+    from gold_star_response_floor import apply_response_floor_boundary
+
+    failed_payload = {
+        "ok": False,
+        "query": TARGET,
+        "intent": "TOPICAL_INQUIRY",
+        "response": "",
+        "error_type": "provider_or_quality_floor_unavailable",
+    }
+    recovered, status = apply_response_floor_boundary(TARGET, failed_payload, 503)
+
+    assert status == 200
+    assert recovered["ok"] is True
+    assert recovered["gold_star_v2_quality_floor"]["status"] == "pass"
+    assert recovered["visitor_transport_recovery"]["recovery_kind"] == "native_friendship_boundary_answer"
+    _assert_native_guide_response(status, recovered)
+
+
 def test_passive_friendship_detector_preserves_lived_structure():
     decision = use_main._relational_boundary_decision(TARGET)
     assert decision["open"] is True
