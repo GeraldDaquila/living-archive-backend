@@ -581,7 +581,7 @@ def apply_response_floor_boundary(
                 "class": "deterministic_contract_recovery",
                 "provider": "bounded_native_friendship_boundary_recovery",
                 "model": "deterministic-contract-recovery",
-                "llm_invoked": bool(current_answer),
+                "llm_invoked": False,
                 "llm_candidate_admitted": False,
                 "quality_floor_policy": "gold-star-v2-native-friendship-boundary-final-floor",
             }
