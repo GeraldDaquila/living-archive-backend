@@ -81,6 +81,45 @@ def test_terminal_recovery_reopens_failed_transport_only_after_contract_pass():
     assert final_payload["visitor_transport_recovery"]["http_status_restored"] is True
 
 
+def test_terminal_deterministic_recovery_preserves_known_upstream_llm_invocation():
+    from general_guide_composition import apply_terminal_response_contract
+
+    recovered = apply_terminal_response_contract(
+        QUESTION,
+        {
+            "ok": False,
+            "query": QUESTION,
+            "response": "",
+            "response_provenance": {
+                "class": "llm",
+                "provider": "test-provider",
+                "model": "test-model",
+                "llm_invoked": True,
+            },
+        },
+    )
+    provenance = recovered["response_provenance"]
+    assert provenance["class"] == "deterministic_recovery"
+    assert provenance["llm_invoked"] is True
+    assert provenance["upstream_class"] == "llm"
+    assert provenance["upstream_provider"] == "test-provider"
+    assert provenance["upstream_model"] == "test-model"
+    assert provenance["llm_candidate_admitted"] is False
+
+
+def test_terminal_deterministic_recovery_does_not_invent_no_llm_invocation():
+    from general_guide_composition import apply_terminal_response_contract
+
+    recovered = apply_terminal_response_contract(
+        QUESTION,
+        {"ok": False, "query": QUESTION, "response": ""},
+    )
+    provenance = recovered["response_provenance"]
+    assert "llm_invoked" not in provenance
+    assert provenance["llm_invocation_status"] == "not_recorded_upstream"
+    assert provenance["llm_candidate_admitted"] is False
+
+
 
 def test_outer_visitor_runs_terminal_recovery_before_shared_floor_and_rechecks_after():
     import ast
