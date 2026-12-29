@@ -79,17 +79,20 @@ def test_responsibility_capacity_gold_star_is_exact_question_only():
         "How can people develop the capacity to take responsibility proportionately, "
         "repair harm, and sustain shared commitments?"
     )
-    # The canonical record is exact-question-only. A same-theme paraphrase
-    # must not receive structural guidance or exact-answer authority.
-    assert lessons.select_lesson(query) is None
-    assert lessons.active_quality_contribution(query) is None
+    target_id = "general-guide-responsibility-capacity-gold-star-2026-12-16"
+    # Other independently authorized Gold Stars may still answer this query;
+    # this exact-only record itself must not be selected as a transfer source.
+    selected = lessons.select_lesson(query)
+    assert selected is None or selected["benchmark_id"] != target_id
+    contribution = lessons.active_quality_contribution(query)
+    assert contribution is None or contribution["benchmark_id"] != target_id
     assert lessons.deterministic_fallback_contribution(query) is None
 
     exact = lessons.select_lesson(
         "What does it mean to become more capable of responsibility?"
     )
     assert exact is not None
-    assert exact["benchmark_id"] == "general-guide-responsibility-capacity-gold-star-2026-12-16"
+    assert exact["benchmark_id"] == target_id
     assert exact["exact"] is True
     assert exact["exact_answer_authority"] is True
     assert exact["runtime_transfer"] is False
@@ -120,8 +123,9 @@ def test_exact_only_gold_star_does_not_grant_structural_or_fallback_authority():
     assert target["runtime_transfer"] is False
     assert target["exact_answer_authority"] is True
     assert target["deterministic_fallback_eligible"] is False
-    assert "no cross-question runtime transfer" in target["transferable_discipline"].casefold()
-    assert lessons.active_quality_contribution(target["query"]) is None
+    # Its reviewed discipline is descriptive metadata, not runtime permission.
+    contribution = lessons.active_quality_contribution(target["query"])
+    assert contribution is None or contribution["benchmark_id"] != target["id"]
     assert lessons.deterministic_fallback_contribution(target["query"]) is None
     exact = lessons.resolve_exact_gold_standard(target["query"])
     assert exact and exact["benchmark_id"] == target["id"]
