@@ -73,7 +73,19 @@ def _assert_native_guide_response(status, payload):
     assert payload["intent"] == "TOPICAL_INQUIRY"
     assert payload.get("handoff") != "relationship"
     assert payload.get("relational_delegation") is None
-    assert isinstance(payload.get("response"), str) and payload["response"].strip()
+    response = payload.get("response")
+    assert isinstance(response, str) and response.strip()
+    normalized = response.casefold()
+    # HTTP success alone is not substantive acceptance: the native answer must
+    # contain the bounded boundary/conversation guidance this recovery exists for.
+    assert "boundary" in normalized
+    assert "one specific request" in normalized
+    assert "pause it" in normalized
+    assert "guessing your friend's intentions" in normalized
+    assert "do not have to settle the whole friendship" in normalized
+    # Keep the answer non-diagnostic and non-directive about the relationship.
+    assert "your friend is manipulating" not in normalized
+    assert "you should end the friendship" not in normalized
 
 
 def test_passive_friendship_detector_preserves_lived_structure():
