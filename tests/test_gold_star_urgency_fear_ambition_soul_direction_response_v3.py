@@ -27,7 +27,7 @@ def test_owner_approved_soul_direction_response_v3_is_frozen_standalone_gold_sta
     assert capabilities["deterministic_fallback_eligible"] is False
     assert record["expected_doorway"] is None
     assert record["doorway_status"] == "NOT_EVALUATED"
-    assert len(record["expected_response"].split("\\n\\n")) == 6
+    assert len(record["expected_response"].split("\n\n")) == 6
     assert "A bounded experiment can help." in record["expected_response"]
     assert "not Archive doctrine" in record["expected_response"]
     assert "No external framework can decide the matter for you" in record["expected_response"]
