@@ -57,6 +57,28 @@ class MockAdapterAcceptanceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no matching transport attempt"):
             replace(result, events=())
 
+    def test_public_result_constructor_revalidates_response_bytes_and_transform(self):
+        result = run_mock_adapter_acceptance(
+            "openai", "model-x", b"original response",
+            extracted_bytes=b"canonical bytes", bank_bytes=b"canonical bytes",
+            transform_id="json-extract-v1")
+        with self.assertRaisesRegex(ValueError, "declared transformation"):
+            replace(result, response_bytes=b"different response")
+        with self.assertRaisesRegex(ValueError, "declared transformation"):
+            replace(result, transform_id="different-transform")
+
+    def test_public_result_constructor_rejects_swapped_adapter_binding(self):
+        from transport_adapter_byte_binding import bind_adapter_bytes
+        result = run_mock_adapter_acceptance(
+            "openai", "model-x", b"response",
+            extracted_bytes=b"canonical bytes", bank_bytes=b"canonical bytes")
+        forged = bind_adapter_bytes(
+            result.selection.invocation_id, result.selection.provider,
+            result.selection.model, b"other response", result.extracted_bytes,
+            transform_id=result.transform_id)
+        with self.assertRaisesRegex(ValueError, "declared transformation"):
+            replace(result, adapter_binding=forged)
+
     def test_rejects_string_response_without_encoding_contract(self):
         with self.assertRaises(TypeError):
             run_mock_adapter_acceptance("gemini", "model-c", "text response")

@@ -30,6 +30,8 @@ class MockAdapterResult:
     byte_evidence: OutputBytesEvidence
     adapter_binding: AdapterByteBinding
     extracted_bytes: bytes
+    response_bytes: bytes
+    transform_id: str
 
     def __post_init__(self):
         # Dataclass construction/replacement is also a public acceptance edge.
@@ -38,9 +40,15 @@ class MockAdapterResult:
             self.events, self.selection, self.acceptance, self.output,
             self.byte_evidence, self.extracted_bytes,
         )
-        import hashlib
-        if hashlib.sha256(self.extracted_bytes).hexdigest() != self.adapter_binding.extracted_sha256:
-            raise ValueError("adapter byte binding does not match returned extraction")
+        validate_adapter_byte_binding(
+            self.adapter_binding,
+            invocation_id=self.selection.invocation_id,
+            provider=self.selection.provider,
+            model=self.selection.model,
+            response_bytes=self.response_bytes,
+            extracted_bytes=self.extracted_bytes,
+            transform_id=self.transform_id,
+        )
         if (self.selection.invocation_id, self.selection.provider, self.selection.model) != (
             self.adapter_binding.invocation_id, self.adapter_binding.provider,
             self.adapter_binding.model
@@ -101,7 +109,8 @@ def run_mock_adapter_acceptance(provider: str, model: str, response_bytes: bytes
     validate_selected_output_bytes(
         collector.snapshot(), selection, acceptance, output, evidence, accepted)
     result = MockAdapterResult(collector.snapshot(), selection, acceptance,
-                               output, evidence, binding, extracted)
+                               output, evidence, binding, extracted,
+                               response_bytes, transform_id)
     if result.selection.invocation_id != result.acceptance.invocation_id:
         raise ValueError("returned selection and acceptance invocation mismatch")
     if result.byte_evidence.output_sha256 != result.adapter_binding.extracted_sha256:
