@@ -1067,6 +1067,10 @@ def _http_json(url, headers, payload, provider, model, timeout=None):
     # alive far beyond the configured provider budget. Start one monotonic
     # deadline before the request and enforce it across response-body reads.
     deadline = time.monotonic() + timeout
+    # Establish invocation identity before the network operation begins so the
+    # receipt binds the response to this concrete adapter attempt, not to a
+    # post-response identifier generated after the fact.
+    transport_invocation_id = str(uuid.uuid4())
 
     def read_body_bounded(response, *, max_bytes=None):
         chunks = []
@@ -1137,7 +1141,7 @@ def _http_json(url, headers, payload, provider, model, timeout=None):
             ))
             status = response.getcode() if callable(getattr(response, "getcode", None)) else getattr(response, "status", None)
             receipt = ProviderTransportReceipt.capture(
-                invocation_id=str(uuid.uuid4()),
+                invocation_id=transport_invocation_id,
                 provider=provider,
                 model=model,
                 endpoint=observed_endpoint,
