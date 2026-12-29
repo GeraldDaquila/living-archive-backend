@@ -522,6 +522,49 @@ def test_capacity_reservation_rejects_conflicting_id_reuse(database):
 
 
 
+
+def test_completion_uses_wall_clock_after_transaction_wait(database):
+    job_id = _insert_job(database)
+    worker_id = uuid.uuid4()
+    _mark_job_claimed(database, job_id, worker_id)
+    database.execute(
+        """
+        UPDATE gold_star_adjudication_jobs
+        SET lease_expires_at = clock_timestamp() + interval '0.4 seconds'
+        WHERE job_id = %s
+        """,
+        (job_id,),
+    )
+
+    # Begin the completion transaction while the lease is still valid, then
+    # let wall-clock time pass beyond expiry. now() remains transaction-start
+    # time; clock_timestamp() must reject the stale worker.
+    database.execute("BEGIN")
+    try:
+        database.execute("SELECT pg_sleep(0.6)")
+        with pytest.raises(errors.RaiseException, match="job_lease_not_owned"):
+            database.execute(
+                """
+                SELECT complete_gold_star_adjudication_job(
+                    %s::uuid, %s::uuid, %s::uuid, 'v1'::text,
+                    'adjudicated_selected'::text,
+                    ARRAY['lesson-a']::text[], '{}'::text[], '{}'::text[],
+                    '{}'::jsonb, '{}'::text[], '{}'::text[], '{}'::text[],
+                    FALSE, 'test-provider'::text, 'test-model'::text
+                )
+                """,
+                (job_id, worker_id, uuid.uuid4()),
+            )
+    finally:
+        database.execute("ROLLBACK")
+
+    state = database.execute(
+        "SELECT adjudication_state FROM gold_star_adjudication_jobs WHERE job_id = %s",
+        (job_id,),
+    ).fetchone()[0]
+    assert state == "claimed"
+
+
 def test_completion_rejects_expired_lease_before_recovery(database):
     job_id = _insert_job(database)
     worker_id = uuid.uuid4()
