@@ -109,11 +109,11 @@ HRN_RELATIONAL_MAX_COMPLETION_TOKENS = 700
 # Quick failures may admit a bounded fallback; a slow failure stops the serial chain
 # so the WordPress bridge can use its remaining deadline for mirror recovery.
 # The Guide request has a 24-second absolute deadline. Cap provider arbitration
-# at 18 seconds so a failed bank cannot consume nearly the whole visitor turn;
-# this leaves at least 6 seconds for bounded integrity repair and final delivery;
+# at 12 seconds so a failed bank cannot consume nearly the whole visitor turn;
+# this leaves at least 12 seconds for bounded recovery, integrity repair, and
 # final delivery. The route still admits a primary plus a deadline-fit fallback.
-GENERAL_GUIDE_FAST_FAILURE_WINDOW_SECONDS = 18.0
-# One primary plus up to six short, independent recovery probes. The 18-second
+GENERAL_GUIDE_FAST_FAILURE_WINDOW_SECONDS = 12.0
+# One primary plus up to six short, independent recovery probes. The 12-second
 # arbitration window and per-candidate minimum-timeout reservation are authoritative.
 GENERAL_GUIDE_FAST_FALLBACK_MAX_CANDIDATES = 6
 
@@ -156,7 +156,7 @@ def _guide_timeout_reserving_fallback(
         return min(current, max(0.0, remaining - reservation))
     return min(current, remaining)
 # Keep the primary and fallback transport ceilings distinct: quick failures
-# can admit another candidate when its supported minimum fits within 18 seconds.
+# can admit another candidate when its supported minimum fits within 12 seconds.
 # General Guide adaptive timeout experiment:
 # 4 seconds is a soft observation threshold, not an automatic cancellation point.
 # Each provider/model receives an evidence-informed hard ceiling, bounded at 8s.
