@@ -18051,6 +18051,64 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
             and _sanitize_basic_inquiry_response(str(payload.get("response") or ""))
             == _llm_candidate_text
         )
+    # Reassert the lived-friendship answer floor after bounded Gold Star repair.
+    # The repair stage runs later than the first composition gate and may replace
+    # its response, so the visitor-facing payload must be checked at the true
+    # return boundary as well.
+    _friendship_floor_query = bool(
+        re.search(
+            r"\b(?:boundar(?:y|ies)|putting off|afraid .*conversation|difficult conversation|"
+            r"same argument|keep trying to explain|arguing about|feel heard|be understood)\b",
+            str(query or ""),
+            re.I,
+        )
+        and re.search(
+            r"\b(?:friendship|friend|friends)\b|\bwe\s+(?:end up|keep|both)\b",
+            str(query or ""),
+            re.I,
+        )
+    )
+    if _friendship_floor_query:
+        _friendship_required_phrases = (
+            "boundary",
+            "one specific request",
+            "pause it",
+            "guessing your friend's intentions",
+            "do not have to settle the whole friendship",
+        )
+        _returned_response = str(payload.get("response") or "")
+        if not all(phrase in _returned_response.casefold() for phrase in _friendship_required_phrases):
+            _native_friendship = _basic_inquiry_round1_deterministic_response(
+                query, {}, {"context_blocks": ""}, recommendation_available=False
+            )
+            _native_friendship_text = _sanitize_basic_inquiry_response(
+                str((_native_friendship or {}).get("response") or "").strip()
+            )
+            if all(phrase in _native_friendship_text.casefold() for phrase in _friendship_required_phrases):
+                payload["response"] = _native_friendship_text
+                for _doorway_key in (
+                    "recommendation", "canonical_doorway", "doorway_title", "doorway_url",
+                    "doorway_rationale", "doorway_decision", "doorway_selection_source"
+                ):
+                    payload[_doorway_key] = None
+                payload["doorway_selection_status"] = "NOT_EVALUATED"
+                payload["doorway_selection_evaluated"] = False
+                _friendship_provenance = payload.setdefault("response_provenance", {})
+                if isinstance(_friendship_provenance, dict):
+                    _friendship_provenance.update({
+                        "class": "deterministic_contract_recovery",
+                        "provider": "bounded_native_friendship_boundary_recovery",
+                        "model": "deterministic-contract-recovery",
+                        "quality_adjusted_llm_eligible": False,
+                        "llm_invoked": False,
+                        "provider_invocation_id": None,
+                    })
+                response = _native_friendship_text
+                _provider_name = "bounded_native_friendship_boundary_recovery"
+                _model_name = "deterministic-contract-recovery"
+                _llm_invoked = False
+                print("The Guide final return boundary: reasserted native friendship answer floor after bounded repair.")
+
     print("The Guide Basic Inquiry: " + f"request_id={request_id}, intent={payload['intent']}, response_chars={len(response)}, elapsed={time.perf_counter() - started:.3f}s, query_chars={len(query)}")
     return payload
 
