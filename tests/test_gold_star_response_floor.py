@@ -860,7 +860,28 @@ def test_calibration_set_two_q1_q2_and_q6_recover_at_final_transport_boundary():
             build_archive_evidence_insufficiency_answer(),
         ),
     )
+    from gold_star_response_floor import evaluate_response_floor
     for query, expected in cases:
+        diagnostic_payload = {
+            "ok": True,
+            "query": query,
+            "response": expected,
+            "error_type": None,
+            "failure_kind": None,
+            "retryable": False,
+            "response_provenance": {
+                "class": "deterministic_recovery",
+                "provider": "calibration_set_two_response_contract",
+                "model": "bounded-calibration-set-two-recovery-v1",
+                "llm_invoked": False,
+                "llm_candidate_admitted": False,
+                "quality_floor_policy": "gold-star-v2-calibration-set-two-final-boundary",
+            },
+        }
+        diagnostic_floor = evaluate_response_floor(query, diagnostic_payload, exact_standard=False)
+        assert diagnostic_floor.get("status") == "pass", (
+            f"Calibration answer floor rejected {query!r}: {diagnostic_floor!r}"
+        )
         payload, status = apply_response_floor_boundary(
             query,
             {
