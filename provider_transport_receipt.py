@@ -1,12 +1,12 @@
 """Validated, secret-free receipt for a concrete provider HTTP response.
 
-A receipt proves that an instrumented adapter observed a response from the
-recorded HTTPS endpoint and that the retained response bytes match its digest.
-It does not independently prove provider ownership of that endpoint.
+The receipt records the HTTPS origin and a digest of the request path, never
+the path itself. It binds the exact response bytes observed by an adapter.
+It does not independently prove provider ownership of the endpoint.
 """
 from dataclasses import dataclass
 import hashlib
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import urlsplit
 
 
 def _canonical_endpoint(value):
@@ -19,12 +19,17 @@ def _canonical_endpoint(value):
         raise ValueError("provider endpoint must not contain user information")
     if parsed.query or parsed.fragment:
         raise ValueError("provider endpoint must not contain query or fragment data")
+    try:
+        port = parsed.port
+    except ValueError as exc:
+        raise ValueError("provider endpoint has an invalid port") from exc
     host = parsed.hostname.casefold()
-    port = parsed.port
     if port not in (None, 443):
-        host = host + ":" + str(port)
+        host += ":" + str(port)
+    origin = "https://" + host
     path = parsed.path or "/"
-    return urlunsplit(("https", host, path, "", ""))
+    path_digest = hashlib.sha256(path.encode("utf-8")).hexdigest()
+    return origin, path_digest
 
 
 @dataclass(frozen=True)
@@ -32,7 +37,8 @@ class ProviderTransportReceipt:
     invocation_id: str
     provider: str
     model: str
-    endpoint: str
+    endpoint_origin: str
+    endpoint_path_sha256: str
     http_status: int
     response_length: int
     response_sha256: str
@@ -49,11 +55,13 @@ class ProviderTransportReceipt:
             raise ValueError("HTTP status must be an integer")
         if not 100 <= http_status <= 599:
             raise ValueError("HTTP status is outside the valid range")
+        origin, path_digest = _canonical_endpoint(endpoint)
         return cls(
             invocation_id=invocation_id,
             provider=provider.strip(),
             model=model.strip(),
-            endpoint=_canonical_endpoint(endpoint),
+            endpoint_origin=origin,
+            endpoint_path_sha256=path_digest,
             http_status=http_status,
             response_length=len(response_bytes),
             response_sha256=hashlib.sha256(response_bytes).hexdigest(),
@@ -63,27 +71,28 @@ class ProviderTransportReceipt:
                  http_status, response_bytes):
         if not isinstance(response_bytes, bytes) or not response_bytes:
             raise ValueError("non-empty raw response bytes are required")
-        expected_endpoint = _canonical_endpoint(endpoint)
-        expected_digest = hashlib.sha256(response_bytes).hexdigest()
+        origin, path_digest = _canonical_endpoint(endpoint)
         expected = (
-            invocation_id, provider, model, expected_endpoint, http_status,
-            len(response_bytes), expected_digest,
+            invocation_id, provider, model, origin, path_digest, http_status,
+            len(response_bytes), hashlib.sha256(response_bytes).hexdigest(),
         )
         actual = (
-            self.invocation_id, self.provider, self.model, self.endpoint,
-            self.http_status, self.response_length, self.response_sha256,
+            self.invocation_id, self.provider, self.model, self.endpoint_origin,
+            self.endpoint_path_sha256, self.http_status, self.response_length,
+            self.response_sha256,
         )
         if actual != expected:
             raise ValueError("provider transport receipt does not match observed response")
         return True
 
     def safe_metadata(self):
-        """Return receipt fields safe for structured diagnostics; no body or secrets."""
+        """Return diagnostic metadata without body, query, or endpoint path."""
         return {
             "invocation_id": self.invocation_id,
             "provider": self.provider,
             "model": self.model,
-            "endpoint": self.endpoint,
+            "endpoint_origin": self.endpoint_origin,
+            "endpoint_path_sha256": self.endpoint_path_sha256,
             "http_status": self.http_status,
             "response_length": self.response_length,
             "response_sha256": self.response_sha256,
