@@ -5,6 +5,7 @@ on:
     paths:
       - "main.py"
       - "tests/test_gold_star_visitor_boundary.py"
+      - "tests/test_friendship_final_delivery_floor.py"
       - ".github/workflows/guide-provider-exhaustion.yml"
   push:
     branches:
@@ -32,3 +33,5 @@ jobs:
         run: python -m py_compile main.py
       - name: Run provider-exhaustion regression tests
         run: python -m pytest -q tests/test_gold_star_visitor_boundary.py -k "provider_exhaustion"
+      - name: Run final friendship delivery-floor regressions
+        run: python -m pytest -q tests/test_friendship_final_delivery_floor.py
