@@ -128,8 +128,10 @@ def test_exact_only_gold_star_does_not_grant_structural_or_fallback_authority():
     contribution = lessons.active_quality_contribution(target["query"])
     assert contribution is None or contribution["benchmark_id"] != target["id"]
     assert lessons.deterministic_fallback_contribution(target["query"]) is None
-    exact = lessons.resolve_exact_gold_standard(target["query"])
-    assert exact and exact["benchmark_id"] == target["id"]
+    exact = lessons.select_lesson(target["query"])
+    assert exact and exact["exact"] is True
+    assert exact["benchmark_id"] == target["id"]
+    assert exact["exact_answer_authority"] is True
 
 def test_exact_question_preserves_its_canonical_runtime_transfer_setting():
     result = lessons.select_lesson("What is institutional memory, and why does it matter?")
