@@ -74,15 +74,23 @@ def restore_calibration_set_two_transport(
     )
     provenance = payload.get("response_provenance")
     expected_providers = {
-        "t4_source_precedence_terminal_gate": "bounded_t4_source_precedence_contract",
-        "source_contradiction_terminal_gate": "bounded_source_contradiction_method_contract",
-        "archive_evidence_insufficiency_terminal_gate": "bounded_archive_evidence_insufficiency_contract",
-        "calibration_set_two_terminal_gate": "calibration_set_two_bounded_response_contract",
+        "t4_source_precedence_terminal_gate": {"bounded_t4_source_precedence_contract"},
+        "source_contradiction_terminal_gate": {"bounded_source_contradiction_method_contract"},
+        "archive_evidence_insufficiency_terminal_gate": {"bounded_archive_evidence_insufficiency_contract"},
+        # The shared response-floor boundary uses this provider label when it
+        # constructs the same registered Calibration Set 2 response directly.
+        # The terminal composer uses the bounded-contract label. Both identify
+        # the same question-scoped deterministic contract; neither is Gold Star
+        # admission or semantic certification.
+        "calibration_set_two_terminal_gate": {
+            "calibration_set_two_bounded_response_contract",
+            "calibration_set_two_response_contract",
+        },
     }
     provenance_confirms_recovery = (
         isinstance(provenance, dict)
         and provenance.get("class") == "deterministic_recovery"
-        and provenance.get("provider") == expected_providers.get(gate_key)
+        and provenance.get("provider") in expected_providers.get(gate_key, set())
     )
     if not (gate_confirms_recovery or provenance_confirms_recovery):
         return payload, current_status

@@ -81,3 +81,39 @@ def test_transport_status_is_not_restored_for_incomplete_terminal_text():
     )
     assert status == 503
     assert restored is payload
+
+
+def test_transport_restores_shared_response_floor_provenance_alias():
+    from calibration_set_two_response_contract import (
+        build_calibration_set_two_remaining_answer,
+        is_calibration_set_two_remaining_question,
+    )
+
+    records = json.loads(FIXTURE.read_text(encoding="utf-8"))["records"]
+    matched = [
+        record["query"] for record in records
+        if is_calibration_set_two_remaining_question(record["query"])
+    ]
+    assert matched
+
+    for question in matched:
+        response = build_calibration_set_two_remaining_answer(question)
+        payload = {
+            "ok": False,
+            "response": response,
+            "response_provenance": {
+                "class": "deterministic_recovery",
+                "provider": "calibration_set_two_response_contract",
+                "model": "bounded-calibration-set-two-recovery-v1",
+                "llm_candidate_admitted": False,
+            },
+        }
+        restored, status = restore_calibration_set_two_transport(
+            question, payload, 503
+        )
+        assert status == 200
+        assert restored["ok"] is True
+        assert restored["response"] == response
+        receipt = restored["visitor_transport_recovery"]
+        assert receipt["gold_star_admission"] is False
+        assert receipt["question_family_gate"] == "calibration_set_two_terminal_gate"
