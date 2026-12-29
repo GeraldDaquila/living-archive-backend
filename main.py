@@ -21606,7 +21606,7 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                         and _terminal_exact_standard is None
                         and not _archive_passage_recovery_authoritative
                     ):
-                        from deterministic_answer_recovery import compose_recovery as _compose_quality_floor
+                        from gold_star_baseline import build_provider_independent_baseline as _build_quality_floor
                         from visitor_quality_floor_arbitration import choose_visitor_response as _choose_quality_floor
                         _calibration_floor = _seven_question_calibration_recovery(query)
                         if isinstance(_calibration_floor, dict) and str(_calibration_floor.get("response") or "").strip():
@@ -21616,7 +21616,13 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                                     safe_payload[_field] = _calibration_floor[_field]
                             print("The Guide final delivery boundary: calibration-family recovery selected as the deterministic quality floor.")
                         else:
-                            _deterministic_floor = str(_compose_quality_floor(query) or "").strip()
+                            _validated_floor = _build_quality_floor(query)
+                            _deterministic_floor = (
+                                str(_validated_floor.get("response") or "").strip()
+                                if isinstance(_validated_floor, dict)
+                                and _validated_floor.get("status") == "validated"
+                                else ""
+                            )
                         _provider_candidate = str(safe_payload.get("response") or safe_payload.get("answer") or "").strip()
                         _arbitration = _choose_quality_floor(
                             floor_response=_deterministic_floor,
