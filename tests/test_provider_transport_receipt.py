@@ -37,6 +37,7 @@ def test_receipt_binds_invocation_endpoint_status_and_exact_body():
         {"provider": "other-provider"},
         {"model": "other-model"},
         {"endpoint": "https://other.example.test/v1/chat/completions"},
+        {"endpoint": "https://api.example.test/v1/other"},
         {"http_status": 201},
         {"response_bytes": b'{"choices":[],"changed":true}'},
     ],
@@ -77,6 +78,7 @@ def test_receipt_rejects_missing_or_untyped_raw_body(body):
         "https://user:secret@api.example.test/v1",
         "https://api.example.test/v1?key=secret",
         "https://api.example.test/v1#fragment",
+        "https://api.example.test:invalid/v1",
         "",
     ],
 )
@@ -92,12 +94,22 @@ def test_receipt_rejects_noncanonical_or_secret_bearing_endpoint(endpoint):
         )
 
 
-def test_safe_metadata_contains_digest_but_never_response_body():
+def test_safe_metadata_redacts_path_query_and_response_body():
     body = b"private provider response"
-    metadata = make_receipt(body).safe_metadata()
-    assert metadata["response_sha256"] == make_receipt(body).response_sha256
-    assert "response_bytes" not in metadata
+    receipt = ProviderTransportReceipt.capture(
+        invocation_id="invocation-123",
+        provider="provider",
+        model="model",
+        endpoint="https://api.example.test/accounts/private-token/response",
+        http_status=200,
+        response_bytes=body,
+    )
+    metadata = receipt.safe_metadata()
+    assert metadata["endpoint_origin"] == "https://api.example.test"
+    assert "endpoint" not in metadata
+    assert "private-token" not in repr(metadata)
     assert body.decode() not in repr(metadata)
+    assert len(metadata["endpoint_path_sha256"]) == 64
 
 
 def test_dataclass_tampering_is_detected():
