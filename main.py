@@ -10583,11 +10583,11 @@ def _basic_inquiry_round1_deterministic_response(query, interpretation, context_
     # before deterministic Gold Star application: an otherwise eligible broad
     # structural contribution must not replace the visitor's specific question.
     _friendship_boundary_query = bool(re.search(
-        r"\\b(?:boundar(?:y|ies)|putting off|afraid .*conversation|difficult conversation|same argument|keep trying to explain|arguing about|feel heard|be understood)\\b",
+        r"\b(?:boundar(?:y|ies)|putting off|afraid .*conversation|difficult conversation|same argument|keep trying to explain|arguing about|feel heard|be understood)\b",
         str(query or ""), re.I,
     ))
     _friendship_relationship_query = bool(re.search(
-        r"\\b(?:friendship|friend|friends)\\b|\\bwe\\s+(?:end up|keep|both)\\b",
+        r"\b(?:friendship|friend|friends)\b|\bwe\s+(?:end up|keep|both)\b",
         str(query or ""), re.I,
     ))
     if _friendship_boundary_query and _friendship_relationship_query:
@@ -10596,11 +10596,11 @@ def _basic_inquiry_round1_deterministic_response(query, interpretation, context_
                 "It makes sense to want both understanding and room to protect your own limits. "
                 "Those needs do not cancel each other out. A boundary is not a way to control your friend; "
                 "it is a clear statement of what you can participate in, what you cannot continue, and what "
-                "you will do if the situation does not change.\\n\\n"
+                "you will do if the situation does not change.\n\n"
                 "If you decide to talk, try keeping the conversation to one concrete moment and its effect on you: "
                 "When this happens, I feel ____. I want to understand how you see it, and I also need ____ "
                 "to be different going forward. Then make one specific request and listen for whether your "
-                "friend can engage with it. You do not have to settle the whole friendship in that conversation.\\n\\n"
+                "friend can engage with it. You do not have to settle the whole friendship in that conversation.\n\n"
                 "If the discussion repeatedly turns into an argument about whether you are allowed to feel hurt, "
                 "you can pause it and return only when both of you can discuss the impact without debating the "
                 "legitimacy of your feelings. What matters next is not guessing your friend's intentions, but "
