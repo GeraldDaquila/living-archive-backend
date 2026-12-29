@@ -86,6 +86,9 @@ def _assert_native_guide_response(status, payload):
     # Keep the answer non-diagnostic and non-directive about the relationship.
     assert "your friend is manipulating" not in normalized
     assert "you should end the friendship" not in normalized
+    provenance = payload.get("response_provenance") or {}
+    assert provenance.get("provider") == "bounded_native_friendship_boundary_recovery"
+    assert provenance.get("llm_invoked") is False
 
 
 def test_passive_friendship_detector_preserves_lived_structure():
