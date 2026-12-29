@@ -105,17 +105,24 @@ def test_canonical_gold_star_alias_survives_duplicate_legacy_registry_record():
         "are many societal problems (poverty, low-trust, high-power distance), as "
         "well as natural disasters (typhoons, earthquakes, volcanic eruptions)?"
     )
+    no_article_alias = (
+        "Why would anyone choose to raise children in Philippines when there are "
+        "many societal problems (poverty, low-trust, high-power distance), as well "
+        "as natural disasters (typhoons, earthquakes, volcanic eruptions)?"
+    )
     standards = load_approved_standards()
     fixture_record = next(
         record for record in standards.values()
         if record.get("query") == fixture["query"]
     )
 
-    # The same canonical question is stored in the legacy approved-answer file
-    # and the Gold Star registry. The canonical record's aliases must survive
-    # duplicate-question coalescing rather than being silently dropped.
-    assert live_smoke_alias in fixture_record["exact_query_aliases"]
-    resolved = resolve_exact_gold_standard(live_smoke_alias)
-    assert resolved is not None
-    assert resolved["expected_response"] == fixture["expected_response"]
-    assert resolved["gold_star_capabilities"]["exact_answer_authority"] is True
+    # The secondary inventory historically carries these explicit exact aliases.
+    # They are copied into the canonical runtime ledger, then preserved when the
+    # same normalized question is coalesced with the legacy approved-answer file.
+    for alias in (live_smoke_alias, no_article_alias):
+        assert alias in fixture_record["exact_query_aliases"]
+        resolved = resolve_exact_gold_standard(alias)
+        assert resolved is not None
+        assert resolved["benchmark_id"] == fixture["benchmark_id"]
+        assert resolved["expected_response"] == fixture["expected_response"]
+        assert resolved["gold_star_capabilities"]["exact_answer_authority"] is True
