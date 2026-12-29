@@ -835,3 +835,44 @@ def test_calibration_set_two_complete_provider_answer_is_preserved_at_final_boun
     assert payload["response"] == complete_answer
     assert "visitor_transport_recovery" not in payload
     assert payload["gold_star_v2_quality_floor"]["status"] == "pass"
+
+
+def test_calibration_set_two_q1_q2_and_q6_recover_at_final_transport_boundary():
+    from gold_star_response_floor import apply_response_floor_boundary
+    from constitutional_source_precedence_contract import build_t4_source_precedence_answer
+    from source_contradiction_response_contract import build_source_contradiction_method_answer
+    from archive_evidence_insufficiency_contract import build_archive_evidence_insufficiency_answer
+
+    cases = (
+        (
+            "If the Living Archive's public explanation of a principle appears to differ "
+            "from the original T4 Codex, which source governs, and how should the discrepancy be handled?",
+            build_t4_source_precedence_answer(),
+        ),
+        (
+            "What should the system do when two credible sources make materially contradictory "
+            "claims about the same institutional process?",
+            build_source_contradiction_method_answer(),
+        ),
+        (
+            "When the Living Archive does not contain enough evidence to answer a visitor's "
+            "question confidently, what should USE do—and what should it avoid doing?",
+            build_archive_evidence_insufficiency_answer(),
+        ),
+    )
+    for query, expected in cases:
+        payload, status = apply_response_floor_boundary(
+            query,
+            {
+                "ok": False,
+                "query": query,
+                "response": "The Guide is temporarily unavailable. Please try again shortly.",
+                "error_type": "provider_exhausted",
+            },
+            503,
+        )
+        assert status == 200
+        assert payload["ok"] is True
+        assert payload["response"] == expected
+        assert payload["visitor_transport_recovery"]["status"] == "recovered"
+        assert payload["gold_star_v2_quality_floor"]["status"] == "pass"
