@@ -871,7 +871,10 @@ def test_calibration_set_two_q1_q2_and_q6_recover_at_final_transport_boundary():
             },
             503,
         )
-        assert status == 200
+        assert status == 200, (
+            f"Calibration recovery failed for {query!r}: status={status}, "
+            f"payload={payload!r}"
+        )
         assert payload["ok"] is True
         assert payload["response"] == expected
         assert payload["visitor_transport_recovery"]["status"] == "recovered"
