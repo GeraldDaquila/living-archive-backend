@@ -6,6 +6,7 @@ from friendship_boundary_contract import (
     friendship_response_is_complete,
     native_friendship_response_text,
 )
+import gold_star_response_floor
 from gold_star_response_floor import apply_response_floor_boundary
 
 
@@ -92,3 +93,25 @@ def test_friendship_final_reassertion_is_after_last_baseline_mutation():
     trace = source.index("# Attach a fixed-schema provider trace")
     assert baseline < final_friendship < trace
     assert "apply_response_floor_boundary(" in source[final_friendship:trace]
+
+
+
+def test_quality_gate_exception_during_recovery_fails_closed(monkeypatch):
+    def unavailable(*args, **kwargs):
+        raise RuntimeError("quality gate unavailable")
+
+    monkeypatch.setattr(gold_star_response_floor, "evaluate_response_floor", unavailable)
+    failed = {
+        "ok": False,
+        "query": TARGET,
+        "intent": "TOPICAL_INQUIRY",
+        "response": "",
+        "error_type": "provider_or_quality_floor_unavailable",
+    }
+
+    result, status = apply_response_floor_boundary(TARGET, failed, 503)
+
+    assert status == 503
+    assert result["ok"] is False
+    assert "visitor_transport_recovery" not in result
+    assert result["gold_star_v2_quality_floor"]["status"] == "fail"
