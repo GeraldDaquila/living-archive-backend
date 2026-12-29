@@ -6446,6 +6446,14 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
             # receipt; the outer serialized response floor remains authoritative.
             finalized["ok"] = True
             finalized.pop("error_type", None)
+            finalized["response_provenance"] = {
+                "class": "deterministic_recovery",
+                "provider": "discernment_under_overload_terminal_contract",
+                "model": "bounded-discernment-under-overload-v1",
+                "llm_invoked": False,
+                "llm_candidate_admitted": False,
+                "quality_floor_policy": "gold-star-v2-discernment-under-overload-terminal-contract",
+            }
             finalized["visitor_transport_recovery"] = {
                 "status": "recovered",
                 "answer_recovered": True,
