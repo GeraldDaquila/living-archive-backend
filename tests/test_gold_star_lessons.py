@@ -140,15 +140,11 @@ def test_unapproved_runtime_transfer_is_withheld_and_related_questions_abstain()
     bounded_query = (
         "How should I act within a complex interconnected system when I cannot predict its effects?"
     )
-    bounded = lessons.select_lesson(bounded_query)
-    assert bounded is not None
-    assert bounded["benchmark_id"] == "general-guide-act-responsibly-without-whole-system-model-2026-12-06"
-    assert bounded["exact"] is False
-    contribution = lessons.active_quality_contribution(bounded_query)
-    assert contribution and contribution["benchmark_id"] == bounded["benchmark_id"]
-    assert contribution["authority_mode"] == "structural_guidance_only"
-    assert "exact normalized question only" not in contribution["abstention_boundary"].casefold()
-    assert "foreseeable harm" in contribution["abstention_boundary"]
+    # This record is explicitly exact-question-only in the canonical registry.
+    # It remains available to exact-answer delivery but cannot contribute to a
+    # paraphrase, even when the topic and reasoning family appear similar.
+    assert lessons.select_lesson(bounded_query) is None
+    assert lessons.active_quality_contribution(bounded_query) is None
     assert lessons.deterministic_fallback_contribution(bounded_query) is None
 
 
@@ -539,13 +535,9 @@ def test_relational_synthesis_gold_star_transfers_to_held_out_concept_pair():
     )
     assert result["exact"] is False
 
-def test_bounded_action_gold_star_transfers_its_discipline_to_a_close_paraphrase():
+def test_exact_only_bounded_action_gold_star_does_not_transfer_to_a_close_paraphrase():
     query = "How should I act within a complex interconnected system when I cannot predict its effects?"
-    selected = lessons.select_lesson_candidates(query)
-    assert selected
-    assert selected[0]["benchmark_id"] == "general-guide-act-responsibly-without-whole-system-model-2026-12-06"
-    assert selected[0]["exact"] is False
-    assert "reversible experiments" in selected[0]["transferable_discipline"]
+    assert lessons.select_lesson_candidates(query) == []
 
 
 
