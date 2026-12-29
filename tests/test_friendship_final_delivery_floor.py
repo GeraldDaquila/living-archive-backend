@@ -1,0 +1,94 @@
+"""Final visitor-serialization acceptance for bounded friendship recovery."""
+from pathlib import Path
+
+from friendship_boundary_contract import (
+    friendship_boundary_matches,
+    friendship_response_is_complete,
+    native_friendship_response_text,
+)
+from gold_star_response_floor import apply_response_floor_boundary
+
+
+TARGET = (
+    "I am struggling with a friendship where I want to be understood "
+    "but also need boundaries."
+)
+
+
+def test_provider_exhaustion_is_recovered_and_transport_restored_only_after_floor_pass():
+    failed = {
+        "ok": False,
+        "query": TARGET,
+        "intent": "TOPICAL_INQUIRY",
+        "response": "",
+        "error_type": "provider_or_quality_floor_unavailable",
+    }
+    result, status = apply_response_floor_boundary(TARGET, failed, 503)
+
+    assert status == 200
+    assert result["ok"] is True
+    assert result["response"] == native_friendship_response_text()
+    assert friendship_response_is_complete(result["response"])
+    assert result["gold_star_v2_quality_floor"]["status"] == "pass"
+    assert result["visitor_transport_recovery"]["recovery_kind"] == "native_friendship_boundary_answer"
+    provenance = result["response_provenance"]
+    assert provenance["class"] == "deterministic_contract_recovery"
+    assert provenance["llm_invoked"] is False
+    assert provenance["llm_candidate_admitted"] is False
+
+
+def test_incomplete_provider_answer_is_replaced_by_validated_native_answer():
+    payload = {
+        "ok": True,
+        "query": TARGET,
+        "intent": "TOPICAL_INQUIRY",
+        "response": "You should communicate clearly with your friend.",
+        "response_provenance": {
+            "class": "llm",
+            "provider": "test-provider",
+            "model": "test-model",
+            "llm_invoked": True,
+        },
+    }
+    result, status = apply_response_floor_boundary(TARGET, payload, 200)
+
+    assert status == 200
+    assert result["response"] == native_friendship_response_text()
+    assert result["response_provenance"]["class"] == "deterministic_contract_recovery"
+    assert result["response_provenance"]["llm_invoked"] is False
+
+
+def test_unrelated_query_does_not_receive_friendship_recovery():
+    query = "Explain institutional responsibility."
+    payload = {"ok": False, "query": query, "response": ""}
+    result, status = apply_response_floor_boundary(query, payload, 503)
+
+    assert status == 503
+    assert result["ok"] is False
+    assert "visitor_transport_recovery" not in result
+
+
+def test_exact_gold_star_path_is_not_repaired_or_rewritten():
+    payload = {
+        "ok": False,
+        "query": TARGET,
+        "intent": "TOPICAL_INQUIRY",
+        "response": "",
+        "error_type": "provider_or_quality_floor_unavailable",
+    }
+    result, status = apply_response_floor_boundary(
+        TARGET, payload, 503, exact_standard=True
+    )
+
+    assert status == 503
+    assert result["ok"] is False
+    assert "visitor_transport_recovery" not in result
+
+
+def test_friendship_final_reassertion_is_after_last_baseline_mutation():
+    source = (Path(__file__).resolve().parents[1] / "main.py").read_text(encoding="utf-8")
+    baseline = source.index("enforce_final_delivery_floor(query, safe_payload)")
+    final_friendship = source.index("Final friendship-boundary reassertion")
+    trace = source.index("# Attach a fixed-schema provider trace")
+    assert baseline < final_friendship < trace
+    assert "apply_response_floor_boundary(" in source[final_friendship:trace]
