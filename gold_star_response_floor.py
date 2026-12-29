@@ -81,6 +81,12 @@ from archive_evidence_insufficiency_contract import (
     enforce_archive_evidence_insufficiency_response,
 )
 
+from friendship_boundary_contract import (
+    friendship_boundary_matches,
+    native_friendship_response_text,
+    friendship_response_is_complete,
+)
+
 from question_contrast_resolution_contract import (
     evaluate_contrast_resolution,
     is_accountability_contrast_question,
@@ -544,6 +550,53 @@ def apply_response_floor_boundary(
         }
     safe_payload = dict(payload)
     final_status = int(status_code)
+    # Reassert the native friendship answer at the shared final response floor.
+    # Exact approved Gold Stars remain immutable and bypass this recovery.
+    if not exact_standard and friendship_boundary_matches(query):
+        current_answer = next(
+            (str(safe_payload.get(key) or "").strip() for key in ANSWER_KEYS
+             if str(safe_payload.get(key) or "").strip()),
+            "",
+        )
+        if (
+            floor_result.get("status") in {"fail", "not_applicable"}
+            or not friendship_response_is_complete(current_answer)
+        ):
+            recovery_payload = dict(safe_payload)
+            recovery_payload.update({
+                "ok": True,
+                "query": str(query or ""),
+                "response": native_friendship_response_text(),
+                "error_type": None,
+                "failure_kind": None,
+                "retryable": False,
+                "processing": "native_friendship_boundary_final_floor_recovery",
+            })
+            if "answer" in recovery_payload:
+                recovery_payload["answer"] = recovery_payload["response"]
+            recovery_payload.pop("answer_basis", None)
+            recovery_payload.pop("evidence", None)
+            recovery_payload.pop("evidence_validation", None)
+            recovery_payload["response_provenance"] = {
+                "class": "deterministic_contract_recovery",
+                "provider": "bounded_native_friendship_boundary_recovery",
+                "model": "deterministic-contract-recovery",
+                "llm_invoked": False,
+                "llm_candidate_admitted": False,
+                "quality_floor_policy": "gold-star-v2-native-friendship-boundary-final-floor",
+            }
+            recovery_floor = evaluate_response_floor(query, recovery_payload, exact_standard=False)
+            if recovery_floor.get("status") == "pass":
+                safe_payload = recovery_payload
+                floor_result = recovery_floor
+                if final_status >= 400:
+                    final_status = 200
+                safe_payload["visitor_transport_recovery"] = {
+                    "status": "recovered",
+                    "answer_recovered": True,
+                    "recovery_kind": "native_friendship_boundary_answer",
+                    "http_status_restored": final_status == 200,
+                }
     # Repair this exact conceptual family at the shared final visitor boundary,
     # not merely inside the provider composer. This covers provider, cache,
     # deterministic, and late-transform paths. Exact Gold Star answers stay immutable.
