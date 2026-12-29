@@ -530,7 +530,7 @@ def test_completion_uses_wall_clock_after_transaction_wait(database):
     database.execute(
         """
         UPDATE gold_star_adjudication_jobs
-        SET lease_expires_at = clock_timestamp() + interval '0.4 seconds'
+        SET lease_expires_at = clock_timestamp() + interval '2 seconds'
         WHERE job_id = %s
         """,
         (job_id,),
@@ -541,7 +541,7 @@ def test_completion_uses_wall_clock_after_transaction_wait(database):
     # time; clock_timestamp() must reject the stale worker.
     database.execute("BEGIN")
     try:
-        database.execute("SELECT pg_sleep(0.6)")
+        database.execute("SELECT pg_sleep(2.2)")
         with pytest.raises(errors.RaiseException, match="job_lease_not_owned"):
             database.execute(
                 """
