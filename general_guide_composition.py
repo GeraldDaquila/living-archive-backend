@@ -5832,21 +5832,13 @@ def enforce_response_contracts(question: str, response: str) -> str:
     candidate = _sanitize_candidate(response)
 
 
-    # Source-method and constitutional-source questions are answerable public tasks.
-    # A retrieval/answerability miss must not degrade into a generic rephrase request.
-    source_contradiction_repair = enforce_source_contradiction_response_contract(
-        question, candidate
-    )
-    if source_contradiction_repair is not None:
-        candidate = _sanitize_candidate(source_contradiction_repair["response"])
-    t4_precedence_repair = enforce_t4_source_precedence_response(question, candidate)
-    if t4_precedence_repair is not None:
-        candidate = _sanitize_candidate(t4_precedence_repair["response"])
-    calibration_set_two_repair = enforce_calibration_set_two_remaining_response(
-        question, candidate
-    )
-    if calibration_set_two_repair is not None:
-        candidate = _sanitize_candidate(calibration_set_two_repair["response"])
+    # One shared response-contract orchestrator owns family precedence and recovery.
+    # The family modules retain their substantive rules; this layer prevents drift
+    # between composition, terminal payload handling, and the outer visitor boundary.
+    from guide_response_contract_pipeline import evaluate_response_contract
+    response_contract_result = evaluate_response_contract(question, candidate)
+    if response_contract_result["recovered"]:
+        candidate = _sanitize_candidate(response_contract_result["response"])
     reasoning_family_report = evaluate_reasoning_family_classification_response(question, candidate)
     if reasoning_family_report.get("applies") and not reasoning_family_report.get("passed"):
         candidate = build_reasoning_family_classification_recovery()
@@ -6307,57 +6299,15 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
 
     payload = _normalize_visitor_response_payload(payload)
 
-    # Calibration Set 2 families must receive their bounded terminal repair
-    # before unrelated contracts can return early. Each repair is question-scoped
-    # and independently validated by its own contract; this restores only the
-    # deterministic answer floor, never canonical or Gold Star authority.
-    terminal_recovery_families = (
-        (
-            is_t4_source_precedence_question,
-            enforce_t4_source_precedence_response,
-            "t4_source_precedence_terminal_gate",
-        ),
-        (
-            is_source_contradiction_method_question,
-            enforce_source_contradiction_response_contract,
-            "source_contradiction_terminal_gate",
-        ),
-        (
-            is_archive_evidence_insufficiency_question,
-            enforce_archive_evidence_insufficiency_response,
-            "archive_evidence_insufficiency_terminal_gate",
-        ),
-        (
-            is_calibration_set_two_remaining_question,
-            enforce_calibration_set_two_remaining_response,
-            "calibration_set_two_terminal_gate",
-        ),
-    )
-    for terminal_matcher, terminal_enforcer, terminal_gate_key in terminal_recovery_families:
-        if not terminal_matcher(question):
-            continue
-        terminal_text = str(payload.get("response") or payload.get("answer") or "").strip()
-        terminal_repair = terminal_enforcer(question, terminal_text)
-        if terminal_repair is None:
-            break
-        payload = dict(payload)
-        payload["response"] = terminal_repair["response"]
-        if "answer" in payload:
-            payload["answer"] = terminal_repair["response"]
-        payload[terminal_gate_key] = {
-            "status": "deterministic_baseline_restored",
-            "reason": terminal_repair.get("reason"),
-            "provider_candidate_admitted": False,
-            "gold_star_admission": False,
-        }
-        provenance = payload.get("response_provenance")
-        provenance = dict(provenance) if isinstance(provenance, dict) else {}
-        provenance.update({
-            "class": "deterministic_recovery",
-            "provider": terminal_repair.get("provider"),
-            "model": terminal_repair.get("model"),
-        })
-        payload["response_provenance"] = provenance
+    # Shared contract pipeline owns all bounded response-family repairs and
+    # normalizes their provenance identically for every payload-producing route.
+    from guide_response_contract_pipeline import apply_response_contract_to_payload
+    payload = apply_response_contract_to_payload(question, payload)
+    if (
+        isinstance(payload, dict)
+        and (payload.get("visitor_response_contract") or {}).get("status")
+        == "deterministic_recovery_applied"
+    ):
         return payload
 
     # Preserve a validated four-dimension integration recovery across later
@@ -6847,45 +6797,11 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
             "no_independently_verified_source_attribution_correction_resource"
         )
 
-    # Calibration Set 2 answer floors run after all provider, cache, deterministic
-    # recovery, and generic response mutations. LLM enrichment survives only if
-    # it satisfies the complete task-specific floor.
-    terminal_text = str(finalized.get("response") or finalized.get("answer") or "")
-    terminal_repair = None
-    if is_t4_source_precedence_question(question):
-        terminal_repair = enforce_t4_source_precedence_response(question, terminal_text)
-        repair_key = "t4_source_precedence_terminal_gate"
-    elif is_source_contradiction_method_question(question):
-        terminal_repair = enforce_source_contradiction_response_contract(question, terminal_text)
-        repair_key = "source_contradiction_terminal_gate"
-    elif is_archive_evidence_insufficiency_question(question):
-        terminal_repair = enforce_archive_evidence_insufficiency_response(question, terminal_text)
-        repair_key = "archive_evidence_insufficiency_terminal_gate"
-    elif is_calibration_set_two_remaining_question(question):
-        terminal_repair = enforce_calibration_set_two_remaining_response(question, terminal_text)
-        repair_key = "calibration_set_two_terminal_gate"
-    else:
-        repair_key = ""
-
-    if terminal_repair is not None:
-        finalized = dict(finalized)
-        finalized["response"] = terminal_repair["response"]
-        if "answer" in finalized:
-            finalized["answer"] = terminal_repair["response"]
-        finalized[repair_key] = {
-            "status": "deterministic_baseline_restored",
-            "reason": terminal_repair.get("reason"),
-            "provider_candidate_admitted": False,
-            "gold_star_admission": False,
-        }
-        provenance = finalized.get("response_provenance")
-        provenance = dict(provenance) if isinstance(provenance, dict) else {}
-        provenance.update({
-            "class": "deterministic_recovery",
-            "provider": terminal_repair.get("provider"),
-            "model": terminal_repair.get("model"),
-        })
-        finalized["response_provenance"] = provenance
+    # Re-apply the same shared contract after all provider, cache, and generic
+    # response mutations. This is the terminal invariant, not a second family
+    # implementation; recovery metadata and evidence provenance stay consistent.
+    from guide_response_contract_pipeline import apply_response_contract_to_payload
+    finalized = apply_response_contract_to_payload(question, finalized)
 
     # Navigation-suppression flags affect only optional doorway rendering;
     # they do not alter or bypass the validated substantive answer.
