@@ -69,7 +69,6 @@ def _complete(response: Any) -> bool:
         r"\b(?:failed search|missing result)\b.{0,180}\b(?:not proof|does not prove|not evidence)\b|\b(?:not proof|does not prove)\b.{0,180}\b(?:failed search|missing result)\b",
         r"\b(?:what is known|what is not known|why the distinction matters)\b",
     )
-    )
     return len(text) >= 650 and all(re.search(pattern, text) for pattern in checks)
 
 
