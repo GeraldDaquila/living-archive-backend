@@ -89,6 +89,7 @@ from reversible_experiment_contract import (
     build_reversible_experiment_response,
 )
 import deterministic_answer_recovery
+from screenshot_calibration_recovery_contract import is_screenshot_calibration_question
 import gold_star_evaluation_runner as _gold_star_eval_runner
 
 # The outer visitor boundary and shared finalizer must emit through the same
