@@ -94,6 +94,17 @@ def evaluate_response_contract(question: Any, response: Any) -> dict[str, Any]:
     }
 
 
+def is_pre_retrieval_method_recovery(result: Any) -> bool:
+    """Allow only explicit evidence-method answers to bypass Archive retrieval."""
+    if not isinstance(result, dict) or result.get("recovered") is not True:
+        return False
+    return (
+        result.get("contract_id") == "archive_evidence_insufficiency"
+        or result.get("reason")
+        == "provider_composition_failed_incomplete_ambiguous_evidence_contract"
+    )
+
+
 def apply_response_contract_to_payload(question: Any, payload: Any) -> Any:
     """Apply the shared contract and normalize recovery provenance on a visitor payload."""
     if not isinstance(payload, dict):
@@ -268,4 +279,8 @@ def apply_response_contract_to_payload(question: Any, payload: Any) -> Any:
     return safe
 
 
-__all__ = ["evaluate_response_contract", "apply_response_contract_to_payload"]
+__all__ = [
+    "evaluate_response_contract",
+    "is_pre_retrieval_method_recovery",
+    "apply_response_contract_to_payload",
+]
