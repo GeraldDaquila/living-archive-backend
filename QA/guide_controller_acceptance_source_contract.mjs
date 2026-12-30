@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const path = "wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js";
+const path = "wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.336.js";
 const source = readFileSync(path, "utf8");
 
-assert.match(source, /USE_FRONTEND_BUILD\s*=\s*'v489\.335-inline-ordered-list-normalization'/);
+assert.match(source, /USE_FRONTEND_BUILD\s*=\s*'v489\.336-retryable-provider-exhaustion-failover'/);
 assert.match(source, /response\.clone\(\)\.json\(\)/, "must inspect a clone and preserve the caller's response body");
 assert.match(source, /error\.failureKind\s*=\s*'application_contract'/);
 assert.match(source, /error\.retryable\s*=\s*false/);
@@ -28,6 +28,7 @@ const fetchUse = source.slice(start, end);
 const transportCatch = fetchUse.indexOf("} catch (transportError) {");
 const applicationReject = fetchUse.indexOf("applicationPayload.failure_kind === 'application_contract'");
 const retryStatus = fetchUse.indexOf("useTransportRetryableStatus(response.status)");
+assert.match(fetchUse, /isRetryableGuideProviderFailure\(applicationPayload\)/, "retryable provider exhaustion must be classified before permanent rejection");
 assert.ok(transportCatch > 0 && applicationReject > transportCatch,
   "application rejection must be handled outside the transport-only catch");
 assert.ok(retryStatus > applicationReject,
@@ -35,7 +36,7 @@ assert.ok(retryStatus > applicationReject,
 assert.match(fetchUse, /throw createGuideApplicationContractError\(/,
   "typed application rejection must terminate the request rather than fall through to failover");
 
-console.log("PASS: v489.335 visitor acceptance source contract");
+console.log("PASS: v489.336 visitor acceptance source contract");
 
 const markup = readFileSync("wordpress/guide/woody-snippet-76926-universal.html", "utf8");
 const exemplar = readFileSync("tests/fixtures/feedback_loop_distinction_gold_star.md", "utf8").toLowerCase();
@@ -46,7 +47,7 @@ assert.match(source, /GUIDE_LOADING_INTERLUDE_MESSAGES/);
 assert.match(source, /prefers-reduced-motion: reduce/);
 assert.match(source, /startGuideLoadingInterlude\(responseText\);/);
 assert.match(source, /stopGuideLoadingInterlude\(responseText\);/);
-assert.match(markup, /guide-controller-v489\.335\.js\?ver=489337/);
+assert.match(markup, /guide-controller-v489\.336\.js\?ver=489338/);
 assert.doesNotMatch(markup, /guide-controller-v489\.329\.js/);
 assert.doesNotMatch(markup, /Guide waiting interlude: quality-first latency communication/);
 

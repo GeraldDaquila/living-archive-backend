@@ -16,6 +16,7 @@ on:
       - "tests/test_answer_doorway_standard_contract.py"
       - "tests/test_answer_doorway_mobile_presentation.py"
       - "tests/answer_doorway_runtime_test.js"
+      - "tests/guide_provider_exhaustion_failover_test.js"
       - "QA/source_contradiction_live_e2e.mjs"
       - "tests/test_answer_vs_conversation_affordance_contract.py"
       - "tests/answer_doorway_rest_filter_test.php"
@@ -68,6 +69,7 @@ jobs:
       - run: node --check wordpress/living-archive-answer-doorway-standard/assets/answer-doorway.js
       - run: node --check QA/source_contradiction_live_e2e.mjs
       - run: node tests/answer_doorway_runtime_test.js
+      - run: node tests/guide_provider_exhaustion_failover_test.js
       - run: node --check wordpress/living-archive-guide-v489.324-answer-doorway-standard.js
       - run: node --check wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.324.js
       - run: node --check integrations/wordpress/living-archive-fsd-proxy/assets/fsd-app.js
