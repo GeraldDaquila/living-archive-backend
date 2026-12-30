@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import vm from "node:vm";
 import { readFileSync } from "node:fs";
 
-const controller = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js","utf8");
+const controller = readFileSync("wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.336.js","utf8");
 const start = controller.indexOf("function hasInternalGuideLanguage");
 const end = controller.indexOf("/* ================================================================\n   SAFETY BOUNDARY", start);
 const safetyStart = controller.indexOf("function hasAuthoritativeSafetyPayload");
@@ -55,4 +55,22 @@ const response = (status, payload) => ({
   await assert.rejects(() => s.run({query:"x"},"query"), e => e.name === "GuideApplicationContractError" && e.reason === "invalid_json_envelope");
   assert.equal(s.calls.length,1,"malformed HTTP 200 must not fail over");
 }
-console.log("PASS: v489.335 application rejection / transport failover behavior");
+{
+  const s = await scenario([
+    response(200,{ok:false,retryable:true,error_type:"provider_exhausted"}),
+    response(200,{ok:true,response:"Secondary returned a validated answer."})
+  ]);
+  const result = await s.run({query:"x"},"query");
+  assert.equal(result.status,200);
+  assert.equal(s.calls.length,2,"retryable provider exhaustion must try secondary");
+  assert.match(s.calls[1],/secondary/);
+}
+{
+  const s = await scenario([
+    response(200,{ok:false,retryable:true,error_type:"provider_exhausted"}),
+    response(503,{ok:false,failure_kind:"application_contract",retryable:false,error_type:"quality_floor_rejected"})
+  ]);
+  await assert.rejects(() => s.run({query:"x"},"query"), e => e.name === "GuideApplicationContractError");
+  assert.equal(s.calls.length,2,"secondary application rejection must remain terminal");
+}
+console.log("PASS: v489.336 provider-exhaustion failover / transport behavior");
