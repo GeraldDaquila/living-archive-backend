@@ -267,3 +267,19 @@ def test_all_seven_recovery_answers_pass_browser_visitor_language_boundary():
         result = evaluate_response_contract(question, "")
         assert result["recovered"] is True
         assert browser_boundary.search(result["response"]) is None
+
+def test_outer_asgi_boundary_marks_json_response_started_before_body_send():
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "main.py").read_text(
+        encoding="utf-8"
+    )
+    assert (
+        'await send(start)\n                forwarded_response_started = True\n'
+        '                await send({'
+    ) in source
+    assert (
+        'await send(captured_start)\n                forwarded_response_started = True\n'
+        '                await send({'
+    ) in source
+
