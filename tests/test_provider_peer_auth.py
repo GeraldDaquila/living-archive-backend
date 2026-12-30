@@ -67,6 +67,13 @@ def test_counterpart_url_rejects_downgrade_wrong_peer_and_url_confusion(role, ur
     assert not peer.is_allowed_counterpart_url(url, role)
 
 
+def test_counterpart_url_rejects_unknown_role():
+    assert not peer.is_allowed_counterpart_url(
+        "https://living-archive-backend.onrender.com/api/active-active-guide-capability",
+        "unexpected",
+    )
+
+
 def test_provider_bank_uses_peer_secret_not_gateway_secret(monkeypatch):
     monkeypatch.setenv(peer.PEER_SECRET_ENV, "peer-dedicated-test")
     monkeypatch.setenv("USE_PROVIDER_BANK_SHARED_SECRET", "gateway-dedicated-test")
