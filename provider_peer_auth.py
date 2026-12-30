@@ -10,8 +10,6 @@ import hmac
 import os
 from urllib.parse import urlsplit
 
-from fastapi import HTTPException
-
 PEER_SECRET_ENV = "USE_ACTIVE_ACTIVE_PEER_SECRET"
 PEER_SECRET_PREVIOUS_ENV = "USE_ACTIVE_ACTIVE_PEER_SECRET_PREVIOUS"
 PEER_PATH = "/api/active-active-guide-capability"
@@ -27,7 +25,12 @@ def _previous_secret() -> str:
     return str(os.getenv(PEER_SECRET_PREVIOUS_ENV) or "").strip()
 
 
+
 def authorize_active_active_peer(token: str | None) -> None:
+    # Keep provider_bank importable in lightweight test/runtime contexts that do
+    # not load FastAPI; only the HTTP route needs the framework exception type.
+    from fastapi import HTTPException
+
     current = _current_secret()
     if not current:
         raise HTTPException(
