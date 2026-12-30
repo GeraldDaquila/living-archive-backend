@@ -96,3 +96,35 @@ def test_source_method_question_uses_same_pipeline():
     assert result["applies"] is True
     assert result["contract_id"] == "source_contradiction"
     assert result["recovered"] is True
+
+
+def test_complete_legacy_answer_alias_beats_stale_response_failure():
+    from screenshot_calibration_recovery_contract import _RECORDS, _family
+
+    answer = _RECORDS[_family(SCREENSHOT_QUESTIONS[0])]["response"]
+    payload = {
+        "ok": False,
+        "response": "The Guide is temporarily unavailable. Please try again shortly.",
+        "answer": answer,
+        "error_type": "provider_exhausted",
+        "retryable": True,
+    }
+    result = apply_response_contract_to_payload(SCREENSHOT_QUESTIONS[0], payload)
+    assert result["response"] == answer
+    assert result["answer"] == answer
+    assert result.get("visitor_response_contract") is None
+
+
+def test_complete_response_beats_stale_legacy_answer_alias():
+    from screenshot_calibration_recovery_contract import _RECORDS, _family
+
+    answer = _RECORDS[_family(SCREENSHOT_QUESTIONS[0])]["response"]
+    payload = {
+        "ok": True,
+        "response": answer,
+        "answer": "The Guide is temporarily unavailable. Please try again shortly.",
+    }
+    result = apply_response_contract_to_payload(SCREENSHOT_QUESTIONS[0], payload)
+    assert result["response"] == answer
+    assert result["answer"] == answer
+    assert result.get("visitor_response_contract") is None
