@@ -14,7 +14,7 @@ def test_guide_fast_failure_budget_is_narrow_and_bounded():
     # The current Guide budget reserves a 24-second request deadline, a
     # six-second integrity-repair reserve, and an 18-second bounded provider
     # arbitration window for one primary plus a bounded fallback set.
-    assert provider_bank.GENERAL_GUIDE_FAST_FAILURE_WINDOW_SECONDS == 18.0
+    assert provider_bank.GENERAL_GUIDE_FAST_FAILURE_WINDOW_SECONDS == 12.0
     assert provider_bank.GENERAL_GUIDE_FAST_FALLBACK_MAX_CANDIDATES == 6
 
 
