@@ -20,7 +20,7 @@ _RECORDS = {
             (r"\bsource texts?\b", r"\bconstitutional source\b"),
             (r"\btranslation layer\b",),
             (r"\bnot (?:a )?replacement\b", r"\bdoes not replace\b"),
-            (r"\bexact (?:codex|source) passage\b",),
+            (r"\bexact (?:t4 )?(?:codex )?passage\b",),
             (r"\bfaithful\b", r"\btraceable\b"),
             (r"\binterpretation\b",),
         ),
@@ -78,7 +78,7 @@ _RECORDS = {
             (r"\bdecision rights?\b", r"\bauthority\b"),
             (r"\bchallenge\b", r"\bdissent\b", r"\bappeal\b"),
             (r"\bsource\b", r"\btexts?\b"),
-            (r"\bnot established\b", r"\bdoes not provide\b"),
+            (r"\bnot established\b", r"\bdoes not provide\b", r"\bdo not provide\b"),
         ),
         "response": (
             "The distinction cannot be made from benevolent language or declared purpose alone. Legitimate stewardship is care exercised within a defined responsibility, with reasons that can be examined and authority that remains answerable. Coercive control appears when an institution uses its position to demand compliance beyond its legitimate mandate, suppress challenge, make participation compulsory without a defensible basis, or shield decision-makers from review. These are analytical tests; they should not be attributed to the Living Archive as formal rules unless its texts actually establish them.\n\n"
@@ -133,7 +133,7 @@ _RECORDS = {
             (r"\bresource stewardship\b", r"\bresources\b"),
             (r"\baccountab\w*\b",),
             (r"\bconflict resolution\b",),
-            (r"\bdirect source requirements\b",),
+            (r"\bdirect source requirements?\b",),
             (r"\badaptations\b", r"\bcommunity decisions\b"),
         ),
         "response": (
