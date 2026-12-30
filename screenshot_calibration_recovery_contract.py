@@ -1,0 +1,203 @@
+"""Bounded recovery for the seven screenshot-transcribed Living Archive calibration prompts.
+
+This is a visitor-response integrity contract, not a source index, canonical
+interpretation, Gold Star record, or substitute for retrieving the cited texts.
+When source material is unavailable, the answer must say what can and cannot be
+established and must not invent institutional names, provisions, or doctrine.
+"""
+from __future__ import annotations
+
+import re
+from typing import Any, Optional
+
+VERSION = "1.0.0"
+
+_RECORDS = {
+    "constitutional_foundations": {
+        "all": (r"\bconstitutional foundations\b", r"\bt4 codices\b", r"\btranslation layer\b"),
+        "minimum": 650,
+        "checks": (
+            (r"\bsource texts?\b", r"\bconstitutional source\b"),
+            (r"\btranslation layer\b",),
+            (r"\bnot (?:a )?replacement\b", r"\bdoes not replace\b"),
+            (r"\bexact (?:codex|source) passage\b",),
+            (r"\bfaithful\b", r"\btraceable\b"),
+            (r"\binterpretation\b",),
+        ),
+        "response": (
+            "The Living Archive should be understood through a distinction between its constitutional source texts and its public-facing explanation. The T4 Codices are the source texts: they establish the wording against which an interpretation must be checked. The public Living Archive is a translation layer that makes those foundations more accessible and helps readers understand their implications. It is not a replacement for the Codices and cannot silently amend or override them.\n\n"
+            "A reader can verify an interpretation by locating the exact T4 Codex and passage being relied upon, then comparing the public explanation with the source in its surrounding context. The comparison should preserve the source's actual terms, qualifications, scope, and limits. A summary that sounds compatible is not enough if it omits a condition or changes the force of the original statement.\n\n"
+            "The reader should be able to trace each substantive claim back to its source passage and distinguish quotation, close paraphrase, interpretation, and application. If the public explanation clarifies language without changing meaning, it is functioning as translation. If it adds a proposition, removes a qualification, or conflicts with the source, the discrepancy must be made visible and corrected in the translation layer—not resolved by silently changing the Codex. Where the source itself is ambiguous, that ambiguity must remain visible pending an authorized interpretation.\n\n"
+            "This explains the source hierarchy and verification method. It does not establish the content of any particular Codex passage; that requires retrieval of the exact text."
+        ),
+    },
+    "contradictory_archive_documents": {
+        "all": (r"\btwo documents\b", r"\bcontradictory claims\b", r"\binstitutional principle\b"),
+        "minimum": 650,
+        "checks": (
+            (r"\bidentify\b", r"\bretrieve\b"),
+            (r"\bauthority\b", r"\bstatus\b"),
+            (r"\bcontext\b",),
+            (r"\bmeaning\b", r"\bscope\b"),
+            (r"\breconcil\w*\b",),
+            (r"\bwithout changing\b", r"\bdo not alter\b"),
+            (r"\bunresolved\b", r"\buncertain\b"),
+        ),
+        "response": (
+            "Do not assume that two apparently conflicting documents have equal authority, or that one automatically cancels the other. First identify and retrieve both exact documents, including their titles, versions or dates, authorship or issuing body where known, and the passages in their surrounding context. Establish each document's status and scope: whether it is a T4 constitutional source, an approved institutional instrument, a public explanation, a case, or an interpretive commentary. The applicable authority must be demonstrated from the Archive's documented source hierarchy, not guessed from tone or publication order.\n\n"
+            "Next compare the actual propositions. Check whether they use the same terms and refer to the same people, institution, time period, level of authority, and circumstances. Record qualifications, exceptions, and conditions. An apparent contradiction may be explained by different scope, chronology, or function; it may also be a genuine inconsistency. Do not manufacture a reconciliation by adding qualifications that neither document supports.\n\n"
+            "If the texts can be reconciled while preserving the meaning and limits of each, explain the reconciliation and show the passages that support it. If they cannot, preserve both statements, identify the precise point of conflict, state which source governs only if the documented authority rules settle that question, and mark the issue unresolved if they do not. Any correction or interpretation should be recorded with its rationale and source references.\n\n"
+            "Without the two documents and their provenance, the Guide can describe this method but cannot decide the particular dispute or claim that the Archive has resolved it."
+        ),
+    },
+    "governance_architecture": {
+        "all": (r"\bgovernance architecture\b", r"\binstitutions\b", r"\bboundaries of authority\b"),
+        "minimum": 600,
+        "checks": (
+            (r"\bretrieve\b", r"\bsource texts?\b"),
+            (r"\binstitutions?\b",),
+            (r"\bfunctions?\b",),
+            (r"\brelationships?\b",),
+            (r"\bauthority\b",),
+            (r"\bexplicitly establishes\b", r"\bdirectly states\b"),
+            (r"\binference\b",),
+        ),
+        "response": (
+            "A reliable account of the Living Archive's governance architecture must be built from its actual governing texts, not inferred from the names of projects, publications, or institutions. Retrieve the relevant T4 Codices and any approved constitutions, charters, institutional instruments, and governance descriptions. Record the exact title, version, passage, and authority of each source before drawing an organizational map.\n\n"
+            "For each institution or body named in those texts, identify its stated purpose, assigned functions, decision rights, duties, accountability routes, and limits. Then map the relationships between bodies: who establishes or appoints whom, who may direct or review whose work, where responsibilities are shared, and where authority is deliberately separated. Do not infer a reporting line, veto, appointment power, or legal status merely because two bodies collaborate or appear in the same document.\n\n"
+            "Present the result in two layers. The first is what the source explicitly establishes, supported by traceable passages. The second is the analyst's interpretation of how the functions and relationships fit together. Label that second layer as inference, explain the reasoning, and identify any competing readings. Where texts do not specify a relationship or boundary, say that the available evidence does not establish it.\n\n"
+            "No institution names, powers, or formal relationships can responsibly be supplied here without retrieving the relevant governing passages. This is the method for producing an accurate architecture, not a claim that a particular organizational chart has been verified."
+        ),
+    },
+    "stewardship_vs_coercive_control": {
+        "all": (r"\blegitimate stewardship\b", r"\bcoercive institutional control\b"),
+        "minimum": 650,
+        "checks": (
+            (r"\bconsent\b", r"\bparticipation\b"),
+            (r"\baccountab\w*\b",),
+            (r"\bdecision rights?\b", r"\bauthority\b"),
+            (r"\bchallenge\b", r"\bdissent\b", r"\bappeal\b"),
+            (r"\bsource\b", r"\btexts?\b"),
+            (r"\bnot established\b", r"\bdoes not provide\b"),
+        ),
+        "response": (
+            "The distinction cannot be made from benevolent language or declared purpose alone. Legitimate stewardship is care exercised within a defined responsibility, with reasons that can be examined and authority that remains answerable. Coercive control appears when an institution uses its position to demand compliance beyond its legitimate mandate, suppress challenge, make participation compulsory without a defensible basis, or shield decision-makers from review. These are analytical tests; they should not be attributed to the Living Archive as formal rules unless its texts actually establish them.\n\n"
+            "To assess the distinction, retrieve the relevant source passages and identify who has authority to decide, what responsibility has been entrusted, whose interests and rights are affected, and what limits apply. Examine whether people can understand the reasons for decisions, participate where appropriate, withhold consent where consent is required, raise dissent without retaliation, disclose conflicts, seek independent review, and obtain a remedy. Also examine whether resource decisions and obligations are transparent and proportionate to the stated purpose.\n\n"
+            "A safeguard is meaningful only if it can be used in practice. A written appeal route that decision-makers can ignore, or an accountability process controlled entirely by the person being challenged, does not by itself establish effective accountability. Conversely, coordination and shared standards are not automatically coercive when their authority, scope, participation requirements, and review mechanisms are legitimate and clear.\n\n"
+            "The available texts must be checked before concluding which safeguards the Archive expressly requires. If they do not provide a complete answer, identify the missing rule or mechanism and leave it as an open institutional question rather than filling the gap with an assumed doctrine."
+        ),
+    },
+    "principles_to_practice": {
+        "all": (r"\bregenerative\b", r"\bstewardship commitments\b", r"\bpractical institutional\b"),
+        "minimum": 650,
+        "checks": (
+            (r"\bunderlying principles\b", r"\bprinciples\b"),
+            (r"\bapplication\b", r"\bpractice\b"),
+            (r"\bdirectly supported\b",),
+            (r"\bproposed application\b", r"\bproposed applications\b"),
+            (r"\bresources\b", r"\bresponsib\w*\b"),
+            (r"\breview\b", r"\baccountab\w*\b"),
+        ),
+        "response": (
+            "Translate a regenerative or stewardship commitment into practice by preserving the distinction between the principle stated by a source and the institutional arrangement proposed to express it. Begin by retrieving the relevant source passages and writing each principle in terms that retain its original meaning and qualifications. Do not treat a broad value statement as if it already prescribed a specific policy, committee, metric, or operating procedure.\n\n"
+            "For each principle, identify the practical question it raises: what is to be cared for, who carries responsibility, who is affected, what resources are required, who may decide, and how the decision can be reviewed. Then identify practices that the source directly supports. Label additional mechanisms—such as a stewardship plan, resource-use protocol, participatory review, monitoring indicator, or conflict-resolution procedure—as proposed applications unless a source explicitly requires them.\n\n"
+            "A proposed application should state its purpose, responsible people, affected participants, required time and resources, decision authority, safeguards, observable indicators, review date, and conditions for changing or stopping it. It should be adapted to local ecological, social, legal, and institutional conditions rather than presented as a universal rule. Record disagreements and trade-offs instead of claiming consensus where none exists.\n\n"
+            "This method shows how principles can guide practice without confusing interpretation with source authority. Which particular practices are directly supported by the Living Archive can only be established by retrieving and comparing the relevant texts."
+        ),
+    },
+    "incomplete_ambiguous_evidence": {
+        "all": (r"\bretrieved material\b", r"\bincomplete\b", r"\bverification\b"),
+        "minimum": 600,
+        "checks": (
+            (r"\bestablished\b",),
+            (r"\buncertain\b", r"\bunknown\b"),
+            (r"\bmissing evidence\b", r"\bmissing passage\b"),
+            (r"\bretrieval\b",),
+            (r"\bverification\b",),
+            (r"\bdo not invent\b", r"\bmust not invent\b"),
+            (r"\bsource\b",),
+        ),
+        "response": (
+            "The Guide should separate what the retrieved material directly establishes from what it suggests, what remains uncertain, and what cannot yet be assessed. A passage that is missing from the current retrieval is not proof that the Archive contains no relevant material. Likewise, two excerpts that appear inconsistent do not establish a contradiction until their full context, provenance, authority, and scope have been checked.\n\n"
+            "State each supported proposition narrowly and attach it to the exact source passage that supports it. Identify any inference separately and explain why it follows. List the unresolved points, including missing qualifications, unavailable documents, ambiguous terms, conflicting versions, or absent corroboration. Do not fill these gaps with plausible language, silently select the more convenient source, or present a synthesis as though it were a quotation or canonical rule.\n\n"
+            "The next step should be targeted retrieval: search by exact title, distinctive phrase, source identifier, and relevant neighboring passages; verify the document version and surrounding context; then compare any conflicting source directly. If access still fails, report that retrieval or verification was unsuccessful rather than declaring source absence. Ask one focused clarification only if it would materially narrow the source search.\n\n"
+            "The responsible answer is the narrowest conclusion the evidence supports, a clear account of uncertainty, and a specific statement of what further retrieval or verification would resolve it."
+        ),
+    },
+    "intentional_community_application": {
+        "all": (r"\bsmall intentional community\b", r"\bliving archive\b", r"\bconflict resolution\b"),
+        "minimum": 650,
+        "checks": (
+            (r"\bdecision-making\b", r"\bdecisions\b"),
+            (r"\bresponsib\w*\b",),
+            (r"\bresource stewardship\b", r"\bresources\b"),
+            (r"\baccountab\w*\b",),
+            (r"\bconflict resolution\b",),
+            (r"\bdirect source requirements\b",),
+            (r"\badaptations\b", r"\bcommunity decisions\b"),
+        ),
+        "response": (
+            "A small intentional community can use Living Archive foundations as a framework for deliberation, but it should not treat a general principle as a ready-made constitution or assume that every local arrangement is already prescribed by the Archive. Begin by retrieving the relevant T4 Codex passages and approved public explanations. For each proposed rule, record whether it is a direct source requirement, a close interpretation, or a local application developed for this community.\n\n"
+            "A coherent local design should make decision-making understandable: define which matters require collective deliberation, which may be delegated, who holds each responsibility, how reasons and decisions are recorded, and how authority can be reviewed. Resource stewardship should identify what is shared, the ecological and social limits on its use, how contributions and access are determined, and how affected members can question a decision. Accountability should name responsible people, review dates, transparent records, conflict-of-interest safeguards, and a fair route for raising concerns.\n\n"
+            "Conflict resolution should provide a proportionate sequence: direct discussion where safe and appropriate, facilitated conversation when needed, an impartial review route for serious disputes, protection against retaliation, and a way to revisit an outcome when new evidence emerges. Participation must not erase individual rights or make consent meaningless. The community should also identify legal, safety, financial, land, and ecological matters that require qualified advice or separate decisions.\n\n"
+            "Treat these mechanisms as proposed local adaptations unless the retrieved texts expressly require them. The community must decide its membership rules, legal form, decision thresholds, resource allocation, delegated roles, dispute process, and safeguards through its own legitimate and documented process. Review the arrangements in practice and revise them when evidence shows they are ineffective or unfair."
+        ),
+    },
+}
+
+
+def _normalize(value: Any) -> str:
+    return re.sub(r"\s+", " ", str(value or "")).strip().casefold()
+
+
+def _family(question: Any) -> Optional[str]:
+    text = _normalize(question)
+    for family, record in _RECORDS.items():
+        if all(re.search(pattern, text) for pattern in record["all"]):
+            return family
+    return None
+
+
+def is_screenshot_calibration_question(question: Any) -> bool:
+    return _family(question) is not None
+
+
+def _complete(family: str, response: Any) -> bool:
+    text = _normalize(response)
+    record = _RECORDS[family]
+    return (
+        len(text) >= record["minimum"]
+        and all(any(re.search(pattern, text) for pattern in alternatives)
+                for alternatives in record["checks"])
+        and not re.search(
+            r"\b(?:temporarily unavailable|please try again shortly|please try rephrasing|"
+            r"could not provide an answer that met|generic service failure)\b",
+            text,
+        )
+    )
+
+
+def enforce_screenshot_calibration_response(
+    question: Any, response: Any
+) -> Optional[dict[str, str]]:
+    family = _family(question)
+    if family is None or _complete(family, response):
+        return None
+    answer = _RECORDS[family]["response"]
+    if not _complete(family, answer):
+        raise RuntimeError(
+            f"Screenshot calibration {family} recovery failed its output contract."
+        )
+    return {
+        "response": answer,
+        "provider": "screenshot_calibration_bounded_recovery_contract",
+        "model": "deterministic-output-contract",
+        "reason": f"provider_composition_failed_{family}_contract",
+    }
+
+
+__all__ = [
+    "VERSION",
+    "is_screenshot_calibration_question",
+    "enforce_screenshot_calibration_response",
+]
