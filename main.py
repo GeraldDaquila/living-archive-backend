@@ -20698,6 +20698,37 @@ async def _gold_star_evaluation_pair_route(request: Request):
     return JSONResponse(status_code=200, content=result)
 
 
+ACTIVE_ACTIVE_PEER_MAX_BODY_BYTES = 320 * 1024
+ACTIVE_ACTIVE_PEER_MAX_SCHEMA_BYTES = 32 * 1024
+ACTIVE_ACTIVE_PEER_MAX_MESSAGES = 16
+ACTIVE_ACTIVE_PEER_MAX_MESSAGE_CHARS = 16000
+
+
+async def _read_bounded_active_active_peer_body(request: Request) -> bytes:
+    """Read the peer payload with a hard byte ceiling before JSON parsing."""
+    content_length = request.headers.get("content-length")
+    if content_length is not None:
+        try:
+            declared_length = int(content_length)
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=400, detail="Invalid active-active content length.")
+        if declared_length < 0:
+            raise HTTPException(status_code=400, detail="Invalid active-active content length.")
+        if declared_length > ACTIVE_ACTIVE_PEER_MAX_BODY_BYTES:
+            raise HTTPException(status_code=413, detail="Active-active peer payload is too large.")
+
+    chunks = []
+    total = 0
+    async for chunk in request.stream():
+        if not isinstance(chunk, (bytes, bytearray)):
+            raise HTTPException(status_code=400, detail="Invalid active-active request body.")
+        total += len(chunk)
+        if total > ACTIVE_ACTIVE_PEER_MAX_BODY_BYTES:
+            raise HTTPException(status_code=413, detail="Active-active peer payload is too large.")
+        chunks.append(bytes(chunk))
+    return b"".join(chunks)
+
+
 @app.post("/api/active-active-guide-capability")
 async def _active_active_guide_capability_route(request: Request):
     """Authenticated peer-only Guide composition lane.
@@ -20709,7 +20740,11 @@ async def _active_active_guide_capability_route(request: Request):
     """
     try:
         authorize_active_active_peer(request.headers.get("X-Living-Archive-Peer-Key"))
-        body = await request.json()
+        raw_body = await _read_bounded_active_active_peer_body(request)
+        try:
+            body = json.loads(raw_body)
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            raise HTTPException(status_code=400, detail="Invalid active-active JSON payload.")
         if not isinstance(body, dict):
             raise ValueError("Active-active Guide payload must be an object.")
         if str(body.get("contract_version") or "").strip() != "v1":
@@ -20717,7 +20752,7 @@ async def _active_active_guide_capability_route(request: Request):
         if str(body.get("operation") or "").strip().casefold() != "general_guide_composition":
             return JSONResponse(status_code=400, content={"ok": False, "error": "unsupported_active_active_operation"})
         messages = body.get("messages")
-        if not isinstance(messages, list) or not messages or len(messages) > 16:
+        if not isinstance(messages, list) or not messages or len(messages) > ACTIVE_ACTIVE_PEER_MAX_MESSAGES:
             return JSONResponse(status_code=400, content={"ok": False, "error": "invalid_active_active_messages"})
         normalized = []
         for item in messages:
@@ -20727,9 +20762,18 @@ async def _active_active_guide_capability_route(request: Request):
             content = item.get("content")
             if role not in {"system", "user", "assistant"} or not isinstance(content, str) or not content.strip():
                 return JSONResponse(status_code=400, content={"ok": False, "error": "invalid_active_active_message"})
-            normalized.append({"role": role, "content": content[:16000]})
+            if len(content) > ACTIVE_ACTIVE_PEER_MAX_MESSAGE_CHARS:
+                return JSONResponse(status_code=413, content={"ok": False, "error": "active_active_message_too_large"})
+            normalized.append({"role": role, "content": content})
         max_tokens = max(128, min(3000, int(body.get("max_tokens") or 600)))
         schema = body.get("schema") if isinstance(body.get("schema"), dict) else None
+        if schema is not None:
+            try:
+                schema_bytes = json.dumps(schema, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            except (TypeError, ValueError):
+                return JSONResponse(status_code=400, content={"ok": False, "error": "invalid_active_active_schema"})
+            if len(schema_bytes) > ACTIVE_ACTIVE_PEER_MAX_SCHEMA_BYTES:
+                return JSONResponse(status_code=413, content={"ok": False, "error": "active_active_schema_too_large"})
         result = execute_provider_gateway(
             operation="general_guide_composition",
             messages=normalized,
