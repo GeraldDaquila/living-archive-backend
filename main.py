@@ -13781,74 +13781,50 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
     composition_repair_attempted = False
     query = str(query or "").strip()
 
-    # Evidence-insufficiency is a bounded methodological answer, not a retrieval
-    # task. Resolve it before provider selection so provider exhaustion, provider
-    # parsing failures, and retrieval availability cannot turn this known-safe
-    # question into a generic visitor-unavailable response.
-    from archive_evidence_insufficiency_contract import (
-        enforce_archive_evidence_insufficiency_response,
+    # Resolve registered source/calibration response families through the
+    # same pipeline used by composition and the outer visitor boundary. This
+    # pre-provider fast path is an optimization, not a separate contract owner.
+    from guide_response_contract_pipeline import apply_response_contract_to_payload
+    _early_contract_payload = apply_response_contract_to_payload(query, {})
+    _early_contract = (
+        _early_contract_payload.get("visitor_response_contract")
+        if isinstance(_early_contract_payload, dict) else None
     )
-    _evidence_insufficiency_recovery = (
-        enforce_archive_evidence_insufficiency_response(query, "")
-    )
-    if isinstance(_evidence_insufficiency_recovery, dict):
-        _evidence_insufficiency_answer = str(
-            _evidence_insufficiency_recovery.get("response") or ""
-        ).strip()
-        if not _evidence_insufficiency_answer:
-            raise RuntimeError(
-                "Archive evidence-insufficiency early answer failed its visitor contract."
-            )
-        _evidence_insufficiency_request_id = (
-            "archive-evidence-insufficiency-"
+    if isinstance(_early_contract, dict):
+        _contract_id = str(_early_contract.get("contract_id") or "registered_response_contract")
+        _early_request_id = (
+            "guide-response-contract-"
+            + re.sub(r"[^a-z0-9-]+", "-", _contract_id.casefold()).strip("-")
+            + "-"
             + hashlib.sha1(query.encode("utf-8")).hexdigest()[:16]
         )
         print(
             "The Guide early visitor boundary: "
-            "task=archive_evidence_insufficiency_method, "
-            "provider_invoked=false, retrieval_invoked=false, "
-            "archive_absence_not_inferred=true."
+            f"task={_contract_id}, provider_invoked=false, retrieval_invoked=false, "
+            "source_attribution_not_asserted=true."
         )
-        return {
-            "ok": True,
+        _early_contract_payload = dict(_early_contract_payload)
+        _early_contract_payload.update({
             "version": APP_VERSION,
             "fingerprint": DEPLOYMENT_FINGERPRINT,
             "source_sha256": RUNTIME_SOURCE_SHA256,
-            "request_id": _evidence_insufficiency_request_id,
+            "request_id": _early_request_id,
             "query": query,
             "intent": "TOPICAL_INQUIRY",
-            "response": _evidence_insufficiency_answer,
             "recommendation": None,
             "canonical_doorway": None,
             "doorway_title": None,
             "doorway_url": None,
             "doorway_decision": "omit",
             "doorway_omission_reason": (
-                "This is a source-honest method explanation; it does not assert "
-                "that a particular Archive source was searched or found."
+                "This bounded response does not assert that a particular Archive source "
+                "was retrieved, searched, or verified."
             ),
             "navigation_suppressed_by_task_contract": True,
-            "answer_basis": {
-                "kind": "method_explanation",
-                "label": "Evidence and uncertainty method",
-                "explanation": (
-                    "A bounded explanation of how USE should handle insufficient "
-                    "evidence. It is not a finding about the contents of a specific "
-                    "Living Archive source."
-                ),
-            },
-            "response_provenance": {
-                "class": "deterministic_recovery",
-                "provider": "archive_evidence_insufficiency_early_boundary",
-                "model": "deterministic-output-contract",
-                "quality_adjusted_llm_eligible": False,
-                "llm_invoked": False,
-            },
-            "processing": "archive_evidence_insufficiency_early_boundary",
-            "route_source": "archive_evidence_insufficiency_early_boundary",
-            "recovery": "archive_evidence_insufficiency_contract_v1",
+            "recovery": f"{_contract_id}_bounded_response_contract",
             "visitor_boundary_version": APP_VERSION,
-        }
+        })
+        return _early_contract_payload
 
     # Resolve primary/secondary authority questions before provider selection,
     # retrieval, or generic fallback. This is a bounded method explanation only;
