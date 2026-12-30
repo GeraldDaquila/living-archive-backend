@@ -48,6 +48,8 @@ def authorize_active_active_peer(token: str | None) -> None:
 
 def is_allowed_counterpart_url(url: str, role: str) -> bool:
     """Allow only the opposite production peer over HTTPS on the fixed route."""
+    if role not in {"primary", "secondary"}:
+        return False
     expected_host = SECONDARY_HOST if role == "primary" else PRIMARY_HOST
     try:
         parsed = urlsplit(str(url or "").strip())
