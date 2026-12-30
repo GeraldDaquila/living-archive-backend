@@ -28,7 +28,7 @@ const fetchUse = source.slice(start, end);
 const transportCatch = fetchUse.indexOf("} catch (transportError) {");
 const applicationReject = fetchUse.indexOf("applicationPayload.failure_kind === 'application_contract'");
 const retryStatus = fetchUse.indexOf("useTransportRetryableStatus(response.status)");
-assert.match(fetchUse, /isRetryableGuideProviderFailure\\(applicationPayload\\)/, "retryable provider exhaustion must be classified before permanent rejection");
+assert.match(fetchUse, /isRetryableGuideProviderFailure\(applicationPayload\)/, "retryable provider exhaustion must be classified before permanent rejection");
 assert.ok(transportCatch > 0 && applicationReject > transportCatch,
   "application rejection must be handled outside the transport-only catch");
 assert.ok(retryStatus > applicationReject,
