@@ -165,15 +165,26 @@ def apply_response_contract_to_payload(question: Any, payload: Any) -> Any:
         "gold_star_admission": False,
         "canonical_attribution": False,
     }
+    method_family = result["contract_id"] in {
+        "t4_source_precedence",
+        "source_contradiction",
+        "archive_evidence_insufficiency",
+    }
     safe["answer_basis"] = {
-        "kind": "general_knowledge",
-        "label": "Bounded response-contract recovery",
+        "kind": "method_explanation" if method_family else "general_knowledge",
+        "label": (
+            "Evidence and source-authority method"
+            if method_family else "Bounded response-contract recovery"
+        ),
         "explanation": (
+            "This is a bounded explanation of how to reason about source authority, "
+            "contradiction, or incomplete evidence. It is not a finding about the "
+            "contents of a particular Living Archive source."
+            if method_family else
             "This is a bounded response method used to preserve a substantive answer "
             "when the candidate did not meet its task contract. It is not evidence that "
-            "a particular Living Archive source was retrieved or verified, and it grants "
-            "no canonical or Gold Star authority."
-        ),
+            "a particular Living Archive source was retrieved or verified."
+        ) + " It grants no canonical or Gold Star authority.",
     }
     safe["evidence"] = []
     safe["evidence_validation"] = {
