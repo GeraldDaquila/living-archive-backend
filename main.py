@@ -17622,38 +17622,55 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
             )
         )
     )
-    # Source-contradiction method is answerable general critical-reading guidance.
-    # Keep it distinct from Archive attribution: if composition/recovery produced a
-    # paraphrase or retrieval-only non-answer, restore the bounded answer at this
-    # final owner boundary, after the conceptual evidence rewrite and before payload
-    # serialization. The output evaluator is narrow and does not relax shared gates.
-    from source_contradiction_response_contract import (
-        enforce_source_contradiction_response_contract as _enforce_source_contradiction_response_contract,
-    )
-    _source_contradiction_repair = _enforce_source_contradiction_response_contract(
-        query, response
-    )
-    if _source_contradiction_repair is not None:
-        response = _sanitize_basic_inquiry_response(_source_contradiction_repair["response"])
+    # The final answer owner uses the same registered response-contract
+    # pipeline as composition and the outer visitor boundary. A recovery changes
+    # final-answer attribution without erasing the fact that an upstream LLM may
+    # have been invoked for a candidate that was not admitted.
+    _response_contract_recovery_applied = False
+    from guide_response_contract_pipeline import evaluate_response_contract
+    _response_contract_result = evaluate_response_contract(query, response)
+    if _response_contract_result.get("recovered"):
+        response = _sanitize_basic_inquiry_response(
+            _response_contract_result["response"]
+        )
         authoritative_doorway = None
         archive_evidence_unavailable = False
         composition_context.pop("authoritative_doorway", None)
         composition_context.pop("authoritative_doorway_title", None)
         composition_context.pop("evidence_sufficiency_unavailable", None)
-        composition_context["answer_basis"] = "general_knowledge"
-        answer_basis = "general_knowledge"
-        composition_context["source_contradiction_output_contract"] = _source_contradiction_repair["reason"]
+        _method_contract = _response_contract_result.get("contract_id") in {
+            "t4_source_precedence",
+            "source_contradiction",
+            "archive_evidence_insufficiency",
+        }
+        composition_context["answer_basis"] = (
+            "method_explanation" if _method_contract else "general_knowledge"
+        )
+        answer_basis = composition_context["answer_basis"]
+        composition_context["response_contract_pipeline"] = {
+            "contract_id": _response_contract_result.get("contract_id"),
+            "status": "deterministic_recovery_applied",
+            "reason": _response_contract_result.get("reason"),
+            "provider_candidate_admitted": False,
+            "gold_star_admission": False,
+            "canonical_attribution": False,
+        }
         deterministic_result = {
             "response": response,
-            "provider": _source_contradiction_repair["provider"],
-            "model": _source_contradiction_repair["model"],
+            "provider": _response_contract_result.get("provider"),
+            "model": _response_contract_result.get("model"),
         }
+        _response_contract_recovery_applied = True
         print(
-            "The Guide final answer boundary: applied bounded source-contradiction "
-            "method output contract; archive_attribution=none; doorway=omitted."
+            "The Guide final answer boundary: shared response-contract recovery "
+            f"applied; contract={_response_contract_result.get('contract_id')}; "
+            "provider_candidate_admitted=false; canonical_attribution=none."
         )
 
-    if _llm_invoked and _provider_name:
+    if _response_contract_recovery_applied:
+        _response_provenance = "deterministic_recovery"
+        _quality_adjusted_llm_eligible = False
+    elif _llm_invoked and _provider_name:
         _response_provenance = "llm"
         _quality_adjusted_llm_eligible = True
     elif _deterministic_by_design:
@@ -17753,7 +17770,7 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
     _claim_adjudication = _adjudicate_final_visitor_claims(
         response,
         _visitor_public_evidence_documents,
-        llm_invoked=_llm_invoked,
+        llm_invoked=(_llm_invoked and not _response_contract_recovery_applied),
         use_core=use_core,
         request_deadline=request_deadline,
     )
@@ -17800,10 +17817,23 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
         "claim_adjudication": _claim_adjudication,
         "response_provenance": {
             "class": _response_provenance,
-            "provider": _provider_name or None,
-            "model": _model_name or None,
+            "provider": (
+                deterministic_result.get("provider")
+                if _response_contract_recovery_applied and isinstance(deterministic_result, dict)
+                else _provider_name or None
+            ),
+            "model": (
+                deterministic_result.get("model")
+                if _response_contract_recovery_applied and isinstance(deterministic_result, dict)
+                else _model_name or None
+            ),
             "quality_adjusted_llm_eligible": _quality_adjusted_llm_eligible,
             "llm_invoked": _llm_invoked,
+            "llm_candidate_admitted": not _response_contract_recovery_applied,
+            "final_answer_source": (
+                "deterministic_response_contract"
+                if _response_contract_recovery_applied else _response_provenance
+            ),
             "provider_invocation_id": _provider_invocation_id or None,
         },
         "processing": "basic_inquiry",
@@ -17816,6 +17846,7 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
             payload["_gold_star_adjudication_trace"] = dict(_adjudication_trace)
             payload["_gold_star_provider_candidate_matches_payload"] = bool(
                 _llm_invoked
+                and not _response_contract_recovery_applied
                 and _final_response_text == _llm_candidate_text
             )
     from gold_star_response_floor import evaluate_response_floor
