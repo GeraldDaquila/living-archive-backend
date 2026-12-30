@@ -73,8 +73,10 @@ def derive_gold_star_inventory(
         item for item, count in Counter(_ids(records)).items()
         if not item or count > 1
     })
-    audit = registry.get("integrity_audit") or {}
-    secondary_audit = registry.get("audit") or {}
+    audit_snapshots = {
+        name: registry.get(name) or {}
+        for name in ("integrity_audit", "audit", "integrity")
+    }
     derived = {
         "approved_gold_star_count": len(approved),
         "registry_record_count": len(records),
@@ -83,10 +85,7 @@ def derive_gold_star_inventory(
         "unassigned_approved_gold_star_count": len(unassigned),
     }
     legacy_drift = {}
-    for audit_name, audit_snapshot in (
-        ("integrity_audit", audit),
-        ("audit", secondary_audit),
-    ):
+    for audit_name, audit_snapshot in audit_snapshots.items():
         for key, value in derived.items():
             if key in audit_snapshot and audit_snapshot[key] != value:
                 legacy_drift[f"{audit_name}.{key}"] = {
@@ -95,14 +94,6 @@ def derive_gold_star_inventory(
                 }
         # Preserve the historical snapshot, but expose a current derived
         # comparison for fields absent from older snapshots as well.
-        if audit_snapshot:
-            for key, value in derived.items():
-                legacy_drift.setdefault(
-                    f"{audit_name}.{key}",
-                    {"stored": audit_snapshot.get(key), "derived": value},
-                )
-        # Surface present-day derived values for legacy keys absent from a
-        # historical snapshot, while retaining the snapshot's original value.
         if audit_snapshot:
             for key, value in derived.items():
                 legacy_drift.setdefault(
@@ -162,8 +153,8 @@ def derive_gold_star_inventory(
             "All live counts are derived from canonical registry records. "
             "Pending approval evidence is excluded from approved Gold Star totals; "
             "diagnostic records are reported separately. The transferability map is observational and does not define runtime eligibility. "
-            "separately and are not counted as approved Gold Stars. Historical "
-            "integrity_audit counters are non-authoritative snapshots; any "
-            "difference is surfaced as legacy_audit_metadata_drift."
+            "Historical integrity_audit, audit, and integrity counters are "
+            "non-authoritative snapshots; their stored values and record-derived "
+            "comparisons are exposed as legacy_audit_metadata_drift."
         ),
     }
