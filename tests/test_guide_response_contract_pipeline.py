@@ -181,3 +181,24 @@ def test_complete_response_beats_stale_legacy_answer_alias():
     assert result["ok"] is True
     assert result["retryable"] is False
     assert result.get("visitor_response_contract") is None
+
+
+def test_complete_answer_with_stale_failure_envelope_is_restored():
+    from screenshot_calibration_recovery_contract import _RECORDS, _family
+
+    answer = _RECORDS[_family(SCREENSHOT_QUESTIONS[0])]["response"]
+    payload = {
+        "ok": False,
+        "response": answer,
+        "answer": answer,
+        "error_type": "provider_exhausted",
+        "failure_kind": "provider",
+        "retryable": True,
+    }
+    result = apply_response_contract_to_payload(SCREENSHOT_QUESTIONS[0], payload)
+    assert result["ok"] is True
+    assert result["response"] == answer
+    assert result["answer"] == answer
+    assert "error_type" not in result
+    assert "failure_kind" not in result
+    assert result["retryable"] is False
