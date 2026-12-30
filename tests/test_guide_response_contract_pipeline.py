@@ -282,4 +282,3 @@ def test_outer_asgi_boundary_marks_json_response_started_before_body_send():
         'await send(captured_start)\n                forwarded_response_started = True\n'
         '                await send({'
     ) in source
-
