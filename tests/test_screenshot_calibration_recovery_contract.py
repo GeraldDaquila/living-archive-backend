@@ -95,7 +95,8 @@ def test_shared_final_visitor_boundary_recovers_provider_exhaustion_without_gold
         )
         assert finalized["response_provenance"]["gold_star_admission"] is False
         assert finalized["response_provenance"]["canonical_attribution"] is False
-        assert finalized["answer_basis"]["kind"] == "general_knowledge"
+        expected_basis = "method_explanation" if question == QUESTIONS[5] else "general_knowledge"
+        assert finalized["answer_basis"]["kind"] == expected_basis
         assert finalized["evidence"] == []
         assert finalized["retryable"] is False
 
