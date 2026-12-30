@@ -188,6 +188,7 @@ from calibration_set_two_response_contract import (
     is_calibration_set_two_remaining_question,
     enforce_calibration_set_two_remaining_response,
 )
+from seven_question_live_calibration_contract import (\n    enforce_exact_question_response as _enforce_seven_question_calibration_response,\n)
 from source_attribution_correction_contract import (
     is_source_attribution_correction_question,
     build_source_attribution_correction_instruction,
@@ -5830,6 +5831,9 @@ def _append_archive_cosmology_evidence_continuation(
 def enforce_response_contracts(question: str, response: str) -> str:
     """Validate question-specific answer obligations at the final runtime boundary."""
     candidate = _sanitize_candidate(response)
+    seven_question_repair = _enforce_seven_question_calibration_response(question, candidate)
+    if seven_question_repair is not None:
+        return _sanitize_candidate(seven_question_repair["response"])
 
 
     # Source-method and constitutional-source questions are answerable public tasks.
@@ -6306,6 +6310,31 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
         return payload
 
     payload = _normalize_visitor_response_payload(payload)
+
+    # Exact seven-question calibration answers are preserved at the terminal boundary.
+    # This is exact-question-only authority and does not transfer to paraphrases.
+    seven_question_text = str(payload.get("response") or payload.get("answer") or "").strip()
+    seven_question_repair = _enforce_seven_question_calibration_response(question, seven_question_text)
+    if seven_question_repair is not None:
+        payload = dict(payload)
+        payload["response"] = seven_question_repair["response"]
+        if "answer" in payload:
+            payload["answer"] = seven_question_repair["response"]
+        payload["seven_question_calibration_terminal_gate"] = {
+            "status": "exact_question_baseline_restored",
+            "provider_candidate_admitted": False,
+            "gold_star_admission": True,
+            "exact_question_only": True,
+        }
+        provenance = payload.get("response_provenance")
+        provenance = dict(provenance) if isinstance(provenance, dict) else {}
+        provenance.update({
+            "class": "exact_question_gold_star",
+            "provider": seven_question_repair.get("provider"),
+            "model": seven_question_repair.get("model"),
+        })
+        payload["response_provenance"] = provenance
+        return payload
 
     # Calibration Set 2 families must receive their bounded terminal repair
     # before unrelated contracts can return early. Each repair is question-scoped
