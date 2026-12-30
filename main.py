@@ -70,6 +70,7 @@ from guide_node_registry import (
     node_handoff_payload,
 )
 from provider_gateway_service import CONTRACT_VERSION as PROVIDER_GATEWAY_CONTRACT_VERSION, authorize as authorize_provider_gateway, validate_request as validate_provider_gateway_request, execute as execute_provider_gateway
+from provider_peer_auth import authorize_active_active_peer
 from provider_bank import (
     CONTRACT_VERSION as PROVIDER_BANK_CONTRACT_VERSION,
     MODEL_CAPABILITIES as PROVIDER_MODEL_CAPABILITIES,
@@ -20707,7 +20708,7 @@ async def _active_active_guide_capability_route(request: Request):
     may ask this runtime to use its local provider bank.
     """
     try:
-        authorize_provider_gateway(request.headers.get("X-Living-Archive-Provider-Key"))
+        authorize_active_active_peer(request.headers.get("X-Living-Archive-Provider-Key"))
         body = await request.json()
         if not isinstance(body, dict):
             raise ValueError("Active-active Guide payload must be an object.")
