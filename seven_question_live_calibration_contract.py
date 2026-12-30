@@ -106,7 +106,7 @@ RECORDS = (
 )
 
 def _normalize(value: Any) -> str:
-    return re.sub(r"\\s+", " ", str(value or "")).strip().casefold()
+    return re.sub(r"\s+", " ", str(value or "")).strip().casefold()
 
 def resolve_exact_question(question: Any) -> Optional[dict]:
     normalized = _normalize(question)
