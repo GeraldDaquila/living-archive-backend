@@ -21623,7 +21623,13 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                     )
                     if _outer_contract_result.get("applies"):
                         safe_payload = apply_response_contract_to_payload(query, safe_payload)
-                        if _outer_contract_result.get("recovered"):
+                        if (
+                            _outer_contract_result.get("recovered")
+                            or (
+                                isinstance(safe_payload, dict)
+                                and safe_payload.get("ok", True) is True
+                            )
+                        ):
                             _outer_status = 200
                     else:
                         _outer_calibration_recovery = _seven_question_calibration_recovery(query)
