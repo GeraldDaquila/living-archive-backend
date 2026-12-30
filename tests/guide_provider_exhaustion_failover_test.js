@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(
-  'wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.336.js',
+  'wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.340.js',
   'utf8'
 );
 const start = source.indexOf('function isRetryableGuideProviderFailure(payload) {');
@@ -39,6 +39,9 @@ assert.equal(context.classify({
   ok: true, retryable: true, error_type: 'provider_exhausted'
 }), false, 'successful responses must not be reclassified');
 
-assert.match(source, /retryable provider exhaustion; trying next endpoint/);
+assert.match(source, /retryable provider failure; trying next endpoint/);
 assert.match(source, /failure_kind: 'retryable_provider_failure'/);
+assert.match(source, /USE_TOTAL_TRANSPORT_TIMEOUT_MS = 55000/);
+assert.match(source, /Math\.min\(configuredTimeoutMs, remainingMs\)/);
+assert.match(source, /validateGuideApplicationPayload\(applicationPayload, response, requestLabel\)/);
 process.stdout.write('GUIDE RETRYABLE PROVIDER EXHAUSTION FAILOVER CONTRACT: PASS\n');
