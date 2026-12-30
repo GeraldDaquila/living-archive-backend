@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 const path = "wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.336.js";
 const source = readFileSync(path, "utf8");
 
-assert.match(source, /USE_FRONTEND_BUILD\s*=\s*'v489\.335-inline-ordered-list-normalization'/);
+assert.match(source, /USE_FRONTEND_BUILD\s*=\s*'v489\.336-retryable-provider-exhaustion-failover'/);
 assert.match(source, /response\.clone\(\)\.json\(\)/, "must inspect a clone and preserve the caller's response body");
 assert.match(source, /error\.failureKind\s*=\s*'application_contract'/);
 assert.match(source, /error\.retryable\s*=\s*false/);
@@ -47,7 +47,7 @@ assert.match(source, /GUIDE_LOADING_INTERLUDE_MESSAGES/);
 assert.match(source, /prefers-reduced-motion: reduce/);
 assert.match(source, /startGuideLoadingInterlude\(responseText\);/);
 assert.match(source, /stopGuideLoadingInterlude\(responseText\);/);
-assert.match(markup, /guide-controller-v489\.335\.js\?ver=489337/);
+assert.match(markup, /guide-controller-v489\.336\.js\?ver=489338/);
 assert.doesNotMatch(markup, /guide-controller-v489\.329\.js/);
 assert.doesNotMatch(markup, /Guide waiting interlude: quality-first latency communication/);
 
