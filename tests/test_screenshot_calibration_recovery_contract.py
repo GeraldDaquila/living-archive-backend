@@ -98,3 +98,25 @@ def test_shared_final_visitor_boundary_recovers_provider_exhaustion_without_gold
         assert finalized["answer_basis"]["kind"] == "general_knowledge"
         assert finalized["evidence"] == []
         assert finalized["retryable"] is False
+
+
+def test_finalizer_preserves_complete_answer_when_response_alias_is_stale():
+    import main
+
+    good = (
+        "The constitutional source texts are the T4 Codices and the public Living Archive "
+        "is a translation layer, not a replacement. A reader verifies an interpretation "
+        "by comparing it with the exact Codex passage and checking whether its meaning and "
+        "qualifications remain faithful and traceable. " * 5
+    )
+    payload = {
+        "ok": False,
+        "intent": "TOPICAL_INQUIRY",
+        "response": "The Guide is temporarily unavailable. Please try again shortly.",
+        "answer": good,
+        "error_type": "provider_exhausted",
+        "retryable": True,
+    }
+    finalized = main._guide_finalize_visitor_payload(payload, QUESTIONS[0])
+    assert finalized["response"] == good
+    assert finalized["answer"] == good
