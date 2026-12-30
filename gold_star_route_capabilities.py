@@ -22,14 +22,6 @@ _ROUTE_CAPABILITIES: Dict[str, Dict[str, Any]] = {
         "abstention_modes": ["live_state_not_inspected", "authority_unverifiable", "registry_mismatch_freeze", "provider_health_stale"],
         "scope": "Explains how to distinguish operational server roles, canonical registry authority, and provider-health observations; it does not inspect or change live nodes, authorize a registry update, or attest to current parity.",
     },
-    "archive_evidence_insufficiency_early_boundary": {
-        "route_class": "answer_first_deterministic_method",
-        "supported_task_families": ["archive_evidence_insufficiency_method", "source_absence_vs_retrieval_failure_distinction"],
-        "unsupported_task_families": ["specific_archive_source_absence_claim_without_retrieval", "canonical_doctrine_inference_without_source", "unbounded_archive_research"],
-        "evidence_modes": ["bounded_evidence_insufficiency_contract", "explicit_retrieval_status_and_uncertainty"],
-        "abstention_modes": ["specific_source_requires_retrieval", "clarification_if_needed_to_locate_source", "no_unverified_archive_absence_claim"],
-        "scope": "Explains how USE should handle insufficient evidence and distinguish source absence from retrieval failure; it does not claim that a particular Archive source was searched, found, or absent.",
-    },
     "benchmark_domain_sample_reporting_early_boundary": {
         "route_class": "answer_first_deterministic_method",
         "supported_task_families": ["benchmark_domain_sample_reporting", "uneven_domain_sample_interpretation"],

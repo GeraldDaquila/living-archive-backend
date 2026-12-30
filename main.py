@@ -89,6 +89,7 @@ from reversible_experiment_contract import (
     build_reversible_experiment_response,
 )
 import deterministic_answer_recovery
+from screenshot_calibration_recovery_contract import is_screenshot_calibration_question
 import gold_star_evaluation_runner as _gold_star_eval_runner
 
 # The outer visitor boundary and shared finalizer must emit through the same
@@ -7820,99 +7821,12 @@ def _guide_finalize_visitor_payload(payload, query):
         safe["visitor_boundary_version"] = APP_VERSION
         return safe
 
-    # Screenshot-transcribed calibration prompts receive a question-scoped,
-    # provider-independent response floor at the shared final visitor boundary.
-    # This is answer-integrity recovery only: it does not create Gold Star
-    # admission, canonical source attribution, or institutional authority.
-    from screenshot_calibration_recovery_contract import (
-        enforce_screenshot_calibration_response,
-        is_screenshot_calibration_question,
-    )
-    _screenshot_response_candidates = [
-        str(payload.get("response") or "").strip(),
-        str(payload.get("answer") or "").strip(),
-    ]
-    _screenshot_recovery = None
-    _screenshot_complete_response = None
-    for _candidate_response in _screenshot_response_candidates:
-        if not _candidate_response:
-            continue
-        _candidate_recovery = enforce_screenshot_calibration_response(
-            query, _candidate_response
-        )
-        if _candidate_recovery is None:
-            # Preserve a complete answer in either public response field; a
-            # stale generic response alias must not overwrite substantive work.
-            _screenshot_recovery = None
-            _screenshot_complete_response = _candidate_response
-            break
-        _screenshot_recovery = _candidate_recovery
-    if _screenshot_complete_response is not None:
-        if (
-            str(payload.get("response") or "").strip()
-            != _screenshot_complete_response
-            or str(payload.get("answer") or "").strip()
-            != _screenshot_complete_response
-        ):
-            safe = dict(payload)
-            safe["response"] = _screenshot_complete_response
-            if "answer" in safe:
-                safe["answer"] = _screenshot_complete_response
-            safe["visitor_boundary_version"] = APP_VERSION
-            payload = safe
-    if _screenshot_recovery is not None:
-        safe = dict(payload)
-        _bounded_answer = _screenshot_recovery["response"]
-        safe["ok"] = True
-        safe["response"] = _bounded_answer
-        if "answer" in safe:
-            safe["answer"] = _bounded_answer
-        safe.pop("error_type", None)
-        safe.pop("failure_kind", None)
-        safe.pop("message", None)
-        safe["retryable"] = False
-        safe["response_provenance"] = {
-            "class": "deterministic_recovery",
-            "provider": _screenshot_recovery["provider"],
-            "model": _screenshot_recovery["model"],
-            "quality_adjusted_llm_eligible": False,
-            "llm_invoked": False,
-            "gold_star_admission": False,
-            "canonical_attribution": False,
-        }
-        safe["provider"] = None
-        safe["model"] = None
-        safe["answer_basis"] = {
-            "kind": "general_knowledge",
-            "label": "Bounded calibration recovery",
-            "explanation": (
-                "This provider-independent recovery explains a bounded method and "
-                "the limits of what can be established without verified source passages. "
-                "It is not a synthesis of retrieved canonical texts, grants no Gold Star "
-                "authority, and does not assert unverified institutional names or powers."
-            ),
-        }
-        safe["evidence"] = []
-        safe["evidence_validation"] = {
-            "version": "1.0",
-            "status": "not_applicable",
-            "reason": "provider_independent_calibration_recovery_without_source_attribution",
-            "reference_count": 0,
-            "claim_support": {
-                "status": "not_applicable",
-                "reason": "bounded_method_recovery",
-                "semantic_certification": False,
-            },
-            "temporal_validity": {
-                "status": "not_applicable",
-                "reason": "no_temporal_claims_in_response",
-            },
-            "semantic_certification": False,
-        }
-        safe["processing"] = "final_visitor_boundary_screenshot_calibration_recovery"
-        safe["route_source"] = "guide_final_visitor_boundary"
-        safe["visitor_boundary_version"] = APP_VERSION
-        payload = safe
+    # All task-specific answer families share the same response-contract
+    # orchestrator used by composition and the terminal payload floor. This
+    # closes bypasses where provider, cache, specialist, or recovery paths
+    # previously reached different question-specific validators.
+    from guide_response_contract_pipeline import apply_response_contract_to_payload
+    payload = apply_response_contract_to_payload(query, payload)
 
     # Stewardship under incomplete knowledge is a final visitor-boundary
     # contract, not only a provider prompt. Provider exhaustion and legacy
@@ -10167,23 +10081,19 @@ def _seven_question_calibration_recovery(query):
     """Provide stable, source-honest recovery for recognized calibration question families."""
     q = re.sub(r"\s+", " ", str(query or "")).strip().casefold()
 
-    # Calibration Set 2 Q1 and Q6 already have independently tested, source-honest
-    # response contracts. Apply them at this outer failure-containment seam as well
-    # as the normal composition boundary: provider exhaustion can return ok=False
-    # before the shared terminal response contract is reached.
-    from constitutional_source_precedence_contract import (
-        enforce_t4_source_precedence_response,
+    # All registered calibration/source families use the shared response
+    # contract pipeline. This recovery seam is retained for non-registry legacy
+    # families below, but it no longer owns a parallel T4/evidence dispatcher.
+    from guide_response_contract_pipeline import apply_response_contract_to_payload
+    _contract_recovery_payload = apply_response_contract_to_payload(
+        query, {"response": ""}
     )
-    _t4_recovery = enforce_t4_source_precedence_response(query, "")
-    if _t4_recovery is not None:
-        return _t4_recovery
-
-    from archive_evidence_insufficiency_contract import (
-        enforce_archive_evidence_insufficiency_response,
-    )
-    _evidence_recovery = enforce_archive_evidence_insufficiency_response(query, "")
-    if _evidence_recovery is not None:
-        return _evidence_recovery
+    if (
+        isinstance(_contract_recovery_payload, dict)
+        and (_contract_recovery_payload.get("visitor_response_contract") or {}).get("status")
+        == "deterministic_recovery_applied"
+    ):
+        return _contract_recovery_payload
 
     if (
         re.search(r"\bleadership\b", q)
@@ -13871,74 +13781,57 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
     composition_repair_attempted = False
     query = str(query or "").strip()
 
-    # Evidence-insufficiency is a bounded methodological answer, not a retrieval
-    # task. Resolve it before provider selection so provider exhaustion, provider
-    # parsing failures, and retrieval availability cannot turn this known-safe
-    # question into a generic visitor-unavailable response.
-    from archive_evidence_insufficiency_contract import (
-        enforce_archive_evidence_insufficiency_response,
+    # Only the explicit incomplete-evidence method question is resolved before
+    # retrieval. Other registered families may require actual Archive source
+    # retrieval and must continue through the ordinary query pipeline first.
+    from guide_response_contract_pipeline import (
+        apply_response_contract_to_payload,
+        evaluate_response_contract,
+        is_pre_retrieval_method_recovery,
     )
-    _evidence_insufficiency_recovery = (
-        enforce_archive_evidence_insufficiency_response(query, "")
-    )
-    if isinstance(_evidence_insufficiency_recovery, dict):
-        _evidence_insufficiency_answer = str(
-            _evidence_insufficiency_recovery.get("response") or ""
-        ).strip()
-        if not _evidence_insufficiency_answer:
-            raise RuntimeError(
-                "Archive evidence-insufficiency early answer failed its visitor contract."
-            )
-        _evidence_insufficiency_request_id = (
-            "archive-evidence-insufficiency-"
+    _early_contract_result = evaluate_response_contract(query, "")
+    if is_pre_retrieval_method_recovery(_early_contract_result):
+        _early_contract_payload = apply_response_contract_to_payload(query, {})
+        _early_contract = (
+            _early_contract_payload.get("visitor_response_contract")
+            if isinstance(_early_contract_payload, dict) else None
+        )
+        _contract_id = str(
+            (_early_contract or {}).get("contract_id") or "archive_evidence_insufficiency"
+        )
+        _early_request_id = (
+            "guide-response-contract-"
+            + re.sub(r"[^a-z0-9-]+", "-", _contract_id.casefold()).strip("-")
+            + "-"
             + hashlib.sha1(query.encode("utf-8")).hexdigest()[:16]
         )
         print(
             "The Guide early visitor boundary: "
-            "task=archive_evidence_insufficiency_method, "
-            "provider_invoked=false, retrieval_invoked=false, "
-            "archive_absence_not_inferred=true."
+            f"task={_contract_id}, provider_invoked=false, retrieval_invoked=false, "
+            "source_attribution_not_asserted=true."
         )
-        return {
-            "ok": True,
+        _early_contract_payload = dict(_early_contract_payload)
+        _early_contract_payload.update({
             "version": APP_VERSION,
             "fingerprint": DEPLOYMENT_FINGERPRINT,
             "source_sha256": RUNTIME_SOURCE_SHA256,
-            "request_id": _evidence_insufficiency_request_id,
+            "request_id": _early_request_id,
             "query": query,
             "intent": "TOPICAL_INQUIRY",
-            "response": _evidence_insufficiency_answer,
             "recommendation": None,
             "canonical_doorway": None,
             "doorway_title": None,
             "doorway_url": None,
             "doorway_decision": "omit",
             "doorway_omission_reason": (
-                "This is a source-honest method explanation; it does not assert "
-                "that a particular Archive source was searched or found."
+                "This bounded response does not assert that a particular Archive source "
+                "was retrieved, searched, or verified."
             ),
             "navigation_suppressed_by_task_contract": True,
-            "answer_basis": {
-                "kind": "method_explanation",
-                "label": "Evidence and uncertainty method",
-                "explanation": (
-                    "A bounded explanation of how USE should handle insufficient "
-                    "evidence. It is not a finding about the contents of a specific "
-                    "Living Archive source."
-                ),
-            },
-            "response_provenance": {
-                "class": "deterministic_recovery",
-                "provider": "archive_evidence_insufficiency_early_boundary",
-                "model": "deterministic-output-contract",
-                "quality_adjusted_llm_eligible": False,
-                "llm_invoked": False,
-            },
-            "processing": "archive_evidence_insufficiency_early_boundary",
-            "route_source": "archive_evidence_insufficiency_early_boundary",
-            "recovery": "archive_evidence_insufficiency_contract_v1",
+            "recovery": f"{_contract_id}_bounded_response_contract",
             "visitor_boundary_version": APP_VERSION,
-        }
+        })
+        return _early_contract_payload
 
     # Resolve primary/secondary authority questions before provider selection,
     # retrieval, or generic fallback. This is a bounded method explanation only;
@@ -17725,38 +17618,55 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
             )
         )
     )
-    # Source-contradiction method is answerable general critical-reading guidance.
-    # Keep it distinct from Archive attribution: if composition/recovery produced a
-    # paraphrase or retrieval-only non-answer, restore the bounded answer at this
-    # final owner boundary, after the conceptual evidence rewrite and before payload
-    # serialization. The output evaluator is narrow and does not relax shared gates.
-    from source_contradiction_response_contract import (
-        enforce_source_contradiction_response_contract as _enforce_source_contradiction_response_contract,
-    )
-    _source_contradiction_repair = _enforce_source_contradiction_response_contract(
-        query, response
-    )
-    if _source_contradiction_repair is not None:
-        response = _sanitize_basic_inquiry_response(_source_contradiction_repair["response"])
+    # The final answer owner uses the same registered response-contract
+    # pipeline as composition and the outer visitor boundary. A recovery changes
+    # final-answer attribution without erasing the fact that an upstream LLM may
+    # have been invoked for a candidate that was not admitted.
+    _response_contract_recovery_applied = False
+    from guide_response_contract_pipeline import evaluate_response_contract
+    _response_contract_result = evaluate_response_contract(query, response)
+    if _response_contract_result.get("recovered"):
+        response = _sanitize_basic_inquiry_response(
+            _response_contract_result["response"]
+        )
         authoritative_doorway = None
         archive_evidence_unavailable = False
         composition_context.pop("authoritative_doorway", None)
         composition_context.pop("authoritative_doorway_title", None)
         composition_context.pop("evidence_sufficiency_unavailable", None)
-        composition_context["answer_basis"] = "general_knowledge"
-        answer_basis = "general_knowledge"
-        composition_context["source_contradiction_output_contract"] = _source_contradiction_repair["reason"]
+        _method_contract = _response_contract_result.get("contract_id") in {
+            "t4_source_precedence",
+            "source_contradiction",
+            "archive_evidence_insufficiency",
+        }
+        composition_context["answer_basis"] = (
+            "method_explanation" if _method_contract else "general_knowledge"
+        )
+        answer_basis = composition_context["answer_basis"]
+        composition_context["response_contract_pipeline"] = {
+            "contract_id": _response_contract_result.get("contract_id"),
+            "status": "deterministic_recovery_applied",
+            "reason": _response_contract_result.get("reason"),
+            "provider_candidate_admitted": False,
+            "gold_star_admission": False,
+            "canonical_attribution": False,
+        }
         deterministic_result = {
             "response": response,
-            "provider": _source_contradiction_repair["provider"],
-            "model": _source_contradiction_repair["model"],
+            "provider": _response_contract_result.get("provider"),
+            "model": _response_contract_result.get("model"),
         }
+        _response_contract_recovery_applied = True
         print(
-            "The Guide final answer boundary: applied bounded source-contradiction "
-            "method output contract; archive_attribution=none; doorway=omitted."
+            "The Guide final answer boundary: shared response-contract recovery "
+            f"applied; contract={_response_contract_result.get('contract_id')}; "
+            "provider_candidate_admitted=false; canonical_attribution=none."
         )
 
-    if _llm_invoked and _provider_name:
+    if _response_contract_recovery_applied:
+        _response_provenance = "deterministic_recovery"
+        _quality_adjusted_llm_eligible = False
+    elif _llm_invoked and _provider_name:
         _response_provenance = "llm"
         _quality_adjusted_llm_eligible = True
     elif _deterministic_by_design:
@@ -17856,7 +17766,7 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
     _claim_adjudication = _adjudicate_final_visitor_claims(
         response,
         _visitor_public_evidence_documents,
-        llm_invoked=_llm_invoked,
+        llm_invoked=(_llm_invoked and not _response_contract_recovery_applied),
         use_core=use_core,
         request_deadline=request_deadline,
     )
@@ -17903,10 +17813,23 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
         "claim_adjudication": _claim_adjudication,
         "response_provenance": {
             "class": _response_provenance,
-            "provider": _provider_name or None,
-            "model": _model_name or None,
+            "provider": (
+                deterministic_result.get("provider")
+                if _response_contract_recovery_applied and isinstance(deterministic_result, dict)
+                else _provider_name or None
+            ),
+            "model": (
+                deterministic_result.get("model")
+                if _response_contract_recovery_applied and isinstance(deterministic_result, dict)
+                else _model_name or None
+            ),
             "quality_adjusted_llm_eligible": _quality_adjusted_llm_eligible,
             "llm_invoked": _llm_invoked,
+            "llm_candidate_admitted": not _response_contract_recovery_applied,
+            "final_answer_source": (
+                "deterministic_response_contract"
+                if _response_contract_recovery_applied else _response_provenance
+            ),
             "provider_invocation_id": _provider_invocation_id or None,
         },
         "processing": "basic_inquiry",
@@ -17919,6 +17842,7 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
             payload["_gold_star_adjudication_trace"] = dict(_adjudication_trace)
             payload["_gold_star_provider_candidate_matches_payload"] = bool(
                 _llm_invoked
+                and not _response_contract_recovery_applied
                 and _final_response_text == _llm_candidate_text
             )
     from gold_star_response_floor import evaluate_response_floor
@@ -20554,6 +20478,7 @@ async def _use_request_boundary(scope, receive, send):
                 captured_start = message
                 captured_chunks = []
                 return
+            forwarded_response_started = True
             await send(message)
             return
 
@@ -21528,10 +21453,12 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
     _gold_star_terminal_status = None
     captured_start = None
     captured_chunks = []
+    forwarded_response_started = False
 
     async def _capture_json_response(message):
         nonlocal captured_start, captured_chunks, _gold_star_response_completed
         nonlocal _gold_star_terminal_payload, _gold_star_terminal_status
+        nonlocal forwarded_response_started
         message_type = message.get("type")
         if message_type == "http.response.start":
             headers = message.get("headers") or []
@@ -21687,67 +21614,86 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                     else None
                 )
 
-                # Final semantic/integrity gate: run after every response mutation
-                # and immediately before serialization. Earlier inner/outer gates
-                # remain useful for bounded recovery, but cannot certify a payload
-                # that is subsequently rewritten by metadata or doorway reconciliation.
-                # A bounded calibration recovery is also the final failure-containment
-                # path when the provider pipeline has already returned ok=False. This
-                # keeps provider/adjudication outages from serializing an empty visitor
-                # response for a recognized, safely answerable question family.
-                _outer_calibration_recovery = _seven_question_calibration_recovery(query)
-                if isinstance(_outer_calibration_recovery, dict):
-                    _outer_calibration_text = str(_outer_calibration_recovery.get("response") or "").strip()
-                    _outer_exact_standard = _final_exact_gold_standard_authority(query)
-                    _outer_semantic_match = safe_payload.get("gold_star_answer_match")
-                    _outer_semantic_authoritative = bool(
-                        isinstance(_outer_semantic_match, dict)
-                        and _outer_semantic_match.get("matched") is True
-                        and _outer_semantic_match.get("answer_authority")
-                        == "USER_APPROVED_GOLD_STAR_EXACT_ANSWER_AUTHORITY"
-                        and _outer_semantic_match.get("verbatim_required") is True
+                # Final response-family invariant after every payload mutation.
+                # The shared pipeline owns registered calibration/source families;
+                # legacy specialized recoveries remain a fallback only for questions
+                # that the registry does not own. Exact Gold Stars stay immutable.
+                from guide_response_contract_pipeline import (
+                    apply_response_contract_to_payload,
+                    evaluate_response_contract,
+                )
+                _outer_exact_standard = _final_exact_gold_standard_authority(query)
+                _outer_semantic_match = safe_payload.get("gold_star_answer_match")
+                _outer_semantic_authoritative = bool(
+                    isinstance(_outer_semantic_match, dict)
+                    and _outer_semantic_match.get("matched") is True
+                    and _outer_semantic_match.get("answer_authority")
+                    == "USER_APPROVED_GOLD_STAR_EXACT_ANSWER_AUTHORITY"
+                    and _outer_semantic_match.get("verbatim_required") is True
+                )
+                if _outer_exact_standard is None and not _outer_semantic_authoritative:
+                    _outer_response_candidate = str(
+                        safe_payload.get("response") or safe_payload.get("answer") or ""
+                    ).strip()
+                    _outer_contract_result = evaluate_response_contract(
+                        query, _outer_response_candidate
                     )
-                    if _outer_calibration_text and _outer_exact_standard is None and not _outer_semantic_authoritative:
-                        _previous_provenance = safe_payload.get("response_provenance")
-                        _previous_llm_invoked = (
-                            safe_payload.get("llm_invoked")
-                            if isinstance(safe_payload.get("llm_invoked"), bool)
-                            else (
-                                _previous_provenance.get("llm_invoked")
-                                if isinstance(_previous_provenance, dict)
-                                and isinstance(_previous_provenance.get("llm_invoked"), bool)
-                                else None
+                    if _outer_contract_result.get("applies"):
+                        safe_payload = apply_response_contract_to_payload(query, safe_payload)
+                        if (
+                            _outer_contract_result.get("recovered")
+                            or (
+                                isinstance(safe_payload, dict)
+                                and safe_payload.get("ok", True) is True
                             )
-                        )
-                        safe_payload = dict(safe_payload)
-                        safe_payload.update({
-                            "ok": True,
-                            "response": _outer_calibration_text,
-                            "provider": _outer_calibration_recovery.get("provider") or "calibration_family_recovery",
-                            "model": _outer_calibration_recovery.get("model") or "deterministic-contract-recovery",
-                            "response_provenance": {
-                                "class": "deterministic_recovery",
-                                "provider": _outer_calibration_recovery.get("provider") or "calibration_family_recovery",
-                                "model": _outer_calibration_recovery.get("model") or "deterministic-contract-recovery",
-                                "llm_invoked": _previous_llm_invoked,
-                                "llm_candidate_admitted": False,
-                                "quality_floor_policy": "calibration-family-floor-v1",
-                                "floor_preserved": True,
-                            },
-                            "processing": "calibration_family_failure_containment",
-                        })
-                        if "answer" in safe_payload:
-                            safe_payload["answer"] = _outer_calibration_text
-                        for _field in ("answer_basis", "evidence", "evidence_validation", "recommendation", "canonical_doorway", "doorway_title", "doorway_url", "doorway_rationale"):
-                            if _field in _outer_calibration_recovery:
-                                safe_payload[_field] = _outer_calibration_recovery[_field]
-                        for _field in ("error_type", "failure_kind", "retryable", "message"):
-                            safe_payload.pop(_field, None)
-                        _outer_status = 200
-                        print(
-                            "The Guide final delivery boundary: calibration-family "
-                            "failure containment supplied a non-empty deterministic answer."
-                        )
+                        ):
+                            _outer_status = 200
+                    else:
+                        _outer_calibration_recovery = _seven_question_calibration_recovery(query)
+                        if isinstance(_outer_calibration_recovery, dict):
+                            _outer_calibration_text = str(
+                                _outer_calibration_recovery.get("response") or ""
+                            ).strip()
+                            if _outer_calibration_text:
+                                safe_payload = dict(safe_payload)
+                                safe_payload.update({
+                                    "ok": True,
+                                    "response": _outer_calibration_text,
+                                    "provider": _outer_calibration_recovery.get("provider")
+                                    or "calibration_family_recovery",
+                                    "model": _outer_calibration_recovery.get("model")
+                                    or "deterministic-contract-recovery",
+                                    "response_provenance": {
+                                        "class": "deterministic_recovery",
+                                        "provider": _outer_calibration_recovery.get("provider")
+                                        or "calibration_family_recovery",
+                                        "model": _outer_calibration_recovery.get("model")
+                                        or "deterministic-contract-recovery",
+                                        "llm_invoked": False,
+                                        "llm_candidate_admitted": False,
+                                        "quality_floor_policy": "calibration-family-floor-v1",
+                                        "floor_preserved": True,
+                                    },
+                                    "processing": "calibration_family_failure_containment",
+                                })
+                                if "answer" in safe_payload:
+                                    safe_payload["answer"] = _outer_calibration_text
+                                for _field in (
+                                    "answer_basis", "evidence", "evidence_validation",
+                                    "recommendation", "canonical_doorway", "doorway_title",
+                                    "doorway_url", "doorway_rationale",
+                                ):
+                                    if _field in _outer_calibration_recovery:
+                                        safe_payload[_field] = _outer_calibration_recovery[_field]
+                                for _field in (
+                                    "error_type", "failure_kind", "retryable", "message"
+                                ):
+                                    safe_payload.pop(_field, None)
+                                _outer_status = 200
+                                print(
+                                    "The Guide final delivery boundary: non-registry "
+                                    "calibration-family recovery supplied a non-empty answer."
+                                )
                 if safe_payload.get("ok", True) is True:
                     # Visitor-quality arbitration is the final authority after all
                     # provider/cache/recovery and payload transformations. Exact
@@ -22202,6 +22148,7 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 start["status"] = _outer_status
                 start["headers"] = headers
                 await send(start)
+                forwarded_response_started = True
                 await send({
                     "type": "http.response.body",
                     "body": encoded,
@@ -22209,6 +22156,7 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 })
             else:
                 await send(captured_start)
+                forwarded_response_started = True
                 await send({
                     "type": "http.response.body",
                     "body": raw_response,
@@ -22229,6 +22177,64 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
         await _use_request_boundary(
             scope, _use_replay_receive(raw_body), _capture_json_response
         )
+    except Exception as _outer_visitor_exception:
+        # A raised inner exception can bypass the JSON payload finalizer entirely.
+        # Recover only registered response families, and only after the exact
+        # safety preflight above succeeded. Never append a JSON response after a
+        # non-JSON/streaming response has already started.
+        from guide_response_contract_pipeline import (
+            build_visitor_boundary_exception_recovery,
+        )
+        _exception_recovery = build_visitor_boundary_exception_recovery(
+            query,
+            safety_preflight_passed=(
+                locals().get("_fast_safety_clear") is True
+            ),
+            failure_kind=type(_outer_visitor_exception).__name__,
+        )
+        if not isinstance(_exception_recovery, dict) or forwarded_response_started:
+            raise
+        captured_start = None
+        captured_chunks = []
+        _exception_context = _gold_star_ledger.current_request_context()
+        _exception_request_id = str(
+            _exception_context.get("request_id") or ""
+        ).strip() if isinstance(_exception_context, dict) else ""
+        _exception_recovery.update({
+            "version": APP_VERSION,
+            "fingerprint": DEPLOYMENT_FINGERPRINT,
+            "source_sha256": RUNTIME_SOURCE_SHA256,
+            "request_id": _exception_request_id or None,
+            "request_correlation_id": (
+                _exception_request_id
+                if re.fullmatch(r"[0-9a-f]{32}", _exception_request_id)
+                else None
+            ),
+            "query": query,
+            "intent": "TOPICAL_INQUIRY",
+            "visitor_boundary_version": APP_VERSION,
+        })
+        print(
+            "The Guide outer visitor boundary: recovered a registered response "
+            "contract after an inner exception; "
+            f"failure_kind={type(_outer_visitor_exception).__name__}; "
+            f"contract={(_exception_recovery.get('visitor_response_contract') or {}).get('contract_id')}."
+        )
+        _exception_recovery = _sanitize_visitor_trace_payload(
+            _exception_recovery
+        )
+        _exception_response = JSONResponse(
+            status_code=200,
+            content=_exception_recovery,
+        )
+        await _exception_response(
+            scope,
+            _use_replay_receive(raw_body),
+            send,
+        )
+        _gold_star_terminal_payload = dict(_exception_recovery)
+        _gold_star_terminal_status = 200
+        _gold_star_response_completed = True
     finally:
         try:
             _ledger_state = _gold_star_ledger.current_request_context()

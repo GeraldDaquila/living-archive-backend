@@ -51,7 +51,7 @@ _RECORDS = {
         ),
     },
     "governance_architecture": {
-        "all": (r"\bgovernance architecture\b", r"\binstitutions\b", r"\bboundaries? of (?:their )?authority\b"),
+        "all": (r"\bgovernance architecture\b", r"\binstitutions\b", r"\bboundaries? of (?:their )?(?:respective )?authority\b"),
         "minimum": 400,
         "checks": (
             (r"\bretrieve\b", r"\bsource texts?\b"),

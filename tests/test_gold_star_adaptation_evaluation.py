@@ -585,7 +585,7 @@ def test_main_serialization_seam_reasserts_gold_star_no_doorway_after_reversible
     serialization_marker = "# Question-fit is a delivery invariant, not merely a composition hint."
     serialization_index = main_source.index(serialization_marker)
     terminal_start = main_source.rfind(
-        "# Final semantic/integrity gate:", 0, serialization_index
+        "# Reassert exact inquiry-family contracts after the final response", 0, serialization_index
     )
     assert terminal_start >= 0
     terminal_segment = main_source[terminal_start:serialization_index]
