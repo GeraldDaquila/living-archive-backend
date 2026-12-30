@@ -112,6 +112,9 @@ def test_complete_legacy_answer_alias_beats_stale_response_failure():
     result = apply_response_contract_to_payload(SCREENSHOT_QUESTIONS[0], payload)
     assert result["response"] == answer
     assert result["answer"] == answer
+    assert result["ok"] is True
+    assert "error_type" not in result
+    assert result["retryable"] is False
     assert result.get("visitor_response_contract") is None
 
 
@@ -127,4 +130,6 @@ def test_complete_response_beats_stale_legacy_answer_alias():
     result = apply_response_contract_to_payload(SCREENSHOT_QUESTIONS[0], payload)
     assert result["response"] == answer
     assert result["answer"] == answer
+    assert result["ok"] is True
+    assert result["retryable"] is False
     assert result.get("visitor_response_contract") is None
