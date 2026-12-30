@@ -1834,6 +1834,45 @@ def test_integrity_audit_numbering_reconciliation_narrative_matches_record_count
     assert "61 approved records explicitly UNASSIGNED" not in narrative
 
 
+def test_all_gold_star_inventory_snapshots_fail_closed_on_drift():
+    import copy
+    import json
+    import pytest
+
+    from scripts.validate_gold_star_registry import validate_audit_metadata
+
+    registry = json.loads(
+        (ROOT / "docs" / "qa" / "gold_standard_registry.json").read_text(encoding="utf-8")
+    )
+    fields = (
+        "approved_gold_star_count",
+        "registry_record_count",
+        "active_quality_contributor_count",
+        "exact_query_only_successor_count",
+        "superseded_historical_reference_count",
+        "approved_response_quality_exemplar_count",
+        "pending_approval_evidence_count",
+        "numbered_gold_star_record_count",
+        "highest_assigned_gold_star_number",
+        "unassigned_approved_gold_star_count",
+        "documented_numbering_gap_count",
+    )
+    expected = {key: registry["integrity_audit"][key] for key in fields}
+
+    assert validate_audit_metadata(registry, expected) is True
+
+    for snapshot_name in ("integrity_audit", "audit", "integrity"):
+        corrupted = copy.deepcopy(registry)
+        corrupted[snapshot_name]["approved_gold_star_count"] += 1
+        with pytest.raises(SystemExit, match="duplicated Gold Star inventory metadata is stale"):
+            validate_audit_metadata(corrupted, expected)
+
+    corrupted = copy.deepcopy(registry)
+    corrupted["record_count"] += 1
+    with pytest.raises(SystemExit, match="duplicated Gold Star inventory metadata is stale"):
+        validate_audit_metadata(corrupted, expected)
+
+
 def test_nonprofit_culture_power_care_governance_gold_star_preserves_exact_answer_and_verified_doorway():
     from general_guide_composition import compose
     from general_guide_gold_standards import resolve_exact_gold_standard
