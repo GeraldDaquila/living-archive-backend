@@ -13781,17 +13781,28 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
     composition_repair_attempted = False
     query = str(query or "").strip()
 
-    # Resolve registered source/calibration response families through the
-    # same pipeline used by composition and the outer visitor boundary. This
-    # pre-provider fast path is an optimization, not a separate contract owner.
-    from guide_response_contract_pipeline import apply_response_contract_to_payload
-    _early_contract_payload = apply_response_contract_to_payload(query, {})
-    _early_contract = (
-        _early_contract_payload.get("visitor_response_contract")
-        if isinstance(_early_contract_payload, dict) else None
+    # Only the explicit incomplete-evidence method question is resolved before
+    # retrieval. Other registered families may require actual Archive source
+    # retrieval and must continue through the ordinary query pipeline first.
+    from guide_response_contract_pipeline import (
+        apply_response_contract_to_payload,
+        evaluate_response_contract,
     )
-    if isinstance(_early_contract, dict):
-        _contract_id = str(_early_contract.get("contract_id") or "registered_response_contract")
+    _early_contract_result = evaluate_response_contract(query, "")
+    _early_contract_is_method_only = (
+        _early_contract_result.get("contract_id") == "archive_evidence_insufficiency"
+        or _early_contract_result.get("reason")
+        == "provider_composition_failed_incomplete_ambiguous_evidence_contract"
+    )
+    if _early_contract_result.get("recovered") and _early_contract_is_method_only:
+        _early_contract_payload = apply_response_contract_to_payload(query, {})
+        _early_contract = (
+            _early_contract_payload.get("visitor_response_contract")
+            if isinstance(_early_contract_payload, dict) else None
+        )
+        _contract_id = str(
+            (_early_contract or {}).get("contract_id") or "archive_evidence_insufficiency"
+        )
         _early_request_id = (
             "guide-response-contract-"
             + re.sub(r"[^a-z0-9-]+", "-", _contract_id.casefold()).strip("-")
