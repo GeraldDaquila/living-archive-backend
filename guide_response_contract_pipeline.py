@@ -117,9 +117,19 @@ def apply_response_contract_to_payload(question: Any, payload: Any) -> Any:
     for candidate in candidates:
         candidate_result = evaluate_response_contract(question, candidate)
         if candidate_result["applies"] and not candidate_result["recovered"]:
-            if candidate != str(payload.get("response") or "").strip() or (
-                "answer" in payload and candidate != str(payload.get("answer") or "").strip()
-            ):
+            aliases_diverge = (
+                candidate != str(payload.get("response") or "").strip()
+                or (
+                    "answer" in payload
+                    and candidate != str(payload.get("answer") or "").strip()
+                )
+            )
+            stale_failure_state = (
+                payload.get("ok") is False
+                or payload.get("retryable") is True
+                or any(key in payload for key in ("error_type", "failure_kind", "message"))
+            )
+            if aliases_diverge or stale_failure_state:
                 preserved = dict(payload)
                 preserved["ok"] = True
                 preserved["response"] = candidate
