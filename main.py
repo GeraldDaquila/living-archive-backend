@@ -20708,7 +20708,7 @@ async def _active_active_guide_capability_route(request: Request):
     may ask this runtime to use its local provider bank.
     """
     try:
-        authorize_active_active_peer(request.headers.get("X-Living-Archive-Provider-Key"))
+        authorize_active_active_peer(request.headers.get("X-Living-Archive-Peer-Key"))
         body = await request.json()
         if not isinstance(body, dict):
             raise ValueError("Active-active Guide payload must be an object.")
