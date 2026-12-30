@@ -116,11 +116,14 @@ def test_payload_recovery_normalizes_provenance_and_preserves_doorway():
     assert "error_type" not in recovered
     assert recovered["provider"] != "openai"
     assert recovered["model"] != "candidate-model"
+    assert recovered["llm_invoked"] is True
     assert recovered["response_provenance"]["class"] == "deterministic_recovery"
     assert recovered["response_provenance"]["llm_invoked"] is True
     assert recovered["response_provenance"]["llm_candidate_admitted"] is False
-    assert recovered["response_provenance"]["final_answer_source"] == "deterministic_response_contract"
-    assert recovered["provider"] != "openai"
+    assert (
+        recovered["response_provenance"]["final_answer_source"]
+        == "deterministic_response_contract"
+    )
     assert recovered["response_provenance"]["gold_star_admission"] is False
     assert recovered["answer_basis"]["kind"] == "general_knowledge"
     assert recovered["evidence"] == []
