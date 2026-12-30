@@ -104,3 +104,95 @@ def test_groq_missing_raw_http_evidence_keeps_output_but_no_receipt():
 
     assert str(output) == '{"answer":"ok"}'
     assert output.transport_receipt is None
+
+
+def _assert_evidence_failure_keeps_completion(raw):
+    client = _FakeGroqClient(raw)
+    core = SimpleNamespace(groq_client=client)
+
+    output = provider_bank._groq(
+        core, "openai/gpt-oss-20b", [{"role": "user", "content": "test"}],
+        128, schema=None, timeout=None,
+    )
+
+    assert str(output) == '{"answer":"ok"}'
+    assert output.completion_tokens == 17
+    assert output.transport_receipt is None
+    assert raw.parsed is True
+
+
+def test_groq_raising_http_response_property_keeps_completion():
+    class RaisingHTTPResponse:
+        @property
+        def http_response(self):
+            raise RuntimeError("raw response accessor failed")
+
+        def __init__(self):
+            self.parsed = False
+
+        def parse(self):
+            self.parsed = True
+            return _completion()
+
+    raw = RaisingHTTPResponse()
+    _assert_evidence_failure_keeps_completion(raw)
+
+
+def test_groq_raising_content_property_keeps_completion():
+    class RaisingContent:
+        @property
+        def content(self):
+            raise RuntimeError("content unavailable")
+
+        url = "https://api.groq.com/openai/v1/chat/completions"
+        status_code = 200
+
+    class Raw:
+        http_response = RaisingContent()
+
+        def __init__(self):
+            self.parsed = False
+
+        def parse(self):
+            self.parsed = True
+            return _completion()
+
+    raw = Raw()
+    _assert_evidence_failure_keeps_completion(raw)
+
+
+def test_groq_unexpected_endpoint_metadata_error_keeps_completion():
+    class RaisingURL:
+        @property
+        def url(self):
+            raise RuntimeError("URL metadata unavailable")
+
+        content = b'{"choices":[]}'
+        status_code = 200
+
+    class Raw:
+        http_response = RaisingURL()
+
+        def __init__(self):
+            self.parsed = False
+
+        def parse(self):
+            self.parsed = True
+            return _completion()
+
+    raw = Raw()
+    _assert_evidence_failure_keeps_completion(raw)
+
+
+def test_groq_invalid_http_status_keeps_completion_without_receipt():
+    class Raw(_FakeGroqRawResponse):
+        def __init__(self):
+            super().__init__(
+                b'{"choices":[]}',
+                "https://api.groq.com/openai/v1/chat/completions",
+                _completion(),
+            )
+            self.http_response.status_code = 700
+
+    raw = Raw()
+    _assert_evidence_failure_keeps_completion(raw)
