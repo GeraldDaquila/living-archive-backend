@@ -61,7 +61,6 @@ def _complete_answer(response: str) -> bool:
         r"\b(?:title|version|surrounding context)\b",
         r"\b(?:source first|translation second|application third)\b",
     )
-    )
     return len(text) >= 500 and all(re.search(pattern, text) for pattern in requirements)
 
 
