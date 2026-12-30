@@ -180,11 +180,15 @@ def apply_response_contract_to_payload(question: Any, payload: Any) -> Any:
         "gold_star_admission": False,
         "canonical_attribution": False,
     }
-    method_family = result["contract_id"] in {
-        "t4_source_precedence",
-        "source_contradiction",
-        "archive_evidence_insufficiency",
-    }
+    method_family = (
+        result["contract_id"] in {
+            "t4_source_precedence",
+            "source_contradiction",
+            "archive_evidence_insufficiency",
+        }
+        or result.get("reason")
+        == "provider_composition_failed_incomplete_ambiguous_evidence_contract"
+    )
     safe["answer_basis"] = {
         "kind": "method_explanation" if method_family else "general_knowledge",
         "label": (
