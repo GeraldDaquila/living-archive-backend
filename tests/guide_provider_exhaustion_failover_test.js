@@ -7,10 +7,13 @@ const source = fs.readFileSync(
   'wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.336.js',
   'utf8'
 );
-const match = source.match(/function isRetryableGuideProviderFailure\\(payload\\) \\{[\\s\\S]*?\\n\\}/);
-assert.ok(match, 'retryable provider failure classifier must exist');
+const start = source.indexOf('function isRetryableGuideProviderFailure(payload) {');
+assert.notEqual(start, -1, 'retryable provider failure classifier must exist');
+const end = source.indexOf('\\n}', start);
+assert.notEqual(end, -1, 'retryable provider failure classifier must be closed');
+const functionSource = source.slice(start, end + 2);
 const context = {};
-vm.runInNewContext(match[0] + '\\nthis.classify = isRetryableGuideProviderFailure;', context);
+vm.runInNewContext(functionSource + '\\nthis.classify = isRetryableGuideProviderFailure;', context);
 
 assert.equal(context.classify({
   ok: false, retryable: true, error_type: 'provider_exhausted'
