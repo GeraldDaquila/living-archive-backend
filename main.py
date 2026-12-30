@@ -20478,6 +20478,7 @@ async def _use_request_boundary(scope, receive, send):
                 captured_start = message
                 captured_chunks = []
                 return
+            forwarded_response_started = True
             await send(message)
             return
 
@@ -21452,10 +21453,12 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
     _gold_star_terminal_status = None
     captured_start = None
     captured_chunks = []
+    forwarded_response_started = False
 
     async def _capture_json_response(message):
         nonlocal captured_start, captured_chunks, _gold_star_response_completed
         nonlocal _gold_star_terminal_payload, _gold_star_terminal_status
+        nonlocal forwarded_response_started
         message_type = message.get("type")
         if message_type == "http.response.start":
             headers = message.get("headers") or []
@@ -22172,6 +22175,61 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
         await _use_request_boundary(
             scope, _use_replay_receive(raw_body), _capture_json_response
         )
+    except Exception as _outer_visitor_exception:
+        # A raised inner exception can bypass the JSON payload finalizer entirely.
+        # Recover only registered response families, and only after the exact
+        # safety preflight above succeeded. Never append a JSON response after a
+        # non-JSON/streaming response has already started.
+        from guide_response_contract_pipeline import (
+            build_visitor_boundary_exception_recovery,
+        )
+        _exception_recovery = build_visitor_boundary_exception_recovery(
+            query,
+            safety_preflight_passed=(
+                locals().get("_fast_safety_clear") is True
+            ),
+            failure_kind=type(_outer_visitor_exception).__name__,
+        )
+        if not isinstance(_exception_recovery, dict) or forwarded_response_started:
+            raise
+        captured_start = None
+        captured_chunks = []
+        _exception_context = _gold_star_ledger.current_request_context()
+        _exception_request_id = str(
+            _exception_context.get("request_id") or ""
+        ).strip() if isinstance(_exception_context, dict) else ""
+        _exception_recovery.update({
+            "version": APP_VERSION,
+            "fingerprint": DEPLOYMENT_FINGERPRINT,
+            "source_sha256": RUNTIME_SOURCE_SHA256,
+            "request_id": _exception_request_id or None,
+            "request_correlation_id": (
+                _exception_request_id
+                if re.fullmatch(r"[0-9a-f]{32}", _exception_request_id)
+                else None
+            ),
+            "query": query,
+            "intent": "TOPICAL_INQUIRY",
+            "visitor_boundary_version": APP_VERSION,
+        })
+        print(
+            "The Guide outer visitor boundary: recovered a registered response "
+            "contract after an inner exception; "
+            f"failure_kind={type(_outer_visitor_exception).__name__}; "
+            f"contract={(_exception_recovery.get('visitor_response_contract') or {}).get('contract_id')}."
+        )
+        _exception_response = JSONResponse(
+            status_code=200,
+            content=_exception_recovery,
+        )
+        await _exception_response(
+            scope,
+            _use_replay_receive(raw_body),
+            send,
+        )
+        _gold_star_terminal_payload = dict(_exception_recovery)
+        _gold_star_terminal_status = 200
+        _gold_star_response_completed = True
     finally:
         try:
             _ledger_state = _gold_star_ledger.current_request_context()
