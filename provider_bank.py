@@ -1238,7 +1238,33 @@ def _groq(use_core, model, messages, max_tokens, schema=None, timeout=None):
             timeout=max(1.0, min(10.0, float(timeout))),
             max_retries=0,
         )
-    response = request_client.chat.completions.create(**kwargs)
+    # Use the SDK's documented raw-response wrapper so the receipt is built
+    # from the concrete HTTP response before parsing the typed completion.
+    # The Groq dependency is pinned because this interface is part of the
+    # transport-evidence contract, not an optional best-effort feature.
+    transport_invocation_id = str(uuid.uuid4())
+    raw_response = request_client.chat.completions.with_raw_response.create(**kwargs)
+    http_response = getattr(raw_response, "http_response", None)
+    receipt = None
+    if http_response is not None:
+        try:
+            response_bytes = http_response.content
+            response_url = str(http_response.url)
+            response_status = http_response.status_code
+            if isinstance(response_bytes, bytes) and response_bytes:
+                receipt = ProviderTransportReceipt.capture(
+                    invocation_id=transport_invocation_id,
+                    provider="groq",
+                    model=model,
+                    endpoint=response_url,
+                    http_status=response_status,
+                    response_bytes=response_bytes,
+                )
+        except (AttributeError, TypeError, ValueError):
+            # Preserve completion parsing, but never invent transport evidence
+            # when the SDK response does not expose a complete raw receipt.
+            receipt = None
+    response = raw_response.parse()
     usage = getattr(response, "usage", None)
     completion_tokens = getattr(usage, "completion_tokens", None)
     choice = response.choices[0]
@@ -1246,6 +1272,7 @@ def _groq(use_core, model, messages, max_tokens, schema=None, timeout=None):
         str(choice.message.content or "").strip(),
         completion_tokens=completion_tokens,
         finish_reason=getattr(choice, "finish_reason", None),
+        transport_receipt=receipt,
     )
 
 def _gemini_compatible_response_schema(value):
