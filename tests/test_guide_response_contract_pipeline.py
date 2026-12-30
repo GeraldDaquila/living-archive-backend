@@ -94,6 +94,10 @@ def test_payload_recovery_normalizes_provenance_and_preserves_doorway():
         "answer": "The Guide is temporarily unavailable. Please try again shortly.",
         "error_type": "provider_exhausted",
         "retryable": True,
+        "provider": "openai",
+        "model": "candidate-model",
+        "llm_invoked": True,
+        "response_provenance": {"class": "llm", "llm_invoked": True},
         "recommendation": {
             "title": "Relevant resource",
             "url": "https://geralddaquila.com/example/",
@@ -110,6 +114,10 @@ def test_payload_recovery_normalizes_provenance_and_preserves_doorway():
     assert recovered["provider"] is None
     assert recovered["model"] is None
     assert recovered["response_provenance"]["class"] == "deterministic_recovery"
+    assert recovered["response_provenance"]["llm_invoked"] is True
+    assert recovered["response_provenance"]["llm_candidate_admitted"] is False
+    assert recovered["response_provenance"]["final_answer_source"] == "deterministic_response_contract"
+    assert recovered["provider"] != "openai"
     assert recovered["response_provenance"]["gold_star_admission"] is False
     assert recovered["answer_basis"]["kind"] == "general_knowledge"
     assert recovered["evidence"] == []
