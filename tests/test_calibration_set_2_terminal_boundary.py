@@ -136,9 +136,13 @@ def test_shared_terminal_boundary_repairs_evidence_generic_failure_after_composi
     assert "remains unknown" in answer
     assert "failed search" in answer
     assert result["answer"] == result["response"]
-    gate = result["archive_evidence_insufficiency_terminal_gate"]
-    assert gate["status"] == "deterministic_baseline_restored"
-    assert gate["gold_star_admission"] is False
+    contract = result["visitor_response_contract"]
+    assert contract["contract_id"] == "archive_evidence_insufficiency"
+    assert contract["status"] == "deterministic_recovery_applied"
+    assert contract["provider_candidate_admitted"] is False
+    assert contract["gold_star_admission"] is False
+    assert contract["canonical_attribution"] is False
+    assert contract["source_verified"] is False
 
 
 def test_shared_terminal_boundary_preserves_complete_t4_provider_answer():
