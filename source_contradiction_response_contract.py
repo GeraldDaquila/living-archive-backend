@@ -51,6 +51,12 @@ def _has_response_requirements(response: str) -> bool:
         r"\b(?:established contradiction|contradiction is established|genuine contradiction)\b",
         r"\b(?:apparent conflict|apparent contradiction|resolvable conflict|resolvable contradiction)\b",
         r"\b(?:unresolved|insufficient evidence|evidence is insufficient)\b",
+        r"\b(?:provenance|chain of transmission)\b",
+        r"\b(?:counterevidence|evidence that would weaken|evidence that could overturn)\b",
+        r"\b(?:independence|methods|conflict of interest)\b",
+        r"\b(?:same conditions|same practice under the same conditions|same meaning)\b",
+        r"\b(?:do not|must not)\b.{0,100}\b(?:invent|suppress|erase)\b",
+    )
     )
     return all(re.search(pattern, text) for pattern in requirements)
 
