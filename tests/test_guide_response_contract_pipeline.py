@@ -2,6 +2,7 @@
 from guide_response_contract_pipeline import (
     apply_response_contract_to_payload,
     evaluate_response_contract,
+    is_pre_retrieval_method_recovery,
 )
 
 SCREENSHOT_QUESTIONS = (
@@ -209,3 +210,13 @@ def test_complete_answer_with_stale_failure_envelope_is_restored():
     assert "error_type" not in result
     assert "failure_kind" not in result
     assert result["retryable"] is False
+
+
+def test_only_incomplete_evidence_method_question_can_bypass_retrieval():
+    results = {
+        index: evaluate_response_contract(question, "")
+        for index, question in enumerate(SCREENSHOT_QUESTIONS, start=1)
+    }
+    assert is_pre_retrieval_method_recovery(results[6]) is True
+    for index in (1, 2, 3, 4, 5, 7):
+        assert is_pre_retrieval_method_recovery(results[index]) is False
