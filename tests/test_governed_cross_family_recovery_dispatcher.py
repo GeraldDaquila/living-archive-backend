@@ -43,7 +43,7 @@ def test_outer_final_response_boundary_recovers_live_question():
     assert recovered["ok"] is True
     assert "personal healing" in recovered["response"].casefold()
     assert recovered["gold_star_v2_quality_floor"]["status"] == "pass"
-    assert recovered["visitor_transport_recovery"]["recovery_kind"] == "governed_cross_family_recovery"
+    assert recovered["visitor_transport_recovery"]["recovery_kind"] == "personal_healing_institutional_change_relationship"
 
 
 AUTONOMY_QUERY = "What is the relationship between autonomy, dependence, and mature interdependence?"
@@ -79,4 +79,4 @@ def test_outer_final_boundary_recovers_autonomy_interdependence_generic_failure(
     assert recovered["ok"] is True
     assert "autonomy" in recovered["response"].casefold()
     assert recovered["gold_star_v2_quality_floor"]["status"] == "pass"
-    assert recovered["visitor_transport_recovery"]["recovery_kind"] == "governed_cross_family_recovery"
+    assert recovered["visitor_transport_recovery"]["recovery_kind"] == "autonomy_dependence_interdependence_answer"
