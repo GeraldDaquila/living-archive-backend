@@ -3,6 +3,7 @@ import pytest
 from fastapi import HTTPException
 
 import provider_peer_auth as peer
+import provider_bank
 
 
 def test_peer_accepts_current_secret(monkeypatch):
@@ -64,3 +65,9 @@ def test_counterpart_url_accepts_only_opposite_production_peer(role, url):
 ])
 def test_counterpart_url_rejects_downgrade_wrong_peer_and_url_confusion(role, url):
     assert not peer.is_allowed_counterpart_url(url, role)
+
+
+def test_provider_bank_uses_peer_secret_not_gateway_secret(monkeypatch):
+    monkeypatch.setenv(peer.PEER_SECRET_ENV, "peer-dedicated-test")
+    monkeypatch.setenv("USE_PROVIDER_BANK_SHARED_SECRET", "gateway-dedicated-test")
+    assert provider_bank._active_active_secret() == "peer-dedicated-test"
