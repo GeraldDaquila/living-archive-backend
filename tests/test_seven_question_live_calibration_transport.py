@@ -1,6 +1,7 @@
 """Transport and final-boundary regressions for the seven exact live calibration questions."""
 from seven_question_live_calibration_contract import RECORDS
 from calibration_set_two_transport_recovery import restore_calibration_set_two_transport
+from gold_star_response_floor import apply_response_floor_boundary
 import general_guide_composition as guide
 
 
@@ -56,3 +57,34 @@ def test_transport_is_not_restored_for_paraphrase_or_missing_receipt():
 def test_exact_question_recovery_does_not_capture_other_queries():
     question = "What is governance?"
     assert guide.enforce_response_contracts(question, "A short general answer.") == "A short general answer."
+
+
+def test_response_floor_recovers_all_seven_exact_questions_from_empty_503():
+    for record in RECORDS:
+        payload = {
+            "ok": False,
+            "query": record["query"],
+            "response": "",
+            "error_type": "provider_exhausted",
+            "retryable": True,
+        }
+        recovered, status = apply_response_floor_boundary(
+            record["query"], payload, 503, exact_standard=False
+        )
+        assert status == 200
+        assert recovered["ok"] is True
+        assert recovered["response"] == record["response"]
+        assert recovered["gold_star_v2_quality_floor"]["status"] == "pass"
+        assert recovered["visitor_transport_recovery"]["status"] == "recovered"
+        assert recovered["visitor_transport_recovery"]["exact_question_only"] is True
+        assert recovered["visitor_transport_recovery"]["receipt_version"]
+
+
+def test_response_floor_does_not_recover_paraphrases():
+    payload = {"ok": False, "response": "", "error_type": "provider_exhausted"}
+    recovered, status = apply_response_floor_boundary(
+        "Explain the Archive's constitutional foundation.", payload, 503
+    )
+    assert status == 503
+    assert recovered["ok"] is False
+    assert "visitor_transport_recovery" not in recovered
