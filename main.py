@@ -22218,6 +22218,9 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
             f"failure_kind={type(_outer_visitor_exception).__name__}; "
             f"contract={(_exception_recovery.get('visitor_response_contract') or {}).get('contract_id')}."
         )
+        _exception_recovery = _sanitize_visitor_trace_payload(
+            _exception_recovery
+        )
         _exception_response = JSONResponse(
             status_code=200,
             content=_exception_recovery,
