@@ -2,7 +2,7 @@ name: Gold Star ledger PostgreSQL schema contract
 
 on:
   pull_request:
-    branches: [main, qa/fence-expired-adjudication-leases]
+    branches: [main, qa/fence-expired-adjudication-leases, qa/instrument-real-provider-transport-receipts]
     paths:
       - "migrations/**"
       - "tests/test_gold_star_ledger_schema.py"
