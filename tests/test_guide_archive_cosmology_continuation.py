@@ -145,7 +145,7 @@ def test_terminal_payload_contract_reapplies_doorway_after_response_floor_and_be
     # response floor, not merely trust the earlier composition-stage result.
     main_source = (ROOT.parent / "main.py").read_text(encoding="utf-8")
     terminal_gate = main_source.rfind(
-        "# Recover supported question-family answers BEFORE the shared response floor"
+        "# Recover supported question-family answers BEFORE the shared"
     )
     floor = main_source.index("apply_response_floor_boundary(", terminal_gate)
     continuation = main_source.index(
