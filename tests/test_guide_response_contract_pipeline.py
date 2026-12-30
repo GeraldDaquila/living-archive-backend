@@ -252,9 +252,9 @@ def test_outer_exception_recovery_is_safety_gated_and_question_scoped():
 
 def test_all_seven_recovery_answers_pass_browser_visitor_language_boundary():
     browser_boundary = re.compile(
-        r"(?:\\[\\s*(?:evidence excerpt|canonical evidence|supplied evidence|"
+        r"(?:\[\s*(?:evidence excerpt|canonical evidence|supplied evidence|"
         r"internal interpretation|retrieval|synthesis|processing layer|provider|"
-        r"model|route|handoff)\\s*\\]|evidence excerpt bounded by USE|"
+        r"model|route|handoff)\s*\]|evidence excerpt bounded by USE|
         r"canonical evidence|supplied evidence|internal interpretation|"
         r"bounded by USE|processing layer|retrieval layer|synthesis layer|"
         r"machine-facing|implementation metadata)",
