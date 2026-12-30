@@ -1244,10 +1244,14 @@ def _groq(use_core, model, messages, max_tokens, schema=None, timeout=None):
     # transport-evidence contract, not an optional best-effort feature.
     transport_invocation_id = str(uuid.uuid4())
     raw_response = request_client.chat.completions.with_raw_response.create(**kwargs)
-    http_response = getattr(raw_response, "http_response", None)
     receipt = None
-    if http_response is not None:
-        try:
+    try:
+        # Treat every transport-evidence accessor as untrusted optional metadata.
+        # A broken property or malformed receipt must not suppress an otherwise
+        # parseable provider completion. Keep this guard separate from parse():
+        # genuine SDK parsing/request failures must still propagate.
+        http_response = getattr(raw_response, "http_response", None)
+        if http_response is not None:
             response_bytes = http_response.content
             response_url = str(http_response.url)
             response_status = http_response.status_code
@@ -1260,10 +1264,9 @@ def _groq(use_core, model, messages, max_tokens, schema=None, timeout=None):
                     http_status=response_status,
                     response_bytes=response_bytes,
                 )
-        except (AttributeError, TypeError, ValueError):
-            # Preserve completion parsing, but never invent transport evidence
-            # when the SDK response does not expose a complete raw receipt.
-            receipt = None
+    except Exception:
+        # Evidence is fail-closed; completion parsing remains independent.
+        receipt = None
     response = raw_response.parse()
     usage = getattr(response, "usage", None)
     completion_tokens = getattr(usage, "completion_tokens", None)
