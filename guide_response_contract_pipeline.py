@@ -279,8 +279,43 @@ def apply_response_contract_to_payload(question: Any, payload: Any) -> Any:
     return safe
 
 
+def build_visitor_boundary_exception_recovery(
+    question: Any,
+    *,
+    safety_preflight_passed: bool,
+    failure_kind: str = "unexpected_exception",
+) -> dict[str, Any] | None:
+    """Build a bounded recovery only when a safe request fails before JSON delivery."""
+    if safety_preflight_passed is not True:
+        return None
+    payload = apply_response_contract_to_payload(
+        question,
+        {
+            "ok": False,
+            "response": "",
+            "error_type": "visitor_boundary_exception",
+            "failure_kind": "visitor_boundary_exception",
+            "retryable": True,
+        },
+    )
+    if not isinstance(payload, dict):
+        return None
+    contract = payload.get("visitor_response_contract")
+    if not isinstance(contract, dict) or contract.get("status") != "deterministic_recovery_applied":
+        return None
+    safe = dict(payload)
+    safe_contract = dict(contract)
+    safe_contract["origin"] = "outer_visitor_boundary_exception"
+    safe_contract["upstream_failure_kind"] = str(failure_kind or "unexpected_exception")[:64]
+    safe["visitor_response_contract"] = safe_contract
+    safe["processing"] = "outer_visitor_boundary_exception_recovery"
+    safe["route_source"] = "guide_response_contract_pipeline"
+    return safe
+
+
 __all__ = [
     "evaluate_response_contract",
     "is_pre_retrieval_method_recovery",
     "apply_response_contract_to_payload",
+    "build_visitor_boundary_exception_recovery",
 ]
