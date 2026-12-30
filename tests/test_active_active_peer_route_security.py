@@ -300,3 +300,34 @@ def test_asgi_route_rejects_missing_peer_auth_before_consuming_body(monkeypatch)
     assert start["status"] == 401
     assert consumed == []
     assert provider_calls == []
+
+
+@pytest.mark.parametrize("field,value,error", [
+    ("max_tokens", "not-an-integer", "invalid_active_active_max_tokens"),
+    ("max_tokens", True, "invalid_active_active_max_tokens"),
+    ("schema", ["not", "an", "object"], "invalid_active_active_schema"),
+    ("schema", "not-an-object", "invalid_active_active_schema"),
+])
+def test_peer_route_rejects_malformed_optional_field_types(
+    monkeypatch, field, value, error
+):
+    monkeypatch.setenv(peer.PEER_SECRET_ENV, "peer-route-token")
+    provider_calls = []
+    monkeypatch.setattr(
+        main,
+        "execute_provider_gateway",
+        lambda **kwargs: provider_calls.append(kwargs),
+    )
+    body = {
+        "contract_version": "v1",
+        "operation": "general_guide_composition",
+        "messages": [{"role": "user", "content": "hello"}],
+        field: value,
+    }
+    response = _invoke(FakeRequest(
+        headers={"X-Living-Archive-Peer-Key": "peer-route-token"},
+        body=body,
+    ))
+    assert response.status_code == 400
+    assert error.encode() in response.body
+    assert provider_calls == []
