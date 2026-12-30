@@ -2,6 +2,6 @@ fastapi
 uvicorn
 pydantic
 pinecone
-groq
+groq==1.1.2
 fastembed
 psycopg[binary]>=3.2,<4
