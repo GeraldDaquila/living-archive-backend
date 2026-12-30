@@ -6895,7 +6895,10 @@ def _boundary_canonical_doorway(payload, query):
         # the inquiry. This remains evidence-bounded: no title or URL is ever
         # manufactured.
         recovery_queries = [query]
-        if _is_archive_claim_boundary_inquiry(query):
+        if (
+        _is_archive_claim_boundary_inquiry(query)
+        and not is_screenshot_calibration_question(query)
+    ):
             recovery_queries.append(
                 query + " source attribution interpretation synthesis provenance judgment"
             )
@@ -7826,6 +7829,7 @@ def _guide_finalize_visitor_payload(payload, query):
     # admission, canonical source attribution, or institutional authority.
     from screenshot_calibration_recovery_contract import (
         enforce_screenshot_calibration_response,
+        is_screenshot_calibration_question,
     )
     _screenshot_response_candidates = [
         str(payload.get("response") or "").strip(),
