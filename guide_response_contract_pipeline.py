@@ -10,7 +10,10 @@ from __future__ import annotations
 from typing import Any, Callable
 
 
-def _contract_registry() -> tuple[tuple[str, Callable[..., bool], Callable[..., Any]], ...]:
+Contract = tuple[str, Callable[..., bool], Callable[..., Any]]
+
+
+def _contract_registry() -> tuple[Contract, ...]:
     """Return contracts in precedence order; exact screenshot prompts win overlaps."""
     from screenshot_calibration_recovery_contract import (
         enforce_screenshot_calibration_response,
@@ -33,11 +36,31 @@ def _contract_registry() -> tuple[tuple[str, Callable[..., bool], Callable[..., 
         is_archive_evidence_insufficiency_question,
     )
     return (
-        ("screenshot_calibration", is_screenshot_calibration_question, enforce_screenshot_calibration_response),
-        ("calibration_set_two", is_calibration_set_two_remaining_question, enforce_calibration_set_two_remaining_response),
-        ("t4_source_precedence", is_t4_source_precedence_question, enforce_t4_source_precedence_response),
-        ("source_contradiction", is_source_contradiction_method_question, enforce_source_contradiction_response_contract),
-        ("archive_evidence_insufficiency", is_archive_evidence_insufficiency_question, enforce_archive_evidence_insufficiency_response),
+        (
+            "screenshot_calibration",
+            is_screenshot_calibration_question,
+            enforce_screenshot_calibration_response,
+        ),
+        (
+            "calibration_set_two",
+            is_calibration_set_two_remaining_question,
+            enforce_calibration_set_two_remaining_response,
+        ),
+        (
+            "t4_source_precedence",
+            is_t4_source_precedence_question,
+            enforce_t4_source_precedence_response,
+        ),
+        (
+            "source_contradiction",
+            is_source_contradiction_method_question,
+            enforce_source_contradiction_response_contract,
+        ),
+        (
+            "archive_evidence_insufficiency",
+            is_archive_evidence_insufficiency_question,
+            enforce_archive_evidence_insufficiency_response,
+        ),
     )
 
 
@@ -75,7 +98,10 @@ def apply_response_contract_to_payload(question: Any, payload: Any) -> Any:
     """Apply the shared contract and normalize recovery provenance on a visitor payload."""
     if not isinstance(payload, dict):
         return payload
-    if str(payload.get("intent") or "").strip().upper() in {"SAFETY_INTERRUPT", "SAFETY_CONVERSATION"}:
+    if str(payload.get("intent") or "").strip().upper() in {
+        "SAFETY_INTERRUPT",
+        "SAFETY_CONVERSATION",
+    }:
         return payload
     # The public response and legacy answer alias can diverge after older
     # adapters. Evaluate both independently: a complete answer in either field
