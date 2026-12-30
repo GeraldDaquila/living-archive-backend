@@ -70,3 +70,31 @@ def test_no_gold_star_or_canonical_attribution_is_granted():
         result = enforce_screenshot_calibration_response(question, "")
         assert result["provider"] == "screenshot_calibration_bounded_recovery_contract"
         assert "gold_star" not in result
+
+
+
+def test_shared_final_visitor_boundary_recovers_provider_exhaustion_without_gold_star_authority():
+    import main
+
+    for question in QUESTIONS:
+        payload = {
+            "ok": False,
+            "query": question,
+            "intent": "TOPICAL_INQUIRY",
+            "response": "The Guide is temporarily unavailable. Please try again shortly.",
+            "answer": "The Guide is temporarily unavailable. Please try again shortly.",
+            "error_type": "provider_exhausted",
+            "retryable": True,
+        }
+        finalized = main._guide_finalize_visitor_payload(payload, question)
+        assert finalized["ok"] is True
+        assert len(finalized["response"]) >= 600
+        assert finalized["answer"] == finalized["response"]
+        assert finalized["response_provenance"]["provider"] == (
+            "screenshot_calibration_bounded_recovery_contract"
+        )
+        assert finalized["response_provenance"]["gold_star_admission"] is False
+        assert finalized["response_provenance"]["canonical_attribution"] is False
+        assert finalized["answer_basis"]["kind"] == "general_knowledge"
+        assert finalized["evidence"] == []
+        assert finalized["retryable"] is False
