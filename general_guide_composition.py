@@ -170,24 +170,6 @@ from guide_source_provenance_contract import (
     build_source_provenance_instruction,
     evaluate_source_provenance_response,
 )
-from source_contradiction_response_contract import (
-    enforce_source_contradiction_response_contract,
-)
-from constitutional_source_precedence_contract import (
-    enforce_t4_source_precedence_response,
-    is_t4_source_precedence_question,
-)
-from source_contradiction_response_contract import (
-    is_source_contradiction_method_question,
-)
-from archive_evidence_insufficiency_contract import (
-    is_archive_evidence_insufficiency_question,
-    enforce_archive_evidence_insufficiency_response,
-)
-from calibration_set_two_response_contract import (
-    is_calibration_set_two_remaining_question,
-    enforce_calibration_set_two_remaining_response,
-)
 from source_attribution_correction_contract import (
     is_source_attribution_correction_question,
     build_source_attribution_correction_instruction,
