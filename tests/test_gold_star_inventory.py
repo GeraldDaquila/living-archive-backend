@@ -82,3 +82,22 @@ def test_canonical_runtime_authority_and_qualitative_review_reconcile_exactly():
         assert record["runtime_transfer"] is True
         assert record["gold_star_capabilities"]["active_quality_contributor"] is True
         assert record["status"] == "USER_APPROVED_GOLD_STANDARD"
+
+
+def test_legacy_audit_drift_report_includes_all_three_registry_snapshots():
+    registry = _load(QA / "gold_standard_registry.json")
+    inventory = derive_gold_star_inventory(registry)
+    drift = inventory["legacy_audit_metadata_drift"]
+
+    for snapshot_name in ("integrity_audit", "audit", "integrity"):
+        snapshot = registry[snapshot_name]
+        assert f"{snapshot_name}.registry_record_count" in drift
+        assert drift[f"{snapshot_name}.registry_record_count"] == {
+            "stored": snapshot.get("registry_record_count"),
+            "derived": len(registry["records"]),
+        }
+        assert f"{snapshot_name}.approved_gold_star_count" in drift
+        assert drift[f"{snapshot_name}.approved_gold_star_count"]["derived"] == sum(
+            record.get("status") == "USER_APPROVED_GOLD_STANDARD"
+            for record in registry["records"]
+        )
