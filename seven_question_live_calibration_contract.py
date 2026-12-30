@@ -121,16 +121,9 @@ def enforce_exact_question_response(question: Any, response: Any) -> Optional[di
         return None
     candidate = str(response or "").strip()
     expected = record["response"]
-    # Exact frozen question gets a substantive, bounded baseline when the provider
-    # returns a paraphrase, template, malformed opening, or incomplete answer.
-    if len(candidate) >= 700 and all(
-        token in candidate.casefold()
-        for token in (
-            record["reasoning_family"].split("_")[0],
-            "source",
-            "evidence",
-        )
-    ):
+    # Exact frozen question authority is intentionally narrow. Preserve only the
+    # already-frozen answer; otherwise restore the approved baseline verbatim.
+    if candidate == expected:
         return None
     return {
         "response": expected,
