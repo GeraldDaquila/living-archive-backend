@@ -102,6 +102,42 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
         if not isinstance(record, dict)
         or _normalize_question(record.get("query")) not in revoked_canonical_queries
     ]
+    # Exact aliases live on the canonical Gold Star record, while the
+    # legacy approved-answer projection may carry the same benchmark without
+    # those aliases. Preserve only aliases from one matching, currently
+    # owner-approved canonical record whose frozen query and answer agree with
+    # the legacy projection and whose capability explicitly grants exact
+    # answer authority. This does not independently admit the canonical record
+    # or broaden matching beyond the explicitly registered exact strings.
+    canonical_by_id = _index_canonical_records(canonical_records)
+    for legacy_record in records:
+        if not isinstance(legacy_record, dict):
+            continue
+        benchmark_id = str(legacy_record.get("benchmark_id") or "").strip()
+        matches = canonical_by_id.get(benchmark_id, [])
+        if len(matches) != 1:
+            continue
+        canonical_record = matches[0]
+        canonical_capabilities = canonical_record.get("gold_star_capabilities") or {}
+        if not (
+            canonical_record.get("status") == "USER_APPROVED_GOLD_STANDARD"
+            and canonical_capabilities.get("exact_answer_authority") is True
+            and _normalize_question(canonical_record.get("query"))
+                == _normalize_question(legacy_record.get("query"))
+            and canonical_record.get("expected_response")
+                == legacy_record.get("expected_response")
+        ):
+            continue
+        aliases = list(legacy_record.get("exact_query_aliases") or [])
+        alias_norms = {_normalize_question(alias) for alias in aliases}
+        for alias in canonical_record.get("exact_query_aliases") or []:
+            alias_text = str(alias or "").strip()
+            alias_norm = _normalize_question(alias_text)
+            if alias_text and alias_norm and alias_norm not in alias_norms:
+                aliases.append(alias_text)
+                alias_norms.add(alias_norm)
+        legacy_record["exact_query_aliases"] = aliases
+
     canonical_runtime_records = []
     for canonical_record in canonical_records:
         if not isinstance(canonical_record, dict):
