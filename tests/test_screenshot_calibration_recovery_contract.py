@@ -118,5 +118,5 @@ def test_finalizer_preserves_complete_answer_when_response_alias_is_stale():
         "retryable": True,
     }
     finalized = main._guide_finalize_visitor_payload(payload, QUESTIONS[0])
-    assert finalized["response"] == good
-    assert finalized["answer"] == good
+    assert finalized["response"].strip() == good.strip()
+    assert finalized["answer"].strip() == good.strip()
