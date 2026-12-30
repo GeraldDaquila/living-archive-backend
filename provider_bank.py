@@ -8,6 +8,8 @@ from gold_star_evaluation_context import current_evaluation_context as _current_
 from collections import OrderedDict
 import time
 
+from provider_peer_auth import is_allowed_counterpart_url
+
 from provider_quota_control import (
     QuotaAdmissionDenied,
     provider_input_exceeds_tpm_budget,
@@ -3281,7 +3283,7 @@ def _active_active_counterpart_url():
 
 
 def _active_active_secret():
-    return str(os.getenv("USE_PROVIDER_BANK_SHARED_SECRET") or "").strip()
+    return str(os.getenv("USE_ACTIVE_ACTIVE_PEER_SECRET") or "").strip()
 
 
 def _active_active_primary_assignment(messages, operation):
@@ -3302,6 +3304,9 @@ def _active_active_delegate(messages, max_tokens, parse, operation, schema, dead
     url = _active_active_counterpart_url()
     secret = _active_active_secret()
     if not url or not secret:
+        return None
+    if not is_allowed_counterpart_url(url, _active_active_role()):
+        print("USE active-active delegation: outcome=skipped, reason=counterpart_url_not_allowlisted")
         return None
     remaining = None
     if deadline_monotonic is not None:
