@@ -6,6 +6,7 @@ It does not independently prove provider ownership of the endpoint.
 """
 from dataclasses import dataclass
 import hashlib
+import ipaddress
 from urllib.parse import urlsplit
 
 
@@ -24,6 +25,13 @@ def _canonical_endpoint(value):
     except ValueError as exc:
         raise ValueError("provider endpoint has an invalid port") from exc
     host = parsed.hostname.casefold()
+    # URL origins must bracket IPv6 literals; urlsplit().hostname removes
+    # those brackets, so restore them after validating the literal.
+    if ":" in host:
+        try:
+            host = "[" + ipaddress.IPv6Address(host).compressed + "]"
+        except ipaddress.AddressValueError as exc:
+            raise ValueError("provider endpoint has an invalid IP literal") from exc
     if port not in (None, 443):
         host += ":" + str(port)
     origin = "https://" + host
@@ -69,11 +77,18 @@ class ProviderTransportReceipt:
 
     def validate(self, *, invocation_id, provider, model, endpoint,
                  http_status, response_bytes):
+        if not all(isinstance(value, str) and value.strip()
+                   for value in (invocation_id, provider, model)):
+            raise ValueError("transport invocation identity is required")
         if not isinstance(response_bytes, bytes) or not response_bytes:
             raise ValueError("non-empty raw response bytes are required")
+        if isinstance(http_status, bool) or not isinstance(http_status, int):
+            raise ValueError("HTTP status must be an integer")
+        if not 100 <= http_status <= 599:
+            raise ValueError("HTTP status is outside the valid range")
         origin, path_digest = _canonical_endpoint(endpoint)
         expected = (
-            invocation_id, provider, model, origin, path_digest, http_status,
+            invocation_id, provider.strip(), model.strip(), origin, path_digest, http_status,
             len(response_bytes), hashlib.sha256(response_bytes).hexdigest(),
         )
         actual = (
