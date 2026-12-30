@@ -66,7 +66,7 @@ def test_guide_provider_budget_allows_real_inference_before_failing_closed():
 
     # The 18-second arbitration window is a shared deadline, not a promise
     # that every candidate receives its full timeout sequentially.
-    assert provider_bank.GENERAL_GUIDE_FAST_FAILURE_WINDOW_SECONDS == 18.0
+    assert provider_bank.GENERAL_GUIDE_FAST_FAILURE_WINDOW_SECONDS == 12.0
     assert 1 <= provider_bank.GENERAL_GUIDE_FAST_FALLBACK_MAX_CANDIDATES <= 6
     assert provider_bank.GENERAL_GUIDE_MIN_CALL_TIMEOUT_SECONDS == 5.0
     assert provider_bank.GENERAL_GUIDE_MAX_CALL_TIMEOUT_SECONDS == 8.0
