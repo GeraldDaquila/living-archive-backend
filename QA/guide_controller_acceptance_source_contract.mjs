@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const path = "wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.335.js";
+const path = "wordpress/living-archive-answer-doorway-standard/assets/guide-controller-v489.336.js";
 const source = readFileSync(path, "utf8");
 
 assert.match(source, /USE_FRONTEND_BUILD\s*=\s*'v489\.335-inline-ordered-list-normalization'/);
@@ -28,6 +28,7 @@ const fetchUse = source.slice(start, end);
 const transportCatch = fetchUse.indexOf("} catch (transportError) {");
 const applicationReject = fetchUse.indexOf("applicationPayload.failure_kind === 'application_contract'");
 const retryStatus = fetchUse.indexOf("useTransportRetryableStatus(response.status)");
+assert.match(fetchUse, /isRetryableGuideProviderFailure\\(applicationPayload\\)/, "retryable provider exhaustion must be classified before permanent rejection");
 assert.ok(transportCatch > 0 && applicationReject > transportCatch,
   "application rejection must be handled outside the transport-only catch");
 assert.ok(retryStatus > applicationReject,
@@ -35,7 +36,7 @@ assert.ok(retryStatus > applicationReject,
 assert.match(fetchUse, /throw createGuideApplicationContractError\(/,
   "typed application rejection must terminate the request rather than fall through to failover");
 
-console.log("PASS: v489.335 visitor acceptance source contract");
+console.log("PASS: v489.336 visitor acceptance source contract");
 
 const markup = readFileSync("wordpress/guide/woody-snippet-76926-universal.html", "utf8");
 const exemplar = readFileSync("tests/fixtures/feedback_loop_distinction_gold_star.md", "utf8").toLowerCase();
