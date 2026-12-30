@@ -180,3 +180,123 @@ def test_peer_route_rejects_oversized_message_and_schema(monkeypatch):
     response = _invoke(oversized_schema)
     assert response.status_code == 413
     assert provider_calls == []
+
+
+async def _asgi_post_peer_route(headers, chunks):
+    """Exercise the registered FastAPI route through its real ASGI interface."""
+    messages = []
+    pending = list(chunks)
+    async def receive():
+        if pending:
+            body = pending.pop(0)
+            return {
+                "type": "http.request",
+                "body": body,
+                "more_body": bool(pending),
+            }
+        return {"type": "http.disconnect"}
+
+    async def send(message):
+        messages.append(message)
+
+    scope = {
+        "type": "http",
+        "asgi": {"version": "3.0", "spec_version": "2.3"},
+        "http_version": "1.1",
+        "method": "POST",
+        "scheme": "https",
+        "path": "/api/active-active-guide-capability",
+        "raw_path": b"/api/active-active-guide-capability",
+        "query_string": b"",
+        "root_path": "",
+        "headers": headers,
+        "client": ("127.0.0.1", 12345),
+        "server": ("testserver", 443),
+    }
+    await main._FASTAPI_APP(scope, receive, send)
+    start = next(item for item in messages if item["type"] == "http.response.start")
+    body = b"".join(
+        item.get("body", b"")
+        for item in messages
+        if item["type"] == "http.response.body"
+    )
+    return start["status"], body
+
+
+def test_asgi_route_rejects_oversized_declared_body(monkeypatch):
+    monkeypatch.setenv(peer.PEER_SECRET_ENV, "peer-route-token")
+    provider_calls = []
+    monkeypatch.setattr(
+        main,
+        "execute_provider_gateway",
+        lambda **kwargs: provider_calls.append(kwargs),
+    )
+    status, body = asyncio.run(_asgi_post_peer_route(
+        [
+            (b"x-living-archive-peer-key", b"peer-route-token"),
+            (b"content-length", str(main.ACTIVE_ACTIVE_PEER_MAX_BODY_BYTES + 1).encode()),
+            (b"content-type", b"application/json"),
+        ],
+        [b"{}"],
+    ))
+    assert status == 413
+    assert b"too large" in body.lower()
+    assert provider_calls == []
+
+
+def test_asgi_route_rejects_oversized_chunked_body(monkeypatch):
+    monkeypatch.setenv(peer.PEER_SECRET_ENV, "peer-route-token")
+    provider_calls = []
+    monkeypatch.setattr(
+        main,
+        "execute_provider_gateway",
+        lambda **kwargs: provider_calls.append(kwargs),
+    )
+    status, body = asyncio.run(_asgi_post_peer_route(
+        [
+            (b"x-living-archive-peer-key", b"peer-route-token"),
+            (b"content-type", b"application/json"),
+        ],
+        [b"x" * main.ACTIVE_ACTIVE_PEER_MAX_BODY_BYTES, b"x"],
+    ))
+    assert status == 413
+    assert b"too large" in body.lower()
+    assert provider_calls == []
+
+
+def test_asgi_route_rejects_missing_peer_auth_before_consuming_body(monkeypatch):
+    monkeypatch.setenv(peer.PEER_SECRET_ENV, "peer-route-token")
+    provider_calls = []
+    monkeypatch.setattr(
+        main,
+        "execute_provider_gateway",
+        lambda **kwargs: provider_calls.append(kwargs),
+    )
+    consumed = []
+    async def receive():
+        consumed.append(True)
+        return {"type": "http.request", "body": b"{}", "more_body": False}
+
+    messages = []
+    async def send(message):
+        messages.append(message)
+
+    scope = {
+        "type": "http",
+        "asgi": {"version": "3.0", "spec_version": "2.3"},
+        "http_version": "1.1",
+        "method": "POST",
+        "scheme": "https",
+        "path": "/api/active-active-guide-capability",
+        "raw_path": b"/api/active-active-guide-capability",
+        "query_string": b"",
+        "root_path": "",
+        "headers": [(b"content-type", b"application/json")],
+        "client": ("127.0.0.1", 12345),
+        "server": ("testserver", 443),
+    }
+    asyncio.run(main._FASTAPI_APP(scope, receive, send))
+    start = next(item for item in messages if item["type"] == "http.response.start")
+    assert start["status"] == 401
+    assert consumed == []
+    assert provider_calls == []
