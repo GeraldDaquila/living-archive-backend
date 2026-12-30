@@ -7832,6 +7832,7 @@ def _guide_finalize_visitor_payload(payload, query):
         str(payload.get("answer") or "").strip(),
     ]
     _screenshot_recovery = None
+    _screenshot_complete_response = None
     for _candidate_response in _screenshot_response_candidates:
         if not _candidate_response:
             continue
@@ -7842,8 +7843,22 @@ def _guide_finalize_visitor_payload(payload, query):
             # Preserve a complete answer in either public response field; a
             # stale generic response alias must not overwrite substantive work.
             _screenshot_recovery = None
+            _screenshot_complete_response = _candidate_response
             break
         _screenshot_recovery = _candidate_recovery
+    if _screenshot_complete_response is not None:
+        if (
+            str(payload.get("response") or "").strip()
+            != _screenshot_complete_response
+            or str(payload.get("answer") or "").strip()
+            != _screenshot_complete_response
+        ):
+            safe = dict(payload)
+            safe["response"] = _screenshot_complete_response
+            if "answer" in safe:
+                safe["answer"] = _screenshot_complete_response
+            safe["visitor_boundary_version"] = APP_VERSION
+            payload = safe
     if _screenshot_recovery is not None:
         safe = dict(payload)
         _bounded_answer = _screenshot_recovery["response"]
