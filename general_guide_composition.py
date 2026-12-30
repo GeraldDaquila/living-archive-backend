@@ -188,7 +188,9 @@ from calibration_set_two_response_contract import (
     is_calibration_set_two_remaining_question,
     enforce_calibration_set_two_remaining_response,
 )
-from seven_question_live_calibration_contract import (\n    enforce_exact_question_response as _enforce_seven_question_calibration_response,\n)
+from seven_question_live_calibration_contract import (
+    enforce_exact_question_response as _enforce_seven_question_calibration_response,
+)
 from source_attribution_correction_contract import (
     is_source_attribution_correction_question,
     build_source_attribution_correction_instruction,
