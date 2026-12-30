@@ -1,4 +1,6 @@
 """Tests for the unified visitor response-contract orchestration boundary."""
+import re
+
 from guide_response_contract_pipeline import (
     apply_response_contract_to_payload,
     build_visitor_boundary_exception_recovery,
@@ -246,3 +248,19 @@ def test_outer_exception_recovery_is_safety_gated_and_question_scoped():
         "What is the weather forecast for tomorrow?",
         safety_preflight_passed=True,
     ) is None
+
+
+def test_all_seven_recovery_answers_pass_browser_visitor_language_boundary():
+    browser_boundary = re.compile(
+        r"(?:\\[\\s*(?:evidence excerpt|canonical evidence|supplied evidence|"
+        r"internal interpretation|retrieval|synthesis|processing layer|provider|"
+        r"model|route|handoff)\\s*\\]|evidence excerpt bounded by USE|"
+        r"canonical evidence|supplied evidence|internal interpretation|"
+        r"bounded by USE|processing layer|retrieval layer|synthesis layer|"
+        r"machine-facing|implementation metadata)",
+        re.IGNORECASE,
+    )
+    for question in SCREENSHOT_QUESTIONS:
+        result = evaluate_response_contract(question, "")
+        assert result["recovered"] is True
+        assert browser_boundary.search(result["response"]) is None
