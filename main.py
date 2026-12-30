@@ -9847,6 +9847,34 @@ def _basic_inquiry_provider_exhaustion_response(query, interpretation, context_d
         _archive_contrast_recovery["model"] = "deterministic-evidence-boundary"
         return _archive_contrast_recovery
 
+    # A recognized lived friendship inquiry must remain answerable when
+    # composition providers are exhausted. Keep this recovery narrow and
+    # source-honest: it is general conversational guidance, not Archive doctrine.
+    from lived_friendship_boundary_recovery import (
+        build_lived_friendship_boundary_recovery,
+    )
+    _friendship_boundary_answer = build_lived_friendship_boundary_recovery(query)
+    if _friendship_boundary_answer:
+        return {
+            "response": _friendship_boundary_answer,
+            "doorway_title": "",
+            "doorway_url": "",
+            "doorway_rationale": "",
+            "recommendation": None,
+            "canonical_doorway": None,
+            "answer_basis": {
+                "kind": "general_knowledge",
+                "label": "General relationship guidance",
+                "explanation": (
+                    "This is bounded, non-prescriptive conversational guidance. "
+                    "It is not presented as a Living Archive source claim or doctrine."
+                ),
+            },
+            "provider": "bounded_lived_friendship_boundary_recovery",
+            "model": "deterministic-contract-recovery",
+            "response_shape": "explanatory",
+        }
+
     result = _normalize_basic_inquiry_recovery_result(
         _basic_inquiry_round1_deterministic_response(
             query, interpretation, _deterministic_context_data,
