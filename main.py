@@ -22148,6 +22148,7 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 start["status"] = _outer_status
                 start["headers"] = headers
                 await send(start)
+                forwarded_response_started = True
                 await send({
                     "type": "http.response.body",
                     "body": encoded,
@@ -22155,6 +22156,7 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 })
             else:
                 await send(captured_start)
+                forwarded_response_started = True
                 await send({
                     "type": "http.response.body",
                     "body": raw_response,
