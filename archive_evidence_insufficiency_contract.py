@@ -46,8 +46,11 @@ def build_archive_evidence_insufficiency_answer() -> str:
         "silently filling gaps with plausible-sounding LLM synthesis; presenting an inference "
         "as a canonical statement; treating search failure as proof of source absence; or "
         "returning a generic rephrase error when it can explain the limitation. LLM-generated "
-        "analysis may organize or clarify a validated evidence base, but it cannot raise the "
-        "evidence status of an unsupported claim. The responsible response is a bounded answer, "
+        "analysis may organize or clarify a validated evidence base, but it is not Archive doctrine "
+        "and cannot raise the evidence status of an unsupported claim. USE should answer the parts "
+        "the evidence supports and identify the parts it cannot responsibly answer. State what is "
+        "known, what is not known, and why the distinction matters. The responsible response is "
+        "a bounded answer, "
         "a transparent statement of uncertainty, and a traceable path to the evidence still needed."
     )
 
@@ -64,6 +67,10 @@ def _complete(response: Any) -> bool:
         r"\b(?:invent|manufactur|fabricat)\w*\b",
         r"\b(?:canonical|source)\b",
         r"\b(?:uncertainty|evidence still needed)\b",
+        r"\b(?:general reasoning|general explanation)\b.{0,160}\b(?:not|rather than)\b.{0,100}\b(?:doctrine|archive position)\b|\b(?:not|rather than)\b.{0,100}\b(?:archive doctrine|canonical statement)\b",
+        r"\b(?:answer|explain)\w*\b.{0,180}\b(?:supported|responsibly)\b",
+        r"\b(?:failed search|missing result)\b.{0,180}\b(?:not proof|does not prove|not evidence)\b|\b(?:not proof|does not prove)\b.{0,180}\b(?:failed search|missing result)\b",
+        r"\b(?:what is known|what is not known|why the distinction matters)\b",
     )
     return len(text) >= 650 and all(re.search(pattern, text) for pattern in checks)
 

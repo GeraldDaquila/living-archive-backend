@@ -49,8 +49,14 @@ def _has_response_requirements(response: str) -> bool:
         r"\b(?:within the source|internal(?:ly)?|external expectation|outside expectation|external standard)\b",
         r"\b(?:reconcil|fair reading|surrounding context|contextual reading)\b",
         r"\b(?:established contradiction|contradiction is established|genuine contradiction)\b",
-        r"\b(?:apparent conflict|apparent contradiction|resolvable conflict|resolvable contradiction)\b",
+        r"\b(?:apparent conflict|apparent contradiction|resolvable conflict|resolvable contradiction|apparent or resolvable conflict)\b",
         r"\b(?:unresolved|insufficient evidence|evidence is insufficient)\b",
+        r"\b(?:provenance|chain of transmission)\b",
+        r"\b(?:counterevidence|evidence that would weaken|evidence that could overturn)\b",
+        r"\b(?:independence|methods|conflict of interest)\b",
+        r"\b(?:same conditions|same practice under the same conditions|same meaning)\b",
+        r"\b(?:do not|must not)\b",
+        r"\b(?:invent|suppress|erase)\w*\b",
     )
     return all(re.search(pattern, text) for pattern in requirements)
 
@@ -75,7 +81,10 @@ def build_source_contradiction_method_answer() -> str:
         "4. **Locate the conflict and preserve provenance.** Identify each claim's "
         "source, author, date, context, and chain of transmission where available. "
         "Preserve the provenance of both passages and distinguish what each source "
-        "actually states from later interpretation or summary. Ask whether the claims "
+        "actually states from later interpretation or summary. Where multiple sources "
+        "are involved, assess their independence, methods, and any conflict of interest; "
+        "apparent agreement between dependent sources is not independent corroboration. "
+        "Ask whether the claims "
         "conflict with each other inside the source, or whether one claim merely "
         "conflicts with an external expectation, interpretation, or standard. Those "
         "are different judgments.\n\n"
