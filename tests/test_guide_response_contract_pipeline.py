@@ -1,6 +1,7 @@
 """Tests for the unified visitor response-contract orchestration boundary."""
 from guide_response_contract_pipeline import (
     apply_response_contract_to_payload,
+    build_visitor_boundary_exception_recovery,
     evaluate_response_contract,
     is_pre_retrieval_method_recovery,
 )
@@ -220,3 +221,28 @@ def test_only_incomplete_evidence_method_question_can_bypass_retrieval():
     assert is_pre_retrieval_method_recovery(results[6]) is True
     for index in (1, 2, 3, 4, 5, 7):
         assert is_pre_retrieval_method_recovery(results[index]) is False
+
+
+def test_outer_exception_recovery_is_safety_gated_and_question_scoped():
+    recovered = build_visitor_boundary_exception_recovery(
+        SCREENSHOT_QUESTIONS[6],
+        safety_preflight_passed=True,
+        failure_kind="TimeoutError",
+    )
+    assert isinstance(recovered, dict)
+    assert recovered["ok"] is True
+    assert recovered["visitor_response_contract"]["origin"] == (
+        "outer_visitor_boundary_exception"
+    )
+    assert recovered["visitor_response_contract"]["source_verified"] is False
+    assert recovered["visitor_response_contract"]["gold_star_admission"] is False
+    assert recovered["visitor_response_contract"]["upstream_failure_kind"] == "TimeoutError"
+
+    assert build_visitor_boundary_exception_recovery(
+        SCREENSHOT_QUESTIONS[6],
+        safety_preflight_passed=False,
+    ) is None
+    assert build_visitor_boundary_exception_recovery(
+        "What is the weather forecast for tomorrow?",
+        safety_preflight_passed=True,
+    ) is None
