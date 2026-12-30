@@ -95,9 +95,13 @@ def apply_response_contract_to_payload(question: Any, payload: Any) -> Any:
                 "answer" in payload and candidate != str(payload.get("answer") or "").strip()
             ):
                 preserved = dict(payload)
+                preserved["ok"] = True
                 preserved["response"] = candidate
                 if "answer" in preserved:
                     preserved["answer"] = candidate
+                for key in ("error_type", "failure_kind", "message"):
+                    preserved.pop(key, None)
+                preserved["retryable"] = False
                 return preserved
             return payload
         if candidate_result["recovered"] and result is None:
