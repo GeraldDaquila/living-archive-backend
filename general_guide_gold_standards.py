@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 _REGISTRY_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_standard_registry.json"
-_CANONICAL_GOLD_STAR_REGISTRY_PATH = _REGISTRY_PATH  # gold_standard_registry.json is the authoritative source; gold_star_registry.json is a secondary historical inventory.
+_CANONICAL_GOLD_STAR_REGISTRY_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_star_registry.json"  # Canonical Gold Star authority and exact aliases; gold_standard_registry.json remains the legacy compatibility projection.
 class _ApprovedStandards(dict):
     """Approved answer map carrying the canonical snapshot used to validate it."""
 
