@@ -20765,8 +20765,16 @@ async def _active_active_guide_capability_route(request: Request):
             if len(content) > ACTIVE_ACTIVE_PEER_MAX_MESSAGE_CHARS:
                 return JSONResponse(status_code=413, content={"ok": False, "error": "active_active_message_too_large"})
             normalized.append({"role": role, "content": content})
-        max_tokens = max(128, min(3000, int(body.get("max_tokens") or 600)))
-        schema = body.get("schema") if isinstance(body.get("schema"), dict) else None
+        raw_max_tokens = body.get("max_tokens", 600)
+        if isinstance(raw_max_tokens, bool):
+            return JSONResponse(status_code=400, content={"ok": False, "error": "invalid_active_active_max_tokens"})
+        try:
+            max_tokens = max(128, min(3000, int(raw_max_tokens or 600)))
+        except (TypeError, ValueError, OverflowError):
+            return JSONResponse(status_code=400, content={"ok": False, "error": "invalid_active_active_max_tokens"})
+        schema = body.get("schema")
+        if schema is not None and not isinstance(schema, dict):
+            return JSONResponse(status_code=400, content={"ok": False, "error": "invalid_active_active_schema"})
         if schema is not None:
             try:
                 schema_bytes = json.dumps(schema, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
