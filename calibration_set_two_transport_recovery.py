@@ -53,12 +53,6 @@ def restore_calibration_set_two_transport(
             "is_calibration_set_two_remaining_question",
             "enforce_calibration_set_two_remaining_response",
         ),
-        (
-            "seven_question_calibration_terminal_gate",
-            "seven_question_live_calibration_contract",
-            "resolve_exact_question",
-            "enforce_exact_question_response",
-        ),
     )
 
     selected = None
@@ -75,15 +69,8 @@ def restore_calibration_set_two_transport(
     gate = payload.get(gate_key)
     gate_confirms_recovery = (
         isinstance(gate, dict)
-        and (
-            (gate.get("status") == "deterministic_baseline_restored" and gate.get("gold_star_admission") is False)
-            or (
-                gate_key == "seven_question_calibration_terminal_gate"
-                and gate.get("status") == "exact_question_baseline_restored"
-                and gate.get("gold_star_admission") is True
-                and gate.get("exact_question_only") is True
-            )
-        )
+        and gate.get("status") == "deterministic_baseline_restored"
+        and gate.get("gold_star_admission") is False
     )
     provenance = payload.get("response_provenance")
     expected_providers = {
@@ -99,23 +86,11 @@ def restore_calibration_set_two_transport(
             "calibration_set_two_bounded_response_contract",
             "calibration_set_two_response_contract",
         },
-        "seven_question_calibration_terminal_gate": {
-            "seven_question_live_calibration_contract",
-        },
     }
     provenance_confirms_recovery = (
         isinstance(provenance, dict)
-        and (
-            (
-                provenance.get("class") == "deterministic_recovery"
-                and provenance.get("provider") in expected_providers.get(gate_key, set())
-            )
-            or (
-                gate_key == "seven_question_calibration_terminal_gate"
-                and provenance.get("class") == "exact_question_gold_star"
-                and provenance.get("provider") == "seven_question_live_calibration_contract"
-            )
-        )
+        and provenance.get("class") == "deterministic_recovery"
+        and provenance.get("provider") in expected_providers.get(gate_key, set())
     )
     if not (gate_confirms_recovery or provenance_confirms_recovery):
         return payload, current_status
