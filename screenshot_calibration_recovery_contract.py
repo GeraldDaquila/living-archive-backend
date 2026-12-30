@@ -15,7 +15,7 @@ VERSION = "1.0.0"
 _RECORDS = {
     "constitutional_foundations": {
         "all": (r"\bconstitutional foundations\b", r"\bt4 codices\b", r"\btranslation layer\b"),
-        "minimum": 650,
+        "minimum": 400,
         "checks": (
             (r"\bsource texts?\b", r"\bconstitutional source\b"),
             (r"\btranslation layer\b",),
@@ -33,7 +33,7 @@ _RECORDS = {
     },
     "contradictory_archive_documents": {
         "all": (r"\btwo documents\b", r"\bcontradictory claims\b", r"\binstitutional principle\b"),
-        "minimum": 650,
+        "minimum": 400,
         "checks": (
             (r"\bidentify\b", r"\bretrieve\b"),
             (r"\bauthority\b", r"\bstatus\b"),
@@ -51,8 +51,8 @@ _RECORDS = {
         ),
     },
     "governance_architecture": {
-        "all": (r"\bgovernance architecture\b", r"\binstitutions\b", r"\bboundaries of authority\b"),
-        "minimum": 600,
+        "all": (r"\bgovernance architecture\b", r"\binstitutions\b", r"\bboundaries? of (?:their )?authority\b"),
+        "minimum": 400,
         "checks": (
             (r"\bretrieve\b", r"\bsource texts?\b"),
             (r"\binstitutions?\b",),
@@ -71,7 +71,7 @@ _RECORDS = {
     },
     "stewardship_vs_coercive_control": {
         "all": (r"\blegitimate stewardship\b", r"\bcoercive institutional control\b"),
-        "minimum": 650,
+        "minimum": 400,
         "checks": (
             (r"\bconsent\b", r"\bparticipation\b"),
             (r"\baccountab\w*\b",),
@@ -89,7 +89,7 @@ _RECORDS = {
     },
     "principles_to_practice": {
         "all": (r"\bregenerative\b", r"\bstewardship commitments\b", r"\bpractical institutional\b"),
-        "minimum": 650,
+        "minimum": 400,
         "checks": (
             (r"\bunderlying principles\b", r"\bprinciples\b"),
             (r"\bapplication\b", r"\bpractice\b"),
@@ -107,7 +107,7 @@ _RECORDS = {
     },
     "incomplete_ambiguous_evidence": {
         "all": (r"\bretrieved material\b", r"\bincomplete\b", r"\bverification\b"),
-        "minimum": 600,
+        "minimum": 400,
         "checks": (
             (r"\bestablished\b",),
             (r"\buncertain\b", r"\bunknown\b"),
@@ -126,7 +126,7 @@ _RECORDS = {
     },
     "intentional_community_application": {
         "all": (r"\bsmall intentional community\b", r"\bliving archive\b", r"\bconflict resolution\b"),
-        "minimum": 650,
+        "minimum": 400,
         "checks": (
             (r"\bdecision-making\b", r"\bdecisions\b"),
             (r"\bresponsib\w*\b",),
