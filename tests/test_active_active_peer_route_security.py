@@ -76,7 +76,7 @@ def test_peer_route_fails_closed_when_peer_secret_is_unconfigured(monkeypatch):
         _invoke(request)
 
     assert error.value.status_code == 503
-    assert request.json_called is False
+    assert request.stream_called is False
     assert provider_calls == []
 
 
