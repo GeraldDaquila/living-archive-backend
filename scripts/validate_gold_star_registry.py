@@ -886,6 +886,38 @@ def validate_exact_query_release_candidates(registry, records):
     return candidates
 
 
+def validate_audit_metadata(registry, expected_audit):
+    """Fail closed when any duplicated inventory snapshot diverges from records.
+
+    The canonical records are authoritative. The three retained audit objects
+    and the legacy top-level record_count are compatibility snapshots; they
+    must be refreshed in the same change as any admission or withdrawal.
+    """
+    drift = {}
+    for snapshot_name in ("integrity_audit", "audit", "integrity"):
+        snapshot = registry.get(snapshot_name)
+        if not isinstance(snapshot, dict):
+            fail(f"canonical registry is missing the {snapshot_name} inventory snapshot")
+        for key, expected in expected_audit.items():
+            if key not in snapshot or snapshot.get(key) != expected:
+                drift[f"{snapshot_name}.{key}"] = {
+                    "stored": snapshot.get(key),
+                    "derived": expected,
+                }
+    expected_record_count = expected_audit.get("registry_record_count")
+    if "record_count" not in registry or registry.get("record_count") != expected_record_count:
+        drift["record_count"] = {
+            "stored": registry.get("record_count"),
+            "derived": expected_record_count,
+        }
+    if drift:
+        fail(
+            "duplicated Gold Star inventory metadata is stale; update all snapshots "
+            "atomically with record changes: " + json.dumps(drift, sort_keys=True)
+        )
+    return True
+
+
 def main():
     registry = load_json(REGISTRY, "canonical registry")
     reviews = load_json(REVIEWS, "qualitative-transfer registry")
@@ -1148,7 +1180,6 @@ def main():
 
     # Audit metadata is descriptive only. When present, it must match the
     # record-level inventory; it is never consulted to select a number.
-    audit = registry.get("integrity_audit") or {}
     pending_approval = [
         r for r in records
         if r.get("status") == "RECOVERED_HISTORICAL_RESPONSE_PENDING_APPROVAL_EVIDENCE"
@@ -1166,16 +1197,7 @@ def main():
         "unassigned_approved_gold_star_count": sum(1 for r in approved if r.get("numbering_status") == "UNASSIGNED"),
         "documented_numbering_gap_count": len(registry.get("numbering_gap_register") or []),
     }
-    audit_drift = {
-        key: {"stored": audit.get(key), "derived": actual}
-        for key, actual in expected_audit.items()
-        if key in audit and audit.get(key) != actual
-    }
-    if audit_drift:
-        print(
-            "GOLD STAR INVENTORY METADATA DRIFT (non-fatal; canonical records govern): "
-            + json.dumps(audit_drift, sort_keys=True)
-        )
+    validate_audit_metadata(registry, expected_audit)
 
     print(
         "GOLD STAR INTEGRITY PASS: "
