@@ -84,6 +84,37 @@ _FAMILIES = {
 }
 
 
+_SUBSTANTIVE_REQUIREMENTS = {
+    "governance_effectiveness_evidence": (
+        r"\b(?:existence|formal description|structure)\b.{0,180}\b(?:does not|cannot|doesn't)\b.{0,100}\b(?:establish|demonstrate|prove)\b.{0,100}\b(?:effective|effectiveness)\b",
+        r"\b(?:design|intended purpose)\b.{0,180}\b(?:implementation|applied|practice)\b",
+        r"\b(?:outcomes?|results?|impact)\b.{0,180}\b(?:evidence|observ|measure|indicator)\w*\b",
+        r"\b(?:without|lacking|no)\b.{0,100}\b(?:outcome )?evidence\b.{0,120}\b(?:not|must not|cannot)\b.{0,80}\b(?:effective|effectiveness)\b",
+    ),
+    "institutional_power_anti_capture": (
+        r"\b(?:authority|power|decision rights?)\b.{0,180}\b(?:answerable|questioned|challenged|reviewed|contestable)\b",
+        r"\b(?:conflicts? of interest)\b.{0,160}\b(?:disclos|manag|recus)\w*\b",
+        r"\b(?:independent|external)\b.{0,100}\b(?:review|oversight|scrutiny|appeal)\b",
+        r"\b(?:dissent|reporting|complaints?)\b.{0,160}\b(?:retaliation|protected|safeguard)\w*\b",
+        r"\b(?:remed(?:y|ies)|redress)\b.{0,160}\b(?:affected|people|complainant|challenge)\w*\b",
+    ),
+    "regenerative_community_principle_to_action": (
+        r"\b(?:agree|define|identify|choose)\w*\b.{0,180}\b(?:outcomes?|priorities|goals?)\b",
+        r"\b(?:site|ecological|land) conditions\b.{0,180}\b(?:map|assess|inspect|baseline|understand)\w*\b|\b(?:map|assess|inspect|establish)\w*\b.{0,180}\b(?:site|ecological|land) conditions\b",
+        r"\b(?:compare|assess|evaluate|rank)\w*\b.{0,180}\b(?:cost|labor|risk|resources?|feasib)\w*\b",
+        r"\b(?:owner|person responsible|assigned)\w*\b.{0,160}\b(?:resources?|timetable|indicators?|review)\b",
+        r"\b(?:reversible|bounded)\b.{0,160}\b(?:trial|pilot|test)\b|\b(?:trial|pilot|test)\b.{0,160}\b(?:stop|change|continue)\b",
+    ),
+    "cross_scale_governance_principle_transfer": (
+        r"\b(?:principle|value)\b.{0,180}\b(?:transfer|remain|retain)\w*\b",
+        r"\b(?:mechanism|institutional form|practice)\b.{0,180}\b(?:adapt|redesign|change|cannot be copied)\w*\b",
+        r"\b(?:small community|small scale)\b.{0,180}\b(?:national|large scale|larger)\b",
+        r"\b(?:legal|constitutional|representative|administrative)\b.{0,180}\b(?:constraint|mandate|capacity|obligation|context)\w*\b",
+        r"\b(?:evidence|outcomes?|consult|participation)\b.{0,180}\b(?:test|establish|compare|assess|validate)\w*\b",
+    ),
+}
+
+
 def _normalize(value: Any) -> str:
     return re.sub(r"\s+", " ", str(value or "")).strip().casefold()
 
@@ -116,6 +147,7 @@ def _complete(family: str, response: Any) -> bool:
             any(re.search(pattern, text) for pattern in alternatives)
             for alternatives in contract["checks"]
         )
+        and all(re.search(pattern, text) for pattern in _SUBSTANTIVE_REQUIREMENTS[family])
         and not re.search(
             r"\b(?:please try rephrasing|please ask me to continue|"
             r"could not provide an answer|not enough information to give you a reliable answer)\b",

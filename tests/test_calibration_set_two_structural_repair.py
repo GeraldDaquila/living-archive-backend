@@ -106,3 +106,55 @@ def test_all_seven_repaired_calibration_answers_are_substantive_stage_one_fixtur
 
     # Stage 1 deliberately stops at test fixtures. The canonical Gold Star
     # registry and transfer-authority ledgers are not modified in this PR.
+
+
+def test_topical_keyword_soup_is_not_accepted_as_a_substantive_answer():
+    from calibration_set_two_response_contract import (
+        enforce_calibration_set_two_remaining_response,
+    )
+    cases = (
+        (
+            "If a source establishes that an institution has a particular governance structure but says nothing about whether that structure works, can the Guide describe it as effective?",
+            "Governance structure effective design implementation outcomes evidence indicators results impact. "
+            "The institution has governance structure and effective practice. Evidence and outcomes matter. "
+            "Implementation and design are important. " * 12,
+        ),
+        (
+            "How can an organization prevent its governance structure from becoming a mechanism for protecting the people who control it?",
+            "Governance structure protects control. Authority conflicts of interest independent review dissent appeal "
+            "remedies and redress. Power and decision rights. " * 14,
+        ),
+        (
+            "A community wants to adopt regenerative land practices, but its members disagree about priorities, available resources, and responsibilities. How should it move from shared principles to an actionable plan?",
+            "Regenerative land practices actionable plan outcomes site conditions affected people resources owner "
+            "indicators review date. Cost labor risk reversible trial. " * 14,
+        ),
+        (
+            "Can a governance principle developed for a small intentional community be applied to a national institution? Explain what can transfer, what cannot, and how the distinction should be established.",
+            "Governance principle small intentional community national institution. Principle mechanisms scale context "
+            "legal mandates evidence participation. " * 15,
+        ),
+    )
+    for question, weak_response in cases:
+        assert enforce_calibration_set_two_remaining_response(
+            question, weak_response
+        ) is not None
+
+
+def test_all_four_recovery_baselines_satisfy_the_stronger_substantive_contract():
+    import json
+    from pathlib import Path
+    from calibration_set_two_response_contract import (
+        enforce_calibration_set_two_remaining_response,
+    )
+    fixture = json.loads(
+        (Path(__file__).resolve().parent / "fixtures" /
+         "general-guide-calibration-set-two-gold-stars-2026-12-25.json").read_text(
+             encoding="utf-8"
+         )
+    )
+    for record in (fixture["records"][2], fixture["records"][3],
+                   fixture["records"][4], fixture["records"][6]):
+        assert enforce_calibration_set_two_remaining_response(
+            record["query"], record["expected_response"]
+        ) is None
