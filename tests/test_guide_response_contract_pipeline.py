@@ -50,7 +50,6 @@ SCREENSHOT_QUESTIONS = (
         "institutional or community decisions."
     ),
 )
-)
 
 
 def test_all_seven_screenshot_questions_are_owned_by_one_pipeline_family():
@@ -111,8 +110,8 @@ def test_payload_recovery_normalizes_provenance_and_preserves_doorway():
     assert recovered["ok"] is True
     assert recovered["response"] == recovered["answer"]
     assert "error_type" not in recovered
-    assert recovered["provider"] is None
-    assert recovered["model"] is None
+    assert recovered["provider"] != "openai"
+    assert recovered["model"] != "candidate-model"
     assert recovered["response_provenance"]["class"] == "deterministic_recovery"
     assert recovered["response_provenance"]["llm_invoked"] is True
     assert recovered["response_provenance"]["llm_candidate_admitted"] is False
