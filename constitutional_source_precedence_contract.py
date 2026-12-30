@@ -54,10 +54,13 @@ def _complete_answer(response: str) -> bool:
         r"\btranslation layer\b",
         r"\bexact (?:t4 )?passage\b",
         r"\b(?:simplification|omitted qualification|interpretive expansion|substantive contradiction)\b",
-        r"\b(?:correct|correction)\b",
+        r"\b(?:correct|correction)\b.{0,180}\b(?:translation|public explanation)\b|\b(?:translation|public explanation)\b.{0,180}\b(?:correct|correction)\b",
         r"\b(?:traceable|record the change|recorded)\b",
         r"\b(?:do not|cannot|cannot silently)\b.{0,100}\b(?:change|override|revise)\b",
-        r"\b(?:ambiguous|ambiguity)\b",
+        r"\b(?:ambiguous|ambiguity)\b.{0,180}\b(?:preserve|review|resolve)\b|\b(?:preserve|review)\b.{0,180}\b(?:ambiguous|ambiguity)\b",
+        r"\b(?:title|version|surrounding context)\b",
+        r"\b(?:source first|translation second|application third)\b",
+    )
     )
     return len(text) >= 500 and all(re.search(pattern, text) for pattern in requirements)
 
