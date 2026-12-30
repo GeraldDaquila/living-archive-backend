@@ -79,6 +79,7 @@ def test_receipt_rejects_missing_or_untyped_raw_body(body):
         "https://api.example.test/v1?key=secret",
         "https://api.example.test/v1#fragment",
         "https://api.example.test:invalid/v1",
+        "https://[not-ipv6]/v1",
         "",
     ],
 )
@@ -125,3 +126,63 @@ def test_dataclass_tampering_is_detected():
             http_status=200,
             response_bytes=body,
         )
+
+
+@pytest.mark.parametrize("status", [True, 99, 600, "200", None])
+def test_validate_rejects_invalid_http_status_types_and_ranges(status):
+    receipt = make_receipt()
+    with pytest.raises(ValueError):
+        receipt.validate(
+            invocation_id="invocation-123",
+            provider="openai-compatible",
+            model="model-a",
+            endpoint="https://api.example.test/v1/chat/completions",
+            http_status=status,
+            response_bytes=b'{"choices":[]}',
+        )
+
+
+@pytest.mark.parametrize(
+    "identity",
+    [
+        {"invocation_id": ""},
+        {"invocation_id": None},
+        {"provider": " "},
+        {"provider": None},
+        {"model": ""},
+        {"model": None},
+    ],
+)
+def test_validate_rejects_missing_or_untyped_identity(identity):
+    receipt = make_receipt()
+    observed = {
+        "invocation_id": "invocation-123",
+        "provider": "openai-compatible",
+        "model": "model-a",
+        "endpoint": "https://api.example.test/v1/chat/completions",
+        "http_status": 200,
+        "response_bytes": b'{"choices":[]}',
+    }
+    observed.update(identity)
+    with pytest.raises(ValueError):
+        receipt.validate(**observed)
+
+
+def test_ipv6_endpoint_origin_is_canonical_and_bracketed():
+    receipt = ProviderTransportReceipt.capture(
+        invocation_id="ipv6-invocation",
+        provider="provider",
+        model="model",
+        endpoint="https://[2001:0db8:0:0:0:0:0:1]:443/v1",
+        http_status=200,
+        response_bytes=b'{"ok":true}',
+    )
+    assert receipt.endpoint_origin == "https://[2001:db8::1]"
+    assert receipt.validate(
+        invocation_id="ipv6-invocation",
+        provider="provider",
+        model="model",
+        endpoint="https://[2001:db8::1]/v1",
+        http_status=200,
+        response_bytes=b'{"ok":true}',
+    )
