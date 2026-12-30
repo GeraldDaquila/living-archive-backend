@@ -7820,6 +7820,100 @@ def _guide_finalize_visitor_payload(payload, query):
         safe["visitor_boundary_version"] = APP_VERSION
         return safe
 
+    # Screenshot-transcribed calibration prompts receive a question-scoped,
+    # provider-independent response floor at the shared final visitor boundary.
+    # This is answer-integrity recovery only: it does not create Gold Star
+    # admission, canonical source attribution, or institutional authority.
+    from screenshot_calibration_recovery_contract import (
+        enforce_screenshot_calibration_response,
+        is_screenshot_calibration_question,
+    )
+    _screenshot_response_candidates = [
+        str(payload.get("response") or "").strip(),
+        str(payload.get("answer") or "").strip(),
+    ]
+    _screenshot_recovery = None
+    _screenshot_complete_response = None
+    for _candidate_response in _screenshot_response_candidates:
+        if not _candidate_response:
+            continue
+        _candidate_recovery = enforce_screenshot_calibration_response(
+            query, _candidate_response
+        )
+        if _candidate_recovery is None:
+            # Preserve a complete answer in either public response field; a
+            # stale generic response alias must not overwrite substantive work.
+            _screenshot_recovery = None
+            _screenshot_complete_response = _candidate_response
+            break
+        _screenshot_recovery = _candidate_recovery
+    if _screenshot_complete_response is not None:
+        if (
+            str(payload.get("response") or "").strip()
+            != _screenshot_complete_response
+            or str(payload.get("answer") or "").strip()
+            != _screenshot_complete_response
+        ):
+            safe = dict(payload)
+            safe["response"] = _screenshot_complete_response
+            if "answer" in safe:
+                safe["answer"] = _screenshot_complete_response
+            safe["visitor_boundary_version"] = APP_VERSION
+            payload = safe
+    if _screenshot_recovery is not None:
+        safe = dict(payload)
+        _bounded_answer = _screenshot_recovery["response"]
+        safe["ok"] = True
+        safe["response"] = _bounded_answer
+        if "answer" in safe:
+            safe["answer"] = _bounded_answer
+        safe.pop("error_type", None)
+        safe.pop("failure_kind", None)
+        safe.pop("message", None)
+        safe["retryable"] = False
+        safe["response_provenance"] = {
+            "class": "deterministic_recovery",
+            "provider": _screenshot_recovery["provider"],
+            "model": _screenshot_recovery["model"],
+            "quality_adjusted_llm_eligible": False,
+            "llm_invoked": False,
+            "gold_star_admission": False,
+            "canonical_attribution": False,
+        }
+        safe["provider"] = None
+        safe["model"] = None
+        safe["answer_basis"] = {
+            "kind": "general_knowledge",
+            "label": "Bounded calibration recovery",
+            "explanation": (
+                "This provider-independent recovery explains a bounded method and "
+                "the limits of what can be established without verified source passages. "
+                "It is not a synthesis of retrieved canonical texts, grants no Gold Star "
+                "authority, and does not assert unverified institutional names or powers."
+            ),
+        }
+        safe["evidence"] = []
+        safe["evidence_validation"] = {
+            "version": "1.0",
+            "status": "not_applicable",
+            "reason": "provider_independent_calibration_recovery_without_source_attribution",
+            "reference_count": 0,
+            "claim_support": {
+                "status": "not_applicable",
+                "reason": "bounded_method_recovery",
+                "semantic_certification": False,
+            },
+            "temporal_validity": {
+                "status": "not_applicable",
+                "reason": "no_temporal_claims_in_response",
+            },
+            "semantic_certification": False,
+        }
+        safe["processing"] = "final_visitor_boundary_screenshot_calibration_recovery"
+        safe["route_source"] = "guide_final_visitor_boundary"
+        safe["visitor_boundary_version"] = APP_VERSION
+        payload = safe
+
     # Stewardship under incomplete knowledge is a final visitor-boundary
     # contract, not only a provider prompt. Provider exhaustion and legacy
     # deterministic recovery must answer the same practical decision question.
@@ -8429,7 +8523,10 @@ def _guide_finalize_visitor_payload(payload, query):
         )
         return safe
 
-    if _is_archive_claim_boundary_inquiry(query):
+    if (
+        _is_archive_claim_boundary_inquiry(query)
+        and not is_screenshot_calibration_question(query)
+    ):
         safe = dict(payload)
         safe["response"] = _archive_claim_boundary_recovery()
         # Archive provenance answers accept only a query-specific registered
