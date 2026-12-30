@@ -7827,12 +7827,23 @@ def _guide_finalize_visitor_payload(payload, query):
     from screenshot_calibration_recovery_contract import (
         enforce_screenshot_calibration_response,
     )
-    _screenshot_response = str(
-        payload.get("response") or payload.get("answer") or ""
-    ).strip()
-    _screenshot_recovery = enforce_screenshot_calibration_response(
-        query, _screenshot_response
-    )
+    _screenshot_response_candidates = [
+        str(payload.get("response") or "").strip(),
+        str(payload.get("answer") or "").strip(),
+    ]
+    _screenshot_recovery = None
+    for _candidate_response in _screenshot_response_candidates:
+        if not _candidate_response:
+            continue
+        _candidate_recovery = enforce_screenshot_calibration_response(
+            query, _candidate_response
+        )
+        if _candidate_recovery is None:
+            # Preserve a complete answer in either public response field; a
+            # stale generic response alias must not overwrite substantive work.
+            _screenshot_recovery = None
+            break
+        _screenshot_recovery = _candidate_recovery
     if _screenshot_recovery is not None:
         safe = dict(payload)
         _bounded_answer = _screenshot_recovery["response"]
