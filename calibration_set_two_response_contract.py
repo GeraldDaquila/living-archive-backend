@@ -100,7 +100,7 @@ _SUBSTANTIVE_REQUIREMENTS = {
     ),
     "regenerative_community_principle_to_action": (
         r"\b(?:agree|define|identify|choose)\w*\b.{0,180}\b(?:outcomes?|priorities|goals?)\b",
-        r"\b(?:site|ecological|land) conditions\b.{0,180}\b(?:map|assess|inspect|baseline|understand)\w*\b",
+        r"\b(?:site|ecological|land) conditions\b.{0,180}\b(?:map|assess|inspect|baseline|understand)\w*\b|\b(?:map|assess|inspect|establish)\w*\b.{0,180}\b(?:site|ecological|land) conditions\b",
         r"\b(?:compare|assess|evaluate|rank)\w*\b.{0,180}\b(?:cost|labor|risk|resources?|feasib)\w*\b",
         r"\b(?:owner|person responsible|assigned)\w*\b.{0,160}\b(?:resources?|timetable|indicators?|review)\b",
         r"\b(?:reversible|bounded)\b.{0,160}\b(?:trial|pilot|test)\b|\b(?:trial|pilot|test)\b.{0,160}\b(?:stop|change|continue)\b",
