@@ -77,9 +77,32 @@ def apply_response_contract_to_payload(question: Any, payload: Any) -> Any:
         return payload
     if str(payload.get("intent") or "").strip().upper() in {"SAFETY_INTERRUPT", "SAFETY_CONVERSATION"}:
         return payload
-    candidate = str(payload.get("response") or payload.get("answer") or "").strip()
-    result = evaluate_response_contract(question, candidate)
-    if not result["recovered"]:
+    # The public response and legacy answer alias can diverge after older
+    # adapters. Evaluate both independently: a complete answer in either field
+    # must win over a stale generic failure in the other field.
+    candidates = []
+    for key in ("response", "answer"):
+        value = str(payload.get(key) or "").strip()
+        if value and value not in candidates:
+            candidates.append(value)
+    if not candidates:
+        candidates = [""]
+    result = None
+    for candidate in candidates:
+        candidate_result = evaluate_response_contract(question, candidate)
+        if candidate_result["applies"] and not candidate_result["recovered"]:
+            if candidate != str(payload.get("response") or "").strip() or (
+                "answer" in payload and candidate != str(payload.get("answer") or "").strip()
+            ):
+                preserved = dict(payload)
+                preserved["response"] = candidate
+                if "answer" in preserved:
+                    preserved["answer"] = candidate
+                return preserved
+            return payload
+        if candidate_result["recovered"] and result is None:
+            result = candidate_result
+    if result is None:
         return payload
 
     safe = dict(payload)
