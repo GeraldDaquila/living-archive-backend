@@ -5,19 +5,60 @@ from guide_response_contract_pipeline import (
 )
 
 SCREENSHOT_QUESTIONS = (
-    "Explain the constitutional foundations of the Living Archive to an intelligent reader who has never encountered it. Identify the authoritative role of the T4 Codices, distinguish the Codices from the public Living Archive translation layer, and explain how a reader can verify whether an interpretation is faithful to its source.",
-    "Suppose two documents within the Living Archive appear to make contradictory claims about an institutional principle. Identify the relevant sources, establish their respective authority and context, explain the apparent contradiction, and determine whether it can be reconciled without changing the meaning of either source.",
-    "Explain the governance architecture presented in the Living Archive. Identify the relevant institutions, their functions, their relationships, and the boundaries of their respective authority. Distinguish what the source texts explicitly establish from what would require further interpretation.",
-    "How does the Living Archive distinguish legitimate stewardship and coordination from coercive institutional control? Explain the relevant safeguards, principles, and accountability mechanisms, and identify any areas where the available texts do not provide a complete answer.",
-    "Translate the Living Archive's regenerative and stewardship commitments into practical institutional or community practices. Show the relationship between the underlying principles and their application, identifying which practices are directly supported by the Archive and which are proposed applications.",
-    "A reader asks the system to establish a particular proposition about the Living Archive, but the retrieved material is incomplete, ambiguous, contradictory, or unavailable. Explain exactly what can be established, what remains uncertain, what evidence is missing, and what further retrieval or verification is necessary.",
-    "A small intentional community wants to use the Living Archive as the foundation for its governance and stewardship practices. Develop a coherent application of the relevant principles to community decision-making, responsibilities, resource stewardship, accountability, and conflict resolution. Distinguish direct source requirements from contextual adaptations and identify matters requiring further institutional or community decisions.",
+    (
+        "Explain the constitutional foundations of the Living Archive to an intelligent reader "
+        "who has never encountered it. Identify the authoritative role of the T4 Codices, "
+        "distinguish the Codices from the public Living Archive translation layer, and explain "
+        "how a reader can verify whether an interpretation is faithful to its source."
+    ),
+    (
+        "Suppose two documents within the Living Archive appear to make contradictory claims "
+        "about an institutional principle. Identify the relevant sources, establish their "
+        "respective authority and context, explain the apparent contradiction, and determine "
+        "whether it can be reconciled without changing the meaning of either source."
+    ),
+    (
+        "Explain the governance architecture presented in the Living Archive. Identify the "
+        "relevant institutions, their functions, their relationships, and the boundaries of "
+        "their respective authority. Distinguish what the source texts explicitly establish "
+        "from what would require further interpretation."
+    ),
+    (
+        "How does the Living Archive distinguish legitimate stewardship and coordination from "
+        "coercive institutional control? Explain the relevant safeguards, principles, and "
+        "accountability mechanisms, and identify any areas where the available texts do not "
+        "provide a complete answer."
+    ),
+    (
+        "Translate the Living Archive's regenerative and stewardship commitments into practical "
+        "institutional or community practices. Show the relationship between the underlying "
+        "principles and their application, identifying which practices are directly supported "
+        "by the Archive and which are proposed applications."
+    ),
+    (
+        "A reader asks the system to establish a particular proposition about the Living Archive, "
+        "but the retrieved material is incomplete, ambiguous, contradictory, or unavailable. "
+        "Explain exactly what can be established, what remains uncertain, what evidence is "
+        "missing, and what further retrieval or verification is necessary."
+    ),
+    (
+        "A small intentional community wants to use the Living Archive as the foundation for "
+        "its governance and stewardship practices. Develop a coherent application of the "
+        "relevant principles to community decision-making, responsibilities, resource "
+        "stewardship, accountability, and conflict resolution. Distinguish direct source "
+        "requirements from contextual adaptations and identify matters requiring further "
+        "institutional or community decisions."
+    ),
+)
 )
 
 
 def test_all_seven_screenshot_questions_are_owned_by_one_pipeline_family():
     for question in SCREENSHOT_QUESTIONS:
-        result = evaluate_response_contract(question, "The Guide is temporarily unavailable. Please try again shortly.")
+        result = evaluate_response_contract(
+            question,
+            "The Guide is temporarily unavailable. Please try again shortly.",
+        )
         assert result["applies"] is True
         assert result["passed"] is True
         assert result["recovered"] is True
@@ -53,7 +94,10 @@ def test_payload_recovery_normalizes_provenance_and_preserves_doorway():
         "answer": "The Guide is temporarily unavailable. Please try again shortly.",
         "error_type": "provider_exhausted",
         "retryable": True,
-        "recommendation": {"title": "Relevant resource", "url": "https://geralddaquila.com/example/"},
+        "recommendation": {
+            "title": "Relevant resource",
+            "url": "https://geralddaquila.com/example/",
+        },
         "answer_envelope": {"route": {"provider_present": True, "model_present": True}},
         "gold_star_v2_quality_floor": {
             "answer_envelope": {"route": {"provider_present": True, "model_present": True}}
@@ -73,13 +117,17 @@ def test_payload_recovery_normalizes_provenance_and_preserves_doorway():
     assert recovered["visitor_response_contract"]["source_verified"] is False
     assert recovered["recommendation"] == payload["recommendation"]
     assert recovered["answer_envelope"]["route"]["provider_present"] is False
-    assert recovered["gold_star_v2_quality_floor"]["answer_envelope"]["route"]["model_present"] is False
+    assert (
+        recovered["gold_star_v2_quality_floor"]["answer_envelope"]["route"]["model_present"]
+        is False
+    )
 
 
 def test_calibration_set_two_question_uses_same_pipeline():
     question = (
         "If a source establishes that an institution has a particular governance structure "
-        "but says nothing about whether that structure works, can the Guide describe it as effective?"
+        "but says nothing about whether that structure works, can the Guide describe it as "
+        "effective?"
     )
     result = evaluate_response_contract(question, "The Guide is temporarily unavailable.")
     assert result["applies"] is True
