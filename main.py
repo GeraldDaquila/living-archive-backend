@@ -6895,10 +6895,7 @@ def _boundary_canonical_doorway(payload, query):
         # the inquiry. This remains evidence-bounded: no title or URL is ever
         # manufactured.
         recovery_queries = [query]
-        if (
-        _is_archive_claim_boundary_inquiry(query)
-        and not is_screenshot_calibration_question(query)
-    ):
+        if _is_archive_claim_boundary_inquiry(query):
             recovery_queries.append(
                 query + " source attribution interpretation synthesis provenance judgment"
             )
@@ -8526,7 +8523,10 @@ def _guide_finalize_visitor_payload(payload, query):
         )
         return safe
 
-    if _is_archive_claim_boundary_inquiry(query):
+    if (
+        _is_archive_claim_boundary_inquiry(query)
+        and not is_screenshot_calibration_question(query)
+    ):
         safe = dict(payload)
         safe["response"] = _archive_claim_boundary_recovery()
         # Archive provenance answers accept only a query-specific registered
