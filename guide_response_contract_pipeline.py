@@ -154,13 +154,28 @@ def apply_response_contract_to_payload(question: Any, payload: Any) -> Any:
     for key in ("error_type", "failure_kind", "message"):
         safe.pop(key, None)
     safe["retryable"] = False
-    safe["provider"] = None
-    safe["model"] = None
+    safe["provider"] = result["provider"]
+    safe["model"] = result["model"]
+    prior_provenance = payload.get("response_provenance")
+    prior_llm_invoked = (
+        payload.get("llm_invoked")
+        if isinstance(payload.get("llm_invoked"), bool)
+        else (
+            prior_provenance.get("llm_invoked")
+            if isinstance(prior_provenance, dict)
+            and isinstance(prior_provenance.get("llm_invoked"), bool)
+            else False
+        )
+    )
+    if "llm_invoked" in payload:
+        safe["llm_invoked"] = prior_llm_invoked
     safe["response_provenance"] = {
         "class": "deterministic_recovery",
         "provider": result["provider"],
         "model": result["model"],
-        "llm_invoked": False,
+        "llm_invoked": prior_llm_invoked,
+        "llm_candidate_admitted": False,
+        "final_answer_source": "deterministic_response_contract",
         "quality_adjusted_llm_eligible": False,
         "gold_star_admission": False,
         "canonical_attribution": False,
