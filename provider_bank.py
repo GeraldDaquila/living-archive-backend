@@ -1126,12 +1126,6 @@ def _http_json(url, headers, payload, provider, model, timeout=None):
     try:
         with urllib.request.urlopen(req, timeout=timeout) as response:
             body = read_body_bounded(response)
-            decoded = json.loads(body.decode("utf-8", errors="replace"))
-            if not isinstance(decoded, dict):
-                raise ProviderCallError(
-                    provider + "/" + model + " returned a non-object JSON response",
-                    provider, model, category="invalid_provider_response"
-                )
             observed_url = response.geturl() if callable(getattr(response, "geturl", None)) else url
             observed_parts = urllib.parse.urlsplit(observed_url)
             # Provider URLs may carry API keys in query parameters (Gemini).
@@ -1141,9 +1135,9 @@ def _http_json(url, headers, payload, provider, model, timeout=None):
             ))
             status = response.getcode() if callable(getattr(response, "getcode", None)) else getattr(response, "status", None)
             receipt = None
-            # Minimal legacy response adapters may not expose an HTTP status.
-            # Preserve their decoded-response contract, but fail closed on
-            # transport attestation rather than inventing a successful status.
+            # Capture the exact raw bytes before decoding or interpreting them.
+            # Minimal legacy response adapters without status remain usable but
+            # receive no transport attestation rather than an invented status.
             if isinstance(status, int) and not isinstance(status, bool):
                 receipt = ProviderTransportReceipt.capture(
                     invocation_id=transport_invocation_id,
@@ -1152,6 +1146,12 @@ def _http_json(url, headers, payload, provider, model, timeout=None):
                     endpoint=observed_endpoint,
                     http_status=status,
                     response_bytes=body,
+                )
+            decoded = json.loads(body.decode("utf-8", errors="replace"))
+            if not isinstance(decoded, dict):
+                raise ProviderCallError(
+                    provider + "/" + model + " returned a non-object JSON response",
+                    provider, model, category="invalid_provider_response"
                 )
             return _ProviderJSONResponse(decoded, receipt)
     except urllib.error.HTTPError as exc:
