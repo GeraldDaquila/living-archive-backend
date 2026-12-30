@@ -1,0 +1,178 @@
+"""Single orchestration boundary for task-specific Guide response contracts.
+
+The family modules own their domain-specific recognition and substantive rules.
+This module owns ordering, exactly-one-family selection, recovery semantics,
+and consistent payload provenance across composition and final visitor delivery.
+It does not create canonical-source, Gold Star, or semantic-certification authority.
+"""
+from __future__ import annotations
+
+from typing import Any, Callable
+
+
+def _contract_registry() -> tuple[tuple[str, Callable[..., bool], Callable[..., Any]], ...]:
+    """Return contracts in precedence order; exact screenshot prompts win overlaps."""
+    from screenshot_calibration_recovery_contract import (
+        enforce_screenshot_calibration_response,
+        is_screenshot_calibration_question,
+    )
+    from calibration_set_two_response_contract import (
+        enforce_calibration_set_two_remaining_response,
+        is_calibration_set_two_remaining_question,
+    )
+    from constitutional_source_precedence_contract import (
+        enforce_t4_source_precedence_response,
+        is_t4_source_precedence_question,
+    )
+    from source_contradiction_response_contract import (
+        enforce_source_contradiction_response_contract,
+        is_source_contradiction_method_question,
+    )
+    from archive_evidence_insufficiency_contract import (
+        enforce_archive_evidence_insufficiency_response,
+        is_archive_evidence_insufficiency_question,
+    )
+    return (
+        ("screenshot_calibration", is_screenshot_calibration_question, enforce_screenshot_calibration_response),
+        ("calibration_set_two", is_calibration_set_two_remaining_question, enforce_calibration_set_two_remaining_response),
+        ("t4_source_precedence", is_t4_source_precedence_question, enforce_t4_source_precedence_response),
+        ("source_contradiction", is_source_contradiction_method_question, enforce_source_contradiction_response_contract),
+        ("archive_evidence_insufficiency", is_archive_evidence_insufficiency_question, enforce_archive_evidence_insufficiency_response),
+    )
+
+
+def evaluate_response_contract(question: Any, response: Any) -> dict[str, Any]:
+    """Evaluate the first applicable response family and return a stable result."""
+    candidate = str(response or "").strip()
+    for contract_id, matcher, enforcer in _contract_registry():
+        if not matcher(question):
+            continue
+        repair = enforcer(question, candidate)
+        if repair is None:
+            return {
+                "applies": True, "passed": True, "recovered": False,
+                "contract_id": contract_id, "response": candidate,
+                "reason": None, "provider": None, "model": None,
+            }
+        recovered = str(repair.get("response") or "").strip()
+        if not recovered:
+            raise RuntimeError(f"Response contract {contract_id} returned an empty recovery.")
+        return {
+            "applies": True, "passed": True, "recovered": True,
+            "contract_id": contract_id, "response": recovered,
+            "reason": repair.get("reason"),
+            "provider": repair.get("provider") or f"bounded_{contract_id}_recovery",
+            "model": repair.get("model") or "deterministic-output-contract",
+        }
+    return {
+        "applies": False, "passed": True, "recovered": False,
+        "contract_id": None, "response": candidate,
+        "reason": None, "provider": None, "model": None,
+    }
+
+
+def apply_response_contract_to_payload(question: Any, payload: Any) -> Any:
+    """Apply the shared contract and normalize recovery provenance on a visitor payload."""
+    if not isinstance(payload, dict):
+        return payload
+    if str(payload.get("intent") or "").strip().upper() in {"SAFETY_INTERRUPT", "SAFETY_CONVERSATION"}:
+        return payload
+    candidate = str(payload.get("response") or payload.get("answer") or "").strip()
+    result = evaluate_response_contract(question, candidate)
+    if not result["recovered"]:
+        return payload
+
+    safe = dict(payload)
+    answer = result["response"]
+    safe["ok"] = True
+    safe["response"] = answer
+    if "answer" in safe:
+        safe["answer"] = answer
+    for key in ("error_type", "failure_kind", "message"):
+        safe.pop(key, None)
+    safe["retryable"] = False
+    safe["provider"] = None
+    safe["model"] = None
+    safe["response_provenance"] = {
+        "class": "deterministic_recovery",
+        "provider": result["provider"],
+        "model": result["model"],
+        "llm_invoked": False,
+        "quality_adjusted_llm_eligible": False,
+        "gold_star_admission": False,
+        "canonical_attribution": False,
+    }
+    safe["answer_basis"] = {
+        "kind": "general_knowledge",
+        "label": "Bounded response-contract recovery",
+        "explanation": (
+            "This is a bounded response method used to preserve a substantive answer "
+            "when the candidate did not meet its task contract. It is not evidence that "
+            "a particular Living Archive source was retrieved or verified, and it grants "
+            "no canonical or Gold Star authority."
+        ),
+    }
+    safe["evidence"] = []
+    safe["evidence_validation"] = {
+        "version": "1.0",
+        "status": "not_applicable",
+        "reason": "deterministic_response_contract_recovery_without_source_attribution",
+        "reference_count": 0,
+        "claim_support": {
+            "status": "not_applicable",
+            "reason": "bounded_response_contract_recovery",
+            "semantic_certification": False,
+        },
+        "temporal_validity": {
+            "status": "not_applicable",
+            "reason": "no_temporal_claims_certified",
+        },
+        "semantic_certification": False,
+    }
+    safe["visitor_response_contract"] = {
+        "contract_id": result["contract_id"],
+        "status": "deterministic_recovery_applied",
+        "reason": result["reason"],
+        "provider_candidate_admitted": False,
+        "gold_star_admission": False,
+        "canonical_attribution": False,
+        "source_verified": False,
+    }
+    safe["processing"] = "shared_visitor_response_contract_pipeline"
+    safe["route_source"] = "guide_response_contract_pipeline"
+
+    recovery_evidence = {
+        "provenance_class": "deterministic_recovery",
+        "references_present": False,
+        "validation_status": "not_applicable",
+        "claim_support_status": "not_applicable",
+        "semantic_certification": False,
+    }
+    envelope = safe.get("answer_envelope")
+    if isinstance(envelope, dict):
+        envelope = dict(envelope)
+        route = dict(envelope.get("route") or {})
+        route["provider_present"] = False
+        route["model_present"] = False
+        envelope["route"] = route
+        envelope["evidence"] = recovery_evidence
+        safe["answer_envelope"] = envelope
+
+    quality_floor = safe.get("gold_star_v2_quality_floor")
+    if isinstance(quality_floor, dict):
+        quality_floor = dict(quality_floor)
+        quality_floor["evidence_validation"] = safe["evidence_validation"]
+        floor_envelope = quality_floor.get("answer_envelope")
+        if isinstance(floor_envelope, dict):
+            floor_envelope = dict(floor_envelope)
+            floor_route = dict(floor_envelope.get("route") or {})
+            floor_route["provider_present"] = False
+            floor_route["model_present"] = False
+            floor_envelope["route"] = floor_route
+            floor_envelope["evidence"] = recovery_evidence
+            quality_floor["answer_envelope"] = floor_envelope
+        safe["gold_star_v2_quality_floor"] = quality_floor
+    return safe
+
+
+__all__ = ["evaluate_response_contract", "apply_response_contract_to_payload"]
