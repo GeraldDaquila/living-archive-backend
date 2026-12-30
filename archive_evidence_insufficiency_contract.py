@@ -46,8 +46,11 @@ def build_archive_evidence_insufficiency_answer() -> str:
         "silently filling gaps with plausible-sounding LLM synthesis; presenting an inference "
         "as a canonical statement; treating search failure as proof of source absence; or "
         "returning a generic rephrase error when it can explain the limitation. LLM-generated "
-        "analysis may organize or clarify a validated evidence base, but it cannot raise the "
-        "evidence status of an unsupported claim. The responsible response is a bounded answer, "
+        "analysis may organize or clarify a validated evidence base, but it is not Archive doctrine "
+        "and cannot raise the evidence status of an unsupported claim. USE should answer the parts "
+        "the evidence supports and identify the parts it cannot responsibly answer. State what is "
+        "known, what is not known, and why the distinction matters. The responsible response is "
+        "a bounded answer, "
         "a transparent statement of uncertainty, and a traceable path to the evidence still needed."
     )
 
