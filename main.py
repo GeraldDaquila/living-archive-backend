@@ -10081,23 +10081,19 @@ def _seven_question_calibration_recovery(query):
     """Provide stable, source-honest recovery for recognized calibration question families."""
     q = re.sub(r"\s+", " ", str(query or "")).strip().casefold()
 
-    # Calibration Set 2 Q1 and Q6 already have independently tested, source-honest
-    # response contracts. Apply them at this outer failure-containment seam as well
-    # as the normal composition boundary: provider exhaustion can return ok=False
-    # before the shared terminal response contract is reached.
-    from constitutional_source_precedence_contract import (
-        enforce_t4_source_precedence_response,
+    # All registered calibration/source families use the shared response
+    # contract pipeline. This recovery seam is retained for non-registry legacy
+    # families below, but it no longer owns a parallel T4/evidence dispatcher.
+    from guide_response_contract_pipeline import apply_response_contract_to_payload
+    _contract_recovery_payload = apply_response_contract_to_payload(
+        query, {"response": ""}
     )
-    _t4_recovery = enforce_t4_source_precedence_response(query, "")
-    if _t4_recovery is not None:
-        return _t4_recovery
-
-    from archive_evidence_insufficiency_contract import (
-        enforce_archive_evidence_insufficiency_response,
-    )
-    _evidence_recovery = enforce_archive_evidence_insufficiency_response(query, "")
-    if _evidence_recovery is not None:
-        return _evidence_recovery
+    if (
+        isinstance(_contract_recovery_payload, dict)
+        and (_contract_recovery_payload.get("visitor_response_contract") or {}).get("status")
+        == "deterministic_recovery_applied"
+    ):
+        return _contract_recovery_payload
 
     if (
         re.search(r"\bleadership\b", q)
@@ -21601,67 +21597,80 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                     else None
                 )
 
-                # Final semantic/integrity gate: run after every response mutation
-                # and immediately before serialization. Earlier inner/outer gates
-                # remain useful for bounded recovery, but cannot certify a payload
-                # that is subsequently rewritten by metadata or doorway reconciliation.
-                # A bounded calibration recovery is also the final failure-containment
-                # path when the provider pipeline has already returned ok=False. This
-                # keeps provider/adjudication outages from serializing an empty visitor
-                # response for a recognized, safely answerable question family.
-                _outer_calibration_recovery = _seven_question_calibration_recovery(query)
-                if isinstance(_outer_calibration_recovery, dict):
-                    _outer_calibration_text = str(_outer_calibration_recovery.get("response") or "").strip()
-                    _outer_exact_standard = _final_exact_gold_standard_authority(query)
-                    _outer_semantic_match = safe_payload.get("gold_star_answer_match")
-                    _outer_semantic_authoritative = bool(
-                        isinstance(_outer_semantic_match, dict)
-                        and _outer_semantic_match.get("matched") is True
-                        and _outer_semantic_match.get("answer_authority")
-                        == "USER_APPROVED_GOLD_STAR_EXACT_ANSWER_AUTHORITY"
-                        and _outer_semantic_match.get("verbatim_required") is True
+                # Final response-family invariant after every payload mutation.
+                # The shared pipeline owns registered calibration/source families;
+                # legacy specialized recoveries remain a fallback only for questions
+                # that the registry does not own. Exact Gold Stars stay immutable.
+                from guide_response_contract_pipeline import (
+                    apply_response_contract_to_payload,
+                    evaluate_response_contract,
+                )
+                _outer_exact_standard = _final_exact_gold_standard_authority(query)
+                _outer_semantic_match = safe_payload.get("gold_star_answer_match")
+                _outer_semantic_authoritative = bool(
+                    isinstance(_outer_semantic_match, dict)
+                    and _outer_semantic_match.get("matched") is True
+                    and _outer_semantic_match.get("answer_authority")
+                    == "USER_APPROVED_GOLD_STAR_EXACT_ANSWER_AUTHORITY"
+                    and _outer_semantic_match.get("verbatim_required") is True
+                )
+                if _outer_exact_standard is None and not _outer_semantic_authoritative:
+                    _outer_response_candidate = str(
+                        safe_payload.get("response") or safe_payload.get("answer") or ""
+                    ).strip()
+                    _outer_contract_result = evaluate_response_contract(
+                        query, _outer_response_candidate
                     )
-                    if _outer_calibration_text and _outer_exact_standard is None and not _outer_semantic_authoritative:
-                        _previous_provenance = safe_payload.get("response_provenance")
-                        _previous_llm_invoked = (
-                            safe_payload.get("llm_invoked")
-                            if isinstance(safe_payload.get("llm_invoked"), bool)
-                            else (
-                                _previous_provenance.get("llm_invoked")
-                                if isinstance(_previous_provenance, dict)
-                                and isinstance(_previous_provenance.get("llm_invoked"), bool)
-                                else None
-                            )
-                        )
-                        safe_payload = dict(safe_payload)
-                        safe_payload.update({
-                            "ok": True,
-                            "response": _outer_calibration_text,
-                            "provider": _outer_calibration_recovery.get("provider") or "calibration_family_recovery",
-                            "model": _outer_calibration_recovery.get("model") or "deterministic-contract-recovery",
-                            "response_provenance": {
-                                "class": "deterministic_recovery",
-                                "provider": _outer_calibration_recovery.get("provider") or "calibration_family_recovery",
-                                "model": _outer_calibration_recovery.get("model") or "deterministic-contract-recovery",
-                                "llm_invoked": _previous_llm_invoked,
-                                "llm_candidate_admitted": False,
-                                "quality_floor_policy": "calibration-family-floor-v1",
-                                "floor_preserved": True,
-                            },
-                            "processing": "calibration_family_failure_containment",
-                        })
-                        if "answer" in safe_payload:
-                            safe_payload["answer"] = _outer_calibration_text
-                        for _field in ("answer_basis", "evidence", "evidence_validation", "recommendation", "canonical_doorway", "doorway_title", "doorway_url", "doorway_rationale"):
-                            if _field in _outer_calibration_recovery:
-                                safe_payload[_field] = _outer_calibration_recovery[_field]
-                        for _field in ("error_type", "failure_kind", "retryable", "message"):
-                            safe_payload.pop(_field, None)
-                        _outer_status = 200
-                        print(
-                            "The Guide final delivery boundary: calibration-family "
-                            "failure containment supplied a non-empty deterministic answer."
-                        )
+                    if _outer_contract_result.get("applies"):
+                        safe_payload = apply_response_contract_to_payload(query, safe_payload)
+                        if _outer_contract_result.get("recovered"):
+                            _outer_status = 200
+                    else:
+                        _outer_calibration_recovery = _seven_question_calibration_recovery(query)
+                        if isinstance(_outer_calibration_recovery, dict):
+                            _outer_calibration_text = str(
+                                _outer_calibration_recovery.get("response") or ""
+                            ).strip()
+                            if _outer_calibration_text:
+                                safe_payload = dict(safe_payload)
+                                safe_payload.update({
+                                    "ok": True,
+                                    "response": _outer_calibration_text,
+                                    "provider": _outer_calibration_recovery.get("provider")
+                                    or "calibration_family_recovery",
+                                    "model": _outer_calibration_recovery.get("model")
+                                    or "deterministic-contract-recovery",
+                                    "response_provenance": {
+                                        "class": "deterministic_recovery",
+                                        "provider": _outer_calibration_recovery.get("provider")
+                                        or "calibration_family_recovery",
+                                        "model": _outer_calibration_recovery.get("model")
+                                        or "deterministic-contract-recovery",
+                                        "llm_invoked": False,
+                                        "llm_candidate_admitted": False,
+                                        "quality_floor_policy": "calibration-family-floor-v1",
+                                        "floor_preserved": True,
+                                    },
+                                    "processing": "calibration_family_failure_containment",
+                                })
+                                if "answer" in safe_payload:
+                                    safe_payload["answer"] = _outer_calibration_text
+                                for _field in (
+                                    "answer_basis", "evidence", "evidence_validation",
+                                    "recommendation", "canonical_doorway", "doorway_title",
+                                    "doorway_url", "doorway_rationale",
+                                ):
+                                    if _field in _outer_calibration_recovery:
+                                        safe_payload[_field] = _outer_calibration_recovery[_field]
+                                for _field in (
+                                    "error_type", "failure_kind", "retryable", "message"
+                                ):
+                                    safe_payload.pop(_field, None)
+                                _outer_status = 200
+                                print(
+                                    "The Guide final delivery boundary: non-registry "
+                                    "calibration-family recovery supplied a non-empty answer."
+                                )
                 if safe_payload.get("ok", True) is True:
                     # Visitor-quality arbitration is the final authority after all
                     # provider/cache/recovery and payload transformations. Exact
