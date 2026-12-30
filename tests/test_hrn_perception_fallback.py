@@ -223,21 +223,37 @@ def test_groq_bounded_call_disables_sdk_retries(monkeypatch):
     options = []
     call_kwargs = {}
 
-    class FakeClient:
-        def __init__(self):
-            self.chat = SimpleNamespace(
-                completions=SimpleNamespace(create=self.create)
-            )
+    class FakeRawResponse:
+        def __init__(self, completion):
+            self._completion = completion
+            # This legacy contract test is about bounded SDK retries and does
+            # not model a concrete HTTP response; no transport receipt should
+            # be fabricated from this fixture.
+            self.http_response = None
 
-        def with_options(self, **kwargs):
-            options.append(kwargs)
-            return self
+        def parse(self):
+            return self._completion
+
+    class FakeCompletions:
+        def __init__(self):
+            self.with_raw_response = self
 
         def create(self, **kwargs):
             call_kwargs.update(kwargs)
             message = SimpleNamespace(content='{"perception":"bounded result"}')
             usage = SimpleNamespace(completion_tokens=17)
-            return SimpleNamespace(choices=[SimpleNamespace(message=message)], usage=usage)
+            completion = SimpleNamespace(
+                choices=[SimpleNamespace(message=message)], usage=usage
+            )
+            return FakeRawResponse(completion)
+
+    class FakeClient:
+        def __init__(self):
+            self.chat = SimpleNamespace(completions=FakeCompletions())
+
+        def with_options(self, **kwargs):
+            options.append(kwargs)
+            return self
 
     use_core = SimpleNamespace(groq_client=FakeClient())
     result = provider_bank._groq(
