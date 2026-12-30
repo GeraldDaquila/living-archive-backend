@@ -3391,7 +3391,7 @@ def _active_active_delegate(messages, max_tokens, parse, operation, schema, dead
     request = Request(url, data=payload, headers={
         "Content-Type": "application/json",
         "Accept": "application/json",
-        "X-Living-Archive-Provider-Key": secret,
+        "X-Living-Archive-Peer-Key": secret,
         "User-Agent": "Living-Archive-Active-Active/1.0",
     }, method="POST")
     print(
