@@ -12,7 +12,8 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 _REGISTRY_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_standard_registry.json"
-_CANONICAL_GOLD_STAR_REGISTRY_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_star_registry.json"  # Canonical Gold Star authority and exact aliases; gold_standard_registry.json remains the legacy compatibility projection.
+_CANONICAL_GOLD_STAR_REGISTRY_PATH = _REGISTRY_PATH  # Preserve the established runtime-admission snapshot. The separate Gold Star registry supplies alias metadata only.
+_GOLD_STAR_ALIAS_REGISTRY_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_star_registry.json"
 class _ApprovedStandards(dict):
     """Approved answer map carrying the canonical snapshot used to validate it."""
 
@@ -64,8 +65,10 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
     release_candidates = payload.get("exact_query_release_candidates") or []
     # Import only canonical Gold Star records explicitly granted exact-answer authority.
     # Standalone exemplars are never promoted implicitly; matching remains exact only.
-    # Both paths currently identify the same authoritative file. Reuse the
-    # first parsed payload rather than reading and parsing the 2 MB registry twice.
+    # Keep runtime admission and revocation tied to the established canonical
+    # snapshot. The separate Gold Star registry is consulted only to recover
+    # exact aliases for already-admitted legacy records; it must never expand
+    # the runtime candidate set by importing historical secondary records.
     canonical_payload = (
         payload
         if _CANONICAL_GOLD_STAR_REGISTRY_PATH == _REGISTRY_PATH
@@ -74,6 +77,12 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
         )
     )
     canonical_records = canonical_payload.get("records")
+    alias_payload = json.loads(
+        _GOLD_STAR_ALIAS_REGISTRY_PATH.read_text(encoding="utf-8")
+    )
+    alias_records = alias_payload.get("records")
+    if not isinstance(alias_records, list):
+        raise ValueError("Gold Star alias registry records must be a list.")
     if not isinstance(canonical_records, list):
         raise ValueError("Canonical Gold Star registry records must be a list.")
     from gold_star_quality_admission import (
@@ -109,12 +118,12 @@ def load_approved_standards() -> Dict[str, Dict[str, Any]]:
     # the legacy projection and whose capability explicitly grants exact
     # answer authority. This does not independently admit the canonical record
     # or broaden matching beyond the explicitly registered exact strings.
-    canonical_by_id = _index_canonical_records(canonical_records)
+    alias_records_by_id = _index_canonical_records(alias_records)
     for legacy_record in records:
         if not isinstance(legacy_record, dict):
             continue
         benchmark_id = str(legacy_record.get("benchmark_id") or "").strip()
-        matches = canonical_by_id.get(benchmark_id, [])
+        matches = alias_records_by_id.get(benchmark_id, [])
         if len(matches) != 1:
             continue
         canonical_record = matches[0]
