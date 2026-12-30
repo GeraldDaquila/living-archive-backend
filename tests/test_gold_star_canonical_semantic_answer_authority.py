@@ -117,8 +117,12 @@ def test_unregistered_philippines_parenting_paraphrase_does_not_resolve_frozen_a
     canonical = resolve_exact_gold_standard(
         "Why would someone choose to raise children in the Philippines when there are many societal problems (poverty, low-trust, high-power distance), as well as natural disasters (typhoons, earthquakes, volcanic eruptions)?"
     )
+    # The canonical registry explicitly registers the "anyone ... the Philippines"
+    # wording as an exact alias. Use a genuinely unregistered wording here so
+    # this negative assertion tests exact-only serving rather than contradicting
+    # owner-approved alias metadata.
     paraphrase = resolve_exact_gold_standard(
-        "Why would anyone choose to raise children in the Philippines when there are many societal problems (poverty, low-trust, high-power distance), as well as natural disasters (typhoons, earthquakes, volcanic eruptions)?"
+        "What makes raising a family in the Philippines worthwhile despite poverty, weak social trust, and natural disasters?"
     )
     assert canonical is not None
     # The approved record is explicitly exact-question-only and does not
