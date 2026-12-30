@@ -158,3 +158,46 @@ def test_all_four_recovery_baselines_satisfy_the_stronger_substantive_contract()
         assert enforce_calibration_set_two_remaining_response(
             record["query"], record["expected_response"]
         ) is None
+
+
+def test_t4_keyword_soup_fails_relational_contract():
+    weak = ("T4 Codex constitutional source text translation layer exact T4 passage "
+            "simplification omitted qualification interpretive expansion substantive contradiction "
+            "correct translation record change traceable ambiguous preserve source first translation "
+            "second application third title version surrounding context. " * 8)
+    assert enforce_t4_source_precedence_response(T4_QUESTION, weak) is not None
+
+
+def test_contradiction_keyword_soup_fails_relational_contract():
+    weak = ("meaning referent time scope context qualification exception internal source "
+            "fair reconciliation established contradiction apparent conflict unresolved provenance "
+            "counterevidence independence methods same conditions do not invent suppress erase. " * 8)
+    assert enforce_source_contradiction_response_contract(CONFLICT_QUESTION, weak) is not None
+
+
+def test_evidence_insufficiency_keyword_soup_fails_relational_contract():
+    from archive_evidence_insufficiency_contract import (
+        build_archive_evidence_insufficiency_answer,
+        enforce_archive_evidence_insufficiency_response,
+    )
+    question = ("When the Living Archive does not contain enough evidence to answer a visitor’s "
+                "question confidently, what should USE do—and what should it avoid doing?")
+    weak = ("directly establishes inference unknown retrieval search missing passage cannot be verified "
+            "invent canonical source uncertainty evidence still needed general reasoning not doctrine "
+            "answer supported failed search not proof what is known what is not known. " * 12)
+    assert enforce_archive_evidence_insufficiency_response(question, weak) is not None
+    assert enforce_archive_evidence_insufficiency_response(
+        question, build_archive_evidence_insufficiency_answer()
+    ) is None
+
+
+def test_three_remaining_contracts_preserve_canonical_baselines():
+    import json
+    from pathlib import Path
+    from archive_evidence_insufficiency_contract import enforce_archive_evidence_insufficiency_response
+    fixture = json.loads((Path(__file__).resolve().parent / "fixtures" /
+        "general-guide-calibration-set-two-gold-stars-2026-12-25.json").read_text(encoding="utf-8"))
+    records = fixture["records"]
+    assert enforce_t4_source_precedence_response(records[0]["query"], records[0]["expected_response"]) is None
+    assert enforce_source_contradiction_response_contract(records[1]["query"], records[1]["expected_response"]) is None
+    assert enforce_archive_evidence_insufficiency_response(records[5]["query"], records[5]["expected_response"]) is None
