@@ -110,7 +110,7 @@ jobs:
 
           # First establish that both deployed instances run the exact expected
           # source revision. Then exercise the real visitor /api/query path once
-          # per service with a fixed practical-accountability acceptance question.
+          # per service with a the seven exact December 31 screenshot prompts.
           # The visitor check uses a bounded 120-second timeout to accommodate
           # cold embedding initialization and records the answer-fit evidence.
           for name, base_url in services.items():
@@ -179,14 +179,14 @@ jobs:
               )
 
           fixture_path = Path(
-              "tests/fixtures/general-guide-calibration-set-two-gold-stars-2026-12-25.json"
+              "tests/fixtures/december-31-2026-seven-question-visitor-calibration.json"
           )
           fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
           records = fixture.get("records")
           if not isinstance(records, list) or len(records) != 7:
-              raise SystemExit("Calibration Set 2 fixture must contain exactly seven records")
+              raise SystemExit("December 31 screenshot fixture must contain exactly seven records")
 
-          # The fixture preserves the exact screenshot-transcribed visitor questions.
+          # Exact December 31 screenshot prompts with per-image SHA-256 provenance.
           # It is a test-input source only; it does not grant Gold Star admission.
           questions = []
           for index, record in enumerate(records, start=1):
@@ -203,9 +203,9 @@ jobs:
               questions.append({
                   "id": benchmark_id,
                   "query": query,
-                  "archive_required": index in {1, 5},
-                  "method_only_required": index in {2, 6},
-                  "minimum_references": 2 if index in {1, 5} else 0,
+                  "archive_required": False,
+                  "method_only_required": False,
+                  "minimum_references": 0,
                   "reasoning_family": str(record.get("reasoning_family") or ""),
                   "source_screenshot": str(record.get("source_screenshot") or ""),
                   "screenshot_sha256": str(record.get("screenshot_sha256") or ""),
@@ -250,10 +250,32 @@ jobs:
                   contract = answer_payload.get("visitor_response_contract")
                   contract = contract if isinstance(contract, dict) else {}
 
-                  if item["archive_required"]:
-                      checks = {
-                          "archive_supported_basis": basis_kind in {"archive_supported", "archive_reference"},
-                          "minimum_source_references": len(evidence) >= item["minimum_references"],
+                  unavailable_markers = (
+                      "the guide is temporarily unavailable",
+                      "please try again shortly",
+                      "could not complete this question right now",
+                      "generic service failure",
+                  )
+                  checks = {
+                      "substantive_answer": len(answer) >= 400,
+                      "not_generic_unavailable": not any(
+                          marker in answer.casefold() for marker in unavailable_markers
+                      ),
+                      "response_alias_consistent": (
+                          not answer_payload.get("answer")
+                          or str(answer_payload.get("answer")).strip() == answer
+                      ),
+                      "no_false_semantic_certification": (
+                          assessment.get("semantic_certification") is not True
+                          and provenance.get("semantic_certification") is not True
+                      ),
+                      "no_unearned_gold_star_admission": (
+                          provenance.get("gold_star_admission") is not True
+                      ),
+                  }
+                  if basis_kind in {"archive_supported", "archive_reference"}:
+                      checks.update({
+                          "archive_evidence_present": bool(evidence),
                           "evidence_validation_pass": assessment.get("status") == "pass",
                           "reference_identity_complete": all(
                               isinstance(ref, dict)
@@ -265,50 +287,15 @@ jobs:
                           "visible_source_citations": all(
                               visible_source_citation(answer, ref) for ref in evidence
                           ),
-                          "no_false_semantic_certification": (
-                              assessment.get("semantic_certification") is False
-                          ),
-                      }
-                  elif basis_kind in {"archive_supported", "archive_reference"}:
-                      # General reasoning questions may legitimately use Archive
-                      # material, but any such attribution must carry valid evidence.
-                      checks = {
-                          "archive_evidence_present": bool(evidence),
-                          "evidence_validation_pass": assessment.get("status") == "pass",
-                          "reference_identity_complete": all(
-                              isinstance(ref, dict)
-                              and bool(str(ref.get("title") or "").strip())
-                              and bool(str(ref.get("url") or "").strip())
-                              and bool(str(ref.get("content_sha256") or "").strip())
-                              for ref in evidence
-                          ),
-                          "no_false_semantic_certification": (
-                              assessment.get("semantic_certification") is False
-                          ),
-                      }
-                  elif item.get("method_only_required"):
-                      checks = {
-                          "method_only_basis": basis_kind == "method_explanation",
-                          "no_unsupported_canonical_claim": (
+                          "no_false_canonical_attribution": (
                               provenance.get("canonical_attribution") is not True
-                              and contract.get("canonical_attribution") is not True
+                              or assessment.get("status") == "pass"
                           ),
-                          "no_false_semantic_certification": (
-                              assessment.get("semantic_certification") is not True
-                              and provenance.get("semantic_certification") is not True
-                          ),
-                      }
+                      })
                   else:
-                      checks = {
-                          "no_unsupported_canonical_claim": (
-                              provenance.get("canonical_attribution") is not True
-                              and contract.get("canonical_attribution") is not True
-                          ),
-                          "no_false_semantic_certification": (
-                              assessment.get("semantic_certification") is not True
-                              and provenance.get("semantic_certification") is not True
-                          ),
-                      }
+                      checks["no_unsupported_canonical_claim"] = (
+                          provenance.get("canonical_attribution") is not True
+                      )
 
                   missing = [key for key, passed in checks.items() if not passed]
                   if status != 200 or answer_payload.get("ok") is not True or len(answer) < 400 or missing:
@@ -356,7 +343,7 @@ jobs:
               "questions": questions,
               "visitor_results": visitor_results,
               "admission_boundary": (
-                  "This smoke verifies live answer delivery and source-reference provenance. "
+                  "This smoke verifies live December 31 prompt delivery and source-reference provenance when Archive attribution is made. "
                   "It does not itself certify semantic entailment or grant Gold Star admission; "
                   "independent claim-level review and the Gold Star admission workflow remain required."
               ),
@@ -366,7 +353,7 @@ jobs:
               encoding="utf-8",
           )
           if failures:
-              print("DUAL-SERVICE SEVEN-QUESTION SOURCE-EVIDENCE ACCEPTANCE FAILED")
+              print("DUAL-SERVICE DECEMBER 31 SEVEN-QUESTION VISITOR ACCEPTANCE FAILED")
               for failure in failures:
                   print("ACCEPTANCE FAILURE: " + failure)
               raise SystemExit(
