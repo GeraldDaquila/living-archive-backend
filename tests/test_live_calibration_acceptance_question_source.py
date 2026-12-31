@@ -20,7 +20,8 @@ def test_live_smoke_uses_exact_seven_screenshot_questions_from_canonical_fixture
     assert '"minimum_references": 2 if index in {1, 5} else 0' in workflow
     assert '"no_false_semantic_certification"' in workflow
     assert '"visible_source_citations"' in workflow
-    assert "record.get(\"screenshot_sha256\")" in workflow\n    assert "re.fullmatch(r\"[0-9a-f]{64}\", screenshot_sha256)" in workflow
+    assert "record.get(\"screenshot_sha256\")" in workflow
+    assert "re.fullmatch(r\"[0-9a-f]{64}\", screenshot_sha256)" in workflow
     assert "questions = []" in workflow
     assert "Explain the constitutional foundations of the Living Archive" not in workflow
     assert [record["benchmark_id"] for record in records] == [
