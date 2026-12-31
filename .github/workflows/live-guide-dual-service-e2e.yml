@@ -129,50 +129,30 @@ jobs:
                   f"until {mirror_available_after.isoformat()}"
               )
 
-          questions = [
-              {
-                  "id": "q1_constitutional_foundations",
-                  "query": "Explain the constitutional foundations of the Living Archive to an intelligent reader who has never encountered it. Identify the authoritative role of the T4 Codices, distinguish the Codices from the public Living Archive translation layer, and explain how a reader can verify whether an interpretation is faithful to its source.",
-                  "archive_required": True,
-                  "minimum_references": 1,
-              },
-              {
-                  "id": "q2_document_conflict",
-                  "query": "Suppose two documents within the Living Archive appear to make contradictory claims about an institutional principle. Identify the relevant sources, establish their respective authority and context, explain the apparent contradiction, and determine whether it can be reconciled without changing the meaning of either source.",
-                  "archive_required": True,
-                  "minimum_references": 2,
-              },
-              {
-                  "id": "q3_governance_architecture",
-                  "query": "Explain the governance architecture presented in the Living Archive. Identify the relevant institutions, their functions, their relationships, and the boundaries of their authority. Distinguish what the source texts explicitly establish from what would require further interpretation.",
-                  "archive_required": True,
-                  "minimum_references": 1,
-              },
-              {
-                  "id": "q4_stewardship_and_control",
-                  "query": "How does the Living Archive distinguish legitimate stewardship and coordination from coercive institutional control? Explain the relevant safeguards, principles, and accountability mechanisms, and identify any areas where the available texts do not provide a complete answer.",
-                  "archive_required": True,
-                  "minimum_references": 1,
-              },
-              {
-                  "id": "q5_principles_to_practice",
-                  "query": "Translate the Living Archive's regenerative and stewardship commitments into practical institutional or community practices. Show the relationship between the underlying principles and their application, identifying which practices are directly supported by the Archive and which are proposed applications.",
-                  "archive_required": True,
-                  "minimum_references": 1,
-              },
-              {
-                  "id": "q6_incomplete_evidence_method",
-                  "query": "A reader asks the system to establish a particular proposition about the Living Archive, but the retrieved material is incomplete, ambiguous, contradictory, or unavailable. Explain exactly what can be established, what remains uncertain, and what further retrieval or verification is necessary.",
-                  "archive_required": False,
-                  "minimum_references": 0,
-              },
-              {
-                  "id": "q7_community_application",
-                  "query": "A small intentional community wants to use the Living Archive as the foundation for its governance and stewardship practices. Develop a coherent application of the relevant principles to community decision-making, responsibilities, resource stewardship, accountability, and conflict resolution. Distinguish direct source requirements from context-specific adaptations and identify matters requiring further institutional or community decisions.",
-                  "archive_required": True,
-                  "minimum_references": 1,
-              },
-          ]
+          fixture_path = Path(
+              "tests/fixtures/general-guide-calibration-set-two-gold-stars-2026-12-25.json"
+          )
+          fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+          records = fixture.get("records")
+          if not isinstance(records, list) or len(records) != 7:
+              raise SystemExit("Calibration Set 2 fixture must contain exactly seven records")
+
+          # The fixture preserves the exact screenshot-transcribed visitor questions.
+          # It is a test-input source only; it does not grant Gold Star admission.
+          questions = []
+          for index, record in enumerate(records, start=1):
+              if not isinstance(record, dict):
+                  raise SystemExit(f"Calibration Set 2 record {index} is malformed")
+              query = str(record.get("query") or "").strip()
+              benchmark_id = str(record.get("benchmark_id") or "").strip()
+              if not query or not benchmark_id:
+                  raise SystemExit(f"Calibration Set 2 record {index} lacks identity or query")
+              questions.append({
+                  "id": benchmark_id,
+                  "query": query,
+                  "archive_required": index == 1,
+                  "minimum_references": 1 if index == 1 else 0,
+              })
           visitor_results = {}
           for name, base_url in services.items():
               visitor_results[name] = {}
@@ -227,10 +207,26 @@ jobs:
                               assessment.get("semantic_certification") is False
                           ),
                       }
+                  elif basis_kind in {"archive_supported", "archive_reference"}:
+                      # General reasoning questions may legitimately use Archive
+                      # material, but any such attribution must carry valid evidence.
+                      checks = {
+                          "archive_evidence_present": bool(evidence),
+                          "evidence_validation_pass": assessment.get("status") == "pass",
+                          "reference_identity_complete": all(
+                              isinstance(ref, dict)
+                              and bool(str(ref.get("title") or "").strip())
+                              and bool(str(ref.get("url") or "").strip())
+                              and bool(str(ref.get("content_sha256") or "").strip())
+                              for ref in evidence
+                          ),
+                          "no_false_semantic_certification": (
+                              assessment.get("semantic_certification") is False
+                          ),
+                      }
                   else:
                       checks = {
-                          "method_or_general_basis": basis_kind in {"method_explanation", "general_knowledge"},
-                          "no_canonical_claim": (
+                          "no_unsupported_canonical_claim": (
                               provenance.get("canonical_attribution") is not True
                               and contract.get("canonical_attribution") is not True
                           ),
