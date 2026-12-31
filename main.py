@@ -11571,13 +11571,15 @@ def _canonical_discovery_search_queries(query, *, limit=2):
     )[:2]
     primary = " ".join(primary_terms).strip()
     candidates = []
+    seen_phrases = {primary} if primary else set()
     for index in range(len(meaningful) - 1):
         left, right = meaningful[index:index + 2]
         if left == right:
             continue
         phrase = f"{left} {right}"
-        if phrase == primary or phrase in candidates:
+        if phrase in seen_phrases:
             continue
+        seen_phrases.add(phrase)
         # Prefer explicit technical/source identifiers and then the most
         # informative adjacent subject pairs; preserve source order on ties.
         identifier_bonus = int(bool(re.fullmatch(r"t[0-9]+", left) or re.fullmatch(r"t[0-9]+", right)))
