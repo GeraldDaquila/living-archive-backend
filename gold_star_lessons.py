@@ -1186,6 +1186,7 @@ def _present_moment_structural_candidate(query: str) -> Optional[Dict[str, Any]]
             "known_theme": lesson["known_theme"],
             "reasoning_family": review["reasoning_family"],
             "runtime_transfer": True,
+            "discipline": review["transferable_discipline"],
             "transferable_discipline": review["transferable_discipline"],
             "abstention_boundary": review["abstention_boundary"],
         }],
