@@ -80,10 +80,8 @@ from archive_evidence_insufficiency_contract import (
     is_archive_evidence_insufficiency_question,
     enforce_archive_evidence_insufficiency_response,
 )
-from screenshot_calibration_recovery_contract import (
-    is_screenshot_calibration_question,
-    enforce_screenshot_calibration_response,
-)
+from screenshot_calibration_recovery_contract import enforce_screenshot_calibration_response
+from calibration_set_two_land_practice_evidence_contract import is_regenerative_land_practice_question
 
 from question_contrast_resolution_contract import (
     evaluate_contrast_resolution,
@@ -907,7 +905,7 @@ def apply_response_floor_boundary(
     # Re-apply the same question-specific contract here, preserving verified
     # source evidence already attached by the retrieval stage. This grants no
     # Gold Star admission or semantic certification.
-    if not exact_standard and is_screenshot_calibration_question(query) and (
+    if not exact_standard and is_regenerative_land_practice_question(query) and (
         floor_result.get("status") == "fail"
         or final_status >= 400
         or not any(str(payload.get(key) or "").strip() for key in ANSWER_KEYS)
