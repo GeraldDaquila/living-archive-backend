@@ -89,6 +89,12 @@ from t4_source_precedence_evidence_contract import (
     select_t4_source_precedence_evidence as _select_t4_source_precedence_evidence,
     build_t4_source_precedence_answer_basis as _build_t4_source_precedence_answer_basis,
 )
+from calibration_set_two_land_practice_evidence_contract import (
+    is_regenerative_land_practice_question as _is_regenerative_land_practice_question,
+    build_regenerative_land_practice_retrieval_query as _build_regenerative_land_practice_retrieval_query,
+    select_regenerative_land_practice_evidence as _select_regenerative_land_practice_evidence,
+    build_regenerative_land_practice_answer_basis as _build_regenerative_land_practice_answer_basis,
+)
 from reversible_experiment_contract import (
     apply_reversible_experiment_boundary,
     is_reversible_experiment_question,
@@ -14606,6 +14612,10 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
     if _t4_source_precedence_query and not correction_subject and not source_trace_request:
         resource_query = _t4_source_precedence_query
         print("The Guide T4 source-precedence boundary: canonical source retrieval required.")
+    _regenerative_land_practice_query = _build_regenerative_land_practice_retrieval_query(query)
+    if _regenerative_land_practice_query and not correction_subject and not source_trace_request:
+        resource_query = _regenerative_land_practice_query
+        print("The Guide regenerative-land boundary: Applied Stewardship source retrieval required.")
     # Reflexive institutional critique needs retrieval of the Archive's stated
     # worldview plus material that permits examination of assumptions, evidence,
     # limitations, and counterarguments. Preserve the visitor's original query
@@ -17793,6 +17803,21 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
         print(
             "The Guide T4 source-precedence evidence gate: "
             f"canonical_sources={len(_t4_source_evidence)}; "
+            f"basis={answer_basis.get('kind')}"
+        )
+    elif _is_regenerative_land_practice_question(query):
+        # The land-practice answer may cite the Archive only when the exact
+        # Field Guides landing page and Volume I source bodies were retrieved.
+        _land_practice_source_evidence = _select_regenerative_land_practice_evidence(
+            _evidence_documents
+        )
+        answer_basis = _build_regenerative_land_practice_answer_basis(
+            _land_practice_source_evidence
+        )
+        _evidence_documents = _land_practice_source_evidence
+        print(
+            "The Guide regenerative-land evidence gate: "
+            f"canonical_sources={len(_land_practice_source_evidence)}; "
             f"basis={answer_basis.get('kind')}"
         )
 
