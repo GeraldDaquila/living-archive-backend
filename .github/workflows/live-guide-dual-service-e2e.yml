@@ -152,6 +152,9 @@ jobs:
                   "query": query,
                   "archive_required": index == 1,
                   "minimum_references": 1 if index == 1 else 0,
+                  "reasoning_family": str(record.get("reasoning_family") or ""),
+                  "source_screenshot": str(record.get("source_screenshot") or ""),
+                  "screenshot_sha256": str(record.get("screenshot_sha256") or ""),
               })
           visitor_results = {}
           for name, base_url in services.items():
