@@ -95,6 +95,7 @@ from calibration_set_two_land_practice_evidence_contract import (
     build_regenerative_land_practice_retrieval_query as _build_regenerative_land_practice_retrieval_query,
     select_regenerative_land_practice_evidence as _select_regenerative_land_practice_evidence,
     build_regenerative_land_practice_answer_basis as _build_regenerative_land_practice_answer_basis,
+    fetch_regenerative_land_practice_evidence as _fetch_regenerative_land_practice_evidence,
 )
 from reversible_experiment_contract import (
     apply_reversible_experiment_boundary,
@@ -17817,6 +17818,10 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
         _land_practice_source_evidence = _select_regenerative_land_practice_evidence(
             _evidence_documents
         )
+        if len(_land_practice_source_evidence) != 2:
+            _land_practice_source_evidence = _fetch_regenerative_land_practice_evidence(
+                timeout=3.0
+            )
         answer_basis = _build_regenerative_land_practice_answer_basis(
             _land_practice_source_evidence
         )
