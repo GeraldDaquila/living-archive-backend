@@ -17144,7 +17144,11 @@
         "related_benchmark_ids": []
       },
       "user_approved_at": "2026-12-08",
-      "doorway_approval_evidence": "Explicit user approval on 2026-12-09; supersedes prior doorway. Keep answer+doorway identical to canonical Gold Star record to avoid duplicate registry runtime conflict."
+      "doorway_approval_evidence": "Explicit user approval on 2026-12-09; supersedes prior doorway. Keep answer+doorway identical to canonical Gold Star record to avoid duplicate registry runtime conflict.",
+      "exact_query_aliases": [
+        "Why would anyone choose to raise children in Philippines when there are many societal problems (poverty, low-trust, high-power distance), as well as natural disasters (typhoons, earthquakes, volcanic eruptions)?",
+        "Why would anyone choose to raise children in the Philippines when there are many societal problems (poverty, low-trust, high-power distance), as well as natural disasters (typhoons, earthquakes, volcanic eruptions)?"
+      ]
     },
     {
       "benchmark_id": "general-guide-autonomy-dependence-mature-interdependence-gold-star-2026-12-15",
