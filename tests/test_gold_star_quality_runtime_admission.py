@@ -40,14 +40,20 @@ def record(status="USER_APPROVED_GOLD_STANDARD", quality=None):
     return item
 
 
+def canonical_snapshot(candidate):
+    # Synthetic canonical snapshot for isolated admission-unit tests. The
+    # actual revoked registry record is still tested against the real registry.
+    return {candidate["benchmark_id"]: [candidate]}
+
+
 def test_revoked_quality_record_is_not_current_answer_authority():
     candidate = record("QUALITY_REVOKED_PENDING_REBUILD", {
         "status": "FAIL_GOLD_STAR_QUALITY_REVIEW",
         "rubric_version": "GOLD_STAR_ADAPTIVE_INTELLIGENCE_STANDARD_V2",
         "reviewed_by": "independent_quality_review",
     })
-    assert _current_quality_admitted(candidate) is False
-    assert _eligible(candidate) is False
+    assert _current_quality_admitted(candidate, canonical_snapshot(candidate)) is False
+    assert _eligible(candidate, canonical_snapshot(candidate)) is False
     assert resolve_canonical_gold_star_answer(QUERY, {"candidate": candidate}) is None
 
 
@@ -57,7 +63,7 @@ def test_failed_quality_disposition_blocks_even_if_registry_status_says_approved
         "rubric_version": "GOLD_STAR_ADAPTIVE_INTELLIGENCE_STANDARD_V2",
         "reviewed_by": "independent_quality_review",
     })
-    assert _eligible(candidate) is False
+    assert _eligible(candidate, canonical_snapshot(candidate)) is False
     assert resolve_canonical_gold_star_answer(QUERY, {"candidate": candidate}) is None
 
 
@@ -72,25 +78,26 @@ def test_pending_or_malformed_quality_review_fails_closed():
         "not-a-review",
     ):
         candidate = record(quality=quality)
-        assert _eligible(candidate) is False
+        assert _eligible(candidate, canonical_snapshot(candidate)) is False
         assert resolve_canonical_gold_star_answer(QUERY, {"candidate": candidate}) is None
 
 
 def test_unapproved_candidate_never_becomes_answer_authority():
     candidate = record("CANDIDATE_PENDING_USER_REVIEW", passed_quality())
-    assert _eligible(candidate) is False
+    assert _eligible(candidate, canonical_snapshot(candidate)) is False
     assert resolve_canonical_gold_star_answer(QUERY, {"candidate": candidate}) is None
 
 
 def test_current_independently_passed_quality_record_can_be_exactly_served():
     candidate = record(quality=passed_quality())
-    assert _current_quality_admitted(candidate) is True
-    assert _eligible(candidate) is True
+    assert _current_quality_admitted(candidate, canonical_snapshot(candidate)) is True
+    assert _eligible(candidate, canonical_snapshot(candidate)) is True
 
 
 def test_legacy_approved_record_without_v2_adjudication_remains_migratable():
     # Existing approved records predate v2 adjudication; preserve compatibility.
-    assert _eligible(record()) is True
+    candidate = record()
+    assert _eligible(candidate, canonical_snapshot(candidate)) is True
 
 
 def test_exact_general_guide_projection_does_not_resurrect_revoked_canonical_answer():
