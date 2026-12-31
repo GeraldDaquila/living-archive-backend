@@ -6384,6 +6384,17 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
                 "recovery_source": "discernment_under_overload_terminal_contract",
                 "http_status_restored": False,
             }
+            # The receipt contract binds the final answer to explicit producer
+            # provenance. This deterministic recovery must carry its own
+            # provenance before the outer response floor issues that receipt.
+            finalized["response_provenance"] = {
+                "class": "deterministic_recovery",
+                "provider": "bounded_discernment_under_overload_recovery",
+                "model": "deterministic-contract-recovery",
+                "llm_invoked": False,
+                "llm_candidate_admitted": False,
+                "quality_floor_policy": "discernment-under-overload-terminal-contract",
+            }
             finalized["discernment_under_overload_recovery"] = {
                 "status": "deterministic_recovery_applied",
                 "contract_version": overload_report.get("version"),
