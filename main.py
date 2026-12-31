@@ -22252,6 +22252,18 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 # _use_send_json. Stamp runtime provenance before privacy redaction.
                 if isinstance(safe_payload, dict):
                     safe_payload.setdefault("source_sha256", RUNTIME_SOURCE_SHA256)
+                    # Citation rendering belongs at the serialization boundary:
+                    # response-floor and calibration recovery may replace prose
+                    # after the inner composition renderer has already run.
+                    # Re-apply against the final answer/evidence pair so visible
+                    # source links cannot be lost during later floor restoration.
+                    safe_payload["response"] = _append_t4_visible_source_citations(
+                        safe_payload.get("response") or safe_payload.get("answer") or "",
+                        safe_payload.get("answer_basis"),
+                        safe_payload.get("evidence"),
+                    )
+                    if "answer" in safe_payload:
+                        safe_payload["answer"] = safe_payload["response"]
                 safe_payload = _sanitize_visitor_trace_payload(safe_payload)
 
                 # Preserve the terminal visitor payload/status after the privacy
