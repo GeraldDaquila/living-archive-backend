@@ -7,6 +7,7 @@ semantic application credit, or deterministic fallback permission.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -87,6 +88,16 @@ def validate_runtime_candidate_set(candidates: Any) -> dict[str, Any]:
         capabilities = record.get("gold_star_capabilities") if isinstance(record.get("gold_star_capabilities"), Mapping) else {}
         family = str(review.get("reasoning_family") or capabilities.get("reasoning_family") or record.get("reasoning_family") or "").strip()
         boundary = str(review.get("abstention_boundary") or capabilities.get("abstention_boundary") or record.get("abstention_boundary") or "").strip()
+        if boundary:
+            legacy_boundary_parts = re.split(r"(?<=[.!?])\\s+", boundary)
+            boundary = " ".join(
+                part.strip() for part in legacy_boundary_parts
+                if part.strip() and not re.search(
+                    r"exact (?:normalized )?question only|no (?:cross-question )?runtime/adaptive transfer is "
+                    r"(?:approved|authorized)|no active quality contribution|do not apply this answer or its reasoning to another question",
+                    part, re.IGNORECASE,
+                )
+            ).strip()
         if not family or not boundary:
             raise GoldStarRuntimeContractError(f"Canonical transfer metadata is incomplete: {benchmark_id}")
         for field, expected in (
