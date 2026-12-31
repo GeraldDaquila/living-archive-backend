@@ -207,6 +207,11 @@ jobs:
                               and bool(str(ref.get("content_sha256") or "").strip())
                               for ref in evidence
                           ),
+                          "visible_source_citations": all(
+                              str(ref.get("title") or "") in answer
+                              and str(ref.get("url") or "") in answer
+                              for ref in evidence
+                          ),
                           "no_false_semantic_certification": (
                               assessment.get("semantic_certification") is False
                           ),
