@@ -1,8 +1,8 @@
 # Calibration Set 2 — Original Screenshot Audit
 
-**Review date:** 2026-12-31  
-**Source capture date:** 2026-12-25  
-**Status:** Stage 1 repair record; not Gold Star admission  
+**Review date:** 2026-12-31
+**Source capture date:** 2026-12-25
+**Status:** Stage 1 repair record; not Gold Star admission
 **Canonical test input:** `tests/fixtures/general-guide-calibration-set-two-gold-stars-2026-12-25.json`
 
 ## Purpose
