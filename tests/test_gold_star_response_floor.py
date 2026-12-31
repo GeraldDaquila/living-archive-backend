@@ -900,3 +900,37 @@ def test_calibration_set_two_q1_q2_and_q6_recover_at_final_transport_boundary():
         assert payload["response"] == expected
         assert payload["visitor_transport_recovery"]["status"] == "recovered"
         assert payload["gold_star_v2_quality_floor"]["status"] == "pass"
+
+
+def test_screenshot_calibration_set_one_questions_three_to_five_recover_from_transport_failure():
+    """Exact visitor prompts shown in the 2026-12-31 screenshots stay answerable."""
+    from gold_star_response_floor import apply_response_floor_boundary
+    from screenshot_calibration_recovery_contract import (
+        is_screenshot_calibration_question,
+        enforce_screenshot_calibration_response,
+    )
+
+    questions = (
+        "Explain the governance architecture presented in the Living Archive. Identify the relationships, their functions, their interconnections, and the boundaries of their respective authority. Distinguish what the source texts explicitly establish from what would require further interpretation.",
+        "How does the Living Archive distinguish legitimate stewardship from coercive institutional control? Explain the relevant safeguards, principles, and accountability mechanisms, and identify any areas where the available texts do not provide a complete answer.",
+        "Translate the Living Archive's regenerative and stewardship commitments into practical institutional or community practices. Show the relationship between the underlying principles and their application, identifying which practices are directly supported by the Archive and which are proposed applications.",
+    )
+    for query in questions:
+        assert is_screenshot_calibration_question(query), query
+        expected = enforce_screenshot_calibration_response(query, "")
+        assert expected and expected["response"]
+        payload, status = apply_response_floor_boundary(
+            query,
+            {
+                "ok": False,
+                "query": query,
+                "response": "The Guide is temporarily unavailable. Please try again shortly.",
+                "error_type": "provider_exhausted",
+            },
+            503,
+        )
+        assert status == 200, query
+        assert payload["ok"] is True, query
+        assert payload["response"] == expected["response"], query
+        assert payload["visitor_transport_recovery"]["status"] == "recovered"
+        assert payload["gold_star_v2_quality_floor"]["status"] == "pass"
