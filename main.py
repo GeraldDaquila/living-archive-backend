@@ -88,6 +88,7 @@ from t4_source_precedence_evidence_contract import (
     build_t4_source_precedence_retrieval_query as _build_t4_source_precedence_retrieval_query,
     select_t4_source_precedence_evidence as _select_t4_source_precedence_evidence,
     build_t4_source_precedence_answer_basis as _build_t4_source_precedence_answer_basis,
+    fetch_t4_source_precedence_evidence as _fetch_t4_source_precedence_evidence,
 )
 from calibration_set_two_land_practice_evidence_contract import (
     is_regenerative_land_practice_question as _is_regenerative_land_practice_question,
@@ -17798,6 +17799,11 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
         # Only the exact canonical source bodies that establish the hierarchy
         # may support Archive attribution. Related doorway metadata is not evidence.
         _t4_source_evidence = _select_t4_source_precedence_evidence(_evidence_documents)
+        if len(_t4_source_evidence) != 2:
+            # Vector retrieval can return only navigation metadata or omit one
+            # exact canonical method page. Recover those fixed published pages
+            # directly, with a strict timeout and the same source-body validator.
+            _t4_source_evidence = _fetch_t4_source_precedence_evidence(timeout=3.0)
         answer_basis = _build_t4_source_precedence_answer_basis(_t4_source_evidence)
         _evidence_documents = _t4_source_evidence
         print(
