@@ -12188,15 +12188,16 @@ def _general_guide_authoritative_doorway(query, context_data, *, deadline_monoto
                             _bridge_doc["_conceptual_bridge_query"] = _bridge_query
                     fallback_docs.extend(_bridge_docs)
 
-            # Generalized recall recovery applies to every eligible inquiry,
-            # not only recognized conceptual question families. It supplements
-            # the original full-question search with a bounded number of
-            # deterministic subject-pair probes. Retrieval is broader; selection
-            # authority and every hard relevance/safety gate remain unchanged.
-            for _discovery_query in _canonical_discovery_search_queries(query):
-                fallback_docs.extend(
-                    _search_candidates(_discovery_query, limit=10)
-                )
+            # Generalized recall recovery applies to ordinary eligible
+            # inquiries, but preserves the established two-subject pathway.
+            # Direct comparisons require both subjects in one candidate;
+            # relationship questions retain their one-sided subject probes.
+            # Pair probes would add latency and alter those tested boundaries.
+            if not comparative_subjects:
+                for _discovery_query in _canonical_discovery_search_queries(query):
+                    fallback_docs.extend(
+                        _search_candidates(_discovery_query, limit=10)
+                    )
             if comparative_subjects and relationship_query:
                 # A direct comparison requires a candidate that covers both
                 # subjects, so separate one-subject searches cannot qualify and
