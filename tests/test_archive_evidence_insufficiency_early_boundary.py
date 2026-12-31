@@ -84,4 +84,3 @@ def test_non_matching_questions_are_not_captured_by_the_early_boundary():
     question = "How can an organization protect people from institutional self-interest?"
     assert not is_archive_evidence_insufficiency_question(question)
     assert enforce_archive_evidence_insufficiency_response(question, "") is None
-"
