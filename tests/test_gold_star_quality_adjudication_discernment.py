@@ -52,7 +52,7 @@ def test_new_gold_star_approval_requires_owner_final_eight_dimension_quality_pas
     for phrase in (
         "missing owner-final quality_adjudication",
         "PASS_GOLD_STAR_QUALITY_REVIEW",
-        "GOLD_STAR_ADAPTIVE_INTELLIGENCE_STANDARD_V2",
+        "GOLD_STAR_QUALITY_ADMISSION_RUBRIC_V3",
         "quality adjudication must be finalized by Gerald Daquila",
         "quality adjudication must score all eight v2 dimensions",
         "quality scores do not meet rubric v3 thresholds",
