@@ -83,6 +83,7 @@ import general_guide_composition
 from guide_doorway_registry import apply_registered_query_doorway as _apply_registered_query_doorway
 from visitor_trace_privacy import sanitize_visitor_payload as _sanitize_visitor_trace_payload
 from contextual_retrieval_subject import build_contextual_retrieval_query
+from t4_visible_source_citations import append_verified_source_citations as _append_t4_visible_source_citations
 from t4_source_precedence_evidence_contract import (
     is_t4_source_precedence_question as _is_t4_source_precedence_question,
     build_t4_source_precedence_retrieval_query as _build_t4_source_precedence_retrieval_query,
@@ -17899,6 +17900,14 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
         approved_reference_id=_approved_reference_id,
         exact_standard=_final_gold_standard is not None,
     )
+    if _is_t4_source_precedence_question(query):
+        # Source identity must be visible to the visitor when the answer is
+        # attributed to the two verified canonical method documents. This is
+        # citation rendering only; claim-level semantic certification remains false.
+        response = _append_t4_visible_source_citations(
+            response, answer_basis, _evidence_references
+        )
+
 
     payload = {
         "ok": True,
