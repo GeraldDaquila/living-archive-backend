@@ -208,7 +208,7 @@ jobs:
                               for ref in evidence
                           ),
                           "visible_source_citations": all(
-                              re.sub(r"^[^\\w]+", "", str(ref.get("title") or "")).strip() in answer
+                              re.sub(r"^[^\w]+", "", str(ref.get("title") or "")).strip() in answer
                               and str(ref.get("url") or "") in answer
                               for ref in evidence
                           ),
