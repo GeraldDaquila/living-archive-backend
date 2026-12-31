@@ -260,7 +260,8 @@ jobs:
                           ),
                           "visible_source_citations": all(
                               visible_source_citation(answer, ref) for ref in evidence
-                          ),                         "no_false_semantic_certification": (
+                          ),
+                          "no_false_semantic_certification": (
                               assessment.get("semantic_certification") is False
                           ),
                       }
