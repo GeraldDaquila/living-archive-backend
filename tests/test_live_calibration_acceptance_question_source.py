@@ -17,6 +17,7 @@ def test_live_smoke_uses_exact_seven_screenshot_questions_from_canonical_fixture
     assert "record.get(\"source_screenshot\")" in workflow
     assert '"method_only_required": index in {2, 6}' in workflow
     assert '"no_false_semantic_certification"' in workflow
+    assert '"visible_source_citations"' in workflow
     assert "record.get(\"screenshot_sha256\")" in workflow\n    assert "re.fullmatch(r\"[0-9a-f]{64}\", screenshot_sha256)" in workflow
     assert "questions = []" in workflow
     assert "Explain the constitutional foundations of the Living Archive" not in workflow
