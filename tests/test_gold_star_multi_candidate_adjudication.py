@@ -63,6 +63,20 @@ def test_active_quality_contribution_exposes_candidate_comparison_fields_only(mo
         for i in range(1, 4)
     ]
     monkeypatch.setattr(lessons, "select_lesson_candidates", lambda *args, **kwargs: candidates)
+    # This test isolates the outward comparison payload. Canonical registry identity,
+    # permissions, and metadata are exercised by the shared runtime-contract suite.
+    monkeypatch.setattr(
+        lessons,
+        "validate_runtime_candidate_set",
+        lambda items: {
+            "status": "validated",
+            "candidate_ids": [item["benchmark_id"] for item in items],
+            "candidate_count": len(items),
+            "authority_mode": "structural_guidance_only",
+            "answer_authority_granted": False,
+            "deterministic_fallback_authority_granted": False,
+        },
+    )
     result = lessons.active_quality_contribution("a question with three plausible candidates")
     assert len(result["candidates"]) == 3
     assert [x["benchmark_id"] for x in result["candidates"]] == [
