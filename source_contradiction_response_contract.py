@@ -46,7 +46,7 @@ def _has_response_requirements(response: str) -> bool:
         r"\b(?:meaning|sense|referent)\b",
         r"\b(?:time|temporal)\b.{0,180}\b(?:scope|context|condition|population)\b|\b(?:scope|context|condition|population)\b.{0,180}\b(?:time|temporal)\b",
         r"\b(?:qualif(?:y|ies|ication)|limit(?:s|ation)?|exception|condition)\b",
-        r"\b(?:within the source|inside the source|internal(?:ly)?|external expectations?|outside expectations?|external standard)\b",
+        r"\b(?:within the source|inside the source|internal(?:ly)?|same practice under the same conditions|external expectations?|outside expectations?|external standard)\b",
         r"\b(?:reconcil|fair reading|surrounding context|contextual reading)\b",
         r"\b(?:established contradiction|contradiction is established|genuine contradiction)\b",
         r"\b(?:apparent conflict|apparent contradiction|resolvable conflict|resolvable contradiction|apparent or resolvable conflict)\b",
