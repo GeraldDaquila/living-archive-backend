@@ -9,6 +9,7 @@ from source_contradiction_response_contract import (
     is_source_contradiction_method_question,
 )
 import general_guide_composition as guide
+from pathlib import Path
 
 
 T4_QUESTION = (
@@ -41,6 +42,10 @@ def test_t4_generic_abstention_is_repaired_at_output_contract():
     assert repaired is not None
     assert repaired["provider"] == "bounded_t4_source_precedence_contract"
     assert "original T4 Codex governs" in repaired["response"]
+    assert "Constitutional Retrieval Protocol" in repaired["response"]
+    assert "Living Archive Constitutional Register" in repaired["response"]
+    assert "https://geralddaquila.com/constitutional-retrieval-protocol/" in repaired["response"]
+    assert "https://geralddaquila.com/living-archive-constitutional-register/" in repaired["response"]
 
 
 def test_t4_contract_does_not_capture_unrelated_questions():
@@ -199,5 +204,31 @@ def test_three_remaining_contracts_preserve_canonical_baselines():
         "general-guide-calibration-set-two-gold-stars-2026-12-25.json").read_text(encoding="utf-8"))
     records = fixture["records"]
     assert enforce_t4_source_precedence_response(records[0]["query"], records[0]["expected_response"]) is None
+    assert [source["title"] for source in records[0]["source_evidence"]] == [
+        "Constitutional Retrieval Protocol",
+        "Living Archive Constitutional Register",
+    ]
+    assert all(source["url"].startswith("https://geralddaquila.com/") for source in records[0]["source_evidence"])
+    land_sources = records[4]["source_evidence"]
+    assert [source["title"] for source in land_sources] == [
+        "Applied Stewardship Field Guides",
+        "Volume I — Regenerative Land & Food Systems",
+    ]
+    assert "no-dig bed architecture" in records[4]["expected_response"].casefold()
+    assert "nitrogen-fixing guilds" in records[4]["expected_response"].casefold()
+    assert all(source["url"] in records[4]["expected_response"] for source in land_sources)
+    screenshot_integrity = fixture["screenshot_integrity_verification"]
+    assert screenshot_integrity["status"] == "PASS"
+    assert screenshot_integrity["verified_count"] == 7
+    assert all(item["sha256_match"] is True for item in screenshot_integrity["records"])
+    assert [item["benchmark_id"] for item in screenshot_integrity["records"]] == [
+        record["benchmark_id"] for record in records
+    ]
+    audit = (Path(__file__).resolve().parents[1] / "docs" / "qa" /
+             "CALIBRATION_SET_TWO_ORIGINAL_SCREENSHOT_AUDIT_2026-12-31.md").read_text(encoding="utf-8")
+    assert "Stage 1 repair record; not Gold Star admission" in audit
+    assert all(record["source_screenshot"] in audit for record in records)
+    assert "Subject mismatch" in audit
+    assert "Q1 and Q5 receive additional source-grounding repairs" in audit
     assert enforce_source_contradiction_response_contract(records[1]["query"], records[1]["expected_response"]) is None
     assert enforce_archive_evidence_insufficiency_response(records[5]["query"], records[5]["expected_response"]) is None
