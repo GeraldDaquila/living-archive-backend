@@ -89,3 +89,16 @@ def test_multiple_verified_archive_sources_are_rendered_for_non_t4_queries():
 
     assert result.startswith(answer + "\n\n**Sources**")
     assert result.count("](https://geralddaquila.com/") == 3
+
+
+def test_final_delivery_citation_renderer_is_idempotent():
+    answer = "Compare the two sources."
+    basis = {"kind": "archive_supported"}
+    references = [{
+        "source_type": "canonical_archive",
+        "title": "Constitutional Retrieval Protocol",
+        "url": "https://geralddaquila.com/constitutional-retrieval-protocol/",
+    }]
+    once = append_verified_source_citations(answer, basis, references)
+    twice = append_verified_source_citations(once, basis, references)
+    assert twice == once
