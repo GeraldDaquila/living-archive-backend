@@ -87,7 +87,7 @@ def _complete(response: Any) -> bool:
         r"\b(?:relationship|interaction|interplay|influence one another|affect one another)\b",
         r"\b(?:between|one another|in turn|other direction|interact)\b",
         r"\bretrieval failure is not evidence of source absence\b",
-        r"\b(?:ocr|transcription) defect\b",
+        r"\b(?:ocr(?: or transcription)?|transcription) defect\b",
         r"\bversion mismatch\b",
         r"\bexact source identity and version\b",
         r"\bsurrounding context\b",
