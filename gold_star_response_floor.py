@@ -491,7 +491,7 @@ def _requires_personal_healing_systemic_change_relationship(query: str) -> bool:
 def _personal_healing_systemic_change_recovery() -> str:
     """Reciprocal, cross-level answer; preserves bounded responsibility without substituting it for the relationship."""
     return (
-        "Personal healing and institutional or cultural change influence one another, but neither is a substitute for the other. "
+        "The relationship is reciprocal: personal healing and institutional or cultural change influence one another, but neither is a substitute for the other. "
         "Healing can help a person recognize inherited fear or shame, regulate reactions, exercise judgment, set boundaries, "
         "and relate to others with greater honesty and agency. Those changes can affect how people participate in families, "
         "communities, organizations, and public life: they may make room for dissent, repair, cooperation, and accountable action. "
