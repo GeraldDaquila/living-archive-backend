@@ -9,6 +9,7 @@ from source_contradiction_response_contract import (
     is_source_contradiction_method_question,
 )
 import general_guide_composition as guide
+from pathlib import Path
 
 
 T4_QUESTION = (
