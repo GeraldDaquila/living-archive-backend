@@ -45,7 +45,8 @@ def test_runtime_candidate_contract_accepts_canonical_candidate_and_denies_autho
         "known_theme": record["known_theme"],
         "reasoning_family": family,
         "abstention_boundary": boundary,
-        "discipline": review.get("transferable_discipline") or capabilities.get("transferable_discipline") or record.get("transferable_discipline") or record.get("transferable_lesson") or "Reviewed assertions establish a bounded reasoning discipline.",
+        "runtime_transfer": True,
+        "transferable_discipline": review.get("transferable_discipline") or capabilities.get("transferable_discipline") or record.get("transferable_discipline") or record.get("transferable_lesson") or "Reviewed assertions establish a bounded reasoning discipline.",
     }
     result = contract.validate_runtime_candidate_set([candidate])
     assert result["status"] == "validated"
@@ -78,7 +79,8 @@ def test_runtime_candidate_contract_rejects_permission_or_identity_drift(mutatio
         "known_theme": record["known_theme"],
         "reasoning_family": family,
         "abstention_boundary": boundary,
-        "discipline": review.get("transferable_discipline") or capabilities.get("transferable_discipline") or record.get("transferable_discipline") or record.get("transferable_lesson") or "Reviewed assertions establish a bounded reasoning discipline.",
+        "runtime_transfer": True,
+        "transferable_discipline": review.get("transferable_discipline") or capabilities.get("transferable_discipline") or record.get("transferable_discipline") or record.get("transferable_lesson") or "Reviewed assertions establish a bounded reasoning discipline.",
     }
     candidate.update(mutation)
     with pytest.raises(contract.GoldStarRuntimeContractError):
@@ -100,7 +102,8 @@ def test_runtime_candidate_contract_rejects_duplicate_and_unregistered_ids():
         "known_theme": record["known_theme"],
         "reasoning_family": review.get("reasoning_family") or capabilities.get("reasoning_family") or record.get("reasoning_family"),
         "abstention_boundary": review.get("abstention_boundary") or capabilities.get("abstention_boundary") or record.get("abstention_boundary"),
-        "discipline": review.get("transferable_discipline") or capabilities.get("transferable_discipline") or record.get("transferable_discipline") or record.get("transferable_lesson") or "Reviewed assertions establish a bounded reasoning discipline.",
+        "runtime_transfer": True,
+        "transferable_discipline": review.get("transferable_discipline") or capabilities.get("transferable_discipline") or record.get("transferable_discipline") or record.get("transferable_lesson") or "Reviewed assertions establish a bounded reasoning discipline.",
     }
     with pytest.raises(contract.GoldStarRuntimeContractError):
         contract.validate_runtime_candidate_set([candidate, candidate])
