@@ -11597,7 +11597,14 @@ def _wordpress_search_canonical_candidates(query, *, limit=3, deadline_monotonic
 
     # `_subject_terms` may yield a set; sort before ranking so separate Render
     # processes do not send different WordPress queries due to hash iteration order.
-    terms = sorted(set(_subject_terms(query)))
+    # Preserve short, explicit corpus identifiers such as T4. The general
+    # subject tokenizer intentionally drops short tokens, but canonical
+    # discovery must not discard a named source/version identifier.
+    technical_identifiers = {
+        token for token in re.findall(r"[a-z0-9]+", _normalize_query(query))
+        if re.fullmatch(r"t[0-9]+", token)
+    }
+    terms = sorted(set(_subject_terms(query)) | technical_identifiers)
     if not terms:
         return []
     # For conceptual questions, search with the concept being examined plus
