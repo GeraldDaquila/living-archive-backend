@@ -203,5 +203,10 @@ def test_three_remaining_contracts_preserve_canonical_baselines():
         "general-guide-calibration-set-two-gold-stars-2026-12-25.json").read_text(encoding="utf-8"))
     records = fixture["records"]
     assert enforce_t4_source_precedence_response(records[0]["query"], records[0]["expected_response"]) is None
+    assert [source["title"] for source in records[0]["source_evidence"]] == [
+        "Constitutional Retrieval Protocol",
+        "Living Archive Constitutional Register",
+    ]
+    assert all(source["url"].startswith("https://geralddaquila.com/") for source in records[0]["source_evidence"])
     assert enforce_source_contradiction_response_contract(records[1]["query"], records[1]["expected_response"]) is None
     assert enforce_archive_evidence_insufficiency_response(records[5]["query"], records[5]["expected_response"]) is None
