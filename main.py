@@ -21870,17 +21870,30 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                         and _terminal_exact_standard is None
                         and not _archive_passage_recovery_authoritative
                     ):
-                        from deterministic_answer_recovery import compose_recovery as _compose_quality_floor
+                        from gold_star_baseline import build_provider_independent_baseline as _build_quality_floor
                         from visitor_quality_floor_arbitration import choose_visitor_response as _choose_quality_floor
                         _calibration_floor = _seven_question_calibration_recovery(query)
+                        _feedback_loop_floor = general_guide_composition.feedback_loop_distinction_recovery(query)
                         if isinstance(_calibration_floor, dict) and str(_calibration_floor.get("response") or "").strip():
                             _deterministic_floor = str(_calibration_floor["response"]).strip()
                             for _field in ("answer_basis", "evidence", "evidence_validation", "recommendation", "canonical_doorway", "doorway_title", "doorway_url", "doorway_rationale"):
                                 if _field in _calibration_floor:
                                     safe_payload[_field] = _calibration_floor[_field]
                             print("The Guide final delivery boundary: calibration-family recovery selected as the deterministic quality floor.")
+                        elif isinstance(_feedback_loop_floor, dict) and str(_feedback_loop_floor.get("response") or "").strip():
+                            _deterministic_floor = str(_feedback_loop_floor["response"]).strip()
+                            for _field in ("answer_basis", "evidence", "evidence_validation", "recommendation", "canonical_doorway", "doorway_title", "doorway_url", "doorway_rationale"):
+                                if _field in _feedback_loop_floor:
+                                    safe_payload[_field] = _feedback_loop_floor[_field]
+                            print("The Guide final delivery boundary: verified feedback-loop family recovery selected as the deterministic quality floor.")
                         else:
-                            _deterministic_floor = str(_compose_quality_floor(query) or "").strip()
+                            _validated_floor = _build_quality_floor(query)
+                            _deterministic_floor = (
+                                str(_validated_floor.get("response") or "").strip()
+                                if isinstance(_validated_floor, dict)
+                                and _validated_floor.get("status") == "validated"
+                                else ""
+                            )
                         _provider_candidate = str(safe_payload.get("response") or safe_payload.get("answer") or "").strip()
                         _arbitration = _choose_quality_floor(
                             floor_response=_deterministic_floor,
@@ -21894,16 +21907,38 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                             safe_payload["response"] = _deterministic_floor
                             if "answer" in safe_payload:
                                 safe_payload["answer"] = _deterministic_floor
+                            # Keep the generic arbitration decision, but do not erase
+                            # the identity of a trusted, source-grounded specialist
+                            # recovery that supplied the selected floor.
+                            _specialist_floor_selected = (
+                                isinstance(_feedback_loop_floor, dict)
+                                and str(_feedback_loop_floor.get("response") or "").strip()
+                                == _deterministic_floor
+                            )
+                            _floor_provider = (
+                                str(_feedback_loop_floor.get("provider") or "").strip()
+                                if _specialist_floor_selected else ""
+                            )
+                            _floor_model = (
+                                str(_feedback_loop_floor.get("model") or "").strip()
+                                if _specialist_floor_selected else ""
+                            )
+                            _floor_processing = (
+                                str(_feedback_loop_floor.get("processing") or "").strip()
+                                if _specialist_floor_selected else ""
+                            )
                             safe_payload["response_provenance"] = {
                                 "class": "deterministic_recovery",
-                                "provider": "visitor_quality_floor_arbitration",
-                                "model": "deterministic-contract-recovery",
+                                "provider": _floor_provider or "visitor_quality_floor_arbitration",
+                                "model": _floor_model or "deterministic-contract-recovery",
                                 "llm_invoked": True,
                                 "llm_candidate_admitted": False,
                                 "quality_floor_policy": _arbitration.get("policy_version"),
                                 "floor_preserved": True,
                             }
-                            safe_payload["processing"] = "visitor_quality_floor_arbitration"
+                            safe_payload["processing"] = (
+                                _floor_processing or "visitor_quality_floor_arbitration"
+                            )
                             print("The Guide final delivery boundary: deterministic quality floor retained; LLM candidate lacked trusted improvement evidence.")
                         elif not _deterministic_floor:
                             safe_payload = dict(safe_payload)

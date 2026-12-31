@@ -25,7 +25,9 @@ def test_unverified_provider_answer_is_replaced_by_deterministic_floor():
     start = source.index("_provider_candidate_present = bool(")
     end = source.index("from gold_star_response_floor import apply_response_floor_boundary", start)
     block = source[start:end]
-    assert "_compose_quality_floor(query)" in block
+    assert "_build_quality_floor(query)" in block
+    assert '_validated_floor.get("status") == "validated"' in block
+    assert "feedback_loop_distinction_recovery(query)" in block
     assert "improvement_evidence=None" in block
     assert 'safe_payload["response"] = _deterministic_floor' in block
     assert "visitor_quality_floor_unavailable" in block
