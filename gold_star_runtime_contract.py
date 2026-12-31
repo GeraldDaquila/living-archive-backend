@@ -68,6 +68,7 @@ def validate_runtime_candidate_set(candidates: Any) -> dict[str, Any]:
     if len(items) > MAX_RUNTIME_CANDIDATES:
         raise GoldStarRuntimeContractError("Runtime candidate set exceeds the shared candidate limit.")
     records, reviews = _load_authority()
+    canonical_index = {benchmark_id: [record] for benchmark_id, record in records.items()}
     seen: set[str] = set()
     accepted: list[str] = []
     for item in items:
@@ -80,7 +81,9 @@ def validate_runtime_candidate_set(candidates: Any) -> dict[str, Any]:
         record = records.get(benchmark_id)
         if record is None:
             raise GoldStarRuntimeContractError(f"Runtime candidate is absent from canonical registry: {benchmark_id}")
-        if record.get("status") != "USER_APPROVED_GOLD_STANDARD" or not gold_star_quality_admitted(record):
+        if record.get("status") != "USER_APPROVED_GOLD_STANDARD" or not gold_star_quality_admitted(
+            record, canonical_index
+        ):
             raise GoldStarRuntimeContractError(f"Runtime candidate is not quality-admitted: {benchmark_id}")
         if record.get("runtime_transfer") is not True:
             raise GoldStarRuntimeContractError(f"Runtime candidate lacks cross-question transfer permission: {benchmark_id}")
