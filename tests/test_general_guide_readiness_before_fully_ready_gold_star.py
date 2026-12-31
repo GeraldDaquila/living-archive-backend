@@ -40,6 +40,7 @@ def test_readiness_gold_star_has_exact_question_only_authority_and_owner_authori
     assert record["expected_doorway"]["title"] == "Becoming Fully Human"
     assert record["expected_doorway"]["url"] == "https://geralddaquila.com/2026/10/05/the-architecture-of-human-development/"
     assert record["doorway_status"] == "VERIFIED_CANONICAL_DESTINATION"
+    assert "owner-authorized verified doorway" in record["assertions"][-1]
 
 
 def test_readiness_gold_star_matches_the_single_canonical_record():
