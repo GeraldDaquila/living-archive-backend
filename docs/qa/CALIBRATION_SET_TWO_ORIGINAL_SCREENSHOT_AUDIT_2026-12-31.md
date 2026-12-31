@@ -29,9 +29,9 @@ The fixture's top-level `screenshot_integrity_verification` object records the e
 
 The fixture's `expected_response` values are rebuilt candidate answers, not transcriptions of the screenshot responses and not approved Gold Stars. They are retained as test baselines for the seven exact question families.
 
-Q1 receives an additional source-grounding repair. The answer cites the canonical Constitutional Retrieval Protocol and Living Archive Constitutional Register, and the runtime evidence gate requires both exact canonical source bodies before it can label the answer Archive-supported. The answer does not pretend to adjudicate an unspecified Codex passage: a concrete discrepancy still requires the exact Codex and public explanation to be retrieved and compared.
+Q1 and Q5 receive additional source-grounding repairs. Q1 cites the canonical Constitutional Retrieval Protocol and Living Archive Constitutional Register, and the runtime evidence gate requires both exact canonical source bodies before it can label the answer Archive-supported. The answer does not pretend to adjudicate an unspecified Codex passage: a concrete discrepancy still requires the exact Codex and public explanation to be retrieved and compared. Q5 cites the Applied Stewardship Field Guides and Volume I — Regenerative Land & Food Systems; the runtime evidence gate requires both exact canonical source bodies before it can attribute the practice domains to the Archive. It still requires local ecological assessment rather than prescribing every listed practice to every site.
 
-Q2 and Q6 remain method-only questions. They must not be forced into false Archive attribution. Q3–Q5 and Q7 may be general answers or Archive-supported answers, but any Archive attribution must carry verified evidence and may not claim automated semantic certification.
+Q2 and Q6 remain method-only questions. They must not be forced into false Archive attribution. Q3, Q4, and Q7 may be general answers or Archive-supported answers, but any Archive attribution must carry verified evidence and may not claim automated semantic certification.
 
 ## Authority boundary
 
