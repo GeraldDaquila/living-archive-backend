@@ -65,6 +65,22 @@ def test_governance_and_community_answers_separate_source_requirements_from_infe
     assert "proposed local adaptations" in community
 
 
+def test_registered_semantic_recovery_admission_is_exact_and_question_scoped():
+    from screenshot_calibration_recovery_contract import (
+        is_registered_screenshot_calibration_recovery,
+    )
+
+    for question in QUESTIONS:
+        canonical = enforce_screenshot_calibration_response(question, "")["response"]
+        assert is_registered_screenshot_calibration_recovery(question, canonical)
+        assert not is_registered_screenshot_calibration_recovery(
+            question, canonical + " Additional unreviewed provider text."
+        )
+    assert not is_registered_screenshot_calibration_recovery(
+        "What is the weather tomorrow?", "A generic but fluent answer."
+    )
+
+
 def test_no_gold_star_or_canonical_attribution_is_granted():
     for question in QUESTIONS:
         result = enforce_screenshot_calibration_response(question, "")
