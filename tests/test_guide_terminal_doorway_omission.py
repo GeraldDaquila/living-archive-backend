@@ -161,7 +161,9 @@ def test_shared_doorway_restoration_emits_one_explicit_selection_or_omission(mon
         "rationale": "Examines how inherited assumptions shape worldview and daily decisions.",
     }
     monkeypatch.setattr(main, "_select_verified_doorway_conceptual_family", lambda _q: None)
-    monkeypatch.setattr(main, "_select_guide_node_fallback_doorway", lambda _q: selected)
+    # This route uses the independent canonical evidence selector before the
+    # legacy Guide Node fallback. Stub it so this test does not call live WordPress.
+    monkeypatch.setattr(main, "_general_guide_authoritative_doorway", lambda _q, _p: selected)
     monkeypatch.setattr(main, "_resolve_exact_guide_gold_standard", lambda _q: None)
 
     result = main._guide_restore_verified_doorway(
