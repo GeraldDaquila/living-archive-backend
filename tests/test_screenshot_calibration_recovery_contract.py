@@ -288,3 +288,75 @@ def test_healthy_non_q5_calibration_response_is_not_replaced_by_fallback():
     assert status == 200
     assert restored["response"] == good
     assert restored["answer"] == good
+
+
+
+def test_q6_evidence_limit_answer_names_distinct_failure_modes_and_resolution_steps():
+    question = QUESTIONS[5]
+    result = enforce_screenshot_calibration_response(question, "")
+    answer = result["response"].casefold()
+
+    # The answer must distinguish source absence from retrieval and processing
+    # failures, and give a usable, claim-level verification procedure.
+    for phrase in (
+        "retrieval failure is not evidence of source absence",
+        "empty search result",
+        "failed request",
+        "inaccessible page",
+        "missing or truncated chunk",
+        "ocr or transcription defect",
+        "version mismatch",
+        "exact source identity and version",
+        "surrounding context",
+        "does not support the claim attached to it",
+        "counterevidence",
+        "evidence ledger",
+        "what additional evidence would change the conclusion",
+        "narrowest conclusion",
+    ):
+        assert phrase in answer, phrase
+
+    assert len(result["response"]) >= 2000
+    assert "particular living archive proposition has been verified" in answer
+
+
+def test_q6_does_not_claim_archive_source_attribution_or_verified_absence():
+    question = QUESTIONS[5]
+    result = enforce_screenshot_calibration_response(question, "")
+    answer = result["response"].casefold()
+
+    assert "not a claim that any particular living archive proposition has been verified" in answer
+    assert "only within the collection, versions, and search scope actually checked" in answer
+    assert "retrieval failure is not evidence of source absence" in answer
+
+
+
+def test_q6_rejects_prior_generic_uncertainty_answer_and_repairs_at_contract_boundary():
+    question = QUESTIONS[5]
+    weaker_live_style_answer = (
+        "The Guide should separate what can be established from what it suggests, "
+        "what remains uncertain, and what cannot yet be assessed. State each supported "
+        "proposition narrowly and attach it to the exact source passage that supports it. "
+        "Identify any inference separately and explain why it follows. List unresolved "
+        "points and missing evidence, including missing qualifications, unavailable "
+        "documents, ambiguous terms, conflicting versions, or absent corroboration. "
+        "Do not invent material to fill these gaps with plausible language, silently "
+        "select the more convenient source, or present a synthesis as though it were "
+        "a quotation or canonical rule. The next step should be targeted retrieval: "
+        "search by exact title, distinctive phrase, source identifier, and relevant "
+        "neighboring passages; verify the document version and surrounding context; "
+        "then compare any conflicting source directly. If access still fails, report "
+        "that retrieval or verification was unsuccessful rather than declaring source "
+        "absence. The responsible answer is the narrowest conclusion the evidence "
+        "supports, a clear account of uncertainty, and a specific statement of what "
+        "further retrieval or verification would resolve it."
+    )
+
+    repaired = enforce_screenshot_calibration_response(
+        question, weaker_live_style_answer
+    )
+    assert repaired is not None
+    assert repaired["response"] != weaker_live_style_answer
+    assert "retrieval failure is not evidence of source absence" in repaired["response"].casefold()
+    assert "ocr or transcription defect" in repaired["response"].casefold()
+    assert "evidence ledger" in repaired["response"].casefold()
