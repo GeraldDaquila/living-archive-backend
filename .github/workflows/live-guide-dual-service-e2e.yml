@@ -1,6 +1,9 @@
 name: Live Guide Dual-Service Runtime Smoke
 
 on:
+  pull_request:
+    paths:
+      - ".github/workflows/live-guide-dual-service-e2e.yml"
   push:
     branches: [main]
     paths:
@@ -23,6 +26,7 @@ concurrency:
 
 jobs:
   production-smoke:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
