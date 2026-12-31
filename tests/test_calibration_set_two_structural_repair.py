@@ -208,6 +208,14 @@ def test_three_remaining_contracts_preserve_canonical_baselines():
         "Living Archive Constitutional Register",
     ]
     assert all(source["url"].startswith("https://geralddaquila.com/") for source in records[0]["source_evidence"])
+    land_sources = records[4]["source_evidence"]
+    assert [source["title"] for source in land_sources] == [
+        "Applied Stewardship Field Guides",
+        "Volume I — Regenerative Land & Food Systems",
+    ]
+    assert "no-dig bed architecture" in records[4]["expected_response"].casefold()
+    assert "nitrogen-fixing guilds" in records[4]["expected_response"].casefold()
+    assert all(source["url"] in records[4]["expected_response"] for source in land_sources)
     screenshot_integrity = fixture["screenshot_integrity_verification"]
     assert screenshot_integrity["status"] == "PASS"
     assert screenshot_integrity["verified_count"] == 7
