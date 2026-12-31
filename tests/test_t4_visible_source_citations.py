@@ -87,5 +87,5 @@ def test_multiple_verified_archive_sources_are_rendered_for_non_t4_queries():
 
     result = append_verified_source_citations(answer, basis, references)
 
-    assert result.startswith(answer + "\\n\\n**Sources**")
+    assert result.startswith(answer + "\n\n**Sources**")
     assert result.count("](https://geralddaquila.com/") == 3
