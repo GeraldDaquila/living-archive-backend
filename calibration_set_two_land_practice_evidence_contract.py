@@ -10,11 +10,15 @@ _VOLUME_I_URL = "https://geralddaquila.com/applied-stewardship/volume-i-regenera
 
 def is_regenerative_land_practice_question(question: Any) -> bool:
     text = re.sub(r"\s+", " ", str(question or "")).strip().casefold()
-    return bool(
-        re.search(r"\bregenerative land practices\b", text)
-        and re.search(r"\bcommunity\b", text)
-        and re.search(r"\b(?:actionable plan|priorities|resources)\b", text)
+    regenerative = bool(re.search(r"\bregenerative\b", text))
+    stewardship_or_land = bool(
+        re.search(r"\b(?:land|food systems?|stewardship commitments?)\b", text)
     )
+    practical_application = bool(
+        re.search(r"\b(?:institutional|community|land-based)\b", text)
+        and re.search(r"\b(?:practices?|application|implementation|actionable plan|priorities|resources)\b", text)
+    )
+    return regenerative and stewardship_or_land and practical_application
 
 
 def build_regenerative_land_practice_retrieval_query(question: Any) -> str:
