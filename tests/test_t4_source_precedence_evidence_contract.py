@@ -70,3 +70,79 @@ def test_related_doorway_or_wrong_host_cannot_establish_source_provenance():
     assert select_t4_source_precedence_evidence([wrong_host, related_only, _register()]) == []
     assert select_t4_source_precedence_evidence([wrong_same_host, related_only, _register()]) == []
     assert build_t4_source_precedence_answer_basis([wrong_host, related_only, _register()])["kind"] == "method_explanation"
+
+
+def test_bounded_wordpress_recovery_fetches_only_the_two_verified_canonical_pages(monkeypatch):
+    import json
+    from contextlib import contextmanager
+    import urllib.request
+    from t4_source_precedence_evidence_contract import fetch_t4_source_precedence_evidence
+
+    protocol_body = (
+        "<h2>Primary Constitutional Sources</h2>"
+        "<p>Dedicated constitutional codices whose principal purpose is constitutional articulation.</p>"
+        "<h2>Translation after Recovery</h2>"
+        "<p>Translation follows retrieval. It does not determine retrieval.</p>"
+    )
+    register_body = (
+        "<p>The constitutional source corpus preserves the originating constitutional texts "
+        "in their own language and context. The Constitutional Register does not replace "
+        "those writings. It provides a stable public vocabulary.</p>"
+    )
+    payloads = {
+        73044: {"status": "publish", "link": "https://geralddaquila.com/constitutional-retrieval-protocol/",
+                "title": {"rendered": "Constitutional Retrieval Protocol"},
+                "content": {"rendered": protocol_body}},
+        72846: {"status": "publish", "link": "https://geralddaquila.com/living-archive-constitutional-register/",
+                "title": {"rendered": "Living Archive Constitutional Register"},
+                "content": {"rendered": register_body}},
+    }
+    calls = []
+
+    class Response:
+        status = 200
+        def __init__(self, payload):
+            self.payload = payload
+        def read(self):
+            return json.dumps(self.payload).encode("utf-8")
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+
+    def fake_urlopen(request, timeout):
+        page_id = int(request.full_url.rsplit("/", 1)[1])
+        calls.append((request.full_url, timeout))
+        return Response(payloads[page_id])
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    evidence = fetch_t4_source_precedence_evidence(timeout=3.0)
+    assert [item["title"] for item in evidence] == [
+        "Constitutional Retrieval Protocol",
+        "Living Archive Constitutional Register",
+    ]
+    assert len(calls) == 2
+    assert all(call[1] <= 4.0 for call in calls)
+
+
+def test_bounded_wordpress_recovery_fails_closed_on_wrong_canonical_identity(monkeypatch):
+    import json
+    import urllib.request
+    from t4_source_precedence_evidence_contract import fetch_t4_source_precedence_evidence
+
+    class Response:
+        status = 200
+        def read(self):
+            return json.dumps({
+                "status": "publish",
+                "link": "https://geralddaquila.com/not-the-protocol/",
+                "title": {"rendered": "Constitutional Retrieval Protocol"},
+                "content": {"rendered": "Primary Constitutional Sources. Dedicated constitutional codices."},
+            }).encode("utf-8")
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *args, **kwargs: Response())
+    assert fetch_t4_source_precedence_evidence(timeout=3.0) == []

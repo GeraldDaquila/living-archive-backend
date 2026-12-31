@@ -162,6 +162,7 @@ jobs:
                   "screenshot_sha256": str(record.get("screenshot_sha256") or ""),
               })
           visitor_results = {}
+          failures = []
           for name, base_url in services.items():
               visitor_results[name] = {}
               for item in questions:
@@ -177,10 +178,15 @@ jobs:
                           status = response.status
                           answer_payload = json.loads(response.read().decode("utf-8"))
                   except Exception as exc:
-                      raise SystemExit(
-                          f"{name}/{item['id']}: real visitor query failed: "
-                          f"{type(exc).__name__}: {str(exc)[:240]}"
-                      )
+                      failure = {
+                          "status": None,
+                          "error": f"{type(exc).__name__}: {str(exc)[:240]}",
+                          "checks": {"visitor_query_completed": False},
+                      }
+                      visitor_results[name][item["id"]] = failure
+                      failures.append(f"{name}/{item['id']}: {failure['error']}")
+                      print(f"{name}/{item['id']}: visitor query ERROR: {failure['error']}")
+                      continue
                   answer = str(
                       answer_payload.get("response") or answer_payload.get("answer") or ""
                   ).strip()
@@ -259,13 +265,23 @@ jobs:
 
                   missing = [key for key, passed in checks.items() if not passed]
                   if status != 200 or answer_payload.get("ok") is not True or len(answer) < 400 or missing:
-                      raise SystemExit(
-                          f"{name}/{item['id']}: visitor acceptance failed: "
-                          f"status={status}, ok={answer_payload.get('ok')!r}, "
-                          f"answer_chars={len(answer)}, basis={basis_kind!r}, "
-                          f"evidence_count={len(evidence)}, missing={missing}, "
-                          f"response={answer[:1800]!r}"
+                      failure = {
+                          "status": status,
+                          "ok": answer_payload.get("ok"),
+                          "response_chars": len(answer),
+                          "answer_basis": basis_kind,
+                          "evidence_count": len(evidence),
+                          "missing_checks": missing,
+                          "response_excerpt": answer[:1800],
+                          "checks": checks,
+                      }
+                      visitor_results[name][item["id"]] = failure
+                      failures.append(
+                          f"{name}/{item['id']}: status={status}; basis={basis_kind}; "
+                          f"evidence={len(evidence)}; missing={missing}"
                       )
+                      print(f"{name}/{item['id']}: visitor acceptance FAIL: {failure}")
+                      continue
 
                   visitor_results[name][item["id"]] = {
                       "status": status,
@@ -302,6 +318,13 @@ jobs:
               json.dumps(evidence, ensure_ascii=False, indent=2),
               encoding="utf-8",
           )
+          if failures:
+              print("DUAL-SERVICE SEVEN-QUESTION SOURCE-EVIDENCE ACCEPTANCE FAILED")
+              for failure in failures:
+                  print("ACCEPTANCE FAILURE: " + failure)
+              raise SystemExit(
+                  f"{len(failures)} visitor acceptance failure(s); complete per-question evidence was retained."
+              )
           print("DUAL-SERVICE SEVEN-QUESTION SOURCE-EVIDENCE ACCEPTANCE PASSED")
           PY
 

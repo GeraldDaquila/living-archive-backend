@@ -112,3 +112,52 @@ __all__ = [
     "select_t4_source_precedence_evidence",
     "build_t4_source_precedence_answer_basis",
 ]
+
+
+def fetch_t4_source_precedence_evidence(*, timeout: float = 3.0) -> list[dict[str, Any]]:
+    """Fetch the two fixed, published canonical pages when vector retrieval misses.
+
+    The IDs, slugs, and canonical URLs are constants verified against the site's
+    published WordPress pages. No visitor-controlled URL or identifier is used.
+    This is a bounded evidence-recovery path, not a substitute for T4 passage
+    retrieval: these pages establish the hierarchy/method only.
+    """
+    import html
+    import json
+    from urllib.request import Request, urlopen
+
+    pages = (
+        (73044, "Constitutional Retrieval Protocol", _PROTOCOL_URL),
+        (72846, "Living Archive Constitutional Register", _REGISTER_URL),
+    )
+    recovered: list[dict[str, Any]] = []
+    for page_id, expected_title, expected_url in pages:
+        request = Request(
+            f"https://geralddaquila.com/wp-json/wp/v2/pages/{page_id}",
+            headers={"Accept": "application/json", "User-Agent": "LivingArchiveGuide/1.0"},
+            method="GET",
+        )
+        try:
+            with urlopen(request, timeout=max(0.5, min(float(timeout), 4.0))) as response:
+                if int(getattr(response, "status", 200)) != 200:
+                    return []
+                resource = json.loads(response.read().decode("utf-8"))
+        except Exception:
+            return []
+        if not isinstance(resource, dict) or resource.get("status") != "publish":
+            return []
+        link = str(resource.get("link") or "").strip()
+        if link.rstrip("/").casefold() != expected_url.rstrip("/").casefold():
+            return []
+        title_obj = resource.get("title")
+        title = str(title_obj.get("rendered") if isinstance(title_obj, dict) else title_obj or "").strip()
+        content_obj = resource.get("content")
+        raw_body = str(content_obj.get("rendered") if isinstance(content_obj, dict) else content_obj or "")
+        raw_body = re.sub(r"(?is)<(script|style)\b[^>]*>.*?</\1>", " ", raw_body)
+        body = re.sub(r"(?s)<[^>]+>", " ", raw_body)
+        body = re.sub(r"\s+", " ", html.unescape(body)).strip()
+        if not title or expected_title.casefold() not in title.casefold() or not body:
+            return []
+        recovered.append({"title": title, "url": link, "text": body})
+    selected = select_t4_source_precedence_evidence(recovered)
+    return selected if len(selected) == 2 else []

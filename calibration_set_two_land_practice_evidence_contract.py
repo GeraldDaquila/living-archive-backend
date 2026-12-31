@@ -99,3 +99,46 @@ __all__ = [
     "select_regenerative_land_practice_evidence",
     "build_regenerative_land_practice_answer_basis",
 ]
+
+
+def fetch_regenerative_land_practice_evidence(*, timeout: float = 3.0) -> list[dict[str, Any]]:
+    """Fetch the two fixed published Field Guide pages after a vector miss."""
+    import html
+    import json
+    from urllib.request import Request, urlopen
+
+    pages = (
+        (34192, "Applied Stewardship Field Guides", _GUIDE_URL),
+        (34195, "Volume I", _VOLUME_I_URL),
+    )
+    recovered: list[dict[str, Any]] = []
+    for page_id, expected_title, expected_url in pages:
+        request = Request(
+            f"https://geralddaquila.com/wp-json/wp/v2/pages/{page_id}",
+            headers={"Accept": "application/json", "User-Agent": "LivingArchiveGuide/1.0"},
+            method="GET",
+        )
+        try:
+            with urlopen(request, timeout=max(0.5, min(float(timeout), 4.0))) as response:
+                if int(getattr(response, "status", 200)) != 200:
+                    return []
+                resource = json.loads(response.read().decode("utf-8"))
+        except Exception:
+            return []
+        if not isinstance(resource, dict) or resource.get("status") != "publish":
+            return []
+        link = str(resource.get("link") or "").strip()
+        if link.rstrip("/").casefold() != expected_url.rstrip("/").casefold():
+            return []
+        title_obj = resource.get("title")
+        title = str(title_obj.get("rendered") if isinstance(title_obj, dict) else title_obj or "").strip()
+        content_obj = resource.get("content")
+        raw_body = str(content_obj.get("rendered") if isinstance(content_obj, dict) else content_obj or "")
+        raw_body = re.sub(r"(?is)<(script|style)\b[^>]*>.*?</\1>", " ", raw_body)
+        body = re.sub(r"(?s)<[^>]+>", " ", raw_body)
+        body = re.sub(r"\s+", " ", html.unescape(body)).strip()
+        if not title or expected_title.casefold() not in title.casefold() or not body:
+            return []
+        recovered.append({"title": title, "url": link, "text": body})
+    selected = select_regenerative_land_practice_evidence(recovered)
+    return selected if len(selected) == 2 else []
