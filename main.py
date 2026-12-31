@@ -17900,13 +17900,15 @@ def _basic_inquiry_response(query, history=None, raw_body=None, task_recovery=No
         approved_reference_id=_approved_reference_id,
         exact_standard=_final_gold_standard is not None,
     )
-    if _is_t4_source_precedence_question(query):
-        # Source identity must be visible to the visitor when the answer is
-        # attributed to the two verified canonical method documents. This is
-        # citation rendering only; claim-level semantic certification remains false.
-        response = _append_t4_visible_source_citations(
-            response, answer_basis, _evidence_references
-        )
+    # Render verified canonical Archive source identities for every answer
+    # whose evidence assessment supports Archive attribution. Restricting this
+    # to T4 source-precedence questions hid citations on other archive-supported
+    # calibration answers (including contradiction and community-application
+    # questions). The renderer remains fail-closed: it emits only verified,
+    # canonical Archive references and never upgrades semantic certification.
+    response = _append_t4_visible_source_citations(
+        response, answer_basis, _evidence_references
+    )
 
 
     payload = {

@@ -197,8 +197,11 @@ def test_compound_stewardship_question_completes_request_composition_and_recomme
     assert status == 200
     assert payload["intent"] == "TOPICAL_INQUIRY"
     assert payload["processing"] == "basic_inquiry"
-    assert payload["response"] == ANSWER
-    assert len(payload["response"].split("\n\n")) == 3
+    # Archive-supported answers now carry verified source identity at the
+    # shared visitor boundary; the composed answer remains unchanged.
+    assert payload["response"].startswith(ANSWER + "\n\n**Sources**")
+    assert "https://geralddaquila.com/workshops-advisory/" in payload["response"]
+    assert f"[{CANONICAL_TITLE}]({CANONICAL_URL})" in payload["response"]
     assert isinstance(payload.get("recommendation"), dict)
     assert payload["recommendation"]["title"] == CANONICAL_TITLE
     assert payload["recommendation"]["url"] == CANONICAL_URL
@@ -481,8 +484,13 @@ def test_supported_evidence_preserves_structured_recommendation_title_and_url(mo
     status, payload = asyncio.run(_post_query(QUERY))
 
     assert status == 200
-    assert payload["response"] == ANSWER
-    assert len(payload["response"].split("\n\n")) == 3
+    # Verified Archive citations are now appended at the shared visitor
+    # boundary. Preserve the provider answer exactly, while asserting that
+    # the additional source block is present and structured navigation
+    # fields remain separate.
+    assert payload["response"].startswith(ANSWER + "\n\n**Sources**")
+    assert "https://geralddaquila.com/workshops-advisory/" in payload["response"]
+    assert f"[{CANONICAL_TITLE}]({CANONICAL_URL})" in payload["response"]
     assert payload["recommendation"]["title"] == CANONICAL_TITLE
     assert payload["recommendation"]["url"] == CANONICAL_URL
     assert payload["recommendation"].get("rationale")
