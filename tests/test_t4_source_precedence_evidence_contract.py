@@ -61,10 +61,12 @@ def test_archive_attribution_passes_only_with_protocol_and_register_body_evidenc
 
 def test_related_doorway_or_wrong_host_cannot_establish_source_provenance():
     wrong_host = dict(_protocol(), url="https://example.org/constitutional-retrieval-protocol/")
+    wrong_same_host = dict(_protocol(), url="https://geralddaquila.com/another-protocol/")
     related_only = {
         "title": "Governance",
         "url": "https://geralddaquila.com/governance/",
         "content": "Governance is the faithful exercise of entrusted responsibility.",
     }
     assert select_t4_source_precedence_evidence([wrong_host, related_only, _register()]) == []
+    assert select_t4_source_precedence_evidence([wrong_same_host, related_only, _register()]) == []
     assert build_t4_source_precedence_answer_basis([wrong_host, related_only, _register()])["kind"] == "method_explanation"
