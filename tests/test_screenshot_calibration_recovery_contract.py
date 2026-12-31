@@ -121,3 +121,79 @@ def test_finalizer_preserves_complete_answer_when_response_alias_is_stale():
     finalized = main._guide_finalize_visitor_payload(payload, QUESTIONS[0])
     assert finalized["response"].strip() == good.strip()
     assert finalized["answer"].strip() == good.strip()
+
+
+def test_q5_regenerative_practice_prompt_uses_canonical_source_retrieval_gate():
+    from calibration_set_two_land_practice_evidence_contract import (
+        is_regenerative_land_practice_question,
+        build_regenerative_land_practice_retrieval_query,
+    )
+
+    assert is_regenerative_land_practice_question(QUESTIONS[4])
+    retrieval_query = build_regenerative_land_practice_retrieval_query(QUESTIONS[4])
+    assert "Applied Stewardship Field Guides" in retrieval_query
+    assert "Volume I Regenerative Land" in retrieval_query
+
+    # The Q5-only source gate must not capture the other six frozen prompts.
+    assert all(
+        not is_regenerative_land_practice_question(question)
+        for index, question in enumerate(QUESTIONS)
+        if index != 4
+    )
+
+
+def test_q5_shared_response_floor_restores_source_grounded_answer_after_503():
+    from gold_star_response_floor import apply_response_floor_boundary
+    from gold_star_evidence_validation import build_evidence_assessment
+    from calibration_set_two_land_practice_evidence_contract import (
+        build_regenerative_land_practice_answer_basis,
+    )
+
+    question = QUESTIONS[4]
+    documents = [
+        {
+            "title": "🌿Applied Stewardship Field Guides",
+            "url": "https://geralddaquila.com/applied-stewardship/applied-stewardship2/",
+            "content": (
+                "Research-informed guidance that communities can thoughtfully adapt "
+                "to their own landscapes, climates, cultures, and circumstances. "
+                "The guides translate stewardship principles into practical guidance "
+                "for cultivating resilient land-based communities."
+            ),
+        },
+        {
+            "title": "📗 Volume I — Regenerative Land & Food Systems",
+            "url": "https://geralddaquila.com/applied-stewardship/volume-i-regenerative-land-food-systems/",
+            "content": (
+                "Soil regeneration and compost system design; no-dig bed architecture "
+                "and garden layout; companion planting and biodiversity integration; "
+                "ecological nutrient cycling; nitrogen-fixing guild systems; "
+                "seasonal rotation planning."
+            ),
+        },
+    ]
+    basis = build_regenerative_land_practice_answer_basis(documents)
+    assert basis["kind"] == "archive_supported"
+    response = enforce_screenshot_calibration_response(question, "")["response"]
+    evidence, assessment = build_evidence_assessment(question, response, basis, documents)
+
+    payload = {
+        "ok": False,
+        "query": question,
+        "intent": "TOPICAL_INQUIRY",
+        "response": "The Guide is temporarily unavailable. Please try again shortly.",
+        "answer": "The Guide is temporarily unavailable. Please try again shortly.",
+        "answer_basis": basis,
+        "evidence": evidence,
+        "evidence_validation": assessment,
+        "error_type": "provider_exhausted",
+        "retryable": True,
+    }
+    restored, status = apply_response_floor_boundary(question, payload, 503, exact_standard=False)
+    assert status == 200
+    assert restored["ok"] is True
+    assert restored["response"] == restored["answer"]
+    assert "no-dig bed architecture" in restored["response"].casefold()
+    assert "proposed applications" in restored["response"].casefold()
+    assert restored["response_provenance"]["gold_star_admission"] is False
+    assert restored["visitor_transport_recovery"]["status"] == "recovered"
