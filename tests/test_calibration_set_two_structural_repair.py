@@ -215,5 +215,11 @@ def test_three_remaining_contracts_preserve_canonical_baselines():
     assert [item["benchmark_id"] for item in screenshot_integrity["records"]] == [
         record["benchmark_id"] for record in records
     ]
+    audit = (Path(__file__).resolve().parents[1] / "docs" / "qa" /
+             "CALIBRATION_SET_TWO_ORIGINAL_SCREENSHOT_AUDIT_2026-12-31.md").read_text(encoding="utf-8")
+    assert "Stage 1 repair record; not Gold Star admission" in audit
+    assert all(record["source_screenshot"] in audit for record in records)
+    assert "Subject mismatch" in audit
+    assert "Q1 receives an additional source-grounding repair" in audit
     assert enforce_source_contradiction_response_contract(records[1]["query"], records[1]["expected_response"]) is None
     assert enforce_archive_evidence_insufficiency_response(records[5]["query"], records[5]["expected_response"]) is None
