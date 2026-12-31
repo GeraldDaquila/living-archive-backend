@@ -47,6 +47,10 @@ def append_verified_source_citations(
             valid_url = False
         if not title or not valid_url or url in seen:
             continue
+        # The shared renderer can run at both composition and final delivery.
+        # Do not duplicate a citation already present in the current answer.
+        if url in answer:
+            continue
         seen.add(url)
         # Titles are source metadata, not Markdown syntax.
         safe_title = title.replace("[", "(").replace("]", ")")
