@@ -30,34 +30,42 @@ def build_archive_evidence_insufficiency_answer() -> str:
     return (
         "When the Living Archive does not contain enough verified evidence to answer a "
         "question confidently, USE should make the limit visible rather than manufacture "
-        "certainty. It should separate what the retrieved material directly establishes, "
-        "what can reasonably be inferred, what remains unknown, and whether the apparent "
-        "gap is in the Archive itself or only in the material retrieved for this request. "
-        "A failed search or missing result is not proof that the Archive contains no relevant "
-        "source, and absence of evidence is not automatically evidence of absence. The "
-        "relationship between these evidence states matters: a retrieval failure limits what "
-        "can be said about the material found, while a verified source gap limits what the "
-        "Archive itself can presently support. These conditions must not be treated as "
-        "interchangeable, because one does not establish the other.\n\n"
-        "USE should then state the narrowest conclusion the available evidence supports, "
-        "identify the specific missing passage, source, qualification, or corroboration that "
-        "prevents a stronger answer, and explain what would be needed to resolve the question. "
-        "If the question depends on a particular Codex or canonical text, retrieve and inspect "
-        "that exact source before making an Archive-specific claim. If the relevant material "
-        "cannot be accessed or verified, say so plainly. Ask one focused clarification only "
-        "when it would materially help locate or interpret the evidence.\n\n"
-        "It should avoid inventing sources, quotations, locators, doctrines, or consensus; "
-        "silently filling gaps with plausible-sounding LLM synthesis; presenting an inference "
-        "as a canonical statement; treating search failure as proof of source absence; or "
-        "returning a generic rephrase error when it can explain the limitation. LLM-generated "
-        "analysis may organize or clarify a validated evidence base, but it is not Archive doctrine "
-        "and cannot raise the evidence status of an unsupported claim. USE should answer the parts "
-        "the evidence supports and identify the parts it cannot responsibly answer. State what is "
-        "known, what is not known, and why the distinction matters. The responsible response is "
-        "a bounded answer, "
-        "a transparent statement of uncertainty, and a traceable path to the evidence still needed."
+        "certainty. It must distinguish four states: what a retrieved passage directly "
+        "establishes; what the passage supports only as an interpretation or hypothesis; "
+        "what remains unresolved because evidence is incomplete, ambiguous, or contradictory; "
+        "and what could not be retrieved or verified. These states are not interchangeable. "
+        "A retrieval failure is not evidence of source absence, and a missing search result "
+        "does not prove that the Archive contains no relevant source. A source-absence claim "
+        "is justified only after a defined collection and version scope has actually been "
+        "searched and the search method and limits are recorded.\\n\\n"
+        "Before concluding that evidence is missing, diagnose the retrieval path. An empty "
+        "search result, failed request, inaccessible page, missing or truncated chunk, OCR "
+        "or transcription defect, and version mismatch are different failure modes. Check "
+        "the exact source identity and version, inspect the full passage and its surrounding "
+        "context, and verify that the cited passage supports the specific claim attached to "
+        "it rather than merely discussing an adjacent topic. Preserve limiting words, "
+        "conditions, exceptions, actors, and time boundaries. Search for counterevidence "
+        "and competing versions before presenting a synthesis. If sources conflict, state "
+        "the incompatible claims and their provenance; do not average them or invent a "
+        "reconciliation.\\n\\n"
+        "For every material proposition, keep an evidence ledger: what is directly "
+        "established; what is inferred or interpreted; what is contradicted or unresolved; "
+        "what could not be retrieved or verified; and what additional evidence would change "
+        "the conclusion. State the collection, versions, and search scope actually checked. "
+        "Then give the narrowest conclusion the evidence supports, identify the specific "
+        "missing passage, qualification, source, or corroboration, and name the next "
+        "verification step. If a useful general explanation is possible, label it as general "
+        "reasoning rather than Archive doctrine. If the question depends on a particular "
+        "Codex or canonical text, retrieve and inspect that exact source before making an "
+        "Archive-specific claim.\\n\\n"
+        "USE should avoid inventing sources, quotations, locators, doctrines, or consensus; "
+        "silently filling gaps with plausible-sounding synthesis; presenting an inference "
+        "as a canonical statement; treating retrieval failure as proof of source absence; "
+        "or refusing the whole question when a supported part can still be answered. If "
+        "material evidence remains unavailable, say plainly what is uncertain and what "
+        "cannot yet be verified. The responsible response is a bounded answer, a transparent "
+        "account of uncertainty, and a traceable path to the evidence still needed."
     )
-
 
 def _complete(response: Any) -> bool:
     text = re.sub(r"\s+", " ", str(response or "")).strip().casefold()
@@ -78,6 +86,14 @@ def _complete(response: Any) -> bool:
         # Require an actual relational explanation, not just boundary keywords.
         r"\b(?:relationship|interaction|interplay|influence one another|affect one another)\b",
         r"\b(?:between|one another|in turn|other direction|interact)\b",
+        r"\\bretrieval failure is not evidence of source absence\\b",
+        r"\\b(?:ocr|transcription) defect\\b",
+        r"\\bversion mismatch\\b",
+        r"\\bexact source identity and version\\b",
+        r"\\bsurrounding context\\b",
+        r"\\bcounterevidence\\b",
+        r"\\bevidence ledger\\b",
+        r"\\bsearch scope\\b",
     )
     return len(text) >= 650 and all(re.search(pattern, text) for pattern in checks)
 
