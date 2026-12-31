@@ -1400,16 +1400,12 @@ def _guide_enforce_terminal_doorway_policy(payload, query):
         exact_standard is None
         and _is_transparency_trust_relational_synthesis_question(query)
     )
-    answerability_recovery_omission = (
-        safe.get("doorway_selection_source") == "layered_answerability_recovery"
-        and safe.get("navigation_suppressed_by_task_contract") is True
-    )
-    # Provider/recovery omission text is advisory, not a terminal routing decision.
-    # The shared boundary must still attempt canonical retrieval and the approved
-    # Guide Node registry before deciding that no relevant continuation exists.
+    # Provider and answerability-recovery omission metadata is advisory, not
+    # a terminal routing decision. Answer repair establishes answerability only;
+    # it must not suppress the independent shared doorway-selection contract.
     # Reviewed standards, explicit visitor requests, and the bounded no-doorway
-    # relational-synthesis contract are terminal exceptions.
-    if reviewed_omission or explicit_no_doorway or unmapped_relational_synthesis or answerability_recovery_omission:
+    # relational-synthesis contract remain the only terminal exceptions here.
+    if reviewed_omission or explicit_no_doorway or unmapped_relational_synthesis:
         # Clear every public doorway alias together. Leaving even one populated
         # field allows a frontend renderer or compatibility path to resurrect
         # the same recommendation under a different field name.
