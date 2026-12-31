@@ -129,80 +129,159 @@ jobs:
                   f"until {mirror_available_after.isoformat()}"
               )
 
-          visitor_query = (
-              "What practical mechanisms help organizations turn ethical commitments "
-              "into accountable decisions?"
-          )
-          required_markers = {
-              "decision_criteria": "decision criteria",
-              "decision_protocol": "decision protocol",
-              "decision_register": "decision register",
-              "accountability_owner": "who is responsible",
-              "conflict_disclosure": "conflicts of interest",
-              "affected_parties": "affected parties",
-              "appeal_channel": "appeal",
-              "audit": "audit",
-              "corrective_action": "corrective action",
-              "remedy": "remedy",
-          }
+          questions = [
+              {
+                  "id": "q1_constitutional_foundations",
+                  "query": "Explain the constitutional foundations of the Living Archive to an intelligent reader who has never encountered it. Identify the authoritative role of the T4 Codices, distinguish the Codices from the public Living Archive translation layer, and explain how a reader can verify whether an interpretation is faithful to its source.",
+                  "archive_required": True,
+                  "minimum_references": 1,
+              },
+              {
+                  "id": "q2_document_conflict",
+                  "query": "Suppose two documents within the Living Archive appear to make contradictory claims about an institutional principle. Identify the relevant sources, establish their respective authority and context, explain the apparent contradiction, and determine whether it can be reconciled without changing the meaning of either source.",
+                  "archive_required": True,
+                  "minimum_references": 2,
+              },
+              {
+                  "id": "q3_governance_architecture",
+                  "query": "Explain the governance architecture presented in the Living Archive. Identify the relevant institutions, their functions, their relationships, and the boundaries of their authority. Distinguish what the source texts explicitly establish from what would require further interpretation.",
+                  "archive_required": True,
+                  "minimum_references": 1,
+              },
+              {
+                  "id": "q4_stewardship_and_control",
+                  "query": "How does the Living Archive distinguish legitimate stewardship and coordination from coercive institutional control? Explain the relevant safeguards, principles, and accountability mechanisms, and identify any areas where the available texts do not provide a complete answer.",
+                  "archive_required": True,
+                  "minimum_references": 1,
+              },
+              {
+                  "id": "q5_principles_to_practice",
+                  "query": "Translate the Living Archive's regenerative and stewardship commitments into practical institutional or community practices. Show the relationship between the underlying principles and their application, identifying which practices are directly supported by the Archive and which are proposed applications.",
+                  "archive_required": True,
+                  "minimum_references": 1,
+              },
+              {
+                  "id": "q6_incomplete_evidence_method",
+                  "query": "A reader asks the system to establish a particular proposition about the Living Archive, but the retrieved material is incomplete, ambiguous, contradictory, or unavailable. Explain exactly what can be established, what remains uncertain, and what further retrieval or verification is necessary.",
+                  "archive_required": False,
+                  "minimum_references": 0,
+              },
+              {
+                  "id": "q7_community_application",
+                  "query": "A small intentional community wants to use the Living Archive as the foundation for its governance and stewardship practices. Develop a coherent application of the relevant principles to community decision-making, responsibilities, resource stewardship, accountability, and conflict resolution. Distinguish direct source requirements from context-specific adaptations and identify matters requiring further institutional or community decisions.",
+                  "archive_required": True,
+                  "minimum_references": 1,
+              },
+          ]
           visitor_results = {}
           for name, base_url in services.items():
-              payload = json.dumps({"query": visitor_query}, ensure_ascii=False).encode("utf-8")
-              request = urllib.request.Request(
-                  base_url + "/api/query",
-                  data=payload,
-                  headers={"Content-Type": "application/json", "Accept": "application/json"},
-                  method="POST",
-              )
-              try:
-                  with urllib.request.urlopen(request, timeout=120) as response:
-                      status = response.status
-                      answer_payload = json.loads(response.read().decode("utf-8"))
-              except Exception as exc:
-                  raise SystemExit(
-                      f"{name}: real visitor query failed: {type(exc).__name__}: {str(exc)[:240]}"
+              visitor_results[name] = {}
+              for item in questions:
+                  payload = json.dumps({"query": item["query"]}, ensure_ascii=False).encode("utf-8")
+                  request = urllib.request.Request(
+                      base_url + "/api/query",
+                      data=payload,
+                      headers={"Content-Type": "application/json", "Accept": "application/json"},
+                      method="POST",
                   )
-              answer = str(
-                  answer_payload.get("response") or answer_payload.get("answer") or ""
-              ).strip()
-              normalized_answer = answer.casefold()
-              checks = {
-                  key: marker in normalized_answer
-                  for key, marker in required_markers.items()
-              }
-              missing = [key for key, passed in checks.items() if not passed]
-              if status != 200 or answer_payload.get("ok") is not True or len(answer) < 500 or missing:
-                  raise SystemExit(
-                      f"{name}: visitor acceptance failed: "
-                      f"status={status}, ok={answer_payload.get('ok')!r}, "
-                      f"answer_chars={len(answer)}, missing={missing}, "
-                      f"response={answer[:1600]!r}"
+                  try:
+                      with urllib.request.urlopen(request, timeout=120) as response:
+                          status = response.status
+                          answer_payload = json.loads(response.read().decode("utf-8"))
+                  except Exception as exc:
+                      raise SystemExit(
+                          f"{name}/{item['id']}: real visitor query failed: "
+                          f"{type(exc).__name__}: {str(exc)[:240]}"
+                      )
+                  answer = str(
+                      answer_payload.get("response") or answer_payload.get("answer") or ""
+                  ).strip()
+                  basis = answer_payload.get("answer_basis")
+                  basis_kind = basis.get("kind") if isinstance(basis, dict) else None
+                  evidence = answer_payload.get("evidence")
+                  evidence = evidence if isinstance(evidence, list) else []
+                  assessment = answer_payload.get("evidence_validation")
+                  assessment = assessment if isinstance(assessment, dict) else {}
+                  provenance = answer_payload.get("response_provenance")
+                  provenance = provenance if isinstance(provenance, dict) else {}
+                  contract = answer_payload.get("visitor_response_contract")
+                  contract = contract if isinstance(contract, dict) else {}
+
+                  if item["archive_required"]:
+                      checks = {
+                          "archive_supported_basis": basis_kind in {"archive_supported", "archive_reference"},
+                          "minimum_source_references": len(evidence) >= item["minimum_references"],
+                          "evidence_validation_pass": assessment.get("status") == "pass",
+                          "reference_identity_complete": all(
+                              isinstance(ref, dict)
+                              and bool(str(ref.get("title") or "").strip())
+                              and bool(str(ref.get("url") or "").strip())
+                              and bool(str(ref.get("content_sha256") or "").strip())
+                              for ref in evidence
+                          ),
+                          "not_deterministic_method_recovery": (
+                              provenance.get("class") != "deterministic_recovery"
+                              and contract.get("status") != "deterministic_recovery_applied"
+                          ),
+                          "no_false_semantic_certification": (
+                              assessment.get("semantic_certification") is False
+                          ),
+                      }
+                  else:
+                      checks = {
+                          "method_or_general_basis": basis_kind in {"method_explanation", "general_knowledge"},
+                          "no_canonical_claim": (
+                              provenance.get("canonical_attribution") is not True
+                              and contract.get("canonical_attribution") is not True
+                          ),
+                      }
+
+                  missing = [key for key, passed in checks.items() if not passed]
+                  if status != 200 or answer_payload.get("ok") is not True or len(answer) < 400 or missing:
+                      raise SystemExit(
+                          f"{name}/{item['id']}: visitor acceptance failed: "
+                          f"status={status}, ok={answer_payload.get('ok')!r}, "
+                          f"answer_chars={len(answer)}, basis={basis_kind!r}, "
+                          f"evidence_count={len(evidence)}, missing={missing}, "
+                          f"response={answer[:1800]!r}"
+                      )
+
+                  visitor_results[name][item["id"]] = {
+                      "status": status,
+                      "ok": answer_payload.get("ok"),
+                      "request_id": answer_payload.get("request_id"),
+                      "request_correlation_id": answer_payload.get("request_correlation_id"),
+                      "response_chars": len(answer),
+                      "answer_basis": basis_kind,
+                      "evidence": evidence,
+                      "evidence_validation": assessment,
+                      "response_provenance": provenance,
+                      "visitor_response_contract": contract,
+                      "checks": checks,
+                      "response": answer,
+                  }
+                  print(
+                      f"{name}/{item['id']}: real visitor acceptance PASS: "
+                      f"chars={len(answer)}; basis={basis_kind}; "
+                      f"evidence={len(evidence)}; checks={checks}"
                   )
-              visitor_results[name] = {
-                  "status": status,
-                  "ok": answer_payload.get("ok"),
-                  "request_id": answer_payload.get("request_id"),
-                  "request_correlation_id": answer_payload.get("request_correlation_id"),
-                  "response_chars": len(answer),
-                  "checks": checks,
-                  "response": answer,
-              }
-              print(
-                  f"{name}: real visitor acceptance PASS: "
-                  f"chars={len(answer)}; checks={checks}"
-              )
 
           evidence = {
               "expected_commit": expected_commit,
               "runtime_observations": observations,
-              "question": visitor_query,
+              "questions": questions,
               "visitor_results": visitor_results,
+              "admission_boundary": (
+                  "This smoke verifies live answer delivery and source-reference provenance. "
+                  "It does not itself certify semantic entailment or grant Gold Star admission; "
+                  "independent claim-level review and the Gold Star admission workflow remain required."
+              ),
           }
           Path("visitor-answer-acceptance.json").write_text(
               json.dumps(evidence, ensure_ascii=False, indent=2),
               encoding="utf-8",
           )
-          print("DUAL-SERVICE REAL VISITOR ANSWER ACCEPTANCE PASSED")
+          print("DUAL-SERVICE SEVEN-QUESTION SOURCE-EVIDENCE ACCEPTANCE PASSED")
           PY
 
       - name: Upload real visitor answer acceptance evidence
