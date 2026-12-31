@@ -928,7 +928,13 @@ def apply_response_floor_boundary(
             recovery_payload["failure_kind"] = None
             recovery_payload["retryable"] = False
             recovery_payload["processing"] = "screenshot_calibration_final_boundary_recovery"
-            recovery_payload.pop("evidence_validation", None)
+            # Keep the already-built source-provenance assessment with its
+            # verified evidence references. The assessment validates source
+            # identity/provenance (not semantic entailment); dropping it here
+            # makes an otherwise source-grounded recovery fail closed because
+            # the final floor correctly refuses an archive basis without its
+            # matching assessment. General-knowledge recoveries carry no
+            # archive basis/evidence and remain not_applicable at this gate.
             recovery_payload["response_provenance"] = {
                 "class": "deterministic_recovery",
                 "provider": screenshot_repair.get("provider") or "screenshot_calibration_bounded_recovery_contract",
