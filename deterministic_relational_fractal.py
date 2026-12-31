@@ -31,6 +31,7 @@ _SIGNAL_PATTERNS = (
     (re.compile(r"\b(?:chores|housework|workload|responsibilit\w*|doing all the work|"
                 r"carry(?:ing)? (?:the )?load)\b", re.I), "workload"),
     (re.compile(r"\b(?:listen\w*|hear(?:ing)? me|unheard|dismiss\w*|ignore\w*)\b", re.I), "being heard"),
+    (re.compile(r"\b(?:i|we)\s+(?:want|need|wish|hope)\s+to\s+be\s+understood\b|\b(?:i|we)\s+(?:need|want)\s+(?:clear\s+)?boundaries\b", re.I), "boundaries and being understood"),
     (re.compile(r"\b(?:effort|one[- ]sided|reciprocat\w*|mutual|overgiv\w*|"
                 r"giving more|unbalanced|imbalance)\b", re.I), "mutual effort"),
 )
@@ -101,6 +102,19 @@ def compose_relational_fractal(query):
         inquiry = (
             "Just before this pattern takes over, what is the first thing each of you seems to be "
             "trying to get across?"
+        )
+    elif "boundaries and being understood" in signal_set:
+        implication = (
+            "Wanting to be understood and needing boundaries can coexist; a boundary describes what you can "
+            "participate in or sustain, rather than deciding the other person's motives."
+        )
+        stake = (
+            "The human stake is whether the friendship can make room for your experience and your limits "
+            "without requiring you to abandon either one."
+        )
+        inquiry = (
+            "What is one specific interaction where you most need a boundary, and what would you want "
+            "your friend to understand about it?"
         )
     elif "being heard" in signal_set:
         implication = (
