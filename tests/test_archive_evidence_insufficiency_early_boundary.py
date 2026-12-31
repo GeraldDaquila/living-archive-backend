@@ -45,29 +45,39 @@ def test_evidence_insufficiency_is_resolved_before_provider_or_retrieval_routing
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
         and node.name == "_basic_inquiry_response"
     )
-    calls = [
+
+    # The evidence-insufficiency contract is evaluated at the start of the
+    # endpoint. A matching request is converted to a deterministic payload and
+    # returned from that branch, so the ordinary provider/retrieval pipeline
+    # below it is unreachable for this question. Do not require provider calls
+    # to be direct children of this endpoint: routing is delegated by the
+    # ordinary path and has changed across refactors.
+    early_call = next(
         node for node in ast.walk(endpoint)
         if isinstance(node, ast.Call)
         and isinstance(node.func, ast.Name)
-    ]
-    # The visitor boundary is now routed through the shared response-contract
-    # pipeline, rather than calling the family-specific recovery function
-    # directly. Assert the actual pre-retrieval dispatch contract and its order.
-    early_call = next(
-        node for node in calls
-        if node.func.id == "evaluate_response_contract"
+        and node.func.id == "evaluate_response_contract"
     )
     early_gate = next(
-        node for node in calls
-        if node.func.id == "is_pre_retrieval_method_recovery"
+        node for node in ast.walk(endpoint)
+        if isinstance(node, ast.If)
+        and isinstance(node.test, ast.Call)
+        and isinstance(node.test.func, ast.Name)
+        and node.test.func.id == "is_pre_retrieval_method_recovery"
     )
-    provider_calls = [
-        node for node in calls
-        if node.func.id in {"route_with_model_bank", "fetch_archive_context"}
-    ]
-    assert provider_calls
     assert early_call.lineno < early_gate.lineno
-    assert early_gate.lineno < min(node.lineno for node in provider_calls)
+
+    branch_calls = [
+        node for statement in early_gate.body
+        for node in ast.walk(statement)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+    ]
+    assert any(node.func.id == "apply_response_contract_to_payload" for node in branch_calls)
+    assert any(isinstance(node, ast.Return) for statement in early_gate.body for node in ast.walk(statement))
+    assert not any(
+        node.func.id in {"route_with_model_bank", "fetch_archive_context"}
+        for node in branch_calls
+    )
 
 
 def test_non_matching_questions_are_not_captured_by_the_early_boundary():
