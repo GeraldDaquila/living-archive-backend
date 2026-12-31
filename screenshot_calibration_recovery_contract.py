@@ -103,7 +103,7 @@ _RECORDS = {
             (r"\becological nutrient cycling\b",),
             (r"\bnitrogen-fixing guild systems\b",),
             (r"\bseasonal rotation planning\b",),
-            (r"\badapt(?:ed|ation)? to (?:their )?own landscapes\b", r"\blocal ecological conditions\b"),
+            (r"\badapt(?:ed)?(?: that guidance)? to (?:their )?own landscapes\b", r"\blocal ecological conditions\b"),
         ),
         "response": (
             "The Living Archive's regenerative and stewardship commitments should be translated into practice without confusing a principle stated by a source with an institutional arrangement proposed to express it. The Applied Stewardship Field Guides state that their role is to translate stewardship principles into practical guidance for regenerative communities, while allowing communities to adapt that guidance to their own landscapes, climates, cultures, and circumstances. That adaptation boundary matters: the Archive does not prescribe one universal operating model for every place.\n\n"
