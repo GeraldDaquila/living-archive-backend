@@ -111,20 +111,24 @@ def test_exact_approved_answer_precedes_semantic_ranker(monkeypatch):
     assert result["match_type"] == "exact"
 
 
-def test_unregistered_philippines_parenting_paraphrase_does_not_resolve_frozen_answer():
+def test_registered_philippines_parenting_aliases_resolve_but_unregistered_paraphrase_does_not():
     from general_guide_gold_standards import resolve_exact_gold_standard
 
     canonical = resolve_exact_gold_standard(
         "Why would someone choose to raise children in the Philippines when there are many societal problems (poverty, low-trust, high-power distance), as well as natural disasters (typhoons, earthquakes, volcanic eruptions)?"
     )
-    paraphrase = resolve_exact_gold_standard(
+    registered_alias = resolve_exact_gold_standard(
         "Why would anyone choose to raise children in the Philippines when there are many societal problems (poverty, low-trust, high-power distance), as well as natural disasters (typhoons, earthquakes, volcanic eruptions)?"
     )
+    unregistered_paraphrase = resolve_exact_gold_standard(
+        "Why would anyone decide to raise a family in the Philippines despite its societal problems and natural-disaster risks?"
+    )
     assert canonical is not None
-    # The approved record is explicitly exact-question-only and does not
-    # register this wording as an exact alias. A paraphrase must abstain.
     assert canonical["gold_star_capabilities"]["exact_question_only_serving"] is True
-    assert paraphrase is None
+    assert registered_alias is not None
+    assert registered_alias["benchmark_id"] == canonical["benchmark_id"]
+    assert registered_alias["expected_response"] == canonical["expected_response"]
+    assert unregistered_paraphrase is None
 
 
 def test_exact_query_only_record_is_excluded_from_semantic_candidate_pool(monkeypatch):
