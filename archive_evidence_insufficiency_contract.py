@@ -72,7 +72,7 @@ def _complete(response: Any) -> bool:
     checks = (
         r"\b(?:directly establishes|established)\b",
         r"\b(?:inference|infer)\w*\b",
-        r"\bunknown\b",
+        r"\b(?:unknown|not known)\b",
         r"\b(?:retriev|search)\w*\b",
         r"\b(?:missing passage|missing source|missing evidence|specific missing)\b",
         r"\b(?:cannot be accessed|cannot be verified|not verified|say so plainly)\b",
