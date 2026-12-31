@@ -11,6 +11,8 @@ import re
 from typing import Any, Mapping
 
 _ALLOWED_HOST = "geralddaquila.com"
+_PROTOCOL_URL = "https://geralddaquila.com/constitutional-retrieval-protocol/"
+_REGISTER_URL = "https://geralddaquila.com/living-archive-constitutional-register/"
 
 
 def is_t4_source_precedence_question(question: Any) -> bool:
@@ -56,7 +58,8 @@ def select_t4_source_precedence_evidence(documents: Any) -> list[dict[str, Any]]
         normalized_title = re.sub(r"\s+", " ", title).casefold()
         normalized_body = re.sub(r"\s+", " ", body).casefold()
         if (
-            "constitutional retrieval protocol" in normalized_title
+            url.casefold().rstrip("/") == _PROTOCOL_URL.casefold().rstrip("/")
+            and "constitutional retrieval protocol" in normalized_title
             and "primary constitutional sources" in normalized_body
             and "dedicated constitutional codices" in normalized_body
             and "translation after recovery" in normalized_body
@@ -65,7 +68,8 @@ def select_t4_source_precedence_evidence(documents: Any) -> list[dict[str, Any]]
                 "title": title, "url": url, "content": body,
             }
         elif (
-            "living archive constitutional register" in normalized_title
+            url.casefold().rstrip("/") == _REGISTER_URL.casefold().rstrip("/")
+            and "living archive constitutional register" in normalized_title
             and "does not replace those writings" in normalized_body
             and "constitutional source corpus" in normalized_body
             and "public vocabulary" in normalized_body
