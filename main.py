@@ -11545,6 +11545,47 @@ def _canonical_conceptual_search_queries(query):
     return bridges
 
 
+def _canonical_discovery_search_queries(query, *, limit=2):
+    """Return bounded alternate subject-pair searches for unknown inquiries.
+
+    The primary canonical search currently compresses a long question to two
+    high-weight terms. That can lose a named source, technical identifier, or
+    the second half of a compound subject. Add a small, deterministic set of
+    adjacent subject pairs as recall-only retrieval probes. These probes never
+    authorize a doorway: every fetched document must still pass the complete
+    canonical URL, scope, direct-fit, and relevance gates.
+    """
+    normalized = _normalize_query(query)
+    tokens = re.findall(r"[a-z0-9]+", normalized)
+    meaningful = [
+        token for token in tokens
+        if token not in _SUBJECT_STOPWORDS
+        and (len(token) >= 3 or re.fullmatch(r"t[0-9]+", token))
+    ]
+    if len(meaningful) < 2:
+        return ()
+
+    primary_terms = sorted(
+        set(_subject_terms(query)),
+        key=lambda term: (-len(term), term),
+    )[:2]
+    primary = " ".join(primary_terms).strip()
+    candidates = []
+    for index in range(len(meaningful) - 1):
+        left, right = meaningful[index:index + 2]
+        if left == right:
+            continue
+        phrase = f"{left} {right}"
+        if phrase == primary or phrase in candidates:
+            continue
+        # Prefer explicit technical/source identifiers and then the most
+        # informative adjacent subject pairs; preserve source order on ties.
+        identifier_bonus = int(bool(re.fullmatch(r"t[0-9]+", left) or re.fullmatch(r"t[0-9]+", right)))
+        candidates.append((identifier_bonus, len(left) + len(right), -index, phrase))
+    candidates.sort(reverse=True)
+    return tuple(item[3] for item in candidates[:max(0, int(limit))])
+
+
 def _wordpress_search_canonical_candidates(query, *, limit=3, deadline_monotonic=None):
     """Recover public canonical candidates when vector retrieval cannot ground a doorway.
 
@@ -12137,6 +12178,16 @@ def _general_guide_authoritative_doorway(query, context_data, *, deadline_monoto
                         if isinstance(_bridge_doc, dict):
                             _bridge_doc["_conceptual_bridge_query"] = _bridge_query
                     fallback_docs.extend(_bridge_docs)
+
+            # Generalized recall recovery applies to every eligible inquiry,
+            # not only recognized conceptual question families. It supplements
+            # the original full-question search with a bounded number of
+            # deterministic subject-pair probes. Retrieval is broader; selection
+            # authority and every hard relevance/safety gate remain unchanged.
+            for _discovery_query in _canonical_discovery_search_queries(query):
+                fallback_docs.extend(
+                    _search_candidates(_discovery_query, limit=10)
+                )
             if comparative_subjects and relationship_query:
                 # A direct comparison requires a candidate that covers both
                 # subjects, so separate one-subject searches cannot qualify and
