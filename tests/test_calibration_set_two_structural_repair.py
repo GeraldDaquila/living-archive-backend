@@ -232,3 +232,66 @@ def test_three_remaining_contracts_preserve_canonical_baselines():
     assert "Q1 and Q5 receive additional source-grounding repairs" in audit
     assert enforce_source_contradiction_response_contract(records[1]["query"], records[1]["expected_response"]) is None
     assert enforce_archive_evidence_insufficiency_response(records[5]["query"], records[5]["expected_response"]) is None
+
+
+
+def test_q6_evidence_insufficiency_baseline_has_operational_failure_taxonomy():
+    import json
+    from pathlib import Path
+    from archive_evidence_insufficiency_contract import (
+        build_archive_evidence_insufficiency_answer,
+        enforce_archive_evidence_insufficiency_response,
+    )
+    fixture = json.loads(
+        (Path(__file__).resolve().parent / "fixtures" /
+         "general-guide-calibration-set-two-gold-stars-2026-12-25.json").read_text(
+             encoding="utf-8"
+         )
+    )
+    record = next(
+        item for item in fixture["records"]
+        if item["benchmark_id"] == "general-guide-incomplete-evidence-bounded-answering-2026-12-25"
+    )
+    answer = record["expected_response"].casefold()
+    for required in (
+        "retrieval failure is not evidence of source absence",
+        "empty search result",
+        "failed request",
+        "inaccessible page",
+        "missing or truncated chunk",
+        "ocr or transcription defect",
+        "version mismatch",
+        "exact source identity and version",
+        "surrounding context",
+        "counterevidence",
+        "evidence ledger",
+        "search scope",
+        "what additional evidence would change the conclusion",
+        "what is known, what is not known, and why the distinction matters",
+    ):
+        assert required in answer, required
+    assert record["expected_response"] == build_archive_evidence_insufficiency_answer()
+    assert enforce_archive_evidence_insufficiency_response(
+        record["query"], record["expected_response"]
+    ) is None
+
+
+def test_q6_rejects_old_generic_baseline_when_operational_checks_are_missing():
+    from archive_evidence_insufficiency_contract import enforce_archive_evidence_insufficiency_response
+    question = (
+        "When the Living Archive does not contain enough evidence to answer a visitor’s "
+        "question confidently, what should USE do—and what should it avoid doing?"
+    )
+    old_generic = (
+        "USE should answer only to the level the available evidence supports, make the "
+        "evidence boundary clear, and leave the unresolved part open. It should distinguish "
+        "what retrieved material establishes from inference, interpretation, and what is not "
+        "addressed. If a useful general explanation is possible, label it as general reasoning "
+        "rather than Archive doctrine. Do not invent quotations, citations, source titles, "
+        "rules, or consensus. State what is known, what is not known, why the distinction "
+        "matters, and what would allow the answer to be strengthened. " * 3
+    )
+    repaired = enforce_archive_evidence_insufficiency_response(question, old_generic)
+    assert repaired is not None
+    assert "evidence ledger" in repaired["response"].casefold()
+    assert "ocr or transcription defect" in repaired["response"].casefold()
