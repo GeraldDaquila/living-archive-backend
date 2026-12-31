@@ -34,7 +34,11 @@ def build_archive_evidence_insufficiency_answer() -> str:
         "what can reasonably be inferred, what remains unknown, and whether the apparent "
         "gap is in the Archive itself or only in the material retrieved for this request. "
         "A failed search or missing result is not proof that the Archive contains no relevant "
-        "source, and absence of evidence is not automatically evidence of absence.\n\n"
+        "source, and absence of evidence is not automatically evidence of absence. The "
+        "relationship between these evidence states matters: a retrieval failure limits what "
+        "can be said about the material found, while a verified source gap limits what the "
+        "Archive itself can presently support. These conditions must not be treated as "
+        "interchangeable, because one does not establish the other.\n\n"
         "USE should then state the narrowest conclusion the available evidence supports, "
         "identify the specific missing passage, source, qualification, or corroboration that "
         "prevents a stronger answer, and explain what would be needed to resolve the question. "
@@ -71,6 +75,9 @@ def _complete(response: Any) -> bool:
         r"\b(?:answer|explain)\w*\b.{0,180}\b(?:supported|responsibly)\b",
         r"\b(?:failed search|missing result)\b.{0,180}\b(?:not proof|does not prove|not evidence)\b|\b(?:not proof|does not prove)\b.{0,180}\b(?:failed search|missing result)\b",
         r"\b(?:what is known|what is not known|why the distinction matters)\b",
+        # Require an actual relational explanation, not just boundary keywords.
+        r"\b(?:relationship|interaction|interplay|influence one another|affect one another)\b",
+        r"\b(?:between|one another|in turn|other direction|interact)\b",
     )
     return len(text) >= 650 and all(re.search(pattern, text) for pattern in checks)
 
