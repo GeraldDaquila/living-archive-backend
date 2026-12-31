@@ -899,8 +899,8 @@ def apply_response_floor_boundary(
                         "http_status_restored": final_status == 200,
                     }
 
-    # The seven screenshot-transcribed calibration prompts also require a
-    # final-boundary recovery. The outer finalizer can construct their bounded
+    # The regenerative-practice screenshot calibration prompt also requires a
+    # final-boundary recovery. The outer finalizer can construct its bounded
     # answer, but a later semantic/transport pass may replace it or retain a 503.
     # Re-apply the same question-specific contract here, preserving verified
     # source evidence already attached by the retrieval stage. This grants no
