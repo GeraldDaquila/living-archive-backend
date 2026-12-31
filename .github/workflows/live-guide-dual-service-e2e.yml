@@ -32,6 +32,7 @@ jobs:
           EXPECTED_RUNTIME_SHA: ${{ github.sha }}
         run: |
           python - <<'PY'
+          import html
           import json
           import re
           import time
@@ -43,6 +44,50 @@ jobs:
           match = re.search(r'APP_VERSION = "(v[0-9.]+)"', source)
           if not match:
               raise SystemExit("Cannot determine expected version from main.py")
+          def visible_source_citation(answer, reference):
+              """Require a visible Markdown link whose label identifies its source."""
+              title = html.unescape(str(reference.get("title") or "")).strip()
+              url = str(reference.get("url") or "").strip()
+              if not title or not url or url not in answer:
+                  return False
+              link_pattern = re.compile(
+                  r"\\[([^\\]]+)\\]\\(\\s*" + re.escape(url) + r"\\s*\\)",
+                  re.IGNORECASE,
+              )
+              labels = link_pattern.findall(answer)
+              stop_words = {"a", "an", "and", "for", "in", "of", "the", "to"}
+              title_terms = [
+                  term for term in re.findall(r"[a-z0-9]+", title.casefold())
+                  if term not in stop_words
+              ]
+              if not title_terms:
+                  return False
+              required_overlap = min(3, max(2, (len(set(title_terms)) + 1) // 2))
+              for label in labels:
+                  label_terms = set(re.findall(r"[a-z0-9]+", html.unescape(label).casefold()))
+                  if len(set(title_terms) & label_terms) >= required_overlap:
+                      return True
+              return False
+
+          # Contract self-tests: punctuation/HTML entities may vary, but the
+          # canonical URL and a source-identifying visible link label may not.
+          _citation_ref = {
+              "title": "📘 Applied Stewardship Field Guides: Regenerative Land & Food Systems",
+              "url": "https://example.org/applied-stewardship/",
+          }
+          assert visible_source_citation(
+              "See the [Applied Stewardship Field Guides](https://example.org/applied-stewardship/).",
+              _citation_ref,
+          )
+          assert not visible_source_citation(
+              "See [Related material](https://example.org/applied-stewardship/).",
+              _citation_ref,
+          )
+          assert not visible_source_citation(
+              "See [Applied Stewardship Field Guides](https://example.org/other/).",
+              _citation_ref,
+          )
+
           expected_version = match.group(1)
           expected_commit = __import__("os").environ["EXPECTED_RUNTIME_SHA"]
 
@@ -214,11 +259,8 @@ jobs:
                               for ref in evidence
                           ),
                           "visible_source_citations": all(
-                              re.sub(r"^[^\w]+", "", str(ref.get("title") or "")).strip() in answer
-                              and str(ref.get("url") or "") in answer
-                              for ref in evidence
-                          ),
-                          "no_false_semantic_certification": (
+                              visible_source_citation(answer, ref) for ref in evidence
+                          ),                         "no_false_semantic_certification": (
                               assessment.get("semantic_certification") is False
                           ),
                       }
