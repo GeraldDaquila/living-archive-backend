@@ -52,7 +52,7 @@ def test_discovery_probes_do_not_authorize_unverified_resources():
     # Candidate recall and doorway authority remain separate contracts.
     candidate = {
         "title": "Constitutional Foundations",
-        "url": "https://example.org/not-the-archive/",
+        "url": "http://geralddaquila.com/not-https/",
         "text": "T4 Codices and constitutional source authority.",
     }
     accepted, reason = main._evaluate_outward_doc_eligibility(
