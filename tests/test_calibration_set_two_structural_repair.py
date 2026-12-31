@@ -41,6 +41,10 @@ def test_t4_generic_abstention_is_repaired_at_output_contract():
     assert repaired is not None
     assert repaired["provider"] == "bounded_t4_source_precedence_contract"
     assert "original T4 Codex governs" in repaired["response"]
+    assert "Constitutional Retrieval Protocol" in repaired["response"]
+    assert "Living Archive Constitutional Register" in repaired["response"]
+    assert "https://geralddaquila.com/constitutional-retrieval-protocol/" in repaired["response"]
+    assert "https://geralddaquila.com/living-archive-constitutional-register/" in repaired["response"]
 
 
 def test_t4_contract_does_not_capture_unrelated_questions():
