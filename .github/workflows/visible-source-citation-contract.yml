@@ -1,0 +1,64 @@
+name: Visible Source Citation Contract
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/live-guide-dual-service-e2e.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  citation-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify visible source citation contract
+        run: |
+          python - <<'PY'
+          import html
+          import re
+
+          def visible_source_citation(answer, reference):
+              title = html.unescape(str(reference.get("title") or "")).strip()
+              url = str(reference.get("url") or "").strip()
+              if not title or not url or url not in answer:
+                  return False
+              pattern = re.compile(
+                  r"\[([^\]]+)\]\(\s*" + re.escape(url) + r"\s*\)",
+                  re.IGNORECASE,
+              )
+              labels = pattern.findall(answer)
+              stop_words = {"a", "an", "and", "for", "in", "of", "the", "to"}
+              title_terms = [
+                  term for term in re.findall(r"[a-z0-9]+", title.casefold())
+                  if term not in stop_words
+              ]
+              if not title_terms:
+                  return False
+              required = min(3, max(2, (len(set(title_terms)) + 1) // 2))
+              return any(
+                  len(set(title_terms) & set(
+                      re.findall(r"[a-z0-9]+", html.unescape(label).casefold())
+                  )) >= required
+                  for label in labels
+              )
+
+          reference = {
+              "title": "📘 Applied Stewardship Field Guides: Regenerative Land & Food Systems",
+              "url": "https://example.org/applied-stewardship/",
+          }
+          assert visible_source_citation(
+              "See [Applied Stewardship Field Guides](https://example.org/applied-stewardship/).",
+              reference,
+          )
+          assert not visible_source_citation(
+              "See [Related material](https://example.org/applied-stewardship/).",
+              reference,
+          )
+          assert not visible_source_citation(
+              "See [Applied Stewardship Field Guides](https://example.org/other/).",
+              reference,
+          )
+          print("3 visible-source citation contract tests passed")
+          PY
