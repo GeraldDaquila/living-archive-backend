@@ -85,6 +85,17 @@ def test_passive_friendship_detector_preserves_lived_structure():
     assert decision["signals"]["inquiry"] is True
 
 
+def test_passive_friendship_boundary_has_bounded_native_recovery():
+    from deterministic_relational_fractal import compose_relational_fractal
+
+    recovery = compose_relational_fractal(TARGET)
+    assert recovery is not None
+    assert recovery["provider"] == "deterministic_relational_fractal_v2"
+    assert "boundaries" in recovery["response"].casefold()
+    assert "understood" in recovery["response"].casefold()
+    assert recovery["fractal_evidence"]["motive_inference"] is False
+
+
 def test_natural_friend_conversation_detector_preserves_lived_structure():
     decision = use_main._relational_boundary_decision(NATURAL_TARGET)
     assert decision["open"] is True
