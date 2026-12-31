@@ -1,4 +1,4 @@
-""""Regression coverage for the evidence-insufficiency early visitor boundary."""
+"""Regression coverage for the evidence-insufficiency early visitor boundary."""
 
 import ast
 from pathlib import Path
