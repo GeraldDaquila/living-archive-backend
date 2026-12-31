@@ -1185,7 +1185,9 @@ def _present_moment_structural_candidate(query: str) -> Optional[Dict[str, Any]]
             "query": lesson["query"],
             "known_theme": lesson["known_theme"],
             "reasoning_family": review["reasoning_family"],
+            "runtime_transfer": True,
             "discipline": review["transferable_discipline"],
+            "transferable_discipline": review["transferable_discipline"],
             "abstention_boundary": review["abstention_boundary"],
         }],
     }
@@ -1195,6 +1197,8 @@ def active_quality_contribution(query: str) -> Optional[Dict[str, Any]]:
     """Return bounded, reviewed structural guidance for explicit provider adjudication."""
     present_moment = _present_moment_structural_candidate(query)
     if present_moment is not None:
+        from gold_star_runtime_contract import validate_runtime_candidate_set
+        validate_runtime_candidate_set(present_moment.get("candidates"))
         return present_moment
     # Exact-answer authority is not structural-transfer authority. Candidate
     # retrieval intentionally includes exact-answer-only records for frozen
@@ -1206,6 +1210,12 @@ def active_quality_contribution(query: str) -> Optional[Dict[str, Any]]:
     ]
     if not candidates:
         return None
+    # Reconcile every visitor-facing candidate against canonical registry
+    # identity and permissions before exposing it to provider composition.
+    from gold_star_runtime_contract import validate_runtime_candidate_set
+    runtime_contract = validate_runtime_candidate_set(candidates)
+    if runtime_contract.get("status") != "validated":
+        raise GoldStarRegistryIntegrityError("Gold Star runtime candidate contract did not validate.")
     # Ordinary retrieval retains its three-candidate compatibility budget.
     # Four are admitted only when the governed decision-rights policy requires
     # a conditional discipline in addition to the three core disciplines.
