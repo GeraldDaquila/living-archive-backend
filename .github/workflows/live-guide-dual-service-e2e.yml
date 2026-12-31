@@ -154,9 +154,9 @@ jobs:
               questions.append({
                   "id": benchmark_id,
                   "query": query,
-                  "archive_required": index == 1,
+                  "archive_required": index in {1, 5},
                   "method_only_required": index in {2, 6},
-                  "minimum_references": 1 if index == 1 else 0,
+                  "minimum_references": 2 if index in {1, 5} else 0,
                   "reasoning_family": str(record.get("reasoning_family") or ""),
                   "source_screenshot": str(record.get("source_screenshot") or ""),
                   "screenshot_sha256": str(record.get("screenshot_sha256") or ""),
