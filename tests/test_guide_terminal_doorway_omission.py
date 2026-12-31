@@ -179,6 +179,9 @@ def test_shared_doorway_restoration_emits_one_explicit_selection_or_omission(mon
     assert result["recommendation"] == selected
     assert result["doorway_omission_reason"] is None
 
+    # Reset the canonical selector as well: the second half asserts the
+    # independent no-candidate path, not the selected fixture from above.
+    monkeypatch.setattr(main, "_general_guide_authoritative_doorway", lambda _q, _p: None)
     monkeypatch.setattr(main, "_select_guide_node_fallback_doorway", lambda _q: None)
     omitted = main._guide_restore_verified_doorway(
         {"response": "A complete explanation.", "recommendation": None},
