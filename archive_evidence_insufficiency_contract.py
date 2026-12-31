@@ -86,14 +86,14 @@ def _complete(response: Any) -> bool:
         # Require an actual relational explanation, not just boundary keywords.
         r"\b(?:relationship|interaction|interplay|influence one another|affect one another)\b",
         r"\b(?:between|one another|in turn|other direction|interact)\b",
-        r"\\bretrieval failure is not evidence of source absence\\b",
-        r"\\b(?:ocr|transcription) defect\\b",
-        r"\\bversion mismatch\\b",
-        r"\\bexact source identity and version\\b",
-        r"\\bsurrounding context\\b",
-        r"\\bcounterevidence\\b",
-        r"\\bevidence ledger\\b",
-        r"\\bsearch scope\\b",
+        r"\bretrieval failure is not evidence of source absence\b",
+        r"\b(?:ocr|transcription) defect\b",
+        r"\bversion mismatch\b",
+        r"\bexact source identity and version\b",
+        r"\bsurrounding context\b",
+        r"\bcounterevidence\b",
+        r"\bevidence ledger\b",
+        r"\bsearch scope\b",
     )
     return len(text) >= 650 and all(re.search(pattern, text) for pattern in checks)
 
