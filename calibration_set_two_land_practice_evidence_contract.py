@@ -134,9 +134,9 @@ def fetch_regenerative_land_practice_evidence(*, timeout: float = 3.0) -> list[d
         title = str(title_obj.get("rendered") if isinstance(title_obj, dict) else title_obj or "").strip()
         content_obj = resource.get("content")
         raw_body = str(content_obj.get("rendered") if isinstance(content_obj, dict) else content_obj or "")
-        raw_body = re.sub(r"(?is)<(script|style)\\b[^>]*>.*?</\\1>", " ", raw_body)
+        raw_body = re.sub(r"(?is)<(script|style)\b[^>]*>.*?</\1>", " ", raw_body)
         body = re.sub(r"(?s)<[^>]+>", " ", raw_body)
-        body = re.sub(r"\\s+", " ", html.unescape(body)).strip()
+        body = re.sub(r"\s+", " ", html.unescape(body)).strip()
         if not title or expected_title.casefold() not in title.casefold() or not body:
             return []
         recovered.append({"title": title, "url": link, "text": body})
