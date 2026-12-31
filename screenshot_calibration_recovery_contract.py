@@ -184,6 +184,17 @@ def _complete(family: str, response: Any) -> bool:
     )
 
 
+def is_registered_screenshot_calibration_recovery(
+    question: Any, response: Any
+) -> bool:
+    """True only for the exact authored recovery of a recognized calibration prompt."""
+    family = _family(question)
+    if family is None:
+        return False
+    canonical = str(_RECORDS[family]["response"])
+    return str(response or "").strip() == canonical and _complete(family, response)
+
+
 def enforce_screenshot_calibration_response(
     question: Any, response: Any
 ) -> Optional[dict[str, str]]:
@@ -206,5 +217,6 @@ def enforce_screenshot_calibration_response(
 __all__ = [
     "VERSION",
     "is_screenshot_calibration_question",
+    "is_registered_screenshot_calibration_recovery",
     "enforce_screenshot_calibration_response",
 ]
