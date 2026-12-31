@@ -50,16 +50,24 @@ def test_evidence_insufficiency_is_resolved_before_provider_or_retrieval_routing
         if isinstance(node, ast.Call)
         and isinstance(node.func, ast.Name)
     ]
+    # The visitor boundary is now routed through the shared response-contract
+    # pipeline, rather than calling the family-specific recovery function
+    # directly. Assert the actual pre-retrieval dispatch contract and its order.
     early_call = next(
         node for node in calls
-        if node.func.id == "enforce_archive_evidence_insufficiency_response"
+        if node.func.id == "evaluate_response_contract"
+    )
+    early_gate = next(
+        node for node in calls
+        if node.func.id == "is_pre_retrieval_method_recovery"
     )
     provider_calls = [
         node for node in calls
         if node.func.id in {"route_with_model_bank", "fetch_archive_context"}
     ]
     assert provider_calls
-    assert early_call.lineno < min(node.lineno for node in provider_calls)
+    assert early_call.lineno < early_gate.lineno
+    assert early_gate.lineno < min(node.lineno for node in provider_calls)
 
 
 def test_non_matching_questions_are_not_captured_by_the_early_boundary():
