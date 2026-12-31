@@ -80,7 +80,10 @@ from archive_evidence_insufficiency_contract import (
     is_archive_evidence_insufficiency_question,
     enforce_archive_evidence_insufficiency_response,
 )
-from screenshot_calibration_recovery_contract import enforce_screenshot_calibration_response
+from screenshot_calibration_recovery_contract import (
+    enforce_screenshot_calibration_response,
+    is_registered_screenshot_calibration_recovery,
+)
 from calibration_set_two_land_practice_evidence_contract import is_regenerative_land_practice_question
 
 from question_contrast_resolution_contract import (
@@ -415,11 +418,19 @@ def evaluate_response_floor(query: str, payload: Any, *, exact_standard: bool = 
             )
         except Exception:
             registered_t4_source_precedence_recovery = False
+        # Admit only the exact authored response for a recognized screenshot
+        # calibration prompt after its own completeness contract passes.
+        # This cannot exempt arbitrary provider text or broaden the other six
+        # question families beyond their own registered recovery.
+        registered_screenshot_calibration_recovery = (
+            is_registered_screenshot_calibration_recovery(query, answer)
+        )
         semantic_failed = (
             not registered_event_pattern_recovery
             and not registered_healing_systemic_recovery
             and not registered_autonomy_interdependence_recovery
             and not registered_t4_source_precedence_recovery
+            and not registered_screenshot_calibration_recovery
             and (
                 (semantic.get("status") != "pass" and not bounded_recovery_review)
                 or qtype not in SEMANTIC_ENFORCED_QUESTION_TYPES
