@@ -104,6 +104,7 @@ NON_ANSWER_MARKERS = (
     "i couldn’t produce a reliable answer to that question just now",
     "i could not produce a reliable answer to that question just now",
     "please rephrase your question",
+    "i cannot provide a reliable answer",
 )
 
 
