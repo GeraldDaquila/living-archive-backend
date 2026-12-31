@@ -839,6 +839,64 @@ def apply_response_floor_boundary(
                     "recovery_kind": "accountability_contrast_answer",
                     "http_status_restored": final_status == 200,
                 }
+    # Lived friendship-boundary guidance is a general conversational answer,
+    # not an Archive claim. When provider exhaustion or stale cached provenance
+    # leaves this recognized question without an admitted visitor response,
+    # rebuild the bounded answer at the shared transport floor and revalidate it
+    # with the ordinary integrity checks. This does not grant Gold Star status.
+    if not exact_standard:
+        from lived_friendship_boundary_recovery import (
+            build_lived_friendship_boundary_recovery,
+            is_lived_friendship_boundary_question,
+        )
+        if is_lived_friendship_boundary_question(query) and (
+            floor_result.get("status") == "fail"
+            or final_status >= 400
+            or not any(str(payload.get(key) or "").strip() for key in ANSWER_KEYS)
+        ):
+            recovery_answer = build_lived_friendship_boundary_recovery(query)
+            if recovery_answer:
+                recovery_payload = dict(safe_payload)
+                recovery_payload["ok"] = True
+                recovery_payload["query"] = str(query or "")
+                recovery_payload["response"] = recovery_answer
+                if "answer" in recovery_payload:
+                    recovery_payload["answer"] = recovery_answer
+                recovery_payload["error_type"] = None
+                recovery_payload["failure_kind"] = None
+                recovery_payload["retryable"] = False
+                recovery_payload["processing"] = "lived_friendship_boundary_final_transport_recovery"
+                recovery_payload.pop("answer_basis", None)
+                recovery_payload.pop("evidence", None)
+                recovery_payload.pop("evidence_validation", None)
+                recovery_payload["recommendation"] = None
+                recovery_payload["canonical_doorway"] = None
+                recovery_payload["doorway_title"] = None
+                recovery_payload["doorway_url"] = None
+                recovery_payload["doorway_rationale"] = None
+                recovery_payload["response_provenance"] = {
+                    "class": "deterministic_recovery",
+                    "provider": "lived_friendship_boundary_recovery",
+                    "model": "bounded-lived-friendship-boundary-recovery-v1",
+                    "llm_invoked": bool(payload.get("response") or payload.get("answer")),
+                    "llm_candidate_admitted": False,
+                    "quality_floor_policy": "gold-star-v2-general-knowledge-friendship-final-boundary",
+                }
+                recovery_floor = evaluate_response_floor(
+                    query, recovery_payload, exact_standard=False
+                )
+                if recovery_floor.get("status") == "pass":
+                    safe_payload = recovery_payload
+                    floor_result = recovery_floor
+                    if final_status >= 400:
+                        final_status = 200
+                    safe_payload["visitor_transport_recovery"] = {
+                        "status": "recovered",
+                        "answer_recovered": True,
+                        "recovery_kind": "lived_friendship_boundary_general_guidance",
+                        "http_status_restored": final_status == 200,
+                    }
+
     # Calibration Set 2 questions 3–5 and 7 must recover at this shared
     # transport boundary as well as at composition/finalization. Earlier layers
     # can be bypassed by provider exhaustion, cache replay, or an inner 503;
