@@ -155,6 +155,7 @@ jobs:
                   "id": benchmark_id,
                   "query": query,
                   "archive_required": index == 1,
+                  "method_only_required": index in {2, 6},
                   "minimum_references": 1 if index == 1 else 0,
                   "reasoning_family": str(record.get("reasoning_family") or ""),
                   "source_screenshot": str(record.get("source_screenshot") or ""),
@@ -227,11 +228,27 @@ jobs:
                               assessment.get("semantic_certification") is False
                           ),
                       }
+                  elif item.get("method_only_required"):
+                      checks = {
+                          "method_only_basis": basis_kind == "method_explanation",
+                          "no_unsupported_canonical_claim": (
+                              provenance.get("canonical_attribution") is not True
+                              and contract.get("canonical_attribution") is not True
+                          ),
+                          "no_false_semantic_certification": (
+                              assessment.get("semantic_certification") is not True
+                              and provenance.get("semantic_certification") is not True
+                          ),
+                      }
                   else:
                       checks = {
                           "no_unsupported_canonical_claim": (
                               provenance.get("canonical_attribution") is not True
                               and contract.get("canonical_attribution") is not True
+                          ),
+                          "no_false_semantic_certification": (
+                              assessment.get("semantic_certification") is not True
+                              and provenance.get("semantic_certification") is not True
                           ),
                       }
 
