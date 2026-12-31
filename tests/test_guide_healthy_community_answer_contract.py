@@ -52,8 +52,12 @@ def test_healthy_community_canonical_doorway_has_renderer_required_rationale():
     assert "healthier communities" in doorway["rationale"].casefold()
 
 
-def test_terminal_doorway_boundary_preserves_healthy_community_recommendation():
+def test_terminal_doorway_boundary_preserves_healthy_community_recommendation(monkeypatch):
     doorway = main._healthy_community_canonical_recommendation(QUERY, {})
+    # This contract tests the reviewed healthy-community selector and terminal
+    # alias synchronization. Keep the independent generic retrieval selector
+    # out of this unit test; its behavior is covered by resource-discovery QA.
+    monkeypatch.setattr(main, "_general_guide_authoritative_doorway", lambda _q, _p: None)
     result = main._guide_restore_verified_doorway(
         {"response": main._healthy_community_answer_recovery(),
          "recommendation": doorway},
