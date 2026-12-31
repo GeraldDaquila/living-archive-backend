@@ -81,7 +81,7 @@ def _complete(response: Any) -> bool:
         r"\b(?:uncertainty|evidence still needed)\b",
         r"\b(?:general reasoning|general explanation)\b.{0,160}\b(?:not|rather than)\b.{0,100}\b(?:doctrine|archive position)\b|\b(?:not|rather than)\b.{0,100}\b(?:archive doctrine|canonical statement)\b",
         r"\b(?:answer|explain)\w*\b.{0,180}\b(?:supported|responsibly)\b",
-        r"\b(?:failed search|missing result)\b.{0,180}\b(?:not proof|does not prove|not evidence)\b|\b(?:not proof|does not prove)\b.{0,180}\b(?:failed search|missing result)\b",
+        r"\b(?:failed search|missing (?:search )?result)\b.{0,180}\b(?:not proof|does not prove|not evidence)\b|\b(?:not proof|does not prove)\b.{0,180}\b(?:failed search|missing result)\b",
         r"\b(?:what is known|what is not known|why the distinction matters)\b",
         # Require an actual relational explanation, not just boundary keywords.
         r"\b(?:relationship|interaction|interplay|influence one another|affect one another)\b",
