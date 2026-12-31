@@ -24,7 +24,7 @@ def test_readiness_response_is_frozen_verbatim_and_owner_approved():
     assert hashlib.sha256(record["expected_response"].encode()).hexdigest() == record["quality_adjudication"]["response_sha256"]
 
 
-def test_readiness_gold_star_has_exact_question_only_authority_and_no_transfer():
+def test_readiness_gold_star_has_exact_question_only_authority_and_owner_authorized_doorway():
     record = _load(FIXTURE)
     capabilities = record["gold_star_capabilities"]
     assert record["runtime_transfer"] is False
@@ -34,10 +34,12 @@ def test_readiness_gold_star_has_exact_question_only_authority_and_no_transfer()
     assert capabilities["exact_question_only_serving"] is True
     assert capabilities["active_quality_contributor"] is False
     assert capabilities["deterministic_fallback_eligible"] is False
-    assert capabilities["doorway_authority"] is False
+    assert capabilities["doorway_authority"] is True
+    assert record["doorway_authority"] is True
     assert record["numbering_status"] == "UNASSIGNED"
-    assert record["expected_doorway"] is None
-    assert record["doorway_status"] == "OBSERVED_UNVERIFIED_NOT_APPROVED"
+    assert record["expected_doorway"]["title"] == "Becoming Fully Human"
+    assert record["expected_doorway"]["url"] == "https://geralddaquila.com/2026/10/05/the-architecture-of-human-development/"
+    assert record["doorway_status"] == "VERIFIED_CANONICAL_DESTINATION"
 
 
 def test_readiness_gold_star_matches_the_single_canonical_record():
