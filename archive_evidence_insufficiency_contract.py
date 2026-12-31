@@ -84,16 +84,16 @@ def _complete(response: Any) -> bool:
 
 def _calibration_baseline_complete(response: Any) -> bool:
     """Accept the approved visitor baseline's equivalent evidence-boundary wording."""
-    text = re.sub(r"\\s+", " ", str(response or "")).strip().casefold()
+    text = re.sub(r"\s+", " ", str(response or "")).strip().casefold()
     checks = (
-        r"\\b(?:directly establishes|established)\\b.{0,220}\\b(?:inferred|inference|interpreted)\\b",
-        r"\\b(?:unknown|not known)\\b",
-        r"\\b(?:general explanation|general reasoning)\\b.{0,160}\\b(?:rather than|not)\\b.{0,100}\\b(?:archive doctrine|living archive position|canonical statement)\\b",
-        r"\\b(?:cannot yet be verified|cannot be verified|not verified)\\b",
-        r"\\b(?:source or evidence is needed|what source|evidence is needed)\\b",
-        r"\\b(?:avoid inventing|not invent|inventing)\\b",
-        r"\\b(?:answer|answered)\\b.{0,180}\\b(?:responsibly|evidence supports|supported)\\b",
-        r"\\bwhat is known\\b.{0,180}\\bwhat is not known\\b.{0,180}\\bwhy the distinction matters\\b",
+        r"\b(?:directly establishes|established)\b.{0,220}\b(?:inferred|inference|interpreted)\b",
+        r"\b(?:unknown|not known)\b",
+        r"\b(?:general explanation|general reasoning)\b.{0,160}\b(?:rather than|not)\b.{0,100}\b(?:archive doctrine|living archive position|canonical statement)\b",
+        r"\b(?:cannot yet be verified|cannot be verified|not verified)\b",
+        r"\b(?:source or evidence is needed|what source|evidence is needed)\b",
+        r"\b(?:avoid inventing|not invent|inventing)\b",
+        r"\b(?:answer|answered)\b.{0,180}\b(?:responsibly|evidence supports|supported)\b",
+        r"\bwhat is known\b.{0,180}\bwhat is not known\b.{0,180}\bwhy the distinction matters\b",
     )
     return len(text) >= 650 and all(re.search(pattern, text) for pattern in checks)
 
