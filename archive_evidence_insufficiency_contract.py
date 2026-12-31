@@ -33,7 +33,7 @@ def build_archive_evidence_insufficiency_answer() -> str:
         "certainty. It must distinguish four states: what a retrieved passage directly "
         "establishes; what the passage supports only as an interpretation or hypothesis; "
         "what remains unresolved because evidence is incomplete, ambiguous, or contradictory; "
-        "and what could not be retrieved or verified. These states are not interchangeable. "
+        "and what could not be retrieved or verified, including material that cannot be accessed or verified. These states are not interchangeable. "
         "The relationship between retrieval failure and verified source absence is asymmetric: "
         "a retrieval failure is not evidence of source absence, and a missing search result "
         "does not prove that the Archive contains no relevant source. A failed search "
