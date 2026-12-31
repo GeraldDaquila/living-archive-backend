@@ -208,5 +208,12 @@ def test_three_remaining_contracts_preserve_canonical_baselines():
         "Living Archive Constitutional Register",
     ]
     assert all(source["url"].startswith("https://geralddaquila.com/") for source in records[0]["source_evidence"])
+    screenshot_integrity = fixture["screenshot_integrity_verification"]
+    assert screenshot_integrity["status"] == "PASS"
+    assert screenshot_integrity["verified_count"] == 7
+    assert all(item["sha256_match"] is True for item in screenshot_integrity["records"])
+    assert [item["benchmark_id"] for item in screenshot_integrity["records"]] == [
+        record["benchmark_id"] for record in records
+    ]
     assert enforce_source_contradiction_response_contract(records[1]["query"], records[1]["expected_response"]) is None
     assert enforce_archive_evidence_insufficiency_response(records[5]["query"], records[5]["expected_response"]) is None
