@@ -71,6 +71,9 @@ def _complete(response: Any) -> bool:
         r"\b(?:answer|explain)\w*\b.{0,180}\b(?:supported|responsibly)\b",
         r"\b(?:failed search|missing result)\b.{0,180}\b(?:not proof|does not prove|not evidence)\b|\b(?:not proof|does not prove)\b.{0,180}\b(?:failed search|missing result)\b",
         r"\b(?:what is known|what is not known|why the distinction matters)\b",
+        # Require an actual relational explanation, not just boundary keywords.
+        r"\b(?:relationship|interaction|interplay|influence one another|affect one another)\b",
+        r"\b(?:between|one another|in turn|other direction|interact)\b",
     )
     return len(text) >= 650 and all(re.search(pattern, text) for pattern in checks)
 
