@@ -99,8 +99,12 @@ def validate_runtime_candidate_set(candidates: Any) -> dict[str, Any]:
                 raise GoldStarRuntimeContractError(
                     f"Runtime candidate {benchmark_id} diverges from canonical {field}."
                 )
-        if not str(item.get("discipline") or "").strip():
+        if item.get("runtime_transfer") is not True:
+            raise GoldStarRuntimeContractError(f"Runtime candidate {benchmark_id} does not carry its transfer permission.")
+        if not str(item.get("transferable_discipline") or "").strip():
             raise GoldStarRuntimeContractError(f"Runtime candidate {benchmark_id} has no transferable discipline.")
+        if not str(item.get("abstention_boundary") or "").strip():
+            raise GoldStarRuntimeContractError(f"Runtime candidate {benchmark_id} has no abstention boundary.")
         accepted.append(benchmark_id)
     return {
         "status": "validated",
