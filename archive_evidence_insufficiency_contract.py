@@ -34,7 +34,8 @@ def build_archive_evidence_insufficiency_answer() -> str:
         "establishes; what the passage supports only as an interpretation or hypothesis; "
         "what remains unresolved because evidence is incomplete, ambiguous, or contradictory; "
         "and what could not be retrieved or verified. These states are not interchangeable. "
-        "The relationship between retrieval failure and verified source absence is asymmetric: a retrieval failure is not evidence of source absence, and a missing search result "
+        "The relationship between retrieval failure and verified source absence is asymmetric: "
+        "a retrieval failure is not evidence of source absence, and a missing search result "
         "does not prove that the Archive contains no relevant source. A source-absence claim "
         "is justified only after a defined collection and version scope has actually been "
         "searched and the search method and limits are recorded.\n\n"
@@ -61,11 +62,14 @@ def build_archive_evidence_insufficiency_answer() -> str:
         "USE should avoid inventing sources, quotations, locators, doctrines, or consensus; "
         "silently filling gaps with plausible-sounding synthesis; presenting an inference "
         "as a canonical statement; treating retrieval failure as proof of source absence; "
-        "or refusing the whole question when a supported part can still be answered. USE should answer the parts the evidence supports responsibly. State what is known, what is not known, and why the distinction matters. If "
-        "material evidence remains unavailable, say plainly what is uncertain and what "
-        "cannot yet be verified. The responsible response is a bounded answer, a transparent "
-        "account of uncertainty, and a traceable path to the evidence still needed."
+        "or refusing the whole question when a supported part can still be answered. USE "
+        "should answer the parts the evidence supports responsibly. State what is known, "
+        "what remains unknown, and why the distinction matters. If material evidence remains "
+        "unavailable, say plainly what is uncertain and what cannot yet be verified. The "
+        "responsible response is a bounded answer, a transparent account of uncertainty, "
+        "and a traceable path to the evidence still needed."
     )
+
 
 def _complete(response: Any) -> bool:
     text = re.sub(r"\s+", " ", str(response or "")).strip().casefold()
@@ -82,8 +86,7 @@ def _complete(response: Any) -> bool:
         r"\b(?:general reasoning|general explanation)\b.{0,160}\b(?:not|rather than)\b.{0,100}\b(?:doctrine|archive position)\b|\b(?:not|rather than)\b.{0,100}\b(?:archive doctrine|canonical statement)\b",
         r"\b(?:answer|explain)\w*\b.{0,180}\b(?:supported|responsibly)\b",
         r"\b(?:failed search|missing (?:search )?result)\b.{0,180}\b(?:not proof|does not prove|not evidence)\b|\b(?:not proof|does not prove)\b.{0,180}\b(?:failed search|missing result)\b",
-        r"\b(?:what is known|what is not known|why the distinction matters)\b",
-        # Require an actual relational explanation, not just boundary keywords.
+        r"\b(?:what is known|what is not known|why the distinction matters|what remains unknown)\b",
         r"\b(?:relationship|interaction|interplay|influence one another|affect one another)\b",
         r"\b(?:between|one another|in turn|other direction|interact)\b",
         r"\bretrieval failure is not evidence of source absence\b",
