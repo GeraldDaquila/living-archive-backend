@@ -213,3 +213,78 @@ def test_q5_shared_response_floor_restores_source_grounded_answer_after_503():
     assert "proposed applications" in restored["response"].casefold()
     assert restored["response_provenance"]["gold_star_admission"] is False
     assert restored["visitor_transport_recovery"]["status"] == "recovered"
+
+
+def test_six_non_q5_calibration_answers_recover_at_shared_response_floor():
+    from gold_star_response_floor import apply_response_floor_boundary
+
+    for index, question in enumerate(QUESTIONS):
+        if index == 4:
+            continue  # Q5 retains its separate source-evidence-preserving path.
+        payload = {
+            "ok": False,
+            "query": question,
+            "intent": "TOPICAL_INQUIRY",
+            "response": "The Guide is temporarily unavailable. Please try again shortly.",
+            "answer": "The Guide is temporarily unavailable. Please try again shortly.",
+            "error_type": "provider_exhausted",
+            "retryable": True,
+        }
+        restored, status = apply_response_floor_boundary(
+            question, payload, 503, exact_standard=False
+        )
+        expected = enforce_screenshot_calibration_response(question, "")["response"]
+        assert status == 200, f"calibration question {index + 1} remained unavailable"
+        assert restored["ok"] is True
+        assert restored["response"] == expected
+        assert restored["answer"] == expected
+        assert restored["response_provenance"]["gold_star_admission"] is False
+        assert restored["response_provenance"]["canonical_attribution"] is False
+        assert restored["visitor_transport_recovery"]["status"] == "recovered"
+        assert restored["visitor_transport_recovery"]["semantic_certification"] is False
+
+
+def test_q4_stewardship_answer_is_restored_after_shared_floor_provider_exhaustion():
+    from gold_star_response_floor import apply_response_floor_boundary
+
+    question = QUESTIONS[3]
+    payload = {
+        "ok": False,
+        "query": question,
+        "intent": "TOPICAL_INQUIRY",
+        "response": "",
+        "answer": "",
+        "error_type": "provider_exhausted",
+        "retryable": True,
+    }
+    restored, status = apply_response_floor_boundary(
+        question, payload, 503, exact_standard=False
+    )
+    expected = enforce_screenshot_calibration_response(question, "")["response"]
+    assert status == 200
+    assert restored["response"] == expected
+    assert "coercive control" in restored["response"].casefold()
+    assert "consent" in restored["response"].casefold()
+    assert "accountability" in restored["response"].casefold()
+    assert restored["response_provenance"]["gold_star_admission"] is False
+
+
+def test_healthy_non_q5_calibration_response_is_not_replaced_by_fallback():
+    from gold_star_response_floor import apply_response_floor_boundary
+
+    question = QUESTIONS[3]
+    good = enforce_screenshot_calibration_response(question, "")["response"]
+    payload = {
+        "ok": True,
+        "query": question,
+        "intent": "TOPICAL_INQUIRY",
+        "response": good,
+        "answer": good,
+        "retryable": False,
+    }
+    restored, status = apply_response_floor_boundary(
+        question, payload, 200, exact_standard=False
+    )
+    assert status == 200
+    assert restored["response"] == good
+    assert restored["answer"] == good
