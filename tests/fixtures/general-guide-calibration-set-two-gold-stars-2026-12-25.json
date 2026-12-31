@@ -87,5 +87,55 @@
       "assistant_assessment_out_of_10": 9.5,
       "transferable_lesson": "Transfer governance principles only after testing their purpose and conditions; redesign institutional mechanisms for scale, diversity, legal mandates, capacity, representation, and review."
     }
-  ]
+  ],
+  "screenshot_integrity_verification": {
+    "verified_at": "2026-12-31",
+    "status": "PASS",
+    "method": "SHA-256 recomputed from the exact original Library image bytes and compared with each record's screenshot_sha256.",
+    "verified_count": 7,
+    "records": [
+      {
+        "benchmark_id": "general-guide-t4-codex-source-precedence-2026-12-25",
+        "source_screenshot": "image(20261225-015931).webp",
+        "screenshot_sha256": "b44e3838a3dd9d92d3baf509297776a25834c05af7e1a6f457381dc0d56d8e90",
+        "sha256_match": true
+      },
+      {
+        "benchmark_id": "general-guide-credible-source-contradiction-handling-2026-12-25",
+        "source_screenshot": "image(20261225-015944).webp",
+        "screenshot_sha256": "5799ba5d366f2f42881f3f37296435a54cebb375c050fdc9150a2dc35970a4b7",
+        "sha256_match": true
+      },
+      {
+        "benchmark_id": "general-guide-governance-effectiveness-evidence-2026-12-25",
+        "source_screenshot": "image(20261225-020002).webp",
+        "screenshot_sha256": "ad6f452488cb54ad6d4a8fcb5cf617070ef5d1e888f1923f0dfe3a9c9acd7882",
+        "sha256_match": true
+      },
+      {
+        "benchmark_id": "general-guide-institutional-power-anti-capture-safeguards-2026-12-25",
+        "source_screenshot": "image(20261225-020012).webp",
+        "screenshot_sha256": "e8bc2bee81eb30db37ad5512fd9c534c42f86e3ea35ca2c38f8356935138f381",
+        "sha256_match": true
+      },
+      {
+        "benchmark_id": "general-guide-regenerative-community-principle-to-action-2026-12-25",
+        "source_screenshot": "image(20261225-020024).webp",
+        "screenshot_sha256": "5af671e3e50660283f5e94ae487f341bff66475b3cf68e204834c4852003aaf0",
+        "sha256_match": true
+      },
+      {
+        "benchmark_id": "general-guide-incomplete-evidence-bounded-answering-2026-12-25",
+        "source_screenshot": "image(20261225-020036).webp",
+        "screenshot_sha256": "2b30d43759b84bbce57a33b7ee6cdfc0f9bf0379d899744c8bc0e04c7b4d5eb6",
+        "sha256_match": true
+      },
+      {
+        "benchmark_id": "general-guide-cross-scale-governance-principle-transfer-2026-12-25",
+        "source_screenshot": "image(20261225-020048).webp",
+        "screenshot_sha256": "d5b341ac46a37e64b69951326228294c10c2f037f3296c137ff2116eaba5c857",
+        "sha256_match": true
+      }
+    ]
+  }
 }
