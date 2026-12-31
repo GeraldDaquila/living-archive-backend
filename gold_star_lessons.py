@@ -1206,6 +1206,12 @@ def active_quality_contribution(query: str) -> Optional[Dict[str, Any]]:
     ]
     if not candidates:
         return None
+    # Reconcile every visitor-facing candidate against canonical registry
+    # identity and permissions before exposing it to provider composition.
+    from gold_star_runtime_contract import validate_runtime_candidate_set
+    runtime_contract = validate_runtime_candidate_set(candidates)
+    if runtime_contract.get("status") != "validated":
+        raise GoldStarRegistryIntegrityError("Gold Star runtime candidate contract did not validate.")
     # Ordinary retrieval retains its three-candidate compatibility budget.
     # Four are admitted only when the governed decision-rights policy requires
     # a conditional discipline in addition to the three core disciplines.
