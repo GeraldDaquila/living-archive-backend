@@ -270,19 +270,28 @@ def enforce_answerability_payload(query: str, payload: Any) -> Any:
             "formal Living Archive definition or endorsement."
         ),
     }
+    # Answer recovery and navigation are independent contracts. Clear any
+    # stale provider-supplied destination, but do not convert an answerability
+    # repair into a terminal no-doorway decision. The shared final doorway
+    # boundary must independently evaluate verified canonical continuations.
     corrected["recommendation"] = None
     corrected["canonical_doorway"] = None
+    corrected["doorway"] = None
+    corrected["authoritative_doorway"] = None
+    corrected["continue_exploring"] = None
+    corrected["continuation_resource"] = None
+    corrected["follow_up_resource"] = None
     corrected["doorway_title"] = ""
     corrected["doorway_url"] = ""
-    corrected["doorway_decision"] = "omit"
-    corrected["doorway_selection_status"] = "AUTHORIZED_OMISSION"
+    corrected["doorway_decision"] = "not_evaluated"
+    corrected["doorway_selection_status"] = "NOT_EVALUATED"
     corrected["doorway_selection_evaluated"] = False
-    corrected["doorway_selection_source"] = "layered_answerability_recovery"
+    corrected["doorway_selection_source"] = "layered_answerability_recovery_pending_shared_selection"
     corrected["doorway_omission_reason"] = (
-        "The bounded general-knowledge recovery stands on its own; no directly relevant "
-        "canonical continuation was verified for this answer."
+        "Answerability recovery does not determine navigation. The shared final "
+        "doorway boundary must independently evaluate verified canonical continuations."
     )
-    corrected["navigation_suppressed_by_task_contract"] = True
+    corrected.pop("navigation_suppressed_by_task_contract", None)
     corrected["processing"] = (
         "final_visitor_boundary_interdisciplinary_domain_recovery"
         if interdisciplinary_failure
