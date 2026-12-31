@@ -1,5 +1,6 @@
 import inspect
 
+import gold_star_runtime_contract as runtime_contract
 import gold_star_lessons as lessons
 import general_guide_composition as composition
 
@@ -66,7 +67,7 @@ def test_active_quality_contribution_exposes_candidate_comparison_fields_only(mo
     # This test isolates the outward comparison payload. Canonical registry identity,
     # permissions, and metadata are exercised by the shared runtime-contract suite.
     monkeypatch.setattr(
-        lessons,
+        runtime_contract,
         "validate_runtime_candidate_set",
         lambda items: {
             "status": "validated",
