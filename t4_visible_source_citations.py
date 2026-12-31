@@ -49,7 +49,7 @@ def append_verified_source_citations(
             continue
         # The shared renderer can run at both composition and final delivery.
         # Do not duplicate a citation already present in the current answer.
-        if url in answer:
+        if f"]({url})" in answer:
             continue
         seen.add(url)
         # Titles are source metadata, not Markdown syntax.
