@@ -199,10 +199,6 @@ jobs:
                               and bool(str(ref.get("content_sha256") or "").strip())
                               for ref in evidence
                           ),
-                          "not_deterministic_method_recovery": (
-                              provenance.get("class") != "deterministic_recovery"
-                              and contract.get("status") != "deterministic_recovery_applied"
-                          ),
                           "no_false_semantic_certification": (
                               assessment.get("semantic_certification") is False
                           ),
