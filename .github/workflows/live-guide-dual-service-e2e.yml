@@ -55,7 +55,7 @@ jobs:
               if not title or not url or url not in answer:
                   return False
               link_pattern = re.compile(
-                  r"\[([^\]]+)\]\(\s*" + re.escape(url) + r"\\s*\\)",
+                  r"\[([^\]]+)\]\(\s*" + re.escape(url) + r"\s*\)",
                   re.IGNORECASE,
               )
               labels = link_pattern.findall(answer)
