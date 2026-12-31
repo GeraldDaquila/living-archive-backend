@@ -1,0 +1,49 @@
+{
+  "fixture_id": "living-archive-december-31-2026-seven-question-visitor-calibration",
+  "version": "1.0.0",
+  "purpose": "Exact visitor-input provenance for the seven December 31, 2026 screenshot prompts. Test input only; no Gold Star admission or canonical-answer authority.",
+  "records": [
+    {
+      "benchmark_id": "DEC31-SCREENSHOT-Q1",
+      "query": "Explain the constitutional foundations of the Living Archive to an intelligent reader who has never encountered it. Identify the authoritative role of the T4 Codices, distinguish the Codices from the public Living Archive translation layer, and explain how a reader can verify whether an interpretation is faithful to its source.",
+      "source_screenshot": "image(20261231-100847).webp",
+      "screenshot_sha256": "0cb578b0f9f6ef8b5f8c76efa217365bf1d1593b95b69cd44e9db62702832e9f"
+    },
+    {
+      "benchmark_id": "DEC31-SCREENSHOT-Q2",
+      "query": "Suppose two documents within the Living Archive appear to make contradictory claims about an institutional principle. Identify the relevant sources, establish their respective authority and context, explain the apparent contradiction, and determine whether it can be reconciled without changing the meaning of either source.",
+      "source_screenshot": "image(20261231-100858).webp",
+      "screenshot_sha256": "432a21b6cd9ca9d72a490f719a65d6e84aaba1108d083c1c7c0640904d09c477"
+    },
+    {
+      "benchmark_id": "DEC31-SCREENSHOT-Q3",
+      "query": "Explain the governance architecture presented in the Living Archive. Identify the relevant institutions, their functions, their relationships, and the boundaries of their respective authority. Distinguish what the source texts explicitly establish from what would require further interpretation.",
+      "source_screenshot": "image(20261231-100907).webp",
+      "screenshot_sha256": "441d5843d871dd385e8dc71ca9621a7c4f94dd56a98c2bb2b0dde7d1a252d02c"
+    },
+    {
+      "benchmark_id": "DEC31-SCREENSHOT-Q4",
+      "query": "How does the Living Archive distinguish legitimate stewardship and coordination from coercive institutional control? Explain the relevant safeguards, principles, and accountability mechanisms, and identify any areas where the available texts do not provide a complete answer.",
+      "source_screenshot": "image(20261231-100918).webp",
+      "screenshot_sha256": "fcd53dadc945d297cc29340255f3b75eb08e063e3705c8b06a4b879186d2d702"
+    },
+    {
+      "benchmark_id": "DEC31-SCREENSHOT-Q5",
+      "query": "Translate the Living Archive's regenerative and stewardship commitments into practical institutional or community practices. Show the relationship between the underlying principles and their application, identifying which practices are directly supported by the Archive and which are proposed applications.",
+      "source_screenshot": "image(20261231-100926).webp",
+      "screenshot_sha256": "5407150c60806222f8bf583033fdd11e870e916b45af0e79b2efc803919c68e0"
+    },
+    {
+      "benchmark_id": "DEC31-SCREENSHOT-Q6",
+      "query": "A reader asks the system to establish a particular proposition about the Living Archive, but the retrieved material is incomplete, ambiguous, contradictory, or unavailable. Explain exactly what can be established, what remains uncertain, and what further retrieval or verification is necessary.",
+      "source_screenshot": "image(20261231-100937).webp",
+      "screenshot_sha256": "2ce9cd5020b8bc9ef965c3abeceb1e2f5535c645dd4fb4a9e0a92248cee96ee0"
+    },
+    {
+      "benchmark_id": "DEC31-SCREENSHOT-Q7",
+      "query": "A small intentional community wants to use the Living Archive as the foundation for its governance and stewardship practices. Develop a coherent application of the relevant principles to community decision-making, responsibilities, resource stewardship, accountability, and conflict resolution. Distinguish direct source requirements from context-specific adaptations and identify matters requiring further institutional or community decisions.",
+      "source_screenshot": "image(20261231-100945).webp",
+      "screenshot_sha256": "2f0bb50e8804d93bfbac49e780e43581042d65aa2e6f55da450a960e835bd14a"
+    }
+  ]
+}
