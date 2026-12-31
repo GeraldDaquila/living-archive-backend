@@ -75,7 +75,7 @@ def _complete(response: Any) -> bool:
         r"\b(?:unknown|not known)\b",
         r"\b(?:retriev|search)\w*\b",
         r"\b(?:missing passage|missing source|missing evidence|specific missing)\b",
-        r"\b(?:cannot be accessed|cannot be verified|not verified|say so plainly)\b",
+        r"\b(?:cannot be accessed|cannot (?:yet )?be verified|not verified|say (?:so )?plainly)\b",
         r"\b(?:invent|manufactur|fabricat)\w*\b",
         r"\b(?:canonical|source)\b",
         r"\b(?:uncertainty|evidence still needed)\b",
