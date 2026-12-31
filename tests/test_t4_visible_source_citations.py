@@ -51,8 +51,41 @@ def test_citation_renderer_rejects_unverified_or_noncanonical_references():
     assert append_verified_source_citations(answer, basis, references) == answer
 
 
-def test_main_wires_citations_only_after_t4_evidence_assessment():
+def test_archive_supported_answers_render_citations_at_shared_visitor_boundary():
     source = (Path(__file__).resolve().parents[1] / "main.py").read_text(encoding="utf-8")
     assert "append_verified_source_citations as _append_t4_visible_source_citations" in source
-    assert "if _is_t4_source_precedence_question(query):" in source
     assert "_append_t4_visible_source_citations(" in source
+    # Citation rendering must not be restricted to the T4 precedence prompt:
+    # other archive-supported calibration answers must expose their verified
+    # sources too, while the renderer itself keeps the evidence gate fail-closed.
+    assert "if _is_t4_source_precedence_question(query):" not in source[
+        source.index("_build_gold_star_evidence_assessment("):
+        source.index("payload = {", source.index("_build_gold_star_evidence_assessment("))
+    ]
+
+
+def test_multiple_verified_archive_sources_are_rendered_for_non_t4_queries():
+    answer = "A bounded community application grounded in retrieved Archive material."
+    basis = {"kind": "archive_supported"}
+    references = [
+        {
+            "source_type": "canonical_archive",
+            "title": "Living Archive Constitutional Register",
+            "url": "https://geralddaquila.com/living-archive-constitutional-register/",
+        },
+        {
+            "source_type": "canonical_archive",
+            "title": "Applied Stewardship Field Guides",
+            "url": "https://geralddaquila.com/applied-stewardship/",
+        },
+        {
+            "source_type": "canonical_archive",
+            "title": "Constitutional Retrieval Protocol",
+            "url": "https://geralddaquila.com/constitutional-retrieval-protocol/",
+        },
+    ]
+
+    result = append_verified_source_citations(answer, basis, references)
+
+    assert result.startswith(answer + "\\n\\n**Sources**")
+    assert result.count("](https://geralddaquila.com/") == 3
