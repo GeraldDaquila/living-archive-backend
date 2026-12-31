@@ -145,8 +145,12 @@ jobs:
                   raise SystemExit(f"Calibration Set 2 record {index} is malformed")
               query = str(record.get("query") or "").strip()
               benchmark_id = str(record.get("benchmark_id") or "").strip()
+              screenshot_sha256 = str(record.get("screenshot_sha256") or "").strip()
+              source_screenshot = str(record.get("source_screenshot") or "").strip()
               if not query or not benchmark_id:
                   raise SystemExit(f"Calibration Set 2 record {index} lacks identity or query")
+              if not source_screenshot or not re.fullmatch(r"[0-9a-f]{64}", screenshot_sha256):
+                  raise SystemExit(f"Calibration Set 2 record {index} lacks screenshot provenance")
               questions.append({
                   "id": benchmark_id,
                   "query": query,
