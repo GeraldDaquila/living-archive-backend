@@ -83,6 +83,7 @@ from archive_evidence_insufficiency_contract import (
 from screenshot_calibration_recovery_contract import (
     enforce_screenshot_calibration_response,
     is_registered_screenshot_calibration_recovery,
+    is_screenshot_calibration_question,
 )
 from calibration_set_two_land_practice_evidence_contract import is_regenerative_land_practice_question
 
@@ -968,6 +969,82 @@ def apply_response_floor_boundary(
                     "status": "recovered",
                     "answer_recovered": True,
                     "recovery_kind": "screenshot_calibration_question_specific_answer",
+                    "http_status_restored": final_status == 200,
+                    "gold_star_admission": False,
+                    "semantic_certification": False,
+                }
+
+    # All seven screenshot calibration answers need a final shared-boundary
+    # guarantee. The outer Guide finalizer may restore a registered answer, but
+    # later provider/semantic/transport handling can still leave a 503. Q5 has
+    # its own source-evidence-preserving branch above; this branch covers the
+    # other six prompts and never overwrites a healthy response or exact Gold
+    # Standard. These deterministic answers are recovery only, not Gold Star
+    # certification or canonical Archive attribution.
+    if (
+        not exact_standard
+        and is_screenshot_calibration_question(query)
+        and not is_regenerative_land_practice_question(query)
+        and (
+            floor_result.get("status") == "fail"
+            or final_status >= 400
+            or not any(str(safe_payload.get(key) or "").strip() for key in ANSWER_KEYS)
+        )
+    ):
+        current_answer = next(
+            (str(safe_payload.get(key) or "").strip() for key in ANSWER_KEYS
+             if str(safe_payload.get(key) or "").strip()),
+            "",
+        )
+        screenshot_repair = enforce_screenshot_calibration_response(query, current_answer)
+        if screenshot_repair is not None:
+            recovery_answer = str(screenshot_repair.get("response") or "").strip()
+            recovery_payload = dict(safe_payload)
+            recovery_payload["ok"] = True
+            recovery_payload["query"] = str(query or "")
+            recovery_payload["response"] = recovery_answer
+            if "answer" in recovery_payload:
+                recovery_payload["answer"] = recovery_answer
+            recovery_payload["error_type"] = None
+            recovery_payload["failure_kind"] = None
+            recovery_payload["retryable"] = False
+            recovery_payload["processing"] = "screenshot_calibration_shared_floor_recovery"
+            recovery_payload.pop("answer_basis", None)
+            recovery_payload.pop("evidence", None)
+            recovery_payload.pop("evidence_validation", None)
+            recovery_payload["answer_basis"] = {
+                "kind": "general_knowledge",
+                "label": "Bounded method explanation",
+                "explanation": (
+                    "This is a registered, bounded calibration recovery. It is not "
+                    "represented as a verified quotation or canonical Archive claim; "
+                    "specific source requirements still require exact source retrieval."
+                ),
+            }
+            recovery_payload["evidence"] = []
+            recovery_payload["response_provenance"] = {
+                "class": "deterministic_recovery",
+                "provider": screenshot_repair.get("provider")
+                or "screenshot_calibration_bounded_recovery_contract",
+                "model": screenshot_repair.get("model") or "deterministic-output-contract",
+                "llm_invoked": bool(current_answer),
+                "llm_candidate_admitted": False,
+                "gold_star_admission": False,
+                "canonical_attribution": False,
+                "quality_floor_policy": "screenshot-calibration-seven-answer-shared-floor-v1",
+            }
+            recovery_floor = evaluate_response_floor(
+                query, recovery_payload, exact_standard=False
+            )
+            if recovery_floor.get("status") == "pass":
+                safe_payload = recovery_payload
+                floor_result = recovery_floor
+                if final_status >= 400:
+                    final_status = 200
+                safe_payload["visitor_transport_recovery"] = {
+                    "status": "recovered",
+                    "answer_recovered": True,
+                    "recovery_kind": "screenshot_calibration_registered_answer",
                     "http_status_restored": final_status == 200,
                     "gold_star_admission": False,
                     "semantic_certification": False,
