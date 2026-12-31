@@ -119,8 +119,10 @@ def test_final_answerability_boundary_repairs_provider_exhaustion_payload():
     assert repaired["answer_basis"]["kind"] == "general_knowledge"
     assert repaired["doorway_title"] == ""
     assert repaired["doorway_url"] == ""
-    assert repaired["doorway_decision"] == "omit"
-    assert repaired["navigation_suppressed_by_task_contract"] is True
+    assert repaired["doorway_decision"] == "not_evaluated"
+    assert repaired["doorway_selection_status"] == "NOT_EVALUATED"
+    assert repaired["doorway_selection_evaluated"] is False
+    assert "navigation_suppressed_by_task_contract" not in repaired
 
 
 def test_final_answerability_boundary_preserves_source_only_and_high_stakes_limits():
@@ -132,3 +134,35 @@ def test_final_answerability_boundary_preserves_source_only_and_high_stakes_limi
     ):
         payload = {"response": refusal}
         assert enforce_answerability_payload(query, payload) is payload
+
+
+
+def test_answerability_recovery_does_not_short_circuit_shared_doorway_selection(monkeypatch):
+    import main
+
+    query = "What is the role of public commons in civic renewal?"
+    refusal = (
+        "I can't define the role of public commons in civic renewal reliably "
+        "from the information available in this response alone."
+    )
+    repaired = enforce_answerability_payload(query, {"response": refusal})
+    calls = []
+
+    def shared_selector(payload, received_query):
+        calls.append(received_query)
+        result = dict(payload)
+        result["recommendation"] = {
+            "title": "Verified continuation",
+            "url": "https://geralddaquila.com/verified-continuation/",
+            "rationale": "A distinct, verified next step for the inquiry.",
+        }
+        result["doorway_decision"] = "selected"
+        result["doorway_selection_status"] = "VERIFIED_RELEVANT_DESTINATION"
+        return result
+
+    monkeypatch.setattr(main, "_guide_restore_verified_doorway", shared_selector)
+    result = main._guide_enforce_terminal_doorway_policy(repaired, query)
+
+    assert calls == [query]
+    assert result["recommendation"]["title"] == "Verified continuation"
+    assert result["doorway_decision"] == "selected"
