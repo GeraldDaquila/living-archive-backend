@@ -465,3 +465,57 @@ def test_jan1_international_community_source_grounded_recovery_is_preserved():
     )
     canonical = enforce_screenshot_calibration_response(question, "")["response"]
     assert enforce_screenshot_calibration_response(question, canonical) is None
+
+
+def test_jan1_stewardship_vs_coercion_requires_canonical_source_distinctions():
+    question = (
+        "How does the Living Archive distinguish legitimate stewardship and coordination "
+        "from coercive institutional control? Explain the relevant safeguards, principles, "
+        "and accountability mechanisms, and identify any areas where the available texts "
+        "do not provide a complete answer."
+    )
+    method_only = (
+        "To assess legitimate stewardship versus coercive institutional control, examine "
+        "consent, participation, accountability, decision rights, authority, challenge, "
+        "dissent, appeal, source texts, and what is not established. Identify what the "
+        "texts do not provide and do not invent any missing mechanism. " * 8
+    )
+    result = enforce_screenshot_calibration_response(question, method_only)
+    assert result is not None
+    answer = result["response"].casefold()
+    for phrase in (
+        "control seeks compliance",
+        "governance seeks faithfulness",
+        "entrusted responsibility",
+        "jurisdiction",
+        "council",
+        "shared responsibility rather than concentrated power",
+        "deliberation rather than domination",
+        "distributed without dissolving accountability",
+        "accountable to constitutional purpose",
+        "not a prescribed organizational model",
+        "not specified in the cited public references",
+        "proposed safeguards",
+        "consent",
+        "participation",
+        "dissent",
+        "appeal",
+        "independent review",
+        "not source requirements",
+        "https://geralddaquila.com/?p=73500",
+        "https://geralddaquila.com/jurisdiction/",
+        "https://geralddaquila.com/council/",
+    ):
+        assert phrase in answer, phrase
+    assert result["provider"] == "screenshot_calibration_bounded_recovery_contract"
+
+
+def test_jan1_stewardship_vs_coercion_complete_source_grounded_answer_is_preserved():
+    question = (
+        "How does the Living Archive distinguish legitimate stewardship and coordination "
+        "from coercive institutional control? Explain the relevant safeguards, principles, "
+        "and accountability mechanisms, and identify any areas where the available texts "
+        "do not provide a complete answer."
+    )
+    canonical = enforce_screenshot_calibration_response(question, "")["response"]
+    assert enforce_screenshot_calibration_response(question, canonical) is None
