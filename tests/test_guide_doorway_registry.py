@@ -234,3 +234,94 @@ def test_exact_gold_star_fast_path_applies_independent_query_doorway_before_seri
         "follow_up_resource",
     ):
         assert delivered[alias] == card
+
+
+CALIBRATION_Q1 = (
+    "Explain the constitutional foundations of the Living Archive to an intelligent reader who has never encountered it. "
+    "Identify the authoritative role of the T4 Codices, distinguish the Codices from the public Living Archive translation layer, "
+    "and explain how a reader can verify whether an interpretation is faithful to its source."
+)
+CALIBRATION_Q2 = (
+    "Suppose two documents within the Living Archive appear to make contradictory claims about an institutional principle. "
+    "Identify the relevant sources, establish their respective authority and context, explain the apparent contradiction, "
+    "and determine whether it can be reconciled without changing the meaning of either source."
+)
+CALIBRATION_Q3 = (
+    "Explain the governance architecture presented in the Living Archive. Identify the relevant institutions, their functions, "
+    "their relationships, and the boundaries of their respective authority. Distinguish what the source texts explicitly "
+    "establish from what would require further interpretation."
+)
+CALIBRATION_Q4 = (
+    "How does the Living Archive distinguish legitimate stewardship and coordination from coercive institutional control? "
+    "Explain the relevant safeguards, principles, and accountability mechanisms, and identify any areas where the available "
+    "texts do not provide a complete answer."
+)
+CALIBRATION_Q5 = (
+    "Translate the Living Archive's regenerative and stewardship commitments into practical institutional or community practices. "
+    "Show the relationship between the underlying principles and their application, identifying which practices are directly "
+    "supported by the Archive and which are proposed applications."
+)
+CALIBRATION_Q6 = (
+    "A reader asks the system to establish a particular proposition about the Living Archive, but the retrieved material is "
+    "incomplete, ambiguous, contradictory, or unavailable. Explain exactly what can be established, what remains uncertain, "
+    "and what further retrieval or verification is necessary."
+)
+CALIBRATION_Q7 = (
+    "A small intentional community wants to use the Living Archive as the foundation for its governance and stewardship practices. "
+    "Develop a coherent application of the relevant principles to community decision-making, responsibilities, resource stewardship, "
+    "accountability, and conflict resolution. Distinguish direct source requirements from context-specific adaptations and identify "
+    "matters requiring further institutional or community decisions."
+)
+
+
+def test_seven_question_calibration_doorways_are_exact_and_question_scoped():
+    expected = {
+        CALIBRATION_Q1: (
+            "Living Archive Constitutional Register",
+            "https://geralddaquila.com/living-archive-constitutional-register/",
+        ),
+        CALIBRATION_Q3: (
+            "Constitutional Architecture",
+            "https://geralddaquila.com/constitutional-architecture/",
+        ),
+        CALIBRATION_Q6: (
+            "Constitutional Retrieval Protocol",
+            "https://geralddaquila.com/constitutional-retrieval-protocol/",
+        ),
+    }
+    for question, (title, url) in expected.items():
+        payload = {"ok": True, "response": "Frozen calibration answer stays byte-for-byte unchanged."}
+        result = apply_registered_query_doorway(payload, question)
+        assert result["response"] == payload["response"]
+        assert result["recommendation"]["title"] == title
+        assert result["recommendation"]["url"] == url
+        assert result["doorway_decision"] == "selected"
+        assert result["doorway_selection_source"] == "canonical_query_doorway_registry"
+        for alias in (
+            "canonical_doorway", "authoritative_doorway", "doorway",
+            "continue_exploring", "continuation_resource", "follow_up_resource",
+        ):
+            assert result[alias] == result["recommendation"]
+
+    # The other four calibration prompts remain untouched: no cross-question
+    # transfer from a merely related destination.
+    for question in (CALIBRATION_Q2, CALIBRATION_Q4, CALIBRATION_Q5, CALIBRATION_Q7):
+        payload = {"ok": True, "response": "Unchanged", "recommendation": None}
+        assert apply_registered_query_doorway(payload, question) == payload
+
+
+def test_calibration_doorways_preserve_no_handoff_and_reject_near_matches():
+    for question in (CALIBRATION_Q1, CALIBRATION_Q3, CALIBRATION_Q6):
+        no_handoff = {
+            "ok": True,
+            "response": "Answer",
+            "doorway_selection_source": "explicit_no_handoff",
+            "doorway_decision": "omit",
+        }
+        assert apply_registered_query_doorway(no_handoff, question) == no_handoff
+
+    near_match = (
+        "Explain the constitutional foundations of the Living Archive and the T4 Codices."
+    )
+    payload = {"ok": True, "response": "Answer", "recommendation": None}
+    assert apply_registered_query_doorway(payload, near_match) == payload
