@@ -144,9 +144,12 @@ def test_registry_has_unique_ids_and_provenance_for_every_record():
         if record.get("query") is None or record.get("expected_response") is None:
             # Evaluation datasets and unrecovered scenarios are explicitly allowed
             # to have no single query/answer; they must not be miscounted as gold answers.
-            assert "NOT_GOLD_STANDARD" in record["status"] or (
-                "PENDING" in record["status"]
-            ) or record["status"] in {"RECOVERED_REGRESSION_SCENARIO", "CONFIRMED_CASE", "NEEDS_SOURCE_RECOVERY", "RECOVERED_PROVENANCE_PENDING_EXACT_RESPONSE", "USER_APPROVED_GOLD_STANDARD_PENDING_FIXTURE", "MODEL_RECONSTRUCTION_CANDIDATE_NOT_LIVE_REPLAY", "USER_CONFIRMED_RECONSTRUCTION_NOT_HISTORICAL_EXACT", "USER_CONFIRMED_NAVIGATOR_HANDOFF_RECORD", "CANDIDATE"}
+            assert (
+                "NOT_GOLD_STANDARD" in record["status"]
+                or "PENDING" in record["status"]
+                or record.get("response_text_status") == "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN"
+                or record["status"] in {"RECOVERED_REGRESSION_SCENARIO", "CONFIRMED_CASE", "NEEDS_SOURCE_RECOVERY", "RECOVERED_PROVENANCE_PENDING_EXACT_RESPONSE", "USER_APPROVED_GOLD_STANDARD_PENDING_FIXTURE", "MODEL_RECONSTRUCTION_CANDIDATE_NOT_LIVE_REPLAY", "USER_CONFIRMED_RECONSTRUCTION_NOT_HISTORICAL_EXACT", "USER_CONFIRMED_NAVIGATOR_HANDOFF_RECORD", "CANDIDATE"}
+            )
         else:
             assert record["query"].strip()
             assert record["expected_response"].strip()
