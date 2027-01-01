@@ -464,8 +464,7 @@ def test_provider_quality_instruction_matches_exact_quote_schema_not_legacy_offs
     instruction = composition._build_gold_star_quality_instruction(
         {"candidates": CANDIDATES}
     )
-    assert "one exact verbatim quote for each selected candidate" in instruction
-    assert "occurring exactly once" in instruction
-    assert "Rejected IDs and reject-all use empty quotes" in instruction
+    assert "one unique 12–240-character verbatim quote" in instruction
+    assert "Rejected: empty quote" in instruction
     assert "response offsets" not in instruction
     assert "rejected IDs use 0,0" not in instruction
