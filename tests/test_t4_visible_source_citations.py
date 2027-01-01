@@ -102,3 +102,47 @@ def test_final_delivery_citation_renderer_is_idempotent():
     once = append_verified_source_citations(answer, basis, references)
     twice = append_verified_source_citations(once, basis, references)
     assert twice == once
+
+
+def test_leading_emoji_decoration_is_removed_from_inline_source_titles():
+    answer = "A source-grounded answer."
+    basis = {"kind": "archive_supported"}
+    references = [
+        {
+            "source_type": "canonical_archive",
+            "title": "📚 Sovereignty",
+            "url": "https://geralddaquila.com/sovereignty/",
+        },
+        {
+            "source_type": "canonical_archive",
+            "title": "🌱 Applied Stewardship Field Guides",
+            "url": "https://geralddaquila.com/applied-stewardship/",
+        },
+        {
+            "source_type": "canonical_archive",
+            "title": "Constitutional Architecture",
+            "url": "https://geralddaquila.com/constitutional-architecture/",
+        },
+    ]
+
+    result = append_verified_source_citations(answer, basis, references)
+
+    assert "- [Sovereignty](https://geralddaquila.com/sovereignty/)" in result
+    assert "- [Applied Stewardship Field Guides](https://geralddaquila.com/applied-stewardship/)" in result
+    assert "- [Constitutional Architecture](https://geralddaquila.com/constitutional-architecture/)" in result
+    assert "📚" not in result
+    assert "🌱" not in result
+
+
+def test_emoji_inside_a_canonical_title_is_not_removed():
+    answer = "A source-grounded answer."
+    basis = {"kind": "archive_supported"}
+    references = [{
+        "source_type": "canonical_archive",
+        "title": "A title with 📚 context",
+        "url": "https://geralddaquila.com/source/",
+    }]
+
+    result = append_verified_source_citations(answer, basis, references)
+
+    assert "[A title with 📚 context](https://geralddaquila.com/source/)" in result
