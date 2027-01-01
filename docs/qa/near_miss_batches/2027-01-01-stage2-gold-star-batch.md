@@ -62,3 +62,20 @@ This issue preserves the batch as near-miss evidence and authorizes the engineer
 - Update checkpoint with current main SHA, candidate commit, test links, deployment fingerprints and explicit per-gate PASS/HOLD/UNVERIFIED status.
 
 **Never infer Stage 2 approval, source evidence, screenshot transcription, live parity, or a Gold Star designation from a green unit test or successful push workflow.**
+
+## Orchestrator truthfulness defect — verified source
+Current `.github/workflows/gold-star-elevation-orchestrator.yml` has:
+- `preflight.if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'`
+- `production-e2e.if: github.event_name == 'push' || (...workflow_dispatch...)`
+
+Therefore a push to main runs live candidate acceptance but intentionally skips admission preflight. The job title/artifact can be misread as a comprehensive elevation decision unless the report clearly says admission preflight NOT RUN / UNVERIFIED. Branch protection/ruleset enforcement could not be independently queried through this integration; do not claim the workflow is a required merge check without verification.
+
+## Candidate changes required before Stage 1 merge
+- Keep PR preflight as PR-scoped quality/authority/integrity verification.
+- On main push, retain candidate-scoped production acceptance without pretending it performed Stage 2 admission.
+- Change the push artifact summary to explicit `stage_2_admission_preflight: NOT_RUN (by design)`, with `stage_2_admission_status: UNVERIFIED`.
+- Add a manual or candidate-scoped Stage 2 validation entry point for a specific owner-approved response packet; it must bind to exact question, exact answer SHA-256, evidence basis, owner approval artifact, and canonical registry identity.
+- Keep Stage 1 merge/deploy independent of Stage 2, in accordance with the fixed owner-controlled process.
+- Do not make Stage 2 automatically run or auto-admit merely because main changed.
+
+This is a reporting/control-plane repair. It must not be solved by simply running every inventory test on every push or by adding a second human reviewer.
