@@ -232,15 +232,19 @@ def gold_star_runtime_admitted(
     """
     if not gold_star_quality_admitted(record, canonical_records_by_id):
         return False
+    adjudication = record.get("quality_adjudication")
+    # V2 and legacy records retain their pre-existing runtime contract. The
+    # artifact-bound two-stage elevation packet is an additional V3 requirement;
+    # do not retroactively impose V3 identity/packet requirements on older records.
+    if not isinstance(adjudication, Mapping) or adjudication.get("rubric_version") != RUBRIC_V3:
+        return True
     benchmark_id = str(record.get("benchmark_id") or "").strip()
     if not benchmark_id:
         return False
     canonical = _canonical_record_for(benchmark_id, canonical_records_by_id)
     if canonical is None:
         return False
-    adjudication = canonical.get("quality_adjudication")
-    # V2 and legacy records retain their pre-existing runtime contract. The
-    # additional artifact-bound visitor bake applies to V3 owner elevations.
-    if not isinstance(adjudication, Mapping) or adjudication.get("rubric_version") != RUBRIC_V3:
-        return True
-    return _v3_stage2_packet_passes(canonical, adjudication)
+    canonical_adjudication = canonical.get("quality_adjudication")
+    if not isinstance(canonical_adjudication, Mapping) or dict(canonical_adjudication) != dict(adjudication):
+        return False
+    return _v3_stage2_packet_passes(canonical, canonical_adjudication)
