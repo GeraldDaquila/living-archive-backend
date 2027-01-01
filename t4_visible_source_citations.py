@@ -1,15 +1,25 @@
-"""Visitor-visible citations for verified T4 source-precedence evidence.
+""""Visitor-visible citations for verified T4 source-precedence evidence.
 
 This renders source identity only. It does not certify that a source entails
 any particular claim in the composed answer.
 """
 from __future__ import annotations
 
+import re
 from typing import Any, Mapping
 from urllib.parse import urlsplit
 
 
 _ALLOWED_HOSTS = {"geralddaquila.com", "www.geralddaquila.com"}
+_LEADING_EMOJI_DECORATION = re.compile(
+    r"^[\s\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0E\uFE0F\u200D\u20E3]+"
+)
+
+
+def _clean_source_title(value: Any) -> str:
+    """Remove decorative leading emoji while preserving the canonical title."""
+    title = " ".join(str(value or "").split())
+    return _LEADING_EMOJI_DECORATION.sub("", title).strip()
 
 
 def append_verified_source_citations(
@@ -17,7 +27,7 @@ def append_verified_source_citations(
     answer_basis: Any,
     references: Any,
 ) -> str:
-    """Append visible Markdown links only for verified Archive source records."""
+    """Append clean Markdown links only for verified Archive source records."""
     answer = str(response or "").strip()
     basis = answer_basis if isinstance(answer_basis, Mapping) else {}
     if str(basis.get("kind") or "").strip() != "archive_supported":
@@ -32,7 +42,7 @@ def append_verified_source_citations(
             continue
         if str(reference.get("source_type") or "") != "canonical_archive":
             continue
-        title = " ".join(str(reference.get("title") or "").split())
+        title = _clean_source_title(reference.get("title"))
         url = str(reference.get("url") or "").strip()
         try:
             parsed = urlsplit(url)
