@@ -169,8 +169,8 @@ def apply_response_contract_to_payload(question: Any, payload: Any) -> Any:
     source_bearing_candidate = any(
         candidate
         and not re.search(
-            r"\\b(?:temporarily unavailable|please try again shortly|"
-            r"generic service failure|could not provide an answer)\\b",
+            r"\b(?:temporarily unavailable|please try again shortly|"
+            r"generic service failure|could not provide an answer)\b",
             candidate,
             re.IGNORECASE,
         )
