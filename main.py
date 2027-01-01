@@ -22190,6 +22190,120 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                             "rejected; independent Gold Star baseline restored."
                         )
 
+                # Final friendship-boundary completeness check. Earlier response-floor
+                # recovery can admit a generic answer that is broadly coherent but does
+                # not address the visitor's lived relational question. Reassert the
+                # bounded native answer after the independent baseline and all other
+                # answer-changing transforms, immediately before serialization. Frozen
+                # exact and semantic Gold Star answers remain immutable.
+                if (
+                    isinstance(safe_payload, dict)
+                    and _final_exact_gold_standard_authority(query) is None
+                    and not (
+                        isinstance(safe_payload.get("gold_star_answer_match"), dict)
+                        and safe_payload["gold_star_answer_match"].get("matched") is True
+                        and safe_payload["gold_star_answer_match"].get("answer_authority")
+                        == "USER_APPROVED_GOLD_STAR_EXACT_ANSWER_AUTHORITY"
+                        and safe_payload["gold_star_answer_match"].get("verbatim_required") is True
+                        and safe_payload["gold_star_answer_match"].get("semantic_similarity_is_not_authority") is True
+                        and str(safe_payload["gold_star_answer_match"].get("canonical_response") or "").strip()
+                        and str(safe_payload.get("provider") or "").casefold() == "gold_star_registry"
+                        and str(safe_payload.get("model") or "").casefold() == "approved-semantic-reference"
+                    )
+                    and str(safe_payload.get("intent") or "").strip().upper()
+                    not in {"SAFETY_INTERRUPT", "SAFETY_CONVERSATION", "GLOSSARY_HANDOFF"}
+                    and not bool(safe_payload.get("handoff_pending"))
+                ):
+                    from lived_friendship_boundary_recovery import (
+                        build_lived_friendship_boundary_recovery,
+                        is_lived_friendship_boundary_question,
+                        is_lived_friendship_boundary_response_complete,
+                    )
+                    if is_lived_friendship_boundary_question(query):
+                        _friendship_current_answer = str(
+                            safe_payload.get("response") or safe_payload.get("answer") or ""
+                        ).strip()
+                        if not is_lived_friendship_boundary_response_complete(
+                            _friendship_current_answer
+                        ):
+                            _friendship_recovery_answer = build_lived_friendship_boundary_recovery(query)
+                            if _friendship_recovery_answer:
+                                _friendship_candidate = dict(safe_payload)
+                                _friendship_candidate["ok"] = True
+                                _friendship_candidate["query"] = str(query or "")
+                                _friendship_candidate["response"] = _friendship_recovery_answer
+                                if "answer" in _friendship_candidate:
+                                    _friendship_candidate["answer"] = _friendship_recovery_answer
+                                _friendship_candidate["error_type"] = None
+                                _friendship_candidate["failure_kind"] = None
+                                _friendship_candidate["retryable"] = False
+                                _friendship_candidate["processing"] = (
+                                    "lived_friendship_boundary_final_delivery_reassertion"
+                                )
+                                for _field in (
+                                    "answer_basis", "evidence", "evidence_validation",
+                                    "recommendation", "canonical_doorway", "doorway_title",
+                                    "doorway_url", "doorway_rationale", "doorway_decision",
+                                ):
+                                    _friendship_candidate.pop(_field, None)
+                                _prior_friendship_provenance = (
+                                    _friendship_candidate.get("response_provenance")
+                                )
+                                _friendship_candidate["response_provenance"] = {
+                                    "class": "deterministic_recovery",
+                                    "provider": "lived_friendship_boundary_recovery",
+                                    "model": "bounded-lived-friendship-boundary-recovery-v1",
+                                    "llm_invoked": (
+                                        _prior_friendship_provenance.get("llm_invoked") is True
+                                        if isinstance(_prior_friendship_provenance, dict)
+                                        else False
+                                    ),
+                                    "llm_candidate_admitted": False,
+                                    "quality_floor_policy": (
+                                        "gold-star-v2-general-knowledge-friendship-final-boundary"
+                                    ),
+                                }
+                                _friendship_candidate["visitor_transport_recovery"] = {
+                                    "status": "recovered",
+                                    "answer_recovered": True,
+                                    "recovery_kind": (
+                                        "lived_friendship_boundary_final_delivery_reassertion"
+                                    ),
+                                    "http_status_restored": int(_outer_status) < 400,
+                                }
+                                _pre_recovery_payload = safe_payload
+                                safe_payload = _friendship_candidate
+                                from gold_star_response_floor import apply_response_floor_boundary
+                                safe_payload, _friendship_status = apply_response_floor_boundary(
+                                    query,
+                                    safe_payload,
+                                    _outer_status,
+                                    exact_standard=False,
+                                )
+                                _friendship_floor = (
+                                    safe_payload.get("gold_star_v2_quality_floor") or {}
+                                    if isinstance(safe_payload, dict) else {}
+                                )
+                                _friendship_validated_answer = str(
+                                    safe_payload.get("response") or safe_payload.get("answer") or ""
+                                ).strip() if isinstance(safe_payload, dict) else ""
+                                if (
+                                    isinstance(safe_payload, dict)
+                                    and _friendship_floor.get("status") == "pass"
+                                    and safe_payload.get("ok") is True
+                                    and int(_friendship_status) < 400
+                                    and is_lived_friendship_boundary_response_complete(
+                                        _friendship_validated_answer
+                                    )
+                                ):
+                                    _outer_status = int(_friendship_status)
+                                    print(
+                                        "The Guide final delivery boundary: restored and "
+                                        "revalidated the complete lived friendship response."
+                                    )
+                                else:
+                                    safe_payload = _pre_recovery_payload
+
                 # Attach a fixed-schema provider trace only to the matching Guide
                 # request. This is diagnostic telemetry, not a quality verdict.
                 _final_request_context = _gold_star_ledger.current_request_context()
