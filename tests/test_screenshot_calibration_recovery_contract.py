@@ -434,7 +434,7 @@ def test_jan1_international_community_prompt_requires_cross_border_operating_des
     assert result is not None
     answer = result["response"].casefold()
     for phrase in (
-        "not a universal international community model",
+        "not a universal model for international community governance",
         "council",
         "household",
         "jurisdiction",
