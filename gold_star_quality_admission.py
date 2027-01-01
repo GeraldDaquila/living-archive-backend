@@ -159,8 +159,6 @@ def _v3_adjudication_passes(
             return False
         if canonical.get("explicit_user_elevation_approval") is not True or not str(canonical.get("elevation_approval_evidence") or "").strip():
             return False
-        if not _v3_stage2_packet_passes(canonical, canonical_adjudication):
-            return False
     approval_record = _canonical_record_for(benchmark_id, canonical_records_by_id) or record
     if approval_record.get("explicit_user_elevation_approval") is not True or not str(
         approval_record.get("elevation_approval_evidence") or "").strip():
@@ -220,3 +218,27 @@ def gold_star_quality_admitted(
     if adjudication.get("rubric_version") != RUBRIC_V2 or not _valid_scores(scores):
         return False
     return min(scores.values()) >= 3.5 and sum(scores.values()) / len(scores) >= 4.5
+
+
+def gold_star_runtime_admitted(
+    record: Mapping[str, Any],
+    canonical_records_by_id: Mapping[str, list[Mapping[str, Any]]] | None = None,
+) -> bool:
+    """Runtime promotion gate, separate from owner-approved quality admission.
+
+    A recorded owner elevation establishes the quality exemplar. Production/runtime
+    capabilities additionally require the artifact-bound visitor bake and Stage 2
+    acceptance packet. Runtime evidence is not a second owner-approval ceremony.
+    """
+    if not gold_star_quality_admitted(record, canonical_records_by_id):
+        return False
+    benchmark_id = str(record.get("benchmark_id") or "").strip()
+    if not benchmark_id:
+        return False
+    canonical = _canonical_record_for(benchmark_id, canonical_records_by_id)
+    if canonical is None:
+        return False
+    adjudication = canonical.get("quality_adjudication")
+    if not isinstance(adjudication, Mapping) or adjudication.get("rubric_version") != RUBRIC_V3:
+        return False
+    return _v3_stage2_packet_passes(canonical, adjudication)
