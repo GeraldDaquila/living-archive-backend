@@ -22,11 +22,11 @@ def is_t4_source_precedence_question(question: Any) -> bool:
         and re.search(r"\b(?:codex|codices)\b", text)
         and re.search(r"\b(?:public explanation|living archive|translation)\b", text)
         and (
-            re.search(r"\\b(?:differ|discrepancy|conflict|which source governs|governs)\\b", text)
+            re.search(r"\b(?:differ|discrepancy|conflict|which source governs|governs)\b", text)
             or (
-                re.search(r"\\bconstitutional foundations\\b", text)
-                and re.search(r"\\btranslation layer\\b", text)
-                and re.search(r"\\bfaithful\\b", text)
+                re.search(r"\bconstitutional foundations\b", text)
+                and re.search(r"\btranslation layer\b", text)
+                and re.search(r"\bfaithful\b", text)
             )
         )
     )
