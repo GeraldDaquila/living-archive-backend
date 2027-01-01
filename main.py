@@ -22198,8 +22198,20 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                 # exact and semantic Gold Star answers remain immutable.
                 if (
                     isinstance(safe_payload, dict)
-                    and _terminal_exact_standard is None
-                    and not _terminal_semantic_gold_valid
+                    and _final_exact_gold_standard_authority(query) is None
+                    and not (
+                        isinstance(safe_payload.get("gold_star_answer_match"), dict)
+                        and safe_payload["gold_star_answer_match"].get("matched") is True
+                        and safe_payload["gold_star_answer_match"].get("answer_authority")
+                        == "USER_APPROVED_GOLD_STAR_EXACT_ANSWER_AUTHORITY"
+                        and safe_payload["gold_star_answer_match"].get("verbatim_required") is True
+                        and safe_payload["gold_star_answer_match"].get("semantic_similarity_is_not_authority") is True
+                        and str(safe_payload["gold_star_answer_match"].get("canonical_response") or "").strip()
+                        and str(safe_payload.get("response") or safe_payload.get("answer") or "").strip()
+                        == str(safe_payload["gold_star_answer_match"].get("canonical_response") or "").strip()
+                        and str(safe_payload.get("provider") or "").casefold() == "gold_star_registry"
+                        and str(safe_payload.get("model") or "").casefold() == "approved-semantic-reference"
+                    )
                     and str(safe_payload.get("intent") or "").strip().upper()
                     not in {"SAFETY_INTERRUPT", "SAFETY_CONVERSATION", "GLOSSARY_HANDOFF"}
                     and not bool(safe_payload.get("handoff_pending"))
@@ -22261,38 +22273,38 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                                     ),
                                     "http_status_restored": int(_outer_status) < 400,
                                 }
+                                _pre_recovery_payload = safe_payload
+                                safe_payload = _friendship_candidate
                                 from gold_star_response_floor import apply_response_floor_boundary
-                                _friendship_validated, _friendship_status = (
-                                    apply_response_floor_boundary(
-                                        query,
-                                        _friendship_candidate,
-                                        _outer_status,
-                                        exact_standard=False,
-                                    )
+                                safe_payload, _friendship_status = apply_response_floor_boundary(
+                                    query,
+                                    safe_payload,
+                                    _outer_status,
+                                    exact_standard=False,
                                 )
                                 _friendship_floor = (
-                                    _friendship_validated.get("gold_star_v2_quality_floor") or {}
-                                    if isinstance(_friendship_validated, dict) else {}
+                                    safe_payload.get("gold_star_v2_quality_floor") or {}
+                                    if isinstance(safe_payload, dict) else {}
                                 )
                                 _friendship_validated_answer = str(
-                                    _friendship_validated.get("response")
-                                    or _friendship_validated.get("answer")
-                                    or ""
-                                ).strip() if isinstance(_friendship_validated, dict) else ""
+                                    safe_payload.get("response") or safe_payload.get("answer") or ""
+                                ).strip() if isinstance(safe_payload, dict) else ""
                                 if (
-                                    _friendship_floor.get("status") == "pass"
-                                    and _friendship_validated.get("ok") is True
+                                    isinstance(safe_payload, dict)
+                                    and _friendship_floor.get("status") == "pass"
+                                    and safe_payload.get("ok") is True
                                     and int(_friendship_status) < 400
                                     and is_lived_friendship_boundary_response_complete(
                                         _friendship_validated_answer
                                     )
                                 ):
-                                    safe_payload = _friendship_validated
                                     _outer_status = int(_friendship_status)
                                     print(
                                         "The Guide final delivery boundary: restored and "
                                         "revalidated the complete lived friendship response."
                                     )
+                                else:
+                                    safe_payload = _pre_recovery_payload
 
                 # Attach a fixed-schema provider trace only to the matching Guide
                 # request. This is diagnostic telemetry, not a quality verdict.
