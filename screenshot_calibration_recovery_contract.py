@@ -147,22 +147,35 @@ _RECORDS = {
         ),
     },
     "intentional_community_application": {
-        "all": (r"\bsmall intentional community\b", r"\bliving archive\b", r"\bconflict resolution\b"),
-        "minimum": 400,
+        "all": (r"\bsmall (?:intentional|international) community\b", r"\bliving archive\b", r"\bconflict resolution\b"),
+        "minimum": 1100,
         "checks": (
             (r"\bdecision-making\b", r"\bdecisions\b"),
-            (r"\bresponsib\w*\b",),
+            (r"\bresponsib\\w*\b",),
             (r"\bresource stewardship\b", r"\bresources\b"),
-            (r"\baccountab\w*\b",),
+            (r"\baccountab\\w*\b",),
             (r"\bconflict resolution\b",),
             (r"\bdirect source requirements?\b",),
-            (r"\badaptations\b", r"\bcommunity decisions\b"),
+            (r"\bproposed local adaptations\b",),
+            (r"\bcommunity decisions\b",),
+            (r"\bcouncil\b",),
+            (r"\bhousehold\b",),
+            (r"\bjurisdiction\b",),
+            (r"\bcross-border\b",),
+            (r"\bapplicable law\b",),
+            (r"\bland tenure\b",),
+            (r"\blanguage\b",),
+            (r"\bnot a universal model\b",),
         ),
         "response": (
-            "A small intentional community can use Living Archive foundations as a framework for deliberation, but it should not treat a general principle as a ready-made constitution or assume that every local arrangement is already prescribed by the Archive. Begin by retrieving the relevant T4 Codex passages and approved public explanations. For each proposed rule, record whether it is a direct source requirement, a close interpretation, or a local application developed for this community.\n\n"
-            "A coherent local design should make decision-making understandable: define which matters require collective deliberation, which may be delegated, who holds each responsibility, how reasons and decisions are recorded, and how authority can be reviewed. Resource stewardship should identify what is shared, the ecological and social limits on its use, how contributions and access are determined, and how affected members can question a decision. Accountability should name responsible people, review dates, transparent records, conflict-of-interest safeguards, and a fair route for raising concerns.\n\n"
-            "Conflict resolution should provide a proportionate sequence: direct discussion where safe and appropriate, facilitated conversation when needed, an impartial review route for serious disputes, protection against retaliation, and a way to revisit an outcome when new evidence emerges. Participation must not erase individual rights or make consent meaningless. The community should also identify legal, safety, financial, land, and ecological matters that require qualified advice or separate decisions.\n\n"
-            "Treat these mechanisms as proposed local adaptations unless the retrieved texts expressly require them. The community must decide its membership rules, legal form, decision thresholds, resource allocation, delegated roles, dispute process, and safeguards through its own legitimate and documented process. Review the arrangements in practice and revise them when evidence shows they are ineffective or unfair."
+            "A small international community can use the Living Archive as a constitutional and ethical reference, but the public sources do not provide a ready-made constitution or a universal international community model. Begin with the published constitutional vocabulary and the exact T4 Codex passages available to the community. Record each proposed rule against its source and classify it as (1) directly stated in a public constitutional reference, (2) an interpretation that needs further source verification, or (3) a proposed local adaptation. Do not present category 2 or 3 as a direct source requirement.\n\n"
+            "The public sources describe Council as the constitutional institution through which shared stewardship becomes governance, with the function of cultivating shared wisdom before entrusted responsibility is exercised. They describe Household as the first enduring institution of shared human life, where mutual belonging, shared responsibilities, care, and continuity take form. The Constitutional Architecture identifies the T4 Codices as the source, the Living Archive as public translation, and the Stewardship Institute as the operationalization of those translations into institutional life. These are source-grounded principles and roles; they do not prescribe a specific membership system, voting formula, legal entity, or community constitution.\n\n"
+            "A workable local design should begin with a written community charter drafted through open deliberation. It should define membership and entry/exit; the rights and responsibilities attached to membership; which decisions require collective consent; which tasks may be delegated; who holds each delegated responsibility; the scope and duration of that authority; how decisions are recorded; and how members can question, review, or replace a delegate. A Council-style process can support shared judgment, but the community must decide its own composition, quorum, decision thresholds, representation, and review rules. Treat these procedural choices as proposed local adaptations, not as requirements established by the source texts.\n\n"
+            "Resource stewardship should begin with a transparent inventory of land, water, food systems, shared infrastructure, funds, skills, and ecological limits. Define access, use, maintenance, contribution, and restoration responsibilities; publish allocation criteria; monitor ecological and social effects; and provide a fair process for challenging decisions. Household-level care and mutual responsibility can inform community practice, while collective resource rules must be deliberately adopted by the community. Applied Stewardship Field Guides can inform practical regenerative methods, but they do not automatically confer constitutional authority on a project team or land steward.\n\n"
+            "Conflict resolution should use a proportionate process: early direct conversation where safe; facilitated dialogue when needed; an impartial review path for serious disputes; protection against retaliation; documented reasons; and a fair way to revisit an outcome when material evidence changes. The community should separately decide safeguarding rules, conflicts of interest, confidentiality, emergency authority, financial controls, and the conditions for suspension or removal from a role. These are proposed accountability mechanisms unless an exact source passage or approved charter makes them binding.\n\n"
+            "International participation adds a separate legal-design layer. Members living in different countries do not thereby share one legal jurisdiction. Before acquiring land, employing people, receiving funds, or creating a legal entity, map the relevant jurisdiction for each activity and identify the applicable law. Decide the entity's place of registration, land tenure, residency and immigration constraints, tax and employment obligations, banking and financial controls, data and privacy rules, language and translation needs, and the forum for disputes that cross borders. Obtain qualified local legal advice; do not assume a single community charter overrides national law or the rights of people who are not members.\n\n"
+            "The direct source requirements are therefore limited to what the cited constitutional texts actually state: constitutional fidelity to the T4 source, recovery before interpretation, shared wisdom before entrusted responsibility, and the constitutional significance of mutual belonging, care, and shared responsibility. The community's membership rules, governance procedures, resource allocation, legal form, cross-border arrangements, dispute process, and enforcement mechanisms remain community decisions or contextual adaptations. Those decisions should be recorded, reviewed in practice, and revised through a process the community has itself authorized.\n\n"
+            "Sources: [Constitutional Architecture](https://geralddaquila.com/constitutional-architecture/); [Living Archive Constitutional Register](https://geralddaquila.com/living-archive-constitutional-register/); [Constitutional Retrieval Protocol](https://geralddaquila.com/constitutional-retrieval-protocol/); [Council](https://geralddaquila.com/council/); [Household](https://geralddaquila.com/household/); [Jurisdiction](https://geralddaquila.com/jurisdiction/); [Applied Stewardship Field Guides](https://geralddaquila.com/applied-stewardship/applied-stewardship2/). The public references support the principles summarized here; they do not establish the proposed local procedures as universal requirements."
         ),
     },
 }
