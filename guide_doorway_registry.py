@@ -10,6 +10,39 @@ from typing import Any, Dict
 
 
 QUERY_DOORWAYS = {
+    "explain the constitutional foundations of the living archive to an intelligent reader who has never encountered it. identify the authoritative role of the t4 codices, distinguish the codices from the public living archive translation layer, and explain how a reader can verify whether an interpretation is faithful to its source.": {
+        "title": "Living Archive Constitutional Register",
+        "url": "https://geralddaquila.com/living-archive-constitutional-register/",
+        "rationale": (
+            "The Constitutional Register is the public constitutional reference collection that recovers and organizes the enduring architecture underlying the Living Archive and its constitutional source corpus. It explicitly distinguishes the source corpus from public constitutional translation and interpretation."
+        ),
+        "destination_id": 72846,
+        "relevance_basis": (
+            "Published WordPress page ID 72846 is titled Living Archive Constitutional Register and describes its role as a constitutional reference collection, preserving the distinction between constitutional source texts and public translation."
+        ),
+    },
+    "explain the governance architecture presented in the living archive. identify the relevant institutions, their functions, their relationships, and the boundaries of their respective authority. distinguish what the source texts explicitly establish from what would require further interpretation.": {
+        "title": "Constitutional Architecture",
+        "url": "https://geralddaquila.com/constitutional-architecture/",
+        "rationale": (
+            "This reference hub explicitly maps the relationship between the T4 Codices, the Living Archive, and the Stewardship Institute, and distinguishes source authority, recovered constitutional architecture, public translation, and institutional operationalization."
+        ),
+        "destination_id": 72739,
+        "relevance_basis": (
+            "Published WordPress page ID 72739 identifies itself as a canonical reference hub derived from the T4 Constitutional Corpus and states the respective roles of the T4 Codices, Constitutional Architecture, Living Archive, and Stewardship Institute."
+        ),
+    },
+    "a reader asks the system to establish a particular proposition about the living archive, but the retrieved material is incomplete, ambiguous, contradictory, or unavailable. explain exactly what can be established, what remains uncertain, and what further retrieval or verification is necessary.": {
+        "title": "Constitutional Retrieval Protocol",
+        "url": "https://geralddaquila.com/constitutional-retrieval-protocol/",
+        "rationale": (
+            "The Constitutional Retrieval Protocol defines the methodological standards for recovering and verifying constitutional architecture from the Living Archive source corpus, including the evidence and provenance discipline needed before a proposition is established."
+        ),
+        "destination_id": 73044,
+        "relevance_basis": (
+            "Published WordPress page ID 73044 is the Constitutional Retrieval Protocol, whose stated purpose is methodological standards for recovering constitutional architecture from the source corpus."
+        ),
+    },
     "what does it mean to become more capable of responsibility?": {
         "title": "How Do I Become Someone Capable of Serving Others Well?",
         "url": "https://geralddaquila.com/how-do-i-become-someone-capable-of-serving-others-well/",
