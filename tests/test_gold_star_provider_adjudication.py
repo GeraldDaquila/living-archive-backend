@@ -1,4 +1,5 @@
 import gold_star_provider_adjudication as adjudication
+import general_guide_composition as composition
 import gold_star_adjudication_trace as trace
 
 
@@ -457,3 +458,14 @@ def test_longer_verbatim_quote_can_cover_a_complete_application_sentence():
     assert result["application_evidence_present"] is True
     assert result["application_evidence_reason"] == "exact_selected_quotes_validated"
 
+
+
+def test_provider_quality_instruction_matches_exact_quote_schema_not_legacy_offsets():
+    instruction = composition._build_gold_star_quality_instruction(
+        {"candidates": CANDIDATES}
+    )
+    assert "one exact verbatim quote for each selected candidate" in instruction
+    assert "occurring exactly once" in instruction
+    assert "Rejected IDs and reject-all use empty quotes" in instruction
+    assert "response offsets" not in instruction
+    assert "rejected IDs use 0,0" not in instruction
