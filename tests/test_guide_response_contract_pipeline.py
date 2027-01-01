@@ -333,3 +333,54 @@ def test_outer_asgi_boundary_marks_json_response_started_before_body_send():
         'await send(captured_start)\n                forwarded_response_started = True\n'
         '                await send({'
     ) in source
+
+
+def test_terminal_serialization_consumes_pending_source_adjudication_fail_closed():
+    from general_guide_composition import apply_terminal_response_contract
+
+    question = SCREENSHOT_QUESTIONS[0]
+    candidate = (
+        "The T4 Codices are authoritative source texts and the public Living "
+        "Archive translates them for readers. The precise relationship still "
+        "requires checking the relevant passages."
+    )
+    payload = {
+        "ok": True,
+        "response": candidate,
+        "answer": candidate,
+        "answer_basis": {"kind": "archive_supported", "label": "Retrieved sources"},
+        "evidence": [{
+            "id": "source-1",
+            "title": "T4 Codices",
+            "url": "https://geralddaquila.com/",
+            "source_type": "canonical_archive",
+        }],
+        "evidence_validation": {
+            "status": "pass",
+            "reference_count": 1,
+            "claim_support": {
+                "status": "review_required",
+                "semantic_certification": False,
+            },
+            "semantic_certification": False,
+        },
+        "visitor_response_contract": {
+            "status": "source_evidence_preserved_for_adjudication",
+            "source_verified": False,
+            "semantic_certification": False,
+            "gold_star_admission": False,
+        },
+        "visitor_response_contract_pending": True,
+    }
+
+    finalized = apply_terminal_response_contract(question, payload)
+
+    assert finalized["response"] == finalized["answer"]
+    assert finalized["response"] != candidate
+    assert "visitor_response_contract_pending" not in finalized
+    assert finalized["visitor_response_contract"]["status"] == "deterministic_recovery_applied"
+    assert finalized["visitor_response_contract"]["source_verified"] is False
+    assert finalized["visitor_response_contract"]["semantic_certification"] is False
+    assert finalized["visitor_response_contract"]["gold_star_admission"] is False
+    assert finalized["source_adjudication"]["status"] == "not_completed"
+    assert finalized["source_adjudication"]["visitor_candidate_released"] is False
