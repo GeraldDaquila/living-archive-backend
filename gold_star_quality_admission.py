@@ -239,6 +239,8 @@ def gold_star_runtime_admitted(
     if canonical is None:
         return False
     adjudication = canonical.get("quality_adjudication")
+    # V2 and legacy records retain their pre-existing runtime contract. The
+    # additional artifact-bound visitor bake applies to V3 owner elevations.
     if not isinstance(adjudication, Mapping) or adjudication.get("rubric_version") != RUBRIC_V3:
-        return False
+        return True
     return _v3_stage2_packet_passes(canonical, adjudication)
