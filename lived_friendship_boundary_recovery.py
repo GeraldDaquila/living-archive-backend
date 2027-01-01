@@ -27,7 +27,7 @@ def is_lived_friendship_boundary_question(question):
 
 def is_lived_friendship_boundary_response_complete(response):
     """Require the practical, relational, and uncertainty boundaries of this answer."""
-    text = re.sub(r"\\s+", " ", str(response or "")).strip().casefold()
+    text = re.sub(r"\s+", " ", str(response or "")).strip().casefold()
     if not text:
         return False
 
