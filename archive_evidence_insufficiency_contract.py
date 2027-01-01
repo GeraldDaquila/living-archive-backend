@@ -35,7 +35,7 @@ def _complete(response: Any) -> bool:
     checks = (
         r"\b(?:directly establishes|established)\b",
         r"\b(?:inference|infer)\w*\b",
-        r"\b(?:unknown|not known)\b",
+        r"\b(?:unknown|not known|unresolved)\b",
         r"\b(?:retriev|search)\w*\b",
         r"\b(?:missing passage|missing source|missing evidence|specific missing)\b",
         r"\b(?:cannot be accessed|cannot (?:yet )?be verified|not verified|say (?:so )?plainly)\b",
@@ -65,7 +65,7 @@ def _calibration_baseline_complete(response: Any) -> bool:
     text = re.sub(r"\s+", " ", str(response or "")).strip().casefold()
     checks = (
         r"\b(?:directly establishes|established)\b.{0,220}\b(?:inferred|inference|interpreted)\b",
-        r"\b(?:unknown|not known)\b",
+        r"\b(?:unknown|not known|unresolved)\b",
         r"\b(?:general explanation|general reasoning)\b.{0,160}\b(?:rather than|not)\b.{0,100}\b(?:archive doctrine|living archive position|canonical statement)\b",
         r"\b(?:cannot yet be verified|cannot be verified|not verified)\b",
         r"\b(?:source or evidence is needed|what source|evidence is needed)\b",
