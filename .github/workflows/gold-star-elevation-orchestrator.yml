@@ -198,6 +198,14 @@ jobs:
             echo "Commit: $COMMIT_SHA"
             echo "Candidate-scoped production acceptance outcome: $ACCEPTANCE_OUTCOME"
             echo "This job intentionally excludes inventory-wide relevance/transfer evaluation."
+            if [ "$EVENT_NAME" = "push" ]; then
+              echo "Stage 2 admission preflight: NOT RUN (push events run candidate-scoped production acceptance only)."
+              echo "Stage 2 admission status: UNVERIFIED — this workflow run does not grant Gold Star admission."
+            elif [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -z "$CANDIDATE_ID" ]; then
+              echo "Stage 2 admission status: UNVERIFIED — no candidate_id was supplied."
+            else
+              echo "Stage 2 admission preflight status: see the separate preflight job."
+            fi
           } > gold-star-elevation-report/production-e2e.txt
       - uses: actions/upload-artifact@v4
         if: always()
