@@ -51,22 +51,32 @@ _RECORDS = {
         ),
     },
     "governance_architecture": {
-        "all": (r"\bgovernance architecture\b", r"\b(?:institutions?|living archive)\b", r"\bboundaries? of (?:their )?(?:respective )?authority\b"),
-        "minimum": 400,
+        "all": (r"\\bgovernance architecture\\b", r"\\b(?:institutions?|living archive)\\b", r"\\bboundaries? of (?:their )?(?:respective )?authority\\b"),
+        "minimum": 900,
         "checks": (
-            (r"\bretrieve\b", r"\bsource texts?\b"),
-            (r"\binstitutions?\b",),
-            (r"\bfunctions?\b",),
-            (r"\brelationships?\b",),
-            (r"\bauthority\b",),
-            (r"\bexplicitly establishes\b", r"\bdirectly states\b"),
-            (r"\binference\b",),
+            (r"\\bthe constitutional source remains the t4 codices\\b",),
+            (r"\\bconstitutional architecture\\b",),
+            (r"\\bconstitutional register\\b",),
+            (r"\\bconstitutional retrieval protocol\\b",),
+            (r"\\bthe living archive translates\\b",),
+            (r"\\bstewardship institute operationalizes\\b",),
+            (r"\\bcouncil\\b",),
+            (r"\\bhousehold\\b",),
+            (r"\\bconstitution establishes\\b",),
+            (r"\\blaw (?:provides|expresses)\\b",),
+            (r"\\bjurisdiction (?:defines|identifies)\\b",),
+            (r"\\bgovernance is\\b",),
+            (r"\\bdoes not establish (?:a )?(?:legal )?(?:reporting line|appointment power|veto)\\b",),
+            (r"\\bnot a hierarchy of authority\\b",),
+            (r"\\binference\\b",),
         ),
         "response": (
-            "A reliable account of the Living Archive's governance architecture must be built from its actual governing texts, not inferred from the names of projects, publications, or institutions. Retrieve the relevant T4 Codices and any approved constitutions, charters, institutional instruments, and governance descriptions. Record the exact title, version, passage, and authority of each source before drawing an organizational map.\n\n"
-            "For each institution or body named in those texts, identify its stated purpose, assigned functions, decision rights, duties, accountability routes, and limits. Then map the relationships between bodies: who establishes or appoints whom, who may direct or review whose work, where responsibilities are shared, and where authority is deliberately separated. Do not infer a reporting line, veto, appointment power, or legal status merely because two bodies collaborate or appear in the same document.\n\n"
-            "Present the result in two layers. The first is what the source explicitly establishes, supported by traceable passages. The second is the analyst's interpretation of how the functions and relationships fit together. Label that second layer as inference, explain the reasoning, and identify any competing readings. Where texts do not specify a relationship or boundary, say that the available evidence does not establish it.\n\n"
-            "No institution names, powers, or formal relationships can responsibly be supplied here without retrieving the relevant governing passages. This is the method for producing an accurate architecture, not a claim that a particular organizational chart has been verified."
+            "The published Constitutional Architecture gives a real, bounded map of the Living Archive's structure. It identifies distinct functions, not a proven chain of command. The constitutional source remains the T4 Codices. The Constitutional Architecture recovers and organizes patterns from that corpus. The Living Archive translates those recovered patterns into publicly intelligible language. The Stewardship Institute operationalizes those translations in institutional design, organizational stewardship, and civilizational practice. The Living Archive Constitutional Register preserves the recovered constitutional vocabulary, while the Constitutional Retrieval Protocol governs how that vocabulary is recovered, evaluated, and published.\n\n"
+            "The public architecture page states these relationships directly: the T4 Codices are the source; Constitutional Architecture organizes and stabilizes recovered patterns; the Living Archive translates them; and the Stewardship Institute translates constitutional architecture into institutional life. The Register and Protocol have different roles: the Register presents recovered references, and the Protocol governs the method for recovering them. This is a functional architecture. It is not evidence that one of these public-facing projects has legal authority to appoint, direct, dismiss, or veto another.\n\n"
+            "Within the recovered constitutional vocabulary, the published references name Constitution, Law, Jurisdiction, Governance, Stewardship, Relationship, Sovereignty, Sacred Exchange, Council, and Household. Their relationships are described in constitutional rather than merely administrative terms. Constitution establishes the enduring order. Law expresses its governing relationships. Jurisdiction identifies the sphere within which responsibility, authority, and participation are properly exercised. Governance is the faithful exercise of entrusted responsibility in service of constitutional order. Council is the constitutional institution through which shared stewardship becomes the practice of governance; its stated function is to cultivate shared wisdom before entrusted responsibility is exercised. Household is described as the first enduring institution of shared human life, where mutual belonging, shared responsibilities, care, and continuity take form.\n\n"
+            "A bounded institutional map therefore reads as follows: T4 Codices (constitutional source) → Constitutional Architecture (recovery and organization) → Living Archive (public translation) → Stewardship Institute (institutional and practical operationalization). Across that structure, the Constitutional Register maintains the recovered vocabulary and the Retrieval Protocol governs its recovery. Within the vocabulary, Constitution, Law, and Jurisdiction describe constitutional order, governing relationships, and the proper sphere of responsibility; Governance names the faithful exercise of entrusted responsibility; Council and Household are recovered constitutional institutions. Applied Stewardship Field Guides translate stewardship commitments into practical guidance, but their existence does not by itself establish a constitutional decision-making body or a formal reporting relationship.\n\n"
+            "The public texts do not establish a complete legal organization chart. They do not, in the material cited here, specify the legal form of every body, appointment and removal powers, voting thresholds, veto rights, a universal reporting line, or a complete allocation of jurisdiction between the Stewardship Institute and every Archive component. Those relationships must remain unknown unless an approved charter, constitution, or exact T4 passage establishes them. Any proposed organizational chart beyond the functional relationships stated above is an inference or institutional design proposal, not a direct source requirement.\n\n"
+            "Sources: [Constitutional Architecture](https://geralddaquila.com/constitutional-architecture/); [Living Archive Constitutional Register](https://geralddaquila.com/living-archive-constitutional-register/); [Constitutional Retrieval Protocol](https://geralddaquila.com/constitutional-retrieval-protocol/); [Governance](https://geralddaquila.com/governance/); [Jurisdiction](https://geralddaquila.com/jurisdiction/); [Council](https://geralddaquila.com/council/); [Household](https://geralddaquila.com/household/); [Applied Stewardship Field Guides](https://geralddaquila.com/applied-stewardship/applied-stewardship2/). The public references support this functional map; they do not replace verification against the exact T4 Codex passages."
         ),
     },
     "stewardship_vs_coercive_control": {
