@@ -1017,8 +1017,11 @@ def test_community_rule_gold_star_prompt_fits_configured_groq_tpm_budget():
     adjudication_instruction = guide_composition._build_gold_star_quality_instruction(quality)
     assert "An unclassified role is not disqualifying" in adjudication_instruction
     assert "Decide before drafting" in adjudication_instruction
-    assert "Return exact 12–120-character response offsets" in adjudication_instruction
-    assert "rejected IDs use 0,0. Reject if no range" in adjudication_instruction
+    assert "one exact verbatim quote per selected candidate" in adjudication_instruction
+    assert "12–240 characters" in adjudication_instruction
+    assert "Rejected candidates must provide an empty quote" in adjudication_instruction
+    assert "response offsets" not in adjudication_instruction
+    assert "rejected IDs use 0,0" not in adjudication_instruction
     messages = guide_composition._build_general_guide_provider_messages(
         question,
         "U" * 7000,
