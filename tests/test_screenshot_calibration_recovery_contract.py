@@ -414,3 +414,54 @@ def test_jan1_governance_architecture_preserves_a_complete_source_grounded_map()
     )
     canonical = enforce_screenshot_calibration_response(question, "")["response"]
     assert enforce_screenshot_calibration_response(question, canonical) is None
+
+
+def test_jan1_international_community_prompt_requires_cross_border_operating_design():
+    question = (
+        "A small international community wants to use the Living Archive as the foundation "
+        "for its governance and stewardship practices. Develop an operational approach that "
+        "respects the principles of community decision-making, responsibility, resource "
+        "stewardship, and conflict resolution. Distinguish direct source requirements from "
+        "contextual adaptations and identify matters requiring further institutional or "
+        "community decisions."
+    )
+    generic = (
+        "A small international community should establish decision-making, responsibility, "
+        "resource stewardship, accountability, conflict resolution, direct source requirements, "
+        "adaptations, and community decisions. " * 12
+    )
+    result = enforce_screenshot_calibration_response(question, generic)
+    assert result is not None
+    answer = result["response"].casefold()
+    for phrase in (
+        "not a universal international community model",
+        "council",
+        "household",
+        "jurisdiction",
+        "cross-border",
+        "applicable law",
+        "land tenure",
+        "language and translation",
+        "direct source requirements",
+        "proposed local adaptations",
+        "membership rules",
+        "community decisions",
+        "conflict resolution",
+        "https://geralddaquila.com/council/",
+        "https://geralddaquila.com/jurisdiction/",
+    ):
+        assert phrase in answer, phrase
+    assert result["provider"] == "screenshot_calibration_bounded_recovery_contract"
+
+
+def test_jan1_international_community_source_grounded_recovery_is_preserved():
+    question = (
+        "A small international community wants to use the Living Archive as the foundation "
+        "for its governance and stewardship practices. Develop an operational approach that "
+        "respects the principles of community decision-making, responsibility, resource "
+        "stewardship, and conflict resolution. Distinguish direct source requirements from "
+        "contextual adaptations and identify matters requiring further institutional or "
+        "community decisions."
+    )
+    canonical = enforce_screenshot_calibration_response(question, "")["response"]
+    assert enforce_screenshot_calibration_response(question, canonical) is None
