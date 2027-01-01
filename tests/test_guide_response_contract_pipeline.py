@@ -137,6 +137,57 @@ def test_payload_recovery_normalizes_provenance_and_preserves_doorway():
     )
 
 
+def test_incomplete_calibration_candidate_preserves_validated_archive_evidence():
+    question = SCREENSHOT_QUESTIONS[0]
+    payload = {
+        "ok": True,
+        "response": (
+            "The T4 Codices are authoritative source texts and the public Living "
+            "Archive translates them for readers. The precise relationship still "
+            "requires checking the relevant passages."
+        ),
+        "answer_basis": {
+            "kind": "archive_supported",
+            "label": "Retrieved Living Archive sources",
+        },
+        "evidence": [
+            {
+                "title": "T4 Codices",
+                "url": "https://geralddaquila.com/",
+                "source_type": "canonical_archive",
+            }
+        ],
+        "evidence_validation": {
+            "status": "pass",
+            "reference_count": 1,
+            "claim_support": {
+                "status": "review_required",
+                "semantic_certification": False,
+            },
+            "semantic_certification": False,
+        },
+        "response_provenance": {
+            "class": "llm",
+            "llm_invoked": True,
+            "llm_candidate_admitted": False,
+        },
+    }
+
+    recovered = apply_response_contract_to_payload(question, payload)
+
+    assert recovered["response"] == payload["response"]
+    assert recovered["evidence"] == payload["evidence"]
+    assert recovered["evidence_validation"] == payload["evidence_validation"]
+    assert recovered["answer_basis"] == payload["answer_basis"]
+    assert recovered["visitor_response_contract"]["status"] == (
+        "source_evidence_preserved_for_adjudication"
+    )
+    assert recovered["visitor_response_contract"]["source_verified"] is False
+    assert recovered["visitor_response_contract"]["semantic_certification"] is False
+    assert recovered["visitor_response_contract"]["gold_star_admission"] is False
+    assert recovered["visitor_response_contract_pending"] is True
+
+
 def test_calibration_set_two_question_uses_same_pipeline():
     question = (
         "If a source establishes that an institution has a particular governance structure "
@@ -282,3 +333,54 @@ def test_outer_asgi_boundary_marks_json_response_started_before_body_send():
         'await send(captured_start)\n                forwarded_response_started = True\n'
         '                await send({'
     ) in source
+
+
+def test_terminal_serialization_consumes_pending_source_adjudication_fail_closed():
+    from general_guide_composition import apply_terminal_response_contract
+
+    question = SCREENSHOT_QUESTIONS[0]
+    candidate = (
+        "The T4 Codices are authoritative source texts and the public Living "
+        "Archive translates them for readers. The precise relationship still "
+        "requires checking the relevant passages."
+    )
+    payload = {
+        "ok": True,
+        "response": candidate,
+        "answer": candidate,
+        "answer_basis": {"kind": "archive_supported", "label": "Retrieved sources"},
+        "evidence": [{
+            "id": "source-1",
+            "title": "T4 Codices",
+            "url": "https://geralddaquila.com/",
+            "source_type": "canonical_archive",
+        }],
+        "evidence_validation": {
+            "status": "pass",
+            "reference_count": 1,
+            "claim_support": {
+                "status": "review_required",
+                "semantic_certification": False,
+            },
+            "semantic_certification": False,
+        },
+        "visitor_response_contract": {
+            "status": "source_evidence_preserved_for_adjudication",
+            "source_verified": False,
+            "semantic_certification": False,
+            "gold_star_admission": False,
+        },
+        "visitor_response_contract_pending": True,
+    }
+
+    finalized = apply_terminal_response_contract(question, payload)
+
+    assert finalized["response"] == finalized["answer"]
+    assert finalized["response"] != candidate
+    assert "visitor_response_contract_pending" not in finalized
+    assert finalized["visitor_response_contract"]["status"] == "deterministic_recovery_applied"
+    assert finalized["visitor_response_contract"]["source_verified"] is False
+    assert finalized["visitor_response_contract"]["semantic_certification"] is False
+    assert finalized["visitor_response_contract"]["gold_star_admission"] is False
+    assert finalized["source_adjudication"]["status"] == "not_completed"
+    assert finalized["source_adjudication"]["visitor_candidate_released"] is False

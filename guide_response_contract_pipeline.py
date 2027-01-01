@@ -7,6 +7,7 @@ It does not create canonical-source, Gold Star, or semantic-certification author
 """
 from __future__ import annotations
 
+import re
 from typing import Any, Callable
 
 
@@ -155,6 +156,51 @@ def apply_response_contract_to_payload(question: Any, payload: Any) -> Any:
             result = candidate_result
     if result is None:
         return payload
+
+    # A task-contract miss must not erase independently validated source
+    # material. In particular, the seven calibration prompts require actual
+    # Archive retrieval. Replacing a source-bearing candidate with a generic
+    # deterministic method answer and clearing its evidence destroys the very
+    # material needed for a source-aware repair/adjudication pass. Preserve the
+    # candidate and its evidence here; the downstream response floor remains
+    # responsible for rejecting unsupported claims. This is not admission.
+    evidence = payload.get("evidence")
+    evidence_validation = payload.get("evidence_validation")
+    answer_basis = payload.get("answer_basis")
+    source_bearing_candidate = any(
+        candidate
+        and not re.search(
+            r"\b(?:temporarily unavailable|please try again shortly|"
+            r"generic service failure|could not provide an answer)\b",
+            candidate,
+            re.IGNORECASE,
+        )
+        for candidate in candidates
+    )
+    source_evidence_validated = (
+        isinstance(evidence, list)
+        and bool(evidence)
+        and isinstance(evidence_validation, dict)
+        and evidence_validation.get("status") == "pass"
+        and isinstance(answer_basis, dict)
+        and answer_basis.get("kind") in {
+            "archive_supported", "canonical_source", "retrieved_source"
+        }
+    )
+    if source_bearing_candidate and source_evidence_validated:
+        preserved = dict(payload)
+        preserved["visitor_response_contract"] = {
+            "contract_id": result["contract_id"],
+            "status": "source_evidence_preserved_for_adjudication",
+            "reason": "task_contract_miss_requires_source_aware_repair",
+            "provider_candidate_admitted": False,
+            "gold_star_admission": False,
+            "canonical_attribution": False,
+            "source_verified": False,
+            "semantic_certification": False,
+        }
+        preserved["visitor_response_contract_pending"] = True
+        return preserved
 
     safe = dict(payload)
     answer = result["response"]

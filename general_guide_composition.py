@@ -6285,6 +6285,57 @@ def apply_terminal_response_contract(question: str, payload: dict) -> dict:
     # normalizes their provenance identically for every payload-producing route.
     from guide_response_contract_pipeline import apply_response_contract_to_payload
     payload = apply_response_contract_to_payload(question, payload)
+
+    # A preserved source-bearing candidate is not yet adjudicated. At the final
+    # serialization boundary, fail closed rather than leak that candidate as a
+    # visitor answer. Re-run the same question-family contract with source
+    # attribution removed; this yields the bounded method recovery and records
+    # that no source claim or Gold Star admission was established.
+    if isinstance(payload, dict) and payload.get("visitor_response_contract_pending") is True:
+        pending = dict(payload)
+        pending.pop("visitor_response_contract_pending", None)
+        pending["evidence"] = []
+        pending["answer_basis"] = {
+            "kind": "general_knowledge",
+            "label": "Bounded response-contract recovery",
+            "explanation": (
+                "The preserved source material did not receive claim-level "
+                "adjudication before serialization. This response therefore "
+                "does not assert Archive-specific source support."
+            ),
+        }
+        pending["evidence_validation"] = {
+            "version": "1.0",
+            "status": "not_applicable",
+            "reason": "source_claim_adjudication_not_completed",
+            "reference_count": 0,
+            "claim_support": {
+                "status": "not_applicable",
+                "reason": "source_claim_adjudication_not_completed",
+                "semantic_certification": False,
+            },
+            "semantic_certification": False,
+        }
+        payload = apply_response_contract_to_payload(question, pending)
+        if isinstance(payload, dict):
+            receipt = dict(payload.get("visitor_response_contract") or {})
+            receipt.update({
+                "status": "deterministic_recovery_applied",
+                "reason": "source_claim_adjudication_not_completed",
+                "source_verified": False,
+                "semantic_certification": False,
+                "gold_star_admission": False,
+                "canonical_attribution": False,
+                "provider_candidate_admitted": False,
+            })
+            payload["visitor_response_contract"] = receipt
+            payload["source_adjudication"] = {
+                "status": "not_completed",
+                "visitor_candidate_released": False,
+                "source_verified": False,
+                "semantic_certification": False,
+            }
+
     if (
         isinstance(payload, dict)
         and (payload.get("visitor_response_contract") or {}).get("status")
