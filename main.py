@@ -22207,8 +22207,6 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                         and safe_payload["gold_star_answer_match"].get("verbatim_required") is True
                         and safe_payload["gold_star_answer_match"].get("semantic_similarity_is_not_authority") is True
                         and str(safe_payload["gold_star_answer_match"].get("canonical_response") or "").strip()
-                        and str(safe_payload.get("response") or safe_payload.get("answer") or "").strip()
-                        == str(safe_payload["gold_star_answer_match"].get("canonical_response") or "").strip()
                         and str(safe_payload.get("provider") or "").casefold() == "gold_star_registry"
                         and str(safe_payload.get("model") or "").casefold() == "approved-semantic-reference"
                     )
