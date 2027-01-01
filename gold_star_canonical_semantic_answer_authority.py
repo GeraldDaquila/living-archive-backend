@@ -28,14 +28,14 @@ QUALITY_BLOCKING_STATES = {
 }
 
 
-def _current_quality_admitted(
+def _current_runtime_admitted(
     record: Dict[str, Any],
     canonical_records_by_id=None,
 ) -> bool:
-    """Use the same canonical, artifact-bound admission contract as exact serving."""
+    """Use the runtime promotion contract before any exact or semantic answer serving."""
     try:
-        from gold_star_quality_admission import gold_star_quality_admitted
-        return bool(gold_star_quality_admitted(record, canonical_records_by_id))
+        from gold_star_quality_admission import gold_star_runtime_admitted
+        return bool(gold_star_runtime_admitted(record, canonical_records_by_id))
     except Exception:
         return False
 
@@ -44,7 +44,7 @@ def _eligible(record: Dict[str, Any], canonical_records_by_id=None) -> bool:
     capabilities = record.get("gold_star_capabilities") or {}
     return bool(
         record.get("status") == "USER_APPROVED_GOLD_STANDARD"
-        and _current_quality_admitted(record, canonical_records_by_id)
+        and _current_runtime_admitted(record, canonical_records_by_id)
         and capabilities.get("exact_answer_authority") is True
         and str(record.get("query") or "").strip()
         and str(record.get("expected_response") or "").strip()
@@ -61,7 +61,7 @@ def resolve_canonical_gold_star_answer(
     """Return frozen approved answer for exact/strong semantic match, else None.
 
     standards is the exact resolver's approved standards map. A record must
-    explicitly carry Gold Star exact-answer capability and current quality
+    explicitly carry Gold Star exact-answer capability and current runtime
     admission. Exact normalized resolution remains first and retains its
     established normalization rules.
     """
