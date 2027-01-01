@@ -24,6 +24,32 @@ def is_lived_friendship_boundary_question(question):
     return first_person and (explicit_friendship or implicit_shared_conflict) and lived_tension
 
 
+
+def is_lived_friendship_boundary_response_complete(response):
+    """Require the practical, relational, and uncertainty boundaries of this answer."""
+    text = re.sub(r"\\s+", " ", str(response or "")).strip().casefold()
+    if not text:
+        return False
+
+    required_groups = (
+        ("boundary", "boundaries", "limit"),
+        ("one concrete moment", "specific moment", "specific situation", "specific example"),
+        ("what you will do", "action you can take", "what you can do"),
+        (
+            "you do not have to decide the future",
+            "you don't have to decide the future",
+            "you need not decide the future",
+        ),
+        (
+            "cannot be predicted",
+            "can't be predicted",
+            "cannot know in advance",
+            "can't know in advance",
+        ),
+    )
+    return all(any(phrase in text for phrase in group) for group in required_groups)
+
+
 def build_lived_friendship_boundary_recovery(question):
     """Return a careful, non-prescriptive answer for a recognized lived question."""
     if not is_lived_friendship_boundary_question(question):
