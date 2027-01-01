@@ -18827,15 +18827,7 @@
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
       "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested.",
-      "query": "A small international community wants to use the Living Archive as the foundation for its governance and stewardship practices. Develop an operational approach that respects the principles of community decision-making, responsibility, resource stewardship, and conflict resolution. Distinguish direct source requirements from contextual adaptations and identify matters requiring further institutional or community decisions.",
-      "question_family_review": {
-        "family_id": "qf-2e55c746fd9d6a08",
-        "classification": "STANDALONE_RESPONSE_QUALITY_EXEMPLAR",
-        "reviewed_by": "user",
-        "reviewed_at": "2027-01-01",
-        "rationale": "Owner-approved standalone exemplar; exact source question recovered, response body remains unfrozen.",
-        "related_benchmark_ids": []
-      }
+      "query": "A small international community wants to use the Living Archive as the foundation for its governance and stewardship practices. Develop an operational approach that respects the principles of community decision-making, responsibility, resource stewardship, and conflict resolution. Distinguish direct source requirements from contextual adaptations and identify matters requiring further institutional or community decisions."
     }
   ],
   "last_reconciliation_note": "Seven January 1, 2027 owner-approved Gold Star records were added to the canonical registry. Exact response text is not yet frozen for runtime transfer; all seven are owner-approved and explicitly non-runtime until exact response artifacts and automated integrity checks are complete. No further owner approval is required.",
