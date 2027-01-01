@@ -114,6 +114,13 @@ def test_compact_repeated_argument_detector_preserves_lived_structure():
     assert decision["signals"]["inquiry"] is True
 
 
+def test_implicit_friendship_conflict_is_recognized_without_friend_keyword():
+    from lived_friendship_boundary_recovery import (
+        is_lived_friendship_boundary_question,
+    )
+    assert is_lived_friendship_boundary_question(COMPACT_TARGET)
+
+
 @pytest.mark.parametrize("query", [TARGET, NATURAL_TARGET, COMPACT_TARGET])
 def test_lived_relationship_questions_are_answered_natively_by_the_guide(query):
     status, payload = asyncio.run(_post_query(query))
