@@ -69,7 +69,7 @@ def test_final_delivery_reassertion_preserves_exact_and_semantic_gold_star_guard
     start = source.index("# Final friendship-boundary completeness check.")
     end = source.index("# Attach a fixed-schema provider trace", start)
     block = source[start:end]
-    assert "_terminal_exact_standard is None" in block
-    assert "not _terminal_semantic_gold_valid" in block
+    assert "_final_exact_gold_standard_authority(query) is None" in block
+    assert "semantic_similarity_is_not_authority" in block
     assert "exact_standard=False" in block
     assert "apply_response_floor_boundary(" in block
