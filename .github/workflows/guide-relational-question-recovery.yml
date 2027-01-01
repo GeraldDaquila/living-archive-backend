@@ -5,6 +5,7 @@ on:
       - "main.py"
       - "lived_friendship_boundary_recovery.py"
       - "tests/test_lived_friendship_boundary_recovery.py"
+      - "tests/test_lived_friendship_final_delivery.py"
       - "tests/test_v489_93_passive_friendship_boundary.py"
       - "test_guide_relational_question_recovery.py"
       - ".github/workflows/guide-relational-question-recovery.yml"
@@ -31,7 +32,7 @@ jobs:
       - name: Compile production Guide runtime
         run: python -m py_compile main.py lived_friendship_boundary_recovery.py
       - name: Run lived friendship recovery unit and visitor integration regressions
-        run: python -m pytest -q tests/test_lived_friendship_boundary_recovery.py tests/test_v489_93_passive_friendship_boundary.py
+        run: python -m pytest -q tests/test_lived_friendship_boundary_recovery.py tests/test_lived_friendship_final_delivery.py tests/test_v489_93_passive_friendship_boundary.py
       - name: Run relational recovery regressions
         run: python -m unittest -v test_guide_relational_question_recovery.py
       - name: Run deterministic relational fractal regressions
