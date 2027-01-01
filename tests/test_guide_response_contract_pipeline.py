@@ -137,6 +137,57 @@ def test_payload_recovery_normalizes_provenance_and_preserves_doorway():
     )
 
 
+def test_incomplete_calibration_candidate_preserves_validated_archive_evidence():
+    question = SCREENSHOT_QUESTIONS[0]
+    payload = {
+        "ok": True,
+        "response": (
+            "The T4 Codices are authoritative source texts and the public Living "
+            "Archive translates them for readers. The precise relationship still "
+            "requires checking the relevant passages."
+        ),
+        "answer_basis": {
+            "kind": "archive_supported",
+            "label": "Retrieved Living Archive sources",
+        },
+        "evidence": [
+            {
+                "title": "T4 Codices",
+                "url": "https://geralddaquila.com/",
+                "source_type": "canonical_archive",
+            }
+        ],
+        "evidence_validation": {
+            "status": "pass",
+            "reference_count": 1,
+            "claim_support": {
+                "status": "review_required",
+                "semantic_certification": False,
+            },
+            "semantic_certification": False,
+        },
+        "response_provenance": {
+            "class": "llm",
+            "llm_invoked": True,
+            "llm_candidate_admitted": False,
+        },
+    }
+
+    recovered = apply_response_contract_to_payload(question, payload)
+
+    assert recovered["response"] == payload["response"]
+    assert recovered["evidence"] == payload["evidence"]
+    assert recovered["evidence_validation"] == payload["evidence_validation"]
+    assert recovered["answer_basis"] == payload["answer_basis"]
+    assert recovered["visitor_response_contract"]["status"] == (
+        "source_evidence_preserved_for_adjudication"
+    )
+    assert recovered["visitor_response_contract"]["source_verified"] is True
+    assert recovered["visitor_response_contract"]["semantic_certification"] is False
+    assert recovered["visitor_response_contract"]["gold_star_admission"] is False
+    assert recovered["visitor_response_contract_pending"] is True
+
+
 def test_calibration_set_two_question_uses_same_pipeline():
     question = (
         "If a source establishes that an institution has a particular governance structure "
