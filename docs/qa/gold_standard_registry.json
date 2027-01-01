@@ -1,7 +1,7 @@
 {
   "registry_id": "living-archive-gold-standard-registry",
   "schema_version": "1.1.0",
-  "registry_status": "OWNER_APPROVED_RECORDS_RECONCILED_RUNTIME_EVIDENCE_SEPARATE",
+  "registry_status": "RECOVERY_IN_PROGRESS",
   "authority": "Version-controlled Git source; QA execution must pin a registry commit and report application/runtime identity.",
   "records": [
     {
@@ -18543,12 +18543,13 @@
         "source_date": "2027-01-01",
         "live_surface": "The Guide visitor-facing Search response",
         "source_image_sha256": "7b9fc612a3242120ac0dc13754c04309a2e93f27fc10c472b482aafcf8c379a7",
-        "evidence_boundary": "The owner-approved quality designation is recorded. The full response text has not yet been reliably transcribed and frozen; no answer text is invented. This record does not establish exact-answer serving or runtime transfer."
+        "evidence_boundary": "Owner approval is recorded, but the exact full response text is not frozen in this record. Do not serve or transfer a reconstructed answer. The original screenshot capture and owner decision are preserved; exact-answer runtime evidence is not claimed.",
+        "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED"
       },
       "runtime_transfer": false,
       "known_theme": "Living Archive constitutional source hierarchy and fidelity",
       "gold_star_capabilities": {
-        "generation_class": "owner_approved_gold_star_response_pending_exact_text_freeze",
+        "generation_class": "user_approved_response_quality_exemplar",
         "exact_answer_authority": false,
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
@@ -18557,11 +18558,18 @@
         "bounded_same_theme_family_transfer": false,
         "learning_mode": "NOT_RUNTIME_ADMITTED",
         "learning_scope": "NONE_PENDING_EXACT_RESPONSE_FREEZE",
-        "abstention_boundary": "Owner-approved Gold Star status is recorded. Do not serve, quote, or transfer an answer from this record until its exact response artifact and applicable automated integrity checks are complete."
+        "abstention_boundary": "Owner-approved Gold Star status is recorded. Do not serve, quote, or transfer an answer from this record until its exact response artifact and applicable automated integrity checks are complete.",
+        "standalone_response_quality_exemplar": true
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
-      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested."
+      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested.",
+      "question_family_review": {
+        "classification": "OWNER_APPROVED_FAMILY_NOT_YET_FROZEN",
+        "reviewed_by": "user",
+        "reviewed_at": "2027-01-01",
+        "rationale": "Owner-approved Gold Star inventory record. Exact response and question-family artifacts are not yet frozen; no runtime family transfer is authorized."
+      }
     },
     {
       "benchmark_id": "contradictory_archive_documents",
@@ -18585,12 +18593,13 @@
         "source_date": "2027-01-01",
         "live_surface": "The Guide visitor-facing Search response",
         "source_image_sha256": "8f699edaa83d27d9f975aa913af95ef5ed8b31867daa5ba7f9b870ecf709b85e",
-        "evidence_boundary": "The owner-approved quality designation is recorded. The full response text has not yet been reliably transcribed and frozen; no answer text is invented. This record does not establish exact-answer serving or runtime transfer."
+        "evidence_boundary": "Owner approval is recorded, but the exact full response text is not frozen in this record. Do not serve or transfer a reconstructed answer. The original screenshot capture and owner decision are preserved; exact-answer runtime evidence is not claimed.",
+        "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED"
       },
       "runtime_transfer": false,
       "known_theme": "Contradictory and incomplete Archive evidence",
       "gold_star_capabilities": {
-        "generation_class": "owner_approved_gold_star_response_pending_exact_text_freeze",
+        "generation_class": "user_approved_response_quality_exemplar",
         "exact_answer_authority": false,
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
@@ -18599,11 +18608,18 @@
         "bounded_same_theme_family_transfer": false,
         "learning_mode": "NOT_RUNTIME_ADMITTED",
         "learning_scope": "NONE_PENDING_EXACT_RESPONSE_FREEZE",
-        "abstention_boundary": "Owner-approved Gold Star status is recorded. Do not serve, quote, or transfer an answer from this record until its exact response artifact and applicable automated integrity checks are complete."
+        "abstention_boundary": "Owner-approved Gold Star status is recorded. Do not serve, quote, or transfer an answer from this record until its exact response artifact and applicable automated integrity checks are complete.",
+        "standalone_response_quality_exemplar": true
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
-      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested."
+      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested.",
+      "question_family_review": {
+        "classification": "OWNER_APPROVED_FAMILY_NOT_YET_FROZEN",
+        "reviewed_by": "user",
+        "reviewed_at": "2027-01-01",
+        "rationale": "Owner-approved Gold Star inventory record. Exact response and question-family artifacts are not yet frozen; no runtime family transfer is authorized."
+      }
     },
     {
       "benchmark_id": "governance_architecture",
@@ -18628,12 +18644,13 @@
         "source_date": "2027-01-01",
         "live_surface": "The Guide visitor-facing Search response",
         "source_image_sha256": "89728d710949e9fe2fc28cb4559da11baf148ff5dc1800ae85d1b673dc6537b3",
-        "evidence_boundary": "The owner-approved quality designation is recorded. The full response text has not yet been reliably transcribed and frozen; no answer text is invented. This record does not establish exact-answer serving or runtime transfer."
+        "evidence_boundary": "Owner approval is recorded, but the exact full response text is not frozen in this record. Do not serve or transfer a reconstructed answer. The original screenshot capture and owner decision are preserved; exact-answer runtime evidence is not claimed.",
+        "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED"
       },
       "runtime_transfer": false,
       "known_theme": "Living Archive governance architecture and authority boundaries",
       "gold_star_capabilities": {
-        "generation_class": "owner_approved_gold_star_response_pending_exact_text_freeze",
+        "generation_class": "user_approved_response_quality_exemplar",
         "exact_answer_authority": false,
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
@@ -18642,11 +18659,18 @@
         "bounded_same_theme_family_transfer": false,
         "learning_mode": "NOT_RUNTIME_ADMITTED",
         "learning_scope": "NONE_PENDING_EXACT_RESPONSE_FREEZE",
-        "abstention_boundary": "Owner-approved Gold Star status is recorded. Do not serve, quote, or transfer an answer from this record until its exact response artifact and applicable automated integrity checks are complete."
+        "abstention_boundary": "Owner-approved Gold Star status is recorded. Do not serve, quote, or transfer an answer from this record until its exact response artifact and applicable automated integrity checks are complete.",
+        "standalone_response_quality_exemplar": true
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
-      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested."
+      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested.",
+      "question_family_review": {
+        "classification": "OWNER_APPROVED_FAMILY_NOT_YET_FROZEN",
+        "reviewed_by": "user",
+        "reviewed_at": "2027-01-01",
+        "rationale": "Owner-approved Gold Star inventory record. Exact response and question-family artifacts are not yet frozen; no runtime family transfer is authorized."
+      }
     },
     {
       "benchmark_id": "stewardship_vs_coercive_control",
@@ -18671,12 +18695,13 @@
         "source_date": "2027-01-01",
         "live_surface": "The Guide visitor-facing Search response",
         "source_image_sha256": "40a18cbb8f6f240f8e221b290ce0bd7072b92c89dea870672052c87967cd339f",
-        "evidence_boundary": "The owner-approved quality designation is recorded. The full response text has not yet been reliably transcribed and frozen; no answer text is invented. This record does not establish exact-answer serving or runtime transfer."
+        "evidence_boundary": "Owner approval is recorded, but the exact full response text is not frozen in this record. Do not serve or transfer a reconstructed answer. The original screenshot capture and owner decision are preserved; exact-answer runtime evidence is not claimed.",
+        "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED"
       },
       "runtime_transfer": false,
       "known_theme": "Legitimate stewardship versus coercive institutional control",
       "gold_star_capabilities": {
-        "generation_class": "owner_approved_gold_star_response_pending_exact_text_freeze",
+        "generation_class": "user_approved_response_quality_exemplar",
         "exact_answer_authority": false,
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
@@ -18685,11 +18710,18 @@
         "bounded_same_theme_family_transfer": false,
         "learning_mode": "NOT_RUNTIME_ADMITTED",
         "learning_scope": "NONE_PENDING_EXACT_RESPONSE_FREEZE",
-        "abstention_boundary": "Owner-approved Gold Star status is recorded. Do not serve, quote, or transfer an answer from this record until its exact response artifact and applicable automated integrity checks are complete."
+        "abstention_boundary": "Owner-approved Gold Star status is recorded. Do not serve, quote, or transfer an answer from this record until its exact response artifact and applicable automated integrity checks are complete.",
+        "standalone_response_quality_exemplar": true
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
-      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested."
+      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested.",
+      "question_family_review": {
+        "classification": "OWNER_APPROVED_FAMILY_NOT_YET_FROZEN",
+        "reviewed_by": "user",
+        "reviewed_at": "2027-01-01",
+        "rationale": "Owner-approved Gold Star inventory record. Exact response and question-family artifacts are not yet frozen; no runtime family transfer is authorized."
+      }
     },
     {
       "benchmark_id": "principles_to_practice",
@@ -18714,12 +18746,13 @@
         "source_date": "2027-01-01",
         "live_surface": "The Guide visitor-facing Search response",
         "source_image_sha256": "79ada27108d801070798e22e5be33cb5fa77ec56d5854226d133b55736b3bd7a",
-        "evidence_boundary": "The owner-approved quality designation is recorded. The full response text has not yet been reliably transcribed and frozen; no answer text is invented. This record does not establish exact-answer serving or runtime transfer."
+        "evidence_boundary": "Owner approval is recorded, but the exact full response text is not frozen in this record. Do not serve or transfer a reconstructed answer. The original screenshot capture and owner decision are preserved; exact-answer runtime evidence is not claimed.",
+        "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED"
       },
       "runtime_transfer": false,
       "known_theme": "Translation of regenerative stewardship principles into practice",
       "gold_star_capabilities": {
-        "generation_class": "owner_approved_gold_star_response_pending_exact_text_freeze",
+        "generation_class": "user_approved_response_quality_exemplar",
         "exact_answer_authority": false,
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
@@ -18728,11 +18761,18 @@
         "bounded_same_theme_family_transfer": false,
         "learning_mode": "NOT_RUNTIME_ADMITTED",
         "learning_scope": "NONE_PENDING_EXACT_RESPONSE_FREEZE",
-        "abstention_boundary": "Owner-approved Gold Star status is recorded. Do not serve, quote, or transfer an answer from this record until its exact response artifact and applicable automated integrity checks are complete."
+        "abstention_boundary": "Owner-approved Gold Star status is recorded. Do not serve, quote, or transfer an answer from this record until its exact response artifact and applicable automated integrity checks are complete.",
+        "standalone_response_quality_exemplar": true
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
-      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested."
+      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested.",
+      "question_family_review": {
+        "classification": "OWNER_APPROVED_FAMILY_NOT_YET_FROZEN",
+        "reviewed_by": "user",
+        "reviewed_at": "2027-01-01",
+        "rationale": "Owner-approved Gold Star inventory record. Exact response and question-family artifacts are not yet frozen; no runtime family transfer is authorized."
+      }
     },
     {
       "benchmark_id": "incomplete_ambiguous_evidence",
@@ -18757,12 +18797,13 @@
         "source_date": "2027-01-01",
         "live_surface": "The Guide visitor-facing Search response",
         "source_image_sha256": "c34b2e414b49bc50a0c2589b44ee71e6c47ea56a31d775143fe180f5516d39d3",
-        "evidence_boundary": "The owner-approved quality designation is recorded. The full response text has not yet been reliably transcribed and frozen; no answer text is invented. This record does not establish exact-answer serving or runtime transfer."
+        "evidence_boundary": "Owner approval is recorded, but the exact full response text is not frozen in this record. Do not serve or transfer a reconstructed answer. The original screenshot capture and owner decision are preserved; exact-answer runtime evidence is not claimed.",
+        "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED"
       },
       "runtime_transfer": false,
       "known_theme": "Epistemic integrity under incomplete or contradictory evidence",
       "gold_star_capabilities": {
-        "generation_class": "owner_approved_gold_star_response_pending_exact_text_freeze",
+        "generation_class": "user_approved_response_quality_exemplar",
         "exact_answer_authority": false,
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
@@ -18771,11 +18812,18 @@
         "bounded_same_theme_family_transfer": false,
         "learning_mode": "NOT_RUNTIME_ADMITTED",
         "learning_scope": "NONE_PENDING_EXACT_RESPONSE_FREEZE",
-        "abstention_boundary": "Owner-approved Gold Star status is recorded. Do not serve, quote, or transfer an answer from this record until its exact response artifact and applicable automated integrity checks are complete."
+        "abstention_boundary": "Owner-approved Gold Star status is recorded. Do not serve, quote, or transfer an answer from this record until its exact response artifact and applicable automated integrity checks are complete.",
+        "standalone_response_quality_exemplar": true
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
-      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested."
+      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested.",
+      "question_family_review": {
+        "classification": "OWNER_APPROVED_FAMILY_NOT_YET_FROZEN",
+        "reviewed_by": "user",
+        "reviewed_at": "2027-01-01",
+        "rationale": "Owner-approved Gold Star inventory record. Exact response and question-family artifacts are not yet frozen; no runtime family transfer is authorized."
+      }
     },
     {
       "benchmark_id": "intentional_community_application",
@@ -18800,12 +18848,13 @@
         "source_date": "2027-01-01",
         "live_surface": "The Guide visitor-facing Search response",
         "source_image_sha256": "353bc46c584969f36d3dc38dcc6a128efc5fab1ca205a4ab562f14281d0a7b1b",
-        "evidence_boundary": "The owner-approved quality designation is recorded. The full response text has not yet been reliably transcribed and frozen; no answer text is invented. This record does not establish exact-answer serving or runtime transfer."
+        "evidence_boundary": "Owner approval is recorded, but the exact full response text is not frozen in this record. Do not serve or transfer a reconstructed answer. The original screenshot capture and owner decision are preserved; exact-answer runtime evidence is not claimed.",
+        "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED"
       },
       "runtime_transfer": false,
       "known_theme": "International community governance and stewardship application",
       "gold_star_capabilities": {
-        "generation_class": "owner_approved_gold_star_response_pending_exact_text_freeze",
+        "generation_class": "user_approved_response_quality_exemplar",
         "exact_answer_authority": false,
         "active_quality_contributor": false,
         "deterministic_fallback_eligible": false,
@@ -18814,11 +18863,18 @@
         "bounded_same_theme_family_transfer": false,
         "learning_mode": "NOT_RUNTIME_ADMITTED",
         "learning_scope": "NONE_PENDING_EXACT_RESPONSE_FREEZE",
-        "abstention_boundary": "Owner-approved Gold Star status is recorded. Do not serve, quote, or transfer an answer from this record until its exact response artifact and applicable automated integrity checks are complete."
+        "abstention_boundary": "Owner-approved Gold Star status is recorded. Do not serve, quote, or transfer an answer from this record until its exact response artifact and applicable automated integrity checks are complete.",
+        "standalone_response_quality_exemplar": true
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
-      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested."
+      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested.",
+      "question_family_review": {
+        "classification": "OWNER_APPROVED_FAMILY_NOT_YET_FROZEN",
+        "reviewed_by": "user",
+        "reviewed_at": "2027-01-01",
+        "rationale": "Owner-approved Gold Star inventory record. Exact response and question-family artifacts are not yet frozen; no runtime family transfer is authorized."
+      }
     }
   ],
   "last_reconciliation_note": "Seven January 1, 2027 owner-approved Gold Star records were added to the canonical registry. Exact response text is not yet frozen for runtime transfer; all seven are owner-approved and explicitly non-runtime until exact response artifacts and automated integrity checks are complete. No further owner approval is required.",
@@ -18966,8 +19022,8 @@
     "structural_candidates_pending_live_review": 0,
     "last_approval": "Seven January 1, 2027 responses explicitly approved for Gold Star elevation by Gerald Daquila; exact response text freeze and runtime admission remain separate technical work, with no further owner approval required.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 107,
-    "standalone_response_quality_exemplar_count": 105,
+    "approved_response_quality_exemplar_count": 114,
+    "standalone_response_quality_exemplar_count": 112,
     "active_runtime_contributor_count": 150
   },
   "numbering_policy": {
@@ -19082,8 +19138,8 @@
     "structural_candidates_pending_live_review": 0,
     "last_approval": "Seven January 1, 2027 responses explicitly approved for Gold Star elevation by Gerald Daquila; exact response text freeze and runtime admission remain separate technical work, with no further owner approval required.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 107,
-    "standalone_response_quality_exemplar_count": 105,
+    "approved_response_quality_exemplar_count": 114,
+    "standalone_response_quality_exemplar_count": 112,
     "active_runtime_contributor_count": 150
   },
   "last_reconciled": "2027-01-01",
@@ -19454,8 +19510,8 @@
     "structural_candidates_pending_live_review": 0,
     "last_approval": "Seven January 1, 2027 responses explicitly approved for Gold Star elevation by Gerald Daquila; exact response text freeze and runtime admission remain separate technical work, with no further owner approval required.",
     "calibration_candidates_pending_user_review": 0,
-    "approved_response_quality_exemplar_count": 107,
-    "standalone_response_quality_exemplar_count": 105,
+    "approved_response_quality_exemplar_count": 114,
+    "standalone_response_quality_exemplar_count": 112,
     "active_runtime_contributor_count": 150
   },
   "gold_star_learning_authority": {
