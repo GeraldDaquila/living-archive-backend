@@ -1,6 +1,6 @@
 # Stage 2 near-miss batch capture — January 1, 2027
 
-**Classification:** NEAR_MISS / Stage 2 not admitted  
+**Classification:** NEAR_MISS / Stage 2 not admitted
 **Source:** Seven user-supplied screenshots in the January 1, 2027 calibration session. Original images remain in the conversation attachment set; do not replace them with reconstructed text.
 
 ## Capture manifest
