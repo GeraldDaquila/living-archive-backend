@@ -121,7 +121,8 @@ def test_registry_has_unique_ids_and_provenance_for_every_record():
         assertions = record.get("assertions")
         expected_response = record.get("expected_response")
         accepted_response = record.get("accepted_response")
-        assert (isinstance(assertions, list) and assertions) or expected_response or accepted_response, record["benchmark_id"]
+        pending_exact_text = record.get("response_text_status") == "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN"
+        assert pending_exact_text or (isinstance(assertions, list) and assertions) or expected_response or accepted_response, record["benchmark_id"]
         provenance = record["provenance"]
         assert provenance
         if isinstance(provenance, dict):
@@ -143,9 +144,12 @@ def test_registry_has_unique_ids_and_provenance_for_every_record():
         if record.get("query") is None or record.get("expected_response") is None:
             # Evaluation datasets and unrecovered scenarios are explicitly allowed
             # to have no single query/answer; they must not be miscounted as gold answers.
-            assert "NOT_GOLD_STANDARD" in record["status"] or (
-                "PENDING" in record["status"]
-            ) or record["status"] in {"RECOVERED_REGRESSION_SCENARIO", "CONFIRMED_CASE", "NEEDS_SOURCE_RECOVERY", "RECOVERED_PROVENANCE_PENDING_EXACT_RESPONSE", "USER_APPROVED_GOLD_STANDARD_PENDING_FIXTURE", "MODEL_RECONSTRUCTION_CANDIDATE_NOT_LIVE_REPLAY", "USER_CONFIRMED_RECONSTRUCTION_NOT_HISTORICAL_EXACT", "USER_CONFIRMED_NAVIGATOR_HANDOFF_RECORD", "CANDIDATE"}
+            assert (
+                "NOT_GOLD_STANDARD" in record["status"]
+                or "PENDING" in record["status"]
+                or record.get("response_text_status") == "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN"
+                or record["status"] in {"RECOVERED_REGRESSION_SCENARIO", "CONFIRMED_CASE", "NEEDS_SOURCE_RECOVERY", "RECOVERED_PROVENANCE_PENDING_EXACT_RESPONSE", "USER_APPROVED_GOLD_STANDARD_PENDING_FIXTURE", "MODEL_RECONSTRUCTION_CANDIDATE_NOT_LIVE_REPLAY", "USER_CONFIRMED_RECONSTRUCTION_NOT_HISTORICAL_EXACT", "USER_CONFIRMED_NAVIGATOR_HANDOFF_RECORD", "CANDIDATE"}
+            )
         else:
             assert record["query"].strip()
             assert record["expected_response"].strip()
@@ -905,7 +909,8 @@ def test_gold_star_has_one_strict_canonical_definition():
     gold = [r for r in registry["records"] if r["status"] == "USER_APPROVED_GOLD_STANDARD"]
     assert gold
     for record in gold:
-        assert record.get("expected_response"), record["benchmark_id"]
+        pending_exact_text = record.get("response_text_status") == "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN"
+        assert pending_exact_text or record.get("expected_response"), record["benchmark_id"]
         assert record.get("freeze_policy"), record["benchmark_id"]
         capability = record.get("gold_star_capabilities") or {}
         if record.get("superseded_by_benchmark_id"):
@@ -2568,8 +2573,8 @@ def test_user_approved_governance_response_quality_exemplar_is_registered_withou
     assert pending["gold_star_number"] == 95
     assert pending["numbering_status"] == "ASSIGNED"
     assert pending in approved_quality_exemplars
-    assert inventory["approved_gold_star_count"] == 258
-    assert inventory["approved_response_quality_exemplar_count"] == 107
+    assert inventory["approved_gold_star_count"] == 265
+    assert inventory["approved_response_quality_exemplar_count"] == 114
 
 
 def test_transparency_trust_relational_synthesis_gold_star_is_bounded_and_active():

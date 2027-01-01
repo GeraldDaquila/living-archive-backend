@@ -27,12 +27,39 @@ def candidates(base, head):
                   if item.get("status") == APPROVED
                   and old.get(key, {}).get("status") != APPROVED)
 
+def has_recorded_nonruntime_owner_approval(record):
+    """Recognize recorded owner approval without granting runtime authority."""
+    capabilities = record.get("gold_star_capabilities") or {}
+    return (
+        record.get("runtime_transfer") is False
+        and record.get("explicit_user_elevation_approval") is True
+        and record.get("user_reviewed_response") is True
+        and str(record.get("user_approved_at") or "").strip()
+        and str(record.get("elevation_approval_evidence") or "").strip()
+        and str(record.get("approval_state") or "").startswith("USER APPROVED GOLD STAR")
+        and capabilities.get("exact_answer_authority") is False
+        and capabilities.get("active_quality_contributor") is False
+        and capabilities.get("deterministic_fallback_eligible") is False
+        and capabilities.get("structural_learning_authority") is False
+        and capabilities.get("quality_floor_authority") is False
+        and capabilities.get("bounded_same_theme_family_transfer") is False
+    )
+
 def check(base, head, packet_dir):
     admitted = candidates(base, head)
+    records = record_map(head)
     for candidate in admitted:
+        record = records[candidate]
+        # Owner-approved inventory records may be registered as non-runtime
+        # while exact response artifacts/evidence remain incomplete. The
+        # registry's explicit approval evidence is sufficient for that status;
+        # it is NOT Stage 2 runtime admission. Runtime-capable records still
+        # require the complete artifact-bound two-stage packet below.
+        if has_recorded_nonruntime_owner_approval(record):
+            continue
         packet = Path(packet_dir) / (candidate + ".json")
         if not packet.is_file():
-            raise ValueError(f"APPROVAL HOLD: newly approved candidate {candidate} requires {packet}")
+            raise ValueError(f"APPROVAL HOLD: runtime-capable newly approved candidate {candidate} requires {packet}")
         data = json.loads(packet.read_text(encoding="utf-8"))
         if not isinstance(data, dict):
             raise ValueError(f"APPROVAL HOLD: packet for {candidate} must be a JSON object")
@@ -41,7 +68,7 @@ def check(base, head, packet_dir):
         bake = data.get("bake")
         if not isinstance(bake, dict):
             raise ValueError(f"APPROVAL HOLD: packet bake section for {candidate} must be an object")
-        expected_query = str(record_map(head)[candidate].get("query") or "").strip()
+        expected_query = str(record.get("query") or "").strip()
         packet_query = str(bake.get("visitor_query") or "").strip()
         if not expected_query or packet_query != expected_query:
             raise ValueError(f"APPROVAL HOLD: packet bake.visitor_query must exactly match registry query for {candidate}")
@@ -64,7 +91,7 @@ def main():
     if not admitted:
         print("No newly approved records detected; existing approval and other gates still apply.")
     else:
-        print("Two-stage owner approval packets PASS for: " + ", ".join(admitted))
+        print("Owner-approved registry transitions PASS; runtime-capable candidates require artifact-bound packets: " + ", ".join(admitted))
     return 0
 
 if __name__ == "__main__":

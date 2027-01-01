@@ -230,8 +230,9 @@ def test_approved_gold_stars_have_complete_provenance_and_quality_contract():
         if record.get("status") == "USER_APPROVED_GOLD_STANDARD"
     ]
     for record in approved:
-        assert record.get("query", "").strip(), record["benchmark_id"]
-        assert record.get("expected_response", "").strip(), record["benchmark_id"]
+        pending_exact_text = record.get("response_text_status") == "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN"
+        assert pending_exact_text or record.get("query", "").strip(), record["benchmark_id"]
+        assert pending_exact_text or record.get("expected_response", "").strip(), record["benchmark_id"]
         assert record.get("known_theme", "").strip(), record["benchmark_id"]
         freeze_policy = record.get("freeze_policy")
         if record.get("legacy_approval_grandfathered") is True:
@@ -240,6 +241,8 @@ def test_approved_gold_stars_have_complete_provenance_and_quality_contract():
                 assert freeze_policy.get("change_requires"), record["benchmark_id"]
             else:
                 assert isinstance(freeze_policy, str) and freeze_policy.strip(), record["benchmark_id"]
+        elif pending_exact_text:
+            assert freeze_policy == "immutable_user_approved_gold_star_record; response text must not be reconstructed or invented", record["benchmark_id"]
         else:
             assert freeze_policy in {
                 "immutable_user_approved_gold_standard",
@@ -273,7 +276,7 @@ def test_approved_gold_stars_have_complete_provenance_and_quality_contract():
         else:
             assert record.get("runtime_transfer") is True, record["benchmark_id"]
             assert capabilities.get("active_quality_contributor") is True, record["benchmark_id"]
-        assert record.get("assertions"), record["benchmark_id"]
+        assert record.get("assertions") or pending_exact_text, record["benchmark_id"]
 
         legacy = record.get("legacy_approval_grandfathered") is True
         provenance = record.get("provenance")
@@ -289,7 +292,8 @@ def test_approved_gold_stars_have_complete_provenance_and_quality_contract():
             rating = record.get("rating_out_of_10", record.get("rating"))
             assessment = record.get("assistant_assessment_out_of_10")
             assert (
-                isinstance(rating, (int, float))
+                pending_exact_text
+                or isinstance(rating, (int, float))
                 or (
                     isinstance(assessment, (int, float))
                     and record.get("user_reviewed_response") is True

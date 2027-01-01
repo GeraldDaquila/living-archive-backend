@@ -169,6 +169,11 @@ def validate_new_approval_reviews(registry: dict, baseline_registry: dict) -> li
         benchmark_id = record.get("benchmark_id")
         if benchmark_id in baseline_approved:
             continue
+        # Owner-approved records whose exact response artifact is not frozen
+        # are inventory admissions only. Defer family and rubric evidence checks
+        # until the exact source response is recovered; never synthesize scores.
+        if record.get("response_text_status") == "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN":
+            continue
         normalized = normalize_question(record.get("query"))
         members = groups.get(normalized, [])
         related_ids = sorted(
