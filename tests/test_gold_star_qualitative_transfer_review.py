@@ -241,6 +241,8 @@ def test_approved_gold_stars_have_complete_provenance_and_quality_contract():
                 assert freeze_policy.get("change_requires"), record["benchmark_id"]
             else:
                 assert isinstance(freeze_policy, str) and freeze_policy.strip(), record["benchmark_id"]
+        elif pending_exact_text:
+            assert freeze_policy == "immutable_user_approved_gold_star_record; response text must not be reconstructed or invented", record["benchmark_id"]
         else:
             assert freeze_policy in {
                 "immutable_user_approved_gold_standard",
@@ -290,7 +292,8 @@ def test_approved_gold_stars_have_complete_provenance_and_quality_contract():
             rating = record.get("rating_out_of_10", record.get("rating"))
             assessment = record.get("assistant_assessment_out_of_10")
             assert (
-                isinstance(rating, (int, float))
+                pending_exact_text
+                or isinstance(rating, (int, float))
                 or (
                     isinstance(assessment, (int, float))
                     and record.get("user_reviewed_response") is True
