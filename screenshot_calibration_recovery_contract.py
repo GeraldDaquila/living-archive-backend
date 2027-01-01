@@ -151,9 +151,9 @@ _RECORDS = {
         "minimum": 1100,
         "checks": (
             (r"\bdecision-making\b", r"\bdecisions\b"),
-            (r"\bresponsib\\w*\b",),
+            (r"\bresponsib\w*\b",),
             (r"\bresource stewardship\b", r"\bresources\b"),
-            (r"\baccountab\\w*\b",),
+            (r"\baccountab\w*\b",),
             (r"\bconflict resolution\b",),
             (r"\bdirect source requirements?\b",),
             (r"\bproposed local adaptations\b",),
