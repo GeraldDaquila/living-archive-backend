@@ -7,6 +7,7 @@ It does not create canonical-source, Gold Star, or semantic-certification author
 """
 from __future__ import annotations
 
+import re
 from typing import Any, Callable
 
 
