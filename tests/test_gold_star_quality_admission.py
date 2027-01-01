@@ -17,7 +17,11 @@ def test_complete_quality_pass_admits_quality_only_not_runtime_authority():
     assert record.get("gold_star_capabilities") is None
 
 def test_legacy_approved_without_v2_review_remains_compatible():
-    assert gold_star_quality_admitted({"status":"USER_APPROVED_GOLD_STANDARD"})
+    legacy = {"status":"USER_APPROVED_GOLD_STANDARD"}
+    assert gold_star_quality_admitted(legacy)
+    # The V3 artifact-bound two-stage packet is not retroactively required
+    # for legacy records that predate the V3 elevation protocol.
+    assert gold_star_runtime_admitted(legacy)
     assert not gold_star_quality_admitted({"status":"CANDIDATE_PENDING_USER_REVIEW"})
 
 def test_low_or_missing_dimension_fails_closed():
