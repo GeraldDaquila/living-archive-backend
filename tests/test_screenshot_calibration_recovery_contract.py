@@ -360,3 +360,57 @@ def test_q6_rejects_prior_generic_uncertainty_answer_and_repairs_at_contract_bou
     assert "retrieval failure is not evidence of source absence" in repaired["response"].casefold()
     assert "ocr or transcription defect" in repaired["response"].casefold()
     assert "evidence ledger" in repaired["response"].casefold()
+
+
+def test_jan1_governance_architecture_requires_an_actual_source_grounded_map():
+    question = (
+        "Explain the governance architecture presented in the Living Archive. "
+        "Identify the relevant institutions, their functions, their relationships, "
+        "and the boundaries of their respective authority. Distinguish what the "
+        "source texts explicitly establish from what would require further interpretation."
+    )
+    method_only = (
+        "A reliable account of the Living Archive's governance architecture must be "
+        "built from its actual governing texts, not inferred from project names. "
+        "Retrieve the source texts and identify institutions, functions, relationships, "
+        "and authority. Explain what the texts explicitly establish and label any "
+        "inference. Where the texts are silent, identify the uncertainty and do not "
+        "invent a relationship. " * 5
+    )
+    result = enforce_screenshot_calibration_response(question, method_only)
+    assert result is not None
+    answer = result["response"].casefold()
+    for phrase in (
+        "the constitutional source remains the t4 codices",
+        "the constitutional architecture",
+        "the living archive translates",
+        "stewardship institute operationalizes",
+        "constitutional register",
+        "constitutional retrieval protocol",
+        "council",
+        "household",
+        "constitution establishes",
+        "law expresses",
+        "jurisdiction identifies",
+        "governance is",
+        "not a hierarchy of authority",
+        "does not establish a legal reporting line",
+        "appointment power",
+        "veto",
+        "inference",
+        "https://geralddaquila.com/constitutional-architecture/",
+        "https://geralddaquila.com/council/",
+    ):
+        assert phrase in answer, phrase
+    assert result["provider"] == "screenshot_calibration_bounded_recovery_contract"
+
+
+def test_jan1_governance_architecture_preserves_a_complete_source_grounded_map():
+    question = (
+        "Explain the governance architecture presented in the Living Archive. "
+        "Identify the relevant institutions, their functions, their relationships, "
+        "and the boundaries of their respective authority. Distinguish what the "
+        "source texts explicitly establish from what would require further interpretation."
+    )
+    canonical = enforce_screenshot_calibration_response(question, "")["response"]
+    assert enforce_screenshot_calibration_response(question, canonical) is None
