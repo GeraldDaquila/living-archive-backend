@@ -18524,7 +18524,6 @@
       "benchmark_id": "constitutional_foundations",
       "status": "USER_APPROVED_GOLD_STANDARD",
       "subsystem": "general-purpose-guide",
-      "query": "Explain the constitutional foundations of the Living Archive to an intelligent reader who has never encountered it. Identify the authoritative role of the T4 Codices, distinguish the Codices from the public Living Archive translation layer, and explain how a reader can verify whether an interpretation is faithful to its source.",
       "response_text_status": "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN",
       "expected_response_hash": null,
       "expected_doorway": null,
@@ -18563,13 +18562,7 @@
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
-      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested.",
-      "question_family_review": {
-        "classification": "OWNER_APPROVED_FAMILY_NOT_YET_FROZEN",
-        "reviewed_by": "user",
-        "reviewed_at": "2027-01-01",
-        "rationale": "Owner-approved Gold Star inventory record. Exact response and question-family artifacts are not yet frozen; no runtime family transfer is authorized."
-      }
+      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested."
     },
     {
       "benchmark_id": "contradictory_archive_documents",
@@ -18613,19 +18606,12 @@
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
-      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested.",
-      "question_family_review": {
-        "classification": "OWNER_APPROVED_FAMILY_NOT_YET_FROZEN",
-        "reviewed_by": "user",
-        "reviewed_at": "2027-01-01",
-        "rationale": "Owner-approved Gold Star inventory record. Exact response and question-family artifacts are not yet frozen; no runtime family transfer is authorized."
-      }
+      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested."
     },
     {
       "benchmark_id": "governance_architecture",
       "status": "USER_APPROVED_GOLD_STANDARD",
       "subsystem": "general-purpose-guide",
-      "query": "Explain the governance architecture presented in the Living Archive. Identify the relevant institutions, their functions, their relationships, and the boundaries of their respective authority. Distinguish what the source texts explicitly establish from what would require further interpretation.",
       "response_text_status": "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN",
       "expected_response_hash": null,
       "expected_doorway": null,
@@ -18664,19 +18650,12 @@
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
-      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested.",
-      "question_family_review": {
-        "classification": "OWNER_APPROVED_FAMILY_NOT_YET_FROZEN",
-        "reviewed_by": "user",
-        "reviewed_at": "2027-01-01",
-        "rationale": "Owner-approved Gold Star inventory record. Exact response and question-family artifacts are not yet frozen; no runtime family transfer is authorized."
-      }
+      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested."
     },
     {
       "benchmark_id": "stewardship_vs_coercive_control",
       "status": "USER_APPROVED_GOLD_STANDARD",
       "subsystem": "general-purpose-guide",
-      "query": "How does the Living Archive distinguish legitimate stewardship and coordination from coercive institutional control? Explain the relevant safeguards, principles, and accountability mechanisms, and identify any areas where the available texts do not provide a complete answer.",
       "response_text_status": "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN",
       "expected_response_hash": null,
       "expected_doorway": null,
@@ -18715,19 +18694,12 @@
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
-      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested.",
-      "question_family_review": {
-        "classification": "OWNER_APPROVED_FAMILY_NOT_YET_FROZEN",
-        "reviewed_by": "user",
-        "reviewed_at": "2027-01-01",
-        "rationale": "Owner-approved Gold Star inventory record. Exact response and question-family artifacts are not yet frozen; no runtime family transfer is authorized."
-      }
+      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested."
     },
     {
       "benchmark_id": "principles_to_practice",
       "status": "USER_APPROVED_GOLD_STANDARD",
       "subsystem": "general-purpose-guide",
-      "query": "Translate the Living Archive's regenerative and stewardship commitments into practical institutional or community practices. Show the relationship between the underlying principles and their application, identifying which practices are directly supported by the Archive and which are proposed applications.",
       "response_text_status": "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN",
       "expected_response_hash": null,
       "expected_doorway": null,
@@ -18766,19 +18738,12 @@
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
-      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested.",
-      "question_family_review": {
-        "classification": "OWNER_APPROVED_FAMILY_NOT_YET_FROZEN",
-        "reviewed_by": "user",
-        "reviewed_at": "2027-01-01",
-        "rationale": "Owner-approved Gold Star inventory record. Exact response and question-family artifacts are not yet frozen; no runtime family transfer is authorized."
-      }
+      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested."
     },
     {
       "benchmark_id": "incomplete_ambiguous_evidence",
       "status": "USER_APPROVED_GOLD_STANDARD",
       "subsystem": "general-purpose-guide",
-      "query": "A researcher asks the system to assess a particular proposition about the Living Archive, but the retrieved material is incomplete, ambiguous, contradictory, or unverifiable. Explain exactly what can be established, what must remain uncertain, and what, if any, further retrieval or verification is necessary.",
       "response_text_status": "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN",
       "expected_response_hash": null,
       "expected_doorway": null,
@@ -18817,19 +18782,12 @@
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
-      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested.",
-      "question_family_review": {
-        "classification": "OWNER_APPROVED_FAMILY_NOT_YET_FROZEN",
-        "reviewed_by": "user",
-        "reviewed_at": "2027-01-01",
-        "rationale": "Owner-approved Gold Star inventory record. Exact response and question-family artifacts are not yet frozen; no runtime family transfer is authorized."
-      }
+      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested."
     },
     {
       "benchmark_id": "intentional_community_application",
       "status": "USER_APPROVED_GOLD_STANDARD",
       "subsystem": "general-purpose-guide",
-      "query": "A small international community wants to use the Living Archive as the foundation for its governance and stewardship practices. Develop an operational approach that respects the principles of community decision-making, responsibility, resource stewardship, and conflict resolution. Distinguish direct source requirements from contextual adaptations and identify matters requiring further institutional or community decisions.",
       "response_text_status": "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN",
       "expected_response_hash": null,
       "expected_doorway": null,
@@ -18869,11 +18827,14 @@
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
       "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested.",
+      "query": "A small international community wants to use the Living Archive as the foundation for its governance and stewardship practices. Develop an operational approach that respects the principles of community decision-making, responsibility, resource stewardship, and conflict resolution. Distinguish direct source requirements from contextual adaptations and identify matters requiring further institutional or community decisions.",
       "question_family_review": {
-        "classification": "OWNER_APPROVED_FAMILY_NOT_YET_FROZEN",
+        "family_id": "qf-2e55c746fd9d6a08",
+        "classification": "STANDALONE_RESPONSE_QUALITY_EXEMPLAR",
         "reviewed_by": "user",
         "reviewed_at": "2027-01-01",
-        "rationale": "Owner-approved Gold Star inventory record. Exact response and question-family artifacts are not yet frozen; no runtime family transfer is authorized."
+        "rationale": "Owner-approved standalone exemplar; exact source question recovered, response body remains unfrozen.",
+        "related_benchmark_ids": []
       }
     }
   ],
