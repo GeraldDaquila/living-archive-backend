@@ -1,3 +1,5 @@
+> **SUPERSEDED — NON-AUTHORITATIVE HISTORICAL COMPANION (2027-01-01).** Do not use this Markdown file to determine current Gold Star counts, admission status, or runtime contributors. The sole canonical machine-readable registry is [`gold_standard_registry.json`](gold_standard_registry.json). Derive current counts from its `records` using `gold_star_inventory.py` / `scripts/qa/report_gold_standard_registry.py`. This file is retained for historical narrative and provenance only; its embedded reconciliation figures are dated snapshots and may be stale.
+
 ## Coordination versus coercion — approved 2026-12-07
 
 - **Gold Star:** `general-guide-coordination-versus-coercion-2026-12-07` preserves the reviewed visitor-facing response to “What is the difference between coordination and coercion?” as an immutable standalone response-quality exemplar.
