@@ -1,4 +1,4 @@
-""""Visitor-visible citations for verified T4 source-precedence evidence.
+"""Visitor-visible citations for verified T4 source-precedence evidence.
 
 This renders source identity only. It does not certify that a source entails
 any particular claim in the composed answer.
