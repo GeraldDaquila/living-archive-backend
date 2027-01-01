@@ -65,7 +65,7 @@ def build_archive_evidence_insufficiency_answer() -> str:
         "as a canonical statement; treating retrieval failure as proof of source absence; "
         "or refusing the whole question when a supported part can still be answered. USE "
         "should answer the parts the evidence supports responsibly. State what is known, "
-        "what remains unknown, and why the distinction matters. If material evidence remains "
+        "what is not known, and why the distinction matters. If material evidence remains "
         "unavailable, say plainly what is uncertain and what cannot yet be verified. The "
         "responsible response is a bounded answer, a transparent account of uncertainty, "
         "and a traceable path to the evidence still needed."
