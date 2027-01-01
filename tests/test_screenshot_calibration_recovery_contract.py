@@ -394,7 +394,7 @@ def test_jan1_governance_architecture_requires_an_actual_source_grounded_map():
         "jurisdiction identifies",
         "governance is",
         "not a hierarchy of authority",
-        "does not establish a legal reporting line",
+        "do not establish a legal reporting line",
         "appointment power",
         "veto",
         "inference",
