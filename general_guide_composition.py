@@ -1239,7 +1239,7 @@ def _build_gold_star_quality_instruction(gold_star_quality: Any) -> str:
         "apply selected reasoning in the answer; never copy exemplar text/doorways. "
         "Community rules: state legitimate shared purpose and evidence of need; majority preference is not proof. "
         "Combine only when each adds a distinct, necessary, compatible operation not already covered. Reject all when none improves the answer or relevance is merely lexical. "
-        "Never transfer exemplar content or doorways, or override the question, evidence, or response form. For each selected candidate, return one unique, contiguous 12–240-character verbatim quote from the completed response; use a longer fragment if needed. For rejected candidates, return an empty quote. Never use offsets or paraphrases. Reject all if none qualifies. "
+        "Never transfer exemplar content or doorways, or override the question, evidence, or response form. For each selected candidate, return a unique contiguous 12–240-character verbatim quote from the response. Rejected candidates: empty quote. No offsets or paraphrases. Reject all if none qualifies. "
         "If none qualifies, answer normally.\n"
         "Candidates:\n"
         + candidate_evidence + "\n\n"
