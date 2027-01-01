@@ -1,4 +1,4 @@
-from gold_star_quality_admission import gold_star_quality_admitted, DIMENSIONS, CANONICAL_REGISTRY_PATH
+from gold_star_quality_admission import gold_star_quality_admitted, gold_star_runtime_admitted, DIMENSIONS, CANONICAL_REGISTRY_PATH
 
 def passed():
     return {"status":"PASS_GOLD_STAR_QUALITY_REVIEW","rubric_version":"GOLD_STAR_ADAPTIVE_INTELLIGENCE_STANDARD_V2","reviewed_by":"independent_quality_review","reviewed_at":"2026-12-09","criterion_level_rationale":"Independent criterion-level review confirms question fit, epistemic integrity, resolution, and adaptive integrity across all dimensions.","dimension_scores":{d:4.5 for d in DIMENSIONS}}
@@ -17,7 +17,11 @@ def test_complete_quality_pass_admits_quality_only_not_runtime_authority():
     assert record.get("gold_star_capabilities") is None
 
 def test_legacy_approved_without_v2_review_remains_compatible():
-    assert gold_star_quality_admitted({"status":"USER_APPROVED_GOLD_STANDARD"})
+    legacy = {"status":"USER_APPROVED_GOLD_STANDARD"}
+    assert gold_star_quality_admitted(legacy)
+    # The V3 artifact-bound two-stage packet is not retroactively required
+    # for legacy records that predate the V3 elevation protocol.
+    assert gold_star_runtime_admitted(legacy)
     assert not gold_star_quality_admitted({"status":"CANDIDATE_PENDING_USER_REVIEW"})
 
 def test_low_or_missing_dimension_fails_closed():
@@ -342,7 +346,8 @@ def test_v3_runtime_requires_valid_stage2_packet_bound_to_exact_frozen_response(
     monkeypatch.setattr(admission, "OWNER_APPROVAL_PACKET_DIR", packets)
     record = registry["records"][0]
 
-    assert not admission.gold_star_quality_admitted(record)
+    assert admission.gold_star_quality_admitted(record)
+    assert not admission.gold_star_runtime_admitted(record)
 
     evidence_ref = "owner-retest://stage1/screenshot-verified"
     packet = {
@@ -381,6 +386,7 @@ def test_v3_runtime_requires_valid_stage2_packet_bound_to_exact_frozen_response(
     }
     (packets / f"{benchmark_id}.json").write_text(json.dumps(packet), encoding="utf-8")
     assert admission.gold_star_quality_admitted(record)
+    assert admission.gold_star_runtime_admitted(record)
 
 
 def test_v3_runtime_rejects_packet_for_different_question_or_unapproved_stage2(tmp_path, monkeypatch):
@@ -421,7 +427,8 @@ def test_v3_runtime_rejects_packet_for_different_question_or_unapproved_stage2(t
     ledger.write_text(json.dumps({"records":[record]}), encoding="utf-8")
     monkeypatch.setattr(admission,"CANONICAL_REGISTRY_PATH",ledger)
     monkeypatch.setattr(admission,"OWNER_APPROVAL_PACKET_DIR",packets)
-    assert not admission.gold_star_quality_admitted(record)
+    assert admission.gold_star_quality_admitted(record)
+    assert not admission.gold_star_runtime_admitted(record)
 
 
 

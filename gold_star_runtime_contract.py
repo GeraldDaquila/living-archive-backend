@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from gold_star_quality_admission import gold_star_quality_admitted
+from gold_star_quality_admission import gold_star_runtime_admitted
 
 REGISTRY_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_standard_registry.json"
 REVIEW_PATH = Path(__file__).resolve().parent / "docs" / "qa" / "gold_star_qualitative_transfer_review.json"
@@ -55,7 +55,7 @@ def _load_authority() -> tuple[dict[str, Mapping[str, Any]], dict[str, Mapping[s
 def validate_runtime_candidate_set(candidates: Any) -> dict[str, Any]:
     """Validate a retrieved candidate set against canonical identity and permissions.
 
-    All candidates must be unique, quality-admitted, explicitly runtime-transfer
+    All candidates must be unique, runtime-admitted, explicitly runtime-transfer
     authorized, and carry the canonical family/theme/query/boundary identity.
     Candidate text remains structural guidance only; no answer or doorway
     authority is inferred from retrieval.
@@ -81,7 +81,7 @@ def validate_runtime_candidate_set(candidates: Any) -> dict[str, Any]:
         record = records.get(benchmark_id)
         if record is None:
             raise GoldStarRuntimeContractError(f"Runtime candidate is absent from canonical registry: {benchmark_id}")
-        if record.get("status") != "USER_APPROVED_GOLD_STANDARD" or not gold_star_quality_admitted(
+        if record.get("status") != "USER_APPROVED_GOLD_STANDARD" or not gold_star_runtime_admitted(
             record, canonical_index
         ):
             raise GoldStarRuntimeContractError(f"Runtime candidate is not quality-admitted: {benchmark_id}")
