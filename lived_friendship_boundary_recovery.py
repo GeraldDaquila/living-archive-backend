@@ -10,13 +10,18 @@ def is_lived_friendship_boundary_question(question):
     if not q:
         return False
     first_person = bool(re.search(r"\b(?:i|i'm|im|me|my|we|our|us)\b", q))
-    friendship = bool(re.search(r"\b(?:friend|friendship|friends)\b", q))
+    explicit_friendship = bool(re.search(r"\b(?:friend|friendship|friends)\b", q))
+    implicit_shared_conflict = bool(
+        re.search(r"\b(?:we|our|us|both|each other)\b", q)
+        and re.search(r"\b(?:same argument|arguing|conversation)\b", q)
+        and re.search(r"\b(?:hurt|understood|heard|feel|feeling)\b", q)
+    )
     lived_tension = bool(re.search(
         r"\b(?:boundary|boundaries|understood|heard|hurt|afraid|fear|"
         r"putting off|avoid|avoiding|same argument|conversation|change|"
         r"explain|feel|feeling|struggling|worried)\b", q
     ))
-    return first_person and friendship and lived_tension
+    return first_person and (explicit_friendship or implicit_shared_conflict) and lived_tension
 
 
 def build_lived_friendship_boundary_recovery(question):

@@ -73,10 +73,10 @@ def test_exact_live_evidence_insufficiency_question_is_recognized_and_recovered(
     for phrase in (
         "directly establishes",
         "inferred",
-        "remains unknown",
-        "failed search",
+        "is not known",
+        "missing search result",
         "missing passage",
-        "cannot be accessed or verified",
+        "inaccessible page",
         "avoid inventing sources",
         "canonical statement",
         "evidence still needed",
@@ -133,8 +133,8 @@ def test_shared_terminal_boundary_repairs_evidence_generic_failure_after_composi
     result = apply_terminal_response_contract(EVIDENCE_QUESTION, payload)
     answer = result["response"].casefold()
     assert "directly establishes" in answer
-    assert "remains unknown" in answer
-    assert "failed search" in answer
+    assert "is not known" in answer
+    assert "missing search result" in answer
     assert result["answer"] == result["response"]
     contract = result["visitor_response_contract"]
     assert contract["contract_id"] == "archive_evidence_insufficiency"
@@ -286,10 +286,10 @@ def test_outer_failure_containment_recovers_exact_live_evidence_question_after_p
     for required in (
         "directly establishes",
         "inferred",
-        "remains unknown",
-        "failed search",
+        "is not known",
+        "missing search result",
         "missing passage",
-        "cannot be accessed or verified",
+        "inaccessible page",
         "avoid inventing sources",
         "canonical statement",
         "evidence still needed",
