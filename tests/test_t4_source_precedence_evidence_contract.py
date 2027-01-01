@@ -146,3 +146,32 @@ def test_bounded_wordpress_recovery_fails_closed_on_wrong_canonical_identity(mon
 
     monkeypatch.setattr(urllib.request, "urlopen", lambda *args, **kwargs: Response())
     assert fetch_t4_source_precedence_evidence(timeout=3.0) == []
+
+
+CALIBRATION_Q1 = (
+    "Explain the constitutional foundations of the Living Archive to an intelligent reader who has never encountered it. "
+    "Identify the authoritative role of the T4 Codices, distinguish the Codices from the public Living Archive translation layer, "
+    "and explain how a reader can verify whether an interpretation is faithful to its source."
+)
+
+
+def test_seven_question_calibration_q1_uses_the_same_canonical_source_evidence_gate():
+    assert is_t4_source_precedence_question(CALIBRATION_Q1)
+    query = build_t4_source_precedence_retrieval_query(CALIBRATION_Q1)
+    assert "Constitutional Retrieval Protocol" in query
+    assert "Living Archive Constitutional Register" in query
+    assert "exact canonical source bodies" in query
+
+    # The same exact source-body admission rule applies; Q1 recognition does
+    # not weaken canonical identity, required passage, or two-source checks.
+    assert build_t4_source_precedence_answer_basis([_protocol()])["kind"] == "method_explanation"
+    assert build_t4_source_precedence_answer_basis([_protocol(), _register()])["kind"] == "archive_supported"
+
+
+def test_q1_gate_does_not_capture_unrelated_translation_or_fidelity_questions():
+    assert not is_t4_source_precedence_question(
+        "Explain how translation works in a general language-learning context."
+    )
+    assert not is_t4_source_precedence_question(
+        "Explain the constitutional foundations of an unrelated organization."
+    )
