@@ -196,7 +196,7 @@ def apply_response_contract_to_payload(question: Any, payload: Any) -> Any:
             "provider_candidate_admitted": False,
             "gold_star_admission": False,
             "canonical_attribution": False,
-            "source_verified": True,
+            "source_verified": False,
             "semantic_certification": False,
         }
         preserved["visitor_response_contract_pending"] = True
