@@ -360,3 +360,108 @@ def test_q6_rejects_prior_generic_uncertainty_answer_and_repairs_at_contract_bou
     assert "retrieval failure is not evidence of source absence" in repaired["response"].casefold()
     assert "ocr or transcription defect" in repaired["response"].casefold()
     assert "evidence ledger" in repaired["response"].casefold()
+
+
+def test_jan1_governance_architecture_requires_an_actual_source_grounded_map():
+    question = (
+        "Explain the governance architecture presented in the Living Archive. "
+        "Identify the relevant institutions, their functions, their relationships, "
+        "and the boundaries of their respective authority. Distinguish what the "
+        "source texts explicitly establish from what would require further interpretation."
+    )
+    method_only = (
+        "A reliable account of the Living Archive's governance architecture must be "
+        "built from its actual governing texts, not inferred from project names. "
+        "Retrieve the source texts and identify institutions, functions, relationships, "
+        "and authority. Explain what the texts explicitly establish and label any "
+        "inference. Where the texts are silent, identify the uncertainty and do not "
+        "invent a relationship. " * 5
+    )
+    result = enforce_screenshot_calibration_response(question, method_only)
+    assert result is not None
+    answer = result["response"].casefold()
+    for phrase in (
+        "the constitutional source remains the t4 codices",
+        "the constitutional architecture",
+        "the living archive translates",
+        "stewardship institute operationalizes",
+        "constitutional register",
+        "constitutional retrieval protocol",
+        "council",
+        "household",
+        "constitution establishes",
+        "law expresses",
+        "jurisdiction identifies",
+        "governance is",
+        "not a hierarchy of authority",
+        "do not establish a legal reporting line",
+        "appointment power",
+        "veto",
+        "inference",
+        "https://geralddaquila.com/constitutional-architecture/",
+        "https://geralddaquila.com/council/",
+    ):
+        assert phrase in answer, phrase
+    assert result["provider"] == "screenshot_calibration_bounded_recovery_contract"
+
+
+def test_jan1_governance_architecture_preserves_a_complete_source_grounded_map():
+    question = (
+        "Explain the governance architecture presented in the Living Archive. "
+        "Identify the relevant institutions, their functions, their relationships, "
+        "and the boundaries of their respective authority. Distinguish what the "
+        "source texts explicitly establish from what would require further interpretation."
+    )
+    canonical = enforce_screenshot_calibration_response(question, "")["response"]
+    assert enforce_screenshot_calibration_response(question, canonical) is None
+
+
+def test_jan1_international_community_prompt_requires_cross_border_operating_design():
+    question = (
+        "A small international community wants to use the Living Archive as the foundation "
+        "for its governance and stewardship practices. Develop an operational approach that "
+        "respects the principles of community decision-making, responsibility, resource "
+        "stewardship, and conflict resolution. Distinguish direct source requirements from "
+        "contextual adaptations and identify matters requiring further institutional or "
+        "community decisions."
+    )
+    generic = (
+        "A small international community should establish decision-making, responsibility, "
+        "resource stewardship, accountability, conflict resolution, direct source requirements, "
+        "adaptations, and community decisions. " * 12
+    )
+    result = enforce_screenshot_calibration_response(question, generic)
+    assert result is not None
+    answer = result["response"].casefold()
+    for phrase in (
+        "not a universal model for international community governance",
+        "council",
+        "household",
+        "jurisdiction",
+        "cross-border",
+        "applicable law",
+        "land tenure",
+        "language and translation",
+        "direct source requirements",
+        "proposed local adaptations",
+        "membership rules",
+        "community decisions",
+        "conflict resolution",
+        "https://geralddaquila.com/council/",
+        "https://geralddaquila.com/jurisdiction/",
+    ):
+        assert phrase in answer, phrase
+    assert result["provider"] == "screenshot_calibration_bounded_recovery_contract"
+
+
+def test_jan1_international_community_source_grounded_recovery_is_preserved():
+    question = (
+        "A small international community wants to use the Living Archive as the foundation "
+        "for its governance and stewardship practices. Develop an operational approach that "
+        "respects the principles of community decision-making, responsibility, resource "
+        "stewardship, and conflict resolution. Distinguish direct source requirements from "
+        "contextual adaptations and identify matters requiring further institutional or "
+        "community decisions."
+    )
+    canonical = enforce_screenshot_calibration_response(question, "")["response"]
+    assert enforce_screenshot_calibration_response(question, canonical) is None
