@@ -51,7 +51,11 @@ def test_question_family_audit_is_deterministic_and_does_not_mutate_registry():
         for item in registry["records"]
     )
     approved = [item for item in registry["records"] if item.get("status") == "USER_APPROVED_GOLD_STANDARD"]
-    expected_families = {module.normalize_question(item.get("query")) for item in approved}
+    expected_families = {
+        module.normalize_question(item.get("query"))
+        for item in approved
+        if str(item.get("query") or "").strip()
+    }
     assert first["unique_normalized_question_family_count"] == len(expected_families)
     assert first["repeated_question_family_count"] == 7
     assert first["review_required_family_count"] == 0
