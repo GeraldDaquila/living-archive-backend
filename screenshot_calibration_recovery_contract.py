@@ -66,7 +66,7 @@ _RECORDS = {
             (r"\\blaw (?:provides|expresses)\\b",),
             (r"\\bjurisdiction (?:defines|identifies)\\b",),
             (r"\\bgovernance is\\b",),
-            (r"\\bdoes not establish (?:a )?(?:legal )?(?:reporting line|appointment power|veto)\\b",),
+            (r"\\b(?:does not|do not) establish (?:a )?(?:legal )?(?:reporting line|appointment power|veto)\\b",),
             (r"\\bnot a hierarchy of authority\\b",),
             (r"\\binference\\b",),
         ),
