@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0.0",
+  "batches": [
+    {
+      "batch_id": "2027-01-01-seven-response-calibration",
+      "status": "CANDIDATE_PENDING_EXACT_SOURCE_RECOVERY_AND_STAGE2_ADMISSION",
+      "subsystem": "general-purpose-guide",
+      "captured_at": "2027-01-01",
+      "candidate_count": 7,
+      "distinct_visible_question_answer_units": 6,
+      "duplicate_capture_note": "Two screenshot submissions are duplicate/near-duplicate views of the constitutional_foundations response; retain seven candidate identifiers while grouping the captures as one distinct visible Q/A unit pending source verification.",
+      "owner_instruction": "The user explicitly instructed 'well, enter them' on 2027-01-01. This records the batch as candidates only and does not bypass exact-source recovery or automated Stage 2 admission gates.",
+      "admission_boundary": "Candidate inventory only. No USER_APPROVED_GOLD_STANDARD status, Gold Star serial, exact-answer authority, active quality contribution, deterministic fallback eligibility, or runtime admission is granted.",
+      "candidates": [
+        {
+          "benchmark_id": "constitutional_foundations",
+          "provisional_rating_out_of_5": 4.7,
+          "exact_prompt_sha256": "7b9fc612a3242120ac0dc13754c04309a2e93f27fc10c472b482aafcf8c379a7",
+          "exact_question_recovered": false,
+          "exact_response_recovered": false,
+          "duplicate_group": "constitutional_foundations"
+        },
+        {
+          "benchmark_id": "contradictory_archive_documents",
+          "provisional_rating_out_of_5": 4.8,
+          "exact_prompt_sha256": "8f699edaa83d27d9f975aa913af95ef5ed8b31867daa5ba7f9b870ecf709b85e",
+          "exact_question_recovered": false,
+          "exact_response_recovered": false
+        },
+        {
+          "benchmark_id": "governance_architecture",
+          "provisional_rating_out_of_5": 4.8,
+          "exact_prompt_sha256": "89728d710949e9fe2fc28cb4559da11baf148ff5dc1800ae85d1b673dc6537b3",
+          "exact_question_recovered": false,
+          "exact_response_recovered": false
+        },
+        {
+          "benchmark_id": "stewardship_vs_coercive_control",
+          "provisional_rating_out_of_5": 4.8,
+          "exact_prompt_sha256": "40a18cbb8f6f240f8e221b290ce0bd7072b92c89dea870672052c87967cd339f",
+          "exact_question_recovered": false,
+          "exact_response_recovered": false
+        },
+        {
+          "benchmark_id": "principles_to_practice",
+          "provisional_rating_out_of_5": 4.7,
+          "exact_prompt_sha256": "79ada27108d801070798e22e5be33cb5fa77ec56d5854226d133b55736b3bd7a",
+          "exact_question_recovered": false,
+          "exact_response_recovered": false
+        },
+        {
+          "benchmark_id": "incomplete_ambiguous_evidence",
+          "provisional_rating_out_of_5": 4.9,
+          "exact_prompt_sha256": "c34b2e414b49bc50a0c2589b44ee71e6c47ea56a31d775143fe180f5516d39d3",
+          "exact_question_recovered": false,
+          "exact_response_recovered": false
+        },
+        {
+          "benchmark_id": "intentional_community_application",
+          "provisional_rating_out_of_5": 4.8,
+          "exact_prompt_sha256": "353bc46c584969f36d3dc38dcc6a128efc5fab1ca205a4ab562f14281d0a7b1b",
+          "exact_question_recovered": true,
+          "exact_question": "A small international community wants to use the Living Archive as the foundation for its governance and stewardship practices. Develop an operational approach that respects the principles of community decision-making, responsibility, resource stewardship, and conflict resolution. Distinguish direct source requirements from contextual adaptations and identify matters requiring further institutional or community decisions.",
+          "exact_response_recovered": false
+        }
+      ],
+      "provisional_rating_mean_out_of_5": 4.7857142857,
+      "provisional_rating_mean_rounded_out_of_5": 4.79,
+      "rating_basis": "Previously recorded provisional calibration assessments, not newly assigned owner scores.",
+      "evidence_source": "Issue #3079 requires exact screenshot and response recovery, source-image and answer hashes, duplicate grouping, v3 rubric review, and automated admission checks before Stage 2.",
+      "source_issue": "https://github.com/GeraldDaquila/living-archive-backend/issues/3079",
+      "blockers": [
+        "Exact screenshot transcription and source-image hashes are not recovered here.",
+        "Six distinct visible Q/A units are indicated; duplicate grouping requires source verification.",
+        "Exact response bodies and response hashes are not present.",
+        "Automated Stage 2 admission checks have not run against exact frozen response artifacts."
+      ],
+      "runtime_admission": "NOT_ADMITTED",
+      "gold_star_serials": "NOT_ALLOCATED"
+    }
+  ]
+}
