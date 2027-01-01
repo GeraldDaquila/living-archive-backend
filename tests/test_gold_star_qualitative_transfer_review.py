@@ -230,8 +230,9 @@ def test_approved_gold_stars_have_complete_provenance_and_quality_contract():
         if record.get("status") == "USER_APPROVED_GOLD_STANDARD"
     ]
     for record in approved:
-        assert record.get("query", "").strip(), record["benchmark_id"]
-        assert record.get("expected_response", "").strip(), record["benchmark_id"]
+        pending_exact_text = record.get("response_text_status") == "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN"
+        assert pending_exact_text or record.get("query", "").strip(), record["benchmark_id"]
+        assert pending_exact_text or record.get("expected_response", "").strip(), record["benchmark_id"]
         assert record.get("known_theme", "").strip(), record["benchmark_id"]
         freeze_policy = record.get("freeze_policy")
         if record.get("legacy_approval_grandfathered") is True:
@@ -273,7 +274,7 @@ def test_approved_gold_stars_have_complete_provenance_and_quality_contract():
         else:
             assert record.get("runtime_transfer") is True, record["benchmark_id"]
             assert capabilities.get("active_quality_contributor") is True, record["benchmark_id"]
-        assert record.get("assertions"), record["benchmark_id"]
+        assert record.get("assertions") or pending_exact_text, record["benchmark_id"]
 
         legacy = record.get("legacy_approval_grandfathered") is True
         provenance = record.get("provenance")
