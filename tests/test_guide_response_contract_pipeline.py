@@ -182,7 +182,7 @@ def test_incomplete_calibration_candidate_preserves_validated_archive_evidence()
     assert recovered["visitor_response_contract"]["status"] == (
         "source_evidence_preserved_for_adjudication"
     )
-    assert recovered["visitor_response_contract"]["source_verified"] is True
+    assert recovered["visitor_response_contract"]["source_verified"] is False
     assert recovered["visitor_response_contract"]["semantic_certification"] is False
     assert recovered["visitor_response_contract"]["gold_star_admission"] is False
     assert recovered["visitor_response_contract_pending"] is True
