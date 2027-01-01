@@ -169,6 +169,14 @@ def validate_new_approval_reviews(registry: dict, baseline_registry: dict) -> li
         benchmark_id = record.get("benchmark_id")
         if benchmark_id in baseline_approved:
             continue
+        # Owner-approved records with unrecovered exact source text are
+        # inventory entries, not classifiable question families. Defer only
+        # the family disposition; never invent a query to satisfy this audit.
+        if (
+            record.get("response_text_status") == "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN"
+            and not str(record.get("query") or "").strip()
+        ):
+            continue
         normalized = normalize_question(record.get("query"))
         members = groups.get(normalized, [])
         related_ids = sorted(
