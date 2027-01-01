@@ -24,7 +24,7 @@ def test_calibration_question_is_recognized_and_has_a_complete_bounded_recovery(
     for required in (
         "directly establishes",
         "inferred",
-        "unknown",
+        "unresolved",
         "retrieved",
         "specific missing passage",
         "cannot be accessed",
