@@ -423,7 +423,8 @@ def test_v3_runtime_rejects_packet_for_different_question_or_unapproved_stage2(t
     ledger.write_text(json.dumps({"records":[record]}), encoding="utf-8")
     monkeypatch.setattr(admission,"CANONICAL_REGISTRY_PATH",ledger)
     monkeypatch.setattr(admission,"OWNER_APPROVAL_PACKET_DIR",packets)
-    assert not admission.gold_star_quality_admitted(record)
+    assert admission.gold_star_quality_admitted(record)
+    assert not admission.gold_star_runtime_admitted(record)
 
 
 
