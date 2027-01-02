@@ -118,7 +118,8 @@ jobs:
 
           # First establish that both deployed instances run the exact expected
           # source revision. Then exercise the real visitor /api/query path once
-          # per service with a the seven exact December 31 screenshot prompts.
+          # per service with seven December 31 screenshot prompts and seven
+          # January 1 owner-approved prompts recovered from the canonical registry.
           # The visitor check uses a bounded 120-second timeout to accommodate
           # cold embedding initialization and records the answer-fit evidence.
           for name, base_url in services.items():
@@ -218,6 +219,68 @@ jobs:
                   "source_screenshot": str(record.get("source_screenshot") or ""),
                   "screenshot_sha256": str(record.get("screenshot_sha256") or ""),
               })
+          # January 1 owner-approved calibration set. Read exact prompts and
+          # frozen answer hashes from the canonical registry; do not maintain a
+          # second copy of these records in a fixture.
+          registry_path = Path("docs/qa/gold_standard_registry.json")
+          registry = json.loads(registry_path.read_text(encoding="utf-8"))
+          registry_records = registry.get("records")
+          if not isinstance(registry_records, list):
+              raise SystemExit("Canonical Gold Star registry records are missing")
+          jan1_ids = (
+              "constitutional_foundations",
+              "contradictory_archive_documents",
+              "governance_architecture",
+              "stewardship_vs_coercive_control",
+              "principles_to_practice",
+              "incomplete_ambiguous_evidence",
+              "intentional_community_application",
+          )
+          by_id = {
+              str(record.get("benchmark_id") or ""): record
+              for record in registry_records if isinstance(record, dict)
+          }
+          import hashlib
+          for benchmark_id in jan1_ids:
+              record = by_id.get(benchmark_id)
+              if not record:
+                  raise SystemExit(f"January 1 canonical record missing: {benchmark_id}")
+              query = str(record.get("query") or "").strip()
+              expected_response = str(record.get("expected_response") or "")
+              expected_hash = str(record.get("expected_response_hash") or "").strip()
+              provenance = record.get("provenance")
+              provenance = provenance if isinstance(provenance, dict) else {}
+              query_source = str(
+                  provenance.get("exact_query_source")
+                  or provenance.get("query_source")
+                  or ""
+              ).strip()
+              if not query:
+                  raise SystemExit(f"January 1 exact visitor prompt missing: {benchmark_id}")
+              if not expected_response or not re.fullmatch(r"[0-9a-f]{64}", expected_hash):
+                  raise SystemExit(f"January 1 frozen answer/hash missing: {benchmark_id}")
+              actual_hash = hashlib.sha256(expected_response.encode("utf-8")).hexdigest()
+              if actual_hash != expected_hash:
+                  raise SystemExit(f"January 1 frozen answer hash mismatch: {benchmark_id}")
+              if not query_source:
+                  raise SystemExit(f"January 1 prompt provenance missing: {benchmark_id}")
+              questions.append({
+                  "id": "jan1_" + benchmark_id,
+                  "query": query,
+                  "archive_required": False,
+                  "method_only_required": False,
+                  "minimum_references": 0,
+                  "reasoning_family": "january_1_owner_approved_calibration",
+                  "source_screenshot": str(provenance.get("source") or "owner-supplied evidence"),
+                  "screenshot_sha256": str(provenance.get("source_image_sha256") or ""),
+                  "query_source": query_source,
+                  "expected_response_sha256": expected_hash,
+              })
+          if len(questions) != 14:
+              raise SystemExit(
+                  f"Expected 7 December 31 and 7 January 1 prompts; found {len(questions)}"
+              )
+
           visitor_results = {}
           failures = []
           for name, base_url in services.items():
@@ -351,7 +414,7 @@ jobs:
               "questions": questions,
               "visitor_results": visitor_results,
               "admission_boundary": (
-                  "This smoke verifies live December 31 prompt delivery and source-reference provenance when Archive attribution is made. "
+                  "This smoke verifies live December 31 and January 1 prompt delivery and source-reference provenance when Archive attribution is made. "
                   "It does not itself certify semantic entailment or grant Gold Star admission; "
                   "independent claim-level review and the Gold Star admission workflow remain required."
               ),
@@ -367,7 +430,7 @@ jobs:
               raise SystemExit(
                   f"{len(failures)} visitor acceptance failure(s); complete per-question evidence was retained."
               )
-          print("DUAL-SERVICE SEVEN-QUESTION SOURCE-EVIDENCE ACCEPTANCE PASSED")
+          print("DUAL-SERVICE FOURTEEN-PROMPT SOURCE-EVIDENCE ACCEPTANCE PASSED")
           PY
 
       - name: Upload real visitor answer acceptance evidence
