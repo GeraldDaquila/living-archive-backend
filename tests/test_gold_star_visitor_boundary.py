@@ -692,3 +692,33 @@ def test_exact_gold_star_fast_path_terminal_event_does_not_claim_adjudication_se
     assert terminal[0]["gold_star_seam_reached"] is False
     assert terminal[0]["composition_attempt_count"] == 0
     assert terminal[0]["terminal_state"] == "fast_path_delivered"
+
+def test_actual_outer_visitor_boundary_withholds_provider_candidate_when_validated_floor_is_unavailable(monkeypatch):
+    import gold_star_baseline
+    import main
+
+    query = "Explain institutional responsibility."
+    monkeypatch.setattr(main, "_seven_question_calibration_recovery", lambda question: None)
+    monkeypatch.setattr(gold_star_baseline, "build_provider_independent_baseline", lambda question: None)
+
+    payload = {
+        "ok": True,
+        "query": query,
+        "intent": "TOPICAL_INQUIRY",
+        "response": "A fluent but unverified provider answer.",
+        "route_source": "general_guide_composition",
+        "response_provenance": {
+            "class": "llm",
+            "provider": "example_provider",
+            "model": "example-model",
+            "llm_invoked": True,
+        },
+    }
+
+    result, status = _run_outer_visitor_boundary(monkeypatch, payload)
+
+    assert status == 503
+    assert result["ok"] is False
+    assert result["error_type"] == "visitor_quality_floor_unavailable"
+    assert result["response"] == ""
+    assert result["response_provenance"]["llm_candidate_admitted"] is False
