@@ -21820,11 +21820,36 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                                     "The Guide final delivery boundary: non-registry "
                                     "calibration-family recovery supplied a non-empty answer."
                                 )
-                if _archive_passage_recovery_authoritative:
-                    print(
-                        "The Guide final delivery boundary: preserved validated "
-                        "Archive passage evidence-boundary recovery."
+                if safe_payload.get("ok", True) is True:
+                    _terminal_exact_standard = (
+                        None if str(safe_payload.get("intent") or "").upper()
+                        in {"SAFETY_INTERRUPT", "SAFETY_CONVERSATION"}
+                        else _final_exact_gold_standard_authority(query)
                     )
+                    _terminal_semantic_gold_match = safe_payload.get("gold_star_answer_match")
+                    _terminal_semantic_gold_valid = bool(
+                        isinstance(_terminal_semantic_gold_match, dict)
+                        and _terminal_semantic_gold_match.get("matched") is True
+                        and _terminal_semantic_gold_match.get("answer_authority")
+                        == "USER_APPROVED_GOLD_STAR_EXACT_ANSWER_AUTHORITY"
+                        and _terminal_semantic_gold_match.get("verbatim_required") is True
+                        and _terminal_semantic_gold_match.get("semantic_similarity_is_not_authority") is True
+                        and str(_terminal_semantic_gold_match.get("canonical_response") or "").strip()
+                        and str(safe_payload.get("response") or safe_payload.get("answer") or "").strip()
+                        == str(_terminal_semantic_gold_match.get("canonical_response") or "").strip()
+                        and str(safe_payload.get("provider") or "").casefold() == "gold_star_registry"
+                        and str(safe_payload.get("model") or "").casefold() == "approved-semantic-reference"
+                    )
+                    _archive_passage_recovery_authoritative = (
+                        general_guide_composition.is_preserved_archive_passage_contrast_recovery(
+                            safe_payload
+                        )
+                    )
+                    if _archive_passage_recovery_authoritative:
+                        print(
+                            "The Guide final delivery boundary: preserved validated "
+                            "Archive passage evidence-boundary recovery."
+                        )
                     # Recover supported question-family answers BEFORE the shared
                     # response floor can reject and erase the original prose into
                     # an empty 503. The same contract runs again below after all
