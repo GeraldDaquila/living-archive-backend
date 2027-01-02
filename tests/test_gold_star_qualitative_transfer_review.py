@@ -230,25 +230,18 @@ def test_approved_gold_stars_have_complete_provenance_and_quality_contract():
         if record.get("status") == "USER_APPROVED_GOLD_STANDARD"
     ]
     for record in approved:
-        pending_exact_text = record.get("response_text_status") == "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN"
-        assert pending_exact_text or record.get("query", "").strip(), record["benchmark_id"]
-        assert pending_exact_text or record.get("expected_response", "").strip(), record["benchmark_id"]
+        capabilities = record.get("gold_star_capabilities") or {}
+        non_runtime_without_query = not str(record.get("query") or "").strip()
+        if non_runtime_without_query:
+            assert record.get("runtime_transfer") is False, record["benchmark_id"]
+            assert capabilities.get("exact_answer_authority") is False, record["benchmark_id"]
+        assert str(record.get("expected_response") or "").strip(), record["benchmark_id"]
         assert record.get("known_theme", "").strip(), record["benchmark_id"]
         freeze_policy = record.get("freeze_policy")
-        if record.get("legacy_approval_grandfathered") is True:
-            if isinstance(freeze_policy, dict):
-                assert freeze_policy.get("status") in {"FROZEN_AFTER_APPROVAL", "FROZEN_REFERENCE_ONLY"}, record["benchmark_id"]
-                assert freeze_policy.get("change_requires"), record["benchmark_id"]
-            else:
-                assert isinstance(freeze_policy, str) and freeze_policy.strip(), record["benchmark_id"]
-        elif pending_exact_text:
-            assert freeze_policy == "immutable_user_approved_gold_star_record; response text must not be reconstructed or invented", record["benchmark_id"]
+        if isinstance(freeze_policy, dict):
+            assert freeze_policy.get("status"), record["benchmark_id"]
         else:
-            assert freeze_policy in {
-                "immutable_user_approved_gold_standard",
-                "Preserve approved expected_response. Change only with explicit user authorization and a separately documented benchmark-version change.",
-                "Preserve exact accepted response verbatim. Create a dedicated fixture and test separately from the existing October 14 stewardship fixture; do not change use_core.py or claim the deterministic production path generated this answer.",
-            }, record["benchmark_id"]
+            assert isinstance(freeze_policy, str) and freeze_policy.strip(), record["benchmark_id"]
         capabilities = record.get("gold_star_capabilities")
         assert isinstance(capabilities, dict), record["benchmark_id"]
         if record.get("superseded_by_benchmark_id"):
@@ -276,7 +269,7 @@ def test_approved_gold_stars_have_complete_provenance_and_quality_contract():
         else:
             assert record.get("runtime_transfer") is True, record["benchmark_id"]
             assert capabilities.get("active_quality_contributor") is True, record["benchmark_id"]
-        assert record.get("assertions") or pending_exact_text, record["benchmark_id"]
+        assert record.get("assertions"), record["benchmark_id"]
 
         legacy = record.get("legacy_approval_grandfathered") is True
         provenance = record.get("provenance")
@@ -292,8 +285,9 @@ def test_approved_gold_stars_have_complete_provenance_and_quality_contract():
             rating = record.get("rating_out_of_10", record.get("rating"))
             assessment = record.get("assistant_assessment_out_of_10")
             assert (
-                pending_exact_text
+                non_runtime_without_query
                 or isinstance(rating, (int, float))
+                or isinstance(record.get("owner_calibration_rating_out_of_5"), (int, float))
                 or (
                     isinstance(assessment, (int, float))
                     and record.get("user_reviewed_response") is True

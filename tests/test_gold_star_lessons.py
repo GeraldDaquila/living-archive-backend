@@ -103,7 +103,7 @@ def test_registry_inventory_reconciles_all_quality_admitted_gold_stars_into_lear
         record["benchmark_id"] for record in registry["records"]
         if record.get("status") == "USER_APPROVED_GOLD_STANDARD"
         and gold_star_quality_admitted(record)
-        and record.get("response_text_status") != "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN"
+        and bool(str(record.get("query") or "").strip())
     }
     actual = {item["id"] for item in lessons._LESSONS}
     assert actual == expected
@@ -240,7 +240,7 @@ def test_numbering_corruption_does_not_disable_adaptive_learning(tmp_path, monke
     assert len(loaded) == sum(
         record.get("status") == "USER_APPROVED_GOLD_STANDARD"
         and gold_star_quality_admitted(record)
-        and record.get("response_text_status") != "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN"
+        and bool(str(record.get("query") or "").strip())
         for record in registry["records"]
     )
     assert any(item["id"] == damaged["benchmark_id"] for item in loaded)

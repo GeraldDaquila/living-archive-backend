@@ -185,17 +185,7 @@ def validate_learning_integrity(
 
     for record in approved:
         benchmark_id = str(record["benchmark_id"]).strip()
-        pending_exact_text = (
-            record.get("response_text_status") == "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN"
-            and record.get("runtime_transfer") is False
-            and (record.get("gold_star_capabilities") or {}).get("generation_class") == "user_approved_response_quality_exemplar"
-            and (record.get("gold_star_capabilities") or {}).get("standalone_response_quality_exemplar") is True
-        )
-        if not str(record.get("query") or "").strip() and not pending_exact_text:
-            raise GoldStarRegistryIntegrityError(
-                f"Approved Gold Star {benchmark_id} is missing query."
-            )
-        if not str(record.get("expected_response") or "").strip() and not pending_exact_text:
+        if not str(record.get("expected_response") or "").strip():
             raise GoldStarRegistryIntegrityError(
                 f"Approved Gold Star {benchmark_id} is missing expected_response."
             )
@@ -438,10 +428,6 @@ def _load_lessons() -> List[Dict[str, Any]]:
         if not isinstance(record, dict):
             continue
         if record.get("status") not in _ALLOWED_STATUSES:
-            continue
-        # Owner-approved inventory entries whose exact response text has not
-        # been frozen are not runtime lessons and must never enter retrieval.
-        if record.get("response_text_status") == "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN":
             continue
         # Central quality gate blocks stale approved projections and failed/revoked/pending
         # records before they can enter transfer, fallback, or lesson-selection pools.

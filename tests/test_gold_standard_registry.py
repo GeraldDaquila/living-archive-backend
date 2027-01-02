@@ -141,16 +141,15 @@ def test_registry_has_unique_ids_and_provenance_for_every_record():
             assert freeze_policy.get("status")
         else:
             assert isinstance(freeze_policy, str) and freeze_policy.strip()
-        if record.get("query") is None or record.get("expected_response") is None:
-            # Evaluation datasets and unrecovered scenarios are explicitly allowed
-            # to have no single query/answer; they must not be miscounted as gold answers.
-            assert (
-                "NOT_GOLD_STANDARD" in record["status"]
-                or "PENDING" in record["status"]
-                or record.get("response_text_status") == "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN"
-                or record["status"] in {"RECOVERED_REGRESSION_SCENARIO", "CONFIRMED_CASE", "NEEDS_SOURCE_RECOVERY", "RECOVERED_PROVENANCE_PENDING_EXACT_RESPONSE", "USER_APPROVED_GOLD_STANDARD_PENDING_FIXTURE", "MODEL_RECONSTRUCTION_CANDIDATE_NOT_LIVE_REPLAY", "USER_CONFIRMED_RECONSTRUCTION_NOT_HISTORICAL_EXACT", "USER_CONFIRMED_NAVIGATOR_HANDOFF_RECORD", "CANDIDATE"}
-            )
-        else:
+        if record.get("status") == "USER_APPROVED_GOLD_STANDARD":
+            capabilities = record.get("gold_star_capabilities") or {}
+            # Missing visitor queries are valid inventory records only when
+            # runtime and exact-answer authority are both explicitly absent.
+            if not str(record.get("query") or "").strip():
+                assert record.get("runtime_transfer") is False
+                assert capabilities.get("exact_answer_authority") is False
+            assert str(record.get("expected_response") or "").strip()
+        elif record.get("query") is not None and record.get("expected_response") is not None:
             assert record["query"].strip()
             assert record["expected_response"].strip()
 
