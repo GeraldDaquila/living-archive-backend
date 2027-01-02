@@ -22296,6 +22296,14 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                                         _friendship_validated_answer
                                     )
                                 ):
+                                    # The shared response-floor helper may label its own
+                                    # recovery as transport recovery. At this later outer
+                                    # boundary, the more precise final-delivery reassertion
+                                    # is the actual processing disposition; retain it after
+                                    # the independent floor has validated the replacement.
+                                    safe_payload["processing"] = (
+                                        "lived_friendship_boundary_final_delivery_reassertion"
+                                    )
                                     _outer_status = int(_friendship_status)
                                     print(
                                         "The Guide final delivery boundary: restored and "
