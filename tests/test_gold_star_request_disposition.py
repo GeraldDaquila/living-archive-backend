@@ -209,7 +209,7 @@ def test_every_registered_post_route_is_accounted_for_by_the_visitor_boundary_or
     assert "authorize_provider_gateway(token)" in inspect.getsource(
         registered["/api/provider-capability"]
     )
-    assert "authorize_provider_gateway(request.headers.get" in inspect.getsource(
+    assert "authorize_active_active_peer(request.headers.get" in inspect.getsource(
         registered["/api/active-active-guide-capability"]
     )
     assert "authorize_provider_gateway(request.headers.get" in inspect.getsource(
