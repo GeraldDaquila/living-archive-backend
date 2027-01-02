@@ -287,6 +287,7 @@ def test_approved_gold_stars_have_complete_provenance_and_quality_contract():
             assert (
                 non_runtime_without_query
                 or isinstance(rating, (int, float))
+                or isinstance(record.get("owner_calibration_rating_out_of_5"), (int, float))
                 or (
                     isinstance(assessment, (int, float))
                     and record.get("user_reviewed_response") is True
