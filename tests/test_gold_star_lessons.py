@@ -586,3 +586,23 @@ def test_present_moment_structural_candidate_requires_all_question_scope_signals
     assert lessons._present_moment_structural_candidate(
         "What is happening in my body right now?"
     ) is None
+
+
+def test_friendship_boundary_question_rejects_semantic_matches_on_discourse_words(monkeypatch):
+    query = (
+        "I value a friendship, but the other person has become distant and inconsistent. "
+        "How do I respect the boundary without abandoning the relationship or "
+        "pressuring them to respond?"
+    )
+    import gold_star_semantic_retrieval as semantic
+
+    # Force the semantic path and high similarity so this test isolates the
+    # independent subject-anchor requirement, not model availability or score.
+    monkeypatch.setattr(semantic, "semantic_index_ready", lambda: True)
+    monkeypatch.setattr(
+        semantic, "rank_semantic_lessons",
+        lambda query, candidates: {item["id"]: 0.90 for item in candidates},
+    )
+    assert lessons.select_lesson_candidates(query) == []
+    assert lessons.active_quality_contribution(query) is None
+
