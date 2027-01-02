@@ -31,7 +31,10 @@ def validate_registry(registry):
             continue
         query = normalize_query(record.get("query"))
         if caps.get("exact_answer_authority") is True:
-            if query:
+            if query and (
+                caps.get("active_quality_contributor") is True
+                or caps.get("exact_question_only_serving") is True
+            ):
                 exact_by_query.setdefault(query, []).append(record)
             if caps.get("exact_question_only_serving") is True:
                 if record.get("status") != "USER_APPROVED_GOLD_STANDARD":
