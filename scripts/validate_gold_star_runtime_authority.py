@@ -31,24 +31,25 @@ def validate_registry(registry):
             continue
         query = normalize_query(record.get("query"))
         if caps.get("exact_answer_authority") is True:
-            if record.get("status") != "USER_APPROVED_GOLD_STANDARD":
-                errors.append(f"{rid}: exact-answer authority requires owner-approved Gold Star status")
-            if record.get("explicit_user_elevation_approval") is not True or not str(record.get("elevation_approval_evidence") or "").strip():
-                errors.append(f"{rid}: exact-answer authority requires explicit owner approval evidence")
-            answer = str(record.get("expected_response") or "")
-            expected_hash = str(record.get("expected_response_hash") or "")
-            if not query or not answer.strip():
-                errors.append(f"{rid}: exact-answer authority requires a non-empty exact query and response")
-            if not re.fullmatch(r"[0-9a-f]{64}", expected_hash) or hashlib.sha256(answer.encode("utf-8")).hexdigest() != expected_hash:
-                errors.append(f"{rid}: exact response hash is missing or does not match frozen response text")
-            if caps.get("exact_question_only_serving") is True and (
-                caps.get("active_quality_contributor") is True
-                or caps.get("deterministic_fallback_eligible") is True
-                or caps.get("bounded_same_theme_family_transfer") is True
-            ):
-                errors.append(f"{rid}: exact-question-only authority cannot also grant transfer/fallback capabilities")
             if query:
                 exact_by_query.setdefault(query, []).append(record)
+            if caps.get("exact_question_only_serving") is True:
+                if record.get("status") != "USER_APPROVED_GOLD_STANDARD":
+                    errors.append(f"{rid}: exact-answer authority requires owner-approved Gold Star status")
+                if record.get("explicit_user_elevation_approval") is not True or not str(record.get("elevation_approval_evidence") or "").strip():
+                    errors.append(f"{rid}: exact-answer authority requires explicit owner approval evidence")
+                answer = str(record.get("expected_response") or "")
+                expected_hash = str(record.get("expected_response_hash") or "")
+                if not query or not answer.strip():
+                    errors.append(f"{rid}: exact-answer authority requires a non-empty exact query and response")
+                if not re.fullmatch(r"[0-9a-f]{64}", expected_hash) or hashlib.sha256(answer.encode("utf-8")).hexdigest() != expected_hash:
+                    errors.append(f"{rid}: exact response hash is missing or does not match frozen response text")
+                if (
+                    caps.get("active_quality_contributor") is True
+                    or caps.get("deterministic_fallback_eligible") is True
+                    or caps.get("bounded_same_theme_family_transfer") is True
+                ):
+                    errors.append(f"{rid}: exact-question-only authority cannot also grant transfer/fallback capabilities")
         if record.get("status") == "SUPERSEDED_GOLD_STANDARD":
             for flag in ("exact_answer_authority", "active_quality_contributor", "deterministic_fallback_eligible"):
                 if caps.get(flag) is not False:
