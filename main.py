@@ -22296,6 +22296,14 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                                         _friendship_validated_answer
                                     )
                                 ):
+                                    # The shared response-floor helper may label its own
+                                    # recovery as transport recovery. At this later outer
+                                    # boundary, the more precise final-delivery reassertion
+                                    # is the actual processing disposition; retain it after
+                                    # the independent floor has validated the replacement.
+                                    safe_payload["processing"] = (
+                                        "lived_friendship_boundary_final_delivery_reassertion"
+                                    )
                                     _outer_status = int(_friendship_status)
                                     print(
                                         "The Guide final delivery boundary: restored and "
@@ -22303,6 +22311,33 @@ async def _guide_outer_visitor_response_boundary(scope, receive, send):
                                     )
                                 else:
                                     safe_payload = _pre_recovery_payload
+
+                # The shared response-floor helper may have completed the
+                # friendship recovery before this outer boundary reached its own
+                # completeness check. In that case the answer is already complete,
+                # so the reassertion branch above is not entered; still record the
+                # precise final-delivery disposition when this boundary confirms
+                # that the completed answer came from the bounded friendship route.
+                if isinstance(safe_payload, dict):
+                    _friendship_transport = safe_payload.get("visitor_transport_recovery")
+                    _friendship_provenance = safe_payload.get("response_provenance")
+                    _friendship_final_answer = str(
+                        safe_payload.get("response") or safe_payload.get("answer") or ""
+                    ).strip()
+                    if (
+                        isinstance(_friendship_transport, dict)
+                        and _friendship_transport.get("recovery_kind")
+                        == "lived_friendship_boundary_general_guidance"
+                        and isinstance(_friendship_provenance, dict)
+                        and _friendship_provenance.get("provider")
+                        == "lived_friendship_boundary_recovery"
+                        and is_lived_friendship_boundary_response_complete(
+                            _friendship_final_answer
+                        )
+                    ):
+                        safe_payload["processing"] = (
+                            "lived_friendship_boundary_final_delivery_reassertion"
+                        )
 
                 # Attach a fixed-schema provider trace only to the matching Guide
                 # request. This is diagnostic telemetry, not a quality verdict.
