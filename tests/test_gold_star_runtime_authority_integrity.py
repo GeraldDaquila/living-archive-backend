@@ -6,7 +6,7 @@ import pytest
 
 from scripts.validate_gold_star_runtime_authority import validate_registry
 
-REGISTRY = Path(__file__).resolve().parents[1] / "docs/qa/gold_star_registry.json"
+REGISTRY = Path(__file__).resolve().parents[1] / "docs/qa/gold_standard_registry.json"
 
 
 def test_canonical_runtime_registry_has_unique_exact_authority_and_clean_supersession():
