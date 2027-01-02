@@ -250,10 +250,16 @@ jobs:
               expected_hash = str(record.get("expected_response_hash") or "").strip()
               provenance = record.get("provenance")
               provenance = provenance if isinstance(provenance, dict) else {}
+              evidence_boundary = str(provenance.get("evidence_boundary") or "").strip()
               query_source = str(
                   provenance.get("exact_query_source")
                   or provenance.get("query_source")
-                  or ""
+                  or (
+                      "exact visitor question captured in owner-supplied evidence"
+                      if "exact visitor question" in evidence_boundary.casefold()
+                      or "exact visitor query" in evidence_boundary.casefold()
+                      else ""
+                  )
               ).strip()
               if not query:
                   raise SystemExit(f"January 1 exact visitor prompt missing: {benchmark_id}")
