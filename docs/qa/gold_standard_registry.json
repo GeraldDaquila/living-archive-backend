@@ -18624,7 +18624,7 @@
       "benchmark_id": "governance_architecture",
       "status": "USER_APPROVED_GOLD_STANDARD",
       "subsystem": "general-purpose-guide",
-      "response_text_status": "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN",
+      "response_text_status": "OWNER_SUPPLIED_RESPONSE_TEXT_CAPTURED_2027-01-02_HASH_PENDING",
       "expected_response_hash": null,
       "expected_doorway": null,
       "doorway_status": "NOT_EVALUATED",
@@ -18637,15 +18637,17 @@
       "user_approved_at": "2027-01-01",
       "elevation_approval_evidence": "Gerald Daquila explicitly instructed the assistant to enter the seven reviewed responses and subsequently reaffirmed that all seven are approved for Gold Star elevation. GitHub issue #3079 comment dated 2027-01-01 07:24 UTC records the owner decision and the seven benchmark IDs and ratings. No further owner approval is required.",
       "assertions": [
-        "Owner-approved Gold Star inventory record; exact response text is not frozen and is not eligible for runtime use."
+        "Full response body supplied by the owner in the 2027-01-02 conversation; preserved as supplied text.",
+        "Exact response hash and visitor query must be validated before runtime transfer; runtime authority is not claimed."
       ],
       "provenance": {
         "source": "User-supplied January 1, 2027 Guide visitor-response screenshots; source-image hash recorded below.",
         "source_date": "2027-01-01",
         "live_surface": "The Guide visitor-facing Search response",
         "source_image_sha256": "89728d710949e9fe2fc28cb4559da11baf148ff5dc1800ae85d1b673dc6537b3",
-        "evidence_boundary": "Owner approval is recorded, but the exact full response text is not frozen in this record. Do not serve or transfer a reconstructed answer. The original screenshot capture and owner decision are preserved; exact-answer runtime evidence is not claimed.",
-        "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED"
+        "evidence_boundary": "Full response body supplied directly by the owner in the 2027-01-02 conversation and captured in the canonical registry. Exact query/hash validation and runtime delivery remain outstanding; screenshot hash is provenance only.",
+        "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED",
+        "exact_response_source": "Owner-supplied visitor response in ChatGPT conversation, 2027-01-02."
       },
       "runtime_transfer": false,
       "known_theme": "Living Archive governance architecture and authority boundaries",
@@ -18666,13 +18668,14 @@
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
-      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested."
+      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested.",
+      "expected_response": "The published Constitutional Architecture gives a real, bounded map of the Living Archive's structure. It identifies distinct functions, not a proven chain of command. The constitutional source remains the T4 Codices.\n\nThe Constitutional Architecture recovers and organizes patterns from that corpus. The Living Archive translates those recovered patterns into publicly intelligible language.\n\nThe Stewardship Institute operationalizes those translations in institutional design, organizational stewardship, and civilizational practice. The Living Archive Constitutional Register preserves the recovered constitutional vocabulary, while the Constitutional Retrieval Protocol governs how that vocabulary is recovered, evaluated, and published.\n\nThe public architecture page explicitly establishes these functional relationships: the T4 Codices are the source; Constitutional Architecture organizes and stabilizes recovered patterns; the Living Archive translates them; and the Stewardship Institute translates constitutional architecture into institutional life. The Register and Protocol have different roles: the Register presents recovered references, and the Protocol governs the method for recovering them. This is a functional architecture, not a hierarchy of authority. It is not evidence that one of these public-facing projects has legal authority to appoint, direct, dismiss, or veto another.\n\nWithin the recovered constitutional vocabulary, the published references name Constitution, Law, Jurisdiction, Governance, Stewardship, Relationship, Sovereignty, Sacred Exchange, Council, and Household. Their relationships are described in constitutional rather than merely administrative terms. Constitution establishes the enduring order.\n\nLaw expresses its governing relationships. Jurisdiction identifies the sphere within which responsibility, authority, and participation are properly exercised. Governance is the faithful exercise of entrusted responsibility in service of constitutional order.\n\nCouncil is the constitutional institution through which shared stewardship becomes the practice of governance; its stated function is to cultivate shared wisdom before entrusted responsibility is exercised. Household is described as the first enduring institution of shared human life, where mutual belonging, shared responsibilities, care, and continuity take form.\n\nA bounded institutional map therefore reads as follows: T4 Codices (constitutional source) → Constitutional Architecture (recovery and organization) → Living Archive (public translation) → Stewardship Institute (institutional and practical operationalization). Across that structure, the Constitutional Register maintains the recovered vocabulary and the Retrieval Protocol governs its recovery. Within the vocabulary, Constitution, Law, and Jurisdiction describe constitutional order, governing relationships, and the proper sphere of responsibility; Governance names the faithful exercise of entrusted responsibility; Council and Household are recovered constitutional institutions. Applied Stewardship Field Guides translate stewardship commitments into practical guidance, but their existence does not by itself establish a constitutional decision-making body or a formal reporting relationship.\n\nThe public texts do not establish a complete legal organization chart. They do not establish a legal reporting line, appointment power, or veto between every body; nor do the materials cited here specify the legal form of every body, voting thresholds, removal powers, or a complete allocation of jurisdiction between the Stewardship Institute and every Archive component. Those relationships must remain unknown unless an approved charter, constitution, or exact T4 passage establishes them. Any proposed organizational chart beyond the functional relationships stated above is an inference or institutional design proposal, not a direct source requirement.\n\nSources: Constitutional Architecture; Living Archive Constitutional Register; Constitutional Retrieval Protocol; Governance; Jurisdiction; Council; Household; Applied Stewardship Field Guides. The public references support this functional map; they do not replace verification against the exact T4 Codex passages.\n\nSources\n\nWhen Knowledge Is Everywhere\nSpirituality, Metaphysics, and Higher-Order Intelligence"
     },
     {
       "benchmark_id": "stewardship_vs_coercive_control",
       "status": "USER_APPROVED_GOLD_STANDARD",
       "subsystem": "general-purpose-guide",
-      "response_text_status": "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN",
+      "response_text_status": "OWNER_SUPPLIED_RESPONSE_TEXT_CAPTURED_2027-01-02_HASH_PENDING",
       "expected_response_hash": null,
       "expected_doorway": null,
       "doorway_status": "NOT_EVALUATED",
@@ -18685,15 +18688,17 @@
       "user_approved_at": "2027-01-01",
       "elevation_approval_evidence": "Gerald Daquila explicitly instructed the assistant to enter the seven reviewed responses and subsequently reaffirmed that all seven are approved for Gold Star elevation. GitHub issue #3079 comment dated 2027-01-01 07:24 UTC records the owner decision and the seven benchmark IDs and ratings. No further owner approval is required.",
       "assertions": [
-        "Owner-approved Gold Star inventory record; exact response text is not frozen and is not eligible for runtime use."
+        "Full response body supplied by the owner in the 2027-01-02 conversation; preserved as supplied text.",
+        "Exact response hash and visitor query must be validated before runtime transfer; runtime authority is not claimed."
       ],
       "provenance": {
         "source": "User-supplied January 1, 2027 Guide visitor-response screenshots; source-image hash recorded below.",
         "source_date": "2027-01-01",
         "live_surface": "The Guide visitor-facing Search response",
         "source_image_sha256": "40a18cbb8f6f240f8e221b290ce0bd7072b92c89dea870672052c87967cd339f",
-        "evidence_boundary": "Owner approval is recorded, but the exact full response text is not frozen in this record. Do not serve or transfer a reconstructed answer. The original screenshot capture and owner decision are preserved; exact-answer runtime evidence is not claimed.",
-        "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED"
+        "evidence_boundary": "Full response body supplied directly by the owner in the 2027-01-02 conversation and captured in the canonical registry. Exact query/hash validation and runtime delivery remain outstanding; screenshot hash is provenance only.",
+        "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED",
+        "exact_response_source": "Owner-supplied visitor response in ChatGPT conversation, 2027-01-02."
       },
       "runtime_transfer": false,
       "known_theme": "Legitimate stewardship versus coercive institutional control",
@@ -18714,13 +18719,14 @@
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
-      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested."
+      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested.",
+      "expected_response": "The Living Archive distinguishes legitimate stewardship from coercive institutional control by the purpose, scope, and manner in which entrusted responsibility is exercised. The published Governance explanation defines governance as the enduring constitutional relationship through which entrusted responsibility is faithfully exercised in service of constitutional order. It states the contrast directly: control seeks compliance, while governance seeks faithfulness.\n\nControl asks how authority may be extended; governance asks whether entrusted responsibility is being served. This is not a distinction based on benevolent institutional language or declared intention alone.\n\nThree published references make the safeguards more concrete. First, the Governance explanation says responsibility precedes authority: governance does not create responsibility but faithfully exercises what has already been entrusted. Authority is legitimate only insofar as it remains faithful to the responsibility and constitutional purpose it serves.\n\nSecond, Jurisdiction defines the proper sphere within which responsibility, authority, and participation are exercised. It says jurisdiction is not primarily territorial control, institutional power, or legal authority; its purpose is to clarify responsibility, identify the scope of lawful authority, and preserve boundaries between differing responsibilities.\n\nThird, Council is recovered as the constitutional institution through which shared stewardship becomes the practice of governance. Its constitutional responsibilities include shared responsibility rather than concentrated power, deliberation rather than domination, continuity rather than personal rule, and collective stewardship rather than individual control.\n\nThe Council reference also states that responsibility should be distributed without dissolving accountability and that authority remains accountable to constitutional purpose. Its deliberations remain accountable to Law and its responsibilities operate within Jurisdiction. Council therefore does not stand above constitutional order.\n\nThe reference explicitly says Council is not a prescribed organizational model or a required decision-making procedure; it is an enduring constitutional responsibility that may take different institutional forms. These are source-supported principles and boundaries, not a claim that every community must adopt one particular board, committee, or voting system.\n\nTaken together, the public texts support this distinction: legitimate coordination serves an already entrusted responsibility, stays within its proper jurisdiction, distributes responsibility without erasing accountability, and remains answerable to constitutional purpose through shared deliberation. Coercive control is the contrary pattern: authority is extended beyond the responsibility it was entrusted to serve, compliance becomes the objective, or institutional position is used to concentrate power, suppress deliberation, or displace collective responsibility. That final description is a synthesis of the cited contrasts, not a separate formal legal definition supplied by the references.\n\nThe cited public references do not specify in full the procedural enforcement mechanisms; those specific procedures are not specified in the cited public references. They do not provide a complete consent protocol, voting thresholds, a formal appeal route, an independent review body, removal and reinstatement procedures, sanctions, whistleblower protections, or a complete due-process code. The Council reference's statement that it is not a prescribed procedure is an important limit: do not infer a detailed accountability system from its constitutional description. Nor should the absence of such detail in these public references be treated as proof that no further T4 passage or approved institutional instrument addresses it.\n\nProposed safeguards for an institution applying these principles—not source requirements unless separately established by an exact passage or approved charter—include a published mandate and jurisdiction; clear limits on delegated authority; transparent reasons and records for material decisions; conflict-of-interest disclosure and recusal; meaningful participation and consent rules where applicable; protection for dissent without retaliation; an appeal path to a reviewer independent of the original decision-maker; periodic review of whether authority still serves its entrusted purpose; and fair procedures for correcting, suspending, or removing a person from a delegated role. These proposals make accountability operational, but they must be adopted by the relevant community or institution rather than attributed to the Archive as already-mandated procedures.\n\nSources: Governance — public explanatory page; Jurisdiction — canonical Constitutional Register reference; Council — canonical Constitutional Register reference. The sources support the principles summarized above. The specific proposed safeguards are applications, not source requirements.\n\nCONTINUE EXPLORING\n\nThis resource offers a related perspective on the question you have raised, and a useful next step if you would like to explore it further in the Living Archive.\n\nComplexity and Institutional Fragility\n\nStart another question"
     },
     {
       "benchmark_id": "principles_to_practice",
       "status": "USER_APPROVED_GOLD_STANDARD",
       "subsystem": "general-purpose-guide",
-      "response_text_status": "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN",
+      "response_text_status": "OWNER_SUPPLIED_RESPONSE_TEXT_CAPTURED_2027-01-02_HASH_PENDING",
       "expected_response_hash": null,
       "expected_doorway": null,
       "doorway_status": "NOT_EVALUATED",
@@ -18733,15 +18739,17 @@
       "user_approved_at": "2027-01-01",
       "elevation_approval_evidence": "Gerald Daquila explicitly instructed the assistant to enter the seven reviewed responses and subsequently reaffirmed that all seven are approved for Gold Star elevation. GitHub issue #3079 comment dated 2027-01-01 07:24 UTC records the owner decision and the seven benchmark IDs and ratings. No further owner approval is required.",
       "assertions": [
-        "Owner-approved Gold Star inventory record; exact response text is not frozen and is not eligible for runtime use."
+        "Full response body supplied by the owner in the 2027-01-02 conversation; preserved as supplied text.",
+        "Exact response hash and visitor query must be validated before runtime transfer; runtime authority is not claimed."
       ],
       "provenance": {
         "source": "User-supplied January 1, 2027 Guide visitor-response screenshots; source-image hash recorded below.",
         "source_date": "2027-01-01",
         "live_surface": "The Guide visitor-facing Search response",
         "source_image_sha256": "79ada27108d801070798e22e5be33cb5fa77ec56d5854226d133b55736b3bd7a",
-        "evidence_boundary": "Owner approval is recorded, but the exact full response text is not frozen in this record. Do not serve or transfer a reconstructed answer. The original screenshot capture and owner decision are preserved; exact-answer runtime evidence is not claimed.",
-        "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED"
+        "evidence_boundary": "Full response body supplied directly by the owner in the 2027-01-02 conversation and captured in the canonical registry. Exact query/hash validation and runtime delivery remain outstanding; screenshot hash is provenance only.",
+        "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED",
+        "exact_response_source": "Owner-supplied visitor response in ChatGPT conversation, 2027-01-02."
       },
       "runtime_transfer": false,
       "known_theme": "Translation of regenerative stewardship principles into practice",
@@ -18762,13 +18770,14 @@
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
-      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested."
+      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested.",
+      "expected_response": "The Living Archive's regenerative and stewardship commitments should be translated into practice without confusing a principle stated by a source with an institutional arrangement proposed to express it. The Applied Stewardship Field Guides state that their role is to translate stewardship principles into practical guidance for regenerative communities, while allowing communities to adapt that guidance to their own landscapes, climates, cultures, and circumstances. That adaptation boundary matters: the Archive does not prescribe one universal operating model for every place.\n\nThe published Field Guides directly identify several practice domains. The collection describes healthy soil, reliable water, resilient food systems, and adaptive governance as systems that support regenerative communities. Volume I — Regenerative Land & Food Systems specifically covers soil regeneration and compost system design; no-dig bed architecture and garden layout; companion planting and biodiversity integration; ecological nutrient cycling; nitrogen-fixing guild systems; and seasonal rotation planning.\n\nThese are the practices and domains directly supported by the published Field Guide pages, not proof that every technique is suitable at every site. See the Applied Stewardship Field Guides and Volume I — Regenerative Land & Food Systems.\n\nProposed applications include a community site-assessment process, a phased pilot, named work responsibilities, resource and budget allocation, participation and decision procedures, monitoring indicators, review dates, and a process for adapting or stopping practices. These may be sensible ways to operationalize the source commitments, but they should be labelled proposed applications unless a retrieved source passage expressly establishes the particular mechanism as a requirement. The Field Guides' own design standards include scientific grounding, step-by-step implementation phases, critical success factors, budget comparisons, and risk and compliance considerations; that does not by itself establish a mandatory governance rule for every community.\n\nFor each proposed application, state its purpose, who is responsible, who is affected, what time and resources are required, who may decide, what safeguards apply, and how the result will be reviewed. Adapt the plan to local ecological, social, legal, and institutional conditions. Record disagreements and trade-offs rather than claiming consensus. In this way, the directly supported practice domains remain distinguishable from the community's proposed institutional arrangements, and both can be reviewed against evidence and actual conditions.\n\nCONTINUE EXPLORING\n\nThis resource offers a related perspective on the question you have raised, and a useful next step if you would like to explore it further in the Living Archive.\n\nThe Living Archive Visual Atlas\n\nStart another question"
     },
     {
       "benchmark_id": "incomplete_ambiguous_evidence",
       "status": "USER_APPROVED_GOLD_STANDARD",
       "subsystem": "general-purpose-guide",
-      "response_text_status": "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN",
+      "response_text_status": "OWNER_SUPPLIED_RESPONSE_TEXT_CAPTURED_2027-01-02_HASH_PENDING",
       "expected_response_hash": null,
       "expected_doorway": null,
       "doorway_status": "NOT_EVALUATED",
@@ -18781,15 +18790,17 @@
       "user_approved_at": "2027-01-01",
       "elevation_approval_evidence": "Gerald Daquila explicitly instructed the assistant to enter the seven reviewed responses and subsequently reaffirmed that all seven are approved for Gold Star elevation. GitHub issue #3079 comment dated 2027-01-01 07:24 UTC records the owner decision and the seven benchmark IDs and ratings. No further owner approval is required.",
       "assertions": [
-        "Owner-approved Gold Star inventory record; exact response text is not frozen and is not eligible for runtime use."
+        "Full response body supplied by the owner in the 2027-01-02 conversation; preserved as supplied text.",
+        "Exact response hash and visitor query must be validated before runtime transfer; runtime authority is not claimed."
       ],
       "provenance": {
         "source": "User-supplied January 1, 2027 Guide visitor-response screenshots; source-image hash recorded below.",
         "source_date": "2027-01-01",
         "live_surface": "The Guide visitor-facing Search response",
         "source_image_sha256": "c34b2e414b49bc50a0c2589b44ee71e6c47ea56a31d775143fe180f5516d39d3",
-        "evidence_boundary": "Owner approval is recorded, but the exact full response text is not frozen in this record. Do not serve or transfer a reconstructed answer. The original screenshot capture and owner decision are preserved; exact-answer runtime evidence is not claimed.",
-        "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED"
+        "evidence_boundary": "Full response body supplied directly by the owner in the 2027-01-02 conversation and captured in the canonical registry. Exact query/hash validation and runtime delivery remain outstanding; screenshot hash is provenance only.",
+        "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED",
+        "exact_response_source": "Owner-supplied visitor response in ChatGPT conversation, 2027-01-02."
       },
       "runtime_transfer": false,
       "known_theme": "Epistemic integrity under incomplete or contradictory evidence",
@@ -18810,13 +18821,14 @@
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
-      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested."
+      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested.",
+      "expected_response": "The Guide must separate four different outcomes that are often collapsed into the vague statement that “the source does not say.” First, a proposition may be directly established by a retrieved passage. Second, the passage may be relevant but incomplete: it may state a principle without its conditions, identify a responsibility without its limits, or describe a design without showing how it operates. Third, the material may support an interpretation or hypothesis but not the stronger conclusion being proposed.\n\nFourth, the question may remain unresolved because the relevant source is ambiguous, contradictory, unavailable, or not yet retrieved, including material that cannot be accessed or verified. These outcomes must not be treated as interchangeable.\n\nA retrieval failure is not evidence of source absence. The Guide must distinguish an empty search result, a failed request, an inaccessible page, a missing or truncated chunk, an OCR or transcription defect, a version mismatch, and a verified search of the defined source collection that found no relevant passage. Only the last outcome can support a carefully bounded statement about absence, and only within the collection, versions, and search scope actually checked.\n\nA passage that is merely adjacent to the topic is not evidence for the requested proposition. A real citation is not sufficient if the cited passage does not support the claim attached to it.\n\nFor every material proposition, record the exact source identity and version, the passage and its surrounding context, and the role the passage plays: direct statement, qualification, counterevidence, contextual background, or interpretive support. Then test whether the passage entails the claim as written. Preserve limiting words, exceptions, actors, conditions, and time boundaries.\n\nDo not turn an example into a rule, an aspiration into an achieved result, a proposed mechanism into an adopted policy, or a description of institutional design into proof of effectiveness. Check for contrary passages and competing versions before presenting a synthesis. If sources conflict, state the incompatible propositions and their provenance; do not average them, silently rank them, or manufacture a reconciliation.\n\nThe final answer should use a clear evidence ledger: what is established; what is supported only as an interpretation or hypothesis; what is contradicted or unresolved; what could not be retrieved or verified; and what additional evidence would change the conclusion. State the scope of any search and the exact next verification step—for example, retrieve the full document, confirm its version, inspect the preceding and following passages, obtain the missing instrument, or compare the conflicting texts directly. If a material claim cannot be supported, narrow or remove it. If the remaining evidence cannot answer the question, say plainly what is uncertain, identify the missing evidence and missing passage, and do not invent a completion by filling the gap with plausible language.\n\nThis is a method for disciplined evidence handling, not a claim that any particular Living Archive proposition has been verified. The Guide should make the narrowest conclusion the available evidence supports, preserve uncertainty where it remains, and keep retrieval failure distinct from demonstrated absence.\n\nCONTINUE EXPLORING\n\nThis resource offers a related perspective on the question you have raised, and a useful next step if you would like to explore it further in the Living Archive.\n\nLiving Between Worlds\n\nStart another question"
     },
     {
       "benchmark_id": "intentional_community_application",
       "status": "USER_APPROVED_GOLD_STANDARD",
       "subsystem": "general-purpose-guide",
-      "response_text_status": "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN",
+      "response_text_status": "OWNER_SUPPLIED_RESPONSE_TEXT_CAPTURED_2027-01-02_HASH_PENDING",
       "expected_response_hash": null,
       "expected_doorway": null,
       "doorway_status": "NOT_EVALUATED",
@@ -18829,15 +18841,17 @@
       "user_approved_at": "2027-01-01",
       "elevation_approval_evidence": "Gerald Daquila explicitly instructed the assistant to enter the seven reviewed responses and subsequently reaffirmed that all seven are approved for Gold Star elevation. GitHub issue #3079 comment dated 2027-01-01 07:24 UTC records the owner decision and the seven benchmark IDs and ratings. No further owner approval is required.",
       "assertions": [
-        "Owner-approved Gold Star inventory record; exact response text is not frozen and is not eligible for runtime use."
+        "Full response body supplied by the owner in the 2027-01-02 conversation; preserved as supplied text.",
+        "Exact response hash and visitor query must be validated before runtime transfer; runtime authority is not claimed."
       ],
       "provenance": {
         "source": "User-supplied January 1, 2027 Guide visitor-response screenshots; source-image hash recorded below.",
         "source_date": "2027-01-01",
         "live_surface": "The Guide visitor-facing Search response",
         "source_image_sha256": "353bc46c584969f36d3dc38dcc6a128efc5fab1ca205a4ab562f14281d0a7b1b",
-        "evidence_boundary": "Owner approval is recorded, but the exact full response text is not frozen in this record. Do not serve or transfer a reconstructed answer. The original screenshot capture and owner decision are preserved; exact-answer runtime evidence is not claimed.",
-        "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED"
+        "evidence_boundary": "Full response body supplied directly by the owner in the 2027-01-02 conversation and captured in the canonical registry. Exact query/hash validation and runtime delivery remain outstanding; screenshot hash is provenance only.",
+        "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED",
+        "exact_response_source": "Owner-supplied visitor response in ChatGPT conversation, 2027-01-02."
       },
       "runtime_transfer": false,
       "known_theme": "International community governance and stewardship application",
@@ -18859,7 +18873,8 @@
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
       "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested.",
-      "query": "A small international community wants to use the Living Archive as the foundation for its governance and stewardship practices. Develop an operational approach that respects the principles of community decision-making, responsibility, resource stewardship, and conflict resolution. Distinguish direct source requirements from contextual adaptations and identify matters requiring further institutional or community decisions."
+      "query": "A small international community wants to use the Living Archive as the foundation for its governance and stewardship practices. Develop an operational approach that respects the principles of community decision-making, responsibility, resource stewardship, and conflict resolution. Distinguish direct source requirements from contextual adaptations and identify matters requiring further institutional or community decisions.",
+      "expected_response": "A small international community can use the Living Archive as a constitutional and ethical reference, but the public sources do not provide a ready-made constitution. They are not a universal model for international community governance. Begin with the published constitutional vocabulary and the exact T4 Codex passages available to the community. Record each proposed rule against its source and classify it as (1) directly stated in a public constitutional reference, (2) an interpretation that needs further source verification, or (3) a proposed local adaptation. Do not present category 2 or 3 as a direct source requirement.\n\nThe public sources describe Council as the constitutional institution through which shared stewardship becomes governance, with the function of cultivating shared wisdom before entrusted responsibility is exercised. They describe Household as the first enduring institution of shared human life, where mutual belonging, shared responsibilities, care, and continuity take form. The Constitutional Architecture identifies the T4 Codices as the source, the Living Archive as public translation, and the Stewardship Institute as the operationalization of those translations into institutional life. These are source-grounded principles and roles; they do not prescribe a specific membership system, voting formula, legal entity, or community constitution.\n\nA workable local design should begin with a written community charter drafted through open deliberation. It should define membership and entry/exit; the rights and responsibilities attached to membership; which decisions require collective consent; which tasks may be delegated; who holds each delegated responsibility; the scope and duration of that authority; how decisions are recorded; and how members can question, review, or replace a delegate. A Council-style process can support shared judgment, but the community must decide its own composition, quorum, decision thresholds, representation, and review rules. Treat these procedural choices as proposed local adaptations, not as requirements established by the source texts.\n\nResource stewardship should begin with a transparent inventory of land, water, food systems, shared infrastructure, funds, skills, and ecological limits. Define access, use, maintenance, contribution, and restoration responsibilities; publish allocation criteria; monitor ecological and social effects; and provide a fair process for challenging decisions. Household-level care and mutual responsibility can inform community practice, while collective resource rules must be deliberately adopted by the community. Applied Stewardship Field Guides can inform practical regenerative methods, but they do not automatically confer constitutional authority on a project team or land steward.\n\nConflict resolution should use a proportionate process: early direct conversation where safe; facilitated dialogue when needed; an impartial review path for serious disputes; protection against retaliation; documented reasons; and a fair way to revisit an outcome when material evidence changes. The community should separately decide safeguarding rules, conflicts of interest, confidentiality, emergency authority, financial controls, and the conditions for suspension or removal from a role. These are proposed accountability mechanisms unless an exact source passage or approved charter makes them binding.\n\nInternational participation adds a separate legal-design layer. Members living in different countries do not thereby share one legal jurisdiction. Before acquiring land, employing people, receiving funds, or creating a legal entity, map the relevant jurisdiction for each activity and identify the applicable law.\n\nDecide the entity's place of registration, land tenure, residency and immigration constraints, tax and employment obligations, banking and financial controls, data and privacy rules, language and translation needs, and the forum for disputes that cross borders. Obtain qualified local legal advice; do not assume a single community charter overrides national law or the rights of people who are not members.\n\nThe direct source requirements are therefore limited to what the cited constitutional texts actually state: constitutional fidelity to the T4 source, recovery before interpretation, shared wisdom before entrusted responsibility, and the constitutional significance of mutual belonging, care, and shared responsibility. The community's membership rules, governance procedures, resource allocation, legal form, cross-border arrangements, dispute process, and enforcement mechanisms remain community decisions or contextual adaptations. Those decisions should be recorded, reviewed in practice, and revised through a process the community has itself authorized.\n\nSources: Constitutional Architecture; Living Archive Constitutional Register; Constitutional Retrieval Protocol; Council; Household; Jurisdiction; Applied Stewardship Field Guides. The public references support the principles summarized here; they do not establish the proposed local procedures as universal requirements.\n\nSources\n\nWhen Knowledge Is Everywhere\nTrust Architecture\nDocument Types of the Living Archive\n\nCONTINUE EXPLORING\n\nThis related Living Archive resource offers a further point of exploration for the subject raised in your question. It is a separate reading pathway, not a claim that the page is the source of every statement in the answer.\n\nGovernance & Institution Building\n\nStart another question"
     }
   ],
   "last_reconciliation_note": "Seven January 1, 2027 owner-approved Gold Star records were added to the canonical registry. Exact response text is not yet frozen for runtime transfer; all seven are owner-approved and explicitly non-runtime until exact response artifacts and automated integrity checks are complete. No further owner approval is required.",
