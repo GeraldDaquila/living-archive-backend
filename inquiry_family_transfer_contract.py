@@ -91,8 +91,8 @@ def classify_inquiry_family(query: str) -> Dict[str, Any]:
     # Require both a relationship subject and a concrete boundary/distance cue
     # so ordinary abstract uses of "relationship" are not swept into this family.
     if (
-        re.search(r"\\b(?:friendship|friendships|relationship|relationships|partner|partners)\\b", text, re.I)
-        and re.search(r"\\b(?:boundar\\w*|distant|distance|inconsistent|pressur\\w*|abandon\\w*|withdraw\\w*|respect\\w*)\\b", text, re.I)
+        re.search(r"\b(?:friendship|friendships|relationship|relationships|partner|partners)\b", text, re.I)
+        and re.search(r"\b(?:boundar\w*|distant|distance|inconsistent|pressur\w*|abandon\w*|withdraw\w*|respect\w*)\b", text, re.I)
     ):
         return {
             "version": _VERSION,
