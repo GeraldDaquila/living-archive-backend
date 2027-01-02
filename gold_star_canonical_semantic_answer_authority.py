@@ -40,6 +40,24 @@ def _current_runtime_admitted(
         return False
 
 
+
+def _current_quality_admitted(
+    record: Dict[str, Any],
+    canonical_records_by_id=None,
+) -> bool:
+    """Expose the quality-only predicate separately from runtime admission.
+
+    Older admission tests and callers use this name to verify the quality
+    decision independently. Runtime serving must continue to use
+    _current_runtime_admitted, which additionally enforces runtime promotion.
+    """
+    try:
+        from gold_star_quality_admission import gold_star_quality_admitted
+        return bool(gold_star_quality_admitted(record, canonical_records_by_id))
+    except Exception:
+        return False
+
+
 def _eligible(record: Dict[str, Any], canonical_records_by_id=None) -> bool:
     capabilities = record.get("gold_star_capabilities") or {}
     return bool(
