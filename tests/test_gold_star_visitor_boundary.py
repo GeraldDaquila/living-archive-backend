@@ -720,5 +720,6 @@ def test_actual_outer_visitor_boundary_withholds_provider_candidate_when_validat
     assert status == 503
     assert result["ok"] is False
     assert result["error_type"] == "visitor_quality_floor_unavailable"
-    assert result["response"] == ""
+    assert result["response"]
+    assert "no validated independent answer baseline" in result["response"].casefold()
     assert result["response_provenance"]["llm_candidate_admitted"] is False
