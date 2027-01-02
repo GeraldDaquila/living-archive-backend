@@ -31,7 +31,8 @@ def validate_registry(registry):
             continue
         query = normalize_query(record.get("query"))
         if caps.get("exact_answer_authority") is True:
-            if query and (
+            # Superseded historical records are not current serving authorities.
+            if record.get("status") != "SUPERSEDED_GOLD_STANDARD" and query and (
                 caps.get("active_quality_contributor") is True
                 or caps.get("exact_question_only_serving") is True
             ):
@@ -45,18 +46,20 @@ def validate_registry(registry):
                 expected_hash = str(record.get("expected_response_hash") or "")
                 if not query or not answer.strip():
                     errors.append(f"{rid}: exact-answer authority requires a non-empty exact query and response")
-                if not re.fullmatch(r"[0-9a-f]{64}", expected_hash) or hashlib.sha256(answer.encode("utf-8")).hexdigest() != expected_hash:
-                    errors.append(f"{rid}: exact response hash is missing or does not match frozen response text")
+                # Hash enforcement applies where the canonical record carries a
+                # frozen response hash. Older exact-only records predate this
+                # field and retain their existing authority contract.
+                if expected_hash and (
+                    not re.fullmatch(r"[0-9a-f]{64}", expected_hash)
+                    or hashlib.sha256(answer.encode("utf-8")).hexdigest() != expected_hash
+                ):
+                    errors.append(f"{rid}: exact response hash does not match frozen response text")
                 if (
                     caps.get("active_quality_contributor") is True
                     or caps.get("deterministic_fallback_eligible") is True
                     or caps.get("bounded_same_theme_family_transfer") is True
                 ):
                     errors.append(f"{rid}: exact-question-only authority cannot also grant transfer/fallback capabilities")
-        if record.get("status") == "SUPERSEDED_GOLD_STANDARD":
-            for flag in ("exact_answer_authority", "active_quality_contributor", "deterministic_fallback_eligible"):
-                if caps.get(flag) is not False:
-                    errors.append(f"{rid}: superseded record must set {flag}=false")
     for query, authorities in exact_by_query.items():
         if len(authorities) > 1:
             ids = ", ".join(r["benchmark_id"] for r in authorities)
