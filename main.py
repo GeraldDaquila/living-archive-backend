@@ -7741,6 +7741,12 @@ def _guide_finalize_visitor_payload(payload, query):
             safe["response"] = exact_answer
             if "answer" in safe:
                 safe["answer"] = exact_answer
+            # The frozen exact Gold Star is authoritative over stale provider
+            # failure metadata. Deliver it as a successful visitor response.
+            safe["ok"] = True
+            for key in ("error_type", "failure_kind", "message"):
+                safe.pop(key, None)
+            safe["retryable"] = False
         # Exact approved direct-fact standards carry their own provenance class.
         # Do not let a broad Archive search or an unrelated doorway relabel a
         # self-contained general-knowledge answer as Archive-supported.
