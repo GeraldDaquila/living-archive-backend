@@ -3,6 +3,7 @@ import gold_star_lessons as lessons
 import gold_star_semantic_retrieval as semantic
 import general_guide_composition as composition
 import pytest
+from inquiry_family_transfer_contract import classify_inquiry_family
 
 
 def test_semantic_paraphrase_can_retrieve_without_two_word_overlap(monkeypatch):
@@ -22,6 +23,25 @@ def test_semantic_paraphrase_can_retrieve_without_two_word_overlap(monkeypatch):
     assert result
     assert result[0]["benchmark_id"] == target["id"]
     assert result[0]["exact"] is False
+
+
+def test_friendship_boundary_question_is_classified_and_rejects_unanchored_lessons(monkeypatch):
+    query = (
+        "I value a friendship, but the other person has become distant and "
+        "inconsistent. How do I respect the boundary without abandoning the "
+        "relationship or pressuring them to respond?"
+    )
+    inquiry = classify_inquiry_family(query)
+    assert inquiry["family"] == "personal_lived_reflective"
+    assert "interpersonal_relationship_subject" in inquiry["signals"]
+
+    monkeypatch.setattr(semantic, "semantic_index_ready", lambda: True)
+    monkeypatch.setattr(
+        semantic, "rank_semantic_lessons",
+        lambda _query, candidates: {item["id"]: 0.99 for item in candidates},
+    )
+    # High semantic similarity cannot bypass the reviewed subject-anchor gate.
+    assert lessons.select_lesson_candidates(query) == []
 
 
 def test_semantic_similarity_without_subject_anchor_is_rejected(monkeypatch):

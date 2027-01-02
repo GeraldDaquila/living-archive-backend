@@ -86,6 +86,22 @@ def classify_inquiry_family(query: str) -> Dict[str, Any]:
     text = re.sub(r"\s+", " ", str(query or "")).strip()
     if not text:
         return {"version": _VERSION, "family": "unknown", "confidence": "none", "signals": [], "identity_focus": False}
+    # Interpersonal boundary questions are lived/relational inquiries even
+    # when they do not use the narrower pain, fear, or identity vocabulary.
+    # Require both a relationship subject and a concrete boundary/distance cue
+    # so ordinary abstract uses of "relationship" are not swept into this family.
+    if (
+        re.search(r"\b(?:friendship|friendships|relationship|relationships|partner|partners)\b", text, re.I)
+        and re.search(r"\b(?:boundar\w*|distant|distance|inconsistent|pressur\w*|abandon\w*|withdraw\w*|respect\w*)\b", text, re.I)
+    ):
+        return {
+            "version": _VERSION,
+            "family": "personal_lived_reflective",
+            "confidence": "high",
+            "signals": ["interpersonal_relationship_subject", "boundary_or_distance_cue"],
+            "identity_focus": False,
+        }
+
     if _EPISTEMIC_DISTRESS.search(text):
         family = "epistemic_distress_guidance" if _GUIDE_RESPONSE_REQUEST.search(text) else "epistemic_distress"
         return {
