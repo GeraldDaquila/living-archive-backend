@@ -18524,8 +18524,8 @@
       "benchmark_id": "constitutional_foundations",
       "status": "USER_APPROVED_GOLD_STANDARD",
       "subsystem": "general-purpose-guide",
-      "response_text_status": "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN",
-      "expected_response_hash": null,
+      "response_text_status": "OWNER_SUPPLIED_RESPONSE_TEXT_FROZEN_2027-01-02",
+      "expected_response_hash": "4a6e9f51b1abcd1bc8d32cb80492b1310ab0af78c49a8f68db98da62740ac274",
       "expected_doorway": null,
       "doorway_status": "NOT_EVALUATED",
       "assistant_assessment_out_of_10": null,
@@ -18537,15 +18537,17 @@
       "user_approved_at": "2027-01-01",
       "elevation_approval_evidence": "Gerald Daquila explicitly instructed the assistant to enter the seven reviewed responses and subsequently reaffirmed that all seven are approved for Gold Star elevation. GitHub issue #3079 comment dated 2027-01-01 07:24 UTC records the owner decision and the seven benchmark IDs and ratings. No further owner approval is required.",
       "assertions": [
-        "Owner-approved Gold Star inventory record; exact response text is not frozen and is not eligible for runtime use."
+        "Owner-approved Gold Star response; exact visitor-facing question and answer text supplied verbatim by the owner on 2027-01-02 and frozen by SHA-256.",
+        "Runtime authority remains withheld pending focused validation; no live visitor delivery is claimed."
       ],
       "provenance": {
         "source": "User-supplied January 1, 2027 Guide visitor-response screenshots; source-image hash recorded below.",
         "source_date": "2027-01-01",
         "live_surface": "The Guide visitor-facing Search response",
         "source_image_sha256": "7b9fc612a3242120ac0dc13754c04309a2e93f27fc10c472b482aafcf8c379a7",
-        "evidence_boundary": "Owner approval is recorded, but the exact full response text is not frozen in this record. Do not serve or transfer a reconstructed answer. The original screenshot capture and owner decision are preserved; exact-answer runtime evidence is not claimed.",
-        "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED"
+        "evidence_boundary": "Exact visitor-facing question and full response text were supplied verbatim by the owner in the 2027-01-02 conversation. The response text hash is recorded in expected_response_hash. Original screenshot hash remains provenance only. Runtime delivery is not claimed.",
+        "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED",
+        "exact_response_source": "Owner-supplied verbatim visitor response in ChatGPT conversation, 2027-01-02."
       },
       "runtime_transfer": false,
       "known_theme": "Living Archive constitutional source hierarchy and fidelity",
@@ -18566,7 +18568,9 @@
       },
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
-      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested."
+      "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested.",
+      "query": "Explain the constitutional foundations of the Living Archive to an intelligent reader who has never encountered it. Identify the authoritative role of the T4 Codices, distinguish the Codices from the public Living Archive translation layer, and explain how a reader can verify whether an interpretation is faithful to its source.",
+      "expected_response": "The Living Archive should be understood through a distinction between its constitutional source texts and its public-facing explanation. The T4 Codices are the source texts: they establish the wording against which an interpretation must be checked. The public Living Archive is a translation layer that makes those foundations more accessible and helps readers understand their implications. It is not a replacement for the Codices and cannot silently amend or override them.\n\nA reader can verify an interpretation by locating the exact T4 Codex passage being relied upon, then comparing the public explanation with the source in its surrounding context. The comparison should preserve the source's actual terms, qualifications, scope, and limits. A summary that sounds compatible is not enough if it omits a condition or changes the force of the original statement.\n\nThe reader should be able to trace each substantive claim back to its source passage and distinguish quotation, close paraphrase, interpretation, and application. A faithful interpretation remains traceable to that exact passage. If the public explanation clarifies language without changing meaning, it is functioning as translation. If it adds a proposition, removes a qualification, or conflicts with the source, the discrepancy must be made visible and corrected in the translation layer—not resolved by silently changing the Codex. Where the source itself is ambiguous, that ambiguity must remain visible pending an authorized interpretation.\n\nThis explains the source hierarchy and verification method. It does not establish the content of any particular Codex passage; that requires retrieval of the exact text.\n\nSources\n\nConstitutional Retrieval Protocol\nLiving Archive Constitutional Register"
     },
     {
       "benchmark_id": "contradictory_archive_documents",
