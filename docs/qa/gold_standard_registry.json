@@ -18863,9 +18863,10 @@
         "source_date": "2027-01-01",
         "live_surface": "The Guide visitor-facing Search response",
         "source_image_sha256": "353bc46c584969f36d3dc38dcc6a128efc5fab1ca205a4ab562f14281d0a7b1b",
-        "evidence_boundary": "Full response body supplied directly by the owner in the 2027-01-02 conversation and captured in the canonical registry. Exact query/hash validation and runtime delivery remain outstanding; screenshot hash is provenance only.",
+        "evidence_boundary": "Exact visitor question and response body supplied by the owner; the exact visitor question is transcribed from screenshot capture 7 and recorded in GitHub issue #3079 comment 8274650161. Runtime authority remains withheld pending live delivery and independent admission review.",
         "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED",
-        "exact_response_source": "Owner-supplied visitor response in ChatGPT conversation, 2027-01-02."
+        "exact_response_source": "Owner-supplied visitor response in ChatGPT conversation, 2027-01-02.",
+        "exact_query_source": "Exact visitor question transcribed verbatim from owner-supplied screenshot capture 7 and recorded in GitHub issue #3079 comment 8274650161 (2027-01-01)."
       },
       "runtime_transfer": false,
       "known_theme": "International community governance and stewardship application",
