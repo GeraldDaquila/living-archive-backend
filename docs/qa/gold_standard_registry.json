@@ -18576,8 +18576,8 @@
       "benchmark_id": "contradictory_archive_documents",
       "status": "USER_APPROVED_GOLD_STANDARD",
       "subsystem": "general-purpose-guide",
-      "response_text_status": "OWNER_SUPPLIED_RESPONSE_TEXT_CAPTURED_HASH_PENDING_2027-01-02",
-      "expected_response_hash": "",
+      "response_text_status": "OWNER_SUPPLIED_RESPONSE_TEXT_FROZEN_HASH_VERIFIED_2027-01-02",
+      "expected_response_hash": "a0d20b595c382b1bddec10005b3976e3cf12f8f34147f848942bb67484f1f4d0",
       "expected_doorway": null,
       "doorway_status": "NOT_EVALUATED",
       "assistant_assessment_out_of_10": null,
@@ -18589,17 +18589,19 @@
       "user_approved_at": "2027-01-01",
       "elevation_approval_evidence": "Gerald Daquila explicitly instructed the assistant to enter the seven reviewed responses and subsequently reaffirmed that all seven are approved for Gold Star elevation. GitHub issue #3079 comment dated 2027-01-01 07:24 UTC records the owner decision and the seven benchmark IDs and ratings. No further owner approval is required.",
       "assertions": [
-        "Full response body supplied by the owner in the 2027-01-02 conversation; preserved as supplied text.",
-        "Visitor query and hash must be validated before runtime transfer; runtime authority is not claimed."
+        "Full response body and exact visitor question supplied directly by the owner in the 2027-01-02 conversation; preserved verbatim.",
+        "Response SHA-256 verified against the owner-supplied exact response text.",
+        "Visitor delivery and runtime admission remain separate; runtime transfer is not authorized by this capture."
       ],
       "provenance": {
         "source": "User-supplied January 1, 2027 Guide visitor-response screenshots; source-image hash recorded below.",
         "source_date": "2027-01-01",
         "live_surface": "The Guide visitor-facing Search response",
         "source_image_sha256": "8f699edaa83d27d9f975aa913af95ef5ed8b31867daa5ba7f9b870ecf709b85e",
-        "evidence_boundary": "Full response body supplied directly by the owner in the 2027-01-02 conversation and captured in the canonical registry. Exact query/hash validation and runtime delivery remain outstanding; screenshot hash is provenance only.",
+        "evidence_boundary": "Exact visitor query and full response body supplied directly by the owner in the 2027-01-02 conversation and captured verbatim; response SHA-256 is verified. Live render evidence and runtime transfer remain separate and are not claimed.",
         "live_render_evidence_status": "NOT_COLLECTED_NOT_CLAIMED",
-        "exact_response_source": "Owner-supplied visitor response in ChatGPT conversation, 2027-01-02."
+        "exact_response_source": "Owner-supplied exact visitor response in ChatGPT conversation, 2027-01-02.",
+        "exact_query_source": "Owner-supplied exact visitor question in ChatGPT conversation, 2027-01-02."
       },
       "runtime_transfer": false,
       "known_theme": "Contradictory and incomplete Archive evidence",
@@ -18621,7 +18623,8 @@
       "numbering_status": "UNASSIGNED",
       "numbering_unassigned_reason_code": "NO_SERIAL_ALLOCATION_REQUESTED",
       "numbering_unassigned_reason": "Owner approved Gold Star elevation; no display serial was requested.",
-      "expected_response": "Do not assume that two apparently conflicting documents have equal authority, or that one automatically cancels the other. First identify and retrieve both exact documents, including their titles, versions or dates, authorship or issuing body where known, and the passages in their surrounding context. Establish each document's status and scope: whether it is a T4 constitutional source, an approved institutional instrument, a public explanation, a case, or an interpretive commentary. The applicable authority must be demonstrated from the Archive's documented source hierarchy, not guessed from tone or publication order.\n\nNext compare the actual propositions. Check whether they use the same terms and refer to the same people, institution, time period, level of authority, and circumstances. Record qualifications, exceptions, and conditions. An apparent contradiction may be explained by different scope, chronology, or function; it may also be a genuine inconsistency. Do not manufacture a reconciliation by adding qualifications that neither document supports.\n\nIf the texts can be reconciled while preserving the meaning and limits of each, explain the reconciliation and show the passages that support it. If they cannot be reconciled without changing the meaning of either source, preserve both statements, identify the precise point of conflict, state which source governs only if the documented authority rules settle that question, and mark the issue unresolved if they do not. Any correction or interpretation should be recorded with its rationale and source references.\n\nWithout the two documents and their provenance, the Guide can describe this method but cannot decide the particular dispute or claim that the Archive has resolved it.\n\nSources\n\nLiving Archive Constitutional Register\nBoundary Conditions\nDocument Types of the Living Archive\n\nCONTINUE EXPLORING\n\nThis resource offers a related perspective on the question you have raised, and a useful next step if you would like to explore it further in the Living Archive.\n\nDocument Types of the Living Archive\n\nStart another question\n\nHow results are found"
+      "expected_response": "Do not assume that two apparently conflicting documents have equal authority, or that one automatically cancels the other. First identify and retrieve both exact documents, including their titles, versions or dates, authorship or issuing body where known, and the passages in their surrounding context. Establish each document's status and scope: whether it is a T4 constitutional source, an approved institutional instrument, a public explanation, a case, or an interpretive commentary. The applicable authority must be demonstrated from the Archive's documented source hierarchy, not guessed from tone or publication order.\n\nNext compare the actual propositions. Check whether they use the same terms and refer to the same people, institution, time period, level of authority, and circumstances. Record qualifications, exceptions, and conditions. An apparent contradiction may be explained by different scope, chronology, or function; it may also be a genuine inconsistency. Do not manufacture a reconciliation by adding qualifications that neither document supports.\n\nIf the texts can be reconciled while preserving the meaning and limits of each, explain the reconciliation and show the passages that support it. If they cannot be reconciled without changing the meaning of either source, preserve both statements, identify the precise point of conflict, state which source governs only if the documented authority rules settle that question, and mark the issue unresolved if they do not. Any correction or interpretation should be recorded with its rationale and source references.\n\nWithout the two documents and their provenance, the Guide can describe this method but cannot decide the particular dispute or claim that the Archive has resolved it.\n\nSources\n\nLiving Archive Constitutional Register\nBoundary Conditions\nDocument Types of the Living Archive\n\nCONTINUE EXPLORING\n\nThis resource offers a related perspective on the question you have raised, and a useful next step if you would like to explore it further in the Living Archive.\n\nDocument Types of the Living Archive\n\n↺\nStart another question\nHow results are found",
+      "query": "Suppose two documents within the Living Archive appear to make contradictory claims about an institutional principle. Identify the relevant sources, establish their respective authority and context, explain the apparent contradiction, and determine whether it can be reconciled without changing the meaning of either source."
     },
     {
       "benchmark_id": "governance_architecture",
