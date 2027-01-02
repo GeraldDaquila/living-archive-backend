@@ -104,9 +104,8 @@ def test_registry_inventory_reconciles_all_quality_admitted_gold_stars_into_lear
         if record.get("status") == "USER_APPROVED_GOLD_STANDARD"
         and gold_star_quality_admitted(record)
         and not (
-            record.get("runtime_transfer") is False
-            and (record.get("gold_star_capabilities") or {}).get("generation_class") == "user_approved_response_quality_exemplar"
-            and (record.get("gold_star_capabilities") or {}).get("standalone_response_quality_exemplar") is True
+            record.get("response_text_status") == "OWNER_SUPPLIED_RESPONSE_TEXT_CAPTURED_HASH_PENDING_2027-01-02"
+            and record.get("runtime_transfer") is False
         )
     }
     actual = {item["id"] for item in lessons._LESSONS}
