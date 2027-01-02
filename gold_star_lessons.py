@@ -35,6 +35,8 @@ _STOP_WORDS = frozenset({
     "which","who","why","with","would","you","your","concept","concepts",
     "difference","differences","explain","important","meaning","question",
     "questions","understand","understanding","way","ways",
+    # Discourse/function words cannot establish a reviewed subject match.
+    "without", "respond", "response", "responses",
     # Broad decision/context vocabulary cannot establish subject identity by itself.
     "people","person","act","action","actions","acting","one","rather","than","future","uncertain",
     "uncertainty","consequential","consequence","consequences","decision",
@@ -55,6 +57,7 @@ _GENERIC_SUBJECT_ANCHORS = frozenset({
     "acting", "change", "changes", "changing", "impact", "impacts",
     "model", "models", "future", "within",
     "interact", "interaction", "caus", "cause", "condition", "explain",
+    "respond", "response", "responses", "without",
 })
 
 def _tokens(value: Any) -> set[str]:
