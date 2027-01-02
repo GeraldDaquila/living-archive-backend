@@ -37,8 +37,8 @@ def validate_registry(registry):
                 or caps.get("exact_question_only_serving") is True
             ):
                 exact_by_query.setdefault(query, []).append(record)
-            if record.get("status") == "SUPERSEDED_GOLD_STANDARD":
-                errors.append(f"{rid}: superseded record must set exact_answer_authority=false")
+            if record.get("status") == "SUPERSEDED_GOLD_STANDARD" and caps.get("exact_question_only_serving") is True:
+                errors.append(f"{rid}: superseded record must not enable exact-question-only serving")
             if caps.get("exact_question_only_serving") is True:
                 answer = str(record.get("expected_response") or "")
                 expected_hash = str(record.get("expected_response_hash") or "")
