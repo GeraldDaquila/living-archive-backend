@@ -257,6 +257,7 @@ jobs:
                   or (
                       "exact visitor question captured in owner-supplied evidence"
                       if "exact visitor question" in evidence_boundary.casefold()
+                      or "exact visitor-facing question" in evidence_boundary.casefold()
                       or "exact visitor query" in evidence_boundary.casefold()
                       else ""
                   )
