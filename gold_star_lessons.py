@@ -185,7 +185,7 @@ def validate_learning_integrity(
 
     for record in approved:
         benchmark_id = str(record["benchmark_id"]).strip()
-        if not str(record.get("expected_response") or "").strip() and not pending_exact_text:
+        if not str(record.get("expected_response") or "").strip():
             raise GoldStarRegistryIntegrityError(
                 f"Approved Gold Star {benchmark_id} is missing expected_response."
             )
