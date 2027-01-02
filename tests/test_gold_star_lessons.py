@@ -605,4 +605,3 @@ def test_friendship_boundary_question_rejects_semantic_matches_on_discourse_word
     )
     assert lessons.select_lesson_candidates(query) == []
     assert lessons.active_quality_contribution(query) is None
-
