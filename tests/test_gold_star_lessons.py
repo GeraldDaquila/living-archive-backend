@@ -246,7 +246,7 @@ def test_numbering_corruption_does_not_disable_adaptive_learning(tmp_path, monke
     assert len(loaded) == sum(
         record.get("status") == "USER_APPROVED_GOLD_STANDARD"
         and gold_star_quality_admitted(record)
-        and record.get("response_text_status") != "OWNER_APPROVED_RESPONSE_TEXT_NOT_YET_FROZEN"
+        and bool(str(record.get("query") or "").strip())
         for record in registry["records"]
     )
     assert any(item["id"] == damaged["benchmark_id"] for item in loaded)
