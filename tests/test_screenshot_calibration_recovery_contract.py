@@ -1,4 +1,7 @@
 """Regression tests for the seven screenshot-transcribed calibration prompts."""
+import json
+from pathlib import Path
+
 from screenshot_calibration_recovery_contract import (
     enforce_screenshot_calibration_response,
     is_screenshot_calibration_question,
@@ -14,6 +17,25 @@ QUESTIONS = [
     "A reader asks the system to establish a particular proposition about the Living Archive, but the retrieved material is incomplete, ambiguous, contradictory, or unavailable. Explain exactly what can be established, what remains uncertain, and what further retrieval or verification is necessary.",
     "A small intentional community wants to use the Living Archive as the foundation for its governance and stewardship practices. Develop a coherent application of the relevant principles to community decision-making, responsibilities, resource stewardship, accountability, and conflict resolution. Distinguish direct source requirements from context-specific adaptations and identify matters requiring further institutional or community decisions.",
 ]
+
+
+def _approved_exact_gold_star_response(question):
+    registry_path = (
+        Path(__file__).resolve().parents[1]
+        / "docs"
+        / "qa"
+        / "gold_standard_registry.json"
+    )
+    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    matches = [
+        record
+        for record in registry.get("records", [])
+        if record.get("query") == question
+        and record.get("status") == "USER_APPROVED_GOLD_STANDARD"
+        and record.get("explicit_user_elevation_approval") is True
+    ]
+    assert len(matches) <= 1
+    return str(matches[0].get("expected_response") or "").strip() if matches else None
 
 
 def test_exactly_seven_screenshot_prompts_are_recognized():
@@ -89,7 +111,7 @@ def test_no_gold_star_or_canonical_attribution_is_granted():
 
 
 
-def test_shared_final_visitor_boundary_recovers_provider_exhaustion_without_gold_star_authority():
+def test_shared_final_visitor_boundary_uses_exact_authority_or_bounded_recovery_after_provider_exhaustion():
     import main
 
     for question in QUESTIONS:
@@ -106,37 +128,46 @@ def test_shared_final_visitor_boundary_recovers_provider_exhaustion_without_gold
         assert finalized["ok"] is True
         assert len(finalized["response"]) >= 600
         assert finalized["answer"] == finalized["response"]
-        assert finalized["response_provenance"]["provider"] == (
-            "screenshot_calibration_bounded_recovery_contract"
-        )
-        assert finalized["response_provenance"]["gold_star_admission"] is False
-        assert finalized["response_provenance"]["canonical_attribution"] is False
-        expected_basis = "method_explanation" if question == QUESTIONS[5] else "general_knowledge"
-        assert finalized["answer_basis"]["kind"] == expected_basis
-        assert finalized["evidence"] == []
         assert finalized["retryable"] is False
+        assert "error_type" not in finalized
+
+        approved_response = _approved_exact_gold_star_response(question)
+        if approved_response:
+            # Exact, owner-approved registry answers supersede the older
+            # screenshot-only recovery contract for those same exact queries.
+            assert finalized["response"] == approved_response
+        else:
+            # The remaining screenshot prompts retain bounded recovery without
+            # gaining Gold Star or canonical-source authority.
+            assert finalized["response_provenance"]["provider"] == (
+                "screenshot_calibration_bounded_recovery_contract"
+            )
+            assert finalized["response_provenance"]["gold_star_admission"] is False
+            assert finalized["response_provenance"]["canonical_attribution"] is False
+            expected_basis = "method_explanation" if question == QUESTIONS[5] else "general_knowledge"
+            assert finalized["answer_basis"]["kind"] == expected_basis
+            assert finalized["evidence"] == []
 
 
-def test_finalizer_preserves_complete_answer_when_response_alias_is_stale():
+def test_finalizer_prefers_exact_approved_gold_star_over_stale_response_aliases():
     import main
 
-    good = (
-        "The constitutional source texts are the T4 Codices and the public Living Archive "
-        "is a translation layer, not a replacement. A reader verifies an interpretation "
-        "by comparing it with the exact Codex passage and checking whether its meaning and "
-        "qualifications remain faithful and traceable. " * 5
-    )
+    approved_response = _approved_exact_gold_star_response(QUESTIONS[0])
+    assert approved_response
     payload = {
         "ok": False,
         "intent": "TOPICAL_INQUIRY",
         "response": "The Guide is temporarily unavailable. Please try again shortly.",
-        "answer": good,
+        "answer": "A different, complete but unapproved candidate answer.",
         "error_type": "provider_exhausted",
         "retryable": True,
     }
     finalized = main._guide_finalize_visitor_payload(payload, QUESTIONS[0])
-    assert finalized["response"].strip() == good.strip()
-    assert finalized["answer"].strip() == good.strip()
+    assert finalized["ok"] is True
+    assert finalized["response"].strip() == approved_response
+    assert finalized["answer"].strip() == approved_response
+    assert finalized["retryable"] is False
+    assert "error_type" not in finalized
 
 
 def test_q5_regenerative_practice_prompt_uses_canonical_source_retrieval_gate():

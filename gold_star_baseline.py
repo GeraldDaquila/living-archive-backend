@@ -233,6 +233,31 @@ def enforce_final_delivery_floor(query: str, payload: Dict[str, Any]) -> Dict[st
         return {"payload": result, "state": "not_applicable_non_provider"}
     baseline = build_provider_independent_baseline(query)
     if not baseline:
+        # This check runs at the final serialization seam, after bounded
+        # question-family recoveries have had the opportunity to replace a
+        # provider candidate. A remaining provider-authored answer without an
+        # independently validated baseline must not be admitted.
+        result.update({
+            "ok": False,
+            "response": (
+                "I couldn’t produce a reliable answer because no validated independent "
+                "answer baseline was available. Please try again shortly."
+            ),
+            "error_type": "visitor_quality_floor_unavailable",
+            "failure_kind": "application_contract",
+            "retryable": True,
+            "response_provenance": {
+                "class": "deterministic_recovery",
+                "provider": "honest_quality_floor_failure",
+                "model": "deterministic-contract-recovery",
+                "llm_candidate_admitted": False,
+                "quality_floor_policy": "visitor-quality-floor-v1",
+            },
+            "message": (
+                "No deterministic answer floor was available, so an unverified "
+                "generated answer was withheld."
+            ),
+        })
         return {"payload": result, "state": "baseline_unavailable"}
     response = str(result.get("response") or result.get("answer") or "")
     preservation = validate_baseline_preservation(baseline["response"], response)

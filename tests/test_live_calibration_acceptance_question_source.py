@@ -22,7 +22,8 @@ def test_live_smoke_uses_exact_december_31_screenshot_questions():
     assert "DEC31-SCREENSHOT-Q7" in fixture["records"][6]["benchmark_id"]
     assert "not_generic_unavailable" in workflow
     assert "no_unearned_gold_star_admission" in workflow
-    assert "DUAL-SERVICE DECEMBER 31 SEVEN-QUESTION VISITOR ACCEPTANCE" in workflow
+    assert "DUAL-SERVICE FOURTEEN-PROMPT VISITOR ACCEPTANCE" in workflow
+    assert "DUAL-SERVICE DECEMBER 31 SEVEN-QUESTION VISITOR ACCEPTANCE" not in workflow
 
     # The prompt text in the provenance fixture must exactly match the
     # seven source prompts used by the screenshot recovery contract tests.
