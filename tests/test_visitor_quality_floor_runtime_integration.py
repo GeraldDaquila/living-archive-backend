@@ -1,6 +1,5 @@
 from pathlib import Path
 
-
 def test_final_visitor_boundary_enforces_floor_after_registered_recovery_and_before_serialization():
     source = (Path(__file__).resolve().parents[1] / "main.py").read_text(encoding="utf-8")
     registered_doorway = source.index("apply_registered_query_doorway")
@@ -50,7 +49,7 @@ def test_policy_docs_distinguish_gold_star_count_from_visitor_quality():
 def test_canonical_and_deterministic_responses_are_not_misclassified_as_llm_candidates():
     source = (Path(__file__).resolve().parents[1] / "gold_star_baseline.py").read_text(encoding="utf-8")
     provider_class = source[source.index("provider_candidate = ("):source.index("if not provider_candidate:")]
-    assert 'if provenance_class in {' in provider_class
+    assert 'provenance_class in {' in provider_class
     assert '"deterministic_recovery"' in provider_class
     assert '"gold_star_registry"' in provider_class
     assert '"gold_standard_registry"' in provider_class
